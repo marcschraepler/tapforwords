@@ -1,17 +1,8 @@
 import { ANLIEGEN, FALLE, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/kontakt';
 
-interface EmailBinding {
-  send(message: {
-    from: string | { email: string; name: string };
-    to: string | { email: string; name: string };
-    replyTo?: string | { email: string; name: string };
-    subject: string;
-    text: string;
-  }): Promise<{ messageId: string }>;
-}
-
 interface Env {
-  EMAIL?: EmailBinding;
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CLOUDFLARE_EMAIL_TOKEN?: string;
 }
 
 interface PagesContext {
@@ -20,7 +11,7 @@ interface PagesContext {
 }
 
 const ERLAUBTE_ANLAESSE = new Set<Anlass>(['sprechhilfe', 'allgemein']);
-const ABSENDER = { email: 'contact@tapforwords.app', name: 'Tap for Words' };
+const ABSENDER = { address: 'contact@tapforwords.app', name: 'Tap for Words' };
 const EMPFAENGER = 'marc@marcschraepler.com';
 
 function json(daten: unknown, status = 200): Response {
@@ -68,8 +59,10 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler }, 400);
   }
 
-  if (!context.env.EMAIL) {
-    console.error('EMAIL binding missing in Cloudflare Pages environment.');
+  const accountId = context.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = context.env.CLOUDFLARE_EMAIL_TOKEN;
+  if (!accountId || !token) {
+    console.error('CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_EMAIL_TOKEN missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'E-Mail-Versand ist derzeit nicht konfiguriert.' }] }, 500);
   }
 
@@ -77,15 +70,26 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const text = baueText(anlass, werte);
 
   try {
-    await context.env.EMAIL.send({
-      from: ABSENDER,
-      to: EMPFAENGER,
-      ...(werte.email ? { replyTo: werte.email } : {}),
-      subject: betreff,
-      text,
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: ABSENDER,
+        to: EMPFAENGER,
+        ...(werte.email ? { reply_to: werte.email } : {}),
+        subject: betreff,
+        text,
+      }),
     });
+    if (!res.ok) {
+      console.error('Email Sending API error:', res.status, await res.text());
+      return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Nachricht konnte nicht gesendet werden.' }] }, 502);
+    }
   } catch (err) {
-    console.error('EMAIL.send failed:', err);
+    console.error('Email Sending request failed:', err);
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Nachricht konnte nicht gesendet werden.' }] }, 502);
   }
 

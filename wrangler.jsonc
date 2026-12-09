@@ -3,10 +3,7 @@
   "name": "tapforwords",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-09",
-  "send_email": [
-    {
-      "name": "EMAIL",
-      "destination_address": "marc@marcschraepler.com"
-    }
-  ]
+  "vars": {
+    "CLOUDFLARE_ACCOUNT_ID": "454263bbfad90cb864984e90f722ee62"
+  }
 }
