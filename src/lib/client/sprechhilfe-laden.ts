@@ -59,6 +59,27 @@ async function hatNochStimmen(): Promise<boolean> {
   return false;
 }
 
+const aktiveDownloads = new Set<string>();
+
+export async function bereinigeWaisen(sprache: Sprache): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const cache = await speicher(sprache);
+  const eintraege = await cache.keys();
+  for (const art of ['w', 'm'] as const) {
+    if (aktiveDownloads.has(`${sprache}-${art}`)) continue;
+    const ordner = ordnerVon(sprache, art);
+    let hatDateien = false;
+    let hatFertig = false;
+    for (const anfrage of eintraege) {
+      const pfad = new URL(anfrage.url).pathname;
+      if (!pfad.startsWith(ordner)) continue;
+      hatDateien = true;
+      if (pfad === `${ordner}fertig`) hatFertig = true;
+    }
+    if (hatDateien && !hatFertig) await entferne(sprache, art);
+  }
+}
+
 export async function istGeladen(sprache: Sprache, art: Geschlecht): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
   const cache = await speicher(sprache);
@@ -88,6 +109,8 @@ async function dreimal<T>(signal: AbortSignal, versuch: () => Promise<T>): Promi
 }
 
 export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt: (prozent: number) => void, signal: AbortSignal): Promise<void> {
+  const schluessel = `${sprache}-${art}`;
+  aktiveDownloads.add(schluessel);
   const ordner = ordnerVon(sprache, art);
   const cache = await speicher(sprache);
   void navigator.storage?.persist?.();
@@ -118,6 +141,8 @@ export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt:
   } catch (fehler) {
     await entferne(sprache, art);
     throw fehler;
+  } finally {
+    aktiveDownloads.delete(schluessel);
   }
 }
 
@@ -153,7 +178,7 @@ function wav(pcm: Float32Array, rate: number): Blob {
 }
 
 /** `null`, wenn die Stimme nicht rechtzeitig liefert; dann spricht das Gerät. */
-export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist = 5000): Promise<Blob | null> {
+export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist = 8000): Promise<Blob | null> {
   if (!arbeiter) {
     arbeiter = new Worker(workerAdresse, { type: 'module' });
     arbeiter.onmessage = (e: MessageEvent<{ nr: number; pcm?: Float32Array; rate?: number; fehler?: string }>) => {

@@ -19,7 +19,7 @@ const BILDORDNER = '/sprechhilfe-bilder/';
 export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbasis: sprechhilfe(sprache).basis.slice(1, -1) || undefined }, props: { sprache } }));
 
 /** Statusleiste der installierten App in der Farbe der Kopfzeile, damit beide eine Fläche bilden (Marc, 05.12.2026). */
-export const SPRECHHILFE_LEISTE = '#F4F5F7';
+export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
@@ -118,7 +118,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Schwaches Klinik-WLAN: Hängt das Netz, nach WARTEZEIT die gespeicherte Seite zeigen; die frische landet trotzdem im Speicher.
-  if (anfrage.mode === 'navigate' && url.pathname.startsWith(BASIS)) {
+  if (anfrage.mode === 'navigate' && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
     const netz = fetch(anfrage).then((antwort) => {
       if (antwort.ok) {
         const kopie = antwort.clone();
@@ -128,11 +128,13 @@ self.addEventListener('fetch', (event) => {
     });
     event.waitUntil(netz.catch(() => {}));
     event.respondWith(
-      caches.match(url.pathname).then((gespeichert) => {
-        if (!gespeichert) return netz.catch(() => caches.match(BASIS));
-        const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
-        return Promise.race([netz.catch(() => gespeichert), frist]);
-      }),
+      caches.open(VERSION).then((cache) =>
+        cache.match(url.pathname).then((gespeichert) => {
+          if (!gespeichert) return netz.catch(() => cache.match(BASIS));
+          const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
+          return Promise.race([netz.catch(() => gespeichert), frist]);
+        }),
+      ),
     );
     return;
   }
@@ -169,7 +171,7 @@ self.addEventListener('fetch', (event) => {
         (treffer) =>
           treffer ||
           fetch(anfrage).then((antwort) => {
-            if (antwort.ok) {
+            if (antwort.ok && !url.pathname.endsWith('.wasm')) {
               const kopie = antwort.clone();
               caches.open(VERSION).then((cache) => cache.put(anfrage, kopie));
             }
@@ -188,6 +190,7 @@ export function baueWorker(w: { basis: string; praefix: string; version: string;
     `const PRAEFIX = ${JSON.stringify(w.praefix)};`,
     `const VERSION = ${JSON.stringify(w.praefix + w.version)};`,
     `const SEITEN = ${JSON.stringify(w.seiten)};`,
+    'const SEITEN_SET = new Set(SEITEN);',
     `const BILDER = ${JSON.stringify(w.bilder)};`,
     `const BILDORDNER = ${JSON.stringify(w.bildordner)};`,
     'const WARTEZEIT = 3000;',

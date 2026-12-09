@@ -537,7 +537,7 @@ export const pt: SprechhilfeTexte = {
     hinweis: 'Imprima esta folha e coloque na enfermaria, no consultório ou no grupo de apoio. O código QR abre a ajuda diretamente no celular.',
     frage: 'Dificuldade para falar?',
     text: 'A ajuda para falar mostra suas frases em tamanho grande no celular e as lê em voz alta. Gratuita, sem cadastro.',
-    fuss: 'Uma iniciativa de Schlaganfall Navigator',
+    fuss: 'Tap for Words · Uma iniciativa de Schlaganfall Navigator',
     drucken: 'Imprimir cartaz',
   },
   installieren: {

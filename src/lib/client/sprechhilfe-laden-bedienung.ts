@@ -1,7 +1,7 @@
 import { fuelle } from './sprechhilfe-texte';
 import { aktiveStimme, liegtAufGeraet, pruefeGeladen } from './sprechhilfe-sprechen';
 import { verzeichnis } from './sprechhilfe-audio';
-import { entferne, ladeStimme } from './sprechhilfe-laden';
+import { bereinigeWaisen, entferne, ladeStimme } from './sprechhilfe-laden';
 import type { Geschlecht } from '../sprechhilfe-stimme';
 
 interface Texte {
@@ -74,8 +74,15 @@ export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void
       const art = gewaehlt();
       const sprache = verzeichnis()?.sprache;
       if (!art || !sprache) return;
-      if (liegtAufGeraet(art)) void entferne(sprache, art).then(pruefeGeladen).then(zeige);
-      else {
+      if (liegtAufGeraet(art)) {
+        knopf.disabled = true;
+        void entferne(sprache, art)
+          .then(pruefeGeladen)
+          .finally(() => {
+            knopf.disabled = false;
+            zeige();
+          });
+      } else {
         gescheitert = null;
         void lade(art);
       }
@@ -83,7 +90,11 @@ export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void
     { signal },
   );
   signal.addEventListener('abort', () => laeuft?.abbruch.abort());
-  void pruefeGeladen().then(zeige);
+  const startSprache = verzeichnis()?.sprache;
+  void (startSprache ? bereinigeWaisen(startSprache) : Promise.resolve())
+    .catch(() => {})
+    .then(pruefeGeladen)
+    .then(zeige);
   return () => {
     gescheitert = null;
     zeige();

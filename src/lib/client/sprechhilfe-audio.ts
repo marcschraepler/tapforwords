@@ -107,7 +107,7 @@ export function entsperreAudio(): void {
 /** Nach der Wahl einer mitgelieferten Stimme alle ihre Sätze für den Betrieb ohne Netz holen (max. 4 parallel). */
 export async function haltOffline(art: Geschlecht): Promise<void> {
   const v = verzeichnis();
-  if (!v || typeof caches === 'undefined') return;
+  if (!v || typeof caches === 'undefined' || navigator.onLine === false) return;
   const cache = await caches.open(`sh-stimmen-${v.sprache}`);
   const pfade = [...new Set(Object.values(v[art]))].map((name) => adresse(v.sprache, art, name));
   let naechste = 0;

@@ -35,8 +35,8 @@ const recht = rechtlichePfade(sprache);
     <li><Weg href={w.pfade.ueber} label={t.bereiche.info.titel} target="_blank" rel="noopener" /></li>
     <li><Weg href={w.pfade.forschung} label={w.forschungFremdsprache ? `${w.nav.forschung} (English)` : w.nav.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined} target="_blank" rel="noopener" /></li>
     <li><Weg href={f.pfade.lizenzen} label={t.bereiche.lizenzen.titel} /></li>
-    <li><Weg href={recht.datenschutz} label={t.links.datenschutz} hreflang={recht.fremd} /></li>
-    <li><Weg href={recht.impressum} label={t.links.impressum} hreflang={recht.fremd} /></li>
+    <li><Weg href={recht.datenschutz} label={t.links.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
+    <li><Weg href={recht.impressum} label={t.links.impressum} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
   </ul>
 </SprechhilfeRahmen>
 

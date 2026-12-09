@@ -707,7 +707,13 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover { filter: brightness(0.96); }
   }
   /* Jede Berührung antwortet sichtbar, ohne auf den Doppeltipp-Zoom zu warten. */
-  [data-sprechhilfe] :is(button, a[href], summary, label) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  [data-sprechhilfe] :is(button, a[href], summary, label) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
   [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { filter: brightness(0.9); }
   [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf:not(.sh-fertig-knopf), .sh-zurueck):active { background: var(--sh-blau-hell); }
   .sh-gross-innen:focus { outline: none; }
@@ -851,6 +857,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
 
   /* 8. Vollbild-Großanzeige: Bild & Text gemeinsam drehbar, Safe Areas geschützt */
+  html:has(dialog[open]) { overflow: hidden; }
   .sh-gross {
     width: 100%;
     max-width: 100%;
@@ -859,6 +866,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     margin: 0;
     padding: 0;
     border: none;
+    overscroll-behavior: contain;
     background: var(--sh-flaeche);
     color: var(--sh-tinte);
   }

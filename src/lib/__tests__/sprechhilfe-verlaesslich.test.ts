@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TONFEHLER_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { haltOffline, spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
-import { aktualisiereLaufzeit, entferne } from '../client/sprechhilfe-laden';
+import { aktualisiereLaufzeit, bereinigeWaisen, entferne } from '../client/sprechhilfe-laden';
 import { sperreNachOeffnen } from '../client/sprechhilfe-sperre';
 import { zeichenflaeche } from '../client/sprechhilfe-zeichnen';
 import { STORAGE_KEYS } from '../constants';
@@ -370,5 +370,21 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     await haltOffline('w');
     expect(calls).toBe(10);
     expect(maxAktiv).toBeLessThanOrEqual(4);
+  });
+
+  it('bereinigeWaisen löscht unvollständige Stimmen-Ordner ohne fertig-Marker', async () => {
+    const store = mockCaches({
+      'sh-stimmen-de': [
+        '/sprechhilfe-stimmen/de-w/index.json',
+        '/sprechhilfe-stimmen/de-w/teil-0.bin',
+        '/sprechhilfe-stimmen/de-m/index.json',
+        '/sprechhilfe-stimmen/de-m/fertig',
+      ],
+    });
+    await bereinigeWaisen('de');
+    const de = store.get('sh-stimmen-de')!;
+    expect(de.has('https://tapforwords.app/sprechhilfe-stimmen/de-w/index.json')).toBe(false);
+    expect(de.has('https://tapforwords.app/sprechhilfe-stimmen/de-w/teil-0.bin')).toBe(false);
+    expect(de.has('https://tapforwords.app/sprechhilfe-stimmen/de-m/fertig')).toBe(true);
   });
 });

@@ -532,7 +532,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
       expect(html, pfad).toContain(`<meta name="apple-mobile-web-app-title" content="${f.appKurzname}"`);
-      expect(html, pfad).toContain('<meta name="theme-color" content="#F4F5F7"');
+      expect(html, pfad).toContain('<meta name="theme-color" content="#f3f1ec"');
       // Kein Installationsangebot von Chrome beim ersten Aufruf (Marc, 05.12.2026): Abfangen vor dem ersten Modul.
       const kopf = html.slice(0, html.indexOf('</head>'));
       expect(kopf, pfad).toContain('beforeinstallprompt');

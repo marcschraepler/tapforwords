@@ -537,7 +537,7 @@ export const pl: SprechhilfeTexte = {
     hinweis: 'Wydrukuj tę stronę i połóż na oddziale, w gabinecie lub na spotkaniu grupy wsparcia. Kod QR otwiera pomoc od razu w telefonie.',
     frage: 'Trudności z mówieniem?',
     text: 'Pomoc w mówieniu wyświetla zdania dużymi literami na telefonie i czyta je na głos. Bezpłatnie, bez rejestracji.',
-    fuss: 'Inicjatywa Schlaganfall Navigator',
+    fuss: 'Tap for Words · Inicjatywa Schlaganfall Navigator',
     drucken: 'Drukuj plakat',
   },
   installieren: {
