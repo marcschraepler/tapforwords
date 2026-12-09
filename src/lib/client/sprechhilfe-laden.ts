@@ -123,7 +123,10 @@ export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist =
   const nr = ++nummer;
   const aktiv = arbeiter;
   return new Promise((fertig) => {
-    const wecker = setTimeout(() => fertig(null), frist);
+    const wecker = setTimeout(() => {
+      offen.delete(nr);
+      fertig(null);
+    }, frist);
     offen.set(nr, (ton, teilFehlt) => {
       clearTimeout(wecker);
       // Safari räumt Speicher von selbst: Fehlt ein Teil, gilt die Stimme wieder als nicht geladen.

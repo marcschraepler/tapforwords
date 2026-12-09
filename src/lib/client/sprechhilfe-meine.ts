@@ -1,4 +1,5 @@
 import { trackUmami } from '../umami-track';
+import { hatMitgelieferteStimme } from './sprechhilfe-audio';
 import { stimmeLaden } from './sprechhilfe-laden-bedienung';
 import { TEMPO_STANDARD, eigeneKennung, geschlecht, tempoName } from '../sprechhilfe-stimme';
 import { SPRECHEN_EREIGNIS, aktiveStimme, aktivesGeschlecht, probeMit, setzeGeschlecht, setzeStimme, sprich, sprichtGerade, stimmenStand, stoppe, verfuegbareStimmen } from './sprechhilfe-sprechen';
@@ -86,10 +87,19 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
   const gerade = block.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
   const liste = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
   const eigene = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
+  const eigeneGruppe = block.querySelector<HTMLElement>('[data-sh-eigene-gruppe]');
   const geraet = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
   const zeigeLaden = stimmeLaden(block, signal);
   const nurEine = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
   const regionen = new Intl.DisplayNames([seitenTexte().sprache], { type: 'region' });
+  const regionName = (code?: string): string => {
+    if (!code || !/^[A-Z]{2}$|^\d{3}$/.test(code)) return '';
+    try {
+      return regionen.of(code) ?? '';
+    } catch {
+      return '';
+    }
+  };
 
   const zeile = (uri: string, name: string, zusatz: string, anhoerenName: string): HTMLLIElement => {
     const li = document.createElement('li');
@@ -113,7 +123,7 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
   const geraeteZeile = (s: SpeechSynthesisVoice, mitRegion: boolean): HTMLLIElement => {
     const art = geschlecht(s);
     const region = s.lang.split(/[-_]/)[1]?.toUpperCase();
-    const zusatz = [art ? liste?.dataset[art] : '', mitRegion && region ? regionen.of(region) : ''].filter(Boolean).join(' · ');
+    const zusatz = [art ? liste?.dataset[art] : '', mitRegion ? regionName(region) : ''].filter(Boolean).join(' · ');
     return zeile(s.voiceURI, s.name, zusatz, s.name);
   };
 
@@ -129,7 +139,9 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
       gerade.textContent = name ? fuelle(gerade.dataset.vorlage ?? '', { name: name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '') }) : '';
     }
     zeigeLaden();
-    eigene?.replaceChildren(...(['w', 'm'] as const).map((a) => zeile(eigeneKennung(a), eigene.dataset[a] ?? '', '', eigene.dataset[a] ?? '')));
+    const mitgeliefert = (['w', 'm'] as const).filter((a) => hatMitgelieferteStimme(a));
+    eigene?.replaceChildren(...mitgeliefert.map((a) => zeile(eigeneKennung(a), eigene.dataset[a] ?? '', '', eigene.dataset[a] ?? '')));
+    if (eigeneGruppe) eigeneGruppe.hidden = mitgeliefert.length === 0;
     const mitRegion = new Set(stimmen.map((s) => s.lang)).size > 1;
     liste?.replaceChildren(...stimmen.map((s) => geraeteZeile(s, mitRegion)));
     if (geraet) geraet.hidden = stimmen.length === 0;

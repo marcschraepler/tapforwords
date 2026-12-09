@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SprechhilfeKopf from '../components/sprechhilfe/SprechhilfeKopf.astro';
+import SprechhilfeFuss from '../components/sprechhilfe/SprechhilfeFuss.astro';
+import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhilfe-basen';
+---
+
+<BaseLayout
+  vollbild
+  noindex
+  suche="keine"
+  title="Seite nicht gefunden (404)"
+  description="Die aufgerufene Seite wurde nicht gefunden."
+  sprache="de"
+  nurEigeneStatistik
+>
+  <div class="sh-welt-seite" data-sprechhilfe-welt>
+    <SprechhilfeKopf sprache="de" bereich="anwendung" />
+    <div class="sh-welt-main">
+      <article class="sh-404">
+        <p class="sh-404-code">404</p>
+        <h1>Seite nicht gefunden / Page not found</h1>
+        <p>
+          Diese Adresse gibt es leider nicht oder sie wurde verschoben. Wählen Sie Ihre Sprache, um zur Sprechhilfe zurückzukehren:
+        </p>
+        <ul class="sh-404-sprachen" role="list">
+          {SPRACHEN.map((s) => (
+            <li>
+              <a href={SPRECHHILFE_BASEN[s]} lang={s} hreflang={s}>{SPRECHHILFE_NAMEN[s]}</a>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+    <SprechhilfeFuss sprache="de" />
+  </div>
+</BaseLayout>
+
+<style>
+  .sh-welt-seite {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-surface-alt, #f7f6f3);
+    color: #0f1419;
+  }
+  .sh-welt-main {
+    flex: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    box-sizing: border-box;
+  }
+  .sh-404 { max-width: 38rem; }
+  .sh-404-code { margin: 0 0 0.25rem; font-size: 0.9375rem; font-weight: 700; color: #46536a; }
+  .sh-404 h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.2; }
+  .sh-404 p { margin: 0 0 1.5rem; font-size: 1.125rem; line-height: 1.6; color: #364152; }
+  .sh-404-sprachen {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.625rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sh-404-sprachen a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--color-brand-blue-dark, #004a94);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sh-404-sprachen a:hover { border-color: var(--color-brand-blue, #005eb8); background: #eef5fc; }
+  .sh-404-sprachen a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; }
+  @media (max-width: 48rem) {
+    .sh-welt-main { padding: 2rem 1rem 3rem; }
+  }
+</style>

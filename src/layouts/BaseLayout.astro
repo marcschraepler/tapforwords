@@ -65,8 +65,18 @@ const metaDescription = seoDescription(description);
 const mitNamen = `${title} – Tap for Words`;
 const seitentitel = !title.toLowerCase().includes('tap for words') && mitNamen.length <= 65 ? mitNamen : title;
 const htmlLang = sprache === 'de' ? 'de-DE' : sprache;
-const ogLocale =
-  sprache === 'fr' ? 'fr_FR' : sprache === 'it' ? 'it_IT' : sprache === 'en' ? 'en_GB' : sprache === 'sv' ? 'sv_SE' : 'de_DE';
+const OG_LOCALES: Record<Sprache, string> = {
+  de: 'de_DE',
+  en: 'en_GB',
+  fr: 'fr_FR',
+  it: 'it_IT',
+  sv: 'sv_SE',
+  es: 'es_ES',
+  pt: 'pt_PT',
+  nl: 'nl_NL',
+  pl: 'pl_PL',
+};
+const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
 ---
 
 <!doctype html>

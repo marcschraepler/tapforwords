@@ -29,6 +29,11 @@ export function audioAdresse(text: string, art: Geschlecht, sprache?: Sprache): 
   return adresse(v.sprache, art, v[art][text]);
 }
 
+export function hatMitgelieferteStimme(art: Geschlecht, sprache?: Sprache): boolean {
+  const v = verzeichnis();
+  return v !== null && (!sprache || sprache === v.sprache) && Object.keys(v[art]).length > 0;
+}
+
 let waechter: ReturnType<typeof setInterval> | undefined;
 let wiedergabe = 0;
 const WAECHTER_TAKT = 500;

@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from '../constants';
 import { TEMPO, eigeneKennung, entscheideStimme, geschlecht, lokaleStimmen, tempoName, waehleStimme, type Entscheidung, type Geschlecht } from '../sprechhilfe-stimme';
-import { audioAdresse, entsperreAudio, haltOffline, spieleAudio, stoppeAudio, verzeichnis } from './sprechhilfe-audio';
+import { audioAdresse, entsperreAudio, haltOffline, hatMitgelieferteStimme, spieleAudio, stoppeAudio, verzeichnis } from './sprechhilfe-audio';
 import { erzeuge, istGeladen } from './sprechhilfe-laden';
 import { seitenTexte } from './sprechhilfe-texte';
 import type { Sprache } from '../sprechhilfe-basen';
@@ -138,8 +138,8 @@ const ersatzStimme = (sprache: Sprache = seitenTexte().sprache): SpeechSynthesis
 
 function kannAusgeben(sprache?: Sprache): boolean {
   if (ersatzStimme(sprache)) return true;
-  const v = verzeichnis();
-  return v !== null && (sprache === undefined || sprache === v.sprache) && entscheidung(sprache)?.typ === 'sprechhilfe';
+  const e = entscheidung(sprache);
+  return e?.typ === 'sprechhilfe' && hatMitgelieferteStimme(e.art, sprache);
 }
 
 export const hatStimme = (sprache?: Sprache): boolean => kannAusgeben(sprache);

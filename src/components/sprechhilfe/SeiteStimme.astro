@@ -23,9 +23,11 @@ const t = f.hilfeseite;
 >
   <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
   <div data-sh-stimmen role="radiogroup" aria-label={t.stimmeLabel} hidden>
-    <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
-    <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.maennlich} data-w={t.weiblich} data-anhoeren={t.anhoeren} data-anhoeren-label={t.anhoerenLabel}></ul>
-    <StimmeLaden sprache={sprache} />
+    <div data-sh-eigene-gruppe>
+      <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
+      <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.maennlich} data-w={t.weiblich} data-anhoeren={t.anhoeren} data-anhoeren-label={t.anhoerenLabel}></ul>
+      <StimmeLaden sprache={sprache} />
+    </div>
     <div data-sh-geraet-gruppe hidden>
       <h2 class="sh-feldtitel">{t.gruppeGeraet}</h2>
       <ul class="sh-stimmen" role="list" data-sh-stimmen-liste data-m={t.artWort.m} data-w={t.artWort.w} data-anhoeren={t.anhoeren}></ul>

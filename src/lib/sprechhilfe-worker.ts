@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#F4F5F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v84' },
-  fr: { praefix: 'aide-communication-', version: 'v78' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v72' },
-  en: { praefix: 'communication-aid-', version: 'v71' },
-  sv: { praefix: 'samtalsstod-', version: 'v22' },
-  es: { praefix: 'ayuda-hablar-', version: 'v6' },
-  pt: { praefix: 'ajuda-falar-', version: 'v6' },
-  nl: { praefix: 'praathulp-', version: 'v6' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v6' },
+  de: { praefix: 'sprechhilfe-', version: 'v85' },
+  fr: { praefix: 'aide-communication-', version: 'v79' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v73' },
+  en: { praefix: 'communication-aid-', version: 'v72' },
+  sv: { praefix: 'samtalsstod-', version: 'v23' },
+  es: { praefix: 'ayuda-hablar-', version: 'v7' },
+  pt: { praefix: 'ajuda-falar-', version: 'v7' },
+  nl: { praefix: 'praathulp-', version: 'v7' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v7' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -147,9 +147,16 @@ self.addEventListener('fetch', (event) => {
         const daten = await treffer.arrayBuffer();
         const von = Number(bereich[1]);
         const bis = Math.min(bereich[2] ? Number(bereich[2]) : daten.byteLength - 1, daten.byteLength - 1);
+        if (von > bis || von >= daten.byteLength) {
+          return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + daten.byteLength } });
+        }
         return new Response(daten.slice(von, bis + 1), {
           status: 206,
-          headers: { 'Content-Type': 'audio/mp4', 'Content-Range': 'bytes ' + von + '-' + bis + '/' + daten.byteLength, 'Content-Length': String(bis - von + 1) },
+          headers: {
+            'Content-Type': treffer.headers.get('Content-Type') || 'audio/mp4',
+            'Content-Range': 'bytes ' + von + '-' + bis + '/' + daten.byteLength,
+            'Content-Length': String(bis - von + 1),
+          },
         });
       }),
     );
