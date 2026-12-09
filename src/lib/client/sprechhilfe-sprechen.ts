@@ -20,6 +20,9 @@ export type StimmenStand = 'laedt' | 'bereit' | 'keine';
 let stand: StimmenStand = 'laedt';
 let auftrag = 0;
 let gesprochen: string | null = null;
+let abgebrochenUm = 0;
+/** Gerätestimmen, die in dieser Sitzung ohne Ton abbrachen (z. B. in In-App-Browsern / WebViews). */
+const stummeStimmen = new Set<string>();
 
 /** Meldet Beginn und Ende einer Ansage, damit Knöpfe zwischen „Nochmal sagen“ und „Stopp“ wechseln können. */
 export const SPRECHEN_EREIGNIS = 'sprechhilfe-sprechen';
@@ -82,6 +85,8 @@ function bereiteVor(): void {
 
 /** Stimmen werden oft erst nach dem Laden gemeldet (`voiceschanged`). */
 export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenStand) => void): void {
+  stummeStimmen.clear();
+  abgebrochenUm = 0;
   const synth = kannSprechen() ? window.speechSynthesis : null;
   const gemeldet = () => (synth?.getVoices().length ?? 0) > 0;
   const pruefe = () => {
@@ -195,7 +200,11 @@ export function probeMit(voiceURI: string, text: string): boolean {
 export function sprich(text: string, sprache?: Sprache): boolean {
   const e = entscheidung(sprache);
   if (!e) return false;
-  if (e.typ === 'geraet') return ansage(text, e.stimme);
+  if (e.typ === 'geraet') {
+    const ersatzAudio = audioAdresse(text, gewuenschtesGeschlecht() ?? geschlecht(e.stimme) ?? 'w', sprache);
+    if (ersatzAudio && stummeStimmen.has(e.stimme.voiceURI)) return spiele(text, ersatzAudio, null);
+    return ansage(text, e.stimme, ersatzAudio);
+  }
   const quelle = audioAdresse(text, e.art, sprache);
   const ersatz = ersatzStimme(sprache);
   if (quelle) return spiele(text, quelle, ersatz);
@@ -262,7 +271,7 @@ function rechne(text: string, sprache: Sprache, art: Geschlecht, ersatz: SpeechS
   return true;
 }
 
-function ansage(text: string, wahl: SpeechSynthesisVoice): boolean {
+function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | null = null): boolean {
   stoppeAudio();
   const synth = window.speechSynthesis;
   const aeusserung = new SpeechSynthesisUtterance(text);
@@ -271,17 +280,52 @@ function ansage(text: string, wahl: SpeechSynthesisVoice): boolean {
   aeusserung.rate = tempo();
   // Chrome verwirft eine Äußerung, die im selben Moment wie cancel() gestartet wird, oder hängt in „pausiert“.
   const belegt = synth.speaking || synth.pending || synth.paused;
-  if (belegt) synth.cancel();
+  if (belegt) {
+    synth.cancel();
+    abgebrochenUm = Date.now();
+  }
   if (synth.paused) synth.resume();
   const { mein, beendet, gescheitert } = beginne(text);
-  aeusserung.onend = beendet;
-  aeusserung.onerror = (e) => (e?.error === 'interrupted' || e?.error === 'canceled' ? beendet() : gescheitert());
+  let begonnen = false;
+  let gestartetUm = 0;
+  const markiereBegonnen = () => {
+    begonnen = true;
+  };
+  const notweg = () => {
+    if (mein !== auftrag) return;
+    if (ersatzAudio) {
+      stummeStimmen.add(wahl.voiceURI);
+      spiele(text, ersatzAudio, null);
+    } else {
+      gescheitert();
+    }
+  };
+  aeusserung.onstart = markiereBegonnen;
+  aeusserung.onend = () => {
+    if (mein !== auftrag) return;
+    // In WebViews / In-App-Browsern endet speechSynthesis teils sofort ohne onstart und ohne Ton.
+    if (!begonnen && ersatzAudio && Date.now() - gestartetUm < 250) {
+      notweg();
+      return;
+    }
+    beendet();
+  };
+  aeusserung.onerror = (e) => {
+    if (mein !== auftrag) return;
+    if (e?.error === 'interrupted' || e?.error === 'canceled') {
+      if (!begonnen && ersatzAudio) notweg();
+      else beendet();
+      return;
+    }
+    notweg();
+  };
   const sprechen = () => {
     if (mein !== auftrag) return;
+    gestartetUm = Date.now();
     synth.speak(aeusserung);
-    bewache(synth, aeusserung, mein, beendet, gescheitert);
+    bewache(synth, aeusserung, mein, () => begonnen, markiereBegonnen, beendet, notweg);
   };
-  if (belegt) setTimeout(sprechen, 80);
+  if (belegt || Date.now() - abgebrochenUm < 80) setTimeout(sprechen, 80);
   else sprechen();
   return true;
 }
@@ -297,29 +341,40 @@ const GEDULD_VOR_BEGINN = 20;
  * Still zählt nur, was weder spricht noch in der Warteschlange steht: Eine Gerätestimme, die erst ihre
  * Daten lädt, meldet `pending`. Im Hintergrund hält das System die Ansage an; das zählt nicht.
  */
-function bewache(synth: SpeechSynthesis, aeusserung: SpeechSynthesisUtterance, mein: number, beendet: () => void, gescheitert: () => void): void {
-  let begonnen = false;
+function bewache(
+  synth: SpeechSynthesis,
+  aeusserung: SpeechSynthesisUtterance,
+  mein: number,
+  istBegonnen: () => boolean,
+  markiereBegonnen: () => void,
+  beendet: () => void,
+  gescheitert: () => void,
+): void {
   let still = 0;
-  aeusserung.onstart = () => (begonnen = true);
   const takt = setInterval(() => {
     if (mein !== auftrag || gesprochen === null) return clearInterval(takt);
     if (document.hidden) return;
-    if (synth.speaking) begonnen = true;
+    if (synth.speaking) markiereBegonnen();
     if (synth.speaking || synth.pending) {
       still = 0;
       return;
     }
-    if (++still < (begonnen ? GEDULD : GEDULD_VOR_BEGINN)) return;
+    if (++still < (istBegonnen() ? GEDULD : GEDULD_VOR_BEGINN)) return;
     clearInterval(takt);
-    if (begonnen) beendet();
+    if (istBegonnen()) beendet();
     else gescheitert();
   }, TAKT);
+  void aeusserung;
 }
 
 export function stoppe(): void {
   auftrag++;
   stoppeAudio();
-  if (kannSprechen()) window.speechSynthesis.cancel();
+  if (kannSprechen()) {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending || synth.paused) abgebrochenUm = Date.now();
+    synth.cancel();
+  }
   if (gesprochen !== null) {
     gesprochen = null;
     melde();

@@ -10,6 +10,29 @@ import { STORAGE_KEYS } from '../constants';
 
 type Aeusserung = { onend: () => void; onerror: (e?: { error: string }) => void; onstart?: () => void };
 
+// Das Audio-Modul hält ein einziges <audio> für alle Ansagen; deshalb dasselbe Objekt in allen Tests nutzen.
+const audio = {
+  src: '',
+  paused: true,
+  ended: false,
+  currentTime: 0,
+  play: vi.fn(() => Promise.resolve()),
+  pause: vi.fn(() => {
+    audio.paused = true;
+  }),
+  onended: null as unknown,
+  onerror: null as unknown,
+};
+
+function resetAudio() {
+  Object.assign(audio, { src: '', paused: true, ended: false, currentTime: 0, onended: null, onerror: null });
+  audio.play.mockClear();
+  audio.pause.mockClear();
+  vi.stubGlobal('Audio', function () {
+    return audio;
+  });
+}
+
 describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
   let gesprochen: Aeusserung[];
   let synth: { speaking: boolean; pending: boolean };
@@ -98,17 +121,41 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     gesprochen[1].onerror({ error: 'synthesis-failed' });
     expect(fehler).toHaveBeenCalledTimes(1);
   });
+
+  it('weicht auf die mitgelieferte Aufnahme aus, wenn die Gerätestimme stumm abbricht', () => {
+    resetAudio();
+    document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
+    sprich('Hilfe');
+    expect(gesprochen).toHaveLength(1);
+    gesprochen[0].onend();
+    expect(audio.src).toBe('/sprechhilfe-audio/de/w/hilfe123.m4a');
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(fehler).not.toHaveBeenCalled();
+    // Beim nächsten Satz derselben stummen Gerätestimme direkt über die Aufnahme sprechen.
+    stoppe();
+    sprich('Hilfe');
+    expect(gesprochen).toHaveLength(1);
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    document.body.innerHTML = '';
+  });
+
+  it('wartet nach stoppe() einer laufenden Ansage kurz, bevor die nächste startet', () => {
+    sprich('Hilfe');
+    expect(gesprochen).toHaveLength(1);
+    synth.speaking = true;
+    stoppe();
+    synth.speaking = false;
+    sprich('Danke');
+    expect(gesprochen).toHaveLength(1);
+    vi.advanceTimersByTime(80);
+    expect(gesprochen).toHaveLength(2);
+  });
 });
 
 describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
-  // Das Modul hält ein einziges <audio> für alle Ansagen; deshalb dasselbe Objekt je Test zurücksetzen.
-  const audio = { paused: true, ended: false, currentTime: 0, play: () => Promise.resolve(), pause: () => (audio.paused = true), onended: null as unknown, onerror: null as unknown };
   beforeEach(() => {
     vi.useFakeTimers();
-    Object.assign(audio, { paused: true, ended: false, currentTime: 0 });
-    vi.stubGlobal('Audio', function () {
-      return audio;
-    });
+    resetAudio();
   });
   afterEach(() => {
     stoppeAudio();
