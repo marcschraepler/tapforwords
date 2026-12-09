@@ -57,7 +57,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const grossText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
   const grossBild = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
   const grossKarte = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
-  const punkt = root.querySelector<HTMLElement>('[data-sh-punkt]');
   const stimmeStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
   const zeigenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
   const zeigenText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
@@ -98,10 +97,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     const stand = stimmenStand();
     const bereit = stand === 'bereit';
     const keine = stand === 'keine';
-    // Punkt am Zahnrad: noch nie in den Einstellungen (dort liegt der Weg zum Startbildschirm) oder keine Stimme.
-    // Am Rechner wird nichts installiert; dort lenkte der Punkt nur von Tafel und Begleitspalte ab.
-    const neu = !alsApp() && window.matchMedia?.(DESKTOP).matches !== true && lies(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN) !== 'gesehen';
-    if (punkt) punkt.hidden = !(keine || neu);
     if (stimmeStatus) {
       stimmeStatus.dataset.stand = bereit ? 'bereit' : keine ? 'keine' : 'prueft';
       stimmeStatus.textContent = bereit ? '' : keine ? t.stimmeKeine : t.stimmePrueft;
@@ -283,15 +278,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     { signal },
   );
 
-  const sprachwahl = root.querySelector<HTMLElement>('[data-sh-sprachwahl]');
-  sprachwahl?.addEventListener(
-    'toggle',
-    () => {
-      const hinweis = sprachwahl.querySelector<HTMLElement>('[data-sh-sprache-offline]');
-      if (hinweis) hinweis.hidden = navigator.onLine;
-    },
-    { signal },
-  );
   const buehne = root.closest<HTMLElement>('.sh-buehne') ?? root;
   root.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
     a.addEventListener(

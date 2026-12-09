@@ -1,0 +1,103 @@
+---
+/**
+ * Sprachwahl unter Einstellungen → Sprache:
+ * alle verfügbaren Sprachen mit Eigennamen, aktuelle Sprache markiert, direkter Wechsel mit einem Tipp.
+ */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
+import { WELT_SPRACHEN_SORTIERT } from '../../lib/sprechhilfe-welt';
+import { seitenPfad, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+
+interface Props {
+  sprache: Sprache;
+}
+
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite.bereiche.sprache;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="sprache"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.titel}
+  zurueckHref={f.pfade.hilfe}
+  dock={false}
+  jaNein={false}
+>
+  <ul class="sh-sprachen-liste" role="list" aria-label={t.titel}>
+    {WELT_SPRACHEN_SORTIERT.map((s) => (
+      <li>
+        <a
+          href={seitenPfad(s, 'hilfe')}
+          class="sh-sprache-zeile"
+          lang={s}
+          hreflang={s}
+          aria-current={s === sprache ? 'page' : undefined}
+          data-sh-sprache={s}
+        >
+          <span>{SPRECHHILFE_NAMEN[s]}</span>
+          {s === sprache && <Icon name="ph:check-bold" class="sh-sprache-haken" aria-hidden="true" />}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="sh-hinweis" data-sh-sprache-offline hidden>{f.rahmen.spracheOffline}</p>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-sprachen-liste {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 1.5px solid var(--sh-linie);
+    border-radius: var(--sh-radius);
+    background: var(--sh-flaeche);
+    overflow: hidden;
+  }
+  .sh-sprachen-liste li + li {
+    border-top: 1px solid var(--sh-trenner);
+  }
+  .sh-sprache-zeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 1rem;
+    color: var(--sh-tinte);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sh-sprache-zeile[aria-current='page'] {
+    background: var(--sh-blau-hell);
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: -2px;
+    font-weight: 700;
+    color: var(--color-brand-blue-dark);
+  }
+  .sh-sprache-zeile:focus-visible {
+    outline: 3px solid var(--color-brand-blue-dark);
+    outline-offset: -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sh-sprache-zeile:not([aria-current='page']):hover {
+      background: #eef5fc;
+    }
+  }
+  .sh-sprache-haken {
+    width: 1.375rem;
+    height: 1.375rem;
+    color: var(--color-brand-blue-dark);
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  const hinweis = document.querySelector<HTMLElement>('[data-sh-sprache-offline]');
+  if (hinweis) hinweis.hidden = navigator.onLine;
+</script>

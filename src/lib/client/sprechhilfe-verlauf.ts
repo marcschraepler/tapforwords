@@ -19,15 +19,22 @@ export function verlaufAnzeige(root: HTMLElement, signal: AbortSignal): () => vo
   const meldung = bereich?.querySelector<HTMLElement>('[data-sh-verlauf-meldung]');
   const leer = bereich?.querySelector<HTMLElement>('[data-sh-verlauf-leer]');
   const inhalt = bereich?.querySelector<HTMLElement>('[data-sh-verlauf-inhalt]');
+  const rueck = bereich?.querySelector<HTMLElement>('[data-sh-verlauf-rueck]');
   if (!bereich || !liste || !meldung || !leer || !inhalt) return () => undefined;
 
   const { t } = seitenTexte();
   const aktuell = () => ladeVerlauf(lies(STORAGE_KEYS.SPRECHHILFE_VERLAUF));
+  let geloescht: ReturnType<typeof aktuell> | null = null;
 
   const zeichne = () => {
     const eintraege = aktuell();
-    leer.hidden = eintraege.length > 0;
-    inhalt.hidden = eintraege.length === 0;
+    const aufStart = new Set(ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)));
+    const hatRueck = Boolean(geloescht?.length && eintraege.length === 0);
+    leer.hidden = eintraege.length > 0 || hatRueck;
+    inhalt.hidden = eintraege.length === 0 && !hatRueck;
+    if (rueck) rueck.hidden = !hatRueck;
+    const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-verlauf-leeren]');
+    if (leerenKnopf) leerenKnopf.hidden = eintraege.length === 0;
     liste.replaceChildren(
       ...eintraege.map(({ satz, sprache }, i) => {
         const li = document.createElement('li');
@@ -45,8 +52,14 @@ export function verlaufAnzeige(root: HTMLElement, signal: AbortSignal): () => vo
         merken.type = 'button';
         merken.className = 'sh-merken';
         merken.dataset.shMerken = String(i);
-        merken.setAttribute('aria-label', fuelle(t.merkenLabel, { satz }));
-        merken.textContent = t.merken;
+        if (aufStart.has(satz)) {
+          merken.classList.add('sh-merken-da');
+          merken.disabled = true;
+          merken.textContent = `✓ ${t.gemerkt}`;
+        } else {
+          merken.setAttribute('aria-label', fuelle(t.merkenLabel, { satz }));
+          merken.textContent = t.merken;
+        }
         li.append(knopf, merken);
         return li;
       }),
@@ -63,8 +76,15 @@ export function verlaufAnzeige(root: HTMLElement, signal: AbortSignal): () => vo
     (e) => {
       const ziel = e.target as HTMLElement;
       if (ziel.closest('[data-sh-verlauf-leeren]')) {
+        geloescht = aktuell();
         schreibe(STORAGE_KEYS.SPRECHHILFE_VERLAUF, '[]');
         sage('');
+        zeichne();
+        return;
+      }
+      if (ziel.closest('[data-sh-verlauf-rueck-knopf]') && geloescht) {
+        schreibe(STORAGE_KEYS.SPRECHHILFE_VERLAUF, JSON.stringify(geloescht));
+        geloescht = null;
         zeichne();
         return;
       }
@@ -80,7 +100,10 @@ export function verlaufAnzeige(root: HTMLElement, signal: AbortSignal): () => vo
       }
       const ok = schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(b.liste));
       sage(ok ? t.gemerkt : t.speichernGesperrt);
-      if (ok) trackUmami('sprechhilfe-merken');
+      if (ok) {
+        trackUmami('sprechhilfe-merken');
+        zeichne();
+      }
     },
     { signal },
   );

@@ -436,7 +436,7 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
 
   it.each(SPRACHEN)('bietet im Manifest Schnellzugriffe innerhalb des eigenen Bereichs, mit Symbol (%s)', (sprache) => {
     const m = manifest(sprache);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.kurz, ...sprechhilfe(sprache).reiter.slice(1).map((r) => r.label)]);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.kurz, sprechhilfe(sprache).reiter[1].label]);
     for (const k of m.shortcuts) {
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
       for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
@@ -507,10 +507,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(sprechhilfe(sprache).pfade.info)).not.toContain('sh-info-tab');
   });
 
-  // Marc, 08.12.2026: Ja, Nein und Weiß nicht nur auf Start; unten zwei Reiter, „Meine“ gehört zu Start.
-  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und überall zwei Reiter (%s)', (sprache) => {
+  // Marc, 09.12.2026: Ja, Nein und Weiß nicht nur auf Start; unten drei Reiter (Start, Schreiben, Einstellungen).
+  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und drei Reiter (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben]);
+    expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);
     for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(pfad === f.pfade.tafel);
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });
@@ -551,11 +551,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   it.each(SPRACHEN)('führt aus der Leiste nicht aus dem Werkzeug hinaus (Marc, 02.12.2026) (%s)', (sprache) => {
-    const { basis } = sprechhilfe(sprache);
+    const { basis, pfade } = sprechhilfe(sprache);
     for (const pfad of pfadeVon(sprache)) {
       const leiste = seite(pfad).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
       const ziele = [...leiste.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      expect(ziele.length, pfad).toBeGreaterThan(0);
+      if (pfad !== pfade.tafel && pfad !== pfade.schreiben) expect(ziele.length, pfad).toBeGreaterThan(0);
       for (const ziel of ziele) expect(ziel.startsWith(basis), `${pfad} ${ziel}`).toBe(true);
     }
   });
@@ -612,15 +612,18 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
     // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
-    expect(wege).toEqual([`${f.pfade.tafel}#bearbeiten`, f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.hilfeInfo]);
-    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.hilfeInfo];
+    expect(wege).toEqual([`${f.pfade.tafel}#bearbeiten`, f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.sprache, f.pfade.hilfeInfo]);
+    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.sprache, f.pfade.hilfeInfo];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const hilfeInfoHtml = seite(f.pfade.hilfeInfo);
     const hilfeInfoWege = [...hilfeInfoHtml.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(hilfeInfoWege).toEqual([f.pfade.anleitung, f.pfade.install, f.pfade.tonhilfe, f.pfade.sicherung, f.pfade.rueckmeldung, f.pfade.info]);
     const hilfeUnter = [f.pfade.anleitung, f.pfade.install, f.pfade.tonhilfe, f.pfade.sicherung, f.pfade.rueckmeldung, f.pfade.info];
     for (const pfad of hilfeUnter) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfeInfo}" class="sh-zurueck"`);
-    for (const pfad of [f.pfade.hilfe, ...direkt, ...hilfeUnter]) {
+    expect(uebersicht).toContain('class="sh-reiter"');
+    expect(uebersicht).not.toContain('class="sh-zurueck"');
+    expect(uebersicht).not.toContain('class="sh-zahnrad"');
+    for (const pfad of [...direkt, ...hilfeUnter]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }
@@ -692,10 +695,10 @@ describe('Sprechhilfe: Kachelbilder', () => {
 });
 
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: Direktstart ohne blockierendes Erstinfo-Popup', () => {
-  it.each(SPRACHEN)('%s: Startseite zeigt die Unterzeile, aber kein blockierendes Erstinfo-Modal', (sprache) => {
+  it.each(SPRACHEN)('%s: Startseite verzichtet auf den Claim im Header und auf ein Erstinfo-Modal', (sprache) => {
     const f = sprechhilfe(sprache);
     const html = readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8');
-    expect(html).toContain(f.erstinfo.unterzeile);
+    expect(html).not.toContain(f.erstinfo.unterzeile);
     expect(html).not.toContain('data-sh-erstinfo');
   });
 });

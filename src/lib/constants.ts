@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   SPRECHHILFE_ENTWURF: 'navigator-sprechhilfe-entwurf',
   SPRECHHILFE_ANSICHT: 'navigator-sprechhilfe-ansicht',
   SPRECHHILFE_ORDNUNG: 'navigator-sprechhilfe-ordnung',
+  SPRECHHILFE_KACHELN: 'navigator-sprechhilfe-kacheln',
   SPRECHHILFE_RUECKKEHR: 'navigator-sprechhilfe-rueckkehr',
   SPRECHHILFE_ZEICHNUNG: 'navigator-sprechhilfe-zeichnung',
   SPRECHHILFE_NEUER_SATZ: 'navigator-sprechhilfe-neuer-satz',

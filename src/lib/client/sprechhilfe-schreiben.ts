@@ -17,8 +17,9 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
   const tafeln = [...root.querySelectorAll<HTMLElement>('[data-sh-tafel]')];
   const wahl = bereich.querySelector<HTMLElement>('[data-sh-wahl]');
   const pult = feld.closest<HTMLElement>('.sh-nachricht-pult');
-  const zeile = bereich.querySelector<HTMLElement>('[data-sh-bereichszeile]');
-  const zeilenName = zeile?.querySelector<HTMLElement>('[data-sh-bereichsname]');
+  const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
+  const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
+  const hauptTitel = titel?.textContent?.trim() ?? '';
   let offen = '';
   let geleert: string | null = null;
 
@@ -30,9 +31,21 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
     if (rueck) rueck.hidden = !sichtbar;
   };
 
+  const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
+  const loeschenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeichen-zurueck]');
+  const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
+  const aktualisiereLeer = () => {
+    const leerText = feld.value.trim().length === 0;
+    const keinZeichen = feld.value.length === 0;
+    zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
+    loeschenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
+    leerenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
+  };
+
   const aufStart = aufStartLegen(bereich, feld, signal);
   const ladeEntwurf = () => {
     feld.value = holeEntwurf() ?? feld.value;
+    aktualisiereLeer();
     aufStart();
   };
   ladeEntwurf();
@@ -58,10 +71,14 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
     }
     if (wahl) wahl.hidden = name !== '';
     if (pult) pult.hidden = name === 'verlauf';
+    bereich.dataset.modus = name;
     const tafel = tafeln.find((t) => t.dataset.shTafel === name);
-    if (zeile) zeile.hidden = name === '';
-    if (zeilenName) {
-      zeilenName.textContent = (anfang ? anfang.querySelector('[data-sh-anfang-auf]')?.textContent?.trim() : tafel?.getAttribute('aria-label')) ?? '';
+    if (zurueck) zurueck.hidden = name === '';
+    if (titel) {
+      const unterTitel = (anfang ? anfang.querySelector('[data-sh-anfang-auf]')?.textContent?.trim() : tafel?.getAttribute('aria-label')) ?? '';
+      const neuerTitel = name ? unterTitel : hauptTitel;
+      titel.textContent = neuerTitel;
+      titel.classList.toggle('sh-titel-lang', name !== '' && neuerTitel.length > 10);
     }
     window.scrollTo?.(0, 0);
     const verlassen = vorher.startsWith('satzanfang-') && stand === 'satzanfang' ? anfaenge[Number(vorher.split('-')[1]) - 1] : undefined;
@@ -84,6 +101,8 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
       if (leer) leer.hidden = true;
       geleert = null;
       zeigeRueck(false);
+      aktualisiereLeer();
+      merkeEntwurf(feld.value);
     },
     { signal },
   );
@@ -118,6 +137,8 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         geleert = null;
         zeigeRueck(false);
         feld.value = anhaengen(feld.value, taste.dataset.shTaste ?? '');
+        aktualisiereLeer();
+        merkeEntwurf(feld.value);
         ansEnde();
         return;
       }
@@ -126,6 +147,8 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         geleert = null;
         zeigeRueck(false);
         feld.value = loescheLetztes(feld.value);
+        aktualisiereLeer();
+        merkeEntwurf(feld.value);
         return;
       }
       if (ziel.closest('[data-sh-leeren]')) {
@@ -135,11 +158,15 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
           zeigeRueck(true);
         }
         feld.value = '';
+        aktualisiereLeer();
+        merkeEntwurf('');
         feld.focus();
         return;
       }
       if (ziel.closest('[data-sh-schreib-rueck-knopf]') && geleert !== null) {
         feld.value = geleert;
+        aktualisiereLeer();
+        merkeEntwurf(feld.value);
         geleert = null;
         zeigeRueck(false);
         feld.focus();

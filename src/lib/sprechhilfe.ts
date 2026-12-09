@@ -63,7 +63,7 @@ const ORTE: Record<SituationText['art'], { symbol: string; felder?: string[]; sa
 export type Satzanfang = SprechhilfeTexte['satzanfaenge'][number];
 export const satzVon = (a: Satzanfang, ergaenzung: string) => `${a.anfang} ${ergaenzung}${a.ende}`;
 
-export const SEITEN_SCHLUESSEL = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige', 'aufsteller', 'ausweis', 'karte'] as const;
+export const SEITEN_SCHLUESSEL = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'hilfeInfo', 'sprache', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige', 'aufsteller', 'ausweis', 'karte'] as const;
 export type SeitenSchluessel = (typeof SEITEN_SCHLUESSEL)[number];
 
 /** Seiten hinter der Kachel „Gespräch“. */
@@ -81,7 +81,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     staerke: `${basis}${slugs.staerke}/`,
     schreiben: `${basis}${slugs.schreiben}/`,
     hilfe: `${basis}${slugs.hilfe}/`,
-    ...(Object.fromEntries((['hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'hilfeInfo' | 'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'lizenzen' | 'rueckmeldung' | 'anzeige', string>),
+    ...(Object.fromEntries((['hilfeInfo', 'sprache', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'hilfeInfo' | 'sprache' | 'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'lizenzen' | 'rueckmeldung' | 'anzeige', string>),
     aufsteller: `${basis}${slugs.aufsteller}/`,
     ausweis: `${basis}${slugs.ausweis}/`,
     karte: `${basis}${slugs.karte}/`,
@@ -101,10 +101,11 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     };
   });
 
-  /** Reiter am unteren Rand, auf jeder Seite des Werkzeugs gleich. */
-  const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; auch?: string[] }[] = [
+  /** Reiter am unteren Rand, auf jeder Hauptseite des Werkzeugs gleich. */
+  const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'hilfe'; auch?: string[] }[] = [
     { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
     { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:pencil-simple-line-bold', symbolAktiv: 'ph:pencil-simple-line-fill' },
+    { href: pfade.hilfe, label: t.reiter.hilfe, symbol: 'ph:gear-six-bold', symbolAktiv: 'ph:gear-six-fill', art: 'hilfe', auch: [pfade.hilfeInfo, pfade.sprache, pfade.ton, pfade.anzeige, pfade.stimme, pfade.tonhilfe, pfade.install, pfade.vorlagen, pfade.sicherung, pfade.anleitung, pfade.info, pfade.lizenzen, pfade.rueckmeldung, pfade.karte, pfade.ausweis, pfade.aufsteller] },
   ];
 
   return {

@@ -6,8 +6,8 @@ interface Props {
   label: string;
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
-  /** Aktueller Wert rechts in der Zeile; der Browser füllt ihn aus dem Speicher. */
-  wert?: { art: 'ansicht'; werte: Record<string, string> };
+  /** Aktueller Wert rechts in der Zeile; bei „ansicht“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
+  wert?: { art: 'ansicht'; werte: Record<string, string> } | { art: 'fest'; text: string };
   hreflang?: string;
   target?: string;
   rel?: string;
@@ -21,7 +21,11 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, ...date
     {symbol && <Icon name={symbol} aria-hidden="true" />}
     <span>{label}</span>
   </span>
-  {wert && <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>}
+  {wert && (
+    wert.art === 'fest'
+      ? <span class="sh-weg-wert">{wert.text}</span>
+      : <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>
+  )}
   <Icon name="ph:arrow-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
 </a>
 
@@ -30,7 +34,7 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, ...date
   .sh-weg-wert { margin-left: auto; color: var(--sh-leise); font-size: 1rem; font-weight: 500; text-align: right; }
   .sh-weg-haupt { min-height: 5rem; }
   .sh-weg-neben { min-height: 3.5rem; }
-  .sh-weg-neben :global(.sh-einstieg-innen svg) { background: transparent; }
+  .sh-weg-neben :global(.sh-einstieg-innen svg) { width: 1.5rem; height: 1.5rem; padding: 0; background: transparent; color: var(--color-brand-blue); }
   .sh-weg-zeile { min-height: 3.25rem; }
   @media (max-height: 700px) {
     .sh-weg-zeile { min-height: 2.75rem; margin-top: 0; }

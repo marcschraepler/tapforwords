@@ -17,6 +17,7 @@ import SeiteRueckmeldung from '../components/sprechhilfe/SeiteRueckmeldung.astro
 import SeiteInfo from '../components/sprechhilfe/SeiteInfo.astro';
 import SeiteHilfe from '../components/sprechhilfe/SeiteHilfe.astro';
 import SeiteHilfeInfo from '../components/sprechhilfe/SeiteHilfeInfo.astro';
+import SeiteSprache from '../components/sprechhilfe/SeiteSprache.astro';
 import SeiteLizenzen from '../components/sprechhilfe/SeiteLizenzen.astro';
 import SeiteSchreiben from '../components/sprechhilfe/SeiteSchreiben.astro';
 import SeiteSituation from '../components/sprechhilfe/SeiteSituation.astro';
@@ -29,6 +30,7 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   schreiben: SeiteSchreiben,
   hilfe: SeiteHilfe,
   hilfeInfo: SeiteHilfeInfo,
+  sprache: SeiteSprache,
   ton: SeiteTon,
   anzeige: SeiteAnzeige,
   stimme: SeiteStimme,
