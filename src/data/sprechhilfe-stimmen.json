@@ -18,7 +18,7 @@
       "engine": "piper",
       "modell": "sv/sv_SE/alma/medium/sv_SE-alma-medium",
       "basis": "NST Swedish TTS Dataset",
-      "ladbar": true,
+      "ladbar": false,
       "groesseMb": 63,
       "datensatz": {
         "name": "Alma, NST Swedish TTS Dataset",
@@ -34,7 +34,7 @@
       "engine": "piper",
       "modell": "sv/sv_SE/nst/medium/sv_SE-nst-medium",
       "basis": "from scratch",
-      "ladbar": true,
+      "ladbar": false,
       "groesseMb": 63,
       "datensatz": {
         "name": "NST Swedish (KBLab)",
