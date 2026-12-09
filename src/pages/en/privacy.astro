@@ -1,0 +1,99 @@
+---
+import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
+import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
+import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="en"
+  title="Privacy policy"
+  description="Privacy policy for Tap for Words: local browser storage, offline use, and privacy-friendly web analytics."
+  ueberschrift="Privacy policy"
+  einleitung="Information on how personal data is processed when using Tap for Words (pursuant to Art. 13 GDPR)."
+  sprachPfade={DATENSCHUTZ_SPRACHPFADE}
+  alternates={DATENSCHUTZ_HREFLANG}
+>
+  <p>
+    <em>This English translation is provided for convenience. The <a href="/datenschutz/" hreflang="de">German version</a> is legally binding.</em>
+  </p>
+
+  <section aria-labelledby="ds-en-summary">
+    <h2 id="ds-en-summary">At a glance</h2>
+    <ul>
+      <li>Your custom phrases, photos, aphasia card, and settings stay exclusively local in the browser on your device.</li>
+      <li>No user accounts are created and no advertising or tracking cookies are set.</li>
+      <li>Speech output runs directly on your device; after the initial load, the app also works offline.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="ds-en-controller">
+    <h2 id="ds-en-controller">1. Data controller</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_LAND.en}
+    </address>
+    <p>
+      Email: <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-en-hosting">
+    <h2 id="ds-en-hosting">2. Website hosting and server logs</h2>
+    <p>
+      When you access this web app, technically necessary connection data (such as IP address, date and time of access, requested URL, and browser information) are processed to deliver the pages and ensure security and stability.
+    </p>
+    <p>
+      The legal basis is Art. 6(1)(f) GDPR (legitimate interest in providing a secure and reliable application). All fonts and icons are served directly from this server; no external font services are loaded.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-en-local">
+    <h2 id="ds-en-local">3. Local browser storage and offline use</h2>
+    <p>
+      All content you create or customise in Tap for Words — custom phrases, added photos, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers.
+    </p>
+    <p>
+      <strong>Note for iOS/Safari:</strong> Browsers may automatically delete local website data after seven days without use unless the app has been added to your home screen. You can back up and restore your data locally in the app settings.
+    </p>
+    <p>
+      <strong>Shared links:</strong> When you share selected phrases via a link, they are encoded in the URL fragment after <code>#</code>. For technical reasons, this part of the URL is not sent to the server. Photos are never shared via links.
+    </p>
+    <p>
+      Because this local storage is strictly necessary for the functionality explicitly requested by you, no consent is required (§ 165(3) Austrian TKG 2021 / § 25(2) no. 2 German TDDDG).
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-en-analytics">
+    <h2 id="ds-en-analytics">4. Privacy-friendly usage analytics (Umami)</h2>
+    <p>
+      To improve the application, we use the privacy-friendly analytics tool Umami (hosted at <code>stats.msvg.eu</code>). Umami uses <strong>no cookies</strong>, does not create personal user profiles, and does not track you across other websites.
+    </p>
+    <p>
+      Before transmission, the URL fragment (<code>#...</code>) is automatically stripped so shared phrases are never transmitted. Only general, aggregated usage data (such as visited sections, selected language, and device type) is recorded. The legal basis is Art. 6(1)(f) GDPR.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-en-contact">
+    <h2 id="ds-en-contact">5. Contact and feedback form</h2>
+    <p>
+      When you contact us via the <a href="/en/help/feedback/">feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions.
+    </p>
+    <p>
+      The legal basis is Art. 6(1)(b) GDPR or Art. 6(1)(f) GDPR. Your data is deleted once your inquiry has been resolved and no statutory retention periods apply.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-en-rights">
+    <h2 id="ds-en-rights">6. Your rights</h2>
+    <p>
+      Under the GDPR, you have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and objection (Art. 21 GDPR).
+    </p>
+    <p>
+      You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). You can delete locally stored app data yourself at any time in the app settings or through your browser settings.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Last updated: December 2026</p>
+</RechtlichesRahmen>

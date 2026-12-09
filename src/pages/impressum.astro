@@ -1,0 +1,49 @@
+---
+import RechtlichesRahmen from '../components/sprechhilfe/RechtlichesRahmen.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../lib/rechtliches';
+import { IMPRESSUM_HREFLANG } from '../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="de"
+  title="Impressum"
+  description="Impressum und rechtliche Pflichtangaben für die Sprechhilfe-App Tap for Words."
+  ueberschrift="Impressum"
+  einleitung="Angaben gemäß § 5 ECG / § 5 DDG."
+  sprachPfade={IMPRESSUM_SPRACHPFADE}
+  alternates={IMPRESSUM_HREFLANG}
+>
+  <section aria-labelledby="imp-anbieter">
+    <h2 id="imp-anbieter">Verantwortlicher Anbieter</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_ANBIETER.land}
+    </address>
+  </section>
+
+  <section aria-labelledby="imp-kontakt">
+    <h2 id="imp-kontakt">Kontakt</h2>
+    <p>
+      E-Mail: <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
+    </p>
+    <p>
+      Alternativ können Sie das <a href="/rueckmeldung/">Rückmeldeformular in der Anwendung</a> oder die <a href="/sprechhilfe-kontakt/">Kontaktseite</a> nutzen.
+    </p>
+  </section>
+
+  <section aria-labelledby="imp-inhalt">
+    <h2 id="imp-inhalt">Verantwortlich für den Inhalt</h2>
+    <p>{RECHTLICHES_ANBIETER.name} (Anschrift wie oben)</p>
+  </section>
+
+  <section aria-labelledby="imp-hinweis">
+    <h2 id="imp-hinweis">Hinweis zur Anwendung</h2>
+    <p>
+      Tap for Words ist eine kostenlose Kommunikationshilfe für den Alltag. Die Anwendung bietet keine medizinische Beratung, Diagnose oder Therapie und ersetzt keine ärztliche oder logopädische Behandlung.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Stand: Dezember 2026</p>
+</RechtlichesRahmen>

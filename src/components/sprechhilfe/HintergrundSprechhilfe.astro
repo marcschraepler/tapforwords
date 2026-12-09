@@ -10,6 +10,7 @@ import SprechhilfeFuss from './SprechhilfeFuss.astro';
 import { sprechhilfe } from '../../lib/sprechhilfe';
 import { ueberTexte, type UeberSprache } from '../../lib/sprechhilfe-ueber';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { RECHTLICHES_ANBIETER, rechtlichePfade } from '../../lib/rechtliches';
 
 interface Props { sprache: UeberSprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
@@ -17,6 +18,7 @@ const f = sprechhilfe(sprache);
 const t = ueberTexte(sprache);
 const h = t.hintergrund;
 const w = weltTexte(sprache);
+const recht = rechtlichePfade(sprache);
 const fremd = sprache !== 'de';
 ---
 
@@ -86,7 +88,7 @@ const fremd = sprache !== 'de';
             <section id="uh-daten" aria-labelledby="uh-daten-h">
               <h2 id="uh-daten-h">{h.datenschutzTitel}</h2>
               <ul class="uh-punkte">{h.datenschutz.map((d) => <li>{d}</li>)}</ul>
-              <p><a href="https://schlaganfall-navigator.de/datenschutz/" target="_blank" rel="noopener">{h.datenschutzLink}</a></p>
+              <p><a href={recht.datenschutz} hreflang={recht.fremd}>{h.datenschutzLink}</a></p>
             </section>
 
             <section id="uh-mitwirkung" aria-labelledby="uh-mitwirkung-h">
@@ -94,7 +96,7 @@ const fremd = sprache !== 'de';
               <p>{h.mitwirkungText}</p>
               <h3 class="uh-unter">{h.forschungsfragenTitel}</h3>
               <ul class="uh-punkte">{h.forschungsfragen.map((q) => <li>{q}</li>)}</ul>
-              <p>{h.mitwirkungHinweis} <a href="mailto:kontakt@schlaganfall-navigator.de">kontakt@schlaganfall-navigator.de</a></p>
+              <p>{h.mitwirkungHinweis} <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a></p>
               <p class="uh-wege" data-pagefind-ignore>
                 <a href={w.pfade.kontakt}>{h.kontaktLink} &rarr;</a>
               </p>

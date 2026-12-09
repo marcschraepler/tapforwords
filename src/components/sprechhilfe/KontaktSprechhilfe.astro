@@ -7,6 +7,7 @@ import SprechhilfeKopf from './SprechhilfeKopf.astro';
 import SprechhilfeFuss from './SprechhilfeFuss.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
 
 interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
@@ -33,7 +34,7 @@ const k = w.kontaktseite;
         <h1 class="sh-kontakt-h1">{k.ueberschrift}</h1>
         <p class="sh-kontakt-lede">{k.einleitung}</p>
         <p class="sh-kontakt-mail">
-          <a href="mailto:kontakt@schlaganfall-navigator.de">kontakt@schlaganfall-navigator.de</a>
+          <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
         </p>
 
         <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">

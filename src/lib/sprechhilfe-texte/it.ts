@@ -406,7 +406,7 @@ export const it: SprechhilfeTexte = {
       zurSprechhilfe: 'Aprire l’aiuto',
       fehlerServer: 'Non ha funzionato. Riprovi più tardi.',
     },
-    links: { impressum: 'Note legali (in tedesco)', datenschutz: 'Privacy (in tedesco)', kontakt: 'Contatto (in tedesco)' },
+    links: { impressum: 'Note legali (in inglese)', datenschutz: 'Privacy (in inglese)', kontakt: 'Contatto' },
     stimmeLabel: 'Voce',
     maennlich: 'Maschile',
     weiblich: 'Femminile',

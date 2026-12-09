@@ -433,7 +433,7 @@ export const fr: SprechhilfeTexte = {
       zurSprechhilfe: 'Ouvrir l’aide',
       fehlerServer: 'Cela n’a pas fonctionné. Réessayez plus tard.',
     },
-    links: { impressum: 'Mentions légales (en allemand)', datenschutz: 'Protection des données (en allemand)', kontakt: 'Contact (en allemand)' },
+    links: { impressum: 'Mentions légales (en anglais)', datenschutz: 'Protection des données (en anglais)', kontakt: 'Contact' },
     stimmeLabel: 'Voix',
     maennlich: 'Masculine',
     weiblich: 'Féminine',

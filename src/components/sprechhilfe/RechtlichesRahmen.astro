@@ -1,0 +1,108 @@
+---
+/**
+ * Gemeinsamer Rahmen für die rechtlichen Seiten (Impressum, Datenschutz)
+ * innerhalb der eigenständigen Sprechhilfe-Produktwelt.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SprechhilfeKopf from './SprechhilfeKopf.astro';
+import SprechhilfeFuss from './SprechhilfeFuss.astro';
+import type { Sprache } from '../../lib/sprechhilfe-basen';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
+
+interface Props {
+  sprache: 'de' | 'en';
+  title: string;
+  description: string;
+  ueberschrift: string;
+  einleitung: string;
+  sprachPfade: Partial<Record<Sprache, string>>;
+  alternates: { hreflang: string; href: string }[];
+}
+
+const { sprache, title, description, ueberschrift, einleitung, sprachPfade, alternates } = Astro.props;
+const w = weltTexte(sprache);
+---
+
+<BaseLayout
+  vollbild
+  suche="keine"
+  title={title}
+  description={description}
+  sprache={sprache}
+  hreflangAlternates={alternates}
+  pagefindIgnore={sprache !== 'de'}
+  nurEigeneStatistik
+>
+  <div class="sh-welt-seite" data-sprechhilfe-welt>
+    <SprechhilfeKopf sprache={sprache} sprachPfade={sprachPfade} />
+    <div class="sh-welt-main">
+      <article class="sh-recht">
+        <p class="sh-recht-dach">{w.produktName}</p>
+        <h1 class="sh-recht-h1">{ueberschrift}</h1>
+        <p class="sh-recht-lede">{einleitung}</p>
+        <div class="sh-recht-inhalt">
+          <slot />
+        </div>
+        <p class="sh-recht-zurueck">
+          <a href={w.pfade.anwendung}>&larr; {w.kontaktseite.zurueck}</a>
+        </p>
+      </article>
+    </div>
+    <SprechhilfeFuss sprache={sprache} />
+  </div>
+</BaseLayout>
+
+<style>
+  .sh-welt-seite {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-surface-alt, #f7f6f3);
+    color: #0f1419;
+  }
+  .sh-welt-main {
+    flex: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    box-sizing: border-box;
+  }
+  .sh-recht { max-width: 44rem; }
+  .sh-recht-dach { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
+  .sh-recht-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+  .sh-recht-lede { margin: 0 0 2.25rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
+
+  .sh-recht-inhalt :global(section + section) { margin-top: 2rem; }
+  .sh-recht-inhalt :global(h2) { margin: 0 0 0.625rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .sh-recht-inhalt :global(p) { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .sh-recht-inhalt :global(ul) { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: disc; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
+  .sh-recht-inhalt :global(li + li) { margin-top: 0.375rem; }
+  .sh-recht-inhalt :global(address) { font-style: normal; margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .sh-recht-inhalt :global(.sh-recht-stand) { margin-top: 2rem; font-size: 0.9375rem; color: #46536a; }
+
+  .sh-recht-zurueck { margin: 2.5rem 0 0; }
+  .sh-recht a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-brand-blue-dark, #004a94);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sh-recht-inhalt :global(p a),
+  .sh-recht-inhalt :global(li a) {
+    display: inline;
+    min-height: 0;
+  }
+  .sh-recht a:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    box-shadow: 0 0 0 2px #ffffff;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (max-width: 48rem) {
+    .sh-welt-main { padding: 2rem 1rem 3rem; }
+  }
+</style>

@@ -6,6 +6,7 @@
  */
 import type { Sprache } from '../../lib/sprechhilfe-basen';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { rechtlichePfade } from '../../lib/rechtliches';
 
 interface Props {
   sprache: Sprache;
@@ -15,6 +16,7 @@ interface Props {
 
 const { sprache, nurDesktop = false } = Astro.props;
 const w = weltTexte(sprache);
+const recht = rechtlichePfade(sprache);
 const [vorName = '', name = '', nachName = ''] = w.fuss.anbieter.split(/(Schlaganfall Navigator)/);
 ---
 
@@ -26,8 +28,8 @@ const [vorName = '', name = '', nachName = ''] = w.fuss.anbieter.split(/(Schlaga
     </p>
     <nav class="sh-welt-fuss-rechts" aria-label={w.fuss.kontakt}>
       <a href={w.pfade.kontakt}>{w.fuss.kontakt}</a>
-      <a href="https://schlaganfall-navigator.de/datenschutz/" target="_blank" rel="noopener">{w.fuss.datenschutz}</a>
-      <a href="https://schlaganfall-navigator.de/impressum/" target="_blank" rel="noopener">{w.fuss.impressum}</a>
+      <a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a>
+      <a href={recht.impressum} hreflang={recht.fremd}>{w.fuss.impressum}</a>
     </nav>
   </div>
 </footer>

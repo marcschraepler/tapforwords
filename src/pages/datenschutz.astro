@@ -1,0 +1,95 @@
+---
+import RechtlichesRahmen from '../components/sprechhilfe/RechtlichesRahmen.astro';
+import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../lib/rechtliches';
+import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="de"
+  title="Datenschutz"
+  description="Datenschutzerklärung für Tap for Words: lokale Speicherung im Browser, Offline-Nutzung und datenschutzfreundliche Webanalyse."
+  ueberschrift="Datenschutzerklärung"
+  einleitung="Informationen zur Verarbeitung personenbezogener Daten bei der Nutzung von Tap for Words (gemäß Art. 13 DSGVO)."
+  sprachPfade={DATENSCHUTZ_SPRACHPFADE}
+  alternates={DATENSCHUTZ_HREFLANG}
+>
+  <section aria-labelledby="ds-kurz">
+    <h2 id="ds-kurz">Auf einen Blick</h2>
+    <ul>
+      <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser.</li>
+      <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
+      <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="ds-verantwortlicher">
+    <h2 id="ds-verantwortlicher">1. Verantwortlicher</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_ANBIETER.land}
+    </address>
+    <p>
+      E-Mail: <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-hosting">
+    <h2 id="ds-hosting">2. Bereitstellung der Website und Server-Logfiles</h2>
+    <p>
+      Beim Aufruf dieser Web-App werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Adresse und Browser-Informationen) verarbeitet, um die Inhalte auszuliefern und die Sicherheit sowie Stabilität des Betriebs zu gewährleisten.
+    </p>
+    <p>
+      Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren und zuverlässigen Bereitstellung der Anwendung). Alle Schriftarten und Symbole werden direkt von diesem Server geladen; es werden keine externen Schriftarten-Dienste eingebunden.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-lokal">
+    <h2 id="ds-lokal">3. Lokale Speicherung im Browser und Offline-Nutzung</h2>
+    <p>
+      Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen.
+    </p>
+    <p>
+      <strong>Hinweis für iOS/Safari:</strong> Browser können lokale Website-Daten nach sieben Tagen ohne Nutzung automatisch löschen, sofern die App nicht auf dem Startbildschirm abgelegt wurde. Sie können Ihre Daten in den Einstellungen der App lokal sichern und wiederherstellen.
+    </p>
+    <p>
+      <strong>Geteilte Links:</strong> Wenn Sie ausgewählte Sätze über einen Link teilen, werden diese im URL-Fragment hinter <code>#</code> abgelegt. Dieser Teil wird technisch nicht an den Server übertragen. Fotos werden niemals über Links geteilt.
+    </p>
+    <p>
+      Da diese lokale Speicherung für die von Ihnen ausdrücklich gewünschte Funktion der App unbedingt erforderlich ist, bedarf sie keiner Einwilligung (§ 165 Abs. 3 TKG 2021 / § 25 Abs. 2 Nr. 2 TDDDG).
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-statistik">
+    <h2 id="ds-statistik">4. Datenschutzfreundliche Nutzungsstatistik (Umami)</h2>
+    <p>
+      Zur bedarfsgerechten Verbesserung der Anwendung nutzen wir die datenschutzfreundliche Webanalyse Umami (unter <code>stats.msvg.eu</code>). Umami setzt <strong>keine Cookies</strong>, erstellt keine personenbezogenen Nutzerprofile und verfolgt Sie nicht über andere Websites hinweg.
+    </p>
+    <p>
+      Vor der Übermittlung wird das URL-Fragment (<code>#...</code>) automatisch entfernt, sodass über Links geteilte Sätze niemals übermittelt werden. Erfasst werden lediglich allgemeine, aggregierte Nutzungsdaten (z. B. aufgerufene Bereiche, eingestellte Sprache, verwendeter Gerätetyp). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-kontakt">
+    <h2 id="ds-kontakt">5. Kontaktaufnahme und Rückmeldeformular</h2>
+    <p>
+      Wenn Sie uns über das <a href="/rueckmeldung/">Rückmeldeformular</a> oder per E-Mail kontaktieren, verarbeiten wir die von Ihnen mitgeteilten Angaben (z. B. Art der Rückmeldung, Nachricht, optional Name und E-Mail-Adresse sowie den Pfad der zuletzt besuchten App-Seite) ausschließlich zur Bearbeitung Ihres Anliegens und für eventuelle Rückfragen.
+    </p>
+    <p>
+      Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bzw. Art. 6 Abs. 1 lit. f DSGVO. Ihre Angaben werden gelöscht, sobald Ihr Anliegen abschließend geklärt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-rechte">
+    <h2 id="ds-rechte">6. Ihre Rechte</h2>
+    <p>
+      Sie haben gegenüber uns im Rahmen der gesetzlichen Vorgaben jederzeit das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) sowie Widerspruch gegen die Verarbeitung (Art. 21 DSGVO).
+    </p>
+    <p>
+      Zudem haben Sie das Recht, sich bei einer Datenschutzaufsichtsbehörde über die Verarbeitung Ihrer personenbezogenen Daten zu beschweren (Art. 77 DSGVO). Lokal im Browser gespeicherte App-Daten können Sie jederzeit selbst in den Einstellungen der App oder über Ihren Browser löschen.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Stand: Dezember 2026</p>
+</RechtlichesRahmen>

@@ -407,7 +407,7 @@ export const en: SprechhilfeTexte = {
       zurSprechhilfe: 'Open the communication aid',
       fehlerServer: 'That did not work. Please try again later.',
     },
-    links: { impressum: 'Legal notice (in German)', datenschutz: 'Privacy (in German)', kontakt: 'Contact (in German)' },
+    links: { impressum: 'Legal notice', datenschutz: 'Privacy', kontakt: 'Contact' },
     stimmeLabel: 'Voice',
     maennlich: 'Male',
     weiblich: 'Female',

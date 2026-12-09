@@ -404,7 +404,7 @@ export const sv: SprechhilfeTexte = {
       zurSprechhilfe: 'Öppna samtalsstödet',
       fehlerServer: 'Det gick inte. Försök igen senare.',
     },
-    links: { impressum: 'Utgivaruppgifter (på tyska)', datenschutz: 'Integritetsskydd (på tyska)', kontakt: 'Kontakt (på tyska)' },
+    links: { impressum: 'Utgivaruppgifter (på engelska)', datenschutz: 'Integritetsskydd (på engelska)', kontakt: 'Kontakt' },
     stimmeLabel: 'Röst',
     maennlich: 'Man',
     weiblich: 'Kvinna',

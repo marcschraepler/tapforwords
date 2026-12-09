@@ -580,8 +580,8 @@ describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhil
     // Die Begleitspalte am Rechner verlinkt bewusst die anderen Sprachen; sie hat einen eigenen Test.
     const inhalt = [f.pfade.hilfe, f.pfade.info].map((p) => seite(p).match(/<main[\s\S]*<\/main>/)![0].replace(/<aside class="sh-spalte"[\s\S]*?<\/aside>/, '')).join('');
     const hinaus = [...inhalt.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !SPRACHEN.some((s) => [sprechhilfe(s).pfade.hilfe, sprechhilfe(s).pfade.info].includes(z)));
-    expect(hinaus).toEqual(['/fr/aide-a-la-communication-contexte/', '/impressum/', '/datenschutz/']);
-    expect(inhalt.match(/\(en allemand\)/g)).toHaveLength(2);
+    expect(hinaus).toEqual(['/fr/aide-a-la-communication-contexte/', '/en/legal-notice/', '/en/privacy/']);
+    expect(inhalt.match(/\(en anglais\)/g)).toHaveLength(2);
     expect(inhalt).toContain(`href="${f.pfade.rueckmeldung}"`);
   });
 

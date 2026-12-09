@@ -1,0 +1,53 @@
+---
+import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
+import { IMPRESSUM_HREFLANG } from '../../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="en"
+  title="Legal notice"
+  description="Legal notice and mandatory provider information for the Tap for Words communication aid."
+  ueberschrift="Legal notice"
+  einleitung="Information pursuant to § 5 Austrian E-Commerce Act (ECG) / § 5 German Digital Services Act (DDG)."
+  sprachPfade={IMPRESSUM_SPRACHPFADE}
+  alternates={IMPRESSUM_HREFLANG}
+>
+  <p>
+    <em>This English translation is provided for convenience. The <a href="/impressum/" hreflang="de">German version</a> is legally binding.</em>
+  </p>
+
+  <section aria-labelledby="imp-en-provider">
+    <h2 id="imp-en-provider">Service provider</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_LAND.en}
+    </address>
+  </section>
+
+  <section aria-labelledby="imp-en-contact">
+    <h2 id="imp-en-contact">Contact</h2>
+    <p>
+      Email: <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
+    </p>
+    <p>
+      Alternatively, you can use the <a href="/en/help/feedback/">feedback form inside the app</a> or the <a href="/en/communication-aid-contact/">contact page</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="imp-en-content">
+    <h2 id="imp-en-content">Responsible for content</h2>
+    <p>{RECHTLICHES_ANBIETER.name} (address as above)</p>
+  </section>
+
+  <section aria-labelledby="imp-en-notice">
+    <h2 id="imp-en-notice">Scope of the application</h2>
+    <p>
+      Tap for Words is a free communication aid for everyday life. It does not provide medical advice, diagnosis, or therapy and does not replace medical or speech-language therapy.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Last updated: December 2026</p>
+</RechtlichesRahmen>

@@ -10,7 +10,7 @@ import { WELT_SPRACHEN_SORTIERT, weltPfad, weltTexte, type ProduktBereich } from
 
 interface Props {
   sprache: Sprache;
-  bereich: ProduktBereich;
+  bereich?: ProduktBereich;
   /** Auf Anwendungsseiten nur am Desktop anzeigen, damit die mobile App unverändert bleibt. */
   nurDesktop?: boolean;
   /** Optionale abweichende Pfade für den Sprachschalter (z. B. Unterseiten der App oder Bildanleitung). */
@@ -28,7 +28,7 @@ const sprachen = sprachPfade
 
 <header class:list={['sh-welt-kopf', { 'sh-welt-nur-desktop': nurDesktop }]} data-sh-welt-kopf data-pagefind-ignore>
   <div class="sh-welt-kopf-innen">
-    <a href={sprachPfade?.[sprache] ?? w.pfade.anwendung} class="sh-welt-marke">
+    <a href={eigenName ? (sprachPfade?.[sprache] ?? w.pfade.anwendung) : w.pfade.anwendung} class="sh-welt-marke">
       {eigenName ?? w.produktName}
     </a>
 
@@ -74,7 +74,7 @@ const sprachen = sprachPfade
           {sprachen.map((s) => (
             <li>
               <a
-                href={sprachPfade ? sprachPfade[s] : weltPfad(s, bereich)}
+                href={sprachPfade ? sprachPfade[s] : weltPfad(s, bereich ?? 'anwendung')}
                 class="sh-welt-sprache-link"
                 lang={s}
                 hreflang={s}

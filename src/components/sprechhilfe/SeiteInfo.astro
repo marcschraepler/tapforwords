@@ -4,11 +4,13 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { stimmenDer } from '../../lib/sprechhilfe-stimmen-daten';
 import { ueberTexte } from '../../lib/sprechhilfe-ueber';
+import { rechtlichePfade } from '../../lib/rechtliches';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const i = t.info;
+const recht = rechtlichePfade(sprache);
 const website = sprache === 'de' || sprache === 'fr' || sprache === 'en' ? ueberTexte(sprache) : null;
 ---
 
@@ -50,8 +52,8 @@ const website = sprache === 'de' || sprache === 'fr' || sprache === 'en' ? ueber
     <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}</a>).
   </p>
   <p class="sh-info-recht">
-    <a href="https://schlaganfall-navigator.de/impressum/" target="_blank" rel="noopener">{t.links.impressum}</a>
-    <a href="https://schlaganfall-navigator.de/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a>
+    <a href={recht.impressum} hreflang={recht.fremd}>{t.links.impressum}</a>
+    <a href={recht.datenschutz} hreflang={recht.fremd}>{t.links.datenschutz}</a>
   </p>
 </SprechhilfeRahmen>
 

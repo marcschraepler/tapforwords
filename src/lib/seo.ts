@@ -44,3 +44,15 @@ export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/en/communication-aid-background/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/sprechhilfe-hintergrund/' },
 ];
+
+export const IMPRESSUM_HREFLANG = [
+  { hreflang: 'de', href: 'https://tapforwords.app/impressum/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/en/legal-notice/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/impressum/' },
+];
+
+export const DATENSCHUTZ_HREFLANG = [
+  { hreflang: 'de', href: 'https://tapforwords.app/datenschutz/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/en/privacy/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/datenschutz/' },
+];
