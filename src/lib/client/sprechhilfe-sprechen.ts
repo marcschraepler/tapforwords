@@ -1,7 +1,7 @@
 import { STORAGE_KEYS } from '../constants';
 import { TEMPO, eigeneKennung, entscheideStimme, geschlecht, lokaleStimmen, tempoName, waehleStimme, type Entscheidung, type Geschlecht } from '../sprechhilfe-stimme';
 import { audioAdresse, entsperreAudio, haltOffline, hatMitgelieferteStimme, spieleAudio, stoppeAudio, verzeichnis } from './sprechhilfe-audio';
-import { erzeuge, istGeladen } from './sprechhilfe-laden';
+import { aktualisiereLaufzeit, erzeuge, istGeladen } from './sprechhilfe-laden';
 import { seitenTexte } from './sprechhilfe-texte';
 import type { Sprache } from '../sprechhilfe-basen';
 
@@ -73,6 +73,7 @@ export async function pruefeGeladen(): Promise<void> {
     if (v.laden[art] !== undefined && (await istGeladen(v.sprache, art))) aufGeraet.add(art);
     else aufGeraet.delete(art);
   }
+  if (aufGeraet.size > 0 && navigator.onLine !== false) void aktualisiereLaufzeit().catch(() => {});
 }
 
 export const liegtAufGeraet = (art: Geschlecht): boolean => aufGeraet.has(art);

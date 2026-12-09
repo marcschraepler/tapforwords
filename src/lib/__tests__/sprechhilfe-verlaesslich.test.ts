@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TONFEHLER_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
-import { spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
+import { haltOffline, spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
+import { aktualisiereLaufzeit, entferne } from '../client/sprechhilfe-laden';
 import { sperreNachOeffnen } from '../client/sprechhilfe-sperre';
 import { zeichenflaeche } from '../client/sprechhilfe-zeichnen';
 import { STORAGE_KEYS } from '../constants';
@@ -279,5 +280,95 @@ describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
   });
   it('ein Tempowechsel startet die laufende Probe neu, statt sie nur zu beenden', () => {
     expect(lies('src/lib/client/sprechhilfe-meine.ts')).toMatch(/zeigeWahl\(\);\s*\/\/[^\n]*\s*stoppe\(\);/);
+  });
+});
+
+describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
+  function mockCaches(initial: Record<string, string[]> = {}) {
+    const store = new Map<string, Map<string, Response>>();
+    for (const [name, paths] of Object.entries(initial)) {
+      store.set(name, new Map(paths.map((p) => [`https://tapforwords.app${p}`, new Response('ok')])));
+    }
+    const open = async (name: string) => {
+      if (!store.has(name)) store.set(name, new Map());
+      const map = store.get(name)!;
+      return {
+        keys: async () => [...map.keys()].map((url) => ({ url }) as Request),
+        match: async (req: RequestInfo | URL) => {
+          const url = new URL(typeof req === 'string' ? req : req instanceof URL ? req.href : req.url, 'https://tapforwords.app').href;
+          return map.get(url);
+        },
+        put: async (req: RequestInfo | URL, res: Response) => {
+          const url = new URL(typeof req === 'string' ? req : req instanceof URL ? req.href : req.url, 'https://tapforwords.app').href;
+          map.set(url, res);
+        },
+        add: async (req: RequestInfo | URL) => {
+          const url = new URL(typeof req === 'string' ? req : req instanceof URL ? req.href : req.url, 'https://tapforwords.app').href;
+          map.set(url, new Response('ok'));
+        },
+        delete: async (req: RequestInfo | URL) => {
+          const url = new URL(typeof req === 'string' ? req : req instanceof URL ? req.href : req.url, 'https://tapforwords.app').href;
+          return map.delete(url);
+        },
+      };
+    };
+    vi.stubGlobal('caches', {
+      open,
+      keys: async () => [...store.keys()],
+      delete: async (name: string) => store.delete(name),
+    });
+    return store;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('aktualisiereLaufzeit entfernt veraltete Hashes und lädt fehlende in sh-stimmen-laufzeit', async () => {
+    const store = mockCaches({ 'sh-stimmen-laufzeit': ['/assets/veraltet.wasm'] });
+    const fetchMock = vi.fn(async () => new Response('wasm'));
+    vi.stubGlobal('fetch', fetchMock);
+    await aktualisiereLaufzeit();
+    const laufzeit = store.get('sh-stimmen-laufzeit')!;
+    expect(laufzeit.has('https://tapforwords.app/assets/veraltet.wasm')).toBe(false);
+    expect(laufzeit.size).toBe(3);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('entferne löscht sh-stimmen-laufzeit erst, wenn keine Stimme anderer Sprachen mehr geladen ist', async () => {
+    const store = mockCaches({
+      'sh-stimmen-de': ['/sprechhilfe-stimmen/de-w/fertig', '/sprechhilfe-stimmen/de-w/teil-0.bin'],
+      'sh-stimmen-en': ['/sprechhilfe-stimmen/en-w/fertig'],
+      'sh-stimmen-laufzeit': ['/assets/ort.wasm'],
+    });
+    await entferne('de', 'w');
+    expect(store.has('sh-stimmen-laufzeit')).toBe(true);
+    await entferne('en', 'w');
+    expect(store.has('sh-stimmen-laufzeit')).toBe(false);
+  });
+
+  it('haltOffline dedupliziert Hashes und lädt höchstens 4 Dateien gleichzeitig', async () => {
+    const w: Record<string, string> = { dup1: 'h0', dup2: 'h0' };
+    for (let i = 1; i <= 9; i++) w[`satz-${i}`] = `h${i}`;
+    document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w, m: {}, laden: {} })}</script>`;
+    let aktiv = 0;
+    let maxAktiv = 0;
+    let calls = 0;
+    vi.stubGlobal('caches', {
+      open: async () => ({
+        match: async () => undefined,
+        add: async () => {
+          aktiv++;
+          maxAktiv = Math.max(maxAktiv, aktiv);
+          calls++;
+          await new Promise((r) => setTimeout(r, 5));
+          aktiv--;
+        },
+      }),
+    });
+    await haltOffline('w');
+    expect(calls).toBe(10);
+    expect(maxAktiv).toBeLessThanOrEqual(4);
   });
 });

@@ -104,15 +104,22 @@ export function entsperreAudio(): void {
   void element.play().catch(() => {});
 }
 
-/** Nach der Wahl einer mitgelieferten Stimme alle ihre Sätze für den Betrieb ohne Netz holen. */
+/** Nach der Wahl einer mitgelieferten Stimme alle ihre Sätze für den Betrieb ohne Netz holen (max. 4 parallel). */
 export async function haltOffline(art: Geschlecht): Promise<void> {
   const v = verzeichnis();
   if (!v || typeof caches === 'undefined') return;
   const cache = await caches.open(`sh-stimmen-${v.sprache}`);
-  await Promise.allSettled(
-    Object.values(v[art]).map(async (name) => {
-      const pfad = adresse(v.sprache, art, name);
-      if (!(await cache.match(pfad))) await cache.add(pfad);
-    }),
-  );
+  const pfade = [...new Set(Object.values(v[art]))].map((name) => adresse(v.sprache, art, name));
+  let naechste = 0;
+  const arbeiter = async () => {
+    while (naechste < pfade.length) {
+      const pfad = pfade[naechste++];
+      try {
+        if (!(await cache.match(pfad))) await cache.add(pfad);
+      } catch {
+        /* einzelne fehlende Datei blockiert die übrigen nicht */
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, pfade.length) }, arbeiter));
 }

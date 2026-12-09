@@ -10,8 +10,54 @@ import type { Geschlecht } from '../sprechhilfe-stimme';
 import type { Sprache } from '../sprechhilfe-basen';
 
 const LAUFZEIT = [workerAdresse, ortWasm, espeakWasm];
+const LAUFZEIT_CACHE = 'sh-stimmen-laufzeit';
 const ordnerVon = (sprache: Sprache, art: Geschlecht) => `/sprechhilfe-stimmen/${sprache}-${art}/`;
 const speicher = (sprache: Sprache) => caches.open(`sh-stimmen-${sprache}`);
+
+let laufzeitAbgleich: Promise<void> | null = null;
+
+/**
+ * Hält die ~13 MB WASM-/Worker-Laufzeit einmalig in `sh-stimmen-laufzeit` statt je Sprache doppelt,
+ * lädt nach einem Deploy neue Hashes still nach und räumt alte Hashes auf.
+ */
+export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
+  if (typeof caches === 'undefined') return Promise.resolve();
+  if (laufzeitAbgleich && !signal) return laufzeitAbgleich;
+  const lauf = (async () => {
+    const cache = await caches.open(LAUFZEIT_CACHE);
+    const aktuell = new Set(LAUFZEIT.map((p) => new URL(p, location.href).pathname));
+    for (const anfrage of await cache.keys()) {
+      if (!aktuell.has(new URL(anfrage.url).pathname)) await cache.delete(anfrage);
+    }
+    for (const pfad of LAUFZEIT) {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      if (await cache.match(pfad)) continue;
+      await dreimal(signal ?? new AbortController().signal, async () => {
+        const antwort = await fetch(pfad, { signal, cache: 'no-cache' });
+        if (!antwort.ok) throw new Error(`${pfad}: ${antwort.status}`);
+        await cache.put(pfad, antwort);
+      });
+    }
+  })();
+  if (!signal) {
+    laufzeitAbgleich = lauf.finally(() => {
+      laufzeitAbgleich = null;
+    });
+    return laufzeitAbgleich;
+  }
+  return lauf;
+}
+
+async function hatNochStimmen(): Promise<boolean> {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('sh-stimmen-') || name === LAUFZEIT_CACHE) continue;
+    const cache = await caches.open(name);
+    for (const anfrage of await cache.keys()) {
+      if (new URL(anfrage.url).pathname.endsWith('/fertig')) return true;
+    }
+  }
+  return false;
+}
 
 export async function istGeladen(sprache: Sprache, art: Geschlecht): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
@@ -20,9 +66,11 @@ export async function istGeladen(sprache: Sprache, art: Geschlecht): Promise<boo
 }
 
 export async function entferne(sprache: Sprache, art: Geschlecht): Promise<void> {
+  if (typeof caches === 'undefined') return;
   const cache = await speicher(sprache);
   const ordner = ordnerVon(sprache, art);
   for (const anfrage of await cache.keys()) if (new URL(anfrage.url).pathname.startsWith(ordner)) await cache.delete(anfrage);
+  if (!(await hatNochStimmen())) await caches.delete(LAUFZEIT_CACHE);
   beende();
 }
 
@@ -57,9 +105,7 @@ export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt:
     await cache.put(`${ordner}index.json`, antwort);
     await cache.put(`${ordner}konfig.json`, await hole(`${ordner}konfig.json`));
     let da = 0;
-    for (const pfad of LAUFZEIT) {
-      if (!(await cache.match(pfad))) await dreimal(signal, async () => cache.put(pfad, await hole(pfad)));
-    }
+    await aktualisiereLaufzeit(signal);
     fortschritt(0);
     for (const teil of index.teile) {
       const daten = await dreimal(signal, async () => (await hole(`${ordner}${teil.datei}`)).arrayBuffer());
