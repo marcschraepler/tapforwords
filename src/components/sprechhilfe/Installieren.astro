@@ -15,6 +15,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
 
 <section class="sh-install" data-sh-install hidden data-sh-nicht-drucken data-pagefind-ignore>
   <div data-sh-install-weg="knopf" hidden>
+    <p class="sh-install-erklaerung">{t.knopfHinweis}</p>
     <button type="button" class="sh-knopf sh-knopf-blau sh-install-knopf" data-sh-install-knopf>
       <Icon name="ph:plus-square-bold" aria-hidden="true" />
       <span>{t.knopf}</span>
@@ -45,6 +46,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
 
 <style>
   .sh-install { margin-top: 1rem; }
+  .sh-install-erklaerung { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.5; color: var(--sh-tinte); }
   .sh-install-knopf { width: 100%; }
   .sh-install-qr { width: 10rem; margin: 0.75rem 0 0; }
   .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }

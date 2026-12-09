@@ -42,28 +42,6 @@ async function installiere(): Promise<boolean> {
 }
 
 export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () => boolean): void {
-  const direkt = root.querySelector<HTMLElement>('[data-sh-install-direkt]');
-  if (direkt) {
-    const verberge = () => {
-      if (installiert) direkt.hidden = true;
-    };
-    beobachter.add(verberge);
-    signal.addEventListener('abort', () => beobachter.delete(verberge));
-    verberge();
-    direkt.addEventListener(
-      'click',
-      async (e) => {
-        if (!angebot) return;
-        e.preventDefault();
-        const ok = await installiere();
-        if (!ok) {
-          const ziel = direkt.getAttribute('href');
-          if (ziel) location.href = ziel;
-        }
-      },
-      { signal },
-    );
-  }
   const kaesten = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
   if (kaesten.length === 0) return;
   // Einstellungen: am Computer stehen beide Wege als Text da, in der App nur der Satz, dass sie schon liegt.

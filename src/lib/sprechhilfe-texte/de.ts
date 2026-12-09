@@ -490,7 +490,7 @@ export const de = {
     stimmeAktiv: 'Stimme: {name}',
     stimmeEigen: { w: 'Frauenstimme der Sprechhilfe', m: 'Männerstimme der Sprechhilfe' },
     weitereStimmen: 'Andere Stimme wählen',
-    installEinleitung: 'So liegt die Sprechhilfe wie eine App auf Ihrem Handy.',
+    installEinleitung: 'So liegt Tap for Words als eigenes Symbol auf Ihrem Startbildschirm. Sie können es auch jederzeit ohne Installation nutzen.',
     keinTon: 'Kein Ton zu hören?',
     stimmenLaden: 'Weitere Stimmen einrichten',
     stimmenWege: {
@@ -554,7 +554,8 @@ export const de = {
   },
   /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */
   installieren: {
-    knopf: 'Auf den Startbildschirm legen',
+    knopf: 'Zum Startbildschirm hinzufügen',
+    knopfHinweis: 'Tippen Sie auf den Knopf. Ihr Browser fragt dann kurz nach, ob Tap for Words hinzugefügt werden soll.',
     iphone: ['Unten auf das Teilen-Symbol tippen. Bei neueren iPhones zuerst auf die drei Punkte.', '„Zum Home-Bildschirm“ wählen, eventuell weiter unten in der Liste.'],
     iphoneSafari: 'Fehlt der Eintrag, öffnen Sie die Seite zuerst in Safari.',
     android: ['Oben rechts auf die drei Punkte tippen.', '„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.'],

@@ -479,7 +479,7 @@ export const pt: SprechhilfeTexte = {
     stimmeAktiv: 'Voz: {name}',
     stimmeEigen: { w: 'Voz feminina do aplicativo', m: 'Voz masculina do aplicativo' },
     weitereStimmen: 'Escolher outra voz',
-    installEinleitung: 'Assim a ajuda fica como um aplicativo no seu celular.',
+    installEinleitung: 'Assim o Tap for Words fica como um ícone na sua tela inicial. Você também pode usá-lo a qualquer momento sem instalar.',
     keinTon: 'Sem som?',
     stimmenLaden: 'Configurar mais vozes',
     stimmenWege: {
@@ -542,6 +542,7 @@ export const pt: SprechhilfeTexte = {
   },
   installieren: {
     knopf: 'Adicionar à tela inicial',
+    knopfHinweis: 'Toque no botão abaixo. Seu navegador pedirá confirmação para adicionar o Tap for Words.',
     iphone: ['Toque em Compartilhar abaixo (em iPhones recentes, primeiro nos três pontos).', 'Escolha «Adicionar à Tela de Início».'],
     iphoneSafari: 'Se não aparecer, abra primeiro a página no Safari.',
     android: ['Toque nos três pontos no canto superior direito.', 'Escolha «Adicionar à tela inicial» ou «Instalar aplicativo».'],

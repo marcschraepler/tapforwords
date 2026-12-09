@@ -454,7 +454,7 @@ export const it: SprechhilfeTexte = {
     stimmeAktiv: 'Voce: {name}',
     stimmeEigen: { w: 'Voce femminile dell’aiuto', m: 'Voce maschile dell’aiuto' },
     weitereStimmen: 'Scegli un’altra voce',
-    installEinleitung: 'Così l’aiuto si trova sul telefono come un’app.',
+    installEinleitung: 'Così Tap for Words appare come un’icona sulla schermata Home. Può usarlo in qualsiasi momento anche senza installarlo.',
     keinTon: 'Nessun audio?',
     stimmenLaden: 'Installare altre voci',
     stimmenWege: {
@@ -517,6 +517,7 @@ export const it: SprechhilfeTexte = {
   },
   installieren: {
     knopf: 'Aggiungi alla schermata Home',
+    knopfHinweis: 'Tocchi il pulsante qui sotto. Il browser chiederà poi di confermare l’aggiunta di Tap for Words.',
     iphone: ['Tocchi in basso il simbolo di condivisione. Sugli iPhone più recenti prima i tre puntini.', 'Scelga «Aggiungi alla schermata Home», eventualmente più in basso nell’elenco.'],
     iphoneSafari: 'Se la voce manca, apra prima la pagina in Safari.',
     android: ['Tocchi i tre puntini in alto a destra.', 'Scelga «Aggiungi a schermata Home» o «Installa app».'],

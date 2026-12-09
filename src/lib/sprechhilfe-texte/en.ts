@@ -455,7 +455,7 @@ export const en: SprechhilfeTexte = {
     stimmeAktiv: 'Voice: {name}',
     stimmeEigen: { w: 'Communication aid, female voice', m: 'Communication aid, male voice' },
     weitereStimmen: 'Choose another voice',
-    installEinleitung: 'This puts the communication aid on your phone like an app.',
+    installEinleitung: 'This puts Tap for Words on your home screen like an app. You can also use it at any time without installing.',
     keinTon: 'No sound?',
     stimmenLaden: 'Set up more voices',
     stimmenWege: {
@@ -517,7 +517,8 @@ export const en: SprechhilfeTexte = {
     drucken: 'Print the poster',
   },
   installieren: {
-    knopf: 'Add to the home screen',
+    knopf: 'Add to home screen',
+    knopfHinweis: 'Tap the button below. Your browser will ask you to confirm adding Tap for Words.',
     iphone: ['Tap the share symbol at the bottom. On newer iPhones tap the three dots first.', 'Choose “Add to Home Screen”, you may need to scroll down.'],
     iphoneSafari: 'If the entry is missing, open the page in Safari first.',
     android: ['Tap the three dots at the top right.', 'Choose “Add to Home screen” or “Install app”.'],

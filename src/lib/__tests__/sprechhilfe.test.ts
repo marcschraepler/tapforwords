@@ -621,7 +621,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }
-    expect(hilfeInfoHtml).toMatch(new RegExp(`<a href="${f.pfade.install}"[^>]*data-sh-install-direkt`));
+    expect(hilfeInfoHtml).not.toContain('data-sh-install-direkt');
+    expect(seite(f.pfade.install)).toContain('data-sh-install-knopf');
     // Marc, 08.12.2026: Der Sperrbildschirm gehört zur Aphasiekarte, „Zurück“ führt dorthin.
     expect(seite(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
     expect(seite(f.pfade.install), f.pfade.install).toContain(`href="${f.pfade.hilfeInfo}" class="sh-zurueck"`);

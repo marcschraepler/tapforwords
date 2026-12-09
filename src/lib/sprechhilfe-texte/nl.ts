@@ -479,7 +479,7 @@ export const nl: SprechhilfeTexte = {
     stimmeAktiv: 'Stem: {name}',
     stimmeEigen: { w: 'Vrouwenstem van de praathulp', m: 'Mannenstem van de praathulp' },
     weitereStimmen: 'Andere stem kiezen',
-    installEinleitung: 'Zo staat de praathulp als een app op uw telefoon.',
+    installEinleitung: 'Zo staat Tap for Words als eigen icoon op uw beginscherm. U kunt het ook altijd zonder installatie gebruiken.',
     keinTon: 'Geen geluid?',
     stimmenLaden: 'Meer stemmen instellen',
     stimmenWege: {
@@ -542,6 +542,7 @@ export const nl: SprechhilfeTexte = {
   },
   installieren: {
     knopf: 'Zet op beginscherm',
+    knopfHinweis: 'Tik op de knop hieronder. Uw browser vraagt daarna om Tap for Words toe te voegen.',
     iphone: ['Tik onderaan op het deel-icoon (op nieuwere iPhones eerst op de drie puntjes).', 'Kies ‘Zet op beginscherm’.'],
     iphoneSafari: 'Staat het er niet bij, open de pagina dan eerst in Safari.',
     android: ['Tik rechtsboven op de drie puntjes.', 'Kies ‘Toevoegen aan startscherm’ of ‘App installeren’.'],

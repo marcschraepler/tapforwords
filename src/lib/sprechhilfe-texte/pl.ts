@@ -479,7 +479,7 @@ export const pl: SprechhilfeTexte = {
     stimmeAktiv: 'Głos: {name}',
     stimmeEigen: { w: 'Głos żeński aplikacji', m: 'Głos męski aplikacji' },
     weitereStimmen: 'Wybierz inny głos',
-    installEinleitung: 'Tak pomoc działa jak aplikacja na Twoim telefonie.',
+    installEinleitung: 'Dzięki temu Tap for Words pojawi się jako ikona na ekranie głównym. Możesz z niego korzystać także bez instalacji.',
     keinTon: 'Brak dźwięku?',
     stimmenLaden: 'Skonfiguruj więcej głosów',
     stimmenWege: {
@@ -542,6 +542,7 @@ export const pl: SprechhilfeTexte = {
   },
   installieren: {
     knopf: 'Dodaj do ekranu głównego',
+    knopfHinweis: 'Dotknij przycisku poniżej. Przeglądarka poprosi o potwierdzenie dodania Tap for Words.',
     iphone: ['Dotknij ikony Udostępnij na dole (na nowszych iPhone’ach najpierw trzech kropek).', 'Wybierz „Do ekranu początkowego”.'],
     iphoneSafari: 'Jeśli brakuje tej opcji, otwórz stronę najpierw w Safari.',
     android: ['Dotknij trzech kropek w prawym górnym rogu.', 'Wybierz „Dodaj do ekranu głównego” lub „Zainstaluj aplikację”.'],

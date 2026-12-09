@@ -452,7 +452,7 @@ export const sv: SprechhilfeTexte = {
     stimmeAktiv: 'Röst: {name}',
     stimmeEigen: { w: 'Samtalsstödets kvinnoröst', m: 'Samtalsstödets mansröst' },
     weitereStimmen: 'Välj en annan röst',
-    installEinleitung: 'Då ligger samtalsstödet i telefonen som en app.',
+    installEinleitung: 'Då ligger Tap for Words som en egen ikon på hemskärmen. Du kan också använda det när som helst utan att installera.',
     keinTon: 'Inget ljud?',
     stimmenLaden: 'Lägg till fler röster',
     stimmenWege: {
@@ -515,6 +515,7 @@ export const sv: SprechhilfeTexte = {
   },
   installieren: {
     knopf: 'Lägg på hemskärmen',
+    knopfHinweis: 'Tryck på knappen nedan. Webbläsaren frågar sedan om du vill lägga till Tap for Words.',
     iphone: ['Tryck på delningssymbolen längst ner. På nyare iPhone trycker du först på de tre prickarna.', 'Välj ”Lägg till på hemskärmen”. Du kan behöva bläddra neråt.'],
     iphoneSafari: 'Om valet saknas, öppna sidan i Safari först.',
     android: ['Tryck på de tre prickarna uppe till höger.', 'Välj ”Lägg till på startskärmen” eller ”Installera appen”.'],
