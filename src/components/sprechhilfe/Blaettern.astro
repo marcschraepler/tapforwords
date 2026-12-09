@@ -1,0 +1,21 @@
+---
+import { Icon } from 'astro-icon/components';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const t = sprechhilfe(Astro.props.sprache).rahmen;
+---
+
+{/* Bei zwei Seiten ein Knopf über die ganze Breite mit Stand darin, ab drei Seiten zurück und weiter nebeneinander. */}
+<div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
+  <button type="button" data-sh-seite="-1">
+    <Icon name="ph:arrow-left-bold" aria-hidden="true" />
+    <span class="sh-kurz">{t.davor}</span>
+    <span class="sh-lang">{t.davorLang} · <span data-sh-stand-knopf></span></span>
+  </button>
+  <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
+  <button type="button" data-sh-seite="1">
+    <span class="sh-kurz">{t.mehr}</span>
+    <span class="sh-lang">{t.mehrLang} · <span data-sh-stand-knopf></span></span>
+    <Icon name="ph:arrow-right-bold" aria-hidden="true" />
+  </button>
+</div>

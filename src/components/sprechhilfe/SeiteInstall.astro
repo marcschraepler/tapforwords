@@ -1,0 +1,39 @@
+---
+import Installieren from './Installieren.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const geraete = [['iPhone', f.installieren.iphone], ['Android', f.installieren.android]] as const;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="install"
+  title={t.bereiche.install.title}
+  description={t.bereiche.install.description}
+  ueberschrift={t.bereiche.install.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <div class="sh-start">
+    <p>{t.installEinleitung}</p>
+    <Installieren sprache={sprache} />
+    <div data-sh-install-ersatz>
+      {geraete.map(([name, schritte]) => (
+        <h2 class="sh-feldtitel">{name}</h2>
+        <ol>{schritte.map((s) => <li>{s}</li>)}</ol>
+      ))}
+    </div>
+    <p data-sh-install-fertig hidden>{t.liegtSchon}</p>
+  </div>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-start p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+  .sh-start ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
+</style>

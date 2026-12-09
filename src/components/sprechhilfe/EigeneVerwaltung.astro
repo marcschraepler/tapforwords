@@ -1,0 +1,240 @@
+---
+/**
+ * „Meine Startseite“: eine Stelle für alle Kacheln auf Start (Marc, 08.12.2026): ordnen, ausblenden,
+ * eigene anlegen. Gruppierte Liste, Blatt von unten, Rückgängig-Leiste. Die Zeilen baut client/sprechhilfe-startseite.ts.
+ */
+import { Icon } from 'astro-icon/components';
+import { bildwahl, EIGENE_MAX_LAENGE, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { WORT_MAX_LAENGE } from '../../lib/sprechhilfe-grenzen';
+import { kachelbild } from '../../lib/sprechhilfe-bilder';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.meineseite;
+---
+
+<div class="sh-meine" data-sh-meine hidden data-pagefind-ignore>
+  <div class="sh-meine-kopf">
+    <h2 class="sh-meine-titel" tabindex="-1" data-sh-meine-titel>{t.bereich}</h2>
+    <button type="button" class="sh-mehr" data-sh-mehr aria-expanded="false" aria-controls="sh-mehr-menue" data-sh-nicht-drucken>
+      <Icon name="ph:dots-three-bold" aria-hidden="true" /><span>{t.mehr}</span>
+    </button>
+  </div>
+  <div class="sh-mehr-menue" id="sh-mehr-menue" data-sh-mehr-menue hidden data-sh-nicht-drucken>
+    <button type="button" data-sh-teilen data-sh-mit-saetzen hidden><Icon name="ph:share-network-bold" aria-hidden="true" /><span>{t.teilen}</span></button>
+    <button type="button" data-sh-drucken data-sh-mit-saetzen hidden><Icon name="ph:printer-bold" aria-hidden="true" /><span>{f.rahmen.drucken}</span></button>
+    <button type="button" data-sh-anfangszustand><Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" /><span>{t.wieAmAnfang}</span></button>
+  </div>
+
+  <div class="sh-import" data-sh-import hidden data-sh-nicht-drucken>
+    <p class="sh-import-titel">{t.geschickt}</p>
+    <ul data-sh-import-liste></ul>
+    <p class="sh-hinweis" data-sh-import-hinweis hidden></p>
+    <div class="sh-import-knoepfe">
+      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-import-ja>{t.uebernehmen}</button>
+      <button type="button" class="sh-knopf" data-sh-import-nein>{t.nichtUebernehmen}</button>
+    </div>
+  </div>
+  <div class="sh-import" data-sh-teilen-panel hidden data-sh-nicht-drucken>
+    <p class="sh-import-titel">{t.imLink}</p>
+    <ul class="sh-wahlliste" data-sh-teilen-liste></ul>
+    <p class="sh-hinweis">{t.linkHinweis}</p>
+    <p class="sh-fehler" data-sh-geteilt role="status" hidden></p>
+    <div class="sh-import-knoepfe">
+      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-teilen-los>{t.linkTeilen}</button>
+      <button type="button" class="sh-knopf" data-sh-teilen-nein>{t.abbrechen}</button>
+    </div>
+  </div>
+
+  <p class="sh-meldung" data-sh-bericht role="status" hidden data-sh-nicht-drucken></p>
+  <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{t.speicherfehler}</p>
+
+  <div class="sh-frage" data-sh-anfang-frage role="group" aria-labelledby="sh-anfang-text" hidden data-sh-nicht-drucken>
+    <p id="sh-anfang-text">{t.anfangFrage}</p>
+    <button type="button" class="sh-knopf sh-knopf-blau" data-sh-anfang-nein>{t.abbrechen}</button>
+    <button type="button" class="sh-knopf" data-sh-anfang-ja>{t.zuruecksetzenJa}</button>
+  </div>
+
+  <button type="button" class="sh-knopf-haupt sh-kachel-neu" data-sh-kachel-neu data-sh-nicht-drucken>
+    <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
+  </button>
+  <button type="button" class="sh-knopf sh-sortieren" data-sh-sortieren data-an="false" data-sh-nicht-drucken>
+    <Icon name="ph:arrows-down-up" aria-hidden="true" />
+    <span class="sh-s-an">{t.reihenfolge}</span><span class="sh-s-aus">{t.reihenfolgeFertig}</span>
+  </button>
+  <p class="sh-sortierhilfe" data-sh-nicht-drucken>{t.sortierHilfe}</p>
+  <p class="sh-aus-zahl" data-sh-aus-zahl hidden data-sh-nicht-drucken></p>
+
+  <div data-sh-kachelliste data-sh-nicht-drucken></div>
+  <p class="sh-nur-leser" data-sh-ordnen-status role="status"></p>
+  <ul class="sh-druck-eigene" data-sh-eigene></ul>
+
+  <p class="sh-fuss" data-sh-nicht-drucken><Icon name="ph:lock-simple-bold" aria-hidden="true" /><span>{t.nurHier}</span></p>
+
+  <div class="sh-leiste" data-sh-rueckgaengig role="status" hidden data-sh-nicht-drucken>
+    <span data-sh-rueck-text></span>
+    <button type="button" data-sh-rueck-knopf>{t.rueckgaengig}</button>
+  </div>
+
+  <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
+    <div class="sh-blatt-kopf">
+      <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
+      <button type="button" class="sh-knopf sh-blatt-zu" data-sh-blatt-zu>
+        <Icon name="ph:x-bold" class="sh-z-zu" aria-hidden="true" /><Icon name="ph:arrow-left-bold" class="sh-z-zurueck" aria-hidden="true" />
+        <span class="sh-z-zu">{t.schliessen}</span><span class="sh-z-zurueck">{f.rahmen.zurueck}</span>
+      </button>
+    </div>
+    <div class="sh-frage" data-sh-verwerfen-frage role="group" aria-labelledby="sh-verwerfen-text" hidden>
+      <p id="sh-verwerfen-text">{t.verwerfenFrage}</p>
+      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-weiter>{t.weiterBearbeiten}</button>
+      <button type="button" class="sh-knopf" data-sh-verwerfen>{t.verwerfen}</button>
+    </div>
+    <div class="sh-vorschau" data-sh-blatt-vorschau aria-hidden="true"></div>
+    <div class="sh-wege" data-sh-blatt-wege>
+      <button type="button" class="sh-knopf" data-sh-weg="-1"><Icon name="ph:arrow-up-bold" aria-hidden="true" /><span>{t.nachOben}</span></button>
+      <button type="button" class="sh-knopf" data-sh-weg="1"><Icon name="ph:arrow-down-bold" aria-hidden="true" /><span>{t.nachUnten}</span></button>
+      <button type="button" class="sh-knopf" data-sh-weg="anfang"><Icon name="ph:arrow-line-up-bold" aria-hidden="true" /><span>{t.anAnfang}</span></button>
+    </div>
+    <form data-sh-neu novalidate>
+      <label for="sh-neuer-satz">{t.satz}</label>
+      <input id="sh-neuer-satz" type="text" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" enterkeyhint="done" placeholder={t.satzPlatzhalter} />
+      <button type="button" class="sh-knopf sh-bild-dazu" data-sh-bild-dazu aria-expanded="false" aria-controls="sh-bildteil">
+        <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.bildDazu}</span>
+      </button>
+      <div class="sh-bildteil" id="sh-bildteil" data-sh-bildteil hidden>
+      <label for="sh-wort">{t.wort}</label>
+      <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
+      <button type="button" class="sh-knopf sh-foto-neu" data-sh-foto-neu><Icon name="ph:camera-bold" aria-hidden="true" /><span data-sh-foto-neu-text></span></button>
+      <input type="file" accept="image/*" data-sh-foto-wahl hidden />
+      <fieldset class="sh-bildwahl" data-sh-bildwahl>
+        <legend>{t.bild}</legend>
+        <label class="sh-bild-ohne"><input type="radio" name="sh-bild" value="" /><span>{t.ohneBild}</span></label>
+        {bildwahl(sprache).map((b) => (
+          <label><input type="radio" name="sh-bild" value={b.name} /><img src={kachelbild(b.name)} alt={b.wort} width="64" height="64" loading="lazy" /></label>
+        ))}
+      </fieldset>
+      </div>
+      <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.kachelLoeschen}</button>
+      <div class="sh-blatt-fuss">
+        <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
+        <button type="submit" class="sh-knopf-haupt"><span data-sh-neu-senden-text></span></button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<style>
+  .sh-meine { flex: 1; display: flex; flex-direction: column; }
+  .sh-meine[hidden] { display: none; }
+  .sh-meine-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .sh-meine-titel { min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; hyphens: auto; outline: none; }
+  .sh-mehr, .sh-mehr-menue button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; border: 0; background: transparent; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .sh-mehr { flex-shrink: 0; padding: 0 0.25rem; }
+  .sh-meine svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
+  .sh-mehr-menue { display: grid; margin-bottom: 0.75rem; background: #fff; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius); overflow: hidden; }
+  .sh-mehr-menue[hidden], .sh-mehr-menue button[hidden] { display: none; }
+  .sh-mehr-menue button { min-height: 3.25rem; padding: 0 1rem; text-align: left; }
+  .sh-mehr-menue button + button { border-top: 1px solid #e3e0d8; }
+  .sh-kachel-neu { width: 100%; min-height: 3.5rem; }
+  .sh-sortieren { width: 100%; min-height: 3.5rem; margin-top: 0.75rem; }
+  .sh-sortieren[data-an='false'] .sh-s-aus, .sh-sortieren[data-an='true'] .sh-s-an { display: none; }
+  .sh-sortierhilfe, .sh-aus-zahl { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.4; color: #4b5563; }
+  .sh-aus-zahl { font-weight: 700; color: var(--sh-tinte); }
+  .sh-aus-zahl[hidden] { display: none; }
+  .sh-frage { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; padding: 0.75rem; border: 2px solid var(--color-brand-blue); border-radius: var(--sh-radius-klein); background: #fff; }
+  .sh-frage[hidden] { display: none; }
+  .sh-frage p { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+  .sh-frage button { min-height: 3.5rem; }
+
+  .sh-meine :global(.sh-seitenmarke) { margin: 0.75rem 0 0.375rem 0.25rem; font-size: 1rem; font-weight: 600; color: #4b5563; }
+  .sh-meine :global(.sh-gruppe) { list-style: none; margin: 0 0 0.5rem; padding: 0; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgb(15 20 25 / 0.12); }
+  .sh-meine :global(.sh-zeile) { display: flex; flex-wrap: wrap; align-items: center; min-height: 60px; background: #fff; }
+  .sh-meine :global(.sh-zeile:first-child) { border-radius: 16px 16px 0 0; }
+  .sh-meine :global(.sh-zeile:last-child) { border-radius: 0 0 16px 16px; }
+  .sh-meine :global(.sh-zeile + .sh-zeile) { border-top: 1px solid #e3e0d8; }
+  .sh-meine :global(.sh-zeile button) { border: 0; background: transparent; color: var(--sh-tinte); cursor: pointer; }
+  .sh-meine :global(.sh-griff) { flex: none; align-self: stretch; width: 44px; font-size: 1.5rem; cursor: grab; touch-action: none; color: #4b5563; }
+  .sh-meine :global(.sh-zeile-auf) { flex: 1; align-self: stretch; display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.375rem 0; text-align: left; font-size: 1.0625rem; font-weight: 600; }
+  .sh-meine :global(.sh-zeile-bild) { flex: none; display: grid; place-items: center; width: 42px; height: 42px; color: var(--color-brand-blue); font-size: 1.25rem; }
+  .sh-meine :global(.sh-zeile-bild img) { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+  .sh-meine :global(.sh-zeile-text) { display: grid; min-width: 0; }
+  .sh-meine :global(.sh-zeile-wort) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-meine :global(.sh-zeile-zustand) { font-size: 1rem; font-weight: 400; color: #4b5563; }
+  .sh-meine :global(.sh-zeile-aus .sh-zeile-bild) { opacity: 0.5; }
+  .sh-meine :global(.sh-zeile-wege) { display: none; flex-basis: 100%; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.5rem 0.5rem; }
+  .sh-meine :global(.sh-zeile .sh-zeile-wege button) { min-height: 48px; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: #fff; font-size: 1rem; font-weight: 700; }
+  .sh-meine :global(.sh-zeile .sh-zeile-wege button:disabled) { border-style: dashed; color: #6b7280; cursor: default; }
+  .sh-meine :global([data-reihenfolge='true'] .sh-zeile-wege) { display: grid; }
+  .sh-meine :global([data-reihenfolge='true'] .sh-schalter) { display: none; }
+  .sh-meine :global(.sh-neu-da) { background: var(--sh-blau-hell); }
+  .sh-meine :global(.sh-schalter) { flex: none; display: grid; place-items: center; width: 68px; height: 48px; }
+  .sh-meine :global(.sh-schalter::before) { content: ''; width: 52px; height: 32px; border-radius: 16px; background: radial-gradient(circle at 16px 16px, #fff 12px, #6b7280 13px); }
+  .sh-meine :global(.sh-schalter[aria-checked='true']::before) { background: radial-gradient(circle at 36px 16px, #fff 12px, #005bb6 13px); }
+  .sh-meine :global(.sh-platz) { background: var(--sh-blau-hell); }
+  .sh-meine :global(.sh-schwebt) { box-shadow: 0 8px 20px rgb(15 20 25 / 0.3); border-radius: 16px; list-style: none; }
+
+  .sh-nur-leser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sh-druck-eigene { display: none; }
+  .sh-fuss { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.75rem 0; font-size: 1rem; color: #4b5563; }
+  .sh-leiste { position: sticky; bottom: var(--sh-blaettern-unten, 0.5rem); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto; padding: 0.5rem 0.75rem; border-radius: 14px; background: #10233f; color: #fff; font-size: 1rem; }
+  .sh-leiste[hidden] { display: none; }
+  .sh-leiste span { min-width: 0; overflow-wrap: anywhere; }
+  .sh-leiste button { flex-shrink: 0; min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: 10px; background: #fff; color: #10233f; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .sh-leiste button[hidden] { display: none; }
+
+  .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund, #f3f1ec); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; }
+  .sh-blatt::backdrop { background: rgb(15 20 25 / 0.55); }
+  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0 0.5rem; background: inherit; }
+  .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-blatt-kopf button { flex-shrink: 0; }
+  .sh-vorschau { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; width: 9rem; height: 9rem; margin: 0 auto 0.75rem; padding: 0.5rem; border: 1.5px solid var(--sh-linie); border-bottom: 4px solid var(--sh-kante); border-radius: var(--sh-radius); background: #fff; font-weight: 700; text-align: center; }
+  .sh-vorschau :global(svg.sh-bild) { width: 4.5rem; height: 4.5rem; }
+  .sh-vorschau :global(img) { width: 100%; height: 0; flex: 1; object-fit: cover; }
+  .sh-vorschau :global(.sh-wort) { max-width: 100%; overflow: hidden; }
+  .sh-wege { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-bottom: 1rem; }
+  .sh-wege[hidden] { display: none; }
+  .sh-wege button:last-child { grid-column: 1 / -1; }
+  .sh-blatt form { display: grid; gap: 0.375rem; }
+  .sh-blatt form[hidden] { display: none; }
+  .sh-blatt form > label { font-size: 1.0625rem; font-weight: 700; }
+  .sh-blatt input[type='text'] { min-width: 0; min-height: 3.25rem; margin-bottom: 0.5rem; padding: 0 0.75rem; border: 2px solid #0f1419; border-radius: var(--sh-radius-klein); background: #fff; font-size: 1.125rem; }
+  .sh-foto-neu[hidden], .sh-bildwahl[hidden], .sh-loeschen-text[hidden] { display: none; }
+  .sh-bildwahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0.5rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .sh-bildwahl legend { margin-bottom: 0.375rem; font-size: 1.0625rem; font-weight: 700; }
+  .sh-bildwahl label { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0.25rem; border: 4px solid transparent; border-radius: 12px; background: #fff; text-align: center; font-size: 1rem; cursor: pointer; }
+  .sh-bildwahl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .sh-bildwahl img { width: 100%; height: auto; pointer-events: none; }
+  .sh-bildwahl label:has(input:checked) { border-color: #005bb6; background: #e6f0fa; }
+  .sh-bildwahl label:has(input:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
+  .sh-loeschen-text { justify-self: center; min-height: 44px; margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+  .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund, #f3f1ec); }
+  .sh-blatt-fuss button { width: 100%; min-height: 3.5rem; }
+  .sh-blatt-zu .sh-z-zurueck, .sh-blatt[data-neu] .sh-blatt-zu .sh-z-zu { display: none; }
+  .sh-blatt[data-neu] .sh-blatt-zu .sh-z-zurueck { display: inline-block; }
+  .sh-blatt[data-neu] .sh-blatt-kopf { justify-content: flex-start; flex-direction: row-reverse; justify-content: flex-end; }
+  .sh-blatt:not([data-neu]) .sh-bild-dazu, .sh-bild-dazu[aria-expanded='true'] { display: none; }
+  .sh-bild-dazu { min-height: 3.5rem; }
+  .sh-bildteil { display: grid; gap: 0.375rem; }
+  .sh-bildteil[hidden], .sh-vorschau[hidden] { display: none; }
+  /* Die Höhe folgt dem sichtbaren Ausschnitt, damit „Satz hinzufügen“ über der Bildschirmtastatur bleibt. */
+  @media (max-width: 599px) {
+    .sh-blatt[data-neu] { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
+    .sh-blatt[data-neu][open] { display: flex; flex-direction: column; }
+    .sh-blatt[data-neu] form { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .sh-blatt[data-neu] .sh-blatt-fuss { margin-top: auto; }
+  }
+
+  .sh-fehler { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
+  .sh-meldung { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+  .sh-import { margin-bottom: 1rem; padding: 0.75rem; border: 2px solid var(--color-brand-blue); background: var(--sh-blau-hell); border-radius: var(--sh-radius-klein); }
+  .sh-import[hidden] { display: none; }
+  .sh-import-titel { margin: 0 0 0.5rem; font-weight: 700; }
+  .sh-import ul { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: disc; }
+  .sh-import .sh-wahlliste { padding-left: 0; list-style: none; }
+  .sh-import-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; }
+  .sh-import :global(.sh-wahl) { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-size: 1.0625rem; line-height: 1.3; }
+  .sh-import :global(.sh-wahl input) { width: 1.5rem; height: 1.5rem; flex-shrink: 0; accent-color: var(--color-brand-blue); }
+  @media print {
+    .sh-druck-eigene { display: block; margin: 0; padding-left: 1.25rem; font-size: 1.25rem; line-height: 1.8; list-style: disc; }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/** Eine Vorlage für alle Sprachen: Eine neue Sprache braucht nur Texte und Bilder. */
+import SeiteAnzeige from '../components/sprechhilfe/SeiteAnzeige.astro';
+import SeiteTon from '../components/sprechhilfe/SeiteTon.astro';
+import SeiteStimme from '../components/sprechhilfe/SeiteStimme.astro';
+import SeiteTonhilfe from '../components/sprechhilfe/SeiteTonhilfe.astro';
+import SeiteInstall from '../components/sprechhilfe/SeiteInstall.astro';
+import SeiteVorlagen from '../components/sprechhilfe/SeiteVorlagen.astro';
+import SeiteSicherung from '../components/sprechhilfe/SeiteSicherung.astro';
+import SeiteAnleitung from '../components/sprechhilfe/SeiteAnleitung.astro';
+import SeiteAufsteller from '../components/sprechhilfe/SeiteAufsteller.astro';
+import SeiteAusweis from '../components/sprechhilfe/SeiteAusweis.astro';
+import SeiteKarte from '../components/sprechhilfe/SeiteKarte.astro';
+import SeiteGespraech from '../components/sprechhilfe/SeiteGespraech.astro';
+import SeiteGespraechOrdner from '../components/sprechhilfe/SeiteGespraechOrdner.astro';
+import SeiteRueckmeldung from '../components/sprechhilfe/SeiteRueckmeldung.astro';
+import SeiteInfo from '../components/sprechhilfe/SeiteInfo.astro';
+import SeiteHilfe from '../components/sprechhilfe/SeiteHilfe.astro';
+import SeiteSchreiben from '../components/sprechhilfe/SeiteSchreiben.astro';
+import SeiteSituation from '../components/sprechhilfe/SeiteSituation.astro';
+import SeiteTafel from '../components/sprechhilfe/SeiteTafel.astro';
+import { GESPRAECH_ORDNER, seitenPfad, sprechhilfe, SEITEN_SCHLUESSEL, SPRACHEN, type GespraechOrdner, type SeitenSchluessel, type Sprache } from '../lib/sprechhilfe';
+
+const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
+  tafel: SeiteTafel,
+  gespraech: SeiteGespraech,
+  schreiben: SeiteSchreiben,
+  hilfe: SeiteHilfe,
+  ton: SeiteTon,
+  anzeige: SeiteAnzeige,
+  stimme: SeiteStimme,
+  tonhilfe: SeiteTonhilfe,
+  install: SeiteInstall,
+  vorlagen: SeiteVorlagen,
+  sicherung: SeiteSicherung,
+  anleitung: SeiteAnleitung,
+  info: SeiteInfo,
+  rueckmeldung: SeiteRueckmeldung,
+  aufsteller: SeiteAufsteller,
+  ausweis: SeiteAusweis,
+  karte: SeiteKarte,
+};
+
+export function getStaticPaths() {
+  return SPRACHEN.flatMap((sprache) =>
+    [...SEITEN_SCHLUESSEL, ...sprechhilfe(sprache).situationen.map((_, i) => i)].map((seite) => ({
+      params: { sprechhilfe: seitenPfad(sprache, seite).slice(1, -1) || undefined },
+      props: { sprache, seite },
+    })),
+  );
+}
+
+const { sprache, seite } = Astro.props as { sprache: Sprache; seite: SeitenSchluessel | number };
+const Seite = typeof seite === 'number' ? undefined : SEITEN[seite];
+const ordner = GESPRAECH_ORDNER.find((o) => o === seite) as GespraechOrdner | undefined;
+---
+
+{ordner ? (
+  <SeiteGespraechOrdner sprache={sprache} ordner={ordner} />
+) : Seite ? (
+  <Seite sprache={sprache} />
+) : (
+  <SeiteSituation sprache={sprache} nummer={seite as number} />
+)}

@@ -1,0 +1,47 @@
+---
+import StimmeLaden from './StimmeLaden.astro';
+import Weg from './Weg.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="stimme"
+  title={t.bereiche.stimme.title}
+  description={t.bereiche.stimme.description}
+  ueberschrift={t.bereiche.stimme.titel}
+  zurueckHref={f.pfade.ton}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
+  <div data-sh-stimmen role="radiogroup" aria-label={t.stimmeLabel} hidden>
+    <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
+    <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.maennlich} data-w={t.weiblich} data-anhoeren={t.anhoeren} data-anhoeren-label={t.anhoerenLabel}></ul>
+    <StimmeLaden sprache={sprache} />
+    <div data-sh-geraet-gruppe hidden>
+      <h2 class="sh-feldtitel">{t.gruppeGeraet}</h2>
+      <ul class="sh-stimmen" role="list" data-sh-stimmen-liste data-m={t.artWort.m} data-w={t.artWort.w} data-anhoeren={t.anhoeren}></ul>
+      <p class="sh-nur-eine" data-sh-nur-eine hidden>{t.nurEine}</p>
+    </div>
+  </div>
+  <p class="sh-test-stumm" data-sh-test-stumm role="status"></p>
+  <Weg href={`${f.pfade.tonhilfe}#stimmen`} label={t.stimmenLaden} />
+</SprechhilfeRahmen>
+
+<style>
+  .sh-stimmen { display: grid; gap: 0.5rem; list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .sh-stimmen :global(li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+  .sh-stimmen :global(.sh-tempo-knopf) { min-height: 3.5rem; padding: 0.375rem 0.5rem; text-align: left; font-size: 1.125rem; overflow-wrap: anywhere; }
+  .sh-stimmen :global(small) { display: block; font-size: 1rem; font-weight: 400; }
+  .sh-stimmen :global([data-sh-anhoeren]) { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 3.5rem; border: 2px solid var(--color-brand-blue); background: #fff; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-nur-eine { margin: 0.5rem 0 0; font-size: 1.0625rem; }
+  .sh-test-stumm { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
+  .sh-test-stumm:empty { margin: 0; }
+</style>

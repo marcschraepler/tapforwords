@@ -1,0 +1,113 @@
+---
+/**
+ * Eine Verwaltungsseite: sichern, laden, zurücksetzen, Eigenes löschen (UX-Auftrag 07.12.2026).
+ * Nur das Löschen fragt nach, auf derselben Seite und ohne Fenster; „Behalten“ ist der Hauptknopf.
+ */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const s = t.sicherung;
+const z = t.zuruecksetzen;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="sicherung"
+  title={t.bereiche.sicherung.title}
+  description={t.bereiche.sicherung.description}
+  ueberschrift={t.bereiche.sicherung.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <div data-sh-reset>
+    <div data-sh-reset-wahl>
+      <div data-sh-sicherung>
+        <h2 class="sh-gruppe">{s.titel}</h2>
+        <button type="button" class="sh-aktion" data-sh-sicherung-speichern>
+          <Icon name="ph:download-simple-bold" aria-hidden="true" />
+          <span class="sh-aktion-titel">{s.erstellen}</span>
+          <span class="sh-aktion-text">{s.erstellenText}</span>
+        </button>
+        <button type="button" class="sh-aktion" data-sh-sicherung-laden>
+          <Icon name="ph:upload-simple-bold" aria-hidden="true" />
+          <span class="sh-aktion-titel">{s.laden}</span>
+          <span class="sh-aktion-text">{s.ladenText}</span>
+        </button>
+        <input type="file" accept="application/json,.json" data-sh-sicherung-datei hidden tabindex="-1" aria-hidden="true" />
+        <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
+      </div>
+
+      <h2 class="sh-gruppe">{z.titel}</h2>
+      <p class="sh-reset-meldung" data-sh-reset-meldung role="status" hidden>
+        <span data-sh-reset-text></span>
+        <button type="button" class="sh-knopf" data-sh-reset-rueck hidden>{z.rueckgaengig}</button>
+      </p>
+      <button type="button" class="sh-aktion" data-sh-reset-ordnung>
+        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
+        <span class="sh-aktion-titel">{z.ordnung}</span>
+        <span class="sh-aktion-text">{z.ordnungText}</span>
+      </button>
+      <div class="sh-reset-ordnung-frage" data-sh-reset-ordnung-frage role="group" aria-labelledby="sh-ordnung-frage" hidden>
+        <p id="sh-ordnung-frage">{z.ordnungText}</p>
+        <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-ordnung-nein>{z.abbrechen}</button>
+        <button type="button" class="sh-knopf" data-sh-reset-ordnung-ja>{z.ordnung}</button>
+      </div>
+      <button type="button" class="sh-aktion" data-sh-reset-einstellungen>
+        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
+        <span class="sh-aktion-titel">{z.einstellungen}</span>
+        <span class="sh-aktion-text">{z.einstellungenText}</span>
+      </button>
+
+      <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes disabled>
+        <Icon name="ph:trash-bold" aria-hidden="true" />
+        <span class="sh-aktion-titel">{z.eigenes}</span>
+        <span class="sh-aktion-text" data-sh-reset-bestand data-nichts={z.nichts}></span>
+      </button>
+    </div>
+
+    <div class="sh-reset-frage" data-sh-reset-bestaetigen hidden>
+      <h2 class="sh-reset-titel" tabindex="-1" data-sh-reset-titel>{z.frage}</h2>
+      <ul class="sh-reset-was" role="list">
+        <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-sh-reset-saetze></strong></li>
+        <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-sh-reset-fotos></strong></li>
+      </ul>
+      <p class="sh-reset-weg">{z.beides}</p>
+      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-behalten><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.behalten}</span></button>
+      <button type="button" class="sh-knopf sh-reset-loeschen" data-sh-reset-loeschen><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
+    </div>
+  </div>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-gruppe { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
+  .sh-aktion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.75rem; width: 100%; min-height: 4rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); background: #fff; color: #0f1419; line-height: 1.3; text-align: left; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-aktion :global(svg) { grid-row: span 2; width: 1.75rem; height: 1.75rem; }
+  .sh-aktion-titel { font-size: 1.1875rem; font-weight: 700; }
+  .sh-aktion-text { font-size: 1rem; }
+  .sh-aktion-rot { margin-top: 2rem; border-color: var(--color-danger); color: var(--color-danger); }
+  .sh-aktion:disabled { border-color: var(--color-border); color: #4b5563; cursor: default; }
+  .sh-meldung { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+  .sh-reset-meldung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1.0625rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+  .sh-reset-meldung[hidden],
+  .sh-reset-meldung [hidden] { display: none; }
+  .sh-reset-ordnung-frage { display: grid; gap: 0.5rem; margin-top: 0.5rem; padding: 0.75rem; border: 2px solid var(--color-brand-blue); border-radius: var(--sh-radius-klein); background: #fff; }
+  .sh-reset-ordnung-frage[hidden] { display: none; }
+  .sh-reset-ordnung-frage p { margin: 0; font-weight: 600; line-height: 1.4; }
+  .sh-reset-ordnung-frage .sh-knopf { min-height: 3.5rem; }
+  .sh-reset-frage { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
+  .sh-reset-frage[hidden] { display: none; }
+  .sh-reset-titel { margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 700; text-wrap: balance; }
+  .sh-reset-was { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+  .sh-reset-was li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; border: 2px solid var(--sh-linie); font-size: 1.125rem; border-radius: var(--sh-radius-klein); }
+  .sh-reset-was :global(svg) { width: 3.5rem; height: 3.5rem; color: var(--color-brand-blue-dark); }
+  .sh-reset-was strong { font-size: 1.5rem; }
+  .sh-reset-weg { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  .sh-reset-frage .sh-knopf { width: 100%; min-height: 4rem; font-size: 1.1875rem; }
+  .sh-reset-loeschen { margin-top: 1.5rem; border-color: var(--color-danger); color: var(--color-danger); }
+</style>

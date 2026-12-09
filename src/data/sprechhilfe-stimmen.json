@@ -1,0 +1,47 @@
+{
+  "ladenAktiv": true,
+  "laufzeitMb": 13,
+  "piperRevision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+  "stimmen": [
+    { "sprache": "de", "art": "w", "name": "Kerstin", "engine": "piper", "modell": "de/de_DE/kerstin/medium/de_DE-kerstin-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "Kerstin", "url": "https://github.com/rhasspy/dataset-voice-kerstin", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "de", "art": "m", "name": "Thorsten", "engine": "piper", "modell": "de/de_DE/thorsten/medium/de_DE-thorsten-medium", "basis": "rdh", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "Thorsten-Voice", "url": "https://github.com/thorstenMueller/Thorsten-Voice", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "fr", "art": "w", "name": "SIWIS", "engine": "piper", "modell": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "SIWIS French Speech Synthesis Database", "url": "https://datashare.is.ed.ac.uk/handle/10283/2353", "lizenz": "CC BY 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/" } },
+    { "sprache": "fr", "art": "m", "name": "Pierre", "engine": "piper", "modell": "fr/fr_FR/upmc/medium/fr_FR-upmc-medium", "sprecher": "pierre", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 77, "datensatz": { "name": "UPMC Pierre", "url": "https://github.com/marytts/upmc-pierre-data", "lizenz": "CC BY-SA 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/" } },
+    { "sprache": "it", "art": "w", "name": "Paola", "engine": "piper", "modell": "it/it_IT/paola/medium/it_IT-paola-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OHF Voice Datasets (Paola)", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "it", "art": "m", "name": "Nicola", "engine": "kokoro", "modell": "im_nicola", "ladbar": false, "datensatz": { "name": "Kokoro-82M", "url": "https://huggingface.co/hexgrad/Kokoro-82M", "lizenz": "Apache 2.0", "lizenzUrl": "https://www.apache.org/licenses/LICENSE-2.0" } },
+    { "sprache": "en", "art": "w", "name": "Cori", "engine": "piper", "modell": "en/en_GB/cori/medium/en_GB-cori-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "Hi-Fi Multi-Speaker English TTS Dataset", "url": "https://www.openslr.org/109/", "lizenz": "CC BY 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/" } },
+    { "sprache": "en", "art": "m", "name": "Northern English male", "engine": "piper", "modell": "en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium", "basis": "rdh", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OpenSLR 83, UK and Ireland English Dialects", "url": "https://www.openslr.org/83/", "lizenz": "CC BY-SA 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/" } },
+    {
+      "sprache": "sv",
+      "art": "w",
+      "name": "Alma",
+      "engine": "piper",
+      "modell": "sv/sv_SE/alma/medium/sv_SE-alma-medium",
+      "basis": "NST Swedish TTS Dataset",
+      "ladbar": true,
+      "groesseMb": 63,
+      "datensatz": {
+        "name": "Alma, NST Swedish TTS Dataset",
+        "url": "https://huggingface.co/yeagersthlm/piper-voice-sv-alma",
+        "lizenz": "CC BY 4.0",
+        "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    {
+      "sprache": "sv",
+      "art": "m",
+      "name": "NST",
+      "engine": "piper",
+      "modell": "sv/sv_SE/nst/medium/sv_SE-nst-medium",
+      "basis": "from scratch",
+      "ladbar": true,
+      "groesseMb": 63,
+      "datensatz": {
+        "name": "NST Swedish (KBLab)",
+        "url": "https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/",
+        "lizenz": "CC0 1.0",
+        "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    }
+  ]
+}

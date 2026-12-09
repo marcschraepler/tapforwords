@@ -1,0 +1,138 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { type Sprache } from '../lib/sprechhilfe-basen';
+import { siteOriginFrom } from '../lib/site';
+import { seoDescription } from '../lib/seo';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogType?: 'website' | 'article';
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  variant?: 'app' | 'content' | 'wide' | 'browse';
+  hreflangAlternates?: { hreflang: string; href: string }[];
+  nurEigeneStatistik?: boolean;
+  pagefindIgnore?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  suche?: 'feld' | 'lesen' | 'symbol' | 'keine';
+  vollbild?: boolean;
+  manifest?: string;
+  appTitel?: string;
+  appSymbol?: string;
+  themaFarbe?: string;
+  sprache?: Sprache;
+}
+
+const {
+  title,
+  description = 'tapforwords — Sprechhilfe für Menschen mit Aphasie. Tippen zeigt einen Satz groß und spricht ihn vor.',
+  canonical,
+  ogType = 'website',
+  ogTitle,
+  ogDescription,
+  ogImage,
+  ogImageAlt,
+  variant = 'content',
+  hreflangAlternates = [],
+  noindex = false,
+  jsonLd,
+  vollbild = false,
+  manifest = '/manifest.webmanifest',
+  appTitel = 'tapforwords',
+  appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
+  themaFarbe = '#F3F1EC',
+  sprache = 'de',
+} = Astro.props;
+
+const siteOrigin = siteOriginFrom(Astro.site);
+const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();
+const defaultOgImage = `${siteOrigin}/og/sprechhilfe-de.png`;
+const ogImageResolved = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : new URL(ogImage.replace(/^\//, ''), `${siteOrigin}/`).href
+  : defaultOgImage;
+
+const bildText = ogImageAlt ?? 'tapforwords — Sprechhilfe für Menschen mit Aphasie';
+const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const metaDescription = seoDescription(description);
+const mitNamen = `${title} – tapforwords`;
+const seitentitel = !title.toLowerCase().includes('tapforwords') && mitNamen.length <= 65 ? mitNamen : title;
+const htmlLang = sprache === 'de' ? 'de-DE' : sprache;
+const ogLocale =
+  sprache === 'fr' ? 'fr_FR' : sprache === 'it' ? 'it_IT' : sprache === 'en' ? 'en_GB' : sprache === 'sv' ? 'sv_SE' : 'de_DE';
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>{seitentitel}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
+    {!vollbild && <ClientRouter />}
+
+    <link rel="manifest" href={manifest} />
+    <meta name="theme-color" content={themaFarbe} />
+    <meta name="color-scheme" content="only light" />
+    {vollbild && <meta name="mobile-web-app-capable" content="yes" />}
+    {vollbild && <meta name="apple-mobile-web-app-capable" content="yes" />}
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content={appTitel} />
+    <link rel="apple-touch-icon" href={appSymbol} sizes="180x180" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={ogTitle ?? title} />
+    <meta property="og:description" content={ogDescription ?? description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="tapforwords" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImageResolved} />
+    <meta property="og:image:alt" content={bildText} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:description" content={ogDescription ?? description} />
+    <meta name="twitter:image" content={ogImageResolved} />
+    <meta name="twitter:image:alt" content={bildText} />
+
+    <link rel="icon" href="/favicon.ico?v=favicon-blau" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg?v=favicon-blau" type="image/svg+xml" sizes="any" />
+
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(block)} />
+    ))}
+
+    {hreflangAlternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <slot name="head" />
+  </head>
+  <body class="bg-bg-page text-text-primary min-h-screen flex flex-col antialiased selection:bg-brand-yellow selection:text-text-primary overflow-x-clip">
+    {vollbild ? (
+      <main id="main-content" class="flex-1 flex flex-col">
+        <slot />
+      </main>
+    ) : (
+      <main
+        id="main-content"
+        class:list={[
+          'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8',
+          variant === 'content' ? 'max-w-4xl' : 'max-w-6xl',
+        ]}
+      >
+        <slot />
+      </main>
+    )}
+  </body>
+</html>

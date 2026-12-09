@@ -1,0 +1,91 @@
+---
+/**
+ * Einmaliges Fenster über der abgedunkelten Startseite (Marc, 05.12.2026): Wer den Link ohne Kommentar
+ * bekommt, erfährt, was die Sprechhilfe tut und wo es sie in der eigenen Sprache gibt.
+ */
+import { Icon } from 'astro-icon/components';
+import { SPRACHEN, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
+import { STORAGE_KEYS } from '../../lib/constants';
+import { DESKTOP } from '../../lib/sprechhilfe-desktop';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.erstinfo;
+const beispiel = f.tafel[1]!;
+const nutzung = [STORAGE_KEYS.SPRECHHILFE_ERSTINFO, STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN, STORAGE_KEYS.SPRECHHILFE_SAETZE, STORAGE_KEYS.SPRECHHILFE_VERLAUF];
+---
+
+<dialog class="sh-erstinfo" aria-labelledby="sh-erstinfo-titel" aria-describedby="sh-erstinfo-text" data-sh-erstinfo data-pagefind-ignore>
+  <div class="sh-erstinfo-kopf">
+    <h2 id="sh-erstinfo-titel">{t.unterzeile}</h2>
+    <button type="button" class="sh-erstinfo-x" aria-label={t.schliessen} data-sh-erstinfo-zu>
+      <Icon name="ph:x-bold" aria-hidden="true" />
+    </button>
+  </div>
+  <p id="sh-erstinfo-text">{t.fuer}</p>
+  <div class="sh-erstinfo-beispiel" aria-hidden="true">
+    <span class="sh-erstinfo-kachel">{beispiel.symbol && <SprechhilfeSymbol name={beispiel.symbol} />}<span>{beispiel.wort}</span></span>
+    <Icon name="ph:arrow-right-bold" />
+    <span class="sh-erstinfo-satz">{beispiel.text}</span>
+  </div>
+  <p class="sh-erstinfo-ablauf">{t.ablauf}</p>
+  <button type="button" class="sh-erstinfo-start" autofocus data-sh-erstinfo-zu>{t.start}</button>
+  <p class="sh-erstinfo-wege">
+    {f.ueberPfad && <a href={f.ueberPfad} data-sh-erstinfo-mehr>{t.mehr}</a>}
+    {SPRACHEN.filter((s) => s !== sprache).map((s) => (
+      <a href={sprechhilfe(s).basis} lang={s} hreflang={s} data-sh-erstinfo-sprache={s} hidden>{sprechhilfe(s).erstinfo.weiter}</a>
+    ))}
+  </p>
+</dialog>
+{/* Vor dem ersten Bild entscheiden, damit die Tafel nicht erst bedienbar erscheint und dann verdeckt wird. */}
+<script is:inline data-astro-rerun define:vars={{ nutzung, seitenSprache: sprache, DESKTOP }}>
+  (() => {
+    const info = document.querySelector('[data-sh-erstinfo]');
+    if (!info || info.open) return;
+    try {
+      if (nutzung.some((k) => localStorage.getItem(k) !== null)) return;
+    } catch {
+      return;
+    }
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+    // Am Rechner erklärt die Begleitspalte dasselbe; das Fenster würde sie nur abdunkeln.
+    if (matchMedia(DESKTOP).matches) return;
+    const wunsch = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (wunsch !== seitenSprache) info.querySelector('[data-sh-erstinfo-sprache="' + wunsch + '"]')?.removeAttribute('hidden');
+    info.showModal();
+  })();
+</script>
+
+<style>
+  .sh-erstinfo { box-sizing: border-box; width: 100%; max-width: 40rem; max-height: calc(100dvh - 3rem); overflow-y: auto; margin: auto auto 0; padding: 0.75rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 1.25rem 1.25rem 0 0; background: #fff; color: var(--sh-tinte); font-size: 1.125rem; line-height: 1.35; }
+  .sh-erstinfo::backdrop { background: rgba(15, 20, 25, 0.72); }
+  .sh-erstinfo p { margin: 0.5rem 0; }
+  .sh-erstinfo-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .sh-erstinfo h2 { margin: 0; font-size: 1.4375rem; line-height: 1.2; }
+  .sh-erstinfo-x { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border: 2px solid var(--sh-linie); background: #fff; color: #0f1419; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-erstinfo-x :global(svg) { width: 1.5rem; height: 1.5rem; }
+  .sh-erstinfo-beispiel { display: flex; align-items: center; justify-content: center; gap: 0.625rem; }
+  .sh-erstinfo-beispiel > :global(svg) { width: 1.75rem; height: 1.75rem; flex-shrink: 0; color: var(--color-brand-blue); }
+  .sh-erstinfo-kachel, .sh-erstinfo-satz { min-height: 6.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; text-align: center; }
+  .sh-erstinfo-kachel { width: 6.5rem; border: 2px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }
+  .sh-erstinfo-kachel :global(.sh-bild) { width: 4.25rem; height: 4.25rem; object-fit: contain; }
+  .sh-erstinfo-satz { width: 9.5rem; padding: 0 0.5rem; background: var(--color-brand-blue); color: #fff; font-size: 1.375rem; line-height: 1.2; }
+  .sh-erstinfo-ablauf { text-align: center; }
+  .sh-erstinfo-start { width: 100%; min-height: 3.5rem; border: 0; border-bottom: 4px solid #8a5200; background: var(--color-brand-amber); color: var(--sh-tinte); font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+  .sh-erstinfo .sh-erstinfo-wege { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-bottom: 0; }
+  .sh-erstinfo-wege a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .sh-erstinfo-wege a[hidden] { display: none; }
+  @media (max-height: 600px) {
+    .sh-erstinfo { max-height: calc(100dvh - 0.5rem); padding-top: 0.5rem; font-size: 1rem; line-height: 1.25; }
+    .sh-erstinfo p { margin: 0.25rem 0; }
+    .sh-erstinfo h2 { font-size: 1.25rem; }
+    .sh-erstinfo-kachel, .sh-erstinfo-satz { min-height: 5rem; }
+    .sh-erstinfo-kachel :global(.sh-bild) { width: 3rem; height: 3rem; }
+    .sh-erstinfo-satz { font-size: 1.125rem; }
+    .sh-erstinfo-start { min-height: 3rem; }
+  }
+  @media print {
+    .sh-erstinfo { display: none; }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+import { Icon } from 'astro-icon/components';
+import QRCode from 'qrcode';
+import { kachelbild } from '../../lib/sprechhilfe-bilder';
+import { ausweisBild } from '../../lib/sprechhilfe';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const v = t.vorlagen;
+const qrSvg = await QRCode.toString(f.url, { type: 'svg', margin: 0 });
+const eintraege = [
+  { art: 'sperr', href: `${f.pfade.ausweis}#aw-sperr`, drucker: false },
+  { art: 'tafel', href: `${f.basis}#drucken`, drucker: true },
+  { art: 'aufsteller', href: f.pfade.aufsteller, drucker: true },
+] as const;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="vorlagen"
+  title={t.bereiche.vorlagen.title}
+  description={t.bereiche.vorlagen.description}
+  ueberschrift={t.bereiche.vorlagen.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <ul class="sh-vorlagen" role="list">
+    {eintraege.map((e) => (
+      <li>
+        <a href={e.href} class="sh-einstieg">
+          <span class="sh-vorschau" aria-hidden="true">
+            {e.art === 'sperr' && <img src={ausweisBild(sprache).src} alt={v.sperr} width="43" height="93" />}
+            {e.art === 'tafel' && <span class="sh-mini-tafel">{f.tafel.map((s) => <img src={kachelbild(s.symbol)} alt={s.wort} width="26" height="26" />)}</span>}
+            {e.art === 'aufsteller' && <span class="sh-mini-blatt"><span set:html={qrSvg} /></span>}
+          </span>
+          <span class="sh-vorlage-text">
+            <span>{v[e.art]}</span>
+            <span class="sh-vorlage-art">{e.drucker ? v.mitDrucker : v.ohneDrucker}</span>
+          </span>
+          <Icon name="ph:arrow-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-vorlagen { display: grid; gap: 0.75rem; list-style: none; margin: 0.5rem 0 0; padding: 0; }
+  .sh-vorlagen a { min-height: 7rem; }
+  .sh-vorschau { display: flex; justify-content: center; align-items: center; width: 3.75rem; flex-shrink: 0; }
+  .sh-vorschau > img { width: auto; height: 5.75rem; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }
+  .sh-mini-tafel { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }
+  .sh-mini-tafel img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+  .sh-mini-blatt { display: flex; justify-content: center; align-items: center; width: 3.75rem; height: 5.25rem; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }
+  .sh-mini-blatt span { display: block; width: 2.5rem; height: 2.5rem; }
+  .sh-mini-blatt :global(svg) { width: 100%; height: 100%; }
+  .sh-vorlage-text { flex: 1; min-width: 0; display: grid; gap: 0.25rem; font-size: 1.125rem; hyphens: auto; overflow-wrap: anywhere; }
+  .sh-vorlage-art { font-size: 1rem; font-weight: 400; color: #374151; }
+</style>

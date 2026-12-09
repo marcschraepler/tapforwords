@@ -1,0 +1,236 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TONFEHLER_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
+import { spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
+import { sperreNachOeffnen } from '../client/sprechhilfe-sperre';
+import { zeichenflaeche } from '../client/sprechhilfe-zeichnen';
+import { STORAGE_KEYS } from '../constants';
+
+type Aeusserung = { onend: () => void; onerror: (e?: { error: string }) => void; onstart?: () => void };
+
+describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
+  let gesprochen: Aeusserung[];
+  let synth: { speaking: boolean; pending: boolean };
+  let fehler: ReturnType<typeof vi.fn<(e: Event) => void>>;
+  let ab: AbortController;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    gesprochen = [];
+    const stimme = { voiceURI: 'de-test', lang: 'de-DE', localService: true, name: 'Test', default: true };
+    class Neu {
+      onend = () => undefined;
+      onerror = () => undefined;
+      constructor(public text: string) {}
+    }
+    synth = Object.assign(
+      { speaking: false, pending: false, paused: false },
+      { getVoices: () => [stimme], speak: (a: Aeusserung) => gesprochen.push(a), cancel: vi.fn(), resume: vi.fn(), addEventListener: vi.fn() },
+    );
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Neu, configurable: true });
+    vi.stubGlobal('SpeechSynthesisUtterance', Neu);
+    document.documentElement.lang = 'de';
+    ab = new AbortController();
+    fehler = vi.fn<(e: Event) => void>();
+    document.addEventListener(TONFEHLER_EREIGNIS, fehler, { signal: ab.signal });
+    initStimme(ab.signal, () => undefined);
+  });
+
+  afterEach(() => {
+    stoppe();
+    ab.abort();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('gibt „Stoppen“ frei und meldet den Fehler, wenn nichts zu hören beginnt', () => {
+    sprich('Hilfe');
+    vi.advanceTimersByTime(6000);
+    expect(sprichtGerade()).toBe(true);
+    vi.advanceTimersByTime(5000);
+    expect(sprichtGerade()).toBe(false);
+    expect(fehler).toHaveBeenCalledTimes(1);
+  });
+
+  it('gibt „Stoppen“ ohne Fehlermeldung frei, wenn das Ende nicht gemeldet wird', () => {
+    sprich('Hilfe');
+    synth.speaking = true;
+    vi.advanceTimersByTime(20000);
+    expect(sprichtGerade()).toBe(true);
+    synth.speaking = false;
+    vi.advanceTimersByTime(6000);
+    expect(sprichtGerade()).toBe(false);
+    expect(fehler).not.toHaveBeenCalled();
+  });
+
+  it('wartet auf eine Gerätestimme, die erst lädt, statt einen Fehler zu melden', () => {
+    sprich('Hilfe');
+    synth.pending = true;
+    vi.advanceTimersByTime(30000);
+    expect(sprichtGerade()).toBe(true);
+    synth.pending = false;
+    synth.speaking = true;
+    vi.advanceTimersByTime(1000);
+    synth.speaking = false;
+    vi.advanceTimersByTime(6000);
+    expect(sprichtGerade()).toBe(false);
+    expect(fehler).not.toHaveBeenCalled();
+  });
+
+  it('zählt im Hintergrund nicht als Stille', () => {
+    const versteckt = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    sprich('Hilfe');
+    vi.advanceTimersByTime(60000);
+    expect(sprichtGerade()).toBe(true);
+    versteckt.mockRestore();
+    vi.advanceTimersByTime(11000);
+    expect(fehler).toHaveBeenCalledTimes(1);
+  });
+
+  it('meldet einen Fehler der Stimme, aber keinen Abbruch durch den Menschen', () => {
+    sprich('Hilfe');
+    gesprochen[0].onerror({ error: 'interrupted' });
+    expect(fehler).not.toHaveBeenCalled();
+    sprich('Hilfe');
+    gesprochen[1].onerror({ error: 'synthesis-failed' });
+    expect(fehler).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
+  // Das Modul hält ein einziges <audio> für alle Ansagen; deshalb dasselbe Objekt je Test zurücksetzen.
+  const audio = { paused: true, ended: false, currentTime: 0, play: () => Promise.resolve(), pause: () => (audio.paused = true), onended: null as unknown, onerror: null as unknown };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    Object.assign(audio, { paused: true, ended: false, currentTime: 0 });
+    vi.stubGlobal('Audio', function () {
+      return audio;
+    });
+  });
+  afterEach(() => {
+    stoppeAudio();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('meldet einen Fehler, wenn die Aufnahme nie beginnt (hängendes Netz)', () => {
+    const fertig = vi.fn();
+    const fehler = vi.fn();
+    spieleAudio('/x.m4a', 1, fertig, fehler);
+    vi.advanceTimersByTime(9000);
+    expect(fehler).toHaveBeenCalledTimes(1);
+    expect(fertig).not.toHaveBeenCalled();
+  });
+
+  it('gilt als beendet, wenn das System sie anhält, ohne „ended“ zu melden', () => {
+    const fertig = vi.fn();
+    const fehler = vi.fn();
+    spieleAudio('/x.m4a', 1, fertig, fehler);
+    Object.assign(audio, { paused: false, currentTime: 0.4 });
+    vi.advanceTimersByTime(20000);
+    expect(fertig).not.toHaveBeenCalled();
+    audio.paused = true;
+    vi.advanceTimersByTime(6000);
+    expect(fertig).toHaveBeenCalledTimes(1);
+    expect(fehler).not.toHaveBeenCalled();
+  });
+
+  it('meldet nichts mehr nach „Stoppen“', () => {
+    const fertig = vi.fn();
+    const fehler = vi.fn();
+    spieleAudio('/x.m4a', 1, fertig, fehler);
+    stoppeAudio();
+    vi.advanceTimersByTime(20000);
+    expect(fertig).not.toHaveBeenCalled();
+    expect(fehler).not.toHaveBeenCalled();
+  });
+});
+
+describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
+  const lies = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
+
+  describe('Sperre nach dem Öffnen der Großanzeige', () => {
+    let ab: AbortController;
+    let dialog: HTMLElement;
+    let knopf: HTMLButtonElement;
+    let getroffen: ReturnType<typeof vi.fn<() => void>>;
+    beforeEach(() => {
+      vi.useFakeTimers();
+      ab = new AbortController();
+      dialog = document.createElement('div');
+      knopf = document.createElement('button');
+      dialog.append(knopf);
+      document.body.append(dialog);
+      getroffen = vi.fn<() => void>();
+      knopf.addEventListener('click', getroffen);
+      sperreNachOeffnen(dialog, ab.signal)();
+    });
+    afterEach(() => {
+      ab.abort();
+      dialog.remove();
+      vi.useRealTimers();
+    });
+    const tipp = (detail: number) => knopf.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+
+    it('schluckt einen Fingertipp in den ersten 500 ms', () => {
+      tipp(1);
+      expect(getroffen).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(500);
+      tipp(1);
+      expect(getroffen).toHaveBeenCalledTimes(1);
+    });
+    it('lässt Tastatur, Schaltersteuerung und Screenreader (detail 0) sofort durch', () => {
+      tipp(0);
+      expect(getroffen).toHaveBeenCalledTimes(1);
+    });
+    it('sperrt nichts, solange der Dialog nie geöffnet wurde', () => {
+      ab.abort();
+      ab = new AbortController();
+      sperreNachOeffnen(dialog, ab.signal);
+      tipp(1);
+      expect(getroffen).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('nur ein Finger zeichnet; ein verschlucktes Ende sperrt die Fläche nicht', () => {
+    sessionStorage.clear();
+    const ab = new AbortController();
+    const root = document.createElement('div');
+    root.innerHTML = '<button data-sh-zeichnen-auf></button><dialog data-sh-zeichnen><canvas data-sh-leinwand></canvas></dialog>';
+    document.body.append(root);
+    const leinwand = root.querySelector('canvas')!;
+    const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, clearRect() {}, setTransform() {} };
+    leinwand.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
+    zeichenflaeche(root, ab.signal);
+    const zeiger = (art: string, id: number) => leinwand.dispatchEvent(Object.assign(new MouseEvent(art, { clientX: 5, clientY: 5 }), { pointerId: id }));
+    const gemerkt = () => JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG) ?? '[]').length;
+    zeiger('pointerdown', 1);
+    zeiger('pointerdown', 2);
+    zeiger('pointerup', 2);
+    expect(gemerkt()).toBe(0);
+    zeiger('pointerup', 1);
+    expect(gemerkt()).toBe(1);
+    zeiger('pointerdown', 3);
+    zeiger('lostpointercapture', 3);
+    zeiger('pointerdown', 4);
+    zeiger('pointerup', 4);
+    expect(gemerkt()).toBe(3);
+    ab.abort();
+    root.remove();
+  });
+
+  it('das Vollbild fokussiert die Fläche, nicht den Rückweg', () => {
+    const rahmen = lies('src/components/SprechhilfeRahmen.astro');
+    expect(rahmen).toContain('<div class="sh-gross-innen" tabindex="-1" autofocus>');
+    expect(rahmen).not.toMatch(/data-sh-schliessen autofocus/);
+  });
+  it('ein Foto wird nicht doppelt gespeichert', () => {
+    expect(lies('src/lib/client/sprechhilfe-startseite.ts')).toContain('if (speichert) return;');
+  });
+  it('ein Tempowechsel startet die laufende Probe neu, statt sie nur zu beenden', () => {
+    expect(lies('src/lib/client/sprechhilfe-meine.ts')).toMatch(/zeigeWahl\(\);\s*\/\/[^\n]*\s*stoppe\(\);/);
+  });
+});

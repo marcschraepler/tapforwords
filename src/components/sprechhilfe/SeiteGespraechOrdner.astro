@@ -1,0 +1,38 @@
+---
+import Raster, { type Kachel } from './Raster.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import OrdnenKnopf from './OrdnenKnopf.astro';
+import { sprechhilfe, type GespraechOrdner, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache; ordner: GespraechOrdner }
+const { sprache, ordner } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.gespraechseite;
+const inhalt: Record<GespraechOrdner, { ueberschrift: string; kacheln: Kachel[] }> = {
+  nachfragen: { ueberschrift: t.sprung.hilfe, kacheln: f.gespraechshilfe.map((s) => ({ ...s, wort: s.wort!, bereich: 'gespraechshilfe' })) },
+  thema: { ueberschrift: t.sprung.themen, kacheln: f.esGehtUm.map((s) => ({ ...s, wort: s.wort!, bereich: 'es-geht-um' })) },
+  staerke: { ueberschrift: t.sprung.skala, kacheln: f.skala.map((s) => ({ ...s, bereich: 'skala' })) },
+};
+const { ueberschrift, kacheln } = inhalt[ordner];
+const ordnen = ordner === 'staerke' ? undefined : ordner;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite={ordner}
+  title={t.unterseiten[ordner].title}
+  description={t.unterseiten[ordner].description}
+  ueberschrift={ueberschrift}
+  zurueckHref={f.pfade.gespraech}
+  zahnrad={!ordnen}
+>
+  {ordner === 'staerke' && <p class="sh-skala-hinweis">{t.skalaHinweis}</p>}
+  {ordnen && <OrdnenKnopf sprache={sprache} slot="kopf" />}
+  {ordnen ? (
+    <div class="sh-ordnen-box" data-sh-ordnen-box data-bearbeiten="false">
+      <p class="sh-ordnen-stand" data-sh-ordnen-status role="status"></p>
+      <Raster sprache={sprache} kacheln={kacheln} ordnen={ordnen} />
+    </div>
+  ) : (
+    <Raster sprache={sprache} kacheln={kacheln} skala />
+  )}
+</SprechhilfeRahmen>

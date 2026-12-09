@@ -1,0 +1,701 @@
+import { describe, expect, it } from 'vitest';
+import { ueberTexte } from '../sprechhilfe-ueber';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import sharp from 'sharp';
+import { ausweisBild, hreflangPaar, SPRACHEN, satzVon, sprechhilfe, vorschaubild, type Sprache } from '../sprechhilfe';
+import { baueSicherung, leseSicherung, SICHERUNG_ART } from '../sprechhilfe-sicherung';
+import { installWeg, stimmenGeraet } from '../sprechhilfe-installieren';
+import { manifest, offlineBilder, offlineSeiten, workerQuelle } from '../sprechhilfe-worker';
+import { EIGENE_MAX_ANZAHL, EIGENE_MAX_LAENGE } from '../sprechhilfe-grenzen';
+import {
+  bereinigeSatz,
+  dekodiereSaetze,
+  ersetzeSatz,
+  fuegeHinzu,
+  fuegeHinzuMitBericht,
+  kodiereSaetze,
+  ladeEigene,
+  leseImport,
+  setzeWiederEin,
+} from '../sprechhilfe-saetze';
+import { TEMPO, lokaleStimmen, tempoName, waehleStimme } from '../sprechhilfe-stimme';
+import { FOTO_MAX_ANZAHL, FOTO_MAX_KANTE, bereinigeFotoText, skaliere } from '../sprechhilfe-fotos';
+import { anhaengen, bereiteZumZeigen, FELD_MAX_LAENGE, ladeVerlauf, loescheLetztes, merkeVerlauf, VERLAUF_MAX_ANZAHL } from '../sprechhilfe-schreiben';
+
+/**
+ * Sprechhilfe (/sprechhilfe/, 02.12.2026): Werkzeug im Vollbild für Menschen
+ * mit Aphasie. Discovery und Entscheidungen im Notion-Roadmap-Eintrag „Aphasie:
+ * schlanke Hilfe beim Sprechen und Verstehen“. Der Test hält fest, was die
+ * Bedienung trägt (Ja und Nein überall, drei Reiter, Raster ohne Scrollen, Offline für alle Seiten)
+ * und was die Abgrenzung schützt (nur Sätze der Person selbst, nichts geht weg).
+ */
+const wurzel = resolve(__dirname, '../../..');
+const dist = resolve(wurzel, 'dist');
+const lies = (pfad: string) => readFileSync(resolve(wurzel, pfad), 'utf8');
+
+const { tafel: TAFEL, situationen: SITUATIONEN, karte: KARTE_GEGENUEBER, skala: SKALA, satzanfaenge: SATZANFAENGE, gespraechshilfe: GESPRAECHSHILFE } = sprechhilfe('de');
+const saetzeVon = (sprache: Sprache) => {
+  const f = sprechhilfe(sprache);
+  return [...f.antworten, ...f.tafel, ...f.esGehtUm, ...f.gespraechshilfe, ...f.skala, ...f.satzanfaenge.flatMap((a) => a.ergaenzungen.map((e) => ({ text: satzVon(a, e) }))), ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze])].map((s) => s.text);
+};
+const alleSaetze = SPRACHEN.flatMap(saetzeVon);
+const komponenten = () => readdirSync(resolve(wurzel, 'src/components/sprechhilfe')).map((d) => lies(`src/components/sprechhilfe/${d}`)).join('\n');
+
+describe('Sprechhilfe: Inhalte', () => {
+  it('zeigt Dringendes ohne Ortswahl und ordnet den Rest nach sechs Orten (Annoni, 04.12.2026)', () => {
+    expect(TAFEL.map((s) => s.text)).toEqual(['Ich habe Schmerzen.', 'Ich habe Durst.', 'Ich muss auf die Toilette.', 'Ich brauche bitte Hilfe.']);
+    expect(SITUATIONEN.map((s) => s.art)).toEqual(['zuhause', 'station', 'arzt', 'amt', 'einkauf', 'unterwegs']);
+    for (const s of SITUATIONEN) {
+      expect(s.saetze.length, s.slug).toBeGreaterThanOrEqual(6);
+      expect(s.saetze.length, s.slug).toBeLessThanOrEqual(8);
+      expect(s.felder.length, s.slug).toBeLessThanOrEqual(6);
+      for (const feld of s.felder) expect(feld.symbol, feld.text).toBeTruthy();
+    }
+    for (const s of SITUATIONEN.filter((o) => ['arzt', 'amt', 'einkauf', 'unterwegs'].includes(o.art))) expect(s.saetze[0].text, s.slug).toMatch(/^Ich habe eine Aphasie\./);
+  });
+
+  it('hält die alten Adressen der Situationsseiten', () => {
+    expect(SITUATIONEN.map((s) => s.slug)).toEqual(expect.arrayContaining(['arzt', 'amt', 'apotheke']));
+  });
+
+  it('schreibt jeden Satz als ganzen Satz, ohne Gedankenstrich und Schrägstrich-Form', () => {
+    for (const satz of alleSaetze) {
+      expect(satz, satz).toMatch(/[.?!]$/);
+      expect(satz, satz).not.toMatch(/[—–]/);
+      expect(satz, satz).not.toMatch(/\w\/\w/);
+      expect(satz.length, satz).toBeLessThanOrEqual(EIGENE_MAX_LAENGE);
+    }
+  });
+
+  it('fragt nie nach Befinden oder Symptomen (Abgrenzung: nur Aussagen der Person selbst)', () => {
+    for (const satz of alleSaetze) expect(satz, satz).not.toMatch(/\b(haben Sie|sind Sie|wie geht es|seit wann|avez-vous|êtes-vous|comment allez|depuis quand)\b/i);
+  });
+
+  it('hat eindeutige Seitentitel und Adressen', () => {
+    expect(new Set(SITUATIONEN.map((s) => s.slug)).size).toBe(SITUATIONEN.length);
+    expect(new Set(SITUATIONEN.map((s) => s.seitentitel)).size).toBe(SITUATIONEN.length);
+  });
+});
+
+describe('Sprechhilfe: Gespräch', () => {
+  it('trägt die Karte für das Gegenüber mit den belegten Griffen und neutral für alle Aphasie-Formen', () => {
+    const t = KARTE_GEGENUEBER.text;
+    for (const griff of [/Aphasie/, /langsam/, /Ja oder Nein/, /Zeit/]) expect(t).toMatch(griff);
+    expect(t).not.toMatch(/Ich verstehe mehr, als ich sagen kann/);
+    expect(t).not.toMatch(/[—–]/);
+  });
+
+  it('zeigt die Skala ohne Zahlen, drei Stufen von wenig bis viel', () => {
+    expect(SKALA.map((s) => s.stufe)).toEqual([0, 1, 2]);
+    for (const s of SKALA) expect(s.wort + s.text).not.toMatch(/\d/);
+  });
+
+  it('hält zehn Hilfen für Missverständnisse bereit, darunter Verstehen sichern, je mit eigenem Symbol', () => {
+    const texte = GESPRAECHSHILFE.map((s) => s.text);
+    expect(texte).toContain('Ich verstehe nicht.');
+    expect(texte).toContain('Das meine ich nicht.');
+    expect(texte).toContain('Bitte schreiben Sie es auf.');
+    const symbole = GESPRAECHSHILFE.map((s) => s.symbol).filter(Boolean);
+    expect(symbole).toHaveLength(GESPRAECHSHILFE.length);
+    expect(new Set(symbole).size).toBe(GESPRAECHSHILFE.length);
+  });
+});
+
+describe('Sprechhilfe: eigene Sätze und Link', () => {
+  it('bereinigt Leerraum und kürzt auf die Höchstlänge', () => {
+    expect(bereinigeSatz('  Ich   trinke\nnur Tee.  ')).toBe('Ich trinke nur Tee.');
+    expect(bereinigeSatz('x'.repeat(500))).toHaveLength(EIGENE_MAX_LAENGE);
+  });
+
+  it('übersteht kaputte Speicherstände', () => {
+    expect(ladeEigene(null)).toEqual([]);
+    expect(ladeEigene('kein json')).toEqual([]);
+    expect(ladeEigene('{"a":1}')).toEqual([]);
+    expect(ladeEigene('["Hallo.", 3, "", "  "]')).toEqual(['Hallo.']);
+  });
+
+  it('trägt Sätze mit Umlauten verlustfrei durch den Link', () => {
+    const saetze = ['Ich heiße Jürgen Müller.', 'Bitte nur stilles Wasser, kein Saft!', 'Größe 42 ß'];
+    const kodiert = kodiereSaetze(saetze);
+    expect(kodiert).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(dekodiereSaetze(kodiert)).toEqual(saetze);
+    expect(dekodiereSaetze('%%%')).toEqual([]);
+  });
+
+  it('übernimmt ohne Doppel und nie über die Höchstzahl', () => {
+    expect(fuegeHinzu(['A.'], ['A.', 'B.'])).toEqual(['A.', 'B.']);
+    const voll = Array.from({ length: EIGENE_MAX_ANZAHL }, (_, i) => `Satz ${i}.`);
+    expect(fuegeHinzu(voll, ['Neu.'])).toHaveLength(EIGENE_MAX_ANZAHL);
+  });
+
+  it('meldet bei jedem gezeigten Satz die Herkunft als Bereich, nie den Satz', () => {
+    const client = lies('src/lib/client/sprechhilfe.ts');
+    expect(client).toContain("trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() })");
+    const seiten = komponenten();
+    const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
+    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'verlauf']) expect(bereiche, b).toContain(b);
+    expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
+    expect(lies('src/components/sprechhilfe/SeiteSituation.astro')).toContain('bereich: situation.art');
+  });
+
+  it('schickt keinen Satz an die Statistik', () => {
+    const client = readdirSync(resolve(wurzel, 'src/lib/client'))
+      .filter((d) => /^sprechhilfe.*\.ts$/.test(d))
+      .map((d) => lies(`src/lib/client/${d}`))
+      .join('\n');
+    for (const aufruf of client.matchAll(/trackUmami\('[\w-]+'(?:,([^)]*))?\)/g)) {
+      expect(aufruf[1] ?? '', aufruf[0]).not.toMatch(/satz|text|liste\b(?!\.length)/i);
+    }
+  });
+});
+
+describe('Sprechhilfe: Import, Änderung, Rückgängig', () => {
+  it('meldet gekürzte und überzählige Sätze im Link', () => {
+    const lang = 'x'.repeat(EIGENE_MAX_LAENGE + 10);
+    const viele = [lang, ...Array.from({ length: EIGENE_MAX_ANZAHL + 1 }, (_, i) => `S${i}.`)];
+    const e = leseImport(kodiereSaetze(viele));
+    expect(e.gesamt).toBe(EIGENE_MAX_ANZAHL + 2);
+    expect(e.saetze).toHaveLength(EIGENE_MAX_ANZAHL);
+    expect(e.gekuerzt).toBe(1);
+    expect(leseImport('%%%')).toEqual({ saetze: [], gesamt: 0, gekuerzt: 0 });
+  });
+
+  it('zählt beim Übernehmen, was nicht dazukommt', () => {
+    const voll = Array.from({ length: EIGENE_MAX_ANZAHL - 1 }, (_, i) => `Satz ${i}.`);
+    const b = fuegeHinzuMitBericht(voll, ['Satz 0.', 'Neu.', 'Noch einer.']);
+    expect(b).toMatchObject({ uebernommen: 1, schonDa: 1, keinPlatz: 1 });
+    expect(b.liste).toHaveLength(EIGENE_MAX_ANZAHL);
+  });
+
+  it('ersetzt einen Satz, aber nie durch ein Doppel', () => {
+    expect(ersetzeSatz(['A.', 'B.'], 0, ' Neu. ')).toEqual(['Neu.', 'B.']);
+    expect(ersetzeSatz(['A.', 'B.'], 0, 'B.')).toBeNull();
+    expect(ersetzeSatz(['A.'], 3, 'X.')).toBeNull();
+  });
+
+  it('setzt einen gelöschten Satz an seine Stelle zurück', () => {
+    expect(setzeWiederEin(['A.', 'C.'], 'B.', 1)).toEqual(['A.', 'B.', 'C.']);
+    expect(setzeWiederEin(['A.'], 'A.', 0)).toEqual(['A.']);
+  });
+});
+
+describe('Sprechhilfe: Schreiben', () => {
+  it('schreibt von der Tafel klein, am Satzanfang groß, ohne doppelte Leerzeichen', () => {
+    let t = '';
+    for (const z of 'ich ') t = anhaengen(t, z);
+    expect(t).toBe('Ich ');
+    t = anhaengen(t, ' ');
+    expect(t).toBe('Ich ');
+    t = anhaengen(anhaengen(t, 'W'), 'o');
+    expect(t).toBe('Ich wo');
+    expect(anhaengen('Hallo. ', 'i')).toBe('Hallo. I');
+    expect(anhaengen('x'.repeat(FELD_MAX_LAENGE), 'a')).toHaveLength(FELD_MAX_LAENGE);
+  });
+
+  it('löscht den letzten Buchstaben samt Umlaut', () => {
+    expect(loescheLetztes('Gäste')).toBe('Gäst');
+    expect(loescheLetztes('')).toBe('');
+  });
+
+  it('macht aus Großbuchstaben normalen Text, ohne Wörter sonst zu ändern', () => {
+    expect(bereiteZumZeigen('  ICH   HABE DURST ')).toBe('Ich habe durst');
+    expect(bereiteZumZeigen('ich möchte Tee')).toBe('Ich möchte Tee');
+    expect(bereiteZumZeigen('   ')).toBe('');
+    expect(bereiteZumZeigen('112')).toBe('112');
+  });
+
+  it('führt „Zuletzt gezeigt“: neueste zuerst, ohne Doppel, ohne Einzelwörter, höchstens zehn', () => {
+    const saetze = (...s: string[]) => s.map((satz) => ({ satz }));
+    expect(merkeVerlauf(saetze('A satz.'), 'Ja.')).toEqual(saetze('A satz.'));
+    expect(merkeVerlauf(saetze('Eins hier.', 'Zwei hier.'), 'Eins hier.')).toEqual(saetze('Eins hier.', 'Zwei hier.'));
+    const viele = Array.from({ length: VERLAUF_MAX_ANZAHL }, (_, i) => ({ satz: `Satz Nummer ${i}.` }));
+    const neu = merkeVerlauf(viele, 'Ganz neu hier.');
+    expect(neu).toHaveLength(VERLAUF_MAX_ANZAHL);
+    expect(neu[0]).toEqual({ satz: 'Ganz neu hier.' });
+    expect(ladeVerlauf('kaputt')).toEqual([]);
+    expect(ladeVerlauf(null)).toEqual([]);
+    expect(ladeVerlauf('["Alter Satz.",{"satz":"J’ai soif.","sprache":"fr"},{"satz":"Fremdes Feld.","sprache":"xx"},null]')).toEqual([
+      { satz: 'Alter Satz.' },
+      { satz: 'J’ai soif.', sprache: 'fr' },
+      { satz: 'Fremdes Feld.' },
+    ]);
+  });
+
+  it('bietet Satzanfänge, deren Ergänzungen je einen ganzen Satz ergeben', () => {
+    expect(SATZANFAENGE.length).toBeGreaterThanOrEqual(6);
+    for (const a of SATZANFAENGE) {
+      expect(a.ergaenzungen.length, a.label).toBeGreaterThanOrEqual(6);
+      expect(a.ergaenzungen.length, a.label).toBeLessThanOrEqual(8);
+      for (const e of a.ergaenzungen) expect(satzVon(a, e), a.label).toMatch(/^[A-ZÄÖÜ].*[.?]$/);
+    }
+  });
+});
+
+describe('Sprechhilfe: Fotos', () => {
+  it('verkleinert große Fotos auf die längste Kante und lässt kleine unberührt', () => {
+    expect(skaliere(4000, 3000)).toEqual({ breite: FOTO_MAX_KANTE, hoehe: 900 });
+    expect(skaliere(3000, 4000)).toEqual({ breite: 900, hoehe: FOTO_MAX_KANTE });
+    expect(skaliere(800, 600)).toEqual({ breite: 800, hoehe: 600 });
+    expect(skaliere(0, 0)).toEqual({ breite: 1, hoehe: 1 });
+  });
+
+  it('bereinigt die Unterschrift und begrenzt die Anzahl', () => {
+    expect(bereinigeFotoText('  Unser   Garten \n')).toBe('Unser Garten');
+    expect(bereinigeFotoText('x'.repeat(300))).toHaveLength(120);
+    expect(FOTO_MAX_ANZAHL).toBeGreaterThanOrEqual(10);
+  });
+
+  it('schickt kein Foto in einen Link und nicht an die Statistik', () => {
+    const fotos = lies('src/lib/client/sprechhilfe-fotos.ts');
+    expect(fotos).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|navigator\.share|clipboard/);
+    // An die Statistik geht höchstens die Anzahl der Fotos, nie Bild oder Text.
+    const aufrufe = [...fotos.matchAll(/trackUmami\(([^)]*\))/g)].map((m) => m[1]);
+    expect(aufrufe).toEqual(["'sprechhilfe-foto-neu', { anzahl: bestand.length + 1 })"]);
+    expect(fotos).not.toMatch(/kodiere/);
+  });
+});
+
+describe('Sprechhilfe: Stimme', () => {
+  const stimme = (lang: string, localService: boolean) => ({ lang, localService, name: `${lang}-${localService}` });
+
+  it('nimmt nur Stimmen des Geräts, nie eine über das Netz', () => {
+    expect(waehleStimme([stimme('de-DE', false)])).toBeNull();
+    expect(waehleStimme([stimme('en-US', true), stimme('de-DE', false)])).toBeNull();
+    expect(waehleStimme([])).toBeNull();
+  });
+
+  it('bevorzugt de-DE vor anderen deutschen Stimmen und kennt Android-Schreibweise', () => {
+    expect(waehleStimme([stimme('de-AT', true), stimme('de-DE', true)])?.lang).toBe('de-DE');
+    expect(waehleStimme([stimme('de_DE', true)])?.lang).toBe('de_DE');
+    expect(waehleStimme([stimme('de-CH', true)])?.lang).toBe('de-CH');
+  });
+
+  it('blendet Apples Scherzstimmen aus, auch mit deutschen Namen', () => {
+    const stimmen = ['Samantha', 'Bahh', 'Boing', 'Cellos', 'Zarvox', 'Gute Neuigkeiten', 'Spaßvogel'].map((name) => ({ lang: 'en-US', localService: true, name }));
+    expect(lokaleStimmen(stimmen, 'en').map((x) => x.name)).toEqual(['Samantha']);
+  });
+
+  it('nimmt die gewählte Stimme, fällt ohne sie zurück und lässt Kunststimmen weg', () => {
+    const mit = (voiceURI: string, lang = 'de-DE', localService = true) => ({ voiceURI, lang, localService });
+    const alle = [mit('com.apple.eloquence.de-DE.Eddy'), mit('anna'), mit('petra'), mit('netz', 'de-DE', false)];
+    expect(lokaleStimmen(alle).map((s) => s.voiceURI)).toEqual(['anna', 'petra']);
+    expect(waehleStimme(alle, 'de', 'petra')?.voiceURI).toBe('petra');
+    expect(waehleStimme(alle, 'de', 'netz')?.voiceURI).toBe('anna');
+    expect(lokaleStimmen([alle[0]])).toHaveLength(1);
+    const chrome = ['Anna', 'Eddy (Deutsch (Deutschland))'].map((name) => ({ ...mit(name), name }));
+    expect(lokaleStimmen(chrome).map((s) => s.name)).toEqual(['Anna']);
+  });
+
+  it('kennt drei Tempi und fällt bei Unsinn auf normal zurück', () => {
+    expect(TEMPO.normal).toBe(0.85);
+    expect(tempoName('langsam')).toBe('langsam');
+    expect(tempoName('wuppdich')).toBe('normal');
+    expect(tempoName(null)).toBe('normal');
+  });
+
+  it('spricht nur über die Geräte-Stimme (kein Aufruf ohne gewählte Stimme)', () => {
+    const quelle = lies('src/lib/client/sprechhilfe-sprechen.ts');
+    expect(quelle).toContain('waehleStimme');
+    expect(quelle).toContain('return wahl ? ansage(text, wahl) : false');
+    expect(quelle).toContain('aeusserung.voice = wahl');
+  });
+});
+
+describe('Sprechhilfe: weitere Sprachen', () => {
+  const d = sprechhilfe('de');
+  const andere = SPRACHEN.filter((s) => s !== 'de');
+
+  it.each(andere)('hat in jeder Liste so viele Einträge wie die deutsche Fassung (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    for (const k of ['antworten', 'tafel', 'esGehtUm', 'gespraechshilfe', 'skala', 'situationen', 'satzanfaenge', 'reiter'] as const) {
+      expect(f[k].length, k).toBe(d[k].length);
+    }
+    f.situationen.forEach((s, i) => {
+      expect(s.art).toBe(d.situationen[i].art);
+      expect(s.saetze.length, s.slug).toBe(d.situationen[i].saetze.length);
+      expect(s.felder.length, s.slug).toBe(d.situationen[i].felder.length);
+    });
+    expect(Object.keys(f.client)).toEqual(Object.keys(d.client));
+  });
+
+  it.each(andere)('behält die Platzhalter jeder Meldung (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const platzhalter = (t: string) => [...t.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+    for (const [k, v] of Object.entries(d.client)) expect(platzhalter(f.client[k as keyof typeof f.client]), k).toEqual(platzhalter(v));
+  });
+
+  it.each(andere)('trägt kein deutsches Wort, keinen Gedankenstrich und kein Gendern mit Zeichen (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const { reiter, situationen, ...alle } = f;
+    const rest = Object.fromEntries(Object.entries(alle).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
+    const texte = JSON.stringify([rest, situationen.map(({ pfad, ...s }) => (expect(pfad.startsWith(f.basis)).toBe(true), s)), reiter.map((r) => r.label)]);
+    expect(texte).not.toMatch(sprache === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
+    expect(texte).not.toMatch(/\w[·]\w|\(e\)/);
+  });
+
+  it('nimmt für Französisch nur lokale Stimmen, fr-CH vor fr-FR', () => {
+    const stimme = (lang: string, localService = true) => ({ lang, localService });
+    expect(waehleStimme([stimme('fr-FR'), stimme('fr_CH')], 'fr')?.lang).toBe('fr_CH');
+    expect(waehleStimme([stimme('fr-CA'), stimme('fr-FR')], 'fr')?.lang).toBe('fr-FR');
+    expect(waehleStimme([stimme('fr-CA')], 'fr')?.lang).toBe('fr-CA');
+    expect(waehleStimme([stimme('fr-FR', false), stimme('de-DE')], 'fr')).toBeNull();
+  });
+});
+
+describe('Sprechhilfe: offline', () => {
+  it.each(SPRACHEN)('hält jede Seite mit Reitern offline vor und bleibt im eigenen Bereich (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const seiten = offlineSeiten(sprache);
+    for (const pfad of [...Object.values(f.pfade).filter((p) => p !== f.pfade.aufsteller), ...f.situationen.map((s) => s.pfad), ...f.reiter.map((r) => r.href)]) {
+      expect(seiten, pfad).toContain(pfad);
+    }
+    const m = manifest(sprache);
+    expect(m.scope).toBe(f.basis);
+    expect(m.start_url.startsWith(f.basis)).toBe(true);
+    expect(m.lang).toBe(sprache);
+    const worker = workerQuelle(sprache);
+    expect(worker).toContain(`const BASIS = "${f.basis}";`);
+    expect(worker).toContain('url.pathname.startsWith(BASIS)');
+    expect(worker).toMatch(/const WARTEZEIT = \d+;/);
+    expect(() => new Function(worker)).not.toThrow();
+  });
+
+  it('gibt jedem Bereich einen Cache-Namen, den der andere Worker nicht löscht', () => {
+    const praefix = SPRACHEN.map((s) => workerQuelle(s).match(/const PRAEFIX = "([^"]+)"/)![1]);
+    for (const a of praefix) expect(praefix.filter((b) => b.startsWith(a)), a).toEqual([a]);
+    // Die geladene Stimme übersteht jeden neuen Worker.
+    for (const a of praefix) expect('sh-stimmen-'.startsWith(a), a).toBe(false);
+  });
+});
+
+// Eigenes Vorschaubild beim Teilen (Marc, 04.12.2026): Die Sprechhilfe wird per WhatsApp und Mail an Gruppen
+// und Verbände weitergegeben; jede Ortsseite zeigt im Handy einen Satz, der auf ihr wirklich vorkommt.
+describe('Vorschaubild der Sprechhilfe', () => {
+  it.each(SPRACHEN)('hat für jede Seite ein Bild und einen Satz von der Seite (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const seiten = [...(['tafel', 'gespraech', 'schreiben', 'hilfe', 'aufsteller', 'ausweis'] as const), ...f.situationen.map((_, i) => i)];
+    for (const seite of seiten) {
+      const { bild, alt } = vorschaubild(sprache, seite);
+      expect(existsSync(resolve(wurzel, 'public', bild.split('?')[0].replace(/^\//, ''))), bild).toBe(true);
+      expect(alt).not.toContain('{satz}');
+    }
+    for (const s of f.situationen) expect([...s.saetze, ...s.felder].map((x) => x.text), s.slug).toContain(s.bildSatz);
+  });
+});
+
+// Paket „griffbereit“ (Marc, 04.12.2026): Wer die Sprechhilfe nicht auf dem Startbildschirm hat, findet sie im
+// Ernstfall nicht und verliert auf dem iPhone nach sieben Tagen die eigenen Sätze.
+describe('Sprechhilfe auf dem Startbildschirm', () => {
+  const IPHONE_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const INSTAGRAM = `${IPHONE_SAFARI} Instagram 350.0.0`;
+  const ANDROID_WEBVIEW = 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+  const COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+  it('nennt für weitere Stimmen den Weg des erkannten Geräts', () => {
+    const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+    expect(stimmenGeraet(IPHONE_SAFARI)).toBe('iphone');
+    expect(stimmenGeraet(ANDROID_CHROME)).toBe('android');
+    expect(stimmenGeraet(MAC)).toBe('mac');
+    expect(stimmenGeraet(MAC, true)).toBe('iphone');
+    expect(stimmenGeraet(COMPUTER)).toBe('windows');
+    expect(stimmenGeraet('Mozilla/5.0 (X11; Linux x86_64)')).toBeNull();
+  });
+
+  it('zeigt je Gerät genau einen Weg und nichts in der installierten App', () => {
+    const ohne = { alsApp: false, angebot: false };
+    expect(installWeg(IPHONE_SAFARI, ohne)).toBe('iphone');
+    expect(installWeg(ANDROID_CHROME, ohne)).toBe('android');
+    expect(installWeg(ANDROID_CHROME, { alsApp: false, angebot: true })).toBe('knopf');
+    expect(installWeg(INSTAGRAM, ohne)).toBe('app');
+    expect(installWeg(ANDROID_WEBVIEW, ohne)).toBe('app');
+    expect(installWeg(COMPUTER, ohne)).toBe('computer');
+    expect(installWeg(IPHONE_SAFARI, { alsApp: true, angebot: false })).toBeNull();
+    expect(installWeg(COMPUTER, { alsApp: false, angebot: false, touchMac: true })).toBe('iphone');
+    expect(installWeg(ANDROID_CHROME, { alsApp: false, angebot: false, touchMac: true })).toBe('android');
+  });
+
+  it.each(SPRACHEN)('hat im Manifest ein eigenes App-Symbol statt des Navigator-Kompasses (%s)', (sprache) => {
+    for (const i of manifest(sprache).icons) {
+      expect(i.src).toMatch(/^\/sprechhilfe-bilder\/app-icon-/);
+      expect(existsSync(resolve(wurzel, 'public', i.src.slice(1))), i.src).toBe(true);
+    }
+  });
+
+  it.each(SPRACHEN)('zeigt beim Installieren drei eigene Bildschirmfotos in der angegebenen Größe (%s)', async (sprache) => {
+    const { screenshots } = manifest(sprache);
+    expect(screenshots).toHaveLength(4);
+    for (const b of screenshots) {
+      expect(b.src).toContain(`/bildschirme/${sprache}-`);
+      const { width, height } = await sharp(resolve(wurzel, 'public', b.src.slice(1))).metadata();
+      expect(`${width}x${height}`, b.src).toBe(b.sizes);
+    }
+  });
+
+  it.each(SPRACHEN)('bietet im Manifest Schnellzugriffe innerhalb des eigenen Bereichs, mit Symbol (%s)', (sprache) => {
+    const m = manifest(sprache);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.kurz, ...sprechhilfe(sprache).reiter.slice(1).map((r) => r.label)]);
+    for (const k of m.shortcuts) {
+      expect(k.url.startsWith(m.scope), k.url).toBe(true);
+      for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
+    }
+  });
+
+  it('stellt Sätze und Fotos aus einer Sicherung wieder her und nimmt nur, was die Sprechhilfe selbst anlegt', () => {
+    const foto = { id: 'a1', text: '  Meine   Tochter ', erstellt: 1, bild: 'data:image/jpeg;base64,/9j/4AAQ' };
+    const datei = JSON.stringify(baueSicherung(['Ich heiße Marc.', 'Ich heiße Marc.'], [foto]));
+    expect(leseSicherung(datei)).toEqual({ saetze: ['Ich heiße Marc.', 'Ich heiße Marc.'], fotos: [{ ...foto, text: 'Meine Tochter' }], ordnung: {} });
+
+    expect(leseSicherung('kein JSON')).toBeNull();
+    expect(leseSicherung(JSON.stringify({ art: 'etwas anderes', version: 1 }))).toBeNull();
+    expect(leseSicherung(JSON.stringify({ art: SICHERUNG_ART, version: 2 }))).toBeNull();
+
+    const fremd = [
+      { ...foto, bild: 'https://example.org/bild.jpg' },
+      { ...foto, bild: 'data:image/svg+xml;base64,PHN2Zz4=' },
+      { ...foto, id: '' },
+      { ...foto, erstellt: 'gestern' },
+    ];
+    const zuViel = Array.from({ length: EIGENE_MAX_ANZAHL + 5 }, (_, i) => `Satz ${i}.`);
+    const gelesen = leseSicherung(JSON.stringify({ ...baueSicherung(zuViel, []), fotos: fremd }))!;
+    expect(gelesen.fotos).toEqual([]);
+    expect(gelesen.saetze).toHaveLength(EIGENE_MAX_ANZAHL);
+  });
+
+  it('trägt Reihenfolge und Ausblendung mit, liest alte Dateien ohne Ordnung und übergeht kaputte', () => {
+    const ordnung = { arzt: { r: ['rezept', 'ausweis'], aus: ['langsamer'] } };
+    expect(leseSicherung(JSON.stringify(baueSicherung([], [], ordnung)))!.ordnung).toEqual(ordnung);
+    const alt = { art: SICHERUNG_ART, version: 1, erstellt: '2026-12-01', saetze: ['A.'], fotos: [] };
+    expect(leseSicherung(JSON.stringify(alt))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
+    for (const kaputt of [null, 'x', [], { arzt: 3 }]) {
+      expect(leseSicherung(JSON.stringify({ ...alt, ordnung: kaputt }))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
+    }
+  });
+
+  it.each(SPRACHEN)('hat einen Sperrbildschirm mit dem Ausweis mit drei Bitten, je mit Piktogramm (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    expect(existsSync(resolve(wurzel, 'public', ausweisBild(sprache).src.split('?')[0].replace(/^\//, '')))).toBe(true);
+    expect(f.karte.hinweise).toHaveLength(3);
+  });
+});
+
+describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhilfe im Build', () => {
+  const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
+  const pfadeVon = (sprache: Sprache) => {
+    const f = sprechhilfe(sprache);
+    return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, f.pfade.schreiben, ...f.situationen.map((s) => s.pfad)];
+  };
+
+  it.each(['de', 'fr', 'en'] as const)('verlinkt eindeutig zwischen Übersicht, Werkzeug und Hintergrund (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const t = ueberTexte(sprache);
+    const uebersicht = seite(f.ueberPfad!);
+    const info = seite(f.pfade.info);
+    const hintergrund = seite(t.hintergrund.pfad);
+    expect(uebersicht).toContain(`href="${t.hintergrund.pfad}"`);
+    expect(info).toContain(`href="${t.hintergrund.pfad}" target="_blank" rel="noopener" aria-describedby="sh-info-tab"`);
+    expect(info).toContain(t.hintergrund.tabHinweis);
+    expect(hintergrund).toContain(`href="${f.basis}" class="bg-brand-amber haupt-knopf"`);
+    const wege = hintergrund.match(/<div class="uh-wege"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
+    expect([...wege.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => [href, text]))
+      .toEqual([[f.basis, t.oeffnen], [f.ueberPfad, t.hintergrund.uebersicht]]);
+  });
+
+  it.each(['it', 'sv'] as const)('zeigt nur die Informationen im Werkzeug (%s)', (sprache) => {
+    expect(seite(sprechhilfe(sprache).pfade.info)).not.toContain('sh-info-tab');
+  });
+
+  // Marc, 08.12.2026: Ja, Nein und Weiß nicht nur auf Start; unten zwei Reiter, „Meine“ gehört zu Start.
+  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und überall zwei Reiter (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben]);
+    for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(pfad === f.pfade.tafel);
+    for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
+  });
+
+  it('leitet die früheren Adressen von „Meine“ auf Start (Marc, 08.12.2026)', () => {
+    const regeln = readFileSync(resolve(dist, '_redirects'), 'utf8');
+    for (const [alt, neu] of [['meine', 'de'], ['mes-phrases', 'fr'], ['le-mie-frasi', 'it'], ['my-phrases', 'en']] as const) {
+      const { basis } = sprechhilfe(neu);
+      expect(regeln).toContain(`\n${basis}${alt}/ ${basis} 301\n`);
+    }
+  });
+
+  it.each(SPRACHEN)('zeigt die Reiter, aber keine Kopfzeile des Navigators (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    for (const pfad of pfadeVon(sprache)) {
+      const html = seite(pfad);
+      const reiter = html.match(/<nav class="sh-reiter"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      expect([...reiter.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual(f.reiter.map((r) => r.href));
+      expect(html, pfad).not.toContain('id="werkzeugzeile"');
+      expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
+      expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
+      expect(html, pfad).toContain(`<meta name="apple-mobile-web-app-title" content="${f.appKurzname}"`);
+      expect(html, pfad).toContain('<meta name="theme-color" content="#F3F1EC"');
+      // Kein Installationsangebot von Chrome beim ersten Aufruf (Marc, 05.12.2026): Abfangen vor dem ersten Modul.
+      const kopf = html.slice(0, html.indexOf('</head>'));
+      expect(kopf, pfad).toContain('beforeinstallprompt');
+      expect(kopf.indexOf('beforeinstallprompt'), pfad).toBeLessThan(kopf.search(/<script type="module"/) === -1 ? Infinity : kopf.search(/<script type="module"/));
+      expect(html, pfad).toContain(`<html lang="${sprache === 'de' ? 'de-DE' : sprache}"`);
+    }
+  });
+
+  // Offline fehlte am 05.12.2026 das Sperrbildschirm-Bild: Es lag außerhalb der Kacheln und nicht im Vorrat des Workers.
+  it.each(SPRACHEN)('hat jedes Bild der Offline-Seiten im Vorrat des Workers (%s)', (sprache) => {
+    const vorrat = new Set(offlineBilder(sprache));
+    for (const pfad of offlineSeiten(sprache)) {
+      const bilder = [...seite(pfad).matchAll(/<img[^>]*\ssrc="(\/sprechhilfe-bilder\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+      expect(bilder.filter((b) => !vorrat.has(b)), pfad).toEqual([]);
+    }
+  });
+
+  it.each(SPRACHEN)('führt aus der Leiste nicht aus dem Werkzeug hinaus (Marc, 02.12.2026) (%s)', (sprache) => {
+    const { basis } = sprechhilfe(sprache);
+    for (const pfad of pfadeVon(sprache)) {
+      const leiste = seite(pfad).match(/<header class="sh-leiste"[\s\S]*?<\/header>/)?.[0] ?? '';
+      const ziele = [...leiste.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+      expect(ziele.length, pfad).toBeGreaterThan(0);
+      for (const ziel of ziele) expect(ziel.startsWith(basis), `${pfad} ${ziel}`).toBe(true);
+    }
+  });
+
+  it('lädt keinen ClientRouter, damit der Offline-Worker ganze Seiten bekommt', () => {
+    for (const pfad of SPRACHEN.flatMap(pfadeVon)) expect(seite(pfad), pfad).not.toContain('astro-view-transitions-enabled');
+  });
+
+  it('verbindet alle Fassungen wechselseitig per hreflang', () => {
+    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
+    for (const k of schluessel) {
+      const paar = hreflangPaar(k);
+      for (const { href } of paar) {
+        const html = seite(new URL(href).pathname);
+        for (const p of paar) expect(html, href).toContain(`hreflang="${p.hreflang}" href="${p.href}"`);
+      }
+    }
+  });
+
+  it('verweist in den französischen Einstellungen auf keine deutschen Inhalte, nur auf Rechtliches mit Hinweis', () => {
+    const f = sprechhilfe('fr');
+    // Die Begleitspalte am Rechner verlinkt bewusst die anderen Sprachen; sie hat einen eigenen Test.
+    const inhalt = [f.pfade.hilfe, f.pfade.info].map((p) => seite(p).match(/<main[\s\S]*<\/main>/)![0].replace(/<aside class="sh-spalte"[\s\S]*?<\/aside>/, '')).join('');
+    const hinaus = [...inhalt.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !SPRACHEN.some((s) => [sprechhilfe(s).pfade.hilfe, sprechhilfe(s).pfade.info].includes(z)));
+    expect(hinaus).toEqual(['/fr/aide-a-la-communication-contexte/', '/impressum/', '/datenschutz/']);
+    expect(inhalt.match(/\(en allemand\)/g)).toHaveLength(2);
+    expect(inhalt).toContain(`href="${f.pfade.rueckmeldung}"`);
+  });
+
+  // Marc, 08.12.2026: Die Begleitspalte am Rechner beantwortet, was Fachleute zuerst wissen wollen.
+  it.each(SPRACHEN)('nennt in der Begleitspalte Zweck, Herkunft, Rückmeldung und die anderen Sprachen (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const spalte = seite(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
+    for (const text of [f.desktop.titel, f.desktop.merkmale]) expect(spalte).toContain(text);
+    expect(spalte.replace(/<a href="\/\?von=sprechhilfe-desktop"[^>]*>([^<]+)<\/a>/, '$1')).toContain(f.desktop.herkunft);
+    expect(spalte).toContain(`href="${f.pfade.rueckmeldung}"`);
+    expect(spalte).toContain(`href="${f.ueberPfad ?? f.pfade.info}"`);
+    for (const s of SPRACHEN.filter((s) => s !== sprache)) expect(spalte).toContain(`data-sh-spalte-sprache="${s}" hidden`);
+  });
+
+  // Marc, 05.12.2026: „Ausweis und Druckvorlagen“ bis zum Besuchertest ausgeblendet, die Seite bleibt. Die Sicherung ist seit 07.12.2026 wieder da (Marc).
+  // Marc, 08.12.2026: zwei Gruppen nach Skizze, der Startbildschirm ist eine Zeile; ohne Dock und Zahnrad.
+  it.each(SPRACHEN)('führt aus den Einstellungen in genau diese Unterseiten und zurück (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const uebersicht = seite(f.pfade.hilfe);
+    const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
+    // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
+    expect(wege).toEqual([`${f.pfade.tafel}#bearbeiten`, f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.anleitung, f.pfade.install, f.pfade.sicherung, f.pfade.rueckmeldung, f.pfade.info]);
+    const unter = [f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.sicherung, f.pfade.anleitung, f.pfade.rueckmeldung];
+    for (const pfad of [...unter, f.pfade.info]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
+    for (const pfad of [f.pfade.hilfe, f.pfade.info, ...unter]) {
+      expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
+      expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
+    }
+    expect(uebersicht).toMatch(new RegExp(`<a href="${f.pfade.install}"[^>]*data-sh-install-direkt`));
+    // Marc, 08.12.2026: Der Sperrbildschirm gehört zur Aphasiekarte, „Zurück“ führt dorthin.
+    expect(seite(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
+    for (const pfad of [f.pfade.install, f.pfade.vorlagen, f.pfade.aufsteller]) {
+      expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
+    }
+  });
+
+  // 08.12.2026: gleiches Bild und Wort tut überall dasselbe; Ordner tragen einen Pfeil.
+  it.each(SPRACHEN)('öffnet die Aphasiekarte auf jeder Seite mit ihrer Kachel und kennzeichnet Ordner (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    for (const pfad of [f.pfade.tafel, ...f.situationen.map((s) => s.pfad)]) {
+      const html = seite(pfad);
+      const kacheln = [...html.matchAll(/<button[^>]*class="sh-kachel[^"]*"[^>]*>(?:(?!<\/button>)[\s\S])*ausweis[\s\S]*?<\/button>/g)];
+      for (const [kachel] of kacheln) expect(kachel, pfad).toContain('data-sh-karte');
+      if (kacheln.length) expect(html, pfad).toContain('data-sh-gross-karte');
+    }
+    expect(seite(f.pfade.tafel)).toContain('class="sh-ordnerzeichen"');
+  });
+
+  it.each(SPRACHEN)('trennt Ton, Stimmwahl und Tonhilfe auf eigene Seiten (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    for (const pfad of [f.pfade.stimme, f.pfade.tonhilfe]) {
+      expect(seite(f.pfade.ton), pfad).toContain(`href="${pfad}"`);
+      expect(seite(pfad), pfad).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
+      expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
+    }
+  });
+
+  /** Keine Akkordeons (Marc, 07.12.2026): Navigation, Auswahl, Aktion und Zurück sind die einzigen Muster.
+   *  Ausnahme ist der Karteneditor mit seinen vier Abschnitten (Marc, 07.12.2026, späterer Auftrag). */
+  it.each(SPRACHEN)('klappt nirgends etwas auf und lässt keine Platzhalter stehen (%s)', (sprache) => {
+    for (const pfad of offlineSeiten(sprache)) {
+      const inhalt = seite(pfad).match(/<main[\s\S]*<\/main>/)![0];
+      if (pfad !== sprechhilfe(sprache).pfade.karte) expect(inhalt, pfad).not.toMatch(/<details/);
+      expect(inhalt.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), pfad).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
+    }
+  });
+
+  it('dreht in der Großanzeige Bild und Text gemeinsam und schützt Safe Areas', () => {
+    const tafel = seite('/');
+    expect(tafel).toContain('data-sh-gross-buehne');
+    const cssLinks = [...tafel.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(resolve(dist, m[1].replace(/^\//, '')), 'utf8')).join('\n');
+    expect(cssLinks).toContain('env(safe-area-inset-top');
+    expect(cssLinks).toContain('env(safe-area-inset-bottom');
+  });
+});
+
+describe('Sprechhilfe: Großanzeige', () => {
+  it('hat keinen Knopf zum Umdrehen; das Handy dreht man selbst (Annoni und Marc, 04.12.2026)', () => {
+    expect(lies('src/components/SprechhilfeRahmen.astro')).not.toMatch(/umdrehen/i);
+    expect(lies('src/lib/client/sprechhilfe.ts')).not.toMatch(/umdrehen/i);
+  });
+});
+
+describe('Sprechhilfe: Kachelbilder', () => {
+  it('jede Sprache lädt nur Bilder, die es gibt', () => {
+    for (const sprache of SPRACHEN) {
+      const fehlend = offlineBilder(sprache).filter((pfad) => !existsSync(`public${pfad.split('?')[0]}`));
+      expect(fehlend, sprache).toEqual([]);
+    }
+  });
+});
+
+describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhilfe: Erkennbarkeit für Fremde (Marc, 05.12.2026)', () => {
+  it.each(SPRACHEN)('%s: Startseite sagt, wofür sie ist, und erklärt sich einmalig', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const html = readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8');
+    expect(html).toContain(f.erstinfo.unterzeile);
+    expect(html).toContain(f.erstinfo.fuer);
+    expect(html).toContain(f.erstinfo.start);
+    if (f.ueberPfad) expect(html).toContain(`href="${f.ueberPfad}"`);
+    else expect(html).not.toContain('/it/informazioni-');
+    expect(html).toMatch(/<dialog[^>]*aria-labelledby="sh-erstinfo-titel"[^>]*data-sh-erstinfo/);
+  });
+});
+
+describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
+  it('speichert genau die Rechendateien, die ihr Worker lädt', () => {
+    const astro = resolve(dist, '_astro');
+    const skripte = readdirSync(astro).filter((n) => n.endsWith('.js'));
+    const wasm = (name: string) => [...readFileSync(resolve(astro, name), 'utf8').matchAll(/\/_astro\/(?:ort-wasm|espeak-ng)[\w.-]*\.wasm/g)].map((t) => t[0]);
+    const worker = skripte.filter((n) => n.startsWith('sprechhilfe-tts-worker')).flatMap(wasm);
+    const seite = new Set(skripte.filter((n) => !n.startsWith('sprechhilfe-tts-worker')).flatMap(wasm));
+    expect(worker.length).toBeGreaterThanOrEqual(2);
+    for (const pfad of worker) expect(seite, pfad).toContain(pfad);
+  });
+});

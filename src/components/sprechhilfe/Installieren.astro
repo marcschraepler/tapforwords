@@ -1,0 +1,61 @@
+---
+/**
+ * Weg auf den Startbildschirm, je Gerät genau einer (sprechhilfe-installieren.ts).
+ * Steht auf der Seite hinter dem Knopf der Einstellungen; startet verborgen: Ohne Skript und in der App erscheint nichts.
+ */
+import { Icon } from 'astro-icon/components';
+import QRCode from 'qrcode';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.installieren;
+const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margin: 0 });
+---
+
+<section class="sh-install" data-sh-install hidden data-sh-nicht-drucken data-pagefind-ignore>
+  <div data-sh-install-weg="knopf" hidden>
+    <button type="button" class="sh-knopf sh-knopf-blau sh-install-knopf" data-sh-install-knopf>
+      <Icon name="ph:plus-square-bold" aria-hidden="true" />
+      <span>{t.knopf}</span>
+    </button>
+  </div>
+  <div data-sh-install-weg="computer" hidden>
+    <p class="sh-install-zusatz sh-ohne-spalte">{f.hilfeseite.computer}</p>
+    <p class="sh-install-zusatz sh-mit-spalte">{f.hilfeseite.computerSpalte}</p>
+    <div class="sh-install-qr sh-ohne-spalte" role="img" aria-label={f.kurzadresse} set:html={qrSvg} />
+  </div>
+  <div data-sh-install-weg="iphone" hidden>
+    <ol class="sh-install-schritte">{t.iphone.map((s) => <li>{s}</li>)}</ol>
+    <p class="sh-install-zusatz">{t.iphoneSafari}</p>
+  </div>
+  <div data-sh-install-weg="android" hidden>
+    <ol class="sh-install-schritte">{t.android.map((s) => <li>{s}</li>)}</ol>
+  </div>
+  <div data-sh-install-weg="app" hidden>
+    <p class="sh-install-zusatz">{t.andereApp}</p>
+    <p class="sh-install-adresse" data-sh-install-adresse={f.url} tabindex="-1">{f.url.replace('https://', '')}</p>
+    <button type="button" class="sh-knopf" data-sh-install-kopieren>
+      <Icon name="ph:copy-bold" aria-hidden="true" />
+      <span>{t.kopieren}</span>
+    </button>
+    <p class="sh-meldung" data-sh-install-meldung role="status" hidden></p>
+  </div>
+</section>
+
+<style>
+  .sh-install { margin-top: 1rem; }
+  .sh-install-knopf { width: 100%; }
+  .sh-install-qr { width: 10rem; margin: 0.75rem 0 0; }
+  .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }
+  .sh-mit-spalte { display: none; }
+  /* Dieselbe Bedingung wie die Begleitspalte: Dann steht der Code schon rechts daneben. */
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (pointer: fine) and (not (display-mode: standalone)) {
+    .sh-mit-spalte { display: block; }
+    .sh-ohne-spalte { display: none; }
+  }
+  .sh-install-schritte { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; color: #0f1419; }
+  .sh-install-zusatz { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
+  .sh-install-adresse { margin: 0.75rem 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  .sh-install [data-sh-install-meldung] { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+</style>

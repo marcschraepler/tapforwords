@@ -1,0 +1,15 @@
+---
+/** Gemalte Kachelbilder; der weiße Grund verschwindet per `mix-blend-mode` auch auf Ordnerkacheln. */
+import { Icon } from 'astro-icon/components';
+import { kachelbild } from '../lib/sprechhilfe-bilder';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+{name.startsWith('bild:')
+  ? <svg class="sh-bild" viewBox="0 0 320 320" aria-hidden="true"><image href={kachelbild(name)} width="320" height="320" /></svg>
+  : <Icon name={name} aria-hidden="true" />}

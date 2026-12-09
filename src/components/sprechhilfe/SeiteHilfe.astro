@@ -1,0 +1,61 @@
+---
+/**
+ * Einstellungen in zwei Gruppen (Marc, 08.12.2026): oben die vier häufigen Änderungen mit ihrem Wert,
+ * darunter ruhiger Hilfe, Startbildschirm und Verwaltung. Die Zeile zum Startbildschirm installiert direkt,
+ * wo der Browser es anbietet (Marc, 07.12.2026).
+ */
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import Weg from './Weg.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+// Vorlagen ausgeblendet bis zu den Besuchertests (Marc, 05.12.2026).
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="hilfe"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.ueberschrift}
+  zurueckHref={f.basis}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <div data-sh-einstellungen>
+    <h2 class="sh-voll">{t.gruppen.anpassen}</h2>
+    <ul class="sh-wege" role="list">
+      <li><Weg href={`${f.pfade.tafel}#bearbeiten`} label={f.meineseite.bereich} /></li>
+      <li><Weg href={f.pfade.karte} label={f.karteseite.eintrag} /></li>
+      <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} wert={{ art: 'tempo', werte: f.tempo }} /></li>
+      <li><Weg href={f.pfade.anzeige} label={t.bereiche.anzeige.titel} wert={{ art: 'ansicht', werte: t.anzeige }} /></li>
+    </ul>
+    <h2 class="sh-voll">{t.gruppen.hilfe}</h2>
+    <ul class="sh-wege sh-wege-leise" role="list">
+      <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} /></li>
+      <li><Weg href={f.pfade.install} label={t.bereiche.install.titel} data-sh-install-direkt data-sh-nur-browser /></li>
+      <li><Weg href={f.pfade.sicherung} label={t.bereiche.sicherung.titel} /></li>
+      <li><Weg href={f.pfade.rueckmeldung} label={t.melden.titel} /></li>
+      <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} /></li>
+    </ul>
+  </div>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-wege { list-style: none; margin: 0.5rem 0 0; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); overflow: hidden; }
+  .sh-wege-leise { margin-top: 1.25rem; border-color: var(--sh-trenner); }
+  .sh-wege li + li { border-top: 1px solid var(--sh-trenner); }
+  .sh-wege li:has(> [hidden]) { display: none; }
+  .sh-wege :global(.sh-weg-link) { min-height: 4rem; margin: 0; border: 0; border-radius: 0; font-size: 1.1875rem; }
+  .sh-wege-leise :global(.sh-weg-link) { min-height: 3.25rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  @media (max-height: 700px) {
+    .sh-wege { margin-top: 0; }
+    .sh-wege-leise { margin-top: 0.5rem; }
+    .sh-wege :global(.sh-weg-link) { min-height: 3rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
+    .sh-wege-leise :global(.sh-weg-link) { min-height: 2.75rem; }
+  }
+</style>

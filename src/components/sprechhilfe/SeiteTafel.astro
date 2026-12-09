@@ -1,0 +1,75 @@
+---
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import EigeneVerwaltung from './EigeneVerwaltung.astro';
+import { Icon } from 'astro-icon/components';
+import Raster, { type Kachel } from './Raster.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.tafelseite;
+
+const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, bereich: 'dringend' }));
+const [zuhause, ...orte] = f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol, href: s.pfad }));
+// Seite 1 zum Sagen, Seite 2 die Orte (Marc, 05.12.2026); Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
+const karte = { wort: t.karteKachel, symbol: 'bild:ausweis', text: f.karte.text, karte: true, bereich: 'gegenueber' };
+const kacheln: Kachel[] = [
+  hilfe,
+  karte,
+  toilette,
+  durst,
+  schmerzen,
+  { wort: f.gespraechseite.kurz, symbol: 'bild:gespraech', href: f.pfade.gespraech },
+  zuhause,
+  ...orte,
+];
+const gruppen = [
+  ...f.situationen.map((s) => ({ titel: s.titel, saetze: [...s.felder, ...s.saetze] })),
+  { titel: f.gespraechseite.nichtWeiter, saetze: f.gespraechshilfe },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: f.name,
+  url: f.url,
+  applicationCategory: 'HealthApplication',
+  operatingSystem: t.betriebssystem,
+  inLanguage: sprache,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  description: t.appBeschreibung,
+  publisher: { '@id': 'https://schlaganfall-navigator.de/#organization' },
+};
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="tafel"
+  title={t.title}
+  description={t.description}
+  ueberschrift={f.name}
+  erklaert
+  jaNein
+  jsonLd={appLd}
+>
+  <button slot="kopf" type="button" class="sh-kopfknopf sh-fertig-knopf" data-sh-bearbeiten-knopf hidden>
+    <Icon name="ph:check-bold" aria-hidden="true" />
+    <span>{f.client.fertig}</span>
+  </button>
+  <div class="sh-start" data-sh-start>
+    <Raster sprache={sprache} kacheln={kacheln} ordnung="start" />
+  </div>
+  <EigeneVerwaltung sprache={sprache} />
+
+  <div class="sh-nur-druck">
+    {gruppen.map((g) => (
+      <section>
+        <h2 class="sh-zwischen">{g.titel}</h2>
+        <ul class="sh-drucksaetze">
+          {g.saetze.map((s) => <li>{s.text}</li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</SprechhilfeRahmen>

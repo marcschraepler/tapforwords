@@ -1,0 +1,23 @@
+---
+/** Muster „Aktion“: spricht den Probesatz auf demselben Weg wie die Kacheln; Meldung darunter, wenn nichts zu hören sein kann. */
+import { Icon } from 'astro-icon/components';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const f = sprechhilfe(Astro.props.sprache);
+---
+
+<button type="button" class="sh-knopf-haupt sh-testen" data-sh-stimme-testen data-stopp="false">
+  <Icon name="ph:speaker-high-bold" class="sh-t-sagen" aria-hidden="true" />
+  <Icon name="ph:stop-bold" class="sh-t-stopp" aria-hidden="true" />
+  <span class="sh-t-sagen">{f.hilfeseite.testen}</span>
+  <span class="sh-t-stopp">{f.rahmen.stopp}</span>
+</button>
+<p class="sh-test-stumm" data-sh-test-stumm role="status"></p>
+
+<style>
+  .sh-testen { width: 100%; min-height: 3.5rem; margin-top: 1.25rem; }
+  .sh-testen[data-stopp='false'] :global(.sh-t-stopp),
+  .sh-testen[data-stopp='true'] :global(.sh-t-sagen) { display: none; }
+  .sh-test-stumm { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
+  .sh-test-stumm:empty { margin: 0; }
+</style>

@@ -1,0 +1,10 @@
+/sprechhilfe / 301
+/sprechhilfe/* /:splat 301
+/en/communication-aid /en/ 301
+/en/communication-aid/* /en/:splat 301
+/fr/aide-a-la-communication /fr/ 301
+/fr/aide-a-la-communication/* /fr/:splat 301
+/it/aiuto-alla-comunicazione /it/ 301
+/it/aiuto-alla-comunicazione/* /it/:splat 301
+/sv/samtalsstod /sv/ 301
+/sv/samtalsstod/* /sv/:splat 301

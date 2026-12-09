@@ -1,0 +1,38 @@
+---
+/** Muster „Navigation“ der Sprechhilfe: ganze Fläche ist ein Link, Pfeil nach rechts. */
+import { Icon } from 'astro-icon/components';
+interface Props {
+  href: string;
+  label: string;
+  symbol?: string;
+  art?: 'haupt' | 'neben' | 'zeile';
+  /** Aktueller Wert rechts in der Zeile; der Browser füllt ihn aus dem Speicher. */
+  wert?: { art: 'tempo' | 'ansicht'; werte: Record<string, string> };
+  [attribut: `data-${string}`]: string | boolean | undefined;
+}
+const { href, label, symbol, art = 'neben', wert, ...daten } = Astro.props;
+---
+
+<a href={href} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${art}`]} {...daten}>
+  <span class="sh-einstieg-innen">
+    {symbol && <Icon name={symbol} aria-hidden="true" />}
+    <span>{label}</span>
+  </span>
+  {wert && <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>}
+  <Icon name="ph:arrow-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+</a>
+
+<style>
+  .sh-weg-link { margin-top: 0.75rem; hyphens: auto; }
+  .sh-weg-wert { margin-left: auto; color: var(--sh-leise); font-size: 1rem; font-weight: 500; text-align: right; }
+  .sh-weg-haupt { min-height: 5rem; }
+  .sh-weg-neben { min-height: 3.5rem; }
+  .sh-weg-neben :global(.sh-einstieg-innen svg) { background: transparent; }
+  .sh-weg-zeile { min-height: 3.25rem; }
+  @media (max-height: 700px) {
+    .sh-weg-zeile { min-height: 2.75rem; margin-top: 0; }
+    .sh-weg-link { margin-top: 0.5rem; }
+    .sh-weg-haupt { min-height: 3.5rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
+    .sh-weg-haupt :global(.sh-einstieg-innen svg) { width: 2.25rem; height: 2.25rem; padding: 0.25rem; }
+  }
+</style>

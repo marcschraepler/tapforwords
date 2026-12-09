@@ -1,0 +1,306 @@
+import { onPage } from './lifecycle';
+import { trackUmami } from '../umami-track';
+import { erstinfo } from './sprechhilfe-erstinfo';
+import { DESKTOP } from '../sprechhilfe-desktop';
+import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
+import { startseite } from './sprechhilfe-startseite';
+import { schreibseite } from './sprechhilfe-schreiben';
+import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
+import { zeichenflaeche } from './sprechhilfe-zeichnen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, hatStimme, initStimme, kannSprechen, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { ansichtWahl } from './sprechhilfe-ansicht';
+import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
+import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
+import { ordnen } from './sprechhilfe-ordnen';
+import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
+import { kachelRaster } from './sprechhilfe-kacheln';
+import { rueckkehr } from './sprechhilfe-rueckkehr';
+import { sperreNachOeffnen } from './sprechhilfe-sperre';
+import { installHilfe } from './sprechhilfe-installieren';
+import { stimmenGeraet } from '../sprechhilfe-installieren';
+import { bildSpeichern, sicherung } from './sprechhilfe-sicherung';
+import { seitenTexte } from './sprechhilfe-texte';
+import { eigeneKarte, fuelleKarte, karteAusgeben, karteBearbeiten, uebernimmAlteKarte } from './sprechhilfe-karte';
+import { karteInhalt } from '../sprechhilfe-karte';
+import type { Sprache } from '../sprechhilfe-basen';
+
+/**
+ * Sprechhilfe: Tippen zeigt einen Satz groß und spricht ihn mit einer Stimme
+ * des Geräts. Nichts verlässt das Gerät: eigene Sätze liegen im localStorage,
+ * ein geteilter Link trägt sie hinter `#`, den der Browser nie an den Server
+ * schickt. An Umami gehen nur Ereignisnamen, nie ein Satz.
+ */
+
+function seitenName(): string {
+  return location.pathname.slice(seitenTexte().basis.length).replace(/\/$/, '') || 'tafel';
+}
+
+/** Vom Startbildschirm geöffnet (eigenes Fenster statt Browser-Tab). */
+const alsApp = (): boolean =>
+  window.matchMedia?.('(display-mode: standalone)').matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+/** Woher ein gezeigter Satz kam (Bereich der Seite), nie der Satz selbst. */
+const quelleVon = (el: HTMLElement): string => el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst';
+
+function registriereOffline(): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  const basis = seitenTexte().basis;
+  navigator.serviceWorker.register(`${basis}sw.js`, { scope: basis }).catch(() => {
+    /* ohne Worker geht alles, nur nicht ohne Netz */
+  });
+}
+
+onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
+  const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
+  const grossText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
+  const grossBild = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
+  const grossKarte = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
+  const punkt = root.querySelector<HTMLElement>('[data-sh-punkt]');
+  const stimmeStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
+  const zeigenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
+  const zeigenText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
+  const nochmal = root.querySelector<HTMLButtonElement>('[data-sh-nochmal]');
+  const keineStimme = root.querySelector<HTMLElement>('[data-sh-keine-stimme]');
+  const geraet = stimmenGeraet(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (geraet) root.querySelectorAll<HTMLElement>('[data-sh-stimmen-geraet]').forEach((el) => (el.hidden = el.dataset.shStimmenGeraet !== geraet));
+  const { t } = seitenTexte();
+  const spracheDerSeite = seitenTexte().sprache;
+  let stimmeFehltGemeldet = false;
+  let ausloeser: HTMLElement | null = null;
+  let satzSprache: Sprache | undefined;
+  const keineStimmeText = keineStimme?.textContent ?? '';
+
+  const zeigeTon = () => {
+    const spricht = stimmenStand() === 'bereit';
+    if (zeigenKnopf) zeigenKnopf.dataset.spricht = String(spricht);
+    if (zeigenText) zeigenText.textContent = spricht ? t.zeigenUndSprechen : t.grossZeigen;
+  };
+
+  const zeigeStimmen = stimmenWahl(root, signal);
+  // iOS Safari zeigt :active nur, wenn ein Touch-Listener existiert.
+  root.addEventListener('touchstart', () => {}, { passive: true, signal });
+
+  // Frage der Empfehlungsmail: Wo bricht es ab? Einmal je Seitenaufruf, ohne Satz.
+  const meldeStimmeFehlt = (grund: string) => {
+    if (stimmeFehltGemeldet) return;
+    stimmeFehltGemeldet = true;
+    trackUmami('sprechhilfe-stimme-fehlt', { grund, sprache: spracheDerSeite, seite: seitenName() });
+  };
+  const pruefeStimmeFehlt = () => {
+    if (stimmenStand() === 'keine') meldeStimmeFehlt(kannSprechen() ? 'keine-stimme' : 'nicht-unterstuetzt');
+  };
+
+  const stimmeGeaendert = () => {
+    pruefeStimmeFehlt();
+    zeigeStimmen();
+    const stand = stimmenStand();
+    const bereit = stand === 'bereit';
+    const keine = stand === 'keine';
+    // Punkt am Zahnrad: noch nie in den Einstellungen (dort liegt der Weg zum Startbildschirm) oder keine Stimme.
+    // Am Rechner wird nichts installiert; dort lenkte der Punkt nur von Tafel und Begleitspalte ab.
+    const neu = !alsApp() && window.matchMedia?.(DESKTOP).matches !== true && lies(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN) !== 'gesehen';
+    if (punkt) punkt.hidden = !(keine || neu);
+    if (stimmeStatus) {
+      stimmeStatus.dataset.stand = bereit ? 'bereit' : keine ? 'keine' : 'prueft';
+      stimmeStatus.textContent = bereit ? '' : keine ? t.stimmeKeine : t.stimmePrueft;
+    }
+    if (nochmal) nochmal.hidden = !bereit;
+    if (keineStimme) keineStimme.hidden = !keine;
+    zeigeTon();
+  };
+  if (root.querySelector('[data-sh-einstellungen]')) schreibe(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN, 'gesehen');
+  initStimme(signal, stimmeGeaendert);
+  stimmeGeaendert();
+
+  // Im Vollbild wird „Nochmal sagen“ während der Ansage zu „Stopp“ (und zurück).
+  const zeigeStopp = () => {
+    if (!nochmal) return;
+    const stopp = sprichtGerade();
+    nochmal.dataset.stopp = String(stopp);
+  };
+  document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
+  document.addEventListener(
+    TONFEHLER_EREIGNIS,
+    () => {
+      if (keineStimme && dialog?.open) {
+        keineStimme.textContent = t.tonFehler;
+        keineStimme.hidden = false;
+      }
+      const probe = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
+      if (probe) probe.textContent = t.tonFehler;
+      meldeStimmeFehlt('ansage-fehlgeschlagen');
+    },
+    { signal },
+  );
+  // Eine Ansage endet mit der Seite; Safari lässt sie sonst über den Wechsel hinaus laufen.
+  document.addEventListener('astro:before-swap', stoppe, { signal });
+  window.addEventListener('pagehide', stoppe, { signal });
+
+  // Zurück führt wie der Browser zur vorherigen Ansicht, damit deren Stand erhalten bleibt; sonst gilt der Link.
+  const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
+  zurueck?.addEventListener(
+    'click',
+    (e) => {
+      if (history.length < 2 || !document.referrer) return;
+      const von = new URL(document.referrer);
+      const hilfe = zurueck.dataset.shZurueck ?? '';
+      const passt =
+        location.pathname === hilfe
+          ? von.pathname.startsWith(zurueck.pathname) && !von.pathname.startsWith(hilfe)
+          : von.pathname === zurueck.pathname;
+      if (von.origin !== location.origin || !passt) return;
+      e.preventDefault();
+      history.back();
+    },
+    { signal },
+  );
+
+  let aktualisiereVerlauf: () => void = () => undefined;
+
+  const fotoAlt = grossBild?.alt ?? '';
+
+  const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
+
+  const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
+    if (!dialog || !grossText) return;
+    ausloeser = von;
+    const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
+    const karteTexte = seitenTexte().karte;
+    if (alsKarte && grossKarte && karteTexte) {
+      const inhalt = karteInhalt(karteTexte, eigeneKarte());
+      fuelleKarte(grossKarte, inhalt);
+      satz = inhalt.gesprochen;
+    }
+    grossText.textContent = satz;
+    if (grossKarte) grossKarte.hidden = !alsKarte;
+    grossText.hidden = alsKarte;
+    if (grossBild) {
+      grossBild.hidden = !bildUrl;
+      if (bildUrl) grossBild.src = bildUrl;
+      else grossBild.removeAttribute('src');
+      grossBild.alt = motiv ? '' : fotoAlt;
+      grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-mit-bild', Boolean(bildUrl) && !motiv);
+      grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-motiv', motiv);
+    }
+    const ausVerlauf = quelleVon(von) === 'verlauf';
+    satzSprache = ausVerlauf ? (von.dataset.shSatzSprache as Sprache | undefined) : undefined;
+    const fremd = satzSprache !== undefined && satzSprache !== seitenTexte().sprache;
+    if (satzSprache) grossText.lang = satzSprache;
+    else grossText.removeAttribute('lang');
+    if (keineStimme) {
+      const fehlt = fremd && !hatStimme(satzSprache);
+      keineStimme.textContent = fehlt ? t.stimmeFehltSatz : keineStimmeText;
+      keineStimme.hidden = !(fehlt || stimmenStand() === 'keine');
+    }
+    if (!von.hasAttribute('data-sh-ohne-verlauf')) {
+      merkeImVerlauf(satz, ausVerlauf ? satzSprache : seitenTexte().sprache);
+      aktualisiereVerlauf();
+    }
+    grossText.classList.toggle('sh-gross-lang', satz.length > 70);
+    if (!dialog.open) {
+      dialog.showModal();
+      geoeffnet();
+    }
+    if (satz) sprich(satz, satzSprache);
+    trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() });
+  };
+
+
+  root.addEventListener(
+    'click',
+    (e) => {
+      const ziel = e.target as HTMLElement;
+      const satzKnopf = ziel.closest<HTMLElement>('[data-satz]');
+      if (satzKnopf && !satzKnopf.closest('[data-sh-gross]')) {
+        const motiv = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector('.sh-bild image')?.getAttribute('href');
+        zeigeGross(satzKnopf.dataset.satz ?? '', satzKnopf, motiv ?? undefined, Boolean(motiv));
+        return;
+      }
+      if (ziel.closest('[data-sh-schliessen]')) dialog?.close();
+      if (ziel.closest('[data-sk-anruf-link]')) trackUmami('sprechhilfe-karte-anruf', { app: alsApp() });
+      if (ziel.closest('[data-sh-nochmal]') && grossText?.textContent) {
+        if (sprichtGerade()) {
+          const lang = grossText.classList.contains('sh-gross-lang');
+          stoppe();
+          trackUmami('sprechhilfe-stopp', { quelle: 'gross', seite: seitenName(), lang });
+        } else {
+          if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
+          sprich(grossText.textContent, satzSprache);
+        }
+      }
+      if (ziel.closest('[data-sh-drucken]')) {
+        trackUmami('sprechhilfe-drucken', { seite: seitenName() });
+        window.print();
+      }
+    },
+    { signal },
+  );
+
+  dialog?.addEventListener(
+    'close',
+    () => {
+      stoppe();
+      if (grossBild) {
+        grossBild.hidden = true;
+        grossBild.removeAttribute('src');
+      }
+      ausloeser?.focus();
+    },
+    { signal },
+  );
+
+  const sprachwahl = root.querySelector<HTMLElement>('[data-sh-sprachwahl]');
+  sprachwahl?.addEventListener(
+    'toggle',
+    () => {
+      const hinweis = sprachwahl.querySelector<HTMLElement>('[data-sh-sprache-offline]');
+      if (hinweis) hinweis.hidden = navigator.onLine;
+    },
+    { signal },
+  );
+  sprachwahl?.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
+    a.addEventListener('click', () => trackUmami('sprechhilfe-sprache', { ziel: a.dataset.shSprache ?? '', seite: seitenName() }), { signal }),
+  );
+
+  // Der Link „Tafel ausdrucken“ in den Einstellungen öffnet die Tafel mit diesem Anker.
+  if (location.hash === '#drucken') {
+    history.replaceState(null, '', location.pathname + location.search);
+    trackUmami('sprechhilfe-drucken', { seite: seitenName() });
+    window.print();
+  }
+
+  uebernimmAlteKarte();
+  karteBearbeiten(root, signal);
+  karteAusgeben(root, signal);
+  erstinfo(root, signal);
+  aktualisiereVerlauf = verlaufAnzeige(root, signal);
+  schreibseite(root, signal, zeigeGross);
+  zeichenflaeche(root, signal);
+  ordnen(root, signal);
+  const wieder = rueckkehr(root, signal);
+  kachelRaster(root, signal, wieder.blatt);
+  tempoWahl(root, signal);
+  ansichtWahl(root, signal);
+  pfeilWahl(root, signal);
+  const werte = () =>
+    einstellungsWerte(root, (art) =>
+      art === 'tempo' ? tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD) : lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' ? 'liste' : 'kacheln',
+    );
+  werte();
+  window.addEventListener('pageshow', (e) => e.persisted && werte(), { signal });
+  startseite(root, signal, zeigeGross);
+  wieder.fokus();
+  sicherung(root, signal);
+  zuruecksetzen(root, signal);
+  bildSpeichern(root, signal);
+  installHilfe(root, signal, alsApp);
+  // „Zurück“ holt die Seite im alten Stand; nach „Zurücksetzen“ oder einer geladenen Sicherung würde er sonst wieder gespeichert.
+  window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('sh-meine-neu')), { signal });
+  if (alsApp()) root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
+  // Start vom Startbildschirm oder über einen Schnellzugriff (start_url und shortcuts im Manifest tragen ?von=).
+  const von = new URLSearchParams(location.search).get('von');
+  if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von, seite: seitenName() });
+  if (alsApp() || (lies(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') !== '[]') bleibtGespeichert();
+  registriereOffline();
+});

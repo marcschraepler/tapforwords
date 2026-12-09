@@ -1,0 +1,87 @@
+---
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import Weg from './Weg.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { ANLIEGEN, FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../lib/kontakt';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const m = t.melden;
+const optionen = (name: string, texte: string[]) => (ANLIEGEN.sprechhilfe.felder.find((x) => x.name === name)?.optionen ?? []).map((o, i) => ({ wert: o.wert, text: texte[i] }));
+const symbole = ['ph:thumbs-up-bold', 'ph:warning-bold', 'ph:lightbulb-bold'];
+const arten = optionen('art', m.arten).map((a, i) => ({ ...a, symbol: symbole[i] }));
+const probleme = optionen('problem', m.probleme);
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="rueckmeldung"
+  title={m.title}
+  description={m.description}
+  ueberschrift={m.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <form class="sh-melden" action={KONTAKT_ENDPUNKT} method="post" data-sh-melden data-clarity-mask="true"
+    data-sendet={m.sendet} data-leer={m.leer} data-email-falsch={m.emailFalsch} data-fehler={m.fehler} data-fehler-server={m.fehlerServer}>
+    <input type="hidden" name="anlass" value="sprechhilfe" />
+    <input type="hidden" name="seite" value={f.pfade.rueckmeldung} />
+    <div hidden><input type="text" name={FALLE} tabindex="-1" autocomplete="off" aria-label={FALLE} /></div>
+    <fieldset>
+      <legend>{m.frage}</legend>
+      {arten.map((a) => (
+        <label class="sh-melden-art"><input class="sr-only" type="radio" name="art" value={a.wert} /><Icon name={a.symbol} aria-hidden="true" /><span>{a.text}</span></label>
+      ))}
+    </fieldset>
+    <fieldset data-sh-melden-problem hidden>
+      <legend>{m.problemFrage}</legend>
+      {probleme.map((a) => (
+        <label class="sh-melden-art sh-melden-klein"><input class="sr-only" type="radio" name="problem" value={a.wert} /><span>{a.text}</span></label>
+      ))}
+    </fieldset>
+    <label for="sh-melden-text">{m.text}</label>
+    <p id="sh-melden-hilfe">{m.textHilfe}</p>
+    <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_NACHRICHT} aria-describedby="sh-melden-hilfe"></textarea>
+    <label for="sh-melden-email">{m.email}</label>
+    <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+    <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
+    <button type="submit" class="sh-knopf sh-knopf-blau">{m.senden}</button>
+    <p class="sh-melden-recht"><a href="/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a></p>
+  </form>
+  <div data-sh-melden-danke hidden>
+    <p class="sh-melden-danke" role="status" tabindex="-1">{m.danke}</p>
+    <Weg href={f.basis} label={m.zurSprechhilfe} />
+  </div>
+</SprechhilfeRahmen>
+
+<script>
+  import { onPage } from '../../lib/client/lifecycle';
+  import { rueckmeldung } from '../../lib/client/sprechhilfe-rueckmeldung';
+  onPage<HTMLFormElement>('[data-sh-melden]', rueckmeldung);
+</script>
+
+<style>
+  .sh-melden { display: grid; gap: 0.375rem; margin: 0.5rem 0 1rem; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-melden[hidden] { display: none; }
+  fieldset { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
+  legend, label[for] { font-weight: 700; }
+  legend { margin-bottom: 0.5rem; }
+  fieldset[hidden] { display: none; }
+  .sh-melden-art { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 4.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); font-size: 1.125rem; font-weight: 600; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-melden-klein { min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-melden-art :global(svg) { flex: none; width: 2rem; height: 2rem; color: var(--color-brand-blue); }
+  .sh-melden-art:has(:checked) { border: 4px solid var(--color-brand-blue); background: var(--sh-blau-hell); border-radius: var(--sh-radius-klein); }
+  .sh-melden-art:has(:checked) span::before { content: '✓ ' / ''; color: var(--color-brand-blue); }
+  .sh-melden-art:has(:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
+  #sh-melden-hilfe { margin: 0; color: #374151; }
+  textarea, input[type='email'] { width: 100%; min-height: 3rem; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); background: #fff; color: #0f1419; font: inherit; border-radius: var(--sh-radius-klein); }
+  .sh-melden-fehler { margin: 0; padding: 0.5rem 0.75rem; border: 2px solid #b3261e; font-weight: 700; color: #b3261e; border-radius: var(--sh-radius-klein); }
+  button { min-height: 4rem; }
+  .sh-melden-recht { margin: 0.5rem 0 0; }
+  .sh-melden-recht a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; color: #4b5563; }
+  .sh-melden-danke { margin: 1rem 0; padding: 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1.25rem; font-weight: 700; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+</style>

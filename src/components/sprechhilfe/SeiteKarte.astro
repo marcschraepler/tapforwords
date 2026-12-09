@@ -1,0 +1,142 @@
+---
+/** Aphasiekarte anpassen: oben die fertige Karte, darunter je Thema ein Aufklappabschnitt; Speichern bei jeder Änderung. */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import ExpanderSymbol from '../ExpanderSymbol.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { BITTE_IDS, KARTE_MAX, SCHWER_IDS, STANDARD_KARTE, karteInhalt } from '../../lib/sprechhilfe-karte';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.karteseite;
+const k = karteInhalt(f.karte, STANDARD_KARTE);
+const koepfe = [
+  { wert: 'aphasie', text: f.karte.titel },
+  { wert: 'person', text: f.karte.koepfe.person },
+  { wert: 'schlaganfall', text: f.karte.koepfe.schlaganfall },
+  { wert: 'eigen', text: t.eigen },
+];
+const person = [
+  { name: 'name', label: t.name, typ: 'text', auto: 'name' },
+  { name: 'kontaktName', label: t.kontaktName, typ: 'text', auto: 'off' },
+  { name: 'kontaktTelefon', label: t.kontaktTelefon, typ: 'tel', auto: 'off' },
+] as const;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="karte"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.ueberschrift}
+  zurueckHref={f.pfade.hilfe}
+  dock={false}
+  zahnrad={false}
+  jaNein={false}
+>
+  <section class="sk-angeheftet" aria-labelledby="sk-vorschau" data-sh-vorschau-bereich>
+    <div class="sk-zeile-titel">
+      <h2 id="sk-vorschau" class="sk-titel">{t.vorschau}</h2>
+      <button type="button" class="sk-klappen" aria-expanded="true" aria-controls="sk-karte" aria-label={t.vorschauVerbergen} data-sh-vorschau-knopf data-zeigen={t.vorschauZeigen} data-verbergen={t.vorschauVerbergen} data-kurz={t.verbergen}>{t.verbergen}</button>
+    </div>
+    <div id="sk-karte" class="sk-vorschau" data-sh-karte-vorschau>
+      <p class="sk-kopf" data-sk="titel">{k.titel}</p>
+      <p class="sk-zeile" data-sk="kurz">{k.kurz}</p>
+      <p class="sk-fett" data-sk="schwer-titel" hidden></p>
+      <p class="sk-zeile" data-sk="schwer" hidden></p>
+      <p class="sk-fett" data-sk="bitte">{k.bitte}</p>
+      <ul class="sk-liste" data-sk="bitten">{k.bitten.map((b) => <li>{b.text}</li>)}</ul>
+      <p class="sk-zeile" data-sk="dank" hidden></p>
+      <p class="sk-fett" data-sk="name" hidden></p>
+      <p class="sk-zeile" data-sk="anrufen" hidden></p>
+    </div>
+  </section>
+
+  <form data-sh-karte-form>
+    <details class="sk-abschnitt group" name="sk">
+      <summary><span>{t.abschnittBitten}<small data-sh-karte-belegung data-vorlage={t.belegung}></small></span><ExpanderSymbol /></summary>
+      <fieldset class="sk-gruppe">
+        <legend class="sr-only">{t.abschnittBitten}</legend>
+        <p class="sk-voll" data-sh-karte-voll data-text={t.voll} role="status" hidden>{t.voll}</p>
+        {BITTE_IDS.map((id) => (
+          <label class="sk-wahl"><input type="checkbox" name="bitten" value={id} /><span>{f.karte.bitten[id]}</span></label>
+        ))}
+        <label class="sk-feld"><span>{t.eigeneBitte}</span><input type="text" name="eigeneBitte" maxlength={KARTE_MAX.eigeneBitte} autocomplete="off" /></label>
+        <label class="sk-wahl"><input type="checkbox" name="dank" /><span>{t.dank}</span></label>
+      </fieldset>
+    </details>
+
+    <details class="sk-abschnitt group" name="sk">
+      <summary><span>{t.abschnittSatz}</span><ExpanderSymbol /></summary>
+      <fieldset class="sk-gruppe">
+        <legend class="sr-only">{t.abschnittSatz}</legend>
+        {koepfe.map((o) => (
+          <label class="sk-wahl"><input type="radio" name="kopf" value={o.wert} /><span>{o.text}</span></label>
+        ))}
+        <label class="sk-feld" data-sh-karte-eigen hidden><span>{t.eigenLabel}</span><input type="text" name="eigen" maxlength={KARTE_MAX.eigen} autocomplete="off" /></label>
+      </fieldset>
+    </details>
+
+    <details class="sk-abschnitt group" name="sk">
+      <summary><span>{t.abschnittSchwer}</span><ExpanderSymbol /></summary>
+      <fieldset class="sk-gruppe">
+        <legend class="sr-only">{t.abschnittSchwer}</legend>
+        <p class="sh-hinweis">{t.schwerHinweis}</p>
+        {SCHWER_IDS.map((id) => (
+          <label class="sk-wahl"><input type="checkbox" name="schwer" value={id} /><span>{f.karte.schwer[id]}</span></label>
+        ))}
+      </fieldset>
+    </details>
+
+    <details class="sk-abschnitt group" name="sk">
+      <summary><span>{t.abschnittName}</span><ExpanderSymbol /></summary>
+      <fieldset class="sk-gruppe">
+        <legend class="sr-only">{t.abschnittName}</legend>
+        {person.map((p) => (
+          <label class="sk-feld"><span>{p.label}</span><input type={p.typ} name={p.name} maxlength={KARTE_MAX[p.name]} autocomplete={p.auto} /></label>
+        ))}
+        <label class="sk-wahl"><input type="checkbox" name="aufSperrbild" aria-describedby="sk-sperr-hinweis" /><span>{t.sperr}</span></label>
+        <p class="sh-hinweis" id="sk-sperr-hinweis">{t.sperrHinweis}</p>
+      </fieldset>
+    </details>
+
+    <p class="sh-meldung" data-sh-karte-status role="status" hidden>{t.gespeichert}</p>
+    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{t.speicherfehler}</p>
+  </form>
+
+  <a class="sk-weiter" href={f.pfade.ausweis}><span>{t.weiter}</span><Icon name="ph:arrow-right-bold" aria-hidden="true" /></a>
+</SprechhilfeRahmen>
+
+<style>
+  /* `data-fest` setzt das Skript nur, wenn darunter genug Platz zum Bearbeiten bleibt; sticky und static belegen denselben Raum. */
+  .sk-angeheftet { z-index: 15; padding-bottom: 0.5rem; background: var(--sh-grund); }
+  .sk-angeheftet[data-fest] { position: sticky; top: var(--sk-oben, 0px); }
+  .sk-zeile-titel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .sk-titel { margin: 0; padding: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+  .sk-titel[hidden], .sk-vorschau[hidden] { display: none; }
+  .sk-klappen { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .sk-klappen[aria-expanded='false'] { width: 100%; border: 2px solid var(--sh-linie); text-decoration: none; border-radius: var(--sh-radius-klein); }
+  .sk-vorschau { padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); border-top: 6px solid var(--color-brand-amber); background: var(--sh-flaeche); overflow-wrap: anywhere; border-radius: var(--sh-radius-klein); }
+  .sk-vorschau > p { margin: 0; line-height: 1.3; }
+  .sk-vorschau > [hidden] { display: none; }
+  .sk-vorschau .sk-kopf { font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+  .sk-vorschau .sk-fett { margin-top: 0.375rem; font-size: 1rem; font-weight: 700; }
+  .sk-vorschau .sk-zeile { font-size: 1rem; }
+  .sk-liste { margin: 0.125rem 0 0; padding-left: 1.25rem; list-style: disc; font-size: 1rem; line-height: 1.3; }
+  form { margin-top: 0.5rem; }
+  .sk-abschnitt { border-top: 2px solid var(--sh-linie); }
+  .sk-abschnitt:last-of-type { border-bottom: 2px solid var(--sh-linie); }
+  .sk-abschnitt summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.25rem; color: var(--color-brand-blue-dark); font-size: 1.1875rem; font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; }
+  .sk-abschnitt summary::-webkit-details-marker { display: none; }
+  .sk-abschnitt summary small { display: block; color: #374151; font-size: 1rem; font-weight: 500; }
+  .sk-gruppe { min-width: 0; margin: 0; padding: 0 0 1rem; border: 0; }
+  .sk-voll { margin: 0.5rem 0 0; padding: 0.25rem 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+  .sk-voll[hidden] { display: none; }
+  .sk-wahl { background: var(--sh-flaeche); display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); font-size: 1.125rem; font-weight: 600; line-height: 1.3; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sk-wahl input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--color-brand-blue); }
+  .sk-wahl:has(:checked) { border-color: var(--color-brand-blue); background: var(--sh-blau-hell); }
+  .sk-feld { display: block; margin-top: 0.75rem; font-size: 1.125rem; font-weight: 600; }
+  .sk-feld[hidden] { display: none; }
+  .sk-feld input { display: block; width: 100%; min-height: 3rem; margin-top: 0.25rem; padding: 0.5rem 0.75rem; border: 2px solid #0f1419; font: inherit; font-weight: 400; border-radius: var(--sh-radius-klein); }
+  .sk-weiter { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--color-brand-amber); color: var(--sh-tinte); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+</style>

@@ -1,0 +1,43 @@
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.local
+.env.production
+.env.*.local
+.dev.vars
+
+# macOS
+.DS_Store
+
+# editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Wrangler-Cache
+.wrangler/
+
+# pnpm
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# Downloaded offline TTS voices (fetched via npm run sprechhilfe:stimmen)
+public/sprechhilfe-stimmen/
+
+# Temporary files
+.tmp/

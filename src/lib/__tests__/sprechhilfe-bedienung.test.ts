@@ -1,0 +1,662 @@
+// @vitest-environment jsdom
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startseite } from '../client/sprechhilfe-startseite';
+import { schreibseite } from '../client/sprechhilfe-schreiben';
+import { kachelRaster } from '../client/sprechhilfe-kacheln';
+import { rueckkehr } from '../client/sprechhilfe-rueckkehr';
+import { STORAGE_KEYS } from '../constants';
+import { satzKennung } from '../sprechhilfe-ordnung';
+import { kodiereSaetze } from '../sprechhilfe-saetze';
+import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
+import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
+import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+
+/**
+ * Eigene Sätze auf Start (Marc, 08.12.2026) im DOM (nicht nur Datenstrukturen): hinzufügen, ändern,
+ * löschen und zurücknehmen, Speicherfehler, Import-Meldung, Teilen mit Auswahl.
+ * Das Markup stammt aus dem Build, damit die echten Seiten geprüft werden.
+ */
+const seite = resolve(process.cwd(), 'dist/sprechhilfe/index.html');
+
+describe('Sprechhilfe: Hooks von Skript und Seite', () => {
+  it('findet jeden data-sh-Haken der Skripte in Seiten oder Rahmen', () => {
+    const lesen = (ordner: string) =>
+      readdirSync(resolve(process.cwd(), ordner))
+        .filter((d) => /^sprechhilfe.*\.ts$/.test(d) || d.endsWith('.astro'))
+        .map((d) => readFileSync(resolve(process.cwd(), ordner, d), 'utf8'))
+        .join('\n');
+    const client = lesen('src/lib/client');
+    const seiten = lesen('src/components/sprechhilfe') + readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
+    const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
+    expect(haken.size).toBeGreaterThan(20);
+    // dynamisch im Skript erzeugt
+    const dynamisch = new Set(['data-sh-merken', 'data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-zeile-weg', 'data-sh-seitennr']);
+    for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
+  });
+});
+
+describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
+  let root: HTMLElement;
+  let abbruch: AbortController;
+  const liste = () => [...document.querySelectorAll('[data-sh-eigene] li')].map((b) => b.textContent);
+  const gespeichert = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]');
+  const ordnung = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}').start;
+  const klick = (selektor: string) => root.querySelector<HTMLElement>(selektor)!.click();
+  const sende = (satz: string, wort = '', bild = '') => {
+    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = satz;
+    root.querySelector<HTMLInputElement>('#sh-wort')!.value = wort;
+    root.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === bild));
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+  };
+  const tippe = (satz: string, wort?: string, bild?: string) => {
+    klick('[data-sh-kachel-neu]');
+    sende(satz, wort, bild);
+  };
+  const zeile = (kennung: string) => `li[data-id="${kennung}"]`;
+  const aufStart = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
+
+  const starte = (saetze: string[] = []) => {
+    if (saetze.length) localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(saetze));
+    const html = readFileSync(seite, 'utf8');
+    const dok = new DOMParser().parseFromString(html, 'text/html');
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.append(root);
+    abbruch = new AbortController();
+    startseite(root, abbruch.signal, () => {});
+  };
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+    history.replaceState(null, '', '/');
+  });
+
+  // Marc, 08.12.2026: Eigene Sätze stehen als Kacheln hinter den festen, damit „Hilfe“ seinen Platz behält.
+  it('zeigt vorhandene eigene Sätze als Kacheln hinter den festen, ohne den Speicher zu ändern', () => {
+    starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
+    const kacheln = [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li > *')];
+    expect(kacheln[0].dataset.satz).toBe(sprechhilfe('de').tafel[3].text);
+    expect(kacheln.slice(-2).map((k) => k.dataset.satz)).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
+    expect(gespeichert()).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
+    expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
+  });
+
+  it('öffnet über #bearbeiten (Einstellungen) das Anlegen und führt mit „Fertig“ zurück zu den Kacheln', () => {
+    starte();
+    const box = root.querySelector<HTMLElement>('[data-sh-meine]')!;
+    const start = root.querySelector<HTMLElement>('[data-sh-start]')!;
+    expect([box.hidden, start.hidden]).toEqual([true, false]);
+    history.pushState(null, '', '#bearbeiten');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect([box.hidden, start.hidden]).toEqual([false, true]);
+    expect(location.hash).toBe('#bearbeiten');
+    tippe('Hallo.');
+    klick('[data-sh-bearbeiten-knopf]');
+    expect([box.hidden, start.hidden]).toEqual([true, false]);
+    expect(start.querySelector('[data-sh-eigen="satz"]')!.textContent).toBe('Hallo.');
+  });
+
+  it('fügt hinzu, speichert und lehnt Doppel ab', () => {
+    starte();
+    tippe('Ich trinke nur Tee.');
+    expect(liste()).toEqual(['Ich trinke nur Tee.']);
+    expect(gespeichert()).toEqual(['Ich trinke nur Tee.']);
+    tippe('Ich trinke nur Tee.');
+    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(false);
+    expect(liste()).toHaveLength(1);
+  });
+
+  it('löscht im Blatt und nimmt das Löschen an derselben Stelle zurück, mit Wort und Bild', () => {
+    starte(['Eins.']);
+    tippe('Zwei.', 'Zwo', 'durst');
+    tippe('Drei.');
+    klick(`${zeile(satzKennung('Zwei.'))} [data-sh-zeile]`);
+    klick('[data-sh-kachel-loeschen]');
+    expect(liste()).toEqual(['Eins.', 'Drei.']);
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Zwei.');
+    klick('[data-sh-rueck-knopf]');
+    expect(gespeichert()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
+    expect(aufStart().at(-2)!.querySelector('.sh-wort')!.textContent).toBe('Zwo');
+    expect(aufStart().at(-2)!.querySelector('image')!.getAttribute('href')).toContain('durst');
+  });
+
+  it('ändert einen Satz, ohne dass seine Kachel den Platz verliert', () => {
+    starte(['Alt.', 'Anderer.']);
+    klick(`${zeile(satzKennung('Alt.'))} [data-sh-zeile]`);
+    klick('[data-sh-weg="anfang"]');
+    expect(aufStart()[0].textContent).toContain('Alt.');
+    expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe('Alt.');
+    sende('Neu.');
+    expect(liste()).toEqual(['Neu.', 'Anderer.']);
+    expect(aufStart()[0].textContent).toContain('Neu.');
+    expect(ordnung().r[0]).toBe(satzKennung('Neu.'));
+  });
+
+  it('blendet mit dem Schalter aus, lässt die letzte Kachel stehen und stellt „Wie am Anfang“ wieder her', () => {
+    starte();
+    const alle = aufStart().map((li) => li.dataset.shId!);
+    for (const k of alle) klick(`${zeile(k)} [data-sh-schalter]`);
+    expect(ordnung().aus).toHaveLength(alle.length - 1);
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toBe('Eine Kachel muss bleiben.');
+    klick('[data-sh-anfangszustand]');
+    expect(ordnung().aus).toHaveLength(alle.length - 1);
+    klick('[data-sh-anfang-ja]');
+    expect(ordnung()).toBeUndefined();
+    expect(aufStart().filter((li) => li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(0);
+    klick('[data-sh-rueck-knopf]');
+    expect(ordnung().aus).toHaveLength(alle.length - 1);
+  });
+
+  it('fragt vor dem Verwerfen, behält den Satz beim Bild-Aufklappen und nennt die Seite', () => {
+    starte();
+    const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
+    const bildteil = root.querySelector<HTMLElement>('[data-sh-bildteil]')!;
+    klick('[data-sh-kachel-neu]');
+    expect(bildteil.hidden).toBe(true);
+    satz.value = 'Ich möchte eine Pause.';
+    klick('[data-sh-bild-dazu]');
+    expect(bildteil.hidden).toBe(false);
+    klick('[data-sh-blatt-zu]');
+    expect(root.querySelector<HTMLElement>('[data-sh-verwerfen-frage]')!.hidden).toBe(false);
+    klick('[data-sh-weiter]');
+    expect(satz.value).toBe('Ich möchte eine Pause.');
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toMatch(/Seite \d/);
+  });
+
+  it('öffnet das Blatt auch, wenn das Kachelraster schon blättert', () => {
+    starte();
+    kachelRaster(root, abbruch.signal);
+    klick('[data-sh-kachel-neu]');
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+  });
+
+  it('sortiert ohne Ziehen mit „Nach unten“ und zeigt den Zustand in Worten', () => {
+    starte();
+    const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
+    klick('[data-sh-sortieren]');
+    expect(root.querySelector<HTMLElement>('[data-sh-kachelliste]')!.dataset.reihenfolge).toBe('true');
+    expect(root.querySelector<HTMLButtonElement>(`${zeile(erste)} [data-sh-zeile-weg="-1"]`)!.disabled).toBe(true);
+    klick(`${zeile(erste)} [data-sh-zeile-weg="1"]`);
+    expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
+    klick(`${zeile(erste)} [data-sh-schalter]`);
+    expect(root.querySelector(`${zeile(erste)} .sh-zeile-zustand`)!.textContent).toBe('Ausgeblendet');
+    expect(root.querySelector(`${zeile(zweite)} .sh-zeile-zustand`)!.textContent).toBe('Sichtbar');
+  });
+
+  it('öffnet einen Satz aus „Schreiben“ vorausgefüllt und löscht ihn aus dem Sitzungsspeicher', () => {
+    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, 'Bitte warten.');
+    history.replaceState(null, '', '#neu');
+    starte();
+    expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe('Bitte warten.');
+    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBeNull();
+    history.replaceState(null, '', location.pathname);
+  });
+
+  it('verschiebt am Griff mit den Pfeiltasten und gruppiert nach Seiten', () => {
+    starte();
+    const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
+    expect(root.querySelectorAll('.sh-seitenmarke')).toHaveLength(2);
+    root.querySelector(`${zeile(zweite)} [data-sh-griff]`)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 12');
+  });
+
+  it('meldet, wenn der Browser das Speichern verweigert, und arbeitet weiter', () => {
+    starte();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('voll', 'QuotaExceededError');
+    });
+    tippe('Ich heiße Anna.');
+    expect(root.querySelector<HTMLElement>('[data-sh-speicherfehler]')!.hidden).toBe(false);
+    expect(liste()).toEqual(['Ich heiße Anna.']);
+  });
+
+  it('meldet beim Import, was nicht ankommt, und übernimmt erst nach Bestätigung', () => {
+    const viele = Array.from({ length: EIGENE_MAX_ANZAHL + 2 }, (_, i) => `Satz ${i}.`);
+    history.replaceState(null, '', `/sprechhilfe/#s=${kodiereSaetze(viele)}`);
+    starte(['Eigener.']);
+    const kasten = root.querySelector<HTMLElement>('[data-sh-import]')!;
+    expect(kasten.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-sh-meine]')!.hidden).toBe(false);
+    expect(kasten.querySelector('[data-sh-import-hinweis]')!.textContent).toContain('2 weitere');
+    expect(liste()).toEqual(['Eigener.']);
+    expect(location.hash).toBe('#bearbeiten');
+    klick('[data-sh-import-ja]');
+    expect(liste()).toHaveLength(EIGENE_MAX_ANZAHL);
+    expect(root.querySelector('[data-sh-bericht]')!.textContent).toMatch(/ohne Platz/);
+  });
+
+  it('sagt, wenn ein Link nichts Lesbares enthält', () => {
+    history.replaceState(null, '', '/sprechhilfe/#s=%%');
+    history.replaceState(null, '', '/sprechhilfe/#s=AAAA');
+    starte();
+    expect(root.querySelector('[data-sh-bericht]')!.textContent).toContain('keine lesbaren Sätze');
+  });
+
+  it('zeigt vor dem Teilen die Sätze und schickt nur die gewählten', async () => {
+    starte(['A.', 'B.', 'C.']);
+    const teilen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: teilen, configurable: true });
+    klick('[data-sh-teilen]');
+    const boxen = [...root.querySelectorAll<HTMLInputElement>('[data-sh-teilen-liste] input')];
+    expect(boxen.map((b) => b.value)).toEqual(['A.', 'B.', 'C.']);
+    boxen[1].checked = false;
+    klick('[data-sh-teilen-los]');
+    await vi.waitFor(() => expect(teilen).toHaveBeenCalled());
+    const url = new URL(teilen.mock.calls[0][0].url);
+    const { dekodiereSaetze } = await import('../sprechhilfe-saetze');
+    expect(dekodiereSaetze(url.hash.replace('#s=', ''))).toEqual(['A.', 'C.']);
+    Reflect.deleteProperty(navigator, 'share');
+  });
+});
+
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/abc/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
+  const abcSeite = resolve(process.cwd(), 'dist/sprechhilfe/abc/index.html');
+  let root: HTMLElement;
+  let abbruch: AbortController;
+  let gezeigte: string[] = [];
+
+  beforeEach(() => {
+    gezeigte = [];
+    const html = readFileSync(abcSeite, 'utf8');
+    const dok = new DOMParser().parseFromString(html, 'text/html');
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.append(root);
+    abbruch = new AbortController();
+    schreibseite(root, abbruch.signal, (satz) => gezeigte.push(satz));
+  });
+
+  afterEach(() => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', location.pathname);
+  });
+
+  it('zeigt zuerst nur die Kacheln und je Bereich nur dessen Inhalt', () => {
+    const sichtbar = () => [...root.querySelectorAll<HTMLElement>('[data-sh-tafel]')].filter((t) => !t.hidden).map((t) => t.dataset.shTafel);
+    const pult = root.querySelector<HTMLElement>('.sh-nachricht-pult')!;
+    expect(sichtbar()).toEqual([]);
+    root.querySelector<HTMLElement>('[data-sh-modus="verlauf"]')!.click();
+    expect(sichtbar()).toEqual(['verlauf']);
+    expect(pult.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-sh-bereichszeile]')!.hidden).toBe(false);
+  });
+
+  it('zeigt zu einem Satzanfang nur dessen Sätze und führt mit „Zurück“ zur Liste', () => {
+    const anfaenge = [...root.querySelectorAll<HTMLElement>('.sh-anfang')];
+    const auf = (a: HTMLElement) => a.querySelector<HTMLElement>('[data-sh-anfang-auf]')!;
+    const offen = (a: HTMLElement) => !a.querySelector<HTMLElement>('.sh-saetze')!.hidden;
+    const name = root.querySelector('[data-sh-bereichsname]')!;
+    root.querySelector<HTMLElement>('[data-sh-modus="satzanfang"]')!.click();
+    auf(anfaenge[1]).click();
+    expect(anfaenge.filter((a) => !a.hidden)).toEqual([anfaenge[1]]);
+    expect(offen(anfaenge[1])).toBe(true);
+    expect(name.textContent).toBe(auf(anfaenge[1]).textContent!.trim());
+    history.replaceState(null, '', '#satzanfang');
+    window.dispatchEvent(new Event('popstate'));
+    expect(anfaenge.every((a) => !a.hidden && !offen(a) && !auf(a).hidden)).toBe(true);
+  });
+
+  it('erhält den eingegebenen Text beim Wechsel zwischen Satzanfang und ABC-Tafel', () => {
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    feld.value = 'Hallo ';
+    root.querySelector<HTMLElement>('[data-sh-modus="abc"]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-sh-tafel="abc"]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-sh-tafel="satzanfang"]')!.hidden).toBe(true);
+    expect(feld.value).toBe('Hallo ');
+    root.querySelector<HTMLElement>('[data-sh-taste="t"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
+    expect(feld.value).toBe('Hallo tee');
+    root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]')!.click();
+    history.replaceState(null, '', location.pathname);
+    window.dispatchEvent(new Event('popstate'));
+    expect(root.querySelector<HTMLElement>('[data-sh-wahl]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-sh-modus="satzanfang"]')!.click();
+    expect(feld.value).toBe('Hallo tee');
+    root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
+    expect(gezeigte).toEqual(['Hallo tee']);
+  });
+
+  it('behält die begonnene Nachricht über einen Seitenwechsel', () => {
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    feld.value = 'Ich möchte morgen';
+    window.dispatchEvent(new Event('pagehide'));
+    feld.value = '';
+    window.dispatchEvent(new Event('pageshow'));
+    expect(feld.value).toBe('Ich möchte morgen');
+    sessionStorage.clear();
+  });
+
+  it('macht ein versehentliches Leeren mit einem Klick rückgängig', () => {
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    feld.value = 'Ich brauche meine Brille.';
+    root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
+    expect(feld.value).toBe('');
+    expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]')!.click();
+    expect(feld.value).toBe('Ich brauche meine Brille.');
+    expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
+  });
+});
+
+const frSeite = (name: string) => resolve(process.cwd(), `dist/fr/aide-a-la-communication/${name}/index.html`);
+
+describe.skipIf(!existsSync(frSeite('ecrire')))('Sprechhilfe französisch: Bedienung im DOM', () => {
+  let abbruch: AbortController;
+  const lade = (name: string) => {
+    const dok = new DOMParser().parseFromString(readFileSync(frSeite(name), 'utf8'), 'text/html');
+    document.body.innerHTML = dok.querySelector('#sh-texte')!.outerHTML;
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.append(root);
+    abbruch = new AbortController();
+    return root;
+  };
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    Reflect.deleteProperty(navigator, 'share');
+  });
+
+  it('schreibt Akzentbuchstaben von der ABC-Tafel', () => {
+    const root = lade('ecrire');
+    schreibseite(root, abbruch.signal, () => {});
+    root.querySelector<HTMLElement>('[data-sh-modus="abc"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-taste="é"]')!.click();
+    expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
+  });
+
+  it('meldet auf Französisch und teilt den französischen Link', async () => {
+    const root = lade('');
+    startseite(root, abbruch.signal, () => {});
+    root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
+    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Bonjour.';
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(root.querySelector('[data-sh-blatt-titel]')!.textContent).not.toBe('Eigener Satz');
+    const teilen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: teilen, configurable: true });
+    root.querySelector<HTMLElement>('[data-sh-teilen]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-teilen-los]')!.click();
+    await vi.waitFor(() => expect(teilen).toHaveBeenCalled());
+    expect(new URL(teilen.mock.calls[0][0].url).pathname).toBe('/fr/aide-a-la-communication/');
+  });
+});
+
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Sprachwahl in der Kopfzeile', () => {
+  const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+  const seiten = (s: (typeof SPRACHEN)[number]) => [...Object.values(sprechhilfe(s).pfade), ...sprechhilfe(s).situationen.map((o) => o.pfad)];
+
+  it.each(SPRACHEN)('führt von jeder Seite zur selben Seite in jeder anderen Sprache (%s)', (sprache) => {
+    seiten(sprache).forEach((pfad, i) => {
+      const dok = lade(pfad);
+      const knopf = dok.querySelector('.sh-leiste [popovertarget="sh-sprachwahl"]')!;
+      expect(knopf.getAttribute('aria-label'), pfad).toContain(knopf.textContent!.trim());
+      for (const andere of SPRACHEN.filter((x) => x !== sprache)) {
+        const ziel = dok.querySelector(`#sh-sprachwahl a[data-sh-sprache="${andere}"]`)!.getAttribute('href')!;
+        expect(ziel, pfad).toBe(seiten(andere)[i]);
+        expect(existsSync(resolve(process.cwd(), `dist${ziel}index.html`)), ziel).toBe(true);
+      }
+    });
+  });
+});
+
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/index.html')))('Sprechhilfe: Kachelraster', () => {
+  it.each(SPRACHEN)('passt jedes Raster auf einen Bildschirm: höchstens zwölf Kacheln, kurze und eindeutige Wörter, voller Satz dabei (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const pfade = [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)];
+    for (const pfad of pfade) {
+      const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+      const kacheln = [...dok.querySelectorAll('.sh-kacheln li .sh-kachel')];
+      expect(kacheln.length, pfad).toBeGreaterThan(0);
+      expect(kacheln.length, pfad).toBeLessThanOrEqual(12);
+      const woerter = kacheln.map((k) => (k.querySelector('.sh-wort') ?? k).textContent!.trim());
+      expect(new Set(woerter).size, `${pfad} ${woerter}`).toBe(woerter.length);
+      for (const wort of woerter) expect(wort.length, wort).toBeLessThanOrEqual(14);
+      for (const k of kacheln.filter((k) => k.hasAttribute('data-satz'))) expect(k.textContent, pfad).toContain(k.getAttribute('data-satz'));
+    }
+  });
+});
+
+/** Männliche oder weibliche Stimme (Marc, 07.12.2026). */
+describe('Sprechhilfe: Geschlecht der Stimme', () => {
+  const s = (name: string, voiceURI = name, lang = 'de-DE') => ({ name, voiceURI, lang, localService: true });
+
+  it('nimmt das Geschlecht aus den Herstellerangaben', () => {
+    for (const n of ['Anna', 'Anna (Erweitert)', 'Microsoft Hedda - German (Germany)', 'Google UK English Female']) expect(geschlecht(s(n)), n).toBe('w');
+    for (const n of ['Microsoft Stefan - German (Germany)', 'Google UK English Male']) expect(geschlecht(s(n)), n).toBe('m');
+    expect(geschlecht(s('Anna', 'com.apple.voice.compact.de-DE.Anna'))).toBe('w');
+    expect(geschlecht(s('Daniel (Premium)', 'x', 'en-GB'))).toBe('m');
+    expect(geschlecht(s('Amélie', 'x', 'fr-CA'))).toBe('w');
+    expect(geschlecht(s('Petra'))).toBe('w');
+    expect(geschlecht(s('Markus (Enhanced)'))).toBe('m');
+    expect(geschlecht(s('Aurélie (Enhanced)', 'x', 'fr-FR'))).toBe('w');
+    expect(geschlecht(s('Nicolas', 'x', 'fr-CA'))).toBe('m');
+    expect(geschlecht(s('Ava (Premium)', 'x', 'en-US'))).toBe('w');
+    expect(geschlecht(s('Oliver', 'x', 'en-GB'))).toBe('m');
+  });
+
+  it('schließt aus einem unbekannten Vornamen nichts', () => {
+    for (const n of ['Gisela', 'Konrad', 'Microsoft Unbekannt - German (Germany)']) expect(geschlecht(s(n)), n).toBeNull();
+  });
+
+  it('rät nicht, wenn Android nur die Sprache nennt', () => {
+    expect(geschlecht(s('Deutsch Deutschland'))).toBeNull();
+    expect(geschlecht(s('German (Germany)'))).toBeNull();
+  });
+
+  it('wählt nach Geschlecht und fällt auf die vorhandene Stimme zurück', () => {
+    const stefan = 'Microsoft Stefan';
+    const alle = [s('Anna'), s(stefan)];
+    expect(waehleStimme(alle, 'de', null, 'm')?.name).toBe(stefan);
+    expect(waehleStimme(alle, 'de', 'Anna', 'm')?.name).toBe(stefan);
+    expect(waehleStimme(alle, 'de', stefan, 'm')?.name).toBe(stefan);
+    expect(waehleStimme([s('Anna')], 'de', null, 'm')?.name).toBe('Anna');
+  });
+});
+
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => {
+  const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+
+  // Das gewünschte Geschlecht ist immer wählbar, dank der mitgelieferten Stimmen (Marc, 07.12.2026).
+  it.each(SPRACHEN)('%s: die Geschlechtskacheln stehen immer da', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const dok = lade(f.pfade.ton);
+    expect([...dok.querySelectorAll('[data-sh-geschlecht]')].map((k) => k.textContent?.trim())).toEqual([f.hilfeseite.maennlich, f.hilfeseite.weiblich]);
+    expect(dok.querySelector('[data-sh-geschlecht-wahl]')?.hasAttribute('hidden')).toBe(false);
+    expect(dok.getElementById('sh-audio')?.textContent).toContain(`"sprache":"${sprache}"`);
+    // Marc, 08.12.2026: Stimme, Tempo und Probesatz stehen zusammen auf einer Seite.
+    expect(dok.querySelector('[data-sh-stimmen] [data-sh-stimme-testen]')).not.toBeNull();
+    expect(dok.querySelectorAll('[data-sh-tempo][role="radio"]')).toHaveLength(3);
+    expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
+  });
+
+  /** Blätterknöpfe haben ihren festen Platz am unteren Rand (Marc, 07.12.2026). */
+  it.each(SPRACHEN)('%s: die Starttafel hat Zurück- und Weiter-Knopf, kurz und ausgeschrieben', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const dok = lade(f.pfade.tafel);
+    const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button')];
+    expect(knoepfe.map((k) => k.querySelector('.sh-kurz')?.textContent)).toEqual([f.rahmen.davor, f.rahmen.mehr]);
+    expect(knoepfe.map((k) => k.querySelector('.sh-lang')?.textContent?.replace('·', '').trim())).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
+    expect(dok.querySelector('.sh-kachel-karte .sh-wort')?.textContent).toBe(f.tafelseite.karteKachel);
+  });
+});
+
+describe('Sprechhilfe: Blättern', () => {
+  it('lässt ausgeblendete Kacheln auch gegen stärkere Seitenregeln ausgeblendet', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
+    expect(css).toContain('.sh-kacheln li[data-sh-aus] { display: none !important; }');
+  });
+});
+
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM', () => {
+  const f = sprechhilfe('de');
+  const stimmen = ['Anna', 'Microsoft Stefan'].map((name) => ({ name, voiceURI: name, lang: 'de-DE', localService: true }));
+  let abbruch: AbortController;
+  const gesprochen: string[] = [];
+
+  const lade = (pfad: string) => {
+    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+    document.body.replaceChildren(...[...dok.body.children].map((k) => document.importNode(k, true)));
+    return document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
+  };
+  const stelle = (liste: typeof stimmen) => {
+    vi.stubGlobal('speechSynthesis', { getVoices: () => liste, addEventListener: () => undefined, speak: (a: { voice: { name: string } }) => gesprochen.push(a.voice.name), cancel: () => undefined, resume: () => undefined });
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    vi.stubGlobal('CSS', { escape: (x: string) => x });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    gesprochen.length = 0;
+    abbruch = new AbortController();
+  });
+  afterEach(async () => {
+    (await import('../client/sprechhilfe-sprechen')).stoppe();
+    abbruch.abort();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  it('sagt erst nach drei Sekunden ohne Stimmen, dass keine da ist', async () => {
+    const { initStimme, stimmenStand } = await import('../client/sprechhilfe-sprechen');
+    vi.useFakeTimers();
+    stelle([]);
+    lade(f.pfade.ton);
+    initStimme(abbruch.signal, () => undefined);
+    vi.advanceTimersByTime(2900);
+    expect(stimmenStand()).toBe('laedt');
+    vi.advanceTimersByTime(200);
+    expect(stimmenStand()).toBe('keine');
+  });
+
+  it('spielt beim Anhören die Stimme, ohne die Wahl zu ändern', async () => {
+    const { initStimme, aktiveStimme } = await import('../client/sprechhilfe-sprechen');
+    const { stimmenWahl } = await import('../client/sprechhilfe-meine');
+    stelle(stimmen);
+    const root = lade(f.pfade.stimme);
+    initStimme(abbruch.signal, () => undefined);
+    stimmenWahl(root, abbruch.signal)();
+    root.querySelector<HTMLElement>('[data-sh-anhoeren="Microsoft Stefan"]')!.click();
+    expect(gesprochen).toEqual(['Microsoft Stefan']);
+    expect(aktiveStimme()).toBe('Anna');
+    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_STIMME)).toBeNull();
+  });
+});
+
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückmeldung im DOM', () => {
+  const f = sprechhilfe('de');
+  let abbruch: AbortController;
+  const starte = async () => {
+    const { rueckmeldung } = await import('../client/sprechhilfe-rueckmeldung');
+    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.rueckmeldung}index.html`), 'utf8'), 'text/html');
+    document.body.replaceChildren(...[...dok.body.children].map((k) => document.importNode(k, true)));
+    const form = document.querySelector<HTMLFormElement>('[data-sh-melden]')!;
+    abbruch = new AbortController();
+    rueckmeldung(form, abbruch.signal);
+    return form;
+  };
+  const waehle = (form: HTMLFormElement, wert: string) => form.querySelector<HTMLInputElement>(`input[value="${wert}"]`)!.click();
+  const sende = async (form: HTMLFormElement) => {
+    form.requestSubmit();
+    await new Promise((fertig) => setTimeout(fertig));
+  };
+  afterEach(() => {
+    abbruch.abort();
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+  });
+
+  it('fragt nach dem Problem nur bei „Etwas klappt nicht“', async () => {
+    const form = await starte();
+    const feld = form.querySelector<HTMLElement>('[data-sh-melden-problem]')!;
+    expect(feld.hidden).toBe(true);
+    waehle(form, 'problem');
+    waehle(form, 'kein-ton');
+    expect(feld.hidden).toBe(false);
+    waehle(form, 'gefaellt');
+    expect(feld.hidden).toBe(true);
+    expect(new FormData(form).get('problem')).toBeNull();
+  });
+
+  it('sendet ohne Text und unterscheidet Serverfehler von fehlender Verbindung', async () => {
+    const form = await starte();
+    const fehler = () => form.querySelector('[data-sh-melden-fehler]')!.textContent;
+    waehle(form, 'gefaellt');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429 }));
+    await sende(form);
+    expect(fehler()).toBe(f.hilfeseite.melden.fehlerServer);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    await sende(form);
+    expect(fehler()).toBe(f.hilfeseite.melden.fehler);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    await sende(form);
+    expect(form.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('[data-sh-melden-danke]')!.hidden).toBe(false);
+  });
+});
+
+// Marc, 08.12.2026: Nach einem Ort führt „Zurück“ zur selben Kachelseite, ein neuer Aufruf beginnt vorn.
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', () => {
+  let abbruch: AbortController;
+  const starte = () => {
+    const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
+    document.body.innerHTML = '';
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.append(root);
+    abbruch?.abort();
+    abbruch = new AbortController();
+    const wieder = rueckkehr(root, abbruch.signal);
+    kachelRaster(root, abbruch.signal, wieder.blatt);
+    wieder.fokus();
+    return root;
+  };
+  const stand = (root: HTMLElement) => root.querySelector('[data-sh-stand]')!.textContent;
+  const merker = () => JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR) ?? '{}')[location.pathname];
+
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+  });
+
+  it('merkt Seite und Ordner und stellt beides nur nach „Zurück“ wieder her', () => {
+    let root = starte();
+    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    expect(stand(root)).toBe('2 von 2');
+    const ordner = root.querySelector<HTMLAnchorElement>('li:not([data-sh-aus]) a.sh-ordner')!;
+    ordner.addEventListener('click', (e) => e.preventDefault());
+    ordner.click();
+    expect(merker()).toEqual({ blatt: 1, ziel: ordner.getAttribute('href') });
+
+    expect(stand(starte())).toBe('1 von 2');
+
+    const alles = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)!);
+    alles[location.pathname].zurueck = true;
+    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(alles));
+    root = starte();
+    expect(stand(root)).toBe('2 von 2');
+    expect(document.activeElement?.getAttribute('href')).toBe(ordner.getAttribute('href'));
+    expect(merker().zurueck).toBeUndefined();
+  });
+
+  it('hält beim Verlassen die aktuelle Seite fest, nicht die eines früheren Besuchs', () => {
+    let root = starte();
+    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    const ordner = root.querySelector<HTMLAnchorElement>('li:not([data-sh-aus]) a.sh-ordner')!;
+    ordner.addEventListener('click', (e) => e.preventDefault());
+    ordner.click();
+    window.dispatchEvent(new Event('pagehide'));
+    root = starte();
+    expect(stand(root)).toBe('1 von 2');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(merker()).toEqual({ blatt: 0, ziel: '' });
+  });
+});

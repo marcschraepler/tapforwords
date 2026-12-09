@@ -1,0 +1,71 @@
+---
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { stimmenDer } from '../../lib/sprechhilfe-stimmen-daten';
+import { ueberTexte } from '../../lib/sprechhilfe-ueber';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const i = t.info;
+const website = sprache === 'it' || sprache === 'sv' ? null : ueberTexte(sprache);
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="info"
+  title={t.bereiche.info.title}
+  description={t.bereiche.info.description}
+  ueberschrift={t.bereiche.info.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <p class="sh-info-lede">{i.einleitung}</p>
+  <ul class="sh-info-punkte" role="list">
+    {i.punkte.map((p) => <li><Icon name="ph:check-bold" aria-hidden="true" /><span>{p}</span></li>)}
+  </ul>
+  {website && (
+    <div class="sh-info-hintergrund">
+      <a href={website.hintergrund.pfad} target="_blank" rel="noopener" aria-describedby="sh-info-tab">{website.hintergrundLink}<Icon name="ph:arrow-square-out-bold" aria-hidden="true" /></a>
+      <p id="sh-info-tab">{website.hintergrund.tabHinweis}</p>
+    </div>
+  )}
+  <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
+  <ul class="sh-info-stimmen" role="list">
+    {stimmenDer(sprache).map((s) => (
+      <li>
+        {s.art === 'w' ? t.weiblich : t.maennlich}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
+        <a href={s.datensatz.url}>{s.datensatz.name}</a>{' '}
+        (<a href={s.datensatz.lizenzUrl}>{s.datensatz.lizenz}</a>)
+        {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/">Hi-Fi TTS</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</>}
+      </li>
+    ))}
+  </ul>
+  <p>
+    {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a>{' '}
+    (<a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>,{' '}
+    <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e">{t.quelltext}</a>).
+  </p>
+  <p class="sh-info-recht">
+    <a href="/impressum/" target="_blank" rel="noopener">{t.links.impressum}</a>
+    <a href="/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a>
+  </p>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-info-stimmen { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .sh-info-stimmen a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand-blue-dark); }
+  .sh-info-lede { margin: 0.5rem 0 0; font-size: 1.25rem; line-height: 1.5; }
+  .sh-info-punkte { display: grid; gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-info-punkte li { display: flex; gap: 0.5rem; }
+  .sh-info-punkte :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-brand-blue); }
+  .sh-info-hintergrund a, .sh-info-recht a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+  .sh-info-hintergrund { margin: 1rem 0 0; font-size: 1.0625rem; }
+  .sh-info-hintergrund p { margin: 0; font-size: 1rem; color: #4b5563; }
+  .sh-info-hintergrund a { color: var(--color-brand-blue-dark); }
+  .sh-info-recht { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 1rem 0 1rem; border-top: 1px solid var(--color-border); font-size: 1rem; }
+  .sh-info-recht a { color: #4b5563; }
+</style>

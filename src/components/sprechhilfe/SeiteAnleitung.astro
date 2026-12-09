@@ -1,0 +1,101 @@
+---
+/**
+ * „Hilfe zur Bedienung“: zuerst eine echte Kachel zum Ausprobieren (ohne Spuren im Verlauf),
+ * darunter vier Bilder der echten Bedienelemente. Die Bilder sind flach, damit sie nicht wie Knöpfe wirken.
+ */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const durst = f.tafel[1];
+const [, schreiben] = f.reiter;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="anleitung"
+  title={t.bereiche.anleitung.title}
+  description={t.bereiche.anleitung.description}
+  ueberschrift={t.bereiche.anleitung.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <p class="sh-tippen">{t.schritte.tippen}</p>
+  <div class="sh-uebung" data-sh-bereich="uebung">
+    <button type="button" class="sh-kachel" data-satz={durst.text} data-sh-ohne-verlauf>
+      <SprechhilfeSymbol name={durst.symbol} />
+      <span class="sh-wort">{durst.wort}</span>
+      <span class="sh-voll">{durst.text}</span>
+    </button>
+  </div>
+  <a href={f.basis} class="sh-knopf-haupt sh-los">{f.hilfeseite.melden.zurSprechhilfe}</a>
+
+  <ul role="list">
+    <li>
+      <span class="sh-muster sh-kachel">
+        <span class="sh-ordnerzeichen"><Icon name="ph:arrow-right-bold" aria-hidden="true" /></span>
+        <SprechhilfeSymbol name={f.situationen[0].symbol} />
+        <span class="sh-wort">{f.situationen[0].kurz}</span>
+      </span>
+      <p>{t.schritte.ordner}</p>
+    </li>
+    <li>
+      <span class="sh-muster sh-muster-mehr">
+        <span>{f.rahmen.mehr}</span>
+        <Icon name="ph:arrow-right-bold" aria-hidden="true" />
+      </span>
+      <p>{t.schritte.mehr}</p>
+    </li>
+    <li>
+      <span class="sh-muster sh-muster-reiter">
+        <span class="sh-reiter-link">
+          <Icon name={schreiben.symbol} aria-hidden="true" />
+          <span>{schreiben.label}</span>
+        </span>
+      </span>
+      <p>{t.schritte.schreiben}</p>
+    </li>
+    <li>
+      <span class="sh-muster sh-kachel">
+        <SprechhilfeSymbol name="bild:ausweis" />
+        <span class="sh-wort">{f.tafelseite.karteKachel}</span>
+      </span>
+      <p>{t.schritte.karte}</p>
+    </li>
+    <li>
+      <span class="sh-muster sh-kachel">
+        <Icon name="ph:gear-six-bold" aria-hidden="true" />
+        <span class="sh-wort">{f.rahmen.einstellungenKurz}</span>
+      </span>
+      <p><a href={`${f.pfade.tafel}#bearbeiten`}>{f.meineseite.bereich}</a></p>
+    </li>
+  </ul>
+</SprechhilfeRahmen>
+
+<style>
+  p { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+  .sh-tippen { margin: 0.25rem 0 0.5rem; text-align: center; font-size: 1.25rem; font-weight: 700; }
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .sh-uebung { width: 11rem; height: 11rem; margin: 0 auto; }
+  .sh-uebung .sh-kachel { height: 100%; }
+  .sh-uebung :global(.sh-bild) { width: 6rem; height: 6rem; }
+  ul { list-style: none; margin: 0.75rem 0 0; padding: 0 0.75rem; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgb(15 20 25 / 0.12); }
+  li { padding: 0.625rem 0; }
+  li + li { border-top: 1px solid #e3e0d8; }
+  /* Bei großer Schrift rückt der Text unter das Muster, statt auf ein schmales Band zu schrumpfen. */
+  li p { flex: 1 1 8rem; min-width: 0; hyphens: auto; }
+  li .sh-muster { width: 7.5rem; }
+  .sh-muster { width: 6rem; flex-shrink: 0; pointer-events: none; cursor: default; box-shadow: none; }
+  .sh-muster.sh-kachel { min-height: 6rem; border-width: 2px; font-size: 1rem; }
+  .sh-muster-mehr { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; border: 2px solid var(--color-brand-blue); background: var(--sh-blau-hell); color: var(--color-brand-blue-dark); font-size: 1.125rem; font-weight: 700; border-radius: var(--sh-radius-klein); }
+  .sh-muster-mehr svg { width: 1.5rem; height: 1.5rem; }
+  .sh-muster-reiter { display: grid; background: #fff; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }
+  .sh-los { width: 100%; min-height: 3.5rem; margin-top: 0.75rem; text-decoration: none; }
+  li p a { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; color: var(--color-brand-blue-dark); }
+</style>

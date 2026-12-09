@@ -1,0 +1,19 @@
+---
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const t = sprechhilfe(Astro.props.sprache).hilfeseite;
+const texte = { fest: t.eigenHinweis, offen: t.ladenHinweis, knopf: t.ladenKnopf, laeuft: t.ladenLaeuft, abbrechen: t.ladenAbbrechen, fertig: t.ladenFertig, entfernen: t.ladenEntfernen, fehler: t.ladenFehler };
+---
+
+<div class="sh-laden" data-sh-laden data-texte={JSON.stringify(texte)}>
+  <p data-sh-laden-text role="status"></p>
+  <button type="button" data-sh-laden-knopf hidden></button>
+</div>
+
+<style>
+  .sh-laden p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-laden p:empty { display: none; }
+  .sh-laden button { width: 100%; min-height: 3.5rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--color-brand-blue); background: #fff; color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 700; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-laden button[hidden] { display: none; }
+  .sh-laden button[data-leise] { width: auto; min-height: 44px; padding: 0; border: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+</style>

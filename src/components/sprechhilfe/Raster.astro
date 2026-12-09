@@ -1,0 +1,107 @@
+---
+/**
+ * Festes Kachelraster (Vorbild Proloquo2Go): eine Seite ist ein Raster ohne Scrollen,
+ * jede Kachel hat ihren Platz. Satzkacheln zeigen ein Stichwort, gesprochen wird der Satz.
+ */
+import { Icon } from 'astro-icon/components';
+import Blaettern from './Blaettern.astro';
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { kennungVon } from '../../lib/sprechhilfe-ordnung';
+
+export interface Kachel {
+  wort: string;
+  symbol?: string;
+  /** Satzkachel: wird groß gezeigt und gesprochen. */
+  text?: string;
+  /** Ordnerkachel: öffnet das nächste Raster. */
+  href?: string;
+  /** Herkunft für die Statistik. */
+  bereich?: string;
+  /** Vollbild zeigt die Aphasie-Karte statt des gesprochenen Satzes. */
+  karte?: boolean;
+  /** Kartenkachel auf Ortsseiten: dort steht ihr Satz mit auf dem Ausdruck. */
+  mitDruck?: boolean;
+  /** Kreisskala 0 bis 2. */
+  stufe?: number;
+}
+
+interface Props {
+  sprache: Sprache;
+  kacheln: Kachel[];
+  skala?: boolean;
+  /** Seitenschlüssel, unter dem Reihenfolge und Ausblendung gespeichert werden. */
+  ordnen?: string;
+  /** Gespeicherte Ordnung anwenden, ohne Knöpfe je Kachel (Start: bearbeitet wird in „Meine Startseite“). */
+  ordnung?: string;
+}
+
+const { sprache, kacheln, skala = false, ordnen, ordnung } = Astro.props;
+const schluessel = ordnen ?? ordnung;
+const t = sprechhilfe(sprache).client;
+const label = (vorlage: string, wort: string) => vorlage.replace('{wort}', wort);
+if (kacheln.length > 12) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst 12`);
+---
+
+<ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
+  {kacheln.map((k, i) => (
+    <li data-sh-bereich={k.bereich} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={ordnung ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
+      {k.href ? (
+        <a href={k.href} class="sh-kachel sh-ordner">
+          {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
+          <span class="sh-wort">{k.wort}</span>
+          <span class="sh-ordnerzeichen" aria-hidden="true"><Icon name="ph:arrow-right-bold" /></span>
+        </a>
+      ) : (
+        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined} data-sh-ohne-verlauf={k.karte ? '' : undefined}>
+          {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
+          {k.stufe !== undefined && <span class="sh-skala-feld" aria-hidden="true"><span class={`sh-skala-kreis sh-skala-kreis-${k.stufe}`}></span></span>}
+          <span class="sh-wort">{k.wort}</span>
+          <span class="sh-voll">{k.text}</span>
+          {ordnen && <span class="sh-ausgeblendet">{t.ausgeblendet}</span>}
+        </button>
+      )}
+      {ordnen && (
+        <span class="sh-ordnen-knoepfe" data-sh-ordnen-knoepfe hidden data-pagefind-ignore>
+          <button type="button" data-sh-schritt="-1" aria-label={label(t.nachObenLabel, k.wort)}><Icon name="ph:arrow-up-bold" aria-hidden="true" /></button>
+          <button type="button" data-sh-schritt="1" aria-label={label(t.nachUntenLabel, k.wort)}><Icon name="ph:arrow-down-bold" aria-hidden="true" /></button>
+          <button type="button" data-sh-auge data-wort={k.wort} aria-label={label(t.ausblendenLabel, k.wort)}>
+            <Icon name="ph:eye-bold" class="sh-auge-an" aria-hidden="true" />
+            <Icon name="ph:eye-slash-bold" class="sh-auge-aus" aria-hidden="true" />
+            <span data-sh-auge-text>{t.ausblenden}</span>
+          </button>
+        </span>
+      )}
+    </li>
+  ))}
+</ul>
+{schluessel && (
+  <script is:inline>
+    /* Vor dem ersten Paint, sonst springen die Kacheln nach dem Laden. Wiederholt ordne() aus sprechhilfe-ordnung.ts.
+       Holt „Zurück“ die Seite im alten Stand und hat sich die Ordnung seither geändert, lädt sie neu. */
+    (function () {
+      const ul = document.currentScript.previousElementSibling;
+      function roh() {
+        try { return JSON.stringify(JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung'))[ul.dataset.shOrdnung] || null); } catch (e) { return 'null'; }
+      }
+      try {
+        ul.dataset.shGemerkt = roh();
+        const eintrag = JSON.parse(ul.dataset.shGemerkt);
+        if (eintrag) {
+          const li = {};
+          const standard = Array.prototype.map.call(ul.children, function (el) { li[el.dataset.shId] = el; return el.dataset.shId; });
+          const folge = (eintrag.r || []).filter(function (k) { return standard.indexOf(k) >= 0; });
+          standard.forEach(function (k, i) {
+            if (folge.indexOf(k) >= 0) return;
+            const vor = i > 0 ? folge.indexOf(standard[i - 1]) : -1;
+            folge.splice(vor < 0 ? folge.length : vor + 1, 0, k);
+          });
+          folge.forEach(function (k) { ul.append(li[k]); });
+          (eintrag.aus || []).forEach(function (k) { if (standard.indexOf(k) >= 0) li[k].setAttribute('data-sh-ausgeblendet', ''); });
+        }
+      } catch (e) {}
+      addEventListener('pageshow', function (e) { if (e.persisted && ul.dataset.shGemerkt !== roh()) location.reload(); });
+    })();
+  </script>
+)}
+{!skala && <Blaettern sprache={sprache} />}

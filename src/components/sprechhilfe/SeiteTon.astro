@@ -1,0 +1,65 @@
+---
+import { Icon } from 'astro-icon/components';
+import StimmeTesten from './StimmeTesten.astro';
+import StimmeLaden from './StimmeLaden.astro';
+import Weg from './Weg.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="ton"
+  title={t.bereiche.ton.title}
+  description={t.bereiche.ton.description}
+  ueberschrift={t.bereiche.ton.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <h2 class="sh-feldtitel sh-stimme-titel" id="sh-stimme-titel">{t.stimmeLabel}</h2>
+  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
+  <div data-sh-stimmen hidden>
+    <p class="sh-aktive" data-sh-aktive-stimme data-vorlage={t.stimmeAktiv} data-m={t.stimmeEigen.m} data-w={t.stimmeEigen.w}></p>
+    <div class="sh-geschlecht" role="radiogroup" aria-labelledby="sh-stimme-titel" data-sh-geschlecht-wahl>
+      {(['m', 'w'] as const).map((art) => (
+        <button type="button" class="sh-geschlecht-knopf" data-sh-geschlecht={art} role="radio" aria-checked="false">
+          <Icon name={art === 'm' ? 'ph:gender-male-bold' : 'ph:gender-female-bold'} aria-hidden="true" />
+          <span>{art === 'm' ? t.maennlich : t.weiblich}</span>
+        </button>
+      ))}
+    </div>
+
+  <h2 class="sh-feldtitel" id="sh-tempo-titel">{t.tempoLabel}</h2>
+  <div class="sh-wahl" data-sh-tempo-wahl role="radiogroup" aria-labelledby="sh-tempo-titel">
+    {Object.entries(f.tempo).map(([name, label]) => <button type="button" class="sh-tempo-knopf" data-sh-tempo={name} role="radio" aria-checked="false">{label}</button>)}
+  </div>
+
+  <StimmeTesten sprache={sprache} />
+  <p class="sh-kein-ton"><a href={f.pfade.tonhilfe}>{t.keinTon}</a></p>
+    <StimmeLaden sprache={sprache} />
+  </div>
+
+  <Weg href={f.pfade.stimme} label={t.weitereStimmen} />
+</SprechhilfeRahmen>
+
+<style>
+  /* Die Zeile „Stimme: …“ darunter trägt das Wort schon sichtbar. */
+  .sh-stimme-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sh-geschlecht { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.5rem; }
+  .sh-geschlecht[hidden] { display: none; }
+  .sh-geschlecht-knopf { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; border: 2px solid var(--sh-linie); background: #fff; color: var(--sh-tinte); font-size: 1.25rem; font-weight: 700; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-geschlecht-knopf :global(svg) { width: 1.75rem; height: 1.75rem; color: var(--color-brand-blue); }
+  .sh-geschlecht-knopf[aria-checked='true'] { border: 4px solid var(--color-brand-blue); background: var(--sh-blau-hell); border-radius: var(--sh-radius-klein); }
+  .sh-geschlecht-knopf[aria-checked='true'] :global(svg) { display: none; }
+  .sh-geschlecht-knopf[aria-checked='true'] span::before { content: '✓ ' / ''; color: var(--color-brand-blue); }
+  .sh-aktive { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; }
+  .sh-aktive:empty { display: none; }
+  .sh-kein-ton { margin: 0.5rem 0 0; font-size: 1.0625rem; }
+  .sh-kein-ton a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); text-decoration: underline; text-underline-offset: 3px; }
+</style>

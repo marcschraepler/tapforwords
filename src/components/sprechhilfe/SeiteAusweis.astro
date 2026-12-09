@@ -1,0 +1,57 @@
+---
+/** Der Aphasie-Ausweis als Sperrbildschirm: sichtbar, ohne das Handy zu entsperren. */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { ausweisBild, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.ausweisseite;
+const bild = ausweisBild(sprache);
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="ausweis"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.ueberschrift}
+  zurueckHref={f.pfade.karte}
+  dock={false}
+  jaNein={false}
+>
+  <div data-sh-karte-ausgabe data-mehr={t.mehr} data-kurzadresse={f.kurzadresse}>
+  <p class="aw-anpassen" data-sh-nicht-drucken>
+    <a class="sh-knopf aw-speichern" href={f.pfade.karte}>
+      <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
+      <span>{f.karteseite.anpassen}</span>
+    </a>
+  </p>
+  <section class="aw-abschnitt" aria-labelledby="aw-sperr" data-sh-nicht-drucken>
+    <h2 id="aw-sperr" class="aw-titel">{t.sperrTitel}</h2>
+    <p class="sh-hinweis">{t.sperrText}</p>
+    <div class="aw-sperr">
+      <img src={bild.src} alt={t.sperrAlt} width="1290" height="2796" loading="lazy" decoding="async" class="aw-sperr-bild" data-sh-sperrbild />
+      <div class="aw-sperr-text">
+        <a href={bild.src} download={bild.datei} class="sh-knopf sh-knopf-blau aw-speichern" data-sh-bild-speichern>
+          <Icon name="ph:download-simple-bold" aria-hidden="true" />
+          <span>{t.bildSpeichern}</span>
+        </a>
+        <p class="aw-geraet"><strong>iPhone:</strong> {t.iphone}</p>
+        <p class="aw-geraet"><strong>Android:</strong> {t.android}</p>
+        <p class="aw-geraet aw-notfall">{t.notfall}</p>
+      </div>
+    </div>
+  </section>
+  </div>
+</SprechhilfeRahmen>
+
+<style>
+  .aw-titel { margin: 0 0 0.5rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+  .aw-sperr { display: grid; gap: 1rem; margin-top: 1rem; }
+  .aw-sperr-bild { width: 100%; max-width: 11rem; height: auto; border: 2px solid var(--sh-linie); border-radius: 0.75rem; }
+  .aw-speichern { width: 100%; text-decoration: none; }
+  .aw-geraet { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
+  .aw-notfall { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--color-border); }
+  .aw-anpassen { margin: 0 0 1.5rem; }
+</style>

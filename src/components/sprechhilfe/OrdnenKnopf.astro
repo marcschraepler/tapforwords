@@ -1,0 +1,20 @@
+---
+/** Steht anstelle des Zahnrads: Mit beiden bleibt für die Überschrift kein Platz; die Einstellungen liegen auf der Starttafel. */
+import { Icon } from 'astro-icon/components';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const t = sprechhilfe(Astro.props.sprache).client;
+---
+
+<button type="button" class="sh-kopfknopf sh-ordnen-knopf" data-sh-ordnen-knopf aria-pressed="false" hidden>
+  <Icon name="ph:pencil-simple-bold" class="sh-icon-ordnen" aria-hidden="true" />
+  <Icon name="ph:check-bold" class="sh-icon-fertig" aria-hidden="true" />
+  <span data-sh-ordnen-text>{t.ordnen}</span>
+</button>
+
+<style>
+  .sh-ordnen-knopf[hidden],
+  .sh-ordnen-knopf[aria-pressed='false'] .sh-icon-fertig,
+  .sh-ordnen-knopf[aria-pressed='true'] .sh-icon-ordnen { display: none; }
+  .sh-ordnen-knopf[aria-pressed='true'] { border-color: var(--color-brand-blue); background: var(--color-brand-blue); color: #fff; }
+</style>

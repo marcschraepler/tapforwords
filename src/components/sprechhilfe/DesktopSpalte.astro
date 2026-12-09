@@ -1,0 +1,84 @@
+---
+/**
+ * Begleitspalte neben dem Handyrahmen (nur Desktop, Maus, nicht als App): Die Sprechhilfe ist ein
+ * Handy-Werkzeug; am Rechner sollen Fachleute sie ausprobieren und aufs Handy bringen können.
+ */
+import QRCode from 'qrcode';
+import { SPRACHEN, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+
+interface Props {
+  sprache: Sprache;
+  /** Ziel des QR-Codes; aus den Einstellungen holt niemand die Einstellungsseite aufs Handy. */
+  qrPfad?: string;
+}
+const { sprache, qrPfad = Astro.url.pathname } = Astro.props;
+const f = sprechhilfe(sprache);
+const d = f.desktop;
+const ziel = `${new URL(f.url).origin}${qrPfad}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
+const adresse = f.kurzadresse;
+const schnitt = adresse.indexOf('/');
+const [domain, pfad] = schnitt < 0 ? [adresse, ''] : [adresse.slice(0, schnitt), adresse.slice(schnitt)];
+const qrSvg = await QRCode.toString(ziel, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+/** Der Name im Absenderhinweis ist der einzige Weg auf die Website; mehr stünde neben der Sprechhilfe zu laut (Marc, 08.12.2026). */
+const [vorName = '', name = '', nachName = ''] = f.desktop.herkunft.split(/(Schlaganfall Navigators?)/);
+---
+
+<aside class="sh-spalte" data-pagefind-ignore>
+  <h2 class="sh-spalte-titel">{d.titel}</h2>
+      <p>{f.erstinfo.fuer}</p>
+      <p class="sh-spalte-fett">{f.desktop.merkmale}</p>
+      {SPRACHEN.filter((s) => s !== sprache).map((s) => (
+        <p class="sh-spalte-sprache" lang={s} data-sh-spalte-sprache={s} hidden><a href={sprechhilfe(s).basis} hreflang={s}>{sprechhilfe(s).erstinfo.weiter}</a></p>
+      ))}
+      {f.desktop.werkzeuge.map((w) => (
+        <>
+          <h3 class="sh-spalte-unter">{w.titel}</h3>
+          <p>{w.text}</p>
+        </>
+      ))}
+  <div class="sh-spalte-qr">
+    <span class="sh-spalte-code" role="img" aria-label={`QR-Code: ${adresse}`} set:html={qrSvg} />
+    <div>
+      <p class="sh-spalte-fett">{d.qr}</p>
+      <p>{d.qrHinweis}</p>
+    </div>
+    <p class="sh-spalte-adresse"><span>{domain}</span><wbr /><span>{pfad}</span></p>
+  </div>
+      <ul class="sh-spalte-links">
+        <li><a href={f.ueberPfad ?? f.pfade.info}>{f.erstinfo.mehr}</a></li>
+        <li><a href={f.pfade.rueckmeldung}>{f.hilfeseite.melden.titel}</a></li>
+      </ul>
+      <p class="sh-spalte-herkunft">{vorName}<a href="https://schlaganfall-navigator.de/?von=tapforwords-desktop">{name}</a>{nachName}</p>
+</aside>
+{/* Wer den Link in einer anderen Sprache bekommt, findet hier die eigene; am Handy übernimmt das das Startfenster. */}
+<script is:inline data-astro-rerun>
+  (() => {
+    const wunsch = (navigator.language || '').slice(0, 2).toLowerCase();
+    document.querySelector('[data-sh-spalte-sprache="' + wunsch + '"]')?.removeAttribute('hidden');
+  })();
+</script>
+
+<style is:global>
+  .sh-spalte { display: none; }
+
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (pointer: fine) and (not (display-mode: standalone)) {
+    html:root .sh-spalte { display: block; box-sizing: border-box; width: 22rem; max-height: 100dvh; overflow-y: auto; padding: 1rem 0; color: #0f1419; font-size: 1.0625rem; line-height: 1.5; }
+    .sh-spalte p { margin: 0.25rem 0; }
+    .sh-spalte-titel { margin: 0 0 0.5rem; font-size: 1.75rem; font-weight: 700; line-height: 1.2; color: var(--color-brand-blue-dark, #004a94); }
+    .sh-spalte-qr { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1rem; align-items: center; margin: 1rem 0; padding: 1rem; background: #fff; border: 2px solid var(--color-border-strong, #5b6672); }
+    .sh-spalte-code { flex: none; width: 8rem; height: 8rem; }
+    .sh-spalte-code svg { display: block; width: 100%; height: 100%; }
+    .sh-spalte-fett { font-weight: 700; }
+    /* Silbentrennung und overflow-wrap aus global.css zerschnitten die Adresse („navi-gator“); getrennt wird nur vor dem Pfad. */
+    .sh-spalte-adresse { grid-column: 1 / -1; margin: 0; font-weight: 700; color: var(--color-brand-blue-dark, #004a94); hyphens: manual; overflow-wrap: normal; }
+    .sh-spalte-adresse span { white-space: nowrap; }
+    .sh-spalte-unter { margin: 0.875rem 0 0.125rem; font-size: 1.0625rem; font-weight: 700; }
+    .sh-spalte-liste { margin: 0; padding-left: 1.25rem; list-style: disc; }
+    .sh-spalte-liste li { margin: 0.25rem 0; }
+    .sh-spalte a { color: var(--color-brand-blue-dark, #004a94); font-weight: 600; }
+    .sh-spalte-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+    .sh-spalte-herkunft { margin-top: 0.75rem; color: #46536a; font-size: 1rem; }
+    .sh-spalte-herkunft a { font-weight: inherit; color: inherit; text-decoration: underline; }
+    .sh-spalte-links a, .sh-spalte-sprache a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
+</style>

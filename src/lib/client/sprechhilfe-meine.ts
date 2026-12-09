@@ -1,0 +1,160 @@
+import { trackUmami } from '../umami-track';
+import { stimmeLaden } from './sprechhilfe-laden-bedienung';
+import { TEMPO_STANDARD, eigeneKennung, geschlecht, tempoName } from '../sprechhilfe-stimme';
+import { SPRECHEN_EREIGNIS, aktiveStimme, aktivesGeschlecht, probeMit, setzeGeschlecht, setzeStimme, sprich, sprichtGerade, stimmenStand, stoppe, verfuegbareStimmen } from './sprechhilfe-sprechen';
+import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { fuelle, seitenTexte } from './sprechhilfe-texte';
+import { markiere } from './sprechhilfe-wahl';
+
+/** Sprechtempo und Stimme in den Einstellungen. */
+
+function probiere(): void {
+  const probe = seitenTexte().t.stimmProbe;
+  if (sprichtGerade(probe)) {
+    stoppe();
+    trackUmami('sprechhilfe-stopp', { quelle: 'probe', seite: 'hilfe-ton' });
+  } else sprich(probe);
+}
+
+/** Sagt, warum eine Probe stumm bleibt; leer, wenn etwas zu hören sein müsste. */
+function meldeStumm(root: HTMLElement): void {
+  const el = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
+  if (!el) return;
+  const keine = stimmenStand() === 'keine';
+  el.textContent = keine ? seitenTexte().t.stimmeKeine : '';
+}
+
+/** Sprechtempo und Stimm-Test in den Einstellungen. */
+export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
+  // Während der Probe wird „Probesatz anhören“ zu „Stoppen“.
+  document.addEventListener(
+    SPRECHEN_EREIGNIS,
+    () => root.querySelectorAll<HTMLElement>('[data-sh-stimme-testen]').forEach((k) => (k.dataset.stopp = String(sprichtGerade(seitenTexte().t.stimmProbe)))),
+    { signal },
+  );
+  root.querySelector('[data-sh-stimme-testen]')?.addEventListener(
+    'click',
+    () => {
+      meldeStumm(root);
+      probiere();
+    },
+    { signal },
+  );
+  const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-sh-tempo]')];
+  if (knoepfe.length === 0) return;
+  const zeigeWahl = () => {
+    const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
+    markiere(knoepfe, (k) => k.dataset.shTempo === aktiv);
+  };
+  zeigeWahl();
+  root.querySelector('[data-sh-tempo-wahl]')?.addEventListener(
+    'click',
+    (e) => {
+      const knopf = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sh-tempo]');
+      if (!knopf) return;
+      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, knopf.dataset.shTempo ?? TEMPO_STANDARD);
+      zeigeWahl();
+      // Eine laufende Probe beginnt im neuen Tempo von vorn, statt nur zu enden.
+      stoppe();
+      meldeStumm(root);
+      probiere();
+    },
+    { signal },
+  );
+}
+
+/**
+ * Stimmwahl: auf „Stimme und Tempo“ zwei Kacheln für das Geschlecht, auf „Stimme wählen“ die
+ * mitgelieferten Stimmen und die des Geräts zum Anhören und Wählen.
+ */
+export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void {
+  const block = root.querySelector<HTMLElement>('[data-sh-stimmen]');
+  if (!block) return () => undefined;
+  const wahl = block.querySelector<HTMLElement>('[data-sh-geschlecht-wahl]');
+  const gerade = block.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
+  const liste = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
+  const eigene = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
+  const geraet = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
+  const zeigeLaden = stimmeLaden(block, signal);
+  const nurEine = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
+  const regionen = new Intl.DisplayNames([seitenTexte().sprache], { type: 'region' });
+
+  const zeile = (uri: string, name: string, zusatz: string, anhoerenName: string): HTMLLIElement => {
+    const li = document.createElement('li');
+    const knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.className = 'sh-tempo-knopf';
+    knopf.dataset.shStimme = uri;
+    knopf.setAttribute('role', 'radio');
+    knopf.setAttribute('aria-checked', String(uri === aktiveStimme()));
+    knopf.append(name);
+    if (zusatz) knopf.append(Object.assign(document.createElement('small'), { textContent: zusatz }));
+    const anhoeren = document.createElement('button');
+    anhoeren.type = 'button';
+    anhoeren.dataset.shAnhoeren = uri;
+    anhoeren.textContent = liste?.dataset.anhoeren ?? eigene?.dataset.anhoeren ?? '';
+    anhoeren.setAttribute('aria-label', fuelle(eigene?.dataset.anhoerenLabel ?? '', { name: anhoerenName }));
+    li.append(knopf, anhoeren);
+    return li;
+  };
+
+  const geraeteZeile = (s: SpeechSynthesisVoice, mitRegion: boolean): HTMLLIElement => {
+    const art = geschlecht(s);
+    const region = s.lang.split(/[-_]/)[1]?.toUpperCase();
+    const zusatz = [art ? liste?.dataset[art] : '', mitRegion && region ? regionen.of(region) : ''].filter(Boolean).join(' · ');
+    return zeile(s.voiceURI, s.name, zusatz, s.name);
+  };
+
+  const zeige = () => {
+    const stimmen = verfuegbareStimmen();
+    block.hidden = false;
+    const art = aktivesGeschlecht();
+    markiere([...(wahl?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => art === k.dataset.shGeschlecht);
+    if (gerade) {
+      const uri = aktiveStimme() ?? '';
+      const name = uri.startsWith('sprechhilfe:') ? gerade.dataset[uri.endsWith('m') ? 'm' : 'w'] : stimmen.find((s) => s.voiceURI === uri)?.name;
+      // „(premium)“ klingt nach Bezahlstimme; in der Liste aller Stimmen bleibt der Zusatz zur Unterscheidung.
+      gerade.textContent = name ? fuelle(gerade.dataset.vorlage ?? '', { name: name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '') }) : '';
+    }
+    zeigeLaden();
+    eigene?.replaceChildren(...(['w', 'm'] as const).map((a) => zeile(eigeneKennung(a), eigene.dataset[a] ?? '', '', eigene.dataset[a] ?? '')));
+    const mitRegion = new Set(stimmen.map((s) => s.lang)).size > 1;
+    liste?.replaceChildren(...stimmen.map((s) => geraeteZeile(s, mitRegion)));
+    if (geraet) geraet.hidden = stimmen.length === 0;
+    if (nurEine) nurEine.hidden = stimmen.length !== 1;
+  };
+
+  // Nach einem Stimmwechsel spricht die neue Stimme sofort, auch wenn die alte Probe noch läuft.
+  const hoerprobe = () => {
+    stoppe();
+    meldeStumm(root);
+    probiere();
+    zeige();
+    trackUmami('sprechhilfe-stimme', { art: aktiveStimme()?.startsWith('sprechhilfe:') ? 'sprechhilfe' : 'geraet' });
+  };
+  block.addEventListener(
+    'click',
+    (e) => {
+      const ziel = e.target as HTMLElement;
+      const art = ziel.closest<HTMLButtonElement>('[data-sh-geschlecht]')?.dataset.shGeschlecht as 'm' | 'w' | undefined;
+      if (art) {
+        setzeGeschlecht(art);
+        hoerprobe();
+        return;
+      }
+      const anhoeren = ziel.closest<HTMLButtonElement>('[data-sh-anhoeren]');
+      if (anhoeren) {
+        meldeStumm(root);
+        probeMit(anhoeren.dataset.shAnhoeren ?? '', seitenTexte().t.stimmProbe);
+        return;
+      }
+      const knopf = ziel.closest<HTMLButtonElement>('[data-sh-stimme]');
+      if (!knopf) return;
+      setzeStimme(knopf.dataset.shStimme ?? '');
+      hoerprobe();
+      block.querySelector<HTMLElement>(`[data-sh-stimme="${CSS.escape(knopf.dataset.shStimme ?? '')}"]`)?.focus();
+    },
+    { signal },
+  );
+  return zeige;
+}

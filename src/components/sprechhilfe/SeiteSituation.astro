@@ -1,0 +1,34 @@
+---
+import Raster from './Raster.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import OrdnenKnopf from './OrdnenKnopf.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+
+interface Props { sprache: Sprache; nummer: number }
+const { sprache, nummer } = Astro.props;
+const f = sprechhilfe(sprache);
+const situation = f.situationen[nummer];
+const kacheln = [...situation.felder, ...situation.saetze].map((s) => ({
+  ...s,
+  wort: s.symbol === 'bild:ausweis' ? f.tafelseite.karteKachel : s.wort!,
+  bereich: situation.art,
+  karte: s.symbol === 'bild:ausweis',
+  mitDruck: true,
+}));
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite={nummer}
+  title={situation.seitentitel}
+  description={situation.beschreibung}
+  ueberschrift={situation.kurz}
+  zurueckHref={f.pfade.tafel}
+  zahnrad={false}
+>
+  <OrdnenKnopf sprache={sprache} slot="kopf" />
+  <div class="sh-ordnen-box" data-sh-ordnen-box data-bearbeiten="false">
+    <p class="sh-ordnen-stand" data-sh-ordnen-status role="status"></p>
+    <Raster sprache={sprache} kacheln={kacheln} ordnen={situation.art} />
+  </div>
+</SprechhilfeRahmen>
