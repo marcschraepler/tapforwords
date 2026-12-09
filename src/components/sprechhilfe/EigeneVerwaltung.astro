@@ -74,6 +74,7 @@ const t = f.meineseite;
   </div>
 
   <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
+    <div class="sh-griffleiste" aria-hidden="true"></div>
     <div class="sh-blatt-kopf">
       <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
       <button type="button" class="sh-knopf sh-blatt-zu" data-sh-blatt-zu>
@@ -176,6 +177,24 @@ const t = f.meineseite;
 
   .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund, #f3f1ec); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; }
   .sh-blatt::backdrop { background: rgb(15 20 25 / 0.55); }
+  .sh-griffleiste { width: 2.5rem; height: 0.25rem; margin: 0.5rem auto 0; border-radius: 999px; background: var(--sh-trenner, #d3cfc6); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-blatt {
+      transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    .sh-blatt[open] {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    @starting-style {
+      .sh-blatt[open] {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+    }
+  }
   .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0 0.5rem; background: inherit; }
   .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sh-blatt-kopf button { flex-shrink: 0; }
@@ -211,7 +230,8 @@ const t = f.meineseite;
   .sh-bildteil[hidden], .sh-vorschau[hidden] { display: none; }
   /* Die Höhe folgt dem sichtbaren Ausschnitt, damit „Satz hinzufügen“ über der Bildschirmtastatur bleibt. */
   @media (max-width: 599px) {
-    .sh-blatt[data-neu] { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
+    .sh-blatt[data-neu] { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding-top: env(safe-area-inset-top, 0px); border-radius: 0; }
+    .sh-blatt[data-neu] .sh-griffleiste { display: none; }
     .sh-blatt[data-neu][open] { display: flex; flex-direction: column; }
     .sh-blatt[data-neu] form { flex: 1 0 auto; display: flex; flex-direction: column; }
     .sh-blatt[data-neu] .sh-blatt-fuss { margin-top: auto; }

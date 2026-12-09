@@ -20,6 +20,7 @@ export type StimmenStand = 'laedt' | 'bereit' | 'keine';
 let stand: StimmenStand = 'laedt';
 let auftrag = 0;
 let gesprochen: string | null = null;
+let rechnet = false;
 let abgebrochenUm = 0;
 /** Gerätestimmen, die in dieser Sitzung ohne Ton abbrachen (z. B. in In-App-Browsern / WebViews). */
 const stummeStimmen = new Set<string>();
@@ -32,6 +33,7 @@ export const TONFEHLER_EREIGNIS = 'sprechhilfe-tonfehler';
 
 /** Ohne `text`: spricht irgendetwas; mit `text`: genau dieser Satz. */
 export const sprichtGerade = (text?: string): boolean => gesprochen !== null && (text === undefined || text === gesprochen);
+export const rechnetGerade = (): boolean => rechnet;
 
 export function kannSprechen(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -253,12 +255,19 @@ function rechne(text: string, sprache: Sprache, art: Geschlecht, ersatz: SpeechS
   stoppeAudio();
   entsperreAudio();
   const { mein, beendet, gescheitert } = beginne(text);
+  rechnet = true;
+  melde();
+  const fertigRechnen = () => {
+    if (mein === auftrag) rechnet = false;
+  };
   const notweg = () => {
+    fertigRechnen();
     if (mein !== auftrag) return;
     if (ersatz) ansage(text, ersatz);
     else gescheitert();
   };
   void erzeuge(sprache, art, text).then((ton) => {
+    fertigRechnen();
     if (mein !== auftrag) return;
     if (!ton) {
       void pruefeGeladen();
@@ -267,6 +276,7 @@ function rechne(text: string, sprache: Sprache, art: Geschlecht, ersatz: SpeechS
     }
     if (tonAdresse) URL.revokeObjectURL(tonAdresse);
     tonAdresse = URL.createObjectURL(ton);
+    melde();
     spieleAudio(tonAdresse, tempo(), beendet, notweg);
   });
   return true;
@@ -376,8 +386,9 @@ export function stoppe(): void {
     if (synth.speaking || synth.pending || synth.paused) abgebrochenUm = Date.now();
     synth.cancel();
   }
-  if (gesprochen !== null) {
+  if (gesprochen !== null || rechnet) {
     gesprochen = null;
+    rechnet = false;
     melde();
   }
 }

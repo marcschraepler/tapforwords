@@ -475,6 +475,7 @@ export const fr: SprechhilfeTexte = {
     computerSpalte: 'Visez le code à droite avec l’appareil photo du téléphone.',
     tempoLabel: 'Vitesse de la voix',
     langsamerSprechen: 'Parler plus lentement',
+    haptikSchalter: 'Vibrer au toucher',
     tempoSonderSchnell: 'Vitesse actuelle : Rapide.',
     tempoStandard: 'Revenir à la vitesse normale',
     testen: 'Écouter la voix',

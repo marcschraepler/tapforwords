@@ -1,5 +1,7 @@
 import { STORAGE_KEYS } from '../constants';
 import { trackUmami } from '../umami-track';
+import { haptik } from './haptik';
+import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 
 /** Zeichenfläche im Vollbild: Papier und Stift für beide Gesprächspartner. Die Striche bleiben nur bis zum Schließen des Tabs. */
 type Punkt = { x: number; y: number };
@@ -68,10 +70,12 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
   };
 
   const oeffneZeichnen = () => {
+    haptik('leicht');
     dialog.showModal();
     requestAnimationFrame(anpassen);
     trackUmami('sprechhilfe-zeichnen');
   };
+  halteWachSolangeOffen(dialog, signal);
 
   auf.addEventListener('click', oeffneZeichnen, { signal });
   if (location.hash === '#zeichnen') {

@@ -473,6 +473,7 @@ export const pt: SprechhilfeTexte = {
     computerSpalte: 'Aponte a câmera do celular para o código ao lado.',
     tempoLabel: 'Velocidade da fala',
     langsamerSprechen: 'Falar mais devagar',
+    haptikSchalter: 'Vibrar ao tocar',
     tempoSonderSchnell: 'Velocidade atual: Rápido.',
     tempoStandard: 'Voltar ao normal',
     testen: 'Ouvir a voz',

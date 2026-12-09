@@ -94,14 +94,18 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
     /* Vor dem ersten Paint, sonst springt die Seite von Kacheln zur Liste; pageshow, weil „Zurück“ die Seite im alten Stand holt. */
     (function () {
-      function ansicht() {
+      function ansicht(ziel) {
+        const doc = ziel || document.documentElement;
         try {
-          if (localStorage.getItem('navigator-sprechhilfe-ansicht') === 'liste') document.documentElement.dataset.shAnsicht = 'liste';
-          else delete document.documentElement.dataset.shAnsicht;
+          if (localStorage.getItem('navigator-sprechhilfe-ansicht') === 'liste') doc.dataset.shAnsicht = 'liste';
+          else delete doc.dataset.shAnsicht;
         } catch (e) {}
       }
       ansicht();
-      addEventListener('pageshow', ansicht);
+      addEventListener('pageshow', function () { ansicht(); });
+      document.addEventListener('astro:before-swap', function (e) {
+        if (e.newDocument) ansicht(e.newDocument.documentElement);
+      });
     })();
     /* Client-Fallback für automatische Spracherkennung beim Erstbesuch auf /sprechhilfe/ (z. B. lokal ohne Cloudflare). */
     (function () {
@@ -135,7 +139,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   <div class="sh" data-sprechhilfe>
     <script type="application/json" id="sh-texte" is:inline set:html={clientTexte} />
     <script type="application/json" id="sh-audio" is:inline set:html={audioVerzeichnis(sprache)} />
-    <header class="sh-leiste" data-pagefind-ignore>
+    <header class="sh-leiste" transition:name="sh-kopf" transition:animate="none" data-pagefind-ignore>
       <slot name="kopf-links" />
       {zurueckHref && (
         <a href={zurueckHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe} data-sh-zurueck-auch={zurueckAuch?.length ? JSON.stringify(zurueckAuch) : undefined}>
@@ -193,7 +197,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       </div>
     )}
 
-    <div class="sh-inhalt">
+    <div class="sh-inhalt" transition:name="sh-inhalt" transition:animate={zurueckHref ? 'slide' : 'fade'}>
       <noscript><p class="einschub">{f.schreibseite.ohneSkript}</p></noscript>
       <slot />
       {drucken && (
@@ -206,7 +210,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       )}
     </div>
 
-    {dock && <nav class="sh-reiter" aria-label={t.bereiche} data-pagefind-ignore>
+    {dock && <nav class="sh-reiter" aria-label={t.bereiche} transition:name="sh-dock" transition:animate="none" data-pagefind-ignore>
       {f.reiter.map((r) => (
         <a href={r.href} class="sh-reiter-link" aria-current={aktiv(r) ? 'page' : undefined}>
           <Icon name={aktiv(r) ? r.symbolAktiv : r.symbol} aria-hidden="true" />
@@ -247,6 +251,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
           <div class="sh-gross-helfer">
             <button type="button" class="sh-gross-nochmal" data-sh-nochmal data-stopp="false" hidden>
               <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
+              <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
               <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
               <span class="sh-n-sagen">{t.nochmal}</span>
               <span class="sh-n-stopp">{t.stopp}</span>
@@ -395,6 +400,33 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     color: var(--sh-tinte);
   }
   .sh-sprachwahl::backdrop { background: rgba(15, 20, 25, 0.5); }
+  @media (max-width: 599px) {
+    .sh-sprachwahl {
+      width: 100%;
+      max-width: none;
+      margin: auto 0 0;
+      padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+      border-width: 2px 0 0;
+      border-radius: 1.5rem 1.5rem 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-sprachwahl {
+      transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease, display 0.24s allow-discrete, overlay 0.24s allow-discrete;
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+    .sh-sprachwahl:popover-open {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    @starting-style {
+      .sh-sprachwahl:popover-open {
+        transform: translateY(1rem);
+        opacity: 0;
+      }
+    }
+  }
   .sh-sprachwahl-titel { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
   .sh-sprachwahl ul { display: grid; gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
   .sh-sprachwahl [aria-current] { border-color: var(--color-brand-blue); background: #eef5fc; }
@@ -707,12 +739,32 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover { filter: brightness(0.96); }
   }
   /* Jede Berührung antwortet sichtbar, ohne auf den Doppeltipp-Zoom zu warten. */
-  [data-sprechhilfe] :is(button, a[href], summary, label) {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+  [data-sprechhilfe] {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+  }
+  [data-sprechhilfe] :is(input, textarea, [contenteditable='true'], [data-selektierbar]) {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+  [data-sprechhilfe] :is(button, a[href], summary, label) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Ruhige, kurze View Transitions speziell für Menschen mit kognitiver Ermüdung */
+  ::view-transition-old(sh-inhalt),
+  ::view-transition-new(sh-inhalt) {
+    animation-duration: 140ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+    }
   }
   [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { filter: brightness(0.9); }
   [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf:not(.sh-fertig-knopf), .sh-zurueck):active { background: var(--sh-blau-hell); }
@@ -724,6 +776,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   @media (prefers-reduced-motion: no-preference) {
     :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-gross-zurueck, .sh-gross-nochmal) { transition: transform 0.12s ease, filter 0.12s ease; }
+    .sh-tipp-impuls { animation: sh-impuls 0.22s ease-out; }
+  }
+  @keyframes sh-impuls {
+    0% { box-shadow: 0 0 0 0 rgba(7, 84, 154, 0.35); }
+    100% { box-shadow: 0 0 0 10px rgba(7, 84, 154, 0); }
   }
 
   /* 5. Hauptaktion (Amber CTA nach Navigator-Standard) & Standard-Knöpfe */
@@ -871,6 +928,23 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     color: var(--sh-tinte);
   }
   .sh-gross::backdrop { background: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-gross {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+      transform: scale(0.96);
+      opacity: 0;
+    }
+    .sh-gross[open] {
+      transform: scale(1);
+      opacity: 1;
+    }
+    @starting-style {
+      .sh-gross[open] {
+        transform: scale(0.96);
+        opacity: 0;
+      }
+    }
+  }
   .sh-gross-innen {
     display: flex;
     flex-direction: column;
@@ -963,7 +1037,25 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-gross-nochmal:hover { background: var(--tfw-primary-active); }
   .sh-gross-nochmal[hidden] { display: none; }
   .sh-gross-nochmal[data-stopp='false'] .sh-n-stopp,
+  .sh-gross-nochmal[data-stopp='false'] .sh-welle,
   .sh-gross-nochmal[data-stopp='true'] .sh-n-sagen { display: none; }
+  .sh-welle { display: inline-flex; align-items: center; gap: 3px; height: 1.25rem; }
+  .sh-welle span { width: 3px; height: 0.5rem; border-radius: 2px; background: currentColor; }
+  .sh-gross-nochmal[data-rechnet='true'] .sh-welle span { opacity: 0.55; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span { animation: sh-welle-puls 0.9s ease-in-out infinite; }
+    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(2) { animation-delay: 0.18s; }
+    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(3) { animation-delay: 0.36s; }
+    .sh-gross-nochmal[data-rechnet='true'] .sh-welle span { animation: sh-welle-laden 1.1s ease-in-out infinite; }
+  }
+  @keyframes sh-welle-puls {
+    0%, 100% { height: 0.45rem; }
+    50% { height: 1.2rem; }
+  }
+  @keyframes sh-welle-laden {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
   .sh-gross-nochmal svg,
   .sh-gross-zurueck svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
   .sh-gross-zurueck {

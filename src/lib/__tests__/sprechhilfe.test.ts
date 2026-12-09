@@ -526,7 +526,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const f = sprechhilfe(sprache);
     for (const pfad of pfadeVon(sprache)) {
       const html = seite(pfad);
-      const reiter = html.match(/<nav class="sh-reiter"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      const reiter = html.match(/<nav\b[^>]*class="[^"]*\bsh-reiter\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect([...reiter.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual(f.reiter.map((r) => r.href));
       expect(html, pfad).not.toContain('id="werkzeugzeile"');
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
@@ -553,15 +553,17 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('führt aus der Leiste nicht aus dem Werkzeug hinaus (Marc, 02.12.2026) (%s)', (sprache) => {
     const { basis } = sprechhilfe(sprache);
     for (const pfad of pfadeVon(sprache)) {
-      const leiste = seite(pfad).match(/<header class="sh-leiste"[\s\S]*?<\/header>/)?.[0] ?? '';
+      const leiste = seite(pfad).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
       const ziele = [...leiste.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
       expect(ziele.length, pfad).toBeGreaterThan(0);
       for (const ziel of ziele) expect(ziel.startsWith(basis), `${pfad} ${ziel}`).toBe(true);
     }
   });
 
-  it('lädt keinen ClientRouter, damit der Offline-Worker ganze Seiten bekommt', () => {
-    for (const pfad of SPRACHEN.flatMap(pfadeVon)) expect(seite(pfad), pfad).not.toContain('astro-view-transitions-enabled');
+  it('nutzt den ClientRouter und fängt HTML-Fetches im Offline-Worker ab', () => {
+    for (const pfad of SPRACHEN.flatMap(pfadeVon)) expect(seite(pfad), pfad).toContain('astro-view-transitions-enabled');
+    const sw = workerQuelle('de');
+    expect(sw).toContain("accept')?.includes('text/html')");
   });
 
   it('verbindet alle Fassungen wechselseitig per hreflang', () => {

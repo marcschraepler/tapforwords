@@ -23,4 +23,5 @@ export const STORAGE_KEYS = {
   SPRECHHILFE_RUECKKEHR: 'navigator-sprechhilfe-rueckkehr',
   SPRECHHILFE_ZEICHNUNG: 'navigator-sprechhilfe-zeichnung',
   SPRECHHILFE_NEUER_SATZ: 'navigator-sprechhilfe-neuer-satz',
+  SPRECHHILFE_HAPTIK: 'navigator-sprechhilfe-haptik',
 } as const;

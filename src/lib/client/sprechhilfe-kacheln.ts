@@ -1,3 +1,5 @@
+import { haptik } from './haptik';
+
 /**
  * Sechs Kacheln je Seite (Marc, 05.12.2026). Weitere erreicht man durch Wischen oder über
  * „Vorherige“ und „Weitere“; Wischen allein wäre mit gelähmter Hand zu unsicher.
@@ -32,7 +34,9 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       leiste.querySelectorAll('[data-sh-stand-knopf]').forEach((s) => (s.textContent = text));
     };
     const blaettere = (schritt: number) => {
-      wunsch = Math.max(0, Math.min(blaetter - 1, blatt + schritt));
+      const naechstes = Math.max(0, Math.min(blaetter - 1, blatt + schritt));
+      if (naechstes !== blatt) haptik('leicht');
+      wunsch = naechstes;
       verteile();
     };
 

@@ -65,7 +65,7 @@ function verweise(text, pfad) {
         return '';
       }
     })
-    .filter((p) => p.startsWith('/_astro/'));
+    .filter((p) => p.startsWith('/_astro/') && !p.endsWith('.woff'));
 }
 
 async function ladeAlles(cache) {
@@ -118,7 +118,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Schwaches Klinik-WLAN: Hängt das Netz, nach WARTEZEIT die gespeicherte Seite zeigen; die frische landet trotzdem im Speicher.
-  if (anfrage.mode === 'navigate' && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
+  const akzeptiertHtml = anfrage.headers.get('accept')?.includes('text/html') === true;
+  if ((anfrage.mode === 'navigate' || akzeptiertHtml) && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
     const netz = fetch(anfrage).then((antwort) => {
       if (antwort.ok) {
         const kopie = antwort.clone();
@@ -213,12 +214,13 @@ export function manifest(sprache: Sprache) {
     start_url: `${f.basis}?von=startbildschirm`,
     scope: f.basis,
     display: 'standalone',
-    background_color: '#FFFFFF',
+    background_color: SPRECHHILFE_LEISTE,
     theme_color: SPRECHHILFE_LEISTE,
     lang: sprache,
     icons: [
-      { src: '/sprechhilfe-bilder/app-icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/sprechhilfe-bilder/app-icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/sprechhilfe-bilder/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/sprechhilfe-bilder/app-icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: '/sprechhilfe-bilder/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/sprechhilfe-bilder/app-icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     /** Zeigt Android das große Installationsfenster mit Bildern statt nur Name und Symbol. */

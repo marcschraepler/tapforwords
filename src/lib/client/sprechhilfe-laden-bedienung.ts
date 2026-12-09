@@ -19,6 +19,7 @@ interface Texte {
 export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void {
   const feld = block.querySelector<HTMLElement>('[data-sh-laden]');
   const satz = feld?.querySelector<HTMLElement>('[data-sh-laden-text]');
+  const balken = feld?.querySelector<HTMLProgressElement>('[data-sh-laden-balken]');
   const knopf = feld?.querySelector<HTMLButtonElement>('[data-sh-laden-knopf]');
   if (!feld || !satz || !knopf) return () => undefined;
   const t = JSON.parse(feld.dataset.texte ?? '{}') as Texte;
@@ -27,8 +28,12 @@ export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void
 
   const gewaehlt = (): Geschlecht | null => (['w', 'm'] as const).find((a) => aktiveStimme() === `sprechhilfe:${a}`) ?? null;
 
-  const setze = (text: string, aufschrift: string | null, leise = false) => {
+  const setze = (text: string, aufschrift: string | null, leise = false, prozent: number | null = null) => {
     if (satz.textContent !== text) satz.textContent = text;
+    if (balken) {
+      balken.hidden = prozent === null;
+      if (prozent !== null) balken.value = prozent;
+    }
     knopf.hidden = aufschrift === null;
     knopf.textContent = aufschrift ?? '';
     knopf.toggleAttribute('data-leise', leise);
@@ -37,7 +42,7 @@ export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void
   const zeige = () => {
     const art = gewaehlt();
     const mb = art ? verzeichnis()?.laden[art] : undefined;
-    if (laeuft) setze(fuelle(t.laeuft, { prozent: String(laeuft.prozent) }), t.abbrechen);
+    if (laeuft) setze(fuelle(t.laeuft, { prozent: String(laeuft.prozent) }), t.abbrechen, false, laeuft.prozent);
     else if (!art) setze('', null);
     else if (mb === undefined) setze(t.fest, null);
     else if (gescheitert === art) setze(t.fehler, fuelle(t.knopf[art], { mb: String(mb) }));

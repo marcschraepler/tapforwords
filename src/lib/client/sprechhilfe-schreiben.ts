@@ -1,4 +1,5 @@
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
+import { haptik } from './haptik';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { aufStartLegen } from './sprechhilfe-auf-start';
 
@@ -113,6 +114,7 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
       }
       const taste = ziel.closest<HTMLElement>('[data-sh-taste]');
       if (taste) {
+        haptik('leicht');
         geleert = null;
         zeigeRueck(false);
         feld.value = anhaengen(feld.value, taste.dataset.shTaste ?? '');
@@ -120,12 +122,14 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         return;
       }
       if (ziel.closest('[data-sh-zeichen-zurueck]')) {
+        haptik('leicht');
         geleert = null;
         zeigeRueck(false);
         feld.value = loescheLetztes(feld.value);
         return;
       }
       if (ziel.closest('[data-sh-leeren]')) {
+        haptik('mittel');
         if (feld.value.trim().length > 0) {
           geleert = feld.value;
           zeigeRueck(true);
@@ -145,6 +149,7 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
       if (zeigen) {
         const text = bereiteZumZeigen(feld.value);
         if (!text) {
+          haptik('warnung');
           if (leer) leer.hidden = false;
           feld.focus();
           return;

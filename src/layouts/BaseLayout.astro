@@ -90,7 +90,6 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonicalURL} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
-    {!vollbild && <ClientRouter />}
 
     <link rel="manifest" href={manifest} />
     <meta name="theme-color" content={themaFarbe} />
@@ -129,6 +128,7 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
     <slot name="head" />
+    <ClientRouter fallback="swap" />
     <script
       defer
       is:inline

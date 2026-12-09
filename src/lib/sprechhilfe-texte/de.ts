@@ -484,6 +484,7 @@ export const de = {
     computerSpalte: 'Halten Sie die Handykamera auf den Code rechts.',
     tempoLabel: 'Sprechtempo',
     langsamerSprechen: 'Langsamer sprechen',
+    haptikSchalter: 'Vibration beim Tippen',
     tempoSonderSchnell: 'Aktuelles Tempo: Schnell.',
     tempoStandard: 'Auf Standard zurücksetzen',
     testen: 'Stimme anhören',

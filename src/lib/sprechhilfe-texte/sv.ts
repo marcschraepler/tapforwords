@@ -446,6 +446,7 @@ export const sv: SprechhilfeTexte = {
     computerSpalte: 'Rikta telefonens kamera mot koden till höger.',
     tempoLabel: 'Taltempo',
     langsamerSprechen: 'Tala långsammare',
+    haptikSchalter: 'Vibrera vid tryck',
     tempoSonderSchnell: 'Nuvarande tempo: Snabb.',
     tempoStandard: 'Återställ till normal',
     testen: 'Lyssna på rösten',

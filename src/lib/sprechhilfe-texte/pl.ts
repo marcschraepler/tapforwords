@@ -473,6 +473,7 @@ export const pl: SprechhilfeTexte = {
     computerSpalte: 'Skieruj aparat telefonu na kod obok.',
     tempoLabel: 'Tempo mówienia',
     langsamerSprechen: 'Mów wolniej',
+    haptikSchalter: 'Wibracja przy dotknięciu',
     tempoSonderSchnell: 'Obecne tempo: Szybko.',
     tempoStandard: 'Przywróć normalne',
     testen: 'Posłuchaj głosu',

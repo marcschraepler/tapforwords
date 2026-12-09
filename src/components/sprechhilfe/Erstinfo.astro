@@ -17,6 +17,7 @@ const nutzung = [STORAGE_KEYS.SPRECHHILFE_ERSTINFO, STORAGE_KEYS.SPRECHHILFE_EIN
 ---
 
 <dialog class="sh-erstinfo" aria-labelledby="sh-erstinfo-titel" aria-describedby="sh-erstinfo-text" data-sh-erstinfo data-pagefind-ignore>
+  <div class="sh-griffleiste" aria-hidden="true"></div>
   <div class="sh-erstinfo-kopf">
     <h2 id="sh-erstinfo-titel">{t.unterzeile}</h2>
     <button type="button" class="sh-erstinfo-x" aria-label={t.schliessen} data-sh-erstinfo-zu>
@@ -58,8 +59,26 @@ const nutzung = [STORAGE_KEYS.SPRECHHILFE_ERSTINFO, STORAGE_KEYS.SPRECHHILFE_EIN
 </script>
 
 <style>
-  .sh-erstinfo { box-sizing: border-box; width: 100%; max-width: 40rem; max-height: calc(100dvh - 3rem); overflow-y: auto; margin: auto auto 0; padding: 0.75rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 1.25rem 1.25rem 0 0; background: #fff; color: var(--sh-tinte); font-size: 1.125rem; line-height: 1.35; }
+  .sh-erstinfo { box-sizing: border-box; width: 100%; max-width: 40rem; max-height: calc(100dvh - 3rem); overflow-y: auto; margin: auto auto 0; padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 1.25rem 1.25rem 0 0; background: #fff; color: var(--sh-tinte); font-size: 1.125rem; line-height: 1.35; }
   .sh-erstinfo::backdrop { background: rgba(15, 20, 25, 0.72); }
+  .sh-griffleiste { width: 2.5rem; height: 0.25rem; margin: 0 auto 0.5rem; border-radius: 999px; background: var(--sh-trenner, #d3cfc6); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-erstinfo {
+      transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    .sh-erstinfo[open] {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    @starting-style {
+      .sh-erstinfo[open] {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+    }
+  }
   .sh-erstinfo p { margin: 0.5rem 0; }
   .sh-erstinfo-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .sh-erstinfo h2 { margin: 0; font-size: 1.4375rem; line-height: 1.2; }

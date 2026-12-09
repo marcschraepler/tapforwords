@@ -6,13 +6,14 @@ import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { fotoKennung, ladeOrdnung, mischeOrdnung, satzKennung, START, type OrdnungEintrag } from '../sprechhilfe-ordnung';
 import { bereinigeSatz, bereinigeWort, bildVon, ersetzeSatz, ladeEigene, ladeSatzbilder, setzeWiederEin, type Satzbild } from '../sprechhilfe-saetze';
 import { verkleinere } from './bild-verkleinern';
+import { haptik } from './haptik';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
+import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { KACHELN_JE_SEITE } from './sprechhilfe-kacheln';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { teilen, zeige } from './sprechhilfe-teilen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
-import { ziehbar } from './ziehen';
 
 const BEARBEITEN = '#bearbeiten';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -249,32 +250,38 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const zahl = el('[data-sh-aus-zahl]');
     zahl.hidden = ausgeblendet === 0;
     zahl.textContent = fuelle(t.ausgeblendetZahl, { n: ausgeblendet });
-    ziehen = [...liste.querySelectorAll<HTMLElement>('ul')].map((ul) =>
-      ziehbar(ul, {
-        group: 'sh-start',
-        draggable: 'li',
-        filter: '.sh-schalter',
-        preventOnFilter: false,
-        delay: 200,
-        delayOnTouchOnly: false,
-        touchStartThreshold: 6,
-        chosenClass: 'sh-gewaehlt',
-        ghostClass: 'sh-platz',
-        fallbackClass: 'sh-schwebt',
-        fallbackOnBody: false,
-        onStart: () => {
-          zogGerade = true;
-          navigator.vibrate?.(15);
-        },
-        onEnd: (e) => {
-          const folge = [...liste.querySelectorAll<HTMLElement>('li:not(.sh-schwebt)')].map((li) => li.dataset.id!);
-          const kennung = (e.item as HTMLElement).dataset.id!;
-          setTimeout(() => (zogGerade = false), 80);
-          // Neu zeichnen erst, wenn die Bibliothek mit der Liste fertig ist.
-          queueMicrotask(() => ordneUm(folge, kennung));
-        },
-      }),
-    );
+    if (!box.hidden) {
+      void import('./ziehen').then(({ ziehbar }) => {
+        if (signal.aborted) return;
+        ziehen.forEach((z) => z.destroy());
+        ziehen = [...liste.querySelectorAll<HTMLElement>('ul')].map((ul) =>
+          ziehbar(ul, {
+            group: 'sh-start',
+            draggable: 'li',
+            filter: '.sh-schalter',
+            preventOnFilter: false,
+            delay: 200,
+            delayOnTouchOnly: false,
+            touchStartThreshold: 6,
+            chosenClass: 'sh-gewaehlt',
+            ghostClass: 'sh-platz',
+            fallbackClass: 'sh-schwebt',
+            fallbackOnBody: false,
+            onStart: () => {
+              zogGerade = true;
+              haptik('mittel');
+            },
+            onEnd: (e) => {
+              const folge = [...liste.querySelectorAll<HTMLElement>('li:not(.sh-schwebt)')].map((li) => li.dataset.id!);
+              const kennung = (e.item as HTMLElement).dataset.id!;
+              setTimeout(() => (zogGerade = false), 80);
+              // Neu zeichnen erst, wenn die Bibliothek mit der Liste fertig ist.
+              queueMicrotask(() => ordneUm(folge, kennung));
+            },
+          }),
+        );
+      });
+    }
   };
 
   const alles = () => {
@@ -453,6 +460,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     { signal },
   );
+  macheBlattSchliessbar(blatt, verlasseBlatt, signal);
 
   const zeigeNeue = (kennung: string) => {
     const sichtbar = kacheln().filter((k) => !k.aus);
@@ -580,7 +588,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const k = kacheln();
         const war = k.find((x) => x.kennung === kennung)!.aus;
         // Eine leere Startseite hilft beim Sprechen nicht.
-        if (!war && k.filter((x) => !x.aus).length === 1) return zeigeLeiste(t.kachelBleibt, null);
+        if (!war && k.filter((x) => !x.aus).length === 1) {
+          haptik('warnung');
+          return zeigeLeiste(t.kachelBleibt, null);
+        }
+        haptik('leicht');
         schliesseLeiste();
         stelleAus(kennung, !war);
         alles();
@@ -691,7 +703,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const meldung = neuesBild || offen.art === 'foto' ? await speichereAlsFoto(satz, wort) : speichereSatz(satz, wort, gewaehlt());
       speichert = false;
       zeige(fehler, meldung);
-      if (meldung) return;
+      if (meldung) {
+        haptik('warnung');
+        return;
+      }
+      haptik('erfolg');
       const neu = offen.art === 'neu';
       ausSchreiben = null;
       schliesseBlatt();
@@ -728,6 +744,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const ausNeu = location.hash === '#neu';
   if (ausNeu) history.replaceState(null, '', location.pathname + location.search + BEARBEITEN);
   const oeffne = verwaltung(root, signal);
+  if (!box.hidden) zeichneListe();
+  window.addEventListener('popstate', () => !box.hidden && zeichneListe(), { signal });
+  window.addEventListener('hashchange', () => !box.hidden && zeichneListe(), { signal });
   zeichneSaetze();
   if (ausNeu) {
     ausSchreiben = holeNeuenSatz();

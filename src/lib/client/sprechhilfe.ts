@@ -7,8 +7,9 @@ import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
 import { startseite } from './sprechhilfe-startseite';
 import { schreibseite } from './sprechhilfe-schreiben';
 import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
-import { zeichenflaeche } from './sprechhilfe-zeichnen';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, hatStimme, initStimme, kannSprechen, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { haptik } from './haptik';
+import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
@@ -20,7 +21,6 @@ import { rueckkehr } from './sprechhilfe-rueckkehr';
 import { sperreNachOeffnen } from './sprechhilfe-sperre';
 import { installHilfe } from './sprechhilfe-installieren';
 import { stimmenGeraet } from '../sprechhilfe-installieren';
-import { bildSpeichern, sicherung } from './sprechhilfe-sicherung';
 import { seitenTexte } from './sprechhilfe-texte';
 import { eigeneKarte, fuelleKarte, karteAusgeben, karteBearbeiten, uebernimmAlteKarte } from './sprechhilfe-karte';
 import { karteInhalt } from '../sprechhilfe-karte';
@@ -119,11 +119,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (!nochmal) return;
     const stopp = sprichtGerade();
     nochmal.dataset.stopp = String(stopp);
+    nochmal.dataset.rechnet = String(rechnetGerade());
   };
   document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
   document.addEventListener(
     TONFEHLER_EREIGNIS,
     () => {
+      haptik('warnung');
       if (keineStimme && dialog?.open) {
         keineStimme.textContent = t.tonFehler;
         keineStimme.hidden = false;
@@ -163,6 +165,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const fotoAlt = grossBild?.alt ?? '';
 
   const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
+  halteWachSolangeOffen(dialog, signal);
 
   const richteDialogAus = () => {
     if (!dialog) return;
@@ -185,6 +188,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
+    haptik('leicht');
+    von.classList.remove('sh-tipp-impuls');
+    void von.offsetWidth;
+    von.classList.add('sh-tipp-impuls');
     ausloeser = von;
     const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
     const karteTexte = seitenTexte().karte;
@@ -243,10 +250,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (ziel.closest('[data-sk-anruf-link]')) trackUmami('sprechhilfe-karte-anruf', { app: alsApp() });
       if (ziel.closest('[data-sh-nochmal]') && grossText?.textContent) {
         if (sprichtGerade()) {
+          haptik('mittel');
           const lang = grossText.classList.contains('sh-gross-lang');
           stoppe();
           trackUmami('sprechhilfe-stopp', { quelle: 'gross', seite: seitenName(), lang });
         } else {
+          haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
           sprich(grossText.textContent, satzSprache);
         }
@@ -352,7 +361,11 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   erstinfo(root, signal);
   aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
-  zeichenflaeche(root, signal);
+  if (root.querySelector('[data-sh-zeichnen]')) {
+    void import('./sprechhilfe-zeichnen').then(({ zeichenflaeche }) => {
+      if (!signal.aborted) zeichenflaeche(root, signal);
+    });
+  }
   ordnen(root, signal);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
@@ -367,13 +380,28 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   window.addEventListener('pageshow', (e) => e.persisted && werte(), { signal });
   startseite(root, signal, zeigeGross);
   wieder.fokus();
-  sicherung(root, signal);
+  if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
+    void import('./sprechhilfe-sicherung').then(({ sicherung, bildSpeichern }) => {
+      if (signal.aborted) return;
+      sicherung(root, signal);
+      bildSpeichern(root, signal);
+    });
+  }
   zuruecksetzen(root, signal);
-  bildSpeichern(root, signal);
   installHilfe(root, signal, alsApp);
   // „Zurück“ holt die Seite im alten Stand; nach „Zurücksetzen“ oder einer geladenen Sicherung würde er sonst wieder gespeichert.
   window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('sh-meine-neu')), { signal });
-  if (alsApp()) root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
+  if (alsApp()) {
+    root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
+    // Rechtstexte / Website-Seiten im Standalone-Fenster im System-Browser öffnen, statt aus der App-Shell zu fallen.
+    const appBasis = seitenTexte().basis;
+    root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+      if (a.origin === location.origin && !a.pathname.startsWith(appBasis)) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+    });
+  }
   // Start vom Startbildschirm oder über einen Schnellzugriff (start_url und shortcuts im Manifest tragen ?von=).
   const von = new URLSearchParams(location.search).get('von');
   if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von, seite: seitenName() });
