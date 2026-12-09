@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tapforwords",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-09",
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "marc@marcschraepler.com"
+    }
+  ]
+}

@@ -4,11 +4,13 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ANLIEGEN, FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../lib/kontakt';
+import { rechtlichePfade } from '../../lib/rechtliches';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const m = t.melden;
+const recht = rechtlichePfade(sprache);
 const optionen = (name: string, texte: string[]) => (ANLIEGEN.sprechhilfe.felder.find((x) => x.name === name)?.optionen ?? []).map((o, i) => ({ wert: o.wert, text: texte[i] }));
 const symbole = ['ph:thumbs-up-bold', 'ph:warning-bold', 'ph:lightbulb-bold'];
 const arten = optionen('art', m.arten).map((a, i) => ({ ...a, symbol: symbole[i] }));
@@ -50,7 +52,7 @@ const probleme = optionen('problem', m.probleme);
     <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
     <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
     <button type="submit" class="sh-knopf sh-knopf-blau">{m.senden}</button>
-    <p class="sh-melden-recht"><a href="/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a></p>
+    <p class="sh-melden-recht"><a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}</a></p>
   </form>
   <div data-sh-melden-danke hidden>
     <p class="sh-melden-danke" role="status" tabindex="-1">{m.danke}</p>

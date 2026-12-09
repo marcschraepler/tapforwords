@@ -74,7 +74,7 @@ function kuerze(text: string, max = 60): string {
 /** Pfad statt voller Adresse: kurz genug fuer einen Betreff. */
 function seitenPfad(seite: string): string {
   try {
-    return new URL(seite, 'https://schlaganfall-navigator.de').pathname;
+    return new URL(seite, 'https://tapforwords.app').pathname;
   } catch {
     return seite;
   }
@@ -226,7 +226,7 @@ export const ANLAESSE = Object.fromEntries(
 ) as Record<Anlass, string>;
 
 export const KONTAKT_PFAD = '/kontakt/';
-export const KONTAKT_ENDPUNKT = 'https://schlaganfall-navigator.de/api/kontakt';
+export const KONTAKT_ENDPUNKT = '/api/kontakt';
 
 /** Das allgemeine Formular steht auf /kontakt/ selbst, das der Sprechhilfe im Werkzeug. */
 export const ANLIEGEN_SEITEN = (Object.keys(ANLIEGEN) as Anlass[]).filter((a) => a !== 'allgemein' && a !== 'sprechhilfe');

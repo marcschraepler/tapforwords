@@ -31,6 +31,18 @@ export interface WeltTexte {
     formularHinweis: string;
     formularLink: string;
     zurueck: string;
+    formular: {
+      titel: string;
+      nachrichtLabel: string;
+      nameLabel: string;
+      emailLabel: string;
+      senden: string;
+      sendet: string;
+      leer: string;
+      emailFalsch: string;
+      fehler: string;
+      danke: string;
+    };
   };
 }
 
@@ -65,6 +77,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Alternativ können Sie auch das',
       formularLink: 'Rückmeldeformular in der Anwendung',
       zurueck: 'Zur Anwendung',
+      formular: {
+        titel: 'Nachricht schreiben',
+        nachrichtLabel: 'Ihre Nachricht',
+        nameLabel: 'Ihr Name (freiwillig)',
+        emailLabel: 'Ihre E-Mail-Adresse, falls Sie eine Antwort möchten',
+        senden: 'Nachricht senden',
+        sendet: 'Wird gesendet …',
+        leer: 'Bitte schreiben Sie Ihre Nachricht.',
+        emailFalsch: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@beispiel.de.',
+        fehler: 'Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal oder schreiben Sie an contact@tapforwords.app.',
+        danke: 'Vielen Dank für Ihre Nachricht! Wir lesen jede Rückmeldung.',
+      },
     },
   },
   en: {
@@ -97,6 +121,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Alternatively, you can use the',
       formularLink: 'feedback form inside the app',
       zurueck: 'Back to the communication aid',
+      formular: {
+        titel: 'Send a message',
+        nachrichtLabel: 'Your message',
+        nameLabel: 'Your name (optional)',
+        emailLabel: 'Your email address, if you would like a reply',
+        senden: 'Send message',
+        sendet: 'Sending…',
+        leer: 'Please enter your message.',
+        emailFalsch: 'Please check your email address, for example name@example.com.',
+        fehler: 'Something went wrong. Please try again later or email contact@tapforwords.app.',
+        danke: 'Thank you for your message! We read every piece of feedback.',
+      },
     },
   },
   fr: {
@@ -129,6 +165,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Vous pouvez également utiliser le',
       formularLink: 'formulaire d’avis dans l’application',
       zurueck: 'Retour à l’application',
+      formular: {
+        titel: 'Écrire un message',
+        nachrichtLabel: 'Votre message',
+        nameLabel: 'Votre nom (facultatif)',
+        emailLabel: 'Votre adresse e-mail, si vous souhaitez une réponse',
+        senden: 'Envoyer le message',
+        sendet: 'Envoi en cours…',
+        leer: 'Veuillez écrire votre message.',
+        emailFalsch: 'Veuillez vérifier votre adresse e-mail, par exemple nom@exemple.fr.',
+        fehler: 'L’envoi a échoué. Veuillez réessayer plus tard ou écrire à contact@tapforwords.app.',
+        danke: 'Merci pour votre message ! Nous lisons chaque retour.',
+      },
     },
   },
   it: {
@@ -161,6 +209,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'In alternativa può utilizzare il',
       formularLink: 'modulo di feedback nell’applicazione',
       zurueck: 'Torna all’applicazione',
+      formular: {
+        titel: 'Scrivi un messaggio',
+        nachrichtLabel: 'Il Suo messaggio',
+        nameLabel: 'Il Suo nome (facoltativo)',
+        emailLabel: 'Il Suo indirizzo e-mail, se desidera una risposta',
+        senden: 'Invia messaggio',
+        sendet: 'Invio in corso…',
+        leer: 'Inserisca un messaggio.',
+        emailFalsch: 'Controlli il Suo indirizzo e-mail, ad esempio nome@esempio.it.',
+        fehler: 'Invio non riuscito. Riprovi più tardi o scriva a contact@tapforwords.app.',
+        danke: 'Grazie per il Suo messaggio! Leggiamo ogni riscontro.',
+      },
     },
   },
   sv: {
@@ -193,6 +253,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Alternativt kan du använda',
       formularLink: 'synpunktsformuläret i verktyget',
       zurueck: 'Tillbaka till verktyget',
+      formular: {
+        titel: 'Skriv ett meddelande',
+        nachrichtLabel: 'Ditt meddelande',
+        nameLabel: 'Ditt namn (valfritt)',
+        emailLabel: 'Din e-postadress, om du vill ha svar',
+        senden: 'Skicka meddelande',
+        sendet: 'Skickar…',
+        leer: 'Skriv ett meddelande.',
+        emailFalsch: 'Kontrollera din e-postadress, till exempel namn@exempel.se.',
+        fehler: 'Det gick inte att skicka. Försök igen senare eller mejla contact@tapforwords.app.',
+        danke: 'Tack för ditt meddelande! Vi läser alla synpunkter.',
+      },
     },
   },
   es: {
@@ -225,6 +297,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'También puede usar el',
       formularLink: 'formulario de comentarios dentro de la aplicación',
       zurueck: 'Volver a la aplicación',
+      formular: {
+        titel: 'Escribir un mensaje',
+        nachrichtLabel: 'Su mensaje',
+        nameLabel: 'Su nombre (opcional)',
+        emailLabel: 'Su correo electrónico, si desea una respuesta',
+        senden: 'Enviar mensaje',
+        sendet: 'Enviando…',
+        leer: 'Por favor, escriba su mensaje.',
+        emailFalsch: 'Revise su correo electrónico, por ejemplo nombre@ejemplo.es.',
+        fehler: 'No se pudo enviar. Inténtelo de nuevo más tarde o escriba a contact@tapforwords.app.',
+        danke: '¡Gracias por su mensaje! Leemos todos los comentarios.',
+      },
     },
   },
   pt: {
@@ -257,6 +341,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Se preferir, você também pode usar o',
       formularLink: 'formulário de retorno dentro do aplicativo',
       zurueck: 'Voltar para o aplicativo',
+      formular: {
+        titel: 'Escrever uma mensagem',
+        nachrichtLabel: 'Sua mensagem',
+        nameLabel: 'Seu nome (opcional)',
+        emailLabel: 'Seu e-mail, caso queira uma resposta',
+        senden: 'Enviar mensagem',
+        sendet: 'Enviando…',
+        leer: 'Por favor, escreva sua mensagem.',
+        emailFalsch: 'Verifique seu e-mail, por exemplo nome@exemplo.com.',
+        fehler: 'Não foi possível enviar. Tente novamente mais tarde ou escreva para contact@tapforwords.app.',
+        danke: 'Obrigado pela sua mensagem! Lemos cada retorno.',
+      },
     },
   },
   nl: {
@@ -289,6 +385,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'U kunt ook het',
       formularLink: 'feedbackformulier in de toepassing gebruiken',
       zurueck: 'Terug naar de toepassing',
+      formular: {
+        titel: 'Bericht schrijven',
+        nachrichtLabel: 'Uw bericht',
+        nameLabel: 'Uw naam (optioneel)',
+        emailLabel: 'Uw e-mailadres, als u een reactie wilt',
+        senden: 'Bericht verzenden',
+        sendet: 'Verzenden…',
+        leer: 'Vul uw bericht in.',
+        emailFalsch: 'Controleer uw e-mailadres, bijvoorbeeld naam@voorbeeld.nl.',
+        fehler: 'Verzenden mislukt. Probeer het later opnieuw of mail naar contact@tapforwords.app.',
+        danke: 'Bedankt voor uw bericht! We lezen elke reactie.',
+      },
     },
   },
   pl: {
@@ -321,6 +429,18 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       formularHinweis: 'Możesz również skorzystać z',
       formularLink: 'formularza opinii w aplikacji',
       zurueck: 'Powrót do aplikacji',
+      formular: {
+        titel: 'Napisz wiadomość',
+        nachrichtLabel: 'Twoja wiadomość',
+        nameLabel: 'Twoje imię (opcjonalnie)',
+        emailLabel: 'Twój adres e-mail, jeśli oczekujesz odpowiedzi',
+        senden: 'Wyślij wiadomość',
+        sendet: 'Wysyłanie…',
+        leer: 'Proszę wpisać wiadomość.',
+        emailFalsch: 'Sprawdź adres e-mail, na przykład nazwa@przyklad.pl.',
+        fehler: 'Wysyłanie nie powiodło się. Spróbuj ponownie później lub napisz na contact@tapforwords.app.',
+        danke: 'Dziękujemy za wiadomość! Czytamy każdą opinię.',
+      },
     },
   },
 };
