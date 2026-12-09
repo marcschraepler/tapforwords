@@ -16,7 +16,7 @@ describe('Sprechhilfe: Stopp-Text in jeder Sprache', () => {
     expect(t.stopp).not.toBe(t.nochmal);
   });
 
-  describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/index.html')))('im gebauten Vollbild', () => {
+  describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('im gebauten Vollbild', () => {
     it.each(SPRACHEN)('der Knopf trägt Stopp- und Nochmal-Text samt Symbol (%s)', (sprache) => {
       const f = sprechhilfe(sprache);
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');

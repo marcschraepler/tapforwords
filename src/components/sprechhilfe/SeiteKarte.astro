@@ -54,9 +54,9 @@ const person = [
 
   <form data-sh-karte-form>
     <details class="sk-abschnitt group" name="sk">
-      <summary><span>{t.abschnittBitten}<small data-sh-karte-belegung data-vorlage={t.belegung}></small></span><ExpanderSymbol /></summary>
+      <summary><span>{t.abschnittHilft}<small data-sh-karte-belegung data-vorlage={t.belegung}></small></span><ExpanderSymbol /></summary>
       <fieldset class="sk-gruppe">
-        <legend class="sr-only">{t.abschnittBitten}</legend>
+        <legend class="sr-only">{t.abschnittHilft}</legend>
         <p class="sk-voll" data-sh-karte-voll data-text={t.voll} role="status" hidden>{t.voll}</p>
         {BITTE_IDS.map((id) => (
           <label class="sk-wahl"><input type="checkbox" name="bitten" value={id} /><span>{f.karte.bitten[id]}</span></label>
@@ -67,20 +67,16 @@ const person = [
     </details>
 
     <details class="sk-abschnitt group" name="sk">
-      <summary><span>{t.abschnittSatz}</span><ExpanderSymbol /></summary>
+      <summary><span>{t.abschnittUeberMich}</span><ExpanderSymbol /></summary>
       <fieldset class="sk-gruppe">
-        <legend class="sr-only">{t.abschnittSatz}</legend>
+        <legend class="sk-untertitel">{t.unterSatz}</legend>
         {koepfe.map((o) => (
           <label class="sk-wahl"><input type="radio" name="kopf" value={o.wert} /><span>{o.text}</span></label>
         ))}
         <label class="sk-feld" data-sh-karte-eigen hidden><span>{t.eigenLabel}</span><input type="text" name="eigen" maxlength={KARTE_MAX.eigen} autocomplete="off" /></label>
       </fieldset>
-    </details>
-
-    <details class="sk-abschnitt group" name="sk">
-      <summary><span>{t.abschnittSchwer}</span><ExpanderSymbol /></summary>
-      <fieldset class="sk-gruppe">
-        <legend class="sr-only">{t.abschnittSchwer}</legend>
+      <fieldset class="sk-gruppe sk-untergruppe">
+        <legend class="sk-untertitel">{t.abschnittSchwer}</legend>
         <p class="sh-hinweis">{t.schwerHinweis}</p>
         {SCHWER_IDS.map((id) => (
           <label class="sk-wahl"><input type="checkbox" name="schwer" value={id} /><span>{f.karte.schwer[id]}</span></label>
@@ -130,6 +126,8 @@ const person = [
   .sk-abschnitt summary::-webkit-details-marker { display: none; }
   .sk-abschnitt summary small { display: block; color: #374151; font-size: 1rem; font-weight: 500; }
   .sk-gruppe { min-width: 0; margin: 0; padding: 0 0 1rem; border: 0; }
+  .sk-untertitel { display: block; width: 100%; margin: 0.25rem 0 0; padding: 0; font-size: 1.0625rem; font-weight: 700; color: var(--sh-tinte); }
+  .sk-untergruppe { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--sh-trenner, #ccd3da); }
   .sk-voll { margin: 0.5rem 0 0; padding: 0.25rem 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
   .sk-voll[hidden] { display: none; }
   .sk-wahl { background: var(--sh-flaeche); display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); font-size: 1.125rem; font-weight: 600; line-height: 1.3; cursor: pointer; border-radius: var(--sh-radius-klein); }

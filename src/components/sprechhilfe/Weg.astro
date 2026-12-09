@@ -7,13 +7,16 @@ interface Props {
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
   /** Aktueller Wert rechts in der Zeile; der Browser füllt ihn aus dem Speicher. */
-  wert?: { art: 'tempo' | 'ansicht'; werte: Record<string, string> };
+  wert?: { art: 'ansicht'; werte: Record<string, string> };
+  hreflang?: string;
+  target?: string;
+  rel?: string;
   [attribut: `data-${string}`]: string | boolean | undefined;
 }
-const { href, label, symbol, art = 'neben', wert, ...daten } = Astro.props;
+const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, ...daten } = Astro.props;
 ---
 
-<a href={href} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${art}`]} {...daten}>
+<a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${art}`]} {...daten}>
   <span class="sh-einstieg-innen">
     {symbol && <Icon name={symbol} aria-hidden="true" />}
     <span>{label}</span>

@@ -84,9 +84,9 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/arzt/index.html')))('Sprechhilfe: Ordnen im Build', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/arzt/index.html')))('Sprechhilfe: Ordnen im Build', () => {
   const lade = () => {
-    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/sprechhilfe/arzt/index.html'), 'utf8'), 'text/html');
+    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/arzt/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.replaceChildren(root);
     return root;
@@ -134,6 +134,25 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/arzt/index.
     abbruch.abort();
   });
 
+  it('setzt die Reihenfolge nur dieser Seite zurück', () => {
+    const root = lade();
+    const standard = folge(root);
+    const abbruch = new AbortController();
+    ordnen(root, abbruch.signal);
+    const reset = root.querySelector<HTMLButtonElement>('[data-sh-ordnen-reset]')!;
+    expect(reset.hidden).toBe(true);
+    root.querySelector<HTMLButtonElement>('[data-sh-ordnen-knopf]')!.click();
+    expect(reset.hidden).toBe(false);
+    root.querySelector<HTMLElement>(`li[data-sh-id="${standard[1]}"] [data-sh-schritt="-1"]`)!.click();
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), amt: { r: ['x'], aus: [] } }));
+    reset.click();
+    expect(folge(root)).toEqual(standard);
+    const alles = ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    expect(alles.arzt).toBeUndefined();
+    expect(alles.amt).toEqual({ r: ['x'], aus: [] });
+    abbruch.abort();
+  });
+
   it('lässt den letzten sichtbaren Satz nicht ausblenden', () => {
     const root = lade();
     const abbruch = new AbortController();
@@ -168,7 +187,7 @@ describe('Sprechhilfe: Sicherung laden', () => {
   });
 });
 
-const VERWALTUNG = resolve(process.cwd(), 'dist/sprechhilfe/hilfe/sicherung/index.html');
+const VERWALTUNG = resolve(process.cwd(), 'dist/hilfe/sicherung/index.html');
 
 describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen', () => {
   const eigene = '["Mein Satz"]';
@@ -188,7 +207,7 @@ describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen
     zuruecksetzen(root, abbruch.signal);
     sicherung(root, abbruch.signal);
     const el = (s: string) => root.querySelector<HTMLButtonElement>(s)!;
-    await vi.waitFor(() => expect(el('[data-sh-reset-eigenes]').disabled).toBe(false));
+    await vi.waitFor(() => expect(el('[data-sh-reset-eigenes]').hidden).toBe(false));
     return el;
   };
   const stand = () => [STORAGE_KEYS.SPRECHHILFE_SAETZE, STORAGE_KEYS.SPRECHHILFE_ORDNUNG, STORAGE_KEYS.SPRECHHILFE_TEMPO].map((k) => localStorage.getItem(k));
@@ -200,14 +219,12 @@ describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen
     document.body.replaceChildren();
   });
 
-  it('rührt beim Zurücksetzen nur den gewählten Bereich an', async () => {
+  it('bietet auf der Sicherungsseite keinen allgemeinen Reset mehr an und blendet Löschen ohne Eigenes aus', async () => {
     const el = await lade();
-    el('[data-sh-reset-ordnung]').click();
-    el('[data-sh-reset-ordnung-ja]').click();
-    expect(stand()).toEqual([eigene, null, 'langsam']);
-    el('[data-sh-reset-rueck]').click();
-    el('[data-sh-reset-einstellungen]').click();
-    expect(stand()).toEqual([eigene, ordnung, null]);
+    expect(document.querySelector('[data-sh-reset-ordnung]')).toBeNull();
+    expect(document.querySelector('[data-sh-reset-einstellungen]')).toBeNull();
+    expect(el('[data-sh-reset-eigenes]').hidden).toBe(false);
+    expect(stand()).toEqual([eigene, ordnung, 'langsam']);
   });
 
   it('ändert bei „Behalten“ nichts und löscht erst nach einer kurzen Sperre', async () => {

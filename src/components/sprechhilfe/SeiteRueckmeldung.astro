@@ -23,7 +23,7 @@ const probleme = optionen('problem', m.probleme);
   title={m.title}
   description={m.description}
   ueberschrift={m.titel}
-  zurueckHref={f.pfade.hilfe}
+  zurueckHref={f.pfade.hilfeInfo}
   jaNein={false}
   dock={false}
   zahnrad={false}
@@ -45,11 +45,17 @@ const probleme = optionen('problem', m.probleme);
         <label class="sh-melden-art sh-melden-klein"><input class="sr-only" type="radio" name="problem" value={a.wert} /><span>{a.text}</span></label>
       ))}
     </fieldset>
-    <label for="sh-melden-text">{m.text}</label>
-    <p id="sh-melden-hilfe">{m.textHilfe}</p>
-    <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_NACHRICHT} aria-describedby="sh-melden-hilfe"></textarea>
-    <label for="sh-melden-email">{m.email}</label>
-    <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+    <button type="button" class="sh-melden-mehr" data-sh-melden-details-auf aria-expanded="false" aria-controls="sh-melden-details" hidden>
+      <Icon name="ph:plus-bold" aria-hidden="true" />
+      <span>{m.detailsKnopf}</span>
+    </button>
+    <div class="sh-melden-details" id="sh-melden-details" data-sh-melden-details>
+      <label for="sh-melden-text">{m.text}</label>
+      <p id="sh-melden-hilfe">{m.textHilfe}</p>
+      <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_NACHRICHT} aria-describedby="sh-melden-hilfe"></textarea>
+      <label for="sh-melden-email">{m.email}</label>
+      <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+    </div>
     <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
     <button type="submit" class="sh-knopf sh-knopf-blau">{m.senden}</button>
     <p class="sh-melden-recht"><a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}</a></p>
@@ -79,6 +85,9 @@ const probleme = optionen('problem', m.probleme);
   .sh-melden-art:has(:checked) { border: 4px solid var(--color-brand-blue); background: var(--sh-blau-hell); border-radius: var(--sh-radius-klein); }
   .sh-melden-art:has(:checked) span::before { content: '✓ ' / ''; color: var(--color-brand-blue); }
   .sh-melden-art:has(:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
+  .sh-melden-mehr { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; min-height: 44px; padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-brand-blue-dark); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sh-melden-mehr[hidden], .sh-melden-details[hidden] { display: none; }
+  .sh-melden-details { display: grid; gap: 0.375rem; }
   #sh-melden-hilfe { margin: 0; color: #374151; }
   textarea, input[type='email'] { width: 100%; min-height: 3rem; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); background: #fff; color: #0f1419; font: inherit; border-radius: var(--sh-radius-klein); }
   .sh-melden-fehler { margin: 0; padding: 0.5rem 0.75rem; border: 2px solid #b3261e; font-weight: 700; color: #b3261e; border-radius: var(--sh-radius-klein); }

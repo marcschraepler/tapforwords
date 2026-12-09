@@ -36,6 +36,7 @@ interface Props {
   zahnrad?: boolean;
   /** Rückweg innerhalb der Sprechhilfe (Unterseiten). */
   zurueckHref?: string;
+  zurueckAuch?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Werkzeug in Erprobung (Marc, 05.12.2026): noindex, nur über /experimente/ verlinkt. */
   noindex?: boolean;
@@ -51,7 +52,7 @@ interface Props {
   };
 }
 
-const { sprache, seite, title, description, ueberschrift, jaNein = false, erklaert = false, drucken = false, dock = true, zahnrad = true, zurueckHref, jsonLd, noindex = false, eigen } = Astro.props;
+const { sprache, seite, title, description, ueberschrift, jaNein = false, erklaert = false, drucken = false, dock = true, zahnrad = true, zurueckHref, zurueckAuch, jsonLd, noindex = false, eigen } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.rahmen;
 const pfad = Astro.url.pathname;
@@ -135,8 +136,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     <script type="application/json" id="sh-texte" is:inline set:html={clientTexte} />
     <script type="application/json" id="sh-audio" is:inline set:html={audioVerzeichnis(sprache)} />
     <header class="sh-leiste" data-pagefind-ignore>
+      <slot name="kopf-links" />
       {zurueckHref && (
-        <a href={zurueckHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe}>
+        <a href={zurueckHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe} data-sh-zurueck-auch={zurueckAuch?.length ? JSON.stringify(zurueckAuch) : undefined}>
           <Icon name="ph:arrow-left-bold" aria-hidden="true" />
           <span>{t.zurueck}</span>
         </a>
@@ -145,6 +147,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         {ueberschrift}
         {erklaert && <span class="sh-unterzeile">{f.erstinfo.unterzeile}</span>}
       </h1>
+      <span class="sh-titel sh-verwaltet-titel" aria-hidden="true">{f.meineseite.bereich}</span>
       <div class="sh-leiste-rechts">
         <slot name="kopf" />
         <button type="button" class="sh-sprache" popovertarget="sh-sprachwahl" aria-label={t.sprache}>
@@ -535,7 +538,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-kachel-karte { border-color: var(--sh-blau); border-bottom-color: var(--sh-blau-tief); background: var(--sh-blau-hell); color: var(--sh-blau-tief); }
   .sh-start { flex: 1; display: flex; flex-direction: column; }
   .sh-start[hidden] { display: none; }
-  .sh-verwaltet :is(.sh-jn, .sh-zahnrad, .sh-sprache, .sh-unterzeile) { display: none; }
+  .sh-verwaltet :is(.sh-jn, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-reiter) { display: none; }
+  .sh-verwaltet h1.sh-titel { display: none; }
+  .sh-verwaltet-titel { display: none; }
+  .sh-verwaltet .sh-verwaltet-titel { display: block; }
+  .sh-zurueck[hidden] { display: none; }
   .sh-fertig-knopf { border-color: var(--color-brand-blue); background: var(--color-brand-blue); color: #fff; }
   .sh-fertig-knopf[hidden] { display: none; }
   @media screen and (max-height: 700px) {
@@ -565,6 +572,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   /* Ordnen: eine Zeile je Satz mit Pfeilen und Auge, alles auf einem Blatt. Pfeile statt Ziehen, weil Ziehen motorisch schwer ist. */
   .sh-ordnen-box { flex: 1; display: flex; flex-direction: column; }
+  .sh-ordnen-reset { width: 100%; margin-top: 0.75rem; }
+  .sh-ordnen-reset[hidden] { display: none; }
   .sh-ausgeblendet { display: none; }
   @media screen {
     .sh-ordnen-box[data-bearbeiten='false'] li[data-sh-ausgeblendet] { display: none; }

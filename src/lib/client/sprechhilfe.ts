@@ -146,10 +146,11 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (history.length < 2 || !document.referrer) return;
       const von = new URL(document.referrer);
       const hilfe = zurueck.dataset.shZurueck ?? '';
+      const auch: string[] = zurueck.dataset.shZurueckAuch ? JSON.parse(zurueck.dataset.shZurueckAuch) : [];
       const passt =
         location.pathname === hilfe
           ? von.pathname.startsWith(zurueck.pathname) && !von.pathname.startsWith(hilfe)
-          : von.pathname === zurueck.pathname;
+          : von.pathname === zurueck.pathname || auch.some((p) => von.pathname === p || (p === zurueck.pathname && von.pathname.startsWith(p)));
       if (von.origin !== location.origin || !passt) return;
       e.preventDefault();
       history.back();

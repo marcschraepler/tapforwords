@@ -29,6 +29,8 @@ export function ordnen(root: HTMLElement, signal: AbortSignal): void {
 
   const zeichne = () => {
     const an = box.dataset.bearbeiten === 'true';
+    const zurueckKnopf = box.querySelector<HTMLButtonElement>('[data-sh-ordnen-reset]');
+    if (zurueckKnopf) zurueckKnopf.hidden = !an;
     knopf.setAttribute('aria-pressed', String(an));
     if (text) text.textContent = an ? t.fertig : t.ordnen;
     if (titel) titel.textContent = an ? t.ordnenTitel : titelSonst;
@@ -55,6 +57,20 @@ export function ordnen(root: HTMLElement, signal: AbortSignal): void {
       box.dataset.bearbeiten = box.dataset.bearbeiten === 'true' ? 'false' : 'true';
       if (status) status.textContent = '';
       zeichne();
+    },
+    { signal },
+  );
+
+  box.querySelector('[data-sh-ordnen-reset]')?.addEventListener(
+    'click',
+    () => {
+      const alles = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+      delete alles[seite];
+      if (schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(alles))) raster.dataset.shGemerkt = 'null';
+      raster.append(...eintraege().sort((a, b) => Number(a.dataset.shNr) - Number(b.dataset.shNr)));
+      eintraege().forEach((li) => li.removeAttribute('data-sh-ausgeblendet'));
+      zeichne();
+      if (status) status.textContent = t.ordnungZurueck;
     },
     { signal },
   );

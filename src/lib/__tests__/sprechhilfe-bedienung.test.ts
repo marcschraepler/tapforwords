@@ -18,7 +18,7 @@ import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
  * löschen und zurücknehmen, Speicherfehler, Import-Meldung, Teilen mit Auswahl.
  * Das Markup stammt aus dem Build, damit die echten Seiten geprüft werden.
  */
-const seite = resolve(process.cwd(), 'dist/sprechhilfe/index.html');
+const seite = resolve(process.cwd(), 'dist/index.html');
 
 describe('Sprechhilfe: Hooks von Skript und Seite', () => {
   it('findet jeden data-sh-Haken der Skripte in Seiten oder Rahmen', () => {
@@ -32,7 +32,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-merken', 'data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-zeile-weg', 'data-sh-seitennr']);
+    const dynamisch = new Set(['data-sh-merken', 'data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -175,17 +175,23 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
   });
 
-  it('sortiert ohne Ziehen mit „Nach unten“ und zeigt den Zustand in Worten', () => {
+  it('sortiert ohne Ziehen im Blatt und zeigt den Zustand direkt am Schalter', () => {
     starte();
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
-    klick('[data-sh-sortieren]');
-    expect(root.querySelector<HTMLElement>('[data-sh-kachelliste]')!.dataset.reihenfolge).toBe('true');
-    expect(root.querySelector<HTMLButtonElement>(`${zeile(erste)} [data-sh-zeile-weg="-1"]`)!.disabled).toBe(true);
-    klick(`${zeile(erste)} [data-sh-zeile-weg="1"]`);
+    expect(root.querySelector('[data-sh-sortieren]')).toBeNull();
+    expect(root.querySelector(`${zeile(erste)} [data-sh-griff]`)).not.toBeNull();
+    klick(`${zeile(erste)} [data-sh-zeile]`);
+    expect(root.querySelector<HTMLButtonElement>('[data-sh-weg="-1"]')!.disabled).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('[data-sh-weg="anfang"]')!.disabled).toBe(true);
+    klick('[data-sh-weg="1"]');
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
+    expect(root.querySelector<HTMLButtonElement>('[data-sh-weg="-1"]')!.disabled).toBe(false);
+    klick('[data-sh-blatt-zu]');
     klick(`${zeile(erste)} [data-sh-schalter]`);
     expect(root.querySelector(`${zeile(erste)} .sh-zeile-zustand`)!.textContent).toBe('Ausgeblendet');
-    expect(root.querySelector(`${zeile(zweite)} .sh-zeile-zustand`)!.textContent).toBe('Sichtbar');
+    expect(root.querySelector(`${zeile(zweite)} .sh-zeile-zustand`)).toBeNull();
+    expect(root.querySelector(`${zeile(zweite)} [data-sh-schalter]`)!.getAttribute('aria-checked')).toBe('true');
+    expect(root.querySelector(`${zeile(erste)} [data-sh-schalter]`)!.getAttribute('aria-checked')).toBe('false');
   });
 
   it('öffnet einen Satz aus „Schreiben“ vorausgefüllt und löscht ihn aus dem Sitzungsspeicher', () => {
@@ -218,7 +224,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
 
   it('meldet beim Import, was nicht ankommt, und übernimmt erst nach Bestätigung', () => {
     const viele = Array.from({ length: EIGENE_MAX_ANZAHL + 2 }, (_, i) => `Satz ${i}.`);
-    history.replaceState(null, '', `/sprechhilfe/#s=${kodiereSaetze(viele)}`);
+    history.replaceState(null, '', `/#s=${kodiereSaetze(viele)}`);
     starte(['Eigener.']);
     const kasten = root.querySelector<HTMLElement>('[data-sh-import]')!;
     expect(kasten.hidden).toBe(false);
@@ -232,8 +238,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   });
 
   it('sagt, wenn ein Link nichts Lesbares enthält', () => {
-    history.replaceState(null, '', '/sprechhilfe/#s=%%');
-    history.replaceState(null, '', '/sprechhilfe/#s=AAAA');
+    history.replaceState(null, '', '/#s=%%');
+    history.replaceState(null, '', '/#s=AAAA');
     starte();
     expect(root.querySelector('[data-sh-bericht]')!.textContent).toContain('keine lesbaren Sätze');
   });
@@ -255,8 +261,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/abc/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
-  const abcSeite = resolve(process.cwd(), 'dist/sprechhilfe/abc/index.html');
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/abc/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
+  const abcSeite = resolve(process.cwd(), 'dist/abc/index.html');
   let root: HTMLElement;
   let abbruch: AbortController;
   let gezeigte: string[] = [];
@@ -345,7 +351,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/abc/index.h
   });
 });
 
-const frSeite = (name: string) => resolve(process.cwd(), `dist/fr/aide-a-la-communication/${name}/index.html`);
+const frSeite = (name: string) => resolve(process.cwd(), `dist/fr/${name ? `${name}/` : ''}index.html`);
 
 describe.skipIf(!existsSync(frSeite('ecrire')))('Sprechhilfe französisch: Bedienung im DOM', () => {
   let abbruch: AbortController;
@@ -385,7 +391,7 @@ describe.skipIf(!existsSync(frSeite('ecrire')))('Sprechhilfe französisch: Bedie
     root.querySelector<HTMLElement>('[data-sh-teilen]')!.click();
     root.querySelector<HTMLElement>('[data-sh-teilen-los]')!.click();
     await vi.waitFor(() => expect(teilen).toHaveBeenCalled());
-    expect(new URL(teilen.mock.calls[0][0].url).pathname).toBe('/fr/aide-a-la-communication/');
+    expect(new URL(teilen.mock.calls[0][0].url).pathname).toBe('/fr/');
   });
 });
 
@@ -407,7 +413,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Sprachwahl in der Kopfzeile', 
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/sprechhilfe/index.html')))('Sprechhilfe: Kachelraster', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechhilfe: Kachelraster', () => {
   it.each(SPRACHEN)('passt jedes Raster auf einen Bildschirm: höchstens zwölf Kacheln, kurze und eindeutige Wörter, voller Satz dabei (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const pfade = [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)];
@@ -473,7 +479,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     expect(dok.getElementById('sh-audio')?.textContent).toContain(`"sprache":"${sprache}"`);
     // Marc, 08.12.2026: Stimme, Tempo und Probesatz stehen zusammen auf einer Seite.
     expect(dok.querySelector('[data-sh-stimmen] [data-sh-stimme-testen]')).not.toBeNull();
-    expect(dok.querySelectorAll('[data-sh-tempo][role="radio"]')).toHaveLength(3);
+    expect(dok.querySelector('[data-sh-langsamer][role="switch"]')).not.toBeNull();
     expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
   });
 

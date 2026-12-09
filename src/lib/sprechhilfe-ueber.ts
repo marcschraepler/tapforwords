@@ -265,7 +265,7 @@ const fr: UeberTexte = {
       'Remarque iOS/Safari : le navigateur peut supprimer les données locales après sept jours sans utilisation si l’aide n’est pas ajoutée à l’écran d’accueil.',
       'Un lien partagé transmet les phrases choisies après `#` (non envoyé au serveur) ; les photos ne sont jamais partagées. Sans cookies, seules les rubriques utilisées sont comptées.',
     ],
-    datenschutzLink: 'Déclaration de protection des données (en allemand)',
+    datenschutzLink: 'Protection des données (en anglais)',
     erprobungTitel: 'Expérimentation par les structures et groupes d’entraide',
     erprobungText: 'Les associations, cliniques et groupes peuvent tester l’aide sans engagement sur les téléphones des participants (environ 30 à 45 minutes, sur base volontaire).',
     erprobungAufgaben: [
@@ -375,7 +375,7 @@ const en: UeberTexte = {
       'Note for iOS/Safari: browsers may clear local site data after seven days of inactivity unless the aid is added to the home screen.',
       'A shared link carries chosen phrases after `#` (not sent to the server); photos are never shared. Without cookies, we only count which sections are used, never a phrase or photo.',
     ],
-    datenschutzLink: 'Privacy policy (in German)',
+    datenschutzLink: 'Privacy policy',
     erprobungTitel: 'Testing with clinics and support groups',
     erprobungText: 'Support groups, clinics and therapists are welcome to try the aid informally on participants’ own phones (around 30 to 45 minutes, voluntary, no time pressure).',
     erprobungAufgaben: [
@@ -434,7 +434,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
     title: 'Über die Sprechhilfe: Alltagshilfe bei Aphasie',
     description: 'Funktionsumfang, Alltagssituationen, Datenschutz, Offline-Nutzung und Entstehung der Sprechhilfe bei Aphasie von Schlaganfall Navigator.',
-    ueberschrift: 'Über die Sprechhilfe',
+    ueberschrift: 'Über Tap for Words',
     einleitung: 'Eine digitale Kommunikationshilfe für Menschen mit Aphasie. Für Gespräche im Alltag, zu Hause und unterwegs.',
     funktionenTitel: 'Was die Sprechhilfe kann',
     funktionen: [
@@ -450,13 +450,13 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckTitel: 'Zweck und Grenzen',
     zweckText: 'Eine Alltagshilfe zur Verständigung. Kein Sprachtraining, keine Therapie und keine Diagnostik.',
     entstehungTitel: 'Entstehung',
-    entstehungText: 'Aus persönlicher Schlaganfall-Erfahrung im Rahmen des gemeinnützigen Projekts Schlaganfall Navigator entwickelt.',
+    entstehungText: 'Tap for Words ist aus dem Projekt Schlaganfall Navigator und persönlicher Erfahrung mit einem Schlaganfall entstanden.',
     forschungLink: 'Forschung und Entwicklungsstand',
   },
   en: {
     title: 'About the communication aid for aphasia',
     description: 'Features, everyday situations, privacy, offline use and background of the communication aid for people with aphasia by Schlaganfall Navigator.',
-    ueberschrift: 'About the communication aid',
+    ueberschrift: 'About Tap for Words',
     einleitung: 'A digital communication aid for people with aphasia. For everyday conversations, at home and out and about.',
     funktionenTitel: 'What it can do',
     funktionen: [
@@ -472,13 +472,13 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckTitel: 'Purpose and limits',
     zweckText: 'An everyday communication aid. Not language training, therapy or diagnostics.',
     entstehungTitel: 'Origin',
-    entstehungText: 'Developed from personal stroke experience as part of the non-profit Schlaganfall Navigator project.',
+    entstehungText: 'Tap for Words grew out of the Schlaganfall Navigator project and personal experience of stroke.',
     forschungLink: 'Research and development status',
   },
   fr: {
     title: 'À propos de l’aide à la communication pour l’aphasie',
     description: 'Fonctions, situations du quotidien, confidentialité, usage hors ligne et genèse de l’aide à la communication par Schlaganfall Navigator.',
-    ueberschrift: 'À propos de l’aide',
+    ueberschrift: 'À propos de Tap for Words',
     einleitung: 'Une aide numérique à la communication pour les personnes aphasiques. Pour les échanges du quotidien, à la maison comme en déplacement.',
     funktionenTitel: 'Ce que permet l’aide',
     funktionen: [
@@ -494,7 +494,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckTitel: 'Objectif et limites',
     zweckText: 'Une aide à la communication au quotidien. Ni entraînement linguistique, ni thérapie, ni diagnostic.',
     entstehungTitel: 'Genèse',
-    entstehungText: 'Développée à partir d’une expérience personnelle d’AVC dans le cadre du projet à but non lucratif Schlaganfall Navigator.',
+    entstehungText: 'Tap for Words est né du projet Schlaganfall Navigator et d’une expérience personnelle d’AVC.',
     forschungLink: 'Recherche et état d’avancement',
   },
   it: {
@@ -538,7 +538,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckTitel: 'Syfte och gränser',
     zweckText: 'Ett vardagsstöd för kommunikation. Inte språkträning, terapi eller diagnostik.',
     entstehungTitel: 'Bakgrund',
-    entstehungText: 'Utvecklat utifrån egen erfarenhet av stroke inom det ideella projektet Schlaganfall Navigator.',
+    entstehungText: 'Tap for Words har vuxit fram ur projektet Schlaganfall Navigator och egen erfarenhet av stroke.',
     forschungLink: 'Forskning och utvecklingsläge (English)',
   },
   es: {

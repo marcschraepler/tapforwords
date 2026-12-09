@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import Weg from './Weg.astro';
 import StimmeTesten from './StimmeTesten.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
@@ -15,7 +16,8 @@ const t = f.hilfeseite;
   title={t.bereiche.tonhilfe.title}
   description={t.bereiche.tonhilfe.description}
   ueberschrift={t.bereiche.tonhilfe.titel}
-  zurueckHref={f.pfade.ton}
+  zurueckHref={f.pfade.hilfeInfo}
+  zurueckAuch={[f.pfade.ton]}
   jaNein={false}
   dock={false}
   zahnrad={false}
@@ -39,6 +41,8 @@ const t = f.hilfeseite;
 
   <h2 class="sh-feldtitel">{t.ohneNetzTitel}</h2>
   <p class="sh-ohne-netz">{t.ohneNetzTon}</p>
+
+  <Weg href={f.pfade.stimme} label={t.weitereStimmen} />
 </SprechhilfeRahmen>
 
 <style>

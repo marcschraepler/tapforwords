@@ -208,7 +208,7 @@ export const ANLIEGEN = {
     ],
     mindestensEins: { feld: 'nachricht', text: 'Bitte tippen Sie eine Antwort an oder schreiben Sie etwas.' },
     danke: 'Danke für Ihre Rückmeldung.',
-    betreff: (w) => `[Sprechhilfe] ${kuerze(w.nachricht || ({ gefaellt: 'Gefällt mir', problem: 'Etwas klappt nicht', idee: 'Ich habe eine Idee' } as Record<string, string>)[w.art] || 'Rückmeldung')}`,
+    betreff: (w) => `[Tap for Words] ${kuerze(w.nachricht || ({ gefaellt: 'Gefällt mir', problem: 'Etwas klappt nicht', idee: 'Ich habe eine Idee' } as Record<string, string>)[w.art] || 'Rückmeldung')}`,
   },
   allgemein: {
     titel: 'Nachricht schreiben',

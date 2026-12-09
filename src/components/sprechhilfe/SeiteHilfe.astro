@@ -30,16 +30,12 @@ const t = f.hilfeseite;
     <ul class="sh-wege" role="list">
       <li><Weg href={`${f.pfade.tafel}#bearbeiten`} label={f.meineseite.bereich} /></li>
       <li><Weg href={f.pfade.karte} label={f.karteseite.eintrag} /></li>
-      <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} wert={{ art: 'tempo', werte: f.tempo }} /></li>
+      <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} /></li>
       <li><Weg href={f.pfade.anzeige} label={t.bereiche.anzeige.titel} wert={{ art: 'ansicht', werte: t.anzeige }} /></li>
     </ul>
     <h2 class="sh-voll">{t.gruppen.hilfe}</h2>
     <ul class="sh-wege sh-wege-leise" role="list">
-      <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} /></li>
-      <li><Weg href={f.pfade.install} label={t.bereiche.install.titel} data-sh-install-direkt data-sh-nur-browser /></li>
-      <li><Weg href={f.pfade.sicherung} label={t.bereiche.sicherung.titel} /></li>
-      <li><Weg href={f.pfade.rueckmeldung} label={t.melden.titel} /></li>
-      <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} /></li>
+      <li><Weg href={f.pfade.hilfeInfo} label={t.bereiche.hilfeInfo.titel} /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>

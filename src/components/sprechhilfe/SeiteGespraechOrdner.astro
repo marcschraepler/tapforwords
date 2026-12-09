@@ -1,5 +1,6 @@
 ---
 import Raster, { type Kachel } from './Raster.astro';
+import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import OrdnenKnopf from './OrdnenKnopf.astro';
 import { sprechhilfe, type GespraechOrdner, type Sprache } from '../../lib/sprechhilfe';
@@ -31,6 +32,10 @@ const ordnen = ordner === 'staerke' ? undefined : ordner;
     <div class="sh-ordnen-box" data-sh-ordnen-box data-bearbeiten="false">
       <p class="sh-ordnen-stand" data-sh-ordnen-status role="status"></p>
       <Raster sprache={sprache} kacheln={kacheln} ordnen={ordnen} />
+      <button type="button" class="sh-knopf sh-ordnen-reset" data-sh-ordnen-reset hidden>
+        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
+        <span>{f.client.seiteZuruecksetzen}</span>
+      </button>
     </div>
   ) : (
     <Raster sprache={sprache} kacheln={kacheln} skala />

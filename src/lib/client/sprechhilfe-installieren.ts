@@ -26,13 +26,19 @@ window.addEventListener('appinstalled', () => {
   beobachter.forEach((f) => f());
 });
 
-async function installiere(): Promise<void> {
+async function installiere(): Promise<boolean> {
   const jetzt = angebot;
-  if (!jetzt) return;
-  await jetzt.prompt();
-  const wahl = await jetzt.userChoice.catch(() => undefined);
-  trackUmami('sprechhilfe-install-knopf', { ergebnis: wahl?.outcome ?? 'unbekannt' });
+  if (!jetzt) return false;
   angebot = null;
+  beobachter.forEach((f) => f());
+  try {
+    await jetzt.prompt();
+    const wahl = await jetzt.userChoice.catch(() => undefined);
+    trackUmami('sprechhilfe-install-knopf', { ergebnis: wahl?.outcome ?? 'unbekannt' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () => boolean): void {
@@ -46,10 +52,14 @@ export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () 
     verberge();
     direkt.addEventListener(
       'click',
-      (e) => {
+      async (e) => {
         if (!angebot) return;
         e.preventDefault();
-        void installiere();
+        const ok = await installiere();
+        if (!ok) {
+          const ziel = direkt.getAttribute('href');
+          if (ziel) location.href = ziel;
+        }
       },
       { signal },
     );

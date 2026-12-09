@@ -1,0 +1,61 @@
+---
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { stimmenDer } from '../../lib/sprechhilfe-stimmen-daten';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
+
+interface Props {
+  sprache: Sprache;
+}
+
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const w = weltTexte(sprache);
+const stimmen = stimmenDer(sprache);
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="lizenzen"
+  title={t.bereiche.lizenzen.title}
+  description={t.bereiche.lizenzen.description}
+  zurueckHref={f.pfade.info}
+  ueberschrift={t.bereiche.lizenzen.titel}
+  dock={false}
+  zahnrad={false}
+  jaNein={false}
+>
+  <p class="sh-lizenz-herkunft">
+    <a href={w.fuss.anbieterPfad} target="_blank" rel="noopener">{w.fuss.anbieter}</a>
+  </p>
+
+  <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
+  {stimmen.length > 0 ? (
+    <>
+      <ul class="sh-info-stimmen" role="list">
+        {stimmen.map((s) => (
+          <li>
+            {s.art === 'w' ? t.weiblich : t.maennlich}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
+            <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}</a>{' '}
+            (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}</a>)
+            {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</>}
+          </li>
+        ))}
+      </ul>
+      <p class="sh-lizenz-espeak">
+        {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a>{' '}
+        (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>,{' '}
+        <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}</a>).
+      </p>
+    </>
+  ) : (
+    <p class="sh-lizenz-geraet">{t.lizenzenGeraet}</p>
+  )}
+</SprechhilfeRahmen>
+
+<style>
+  .sh-lizenz-herkunft, .sh-lizenz-espeak, .sh-lizenz-geraet { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .sh-lizenz-herkunft a, .sh-lizenz-espeak a, .sh-info-stimmen a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand-blue-dark); }
+  .sh-info-stimmen { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+</style>

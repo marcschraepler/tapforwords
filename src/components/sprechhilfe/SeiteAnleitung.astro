@@ -21,7 +21,7 @@ const [, schreiben] = f.reiter;
   title={t.bereiche.anleitung.title}
   description={t.bereiche.anleitung.description}
   ueberschrift={t.bereiche.anleitung.titel}
-  zurueckHref={f.pfade.hilfe}
+  zurueckHref={f.pfade.hilfeInfo}
   jaNein={false}
   dock={false}
   zahnrad={false}
@@ -38,7 +38,7 @@ const [, schreiben] = f.reiter;
 
   <ul role="list">
     <li>
-      <span class="sh-muster sh-kachel">
+      <span class="sh-muster sh-kachel" aria-hidden="true">
         <span class="sh-ordnerzeichen"><Icon name="ph:arrow-right-bold" aria-hidden="true" /></span>
         <SprechhilfeSymbol name={f.situationen[0].symbol} />
         <span class="sh-wort">{f.situationen[0].kurz}</span>
@@ -46,14 +46,14 @@ const [, schreiben] = f.reiter;
       <p>{t.schritte.ordner}</p>
     </li>
     <li>
-      <span class="sh-muster sh-muster-mehr">
+      <span class="sh-muster sh-muster-mehr" aria-hidden="true">
         <span>{f.rahmen.mehr}</span>
         <Icon name="ph:arrow-right-bold" aria-hidden="true" />
       </span>
       <p>{t.schritte.mehr}</p>
     </li>
     <li>
-      <span class="sh-muster sh-muster-reiter">
+      <span class="sh-muster sh-muster-reiter" aria-hidden="true">
         <span class="sh-reiter-link">
           <Icon name={schreiben.symbol} aria-hidden="true" />
           <span>{schreiben.label}</span>
@@ -62,18 +62,11 @@ const [, schreiben] = f.reiter;
       <p>{t.schritte.schreiben}</p>
     </li>
     <li>
-      <span class="sh-muster sh-kachel">
+      <span class="sh-muster sh-kachel" aria-hidden="true">
         <SprechhilfeSymbol name="bild:ausweis" />
         <span class="sh-wort">{f.tafelseite.karteKachel}</span>
       </span>
       <p>{t.schritte.karte}</p>
-    </li>
-    <li>
-      <span class="sh-muster sh-kachel">
-        <Icon name="ph:gear-six-bold" aria-hidden="true" />
-        <span class="sh-wort">{f.rahmen.einstellungenKurz}</span>
-      </span>
-      <p><a href={`${f.pfade.tafel}#bearbeiten`}>{f.meineseite.bereich}</a></p>
     </li>
   </ul>
 </SprechhilfeRahmen>
@@ -92,7 +85,7 @@ const [, schreiben] = f.reiter;
   li p { flex: 1 1 8rem; min-width: 0; hyphens: auto; }
   li .sh-muster { width: 7.5rem; }
   .sh-muster { width: 6rem; flex-shrink: 0; pointer-events: none; cursor: default; box-shadow: none; }
-  .sh-muster.sh-kachel { min-height: 6rem; border-width: 2px; font-size: 1rem; }
+  .sh-muster.sh-kachel { min-height: 6rem; border: 1.5px solid var(--tfw-divider, #ccd3da); border-bottom-width: 1.5px; background: var(--tfw-canvas, #f4f5f7); font-size: 1rem; }
   .sh-muster-mehr { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; border: 2px solid var(--color-brand-blue); background: var(--sh-blau-hell); color: var(--color-brand-blue-dark); font-size: 1.125rem; font-weight: 700; border-radius: var(--sh-radius-klein); }
   .sh-muster-mehr svg { width: 1.5rem; height: 1.5rem; }
   .sh-muster-reiter { display: grid; background: #fff; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }

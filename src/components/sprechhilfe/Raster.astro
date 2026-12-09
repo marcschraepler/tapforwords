@@ -45,7 +45,7 @@ if (kacheln.length > 12) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln
 
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
   {kacheln.map((k, i) => (
-    <li data-sh-bereich={k.bereich} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={ordnung ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
+    <li data-sh-bereich={k.bereich} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
       {k.href ? (
         <a href={k.href} class="sh-kachel sh-ordner">
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}

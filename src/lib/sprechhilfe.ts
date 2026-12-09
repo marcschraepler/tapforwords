@@ -63,7 +63,7 @@ const ORTE: Record<SituationText['art'], { symbol: string; felder?: string[]; sa
 export type Satzanfang = SprechhilfeTexte['satzanfaenge'][number];
 export const satzVon = (a: Satzanfang, ergaenzung: string) => `${a.anfang} ${ergaenzung}${a.ende}`;
 
-export const SEITEN_SCHLUESSEL = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'rueckmeldung', 'anzeige', 'aufsteller', 'ausweis', 'karte'] as const;
+export const SEITEN_SCHLUESSEL = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige', 'aufsteller', 'ausweis', 'karte'] as const;
 export type SeitenSchluessel = (typeof SEITEN_SCHLUESSEL)[number];
 
 /** Seiten hinter der Kachel „Gespräch“. */
@@ -80,7 +80,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     staerke: `${basis}${t.slugs.staerke}/`,
     schreiben: `${basis}${t.slugs.schreiben}/`,
     hilfe: `${basis}${t.slugs.hilfe}/`,
-    ...(Object.fromEntries((['ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${t.slugs.hilfe}/${t.slugs[k]}/`])) as Record<'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'rueckmeldung' | 'anzeige', string>),
+    ...(Object.fromEntries((['hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${t.slugs.hilfe}/${t.slugs[k]}/`])) as Record<'hilfeInfo' | 'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'lizenzen' | 'rueckmeldung' | 'anzeige', string>),
     aufsteller: `${basis}${t.slugs.aufsteller}/`,
     ausweis: `${basis}${t.slugs.ausweis}/`,
     karte: `${basis}${t.slugs.karte}/`,

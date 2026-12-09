@@ -23,20 +23,20 @@ export const SPRECHHILFE_LEISTE = '#F4F5F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v80' },
-  fr: { praefix: 'aide-communication-', version: 'v74' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v68' },
-  en: { praefix: 'communication-aid-', version: 'v67' },
-  sv: { praefix: 'samtalsstod-', version: 'v18' },
-  es: { praefix: 'ayuda-hablar-', version: 'v2' },
-  pt: { praefix: 'ajuda-falar-', version: 'v2' },
-  nl: { praefix: 'praathulp-', version: 'v2' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v2' },
+  de: { praefix: 'sprechhilfe-', version: 'v81' },
+  fr: { praefix: 'aide-communication-', version: 'v75' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v69' },
+  en: { praefix: 'communication-aid-', version: 'v68' },
+  sv: { praefix: 'samtalsstod-', version: 'v19' },
+  es: { praefix: 'ayuda-hablar-', version: 'v3' },
+  pt: { praefix: 'ajuda-falar-', version: 'v3' },
+  nl: { praefix: 'praathulp-', version: 'v3' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v3' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.ton, f.pfade.stimme, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte];
+  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.hilfeInfo, f.pfade.ton, f.pfade.stimme, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte];
 }
 
 export function offlineBilder(sprache: Sprache): string[] {

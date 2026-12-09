@@ -29,7 +29,7 @@ const sprache = (lang: string) => lang.toLowerCase().replace('_', '-');
 
 const VORRANG: Record<Sprache, readonly string[]> = {
   de: ['de-de'],
-  fr: ['fr-ch', 'fr-fr'],
+  fr: ['fr-ca', 'fr-ch', 'fr-fr'],
   it: ['it-ch', 'it-it'],
   en: ['en-gb', 'en-ie', 'en-au', 'en-us'],
   sv: ['sv-se', 'sv-fi'],
@@ -43,7 +43,7 @@ const VORRANG: Record<Sprache, readonly string[]> = {
 const KUNSTSTIMME = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
 /** Chrome meldet dieselben Stimmen nur mit ihrem Namen, ohne Kennung. */
 const KUNSTNAME =
-  /^(Eddy|Flo|Grandma|Grandpa|Jacques|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Flüstern|Glocken|Gute Neuigkeiten|Katrin|Orgel|Schlechte Neuigkeiten|Seifenblasen|Spaßvogel)( \(|$)/;
+  /^(Eddy|Flo|Grandma|Grandpa|Jacques|Monster|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Flüstern|Glocken|Gute Neuigkeiten|Katrin|Orgel|Schlechte Neuigkeiten|Seifenblasen|Spaßvogel)( \(|$)/;
 
 /** Lokale Stimmen der Seitensprache, die von VORRANG zuerst. Kunststimmen nur, wenn es sonst keine gibt. */
 export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de'): T[] {

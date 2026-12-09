@@ -44,10 +44,26 @@ function verwaltung(root: HTMLElement, signal: AbortSignal): () => void {
   fertig?.addEventListener(
     'click',
     () => {
-      zeigeAn(false);
-      if ((history.state as { shBearbeiten?: boolean } | null)?.shBearbeiten) history.back();
-      else history.replaceState(null, '', location.pathname + location.search);
-      root.querySelector<HTMLElement>('[data-sh-start] li:not([data-sh-aus], [data-sh-ausgeblendet]) .sh-kachel')?.focus();
+      const hilfePfad = root.querySelector<HTMLAnchorElement>('.sh-zahnrad')?.pathname ?? '';
+      const ausEinstellungen = (() => {
+        if (!document.referrer || history.length < 2 || !hilfePfad) return false;
+        try {
+          const von = new URL(document.referrer);
+          return von.origin === location.origin && von.pathname === hilfePfad;
+        } catch {
+          return false;
+        }
+      })();
+      if ((history.state as { shBearbeiten?: boolean } | null)?.shBearbeiten) {
+        zeigeAn(false);
+        history.back();
+      } else if (ausEinstellungen) {
+        history.back();
+      } else {
+        zeigeAn(false);
+        history.replaceState(null, '', location.pathname + location.search);
+        root.querySelector<HTMLElement>('[data-sh-start] li:not([data-sh-aus], [data-sh-ausgeblendet]) .sh-kachel')?.focus();
+      }
     },
     { signal },
   );
@@ -132,6 +148,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let fotosGehen = true;
   let zuletztGespeichert = '';
   let ziehen: Sortable[] = [];
+  /** Verhindert, dass das Loslassen nach einem Drag versehentlich das Bearbeitungsblatt öffnet. */
+  let zogGerade = false;
 
   const merke = (schluessel: string, wert: unknown) => {
     const ok = schreibe(schluessel, JSON.stringify(wert));
@@ -174,8 +192,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       aus: li.hasAttribute('data-sh-ausgeblendet'),
     }));
 
-  const wegName = (weg: string) => el(`[data-sh-weg="${weg}"] span`).textContent!;
-
   const zeile = ({ kennung, wort, bild, aus }: ReturnType<typeof kacheln>[number]): HTMLLIElement => {
     const li = document.createElement('li');
     li.className = aus ? 'sh-zeile sh-zeile-aus' : 'sh-zeile';
@@ -194,21 +210,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     rahmen.setAttribute('aria-hidden', 'true');
     if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
     const text = spanne('sh-zeile-text', '');
-    text.append(spanne('sh-zeile-wort', wort), spanne('sh-zeile-zustand', aus ? t.zeileAus : t.zeileAn));
+    text.append(spanne('sh-zeile-wort', wort));
+    if (aus) text.append(spanne('sh-zeile-zustand', t.zeileAus));
     auf.append(rahmen, text);
     const schalter = knopf('sh-schalter', 'data-sh-schalter');
     schalter.setAttribute('role', 'switch');
     schalter.setAttribute('aria-checked', String(!aus));
     schalter.setAttribute('aria-label', fuelle(t.aufStartLabel, { wort }));
-    const wege = Object.assign(document.createElement('div'), { className: 'sh-zeile-wege' });
-    for (const [richtung, name, pfeil] of [['-1', wegName('-1'), '↑ '], ['1', wegName('1'), '↓ ']] as const) {
-      const k = knopf('sh-zeile-weg', 'data-sh-zeile-weg');
-      k.dataset.shZeileWeg = richtung;
-      k.setAttribute('aria-label', `${wort}: ${name}`);
-      k.append(Object.assign(spanne('', pfeil), { ariaHidden: 'true' }), name);
-      wege.append(k);
-    }
-    li.append(griff, auf, schalter, wege);
+    li.append(griff, auf, schalter);
     return li;
   };
 
@@ -236,9 +245,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return [Object.assign(document.createElement('h3'), { className: 'sh-seitenmarke', textContent: fuelle(t.seite, { n: i + 1 }) }), ul];
       }),
     );
-    const zeilen = [...liste.querySelectorAll('li')];
-    zeilen[0]?.querySelector<HTMLButtonElement>('[data-sh-zeile-weg="-1"]')?.setAttribute('disabled', '');
-    zeilen.at(-1)?.querySelector<HTMLButtonElement>('[data-sh-zeile-weg="1"]')?.setAttribute('disabled', '');
     const ausgeblendet = kacheln().filter((k) => k.aus).length;
     const zahl = el('[data-sh-aus-zahl]');
     zahl.hidden = ausgeblendet === 0;
@@ -247,13 +253,23 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       ziehbar(ul, {
         group: 'sh-start',
         draggable: 'li',
-        handle: '.sh-griff',
+        filter: '.sh-schalter',
+        preventOnFilter: false,
+        delay: 200,
+        delayOnTouchOnly: false,
+        touchStartThreshold: 6,
+        chosenClass: 'sh-gewaehlt',
         ghostClass: 'sh-platz',
         fallbackClass: 'sh-schwebt',
         fallbackOnBody: false,
+        onStart: () => {
+          zogGerade = true;
+          navigator.vibrate?.(15);
+        },
         onEnd: (e) => {
           const folge = [...liste.querySelectorAll<HTMLElement>('li:not(.sh-schwebt)')].map((li) => li.dataset.id!);
           const kennung = (e.item as HTMLElement).dataset.id!;
+          setTimeout(() => (zogGerade = false), 80);
           // Neu zeichnen erst, wenn die Bibliothek mit der Liste fertig ist.
           queueMicrotask(() => ordneUm(folge, kennung));
         },
@@ -368,6 +384,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.visualViewport?.addEventListener('resize', folgeSichtfeld, { signal });
   window.visualViewport?.addEventListener('scroll', folgeSichtfeld, { signal });
 
+  const aktualisiereBlattWege = () => {
+    if (offen.art === 'neu') return;
+    const alle = kennungenImRaster();
+    const pos = alle.indexOf(offen.kennung);
+    const oben = pos <= 0;
+    const unten = pos < 0 || pos >= alle.length - 1;
+    el<HTMLButtonElement>('[data-sh-weg="-1"]').disabled = oben;
+    el<HTMLButtonElement>('[data-sh-weg="anfang"]').disabled = oben;
+    el<HTMLButtonElement>('[data-sh-weg="1"]').disabled = unten;
+  };
+
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
     offen = was;
     neuesBild = null;
@@ -380,6 +407,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     el('[data-sh-verwerfen-frage]').hidden = true;
     folgeSichtfeld();
     el('[data-sh-blatt-wege]').hidden = was.art === 'neu';
+    aktualisiereBlattWege();
     formular.hidden = was.art === 'fest';
     if (was.art !== 'fest') {
       const extra = was.art === 'satz' ? bildVon(bilder, was.satz) : undefined;
@@ -561,6 +589,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return;
       }
       if (kennung && treffer('[data-sh-zeile]')) {
+        if (zogGerade) return;
         const li = kacheln().find((x) => x.kennung === kennung)!.li;
         const satz = li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
         const foto = li.dataset.shEigen === 'foto' ? fotos.find((f) => fotoKennung(f.id) === kennung) : undefined;
@@ -580,24 +609,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         zeigeBildteil(true);
         return wortFeld.focus();
       }
-      if (treffer('[data-sh-sortieren]')) {
-        // Kein aria-pressed: Der Knopf wechselt sein Wort („Fertig mit Sortieren“), beides zusammen läse sich widersprüchlich.
-        const knopf = treffer('[data-sh-sortieren]')!;
-        const an = knopf.dataset.an !== 'true';
-        knopf.dataset.an = String(an);
-        liste.dataset.reihenfolge = String(an);
-        status.textContent = knopf.querySelector(an ? '.sh-s-aus' : '.sh-s-an')?.textContent ?? '';
-        return;
-      }
-      const richtung = treffer('[data-sh-zeile-weg]')?.dataset.shZeileWeg;
-      if (kennung && richtung) {
-        ruecke(kennung, richtung === '-1' ? -1 : 1);
-        const knoepfe = [...(zeileVon(kennung)?.querySelectorAll<HTMLButtonElement>('[data-sh-zeile-weg]') ?? [])];
-        (knoepfe.find((k) => k.dataset.shZeileWeg === richtung && !k.disabled) ?? knoepfe.find((k) => !k.disabled))?.focus();
-        return;
-      }
       const weg = treffer('[data-sh-weg]')?.dataset.shWeg;
-      if (weg && offen.art !== 'neu') return ruecke(offen.kennung, weg === 'anfang' ? 'anfang' : weg === '-1' ? -1 : 1);
+      if (weg && offen.art !== 'neu') {
+        ruecke(offen.kennung, weg === 'anfang' ? 'anfang' : weg === '-1' ? -1 : 1);
+        aktualisiereBlattWege();
+        return;
+      }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
       if (treffer('[data-sh-kachel-loeschen]')) return void loesche();
       if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();

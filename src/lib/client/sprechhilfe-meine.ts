@@ -40,19 +40,31 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
     },
     { signal },
   );
-  const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-sh-tempo]')];
-  if (knoepfe.length === 0) return;
+  const langsamerSchalter = root.querySelector<HTMLButtonElement>('[data-sh-langsamer]');
+  if (!langsamerSchalter) return;
+  const sonder = root.querySelector<HTMLElement>('[data-sh-tempo-sonder]');
   const zeigeWahl = () => {
     const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
-    markiere(knoepfe, (k) => k.dataset.shTempo === aktiv);
+    langsamerSchalter.setAttribute('aria-checked', String(aktiv === 'langsam'));
+    // Ein früher bewusst gewähltes Tempo „schneller“ wird nie still überschrieben, sondern benannt.
+    if (sonder) sonder.hidden = aktiv !== 'schneller';
   };
   zeigeWahl();
-  root.querySelector('[data-sh-tempo-wahl]')?.addEventListener(
+  window.addEventListener('pageshow', (e) => e.persisted && zeigeWahl(), { signal });
+  root.querySelector('[data-sh-tempo-standard]')?.addEventListener(
     'click',
-    (e) => {
-      const knopf = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sh-tempo]');
-      if (!knopf) return;
-      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, knopf.dataset.shTempo ?? TEMPO_STANDARD);
+    () => {
+      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, 'normal');
+      zeigeWahl();
+      langsamerSchalter.focus();
+    },
+    { signal },
+  );
+  langsamerSchalter.addEventListener(
+    'click',
+    () => {
+      const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
+      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, aktiv === 'langsam' ? 'normal' : 'langsam');
       zeigeWahl();
       // Eine laufende Probe beginnt im neuen Tempo von vorn, statt nur zu enden.
       stoppe();

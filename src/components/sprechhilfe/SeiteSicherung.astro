@@ -20,7 +20,8 @@ const z = t.zuruecksetzen;
   title={t.bereiche.sicherung.title}
   description={t.bereiche.sicherung.description}
   ueberschrift={t.bereiche.sicherung.titel}
-  zurueckHref={f.pfade.hilfe}
+  zurueckHref={f.pfade.hilfeInfo}
+  zurueckAuch={[f.pfade.tafel]}
   jaNein={false}
   dock={false}
   zahnrad={false}
@@ -28,7 +29,6 @@ const z = t.zuruecksetzen;
   <div data-sh-reset>
     <div data-sh-reset-wahl>
       <div data-sh-sicherung>
-        <h2 class="sh-gruppe">{s.titel}</h2>
         <button type="button" class="sh-aktion" data-sh-sicherung-speichern>
           <Icon name="ph:download-simple-bold" aria-hidden="true" />
           <span class="sh-aktion-titel">{s.erstellen}</span>
@@ -43,28 +43,10 @@ const z = t.zuruecksetzen;
         <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
       </div>
 
-      <h2 class="sh-gruppe">{z.titel}</h2>
-      <p class="sh-reset-meldung" data-sh-reset-meldung role="status" hidden>
+      <p class="sh-reset-meldung" data-sh-reset-meldung role="status" tabindex="-1" hidden>
         <span data-sh-reset-text></span>
-        <button type="button" class="sh-knopf" data-sh-reset-rueck hidden>{z.rueckgaengig}</button>
       </p>
-      <button type="button" class="sh-aktion" data-sh-reset-ordnung>
-        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-        <span class="sh-aktion-titel">{z.ordnung}</span>
-        <span class="sh-aktion-text">{z.ordnungText}</span>
-      </button>
-      <div class="sh-reset-ordnung-frage" data-sh-reset-ordnung-frage role="group" aria-labelledby="sh-ordnung-frage" hidden>
-        <p id="sh-ordnung-frage">{z.ordnungText}</p>
-        <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-ordnung-nein>{z.abbrechen}</button>
-        <button type="button" class="sh-knopf" data-sh-reset-ordnung-ja>{z.ordnung}</button>
-      </div>
-      <button type="button" class="sh-aktion" data-sh-reset-einstellungen>
-        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-        <span class="sh-aktion-titel">{z.einstellungen}</span>
-        <span class="sh-aktion-text">{z.einstellungenText}</span>
-      </button>
-
-      <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes disabled>
+      <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes hidden>
         <Icon name="ph:trash-bold" aria-hidden="true" />
         <span class="sh-aktion-titel">{z.eigenes}</span>
         <span class="sh-aktion-text" data-sh-reset-bestand data-nichts={z.nichts}></span>
@@ -90,6 +72,7 @@ const z = t.zuruecksetzen;
   .sh-aktion :global(svg) { grid-row: span 2; width: 1.75rem; height: 1.75rem; }
   .sh-aktion-titel { font-size: 1.1875rem; font-weight: 700; }
   .sh-aktion-text { font-size: 1rem; }
+  .sh-aktion-rot[hidden] { display: none; }
   .sh-aktion-rot { margin-top: 2rem; border-color: var(--color-danger); color: var(--color-danger); }
   .sh-aktion:disabled { border-color: var(--color-border); color: #4b5563; cursor: default; }
   .sh-meldung { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
