@@ -1,7 +1,6 @@
 import { onPage } from './lifecycle';
 import { trackUmami } from '../umami-track';
 import { merkeSprachwahl } from './sprechhilfe-sprache';
-import { erstinfo } from './sprechhilfe-erstinfo';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
 import { startseite } from './sprechhilfe-startseite';
@@ -358,7 +357,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   uebernimmAlteKarte();
   karteBearbeiten(root, signal);
   karteAusgeben(root, signal);
-  erstinfo(root, signal);
   aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
   if (root.querySelector('[data-sh-zeichnen]')) {

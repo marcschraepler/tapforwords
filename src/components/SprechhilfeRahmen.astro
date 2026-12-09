@@ -8,7 +8,6 @@ import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SprechhilfeSymbol from './SprechhilfeSymbol.astro';
-import Erstinfo from './sprechhilfe/Erstinfo.astro';
 import DesktopSpalte from './sprechhilfe/DesktopSpalte.astro';
 import SprechhilfeKopf from './sprechhilfe/SprechhilfeKopf.astro';
 import SprechhilfeFuss from './sprechhilfe/SprechhilfeFuss.astro';
@@ -183,8 +182,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       <p class="sh-hinweis" data-sh-sprache-offline hidden>{t.spracheOffline}</p>
       <button type="button" class="sh-knopf sh-sprachwahl-zu" popovertarget="sh-sprachwahl" popovertargetaction="hide">{t.spracheZu}</button>
     </div>
-
-    {erklaert && <Erstinfo sprache={sprache} />}
 
     {jaNein && (
       <div class="sh-jn" data-pagefind-ignore data-sh-bereich="antwort">
@@ -1164,13 +1161,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       border-radius: 2.125rem;
     }
     html:root .sh-gross::backdrop { background: rgba(15, 20, 25, 0.35); }
-    html:root .sh-erstinfo {
-      inset: auto;
-      margin: 0;
-      width: calc(var(--sh-breite) - 2 * var(--sh-rand));
-      max-height: calc(var(--sh-hoehe) - 2 * var(--sh-rand));
-      border-radius: 1.25rem 1.25rem 2.125rem 2.125rem;
-    }
   }
 
   /* Bildanleitung am Rechner: Arbeitsplatz statt Handyrahmen. Angehörige bereiten dort vor; das Handy zeigt nur die Wiedergabe. */

@@ -691,17 +691,12 @@ describe('Sprechhilfe: Kachelbilder', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe: Erkennbarkeit für Fremde (Marc, 05.12.2026)', () => {
-  it.each(SPRACHEN)('%s: Startseite sagt, wofür sie ist, und erklärt sich einmalig', (sprache) => {
+describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: Direktstart ohne blockierendes Erstinfo-Popup', () => {
+  it.each(SPRACHEN)('%s: Startseite zeigt die Unterzeile, aber kein blockierendes Erstinfo-Modal', (sprache) => {
     const f = sprechhilfe(sprache);
     const html = readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8');
     expect(html).toContain(f.erstinfo.unterzeile);
-    expect(html).toContain(f.erstinfo.fuer);
-    expect(html).toContain(f.erstinfo.start);
-    const dialogHtml = html.match(/<dialog[^>]*aria-labelledby="sh-erstinfo-titel"[\s\S]*?<\/dialog>/)?.[0] ?? '';
-    if (f.ueberPfad) expect(dialogHtml).toContain(`href="${f.ueberPfad}"`);
-    else expect(dialogHtml).not.toContain('/it/informazioni-');
-    expect(html).toMatch(/<dialog[^>]*aria-labelledby="sh-erstinfo-titel"[^>]*data-sh-erstinfo/);
+    expect(html).not.toContain('data-sh-erstinfo');
   });
 });
 
