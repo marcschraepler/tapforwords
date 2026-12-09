@@ -17,9 +17,10 @@ interface Props {
   einleitung: string;
   sprachPfade: Partial<Record<Sprache, string>>;
   alternates: { hreflang: string; href: string }[];
+  noindex?: boolean;
 }
 
-const { sprache, title, description, ueberschrift, einleitung, sprachPfade, alternates } = Astro.props;
+const { sprache, title, description, ueberschrift, einleitung, sprachPfade, alternates, noindex = false } = Astro.props;
 const w = weltTexte(sprache);
 ---
 
@@ -31,6 +32,7 @@ const w = weltTexte(sprache);
   sprache={sprache}
   hreflangAlternates={alternates}
   pagefindIgnore={sprache !== 'de'}
+  noindex={noindex}
   nurEigeneStatistik
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
