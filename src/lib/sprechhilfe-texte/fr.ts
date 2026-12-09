@@ -14,7 +14,7 @@ export const fr: SprechhilfeTexte = {
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
   ueberPfad: '/fr/a-propos-aide-a-la-communication/',
   vorschaubild: {
-    marke: 'Aide à la communication · aphasie',
+    marke: 'Tap for Words · Aide à la communication',
     titel: 'Aide pour parler',
     unter: 'après un AVC',
     fuss: 'Toucher et faire lire',
@@ -244,7 +244,7 @@ export const fr: SprechhilfeTexte = {
   desktop: {
     titel: 'Aide à la communication pour l’aphasie',
     merkmale: 'Gratuit · Sans inscription',
-    herkunft: 'Un service du Schlaganfall Navigator',
+    herkunft: 'Initié à l’origine par Schlaganfall Navigator',
     werkzeuge: [
       { titel: 'Afficher et écouter des phrases', text: 'Cliquez sur une image pour afficher la phrase et l’écouter.' },
       { titel: 'Montrer votre carte aphasie', text: 'Montrez à votre interlocuteur ce qui vous aide à communiquer. Personnalisez votre carte et, si vous le souhaitez, utilisez-la comme fond d’écran verrouillé.' },
@@ -523,7 +523,7 @@ export const fr: SprechhilfeTexte = {
     hinweis: 'Imprimez cette page et posez-la dans le service, au cabinet ou dans le groupe d’entraide. Le code QR ouvre l’aide directement sur le téléphone.',
     frage: 'Parler est difficile ?',
     text: 'Vos phrases s’affichent en grand sur le téléphone et sont lues à voix haute. Gratuit, sans inscription.',
-    fuss: 'Un service du Schlaganfall Navigator',
+    fuss: 'Tap for Words · Initié à l’origine par Schlaganfall Navigator',
     drucken: 'Imprimer l’affiche',
   },
   installieren: {

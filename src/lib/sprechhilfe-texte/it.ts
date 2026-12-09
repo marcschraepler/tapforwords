@@ -11,7 +11,7 @@ export const it: SprechhilfeTexte = {
   name: 'tapforwords',
   kurzadresse: 'tapforwords.app/it',
   vorschaubild: {
-    marke: 'Aiuto alla comunicazione · afasia',
+    marke: 'Tap for Words · Aiuto alla comunicazione',
     titel: 'Aiuto per parlare',
     unter: 'dopo un ictus',
     fuss: 'Toccare e far leggere',
@@ -217,7 +217,7 @@ export const it: SprechhilfeTexte = {
   desktop: {
     titel: 'Aiuto alla comunicazione per l’afasia',
     merkmale: 'Gratis · Senza registrazione',
-    herkunft: 'Un servizio dello Schlaganfall Navigator',
+    herkunft: 'Iniziato originariamente da Schlaganfall Navigator',
     werkzeuge: [
       { titel: 'Mostrare e ascoltare frasi', text: 'Clicchi su un’immagine per vedere la frase e ascoltarla.' },
       { titel: 'Mostrare la Sua scheda per l’afasia', text: 'Mostri alla persona con cui parla che cosa La aiuta a comunicare. Personalizzi la scheda e, se vuole, la salvi come schermata di blocco.' },
@@ -496,7 +496,7 @@ export const it: SprechhilfeTexte = {
     hinweis: 'Stampi questo foglio e lo esponga in reparto, nello studio o nel gruppo di auto-aiuto. Il codice QR apre l’aiuto sul telefono.',
     frage: 'Parlare è difficile?',
     text: 'L’aiuto alla comunicazione mostra le frasi in grande sul telefono e le pronuncia. Gratis, senza registrazione.',
-    fuss: 'Un’offerta del progetto Schlaganfall Navigator',
+    fuss: 'Tap for Words · Iniziato originariamente da Schlaganfall Navigator',
     drucken: 'Stampa la locandina',
   },
   installieren: {

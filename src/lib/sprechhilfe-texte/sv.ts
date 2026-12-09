@@ -11,7 +11,7 @@ export const sv: SprechhilfeTexte = {
   name: 'tapforwords',
   kurzadresse: 'tapforwords.app/sv',
   vorschaubild: {
-    marke: 'Samtalsstöd · afasi',
+    marke: 'Tap for Words · Samtalsstöd',
     titel: 'Stöd för att prata',
     unter: 'efter en stroke',
     fuss: 'Tryck och få det uppläst',
@@ -215,7 +215,7 @@ export const sv: SprechhilfeTexte = {
   desktop: {
     titel: 'Samtalsstöd vid afasi',
     merkmale: 'Gratis · Utan konto',
-    herkunft: 'En tjänst från Schlaganfall Navigator',
+    herkunft: 'Ursprungligen initierat av Schlaganfall Navigator',
     werkzeuge: [
       { titel: 'Visa och lyssna på meningar', text: 'Klicka på en bild för att se meningen och höra den läsas upp.' },
       { titel: 'Visa ditt afasikort', text: 'Visa den du pratar med vad som hjälper dig. Gör kortet till ditt eget och spara det som låsskärm om du vill.' },
@@ -494,7 +494,7 @@ export const sv: SprechhilfeTexte = {
     hinweis: 'Skriv ut bladet och sätt upp det på avdelningen, mottagningen eller i stödgruppen. QR-koden öppnar samtalsstödet på en telefon.',
     frage: 'Är det svårt att prata?',
     text: 'Samtalsstödet visar dina meningar stort på telefonen och läser upp dem. Gratis, utan konto.',
-    fuss: 'Från projektet Schlaganfall Navigator',
+    fuss: 'Tap for Words · Ursprungligen initierat av Schlaganfall Navigator',
     drucken: 'Skriv ut affischen',
   },
   installieren: {

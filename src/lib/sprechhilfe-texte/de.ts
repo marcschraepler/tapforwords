@@ -23,7 +23,7 @@ export const de = {
   ueberPfad: '/ueber-die-sprechhilfe/',
   /** Vorschaubild beim Teilen (scripts/generate-sprechhilfe-og.mjs). */
   vorschaubild: {
-    marke: 'Sprechhilfe bei Aphasie',
+    marke: 'Tap for Words · Sprechhilfe bei Aphasie',
     titel: 'Hilfe beim Sprechen',
     unter: 'nach einem Schlaganfall',
     fuss: 'Antippen und vorlesen lassen',
@@ -253,7 +253,7 @@ export const de = {
   desktop: {
     titel: 'Sprechhilfe bei Aphasie',
     merkmale: 'Kostenlos · Ohne Anmeldung',
-    herkunft: 'Ein Angebot des Schlaganfall Navigators',
+    herkunft: 'Ursprünglich initiiert vom Schlaganfall Navigator',
     werkzeuge: [
       { titel: 'Sätze zeigen und vorlesen lassen', text: 'Klicken Sie auf ein Bild. Die Sprechhilfe zeigt den passenden Satz und liest ihn vor.' },
       { titel: 'Ihre Aphasiekarte zeigen', text: 'Zeigen Sie Ihrem Gegenüber, was Ihnen beim Gespräch hilft. Passen Sie die Karte an und speichern Sie sie bei Bedarf als Sperrbildschirm.' },
@@ -533,7 +533,7 @@ export const de = {
     hinweis: 'Drucken Sie dieses Blatt aus und legen Sie es auf Station, in der Praxis oder in der Selbsthilfegruppe aus. Der QR-Code öffnet die Sprechhilfe direkt am Handy.',
     frage: 'Sprechen fällt schwer?',
     text: 'Die Sprechhilfe zeigt Ihre Sätze groß auf dem Handy und spricht sie vor. Kostenlos, ohne Anmeldung.',
-    fuss: 'Ein Angebot des Schlaganfall Navigators',
+    fuss: 'Tap for Words · Ursprünglich initiiert vom Schlaganfall Navigator',
     drucken: 'Aufsteller ausdrucken',
   },
   /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */

@@ -12,7 +12,7 @@ export const en: SprechhilfeTexte = {
   kurzadresse: 'tapforwords.app/en',
   ueberPfad: '/en/about-the-communication-aid/',
   vorschaubild: {
-    marke: 'Communication aid · aphasia',
+    marke: 'Tap for Words · Communication aid',
     titel: 'Help with speaking',
     unter: 'after a stroke',
     fuss: 'Tap and have it read aloud',
@@ -218,7 +218,7 @@ export const en: SprechhilfeTexte = {
   desktop: {
     titel: 'Communication aid for aphasia',
     merkmale: 'Free · No sign-up',
-    herkunft: 'A service of the Schlaganfall Navigator',
+    herkunft: 'Originally initiated by Schlaganfall Navigator',
     werkzeuge: [
       { titel: 'Show and hear phrases', text: 'Click a picture to see the phrase and hear it read aloud.' },
       { titel: 'Show your aphasia card', text: 'Show the person you’re speaking with what helps you communicate. Personalize your card and save it as your lock screen if you like.' },
@@ -497,7 +497,7 @@ export const en: SprechhilfeTexte = {
     hinweis: 'Print this sheet and put it up on the ward, in the practice or in the support group. The QR code opens the communication aid on a phone.',
     frage: 'Is speaking hard?',
     text: 'The communication aid shows your phrases large on your phone and says them. Free, no account.',
-    fuss: 'By the Schlaganfall Navigator project',
+    fuss: 'Tap for Words · Originally initiated by Schlaganfall Navigator',
     drucken: 'Print the poster',
   },
   installieren: {
