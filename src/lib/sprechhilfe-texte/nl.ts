@@ -294,6 +294,9 @@ export const nl: SprechhilfeTexte = {
     schliessen: 'Sluiten',
     mehr: 'Meer informatie',
     weiter: 'Verder in het Nederlands',
+    schritt1: 'Probeer het: tik op ‘Dorst’.',
+    schritt2: 'Zo wordt elke zin groot getoond en voorgelezen.',
+    schritt3: 'Klaar: alle tegels en ‘Schrijven’ staan voor je klaar.',
   },
   tafelseite: {
     title: 'Praathulp bij afasie: gratis communicatiebord voor de telefoon',

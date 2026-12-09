@@ -260,6 +260,9 @@ export const fr: SprechhilfeTexte = {
     schliessen: 'Fermer',
     mehr: 'En savoir plus',
     weiter: 'Continuer en français',
+    schritt1: 'Essayez : touchez « Soif ».',
+    schritt2: 'Chaque phrase s’affiche en grand et est lue à voix haute.',
+    schritt3: 'C’est prêt : toutes les tuiles et « Écrire » sont disponibles.',
   },
   tafelseite: {
     title: 'Tap for Words | Aide à la communication gratuite pour l’aphasie',

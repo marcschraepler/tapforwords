@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { haptik, haptikAktiv, setzeHaptikAktiv } from '../client/haptik';
 import { halteWachSolangeOffen } from '../client/sprechhilfe-wakelock';
+import { walkthrough } from '../client/sprechhilfe-walkthrough';
 
 describe('haptik', () => {
   beforeEach(() => {
@@ -65,6 +66,66 @@ describe('sprechhilfe-wakelock', () => {
     await Promise.resolve();
     expect(release).toHaveBeenCalled();
 
+    controller.abort();
+  });
+});
+
+describe('sprechhilfe-walkthrough', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
+  });
+
+  it('durchläuft alle 3 Schritte und merkt den Abschluss dauerhaft', () => {
+    document.body.innerHTML = `
+      <div data-sprechhilfe>
+        <aside data-sh-walkthrough data-sh-wt-ende="Fertig" hidden>
+          <strong data-sh-wt-titel>Titel</strong>
+          <span data-sh-wt-text>Schritt 1</span>
+          <button type="button" data-sh-wt-zu>x</button>
+        </aside>
+        <div data-sh-start>
+          <ul><li data-sh-nr="3"><button class="sh-kachel">Durst</button></li></ul>
+        </div>
+        <dialog data-sh-gross>
+          <p data-sh-wt-gross hidden>Schritt 2</p>
+        </dialog>
+      </div>
+    `;
+    const root = document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
+    const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]')!;
+    const karte = root.querySelector<HTMLElement>('[data-sh-walkthrough]')!;
+    const kachel = root.querySelector<HTMLElement>('.sh-kachel')!;
+    const grossText = root.querySelector<HTMLElement>('[data-sh-wt-gross]')!;
+    const controller = new AbortController();
+
+    const weiter = walkthrough(root, dialog, controller.signal, () => false);
+    expect(karte.hidden).toBe(false);
+    expect(kachel.classList.contains('sh-kachel-einladung')).toBe(true);
+
+    weiter();
+    expect(kachel.classList.contains('sh-kachel-einladung')).toBe(false);
+    expect(grossText.hidden).toBe(false);
+
+    dialog.dispatchEvent(new Event('close'));
+    expect(grossText.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-wt-text]')?.textContent).toBe('Fertig');
+    expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).toBe('gesehen');
+
+    controller.abort();
+  });
+
+  it('startet nicht im Standalone-Modus', () => {
+    document.body.innerHTML = `<div data-sprechhilfe><aside data-sh-walkthrough hidden></aside></div>`;
+    const root = document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
+    const controller = new AbortController();
+    walkthrough(root, null, controller.signal, () => true);
+    expect(root.querySelector<HTMLElement>('[data-sh-walkthrough]')!.hidden).toBe(true);
     controller.abort();
   });
 });

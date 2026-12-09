@@ -294,6 +294,9 @@ export const pl: SprechhilfeTexte = {
     schliessen: 'Zamknij',
     mehr: 'Więcej informacji',
     weiter: 'Kontynuuj po polsku',
+    schritt1: 'Wypróbuj: dotknij „Pragnienie”.',
+    schritt2: 'Tak każde zdanie jest pokazywane dużymi literami i czytane na głos.',
+    schritt3: 'Gotowe: wszystkie kafelki i „Pisanie” są już dostępne.',
   },
   tafelseite: {
     title: 'Pomoc w mówieniu przy afazji: bezpłatna tablica na telefon',

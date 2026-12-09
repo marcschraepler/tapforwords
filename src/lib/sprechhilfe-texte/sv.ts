@@ -231,6 +231,9 @@ export const sv: SprechhilfeTexte = {
     schliessen: 'Stäng',
     mehr: 'Läs mer',
     weiter: 'Fortsätt på svenska',
+    schritt1: 'Prova själv: tryck på ”Törstig”.',
+    schritt2: 'Så här visas varje mening stort och läses upp.',
+    schritt3: 'Klart: alla rutor och ”Skriv” är redo att användas.',
   },
   tafelseite: {
     title: 'Tap for Words | Gratis samtalsstöd vid afasi',

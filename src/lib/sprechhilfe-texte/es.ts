@@ -294,6 +294,9 @@ export const es: SprechhilfeTexte = {
     schliessen: 'Cerrar',
     mehr: 'Más información',
     weiter: 'Continuar en español',
+    schritt1: 'Pruébelo: toque «Sed».',
+    schritt2: 'Así se muestra en grande y se lee en voz alta cada frase.',
+    schritt3: 'Listo: todas las casillas y «Escribir» están disponibles.',
   },
   tafelseite: {
     title: 'Ayuda para hablar en afasia: tablero gratuito para el móvil',

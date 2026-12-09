@@ -233,6 +233,9 @@ export const it: SprechhilfeTexte = {
     schliessen: 'Chiudere',
     mehr: 'Per saperne di più',
     weiter: 'Continua in italiano',
+    schritt1: 'Provalo: tocca «Sete».',
+    schritt2: 'Ogni frase viene mostrata in grande e letta ad alta voce.',
+    schritt3: 'Fatto: tutte le tessere e «Scrivi» sono pronti.',
   },
   tafelseite: {
     title: 'Afasia: aiuto gratuito alla comunicazione sul telefono',
