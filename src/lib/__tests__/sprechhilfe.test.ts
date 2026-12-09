@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ueberTexte } from '../sprechhilfe-ueber';
+import { weltTexte } from '../sprechhilfe-welt';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -722,5 +723,23 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
     const ds = readFileSync(resolve(dist, 'datenschutz/index.html'), 'utf8');
     expect(ds).toContain('href="/hilfe/rueckmeldung/"');
     expect(ds).not.toContain('href="/rueckmeldung/"');
+  });
+
+  it('verwendet in Navigation, Über-, Forschungs- und Kontaktseiten konsistent Tap for Words', () => {
+    for (const s of SPRACHEN) {
+      const ueber = readFileSync(resolve(dist, weltTexte(s).pfade.ueber.slice(1), 'index.html'), 'utf8');
+      expect(ueber, s).toContain('Tap for Words');
+      expect(ueber, s).not.toContain('Über die Sprechhilfe');
+      expect(ueber, s).not.toContain('Was die Sprechhilfe kann');
+      expect(ueber, s).not.toContain('Forschung und Entwicklungsstand');
+    }
+    for (const s of ['de', 'fr', 'en'] as const) {
+      const t = ueberTexte(s);
+      const f = readFileSync(resolve(dist, t.hintergrund.pfad.slice(1), 'index.html'), 'utf8');
+      expect(f, s).toContain('Tap for Words');
+      expect(f, s).not.toContain('Angebot von Schlaganfall Navigator');
+      expect(f, s).not.toContain('service de Schlaganfall Navigator');
+      expect(f, s).not.toContain('provided by Schlaganfall Navigator');
+    }
   });
 });

@@ -49,8 +49,8 @@ export interface WeltTexte {
 export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   de: {
     produktName: 'Tap for Words',
-    navLabel: 'Bereiche der Sprechhilfe',
-    nav: { anwendung: 'Anwendung', ueber: 'Über die Sprechhilfe', forschung: 'Forschung & Erprobung' },
+    navLabel: 'Bereiche von Tap for Words',
+    nav: { anwendung: 'Anwendung', ueber: 'Über Tap for Words', forschung: 'Forschung & Erprobung' },
     spracheLabel: 'Sprache wählen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.de,
@@ -68,15 +68,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Impressum',
     },
     kontaktseite: {
-      title: 'Kontakt und Rückmeldung: Sprechhilfe bei Aphasie',
-      description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zur Sprechhilfe bei Aphasie von Schlaganfall Navigator.',
+      title: 'Kontakt und Rückmeldung: Tap for Words',
+      description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zu Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
       ueberschrift: 'Kontakt und Rückmeldung',
-      einleitung: 'Sie haben die Sprechhilfe ausprobiert oder möchten sie fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
+      einleitung: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
       fachTitel: 'Für Fachleute und Einrichtungen',
       fachText: 'Wir freuen uns über Hinweise zur Gebrauchstauglichkeit, fachliche Einschätzungen, Ideen zur Erprobung und Beiträge zu weiteren Sprachfassungen.',
       formularHinweis: 'Alternativ können Sie auch das',
       formularLink: 'Rückmeldeformular in der Anwendung',
-      zurueck: 'Zur Anwendung',
+      zurueck: 'Zurück zu Tap for Words',
       formular: {
         titel: 'Nachricht schreiben',
         nachrichtLabel: 'Ihre Nachricht',
@@ -93,8 +93,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   en: {
     produktName: 'Tap for Words',
-    navLabel: 'Communication aid sections',
-    nav: { anwendung: 'Communication aid', ueber: 'About', forschung: 'Research & evaluation' },
+    navLabel: 'Tap for Words sections',
+    nav: { anwendung: 'App', ueber: 'About', forschung: 'Research & evaluation' },
     spracheLabel: 'Choose language',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.en,
@@ -112,15 +112,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Legal notice',
     },
     kontaktseite: {
-      title: 'Contact and feedback: Communication aid for aphasia',
-      description: 'Feedback, clinical input and questions about the communication aid for aphasia by Schlaganfall Navigator.',
+      title: 'Contact and feedback: Tap for Words',
+      description: 'Feedback, clinical input and questions about Tap for Words, the free communication aid for aphasia.',
       ueberschrift: 'Contact and feedback',
-      einleitung: 'Have you tried the communication aid or would you like to review it from a clinical perspective? We welcome your feedback.',
+      einleitung: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
       fachTitel: 'For clinicians and organisations',
       fachText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
       formularHinweis: 'Alternatively, you can use the',
       formularLink: 'feedback form inside the app',
-      zurueck: 'Back to the communication aid',
+      zurueck: 'Back to Tap for Words',
       formular: {
         titel: 'Send a message',
         nachrichtLabel: 'Your message',
@@ -137,7 +137,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   fr: {
     produktName: 'Tap for Words',
-    navLabel: 'Rubriques de l’aide à la communication',
+    navLabel: 'Rubriques de Tap for Words',
     nav: { anwendung: 'Application', ueber: 'À propos', forschung: 'Recherche et évaluation' },
     spracheLabel: 'Choisir la langue',
     pfade: {
@@ -156,15 +156,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Mentions légales',
     },
     kontaktseite: {
-      title: 'Contact et avis : Aide à la communication pour l’aphasie',
-      description: 'Retours d’expérience, avis professionnels et questions sur l’aide à la communication pour l’aphasie de Schlaganfall Navigator.',
+      title: 'Contact et avis : Tap for Words',
+      description: 'Retours d’expérience, avis professionnels et questions sur Tap for Words, l’aide à la communication gratuite pour l’aphasie.',
       ueberschrift: 'Contact et avis',
-      einleitung: 'Vous avez essayé l’aide à la communication ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
+      einleitung: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
       fachTitel: 'Pour les professionnels et les structures',
       fachText: 'Nous accueillons volontiers les retours sur l’ergonomie, les avis cliniques, les propositions d’expérimentation et les contributions à d’autres langues.',
       formularHinweis: 'Vous pouvez également utiliser le',
       formularLink: 'formulaire d’avis dans l’application',
-      zurueck: 'Retour à l’application',
+      zurueck: 'Retour à Tap for Words',
       formular: {
         titel: 'Écrire un message',
         nachrichtLabel: 'Votre message',
@@ -181,7 +181,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   it: {
     produktName: 'Tap for Words',
-    navLabel: 'Sezioni dell’aiuto alla comunicazione',
+    navLabel: 'Sezioni di Tap for Words',
     nav: { anwendung: 'Applicazione', ueber: 'Informazioni', forschung: 'Ricerca e valutazione' },
     spracheLabel: 'Scegli la lingua',
     pfade: {
@@ -200,15 +200,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Note legali',
     },
     kontaktseite: {
-      title: 'Contatto e feedback: Aiuto alla comunicazione per l’afasia',
-      description: 'Osservazioni, pareri professionali e domande sull’aiuto alla comunicazione per l’afasia di Schlaganfall Navigator.',
+      title: 'Contatto e feedback: Tap for Words',
+      description: 'Osservazioni, pareri professionali e domande su Tap for Words, l’aiuto alla comunicazione gratuito per l’afasia.',
       ueberschrift: 'Contatto e feedback',
-      einleitung: 'Ha provato l’aiuto alla comunicazione o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
+      einleitung: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
       fachTitel: 'Per professionisti ed enti',
       fachText: 'Accogliamo con piacere segnalazioni sull’usabilità, pareri clinici, idee per la sperimentazione e contributi per altre lingue.',
       formularHinweis: 'In alternativa può utilizzare il',
       formularLink: 'modulo di feedback nell’applicazione',
-      zurueck: 'Torna all’applicazione',
+      zurueck: 'Torna a Tap for Words',
       formular: {
         titel: 'Scrivi un messaggio',
         nachrichtLabel: 'Il Suo messaggio',
@@ -225,8 +225,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   sv: {
     produktName: 'Tap for Words',
-    navLabel: 'Avsnitt i samtalsstödet',
-    nav: { anwendung: 'Användning', ueber: 'Om samtalsstödet', forschung: 'Forskning och utprovning' },
+    navLabel: 'Delar av Tap for Words',
+    nav: { anwendung: 'Användning', ueber: 'Om Tap for Words', forschung: 'Forskning och utprovning' },
     spracheLabel: 'Välj språk',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.sv,
@@ -244,15 +244,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Juridisk information',
     },
     kontaktseite: {
-      title: 'Kontakt och synpunkter: Samtalsstöd vid afasi',
-      description: 'Synpunkter, fackmässig återkoppling och frågor om samtalsstödet vid afasi från Schlaganfall Navigator.',
+      title: 'Kontakt och synpunkter: Tap for Words',
+      description: 'Synpunkter, fackmässig återkoppling och frågor om Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
       ueberschrift: 'Kontakt och synpunkter',
-      einleitung: 'Har du provat samtalsstödet eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
+      einleitung: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
       fachTitel: 'För vårdpersonal och föreningar',
       fachText: 'Vi välkomnar synpunkter på användbarhet, klinisk bedömning, förslag på utprovning och bidrag till fler språkversioner.',
       formularHinweis: 'Alternativt kan du använda',
       formularLink: 'synpunktsformuläret i verktyget',
-      zurueck: 'Tillbaka till verktyget',
+      zurueck: 'Tillbaka till Tap for Words',
       formular: {
         titel: 'Skriv ett meddelande',
         nachrichtLabel: 'Ditt meddelande',
@@ -269,8 +269,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   es: {
     produktName: 'Tap for Words',
-    navLabel: 'Secciones de la ayuda',
-    nav: { anwendung: 'Aplicación', ueber: 'Sobre la ayuda', forschung: 'Investigación y evaluación' },
+    navLabel: 'Secciones de Tap for Words',
+    nav: { anwendung: 'Aplicación', ueber: 'Acerca de', forschung: 'Investigación y evaluación' },
     spracheLabel: 'Elegir idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.es,
@@ -288,15 +288,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Aviso legal',
     },
     kontaktseite: {
-      title: 'Contacto y comentarios: Ayuda para hablar en afasia',
-      description: 'Comentarios, valoración clínica y preguntas sobre la ayuda para hablar en afasia de Schlaganfall Navigator.',
+      title: 'Contacto y comentarios: Tap for Words',
+      description: 'Comentarios, valoración clínica y preguntas sobre Tap for Words, la ayuda gratuita para hablar en afasia.',
       ueberschrift: 'Contacto y comentarios',
-      einleitung: '¿Ha probado la ayuda para hablar o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
+      einleitung: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
       fachTitel: 'Para profesionales y asociaciones',
       fachText: 'Agradecemos comentarios sobre usabilidad, valoración clínica, propuestas de evaluación y colaboración en la revisión lingüística de nuevas versiones.',
       formularHinweis: 'También puede usar el',
       formularLink: 'formulario de comentarios dentro de la aplicación',
-      zurueck: 'Volver a la aplicación',
+      zurueck: 'Volver a Tap for Words',
       formular: {
         titel: 'Escribir un mensaje',
         nachrichtLabel: 'Su mensaje',
@@ -313,8 +313,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   pt: {
     produktName: 'Tap for Words',
-    navLabel: 'Seções da ajuda',
-    nav: { anwendung: 'Aplicativo', ueber: 'Sobre a ajuda', forschung: 'Pesquisa e avaliação' },
+    navLabel: 'Seções do Tap for Words',
+    nav: { anwendung: 'Aplicativo', ueber: 'Sobre', forschung: 'Pesquisa e avaliação' },
     spracheLabel: 'Escolher idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pt,
@@ -332,15 +332,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Aviso legal',
     },
     kontaktseite: {
-      title: 'Contato e retorno: Ajuda para falar na afasia',
-      description: 'Comentários, avaliação clínica e dúvidas sobre a ajuda para falar na afasia do Schlaganfall Navigator.',
+      title: 'Contato e retorno: Tap for Words',
+      description: 'Comentários, avaliação clínica e dúvidas sobre o Tap for Words, a ajuda gratuita para falar na afasia.',
       ueberschrift: 'Contato e retorno',
-      einleitung: 'Você testou a ajuda para falar ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
+      einleitung: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
       fachTitel: 'Para profissionais e associações',
       fachText: 'Recebemos com satisfação comentários sobre usabilidade, avaliação fonoaudiológica ou clínica, propostas de teste e revisão linguística (pt-BR e pt-PT).',
       formularHinweis: 'Se preferir, você também pode usar o',
       formularLink: 'formulário de retorno dentro do aplicativo',
-      zurueck: 'Voltar para o aplicativo',
+      zurueck: 'Voltar para Tap for Words',
       formular: {
         titel: 'Escrever uma mensagem',
         nachrichtLabel: 'Sua mensagem',
@@ -357,8 +357,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   nl: {
     produktName: 'Tap for Words',
-    navLabel: 'Onderdelen van de praathulp',
-    nav: { anwendung: 'Toepassing', ueber: 'Over de praathulp', forschung: 'Onderzoek en beproeving' },
+    navLabel: 'Onderdelen van Tap for Words',
+    nav: { anwendung: 'Toepassing', ueber: 'Over Tap for Words', forschung: 'Onderzoek en beproeving' },
     spracheLabel: 'Taal kiezen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.nl,
@@ -376,15 +376,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Colofon',
     },
     kontaktseite: {
-      title: 'Contact en feedback: Praathulp bij afasie',
-      description: 'Feedback, inhoudelijke beoordeling en vragen over de praathulp bij afasie van Schlaganfall Navigator.',
+      title: 'Contact en feedback: Tap for Words',
+      description: 'Feedback, inhoudelijke beoordeling en vragen over Tap for Words, de gratis praathulp bij afasie.',
       ueberschrift: 'Contact en feedback',
-      einleitung: 'Heeft u de praathulp uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
+      einleitung: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
       fachTitel: 'Voor zorgprofessionals en verenigingen',
       fachText: 'Wij verwelkomen opmerkingen over bruikbaarheid, klinische beoordeling, ideeën voor praktijktoetsing en taalrevisie.',
       formularHinweis: 'U kunt ook het',
       formularLink: 'feedbackformulier in de toepassing gebruiken',
-      zurueck: 'Terug naar de toepassing',
+      zurueck: 'Terug naar Tap for Words',
       formular: {
         titel: 'Bericht schrijven',
         nachrichtLabel: 'Uw bericht',
@@ -401,8 +401,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
   pl: {
     produktName: 'Tap for Words',
-    navLabel: 'Sekcje pomocy w mówieniu',
-    nav: { anwendung: 'Aplikacja', ueber: 'O pomocy', forschung: 'Badania i próby' },
+    navLabel: 'Sekcje Tap for Words',
+    nav: { anwendung: 'Aplikacja', ueber: 'O aplikacji', forschung: 'Badania i próby' },
     spracheLabel: 'Wybierz język',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pl,
@@ -420,15 +420,15 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       impressum: 'Informacje prawne',
     },
     kontaktseite: {
-      title: 'Kontakt i opinie: Pomoc w mówieniu przy afazji',
-      description: 'Opinie, uwagi merytoryczne i pytania dotyczące pomocy w mówieniu przy afazji z projektu Schlaganfall Navigator.',
+      title: 'Kontakt i opinie: Tap for Words',
+      description: 'Opinie, uwagi merytoryczne i pytania dotyczące Tap for Words, bezpłatnej pomocy w mówieniu przy afazji.',
       ueberschrift: 'Kontakt i opinie',
-      einleitung: 'Czy narzędzie zostało wypróbowane lub chcesz przekazać uwagi merytoryczne? Każda informacja zwrotna jest mile widziana.',
+      einleitung: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
       fachTitel: 'Dla specjalistów i stowarzyszeń',
       fachText: 'Zapraszamy do zgłaszania uwag dotyczących użyteczności, oceny klinicznej lub logopedycznej, prób z grupami oraz korekty językowej.',
       formularHinweis: 'Możesz również skorzystać z',
       formularLink: 'formularza opinii w aplikacji',
-      zurueck: 'Powrót do aplikacji',
+      zurueck: 'Powrót do Tap for Words',
       formular: {
         titel: 'Napisz wiadomość',
         nachrichtLabel: 'Twoja wiadomość',
