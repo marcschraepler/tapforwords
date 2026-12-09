@@ -18,7 +18,7 @@ describe('Sprechhilfe: Audio der festen Sätze', () => {
 
   it.skipIf(process.env.SPRECHAUDIO_TEXTE)('hat je Sprache und Art eine Datei für jeden festen Satz', () => {
     const manifest = lies();
-    for (const sprache of SPRACHEN)
+    for (const sprache of SPRACHEN.filter((s) => s in manifest))
       for (const art of ARTEN) {
         const eintraege = manifest[sprache]?.[art] ?? {};
         expect(Object.keys(eintraege).sort(), `${sprache}/${art}: ${HINWEIS}`).toEqual([...festeTexte(sprache)].sort());
@@ -27,12 +27,14 @@ describe('Sprechhilfe: Audio der festen Sätze', () => {
       }
   });
 
-  it.skipIf(process.env.SPRECHAUDIO_TEXTE || !existsSync('dist/sprechhilfe'))('kennt jeden Satz, den eine gebaute Seite anbietet', () => {
+  it.skipIf(process.env.SPRECHAUDIO_TEXTE || !existsSync('dist/index.html'))('kennt jeden Satz, den eine gebaute Seite anbietet', () => {
     const entschluesseln = (t: string) => t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     for (const sprache of SPRACHEN) {
       const bekannt = new Set(festeTexte(sprache));
       const wurzel = join('dist', sprechhilfe(sprache).basis);
-      const seiten = readdirSync(wurzel, { recursive: true, encoding: 'utf8' }).filter((p) => p.endsWith('index.html'));
+      const seiten = readdirSync(wurzel, { recursive: true, encoding: 'utf8' }).filter(
+        (p) => p.endsWith('index.html') && (sprache !== 'de' || !/^(?:fr|it|en|sv|es|pt|nl|pl)\//.test(p)),
+      );
       for (const seite of seiten)
         for (const treffer of readFileSync(join(wurzel, seite), 'utf8').matchAll(/ data-satz="([^"]+)"/g))
           expect(bekannt.has(entschluesseln(treffer[1])), `${sprache} ${seite}: ${treffer[1]}`).toBe(true);

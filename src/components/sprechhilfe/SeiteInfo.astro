@@ -9,7 +9,7 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const i = t.info;
-const website = sprache === 'it' || sprache === 'sv' ? null : ueberTexte(sprache);
+const website = sprache === 'de' || sprache === 'fr' || sprache === 'en' ? ueberTexte(sprache) : null;
 ---
 
 <SprechhilfeRahmen
@@ -38,20 +38,20 @@ const website = sprache === 'it' || sprache === 'sv' ? null : ueberTexte(sprache
     {stimmenDer(sprache).map((s) => (
       <li>
         {s.art === 'w' ? t.weiblich : t.maennlich}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
-        <a href={s.datensatz.url}>{s.datensatz.name}</a>{' '}
-        (<a href={s.datensatz.lizenzUrl}>{s.datensatz.lizenz}</a>)
-        {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/">Hi-Fi TTS</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</>}
+        <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}</a>{' '}
+        (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}</a>)
+        {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</>}
       </li>
     ))}
   </ul>
   <p>
-    {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a>{' '}
-    (<a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>,{' '}
-    <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e">{t.quelltext}</a>).
+    {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a>{' '}
+    (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>,{' '}
+    <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}</a>).
   </p>
   <p class="sh-info-recht">
-    <a href="/impressum/" target="_blank" rel="noopener">{t.links.impressum}</a>
-    <a href="/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a>
+    <a href="https://schlaganfall-navigator.de/impressum/" target="_blank" rel="noopener">{t.links.impressum}</a>
+    <a href="https://schlaganfall-navigator.de/datenschutz/" target="_blank" rel="noopener">{t.links.datenschutz}</a>
   </p>
 </SprechhilfeRahmen>
 

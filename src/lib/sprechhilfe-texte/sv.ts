@@ -8,7 +8,7 @@ const AUSWEIS_KURZ = 'Jag tappar orden, inte förståndet.';
 const AUSWEIS_SATZ = `Jag har afasi. ${AUSWEIS_KURZ}`;
 
 export const sv: SprechhilfeTexte = {
-  name: 'tapforwords',
+  name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/sv',
   vorschaubild: {
     marke: 'Tap for Words · Samtalsstöd',
@@ -214,17 +214,17 @@ export const sv: SprechhilfeTexte = {
   },
   desktop: {
     titel: 'Samtalsstöd vid afasi',
-    merkmale: 'Gratis · Utan konto',
-    herkunft: 'Ursprungligen initierat av Schlaganfall Navigator',
-    werkzeuge: [
-      { titel: 'Visa och lyssna på meningar', text: 'Klicka på en bild för att se meningen och höra den läsas upp.' },
-      { titel: 'Visa ditt afasikort', text: 'Visa den du pratar med vad som hjälper dig. Gör kortet till ditt eget och spara det som låsskärm om du vill.' },
-    ],
-    qr: 'Öppna på telefonen',
-    qrHinweis: 'Skanna koden med telefonens kamera.',
+    beschreibung: 'Tryck på en bild för att visa eller höra vardagsmeningar upplästa.',
+    merkmale: 'Gratis · Utan reklam · Utan konto',
+    technik: 'Direkt i webbläsaren, utan installation.',
+    ausprobieren: '← Prova direkt: klicka på ”Törst”.',
+    qr: 'Använd på telefonen',
+    qrHinweis: 'Skanna QR-koden eller dela länken.',
+    kopieren: 'Kopiera länk',
+    kopiert: 'Länk kopierad',
   },
   erstinfo: {
-    unterzeile: 'När orden saknas',
+    unterzeile: 'Dina ord. Ett tryck.',
     fuer: 'Ett samtalsstöd för dig som har svårt att prata efter en stroke (afasi).',
     ablauf: 'Tryck, visa, få det uppläst.',
     start: 'Börja',
@@ -233,7 +233,7 @@ export const sv: SprechhilfeTexte = {
     weiter: 'Fortsätt på svenska',
   },
   tafelseite: {
-    title: 'Samtalsstöd vid afasi: gratis bildkarta för telefonen',
+    title: 'Tap for Words | Gratis samtalsstöd vid afasi',
     description: 'Visar meningar som ”Jag har ont” stort på telefonen och läser upp dem. För personer med afasi efter stroke: gratis, utan konto, fungerar utan nät.',
     ueberschrift: 'Vad vill du säga?',
     woSind: 'Var är du?',
@@ -549,7 +549,7 @@ export const sv: SprechhilfeTexte = {
     abschnittName: 'Namn och kontakt',
     belegung: '{n} av {max} valda',
   },
-  appKurzname: 'tapforwords',
+  appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Visa meningar stort och få dem upplästa, för personer med afasi',
   client: {

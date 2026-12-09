@@ -1,5 +1,6 @@
 import { onPage } from './lifecycle';
 import { trackUmami } from '../umami-track';
+import { merkeSprachwahl } from './sprechhilfe-sprache';
 import { erstinfo } from './sprechhilfe-erstinfo';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
@@ -162,6 +163,25 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
 
+  const richteDialogAus = () => {
+    if (!dialog) return;
+    if (window.matchMedia?.(DESKTOP).matches !== true || alsApp()) {
+      dialog.style.top = '';
+      dialog.style.left = '';
+      dialog.style.width = '';
+      dialog.style.height = '';
+      return;
+    }
+    const r = root.getBoundingClientRect();
+    const rand = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
+    dialog.style.top = `${r.top + rand}px`;
+    dialog.style.left = `${r.left + rand}px`;
+    dialog.style.width = `${Math.max(0, r.width - 2 * rand)}px`;
+    dialog.style.height = `${Math.max(0, r.height - 2 * rand)}px`;
+  };
+  window.addEventListener('resize', () => dialog?.open && richteDialogAus(), { signal });
+  window.addEventListener('scroll', () => dialog?.open && richteDialogAus(), { passive: true, signal });
+
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
     ausloeser = von;
@@ -199,6 +219,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     }
     grossText.classList.toggle('sh-gross-lang', satz.length > 70);
     if (!dialog.open) {
+      richteDialogAus();
       dialog.showModal();
       geoeffnet();
     }
@@ -259,8 +280,62 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     },
     { signal },
   );
-  sprachwahl?.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
-    a.addEventListener('click', () => trackUmami('sprechhilfe-sprache', { ziel: a.dataset.shSprache ?? '', seite: seitenName() }), { signal }),
+  const buehne = root.closest<HTMLElement>('.sh-buehne') ?? root;
+  root.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
+    a.addEventListener(
+      'click',
+      () => {
+        const ziel = a.dataset.shSprache ?? '';
+        merkeSprachwahl(ziel);
+        trackUmami('sprechhilfe-sprache', { ziel, seite: seitenName() });
+      },
+      { signal },
+    ),
+  );
+
+  const kopierKnopf = buehne.querySelector<HTMLButtonElement>('[data-sh-kopieren]');
+  const kopierText = kopierKnopf?.querySelector<HTMLElement>('[data-sh-kopieren-text]');
+  const kopierStatus = buehne.querySelector<HTMLElement>('[data-sh-kopieren-status]');
+  let kopierTimer: ReturnType<typeof setTimeout> | undefined;
+  kopierKnopf?.addEventListener(
+    'click',
+    async () => {
+      const ziel = kopierKnopf.dataset.shKopieren;
+      if (!ziel) return;
+      let ok: boolean;
+      try {
+        await navigator.clipboard.writeText(ziel);
+        ok = true;
+      } catch {
+        const feld = document.createElement('textarea');
+        feld.value = ziel;
+        feld.setAttribute('readonly', '');
+        feld.style.position = 'fixed';
+        feld.style.opacity = '0';
+        document.body.appendChild(feld);
+        feld.select();
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        feld.remove();
+      }
+      if (!ok) return;
+      const bestaetigt = kopierKnopf.dataset.shKopiert ?? '';
+      const standard = kopierKnopf.dataset.shKopierenLabel ?? '';
+      kopierKnopf.dataset.kopiert = 'true';
+      if (kopierText) kopierText.textContent = bestaetigt;
+      if (kopierStatus) kopierStatus.textContent = bestaetigt;
+      trackUmami('sprechhilfe-link-kopieren', { sprache: spracheDerSeite, seite: seitenName() });
+      clearTimeout(kopierTimer);
+      kopierTimer = setTimeout(() => {
+        kopierKnopf.dataset.kopiert = 'false';
+        if (kopierText) kopierText.textContent = standard;
+        if (kopierStatus) kopierStatus.textContent = '';
+      }, 3000);
+    },
+    { signal },
   );
 
   // Der Link „Tafel ausdrucken“ in den Einstellungen öffnet die Tafel mit diesem Anker.

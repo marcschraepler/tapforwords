@@ -1,8 +1,8 @@
 /** Eigene Datei, damit Layout und Client-Skripte die Bereiche kennen, ohne die Texte zu laden. */
-export type Sprache = 'de' | 'fr' | 'it' | 'en' | 'sv';
+export type Sprache = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl';
 
-/** Die Bildanleitung gibt es nicht auf Schwedisch. */
-export type BildSprache = Exclude<Sprache, 'sv'>;
+/** Die Bildanleitung gibt es in vier Sprachen. */
+export type BildSprache = Exclude<Sprache, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
 
 export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
   de: '/',
@@ -10,15 +10,29 @@ export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
   it: '/it/',
   en: '/en/',
   sv: '/sv/',
+  es: '/es/',
+  pt: '/pt/',
+  nl: '/nl/',
+  pl: '/pl/',
 };
 
 /** Jede Sprache heißt in der Auswahl so, wie sie sich selbst nennt. */
-export const SPRECHHILFE_NAMEN: Record<Sprache, string> = { de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', sv: 'Svenska' };
+export const SPRECHHILFE_NAMEN: Record<Sprache, string> = {
+  de: 'Deutsch',
+  fr: 'Français',
+  it: 'Italiano',
+  en: 'English',
+  sv: 'Svenska',
+  es: 'Español',
+  pt: 'Português',
+  nl: 'Nederlands',
+  pl: 'Polski',
+};
 
 export const SPRACHEN = Object.keys(SPRECHHILFE_BASEN) as Sprache[];
 
 export const spracheDerSprechhilfe = (pfad: string): Sprache | null =>
-  (['fr', 'it', 'en', 'sv'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'de' : null);
+  (['fr', 'it', 'en', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'de' : null);
 
 /** Bildanleitung (06.12.2026): eigenes Werkzeug mit eigener Adresse, eigenem Manifest und Offline-Cache. */
 export const BILDANLEITUNG_BASEN: Record<BildSprache, string> = {

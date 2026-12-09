@@ -46,13 +46,13 @@ const {
   manifest = '/manifest.webmanifest',
   appTitel = 'tapforwords',
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
-  themaFarbe = '#F3F1EC',
+  themaFarbe = '#F4F5F7',
   sprache = 'de',
 } = Astro.props;
 
 const siteOrigin = siteOriginFrom(Astro.site);
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();
-const defaultOgImage = `${siteOrigin}/og/sprechhilfe-de.png`;
+const defaultOgImage = `${siteOrigin}/og/tapforwords-og.png`;
 const ogImageResolved = ogImage
   ? ogImage.startsWith('http')
     ? ogImage
@@ -62,8 +62,8 @@ const ogImageResolved = ogImage
 const bildText = ogImageAlt ?? 'tapforwords — Sprechhilfe für Menschen mit Aphasie';
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
-const mitNamen = `${title} – tapforwords`;
-const seitentitel = !title.toLowerCase().includes('tapforwords') && mitNamen.length <= 65 ? mitNamen : title;
+const mitNamen = `${title} – Tap for Words`;
+const seitentitel = !title.toLowerCase().includes('tap for words') && mitNamen.length <= 65 ? mitNamen : title;
 const htmlLang = sprache === 'de' ? 'de-DE' : sprache;
 const ogLocale =
   sprache === 'fr' ? 'fr_FR' : sprache === 'it' ? 'it_IT' : sprache === 'en' ? 'en_GB' : sprache === 'sv' ? 'sv_SE' : 'de_DE';
@@ -74,6 +74,8 @@ const ogLocale =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://stats.msvg.eu" />
+    <link rel="dns-prefetch" href="https://stats.msvg.eu" />
     <title>{seitentitel}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonicalURL} />
@@ -117,8 +119,27 @@ const ogLocale =
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
     <slot name="head" />
+    <script
+      defer
+      is:inline
+      src="https://stats.msvg.eu/script.js"
+      data-website-id="7f570603-0aea-41f4-a076-038df0698b0e"
+      data-before-send="tfwBeforeSend"
+    ></script>
+    <script is:inline>
+      window.tfwBeforeSend = function (_type, payload) {
+        if (payload && payload.url) {
+          try {
+            const u = new URL(payload.url, location.origin);
+            u.hash = '';
+            payload.url = u.toString();
+          } catch (_) {}
+        }
+        return payload;
+      };
+    </script>
   </head>
-  <body class="bg-bg-page text-text-primary min-h-screen flex flex-col antialiased selection:bg-brand-yellow selection:text-text-primary overflow-x-clip">
+  <body class="bg-bg-page text-text-primary min-h-screen flex flex-col antialiased selection:bg-[var(--tfw-soft-blue)] selection:text-text-primary overflow-x-clip">
     {vollbild ? (
       <main id="main-content" class="flex-1 flex flex-col">
         <slot />

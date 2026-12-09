@@ -71,11 +71,11 @@ export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob 
     satz = setze(ctx, angaben, skala);
   }
 
-  ctx.fillStyle = '#005BB6';
+  ctx.fillStyle = '#07549A';
   ctx.fillRect(0, 0, B, H);
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(80, OBEN, 1130, satz.hoehe);
-  ctx.fillStyle = '#F59E2A';
+  ctx.fillStyle = '#DCECF8';
   ctx.fillRect(80, OBEN, 1130, 28);
 
   ctx.textBaseline = 'alphabetic';

@@ -8,7 +8,7 @@ const AUSWEIS_KURZ = 'I lose words, not my intelligence.';
 const AUSWEIS_SATZ = `I have aphasia. ${AUSWEIS_KURZ}`;
 
 export const en: SprechhilfeTexte = {
-  name: 'tapforwords',
+  name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/en',
   ueberPfad: '/en/about-the-communication-aid/',
   vorschaubild: {
@@ -216,18 +216,18 @@ export const en: SprechhilfeTexte = {
     druckfuss: 'Show these phrases on a phone and have them read aloud:',
   },
   desktop: {
-    titel: 'Communication aid for aphasia',
-    merkmale: 'Free · No sign-up',
-    herkunft: 'Originally initiated by Schlaganfall Navigator',
-    werkzeuge: [
-      { titel: 'Show and hear phrases', text: 'Click a picture to see the phrase and hear it read aloud.' },
-      { titel: 'Show your aphasia card', text: 'Show the person you’re speaking with what helps you communicate. Personalize your card and save it as your lock screen if you like.' },
-    ],
-    qr: 'Open on your phone',
-    qrHinweis: 'Scan the code with your phone’s camera.',
+    titel: 'Free communication aid for aphasia',
+    beschreibung: 'Tap pictures to show everyday phrases or have them read aloud.',
+    merkmale: 'Free · Ad-free · No sign-up',
+    technik: 'Right in your browser, nothing to install.',
+    ausprobieren: '← Try it out: click “Thirst”.',
+    qr: 'Use on your phone',
+    qrHinweis: 'Scan the QR code or share the link.',
+    kopieren: 'Copy link',
+    kopiert: 'Link copied',
   },
   erstinfo: {
-    unterzeile: 'When words fail',
+    unterzeile: 'Your words. One tap.',
     fuer: 'A communication aid for people who find it hard to speak after a stroke (aphasia).',
     ablauf: 'Tap, show, have it read aloud.',
     start: 'Start',
@@ -236,7 +236,7 @@ export const en: SprechhilfeTexte = {
     weiter: 'Continue in English',
   },
   tafelseite: {
-    title: 'Communication aid for aphasia: free picture board for your phone',
+    title: 'Tap for Words | Free communication aid for aphasia',
     description: 'Shows phrases like “I am in pain” in large text on your phone and says them. For people with aphasia after a stroke: free, no account, works offline.',
     ueberschrift: 'What would you like to say?',
     woSind: 'Where are you?',
@@ -552,7 +552,7 @@ export const en: SprechhilfeTexte = {
     abschnittName: 'Name and contact',
     belegung: '{n} of {max} selected',
   },
-  appKurzname: 'tapforwords',
+  appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Show phrases large and have them spoken, for people with aphasia',
   client: {

@@ -8,7 +8,7 @@ const AUSWEIS_KURZ = 'Mi mancano le parole, non l’intelligenza.';
 const AUSWEIS_SATZ = `Ho un’afasia. ${AUSWEIS_KURZ}`;
 
 export const it: SprechhilfeTexte = {
-  name: 'tapforwords',
+  name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/it',
   vorschaubild: {
     marke: 'Tap for Words · Aiuto alla comunicazione',
@@ -215,18 +215,18 @@ export const it: SprechhilfeTexte = {
     druckfuss: 'Mostrare queste frasi sul telefono e farle leggere:',
   },
   desktop: {
-    titel: 'Aiuto alla comunicazione per l’afasia',
-    merkmale: 'Gratis · Senza registrazione',
-    herkunft: 'Iniziato originariamente da Schlaganfall Navigator',
-    werkzeuge: [
-      { titel: 'Mostrare e ascoltare frasi', text: 'Clicchi su un’immagine per vedere la frase e ascoltarla.' },
-      { titel: 'Mostrare la Sua scheda per l’afasia', text: 'Mostri alla persona con cui parla che cosa La aiuta a comunicare. Personalizzi la scheda e, se vuole, la salvi come schermata di blocco.' },
-    ],
-    qr: 'Apri sul telefono',
-    qrHinweis: 'Inquadri il codice con la fotocamera del telefono.',
+    titel: 'Ausilio gratuito alla comunicazione per persone con afasia',
+    beschreibung: 'Tocchi un’immagine per mostrare o ascoltare frasi utili nella vita quotidiana.',
+    merkmale: 'Gratis · Senza pubblicità · Senza registrazione',
+    technik: 'Direttamente nel browser, senza installazione.',
+    ausprobieren: '← Provi subito: clicchi su «Sete».',
+    qr: 'Usare sul telefono',
+    qrHinweis: 'Inquadri il codice QR o condivida il link.',
+    kopieren: 'Copia link',
+    kopiert: 'Link copiato',
   },
   erstinfo: {
-    unterzeile: 'Quando mancano le parole',
+    unterzeile: 'Parole con un tocco.',
     fuer: 'Un aiuto alla comunicazione per chi fa fatica a parlare dopo un ictus (afasia).',
     ablauf: 'Toccare, mostrare, far leggere ad alta voce.',
     start: 'Iniziare',
@@ -551,7 +551,7 @@ export const it: SprechhilfeTexte = {
     abschnittName: 'Nome e contatto',
     belegung: '{n} di {max} scelte',
   },
-  appKurzname: 'tapforwords',
+  appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Mostrare le frasi in grande e farle pronunciare, per persone con afasia',
   client: {

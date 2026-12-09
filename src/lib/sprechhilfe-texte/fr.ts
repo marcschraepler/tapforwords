@@ -9,7 +9,7 @@ const AUSWEIS_KURZ = 'Il me manque des mots, pas l’intelligence.';
 const AUSWEIS_SATZ = `J’ai une aphasie. ${AUSWEIS_KURZ}`;
 
 export const fr: SprechhilfeTexte = {
-  name: 'tapforwords',
+  name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/fr',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
   ueberPfad: '/fr/a-propos-aide-a-la-communication/',
@@ -242,18 +242,18 @@ export const fr: SprechhilfeTexte = {
     druckfuss: 'Montrer et faire lire ces phrases sur le téléphone :',
   },
   desktop: {
-    titel: 'Aide à la communication pour l’aphasie',
-    merkmale: 'Gratuit · Sans inscription',
-    herkunft: 'Initié à l’origine par Schlaganfall Navigator',
-    werkzeuge: [
-      { titel: 'Afficher et écouter des phrases', text: 'Cliquez sur une image pour afficher la phrase et l’écouter.' },
-      { titel: 'Montrer votre carte aphasie', text: 'Montrez à votre interlocuteur ce qui vous aide à communiquer. Personnalisez votre carte et, si vous le souhaitez, utilisez-la comme fond d’écran verrouillé.' },
-    ],
-    qr: 'Ouvrir sur votre téléphone',
-    qrHinweis: 'Scannez le code avec l’appareil photo de votre téléphone.',
+    titel: 'Aide gratuite à la communication pour les personnes aphasiques',
+    beschreibung: 'Touchez une image pour afficher une phrase ou la faire lire à voix haute au quotidien.',
+    merkmale: 'Gratuit · Sans publicité · Sans inscription',
+    technik: 'Directement dans le navigateur, sans installation.',
+    ausprobieren: '← Essayez : cliquez sur « Soif ».',
+    qr: 'Utiliser sur téléphone',
+    qrHinweis: 'Scannez le code QR ou partagez le lien.',
+    kopieren: 'Copier le lien',
+    kopiert: 'Lien copié',
   },
   erstinfo: {
-    unterzeile: 'Quand les mots manquent',
+    unterzeile: 'Vos mots, d’un geste.',
     fuer: 'Une aide à la communication pour les personnes qui ont du mal à parler après un AVC (aphasie).',
     ablauf: 'Toucher, montrer, faire lire à voix haute.',
     start: 'Commencer',
@@ -578,7 +578,7 @@ export const fr: SprechhilfeTexte = {
     abschnittName: 'Nom et contact',
     belegung: '{n} sur {max} choisies',
   },
-  appKurzname: 'tapforwords',
+  appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/fr/a-propos/',
   manifestBeschreibung: 'Montrer des phrases en grand et les faire lire, en cas d’aphasie',
   client: {

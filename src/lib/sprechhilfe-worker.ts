@@ -19,15 +19,19 @@ const BILDORDNER = '/sprechhilfe-bilder/';
 export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbasis: sprechhilfe(sprache).basis.slice(1, -1) || undefined }, props: { sprache } }));
 
 /** Statusleiste der installierten App in der Farbe der Kopfzeile, damit beide eine Fläche bilden (Marc, 05.12.2026). */
-export const SPRECHHILFE_LEISTE = '#F3F1EC';
+export const SPRECHHILFE_LEISTE = '#F4F5F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v79' },
-  fr: { praefix: 'aide-communication-', version: 'v73' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v67' },
-  en: { praefix: 'communication-aid-', version: 'v66' },
-  sv: { praefix: 'samtalsstod-', version: 'v17' },
+  de: { praefix: 'sprechhilfe-', version: 'v80' },
+  fr: { praefix: 'aide-communication-', version: 'v74' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v68' },
+  en: { praefix: 'communication-aid-', version: 'v67' },
+  sv: { praefix: 'samtalsstod-', version: 'v18' },
+  es: { praefix: 'ayuda-hablar-', version: 'v2' },
+  pt: { praefix: 'ajuda-falar-', version: 'v2' },
+  nl: { praefix: 'praathulp-', version: 'v2' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v2' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {

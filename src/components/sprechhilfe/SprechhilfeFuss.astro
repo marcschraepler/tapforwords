@@ -1,0 +1,90 @@
+---
+/**
+ * Einheitliche, flache Fußzeile der Sprechhilfe-Produktwelt:
+ * Absender („Ein Angebot von Schlaganfall Navigator“, nur Projektname verlinkt),
+ * Abgrenzung sowie Kontakt, Datenschutz und Impressum.
+ */
+import type { Sprache } from '../../lib/sprechhilfe-basen';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
+
+interface Props {
+  sprache: Sprache;
+  /** Auf Anwendungsseiten nur am Desktop anzeigen, damit die mobile App unverändert bleibt. */
+  nurDesktop?: boolean;
+}
+
+const { sprache, nurDesktop = false } = Astro.props;
+const w = weltTexte(sprache);
+const [vorName = '', name = '', nachName = ''] = w.fuss.anbieter.split(/(Schlaganfall Navigator)/);
+---
+
+<footer class:list={['sh-welt-fuss', { 'sh-welt-nur-desktop': nurDesktop }]} data-pagefind-ignore>
+  <div class="sh-welt-fuss-innen">
+    <p class="sh-welt-fuss-links">
+      <span>{vorName}<a href={w.fuss.anbieterPfad} target="_blank" rel="noopener" data-umami-event="sprechhilfe-navigator">{name}</a>{nachName}</span>
+      <span class="sh-welt-fuss-abgrenzung">{w.fuss.abgrenzung}</span>
+    </p>
+    <nav class="sh-welt-fuss-rechts" aria-label={w.fuss.kontakt}>
+      <a href={w.pfade.kontakt}>{w.fuss.kontakt}</a>
+      <a href="https://schlaganfall-navigator.de/datenschutz/" target="_blank" rel="noopener">{w.fuss.datenschutz}</a>
+      <a href="https://schlaganfall-navigator.de/impressum/" target="_blank" rel="noopener">{w.fuss.impressum}</a>
+    </nav>
+  </div>
+</footer>
+
+<style is:global>
+  .sh-welt-fuss {
+    background: var(--color-surface-alt, #f7f6f3);
+    border-top: 1px solid #e2e5ea;
+    color: #46536a;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .sh-welt-fuss-innen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0.875rem 2rem;
+  }
+  .sh-welt-fuss-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+  }
+  .sh-welt-fuss-rechts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .sh-welt-fuss a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #364152;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sh-welt-fuss a:hover { color: var(--color-brand-blue-dark, #004a94); }
+  .sh-welt-fuss a:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    box-shadow: 0 0 0 2px #ffffff;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .sh-welt-fuss-links span {
+    display: inline;
+  }
+
+  @media (max-width: 48rem) {
+    .sh-welt-fuss-innen { padding: 0.75rem 1rem; }
+  }
+  @media print {
+    .sh-welt-fuss { display: none !important; }
+  }
+</style>

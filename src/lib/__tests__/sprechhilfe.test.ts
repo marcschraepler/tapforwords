@@ -496,7 +496,7 @@ describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhil
     expect(uebersicht).toContain(`href="${t.hintergrund.pfad}"`);
     expect(info).toContain(`href="${t.hintergrund.pfad}" target="_blank" rel="noopener" aria-describedby="sh-info-tab"`);
     expect(info).toContain(t.hintergrund.tabHinweis);
-    expect(hintergrund).toContain(`href="${f.basis}" class="bg-brand-amber haupt-knopf"`);
+    expect(hintergrund).toContain(`href="${f.basis}" class="haupt-knopf"`);
     const wege = hintergrund.match(/<div class="uh-wege"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
     expect([...wege.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => [href, text]))
       .toEqual([[f.basis, t.oeffnen], [f.ueberPfad, t.hintergrund.uebersicht]]);
@@ -532,7 +532,7 @@ describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhil
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
       expect(html, pfad).toContain(`<meta name="apple-mobile-web-app-title" content="${f.appKurzname}"`);
-      expect(html, pfad).toContain('<meta name="theme-color" content="#F3F1EC"');
+      expect(html, pfad).toContain('<meta name="theme-color" content="#F4F5F7"');
       // Kein Installationsangebot von Chrome beim ersten Aufruf (Marc, 05.12.2026): Abfangen vor dem ersten Modul.
       const kopf = html.slice(0, html.indexOf('</head>'));
       expect(kopf, pfad).toContain('beforeinstallprompt');
@@ -590,7 +590,7 @@ describe.skipIf(!existsSync(resolve(dist, 'sprechhilfe/index.html')))('Sprechhil
     const f = sprechhilfe(sprache);
     const spalte = seite(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
     for (const text of [f.desktop.titel, f.desktop.merkmale]) expect(spalte).toContain(text);
-    expect(spalte.replace(/<a href="\/\?von=sprechhilfe-desktop"[^>]*>([^<]+)<\/a>/, '$1')).toContain(f.desktop.herkunft);
+    expect(spalte).toContain(f.desktop.beschreibung);
     expect(spalte).toContain(`href="${f.pfade.rueckmeldung}"`);
     expect(spalte).toContain(`href="${f.ueberPfad ?? f.pfade.info}"`);
     for (const s of SPRACHEN.filter((s) => s !== sprache)) expect(spalte).toContain(`data-sh-spalte-sprache="${s}" hidden`);

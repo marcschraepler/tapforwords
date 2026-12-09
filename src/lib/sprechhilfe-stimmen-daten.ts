@@ -12,5 +12,5 @@ export const stimmenDer = (sprache: Sprache) => STIMMEN.stimmen.filter((s) => s.
 /** Als JSON in die Seite eingebettet; `<` maskiert, damit kein Satz das Skript-Element beenden kann. */
 export const audioVerzeichnis = (sprache: Sprache): string => {
   const laden = Object.fromEntries(STIMMEN.ladenAktiv ? stimmenDer(sprache).filter((s) => s.ladbar).map((s) => [s.art, (s.groesseMb ?? 0) + STIMMEN.laufzeitMb]) : []);
-  return JSON.stringify({ sprache, ...AUDIO[sprache], laden }).replace(/</g, '\\u003c');
+  return JSON.stringify({ sprache, ...(AUDIO[sprache] ?? { w: {}, m: {} }), laden }).replace(/</g, '\\u003c');
 };

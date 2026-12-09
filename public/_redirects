@@ -8,3 +8,11 @@
 /it/aiuto-alla-comunicazione/* /it/:splat 301
 /sv/samtalsstod /sv/ 301
 /sv/samtalsstod/* /sv/:splat 301
+/es/ayuda-para-hablar /es/ 301
+/es/ayuda-para-hablar/* /es/:splat 301
+/pt/ajuda-para-falar /pt/ 301
+/pt/ajuda-para-falar/* /pt/:splat 301
+/nl/praathulp /nl/ 301
+/nl/praathulp/* /nl/:splat 301
+/pl/pomoc-w-mowieniu /pl/ 301
+/pl/pomoc-w-mowieniu/* /pl/:splat 301

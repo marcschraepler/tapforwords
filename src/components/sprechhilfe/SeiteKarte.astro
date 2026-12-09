@@ -116,7 +116,7 @@ const person = [
   .sk-titel[hidden], .sk-vorschau[hidden] { display: none; }
   .sk-klappen { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .sk-klappen[aria-expanded='false'] { width: 100%; border: 2px solid var(--sh-linie); text-decoration: none; border-radius: var(--sh-radius-klein); }
-  .sk-vorschau { padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); border-top: 6px solid var(--color-brand-amber); background: var(--sh-flaeche); overflow-wrap: anywhere; border-radius: var(--sh-radius-klein); }
+  .sk-vorschau { padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); border-top: 6px solid var(--tfw-primary); background: var(--sh-flaeche); overflow-wrap: anywhere; border-radius: var(--sh-radius-klein); }
   .sk-vorschau > p { margin: 0; line-height: 1.3; }
   .sk-vorschau > [hidden] { display: none; }
   .sk-vorschau .sk-kopf { font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
@@ -138,5 +138,6 @@ const person = [
   .sk-feld { display: block; margin-top: 0.75rem; font-size: 1.125rem; font-weight: 600; }
   .sk-feld[hidden] { display: none; }
   .sk-feld input { display: block; width: 100%; min-height: 3rem; margin-top: 0.25rem; padding: 0.5rem 0.75rem; border: 2px solid #0f1419; font: inherit; font-weight: 400; border-radius: var(--sh-radius-klein); }
-  .sk-weiter { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--color-brand-amber); color: var(--sh-tinte); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+  .sk-weiter { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--tfw-primary); color: #ffffff; font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+  .sk-weiter:hover { background: var(--tfw-primary-active); }
 </style>

@@ -17,7 +17,7 @@ export interface SituationText {
 }
 
 export const de = {
-  name: 'tapforwords',
+  name: 'Tap for Words',
   kurzadresse: 'tapforwords.app',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
   ueberPfad: '/ueber-die-sprechhilfe/',
@@ -251,18 +251,18 @@ export const de = {
     druckfuss: 'Diese Sätze am Handy zeigen und vorlesen lassen:',
   },
   desktop: {
-    titel: 'Sprechhilfe bei Aphasie',
-    merkmale: 'Kostenlos · Ohne Anmeldung',
-    herkunft: 'Ursprünglich initiiert vom Schlaganfall Navigator',
-    werkzeuge: [
-      { titel: 'Sätze zeigen und vorlesen lassen', text: 'Klicken Sie auf ein Bild. Die Sprechhilfe zeigt den passenden Satz und liest ihn vor.' },
-      { titel: 'Ihre Aphasiekarte zeigen', text: 'Zeigen Sie Ihrem Gegenüber, was Ihnen beim Gespräch hilft. Passen Sie die Karte an und speichern Sie sie bei Bedarf als Sperrbildschirm.' },
-    ],
-    qr: 'Auf dem Handy öffnen',
-    qrHinweis: 'Scannen Sie den Code mit der Kamera Ihres Handys.',
+    titel: 'Kostenlose Sprechhilfe bei Aphasie',
+    beschreibung: 'Mit Bildern und vorgelesenen Sätzen im Alltag verständigen.',
+    merkmale: 'Kostenlos · Werbefrei · Ohne Anmeldung',
+    technik: 'Direkt im Browser, ohne Installation.',
+    ausprobieren: '← Probieren Sie es aus: Klicken Sie auf „Durst“.',
+    qr: 'Auf dem Handy nutzen',
+    qrHinweis: 'QR-Code scannen oder Link weitergeben.',
+    kopieren: 'Link kopieren',
+    kopiert: 'Link kopiert',
   },
   erstinfo: {
-    unterzeile: 'Wenn Worte fehlen',
+    unterzeile: 'Worte per Fingertipp.',
     fuer: 'Eine Sprechhilfe für Menschen, die nach einem Schlaganfall schwer sprechen können (Aphasie).',
     ablauf: 'Antippen, zeigen, vorlesen lassen.',
     start: 'Sprechhilfe starten',
@@ -271,7 +271,7 @@ export const de = {
     weiter: 'Auf Deutsch weiter',
   },
   tafelseite: {
-    title: 'Sprechhilfe bei Aphasie: kostenlose Kommunikationstafel fürs Handy',
+    title: 'Tap for Words | Kostenlose Sprechhilfe bei Aphasie',
     description: 'Die Sprechhilfe zeigt Sätze wie „Ich habe Schmerzen“ groß auf dem Handy und spricht sie vor. Für Menschen mit Aphasie nach dem Schlaganfall: kostenlos, ohne Anmeldung, auch ohne Netz.',
     ueberschrift: 'Was möchten Sie sagen?',
     woSind: 'Wo sind Sie?',
@@ -589,7 +589,7 @@ export const de = {
     abschnittName: 'Name und Kontakt',
     belegung: '{n} von {max} gewählt',
   },
-  appKurzname: 'tapforwords',
+  appKurzname: 'Tap for Words',
   /** Projektseite in der Seitensprache; leer, wo die Startseite genügt. */
   projektPfad: 'https://schlaganfall-navigator.de/',
   manifestBeschreibung: 'Sätze groß zeigen und vorsprechen lassen, bei Aphasie',

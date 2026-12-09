@@ -1,0 +1,99 @@
+---
+/**
+ * Ruhige, redaktionelle Kontakt- und Rückmeldeseite innerhalb der Sprechhilfe-Produktwelt.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SprechhilfeKopf from './SprechhilfeKopf.astro';
+import SprechhilfeFuss from './SprechhilfeFuss.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
+
+interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
+const { sprache, alternates } = Astro.props;
+const f = sprechhilfe(sprache);
+const w = weltTexte(sprache);
+const k = w.kontaktseite;
+---
+
+<BaseLayout
+  vollbild
+  suche="keine"
+  title={k.title}
+  description={k.description}
+  sprache={sprache}
+  hreflangAlternates={alternates}
+  pagefindIgnore={sprache !== 'de'}
+  nurEigeneStatistik
+>
+  <div class="sh-welt-seite" data-sprechhilfe-welt>
+    <SprechhilfeKopf sprache={sprache} bereich="kontakt" />
+    <div class="sh-welt-main">
+      <article class="sh-kontakt">
+        <p class="sh-kontakt-dach">{w.produktName}</p>
+        <h1 class="sh-kontakt-h1">{k.ueberschrift}</h1>
+        <p class="sh-kontakt-lede">{k.einleitung}</p>
+        <p class="sh-kontakt-mail">
+          <a href="mailto:kontakt@schlaganfall-navigator.de">kontakt@schlaganfall-navigator.de</a>
+        </p>
+
+        <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">
+          <h2 id="sh-kontakt-fach">{k.fachTitel}</h2>
+          <p>{k.fachText}</p>
+          <p class="sh-kontakt-formular">
+            {k.formularHinweis} <a href={f.pfade.rueckmeldung}>{k.formularLink}</a>.
+          </p>
+        </section>
+
+        <p class="sh-kontakt-zurueck">
+          <a href={w.pfade.anwendung}>&larr; {k.zurueck}</a>
+        </p>
+      </article>
+    </div>
+    <SprechhilfeFuss sprache={sprache} />
+  </div>
+</BaseLayout>
+
+<style>
+  .sh-welt-seite {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-surface-alt, #f7f6f3);
+    color: #0f1419;
+  }
+  .sh-welt-main {
+    flex: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    box-sizing: border-box;
+  }
+  .sh-kontakt { max-width: 38rem; }
+  .sh-kontakt-dach { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
+  .sh-kontakt-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+  .sh-kontakt-lede { margin: 0 0 1rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
+  .sh-kontakt-mail { margin: 0 0 2.5rem; font-size: 1.25rem; font-weight: 600; }
+  .sh-kontakt-fach h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; }
+  .sh-kontakt-fach p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .sh-kontakt-zurueck { margin: 2rem 0 0; }
+  .sh-kontakt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-brand-blue-dark, #004a94);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sh-kontakt-formular a { display: inline; min-height: 0; }
+  .sh-kontakt a:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    box-shadow: 0 0 0 2px #ffffff;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (max-width: 48rem) {
+    .sh-welt-main { padding: 2rem 1rem 3rem; }
+  }
+</style>

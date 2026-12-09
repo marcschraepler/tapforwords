@@ -16,6 +16,10 @@ import { de, type SituationText, type SprechhilfeTexte } from './sprechhilfe-tex
 import { en } from './sprechhilfe-texte/en';
 import { fr } from './sprechhilfe-texte/fr';
 import { it } from './sprechhilfe-texte/it';
+import { nl } from './sprechhilfe-texte/nl';
+import { pl } from './sprechhilfe-texte/pl';
+import { pt } from './sprechhilfe-texte/pt';
+import { es } from './sprechhilfe-texte/es';
 import { sv } from './sprechhilfe-texte/sv';
 
 export { SPRACHEN, SPRECHHILFE_BASEN, type Sprache, type SprechhilfeTexte };
@@ -137,7 +141,17 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
   };
 }
 
-const FASSUNGEN = { de: baue('de', de), fr: baue('fr', fr), it: baue('it', it), en: baue('en', en), sv: baue('sv', sv) };
+const FASSUNGEN = {
+  de: baue('de', de),
+  fr: baue('fr', fr),
+  it: baue('it', it),
+  en: baue('en', en),
+  sv: baue('sv', sv),
+  es: baue('es', es),
+  pt: baue('pt', pt),
+  nl: baue('nl', nl),
+  pl: baue('pl', pl),
+};
 
 /**
  * Die Karte für das Gegenüber (`karte`) nutzt die gut belegten Griffe der
@@ -190,7 +204,7 @@ export function hreflangPaar(seite: SeitenSchluessel | number) {
 }
 
 /** Nach jedem Lauf von scripts/generate-sprechhilfe-og.mjs hochzählen: Messenger halten Vorschaubilder wochenlang. */
-export const SPRECHHILFE_OG_VERSION = '2026-12-05f';
+export const SPRECHHILFE_OG_VERSION = '2026-12-09a';
 
 /** Vorschaubild beim Teilen: je Ort mit dessen Satz, sonst „Ich habe Durst“. */
 export function vorschaubild(sprache: Sprache, seite: SeitenSchluessel | number) {

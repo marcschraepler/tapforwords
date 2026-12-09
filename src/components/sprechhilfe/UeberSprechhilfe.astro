@@ -1,22 +1,22 @@
 ---
 /**
- * Landingpage der Sprechhilfe (Marc, 07.12.2026): was sie ist, wie sie hilft, wie man sie öffnet. Alles andere
- * steht auf der Hintergrundseite. Sprachen wechselt der Footer.
+ * Redaktionelle Produktseite „Über die Sprechhilfe“ innerhalb der eigenständigen Sprechhilfe-Produktwelt.
+ * Einheitliche Kopf- und Fußzeile, flaches Layout ohne Navigator-Navigation.
  */
-import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { sprechhilfe, vorschaubild } from '../../lib/sprechhilfe';
-import { ueberTexte, type UeberSprache } from '../../lib/sprechhilfe-ueber';
+import SprechhilfeKopf from './SprechhilfeKopf.astro';
+import SprechhilfeFuss from './SprechhilfeFuss.astro';
+import { sprechhilfe, vorschaubild, type Sprache } from '../../lib/sprechhilfe';
+import { ueberWeltTexte } from '../../lib/sprechhilfe-ueber';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { siteOriginFrom } from '../../lib/site';
 
-interface Props { sprache: UeberSprache; alternates: { hreflang: string; href: string }[] }
+interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
 const f = sprechhilfe(sprache);
-const t = ueberTexte(sprache);
+const u = ueberWeltTexte(sprache);
+const w = weltTexte(sprache);
 const fremd = sprache !== 'de';
-const bilder = import.meta.glob<{ default: ImageMetadata }>('../../assets/sprechhilfe/bildschirm-*tafel.png', { eager: true });
-const tafel = bilder[`../../assets/sprechhilfe/bildschirm-${fremd ? `${sprache}-` : ''}tafel.png`].default;
 const og = vorschaubild(sprache, 'tafel');
 const origin = siteOriginFrom(Astro.site);
 const jsonLd = {
@@ -29,85 +29,148 @@ const jsonLd = {
   inLanguage: sprache,
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-  description: t.description,
+  description: u.description,
   publisher: { '@type': 'Organization', name: 'Tap for Words', url: 'https://tapforwords.app/' },
 };
 ---
 
 <BaseLayout
-  title={t.title}
-  description={t.description}
+  vollbild
+  suche="keine"
+  title={u.title}
+  description={u.description}
   ogTitle={f.vorschaubild.ogTitel}
   ogDescription={f.vorschaubild.ogBeschreibung}
   sprache={sprache}
-  variant="content"
   ogImage={og.bild}
   ogImageAlt={og.alt}
   jsonLd={jsonLd}
   hreflangAlternates={alternates}
   pagefindIgnore={fremd}
+  nurEigeneStatistik
 >
-  <article class="us-seite w-full seiten-oben seiten-unten">
-    <div class="us-held">
-      <div class="us-text">
-        <h1 class="us-h1">{t.ueberschrift}</h1>
-        <p class="us-unterzeile">{t.unterzeile}</p>
-        <p class="us-lede">{t.einleitung}</p>
-        {/* Neuer Tab (Marc, 06.12.2026): Die Sprechhilfe ist ein eigenes Werkzeug ohne Website-Kopf; wer von hier kommt, behält die Seite. */}
-        <p class="us-aktion" data-pagefind-ignore>
-          <a href={f.basis} class="bg-brand-amber haupt-knopf" target="_blank" rel="noopener" data-umami-event="sprechhilfe-oeffnen" data-umami-event-quelle="produktseite">{t.oeffnen}<svg class="inline-block w-5 h-5 ml-2 align-[-3px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M224 104a8 8 0 0 1-16 0V59.32l-66.33 66.34a8 8 0 0 1-11.32-11.32L196.68 48H152a8 8 0 0 1 0-16h64a8 8 0 0 1 8 8Zm-40 24a8 8 0 0 0-8 8v72H48V80h72a8 8 0 0 0 0-16H48a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16v-72a8 8 0 0 0-8-8"/></svg><span class="sr-only"> {t.neuerTab}</span></a>
-        </p>
-        <p class="us-vertrauen">{t.vertrauen}</p>
-        <ul class="us-punkte" role="list">
-          {t.moeglichkeiten.map((m) => <li>{m}</li>)}
-        </ul>
-      </div>
-      {/* Das Bild sieht bedienbar aus (Marc, 07.12.2026). Der Link liegt darüber, damit der Alternativtext lesbar bleibt und Tastatur und Screenreader nur den Knopf hören. */}
-      <div class="us-schirm">
-        <Image src={tafel} alt={t.bildAlt} widths={[360, 520, 780]} sizes="(min-width: 48rem) 16rem, 14rem" class="us-bild" loading="eager" />
-        <a href={f.basis} class="us-schirm-link" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-pagefind-ignore data-umami-event="sprechhilfe-oeffnen" data-umami-event-quelle="produktseite-bild"></a>
-      </div>
-    </div>
+  <div class="sh-welt-seite" data-sprechhilfe-welt>
+    <SprechhilfeKopf sprache={sprache} bereich="ueber" />
+    <div class="sh-welt-main">
+      <article class="us-welt">
+        <header class="us-welt-kopf">
+          <h1 class="us-welt-h1">{u.ueberschrift}</h1>
+          <p class="us-welt-lede">{u.einleitung}</p>
+        </header>
 
-    <section class="us-abschnitt">
-      <p>{t.abgrenzung}</p>
-      <p><a href={t.hintergrund.pfad}>{t.hintergrundLink}</a></p>
-    </section>
-  </article>
+        <div class="us-welt-raster">
+          <section class="us-welt-funktionen" aria-labelledby="us-funktionen">
+            <h2 id="us-funktionen">{u.funktionenTitel}</h2>
+            <dl class="us-welt-liste">
+              {u.funktionen.map((item) => (
+                <div class="us-welt-zeile">
+                  <dt>{item.titel}</dt>
+                  <dd>{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="us-welt-zurueck">
+              <a href={w.pfade.anwendung}>{u.zurAnwendung} &rarr;</a>
+            </p>
+          </section>
+
+          <div class="us-welt-details">
+            <section aria-labelledby="us-zugang">
+              <h2 id="us-zugang">{u.zugangTitel}</h2>
+              <p>{u.zugangText}</p>
+              <p>{u.stimmeHinweis}</p>
+            </section>
+
+            <section aria-labelledby="us-zweck">
+              <h2 id="us-zweck">{u.zweckTitel}</h2>
+              <p>{u.zweckText}</p>
+            </section>
+
+            <section aria-labelledby="us-entstehung">
+              <h2 id="us-entstehung">{u.entstehungTitel}</h2>
+              <p>{u.entstehungText}</p>
+              <p class="us-welt-forschung">
+                <a href={w.pfade.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined}>{u.forschungLink}</a>
+              </p>
+            </section>
+          </div>
+        </div>
+      </article>
+    </div>
+    <SprechhilfeFuss sprache={sprache} />
+  </div>
 </BaseLayout>
 
 <style>
-  .us-seite { color: var(--color-text-primary, #0f1419); }
-  .us-seite a { color: var(--color-brand-blue-dark); text-decoration: underline; text-underline-offset: 3px; }
-  .us-seite .haupt-knopf { color: #0f1419; text-decoration: none; }
+  .sh-welt-seite {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-surface-alt, #f7f6f3);
+    color: #0f1419;
+  }
+  .sh-welt-main {
+    flex: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    box-sizing: border-box;
+  }
+  .us-welt-kopf { max-width: 44rem; margin-bottom: 2.75rem; }
+  .us-welt-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+  .us-welt-lede { margin: 0; font-size: 1.25rem; line-height: 1.5; color: #364152; }
 
-  .us-held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .us-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-  .us-h1 { margin: 0; font-size: 2.25rem; font-weight: 700; line-height: 1.2; }
-  .us-unterzeile { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 600; line-height: 1.4; }
-  .us-lede { margin: 1rem 0 0; font-size: 1.1875rem; line-height: 1.55; }
-  .us-aktion { margin: 1.5rem 0 0; }
-  .us-aktion .haupt-knopf { width: 100%; justify-content: center; }
-  .us-vertrauen { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .us-punkte { margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.55; }
-  .us-punkte li { position: relative; padding-left: 1.75rem; }
-  .us-punkte li + li { margin-top: 0.5rem; }
-  .us-punkte li::before { content: '✓' / ''; position: absolute; left: 0; font-weight: 700; color: var(--color-brand-blue); }
-  .us-schirm { position: relative; justify-self: start; }
-  .us-schirm-link { position: absolute; inset: 0; }
-  .us-bild { display: block; width: 14rem; height: auto; border: 2px solid var(--color-border-strong); }
-
-  /* Am Handy steht der Knopf gleich nach der Einführung, am Computer nach den drei Möglichkeiten. */
-  @media (min-width: 48rem) {
-    .us-held { grid-template-columns: minmax(0, 38rem) 16rem; justify-content: space-between; gap: 3rem; align-items: start; }
-    .us-punkte { order: 1; }
-    .us-aktion { order: 2; }
-    .us-vertrauen { order: 3; }
-    .us-bild { width: 16rem; }
+  .us-welt-raster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  @media (min-width: 54rem) {
+    .us-welt-raster {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 4.5rem;
+      align-items: start;
+    }
   }
 
-  /* NHS Section break: dünne graue Linie, kein Farbbalken. */
-  .us-abschnitt { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--color-border); }
-  .us-abschnitt p { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.55; }
-  .us-abschnitt a { display: inline-flex; align-items: center; min-height: 44px; }
+  .us-welt h2 { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .us-welt-liste { margin: 0; border-top: 1px solid #d9dfe6; }
+  .us-welt-zeile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #d9dfe6;
+  }
+  @media (min-width: 36rem) {
+    .us-welt-zeile { grid-template-columns: 11rem minmax(0, 1fr); }
+  }
+  .us-welt-zeile dt { font-weight: 600; font-size: 1rem; color: #0f1419; }
+  .us-welt-zeile dd { margin: 0; font-size: 1rem; line-height: 1.55; color: #364152; }
+
+  .us-welt-zurueck { margin: 1.5rem 0 0; }
+  .us-welt-details section + section { margin-top: 2rem; }
+  .us-welt-details p { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.6; color: #364152; }
+  .us-welt-details p:last-child { margin-bottom: 0; }
+  .us-welt-forschung { margin-top: 0.5rem; }
+
+  .us-welt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-brand-blue-dark, #004a94);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .us-welt a:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    box-shadow: 0 0 0 2px #ffffff;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @media (max-width: 48rem) {
+    .sh-welt-main { padding: 2rem 1rem 3rem; }
+  }
 </style>

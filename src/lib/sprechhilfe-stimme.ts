@@ -27,7 +27,17 @@ export interface StimmeInfo {
 
 const sprache = (lang: string) => lang.toLowerCase().replace('_', '-');
 
-const VORRANG: Record<Sprache, readonly string[]> = { de: ['de-de'], fr: ['fr-ch', 'fr-fr'], it: ['it-ch', 'it-it'], en: ['en-gb', 'en-ie', 'en-au', 'en-us'], sv: ['sv-se', 'sv-fi'] };
+const VORRANG: Record<Sprache, readonly string[]> = {
+  de: ['de-de'],
+  fr: ['fr-ch', 'fr-fr'],
+  it: ['it-ch', 'it-it'],
+  en: ['en-gb', 'en-ie', 'en-au', 'en-us'],
+  sv: ['sv-se', 'sv-fi'],
+  es: ['es-es', 'es-mx', 'es-419', 'es-us', 'es-ar'],
+  pt: ['pt-br', 'pt-pt'],
+  nl: ['nl-nl', 'nl-be'],
+  pl: ['pl-pl'],
+};
 
 /** Apples Klang- und Scherzstimmen (Eloquence, Effekte): verständlich sprechen die übrigen. */
 const KUNSTSTIMME = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
