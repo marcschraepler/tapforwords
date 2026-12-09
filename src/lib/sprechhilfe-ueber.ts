@@ -111,7 +111,7 @@ const de: UeberTexte = {
   abgrenzung: 'Eine Alltagshilfe zur Verständigung. Kein Therapieangebot.',
   hintergrundLink: 'Wissenschaftliche Grundlagen und Erprobung',
   hintergrund: {
-    pfad: '/sprechhilfe-hintergrund/',
+    pfad: '/hintergrund/',
     title: 'Tap for Words: Forschung, Grundlagen und Datenschutz',
     description: 'Wissenschaftliche Grundlagen, Grenzen, Erprobung in Gruppen, Datenspeicherung und Quellen von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Forschung und Erprobung',
@@ -221,7 +221,7 @@ const fr: UeberTexte = {
   abgrenzung: 'Une aide à la communication au quotidien. Pas un outil de thérapie.',
   hintergrundLink: 'Bases scientifiques et expérimentation',
   hintergrund: {
-    pfad: '/fr/aide-a-la-communication-contexte/',
+    pfad: '/fr/contexte/',
     title: 'Tap for Words : bases scientifiques, évaluation et données',
     description: 'Bases scientifiques, limites, expérimentation en groupe, données locales et sources de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'Recherche et évaluation',
@@ -331,7 +331,7 @@ const en: UeberTexte = {
   abgrenzung: 'An everyday communication aid. Not a therapy tool.',
   hintergrundLink: 'Scientific background and testing',
   hintergrund: {
-    pfad: '/en/communication-aid-background/',
+    pfad: '/en/background/',
     title: 'Tap for Words: research, evaluation and privacy',
     description: 'Scientific background, limits, group testing guide, local storage and sources for Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'Research & evaluation',

@@ -13,36 +13,36 @@ export function seoDescription(text: string, maxLen = 155): string {
 }
 
 export const SPRECHHILFE_UEBER_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/ueber-die-sprechhilfe/' },
-  { hreflang: 'fr', href: 'https://tapforwords.app/fr/a-propos-aide-a-la-communication/' },
-  { hreflang: 'it', href: 'https://tapforwords.app/it/informazioni-aiuto-alla-comunicazione/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/about-the-communication-aid/' },
-  { hreflang: 'sv', href: 'https://tapforwords.app/sv/om-samtalsstod/' },
-  { hreflang: 'es', href: 'https://tapforwords.app/es/sobre-ayuda-para-hablar/' },
-  { hreflang: 'pt', href: 'https://tapforwords.app/pt/sobre-ajuda-para-falar/' },
-  { hreflang: 'nl', href: 'https://tapforwords.app/nl/over-praathulp/' },
-  { hreflang: 'pl', href: 'https://tapforwords.app/pl/o-pomocy-w-mowieniu/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/ueber-die-sprechhilfe/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/ueber/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/a-propos/' },
+  { hreflang: 'it', href: 'https://tapforwords.app/it/informazioni/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/en/about/' },
+  { hreflang: 'sv', href: 'https://tapforwords.app/sv/om/' },
+  { hreflang: 'es', href: 'https://tapforwords.app/es/acerca-de/' },
+  { hreflang: 'pt', href: 'https://tapforwords.app/pt/sobre/' },
+  { hreflang: 'nl', href: 'https://tapforwords.app/nl/over/' },
+  { hreflang: 'pl', href: 'https://tapforwords.app/pl/o-aplikacji/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/ueber/' },
 ];
 
 export const SPRECHHILFE_KONTAKT_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/sprechhilfe-kontakt/' },
-  { hreflang: 'fr', href: 'https://tapforwords.app/fr/aide-a-la-communication-contact/' },
-  { hreflang: 'it', href: 'https://tapforwords.app/it/contatto-aiuto-alla-comunicazione/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/communication-aid-contact/' },
-  { hreflang: 'sv', href: 'https://tapforwords.app/sv/kontakt-samtalsstod/' },
-  { hreflang: 'es', href: 'https://tapforwords.app/es/contacto-ayuda-para-hablar/' },
-  { hreflang: 'pt', href: 'https://tapforwords.app/pt/contato-ajuda-para-falar/' },
-  { hreflang: 'nl', href: 'https://tapforwords.app/nl/contact-praathulp/' },
-  { hreflang: 'pl', href: 'https://tapforwords.app/pl/kontakt-pomoc-w-mowieniu/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/sprechhilfe-kontakt/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/kontakt/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/contact/' },
+  { hreflang: 'it', href: 'https://tapforwords.app/it/contatto/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/en/contact/' },
+  { hreflang: 'sv', href: 'https://tapforwords.app/sv/kontakt/' },
+  { hreflang: 'es', href: 'https://tapforwords.app/es/contacto/' },
+  { hreflang: 'pt', href: 'https://tapforwords.app/pt/contato/' },
+  { hreflang: 'nl', href: 'https://tapforwords.app/nl/contact/' },
+  { hreflang: 'pl', href: 'https://tapforwords.app/pl/kontakt/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/kontakt/' },
 ];
 
 export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/sprechhilfe-hintergrund/' },
-  { hreflang: 'fr', href: 'https://tapforwords.app/fr/aide-a-la-communication-contexte/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/communication-aid-background/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/sprechhilfe-hintergrund/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/hintergrund/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/contexte/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/en/background/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/hintergrund/' },
 ];
 
 export const IMPRESSUM_HREFLANG = [

@@ -10,7 +10,7 @@ const AUSWEIS_SATZ = `I have aphasia. ${AUSWEIS_KURZ}`;
 export const en: SprechhilfeTexte = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/en',
-  ueberPfad: '/en/about-the-communication-aid/',
+  ueberPfad: '/en/about/',
   vorschaubild: {
     marke: 'Tap for Words · Communication aid',
     titel: 'Help with speaking',
