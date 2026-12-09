@@ -18,9 +18,9 @@ export interface SituationText {
 
 export const de = {
   name: 'Tap for Words',
-  kurzadresse: 'tapforwords.app',
+  kurzadresse: 'tapforwords.app/de',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
-  ueberPfad: '/ueber/',
+  ueberPfad: '/de/about/',
   /** Vorschaubild beim Teilen (scripts/generate-sprechhilfe-og.mjs). */
   vorschaubild: {
     marke: 'Tap for Words · Sprechhilfe bei Aphasie',

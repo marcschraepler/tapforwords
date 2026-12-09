@@ -42,7 +42,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   try {
     daten = await context.request.formData();
   } catch {
-    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Ungültige Anfrage.' }] }, 400);
+    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Invalid request.' }] }, 400);
   }
 
   // Honeypot: Bots still bestätigen, ohne eine E-Mail zu senden.
@@ -63,7 +63,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const token = context.env.CLOUDFLARE_EMAIL_TOKEN;
   if (!accountId || !token) {
     console.error('CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_EMAIL_TOKEN missing.');
-    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'E-Mail-Versand ist derzeit nicht konfiguriert.' }] }, 500);
+    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 
   const betreff = ANLIEGEN[anlass].betreff(werte);
@@ -86,11 +86,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     });
     if (!res.ok) {
       console.error('Email Sending API error:', res.status, await res.text());
-      return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Nachricht konnte nicht gesendet werden.' }] }, 502);
+      return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 502);
     }
   } catch (err) {
     console.error('Email Sending request failed:', err);
-    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Nachricht konnte nicht gesendet werden.' }] }, 502);
+    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 502);
   }
 
   return json({ ok: true, danke: dankeText(anlass, werte.email ?? '') });

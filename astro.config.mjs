@@ -15,7 +15,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.endsWith('/impressum/') && !page.endsWith('/en/legal-notice/'),
+      filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/'),
     }),
     icon({ include: ICON_INCLUDE }),
   ],

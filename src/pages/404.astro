@@ -9,19 +9,19 @@ import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhil
   vollbild
   noindex
   suche="keine"
-  title="Seite nicht gefunden (404)"
-  description="Die aufgerufene Seite wurde nicht gefunden."
-  sprache="de"
+  title="Page not found (404)"
+  description="The requested page could not be found."
+  sprache="en"
   nurEigeneStatistik
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <SprechhilfeKopf sprache="de" bereich="anwendung" />
+    <SprechhilfeKopf sprache="en" bereich="anwendung" />
     <div class="sh-welt-main">
       <article class="sh-404">
         <p class="sh-404-code">404</p>
-        <h1>Seite nicht gefunden / Page not found</h1>
+        <h1>Page not found</h1>
         <p>
-          Diese Adresse gibt es leider nicht oder sie wurde verschoben. Wählen Sie Ihre Sprache, um zur Sprechhilfe zurückzukehren:
+          This address does not exist or has been moved. Choose your language to return to Tap for Words:
         </p>
         <ul class="sh-404-sprachen" role="list">
           {SPRACHEN.map((s) => (
@@ -32,7 +32,7 @@ import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhil
         </ul>
       </article>
     </div>
-    <SprechhilfeFuss sprache="de" />
+    <SprechhilfeFuss sprache="en" />
   </div>
 </BaseLayout>
 

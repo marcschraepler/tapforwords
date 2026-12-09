@@ -90,7 +90,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   jsonLd={jsonLd}
 >
   {/* Vor jedem Modul: sonst zeigt Chrome beim ersten Aufruf seine eigene Installationsleiste. */}
-  <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'de' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
+  <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
     /* Vor dem ersten Paint, sonst springt die Seite von Kacheln zur Liste; pageshow, weil „Zurück“ die Seite im alten Stand holt. */
     (function () {
@@ -118,7 +118,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         const code = String(liste[i] || '').trim().toLowerCase().split(/[-_]/)[0];
         if (Object.prototype.hasOwnProperty.call(autoBasen, code)) { ziel = code; break; }
       }
-      if (ziel !== 'de' && autoBasen[ziel]) {
+      if (ziel !== 'en' && autoBasen[ziel]) {
         location.replace(autoBasen[ziel] + location.search + location.hash);
       }
     })();

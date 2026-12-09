@@ -18,7 +18,7 @@ import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
  * löschen und zurücknehmen, Speicherfehler, Import-Meldung, Teilen mit Auswahl.
  * Das Markup stammt aus dem Build, damit die echten Seiten geprüft werden.
  */
-const seite = resolve(process.cwd(), 'dist/index.html');
+const seite = resolve(process.cwd(), 'dist/de/index.html');
 
 describe('Sprechhilfe: Hooks von Skript und Seite', () => {
   it('findet jeden data-sh-Haken der Skripte in Seiten oder Rahmen', () => {
@@ -261,8 +261,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/abc/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
-  const abcSeite = resolve(process.cwd(), 'dist/abc/index.html');
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
+  const abcSeite = resolve(process.cwd(), 'dist/de/write/index.html');
   let root: HTMLElement;
   let abbruch: AbortController;
   let gezeigte: string[] = [];
@@ -353,7 +353,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/abc/index.html')))('Spr
 
 const frSeite = (name: string) => resolve(process.cwd(), `dist/fr/${name ? `${name}/` : ''}index.html`);
 
-describe.skipIf(!existsSync(frSeite('ecrire')))('Sprechhilfe französisch: Bedienung im DOM', () => {
+describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedienung im DOM', () => {
   let abbruch: AbortController;
   const lade = (name: string) => {
     const dok = new DOMParser().parseFromString(readFileSync(frSeite(name), 'utf8'), 'text/html');
@@ -372,7 +372,7 @@ describe.skipIf(!existsSync(frSeite('ecrire')))('Sprechhilfe französisch: Bedie
   });
 
   it('schreibt Akzentbuchstaben von der ABC-Tafel', () => {
-    const root = lade('ecrire');
+    const root = lade('write');
     schreibseite(root, abbruch.signal, () => {});
     root.querySelector<HTMLElement>('[data-sh-modus="abc"]')!.click();
     root.querySelector<HTMLElement>('[data-sh-taste="é"]')!.click();

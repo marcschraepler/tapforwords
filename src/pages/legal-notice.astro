@@ -1,7 +1,7 @@
 ---
-import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
-import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
-import { IMPRESSUM_HREFLANG } from '../../lib/seo';
+import RechtlichesRahmen from '../components/sprechhilfe/RechtlichesRahmen.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../lib/rechtliches';
+import { IMPRESSUM_HREFLANG } from '../lib/seo';
 ---
 
 <RechtlichesRahmen
@@ -15,7 +15,7 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   noindex
 >
   <p>
-    <em>This English translation is provided for convenience. The <a href="/impressum/" hreflang="de">German version</a> is legally binding.</em>
+    <em>This English translation is provided for convenience. The <a href="/de/legal-notice/" hreflang="de">German version</a> is legally binding.</em>
   </p>
 
   <section aria-labelledby="imp-en-provider">
@@ -34,7 +34,7 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
       Email: <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
     </p>
     <p>
-      Alternatively, you can use the <a href="/en/help/feedback/">feedback form inside the app</a> or the <a href="/en/contact/">contact page</a>.
+      Alternatively, you can use the <a href="/help/feedback/">feedback form inside the app</a> or the <a href="/contact/">contact page</a>.
     </p>
   </section>
 

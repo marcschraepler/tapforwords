@@ -18,8 +18,8 @@ export const RECHTLICHES_LAND = {
 } as const;
 
 export const RECHTLICHES_PFADE = {
-  de: { impressum: '/impressum/', datenschutz: '/datenschutz/' },
-  en: { impressum: '/en/legal-notice/', datenschutz: '/en/privacy/' },
+  de: { impressum: '/de/legal-notice/', datenschutz: '/de/privacy/' },
+  en: { impressum: '/legal-notice/', datenschutz: '/privacy/' },
 } as const;
 
 export const IMPRESSUM_SPRACHPFADE = {

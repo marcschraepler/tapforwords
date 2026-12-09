@@ -33,7 +33,7 @@ describe('Sprechhilfe: Audio der festen Sätze', () => {
       const bekannt = new Set(festeTexte(sprache));
       const wurzel = join('dist', sprechhilfe(sprache).basis);
       const seiten = readdirSync(wurzel, { recursive: true, encoding: 'utf8' }).filter(
-        (p) => p.endsWith('index.html') && (sprache !== 'de' || !/^(?:fr|it|en|sv|es|pt|nl|pl)\//.test(p)),
+        (p) => p.endsWith('index.html') && (sprache !== 'en' || !/^(?:de|fr|it|sv|es|pt|nl|pl)\//.test(p)),
       );
       for (const seite of seiten)
         for (const treffer of readFileSync(join(wurzel, seite), 'utf8').matchAll(/ data-satz="([^"]+)"/g))

@@ -54,9 +54,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Sprache wählen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.de,
-      ueber: '/ueber/',
-      forschung: '/hintergrund/',
-      kontakt: '/kontakt/',
+      ueber: '/de/about/',
+      forschung: '/de/background/',
+      kontakt: '/de/contact/',
     },
     forschungFremdsprache: false,
     fuss: {
@@ -98,9 +98,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Choose language',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.en,
-      ueber: '/en/about/',
-      forschung: '/en/background/',
-      kontakt: '/en/contact/',
+      ueber: '/about/',
+      forschung: '/background/',
+      kontakt: '/contact/',
     },
     forschungFremdsprache: false,
     fuss: {
@@ -142,8 +142,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Choisir la langue',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.fr,
-      ueber: '/fr/a-propos/',
-      forschung: '/fr/contexte/',
+      ueber: '/fr/about/',
+      forschung: '/fr/background/',
       kontakt: '/fr/contact/',
     },
     forschungFremdsprache: false,
@@ -186,9 +186,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Scegli la lingua',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.it,
-      ueber: '/it/informazioni/',
-      forschung: '/en/background/',
-      kontakt: '/it/contatto/',
+      ueber: '/it/about/',
+      forschung: '/background/',
+      kontakt: '/it/contact/',
     },
     forschungFremdsprache: true,
     fuss: {
@@ -230,9 +230,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Välj språk',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.sv,
-      ueber: '/sv/om/',
-      forschung: '/en/background/',
-      kontakt: '/sv/kontakt/',
+      ueber: '/sv/about/',
+      forschung: '/background/',
+      kontakt: '/sv/contact/',
     },
     forschungFremdsprache: true,
     fuss: {
@@ -274,9 +274,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Elegir idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.es,
-      ueber: '/es/acerca-de/',
-      forschung: '/en/background/',
-      kontakt: '/es/contacto/',
+      ueber: '/es/about/',
+      forschung: '/background/',
+      kontakt: '/es/contact/',
     },
     forschungFremdsprache: true,
     fuss: {
@@ -318,9 +318,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Escolher idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pt,
-      ueber: '/pt/sobre/',
-      forschung: '/en/background/',
-      kontakt: '/pt/contato/',
+      ueber: '/pt/about/',
+      forschung: '/background/',
+      kontakt: '/pt/contact/',
     },
     forschungFremdsprache: true,
     fuss: {
@@ -362,8 +362,8 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Taal kiezen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.nl,
-      ueber: '/nl/over/',
-      forschung: '/en/background/',
+      ueber: '/nl/about/',
+      forschung: '/background/',
       kontakt: '/nl/contact/',
     },
     forschungFremdsprache: true,
@@ -406,9 +406,9 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     spracheLabel: 'Wybierz język',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pl,
-      ueber: '/pl/o-aplikacji/',
-      forschung: '/en/background/',
-      kontakt: '/pl/kontakt/',
+      ueber: '/pl/about/',
+      forschung: '/background/',
+      kontakt: '/pl/contact/',
     },
     forschungFremdsprache: true,
     fuss: {

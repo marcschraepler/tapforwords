@@ -1,7 +1,7 @@
 ---
-import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
-import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
-import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
+import RechtlichesRahmen from '../components/sprechhilfe/RechtlichesRahmen.astro';
+import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../lib/rechtliches';
+import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
 ---
 
 <RechtlichesRahmen
@@ -14,7 +14,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
   alternates={DATENSCHUTZ_HREFLANG}
 >
   <p>
-    <em>This English translation is provided for convenience. The <a href="/datenschutz/" hreflang="de">German version</a> is legally binding.</em>
+    <em>This English translation is provided for convenience. The <a href="/de/privacy/" hreflang="de">German version</a> is legally binding.</em>
   </p>
 
   <section aria-labelledby="ds-en-summary">
@@ -78,7 +78,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
   <section aria-labelledby="ds-en-contact">
     <h2 id="ds-en-contact">5. Contact and feedback form</h2>
     <p>
-      When you contact us via the <a href="/en/help/feedback/">feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions.
+      When you contact us via the <a href="/help/feedback/">feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions.
     </p>
     <p>
       The legal basis is Art. 6(1)(b) GDPR or Art. 6(1)(f) GDPR. Your data is deleted once your inquiry has been resolved and no statutory retention periods apply.

@@ -13,46 +13,46 @@ export function seoDescription(text: string, maxLen = 155): string {
 }
 
 export const SPRECHHILFE_UEBER_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/ueber/' },
-  { hreflang: 'fr', href: 'https://tapforwords.app/fr/a-propos/' },
-  { hreflang: 'it', href: 'https://tapforwords.app/it/informazioni/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/about/' },
-  { hreflang: 'sv', href: 'https://tapforwords.app/sv/om/' },
-  { hreflang: 'es', href: 'https://tapforwords.app/es/acerca-de/' },
-  { hreflang: 'pt', href: 'https://tapforwords.app/pt/sobre/' },
-  { hreflang: 'nl', href: 'https://tapforwords.app/nl/over/' },
-  { hreflang: 'pl', href: 'https://tapforwords.app/pl/o-aplikacji/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/ueber/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/about/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/de/about/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/about/' },
+  { hreflang: 'it', href: 'https://tapforwords.app/it/about/' },
+  { hreflang: 'sv', href: 'https://tapforwords.app/sv/about/' },
+  { hreflang: 'es', href: 'https://tapforwords.app/es/about/' },
+  { hreflang: 'pt', href: 'https://tapforwords.app/pt/about/' },
+  { hreflang: 'nl', href: 'https://tapforwords.app/nl/about/' },
+  { hreflang: 'pl', href: 'https://tapforwords.app/pl/about/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/about/' },
 ];
 
 export const SPRECHHILFE_KONTAKT_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/kontakt/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/contact/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/de/contact/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/contact/' },
-  { hreflang: 'it', href: 'https://tapforwords.app/it/contatto/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/contact/' },
-  { hreflang: 'sv', href: 'https://tapforwords.app/sv/kontakt/' },
-  { hreflang: 'es', href: 'https://tapforwords.app/es/contacto/' },
-  { hreflang: 'pt', href: 'https://tapforwords.app/pt/contato/' },
+  { hreflang: 'it', href: 'https://tapforwords.app/it/contact/' },
+  { hreflang: 'sv', href: 'https://tapforwords.app/sv/contact/' },
+  { hreflang: 'es', href: 'https://tapforwords.app/es/contact/' },
+  { hreflang: 'pt', href: 'https://tapforwords.app/pt/contact/' },
   { hreflang: 'nl', href: 'https://tapforwords.app/nl/contact/' },
-  { hreflang: 'pl', href: 'https://tapforwords.app/pl/kontakt/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/kontakt/' },
+  { hreflang: 'pl', href: 'https://tapforwords.app/pl/contact/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/contact/' },
 ];
 
 export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/hintergrund/' },
-  { hreflang: 'fr', href: 'https://tapforwords.app/fr/contexte/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/background/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/hintergrund/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/background/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/de/background/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/background/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/background/' },
 ];
 
 export const IMPRESSUM_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/impressum/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/legal-notice/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/impressum/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/legal-notice/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/de/legal-notice/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/legal-notice/' },
 ];
 
 export const DATENSCHUTZ_HREFLANG = [
-  { hreflang: 'de', href: 'https://tapforwords.app/datenschutz/' },
-  { hreflang: 'en', href: 'https://tapforwords.app/en/privacy/' },
-  { hreflang: 'x-default', href: 'https://tapforwords.app/datenschutz/' },
+  { hreflang: 'en', href: 'https://tapforwords.app/privacy/' },
+  { hreflang: 'de', href: 'https://tapforwords.app/de/privacy/' },
+  { hreflang: 'x-default', href: 'https://tapforwords.app/privacy/' },
 ];

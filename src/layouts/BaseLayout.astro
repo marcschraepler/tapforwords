@@ -31,7 +31,7 @@ interface Props {
 
 const {
   title,
-  description = 'tapforwords — Sprechhilfe für Menschen mit Aphasie. Tippen zeigt einen Satz groß und spricht ihn vor.',
+  description = 'Tap for Words — free communication aid for aphasia. Tap a picture or phrase to show it large and have it read aloud.',
   canonical,
   ogType = 'website',
   ogTitle,
@@ -47,7 +47,7 @@ const {
   appTitel = 'tapforwords',
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
   themaFarbe = '#F4F5F7',
-  sprache = 'de',
+  sprache = 'en',
 } = Astro.props;
 
 const siteOrigin = siteOriginFrom(Astro.site);
@@ -59,7 +59,7 @@ const ogImageResolved = ogImage
     : new URL(ogImage.replace(/^\//, ''), `${siteOrigin}/`).href
   : defaultOgImage;
 
-const bildText = ogImageAlt ?? 'tapforwords — Sprechhilfe für Menschen mit Aphasie';
+const bildText = ogImageAlt ?? 'Tap for Words — free communication aid for aphasia';
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
 const mitNamen = `${title} – Tap for Words`;

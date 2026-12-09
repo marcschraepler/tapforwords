@@ -56,8 +56,8 @@ describe('Sprechhilfe: Inhalte', () => {
     for (const s of SITUATIONEN.filter((o) => ['arzt', 'amt', 'einkauf', 'unterwegs'].includes(o.art))) expect(s.saetze[0].text, s.slug).toMatch(/^Ich habe eine Aphasie\./);
   });
 
-  it('hält die alten Adressen der Situationsseiten', () => {
-    expect(SITUATIONEN.map((s) => s.slug)).toEqual(expect.arrayContaining(['arzt', 'amt', 'apotheke']));
+  it('hält die einheitlichen englischen Adressen der Situationsseiten', () => {
+    expect(SITUATIONEN.map((s) => s.slug)).toEqual(expect.arrayContaining(['doctor', 'office', 'pharmacy']));
   });
 
   it('schreibt jeden Satz als ganzen Satz, ohne Gedankenstrich und Schrägstrich-Form', () => {
@@ -515,11 +515,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });
 
-  it('leitet die früheren /sprechhilfe/-Adressen per 301 weiter', () => {
+  it('leitet die früheren /sprechhilfe/- und /en/-Adressen per 301 weiter', () => {
     const regeln = readFileSync(resolve(dist, '_redirects'), 'utf8');
-    expect(regeln).toContain('/sprechhilfe/* /:splat 301');
+    expect(regeln).toContain('/en/* /:splat 301');
+    expect(regeln).toContain('/sprechhilfe/* /de/:splat 301');
     expect(regeln).toContain('/fr/aide-a-la-communication/* /fr/:splat 301');
-    expect(regeln).toContain('/en/communication-aid/* /en/:splat 301');
   });
 
   it.each(SPRACHEN)('zeigt die Reiter, aber keine Kopfzeile des Navigators (%s)', (sprache) => {
@@ -588,7 +588,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       )
       .join('');
     const hinaus = [...inhalt.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !SPRACHEN.some((s) => [sprechhilfe(s).pfade.hilfe, sprechhilfe(s).pfade.hilfeInfo, sprechhilfe(s).pfade.info].includes(z)));
-    expect(hinaus).toEqual(['/en/privacy/', '/en/legal-notice/']);
+    expect(hinaus).toEqual(['/privacy/', '/legal-notice/']);
     expect(inhalt.match(/\(en anglais\)/g)).toHaveLength(2);
     expect(inhalt).toContain(`href="${f.pfade.rueckmeldung}"`);
   });
@@ -720,8 +720,8 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       const sw = `${sprechhilfe(s).basis}sw.js`;
       expect(headers, sw).toContain(`${sw}\n  Cache-Control: no-cache`);
     }
-    const ds = readFileSync(resolve(dist, 'datenschutz/index.html'), 'utf8');
-    expect(ds).toContain('href="/hilfe/rueckmeldung/"');
+    const ds = readFileSync(resolve(dist, 'de/privacy/index.html'), 'utf8');
+    expect(ds).toContain('href="/de/help/feedback/"');
     expect(ds).not.toContain('href="/rueckmeldung/"');
   });
 

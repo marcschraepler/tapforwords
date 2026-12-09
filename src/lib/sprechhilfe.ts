@@ -72,26 +72,30 @@ export type GespraechOrdner = (typeof GESPRAECH_ORDNER)[number];
 
 function baue(sprache: Sprache, t: SprechhilfeTexte) {
   const basis = SPRECHHILFE_BASEN[sprache];
+  const slugs = en.slugs;
   const pfade: Record<SeitenSchluessel, string> = {
     tafel: basis,
-    gespraech: `${basis}${t.slugs.gespraech}/`,
-    nachfragen: `${basis}${t.slugs.nachfragen}/`,
-    thema: `${basis}${t.slugs.thema}/`,
-    staerke: `${basis}${t.slugs.staerke}/`,
-    schreiben: `${basis}${t.slugs.schreiben}/`,
-    hilfe: `${basis}${t.slugs.hilfe}/`,
-    ...(Object.fromEntries((['hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${t.slugs.hilfe}/${t.slugs[k]}/`])) as Record<'hilfeInfo' | 'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'lizenzen' | 'rueckmeldung' | 'anzeige', string>),
-    aufsteller: `${basis}${t.slugs.aufsteller}/`,
-    ausweis: `${basis}${t.slugs.ausweis}/`,
-    karte: `${basis}${t.slugs.karte}/`,
+    gespraech: `${basis}${slugs.gespraech}/`,
+    nachfragen: `${basis}${slugs.nachfragen}/`,
+    thema: `${basis}${slugs.thema}/`,
+    staerke: `${basis}${slugs.staerke}/`,
+    schreiben: `${basis}${slugs.schreiben}/`,
+    hilfe: `${basis}${slugs.hilfe}/`,
+    ...(Object.fromEntries((['hilfeInfo', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'anzeige'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'hilfeInfo' | 'ton' | 'stimme' | 'tonhilfe' | 'install' | 'vorlagen' | 'sicherung' | 'anleitung' | 'info' | 'lizenzen' | 'rueckmeldung' | 'anzeige', string>),
+    aufsteller: `${basis}${slugs.aufsteller}/`,
+    ausweis: `${basis}${slugs.ausweis}/`,
+    karte: `${basis}${slugs.karte}/`,
   };
   const mitSymbol = <T extends object>(liste: T[], symbole: string[]) => liste.map((s, i) => ({ ...s, symbol: symbole[i] }));
-  const situationen = t.situationen.map((s) => {
+  const situationen = t.situationen.map((s, i) => {
     const ort = ORTE[s.art];
+    const slug = en.situationen[i]?.slug ?? s.slug;
     return {
       ...s,
+      slug,
+      ogSlug: s.slug,
       symbol: ort.symbol,
-      pfad: `${basis}${s.slug}/`,
+      pfad: `${basis}${slug}/`,
       felder: mitSymbol(s.felder ?? [], ort.felder ?? []) as Satz[],
       saetze: mitSymbol(s.saetze, ort.saetze ?? []) as Satz[],
     };
@@ -199,7 +203,7 @@ export function hreflangPaar(seite: SeitenSchluessel | number) {
   const url = (s: Sprache) => `https://tapforwords.app${seitenPfad(s, seite)}`;
   return [
     ...SPRACHEN.map((s) => ({ hreflang: s as string, href: url(s) })),
-    { hreflang: 'x-default', href: url('de') },
+    { hreflang: 'x-default', href: url('en') },
   ];
 }
 
@@ -212,7 +216,7 @@ export function vorschaubild(sprache: Sprache, seite: SeitenSchluessel | number)
   const ort = typeof seite === 'number' ? f.situationen[seite] : undefined;
   const satz = ort ? ort.bildSatz : f.tafel[1].text;
   return {
-    bild: `/og/sprechhilfe-${sprache}${ort ? `-${ort.slug}` : ''}.png?v=${SPRECHHILFE_OG_VERSION}`,
+    bild: `/og/sprechhilfe-${sprache}${ort ? `-${ort.ogSlug}` : ''}.png?v=${SPRECHHILFE_OG_VERSION}`,
     alt: f.vorschaubild.alt.replace('{satz}', satz),
   };
 }

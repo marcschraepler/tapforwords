@@ -11,7 +11,7 @@
 
 /sw.js
   Cache-Control: no-cache
-/en/sw.js
+/de/sw.js
   Cache-Control: no-cache
 /fr/sw.js
   Cache-Control: no-cache

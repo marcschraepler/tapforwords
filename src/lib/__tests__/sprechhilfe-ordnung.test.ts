@@ -84,9 +84,9 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/arzt/index.html')))('Sprechhilfe: Ordnen im Build', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/doctor/index.html')))('Sprechhilfe: Ordnen im Build', () => {
   const lade = () => {
-    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/arzt/index.html'), 'utf8'), 'text/html');
+    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/de/doctor/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.replaceChildren(root);
     return root;
@@ -187,7 +187,7 @@ describe('Sprechhilfe: Sicherung laden', () => {
   });
 });
 
-const VERWALTUNG = resolve(process.cwd(), 'dist/hilfe/sicherung/index.html');
+const VERWALTUNG = resolve(process.cwd(), 'dist/de/help/backup/index.html');
 
 describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen', () => {
   const eigene = '["Mein Satz"]';

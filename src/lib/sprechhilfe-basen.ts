@@ -5,10 +5,10 @@ export type Sprache = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'p
 export type BildSprache = Exclude<Sprache, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
 
 export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
-  de: '/',
+  en: '/',
+  de: '/de/',
   fr: '/fr/',
   it: '/it/',
-  en: '/en/',
   sv: '/sv/',
   es: '/es/',
   pt: '/pt/',
@@ -32,7 +32,7 @@ export const SPRECHHILFE_NAMEN: Record<Sprache, string> = {
 export const SPRACHEN = Object.keys(SPRECHHILFE_BASEN) as Sprache[];
 
 export const spracheDerSprechhilfe = (pfad: string): Sprache | null =>
-  (['fr', 'it', 'en', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'de' : null);
+  (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'en' : null);
 
 /** Bildanleitung (06.12.2026): eigenes Werkzeug mit eigener Adresse, eigenem Manifest und Offline-Cache. */
 export const BILDANLEITUNG_BASEN: Record<BildSprache, string> = {

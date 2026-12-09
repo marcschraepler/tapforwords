@@ -12,7 +12,7 @@ export const fr: SprechhilfeTexte = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/fr',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
-  ueberPfad: '/fr/a-propos/',
+  ueberPfad: '/fr/about/',
   vorschaubild: {
     marke: 'Tap for Words · Aide à la communication',
     titel: 'Aide pour parler',
