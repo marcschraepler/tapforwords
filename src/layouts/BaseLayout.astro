@@ -40,7 +40,7 @@ const {
   ogImageAlt,
   variant = 'content',
   hreflangAlternates = [],
-  noindex = false,
+  noindex: noindexProp = false,
   jsonLd,
   vollbild = false,
   manifest = '/manifest.webmanifest',
@@ -50,6 +50,9 @@ const {
   sprache = 'en',
 } = Astro.props;
 
+// Einstellungen, Bearbeiten und Druckansicht sind App-Bildschirme, keine Suchergebnisse.
+const noindex = noindexProp || /\/(help\/|my-card\/(edit|print)\/)/.test(Astro.url.pathname);
+const ogTitleMitMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
 const siteOrigin = siteOriginFrom(Astro.site);
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();
 const defaultOgImage = `${siteOrigin}/og/tapforwords-og.png`;
@@ -88,7 +91,7 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <link rel="dns-prefetch" href="https://stats.msvg.eu" />
     <title>{seitentitel}</title>
     <meta name="description" content={metaDescription} />
-    <link rel="canonical" href={canonicalURL} />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 
     <link rel="manifest" href={manifest} />
@@ -101,7 +104,7 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <link rel="apple-touch-icon" href={appSymbol} sizes="180x180" />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={ogTitle ?? title} />
+    <meta property="og:title" content={ogTitleMitMarke} />
     <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content="tapforwords" />
@@ -112,7 +115,7 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:title" content={ogTitleMitMarke} />
     <meta name="twitter:description" content={ogDescription ?? description} />
     <meta name="twitter:image" content={ogImageResolved} />
     <meta name="twitter:image:alt" content={bildText} />
