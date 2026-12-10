@@ -39,6 +39,7 @@ export interface HintergrundTexte {
   prinzipien: { bereich: string; titel: string; text: string[]; belege: string[]; id?: string }[];
     belegeLabel: string;
     bildAlt: string;
+    leitlinien: [string, string, string, string];
   austauschTitel: string;
   austausch: string[];
   kontaktLink: string;
@@ -132,14 +133,15 @@ const de: UeberTexte = {
     einleitung: 'Tap for Words wurde für Menschen mit Aphasie entwickelt. Erkenntnisse aus der Aphasie-Forschung, der unterstützten Kommunikation und der Forschung zur Bedienbarkeit digitaler Anwendungen sind in die Gestaltung eingeflossen.',
     ziel: 'Unser Ziel ist eine zeitgemäße Kommunikationshilfe, die verständlich, einfach bedienbar und persönlich anpassbar ist.',
     prinzipien: [
-      { bereich: 'Kognitive Entlastung', titel: 'Wenige Möglichkeiten auf einmal', text: ['Der Startbildschirm zeigt sechs Kacheln mit Bild und kurzem Satz, ohne Scrollen. Weitere Sätze folgen seitenweise.', 'Ja, Nein und Weiß nicht stehen dort immer über den Kacheln bereit.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Motorische Zugänglichkeit', titel: 'Mit einer Hand bedienbar', text: ['Große Tippflächen und die Reiterleiste unten im Daumenbereich. Keine Funktion setzt eine Wischgeste voraus.', 'Jede Berührung zeigt sofort eine sichtbare Rückmeldung.'], belege: ['liu2021', 'wildenbos2018'] },
+      { bereich: 'Kognitive Entlastung', titel: 'Wenige Möglichkeiten auf einmal', text: ['Der Startbildschirm zeigt sechs Kacheln mit Bild und kurzem Satz. Weitere Sätze folgen seitenweise.', 'Ja, Nein und Weiß nicht stehen dort immer über den Kacheln bereit.'], belege: ['rose2011', 'gomez2023'] },
+      { bereich: 'Motorische Zugänglichkeit', titel: 'Für die einhändige Bedienung gestaltet', text: ['Große Tippflächen und die Reiterleiste unten im Daumenbereich. Keine Funktion setzt eine Wischgeste voraus.', 'Beim Antippen einer Schaltfläche erscheint eine sichtbare Rückmeldung.'], belege: ['liu2021', 'wildenbos2018'] },
       { bereich: 'Multimodale Kommunikation', titel: 'Sehen, hören und zeigen', text: ['Ein Tipp auf eine Kachel zeigt den Satz groß und liest ihn vor.', 'Stimme und Sprechtempo lassen sich einstellen. Ohne Ton bleibt der Satz zum Zeigen auf dem Bildschirm.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Selbstbestimmung', titel: 'Eigene Inhalte, getrennt vom Gespräch', text: ['Eigene Sätze und Fotos ergänzen die vorbereiteten Inhalte.', 'Bearbeiten und Ordnen geschehen in einem eigenen Modus. Im Gespräch wird nur getippt und gesprochen.'], belege: ['light2019', 'palmer2019'] },
+      { bereich: 'Selbstbestimmung', titel: 'Eigene Inhalte, getrennt vom Gespräch', text: ['Eigene Sätze und Fotos ergänzen die vorbereiteten Inhalte.', 'Bearbeiten und Ordnen geschehen in einem eigenen Modus.'], belege: ['light2019', 'ireadmore2022'] },
       { bereich: 'Gesprächspartner einbeziehen', titel: 'Gemeinsam im Gespräch', text: ['Die persönliche Aphasiekarte erklärt, was Aphasie ist und was im Gespräch hilft. Sie lässt sich zeigen, vorlesen oder ausdrucken.', 'Sätze wie „Bitte sprechen Sie in meinem Tempo“ helfen, das Gespräch zu lenken.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Zeitgemäße Ästhetik', titel: 'Gestaltung auf Augenhöhe', text: ['Tap for Words folgt den Konventionen aktueller Smartphone-Apps: ruhige Farben, klare Schrift, vertraute Bedienelemente.', 'So wirkt die Hilfe im Alltag selbstverständlich und nicht kindlich.'], belege: ['urbano2020', 'ireadmore2022', 'altamimi2026'] },
+      { bereich: 'Zeitgemäße Ästhetik', titel: 'Gestaltung auf Augenhöhe', text: ['Tap for Words folgt den Konventionen aktueller Smartphone-Apps: ruhige Farben, klare Schrift, vertraute Bedienelemente.', 'Ziel ist eine zeitgemäße Kommunikationshilfe ohne stigmatisierende Gestaltung.'], belege: ['urbano2020', 'altamimi2026'] },
     ],
     belegeLabel: 'Forschungsgrundlage',
+    leitlinien: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
     bildAlt: 'Startbildschirm von Tap for Words: Aphasiekarte, darunter Ja, Nein und Weiß nicht, sechs Kacheln mit Bild und Wort, unten die Reiterleiste.',
     austauschTitel: 'Fachlicher Austausch',
     austausch: ['Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung; die Anwendung selbst wurde noch nicht wissenschaftlich evaluiert.', 'Wir freuen uns über fachliche Rückmeldungen und den Austausch mit Menschen aus Forschung, Logopädie und unterstützter Kommunikation.'],
@@ -176,14 +178,15 @@ const fr: UeberTexte = {
     einleitung: 'Tap for Words a été conçu pour les personnes aphasiques. Des connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée et de la recherche sur l’ergonomie des applications numériques ont guidé sa conception.',
     ziel: 'Notre objectif : une aide à la communication actuelle, compréhensible, simple à utiliser et personnalisable.',
     prinzipien: [
-      { bereich: 'Allègement cognitif', titel: 'Peu de choix à la fois', text: ['L’écran d’accueil montre six tuiles avec une image et une phrase courte, sans défilement. Les autres phrases suivent page par page.', 'Oui, Non et Je ne sais pas sont toujours prêts au-dessus des tuiles.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Accessibilité motrice', titel: 'Utilisable d’une seule main', text: ['De grandes zones tactiles et une barre d’onglets en bas, à portée du pouce. Aucune fonction ne dépend d’un geste de balayage.', 'Chaque toucher donne un retour visuel immédiat.'], belege: ['liu2021', 'wildenbos2018'] },
+      { bereich: 'Allègement cognitif', titel: 'Peu de choix à la fois', text: ['L’écran d’accueil montre six tuiles avec une image et une phrase courte. Les autres phrases suivent page par page.', 'Oui, Non et Je ne sais pas sont toujours prêts au-dessus des tuiles.'], belege: ['rose2011', 'gomez2023'] },
+      { bereich: 'Accessibilité motrice', titel: 'Conçu pour une utilisation à une main', text: ['De grandes zones tactiles et une barre d’onglets en bas, à portée du pouce. Aucune fonction ne dépend d’un geste de balayage.', 'Toucher un bouton déclenche un retour visuel.'], belege: ['liu2021', 'wildenbos2018'] },
       { bereich: 'Communication multimodale', titel: 'Voir, entendre et montrer', text: ['Un toucher sur une tuile affiche la phrase en grand et la lit à voix haute.', 'La voix et le débit sont réglables. Sans son, la phrase reste à l’écran pour être montrée.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Autodétermination', titel: 'Contenus personnels, séparés de la conversation', text: ['Phrases et photos personnelles complètent les contenus préparés.', 'Modifier et ranger se font dans un mode à part. En conversation, on touche et on parle, rien de plus.'], belege: ['light2019', 'palmer2019'] },
+      { bereich: 'Autodétermination', titel: 'Contenus personnels, séparés de la conversation', text: ['Phrases et photos personnelles complètent les contenus préparés.', 'Modifier et ranger se font dans un mode à part.'], belege: ['light2019', 'ireadmore2022'] },
       { bereich: 'Partenaires de conversation', titel: 'Communiquer ensemble', text: ['La carte d’aphasie personnelle explique ce qu’est l’aphasie et ce qui aide dans la conversation. Elle peut être montrée, lue à voix haute ou imprimée.', 'Des phrases comme « S’il vous plaît, parlez à mon rythme » aident à orienter l’échange.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Esthétique actuelle', titel: 'Une conception qui respecte l’adulte', text: ['Tap for Words suit les conventions des applications actuelles : couleurs calmes, typographie claire, commandes familières.', 'L’aide paraît ainsi naturelle au quotidien, sans rien d’enfantin.'], belege: ['urbano2020', 'ireadmore2022', 'altamimi2026'] },
+      { bereich: 'Esthétique actuelle', titel: 'Une conception qui respecte l’adulte', text: ['Tap for Words suit les conventions des applications actuelles : couleurs calmes, typographie claire, commandes familières.', 'L’objectif est une aide à la communication actuelle, sans design stigmatisant.'], belege: ['urbano2020', 'altamimi2026'] },
     ],
     belegeLabel: 'Appui scientifique',
+    leitlinien: ['Pour la conception, nous nous appuyons également sur les ', ', les ', ' et le ', '.'],
     bildAlt: 'Écran d’accueil de Tap for Words : carte d’aphasie, puis Oui, Non et Je ne sais pas, six tuiles avec image et mot, et la barre d’onglets en bas.',
     austauschTitel: 'Échange professionnel',
     austausch: ['Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception ; l’application elle-même n’a pas encore fait l’objet d’une évaluation scientifique.', 'Nous accueillons volontiers les retours et les échanges avec des personnes de la recherche, de l’orthophonie et de la communication alternative et améliorée.'],
@@ -220,14 +223,15 @@ const en: UeberTexte = {
     einleitung: 'Tap for Words was developed for people with aphasia. Findings from aphasia research, augmentative and alternative communication and research on the usability of digital applications have shaped its design.',
     ziel: 'Our aim is a contemporary communication aid that is easy to understand, simple to use and personally adaptable.',
     prinzipien: [
-      { bereich: 'Cognitive load', titel: 'Few choices at a time', text: ['The home screen shows six tiles with a picture and a short phrase, without scrolling. More phrases follow page by page.', 'Yes, No and Don’t know are always ready above the tiles.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Motor access', titel: 'Usable with one hand', text: ['Large touch targets and a tab bar at the bottom, within thumb reach. No function depends on a swipe gesture.', 'Every touch gives immediate visible feedback.'], belege: ['liu2021', 'wildenbos2018'] },
+      { bereich: 'Cognitive load', titel: 'Few choices at a time', text: ['The home screen shows six tiles with a picture and a short phrase. More phrases follow page by page.', 'Yes, No and Don’t know are always ready above the tiles.'], belege: ['rose2011', 'gomez2023'] },
+      { bereich: 'Motor access', titel: 'Designed for one-handed use', text: ['Large touch targets and a tab bar at the bottom, within thumb reach. No function depends on a swipe gesture.', 'Tapping a button gives visible feedback.'], belege: ['liu2021', 'wildenbos2018'] },
       { bereich: 'Multimodal communication', titel: 'See, hear and show', text: ['Tapping a tile shows the phrase in large type and reads it aloud.', 'Voice and speaking rate can be adjusted. Without sound, the phrase stays on screen to show.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Self-determination', titel: 'Own content, kept apart from conversation', text: ['Own phrases and photos complement the prepared content.', 'Editing and arranging happen in a separate mode. In conversation, people only tap and speak.'], belege: ['light2019', 'palmer2019'] },
+      { bereich: 'Self-determination', titel: 'Own content, kept apart from conversation', text: ['Own phrases and photos complement the prepared content.', 'Editing and arranging happen in a separate mode.'], belege: ['light2019', 'ireadmore2022'] },
       { bereich: 'Conversation partners', titel: 'Communicating together', text: ['The personal aphasia card explains what aphasia is and what helps in conversation. It can be shown, read aloud or printed.', 'Phrases such as “Please speak at my pace” help steer the conversation.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Contemporary aesthetics', titel: 'Design that respects adults', text: ['Tap for Words follows the conventions of current smartphone apps: calm colours, clear type, familiar controls.', 'This lets the aid feel natural in everyday life rather than childlike.'], belege: ['urbano2020', 'ireadmore2022', 'altamimi2026'] },
+      { bereich: 'Contemporary aesthetics', titel: 'Design that respects adults', text: ['Tap for Words follows the conventions of current smartphone apps: calm colours, clear type, familiar controls.', 'The aim is a contemporary communication aid without stigmatising design.'], belege: ['urbano2020', 'altamimi2026'] },
     ],
     belegeLabel: 'Research basis',
+    leitlinien: ['In our design we also follow ', ', the ', ' and the ', '.'],
     bildAlt: 'Tap for Words home screen: aphasia card, then Yes, No and Don’t know, six picture tiles with a word, and the tab bar at the bottom.',
     austauschTitel: 'Professional exchange',
     austausch: ['The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision; the app itself has not yet been scientifically evaluated.', 'We welcome professional feedback and exchange with people from research, speech and language therapy and augmentative and alternative communication.'],
