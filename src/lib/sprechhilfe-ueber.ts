@@ -517,7 +517,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Was Tap for Words kann',
     funktionen: [
       { titel: 'Sätze zeigen und vorlesen', text: 'Mit Bildern fertige Sätze für Alltagssituationen auswählen und groß anzeigen.' },
-      { titel: 'Mehr sagen', text: 'Eigene Gedanken über fertige Satzanfänge, freie Texteingabe oder große ABC- und 123-Tasten ausdrücken.' },
+      { titel: 'Sätze', text: 'Alle verfügbaren Aussagen direkt durchsuchen und vorlesen lassen oder eine eigene Nachricht schreiben.' },
       { titel: 'Persönliche Inhalte', text: 'Eigene Sätze und Fotos hinzufügen. Stimme, Tempo und Darstellung anpassen.' },
       { titel: 'Aphasiekarte', text: 'Persönlichen Aphasie-Ausweis mit eigenen Kommunikationswünschen zeigen, vorlesen lassen, für das Portemonnaie drucken oder für den Sperrbildschirm speichern.' },
     ],
@@ -540,7 +540,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'What Tap for Words can do',
     funktionen: [
       { titel: 'Show and speak phrases', text: 'Choose ready-made phrases with pictures for everyday situations and show them large.' },
-      { titel: 'Say more', text: 'Express your own thoughts using sentence starters, free text or large ABC and 123 keys.' },
+      { titel: 'Phrases', text: 'Browse and search all available phrases, have them spoken aloud, or write your own message.' },
       { titel: 'Personal content', text: 'Add your own phrases and photos. Adjust voice, speaking speed and display.' },
       { titel: 'Aphasia card', text: 'Show a personal aphasia ID card with your communication preferences. Read it aloud, print it or save it for your phone’s lock screen.' },
     ],
@@ -563,7 +563,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Ce que permet Tap for Words',
     funktionen: [
       { titel: 'Afficher et lire des phrases', text: 'Choisir avec des images des phrases prêtes pour le quotidien et les afficher en grand.' },
-      { titel: 'Dire plus', text: 'Exprimer ses propres idées avec des débuts de phrases, un texte libre ou les grandes touches ABC et 123.' },
+      { titel: 'Phrases', text: 'Parcourir et rechercher toutes les phrases disponibles, les faire lire à voix haute ou écrire un message.' },
       { titel: 'Contenus personnels', text: 'Ajouter ses propres phrases et photos. Régler la voix, le débit et l’affichage.' },
       { titel: 'Carte aphasie', text: 'Afficher une carte d’aphasie personnelle avec vos préférences de communication, la faire lire à voix haute, l’imprimer ou l’enregistrer pour l’écran verrouillé.' },
     ],

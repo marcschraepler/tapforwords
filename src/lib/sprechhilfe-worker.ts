@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v92' },
-  fr: { praefix: 'aide-communication-', version: 'v86' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v80' },
-  en: { praefix: 'communication-aid-', version: 'v79' },
-  sv: { praefix: 'samtalsstod-', version: 'v30' },
-  es: { praefix: 'ayuda-hablar-', version: 'v14' },
-  pt: { praefix: 'ajuda-falar-', version: 'v14' },
-  nl: { praefix: 'praathulp-', version: 'v14' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v14' },
+  de: { praefix: 'sprechhilfe-', version: 'v93' },
+  fr: { praefix: 'aide-communication-', version: 'v87' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v81' },
+  en: { praefix: 'communication-aid-', version: 'v80' },
+  sv: { praefix: 'samtalsstod-', version: 'v31' },
+  es: { praefix: 'ayuda-hablar-', version: 'v15' },
+  pt: { praefix: 'ajuda-falar-', version: 'v15' },
+  nl: { praefix: 'praathulp-', version: 'v15' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v15' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -231,11 +231,18 @@ export function manifest(sprache: Sprache) {
       form_factor: 'narrow',
       label,
     })),
-    /** Langes Drücken auf das Symbol (Android, Windows): direkt in einen Bereich, ohne über die Tafel. */
-    shortcuts: (['thema', 'schreiben'] as const).map((bereich) => ({
-      name: bereich === 'thema' ? f.gespraechseite.sprung.themen : f.reiter[1].label,
-      url: `${f.pfade[bereich]}?von=kurzbefehl`,
-      icons: [{ src: `/sprechhilfe-bilder/kurz-${bereich === 'thema' ? 'gespraech' : bereich}.png`, sizes: '192x192', type: 'image/png' }],
-    })),
+    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Sätze oder Nachricht schreiben. */
+    shortcuts: [
+      {
+        name: f.reiter[1].label,
+        url: `${f.pfade.schreiben}?von=kurzbefehl`,
+        icons: [{ src: '/sprechhilfe-bilder/kurz-gespraech.png', sizes: '192x192', type: 'image/png' }],
+      },
+      {
+        name: f.schreibseite.nachrichtSchreiben,
+        url: `${f.pfade.schreiben}?von=kurzbefehl#schreiben`,
+        icons: [{ src: '/sprechhilfe-bilder/kurz-schreiben.png', sizes: '192x192', type: 'image/png' }],
+      },
+    ],
   };
 }

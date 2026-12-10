@@ -1,38 +1,17 @@
 ---
-import Raster, { type Kachel } from './Raster.astro';
-import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import { situationsAussagen, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import SeiteSchreiben from './SeiteSchreiben.astro';
+import { SITUATION_ZU_KATEGORIE, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props { sprache: Sprache; nummer: number }
 const { sprache, nummer } = Astro.props;
 const f = sprechhilfe(sprache);
 const situation = f.situationen[nummer];
-const ausBibliothek: Kachel[] = situationsAussagen(f.bibliothek, situation.art).map((a) => ({
-  id: a.id,
-  wort: a.wort,
-  text: a.text,
-  symbol: a.symbol,
-  bereich: situation.art,
-  mitDruck: true,
-}));
-const hatAusweis = situation.saetze.some((s) => s.symbol === 'bild:ausweis');
-const kacheln: Kachel[] = hatAusweis
-  ? [
-      { id: 'ausweis', wort: f.tafelseite.karteKachel, text: f.karte.text, symbol: 'bild:ausweis', bereich: situation.art, karte: true, mitDruck: true },
-      ...ausBibliothek,
-    ]
-  : ausBibliothek;
 ---
 
-<SprechhilfeRahmen
+<SeiteSchreiben
   sprache={sprache}
   seite={nummer}
   title={situation.seitentitel}
   description={situation.beschreibung}
-  ueberschrift={situation.kurz}
-  zurueckHref={f.pfade.schreiben}
-  jaNein
-  zahnrad={false}
->
-  <Raster sprache={sprache} kacheln={kacheln} ordnung={situation.art} />
-</SprechhilfeRahmen>
+  startKategorie={SITUATION_ZU_KATEGORIE[situation.art]}
+/>

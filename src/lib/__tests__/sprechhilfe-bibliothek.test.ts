@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { KATEGORIE_IDS, STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
+import { KATEGORIE_IDS, SKALA_IDS, STANDARD_START_IDS, THEMA_IDS } from '../sprechhilfe-bibliothek';
 import { migriereStartOrdnung } from '../sprechhilfe-ordnung';
 import { leseSicherung, SICHERUNG_ART } from '../sprechhilfe-sicherung';
 import { SPRACHEN, sprechhilfe } from '../sprechhilfe';
@@ -13,14 +13,29 @@ import { STORAGE_KEYS } from '../constants';
 const dist = resolve(process.cwd(), 'dist');
 
 describe('Zentrale Aussagenbibliothek & Datenmodell', () => {
-  it.each(SPRACHEN)('stellt 65 eindeutige Aussagen und alle 10 Kategorien bereit (%s)', (sprache) => {
+  it.each(SPRACHEN)('stellt 107 eindeutige Aussagen (inkl. Thema, Intensität & Satzvorlagen) und alle 10 Kategorien bereit (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    expect(f.bibliothek.aussagen).toHaveLength(65);
+    expect(f.bibliothek.aussagen).toHaveLength(107);
     expect(f.bibliothek.kategorien.map((k) => k.id)).toEqual([...KATEGORIE_IDS]);
     const ids = f.bibliothek.aussagen.map((a) => a.id);
-    expect(new Set(ids).size).toBe(65);
+    expect(new Set(ids).size).toBe(107);
     for (const stdId of STANDARD_START_IDS) {
       expect(f.bibliothek.nachId.get(stdId)?.standardAufStart).toBe(true);
+    }
+    for (const themaId of THEMA_IDS) {
+      const eintrag = f.bibliothek.nachId.get(themaId);
+      expect(eintrag?.bereich).toBe('es-geht-um');
+      expect(eintrag?.symbol).toMatch(/^bild:/);
+    }
+    for (const skalaId of SKALA_IDS) {
+      const eintrag = f.bibliothek.nachId.get(skalaId);
+      expect(eintrag?.bereich).toBe('skala');
+      expect(eintrag?.stufe).toBeTypeOf('number');
+    }
+    // Jede Vorlage hat ein kurzes Stichwort (<= 16 Zeichen) und einen vollständigen Satz
+    for (const a of f.bibliothek.aussagen.filter((x) => x.bereich === 'satzanfang')) {
+      expect(a.wort.length, `${sprache} ${a.id}: ${a.wort}`).toBeLessThanOrEqual(16);
+      expect(a.text.length, `${sprache} ${a.id}`).toBeGreaterThan(5);
     }
     // Kollisionsauflösung prüfen: unterschiedliche Aussagen haben unterschiedliche IDs
     expect(f.bibliothek.nachId.get('danke-familie')?.text).not.toBe(f.bibliothek.nachId.get('danke-geduld')?.text);

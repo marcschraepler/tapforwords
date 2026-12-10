@@ -69,6 +69,7 @@ export const ICON_PH = [
   'gear-six-fill',
   'squares-four-bold',
   'list-bullets-bold',
+  'list-bullets-fill',
   'question-bold',
   'gender-male-bold',
   'gender-female-bold',

@@ -136,9 +136,9 @@ describe('Sprechhilfe: eigene Sätze und Link', () => {
     expect(client).toContain("trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() })");
     const seiten = komponenten() + '\n' + lies('src/lib/sprechhilfe-bibliothek.ts');
     const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
-    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'verlauf']) expect(bereiche, b).toContain(b);
+    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'verlauf', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
     expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
-    expect(lies('src/components/sprechhilfe/SeiteSituation.astro')).toContain('bereich: situation.art');
+    expect(lies('src/lib/client/sprechhilfe-schreiben.ts')).toContain("opts.art === 'satz' ? 'eigene' : 'foto'");
   });
 
   it('schickt keinen Satz an die Statistik', () => {
@@ -436,8 +436,9 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
   });
 
   it.each(SPRACHEN)('bietet im Manifest Schnellzugriffe innerhalb des eigenen Bereichs, mit Symbol (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
     const m = manifest(sprache);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.sprung.themen, sprechhilfe(sprache).reiter[1].label]);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([f.reiter[1].label, f.schreibseite.nachrichtSchreiben]);
     for (const k of m.shortcuts) {
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
       for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
@@ -515,7 +516,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('zeigt die drei Antworten auf allen Kommunikationstafeln und drei Reiter (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);
-    const tafeln = new Set([f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)]);
+    expect(f.reiter[1].symbol).toBe('ph:list-bullets-bold');
+    const tafeln = new Set([f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, f.pfade.schreiben, ...f.situationen.map((s) => s.pfad)]);
     for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(tafeln.has(pfad));
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });
@@ -557,10 +559,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
 
   it.each(SPRACHEN)('führt aus der Leiste nicht aus dem Werkzeug hinaus (Marc, 02.12.2026) (%s)', (sprache) => {
     const { basis, pfade } = sprechhilfe(sprache);
-    for (const pfad of pfadeVon(sprache)) {
+    for (const pfad of [...pfadeVon(sprache), pfade.karte, pfade.ton, pfade.hilfeInfo]) {
       const leiste = seite(pfad).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
       const ziele = [...leiste.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      if (pfad !== pfade.tafel && pfad !== pfade.schreiben) expect(ziele.length, pfad).toBeGreaterThan(0);
+      if ([pfade.karte, pfade.ton, pfade.hilfeInfo].includes(pfad)) expect(ziele.length, pfad).toBeGreaterThan(0);
       for (const ziel of ziele) expect(ziel.startsWith(basis), `${pfad} ${ziel}`).toBe(true);
     }
   });

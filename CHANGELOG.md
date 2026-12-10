@@ -1,5 +1,29 @@
 # Changelog
 
+## Konsequente Vereinfachung der Kommunikationsoberfläche: Home | Phrases | Settings (2026-12-10)
+
+### Neue Hauptnavigation & direkter Einstieg in Sätze (*Phrases*)
+- **Hauptnavigation (`sprechhilfe.ts`, `sprechhilfe-texte/*.ts`):** Alle 9 Sprachfassungen von *Home | Say more | Settings* auf *Home | Phrases | Settings* (DE: *Start | Sätze | Einstellungen*, FR: *Accueil | Phrases | Réglages*, ES: *Inicio | Frases | Ajustes*, IT: *Inizio | Frasi | Impostazioni*, NL: *Start | Zinnen | Instellingen*, PL: *Start | Zdania | Ustawienia*, PT: *Início | Frases | Definições*, SV: *Start | Fraser | Inställningar*) mit eindeutigem Listensymbol (`ph:list-bullets-bold` / `ph:list-bullets-fill`) umgestellt.
+- **Direkte vollständige Aussagenliste (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** Das vorgeschaltete *Say-more*-Menü sowie das Sammelmenü *Communication tools* wurden vollständig entfernt. Tippen auf *Phrases* zeigt unmittelbar *Ja / Nein / Weiß nicht*, das Suchfeld, die Kategorieauswahl (inkl. *Zuletzt verwendet* mit *Leeren* & *Rückgängig*), alle Aussagen mit Piktogramm bzw. Intensitätskreis links, ausschließlich dem vollständigen gesprochenen Satz und dezentem Lautsprechersymbol rechts (ohne Navigationspfeile) sowie die angeheftete Aktion **Write a message** (*Nachricht schreiben*).
+- **Gemeinsame Personalisierung (`sprechhilfe-bestand.ts`, `sprechhilfe-schreiben.ts`):** *Home* und *Phrases* greifen synchron auf dieselben lokalen Nutzerdaten zu. Ungefiltert erscheinen sichtbare persönliche Home-Aussagen in derselben Reihenfolge am Anfang der Liste, gefolgt von allen übrigen Bibliotheksaussagen ohne Duplikate; geänderte Satztexte/Piktogramme, eigene Sätze und persönliche Fotos sind in beiden Ansichten konsistent.
+
+### Integration bisheriger Kommunikationswerkzeuge & Satzvorlagen
+- **Zentrale Aussagenbibliothek auf 107 Aussagen erweitert (`sprechhilfe-bibliothek.ts`):**
+  - *Topic* (6 Aussagen: `thema-person`, `thema-ort`, `thema-zeit`, `thema-problem`, `thema-frage`, `thema-schoen`) mit originalen Piktogrammen integriert.
+  - *How much?* (3 Intensitätsaussagen: `skala-wenig`, `skala-mittel`, `skala-viel` mit `stufe: 0 | 1 | 2`) inkl. nicht-diagnostischer visueller Kreisskala integriert.
+  - *Sentence starters* (33 deduplizierte vollständige Sätze unter Vermeidung von 13 Duplikaten zu Standardaussagen, inkl. Index-Zuordnung für FR/IT und kurzen Stichwörtern ≤ 16 Zeichen in `vorlagenWoerter`) integriert. Alle gesprochenen Satztexte und `.m4a`-Audiodateien bleiben unverändert kompatibel.
+- **Kategorien statt Ordner (`SeiteSituation.astro`, `SeiteGespraech.astro`, `SeiteGespraechOrdner.astro`):** Die 6 Alltagssituationen und ehemaligen Werkzeugseiten bleiben als kompatible Legacy-URLs erhalten und delegieren direkt auf die gefilterte *Phrases*-Ansicht.
+
+### Einstellungen (*Customize Home*) & Migration der Listenpräferenz
+- **Startseite anpassen (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Customize tiles* zu *Customize Home* (*Startseite anpassen*) umbenannt, *Tiles or list* aus dem regulären Konfigurationsbereich entfernt und die Aktionsreihenfolge auf *+ Choose phrases*, *Add your own phrase*, *Change order* und *My Home phrases* gestrafft.
+- **Kompatible Listen-Migration (`SprechhilfeRahmen.astro`, `sprechhilfe-ordnung.ts`, `sprechhilfe.ts`):** Bestehende Nutzer mit gespeicherter Listenpräferenz (`navigator-sprechhilfe-ansicht = 'liste'`) werden beim Einstieg auf *Home* vor dem ersten Paint auf *Phrases* geleitet, erhalten dort oberhalb von *Ja / Nein / Weiß nicht* direkten Zugang zu *Meine Aphasiekarte* und können über den *Home*-Tab bewusst auf das Kachelraster wechseln.
+- **Offline-Worker & Manifest (`sprechhilfe-worker.ts`):** Cache-Versionen aller 9 Sprachen erhöht und App-Schnellzugriffe auf *Phrases* und *Write a message* aktualisiert.
+
+### Qualitätssicherung, Browser-Prüfung & offene Punkte für Nutzertests
+- **Automatisierte Prüfungen:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 432 Tests, 0 übersprungen) bestanden.
+- **Mobiler Browser-Test (`390×844`):** Alle 7 Kernaufgaben (Hilfe, Durst, Traurigkeit, Aussage finden, Aussage zu Home hinzufügen, persönliche Nachricht schreiben, Aphasiekarte zeigen) sowie die Listen-Migration über `/help/display/` mit 0 Konsolenfehlern und 0 px horizontalem Überlauf verifiziert. Beobachtete Reibungspunkte: (1) Die 500-ms-Fehltipp-Sperre (`sperreNachOeffnen`) im Vollbilddialog verlangt bei sehr schnellem Rücktipp einen zweiten Tipp; (2) längere Stichwörter wie *„Don’t understand“* kürzen im *Change order*-Blatt auf 390 px mit Auslassungspunkten (`Don’t unders…`).
+- **Verbleibende Risiken & offene Fragen für Nutzertests:** (1) Finden ältere Nutzer mit Aphasie die Such-/Kategoriefilter auf *Phrases* trotz 107 Einträgen ausreichend ruhig, oder profitieren sie von weniger Filterkategorien? (2) Ist die angeheftete Aktion *Write a message* am unteren Rand von *Phrases* auch bei motorischen Einschränkungen treffsicher neben der Tab-Bar bedienbar? (3) Wird die 500-ms-Schutzsperre beim Schließen der Vollbildanzeige von Betroffenen als Schutz oder als Verzögerung wahrgenommen?
+
 ## Vereinfachung der Informationsarchitektur und des Datenmodells (2026-12-10)
 
 ### Zentrale Aussagenbibliothek & vereinfachtes Datenmodell

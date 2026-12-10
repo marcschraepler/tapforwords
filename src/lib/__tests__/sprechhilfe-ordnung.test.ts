@@ -7,7 +7,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
+import { kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('übersteht kaputte Speicherstände', () => {
@@ -54,7 +54,16 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
       return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId);
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
-    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(65);
+    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(107);
+  });
+
+  it('migriert die frühere Listenpräferenz nur beim Einstieg auf Home, nicht bei #bearbeiten oder bewusstem Wechsel', () => {
+    expect(sollDirektZuSaetzen(null, '', false)).toBe(false);
+    expect(sollDirektZuSaetzen('kacheln', '', false)).toBe(false);
+    expect(sollDirektZuSaetzen('liste', '', false)).toBe(true);
+    expect(sollDirektZuSaetzen('liste', '#bearbeiten', false)).toBe(false);
+    expect(sollDirektZuSaetzen('liste', '#drucken', false)).toBe(false);
+    expect(sollDirektZuSaetzen('liste', '', true)).toBe(false);
   });
 
   it('migriert alte Startseiten-Einstellungen mit Ordnern/Werkzeugen idempotent und erhält direkte Aussagen sowie eigene Inhalte', () => {
@@ -123,14 +132,14 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/doctor/index.html')))('Sprechhilfe: Ordnen im Build', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Sprechhilfe: Ordnen im Build', () => {
   const lade = () => {
-    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/de/doctor/index.html'), 'utf8'), 'text/html');
+    const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.replaceChildren(root);
     return root;
   };
-  const folge = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-sh-ordnung] > li')].map((li) => li.dataset.shId!);
+  const folge = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId!);
   const vorDemPaint = (root: HTMLElement) => {
     const skript = [...root.querySelectorAll('script')].find((s) => s.textContent?.includes('navigator-sprechhilfe-ordnung'))!;
     Object.defineProperty(document, 'currentScript', { value: skript, configurable: true });
@@ -143,13 +152,14 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/doctor/index.html'))
     document.body.replaceChildren();
   });
 
-  it('ordnet vor dem ersten Paint genauso wie ordne()', () => {
+  it('ordnet vor dem ersten Paint genauso wie ordneStart()', () => {
     const standard = folge(lade());
-    const eintrag = { r: ['weg', ...standard.slice(1).reverse()], aus: [standard[2], 'weg'] };
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ arzt: eintrag }));
+    const standardAus = [...lade().querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li[data-sh-standard-aus]')].map((li) => li.dataset.shId!);
+    const eintrag = { r: ['weg', ...standard.slice(0, 12).reverse()], aus: [standard[2], 'weg'], ein: ['warten'] };
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: eintrag }));
     const root = lade();
     vorDemPaint(root);
-    const soll = ordne(standard, eintrag);
+    const soll = ordneStart(standard, [], eintrag, standardAus);
     expect(folge(root)).toEqual(soll.reihenfolge);
     expect([...root.querySelectorAll<HTMLElement>('[data-sh-ausgeblendet]')].map((li) => li.dataset.shId)).toEqual([...soll.aus]);
   });

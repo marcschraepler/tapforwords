@@ -1,35 +1,18 @@
 ---
-import Raster, { type Kachel } from './Raster.astro';
-import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import SeiteSchreiben from './SeiteSchreiben.astro';
 import { sprechhilfe, type GespraechOrdner, type Sprache } from '../../lib/sprechhilfe';
+
 interface Props { sprache: Sprache; ordner: GespraechOrdner }
 const { sprache, ordner } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.gespraechseite;
-const inhalt: Record<GespraechOrdner, { ueberschrift: string; kacheln: Kachel[] }> = {
-  nachfragen: {
-    ueberschrift: t.sprung.hilfe,
-    kacheln: f.bibliothek.aussagen
-      .filter((a) => a.bereich === 'gespraechshilfe')
-      .map((a) => ({ id: a.id, wort: a.wort, text: a.text, symbol: a.symbol, bereich: 'gespraechshilfe' })),
-  },
-  thema: { ueberschrift: t.sprung.themen, kacheln: f.esGehtUm.map((s) => ({ ...s, wort: s.wort!, bereich: 'es-geht-um' })) },
-  staerke: { ueberschrift: t.sprung.skala, kacheln: f.skala.map((s) => ({ ...s, bereich: 'skala' })) },
-};
-const { ueberschrift, kacheln } = inhalt[ordner];
-const ordnung = ordner === 'staerke' ? undefined : ordner;
 ---
 
-<SprechhilfeRahmen
+<SeiteSchreiben
   sprache={sprache}
   seite={ordner}
   title={t.unterseiten[ordner].title}
   description={t.unterseiten[ordner].description}
-  ueberschrift={ueberschrift}
-  zurueckHref={f.pfade.schreiben}
-  jaNein
-  zahnrad={!ordnung}
->
-  {ordner === 'staerke' && <p class="sh-skala-hinweis">{t.skalaHinweis}</p>}
-  <Raster sprache={sprache} kacheln={kacheln} skala={ordner === 'staerke'} ordnung={ordnung} />
-</SprechhilfeRahmen>
+  startKategorie={ordner === 'nachfragen' ? 'verstaendigung' : undefined}
+  startFilter={ordner === 'thema' ? 'thema' : ordner === 'staerke' ? 'skala' : undefined}
+/>

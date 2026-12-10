@@ -87,21 +87,32 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   jsonLd={jsonLd}
 >
   {/* Vor jedem Modul: sonst zeigt Chrome beim ersten Aufruf seine eigene Installationsleiste. */}
-  <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
+  <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN, istTafel: !eigen && seite === 'tafel', istPhrases: !eigen && (seite === 'schreiben' || seite === 'gespraech' || seite === 'nachfragen' || seite === 'thema' || seite === 'staerke' || typeof seite === 'number'), schreibenPfad: f.pfade.schreiben }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
-    /* Vor dem ersten Paint, sonst springt die Seite von Kacheln zur Liste; pageshow, weil „Zurück“ die Seite im alten Stand holt. */
+    /* Kompatible Migration der früheren Listenpräferenz: Startseite öffnet direkt in Sätze/Phrases,
+       sofern der Nutzer in dieser Sitzung nicht bewusst zu Home gewechselt hat oder die Startseite bearbeitet. */
     (function () {
-      function ansicht(ziel) {
+      function pruefeListe(ziel) {
         const doc = ziel || document.documentElement;
         try {
-          if (localStorage.getItem('navigator-sprechhilfe-ansicht') === 'liste') doc.dataset.shAnsicht = 'liste';
-          else delete doc.dataset.shAnsicht;
+          const istListe = localStorage.getItem('navigator-sprechhilfe-ansicht') === 'liste';
+          if (istTafel && !ziel) {
+            const h = location.hash;
+            const gewaehlt = sessionStorage.getItem('sh-start-gewaehlt') === '1';
+            if (istListe && !gewaehlt && h !== '#bearbeiten' && h !== '#drucken') {
+              sessionStorage.setItem('sh-start-gewaehlt', '1');
+              location.replace(schreibenPfad + location.search);
+              return;
+            }
+          }
+          if (istPhrases && istListe) doc.dataset.shListeMigration = '1';
+          else delete doc.dataset.shListeMigration;
         } catch (e) {}
       }
-      ansicht();
-      addEventListener('pageshow', function () { ansicht(); });
+      pruefeListe();
+      addEventListener('pageshow', function () { pruefeListe(); });
       document.addEventListener('astro:before-swap', function (e) {
-        if (e.newDocument) ansicht(e.newDocument.documentElement);
+        if (e.newDocument) pruefeListe(e.newDocument.documentElement);
       });
     })();
     /* Client-Fallback für automatische Spracherkennung beim Erstbesuch auf /sprechhilfe/ (z. B. lokal ohne Cloudflare). */
@@ -206,7 +217,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         <div class="sh-gross-buehne" data-sh-gross-buehne>
           <img class="sh-gross-bild" data-sh-gross-bild alt={t.fotoAlt} hidden />
           <p class="sh-gross-text" data-sh-gross-text></p>
-          {(seite === 'tafel' || seite === 'gespraech' || seite === 'karte' || typeof seite === 'number') && (
+          {(seite === 'tafel' || seite === 'schreiben' || seite === 'gespraech' || seite === 'nachfragen' || seite === 'thema' || seite === 'staerke' || seite === 'karte' || typeof seite === 'number') && (
             <div class="sh-gross-karte" data-sh-gross-karte hidden>
               <AphasieKarte sprache={sprache} groesse="voll" mitAnrufLink />
             </div>
@@ -614,7 +625,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   /* Auf sehr niedrigen Handys passt die dritte Kachelreihe sonst nicht ins Bild. */
   @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    html:not([data-sh-ansicht='liste']) .sh-inhalt:has(.sh-kachel-karte) .sh-kacheln { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
+    .sh-inhalt:has(.sh-kachel-karte) .sh-kacheln { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
   /* Festes Kachelraster: 2 × 3 unter der Antwortzeile, ohne Scrollen */
@@ -752,7 +763,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-start { flex: 1; display: flex; flex-direction: column; }
   .sh-start[hidden] { display: none; }
   .sh-verwaltet :is(.sh-jn, .sh-ausweis-bereich, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-reiter) { display: none; }
-  .sh:has([data-bearbeiten='true']) .sh-jn { display: none; }
+  .sh:has([data-bearbeiten='true']) .sh-jn,
+  .sh:has([data-modus='schreiben']) :is(.sh-jn, .sh-ausweis-bereich) { display: none; }
   .sh-verwaltet h1.sh-titel { display: none; }
   .sh-verwaltet-titel { display: none; }
   .sh-verwaltet .sh-verwaltet-titel { display: block; }
@@ -763,26 +775,17 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-kachel-satz { font-size: 1rem; }
     .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 3; line-clamp: 3; }
   }
-  @media screen {
-    html[data-sh-ansicht='liste'] .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 2; line-clamp: 2; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln] .sh-kachel-foto img { flex: none; width: 3.5rem; height: 3rem; }
-  }
   @media print {
     .sh-verwaltet .sh-nur-druck { display: none !important; }
   }
 
   .sh-voll { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Listenansicht: Bild links, ganzer Satz rechts; sechs Zeilen teilen sich die Höhe (Vorbild SmallTalk, Marc 07.12.2026) */
-  @media screen {
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(6, minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) li { container-type: normal; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel { flex-direction: row; justify-content: flex-start; gap: 0.75rem; padding: 0.25rem 0.75rem; font-size: 1.125rem; line-height: 1.2; text-align: left; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel .sh-bild { width: 3.5rem; height: 3.5rem; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel svg:not(.sh-bild) { width: 3rem; height: 3rem; margin: 0 0.25rem; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) button.sh-kachel:not([data-sh-karte]) .sh-wort { display: none; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) button.sh-kachel:not([data-sh-karte]) .sh-voll { position: static; width: auto; height: auto; min-width: 0; clip-path: none; white-space: normal; }
-  }
+  /* Kompakte Intensitätskreise auf Einzelkacheln und Listenzeilen */
+  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-feld { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; }
+  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-0 { width: 1rem; }
+  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-1 { width: 1.75rem; }
+  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-2 { width: 2.75rem; }
 
   /* Ordnen: eine Zeile je Satz mit Pfeilen und Auge, alles auf einem Blatt. Pfeile statt Ziehen, weil Ziehen motorisch schwer ist. */
   .sh-ordnen-box { flex: 1; display: flex; flex-direction: column; }
@@ -844,12 +847,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh:has(.sh-reiter) { --sh-blaettern-unten: calc(3.75rem + 1px + env(safe-area-inset-bottom, 0px)); }
   }
   /* Schmale Bildschirme: lange Ortsnamen brauchen höchstens drei Zeilen, sonst rutschen die Antworten */
-  /* Der Desktop-Rahmen ist 3rem flacher als das Fenster; dort gelten die engen Zeilen schon früher. */
-  @media screen and (max-height: 700px), screen and (min-width: 80rem) and (max-height: 55.5rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) { grid-template-rows: repeat(6, minmax(3.5rem, 1fr)); grid-auto-rows: minmax(3.5rem, 1fr); gap: 0.25rem; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel { gap: 0.5rem; padding: 0 0.5rem; line-height: 1.1; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel .sh-bild { width: 2.75rem; height: 2.75rem; }
-  }
   @media screen and (max-width: 374px) {
     .sh-titel { font-size: 1.125rem; line-height: 1.1; padding: 0; }
     .sh-leiste, .sh-leiste-rechts { gap: 0.25rem; }
@@ -1260,7 +1257,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
     .sh-kacheln { --sh-zeilen: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--sh-zeilen), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
     .sh:has(.sh-reiter) { --sh-blaettern-unten: 0.5rem; }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(3.5rem, 1fr)); grid-auto-rows: minmax(3.5rem, 1fr); }
     .sh-blaettern { padding-top: 0.25rem; }
     .sh-blaettern button { min-height: 2.75rem; }
     .sh-kachel { gap: 0; padding: 0.125rem; line-height: 1.1; }
@@ -1325,7 +1321,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       margin-inline: auto;
       padding: 0.875rem 1.5rem 1rem;
     }
-    html:not([data-sh-ansicht='liste']) .sh-inhalt:has(.sh-kacheln:not(.sh-kacheln-skala)):not(:has([data-bearbeiten='true'])) {
+    .sh-inhalt:has(.sh-kacheln:not(.sh-kacheln-skala)):not(:has([data-bearbeiten='true'])) {
       max-width: var(--sh-tablet-max);
     }
     .sh-kachel {
@@ -1421,11 +1417,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
     .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li {
       grid-column: span 2;
-    }
-    html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(4.5rem, 1fr));
-      grid-auto-rows: minmax(4.5rem, 1fr);
     }
     .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) {
       max-width: 46rem;

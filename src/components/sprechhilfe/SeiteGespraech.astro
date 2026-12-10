@@ -1,27 +1,17 @@
 ---
-import Raster, { type Kachel } from './Raster.astro';
-import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import SeiteSchreiben from './SeiteSchreiben.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.gespraechseite;
-const kacheln: Kachel[] = [
-  { ...f.gespraechshilfe[0], wort: f.gespraechshilfe[0].wort!, bereich: 'gespraechshilfe' },
-  { wort: t.sprung.hilfe, symbol: 'bild:frage', href: f.pfade.nachfragen },
-  { wort: t.sprung.themen, symbol: 'bild:thema', href: f.pfade.thema },
-  { wort: t.sprung.skala, symbol: 'bild:wie-sehr', href: f.pfade.staerke },
-];
 ---
 
-<SprechhilfeRahmen
+<SeiteSchreiben
   sprache={sprache}
   seite="gespraech"
   title={t.title}
   description={t.description}
-  ueberschrift={t.kurz}
-  zurueckHref={f.pfade.schreiben}
-  jaNein
->
-  <Raster sprache={sprache} kacheln={kacheln} />
-</SprechhilfeRahmen>
+  startKategorie="verstaendigung"
+/>

@@ -1,9 +1,12 @@
 /**
  * Zentrale Aussagenbibliothek von Tap for Words:
- * Entkoppelt alle 65 regulären Kommunikationsaussagen von Orts- und Seitenstrukturen.
- * Jede Aussage besitzt eine stabile, sprachunabhängige ID, ein Piktogramm, einen
- * Herkunftsbereich für die datensparsame Statistik sowie beliebig viele Kategorien.
+ * Entkoppelt alle 107 regulären Kommunikationsaussagen (inkl. Themen, Intensität und
+ * vollständiger Satzvorlagen) von Orts- und Seitenstrukturen.
+ * Jede Aussage besitzt eine stabile, sprachunabhängige ID, ein Piktogramm oder eine
+ * visuelle Intensitätsstufe, einen Herkunftsbereich für die datensparsame Statistik sowie
+ * beliebig viele Kategorien.
  */
+import type { Sprache } from './sprechhilfe-basen';
 import type { SituationText, SprechhilfeTexte } from './sprechhilfe-texte/de';
 
 export const KATEGORIE_IDS = [
@@ -30,7 +33,8 @@ export interface BibliothekAussage {
   id: string;
   wort: string;
   text: string;
-  symbol: string;
+  symbol?: string;
+  stufe?: 0 | 1 | 2;
   bereich: string;
   kategorien: readonly KategorieId[];
   standardAufStart?: boolean;
@@ -65,15 +69,30 @@ export const STANDARD_START_IDS: readonly string[] = [
 type Quelle =
   | { herkunft: 'tafel'; index: number }
   | { herkunft: 'gespraechshilfe'; index: number }
+  | { herkunft: 'esGehtUm'; index: number }
+  | { herkunft: 'skala'; stufe: 0 | 1 | 2 }
+  | { herkunft: 'vorlage'; gruppe: number; index: number; indexNachSprache?: Partial<Record<Sprache, number>> }
   | { herkunft: 'situation'; ort: SituationText['art']; gruppe: 'felder' | 'saetze'; index: number };
 
 interface AussageMeta {
   id: string;
-  symbol: string;
+  symbol?: string;
+  stufe?: 0 | 1 | 2;
   bereich: string;
   kategorien: readonly KategorieId[];
   quelle: Quelle;
 }
+
+export const THEMA_IDS: readonly string[] = [
+  'thema-person',
+  'thema-ort',
+  'thema-zeit',
+  'thema-problem',
+  'thema-frage',
+  'thema-schoen',
+];
+
+export const SKALA_IDS: readonly string[] = ['skala-wenig', 'skala-mittel', 'skala-viel'];
 
 const STANDARD_START_SET = new Set(STANDARD_START_IDS);
 
@@ -158,9 +177,63 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'wo-toilette', symbol: 'bild:toilette', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 4 } },
   { id: 'nach-hause', symbol: 'bild:zuhause', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 5 } },
   { id: 'taxi', symbol: 'bild:taxi', bereich: 'unterwegs', kategorien: ['unterwegs'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 6 } },
+
+  // --- Thema („Es geht um …“) ---
+  { id: 'thema-person', symbol: 'bild:person', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 0 } },
+  { id: 'thema-ort', symbol: 'bild:ort', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 1 } },
+  { id: 'thema-zeit', symbol: 'bild:zeitpunkt', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 2 } },
+  { id: 'thema-problem', symbol: 'bild:problem', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 3 } },
+  { id: 'thema-frage', symbol: 'bild:frage', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 4 } },
+  { id: 'thema-schoen', symbol: 'bild:schoen', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 5 } },
+
+  // --- Intensität („Wie sehr?“) ---
+  { id: 'skala-wenig', stufe: 0, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 0 } },
+  { id: 'skala-mittel', stufe: 1, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 1 } },
+  { id: 'skala-viel', stufe: 2, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 2 } },
+
+  // --- Satzvorlagen (deduplizierte vollständige Alltagssätze) ---
+  { id: 'vorlage-spazieren', symbol: 'bild:unterwegs', bereich: 'satzanfang', kategorien: ['unterwegs', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 3 } },
+  { id: 'vorlage-telefonieren', symbol: 'bild:familie-anrufen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 4 } },
+  { id: 'vorlage-fernsehen', symbol: 'bild:zuhause', bereich: 'satzanfang', kategorien: ['zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 5 } },
+  { id: 'vorlage-schlafen', symbol: 'bild:hinlegen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 6 } },
+  { id: 'vorlage-allein', symbol: 'bild:ruhe', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 7 } },
+
+  { id: 'vorlage-brille', symbol: 'bild:zeigen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause', 'pflege'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 4 } },
+  { id: 'vorlage-handy', symbol: 'bild:familie-anrufen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 5 } },
+  { id: 'vorlage-pause', symbol: 'bild:zeit', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'verstaendigung'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 6 } },
+  { id: 'vorlage-stift', symbol: 'bild:aufschreiben', bereich: 'satzanfang', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 7 } },
+
+  { id: 'vorlage-nicht-essen', symbol: 'bild:gefaellt-nicht', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 0 } },
+  { id: 'vorlage-nicht-trinken', symbol: 'bild:gefaellt-nicht', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 1 } },
+  { id: 'vorlage-nicht-telefonieren', symbol: 'bild:nicht-das', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 2 } },
+  { id: 'vorlage-nicht-allein', symbol: 'bild:zusammen', bereich: 'satzanfang', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 3 } },
+  { id: 'vorlage-nicht-sprechen', symbol: 'bild:nicht-das', bereich: 'satzanfang', kategorien: ['verstaendigung', 'miteinander'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 4 } },
+  { id: 'vorlage-nicht-stoeren', symbol: 'bild:ruhe', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 5 } },
+
+  { id: 'vorlage-suche-schluessel', symbol: 'bild:suche', bereich: 'satzanfang', kategorien: ['zuhause', 'unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 2 } },
+  { id: 'vorlage-suche-tasche', symbol: 'bild:suche', bereich: 'satzanfang', kategorien: ['zuhause', 'unterwegs', 'einkaufen'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 3 } },
+  { id: 'vorlage-suche-familie', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 5 } },
+
+  { id: 'vorlage-fuehle-gut', symbol: 'bild:freude', bereich: 'satzanfang', kategorien: ['gefuehle', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 0 } },
+  { id: 'vorlage-fuehle-nicht-gut', symbol: 'bild:schmerzen', bereich: 'satzanfang', kategorien: ['gefuehle', 'pflege', 'arzt'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 1 } },
+  { id: 'vorlage-fuehle-allein', symbol: 'bild:traurig', bereich: 'satzanfang', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 3, indexNachSprache: { fr: 2, it: 3 } } },
+  { id: 'vorlage-fuehle-unsicher', symbol: 'bild:angst', bereich: 'satzanfang', kategorien: ['gefuehle', 'verstaendigung'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 4 } },
+  { id: 'vorlage-fuehle-ruhig', symbol: 'bild:schoen', bereich: 'satzanfang', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 5, indexNachSprache: { fr: 3, it: 2 } } },
+
+  { id: 'vorlage-wo-tochter', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 1, indexNachSprache: { fr: 0 } } },
+  { id: 'vorlage-wo-sohn', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 2, indexNachSprache: { fr: 1 } } },
+  { id: 'vorlage-wo-arzt', symbol: 'bild:arzt', bereich: 'satzanfang', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 3, indexNachSprache: { fr: 2 } } },
+  { id: 'vorlage-wo-ausgang', symbol: 'bild:weg-zeigen', bereich: 'satzanfang', kategorien: ['unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 5, indexNachSprache: { fr: 4 } } },
+
+  { id: 'vorlage-ueber-familie', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 0 } },
+  { id: 'vorlage-ueber-hobby', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 1 } },
+  { id: 'vorlage-ueber-wetter', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 2 } },
+  { id: 'vorlage-ueber-arbeit', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 3 } },
+  { id: 'vorlage-ueber-urlaub', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 4 } },
+  { id: 'vorlage-ueber-essen', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 5 } },
 ];
 
-const SITUATION_ZU_KATEGORIE: Record<SituationText['art'], KategorieId> = {
+export const SITUATION_ZU_KATEGORIE: Record<SituationText['art'], KategorieId> = {
   zuhause: 'zuhause',
   station: 'pflege',
   arzt: 'arzt',
@@ -169,26 +242,38 @@ const SITUATION_ZU_KATEGORIE: Record<SituationText['art'], KategorieId> = {
   unterwegs: 'unterwegs',
 };
 
-function leseQuelle(t: SprechhilfeTexte, q: Quelle): { wort: string; text: string } {
+function leseQuelle(t: SprechhilfeTexte, sprache: Sprache, id: string, q: Quelle): { wort: string; text: string } {
   if (q.herkunft === 'tafel') return t.tafel[q.index];
   if (q.herkunft === 'gespraechshilfe') return t.gespraechshilfe[q.index];
+  if (q.herkunft === 'esGehtUm') return t.esGehtUm[q.index];
+  if (q.herkunft === 'skala') return t.skala[q.stufe];
+  if (q.herkunft === 'vorlage') {
+    const gruppe = t.satzanfaenge[q.gruppe];
+    const index = q.indexNachSprache?.[sprache] ?? q.index;
+    const ergaenzung = gruppe.ergaenzungen[index];
+    return {
+      wort: t.vorlagenWoerter[id as keyof typeof t.vorlagenWoerter],
+      text: `${gruppe.anfang} ${ergaenzung}${gruppe.ende}`,
+    };
+  }
   const ort = t.situationen.find((s) => s.art === q.ort)!;
   const liste = q.gruppe === 'felder' ? (ort.felder ?? []) : ort.saetze;
   return liste[q.index];
 }
 
-export function baueBibliothek(t: SprechhilfeTexte): AussagenBibliothek {
+export function baueBibliothek(t: SprechhilfeTexte, sprache: Sprache): AussagenBibliothek {
   const kategorien: BibliothekKategorie[] = KATEGORIE_IDS.map((id) => ({
     id,
     titel: t.kategorien[id],
   }));
   const aussagen: BibliothekAussage[] = AUSSAGEN_META.map((meta) => {
-    const eintrag = leseQuelle(t, meta.quelle);
+    const eintrag = leseQuelle(t, sprache, meta.id, meta.quelle);
     return {
       id: meta.id,
       wort: eintrag.wort,
       text: eintrag.text,
-      symbol: meta.symbol,
+      ...(meta.symbol !== undefined && { symbol: meta.symbol }),
+      ...(meta.stufe !== undefined && { stufe: meta.stufe }),
       bereich: meta.bereich,
       kategorien: meta.kategorien,
       ...(STANDARD_START_SET.has(meta.id) && { standardAufStart: true }),

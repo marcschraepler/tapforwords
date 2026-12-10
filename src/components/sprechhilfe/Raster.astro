@@ -52,13 +52,13 @@ const { sprache, kacheln, skala = false, ordnen, ordnung } = Astro.props;
 const schluessel = ordnen ?? ordnung;
 const t = sprechhilfe(sprache).client;
 const label = (vorlage: string, wort: string) => vorlage.replace('{wort}', wort);
-const maxKacheln = ordnung === 'start' ? 80 : 36;
+const maxKacheln = ordnung === 'start' ? 120 : 36;
 if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst ${maxKacheln}`);
 ---
 
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
   {kacheln.map((k, i) => (
-    <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-art={k.art} data-sh-standard-aus={k.standardAus ? '' : undefined} data-sh-ausgeblendet={k.standardAus ? '' : undefined} data-sh-untertitel={k.untertitel} data-sh-id={k.id ?? (k.href && !ordnung ? undefined : kennungVon(k.symbol, i))} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
+    <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-art={k.art} data-sh-stufe={k.stufe !== undefined ? String(k.stufe) : undefined} data-sh-standard-aus={k.standardAus ? '' : undefined} data-sh-ausgeblendet={k.standardAus ? '' : undefined} data-sh-untertitel={k.untertitel} data-sh-id={k.id ?? (k.href && !ordnung ? undefined : kennungVon(k.symbol, i))} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
       {k.href ? (
         <a href={k.href} class:list={['sh-kachel sh-ordner', { 'sh-kachel-quer': k.quer }]}>
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}

@@ -87,3 +87,11 @@ Bereits mit dem bestehenden Ereignis `sprechhilfe-gross` (`{ seite, quelle, app 
 - **Zentrale Aussagenbibliothek (`src/lib/sprechhilfe-bibliothek.ts`):** Alle 65 regulären Aussagen besitzen stabile, sprachunabhängige IDs und sind 10 Filterkategorien zugeordnet. Sowohl *Kacheln anpassen → Weitere Aussagen auswählen* als auch *Mehr sagen → Weitere Aussagen* und die 6 Alltagssituationen greifen auf denselben Bestand zu.
 - **Mehr sagen (`SeiteSchreiben.astro`):** Bündelt *Weitere Aussagen* (Bibliothek + Satzanfänge), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* und den optionalen, flachen Zugang zu den 6 Alltagssituationen.
 - **Konfiguration & Kommunikation getrennt:** Aktive Kommunikationsseiten (*Start*, *Situationen*, *Gesprächshilfen*) enthalten keine *Ordnen*-Buttons mehr; die gesamte Tafel-Personalisierung erfolgt zentral unter *Einstellungen → Kacheln anpassen*.
+
+---
+
+## 8. Konsequente Vereinfachung: Home | Phrases | Settings (10.12.2026)
+
+- **Drei klare Bereiche (`Home | Phrases | Settings`):** Ersetzt *Say more* in allen 9 Sprachfassungen durch das eindeutige Listensymbol (`ph:list-bullets-bold` / `ph:list-bullets-fill`). Die ersten beiden Reiter sind unmittelbare Kommunikationsoberflächen, der dritte dient ausschließlich der Konfiguration.
+- **Direkte Aussagenliste statt Vorschaltmenüs (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Say more* und *Communication tools* entfallen. *Phrases* öffnet direkt die vollständige Aussagenbibliothek (107 Aussagen inkl. *Topic*, visueller *How much?*-Kreise und 33 deduplizierter Satzvorlagen) mit synchronisierter Home-Reihenfolge am Listenanfang, Piktogramm links, alleinigem gesprochenem Satz und Lautsprechersymbol rechts sowie angeheftetem *Write a message*-Einstieg über der Tab-Bar.
+- **Gestrafftes *Customize Home* (`EigeneVerwaltung.astro`) & Listen-Migration:** *Tiles or list* entfällt aus den regulären Einstellungen; die Aktionen folgen der Hierarchie *+ Choose phrases* (primär), *Add your own phrase*, *Change order* und *My Home phrases*. Bestehende Listen-Nutzer (`SPRECHHILFE_ANSICHT = 'liste'`) starten kompatibel in *Phrases* inklusive Aphasiekarten-Banner oberhalb von *Ja / Nein / Weiß nicht*.

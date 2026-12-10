@@ -1,248 +1,130 @@
 ---
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import { satzVon, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
+import { sprechhilfe, STANDARD_START_IDS, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
+
+interface Props {
+  sprache: Sprache;
+  seite?: SeitenSchluessel | number;
+  title?: string;
+  description?: string;
+  ueberschrift?: string;
+  startKategorie?: KategorieId;
+  startFilter?: 'thema' | 'skala';
+}
+
+const { sprache, seite = 'schreiben', title, description, ueberschrift, startKategorie, startFilter } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
-const ortsIcon: Record<string, string> = {
-  zuhause: 'ph:house-bold',
-  station: 'ph:bed-bold',
-  arzt: 'ph:stethoscope-bold',
-  einkauf: 'ph:shopping-bag-bold',
-  amt: 'ph:bank-bold',
-  unterwegs: 'ph:bus-bold',
-};
+const standardAussagen = STANDARD_START_IDS.map((id) => f.bibliothek.nachId.get(id)!);
+const weitereAussagen = f.bibliothek.aussagen.filter((a) => !a.standardAufStart);
+const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
 ---
 
 <SprechhilfeRahmen
   sprache={sprache}
-  seite="schreiben"
-  title={t.title}
-  description={t.description}
-  ueberschrift={f.reiter[1].label}
+  seite={seite}
+  title={title ?? t.title}
+  description={description ?? t.description}
+  ueberschrift={ueberschrift ?? f.reiter[1].label}
+  jaNein
 >
   <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
   </button>
 
-  <div class="sh-schreiben" data-sh-schreiben data-sh-verlauf>
-    <div class="sh-einstieg-ansicht" data-sh-einstieg data-sh-nicht-drucken>
-      <ul class="sh-liste-gruppe sh-mit-symbol sh-wege-haupt" role="list">
-        <li>
-          <button type="button" class="sh-weg-zeile" data-sh-modus="aussagen">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:book-open-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{t.weitereAussagen}</span>
-                <span class="sh-weg-unter">{t.weitereAussagenUnter}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-        </li>
-        <li>
-          <button type="button" class="sh-weg-zeile" data-sh-modus="schreiben">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:keyboard-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{t.selbstSchreiben}</span>
-                <span class="sh-weg-unter">{t.selbstSchreibenUnter}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-        </li>
-        <li>
-          <button type="button" class="sh-weg-zeile" data-sh-modus="hilfen">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:sliders-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{t.kommunikationshilfen}</span>
-                <span class="sh-weg-unter">{t.kommunikationshilfenUnter}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-        </li>
-      </ul>
+  <div slot="vor-jn" class="sh-ausweis-bereich sh-phrases-karte" data-sh-phrases-karte data-sh-bereich="gegenueber" data-sh-nicht-drucken>
+    <button type="button" class="sh-ausweis-banner" data-sh-karte data-sh-ohne-verlauf>
+      <SprechhilfeSymbol name="bild:ausweis" />
+      <span class="sh-ausweis-banner-text">
+        <span class="sh-ausweis-banner-titel">{f.tafelseite.karteTitel}</span>
+        <span class="sh-ausweis-banner-unter">{f.tafelseite.karteUnter}</span>
+      </span>
+      <Icon name="ph:caret-right-bold" class="sh-ausweis-banner-pfeil" aria-hidden="true" />
+    </button>
+  </div>
 
-      <section class="sh-verlauf-vorschau" data-sh-verlauf-vorschau aria-labelledby="sh-zuletzt-titel" hidden>
+  <div
+    class="sh-schreiben"
+    data-sh-schreiben
+    data-sh-verlauf
+    data-sh-start-kat={startKategorie}
+    data-sh-start-filter={startFilter}
+    data-sh-foto-label={f.client.foto}
+  >
+    <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
+      <div class="sh-bib-filter">
+        <div class="sh-bib-suche-box">
+          <Icon name="ph:magnifying-glass-bold" class="sh-bib-suche-icon" aria-hidden="true" />
+          <input
+            type="search"
+            class="sh-bib-suche"
+            data-sh-bib-suche
+            placeholder={t.suchePlatzhalter}
+            aria-label={t.suchePlatzhalter}
+            autocomplete="off"
+          />
+        </div>
+        <select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
+          <option value="">{t.alleSaetze}</option>
+          {f.bibliothek.kategorien.map((k) => (
+            <option value={k.id} selected={startKategorie === k.id}>{k.titel}</option>
+          ))}
+          <option value="zuletzt">{t.zuletzt}</option>
+        </select>
+      </div>
+
+      <div class="sh-verlauf-kopf" data-sh-verlauf-kopf hidden>
         <div class="sh-sektion-kopf">
-          <h2 class="sh-sektion-titel" id="sh-zuletzt-titel">{t.zuletzt}</h2>
-          <button type="button" class="sh-sektion-aktion" data-sh-verlauf-leeren>{t.leerenKurz}</button>
+          <h2 class="sh-sektion-titel">{t.zuletzt}</h2>
+          <button type="button" class="sh-sektion-aktion" data-sh-verlauf-leeren hidden>{t.leerenKurz}</button>
         </div>
         <div class="sh-rueck" data-sh-verlauf-rueck hidden role="status">
           <span>{t.verlaufGeleert}</span>
           <button type="button" class="sh-klein" data-sh-verlauf-rueck-knopf>{t.rueckgaengig}</button>
         </div>
-        <div class="sh-liste-gruppe sh-verlauf-kurz-gruppe" data-sh-verlauf-kurz-box>
-          <ul class="sh-verlauf-kurz" role="list" data-sh-verlauf-kurz data-sh-bereich="verlauf"></ul>
-          <button type="button" class="sh-alle-link" data-sh-modus="verlauf" data-sh-verlauf-alle data-sh-vorlage={t.alleLetzten} hidden>
-            <span data-sh-verlauf-alle-text></span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-
-      <section class="sh-situationen-vorschau" aria-labelledby="sh-situationen-titel">
-        <h2 class="sh-sektion-titel" id="sh-situationen-titel">{t.situationenTitel}</h2>
-        <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
-          {f.situationen.map((s) => (
-            <li>
-              <a href={s.pfad} class="sh-weg-zeile sh-weg-zeile-kompakt">
-                <span class="sh-weg-links">
-                  <span class="sh-weg-symbol"><Icon name={ortsIcon[s.art] ?? 'ph:house-bold'} aria-hidden="true" /></span>
-                  <span class="sh-weg-text">
-                    <span class="sh-weg-titel">{s.kurz}</span>
-                  </span>
-                </span>
-                <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-
-    <div class="sh-tafel" data-sh-tafel="aussagen" role="region" aria-label={t.weitereAussagen} tabindex="-1" hidden data-sh-nicht-drucken>
-      <div class="sh-bib-filter">
-        <input
-          type="search"
-          class="sh-bib-suche"
-          data-sh-bib-suche
-          placeholder={f.meineseite.aussageSuchen}
-          aria-label={f.meineseite.aussageSuchen}
-          autocomplete="off"
-        />
-        <select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
-          <option value="">{f.meineseite.kategorieAlle}</option>
-          {f.bibliothek.kategorien.map((k) => (
-            <option value={k.id}>{k.titel}</option>
-          ))}
-        </select>
+        <p class="sh-hinweis" data-sh-verlauf-leer hidden>{t.verlaufLeer}</p>
       </div>
+
       <p class="sh-hinweis" data-sh-bib-leer hidden>{f.meineseite.keineTreffer}</p>
+
       <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste>
-        {f.bibliothek.aussagen.map((a) => (
-          <li data-sh-bib-item data-sh-kat={a.kategorien.join(',')} data-sh-suche={`${a.wort} ${a.text}`.toLowerCase()}>
-            <button type="button" class="sh-satz sh-satz-zeile" data-satz={a.text} data-sh-bereich={a.bereich}>
-              <span class="sh-bib-text">
-                <span class="sh-bib-wort">{a.wort}</span>
-                {a.text !== a.wort && <span class="sh-bib-satz">{a.text}</span>}
+        {bibliothekGeordnet.map((a) => (
+          <li
+            data-sh-bib-item
+            data-sh-id={a.id}
+            data-sh-standard-aus={a.standardAufStart ? undefined : ''}
+            data-sh-kat={a.kategorien.join(',')}
+            data-sh-wort={a.wort}
+            data-sh-suche={`${a.wort} ${a.text}`.toLowerCase()}
+          >
+            <button type="button" class="sh-bib-zeile" data-satz={a.text} data-sh-bereich={a.bereich}>
+              <span class="sh-bib-bild" aria-hidden="true">
+                {a.symbol ? (
+                  <SprechhilfeSymbol name={a.symbol} />
+                ) : a.stufe !== undefined ? (
+                  <span class="sh-skala-feld"><span class={`sh-skala-kreis sh-skala-kreis-${a.stufe}`}></span></span>
+                ) : null}
               </span>
+              <span class="sh-bib-satz">{a.text}</span>
               <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
             </button>
           </li>
         ))}
       </ul>
-      <div class="sh-bib-anfaenge">
-        <h2 class="sh-sektion-titel">{t.satzanfaengeTitel}</h2>
-        <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
-          <li>
-            <button type="button" class="sh-weg-zeile sh-weg-zeile-kompakt" data-sh-modus="saetze">
-              <span class="sh-weg-links">
-                <span class="sh-weg-symbol"><Icon name="ph:chat-circle-dots-bold" aria-hidden="true" /></span>
-                <span class="sh-weg-text">
-                  <span class="sh-weg-titel">{t.satzFinden}</span>
-                  <span class="sh-weg-unter">{t.satzFindenUnter}</span>
-                </span>
-              </span>
-              <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-            </button>
-          </li>
-        </ul>
-      </div>
-    </div>
 
-    <div class="sh-tafel" data-sh-tafel="hilfen" role="region" aria-label={t.kommunikationshilfen} tabindex="-1" hidden data-sh-nicht-drucken>
-      <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
-        <li>
-          <a href={f.pfade.thema} class="sh-weg-zeile sh-weg-zeile-kompakt">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:list-bullets-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{f.gespraechseite.sprung.themen}</span>
-                <span class="sh-weg-unter">{f.meineseite.themaAuswahl}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </a>
-        </li>
-        <li>
-          <a href={f.pfade.staerke} class="sh-weg-zeile sh-weg-zeile-kompakt">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:gauge-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{f.gespraechseite.sprung.skala}</span>
-                <span class="sh-weg-unter">{f.meineseite.skalaAuswahl}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </a>
-        </li>
-        <li>
-          <a href={f.pfade.nachfragen} class="sh-weg-zeile sh-weg-zeile-kompakt">
-            <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:question-bold" aria-hidden="true" /></span>
-              <span class="sh-weg-text">
-                <span class="sh-weg-titel">{f.gespraechseite.sprung.hilfe}</span>
-                <span class="sh-weg-unter">{t.gespraechSaetze}</span>
-              </span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </a>
-        </li>
-      </ul>
-    </div>
+      <ul class="sh-liste-gruppe sh-verlauf-voll-liste" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf" hidden></ul>
 
-    <div class="sh-tafel" data-sh-tafel="saetze" role="region" aria-label={t.satzFinden} tabindex="-1" hidden data-sh-nicht-drucken>
-      <div class="sh-anfaenge sh-liste-gruppe" data-sh-bereich="satzanfang">
-        {f.satzanfaenge.map((a) => (
-          <section class="sh-anfang">
-            <button type="button" class="sh-anfang-auf" data-sh-anfang-auf>
-              <span>{a.label}</span>
-              <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-            </button>
-            <ul class="sh-saetze" role="list" hidden>
-              {a.ergaenzungen.map((e) => (
-                <li>
-                  <button type="button" class="sh-satz sh-satz-zeile" data-satz={satzVon(a, e)}>
-                    <span>{satzVon(a, e)}</span>
-                    <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-              <li>
-                <button type="button" class="sh-einstieg sh-satz-bruecke" data-sh-anfang={`${a.anfang} `}>
-                  <span class="sh-einstieg-innen">
-                    <Icon name="ph:keyboard-bold" aria-hidden="true" />
-                    <span>{t.anderesWort}</span>
-                  </span>
-                  <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-                </button>
-              </li>
-            </ul>
-          </section>
-        ))}
-        <section class="sh-anfang">
-          <button type="button" class="sh-anfang-auf" data-sh-anfang-auf>
-            <span>{t.gespraechSaetze}</span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-          <ul class="sh-saetze" role="list" hidden>
-            {f.gespraechshilfe.map((g) => (
-              <li>
-                <button type="button" class="sh-satz sh-satz-zeile" data-satz={g.text}>
-                  <span>{g.text}</span>
-                  <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div class="sh-schreiben-einstieg">
+        <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
+          <span class="sh-einstieg-innen">
+            <Icon name="ph:keyboard-bold" aria-hidden="true" />
+            <span>{t.nachrichtSchreiben}</span>
+          </span>
+          <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+        </button>
       </div>
     </div>
 
@@ -315,114 +197,120 @@ const ortsIcon: Record<string, string> = {
         <span data-sh-tasten-text>{t.grosseTasten}</span>
       </button>
     </div>
-
-    <section class="sh-tafel sh-verlauf" data-sh-tafel="verlauf" aria-label={t.alleLetztenTitel} tabindex="-1" hidden data-sh-nicht-drucken>
-      <p class="sh-hinweis" data-sh-verlauf-leer>{t.verlaufLeer}</p>
-      <div class="sh-rueck" data-sh-verlauf-rueck-voll hidden role="status">
-        <span>{t.verlaufGeleert}</span>
-        <button type="button" class="sh-klein" data-sh-verlauf-rueck-knopf>{t.rueckgaengig}</button>
-      </div>
-      <div data-sh-verlauf-inhalt hidden>
-        <ul class="sh-liste-gruppe sh-verlauf-voll-liste" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf"></ul>
-        <p class="sh-hinweis">{t.verlaufHinweis}</p>
-        <button type="button" class="sh-knopf sh-verlauf-leeren" data-sh-verlauf-leeren>
-          <Icon name="ph:trash-bold" aria-hidden="true" />
-          <span>{t.listeLeeren}</span>
-        </button>
-      </div>
-    </section>
   </div>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-einstieg-ansicht[hidden],
-  .sh-verlauf-vorschau[hidden],
-  .sh-anfang[hidden],
-  .sh-anfang-auf[hidden],
-  .sh-anfang > .sh-saetze[hidden],
+  :global(html:not([data-sh-liste-migration='1'])) .sh-phrases-karte { display: none; }
+
+  .sh-schreiben {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .sh-bib-ansicht {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .sh-bib-ansicht[hidden],
+  .sh-verlauf-kopf[hidden],
+  .sh-verlauf-voll-liste[hidden],
+  .sh-bib-liste[hidden],
   .sh-leeren-knopf[hidden],
   .sh-tasten-block[hidden],
   [data-sh-tasten-abc][hidden],
   [data-sh-tasten-123][hidden] { display: none; }
 
-  .sh-einstieg-ansicht {
-    display: flex;
-    flex-direction: column;
-    gap: 1.125rem;
+  .sh-bib-filter { display: grid; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .sh-bib-suche-box { position: relative; display: flex; align-items: center; }
+  .sh-bib-suche-icon { position: absolute; left: 0.875rem; width: 1.125rem; height: 1.125rem; color: var(--sh-leise); pointer-events: none; }
+  .sh-bib-suche, .sh-bib-kategorie {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    border: 1.5px solid var(--sh-linie);
+    border-radius: var(--sh-radius-klein);
+    background: var(--sh-flaeche);
+    color: var(--sh-tinte);
+    font-size: 1rem;
+    font-family: inherit;
   }
+  .sh-bib-suche { padding-left: 2.5rem; }
 
-  .sh-weg-zeile {
+  .sh-bib-liste { margin-bottom: 0.75rem; }
+  .sh-bib-liste > li[hidden],
+  .sh-verlauf-voll-liste > :global(li[hidden]) { display: none; }
+  .sh-bib-liste > :global(li + li::before) { left: 4.25rem; }
+  .sh-bib-liste :global(.sh-bib-zeile) {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.875rem;
     width: 100%;
-    min-height: 4.5rem;
-    padding: 0.75rem 0.875rem;
+    min-height: 4rem;
+    padding: 0.625rem 0.875rem;
     border: 0;
     background: var(--sh-flaeche);
     color: var(--sh-tinte);
-    text-align: left;
-    text-decoration: none;
     font-family: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
     cursor: pointer;
   }
-  .sh-weg-zeile-kompakt { min-height: 3.75rem; padding-block: 0.5rem; }
-  .sh-situationen-vorschau { display: grid; gap: 0.375rem; }
-  .sh-bib-filter { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
-  .sh-bib-suche, .sh-bib-kategorie { width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1rem; font-family: inherit; }
-  .sh-bib-liste { margin-bottom: 1rem; }
-  .sh-bib-liste > li[hidden] { display: none; }
-  .sh-bib-liste > li + li { border-top: 1px solid var(--sh-trenner); }
-  .sh-bib-text { display: grid; gap: 0.125rem; min-width: 0; text-align: left; }
-  .sh-bib-wort { font-size: 1.0625rem; font-weight: 600; color: var(--sh-tinte); }
-  .sh-bib-satz { font-size: 0.9375rem; font-weight: 400; color: var(--sh-leise); }
-  .sh-bib-anfaenge { display: grid; gap: 0.375rem; margin-top: 0.5rem; }
-  .sh-weg-zeile:focus-visible { outline-offset: -4px; }
-  .sh-weg-links {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-    flex: 1;
-  }
-  .sh-weg-symbol {
+  .sh-bib-liste :global(.sh-bib-zeile:focus-visible) { outline-offset: -4px; }
+  .sh-bib-liste :global(.sh-bib-bild) {
     display: grid;
     place-items: center;
+    flex: none;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 0.625rem;
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau);
-    flex-shrink: 0;
-  }
-  .sh-weg-symbol svg { width: 1.375rem; height: 1.375rem; }
-  .sh-weg-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
-  }
-  .sh-weg-titel {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--sh-tinte);
-  }
-  .sh-weg-unter {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.3;
     color: var(--sh-leise);
+    font-size: 1.125rem;
+  }
+  .sh-bib-liste :global(.sh-bib-bild .sh-bild) {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .sh-bib-liste :global(.sh-bib-bild img) {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .sh-bib-liste :global(.sh-bib-bild .sh-skala-feld) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-0) { width: 0.75rem; }
+  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-1) { width: 1.375rem; }
+  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-2) { width: 2.125rem; }
+  .sh-bib-liste :global(.sh-bib-satz) {
+    flex: 1;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
+  .sh-bib-liste :global(.sh-satz-ton),
+  .sh-verlauf-voll-liste :global(.sh-verlauf-ton) {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sh-blau);
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
 
-  /* Verlauf-Vorschau am Einstieg */
+  .sh-verlauf-kopf { margin-bottom: 0.5rem; }
   .sh-sektion-kopf {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 0.25rem 0.375rem;
+    padding: 0 0.25rem 0.25rem;
   }
   .sh-sektion-titel {
     margin: 0;
@@ -443,25 +331,14 @@ const ortsIcon: Record<string, string> = {
     font-weight: 600;
     cursor: pointer;
   }
-  .sh-verlauf-kurz {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .sh-verlauf-kurz > :global(li + li),
-  .sh-verlauf-voll-liste > :global(li + li),
-  .sh-verlauf-kurz-gruppe:has(> .sh-alle-link:not([hidden])) > .sh-verlauf-kurz > :global(li:last-child) {
-    border-bottom: 1px solid var(--sh-trenner);
-  }
-  .sh-verlauf-kurz > :global(li + li) { border-bottom: 0; border-top: 1px solid var(--sh-trenner); }
-  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-zeile),
+  .sh-verlauf-voll-liste { margin-bottom: 0.75rem; }
   .sh-verlauf-voll-liste :global(.sh-verlauf-zeile) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
-    min-height: 3.75rem;
+    min-height: 4rem;
     padding: 0.75rem 0.875rem;
     border: 0;
     background: var(--sh-flaeche);
@@ -473,70 +350,31 @@ const ortsIcon: Record<string, string> = {
     text-align: left;
     cursor: pointer;
   }
-  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-zeile:focus-visible),
-  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile:focus-visible),
-  .sh-alle-link:focus-visible { outline-offset: -4px; }
-  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-ton),
-  .sh-verlauf-voll-liste :global(.sh-verlauf-ton),
-  .sh-satz-ton {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--sh-blau);
-    opacity: 0.78;
-    flex-shrink: 0;
-  }
-  .sh-alle-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 3.25rem;
-    padding: 0.625rem 0.875rem;
-    border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-blau);
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-  .sh-alle-link[hidden] { display: none; }
+  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile:focus-visible) { outline-offset: -4px; }
 
-  /* Satzanfänge */
-  .sh-tafel { margin-top: 0; }
-  .sh-tafel:focus { outline: none; }
-  .sh-anfaenge { display: grid; margin-top: 0; }
-  .sh-anfaenge:has(.sh-saetze:not([hidden])) { background: transparent; box-shadow: none; overflow: visible; }
-  .sh-anfang + .sh-anfang { border-top: 1px solid var(--sh-trenner); }
-  .sh-anfaenge:has(.sh-saetze:not([hidden])) .sh-anfang + .sh-anfang { border-top: 0; }
-  .sh-anfang-auf {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: 4rem;
-    padding: 0.625rem 1rem;
-    border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
-    font-family: inherit;
-    font-size: 1.125rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
+  .sh-schreiben-einstieg {
+    position: sticky;
+    bottom: var(--sh-blaettern-unten, 0.5rem);
+    z-index: 10;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    background: var(--sh-grund);
+    box-shadow: 0 0.5rem 0 var(--sh-grund);
   }
-  .sh-anfang-auf:focus-visible { outline-offset: -4px; }
-  .sh-satz-zeile { justify-content: space-between; }
-  .sh-satz-bruecke {
-    border-color: var(--sh-blau);
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau-tief);
+  .sh-schreiben-knopf {
+    min-height: 3.75rem;
+    font-size: 1.0625rem;
+    padding: 0.5rem 0.875rem;
   }
-  .sh-satz-bruecke .sh-einstieg-innen svg { background: var(--sh-flaeche); }
+  .sh-schreiben-knopf .sh-einstieg-innen svg {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.375rem;
+  }
 
   /* Nachricht schreiben */
+  .sh-tafel { margin-top: 0; }
+  .sh-tafel:focus { outline: none; }
   .sh-schreib-ansicht {
     display: flex;
     flex-direction: column;
@@ -692,11 +530,4 @@ const ortsIcon: Record<string, string> = {
   .sh-zahl-neben { background: var(--sh-flaeche-sekundaer); }
   .sh-zahl-taste { min-height: 3.5rem; font-size: 1.5rem; }
   .sh-zahl-neben { font-size: 1rem; font-weight: 700; }
-
-  .sh-verlauf-leeren {
-    width: 100%;
-    margin-top: 0.75rem;
-    color: var(--color-danger);
-    border-color: var(--color-danger);
-  }
 </style>

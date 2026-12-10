@@ -8,6 +8,7 @@ import { fotoKennung, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, satzKenn
 import { bereinigeSatz, bereinigeWort, bildVon, ersetzeSatz, ladeEigene, ladeSatzbilder, setzeWiederEin, type Satzbild } from '../sprechhilfe-saetze';
 import { verkleinere } from './bild-verkleinern';
 import { haptik } from './haptik';
+import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
@@ -22,7 +23,6 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 };
 
 const BEARBEITEN = '#bearbeiten';
-const SVG = 'http://www.w3.org/2000/svg';
 const CHEVRON_SVG =
   '<svg class="sh-zeile-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1 0 17Z"/></svg>';
 const CHECK_SVG =
@@ -42,7 +42,6 @@ type Offen =
   | { art: 'fest'; kennung: string; hatSatz: boolean }
   | { art: 'satz'; kennung: string; satz: string }
   | { art: 'foto'; kennung: string; foto: Foto };
-type StandardAenderung = { w?: string; s?: string; b?: string };
 type Zurueck =
   | { art: 'satz'; satz: string; index: number; bild?: Satzbild; aus: boolean }
   | { art: 'foto'; foto: Foto; aus: boolean }
@@ -66,16 +65,7 @@ function verwaltung(root: HTMLElement, signal: AbortSignal): void {
 }
 
 function bildElement(href: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('class', 'sh-bild');
-  svg.setAttribute('viewBox', '0 0 320 320');
-  svg.setAttribute('aria-hidden', 'true');
-  const image = document.createElementNS(SVG, 'image');
-  image.setAttribute('href', href);
-  image.setAttribute('width', '320');
-  image.setAttribute('height', '320');
-  svg.append(image);
-  return svg;
+  return erstelleBildSvg(href);
 }
 
 const spanne = (klasse: string, text: string) => Object.assign(document.createElement('span'), { className: klasse, textContent: text });
@@ -124,7 +114,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const bildNameVonHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
   const standard = new Map<
     string,
-    { wort: string; satz?: string; bild: string; art: KachelArt; href?: string; untertitel?: string; bereich?: string; standardAus: boolean }
+    { wort: string; satz?: string; bild: string; stufe?: number; art: KachelArt; href?: string; untertitel?: string; bereich?: string; standardAus: boolean }
   >();
   for (const li of [...raster.children] as HTMLElement[]) {
     const kennung = li.dataset.shId;
@@ -134,6 +124,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       wort: li.querySelector('.sh-wort')?.textContent?.trim() ?? '',
       satz: knopf?.dataset.satz,
       bild: bildNameVonHref(li.querySelector('.sh-bild image')?.getAttribute('href') ?? ''),
+      stufe: li.dataset.shStufe !== undefined ? Number(li.dataset.shStufe) : undefined,
       art: (li.dataset.shArt as KachelArt | undefined) ?? 'aussage',
       href: knopf?.getAttribute('href') ?? undefined,
       untertitel: li.dataset.shUntertitel,
@@ -141,15 +132,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       standardAus: li.hasAttribute('data-sh-standard-aus'),
     });
   }
-  const ladeStandard = (): Record<string, StandardAenderung> => {
-    try {
-      const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
-      return roh && typeof roh === 'object' && !Array.isArray(roh) ? (roh as Record<string, StandardAenderung>) : {};
-    } catch {
-      return {};
-    }
-  };
-  let kachelAenderungen = ladeStandard();
+  let kachelAenderungen = ladeStandardAenderungen();
   const rohOrdnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
   const erstMigration = migriereStartOrdnung(rohOrdnung, kachelAenderungen);
   if (erstMigration.geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(erstMigration.ordnung));
@@ -240,6 +223,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         wort: li.querySelector('.sh-wort, .sh-satztext, .sh-fototext')?.textContent?.trim() || t.foto,
         satz: knopf?.dataset.satz ?? '',
         bild: li.querySelector('.sh-bild image')?.getAttribute('href') ?? li.querySelector('img')?.getAttribute('src') ?? '',
+        stufe: std?.stufe,
         aus: li.hasAttribute('data-sh-ausgeblendet'),
         standardAus: li.hasAttribute('data-sh-standard-aus'),
         untertitel: std?.untertitel ?? '',
@@ -248,7 +232,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     });
 
   const zeile = (k: ReturnType<typeof kacheln>[number]): HTMLLIElement => {
-    const { kennung, art, wort, satz, bild, aus, untertitel } = k;
+    const { kennung, art, wort, satz, bild, stufe, aus, untertitel } = k;
     const li = document.createElement('li');
     li.className = aus ? 'sh-zeile sh-zeile-aus' : 'sh-zeile';
     li.dataset.id = kennung;
@@ -257,9 +241,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       btn.setAttribute(haken, '');
       return btn;
     };
-    const rahmen = spanne('sh-zeile-bild', bild ? '' : '„“');
+    const rahmen = spanne('sh-zeile-bild', bild || stufe !== undefined ? '' : '„“');
     rahmen.setAttribute('aria-hidden', 'true');
     if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
+    else if (stufe !== undefined) rahmen.append(erstelleSkalaSpan(stufe));
     const text = spanne('sh-zeile-text', '');
     text.append(spanne('sh-zeile-wort', wort));
     const sub = aus ? t.zeileAus : art === 'aussage' ? (satz && satz !== wort ? satz : '') : untertitel;
@@ -368,9 +353,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const striche = spanne('sh-griff-striche', '≡');
         striche.setAttribute('aria-hidden', 'true');
         griff.append(striche);
-        const bildEl = spanne('sh-zeile-bild', k.bild ? '' : '„“');
+        const bildEl = spanne('sh-zeile-bild', k.bild || k.stufe !== undefined ? '' : '„“');
         bildEl.setAttribute('aria-hidden', 'true');
         if (k.bild) bildEl.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy', draggable: false }));
+        else if (k.stufe !== undefined) bildEl.append(erstelleSkalaSpan(k.stufe));
         const pfa = spanne('sh-reihenfolge-pfa', '');
         const hoch = Object.assign(document.createElement('button'), { type: 'button', innerHTML: UP_SVG, disabled: pos === 0 });
         hoch.dataset.shOrdnungSchritt = '-1';
@@ -427,6 +413,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       });
       label.append(cb);
       if (k.bild) label.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
+      else if (k.stufe !== undefined) label.append(erstelleSkalaSpan(k.stufe));
       const txt = spanne('sh-weitere-zeile-text', '');
       txt.append(spanne('sh-weitere-zeile-wort', k.wort));
       if (k.satz && k.satz !== k.wort) txt.append(spanne('sh-weitere-zeile-satz', k.satz));
@@ -469,6 +456,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const li = document.createElement('li');
         li.className = 'sh-weitere-da';
         if (k.bild) li.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
+        else if (k.stufe !== undefined) li.append(erstelleSkalaSpan(k.stufe));
         const txt = spanne('sh-weitere-da-text', '');
         txt.append(spanne('sh-weitere-da-wort', k.wort), spanne('sh-weitere-da-sub', m.bereitsHinzu ?? 'Already added'));
         li.append(txt);
@@ -597,8 +585,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const foto = neuesBild ?? (offen.art === 'foto' ? offen.foto.bild : null);
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
     vorschauUrl = foto ? URL.createObjectURL(foto) : '';
+    const stufe = offen.art === 'fest' && !bild ? standard.get(offen.kennung)?.stufe : undefined;
     ziel.replaceChildren(
-      ...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })] : bild ? [bildElement(kachelbild(bild))] : []),
+      ...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })] : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []),
       spanne('sh-wort sh-wort-lang', wort),
     );
     const bildBox = box.querySelector<HTMLElement>('[data-sh-aktuelles-bild]');
@@ -608,6 +597,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       } else if (bild) {
         const labelAlt = formular.querySelector<HTMLInputElement>(`input[name="sh-bild"][value="${CSS.escape(bild)}"]`)?.closest('label')?.querySelector('img')?.alt;
         bildBox.replaceChildren(bildElement(kachelbild(bild)), spanne('', labelAlt || (m.aktuellesBild ?? 'Original picture')));
+      } else if (stufe !== undefined) {
+        bildBox.replaceChildren(erstelleSkalaSpan(stufe), spanne('', m.aktuellesBild ?? 'Original picture'));
       } else {
         bildBox.replaceChildren(spanne('', m.ohneBild ?? 'No picture'));
       }

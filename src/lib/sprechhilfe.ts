@@ -24,7 +24,7 @@ import { es } from './sprechhilfe-texte/es';
 import { sv } from './sprechhilfe-texte/sv';
 
 export { SPRACHEN, SPRECHHILFE_BASEN, type Sprache, type SprechhilfeTexte };
-export { STANDARD_START_IDS, situationsAussagen, type AussagenBibliothek, type BibliothekAussage, type BibliothekKategorie, type KategorieId } from './sprechhilfe-bibliothek';
+export { STANDARD_START_IDS, THEMA_IDS, SKALA_IDS, SITUATION_ZU_KATEGORIE, situationsAussagen, type AussagenBibliothek, type BibliothekAussage, type BibliothekKategorie, type KategorieId } from './sprechhilfe-bibliothek';
 
 export interface Satz {
   /** Kurzes Wort auf dem Feld. */
@@ -106,13 +106,13 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
   });
 
   /** Reiter am unteren Rand, auf jeder Hauptseite des Werkzeugs gleich. */
-  const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'hilfe'; auch?: string[] }[] = [
-    { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill' },
-    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:chat-circle-dots-bold', symbolAktiv: 'ph:chat-circle-dots-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
+  const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'tafel' | 'hilfe'; auch?: string[] }[] = [
+    { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill', art: 'tafel' },
+    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:list-bullets-bold', symbolAktiv: 'ph:list-bullets-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
     { href: pfade.hilfe, label: t.reiter.hilfe, symbol: 'ph:gear-six-bold', symbolAktiv: 'ph:gear-six-fill', art: 'hilfe', auch: [pfade.hilfeInfo, pfade.sprache, pfade.ton, pfade.anzeige, pfade.stimme, pfade.tonhilfe, pfade.install, pfade.vorlagen, pfade.sicherung, pfade.anleitung, pfade.info, pfade.lizenzen, pfade.rueckmeldung, pfade.karte, pfade.karteBearbeiten, pfade.karteDrucken, pfade.ausweis, pfade.aufsteller] },
   ];
 
-  const bibliothek = baueBibliothek(t);
+  const bibliothek = baueBibliothek(t, sprache);
 
   return {
     ...t,

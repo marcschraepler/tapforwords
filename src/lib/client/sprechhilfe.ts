@@ -134,6 +134,19 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   document.addEventListener('astro:before-swap', stoppe, { signal });
   window.addEventListener('pagehide', stoppe, { signal });
 
+  // Bewusster Wechsel auf Home in der Tab-Leiste setzt den Sitzungsmarker für migrierte Listen-Nutzer.
+  root.querySelector<HTMLElement>('[data-sh-tab="tafel"]')?.addEventListener(
+    'click',
+    () => {
+      try {
+        sessionStorage.setItem('sh-start-gewaehlt', '1');
+      } catch {
+        /* ohne sessionStorage genügt die direkte Navigation */
+      }
+    },
+    { signal },
+  );
+
   // Zurück führt wie der Browser zur vorherigen Ansicht, damit deren Stand erhalten bleibt; sonst gilt der Link.
   const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
   zurueck?.addEventListener(
