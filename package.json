@@ -9,7 +9,7 @@
     "url": "git+https://github.com/marcschraepler/tapforwords.git"
   },
   "author": "Marc Schraepler",
-  "license": "GPL-3.0-only",
+  "license": "UNLICENSED",
   "engines": {
     "node": ">=24"
   },
