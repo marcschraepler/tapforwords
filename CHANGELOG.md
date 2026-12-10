@@ -1,5 +1,10 @@
 # Changelog
 
+## Persönliche Aussagen
+
+- „Sätze“ beginnt mit einer persönlichen Auswahl. Der vollständige Wortschatz bleibt bei Bedarf erreichbar.
+- Die Verwaltung zeigt die kurze Aussagenliste und die Home-Kacheln. Kacheln können in einer durchgehenden Liste an eine Zielposition verschoben werden.
+
 ## Persönliche Startseite einfacher anpassen (2026-12-10)
 
 - Eine einzige, nach Rasterseiten gegliederte Liste zeigt die sichtbaren Aussagen. „Bearbeiten“ öffnet darin die Aktionen zum Entfernen und Verschieben. „Fertig“ beendet den Modus. Das separate Sortierfenster und die Sichtbarkeitsschalter entfallen.

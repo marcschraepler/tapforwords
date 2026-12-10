@@ -36,6 +36,8 @@ const meineTexte = JSON.stringify({
       <Icon name="ph:pencil-simple-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
     </button>
   </div>
+  <h2>{t.meineAussagen}</h2>
+  <ul class="sh-gruppe" data-sh-persoenliche-aussagen></ul>
   <div class="sh-listenkopf">
     <h2>{t.abschnittAussagen}</h2>
     <button type="button" class="sh-knopf" data-sh-edit>{t.listenBearbeiten}</button>
@@ -85,6 +87,7 @@ const meineTexte = JSON.stringify({
     <form data-sh-neu novalidate>
       <label for="sh-wort">{t.wortFeld}</label>
       <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
+      <label><input type="checkbox" name="auf-home" /> {t.abschnittAussagen}</label>
       <label for="sh-neuer-satz">{t.wasSagen}</label>
       <input id="sh-neuer-satz" type="text" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" enterkeyhint="done" placeholder={t.satzPlatzhalter} />
       <div class="sh-bildteil" id="sh-bildteil" data-sh-bildteil>
@@ -142,6 +145,7 @@ const meineTexte = JSON.stringify({
 </div>
 
 <style>
+  .sh-reihenfolge-zeile :global(select) { min-height: 44px; max-width: min(32vw, 11rem); }
   .sh-listenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
   .sh-listenkopf h2 { font-size: 1.125rem; }
   .sh-meine-oben > :is(a, button) { width: 100%; justify-content: flex-start; min-height: 3rem; text-decoration: none; }

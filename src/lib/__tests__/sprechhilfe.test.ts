@@ -244,7 +244,7 @@ describe('Sprechhilfe: Fotos', () => {
 
   it('bereinigt die Unterschrift und begrenzt die Anzahl', () => {
     expect(bereinigeFotoText('  Unser   Garten \n')).toBe('Unser Garten');
-    expect(bereinigeFotoText('x'.repeat(300))).toHaveLength(120);
+    expect(bereinigeFotoText('x'.repeat(300))).toHaveLength(200);
     expect(FOTO_MAX_ANZAHL).toBeGreaterThanOrEqual(10);
   });
 

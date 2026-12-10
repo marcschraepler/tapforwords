@@ -7,7 +7,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
+import { initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('übersteht kaputte Speicherstände', () => {
@@ -256,5 +256,18 @@ describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen
     await vi.waitFor(() => expect(el('[data-sh-sicherung-meldung]').textContent).not.toBe(''));
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)).toContain('Mein Satz');
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBe(ordnung);
+  });
+});
+
+describe('Persönliche Aussagen', () => {
+  it('übernimmt die alte Listenreihenfolge einmal und ergänzt persönliche Einträge ohne Duplikate', () => {
+    const ids = initialeAussagen(undefined, true, ['toilette', 'hilfe'], ['hilfe', 'f:foto']);
+    expect(ids).toEqual(['toilette', 'hilfe', 'f:foto']);
+    expect(initialeAussagen(ids, true, ['hilfe', 'toilette'], [])).toEqual(ids);
+  });
+  it('unterscheidet eine leere Auswahl von der Startbelegung', () => {
+    expect(initialeAussagen(undefined, false, [], [])).toEqual(STANDARD_PHRASES_IDS);
+    const stand = ladeOrdnung(JSON.stringify({ [PHRASES]: { r: [], aus: [] } }));
+    expect(initialeAussagen(stand[PHRASES].r, false, [], [])).toEqual([]);
   });
 });

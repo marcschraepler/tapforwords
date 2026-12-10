@@ -7,7 +7,7 @@ import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { kachelRaster } from '../client/sprechhilfe-kacheln';
 import { rueckkehr } from '../client/sprechhilfe-rueckkehr';
 import { STORAGE_KEYS } from '../constants';
-import { satzKennung } from '../sprechhilfe-ordnung';
+import { satzKennung, STANDARD_PHRASES_IDS } from '../sprechhilfe-ordnung';
 import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
@@ -118,7 +118,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     tippe('Zwei.', 'Zwo', 'durst');
     tippe('Drei.');
     klick(`${zeile(satzKennung('Zwei.'))} [data-sh-zeile]`);
+    const bestaetigen = vi.spyOn(window, 'confirm').mockReturnValue(true);
     klick('[data-sh-kachel-loeschen]');
+    bestaetigen.mockRestore();
     expect(liste()).toEqual(['Eins.', 'Drei.']);
     expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Zwei.');
     klick('[data-sh-rueck-knopf]');
@@ -131,7 +133,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     starte(['Alt.', 'Anderer.']);
     const kennung = satzKennung('Alt.');
     klick('[data-sh-edit]');
-    root.querySelector<HTMLElement>(`[data-sh-kachelliste] li[data-id="${kennung}"] [data-sh-ordnung-schritt="-1"]`)!.click();
+    const auswahl = root.querySelector<HTMLSelectElement>(`[data-sh-kachelliste] li[data-id="${kennung}"] select`)!;
+    auswahl.value = String(Number(auswahl.value) - 1);
+    auswahl.dispatchEvent(new Event('change', { bubbles: true }));
     klick('[data-sh-edit]');
     const pos = aufStart().findIndex((li) => li.dataset.shId === kennung);
     klick(`${zeile(kennung)} [data-sh-zeile]`);
@@ -235,18 +239,22 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector(`[data-sh-kachelliste] ${zeile(neu)}`)).toBeNull();
   });
 
-  it('verschiebt Kacheln mit Pfeilen innerhalb der Liste und über eine Seitengrenze', () => {
+  it('verschiebt Kacheln über eine Zielposition innerhalb der Liste und über eine Seitengrenze', () => {
     starte();
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
     klick('[data-sh-edit]');
     const dialog = root.querySelector<HTMLDialogElement>('[data-sh-kachelliste]')!;
-    expect([...dialog.querySelectorAll('.sh-seitenmarke')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2']);
-    dialog.querySelector<HTMLButtonElement>(`li[data-id="${zweite}"] [data-sh-ordnung-schritt="-1"]`)!.click();
+    expect(dialog.querySelectorAll('.sh-seitenmarke')).toHaveLength(0);
+    const ziel = dialog.querySelector<HTMLSelectElement>(`li[data-id="${zweite}"] select`)!;
+    ziel.value = '0';
+    ziel.dispatchEvent(new Event('change', { bubbles: true }));
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
     expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 12');
     const sichtbare = () => aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
     const sechste = sichtbare()[5].dataset.shId!;
-    klick(`${zeile(sechste)} [data-sh-ordnung-schritt="1"]`);
+    const naechstesZiel = root.querySelector<HTMLSelectElement>(`${zeile(sechste)} select`)!;
+    naechstesZiel.value = '6';
+    naechstesZiel.dispatchEvent(new Event('change', { bubbles: true }));
     expect(sichtbare()[6].dataset.shId).toBe(sechste);
     expect(document.activeElement?.closest<HTMLLIElement>('li')?.dataset.id).toBe(sechste);
     klick('[data-sh-edit]');
@@ -326,7 +334,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     history.replaceState(null, '', location.pathname);
   });
 
-  it('zeigt direkt die vollständige Aussagenliste ohne vorgeschaltetes Say-more-Menü, filtert per Suche/Kategorie/Verlauf und übernimmt Home-Anpassungen', async () => {
+  it('zeigt direkt die kurze Aussagenliste ohne vorgeschaltetes Say-more-Menü, filtert per Suche/Kategorie/Verlauf und übernimmt Home-Anpassungen', async () => {
     const { verlaufAnzeige } = await import('../client/sprechhilfe-verlauf');
     const { STANDARD_START_IDS } = await import('../sprechhilfe-bibliothek');
     const { satzKennung } = await import('../sprechhilfe-ordnung');
@@ -337,15 +345,16 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
 
     const zeilen = [...root.querySelectorAll<HTMLElement>('[data-sh-bib-liste] > li[data-sh-bib-item]')];
     expect(zeilen).toHaveLength(107);
-    expect(zeilen.slice(0, 12).map((li) => li.dataset.shId)).toEqual([...STANDARD_START_IDS]);
+    expect(zeilen.filter((li) => !li.hidden).map((li) => li.dataset.shId)).toEqual([...STANDARD_PHRASES_IDS]);
 
     // Jede Zeile zeigt genau das Piktogramm/Kreis links, den vollständigen Satz und ein Lautsprechersymbol (keine Doppelung, keine Pfeile)
     expect(zeilen[0].querySelector('.sh-bib-bild .sh-bild')).not.toBeNull();
-    expect(zeilen[0].querySelector('.sh-bib-satz')!.textContent).toBe('Ich brauche bitte Hilfe.');
+    expect(zeilen[0].querySelector('.sh-bib-satz')!.textContent).toBe('Bitte langsamer.');
     expect(zeilen[0].querySelector('.sh-bib-wort')).toBeNull();
     expect(zeilen[0].querySelector('.sh-satz-ton')).not.toBeNull();
     expect(zeilen[0].querySelector('.sh-einstieg-pfeil')).toBeNull();
 
+    root.querySelector<HTMLButtonElement>('[data-sh-bibliothek-knopf]')!.click();
     // Suche nach „Taxi“
     const suche = root.querySelector<HTMLInputElement>('[data-sh-bib-suche]')!;
     suche.value = 'Taxi';
@@ -399,9 +408,8 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     schreibseite(root, abbruch.signal, (satz) => gezeigte.push(satz));
     const neuZeilen = [...root.querySelectorAll<HTMLElement>('[data-sh-bib-liste] > li[data-sh-bib-item]')];
     expect(neuZeilen).toHaveLength(108);
-    expect(neuZeilen[0].dataset.shId).toBe('durst');
-    expect(neuZeilen[1].dataset.shId).toBe('hilfe');
-    expect(neuZeilen[1].querySelector('.sh-bib-satz')!.textContent).toBe('Bitte sofort helfen!');
+    expect(neuZeilen[0].dataset.shId).toBe('langsamer');
+    expect(neuZeilen.find((li) => li.dataset.shId === 'hilfe')?.querySelector('.sh-bib-satz')?.textContent).toBe('Bitte sofort helfen!');
     // Eigener Satz ist sichtbar auf Home und steht vor ausgeblendetem Standardsatz „schmerzen“
     const eigenIndex = neuZeilen.findIndex((li) => li.dataset.shId === satzKennung('Mein eigener Satz.'));
     const schmerzIndex = neuZeilen.findIndex((li) => li.dataset.shId === 'schmerzen');

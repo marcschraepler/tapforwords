@@ -1,13 +1,15 @@
+import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
+import { bereinigeSatz } from '../sprechhilfe-saetze';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { SKALA_IDS, THEMA_IDS } from '../sprechhilfe-bibliothek';
-import { fotoKennung, ordneStart, satzKennung } from '../sprechhilfe-ordnung';
+import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung } from '../sprechhilfe-ordnung';
 import { bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { alleFotos, type Foto } from './sprechhilfe-fotos';
-import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 
 type TastenModus = 'system' | 'abc' | '123';
 
@@ -68,6 +70,12 @@ export function schreibseite(
     });
   }
 
+  const bibliothekKnopf = bereich.querySelector<HTMLButtonElement>('[data-sh-bibliothek-knopf]');
+  const bibFilter = bereich.querySelector<HTMLElement>('.sh-bib-filter');
+  const katalogLink = Boolean(bereich.dataset.shStartKat || bereich.dataset.shStartFilter || new URLSearchParams(location.search).has('kat'));
+  let katalogOffen = katalogLink || location.hash === '#verlauf';
+  let fotosGeladen = false;
+  let auswahl: string[] = [];
   let fotos: Foto[] = [];
   let fotoUrls: string[] = [];
   let sonderFilter: Set<string> | null =
@@ -127,7 +135,9 @@ export function schreibseite(
   const filtereBib = () => {
     const suche = (bibSuche?.value ?? '').trim().toLowerCase();
     const kat = bibKat?.value ?? '';
-    const istZuletzt = kat === 'zuletzt';
+    const istZuletzt = katalogOffen && kat === 'zuletzt';
+    if (bibFilter) bibFilter.hidden = !katalogOffen;
+    bibliothekKnopf?.setAttribute('aria-expanded', String(katalogOffen));
 
     if (bibListe) bibListe.hidden = istZuletzt;
     if (verlaufKopf) verlaufKopf.hidden = !istZuletzt;
@@ -154,7 +164,7 @@ export function schreibseite(
       const text = item.dataset.shSuche ?? '';
       const id = item.dataset.shId ?? '';
       const passtSonder = !sonderFilter || sonderFilter.has(id);
-      const passt = passtSonder && (!kat || kats.includes(kat)) && (!suche || text.includes(suche));
+      const passt = katalogOffen ? passtSonder && (!kat || kats.includes(kat)) && (!suche || text.includes(suche)) : auswahl.includes(id);
       item.hidden = !passt;
       if (passt) sichtbar++;
     }
@@ -217,7 +227,15 @@ export function schreibseite(
     const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
     const sichtbarAufHome = reihenfolge.filter((id) => !aus.has(id));
     const weitere = reihenfolge.filter((id) => aus.has(id));
-    const zielFolge = [...sichtbarAufHome, ...weitere];
+    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    const gespeichert = ordnung[PHRASES]?.r;
+    const persoenlich = reihenfolge.filter((id) => eigeneIds.includes(id) || Object.hasOwn(aenderungen, id));
+    auswahl = initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste', sichtbarAufHome, persoenlich);
+    if (!gespeichert && fotosGeladen) {
+      ordnung[PHRASES] = { r: auswahl, aus: [] };
+      schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
+    }
+    const zielFolge = [...new Set([...auswahl, ...sichtbarAufHome, ...weitere])];
     const frag = document.createDocumentFragment();
     for (const id of zielFolge) {
       const el = nachId.get(id);
@@ -230,6 +248,7 @@ export function schreibseite(
   const ladeFotosUndSync = async () => {
     try {
       fotos = await alleFotos();
+      fotosGeladen = true;
       fotoUrls.forEach((u) => URL.revokeObjectURL(u));
       fotoUrls = fotos.map((f) => URL.createObjectURL(f.bild));
       synchronisiereBestand();
@@ -247,6 +266,47 @@ export function schreibseite(
     bibKat.value = bereich.dataset.shStartKat;
   }
 
+  bibliothekKnopf?.addEventListener('click', () => {
+    katalogOffen = !katalogOffen;
+    filtereBib();
+    if (katalogOffen) bibSuche?.focus();
+  }, { signal });
+  const merken = root.querySelector<HTMLButtonElement>('[data-sh-aussage-merken]');
+  let vorlage: string | undefined;
+  let nachricht = false;
+  bereich.addEventListener('click', (event) => {
+    const ziel = (event.target as Element).closest<HTMLElement>('[data-sh-bib-item], [data-sh-zeigen]');
+    vorlage = ziel?.dataset.shEigen === undefined ? ziel?.dataset.shId : undefined;
+    nachricht = Boolean(ziel?.matches('[data-sh-zeigen]'));
+    if (merken) {
+      merken.hidden = !(nachricht || (vorlage && !auswahl.includes(vorlage)));
+      merken.disabled = false;
+    }
+  }, { signal, capture: true });
+  root.querySelector('[data-sh-schliessen]')?.addEventListener('click', () => {
+    if (merken) merken.hidden = true;
+  }, { signal });
+  merken?.addEventListener('click', () => {
+    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    let id = vorlage;
+    if (nachricht) {
+      const text = bereinigeSatz(feld.value);
+      if (!text) return;
+      const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
+      if (!saetze.includes(text)) {
+        if (saetze.length >= EIGENE_MAX_ANZAHL) return;
+        id = satzKennung(text);
+        const start = ordnung.start ?? { r: [], aus: [] };
+        ordnung.start = { ...start, aus: [...new Set([...start.aus, id])] };
+        if (!schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify([...saetze, text]))) return;
+      } else id = satzKennung(text);
+    }
+    if (!id) return;
+    ordnung[PHRASES] = { r: [...new Set([...(ordnung[PHRASES]?.r ?? auswahl), id])], aus: [] };
+    if (!schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung))) return;
+    merken.disabled = true;
+    synchronisiereBestand();
+  }, { signal });
   bibSuche?.addEventListener(
     'input',
     () => {
@@ -258,6 +318,7 @@ export function schreibseite(
   bibKat?.addEventListener(
     'change',
     () => {
+      katalogOffen = true;
       sonderFilter = null;
       filtereBib();
     },
@@ -337,6 +398,7 @@ export function schreibseite(
     const hash = location.hash.slice(1);
     const { modus, autoAbc, verlauf } = normalisiereHash(hash);
     if (verlauf && bibKat) {
+      katalogOffen = true;
       sonderFilter = null;
       bibKat.value = 'zuletzt';
       filtereBib();

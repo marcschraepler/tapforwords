@@ -106,3 +106,7 @@ Bereits mit dem bestehenden Ereignis `sprechhilfe-gross` (`{ seite, quelle, app 
 - **Nutzertests.** Auf realem iOS mit VoiceOver, großer Schrift und einhändiger Bedienung prüfen, ob Entfernen und Rückgängig schnell auffindbar sind und ob Plus und Bearbeiten bei persönlichen Aussagen sicher unterschieden werden. Die lokale Browserprüfung verwendet Chromium.
 
 Die Bedienung orientiert sich an den [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) und an [WCAG 2.2, Kriterium 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+
+## Persönliche Aussagen
+
+Die kurze Aussagenliste verwendet eine separate Folge von Aussage-IDs in der bestehenden Ordnung. Ein leerer Eintrag bezeichnet eine bewusst leere Liste. Beim ersten Laden mit früherer Listenpräferenz übernimmt die Anwendung die Home-Reihenfolge. Spätere Änderungen an Home ändern die Reihenfolge der kurzen Liste nicht.

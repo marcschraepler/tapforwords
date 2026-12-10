@@ -130,7 +130,14 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       }
 
       const geordnet = Object.keys(inhalt.ordnung).length > 0;
-      if (geordnet) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), ...inhalt.ordnung }));
+      if (geordnet) {
+        const lokal = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+        const neu = { ...lokal, ...inhalt.ordnung };
+        if (lokal.phrases && inhalt.ordnung.phrases) {
+          neu.phrases = { r: [...new Set([...inhalt.ordnung.phrases.r, ...lokal.phrases.r])], aus: [] };
+        }
+        schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(neu));
+      }
 
       if (inhalt.karte) speichereKarte(inhalt.karte);
 

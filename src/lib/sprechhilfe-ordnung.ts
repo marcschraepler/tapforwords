@@ -16,6 +16,23 @@ export type Ordnung = Record<string, OrdnungEintrag>;
 const MAX_JE_LISTE = 160;
 const MAX_SEITEN = 20;
 
+export const PHRASES = 'phrases';
+export const STANDARD_PHRASES_IDS = [
+  'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden',
+  'mitreden', 'erzaehlen', 'mit-mir-reden', 'familie-anrufen',
+] as const;
+
+/** Eine gespeicherte leere Auswahl ist bereits eingerichtet. */
+export function initialeAussagen(
+  gespeichert: readonly string[] | undefined,
+  listenansicht: boolean,
+  home: readonly string[],
+  persoenlich: readonly string[],
+): string[] {
+  if (gespeichert !== undefined) return [...gespeichert];
+  return [...new Set([...(listenansicht ? home : STANDARD_PHRASES_IDS), ...persoenlich])];
+}
+
 /** Migrated list-preference users open directly into Phrases on first load unless they chose Home or are editing. */
 export function sollDirektZuSaetzen(ansichtWert: string | null, hash: string, startGewaehlt: boolean): boolean {
   if (ansichtWert !== 'liste') return false;
@@ -61,7 +78,7 @@ export function pruefeOrdnung(daten: unknown): Ordnung {
         const ein = kennungen(e.ein);
         return [seite, { r: kennungen(e.r), aus: kennungen(e.aus), ...(ein.length > 0 && { ein }) }] as const;
       })
-      .filter(([, e]) => e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
+      .filter(([seite, e]) => seite === PHRASES || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_SEITEN),
   );
 }

@@ -1,4 +1,5 @@
 ---
+import { STANDARD_PHRASES_IDS } from '../../lib/sprechhilfe-ordnung';
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
@@ -55,6 +56,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     data-sh-foto-label={f.client.foto}
   >
     <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
+      <button type="button" class="sh-knopf" data-sh-bibliothek-knopf aria-expanded="false">{f.meineseite.mehrAussagen}</button>
       <div class="sh-bib-filter sh-aussage-filter">
         <div class="sh-bib-suche-box">
           <Icon name="ph:magnifying-glass-bold" class="sh-bib-suche-icon" aria-hidden="true" />
@@ -93,6 +95,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
       <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste>
         {bibliothekGeordnet.map((a) => (
           <li
+            hidden={!startKategorie && !startFilter && !STANDARD_PHRASES_IDS.some((id) => id === a.id)}
             data-sh-bib-item
             data-sh-id={a.id}
             data-sh-standard-aus={a.standardAufStart ? undefined : ''}
@@ -201,6 +204,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
 </SprechhilfeRahmen>
 
 <style>
+  .sh-bib-filter[hidden] { display: none; }
   :global(html:not([data-sh-liste-migration='1'])) .sh-phrases-karte { display: none; }
 
   .sh-schreiben {

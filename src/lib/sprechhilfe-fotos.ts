@@ -5,7 +5,7 @@
  */
 export const FOTO_MAX_ANZAHL = 12;
 export const FOTO_MAX_KANTE = 1200;
-export const FOTO_TEXT_MAX_LAENGE = 120;
+export const FOTO_TEXT_MAX_LAENGE = 200;
 
 export function skaliere(breite: number, hoehe: number, maxKante = FOTO_MAX_KANTE): { breite: number; hoehe: number } {
   const faktor = Math.min(1, maxKante / Math.max(breite, hoehe, 1));
