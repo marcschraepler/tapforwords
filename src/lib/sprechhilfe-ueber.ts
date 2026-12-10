@@ -117,7 +117,7 @@ const de: UeberTexte = {
   oeffnen: 'Tap for Words öffnen',
   neuerTab: '(öffnet in neuem Tab)',
   vertrauen: 'Kostenlos, werbefrei, ohne Anmeldung und Installation.',
-  bildAlt: 'Startseite der Sprechhilfe: oben Ja, Nein und Weiß nicht, darunter große Bilder für Hilfe, Toilette, Durst, Schmerzen, Verstehe nicht und Gespräch',
+  bildAlt: 'Startseite von Tap for Words: oben die persönliche Aphasiekarte, darunter Ja, Nein und Weiß nicht sowie sechs große Kacheln für Hilfe, Toilette, Durst, Schmerzen, Verstehe nicht und Noch einmal',
   moeglichkeiten: [
     'Wünsche und Bedürfnisse ausdrücken',
     'Sätze zeigen und vorlesen lassen',
@@ -248,7 +248,7 @@ const fr: UeberTexte = {
   oeffnen: 'Ouvrir Tap for Words',
   neuerTab: '(s’ouvre dans un nouvel onglet)',
   vertrauen: 'Gratuite, sans publicité, sans inscription et sans installation.',
-  bildAlt: 'Accueil de l’aide : en haut Oui, Non et Je ne sais pas, en dessous de grandes images pour Aide, Toilettes, Soif, Douleur, Pas compris et Dialogue',
+  bildAlt: 'Accueil de Tap for Words : en haut la carte d’aphasie, en dessous Oui, Non et Je ne sais pas puis six grandes cases pour Aide, Toilettes, Soif, Douleur, Pas compris et Répéter',
   moeglichkeiten: [
     'Exprimer vos envies et vos besoins',
     'Montrer des phrases et les faire lire',
@@ -379,7 +379,7 @@ const en: UeberTexte = {
   oeffnen: 'Open Tap for Words',
   neuerTab: '(opens in a new tab)',
   vertrauen: 'Free, no adverts, no sign-up and nothing to install.',
-  bildAlt: 'Start page of the communication aid: Yes, No and Don’t know at the top, below them large pictures for Help, Toilet, Thirst, Pain, Don’t get it and Talk',
+  bildAlt: 'Start page of Tap for Words: My aphasia card at the top, below it Yes, No and Don’t know, then six large tiles for Help, Toilet, Thirst, Pain, Don’t understand and Say again',
   moeglichkeiten: [
     'Express what you want and need',
     'Show phrases and have them read aloud',

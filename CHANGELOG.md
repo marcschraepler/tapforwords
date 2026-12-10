@@ -1,5 +1,12 @@
 # Changelog
 
+## Optimierung der Kommunikationsoberfläche (2026-12-10)
+
+- **Aphasiekarte an erster Stelle (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** Der horizontale Einstieg *Meine Aphasiekarte* steht nun direkt unterhalb der Seitenüberschrift und unmittelbar oberhalb von *Ja / Nein / Weiß nicht* (auf allen Rasterseiten der Startansicht sichtbar).
+- **Neutrale Antwortgruppe (`SprechhilfeRahmen.astro`):** *Ja*, *Nein* und *Weiß nicht* nutzen nun einheitliche neutrale Flächen (`--sh-flaeche`), Rahmen (`--sh-linie`) und Symbol-/Textfarben (`--sh-tinte`) ohne rote/grüne Hintergründe, mit klarem blauem Tipp-Feedback.
+- **Antwortgruppe auf weiterführenden Kommunikationstafeln (`SeiteSituation.astro`, `SeiteGespraechOrdner.astro`, `SeiteGespraech.astro`):** `jaNein` ist nun auf allen aktiven Kommunikationstafeln verfügbar (im Sortiermodus ausgeblendet), während Einstellungs-, Informations- und Eingabeseiten frei bleiben.
+- **Dokumentation & Tests:** `bildAlt` in `sprechhilfe-ueber.ts`, Designsystem-Dokumentation (`docs/ios-hig-audit-and-design-system.md` inkl. Umami-Auswertungskonzept und qualitativem Nutzertest-Leitfaden), Cache-Versionen (`sprechhilfe-worker.ts`) und Regressionstests ergänzt.
+
 ## Einstellungen weiter vereinfachen (2026-12-10)
 
 ### Einstellungsübersicht & „Kacheln anpassen“

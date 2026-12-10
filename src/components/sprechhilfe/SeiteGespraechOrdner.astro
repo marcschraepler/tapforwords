@@ -24,6 +24,7 @@ const ordnen = ordner === 'staerke' ? undefined : ordner;
   description={t.unterseiten[ordner].description}
   ueberschrift={ueberschrift}
   zurueckHref={f.pfade.tafel}
+  jaNein
   zahnrad={!ordnen}
 >
   {ordner === 'staerke' && <p class="sh-skala-hinweis">{t.skalaHinweis}</p>}

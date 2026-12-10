@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v90' },
-  fr: { praefix: 'aide-communication-', version: 'v84' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v78' },
-  en: { praefix: 'communication-aid-', version: 'v77' },
-  sv: { praefix: 'samtalsstod-', version: 'v28' },
-  es: { praefix: 'ayuda-hablar-', version: 'v12' },
-  pt: { praefix: 'ajuda-falar-', version: 'v12' },
-  nl: { praefix: 'praathulp-', version: 'v12' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v12' },
+  de: { praefix: 'sprechhilfe-', version: 'v91' },
+  fr: { praefix: 'aide-communication-', version: 'v85' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v79' },
+  en: { praefix: 'communication-aid-', version: 'v78' },
+  sv: { praefix: 'samtalsstod-', version: 'v29' },
+  es: { praefix: 'ayuda-hablar-', version: 'v13' },
+  pt: { praefix: 'ajuda-falar-', version: 'v13' },
+  nl: { praefix: 'praathulp-', version: 'v13' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v13' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {

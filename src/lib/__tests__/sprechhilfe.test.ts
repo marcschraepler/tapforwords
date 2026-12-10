@@ -510,11 +510,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(sprechhilfe(sprache).pfade.info)).not.toContain('sh-info-tab');
   });
 
-  // Marc, 09.12.2026: Ja, Nein und Weiß nicht nur auf Start; unten drei Reiter (Start, Schreiben, Einstellungen).
-  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und drei Reiter (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt die drei Antworten auf allen Kommunikationstafeln und drei Reiter (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);
-    for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(pfad === f.pfade.tafel);
+    const tafeln = new Set([f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)]);
+    for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(tafeln.has(pfad));
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });
 

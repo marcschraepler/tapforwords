@@ -248,6 +248,30 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(anzeigeLink?.getAttribute('href')).toBe(f.pfade.anzeige);
   });
 
+  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht auf Kommunikationstafeln', () => {
+    const f = sprechhilfe('de');
+    const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
+    const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
+    const ausweis = startDok.querySelector('.sh-ausweis-bereich')!;
+    const jn = startDok.querySelector('.sh-jn')!;
+    const inhalt = startDok.querySelector('.sh-inhalt')!;
+    expect(Boolean(ausweis.compareDocumentPosition(jn) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(jn.compareDocumentPosition(inhalt) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+
+    const rahmenCss = readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
+    expect(rahmenCss).not.toContain('.sh-ja { background:');
+    expect(rahmenCss).not.toContain('.sh-nein { background:');
+
+    for (const pfad of [f.situationen[2].pfad, f.pfade.thema, f.pfade.staerke]) {
+      const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+      expect(dok.querySelector('.sh-jn'), pfad).not.toBeNull();
+    }
+    for (const pfad of [f.pfade.hilfe, f.pfade.hilfeInfo, f.pfade.ton, f.pfade.karte]) {
+      const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
+      expect(dok.querySelector('.sh-jn'), pfad).toBeNull();
+    }
+  });
+
   it('meldet, wenn der Browser das Speichern verweigert, und arbeitet weiter', () => {
     starte();
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

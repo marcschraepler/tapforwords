@@ -55,3 +55,25 @@ Folgende Prüfungen konnten im lokalen Browser-Emulator nicht abschließend erse
 1. **Reales iPhone / iPad (iOS Safari & installierter PWA-Modus):** Prüfung von Hardware-Safe-Areas (Dynamic Island / Home Indicator), Zusammenspiel der nativen Bildschirmtastatur mit dem Nachrichtenfeld und Bottom Sheet, Taptic/Vibration sowie `backdrop-filter`-Darstellung.
 2. **Bedienungshilfen auf Apple-Geräten:** Realer Test mit **VoiceOver**, **Dynamic Type / Größerer Text** auf iOS und **Kontrast erhöhen / Transparenz reduzieren**.
 3. **Nutzerprüfung mit Menschen mit Aphasie:** Überprüfung der Verständlichkeit des randlosen iOS-Chevron-Zurück-Buttons (`‹ Zurück`), der Tab-Bar-Pill und des iOS Segmented Controls im Alltagseinsatz.
+
+---
+
+## 6. Optimierung der Kommunikationsoberfläche (10.12.2026)
+
+### Layout-Hierarchie & neutrale Antwortgruppe
+- **Aphasiekarte an erster Stelle (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** Der horizontale Einstieg „Meine Aphasiekarte“ steht direkt unterhalb der Seitenüberschrift und oberhalb von *Ja / Nein / Weiß nicht*. Er bleibt auf allen Rasterseiten der Startansicht sichtbar und öffnet ohne automatische Sprachausgabe.
+- **Neutrale Gestaltung der Antwortgruppe:** Alle drei Antwortkacheln (*Ja*, *Nein*, *Weiß nicht*) verwenden einheitlich `--sh-flaeche` (`#FFFFFF`), `1.5px solid var(--sh-linie)` und `--sh-tinte` (`#14283D`) statt roter/grüner Success-/Danger-Hintergründe. Die Unterscheidung erfolgt über Piktogramme (`check`, `x`, `question`) und Beschriftungen; Feedback beim Antippen über `--sh-blau-hell`, `--sh-blau` und Haptik.
+- **Verfügbarkeit auf weiterführenden Tafeln:** `jaNein` ist nun auch auf `SeiteSituation.astro` (alle 6 Alltagssituationen), `SeiteGespraechOrdner.astro` (*Thema*, *Wie sehr?*, *Nachfragen*) und `SeiteGespraech.astro` aktiv (im Sortiermodus ausgeblendet), während Verwaltungs-, Einstellungs-, Informations- und Eingabeseiten frei davon bleiben.
+
+### Datensparsame Nutzungsanalyse (Umami-Konzept, ohne Erweiterung des Trackings)
+Bereits mit dem bestehenden Ereignis `sprechhilfe-gross` (`{ seite, quelle, app }`) lassen sich relative Anteile nach Funktionsgruppen auswerten (`quelle` aus `data-sh-bereich`), ohne dass jemals gesprochene Sätze, Namen, Fotos oder Gesundheitsdaten übertragen werden:
+- **Antwortgruppe:** `quelle = 'antwort'`
+- **Grundbedürfnisse:** `quelle = 'dringend'`
+- **Gesprächssteuerung & Werkzeuge:** `quelle = 'gespraechshilfe' | 'es-geht-um' | 'skala'`
+- **Situationsbezogene Kommunikation:** `quelle = 'zuhause' | 'station' | 'arzt' | 'amt' | 'einkauf' | 'unterwegs'`
+- **Eigene Nachrichten:** `quelle = 'eigene' | 'foto' | 'geschrieben' | 'satzanfang'`
+- **Aphasiekarte:** `quelle = 'gegenueber'` sowie `sprechhilfe-karte-anruf` (Notfallkontakt-Tipps) und `sprechhilfe-karte-angepasst`.
+
+### Qualitativer Nutzertest (Konzept für die Evaluation mit Betroffenen)
+- **Aufgaben:** (1) Aphasiekarte dem Gegenüber zeigen, (2) auf eine Rückfrage mit *Ja / Nein / Weiß nicht* reagieren (sowohl auf Start als auch innerhalb *Arzt*), (3) eine direkte Aussage auf Seite 1 oder 2 auslösen, (4) in einen Themenbereich wechseln und per *Zurück* zurückkehren.
+- **Kriterien:** Zeit bis zur richtigen Auswahl, Fehlbedienungen, Selbstständigkeit, einhändige Erreichbarkeit, wahrgenommene kognitive Anstrengung sowie persönliche Präferenz (neutrale vs. farbliche Antwortkacheln, Position der Aphasiekarte). Eine geringe Nutzungshäufigkeit einzelner Funktionen begründet allein keine Entfernung.
