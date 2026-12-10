@@ -444,6 +444,8 @@ export const pl: SprechhilfeTexte = {
     sortieren: "Sortuj",
     editor: "Edytuj zdanie",
     aufStartAnzeigen: "Pokaż na ekranie startowym",
+    bildHinzufuegen: "Dodaj obrazek",
+    sammlungLeer: "Brak własnych zdań.",
     ausSammlung: "Usuń z moich zdań",
     eigeneLoeschen: "Usuń własne zdanie",
     inSammlung: "W Twoich zdaniach",

@@ -17,10 +17,18 @@ const MAX_JE_LISTE = 160;
 const MAX_SEITEN = 20;
 
 export const PHRASES = 'phrases';
-export const STANDARD_PHRASES_IDS = [
+const VORHERIGE_STANDARD_PHRASES_IDS = [
   'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden',
   'mitreden', 'erzaehlen', 'mit-mir-reden', 'familie-anrufen',
 ] as const;
+export const STANDARD_PHRASES_IDS = [
+  'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden', 'mitreden', 'mit-mir-reden',
+] as const;
+
+export function unveraenderteAussagen(ids: readonly string[]): boolean {
+  return ids.length === VORHERIGE_STANDARD_PHRASES_IDS.length &&
+    VORHERIGE_STANDARD_PHRASES_IDS.every((id, index) => ids[index] === id);
+}
 
 /** Eine gespeicherte leere Auswahl ist bereits eingerichtet. */
 export function initialeAussagen(
@@ -29,8 +37,9 @@ export function initialeAussagen(
   home: readonly string[],
   persoenlich: readonly string[],
 ): string[] {
-  if (gespeichert !== undefined) return [...gespeichert];
-  return [...new Set([...(listenansicht ? home : STANDARD_PHRASES_IDS), ...persoenlich])];
+  const grundlage = gespeichert !== undefined && !unveraenderteAussagen(gespeichert)
+    ? gespeichert : listenansicht ? home : STANDARD_PHRASES_IDS;
+  return [...new Set([...grundlage, ...persoenlich])];
 }
 
 /** Migrated list-preference users open directly into Phrases on first load unless they chose Home or are editing. */

@@ -1,4 +1,4 @@
-import { initialeAussagen, PHRASES } from '../sprechhilfe-ordnung';
+import { initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
@@ -10,7 +10,6 @@ import { verkleinere } from './bild-verkleinern';
 import { haptik } from './haptik';
 import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
-import { ziehbar } from './ziehen';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
@@ -27,14 +26,7 @@ const AUSWAHL = '#aussagen-hinzufuegen';
 const verwaltet = () => [BEARBEITEN, AUSWAHL].includes(location.hash);
 const STIFT_SVG =
   '<svg class="sh-zeile-stift" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
-const CHECK_SVG =
-  '<svg class="sh-zeile-chevron" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m229.66 77.66-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69 218.34 66.34a8 8 0 0 1 11.32 11.32Z"/></svg>';
-
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
-interface BibliothekDaten {
-  kategorien: { id: string; titel: string }[];
-  aussagen: Record<string, string[]>;
-}
 type Offen =
   | { art: 'neu' }
   | { art: 'fest'; kennung: string; hatSatz: boolean }
@@ -95,20 +87,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   if (!box || !raster || !blatt) return;
   const { t } = seitenTexte();
   const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
-  const bibRoh = root.querySelector('#sh-bibliothek')?.textContent;
-  const bibDaten: BibliothekDaten = bibRoh ? (JSON.parse(bibRoh) as BibliothekDaten) : { kategorien: [], aussagen: {} };
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const liste = el('[data-sh-kachelliste]');
-  const weitere = el('[data-sh-weitere-seite]');
-  const modus = el<HTMLButtonElement>('[data-sh-edit]');
-  let bearbeitet = false;
   const formular = el<HTMLFormElement>('[data-sh-neu]');
   const satzFeld = el<HTMLTextAreaElement>('#sh-neuer-satz');
   const wortFeld = el<HTMLInputElement>('#sh-wort');
   const wahl = el<HTMLInputElement>('[data-sh-foto-wahl]');
   const fehler = el('[data-sh-fehler]');
   const leiste = el('[data-sh-rueckgaengig]');
-  const status = el('[data-sh-ordnen-status]');
 
   const bildNameVonHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
   const standard = new Map<
@@ -195,9 +180,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const aussagenAuswahl = (gespeichert?: string[]) => {
     const alle = kacheln();
+    const altstandard = gespeichert === undefined || unveraenderteAussagen(gespeichert);
     return initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
       alle.filter((k) => !k.aus).map((k) => k.kennung),
-      alle.filter((k) => k.li.dataset.shEigen || Object.hasOwn(kachelAenderungen, k.kennung)).map((k) => k.kennung));
+      alle.filter((k) => k.li.dataset.shEigen || (altstandard && Object.hasOwn(kachelAenderungen, k.kennung)) ||
+        (gespeichert === undefined && !k.aus && eintrag().ein?.includes(k.kennung))).map((k) => k.kennung));
   };
   const aendereAussagen = (aendere: (ids: string[]) => string[]) => {
     const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
@@ -263,117 +250,31 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
 
   const persoenlicheListe = el<HTMLUListElement>('[data-sh-persoenliche-aussagen]');
-  const startListe = document.createElement('ul');
-  startListe.className = 'sh-gruppe';
-  startListe.setAttribute('role', 'list');
-  liste.append(startListe);
-  const sortierungen: ReturnType<typeof ziehbar>[] = [];
-  const beendeSortierungen = () => sortierungen.splice(0).forEach((sortierung) => sortierung.destroy());
-  signal.addEventListener('abort', beendeSortierungen, { once: true });
-
   const aktuelleAuswahl = () => aussagenAuswahl(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[PHRASES]?.r);
 
   const zeichneListe = () => {
-    beendeSortierungen();
-    modus.textContent = bearbeitet ? t.fertig : m.sortieren;
-    modus.setAttribute('aria-pressed', String(bearbeitet));
-    const alle = kacheln();
-    const bestand = new Map(alle.map((k) => [k.kennung, k]));
-    const gruppen = [
-      { ul: persoenlicheListe, ids: aktuelleAuswahl().filter((id) => bestand.has(id)) },
-      { ul: startListe, ids: alle.filter((k) => !k.aus).map((k) => k.kennung) },
-    ];
-    for (const { ul, ids } of gruppen) {
-      ul.replaceChildren(...ids.map((id, pos) => {
-        const kachel = bestand.get(id)!;
-        const row = zeile(kachel);
-        if (!bearbeitet) return row;
-        row.classList.add('sh-sortierzeile');
-        const griff = spanne('sh-sortiergriff', '⠿');
-        griff.setAttribute('aria-hidden', 'true');
-        const position = document.createElement('select');
-        position.dataset.shPosition = '';
-        position.setAttribute('aria-label', m.sortieren + ' · ' + (kachel.satz || kachel.wort));
-        ids.forEach((_, index) => position.add(new Option(String(index + 1), String(index), false, index === pos)));
-        row.append(griff, position);
-        return row;
-      }));
-      if (bearbeitet && ids.length > 1) {
-        sortierungen.push(ziehbar(ul, {
-          handle: '.sh-sortiergriff',
-          onEnd: (event) => {
-            if (event.oldIndex === event.newIndex || !event.item.dataset.id) return;
-            const reihenfolge = Array.from(ul.children, (row) => (row as HTMLElement).dataset.id!);
-            const id = event.item.dataset.id;
-            queueMicrotask(() => speichereSortierung(ul, reihenfolge, id));
-          },
-        }));
-      }
-    }
-  };
-
-  const zeichneWeitere = () => {
-    const ziel = el('[data-sh-weitere-liste]');
-    const suche = el<HTMLInputElement>('[data-sh-weitere-suche]').value.trim().toLowerCase();
-    const kategorie = el<HTMLSelectElement>('[data-sh-weitere-kategorie]').value;
-    const stufe = (k: ReturnType<typeof kacheln>[number]) => k.li.dataset.shEigen ? 0 : k.standardAus ? 1 : 2;
-    const treffer = kacheln().sort((a, b) => stufe(a) - stufe(b) || Number(a.li.dataset.shNr) - Number(b.li.dataset.shNr))
-      .filter(({ kennung, wort, satz }) =>
-      (!kategorie || bibDaten.aussagen[kennung]?.includes(kategorie)) &&
-      (!suche || wort.toLowerCase().includes(suche) || satz.toLowerCase().includes(suche)),
-    );
-    el('[data-sh-weitere-leer]').hidden = treffer.length > 0;
-    const auswahl = new Set(aktuelleAuswahl());
-    ziel.replaceChildren(...treffer.map((k) => {
-      const row = zeile(k);
-      row.classList.add('sh-weitere-zeile');
-      const aktion = row.querySelector<HTMLButtonElement>('button')!;
-      aktion.removeAttribute('data-sh-zeile');
-      aktion.dataset.shHinzufuegen = '';
-      aktion.lastElementChild?.remove();
-      const gemerkt = auswahl.has(k.kennung);
-      aktion.setAttribute('aria-disabled', String(gemerkt));
-      aktion.setAttribute('aria-label', (gemerkt ? m.inSammlung : m.hinzufuegen) + ' · ' + (k.satz || k.wort));
-      if (gemerkt) aktion.insertAdjacentHTML('beforeend', CHECK_SVG);
-      else aktion.append(spanne('sh-zeile-stift', '+'));
-      return row;
+    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    const gespeichert = ordnung[PHRASES]?.r;
+    const ausgewaehlt = new Set(gespeichert && !unveraenderteAussagen(gespeichert)
+      ? gespeichert.filter((id) => !STANDARD_PHRASES_IDS.some((basis) => basis === id))
+      : []);
+    const persoenlich = kacheln().filter((k) =>
+      k.li.hasAttribute('data-sh-eigen') || Object.hasOwn(kachelAenderungen, k.kennung) ||
+      ausgewaehlt.has(k.kennung) || ordnung.start?.ein?.includes(k.kennung));
+    const nachId = new Map(persoenlich.map((k) => [k.kennung, k]));
+    const folge = [...new Set([...(gespeichert ?? []), ...saetze.map(satzKennung),
+      ...[...fotos].sort((a, b) => a.erstellt - b.erstellt).map((foto) => fotoKennung(foto.id)), ...nachId.keys()])];
+    persoenlicheListe.replaceChildren(...folge.flatMap((id) => {
+      const kachel = nachId.get(id);
+      return kachel ? [zeile(kachel)] : [];
     }));
-  };
-
-  const ansicht = () => {
-    const auswahl = location.hash === AUSWAHL;
-    el('[data-sh-verwaltung-inhalt]').hidden = auswahl;
-    weitere.hidden = !auswahl;
-    const zurueckLink = root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]');
-    if (zurueckLink) {
-      zurueckLink.dataset.shEinstellungen ??= zurueckLink.getAttribute('href') ?? '';
-      zurueckLink.setAttribute('href', auswahl ? BEARBEITEN : zurueckLink.dataset.shEinstellungen);
-    }
-    const titel = root.querySelector('.sh-verwaltet-titel');
-    if (titel) titel.textContent = auswahl ? m.hinzufuegen : el('[data-sh-meine-titel]').textContent;
-    if (auswahl) zeichneWeitere();
-    else zeichneListe();
+    el('[data-sh-persoenliche-leer]').hidden = persoenlicheListe.childElementCount > 0;
   };
 
   const alles = () => {
     ordneKacheln(root);
     zeichneListe();
-    if (!weitere.hidden) zeichneWeitere();
   };
-
-  const ordneUm = (folge: string[], kennung: string) => {
-    if (folge.join() === kennungenImRaster().join()) return;
-    const e = eintrag();
-    speichereEintrag({ r: mischeOrdnung(folge, e.r), aus: e.aus, ...(e.ein && { ein: e.ein }) });
-    schliesseLeiste();
-    alles();
-    const wort = kacheln().find((k) => k.kennung === kennung)?.wort ?? '';
-    const sichtbar = kacheln().filter((k) => !k.aus).map((k) => k.kennung);
-    const msg = `${wort}: ${fuelle(t.stelle, { n: sichtbar.indexOf(kennung) + 1, max: sichtbar.length })}`;
-    status.textContent = msg;
-    trackUmami('sprechhilfe-startseite', { aktion: 'verschoben' });
-  };
-  const zeileVon = (kennung: string) => liste.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"]`);
 
   const zeigeLeiste = (text: string, was: Zurueck | null) => {
     zurueck = was;
@@ -410,7 +311,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }),
     );
     zeichneListe();
-    if (!weitere.hidden) zeichneWeitere();
   };
 
   const ladeFotos = async () => {
@@ -457,31 +357,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     return '';
   };
 
-  const zeigeVorschau = () => {
-    const ziel = el('[data-sh-blatt-vorschau]');
-    const wort = bereinigeWort(wortFeld.value) || bereinigeSatz(satzFeld.value);
+  const aktualisiereBild = () => {
     const bild = aktuellesBildVonForm();
     const foto = neuesBild ?? (offen.art === 'foto' ? offen.foto.bild : null);
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
     vorschauUrl = foto ? URL.createObjectURL(foto) : '';
     const stufe = offen.art === 'fest' && !bild ? standard.get(offen.kennung)?.stufe : undefined;
-    ziel.replaceChildren(
-      ...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })] : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []),
-      spanne('sh-wort sh-wort-lang', wort),
-    );
-    const bildBox = box.querySelector<HTMLElement>('[data-sh-aktuelles-bild]');
-    if (bildBox) {
-      if (foto) {
-        bildBox.replaceChildren(Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' }), spanne('', t.foto));
-      } else if (bild) {
-        const labelAlt = formular.querySelector<HTMLInputElement>(`input[name="sh-bild"][value="${CSS.escape(bild)}"]`)?.closest('label')?.querySelector('img')?.alt;
-        bildBox.replaceChildren(bildElement(kachelbild(bild)), spanne('', labelAlt || m.aktuellesBild));
-      } else if (stufe !== undefined) {
-        bildBox.replaceChildren(erstelleSkalaSpan(stufe), spanne('', m.aktuellesBild));
-      } else {
-        bildBox.replaceChildren(spanne('', m.ohneBild));
-      }
-    }
+    const bildBox = el('[data-sh-aktuelles-bild]');
+    bildBox.replaceChildren(...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })]
+      : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []));
+    bildBox.hidden = !bildBox.childElementCount;
+    el('[data-sh-bild-aktion]').textContent = bildBox.hidden ? m.bildHinzufuegen : m.bildAendern;
   };
 
   const folgeSichtfeld = () => {
@@ -526,6 +412,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const homeFeld = formular.querySelector<HTMLInputElement>('input[name="auf-home"]');
   const zeigeHomeFelder = () => {
     el('[data-sh-kachelfelder]').hidden = !homeFeld?.checked;
+    if (homeFeld?.checked && !wortFeld.value.trim()) wortFeld.placeholder = vorschlagKurztext();
+  };
+  const vorschlagKurztext = () => {
+    const text = satzFeld.value.trim().replace(/[.!?…]+$/u, '');
+    const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
+    return bereinigeWort(gekuerzt || text);
   };
   const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm(), homeFeld?.checked]);
   let originalEntwurf = '';
@@ -584,7 +476,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       el('[data-sh-kachel-loeschen]').textContent = m.loeschen;
     }
     zeigeHomeFelder();
-    zeigeVorschau();
+    aktualisiereBild();
     originalEntwurf = entwurf();
     sortiereBilder(true);
     oeffneDialog(blatt);
@@ -609,16 +501,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   const fokusZeile = (id: string) => {
     (persoenlicheListe.querySelector<HTMLElement>(`li[data-id="${CSS.escape(id)}"] [data-sh-zeile]`) ??
-      zeileVon(id)?.querySelector<HTMLElement>('[data-sh-zeile]') ?? modus).focus();
-  };
-
-  const zeigeNeue = (kennung: string) => {
-    status.textContent = t.kachelDaListe;
-    const li = zeileVon(kennung);
-    li?.classList.add('sh-neu-da');
-    setTimeout(() => li?.classList.remove('sh-neu-da'), 2500);
-    fokusZeile(kennung);
-    li?.scrollIntoView?.({ block: 'center' });
+      el('[data-sh-kachel-neu]')).focus();
   };
 
   const speichereStandard = (satz: string, wort: string, bild: string): string => {
@@ -750,43 +633,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
   };
 
-  const speichereSortierung = (ul: HTMLUListElement, ids: string[], id: string) => {
-    if (ul === persoenlicheListe) {
-      aendereAussagen((alt) => mischeOrdnung(ids, alt));
-      zeichneListe();
-      const kachel = kacheln().find((k) => k.kennung === id);
-      status.textContent = (kachel?.satz || kachel?.wort || '') + ': ' + fuelle(t.stelle, { n: ids.indexOf(id) + 1, max: ids.length });
-    } else {
-      ordneUm([...ids, ...kacheln().filter((k) => k.aus).map((k) => k.kennung)], id);
-    }
-    ul.querySelector<HTMLSelectElement>(`li[data-id="${CSS.escape(id)}"] select`)?.focus();
-  };
-  box.addEventListener('change', (event) => {
-    const ziel = event.target;
-    if (!(ziel instanceof HTMLSelectElement) || ziel.dataset.shPosition === undefined) return;
-    const row = ziel.closest<HTMLLIElement>('li');
-    const ul = row?.parentElement;
-    if (!row?.dataset.id || !(ul instanceof HTMLUListElement)) return;
-    const ids = Array.from(ul.children, (item) => (item as HTMLElement).dataset.id!);
-    const pos = ids.indexOf(row.dataset.id);
-    const neu = Number(ziel.value);
-    if (pos < 0 || !Number.isInteger(neu) || neu < 0 || neu >= ids.length || pos === neu) return;
-    ids.splice(pos, 1);
-    ids.splice(neu, 0, row.dataset.id);
-    speichereSortierung(ul, ids, row.dataset.id);
-  }, { signal });
-
   box.addEventListener(
     'click',
     (e) => {
       const ziel = e.target as HTMLElement;
       const treffer = (s: string) => ziel.closest<HTMLElement>(s);
       const kennung = treffer('li[data-id]')?.dataset.id;
-      if (treffer('[data-sh-edit]')) {
-        bearbeitet = !bearbeitet;
-        zeichneListe();
-        return;
-      }
       if (kennung && treffer('[data-sh-zeile]')) {
         const k = kacheln().find((x) => x.kennung === kennung)!;
         const satz = k.li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
@@ -815,13 +667,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         if (text) sprich(text);
         return;
       }
-      if (kennung && treffer('[data-sh-hinzufuegen]')) {
-        if (aktuelleAuswahl().includes(kennung)) return;
-        aendereAussagen((ids) => [...ids, kennung]);
-        alles();
-        weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-hinzufuegen]`)?.focus();
-        return;
-      }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
       if (treffer('[data-sh-verwerfen]')) return schliesseBlatt();
       if (treffer('[data-sh-weiter]')) {
@@ -835,7 +680,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
           if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
           schliesseBlatt();
           zeichneListe();
-          modus.focus();
+          el('[data-sh-kachel-neu]').focus();
           return;
         }
         if ((offen.art === 'satz' || offen.art === 'foto') && !window.confirm((treffer('[data-sh-kachel-loeschen]')?.textContent ?? '').trim() + '?')) return;
@@ -843,42 +688,19 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();
       if (treffer('[data-sh-rueck-zu]')) return schliesseLeiste();
-      if (treffer('[data-sh-anfangszustand]')) {
-        el('[data-sh-anfang-frage]').hidden = false;
-        return el('[data-sh-anfang-nein]').focus();
-      }
-      if (treffer('[data-sh-anfang-nein]')) {
-        el('[data-sh-anfang-frage]').hidden = true;
-        return el('[data-sh-anfangszustand]').focus();
-      }
-      if (treffer('[data-sh-anfang-ja]')) {
-        el('[data-sh-anfang-frage]').hidden = true;
-        const vorher = eintrag();
-        const vorherKacheln = { ...kachelAenderungen };
-        speichereEintrag({ r: [], aus: [] });
-        kachelAenderungen = {};
-        merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, kachelAenderungen);
-        wendeStandardAn();
-        alles();
-        zeigeLeiste(t.anfangWieder, { art: 'start', eintrag: vorher, kacheln: vorherKacheln });
-        trackUmami('sprechhilfe-startseite', { aktion: 'zurueck' });
-      }
     },
     { signal },
   );
-
-  el('[data-sh-weitere-kategorie]').addEventListener('change', zeichneWeitere, { signal });
-  el('[data-sh-weitere-suche]').addEventListener('input', zeichneWeitere, { signal });
 
   formular.addEventListener(
     'input',
     (e) => {
       zeige(fehler, '');
       const feldName = (e.target as HTMLInputElement).name;
-      if (feldName === 'auf-home') zeigeHomeFelder();
+      if (feldName === 'auf-home' || e.target === satzFeld) zeigeHomeFelder();
       if (feldName === 'sh-bild') neuesBild = null;
       else sortiereBilder(false);
-      zeigeVorschau();
+      aktualisiereBild();
     },
     { signal },
   );
@@ -892,7 +714,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         neuesBild = await verkleinere(datei);
         formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = false));
         zeige(fehler, '');
-        zeigeVorschau();
+        aktualisiereBild();
       } catch {
         zeige(fehler, t.fotoKaputt);
       }
@@ -909,7 +731,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (speichert) return;
       speichert = true;
       const satz = bereinigeSatz(satzFeld.value);
-      const wort = bereinigeWort(wortFeld.value);
+      const wort = bereinigeWort(wortFeld.value) || (homeFeld?.checked ? vorschlagKurztext() : '');
       const meldung =
         offen.art === 'fest'
           ? speichereStandard(satz, wort, aktuellesBildVonForm())
@@ -935,11 +757,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
           zeigeLeiste(m.entfernt, { art: 'start', eintrag: vorher });
         }
       }
-      const neu = offen.art === 'neu';
       schliesseBlatt();
       alles();
-      if (neu) zeigeNeue(zuletztGespeichert);
-      else if (weitere.hidden) fokusZeile(zuletztGespeichert);
+      fokusZeile(zuletztGespeichert);
     },
     { signal },
   );
@@ -969,18 +789,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   });
 
   verwaltung(root, signal);
-  root.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
-    if (!link || (link.getAttribute('href') !== AUSWAHL &&
-      !(location.hash === AUSWAHL && link.matches('[data-sh-bearbeiten-knopf]')))) return;
-    event.preventDefault();
-    location.hash = link.hash;
-  }, { capture: true, signal });
-  ansicht();
   window.addEventListener('hashchange', () => {
     schliesseLeiste();
-    ansicht();
-    if (verwaltet()) (weitere.hidden ? el('[data-sh-meine-titel]') : el('[data-sh-weitere-titel]')).focus();
+    if (verwaltet()) el('[data-sh-meine-titel]').focus();
   }, { signal });
   zeichneSaetze();
   void ladeFotos();

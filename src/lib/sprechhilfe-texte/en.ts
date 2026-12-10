@@ -395,6 +395,8 @@ export const en: SprechhilfeTexte = {
     sortieren: "Sort",
     editor: "Edit phrase",
     aufStartAnzeigen: "Show on Home",
+    bildHinzufuegen: "Add picture",
+    sammlungLeer: "No personal phrases yet.",
     ausSammlung: "Remove from my phrases",
     eigeneLoeschen: "Delete personal phrase",
     inSammlung: "In your phrases",

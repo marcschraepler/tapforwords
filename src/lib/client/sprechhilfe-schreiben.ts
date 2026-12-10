@@ -1,15 +1,12 @@
-import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
-import { bereinigeSatz } from '../sprechhilfe-saetze';
 import { kachelbild } from '../sprechhilfe-bilder';
-import { SKALA_IDS, THEMA_IDS } from '../sprechhilfe-bibliothek';
-import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung } from '../sprechhilfe-ordnung';
+import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { alleFotos, type Foto } from './sprechhilfe-fotos';
-import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
 
 type TastenModus = 'system' | 'abc' | '123';
 
@@ -32,11 +29,6 @@ export function schreibseite(
 
   const bibAnsicht = bereich.querySelector<HTMLElement>('[data-sh-bib-ansicht]');
   const bibListe = bereich.querySelector<HTMLElement>('[data-sh-bib-liste]');
-  const bibSuche = bereich.querySelector<HTMLInputElement>('[data-sh-bib-suche]');
-  const bibKat = bereich.querySelector<HTMLSelectElement>('[data-sh-bib-kategorie]');
-  const bibLeer = bereich.querySelector<HTMLElement>('[data-sh-bib-leer]');
-  const verlaufKopf = bereich.querySelector<HTMLElement>('[data-sh-verlauf-kopf]');
-  const verlaufListe = bereich.querySelector<HTMLElement>('[data-sh-verlauf-liste]');
 
   const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
   const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
@@ -70,20 +62,8 @@ export function schreibseite(
     });
   }
 
-  const bibliothekKnopf = bereich.querySelector<HTMLButtonElement>('[data-sh-bibliothek-knopf]');
-  const bibFilter = bereich.querySelector<HTMLElement>('.sh-bib-filter');
-  const katalogLink = Boolean(bereich.dataset.shStartKat || bereich.dataset.shStartFilter || new URLSearchParams(location.search).has('kat'));
-  let katalogOffen = katalogLink || location.hash === '#verlauf';
-  let fotosGeladen = false;
-  let auswahl: string[] = [];
   let fotos: Foto[] = [];
   let fotoUrls: string[] = [];
-  let sonderFilter: Set<string> | null =
-    bereich.dataset.shStartFilter === 'thema'
-      ? new Set(THEMA_IDS)
-      : bereich.dataset.shStartFilter === 'skala'
-        ? new Set(SKALA_IDS)
-        : null;
 
   const erstelleEigenZeile = (opts: {
     id: string;
@@ -97,8 +77,6 @@ export function schreibseite(
     li.setAttribute('data-sh-bib-item', '');
     li.dataset.shId = opts.id;
     li.dataset.shEigen = opts.art;
-    li.dataset.shKat = '';
-    li.dataset.shSuche = `${opts.wort ?? ''} ${opts.text}`.trim().toLowerCase();
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -132,45 +110,6 @@ export function schreibseite(
     return li;
   };
 
-  const filtereBib = () => {
-    const suche = (bibSuche?.value ?? '').trim().toLowerCase();
-    const kat = bibKat?.value ?? '';
-    const istZuletzt = katalogOffen && kat === 'zuletzt';
-    if (bibFilter) bibFilter.hidden = !katalogOffen;
-    bibliothekKnopf?.setAttribute('aria-expanded', String(katalogOffen));
-
-    if (bibListe) bibListe.hidden = istZuletzt;
-    if (verlaufKopf) verlaufKopf.hidden = !istZuletzt;
-    if (verlaufListe) verlaufListe.hidden = !istZuletzt;
-
-    if (istZuletzt) {
-      if (bibLeer) bibLeer.hidden = true;
-      const eintraege = [...(verlaufListe?.querySelectorAll<HTMLElement>(':scope > li') ?? [])];
-      let treffer = 0;
-      for (const li of eintraege) {
-        const text = (li.textContent ?? '').toLowerCase();
-        const passt = !suche || text.includes(suche);
-        li.hidden = !passt;
-        if (passt) treffer++;
-      }
-      if (bibLeer && eintraege.length > 0) bibLeer.hidden = treffer > 0;
-      return;
-    }
-
-    const items = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]') ?? [])];
-    let sichtbar = 0;
-    for (const item of items) {
-      const kats = (item.dataset.shKat ?? '').split(',').filter(Boolean);
-      const text = item.dataset.shSuche ?? '';
-      const id = item.dataset.shId ?? '';
-      const passtSonder = !sonderFilter || sonderFilter.has(id);
-      const passt = katalogOffen ? passtSonder && (!kat || kats.includes(kat)) && (!suche || text.includes(suche)) : auswahl.includes(id);
-      item.hidden = !passt;
-      if (passt) sichtbar++;
-    }
-    if (bibLeer) bibLeer.hidden = sichtbar > 0;
-  };
-
   const synchronisiereBestand = () => {
     if (!bibListe) return;
     const aenderungen = ladeStandardAenderungen();
@@ -179,13 +118,11 @@ export function schreibseite(
       const orig = originale.get(id)!;
       const ov = aenderungen[id];
       const satz = ov?.s || orig.text;
-      const wort = ov?.w || orig.wort;
       const bild = ov?.b !== undefined ? ov.b : orig.bild;
       const btn = li.querySelector<HTMLElement>('.sh-bib-zeile');
       if (btn) btn.dataset.satz = satz;
       const satzEl = li.querySelector('.sh-bib-satz');
       if (satzEl) satzEl.textContent = satz;
-      li.dataset.shSuche = `${wort} ${satz}`.toLowerCase();
       const bildBox = li.querySelector<HTMLElement>('.sh-bib-bild');
       const svg = bildBox?.querySelector<SVGSVGElement>('.sh-bild');
       if (bild && svg) {
@@ -226,29 +163,25 @@ export function schreibseite(
 
     const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
     const sichtbarAufHome = reihenfolge.filter((id) => !aus.has(id));
-    const weitere = reihenfolge.filter((id) => aus.has(id));
     const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
     const gespeichert = ordnung[PHRASES]?.r;
-    const persoenlich = reihenfolge.filter((id) => eigeneIds.includes(id) || Object.hasOwn(aenderungen, id));
-    auswahl = initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste', sichtbarAufHome, persoenlich);
-    if (!gespeichert && fotosGeladen) {
-      ordnung[PHRASES] = { r: auswahl, aus: [] };
-      schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
-    }
-    const zielFolge = [...new Set([...auswahl, ...sichtbarAufHome, ...weitere])];
+    const geaendert = gespeichert === undefined || unveraenderteAussagen(gespeichert) ? Object.keys(aenderungen) : [];
+    const zielFolge = initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
+      sichtbarAufHome, [...eigeneIds, ...geaendert, ...(ordnung.start?.ein ?? []).filter((id) => gespeichert === undefined && !aus.has(id))]);
     const frag = document.createDocumentFragment();
     for (const id of zielFolge) {
       const el = nachId.get(id);
-      if (el) frag.append(el);
+      if (el) {
+        el.hidden = false;
+        frag.append(el);
+      }
     }
     bibListe.replaceChildren(frag);
-    filtereBib();
   };
 
   const ladeFotosUndSync = async () => {
     try {
       fotos = await alleFotos();
-      fotosGeladen = true;
       fotoUrls.forEach((u) => URL.revokeObjectURL(u));
       fotoUrls = fotos.map((f) => URL.createObjectURL(f.bild));
       synchronisiereBestand();
@@ -256,82 +189,6 @@ export function schreibseite(
       /* Ohne IndexedDB stehen alle übrigen Aussagen unverändert bereit. */
     }
   };
-
-  // Query-Parameter (?kat=...) und Start-Filter anwenden
-  const queryKat = new URLSearchParams(location.search).get('kat');
-  if (bibKat && queryKat && [...bibKat.options].some((o) => o.value === queryKat)) {
-    bibKat.value = queryKat;
-    sonderFilter = null;
-  } else if (bibKat && bereich.dataset.shStartKat) {
-    bibKat.value = bereich.dataset.shStartKat;
-  }
-
-  bibliothekKnopf?.addEventListener('click', () => {
-    katalogOffen = !katalogOffen;
-    filtereBib();
-    if (katalogOffen) {
-      bibFilter?.before(bibliothekKnopf);
-      bibSuche?.focus();
-      bibSuche?.scrollIntoView?.({ block: 'nearest' });
-    } else {
-      (verlaufListe ?? bibListe)?.after(bibliothekKnopf);
-      bibliothekKnopf.focus();
-    }
-  }, { signal });
-  const merken = root.querySelector<HTMLButtonElement>('[data-sh-aussage-merken]');
-  let vorlage: string | undefined;
-  let nachricht = false;
-  bereich.addEventListener('click', (event) => {
-    const ziel = (event.target as Element).closest<HTMLElement>('[data-sh-bib-item], [data-sh-zeigen]');
-    vorlage = ziel?.dataset.shEigen === undefined ? ziel?.dataset.shId : undefined;
-    nachricht = Boolean(ziel?.matches('[data-sh-zeigen]'));
-    if (merken) {
-      merken.hidden = !(nachricht || (vorlage && !auswahl.includes(vorlage)));
-      merken.disabled = false;
-    }
-  }, { signal, capture: true });
-  root.querySelector('[data-sh-schliessen]')?.addEventListener('click', () => {
-    if (merken) merken.hidden = true;
-  }, { signal });
-  merken?.addEventListener('click', () => {
-    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    let id = vorlage;
-    if (nachricht) {
-      const text = bereinigeSatz(feld.value);
-      if (!text) return;
-      const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-      if (!saetze.includes(text)) {
-        if (saetze.length >= EIGENE_MAX_ANZAHL) return;
-        id = satzKennung(text);
-        const start = ordnung.start ?? { r: [], aus: [] };
-        ordnung.start = { ...start, aus: [...new Set([...start.aus, id])] };
-        if (!schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify([...saetze, text]))) return;
-      } else id = satzKennung(text);
-    }
-    if (!id) return;
-    ordnung[PHRASES] = { r: [...new Set([...(ordnung[PHRASES]?.r ?? auswahl), id])], aus: [] };
-    if (!schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung))) return;
-    merken.disabled = true;
-    synchronisiereBestand();
-  }, { signal });
-  bibSuche?.addEventListener(
-    'input',
-    () => {
-      if ((bibSuche.value ?? '').trim()) sonderFilter = null;
-      filtereBib();
-    },
-    { signal },
-  );
-  bibKat?.addEventListener(
-    'change',
-    () => {
-      katalogOffen = true;
-      sonderFilter = null;
-      filtereBib();
-    },
-    { signal },
-  );
-  bereich.addEventListener('sh-verlauf-geaendert', () => filtereBib(), { signal });
 
   let offen = '';
   let geleert: string | null = null;
@@ -394,22 +251,15 @@ export function schreibseite(
     { signal },
   );
 
-  const normalisiereHash = (rawHash: string): { modus: '' | 'schreiben'; autoAbc?: boolean; verlauf?: boolean } => {
+  const normalisiereHash = (rawHash: string): { modus: '' | 'schreiben'; autoAbc?: boolean } => {
     if (rawHash === 'schreiben') return { modus: 'schreiben' };
     if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
-    if (rawHash === 'verlauf') return { modus: '', verlauf: true };
     return { modus: '' };
   };
 
   const zeigeBereich = () => {
     const hash = location.hash.slice(1);
-    const { modus, autoAbc, verlauf } = normalisiereHash(hash);
-    if (verlauf && bibKat) {
-      katalogOffen = true;
-      sonderFilter = null;
-      bibKat.value = 'zuletzt';
-      filtereBib();
-    }
+    const { modus, autoAbc } = normalisiereHash(hash);
     if (modus === offen && !autoAbc) return;
     const vorher = offen;
     offen = modus;

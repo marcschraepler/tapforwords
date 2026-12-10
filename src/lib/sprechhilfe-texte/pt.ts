@@ -444,6 +444,8 @@ export const pt: SprechhilfeTexte = {
     sortieren: "Ordenar",
     editor: "Editar frase",
     aufStartAnzeigen: "Mostrar no ecrã inicial",
+    bildHinzufuegen: "Adicionar imagem",
+    sammlungLeer: "Ainda não existem frases próprias.",
     ausSammlung: "Retirar das minhas frases",
     eigeneLoeschen: "Apagar frase pessoal",
     inSammlung: "Nas suas frases",

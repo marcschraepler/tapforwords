@@ -444,6 +444,8 @@ export const nl: SprechhilfeTexte = {
     sortieren: "Sorteren",
     editor: "Zin bewerken",
     aufStartAnzeigen: "Op Start tonen",
+    bildHinzufuegen: "Afbeelding toevoegen",
+    sammlungLeer: "Nog geen eigen zinnen.",
     ausSammlung: "Uit mijn zinnen verwijderen",
     eigeneLoeschen: "Eigen zin wissen",
     inSammlung: "In je zinnen",

@@ -236,7 +236,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
               <span class="sh-n-stopp">{t.stopp}</span>
             </button>
           </div>
-          {seite === 'schreiben' && <button type="button" class="sh-knopf" data-sh-aussage-merken hidden>{f.meineseite.aussageMerken}</button>}
           <button type="button" class="sh-gross-zurueck" data-sh-schliessen>
             <Icon name="ph:caret-left-bold" aria-hidden="true" />
             <span>{t.zurueck}</span>

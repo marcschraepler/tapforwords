@@ -394,6 +394,8 @@ export const it: SprechhilfeTexte = {
     sortieren: "Ordina",
     editor: "Modifica frase",
     aufStartAnzeigen: "Mostra in Home",
+    bildHinzufuegen: "Aggiungi immagine",
+    sammlungLeer: "Nessuna frase personale al momento.",
     ausSammlung: "Rimuovi dalle mie frasi",
     eigeneLoeschen: "Elimina frase personale",
     inSammlung: "Nelle tue frasi",

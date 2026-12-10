@@ -421,6 +421,8 @@ export const fr: SprechhilfeTexte = {
     sortieren: "Trier",
     editor: "Modifier la phrase",
     aufStartAnzeigen: "Afficher sur l’accueil",
+    bildHinzufuegen: "Ajouter une image",
+    sammlungLeer: "Aucune phrase personnelle pour l’instant.",
     ausSammlung: "Retirer de mes phrases",
     eigeneLoeschen: "Supprimer ma phrase",
     inSammlung: "Dans vos phrases",

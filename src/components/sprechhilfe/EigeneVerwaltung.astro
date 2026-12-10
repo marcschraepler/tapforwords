@@ -12,16 +12,13 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.meineseite;
 const meineTexte = JSON.stringify({
-  sortieren: t.sortieren,
   editor: t.editor,
   neu: t.neueKachel,
   ausSammlung: t.ausSammlung,
   loeschen: t.eigeneLoeschen,
-  inSammlung: t.inSammlung,
   entfernt: t.vonStartEntfernt,
-  hinzufuegen: t.weitereAuswaehlen,
-  aktuellesBild: t.aktuellesBild,
-  ohneBild: t.ohneBild,
+  bildHinzufuegen: t.bildHinzufuegen,
+  bildAendern: t.bildAendern,
 });
 ---
 
@@ -30,38 +27,12 @@ const meineTexte = JSON.stringify({
 
   <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{t.speicherfehler}</p>
 
-  <div data-sh-verwaltung-inhalt>
-  <div class="sh-meine-oben sh-liste-gruppe" data-sh-nicht-drucken>
-    <a class="sh-knopf sh-kachel-weitere" href="#aussagen-hinzufuegen">
-      <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.weitereAuswaehlen}</span>
-    </a>
-    <button type="button" class="sh-knopf sh-kachel-neu" data-sh-kachel-neu>
-      <Icon name="ph:pencil-simple-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
-    </button>
-  </div>
-  <div class="sh-listenkopf">
-    <h2>{t.meineAussagen}</h2>
-    <button type="button" class="sh-sektion-aktion" data-sh-edit aria-pressed="false">{t.sortieren}</button>
-  </div>
+  <button type="button" class="sh-knopf-haupt sh-kachel-neu" data-sh-kachel-neu data-sh-nicht-drucken>
+    <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
+  </button>
+  <p data-sh-persoenliche-leer class="sh-sammlungsinfo">{t.sammlungLeer}</p>
   <ul class="sh-gruppe" role="list" data-sh-persoenliche-aussagen></ul>
-  <div class="sh-listenkopf"><h2>{t.abschnittAussagen}</h2></div>
-  <div class="sh-reihenfolge-liste" data-sh-kachelliste data-sh-nicht-drucken></div>
-
-  <p class="sh-nur-leser" data-sh-ordnen-status role="status"></p>
   <ul class="sh-druck-eigene" data-sh-eigene></ul>
-
-  <div class="sh-frage" data-sh-anfang-frage role="group" aria-labelledby="sh-anfang-text" hidden data-sh-nicht-drucken>
-    <p id="sh-anfang-text">{t.anfangFrage}</p>
-    <button type="button" class="sh-knopf sh-knopf-blau" data-sh-anfang-nein>{t.abbrechen}</button>
-    <button type="button" class="sh-knopf" data-sh-anfang-ja>{t.zuruecksetzenJa}</button>
-  </div>
-  <div class="sh-meine-aktionen" data-sh-nicht-drucken>
-    <button type="button" class="sh-knopf" data-sh-anfangszustand>
-      <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" /><span>{t.wieAmAnfang}</span>
-    </button>
-  </div>
-
-  </div>
 
   <div class="sh-leiste" data-sh-rueckgaengig role="status" hidden data-sh-nicht-drucken>
     <span data-sh-rueck-text></span>
@@ -91,7 +62,7 @@ const meineTexte = JSON.stringify({
       <div class="sh-bildteil" id="sh-bildteil" data-sh-bildteil>
         <button type="button" class="sh-knopf sh-bild-aendern" data-sh-bild-aendern aria-expanded="false" aria-controls="sh-editor-bildwahl">
           <span class="sh-aktuelles-bild" data-sh-aktuelles-bild aria-hidden="true"></span>
-          <span>{t.bildAendern}</span>
+          <span data-sh-bild-aktion>{t.bildHinzufuegen}</span>
           <Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button>
         <div class="sh-bild-picker" id="sh-editor-bildwahl" data-sh-bild-picker hidden>
@@ -114,7 +85,6 @@ const meineTexte = JSON.stringify({
       <div class="sh-kachelfelder" data-sh-kachelfelder hidden>
         <label for="sh-wort">{t.wortFeld}</label>
         <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
-        <div class="sh-vorschau" data-sh-blatt-vorschau aria-hidden="true"></div>
       </div>
       <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren>
         <Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{t.anhoeren}</span>
@@ -127,54 +97,17 @@ const meineTexte = JSON.stringify({
     </form>
   </dialog>
 
-  <section data-sh-weitere-seite hidden aria-labelledby="sh-weitere-titel">
-    <h2 class="sr-only" id="sh-weitere-titel" data-sh-weitere-titel tabindex="-1">{t.weitereAuswaehlen}</h2>
-    <div class="sh-weitere-filter sh-aussage-filter">
-      <input
-        type="search"
-        class="sh-weitere-suche"
-        data-sh-weitere-suche
-        placeholder={t.aussageSuchen}
-        aria-label={t.aussageSuchen}
-        autocomplete="off"
-      />
-      <label class="sh-aussage-kategorie"><Icon name="ph:funnel-simple-bold" aria-hidden="true" /><select class="sh-weitere-kategorie" data-sh-weitere-kategorie aria-label={t.kategorieFilter}>
-        <option value="">{t.kategorieFilter} · {t.alleKategorien}</option>
-        {f.bibliothek.kategorien.map((k) => (
-          <option value={k.id}>{k.titel}</option>
-        ))}
-      </select></label>
-    </div>
-    <p class="sh-weitere-hinweis" data-sh-weitere-leer hidden>{t.keineTreffer}</p>
-    <ul class="sh-weitere-liste sh-gruppe" data-sh-weitere-liste></ul>
-  </section>
 </div>
 
 <style>
-  .sh-listenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-  .sh-listenkopf h2 { font-size: 1.125rem; }
-  .sh-meine-oben > :is(a, button) { width: 100%; justify-content: flex-start; min-height: 3rem; text-decoration: none; }
-  .sh-weitere-liste { padding: 0; list-style: none; }
-  .sh-reihenfolge-liste :global([data-sh-entfernen]) { flex: none; min-width: 44px; min-height: 44px; color: var(--tfw-danger-ink); background: transparent; border: 0; font-size: 1.5rem; cursor: pointer; }
+  .sh-kachel-neu { min-height: 3rem; margin-block-end: .75rem; }
+  .sh-sammlungsinfo { color: var(--sh-leise); }
   .sh-meine { flex: 1; display: flex; flex-direction: column; }
   .sh-meine[hidden] { display: none; }
-  .sh-meine-oben { display: grid; margin-bottom: 0.75rem; }
-  .sh-meine-oben > :is(a, button) { border: 0; border-radius: 0; box-shadow: none; }
-  .sh-meine-oben > button { border-top: 1px solid var(--sh-trenner); }
-  .sh-aussage-kategorie .sh-weitere-kategorie { padding-inline-start: 2rem; }
   .sh-zeile-bild .sh-skala-feld,
-  .sh-weitere-zeile .sh-skala-feld,
-  .sh-vorschau .sh-skala-feld { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; }
-  .sh-vorschau .sh-skala-feld { width: 4rem; height: 4rem; }
   .sh-zeile-bild .sh-skala-kreis-0,
-  .sh-weitere-zeile .sh-skala-kreis-0,
   .sh-zeile-bild .sh-skala-kreis-1,
-  .sh-weitere-zeile .sh-skala-kreis-1,
   .sh-zeile-bild .sh-skala-kreis-2,
-  .sh-weitere-zeile .sh-skala-kreis-2,
-  .sh-vorschau .sh-skala-kreis-0 { width: 1.125rem; }
-  .sh-vorschau .sh-skala-kreis-1 { width: 2rem; }
-  .sh-vorschau .sh-skala-kreis-2 { width: 3.25rem; }
   .sh-zeile-chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--sh-chevron); }
   .sh-feldlabel { font-size: 1.0625rem; font-weight: 700; }
   .sh-bild-aendern { display: flex; gap: .75rem; text-align: start; }
@@ -186,11 +119,6 @@ const meineTexte = JSON.stringify({
   .sh-anhoeren-knopf { margin-top: 0.375rem; }
   .sh-bild-picker { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
   .sh-bild-picker[hidden] { display: none; }
-  .sh-weitere-suche, .sh-weitere-kategorie { width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1rem; font-family: inherit; }
-  .sh-weitere-liste, .sh-reihenfolge-liste { margin-bottom: 0.75rem; }
-  .sh-meine-aktionen { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
-  .sh-meine-aktionen button[hidden] { display: none; }
-  .sh-meine-aktionen .sh-knopf { width: 100%; min-height: 3rem; font-size: 1rem; color: var(--sh-leise); border-color: var(--sh-trenner); }
   .sh-frage { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; padding: 0.875rem; border: 1.5px solid var(--sh-blau); border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); }
   .sh-frage[hidden] { display: none; }
   .sh-frage p { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
@@ -247,10 +175,6 @@ const meineTexte = JSON.stringify({
   .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; white-space: normal; }
   .sh-blatt-kopf button { flex-shrink: 0; }
   @media (hover: hover) and (pointer: fine) { .sh-blatt-zu:hover { background: rgb(15 20 25 / 0.15); } }
-  .sh-vorschau { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; width: 9rem; height: 9rem; margin: 0 auto 0.75rem; padding: 0.5rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-weight: 700; text-align: center; }
-  .sh-vorschau :global(svg.sh-bild) { width: 4.5rem; height: 4.5rem; }
-  .sh-vorschau :global(img) { width: 100%; height: 0; flex: 1; object-fit: cover; }
-  .sh-vorschau :global(.sh-wort) { max-width: 100%; overflow: hidden; }
   .sh-blatt form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .sh-blatt form[hidden] { display: none; }
   .sh-blatt form > label { font-size: 1.0625rem; font-weight: 700; }
@@ -268,7 +192,6 @@ const meineTexte = JSON.stringify({
   .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund, #f3f1ec); }
   .sh-blatt-fuss button { width: 100%; min-height: 3.5rem; }
   .sh-bildteil { display: grid; gap: 0.375rem; }
-  .sh-bildteil[hidden], .sh-vorschau[hidden] { display: none; }
   .sh-blatt textarea { padding: .75rem; resize: vertical; }
   .sh-blatt [hidden] { display: none !important; }
   .sh-kachelfelder { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
@@ -282,9 +205,6 @@ const meineTexte = JSON.stringify({
   .sh-home-switch input:checked::before { transform: translateX(20px); }
   .sh-meine :global(.sh-zeile-stift) { flex: none; width: 20px; color: var(--sh-blau); }
   .sh-meine :global(.sh-zeile-auf:focus-visible) { outline-offset: -3px; }
-  .sh-meine :global(.sh-sortierzeile .sh-zeile-stift) { display: none; }
-  .sh-meine :global(.sh-sortiergriff) { color: var(--sh-leise); cursor: grab; padding: .45rem; font-size: 1.375rem; touch-action: none; }
-  .sh-meine :global(.sh-sortierzeile select) { width: 3.25rem; min-height: 44px; margin-inline-end: .5rem; border-radius: var(--sh-radius-klein); }
   .sh-meine :global(.sh-zeile button[aria-disabled='true']) { color: var(--sh-leise); cursor: default; }
   @media (max-width: 599px) {
     .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding-top: env(safe-area-inset-top, 0px); border-radius: 0; }

@@ -113,33 +113,15 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(dok.querySelectorAll('.sh-jn-knopf')).toHaveLength(3);
   });
 
-  it('filtert in „Weitere Aussagen auswählen“ nach Suche und Kategorie und schützt vor Duplikaten', () => {
+  it('enthält keine reguläre Vorlagenbibliothek mehr in der Verwaltung', () => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
     abbruch = new AbortController();
     startseite(root, abbruch.signal, () => {});
-    history.replaceState(null, '', '#aussagen-hinzufuegen');
-    window.dispatchEvent(new Event('hashchange'));
-    const dialog = root.querySelector<HTMLElement>('[data-sh-weitere-seite]')!;
-    // Suche nach „Taxi“
-    const suche = dialog.querySelector<HTMLInputElement>('[data-sh-weitere-suche]')!;
-    suche.value = 'Taxi';
-    suche.dispatchEvent(new Event('input', { bubbles: true }));
-    const zeilen = [...dialog.querySelectorAll<HTMLElement>('.sh-weitere-zeile')];
-    expect(zeilen).toHaveLength(1);
-    expect(zeilen[0].dataset.id).toBe('taxi');
-
-    zeilen[0].querySelector('button')!.click();
-    // Kategorie „Unterwegs“ zeigt „Taxi“ als bereits in der Sammlung
-    suche.value = '';
-    suche.dispatchEvent(new Event('input', { bubbles: true }));
-    const kat = dialog.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]')!;
-    kat.value = 'unterwegs';
-    kat.dispatchEvent(new Event('change', { bubbles: true }));
-    const schonDa = [...dialog.querySelectorAll<HTMLElement>('[data-sh-hinzufuegen][aria-disabled=true]')].map((el) => el.closest('li')?.getAttribute('data-id'));
-    expect(schonDa).toContain('taxi');
-    history.replaceState(null, '', '/');
+    expect(root.querySelector('[data-sh-weitere-seite]')).toBeNull();
+    expect(root.querySelector('[data-sh-weitere-suche]')).toBeNull();
+    expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
   });
 
   it('blendet die Blätternavigation aus, wenn höchstens 6 Kacheln sichtbar sind', () => {

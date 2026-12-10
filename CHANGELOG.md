@@ -1,5 +1,19 @@
 # Changelog
 
+## Konsequente Reduktion des Funktionsumfangs (2026-12-10)
+
+### Entfernte Funktionen
+- **Sätze (*Phrases*):** „Weitere Aussagen“, vollständige 107-Aussagen-Bibliothek aus der regulären Kommunikationsoberfläche, Suche, Kategoriefilter, Verlaufsfilter (*Zuletzt verwendet*) sowie dynamisch wandernde Bedienelemente entfernt.
+- **Einstellungen & Verwaltung:** „Aussagen hinzufügen“, getrennte Verwaltungslisten für *Home* und *Phrases*, Sortiermodus, Drag-and-drop, nummerierte Zielpositionen, Seitengruppierungen und separate Sichtbarkeitsverwaltung entfernt.
+
+### Beibehaltene & vereinfachte Struktur
+- **Hauptnavigation:** Ausschließlich *Start / Home*, *Sätze / Phrases* und *Einstellungen / Settings*.
+- **Start:** Unveränderte Kommunikationstafel mit Aphasiekarte, *Ja / Nein / Weiß nicht* und 12 Standardkacheln (6 pro Rasterseite); optionale persönliche Kacheln werden am Ende ergänzt.
+- **Sätze:** Festes Grundangebot aus 6 Gesprächsaussagen (*Bitte langsamer.*, *Fragen Sie mich mit Ja oder Nein.*, *Das meine ich nicht.*, *Ich möchte selbst entscheiden.*, *Ich möchte mitreden.*, *Bitte sprechen Sie mit mir, nicht nur mit meiner Begleitung.*) plus persönliche Ergänzungen; ausschließlich der Aussagenbereich scrollt bei Bedarf, während Antwortgruppe, *Nachricht schreiben* und Hauptnavigation stabil bleiben.
+- **Eigene Aussagen:** Einheitliche Verwaltungsliste unter *Einstellungen → Eigene Aussagen* mit *+ Neue Aussage*, persönlichen Aussagen (Bild/Foto, vollständiger Satz, Bearbeitungssymbol) und einem gemeinsamen Editor für Erstellen und Bearbeiten inkl. optionalem Switch *Auch auf Start anzeigen*.
+- **Datenschutz & Migration:** Bestehende persönliche Sätze, Fotos, individuelle Kachelbelegungen, Reihenfolgen, Aphasiekarte, Sprach-/Stimmeinstellungen und Sicherungen bleiben vollständig erhalten; die 107-Aussagen-Datenbasis und Audioressourcen bleiben technisch für Kompatibilität und Backups bewahrt.
+- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 430 Tests, 0 übersprungen) bestanden.
+
 ## UX-Feinschliff für persönliche Aussagen
 
 - Verwaltungszeilen zeigen das vollständige Gesprochene mit Piktogramm oder Foto und einem einheitlich ausgerichteten Stift. „Aussagen hinzufügen“ ergänzt die persönliche Sammlung. Die Zuordnung zur Startseite erfolgt im Editor.

@@ -392,6 +392,8 @@ export const sv: SprechhilfeTexte = {
     sortieren: "Sortera",
     editor: "Redigera fras",
     aufStartAnzeigen: "Visa på startsidan",
+    bildHinzufuegen: "Lägg till bild",
+    sammlungLeer: "Inga egna fraser ännu.",
     ausSammlung: "Ta bort från mina fraser",
     eigeneLoeschen: "Radera egen fras",
     inSammlung: "I dina fraser",

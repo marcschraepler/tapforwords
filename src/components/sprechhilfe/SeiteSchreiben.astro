@@ -3,7 +3,7 @@ import { STANDARD_PHRASES_IDS } from '../../lib/sprechhilfe-ordnung';
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
-import { sprechhilfe, STANDARD_START_IDS, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
+import { sprechhilfe, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props {
   sprache: Sprache;
@@ -15,12 +15,11 @@ interface Props {
   startFilter?: 'thema' | 'skala';
 }
 
-const { sprache, seite = 'schreiben', title, description, ueberschrift, startKategorie, startFilter } = Astro.props;
+const { sprache, seite = 'schreiben', title, description, ueberschrift } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
-const standardAussagen = STANDARD_START_IDS.map((id) => f.bibliothek.nachId.get(id)!);
-const weitereAussagen = f.bibliothek.aussagen.filter((a) => !a.standardAufStart);
-const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
+const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
+const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !basis.includes(a))];
 ---
 
 <SprechhilfeRahmen
@@ -50,58 +49,18 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
   <div
     class="sh-schreiben"
     data-sh-schreiben
-    data-sh-verlauf
-    data-sh-start-kat={startKategorie}
-    data-sh-start-filter={startFilter}
     data-sh-foto-label={f.client.foto}
   >
     <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
 
-      <div class="sh-bib-filter sh-aussage-filter">
-        <div class="sh-bib-suche-box">
-          <Icon name="ph:magnifying-glass-bold" class="sh-bib-suche-icon" aria-hidden="true" />
-          <input
-            type="search"
-            class="sh-bib-suche"
-            data-sh-bib-suche
-            placeholder={t.suchePlatzhalter}
-            aria-label={t.suchePlatzhalter}
-            autocomplete="off"
-          />
-        </div>
-        <label class="sh-aussage-kategorie"><Icon name="ph:funnel-simple-bold" aria-hidden="true" /><select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
-          <option value="">{f.meineseite.kategorieFilter} · {f.meineseite.alleKategorien}</option>
-          {f.bibliothek.kategorien.map((k) => (
-            <option value={k.id} selected={startKategorie === k.id}>{k.titel}</option>
-          ))}
-          <option value="zuletzt">{t.zuletzt}</option>
-        </select></label>
-      </div>
-
-      <div class="sh-verlauf-kopf" data-sh-verlauf-kopf hidden>
-        <div class="sh-sektion-kopf">
-          <h2 class="sh-sektion-titel">{t.zuletzt}</h2>
-          <button type="button" class="sh-sektion-aktion" data-sh-verlauf-leeren hidden>{t.leerenKurz}</button>
-        </div>
-        <div class="sh-rueck" data-sh-verlauf-rueck hidden role="status">
-          <span>{t.verlaufGeleert}</span>
-          <button type="button" class="sh-klein" data-sh-verlauf-rueck-knopf>{t.rueckgaengig}</button>
-        </div>
-        <p class="sh-hinweis" data-sh-verlauf-leer hidden>{t.verlaufLeer}</p>
-      </div>
-
-      <p class="sh-hinweis" data-sh-bib-leer hidden>{f.meineseite.keineTreffer}</p>
-
-      <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste>
+      <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste tabindex="0" aria-label={f.reiter[1].label}>
         {bibliothekGeordnet.map((a) => (
           <li
-            hidden={!startKategorie && !startFilter && !STANDARD_PHRASES_IDS.some((id) => id === a.id)}
+            hidden={!basis.includes(a)}
             data-sh-bib-item
             data-sh-id={a.id}
             data-sh-standard-aus={a.standardAufStart ? undefined : ''}
-            data-sh-kat={a.kategorien.join(',')}
             data-sh-wort={a.wort}
-            data-sh-suche={`${a.wort} ${a.text}`.toLowerCase()}
           >
             <button type="button" class="sh-bib-zeile" data-satz={a.text} data-sh-bereich={a.bereich}>
               <span class="sh-bib-bild" aria-hidden="true">
@@ -118,12 +77,6 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
         ))}
       </ul>
 
-      <ul class="sh-liste-gruppe sh-verlauf-voll-liste" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf" hidden></ul>
-
-      <button type="button" class="sh-einstieg sh-bibliothek-einstieg" data-sh-bibliothek-knopf aria-expanded="false">
-        <span class="sh-einstieg-innen"><Icon name="ph:list-bullets-bold" aria-hidden="true" />{f.meineseite.mehrAussagen}</span>
-        <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-      </button>
       <div class="sh-schreiben-einstieg">
         <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
           <span class="sh-einstieg-innen">
@@ -208,9 +161,6 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
 </SprechhilfeRahmen>
 
 <style>
-  .sh-bibliothek-einstieg { width: 100%; margin-block: .625rem; }
-  .sh-bib-ansicht:has([data-sh-bibliothek-knopf][aria-expanded="true"]) .sh-bibliothek-einstieg { order: -1; }
-  .sh-bib-filter[hidden] { display: none; }
   :global(html:not([data-sh-liste-migration='1'])) .sh-phrases-karte { display: none; }
 
   .sh-schreiben {
@@ -224,33 +174,14 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     flex-direction: column;
   }
   .sh-bib-ansicht[hidden],
-  .sh-verlauf-kopf[hidden],
-  .sh-verlauf-voll-liste[hidden],
   .sh-bib-liste[hidden],
   .sh-leeren-knopf[hidden],
   .sh-tasten-block[hidden],
   [data-sh-tasten-abc][hidden],
   [data-sh-tasten-123][hidden] { display: none; }
 
-  .sh-bib-suche-box { position: relative; display: flex; align-items: center; }
-  .sh-bib-suche-icon { position: absolute; left: 0.875rem; width: 1.125rem; height: 1.125rem; color: var(--sh-leise); pointer-events: none; }
-  .sh-bib-suche, .sh-bib-kategorie {
-    width: 100%;
-    min-height: 3rem;
-    padding: 0.5rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
-    font-size: 1rem;
-    font-family: inherit;
-  }
-  .sh-bib-suche { padding-left: 2.5rem; }
-  .sh-aussage-kategorie .sh-bib-kategorie { padding-inline-start: 2rem; }
-
-  .sh-bib-liste { margin-bottom: 0.75rem; }
-  .sh-bib-liste > li[hidden],
-  .sh-verlauf-voll-liste > :global(li[hidden]) { display: none; }
+  .sh-bib-liste { margin: 0; }
+  .sh-bib-liste > li[hidden] { display: none; }
   .sh-bib-liste > :global(li + li::before) { left: 4.25rem; }
   .sh-bib-liste :global(.sh-bib-zeile) {
     display: flex;
@@ -307,69 +238,14 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     overflow-wrap: anywhere;
   }
   .sh-bib-liste :global(.sh-satz-ton),
-  .sh-verlauf-voll-liste :global(.sh-verlauf-ton) {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--sh-blau);
-    opacity: 0.78;
-    flex-shrink: 0;
-  }
-
-  .sh-verlauf-kopf { margin-bottom: 0.5rem; }
-  .sh-sektion-kopf {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 0.25rem 0.25rem;
-  }
-  .sh-sektion-titel {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--sh-leise);
-  }
-  .sh-sektion-aktion {
-    min-height: 44px;
-    padding: 0 0.5rem;
-    margin-block: -0.375rem;
-    border: 0;
-    border-radius: var(--sh-radius-klein);
-    background: transparent;
-    color: var(--sh-blau);
-    font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .sh-verlauf-voll-liste { margin-bottom: 0.75rem; }
-  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 4rem;
-    padding: 0.75rem 0.875rem;
-    border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
-    font-family: inherit;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-align: left;
-    cursor: pointer;
-  }
-  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile:focus-visible) { outline-offset: -4px; }
-
-  .sh-schreiben-einstieg {
-    position: sticky;
-    bottom: var(--sh-blaettern-unten, 0.5rem);
-    z-index: 10;
-    margin-top: auto;
-    padding-top: 0.5rem;
-    background: var(--sh-grund);
-    box-shadow: 0 0.5rem 0 var(--sh-grund);
+  .sh-schreiben-einstieg { flex: none; padding-top: .5rem; }
+  @media (max-width: 899px) and (min-height: 360px) {
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"]))) { height: 100dvh; min-height: 0; }
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"])) > .sh-inhalt),
+    .sh-schreiben, .sh-bib-ansicht { min-height: 0; }
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"])) > :is(.sh-leiste, .sh-jn, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
+    .sh-bib-liste { overflow-y: auto; overscroll-behavior-y: contain; flex: 1 1 auto; }
+    .sh-bib-liste :global(button) { scroll-margin-block: .25rem; }
   }
   .sh-schreiben-knopf {
     min-height: 3.75rem;

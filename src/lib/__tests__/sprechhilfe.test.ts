@@ -136,7 +136,7 @@ describe('Sprechhilfe: eigene Sätze und Link', () => {
     expect(client).toContain("trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() })");
     const seiten = komponenten() + '\n' + lies('src/lib/sprechhilfe-bibliothek.ts');
     const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
-    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'verlauf', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
+    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
     expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
     expect(lies('src/lib/client/sprechhilfe-schreiben.ts')).toContain("opts.art === 'satz' ? 'eigene' : 'foto'");
   });
