@@ -28,20 +28,20 @@
   --color-brand-text:       #14283D;
   --color-brand-soft-blue:  #DCECF8;
   --color-brand-badge-bg:   #DCECF8;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
 
   /* Semantische Farb-Tokens: Tap for Words */
   --color-surface:          #FFFFFF;
-  --color-surface-alt:      #F4F5F7;
-  --color-karte:            #DCECF8;
+  --color-surface-alt:      #F2F2F7;
+  --color-karte:            #E8F2FC;
   --color-text-primary:     #14283D;
-  --color-text-secondary:   #626F7D;
-  --color-text-muted:       #626F7D;
-  --color-border:           #CCD3DA;
-  --color-border-light:     #F4F5F7;
-  --color-border-strong:    #748392;
-  --color-bg-subtle:        #F4F5F7;
-  --color-bg-badge:         #DCECF8;
+  --color-text-secondary:   #52606D;
+  --color-text-muted:       #52606D;
+  --color-border:           #C5CCD4;
+  --color-border-light:     #F2F2F7;
+  --color-border-strong:    #8E9BA8;
+  --color-bg-subtle:        #F2F2F7;
+  --color-bg-badge:         #E8F2FC;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -50,16 +50,21 @@
   :root {
     color-scheme: only light;
     scrollbar-gutter: stable;
-    /* Tap for Words Design Tokens */
+    /* Tap for Words Design Tokens (iOS HIG & WCAG 2.2 AA) */
     --tfw-primary: #07549A;
     --tfw-primary-active: #063C70;
     --tfw-ink: #14283D;
-    --tfw-soft-blue: #DCECF8;
-    --tfw-canvas: #F4F5F7;
+    --tfw-soft-blue: #E8F2FC;
+    --tfw-canvas: #F2F2F7;
     --tfw-surface: #FFFFFF;
-    --tfw-muted: #626F7D;
-    --tfw-divider: #CCD3DA;
-    --tfw-control-border: #748392;
+    --tfw-surface-secondary: #E9E9EF;
+    --tfw-muted: #52606D;
+    --tfw-divider: rgba(60, 60, 67, 0.18);
+    --tfw-control-border: #C5CCD4;
+    --tfw-control-border-strong: #8E9BA8;
+    --tfw-switch-on: #1E7E34;
+    --tfw-switch-off: #C5CCD4;
+    --tfw-chevron: #8E8E93;
     --tfw-success-ink: #17663C;
     --tfw-success-bg: #E5F3EA;
     --tfw-danger-ink: #A32932;
@@ -147,7 +152,7 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text-primary);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
   }
 
   main > * {

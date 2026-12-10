@@ -1,0 +1,57 @@
+# Tap for Words: UX/UI-Audit und Designsystem nach Apple Human Interface Guidelines
+
+**Datum:** 10.12.2026  
+**Ziel:** Konsistente, vertraute iOS-Standardanwendung (orientiert an Apple Settings, Notes, Messages, Contacts und Reminders) bei voller Wahrung der Verständlichkeit und Zugänglichkeit für Menschen mit Aphasie.
+
+---
+
+## 1. Übernommene Apple Human Interface Guidelines (HIG)
+
+| Apple-Referenz | Übernommene Prinzipien & Muster | Konkrete Umsetzung in Tap for Words |
+| --- | --- | --- |
+| **Designing for iOS & Layout** | Klare Hierarchie durch System Grouped Background, weiße Inhaltsflächen, Safe-Area-Respekt und großzügigen Weißraum | `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, konsistente `14px`/`16px`-Eckenradien, Safe-Area-Padding in Header, Tab Bar, Sheets und Vollbild |
+| **Navigation Bars** | Große Titel auf Top-Level-Ansichten; zentrierter Inline-Titel mit randlosem blau getöntem Chevron-Zurück-Button auf Unterseiten; Frostglas-Material | `.sh-leiste` (Large Title auf Start/Write/Settings) und `.sh-leiste-unter` (`ph:caret-left-bold` + Label + zentrierter Titel) mit `backdrop-filter: saturate(180%) blur(16px)` und `@media (prefers-reduced-transparency: reduce)`-Fallback |
+| **Tab Bars** | Transluzente untere Leiste für die 3 Hauptbereiche ohne Aktionsbuttons | `.sh-reiter` mit Frostglas, einheitlichen inaktiven Tabs, gefülltem Icon + `--tfw-primary` + weicher Pill (`--tfw-soft-blue`) für den aktiven Tab |
+| **Lists and Tables** | Inset Grouped Lists mit feinen eingerückten Trennlinien und dezenten rechten Chevrons als Disclosure-Indikator | `.sh-liste-gruppe` (`.sh-mit-symbol` mit eingerücktem `3.5rem`-Trenner) in `SeiteHilfe`, `SeiteHilfeInfo`, `SeiteInfo`, `SeiteSprache`, `SeiteTon`, `SeiteSchreiben` (Satzanfänge) und `EigeneVerwaltung`; `ph:caret-right-bold` in `Weg.astro` |
+| **Toggles** | Einheitlicher iOS-Schalter mit unmittelbarer Wirkung, ausschließlich innerhalb von Listenzeilen | Eine gemeinsame Switch-Geometrie (`51×31px` Spur, `27×27px` weißer Daumen mit weichem Schatten, barrierefreies `--tfw-switch-on: #1E7E34`) in `SeiteTon` und `EigeneVerwaltung` |
+| **Segmented Controls & Selection** | Segmented Control ohne Layout-Sprung; eindeutige Checkmark- bzw. Innenrahmen-Auswahl | `SeiteTon` (`Männlich` / `Weiblich` als `.sh-geschlecht` Segmented Control); `SeiteSprache` (iOS-Checkmark-Liste); `SeiteAnzeige`, `SeiteKarte`, `SeiteRueckmeldung` (`inset box-shadow` + Häkchen) |
+| **Text Fields, Text Views & Write** | Ruhige Eingabefelder ohne Resize-Griff; vertraute iOS-Notes/Messages-Eingabe; iOS-Keycap-Tastatur | Ruhige Textarea/Inputs (`1.5px solid var(--sh-linie)`), einheitliche Button-Hierarchie für „Zeichen löschen“ und „Alle löschen“ über alle Write-Modi hinweg, iOS-Keycaps in ABC/Zahlen, begrenztes zentriertes Modal-Sheet für „Zeichnen“ auf Tablet/Desktop |
+| **Sheets & Modals** | Grabber, zentrierter Titel, runder Close-Button, klar getrennte Aktionen | `.sh-blatt` in `EigeneVerwaltung` und `.sh-zeichnen` in `SeiteSchreiben` |
+| **Typography** | Systemschrift zuerst für vertraute iOS/macOS-Darstellung | `-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif` mit offline gebündeltem `Inter` als Fallback für Android/Windows/Linux |
+| **Accessibility, Inclusion, Cognitive & Assistive Access** | Wenige gleichzeitige Entscheidungen, Kombination aus Symbol + Text, hohe Kontraste (WCAG 2.2 AA), eindeutige Zustände, Reduced Motion & Reduced Transparency | Alle zentralen Tokens auf ≥ 4,5:1 geprüft; keine rein farb- oder gestenbasierten Aktionen; zweifarbiger `:focus-visible`-Ring |
+
+---
+
+## 2. Konsolidierte Design-Tokens (`src/styles/global.css` & `SprechhilfeRahmen.astro`)
+
+- **Flächen:** `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, `--tfw-surface-secondary: #E9E9EF`
+- **Typografie & Kontrast:** `--tfw-ink: #14283D`, `--tfw-muted: #52606D` (≥ 5,7:1 auf Weiß), `--tfw-primary: #07549A`, `--tfw-primary-active: #063C70`, `--tfw-soft-blue: #E8F2FC`
+- **Linien & Semantik:** `--tfw-divider: rgba(60, 60, 67, 0.18)`, `--tfw-control-border: #C5CCD4`, `--tfw-switch-on: #1E7E34`, `--tfw-chevron: #8E8E93`, `--tfw-success-ink: #17663C`, `--tfw-danger-ink: #A32932`
+
+---
+
+## 3. Bewusste Abweichungen von den Apple HIG (für Menschen mit Aphasie)
+
+1. **Deutlich größere Tippflächen:** Zentrale Kommunikationskacheln, Ja/Nein/Weiß-nicht-Tasten, Vollbild-Aktionen und Listenzeilen bleiben bewusst bei `48px`–`100+ px` statt nur `44×44 pt`.
+2. **Aktiver Tab-Bar-Reiter mit weicher Pill + gefülltem Icon:** Statt ausschließlich blauer Einfärbung trägt der aktive Tab zusätzlich eine hellblaue Pill (`--tfw-soft-blue`), damit der aktive Bereich auch bei Farbsehschwäche eindeutig erkennbar ist (WCAG 1.4.1).
+3. **Kombination aus Symbol und Text in Navigations- und Aktionsbuttons:** „Ordnen“, „Bearbeiten“, „Fertig“, „Zurück“ und alle Write-Aktionen zeigen weiterhin verständliche Wörter zusammen mit Symbolen (Erkennen statt Erinnern), nicht nur alleinstehende Icons.
+4. **Gemischte Groß-/Kleinschreibung statt Versalien:** Sektionsüberschriften verwenden normale Groß-/Kleinschreibung (`15px`–`17px`, `font-weight: 600`) statt kleiner Versalien (`13px uppercase`), um die Lesbarkeit bei Aphasie und vergrößerter Schrift zu sichern.
+5. **Keine rein gestenbasierten Bedienwege:** Sortier- und Schließfunktionen bieten immer sichtbare Button-Alternativen zu Drag-and-drop oder Wischgesten.
+6. **Starker zweifarbiger Tastatur-Fokusring:** Für externe Tastaturen und Schalterbedienung deutlich sichtbarer zweifarbiger Fokusring auf allen interaktiven Elementen.
+
+---
+
+## 4. Durchgeführte Prüfungen
+
+- **Statische Analyse & Build:** `ASTRO_TELEMETRY_DISABLED=1 npm run check` (0 Fehler, 0 Warnungen), `npm run lint` (0 Fehler), `ASTRO_TELEMETRY_DISABLED=1 npm run build` (alle 9 Sprachfassungen gebaut).
+- **Automatisierte Tests:** `npm run test` — alle 12 Testdateien / 395 Tests bestanden (0 fehlgeschlagen, 0 übersprungen).
+- **Browser-Prüfung (lokaler Preview-Server):** Geprüft in Mobile (`390×844`), Tablet (`768×1024`) und Desktop (`1440×900`) über Home, Write, ABC & Zahlen, Satzanfänge, Zeichnen, Einstellungen, Stimme und Kacheln ändern: 0 Konsolenfehler, 0 px horizontaler Überlauf, interaktive Zustandswechsel (Blättern, ABC-Eingabe, Schalter, Segmented Control, Draw-Modal) verifiziert.
+
+---
+
+## 5. Offene Prüfungen auf realen Geräten und mit Nutzern
+
+Folgende Prüfungen konnten im lokalen Browser-Emulator nicht abschließend ersetzt werden und stehen auf realer Hardware noch aus:
+1. **Reales iPhone / iPad (iOS Safari & installierter PWA-Modus):** Prüfung von Hardware-Safe-Areas (Dynamic Island / Home Indicator), Zusammenspiel der nativen Bildschirmtastatur mit dem Nachrichtenfeld und Bottom Sheet, Taptic/Vibration sowie `backdrop-filter`-Darstellung.
+2. **Bedienungshilfen auf Apple-Geräten:** Realer Test mit **VoiceOver**, **Dynamic Type / Größerer Text** auf iOS und **Kontrast erhöhen / Transparenz reduzieren**.
+3. **Nutzerprüfung mit Menschen mit Aphasie:** Überprüfung der Verständlichkeit des randlosen iOS-Chevron-Zurück-Buttons (`‹ Zurück`), der Tab-Bar-Pill und des iOS Segmented Controls im Alltagseinsatz.

@@ -31,7 +31,7 @@ const recht = rechtlichePfade(sprache);
   </ul>
   <p class="sh-info-lokal">{i.lokal}</p>
   <p class="sh-info-grenze">{w.fuss.abgrenzung}</p>
-  <ul class="sh-wege" role="list">
+  <ul class="sh-wege sh-liste-gruppe" role="list">
     <li><Weg href={w.pfade.ueber} label={t.bereiche.info.titel} target="_blank" rel="noopener" /></li>
     <li><Weg href={w.pfade.forschung} label={w.forschungFremdsprache ? `${w.nav.forschung} (English)` : w.nav.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined} target="_blank" rel="noopener" /></li>
     <li><Weg href={f.pfade.lizenzen} label={t.bereiche.lizenzen.titel} /></li>
@@ -41,13 +41,13 @@ const recht = rechtlichePfade(sprache);
 </SprechhilfeRahmen>
 
 <style>
-  .sh-info-lede { margin: 0.5rem 0 0; font-size: 1.25rem; line-height: 1.5; }
+  .sh-info-lede { margin: 0.5rem 0 0; font-size: 1.1875rem; line-height: 1.5; }
   .sh-info-punkte { display: grid; gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: 1.0625rem; line-height: 1.4; }
   .sh-info-punkte li { display: flex; gap: 0.5rem; }
   .sh-info-punkte :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-brand-blue); }
   .sh-info-lokal { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--sh-tinte); }
   .sh-info-grenze { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--sh-leise); }
-  .sh-wege { list-style: none; margin: 1.25rem 0 0; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); overflow: hidden; }
-  .sh-wege li + li { border-top: 1px solid var(--sh-trenner); }
-  .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; min-height: 3.5rem; }
+  .sh-wege { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
 </style>

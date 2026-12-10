@@ -83,6 +83,8 @@ export const ICON_PH = [
   'taxi-bold',
   'bandaids-bold',
   'bank-bold',
+  'caret-down-bold',
+  'caret-left-bold',
   'caret-right-bold',
   'chat-dots-bold',
   'clock-counter-clockwise-bold',

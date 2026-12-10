@@ -24,7 +24,7 @@ const t = f.hilfeseite;
 >
   <div data-sh-einstellungen>
     <h2 class="sh-voll">{t.gruppen.anpassen}</h2>
-    <ul class="sh-wege" role="list">
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={`${f.pfade.tafel}#bearbeiten`} label={f.meineseite.bereich} symbol="ph:squares-four-bold" /></li>
       <li><Weg href={f.pfade.karte} label={f.karteseite.eintrag} symbol="ph:identification-card-bold" /></li>
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" /></li>
@@ -32,24 +32,21 @@ const t = f.hilfeseite;
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
     </ul>
     <h2 class="sh-voll">{t.gruppen.hilfe}</h2>
-    <ul class="sh-wege sh-wege-leise" role="list">
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.hilfeInfo} label={t.bereiche.hilfeInfo.titel} symbol="ph:question-bold" /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-wege { list-style: none; margin: 0.5rem 0 0; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); overflow: hidden; }
-  .sh-wege-leise { margin-top: 1.25rem; border-color: var(--sh-trenner); }
-  .sh-wege li + li { border-top: 1px solid var(--sh-trenner); }
-  .sh-wege li:has(> [hidden]) { display: none; }
-  .sh-wege :global(.sh-weg-link) { min-height: 4rem; margin: 0; border: 0; border-radius: 0; font-size: 1.125rem; }
-  .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege-leise { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
   @media (max-height: 700px) {
-    .sh-wege { margin-top: 0; }
+    .sh-wege { margin-top: 0.25rem; }
     .sh-wege-leise { margin-top: 0.75rem; }
-    .sh-wege :global(.sh-weg-link) { min-height: 3.25rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
+    .sh-wege :global(.sh-weg-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
     .sh-wege-leise :global(.sh-weg-link) { min-height: 3rem; }
   }
 </style>

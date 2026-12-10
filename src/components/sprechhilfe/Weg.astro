@@ -26,7 +26,7 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, ...date
       ? <span class="sh-weg-wert">{wert.text}</span>
       : <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>
   )}
-  <Icon name="ph:arrow-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+  <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
 </a>
 
 <style>
@@ -34,7 +34,14 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, ...date
   .sh-weg-wert { margin-left: auto; color: var(--sh-leise); font-size: 1rem; font-weight: 500; text-align: right; }
   .sh-weg-haupt { min-height: 5rem; }
   .sh-weg-neben { min-height: 3.5rem; }
-  .sh-weg-neben :global(.sh-einstieg-innen svg) { width: 1.5rem; height: 1.5rem; padding: 0; background: transparent; color: var(--color-brand-blue); }
+  .sh-weg-neben :global(.sh-einstieg-innen svg) {
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0.3125rem;
+    border-radius: 0.5rem;
+    background: var(--sh-blau-hell);
+    color: var(--sh-blau);
+  }
   .sh-weg-zeile { min-height: 3.25rem; }
   @media (max-height: 700px) {
     .sh-weg-zeile { min-height: 2.75rem; margin-top: 0; }

@@ -78,14 +78,14 @@ const [, schreiben] = f.reiter;
   .sh-uebung { width: 11rem; height: 11rem; margin: 0 auto; }
   .sh-uebung .sh-kachel { height: 100%; }
   .sh-uebung :global(.sh-bild) { width: 6rem; height: 6rem; }
-  ul { list-style: none; margin: 0.75rem 0 0; padding: 0 0.75rem; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgb(15 20 25 / 0.12); }
-  li { padding: 0.625rem 0; }
-  li + li { border-top: 1px solid #e3e0d8; }
+  ul { list-style: none; margin: 0.75rem 0 0; padding: 0 1rem; background: var(--sh-flaeche); border-radius: var(--sh-radius-gruppe); box-shadow: var(--sh-schatten-karte); }
+  li { padding: 0.75rem 0; }
+  li + li { border-top: 1px solid var(--sh-trenner); }
   /* Bei großer Schrift rückt der Text unter das Muster, statt auf ein schmales Band zu schrumpfen. */
   li p { flex: 1 1 8rem; min-width: 0; hyphens: auto; }
   li .sh-muster { width: 7.5rem; }
   .sh-muster { width: 6rem; flex-shrink: 0; pointer-events: none; cursor: default; box-shadow: none; }
-  .sh-muster.sh-kachel { min-height: 6rem; border: 1.5px solid var(--tfw-divider, #ccd3da); border-bottom-width: 1.5px; background: var(--tfw-canvas, #f4f5f7); font-size: 1rem; }
+  .sh-muster.sh-kachel { min-height: 6rem; border: 1px solid var(--sh-trenner); background: var(--sh-grund); font-size: 1rem; }
   .sh-muster-mehr { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; border: 2px solid var(--color-brand-blue); background: var(--sh-blau-hell); color: var(--color-brand-blue-dark); font-size: 1.125rem; font-weight: 700; border-radius: var(--sh-radius-klein); }
   .sh-muster-mehr svg { width: 1.5rem; height: 1.5rem; }
   .sh-muster-reiter { display: grid; background: #fff; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); }

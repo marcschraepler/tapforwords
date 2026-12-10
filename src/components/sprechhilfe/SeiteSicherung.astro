@@ -67,29 +67,26 @@ const z = t.zuruecksetzen;
 
 <style>
   .sh-gruppe { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
-  .sh-aktion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.75rem; width: 100%; min-height: 4rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--sh-linie); background: #fff; color: #0f1419; line-height: 1.3; text-align: left; cursor: pointer; border-radius: var(--sh-radius-klein); }
-  .sh-aktion :global(svg) { grid-row: span 2; width: 1.75rem; height: 1.75rem; }
-  .sh-aktion-titel { font-size: 1.1875rem; font-weight: 700; }
-  .sh-aktion-text { font-size: 1rem; }
+  .sh-aktion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.875rem; width: 100%; min-height: 4rem; margin-top: 0.625rem; padding: 0.75rem 1rem; border: 0; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); color: var(--sh-tinte); line-height: 1.35; text-align: left; cursor: pointer; border-radius: var(--sh-radius-gruppe); }
+  .sh-aktion :global(svg) { grid-row: span 2; width: 1.625rem; height: 1.625rem; color: var(--sh-blau); }
+  .sh-aktion-titel { font-size: 1.0625rem; font-weight: 700; }
+  .sh-aktion-text { font-size: 0.9375rem; color: var(--sh-leise); }
   .sh-aktion-rot[hidden] { display: none; }
-  .sh-aktion-rot { margin-top: 2rem; border-color: var(--color-danger); color: var(--color-danger); }
-  .sh-aktion:disabled { border-color: var(--color-border); color: #4b5563; cursor: default; }
-  .sh-meldung { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
-  .sh-reset-meldung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1.0625rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+  .sh-aktion-rot { margin-top: 2rem; box-shadow: var(--sh-schatten-karte), inset 0 0 0 1.5px var(--color-danger); color: var(--color-danger); }
+  .sh-aktion-rot :global(svg) { color: var(--color-danger); }
+  .sh-aktion:disabled { opacity: 0.5; cursor: default; }
+  .sh-meldung { margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
+  .sh-reset-meldung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
   .sh-reset-meldung[hidden],
   .sh-reset-meldung [hidden] { display: none; }
-  .sh-reset-ordnung-frage { display: grid; gap: 0.5rem; margin-top: 0.5rem; padding: 0.75rem; border: 2px solid var(--color-brand-blue); border-radius: var(--sh-radius-klein); background: #fff; }
-  .sh-reset-ordnung-frage[hidden] { display: none; }
-  .sh-reset-ordnung-frage p { margin: 0; font-weight: 600; line-height: 1.4; }
-  .sh-reset-ordnung-frage .sh-knopf { min-height: 3.5rem; }
   .sh-reset-frage { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
   .sh-reset-frage[hidden] { display: none; }
-  .sh-reset-titel { margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 700; text-wrap: balance; }
-  .sh-reset-was { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
-  .sh-reset-was li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; border: 2px solid var(--sh-linie); font-size: 1.125rem; border-radius: var(--sh-radius-klein); }
-  .sh-reset-was :global(svg) { width: 3.5rem; height: 3.5rem; color: var(--color-brand-blue-dark); }
-  .sh-reset-was strong { font-size: 1.5rem; }
-  .sh-reset-weg { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
-  .sh-reset-frage .sh-knopf { width: 100%; min-height: 4rem; font-size: 1.1875rem; }
-  .sh-reset-loeschen { margin-top: 1.5rem; border-color: var(--color-danger); color: var(--color-danger); }
+  .sh-reset-titel { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 700; text-wrap: balance; }
+  .sh-reset-was { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
+  .sh-reset-was li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; border-radius: var(--sh-radius-gruppe); }
+  .sh-reset-was :global(svg) { width: 3rem; height: 3rem; color: var(--color-brand-blue-dark); }
+  .sh-reset-was strong { font-size: 1.375rem; }
+  .sh-reset-weg { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  .sh-reset-frage .sh-knopf { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
+  .sh-reset-loeschen { margin-top: 1.25rem; border-color: var(--color-danger); color: var(--color-danger); }
 </style>

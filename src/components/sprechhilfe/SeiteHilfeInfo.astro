@@ -24,13 +24,13 @@ const t = f.hilfeseite;
   jaNein={false}
 >
   <div data-sh-einstellungen>
-    <ul class="sh-wege" role="list" aria-label={t.gruppen.hilfe}>
+    <ul class="sh-wege sh-liste-gruppe" role="list" aria-label={t.gruppen.hilfe}>
       <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} /></li>
       <li><Weg href={f.pfade.install} label={t.bereiche.install.titel} data-sh-nur-browser /></li>
       <li><Weg href={f.pfade.tonhilfe} label={t.keinTon} /></li>
     </ul>
 
-    <ul class="sh-wege sh-wege-leise" role="list" aria-label={t.bereiche.hilfeInfo.titel}>
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe" role="list" aria-label={t.bereiche.hilfeInfo.titel}>
       <li><Weg href={f.pfade.sicherung} label={t.bereiche.sicherung.titel} /></li>
       <li><Weg href={f.pfade.rueckmeldung} label={t.melden.titel} /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} /></li>
@@ -39,8 +39,7 @@ const t = f.hilfeseite;
 </SprechhilfeRahmen>
 
 <style>
-  .sh-wege { list-style: none; margin: 0.5rem 0 0; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); overflow: hidden; }
-  .sh-wege-leise { margin-top: 1.25rem; border-color: var(--sh-trenner); }
-  .sh-wege li + li { border-top: 1px solid var(--sh-trenner); }
-  .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; min-height: 3.5rem; }
+  .sh-wege-leise { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
 </style>

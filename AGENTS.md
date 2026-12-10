@@ -1,0 +1,28 @@
+# Tap for Words – Projektanweisungen für Agenten
+
+## Verbindliche Gestaltungs- und Entwicklungsrichtlinie: Apple Human Interface Guidelines
+
+Bei jeder Weiterentwicklung, Anpassung oder Neugestaltung der Benutzeroberfläche von **Tap for Words** sind **immer die aktuellen offiziellen Apple Human Interface Guidelines (HIG)** als verbindliche Referenz zugrunde zu legen:
+
+- https://developer.apple.com/design/human-interface-guidelines/
+- Insbesondere: *Designing for iOS*, *Accessibility*, *Inclusion*, *Layout*, *Typography*, *Color*, *Icons*, *Buttons*, *Toolbars*, *Tab bars*, *Lists and tables*, *Toggles*, *Text fields*, *Text views*, *Sheets*, *Alerts*, *Menus*, *Motion*, *Feedback* und *Writing*
+- Sowie Apples Dokumentation zu kognitiver Barrierefreiheit:
+  - Cognitive Accessibility: https://developer.apple.com/documentation/accessibility/cognitive
+  - Assistive Access (als Inspiration): https://developer.apple.com/documentation/accessibility/assistive-access
+
+### Priorität bei Gestaltungsentscheidungen
+
+1. Verständlichkeit und Zugänglichkeit für Menschen mit Aphasie (inkl. WCAG 2.2 AA).
+2. Vertraute, vorhersehbare iOS-Standardbedienmuster (orientiert an Apple *Settings*, *Notes*, *Messages*, *Contacts*, *Reminders*).
+3. Konsistenz innerhalb der Anwendung über das zentrale Designsystem (`src/styles/global.css`, `src/components/SprechhilfeRahmen.astro`, `docs/ios-hig-audit-and-design-system.md`).
+4. Visuelle Qualität und ruhige Hierarchie.
+5. Keine unnötige gestalterische Originalität.
+
+Von klassischen iOS-Mustern darf nur dort abgewichen werden, wo die besonderen Bedürfnisse von Menschen mit Aphasie (z. B. größere Tippflächen > 44 pt, kombinierte Symbol+Text-Labels, gemischte Groß-/Kleinschreibung, verstärkte Fokus- und Aktiv-Zustände, keine rein gestenbasierten Aktionen) dies ausdrücklich rechtfertigen.
+
+## Qualitätssicherung vor Commit / Deploy
+
+- `ASTRO_TELEMETRY_DISABLED=1 npm run check`
+- `npm run lint`
+- `ASTRO_TELEMETRY_DISABLED=1 npm run build`
+- `npm run test`

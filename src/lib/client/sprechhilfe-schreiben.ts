@@ -74,11 +74,12 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
     bereich.dataset.modus = name;
     const tafel = tafeln.find((t) => t.dataset.shTafel === name);
     if (zurueck) zurueck.hidden = name === '';
+    root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', name !== '');
     if (titel) {
       const unterTitel = (anfang ? anfang.querySelector('[data-sh-anfang-auf]')?.textContent?.trim() : tafel?.getAttribute('aria-label')) ?? '';
       const neuerTitel = name ? unterTitel : hauptTitel;
       titel.textContent = neuerTitel;
-      titel.classList.toggle('sh-titel-lang', name !== '' && neuerTitel.length > 10);
+      titel.classList.toggle('sh-titel-lang', name !== '' && neuerTitel.length > 22);
     }
     window.scrollTo?.(0, 0);
     const verlassen = vorher.startsWith('satzanfang-') && stand === 'satzanfang' ? anfaenge[Number(vorher.split('-')[1]) - 1] : undefined;
