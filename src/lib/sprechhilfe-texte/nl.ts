@@ -607,7 +607,6 @@ export const nl: SprechhilfeTexte = {
     computerSpalte: 'Richt de camera van uw telefoon op de code hiernaast.',
     tempoLabel: 'Spreektempo',
     langsamerSprechen: 'Langzamer spreken',
-    haptikSchalter: 'Trillen bij aanraken',
     tempoSonderSchnell: 'Huidig tempo: Snel.',
     tempoStandard: 'Terug naar normaal',
     testen: 'Stem beluisteren',

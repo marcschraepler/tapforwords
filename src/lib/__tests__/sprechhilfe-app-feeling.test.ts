@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { haptik, haptikAktiv, setzeHaptikAktiv } from '../client/haptik';
+import { haptik, haptikAktiv } from '../client/haptik';
+import { STORAGE_KEYS } from '../constants';
 import { halteWachSolangeOffen } from '../client/sprechhilfe-wakelock';
 import { walkthrough } from '../client/sprechhilfe-walkthrough';
 
@@ -15,19 +16,16 @@ describe('haptik', () => {
     vi.unstubAllGlobals();
   });
 
-  it('ist standardmäßig aktiv und respektiert den Nutzerschalter', () => {
+  it('ist standardmäßig aktiv und respektiert ein früher gespeichertes „aus“', () => {
     expect(haptikAktiv()).toBe(true);
     haptik('leicht');
     expect(navigator.vibrate).toHaveBeenCalledWith(10);
 
-    setzeHaptikAktiv(false);
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_HAPTIK, 'aus');
     expect(haptikAktiv()).toBe(false);
     (navigator.vibrate as ReturnType<typeof vi.fn>).mockClear();
     haptik('erfolg');
     expect(navigator.vibrate).not.toHaveBeenCalled();
-
-    setzeHaptikAktiv(true);
-    expect(haptikAktiv()).toBe(true);
   });
 
   it('respektiert prefers-reduced-motion: reduce', () => {

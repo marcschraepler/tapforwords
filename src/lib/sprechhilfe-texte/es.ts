@@ -607,7 +607,6 @@ export const es: SprechhilfeTexte = {
     computerSpalte: 'Apunte con la cámara del móvil al código de la derecha.',
     tempoLabel: 'Velocidad al hablar',
     langsamerSprechen: 'Hablar más despacio',
-    haptikSchalter: 'Vibrar al tocar',
     tempoSonderSchnell: 'Velocidad actual: Rápido.',
     tempoStandard: 'Restablecer a normal',
     testen: 'Escuchar la voz',

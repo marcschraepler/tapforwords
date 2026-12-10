@@ -1,5 +1,4 @@
 import { trackUmami } from '../umami-track';
-import { haptik, haptikAktiv, setzeHaptikAktiv } from './haptik';
 import { hatMitgelieferteStimme } from './sprechhilfe-audio';
 import { stimmeLaden } from './sprechhilfe-laden-bedienung';
 import { TEMPO_STANDARD, eigeneKennung, geschlecht, tempoName } from '../sprechhilfe-stimme';
@@ -43,22 +42,6 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
   const langsamerSchalter = root.querySelector<HTMLButtonElement>('[data-sh-langsamer]');
-  const haptikSchalter = root.querySelector<HTMLButtonElement>('[data-sh-haptik]');
-  if (haptikSchalter) {
-    const zeigeHaptik = () => haptikSchalter.setAttribute('aria-checked', String(haptikAktiv()));
-    zeigeHaptik();
-    window.addEventListener('pageshow', (e) => e.persisted && zeigeHaptik(), { signal });
-    haptikSchalter.addEventListener(
-      'click',
-      () => {
-        const neu = !haptikAktiv();
-        setzeHaptikAktiv(neu);
-        zeigeHaptik();
-        if (neu) haptik('leicht');
-      },
-      { signal },
-    );
-  }
   if (!langsamerSchalter) return;
   const sonder = root.querySelector<HTMLElement>('[data-sh-tempo-sonder]');
   const zeigeWahl = () => {

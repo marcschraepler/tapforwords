@@ -594,7 +594,6 @@ export const en: SprechhilfeTexte = {
     computerSpalte: 'Point your phone camera at the code on the right.',
     tempoLabel: 'Speaking speed',
     langsamerSprechen: 'Speak more slowly',
-    haptikSchalter: 'Vibrate on tap',
     tempoSonderSchnell: 'Current speed: Fast.',
     tempoStandard: 'Reset to standard',
     testen: 'Listen to voice',
