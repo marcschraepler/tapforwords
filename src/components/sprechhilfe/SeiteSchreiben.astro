@@ -6,7 +6,6 @@ interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
-
 ---
 
 <SprechhilfeRahmen
@@ -20,67 +19,56 @@ const t = f.schreibseite;
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
   </button>
-  <div class="sh-schreiben" data-sh-schreiben>
-    <div class="sh-nachricht-pult" data-sh-nicht-drucken>
-      <label class="sh-schreib-label" for="sh-schreibfeld">{t.nachricht}</label>
-      <textarea
-        id="sh-schreibfeld"
-        class="sh-schreibfeld"
-        rows="2"
-        maxlength="200"
-        autocomplete="off"
-        autocapitalize="sentences"
-        enterkeyhint="done"
-        data-sh-feld></textarea>
-      <button type="button" class="sh-knopf-haupt sh-zeigen-knopf" data-sh-zeigen data-spricht="false" data-sh-bereich="geschrieben">
-        <Icon name="ph:speaker-high-bold" class="sh-zeigen-icon-ton" aria-hidden="true" />
-        <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
-        <span data-sh-zeigen-text>{t.grossZeigen}</span>
-      </button>
-      <p class="sh-hinweis sh-leer-hinweis" data-sh-leer role="status" hidden>{t.erstSchreiben}</p>
-      <div class="sh-schreib-knoepfe">
-        <button type="button" class="sh-loeschen" data-sh-zeichen-zurueck>
-          <Icon name="ph:backspace-bold" aria-hidden="true" />
-          <span>{t.zeichenLoeschen}</span>
-        </button>
-        <button type="button" class="sh-loeschen" data-sh-leeren>{t.leeren}</button>
-      </div>
-      <div class="sh-rueck" data-sh-schreib-rueck hidden role="status">
-        <span>{t.geleert}</span>
-        <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
-      </div>
-      <button type="button" class="sh-knopf sh-auf-start" data-sh-auf-start data-ziel={f.pfade.tafel} hidden>
-        <Icon name="ph:plus-bold" aria-hidden="true" />
-        <span>{t.aufStart}</span>
-      </button>
-      <div class="sh-rueck" data-sh-auf-start-meldung hidden role="status">
-        <span data-sh-auf-start-text></span>
-      </div>
+
+  <div class="sh-schreiben" data-sh-schreiben data-sh-verlauf>
+    <div class="sh-einstieg-ansicht" data-sh-einstieg data-sh-nicht-drucken>
+      <ul class="sh-liste-gruppe sh-mit-symbol sh-wege-haupt" role="list">
+        <li>
+          <button type="button" class="sh-weg-zeile" data-sh-modus="saetze">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:chat-circle-dots-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{t.satzFinden}</span>
+                <span class="sh-weg-unter">{t.satzFindenUnter}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sh-weg-zeile" data-sh-modus="schreiben">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:keyboard-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{t.nachrichtSchreiben}</span>
+                <span class="sh-weg-unter">{t.nachrichtSchreibenUnter}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+
+      <section class="sh-verlauf-vorschau" data-sh-verlauf-vorschau aria-labelledby="sh-zuletzt-titel" hidden>
+        <div class="sh-sektion-kopf">
+          <h2 class="sh-sektion-titel" id="sh-zuletzt-titel">{t.zuletzt}</h2>
+          <button type="button" class="sh-sektion-aktion" data-sh-verlauf-leeren>{t.leerenKurz}</button>
+        </div>
+        <div class="sh-rueck" data-sh-verlauf-rueck hidden role="status">
+          <span>{t.verlaufGeleert}</span>
+          <button type="button" class="sh-klein" data-sh-verlauf-rueck-knopf>{t.rueckgaengig}</button>
+        </div>
+        <div class="sh-liste-gruppe sh-verlauf-kurz-gruppe" data-sh-verlauf-kurz-box>
+          <ul class="sh-verlauf-kurz" role="list" data-sh-verlauf-kurz data-sh-bereich="verlauf"></ul>
+          <button type="button" class="sh-alle-link" data-sh-modus="verlauf" data-sh-verlauf-alle data-sh-vorlage={t.alleLetzten} hidden>
+            <span data-sh-verlauf-alle-text></span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
     </div>
 
-    <div class="sh-wahlblock" data-sh-wahl data-sh-nicht-drucken>
-      <h2 class="sr-only" id="sh-hilfen">{t.hilfen}</h2>
-      <div class="sh-wahl" role="group" aria-labelledby="sh-hilfen">
-        <button type="button" class="sh-wahl-kachel" data-sh-modus="satzanfang">
-          <Icon name="ph:chat-dots-bold" aria-hidden="true" />
-          <span>{t.satzBeginnen}</span>
-        </button>
-        <button type="button" class="sh-wahl-kachel" data-sh-modus="abc">
-          <Icon name="ph:keyboard-bold" aria-hidden="true" />
-          <span>{t.abc}</span>
-        </button>
-        <button type="button" class="sh-wahl-kachel" data-sh-modus="verlauf">
-          <Icon name="ph:clock-counter-clockwise-bold" aria-hidden="true" />
-          <span>{t.zuletzt}</span>
-        </button>
-        <button type="button" class="sh-wahl-kachel" data-sh-zeichnen-auf>
-          <Icon name="ph:pencil-simple-line-bold" aria-hidden="true" />
-          <span>{t.zeichnen}</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="sh-tafel" data-sh-tafel="satzanfang" role="region" aria-label={t.satzBeginnen} tabindex="-1" hidden data-sh-nicht-drucken>
+    <div class="sh-tafel" data-sh-tafel="saetze" role="region" aria-label={t.satzFinden} tabindex="-1" hidden data-sh-nicht-drucken>
       <div class="sh-anfaenge sh-liste-gruppe" data-sh-bereich="satzanfang">
         {f.satzanfaenge.map((a) => (
           <section class="sh-anfang">
@@ -90,10 +78,15 @@ const t = f.schreibseite;
             </button>
             <ul class="sh-saetze" role="list" hidden>
               {a.ergaenzungen.map((e) => (
-                <li><button type="button" class="sh-satz" data-satz={satzVon(a, e)}>{satzVon(a, e)}</button></li>
+                <li>
+                  <button type="button" class="sh-satz sh-satz-zeile" data-satz={satzVon(a, e)}>
+                    <span>{satzVon(a, e)}</span>
+                    <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
+                  </button>
+                </li>
               ))}
               <li>
-                <button type="button" class="sh-einstieg" data-sh-anfang={`${a.anfang} `}>
+                <button type="button" class="sh-einstieg sh-satz-bruecke" data-sh-anfang={`${a.anfang} `}>
                   <span class="sh-einstieg-innen">
                     <Icon name="ph:keyboard-bold" aria-hidden="true" />
                     <span>{t.anderesWort}</span>
@@ -107,173 +100,255 @@ const t = f.schreibseite;
       </div>
     </div>
 
-    <div class="sh-tafel sh-abc-tafel" data-sh-tafel="abc" role="region" aria-label={t.abc} tabindex="-1" hidden>
-      <h2 class="sh-zwischen sh-zwischen-erste">{t.buchstaben}</h2>
-      <ul class="sh-raster" role="list" aria-label={t.buchstabenLabel}>
-        {f.buchstaben.map((b) => <li><button type="button" class="sh-zeichen" data-sh-taste={b.toLowerCase()} aria-label={b}>{b}</button></li>)}
-        <li class="sh-leerzeichen"><button type="button" class="sh-zeichen" data-sh-taste=" " aria-label={t.leerzeichen}>{t.leerzeichen}</button></li>
-      </ul>
-      <h2 class="sh-zwischen">{t.zahlen}</h2>
-      <ul class="sh-raster sh-zahlen" role="list" aria-label={t.zahlenLabel}>
-        {f.zahlen.filter((z) => z < 10).map((z) => <li><button type="button" class="sh-zeichen" data-sh-taste={String(z)}>{z}</button></li>)}
-      </ul>
-    </div>
-  </div>
+    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.nachrichtSchreiben} tabindex="-1" hidden data-sh-nicht-drucken>
+      <div class="sh-nachricht-pult">
+        <label class="sh-schreib-label" for="sh-schreibfeld">{t.nachricht}</label>
+        <textarea
+          id="sh-schreibfeld"
+          class="sh-schreibfeld"
+          rows="3"
+          maxlength="200"
+          placeholder={t.platzhalter}
+          autocomplete="off"
+          autocapitalize="sentences"
+          enterkeyhint="done"
+          data-sh-feld></textarea>
+        <button type="button" class="sh-knopf-haupt sh-zeigen-knopf" data-sh-zeigen data-spricht="false" data-sh-bereich="geschrieben">
+          <Icon name="ph:speaker-high-bold" class="sh-zeigen-icon-ton" aria-hidden="true" />
+          <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
+          <span data-sh-zeigen-text>{t.grossZeigen}</span>
+        </button>
+        <p class="sh-hinweis sh-leer-hinweis" data-sh-leer role="status" hidden>{t.erstSchreiben}</p>
+        <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren hidden>
+          <Icon name="ph:trash-bold" aria-hidden="true" />
+          <span>{t.leeren}</span>
+        </button>
+        <div class="sh-rueck" data-sh-schreib-rueck hidden role="status">
+          <span>{t.geleert}</span>
+          <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
+        </div>
+      </div>
 
-  <section class="sh-tafel sh-verlauf" data-sh-tafel="verlauf" data-sh-verlauf aria-label={t.zuletzt} tabindex="-1" hidden data-sh-nicht-drucken>
-    <p class="sh-hinweis" data-sh-verlauf-leer>{t.verlaufLeer}</p>
-    <div data-sh-verlauf-inhalt hidden>
-      <ul class="sh-saetze" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf"></ul>
-      <p class="sh-hinweis" data-sh-verlauf-meldung role="status" hidden></p>
-      <p class="sh-hinweis">{t.verlaufHinweis}</p>
-      <div class="sh-rueck" data-sh-verlauf-rueck hidden role="status">
-        <span>{t.verlaufLeer}</span>
+      <div class="sh-tasten-block" data-sh-tastenfeld hidden>
+        <div class="sh-tasten-seg" role="group" aria-label={t.tastenArtLabel}>
+          <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcKurz}</button>
+          <button type="button" data-sh-tasten-art="123" aria-pressed="false">{t.zahlenKurz}</button>
+        </div>
+        <div data-sh-tasten-abc>
+          <ul class="sh-raster" role="list" aria-label={t.buchstabenLabel}>
+            {f.buchstaben.map((b) => (
+              <li><button type="button" class="sh-zeichen" data-sh-taste={b.toLowerCase()} aria-label={b}>{b}</button></li>
+            ))}
+          </ul>
+          <div class="sh-abc-unten">
+            <button type="button" class="sh-zeichen sh-zeichen-leer" data-sh-taste=" " aria-label={t.leerzeichen}>{t.leerzeichen}</button>
+            <button type="button" class="sh-zeichen sh-zeichen-zurueck" data-sh-zeichen-zurueck aria-label={t.zeichenLoeschen}>
+              <Icon name="ph:backspace-bold" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div data-sh-tasten-123 hidden>
+          <ul class="sh-raster sh-zahlen" role="list" aria-label={t.zahlenLabel}>
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((z) => (
+              <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste={z}>{z}</button></li>
+            ))}
+            <li><button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-taste=" " aria-label={t.leerzeichen}>{t.leerzeichen}</button></li>
+            <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste="0">0</button></li>
+            <li>
+              <button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-zeichen-zurueck aria-label={t.zeichenLoeschen}>
+                <Icon name="ph:backspace-bold" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
+        <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
+        <Icon name="ph:keyboard-bold" class="sh-tasten-icon-zu" aria-hidden="true" />
+        <span data-sh-tasten-text>{t.grosseTasten}</span>
+      </button>
+    </div>
+
+    <section class="sh-tafel sh-verlauf" data-sh-tafel="verlauf" aria-label={t.alleLetztenTitel} tabindex="-1" hidden data-sh-nicht-drucken>
+      <p class="sh-hinweis" data-sh-verlauf-leer>{t.verlaufLeer}</p>
+      <div class="sh-rueck" data-sh-verlauf-rueck-voll hidden role="status">
+        <span>{t.verlaufGeleert}</span>
         <button type="button" class="sh-klein" data-sh-verlauf-rueck-knopf>{t.rueckgaengig}</button>
       </div>
-      <button type="button" class="sh-knopf sh-verlauf-leeren" data-sh-verlauf-leeren>{t.listeLeeren}</button>
-    </div>
-  </section>
-
-  <dialog class="sh-zeichnen" data-sh-zeichnen aria-label={t.flaeche}>
-    <h2 class="sh-zeichnen-titel">{t.zeichnen}</h2>
-    <canvas class="sh-leinwand" data-sh-leinwand aria-label={t.leinwand}></canvas>
-    <div class="sh-zeichnen-leiste">
-      <button type="button" class="sh-knopf" data-sh-strich-zurueck>{t.rueckgaengig}</button>
-      <button type="button" class="sh-knopf" data-sh-strich-leeren>{t.leeren}</button>
-      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-zeichnen-zu>{t.fertig}</button>
-    </div>
-  </dialog>
+      <div data-sh-verlauf-inhalt hidden>
+        <ul class="sh-liste-gruppe sh-verlauf-voll-liste" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf"></ul>
+        <p class="sh-hinweis">{t.verlaufHinweis}</p>
+        <button type="button" class="sh-knopf sh-verlauf-leeren" data-sh-verlauf-leeren>
+          <Icon name="ph:trash-bold" aria-hidden="true" />
+          <span>{t.listeLeeren}</span>
+        </button>
+      </div>
+    </section>
+  </div>
 </SprechhilfeRahmen>
 
 <style>
+  .sh-einstieg-ansicht[hidden],
+  .sh-verlauf-vorschau[hidden],
   .sh-anfang[hidden],
   .sh-anfang-auf[hidden],
-  .sh-anfang > .sh-saetze[hidden] { display: none; }
-  .sh-schreib-label {
-    display: block;
-    margin-bottom: 0.375rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--sh-leise);
+  .sh-anfang > .sh-saetze[hidden],
+  .sh-leeren-knopf[hidden],
+  .sh-tasten-block[hidden],
+  [data-sh-tasten-abc][hidden],
+  [data-sh-tasten-123][hidden] { display: none; }
+
+  .sh-einstieg-ansicht {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
   }
-  .sh-schreibfeld {
-    display: block;
-    width: 100%;
-    min-height: 4.5rem;
-    padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-gruppe);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
-    color: var(--sh-tinte);
-    font-size: 1.25rem;
-    line-height: 1.35;
-    font-family: inherit;
-    resize: none;
-  }
-  .sh-zeigen-knopf { width: 100%; margin-top: 0.625rem; }
-  .sh-schreib-knoepfe {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-    margin-top: 0.625rem;
-  }
-  .sh-leer-hinweis { font-weight: 700; color: var(--sh-tinte); }
-  .sh-loeschen {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    min-width: 3.5rem;
-    padding: 0.375rem 0.75rem;
-    line-height: 1.2;
-    text-align: center;
-    border: 1.5px solid var(--sh-linie);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-    color: var(--sh-tinte);
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: var(--sh-radius-klein);
-  }
-  .sh-loeschen svg { width: 1.25rem; height: 1.25rem; }
-  .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
-  .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
-  .sh-zeigen-knopf[aria-disabled='true'],
-  .sh-loeschen[aria-disabled='true'] { opacity: 0.4; box-shadow: none; }
-  .sh-schreiben[data-modus='abc'] .sh-schreibfeld { min-height: 3.25rem; rows: 1; font-size: 1.1875rem; }
-  .sh-schreiben[data-modus='abc'] .sh-schreib-knoepfe { margin-top: 0.5rem; gap: 0.5rem; }
-  .sh-schreiben[data-modus='abc'] .sh-abc-tafel .sh-zwischen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sh-schreiben[data-modus='abc'] .sh-abc-tafel .sh-zahlen { margin-top: 0.5rem; }
-  .sh-rueck {
+
+  .sh-weg-zeile {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-top: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border: 1.5px solid var(--sh-blau);
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 0;
     background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
-    font-size: 1rem;
-    border-radius: var(--sh-radius-klein);
-  }
-  .sh-rueck .sh-klein {
-    min-height: 44px;
-    padding: 0 0.75rem;
-    border: 1.5px solid var(--sh-linie);
-    background: var(--sh-flaeche);
-    color: var(--sh-blau);
-    font-size: 1rem;
-    font-weight: 700;
-    flex-shrink: 0;
+    color: var(--sh-tinte);
+    text-align: left;
+    font-family: inherit;
     cursor: pointer;
-    border-radius: var(--sh-radius-klein);
   }
-
-  .sh-auf-start { width: 100%; margin-top: 0.5rem; }
-  .sh-auf-start[hidden] { display: none; }
-
-  .sh-nachricht-pult[hidden],
-  .sh-wahlblock[hidden] { display: none; }
-  .sh-zeichnen-titel { margin: 0; padding: 0.75rem 1rem; background: var(--sh-grund); border-bottom: 1px solid var(--sh-trenner); font-size: 1.125rem; font-weight: 700; text-align: center; color: var(--sh-tinte); }
-  .sh-wahl {
+  .sh-weg-zeile:focus-visible { outline-offset: -4px; }
+  .sh-weg-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1;
+  }
+  .sh-weg-symbol {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-    margin-top: 0.75rem;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    background: var(--sh-blau-hell);
+    color: var(--sh-blau);
+    flex-shrink: 0;
   }
-  .sh-wahl-kachel {
+  .sh-weg-symbol svg { width: 1.375rem; height: 1.375rem; }
+  .sh-weg-text {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+    gap: 0.125rem;
     min-width: 0;
-    min-height: 6.25rem;
-    padding: 0.75rem 0.5rem;
-    border: 1.5px solid var(--sh-linie);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
-    color: var(--sh-tinte);
+  }
+  .sh-weg-titel {
     font-size: 1.0625rem;
     font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    hyphens: auto;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-    border-radius: var(--sh-radius);
+    line-height: 1.25;
+    color: var(--sh-tinte);
   }
-  .sh-wahl-kachel svg { width: 2rem; height: 2rem; color: var(--color-brand-blue); flex-shrink: 0; }
+  .sh-weg-unter {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--sh-leise);
+    overflow-wrap: anywhere;
+  }
 
-  .sh-tafel { margin-top: 0.75rem; }
-  /* Das Skript fokussiert den Bereich nur zum Ansagen; er ist nicht bedienbar, ein Ring wäre ein Kasten ohne Funktion. */
+  /* Verlauf-Vorschau am Einstieg */
+  .sh-sektion-kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.25rem 0.375rem;
+  }
+  .sh-sektion-titel {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sh-leise);
+  }
+  .sh-sektion-aktion {
+    min-height: 44px;
+    padding: 0 0.5rem;
+    margin-block: -0.375rem;
+    border: 0;
+    border-radius: var(--sh-radius-klein);
+    background: transparent;
+    color: var(--sh-blau);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sh-verlauf-kurz {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sh-verlauf-kurz > :global(li + li),
+  .sh-verlauf-voll-liste > :global(li + li),
+  .sh-verlauf-kurz-gruppe:has(> .sh-alle-link:not([hidden])) > .sh-verlauf-kurz > :global(li:last-child) {
+    border-bottom: 1px solid var(--sh-trenner);
+  }
+  .sh-verlauf-kurz > :global(li + li) { border-bottom: 0; border-top: 1px solid var(--sh-trenner); }
+  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-zeile),
+  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.75rem 0.875rem;
+    border: 0;
+    background: var(--sh-flaeche);
+    color: var(--sh-tinte);
+    font-family: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-zeile:focus-visible),
+  .sh-verlauf-voll-liste :global(.sh-verlauf-zeile:focus-visible),
+  .sh-alle-link:focus-visible { outline-offset: -4px; }
+  .sh-verlauf-kurz-gruppe :global(.sh-verlauf-ton),
+  .sh-verlauf-voll-liste :global(.sh-verlauf-ton),
+  .sh-satz-ton {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sh-blau);
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
+  .sh-alle-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.625rem 0.875rem;
+    border: 0;
+    background: var(--sh-flaeche);
+    color: var(--sh-blau);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sh-alle-link[hidden] { display: none; }
+
+  /* Satzanfänge */
+  .sh-tafel { margin-top: 0; }
   .sh-tafel:focus { outline: none; }
-  .sh-zwischen-erste { margin-top: 0; }
-  .sh-anfaenge { display: grid; }
+  .sh-anfaenge { display: grid; margin-top: 0; }
   .sh-anfaenge:has(.sh-saetze:not([hidden])) { background: transparent; box-shadow: none; overflow: visible; }
   .sh-anfang + .sh-anfang { border-top: 1px solid var(--sh-trenner); }
   .sh-anfaenge:has(.sh-saetze:not([hidden])) .sh-anfang + .sh-anfang { border-top: 0; }
@@ -295,70 +370,175 @@ const t = f.schreibseite;
     cursor: pointer;
   }
   .sh-anfang-auf:focus-visible { outline-offset: -4px; }
+  .sh-satz-zeile { justify-content: space-between; }
+  .sh-satz-bruecke {
+    border-color: var(--sh-blau);
+    background: var(--sh-blau-hell);
+    color: var(--sh-blau-tief);
+  }
+  .sh-satz-bruecke .sh-einstieg-innen svg { background: var(--sh-flaeche); }
 
-  .sh-raster { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.375rem; list-style: none; margin: 0; padding: 0; }
-  .sh-leerzeichen { grid-column: span 3; }
-  .sh-zahlen { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Nachricht schreiben */
+  .sh-schreib-ansicht {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sh-nachricht-pult {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .sh-schreib-label {
+    display: block;
+    margin: 0 0 -0.25rem 0.125rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sh-leise);
+  }
+  .sh-schreibfeld {
+    display: block;
+    width: 100%;
+    min-height: 6.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1.5px solid var(--sh-linie);
+    border-radius: var(--sh-radius-gruppe);
+    background: var(--sh-flaeche);
+    box-shadow: var(--sh-schatten-karte);
+    color: var(--sh-tinte);
+    font-size: 1.25rem;
+    line-height: 1.35;
+    font-family: inherit;
+    resize: none;
+  }
+  .sh-schreibfeld::placeholder { color: #73808C; font-weight: 500; }
+  .sh-schreiben[data-tasten='abc'] .sh-schreibfeld,
+  .sh-schreiben[data-tasten='123'] .sh-schreibfeld {
+    min-height: 3.75rem;
+    font-size: 1.125rem;
+  }
+  .sh-schreiben[data-tasten='abc'] .sh-schreib-label,
+  .sh-schreiben[data-tasten='123'] .sh-schreib-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sh-zeigen-knopf { width: 100%; }
+  .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
+  .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
+  .sh-zeigen-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
+  .sh-leer-hinweis { margin: 0; font-weight: 700; color: var(--sh-tinte); }
+  .sh-leeren-knopf,
+  .sh-tasten-schalter { width: 100%; }
+  .sh-tasten-schalter[aria-expanded='false'] .sh-tasten-icon-zu,
+  .sh-tasten-schalter[aria-expanded='true'] .sh-tasten-icon-auf { display: none; }
+
+  .sh-rueck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--sh-blau);
+    background: var(--sh-flaeche);
+    box-shadow: var(--sh-schatten-karte);
+    font-size: 1rem;
+    border-radius: var(--sh-radius-klein);
+  }
+  .sh-rueck[hidden] { display: none; }
+  .sh-rueck .sh-klein {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1.5px solid var(--sh-linie);
+    background: var(--sh-blau-hell);
+    color: var(--sh-blau-tief);
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: var(--sh-radius-klein);
+  }
+
+  /* Integriertes ABC & 123 Tastenfeld */
+  .sh-tasten-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .sh-tasten-seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.25rem;
+    border-radius: var(--sh-radius-klein);
+    background: var(--sh-flaeche-sekundaer);
+    gap: 0.25rem;
+  }
+  .sh-tasten-seg button {
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sh-leise);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sh-tasten-seg button[aria-pressed='true'] {
+    background: var(--sh-flaeche);
+    color: var(--sh-blau-tief);
+    box-shadow: var(--sh-schatten-taste);
+  }
+  .sh-raster {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.375rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sh-abc-unten {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+  }
+  .sh-zahlen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
   .sh-zeichen {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 3.125rem;
+    min-height: 3rem;
     border: 1px solid var(--sh-linie);
     background: var(--sh-flaeche);
     box-shadow: 0 1px 0 rgba(15, 20, 25, 0.22);
     color: var(--sh-tinte);
+    font-family: inherit;
     font-size: 1.375rem;
     font-weight: 600;
     cursor: pointer;
     border-radius: 0.625rem;
   }
   .sh-zeichen:active { background: var(--sh-blau-hell); box-shadow: none; transform: translateY(1px); }
-  .sh-leerzeichen .sh-zeichen { font-size: 1.0625rem; }
+  .sh-zeichen svg { width: 1.375rem; height: 1.375rem; }
+  .sh-zeichen-leer { font-size: 1rem; font-weight: 600; }
+  .sh-zeichen-zurueck,
+  .sh-zahl-neben { background: var(--sh-flaeche-sekundaer); }
+  .sh-zahl-taste { min-height: 3.5rem; font-size: 1.5rem; }
+  .sh-zahl-neben { font-size: 1rem; font-weight: 700; }
 
-  .sh-verlauf :global(.sh-verlauf-zeile) { display: grid; grid-template-columns: 1fr minmax(5rem, auto); gap: 0.5rem; }
-  .sh-verlauf :global(.sh-merken) {
-    min-height: 44px;
-    max-width: 7rem;
-    padding: 0.375rem 0.625rem;
-    border: 1.5px solid var(--sh-linie);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-    color: var(--sh-tinte);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    white-space: normal;
-    cursor: pointer;
-    border-radius: var(--sh-radius-klein);
+  .sh-verlauf-leeren {
+    width: 100%;
+    margin-top: 0.75rem;
+    color: var(--color-danger);
+    border-color: var(--color-danger);
   }
-  .sh-verlauf :global(.sh-merken-da) { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); box-shadow: none; cursor: default; }
-  .sh-verlauf-leeren { width: 100%; margin-top: 0.75rem; color: var(--color-danger); border-color: var(--color-danger); }
-
-  .sh-zeichnen {
-    width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: none; background: var(--sh-flaeche); overflow: hidden;
-  }
-  .sh-zeichnen[open] { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
-  .sh-leinwand { flex: 1; width: 100%; min-height: 0; touch-action: none; background: var(--sh-flaeche); }
-  .sh-zeichnen-leiste {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem;
-    background: var(--sh-grund);
-    border-top: 1px solid var(--sh-trenner);
-    padding: 0.625rem max(0.75rem, env(safe-area-inset-right, 0px)) max(0.625rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
-  }
-  @media (min-width: 48rem) {
-    .sh-zeichnen {
-      width: min(56rem, calc(100vw - 3rem));
-      height: min(44rem, calc(100dvh - 3rem));
-      margin: auto;
-      border-radius: var(--sh-radius);
-      box-shadow: 0 24px 60px rgba(15, 20, 25, 0.28);
-    }
-    .sh-zeichnen::backdrop { background: rgba(15, 20, 25, 0.45); backdrop-filter: blur(2px); }
-    .sh-zeichnen[open] { padding-top: 0; }
-    .sh-zeichnen-leiste { justify-content: center; grid-template-columns: repeat(3, minmax(8rem, 12rem)); }
-  }
-
 </style>

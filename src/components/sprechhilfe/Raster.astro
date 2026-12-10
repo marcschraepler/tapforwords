@@ -24,6 +24,8 @@ export interface Kachel {
   mitDruck?: boolean;
   /** Kreisskala 0 bis 2. */
   stufe?: number;
+  /** Dauerhaft sichtbare Start-Kacheln sollen eigene Sätze im Verlauf nicht verdrängen. */
+  ohneVerlauf?: boolean;
 }
 
 interface Props {
@@ -53,7 +55,7 @@ if (kacheln.length > 12) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln
           <span class="sh-ordnerzeichen" aria-hidden="true"><Icon name="ph:arrow-right-bold" /></span>
         </a>
       ) : (
-        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined} data-sh-ohne-verlauf={k.karte ? '' : undefined}>
+        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined} data-sh-ohne-verlauf={k.karte || k.ohneVerlauf ? '' : undefined}>
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
           {k.stufe !== undefined && <span class="sh-skala-feld" aria-hidden="true"><span class={`sh-skala-kreis sh-skala-kreis-${k.stufe}`}></span></span>}
           <span class="sh-wort">{k.wort}</span>

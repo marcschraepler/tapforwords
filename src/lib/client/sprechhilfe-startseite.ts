@@ -64,16 +64,6 @@ function bildElement(href: string): SVGSVGElement {
   return svg;
 }
 
-function holeNeuenSatz(): string | null {
-  try {
-    const satz = sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
-    sessionStorage.removeItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
-    return satz;
-  } catch {
-    return null;
-  }
-}
-
 const spanne = (klasse: string, text: string) => Object.assign(document.createElement('span'), { className: klasse, textContent: text });
 
 /** Mit Bild oder Wort sieht ein eigener Satz aus wie eine feste Kachel; gezeigt und gesprochen wird der ganze Satz. */
@@ -493,16 +483,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
 
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
-  let ausSchreiben: string | null = null;
-  const verwirfBlatt = () => {
-    schliesseBlatt();
-    if (ausSchreiben !== null) history.back();
-  };
   const verlasseBlatt = () => {
     const getippt = satzFeld.value.trim();
-    // Der Satz aus „Schreiben“ liegt dort noch; gefragt wird erst nach einer Änderung.
-    if (offen.art !== 'neu') return schliesseBlatt();
-    if (!getippt || getippt === ausSchreiben) return verwirfBlatt();
+    if (offen.art !== 'neu' || !getippt) return schliesseBlatt();
     el('[data-sh-verwerfen-frage]').hidden = false;
     el('[data-sh-weiter]').focus();
   };
@@ -685,11 +668,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         );
       }
       if (treffer('[data-sh-kachel-neu]')) {
-        ausSchreiben = null;
         return oeffneBlatt({ art: 'neu' });
       }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
-      if (treffer('[data-sh-verwerfen]')) return verwirfBlatt();
+      if (treffer('[data-sh-verwerfen]')) return schliesseBlatt();
       if (treffer('[data-sh-weiter]')) {
         el('[data-sh-verwerfen-frage]').hidden = true;
         return satzFeld.focus();
@@ -788,7 +770,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       haptik('erfolg');
       const neu = offen.art === 'neu';
-      ausSchreiben = null;
       schliesseBlatt();
       if (neu) zeigeNeue(zuletztGespeichert);
     },
@@ -821,16 +802,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
   });
 
-  const ausNeu = location.hash === '#neu';
-  if (ausNeu) history.replaceState(null, '', location.pathname + location.search + BEARBEITEN);
   verwaltung(root, signal);
   if (!box.hidden) zeichneListe();
   window.addEventListener('popstate', () => !box.hidden && zeichneListe(), { signal });
   window.addEventListener('hashchange', () => !box.hidden && zeichneListe(), { signal });
   zeichneSaetze();
-  if (ausNeu) {
-    ausSchreiben = holeNeuenSatz();
-    oeffneBlatt({ art: 'neu' }, ausSchreiben ?? '');
-  }
   void ladeFotos();
 }

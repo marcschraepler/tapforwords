@@ -104,7 +104,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
   /** Reiter am unteren Rand, auf jeder Hauptseite des Werkzeugs gleich. */
   const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'hilfe'; auch?: string[] }[] = [
     { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
-    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:pencil-simple-line-bold', symbolAktiv: 'ph:pencil-simple-line-fill' },
+    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:chat-circle-dots-bold', symbolAktiv: 'ph:chat-circle-dots-fill' },
     { href: pfade.hilfe, label: t.reiter.hilfe, symbol: 'ph:gear-six-bold', symbolAktiv: 'ph:gear-six-fill', art: 'hilfe', auch: [pfade.hilfeInfo, pfade.sprache, pfade.ton, pfade.anzeige, pfade.stimme, pfade.tonhilfe, pfade.install, pfade.vorlagen, pfade.sicherung, pfade.anleitung, pfade.info, pfade.lizenzen, pfade.rueckmeldung, pfade.karte, pfade.ausweis, pfade.aufsteller] },
   ];
 

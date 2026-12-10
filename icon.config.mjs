@@ -59,6 +59,8 @@ export const ICON_PH = [
   'bell-slash-bold',
   'bus-bold',
   'chat-circle-bold',
+  'chat-circle-dots-bold',
+  'chat-circle-dots-fill',
   'calendar-bold',
   'chart-bar-bold',
   'credit-card-bold',

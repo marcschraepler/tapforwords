@@ -348,11 +348,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   karteAusgeben(root, signal);
   aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
-  if (root.querySelector('[data-sh-zeichnen]')) {
-    void import('./sprechhilfe-zeichnen').then(({ zeichenflaeche }) => {
-      if (!signal.aborted) zeichenflaeche(root, signal);
-    });
-  }
   ordnen(root, signal);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);

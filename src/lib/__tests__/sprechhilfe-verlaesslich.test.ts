@@ -6,8 +6,6 @@ import { TONFEHLER_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '.
 import { haltOffline, spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
 import { aktualisiereLaufzeit, bereinigeWaisen, entferne } from '../client/sprechhilfe-laden';
 import { sperreNachOeffnen } from '../client/sprechhilfe-sperre';
-import { zeichenflaeche } from '../client/sprechhilfe-zeichnen';
-import { STORAGE_KEYS } from '../constants';
 
 type Aeusserung = { onend: () => void; onerror: (e?: { error: string }) => void; onstart?: () => void };
 
@@ -241,33 +239,6 @@ describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
       tipp(1);
       expect(getroffen).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('nur ein Finger zeichnet; ein verschlucktes Ende sperrt die Fläche nicht', () => {
-    sessionStorage.clear();
-    const ab = new AbortController();
-    const root = document.createElement('div');
-    root.innerHTML = '<button data-sh-zeichnen-auf></button><dialog data-sh-zeichnen><canvas data-sh-leinwand></canvas></dialog>';
-    document.body.append(root);
-    const leinwand = root.querySelector('canvas')!;
-    const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, clearRect() {}, setTransform() {} };
-    leinwand.getContext = (() => ctx) as unknown as HTMLCanvasElement['getContext'];
-    zeichenflaeche(root, ab.signal);
-    const zeiger = (art: string, id: number) => leinwand.dispatchEvent(Object.assign(new MouseEvent(art, { clientX: 5, clientY: 5 }), { pointerId: id }));
-    const gemerkt = () => JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG) ?? '[]').length;
-    zeiger('pointerdown', 1);
-    zeiger('pointerdown', 2);
-    zeiger('pointerup', 2);
-    expect(gemerkt()).toBe(0);
-    zeiger('pointerup', 1);
-    expect(gemerkt()).toBe(1);
-    zeiger('pointerdown', 3);
-    zeiger('lostpointercapture', 3);
-    zeiger('pointerdown', 4);
-    zeiger('pointerup', 4);
-    expect(gemerkt()).toBe(3);
-    ab.abort();
-    root.remove();
   });
 
   it('das Vollbild fokussiert die Fläche, nicht den Rückweg', () => {

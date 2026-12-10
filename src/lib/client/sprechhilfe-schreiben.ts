@@ -1,27 +1,40 @@
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
 import { haptik } from './haptik';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
-import { aufStartLegen } from './sprechhilfe-auf-start';
+
+type TastenModus = 'system' | 'abc' | '123';
 
 /**
- * Schreiben-Seite: Nachrichtenpult oben, darunter vier Kacheln. Der geöffnete Bereich
- * steht im Hash, damit auch die Zurück-Taste des Geräts zu den Kacheln führt. Dazu Rückgängig, wenn eine Nachricht gelöscht oder ersetzt wird.
+ * „Mehr sagen“-Seite: Einstieg mit zwei ruhigen Wegen („Einen Satz finden“ und „Nachricht schreiben“)
+ * sowie den letzten Sätzen direkt darunter. Unteransichten stehen im Hash für die Zurück-Taste.
  */
 export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (satz: string, von: HTMLElement) => void): void {
   const bereich = root.querySelector<HTMLElement>('[data-sh-schreiben]');
   const feld = bereich?.querySelector<HTMLTextAreaElement>('[data-sh-feld]');
   if (!bereich || !feld) return;
 
+  const einstieg = bereich.querySelector<HTMLElement>('[data-sh-einstieg]');
   const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
-  const modi = [...bereich.querySelectorAll<HTMLButtonElement>('[data-sh-modus]')];
   const tafeln = [...root.querySelectorAll<HTMLElement>('[data-sh-tafel]')];
-  const wahl = bereich.querySelector<HTMLElement>('[data-sh-wahl]');
-  const pult = feld.closest<HTMLElement>('.sh-nachricht-pult');
   const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
   const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
   const hauptTitel = titel?.textContent?.trim() ?? '';
+  const anfaenge = [...bereich.querySelectorAll<HTMLElement>('.sh-anfang')];
+
+  const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
+  const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
+  const leer = bereich.querySelector<HTMLElement>('[data-sh-leer]');
+  const tastenSchalter = bereich.querySelector<HTMLElement>('[data-sh-tasten-umschalten]');
+  const tastenText = bereich.querySelector<HTMLElement>('[data-sh-tasten-text]');
+  const tastenFeld = bereich.querySelector<HTMLElement>('[data-sh-tastenfeld]');
+  const tastenAbc = bereich.querySelector<HTMLElement>('[data-sh-tasten-abc]');
+  const tasten123 = bereich.querySelector<HTMLElement>('[data-sh-tasten-123]');
+  const tastenArtKnoepfe = [...bereich.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
+
   let offen = '';
   let geleert: string | null = null;
+  let tastenModus: TastenModus = 'system';
+  let vonSatzanfang: string | null = null;
 
   const ansEnde = () => {
     feld.scrollTop = feld.scrollHeight;
@@ -31,48 +44,65 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
     if (rueck) rueck.hidden = !sichtbar;
   };
 
-  const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
-  const loeschenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeichen-zurueck]');
-  const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
   const aktualisiereLeer = () => {
     const leerText = feld.value.trim().length === 0;
     const keinZeichen = feld.value.length === 0;
     zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
-    loeschenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
-    leerenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
+    if (leerenKnopf) leerenKnopf.hidden = keinZeichen;
   };
 
-  const aufStart = aufStartLegen(bereich, feld, signal);
+  const setzeTastenModus = (modus: TastenModus) => {
+    tastenModus = modus;
+    const gross = modus !== 'system';
+    bereich.dataset.tasten = modus;
+    if (tastenFeld) tastenFeld.hidden = !gross;
+    if (tastenAbc) tastenAbc.hidden = modus !== 'abc';
+    if (tasten123) tasten123.hidden = modus !== '123';
+    if (tastenSchalter) tastenSchalter.setAttribute('aria-expanded', String(gross));
+    if (tastenText && tastenSchalter) {
+      tastenText.textContent = (gross ? tastenSchalter.dataset.shTastenAn : tastenSchalter.dataset.shTastenAus) ?? '';
+    }
+    feld.inputMode = gross ? 'none' : '';
+    for (const k of tastenArtKnoepfe) {
+      k.setAttribute('aria-pressed', String(k.dataset.shTastenArt === modus));
+    }
+  };
+  setzeTastenModus('system');
+
   const ladeEntwurf = () => {
     feld.value = holeEntwurf() ?? feld.value;
     aktualisiereLeer();
-    aufStart();
   };
   ladeEntwurf();
   window.addEventListener('pageshow', ladeEntwurf, { signal });
   window.addEventListener('pagehide', () => merkeEntwurf(feld.value), { signal });
 
-  const anfaenge = [...bereich.querySelectorAll<HTMLElement>('.sh-anfang')];
+  const normalisiereHash = (rawHash: string): { teil: string; nummer?: string; autoAbc?: boolean } => {
+    const [rohTeil, nummer] = rawHash.split('-');
+    if (rohTeil === 'satzanfang') return { teil: 'saetze', nummer };
+    if (rohTeil === 'abc') return { teil: 'schreiben', autoAbc: true };
+    return { teil: rohTeil, nummer };
+  };
 
   const zeigeBereich = () => {
     const hash = location.hash.slice(1);
-    const [teil, nummer] = hash.split('-');
-    const name = tafeln.some((t) => t.dataset.shTafel === teil) ? teil : '';
-    const anfang = name === 'satzanfang' ? anfaenge[Number(nummer) - 1] : undefined;
+    const { teil, nummer, autoAbc } = normalisiereHash(hash);
+    const name = tafeln.some((x) => x.dataset.shTafel === teil) ? teil : '';
+    const anfang = name === 'saetze' ? anfaenge[Number(nummer) - 1] : undefined;
     const stand = anfang ? `${name}-${nummer}` : name;
     if (stand === offen) return;
     const vorher = offen;
     offen = stand;
-    for (const t of tafeln) t.hidden = t.dataset.shTafel !== name;
+    if (autoAbc && tastenModus === 'system') setzeTastenModus('abc');
+    for (const x of tafeln) x.hidden = x.dataset.shTafel !== name;
     for (const a of anfaenge) {
       a.hidden = anfang !== undefined && a !== anfang;
       a.querySelector<HTMLElement>('[data-sh-anfang-auf]')!.hidden = a === anfang;
       a.querySelector<HTMLElement>('.sh-saetze')!.hidden = a !== anfang;
     }
-    if (wahl) wahl.hidden = name !== '';
-    if (pult) pult.hidden = name === 'verlauf';
+    if (einstieg) einstieg.hidden = name !== '';
     bereich.dataset.modus = name;
-    const tafel = tafeln.find((t) => t.dataset.shTafel === name);
+    const tafel = tafeln.find((x) => x.dataset.shTafel === name);
     if (zurueck) zurueck.hidden = name === '';
     root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', name !== '');
     if (titel) {
@@ -82,8 +112,11 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
       titel.classList.toggle('sh-titel-lang', name !== '' && neuerTitel.length > 22);
     }
     window.scrollTo?.(0, 0);
-    const verlassen = vorher.startsWith('satzanfang-') && stand === 'satzanfang' ? anfaenge[Number(vorher.split('-')[1]) - 1] : undefined;
-    const ziel = verlassen?.querySelector<HTMLElement>('[data-sh-anfang-auf]') ?? tafel ?? modi.find((m) => m.dataset.shModus === vorher.split('-')[0]);
+    const verlassen = vorher.startsWith('saetze-') && stand === 'saetze' ? anfaenge[Number(vorher.split('-')[1]) - 1] : undefined;
+    const ziel =
+      verlassen?.querySelector<HTMLElement>('[data-sh-anfang-auf]') ??
+      (name === 'schreiben' && tastenModus === 'system' ? feld : tafel) ??
+      bereich.querySelector<HTMLElement>(`[data-sh-modus="${vorher.split('-')[0]}"]`);
     ziel?.focus({ preventScroll: true });
   };
 
@@ -95,7 +128,6 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
   window.addEventListener('popstate', zeigeBereich, { signal });
   window.addEventListener('hashchange', zeigeBereich, { signal });
 
-  const leer = bereich.querySelector<HTMLElement>('[data-sh-leer]');
   feld.addEventListener(
     'input',
     () => {
@@ -114,13 +146,14 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
       const ziel = e.target as HTMLElement;
       const modus = ziel.closest<HTMLElement>('[data-sh-modus]');
       if (modus?.dataset.shModus) {
+        vonSatzanfang = null;
         oeffne(modus.dataset.shModus);
         return;
       }
       const auf = ziel.closest('[data-sh-anfang-auf]');
       const nummer = anfaenge.findIndex((a) => a === auf?.parentElement) + 1;
       if (nummer > 0) {
-        oeffne(`satzanfang-${nummer}`);
+        oeffne(`saetze-${nummer}`);
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
@@ -128,8 +161,22 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
           history.back();
           return;
         }
-        history.replaceState(null, '', location.pathname + location.search + (offen.startsWith('satzanfang-') ? '#satzanfang' : ''));
+        const rueckZiel = offen === 'schreiben' && vonSatzanfang ? `#${vonSatzanfang}` : offen.startsWith('saetze-') ? '#saetze' : '';
+        vonSatzanfang = null;
+        history.replaceState(null, '', location.pathname + location.search + rueckZiel);
         zeigeBereich();
+        return;
+      }
+      if (ziel.closest('[data-sh-tasten-umschalten]')) {
+        haptik('leicht');
+        setzeTastenModus(tastenModus === 'system' ? 'abc' : 'system');
+        if (tastenModus === 'system') feld.focus();
+        return;
+      }
+      const artKnopf = ziel.closest<HTMLElement>('[data-sh-tasten-art]');
+      if (artKnopf?.dataset.shTastenArt) {
+        haptik('leicht');
+        setzeTastenModus(artKnopf.dataset.shTastenArt as TastenModus);
         return;
       }
       const taste = ziel.closest<HTMLElement>('[data-sh-taste]');
@@ -161,7 +208,7 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         feld.value = '';
         aktualisiereLeer();
         merkeEntwurf('');
-        feld.focus();
+        if (tastenModus === 'system') feld.focus();
         return;
       }
       if (ziel.closest('[data-sh-schreib-rueck-knopf]') && geleert !== null) {
@@ -170,7 +217,7 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         merkeEntwurf(feld.value);
         geleert = null;
         zeigeRueck(false);
-        feld.focus();
+        if (tastenModus === 'system') feld.focus();
         return;
       }
       const zeigen = ziel.closest<HTMLElement>('[data-sh-zeigen]');
@@ -179,13 +226,14 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         if (!text) {
           haptik('warnung');
           if (leer) leer.hidden = false;
-          feld.focus();
+          if (tastenModus === 'system') feld.focus();
           return;
         }
         geleert = null;
         zeigeRueck(false);
         if (leer) leer.hidden = true;
         feld.value = text;
+        aktualisiereLeer();
         zeigeGross(text, zeigen);
         return;
       }
@@ -196,13 +244,16 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
         geleert = alt && !neu.startsWith(alt) ? feld.value : null;
         zeigeRueck(geleert !== null);
         feld.value = neu;
-        feld.focus();
-        feld.scrollIntoView?.({ block: 'center' });
+        aktualisiereLeer();
+        merkeEntwurf(feld.value);
+        vonSatzanfang = offen.startsWith('saetze-') ? offen : null;
+        oeffne('schreiben');
+        if (tastenModus === 'system') {
+          feld.focus();
+          feld.setSelectionRange?.(feld.value.length, feld.value.length);
+        }
       }
     },
     { signal },
   );
-  // Nach dem Delegaten oben, weil Tasten und Satzanfänge den Text ohne „input“ ändern.
-  root.addEventListener('click', aufStart, { signal });
-  feld.addEventListener('input', aufStart, { signal });
 }

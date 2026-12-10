@@ -9,7 +9,7 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.tafelseite;
 
-const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, bereich: 'dringend' }));
+const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, bereich: 'dringend', ohneVerlauf: true }));
 const [zuhause, ...orte] = f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol, href: s.pfad }));
 // Seite 1 zum Sagen, Seite 2 die Orte (Marc, 05.12.2026); Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
 const karte = { wort: t.karteKachel, symbol: 'bild:ausweis', text: f.karte.text, karte: true, bereich: 'gegenueber' };

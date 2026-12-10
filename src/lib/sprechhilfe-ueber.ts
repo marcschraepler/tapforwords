@@ -123,7 +123,7 @@ const de: UeberTexte = {
     kurzprofilNav: 'Kurzprofil',
     kurzprofil: [
       { label: 'Zweck', wert: 'Unterstützte Kommunikation (AAC) im Alltag bei Aphasie. Kein Sprachtraining, keine Therapie, keine Diagnostik.' },
-      { label: 'Ansatz', wert: 'Fertige Alltagssätze, Bilder, Text-Großanzeige, Sprachausgabe, Schreiben, Zeichnen und Aphasiekarte.' },
+      { label: 'Ansatz', wert: 'Fertige Alltagssätze, Bilder, Text-Großanzeige, Sprachausgabe, Satzanfänge, Schreiben und Aphasiekarte.' },
       { label: 'Zugang', wert: 'Kostenlos, browserbasiert, ohne Anmeldung; eigene Sätze und Fotos bleiben lokal auf dem Gerät.' },
       { label: 'Evidenzstand', wert: 'An Forschung orientierte Gestaltung; technische Qualitätssicherung; keine klinische Validierung.' },
     ],
@@ -163,7 +163,7 @@ const de: UeberTexte = {
       'Dem Gegenüber die Aphasiekarte zeigen.',
       'Ein Missverständnis im Gespräch korrigieren.',
       'Etwas mit einem eigenen Foto erzählen (freiwillig, Foto bleibt auf dem Gerät).',
-      'Ein Wort schreiben oder zeichnen.',
+      'Einen Satz finden oder ein Wort schreiben.',
     ],
     erprobungHinweis: 'Rückmeldungen bitte freiwillig und ohne Namen, Diagnosen, Fotos oder Tonaufnahmen von Personen.',
     aufstellerLink: 'QR-Aufsteller zum Ausdrucken',
@@ -233,7 +233,7 @@ const fr: UeberTexte = {
     kurzprofilNav: 'Fiche synthétique',
     kurzprofil: [
       { label: 'Objectif', wert: 'Communication améliorée et alternative (CAA) au quotidien en cas d’aphasie. Ni thérapie, ni diagnostic.' },
-      { label: 'Approche', wert: 'Phrases du quotidien, images, affichage en grand, synthèse vocale, écriture, dessin et carte d’aphasie.' },
+      { label: 'Approche', wert: 'Phrases du quotidien, images, affichage en grand, synthèse vocale, débuts de phrase, écriture et carte d’aphasie.' },
       { label: 'Accès', wert: 'Gratuit, dans le navigateur, sans inscription ; phrases et photos personnelles restent sur l’appareil.' },
       { label: 'Statut', wert: 'Conception éclairée par la recherche, contrôle technique ; aucune validation clinique.' },
     ],
@@ -273,7 +273,7 @@ const fr: UeberTexte = {
       'Montrer la carte d’aphasie à l’interlocuteur.',
       'Corriger un malentendu dans la conversation.',
       'Raconter quelque chose avec une photo personnelle (facultatif, la photo reste sur l’appareil).',
-      'Écrire ou dessiner un mot.',
+      'Trouver une phrase ou écrire un mot.',
     ],
     erprobungHinweis: 'Merci d’envoyer vos retours sans nom, diagnostic, photo ou enregistrement de personnes.',
     aufstellerLink: 'Affiche QR à imprimer',
@@ -343,7 +343,7 @@ const en: UeberTexte = {
     kurzprofilNav: 'Fact sheet',
     kurzprofil: [
       { label: 'Purpose', wert: 'Everyday Augmentative and Alternative Communication (AAC) for people with aphasia. Not therapy or diagnostics.' },
-      { label: 'Approach', wert: 'Ready-made everyday phrases, pictures, large-text display, speech output, writing, drawing and aphasia card.' },
+      { label: 'Approach', wert: 'Ready-made everyday phrases, pictures, large-text display, speech output, sentence starters, writing and aphasia card.' },
       { label: 'Access', wert: 'Free, browser-based, no sign-up; personal phrases and photos stay stored locally on your device.' },
       { label: 'Evidence status', wert: 'Research-informed design and technical quality assurance; no clinical validation claimed.' },
     ],
@@ -383,7 +383,7 @@ const en: UeberTexte = {
       'Show your conversation partner the aphasia card.',
       'Correct a misunderstanding in conversation.',
       'Share something using a personal photo (optional, photo stays on device).',
-      'Write or draw a word.',
+      'Find a phrase or write a word.',
     ],
     erprobungHinweis: 'Please send feedback voluntarily without names, diagnoses, photos or recordings of individuals.',
     aufstellerLink: 'Printable QR poster',
@@ -439,7 +439,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Was Tap for Words kann',
     funktionen: [
       { titel: 'Sätze zeigen und vorlesen', text: 'Mit Bildern fertige Sätze für Alltagssituationen auswählen und groß anzeigen.' },
-      { titel: 'Schreiben und zeichnen', text: 'Eigene Gedanken über Satzanfänge, Buchstaben oder eine Zeichenfläche ausdrücken.' },
+      { titel: 'Mehr sagen', text: 'Eigene Gedanken über fertige Satzanfänge, freie Texteingabe oder große ABC- und 123-Tasten ausdrücken.' },
       { titel: 'Persönliche Inhalte', text: 'Eigene Sätze und Fotos hinzufügen. Stimme, Tempo und Darstellung anpassen.' },
       { titel: 'Aphasiekarte', text: 'Dem Gegenüber zeigen, was bei einem Gespräch hilft, auch als Sperrbildschirm.' },
     ],
@@ -461,7 +461,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'What Tap for Words can do',
     funktionen: [
       { titel: 'Show and speak phrases', text: 'Choose ready-made phrases with pictures for everyday situations and show them large.' },
-      { titel: 'Write and draw', text: 'Express your own thoughts using sentence starters, letters or a drawing pad.' },
+      { titel: 'Say more', text: 'Express your own thoughts using sentence starters, free text or large ABC and 123 keys.' },
       { titel: 'Personal content', text: 'Add your own phrases and photos. Adjust voice, speaking speed and display.' },
       { titel: 'Aphasia card', text: 'Show the other person what helps in a conversation, or save it as your lock screen.' },
     ],
@@ -483,7 +483,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Ce que permet Tap for Words',
     funktionen: [
       { titel: 'Afficher et lire des phrases', text: 'Choisir avec des images des phrases prêtes pour le quotidien et les afficher en grand.' },
-      { titel: 'Écrire et dessiner', text: 'Exprimer ses propres idées avec des débuts de phrases, un clavier ou une zone de dessin.' },
+      { titel: 'Dire plus', text: 'Exprimer ses propres idées avec des débuts de phrases, un texte libre ou les grandes touches ABC et 123.' },
       { titel: 'Contenus personnels', text: 'Ajouter ses propres phrases et photos. Régler la voix, le débit et l’affichage.' },
       { titel: 'Carte aphasie', text: 'Montrer à l’interlocuteur ce qui aide dans l’échange, aussi comme écran de verrouillage.' },
     ],
@@ -505,7 +505,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Cosa offre Tap for Words',
     funktionen: [
       { titel: 'Mostrare e leggere frasi', text: 'Scegliere con le immagini frasi pronte per le situazioni quotidiane e mostrarle in grande.' },
-      { titel: 'Scrivere e disegnare', text: 'Esprimere i propri pensieri con inizi di frase, lettere o area di disegno.' },
+      { titel: 'Dire di più', text: 'Esprimere i propri pensieri con inizi di frase, testo libero o tasti grandi ABC e 123.' },
       { titel: 'Contenuti personali', text: 'Aggiungere frasi e foto personali. Regolare voce, velocità e visualizzazione.' },
       { titel: 'Scheda afasia', text: 'Mostrare all’interlocutore ciò che aiuta nella conversazione, anche come schermata di blocco.' },
     ],
@@ -527,7 +527,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Vad Tap for Words kan',
     funktionen: [
       { titel: 'Visa och läsa upp meningar', text: 'Välj färdiga meningar med bilder för vardagssituationer och visa dem stort.' },
-      { titel: 'Skriva och rita', text: 'Uttryck egna tankar med meningsbörjan, bokstäver eller rityta.' },
+      { titel: 'Säg mer', text: 'Uttryck egna tankar med meningsbörjan, fri text eller stora ABC- och 123-knappar.' },
       { titel: 'Eget innehåll', text: 'Lägg till egna meningar och foton. Anpassa röst, tempo och visning.' },
       { titel: 'Afasikort', text: 'Visa den du pratar med vad som hjälper i samtalet, även som låsskärm.' },
     ],
@@ -549,7 +549,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Qué puede hacer Tap for Words',
     funktionen: [
       { titel: 'Mostrar y escuchar frases', text: 'Elegir frases con imágenes para situaciones diarias y mostrarlas en tamaño grande.' },
-      { titel: 'Escribir y dibujar', text: 'Expresar ideas propias mediante inicios de frase, letras o un panel de dibujo.' },
+      { titel: 'Decir más', text: 'Expresar ideas propias mediante inicios de frase, texto libre o teclas grandes ABC y 123.' },
       { titel: 'Contenidos propios', text: 'Añadir frases y fotos propias. Ajustar voz, velocidad y tamaño de pantalla.' },
       { titel: 'Tarjeta de afasia', text: 'Mostrar al interlocutor qué ayuda en la conversación o guardarla como imagen.' },
     ],
@@ -571,7 +571,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'O que o Tap for Words faz',
     funktionen: [
       { titel: 'Mostrar e ouvir frases', text: 'Escolher frases prontas com imagens para situações cotidianas e exibi-las em tamanho grande.' },
-      { titel: 'Escrever e desenhar', text: 'Expressar ideias próprias com inícios de frase, letras ou área de desenho.' },
+      { titel: 'Dizer mais', text: 'Expressar ideias próprias com inícios de frase, texto livre ou teclas grandes ABC e 123.' },
       { titel: 'Conteúdo próprio', text: 'Adicionar frases e fotos próprias. Ajustar voz, velocidade e visualização.' },
       { titel: 'Cartão de afasia', text: 'Mostrar ao interlocutor o que ajuda na conversa ou salvar como imagem.' },
     ],
@@ -593,7 +593,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Wat Tap for Words kan',
     funktionen: [
       { titel: 'Zinnen tonen en voorlezen', text: 'Kies kant-en-klare zinnen met afbeeldingen voor alledaagse situaties en toon ze groot.' },
-      { titel: 'Schrijven en tekenen', text: 'Breng eigen gedachten over via zinsbegin, letters of een tekenvlak.' },
+      { titel: 'Meer zeggen', text: 'Breng eigen gedachten over via zinsbegin, vrije tekst of grote ABC- en 123-toetsen.' },
       { titel: 'Eigen inhoud', text: 'Voeg eigen zinnen en foto’s toe. Pas stem, tempo en weergave aan.' },
       { titel: 'Afasiekaart', text: 'Laat uw gesprekspartner zien wat helpt in het gesprek, ook als toegangsscherm.' },
     ],
@@ -615,7 +615,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Co potrafi Tap for Words',
     funktionen: [
       { titel: 'Pokazywanie i odczytywanie zdań', text: 'Wybieranie gotowych zdań z obrazkami do codziennych sytuacji i wyświetlanie ich w dużym rozmiarze.' },
-      { titel: 'Pisanie i rysowanie', text: 'Wyrażanie własnych myśli za pomocą liter lub pola do rysowania.' },
+      { titel: 'Więcej słów', text: 'Wyrażanie własnych myśli za pomocą początków zdań, tekstu lub dużych przycisków ABC i 123.' },
       { titel: 'Własne treści', text: 'Dodawanie własnych zdań i zdjęć. Regulacja głosu, tempa oraz wyglądu.' },
       { titel: 'Karta afazji', text: 'Wskazanie rozmówcy, co ułatwia rozmowę, lub zapisanie karty jako obrazu.' },
     ],

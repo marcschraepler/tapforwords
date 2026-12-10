@@ -30,7 +30,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-merken', 'data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr']);
+    const dynamisch = new Set(['data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -197,15 +197,6 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector(`${zeile(erste)} [data-sh-schalter]`)!.getAttribute('aria-checked')).toBe('false');
   });
 
-  it('öffnet einen Satz aus „Schreiben“ vorausgefüllt und löscht ihn aus dem Sitzungsspeicher', () => {
-    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, 'Bitte warten.');
-    history.replaceState(null, '', '#neu');
-    starte();
-    expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe('Bitte warten.');
-    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBeNull();
-    history.replaceState(null, '', location.pathname);
-  });
-
   it('verschiebt am Griff mit den Pfeiltasten in einer durchgehenden Liste', () => {
     starte();
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
@@ -237,6 +228,8 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   let gezeigte: string[] = [];
 
   beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
     gezeigte = [];
     const html = readFileSync(abcSeite, 'utf8');
     const dok = new DOMParser().parseFromString(html, 'text/html');
@@ -252,48 +245,73 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     history.replaceState(null, '', location.pathname);
   });
 
-  it('zeigt zuerst nur die Kacheln und je Bereich nur dessen Inhalt', () => {
+  it('zeigt zuerst nur zwei Wege ohne Textfeld und blendet Verlauf erst bei Einträgen ein', async () => {
+    const { verlaufAnzeige } = await import('../client/sprechhilfe-verlauf');
     const sichtbar = () => [...root.querySelectorAll<HTMLElement>('[data-sh-tafel]')].filter((t) => !t.hidden).map((t) => t.dataset.shTafel);
-    const pult = root.querySelector<HTMLElement>('.sh-nachricht-pult')!;
+    const einstieg = root.querySelector<HTMLElement>('[data-sh-einstieg]')!;
+    const vorschau = root.querySelector<HTMLElement>('[data-sh-verlauf-vorschau]')!;
     expect(sichtbar()).toEqual([]);
+    expect(einstieg.hidden).toBe(false);
+    expect(vorschau.hidden).toBe(true);
+
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_VERLAUF, JSON.stringify([{ satz: 'Eins hier.' }, { satz: 'Zwei hier.' }, { satz: 'Drei hier.' }, { satz: 'Vier hier.' }]));
+    verlaufAnzeige(root, abbruch.signal);
+    expect(vorschau.hidden).toBe(false);
+    expect(root.querySelectorAll('[data-sh-verlauf-kurz] > li')).toHaveLength(3);
+    expect(root.querySelector<HTMLElement>('[data-sh-verlauf-alle]')!.hidden).toBe(false);
+
     root.querySelector<HTMLElement>('[data-sh-modus="verlauf"]')!.click();
     expect(sichtbar()).toEqual(['verlauf']);
-    expect(pult.hidden).toBe(true);
+    expect(einstieg.hidden).toBe(true);
+    expect(root.querySelectorAll('[data-sh-verlauf-liste] > li')).toHaveLength(4);
     expect(root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]')!.hidden).toBe(false);
   });
 
-  it('zeigt zu einem Satzanfang nur dessen Sätze und führt mit „Zurück“ zur Liste', () => {
+  it('zeigt zu einem Satzanfang nur dessen Sätze, wechselt bei „Anderes Wort“ in Schreiben und führt zurück', () => {
     const anfaenge = [...root.querySelectorAll<HTMLElement>('.sh-anfang')];
     const auf = (a: HTMLElement) => a.querySelector<HTMLElement>('[data-sh-anfang-auf]')!;
     const offen = (a: HTMLElement) => !a.querySelector<HTMLElement>('.sh-saetze')!.hidden;
     const titel = root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!;
-    root.querySelector<HTMLElement>('[data-sh-modus="satzanfang"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-modus="saetze"]')!.click();
     auf(anfaenge[1]).click();
     expect(anfaenge.filter((a) => !a.hidden)).toEqual([anfaenge[1]]);
     expect(offen(anfaenge[1])).toBe(true);
     expect(titel.textContent?.trim()).toBe(auf(anfaenge[1]).textContent!.trim());
-    history.replaceState(null, '', '#satzanfang');
+
+    anfaenge[1].querySelector<HTMLElement>('[data-sh-anfang]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('Ich brauche ');
+
+    history.replaceState(null, '', '#saetze');
     window.dispatchEvent(new Event('popstate'));
     expect(anfaenge.every((a) => !a.hidden && !offen(a) && !auf(a).hidden)).toBe(true);
   });
 
-  it('erhält den eingegebenen Text beim Wechsel zwischen Satzanfang und ABC-Tafel', () => {
+  it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-sh-leeren]')!.hidden).toBe(true);
+
     feld.value = 'Hallo ';
-    root.querySelector<HTMLElement>('[data-sh-modus="abc"]')!.click();
-    expect(root.querySelector<HTMLElement>('[data-sh-tafel="abc"]')!.hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('[data-sh-tafel="satzanfang"]')!.hidden).toBe(true);
-    expect(feld.value).toBe('Hallo ');
+    feld.dispatchEvent(new Event('input'));
+    expect(root.querySelector<HTMLElement>('[data-sh-leeren]')!.hidden).toBe(false);
+
+    root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(false);
     root.querySelector<HTMLElement>('[data-sh-taste="t"]')!.click();
     root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
     root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
     expect(feld.value).toBe('Hallo tee');
-    root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]')!.click();
-    history.replaceState(null, '', location.pathname);
-    window.dispatchEvent(new Event('popstate'));
-    expect(root.querySelector<HTMLElement>('[data-sh-wahl]')!.hidden).toBe(false);
-    root.querySelector<HTMLElement>('[data-sh-modus="satzanfang"]')!.click();
+
+    root.querySelector<HTMLElement>('[data-sh-tasten-art="123"]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-sh-tasten-123]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-sh-taste="5"]')!.click();
+    expect(feld.value).toBe('Hallo tee5');
+
+    root.querySelector<HTMLElement>('[data-sh-zeichen-zurueck]')!.click();
     expect(feld.value).toBe('Hallo tee');
+
     root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
     expect(gezeigte).toEqual(['Hallo tee']);
   });
@@ -310,7 +328,9 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
 
   it('macht ein versehentliches Leeren mit einem Klick rückgängig', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
     feld.value = 'Ich brauche meine Brille.';
+    feld.dispatchEvent(new Event('input'));
     root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
     expect(feld.value).toBe('');
     expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(false);
@@ -343,7 +363,8 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
   it('schreibt Akzentbuchstaben von der ABC-Tafel', () => {
     const root = lade('write');
     schreibseite(root, abbruch.signal, () => {});
-    root.querySelector<HTMLElement>('[data-sh-modus="abc"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
     root.querySelector<HTMLElement>('[data-sh-taste="é"]')!.click();
     expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
   });
