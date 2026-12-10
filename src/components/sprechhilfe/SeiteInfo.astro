@@ -5,6 +5,7 @@ import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { rechtlichePfade } from '../../lib/rechtliches';
+import { versionsText } from '../../lib/version';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -38,6 +39,7 @@ const recht = rechtlichePfade(sprache);
     <li><Weg href={recht.datenschutz} label={t.links.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
     <li><Weg href={recht.impressum} label={t.links.impressum} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
   </ul>
+  <p class="sh-info-version">{versionsText(sprache)}</p>
 </SprechhilfeRahmen>
 
 <style>
@@ -47,6 +49,7 @@ const recht = rechtlichePfade(sprache);
   .sh-info-punkte :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-brand-blue); }
   .sh-info-lokal { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--sh-tinte); }
   .sh-info-grenze { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--sh-leise); }
+  .sh-info-version { margin: 1.25rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); text-align: center; }
   .sh-wege { margin-top: 1.25rem; }
   .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }

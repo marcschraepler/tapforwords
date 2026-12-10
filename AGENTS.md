@@ -26,3 +26,12 @@ Von klassischen iOS-Mustern darf nur dort abgewichen werden, wo die besonderen B
 - `npm run lint`
 - `ASTRO_TELEMETRY_DISABLED=1 npm run build`
 - `npm run test`
+
+## Release-Management
+
+Tap for Words wird wie eine Store-App veröffentlicht. Vollständige Regeln: `docs/release-management.md`.
+
+- Jede **nutzersichtbare** Änderung ergänzt `CHANGELOG.md` unter `## [Unreleased]`, in `### Deutsch` und `### English`: kurzer Punkt im Nutzerton mit fettem Präfix (**Neu**, **Verbessert**, **Behoben**, **Daten** bzw. **New**, **Improved**, **Fixed**, **Data**). Keine Dateinamen, Testzahlen oder Entwicklerbegriffe.
+- Rein Technisches (Refactoring, Tests, Abhängigkeiten, Dokumentation) bekommt keinen Eintrag.
+- Betrifft eine Änderung lokal gespeicherte Nutzerdaten (Sätze, Fotos, Aphasiekarte, Sicherungen), steht das ausdrücklich als **Daten** im Eintrag.
+- Agenten erhöhen **nie** die Version in `package.json`, bearbeiten keine Versionsabschnitte, setzen keine Tags und erstellen keine GitHub Releases. Das macht ausschließlich Marc mit `npm run release`.
