@@ -8,7 +8,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SprechhilfeKopf from './SprechhilfeKopf.astro';
 import SprechhilfeFuss from './SprechhilfeFuss.astro';
 import { sprechhilfe } from '../../lib/sprechhilfe';
-import { ueberTexte, type UeberSprache } from '../../lib/sprechhilfe-ueber';
+import { ueberTexte, STUDIEN, PRAXIS, type UeberSprache } from '../../lib/sprechhilfe-ueber';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { RECHTLICHES_ANBIETER, rechtlichePfade } from '../../lib/rechtliches';
 
@@ -116,7 +116,7 @@ const fremd = sprache !== 'de';
               <p>{h.mitwirkungText}</p>
               <h3 class="uh-unter">{h.forschungsfragenTitel}</h3>
               <ul class="uh-punkte">{h.forschungsfragen.map((q) => <li>{q}</li>)}</ul>
-              <p>{h.mitwirkungHinweis} <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a></p>
+              <p>{h.mitwirkungHinweis} <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" /></p>
               <p class="uh-wege" data-pagefind-ignore>
                 <a href={w.pfade.kontakt}>{h.kontaktLink} &rarr;</a>
               </p>
@@ -124,7 +124,21 @@ const fremd = sprache !== 'de';
 
             <section id="uh-quellen" class="uh-quellen" aria-labelledby="uh-quellen-h">
               <h2 id="uh-quellen-h">{h.quellenTitel}</h2>
-              <ul>{h.quellen.map((q) => <li><a href={q.href} target="_blank" rel="noopener">{q.text}</a></li>)}</ul>
+              {[
+                { titel: h.quellenStudien, liste: STUDIEN },
+                { titel: h.quellenPraxis, liste: PRAXIS },
+              ].map((gruppe) => (
+                <>
+                  <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
+                  <ul class="uh-literatur" role="list">
+                    {gruppe.liste.map((q) => (
+                      <li lang="en">
+                        {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ))}
               <p class="uh-grau">{h.stand}</p>
             </section>
           </div>
@@ -216,9 +230,16 @@ const fremd = sprache !== 'de';
   .uh-folge p:last-child { margin-bottom: 0; }
   .uh-wege { margin-top: 0.75rem; }
   .uh-grau { color: #46536a; font-size: 0.9375rem; }
-  .uh-quellen ul { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: disc; font-size: 1rem; line-height: 1.55; }
-  .uh-quellen li + li { margin-top: 0.375rem; }
-  .uh-quellen a { overflow-wrap: anywhere; }
+  .uh-quellen-gruppe { margin: 1.25rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; color: #364152; }
+  .uh-literatur { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.5; color: #46536a; hyphens: manual; }
+  .uh-literatur li { padding-left: 1.25rem; text-indent: -1.25rem; }
+  .uh-literatur li + li { margin-top: 0.5rem; }
+  .uh-welt .uh-literatur a {
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
 
   .uh-welt a {
     color: var(--color-brand-blue-dark, #004a94);

@@ -292,7 +292,7 @@ export const en: SprechhilfeTexte = {
   },
   desktop: {
     titel: 'Free communication aid for aphasia',
-    beschreibung: 'Tap pictures to show everyday phrases or have them read aloud.',
+    beschreibung: 'Tap a picture: the phrase appears in large print and is read aloud.',
     zielgruppe: 'For people with aphasia and everyone who talks with them.',
     merkmale: 'Free · Ad-free · No sign-up · Right in your browser',
     ausprobieren: '← Try it out: click “Thirst”.',
@@ -301,7 +301,7 @@ export const en: SprechhilfeTexte = {
     kopieren: 'Copy link',
     kopiert: 'Link copied',
     karteTitel: 'Personal aphasia card',
-    karteText: 'Show others how to support your communication. Inspired by established aphasia ID cards, with optional speech output.',
+    karteText: 'Explains to others what aphasia is and how they can help you in conversation. To show, read aloud or print.',
     karteHinweis: '← Open it in the app: click “My aphasia card”.',
   },
   erstinfo: {

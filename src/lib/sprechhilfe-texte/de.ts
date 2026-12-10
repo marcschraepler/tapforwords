@@ -327,7 +327,7 @@ export const de = {
   },
   desktop: {
     titel: 'Kostenlose Sprechhilfe bei Aphasie',
-    beschreibung: 'Mit Bildern und vorgelesenen Sätzen im Alltag verständigen.',
+    beschreibung: 'Bild antippen: Der Satz erscheint groß und wird vorgelesen.',
     zielgruppe: 'Für Menschen mit Aphasie und alle, die mit ihnen sprechen.',
     merkmale: 'Kostenlos · Werbefrei · Ohne Anmeldung · Direkt im Browser',
     ausprobieren: '← Probieren Sie es aus: Klicken Sie auf „Durst“.',
@@ -336,7 +336,7 @@ export const de = {
     kopieren: 'Link kopieren',
     kopiert: 'Link kopiert',
     karteTitel: 'Persönliche Aphasiekarte',
-    karteText: 'Zeigen Sie anderen, wie man Sie im Gespräch unterstützen kann. Angelehnt an etablierte Aphasie-Ausweise, mit optionaler Sprachausgabe.',
+    karteText: 'Erklärt Ihrem Gegenüber, was Aphasie ist und wie es Ihnen im Gespräch helfen kann. Zum Zeigen, Vorlesen oder Ausdrucken.',
     karteHinweis: '← In der Anwendung öffnen: Klicken Sie auf „Meine Aphasiekarte“.',
   },
   erstinfo: {

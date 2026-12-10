@@ -37,7 +37,7 @@ const recht = rechtlichePfade(sprache);
         <h1 class="sh-kontakt-h1">{k.ueberschrift}</h1>
         <p class="sh-kontakt-lede">{k.einleitung}</p>
         <p class="sh-kontakt-mail">
-          <a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a>
+          <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
         </p>
 
         <section class="sh-kontakt-formular-box" aria-labelledby="sh-kontakt-formular-h">

@@ -341,7 +341,7 @@ export const pl: SprechhilfeTexte = {
   },
   desktop: {
     titel: 'Pomoc w mówieniu przy afazji',
-    beschreibung: 'Codzienna komunikacja za pomocą obrazków i odczytywanych zdań.',
+    beschreibung: 'Dotknij obrazka: zdanie pojawi się w dużym rozmiarze i zostanie odczytane.',
     zielgruppe: 'Dla osób z afazją i wszystkich, którzy z nimi rozmawiają.',
     merkmale: 'Bezpłatnie · Bez reklam · Bez rejestracji · W przeglądarce',
     ausprobieren: '← Wypróbuj: kliknij „Pragnienie”.',
@@ -350,7 +350,7 @@ export const pl: SprechhilfeTexte = {
     kopieren: 'Kopiuj link',
     kopiert: 'Link skopiowany',
     karteTitel: 'Osobista karta afazji',
-    karteText: 'Pokaż innym, jak wspierać Twoją komunikację. Inspirowana uznanymi kartami afazji, z opcjonalnym odczytywaniem na głos.',
+    karteText: 'Wyjaśnia innym, czym jest afazja i jak mogą pomóc Ci w rozmowie. Do pokazania, odczytania lub wydrukowania.',
     karteHinweis: '← Otwórz w aplikacji: kliknij „Moja karta afazji”.',
   },
   erstinfo: {

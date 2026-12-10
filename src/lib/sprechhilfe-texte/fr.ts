@@ -318,7 +318,7 @@ export const fr: SprechhilfeTexte = {
   },
   desktop: {
     titel: 'Aide gratuite à la communication pour les personnes aphasiques',
-    beschreibung: 'Touchez une image pour afficher une phrase ou la faire lire à voix haute au quotidien.',
+    beschreibung: 'Touchez une image : la phrase s’affiche en grand et est lue à voix haute.',
     zielgruppe: 'Pour les personnes aphasiques et tous ceux qui leur parlent.',
     merkmale: 'Gratuit · Sans publicité · Sans inscription · Dans le navigateur',
     ausprobieren: '← Essayez : cliquez sur « Soif ».',
@@ -327,7 +327,7 @@ export const fr: SprechhilfeTexte = {
     kopieren: 'Copier le lien',
     kopiert: 'Lien copié',
     karteTitel: 'Carte d’aphasie personnelle',
-    karteText: 'Montrez aux autres comment faciliter l’échange. Inspirée des cartes d’aphasie reconnues, avec lecture vocale facultative.',
+    karteText: 'Explique à votre interlocuteur ce qu’est l’aphasie et comment vous aider dans l’échange. À montrer, faire lire ou imprimer.',
     karteHinweis: '← Ouvrez-la dans l’application : cliquez sur « Ma carte d’aphasie ».',
   },
   erstinfo: {

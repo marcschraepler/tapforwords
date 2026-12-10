@@ -341,7 +341,7 @@ export const nl: SprechhilfeTexte = {
   },
   desktop: {
     titel: 'Praathulp bij afasie',
-    beschreibung: 'Met afbeeldingen en voorgelezen zinnen in het dagelijks leven communiceren.',
+    beschreibung: 'Tik op een afbeelding: de zin verschijnt groot en wordt voorgelezen.',
     zielgruppe: 'Voor mensen met afasie en iedereen die met hen praat.',
     merkmale: 'Gratis · Zonder reclame · Zonder registratie · Direct in de browser',
     ausprobieren: '← Probeer het uit: klik op ‘Dorst’.',
@@ -350,7 +350,7 @@ export const nl: SprechhilfeTexte = {
     kopieren: 'Link kopiëren',
     kopiert: 'Link gekopieerd',
     karteTitel: 'Persoonlijke afasiekaart',
-    karteText: 'Laat anderen zien hoe ze uw communicatie kunnen ondersteunen. Geïnspireerd op erkende afasiekaarten, met optionele spraakuitvoer.',
+    karteText: 'Legt anderen uit wat afasie is en hoe ze u in een gesprek kunnen helpen. Om te laten zien, voor te lezen of af te drukken.',
     karteHinweis: '← Open hem in de app: klik op ‘Mijn afasiekaart’.',
   },
   erstinfo: {
