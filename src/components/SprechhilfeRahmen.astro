@@ -115,7 +115,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         if (e.newDocument) pruefeListe(e.newDocument.documentElement);
       });
     })();
-    /* Client-Fallback für automatische Spracherkennung beim Erstbesuch auf /sprechhilfe/ (z. B. lokal ohne Cloudflare). */
+    /* Client-Fallback zur Sprachweiche in functions/_middleware.ts (lokal ohne Cloudflare, Aufruf aus dem Cache). */
     (function () {
       if (!autoSpracheAktiv || navigator.webdriver) return;
       if (location.pathname !== '/') return;
