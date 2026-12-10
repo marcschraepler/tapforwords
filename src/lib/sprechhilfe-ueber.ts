@@ -47,6 +47,17 @@ export interface HintergrundTexte {
   grundlagenTitel: string;
   grundlagenNav: string;
   grundlagenHinweis: string;
+  prinzipien: { titel: string; text: string; belege: string }[];
+  ehrlich: string;
+  erprobungKurzTitel: string;
+  erprobungKurz: string;
+  mehrTitel: string;
+  detailsMatrix: string;
+  detailsErprobung: string;
+  detailsGrenzen: string;
+  detailsDaten: string;
+  detailsMitwirkung: string;
+  detailsQuellen: string;
   matrixKopf: [string, string, string];
   matrix: { befund: string; umsetzung: string; offen: string }[];
   karte: { teile: { text?: string; link?: Quelle }[]; text: string };
@@ -171,7 +182,7 @@ const de: UeberTexte = {
     title: 'Tap for Words: Forschung, Grundlagen und Datenschutz',
     description: 'Wissenschaftliche Grundlagen, Grenzen, Erprobung in Gruppen, Datenspeicherung und Quellen von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Forschung und Erprobung',
-    einleitung: 'Jede Gestaltungsentscheidung in Tap for Words leitet sich aus veröffentlichter Forschung zu Aphasie, unterstützter Kommunikation und mobiler Bedienbarkeit ab. Hier sehen Sie, aus welcher, und wo die Belege enden.',
+    einleitung: 'Tap for Words beruht auf Forschung zu Aphasie, unterstützter Kommunikation und Bedienbarkeit im Alter. Fünf Prinzipien, jeweils mit Beleg.',
     aufDieserSeite: 'Auf dieser Seite',
     uebersicht: 'Über Tap for Words',
     tabHinweis: 'Tap for Words bleibt im bisherigen Tab geöffnet.',
@@ -189,6 +200,23 @@ const de: UeberTexte = {
     grundlagenTitel: 'Vom Befund zur Gestaltung',
     grundlagenNav: 'Vom Befund zur Gestaltung',
     grundlagenHinweis: 'Welcher Befund zu welcher Entscheidung geführt hat und was mit Betroffenen noch zu prüfen ist.',
+    prinzipien: [
+      { titel: 'Verständigung statt Übung', text: 'Fertige Sätze für den Moment, in dem das Gespräch stattfindet.', belege: 'Palmer et al. 2019' },
+      { titel: 'Das Gegenüber einbeziehen', text: 'Die Aphasiekarte sagt anderen, wie sie im Gespräch helfen können.', belege: 'Kagan et al. 2001; Simmons-Mackie et al. 2016' },
+      { titel: 'Sehen und hören', text: 'Jeder Satz erscheint groß und wird vorgelesen, im passenden Tempo.', belege: 'Brown et al. 2019; Hux et al. 2020' },
+      { titel: 'Einfach bedienbar', text: 'Sechs große Kacheln, Ja und Nein immer oben, keine versteckten Gesten.', belege: 'Gomez-Hernandez et al. 2023; Wildenbos et al. 2018' },
+      { titel: 'Modern und persönlich', text: 'Keine Seniorenoptik, dafür eigene Sätze und Fotos.', belege: 'Urbano et al. 2020; Light et al. 2019' },
+    ],
+    ehrlich: 'Evidenzinformiert gestaltet, aber noch nicht klinisch untersucht. Keine Therapie und kein Ersatz für Logopädie.',
+    erprobungKurzTitel: 'Mit Ihrer Gruppe erproben',
+    erprobungKurz: '30 bis 45 Minuten, fünf Alltagsaufgaben, auf den eigenen Handys der Teilnehmenden. Für Selbsthilfegruppen, Verbände, Kliniken und Praxen.',
+    mehrTitel: 'Für Fachleute: alle Details',
+    detailsMatrix: 'Alle Gestaltungsentscheidungen mit Befund und Prüfbedarf',
+    detailsErprobung: 'Ablauf der Erprobung und Messgrößen',
+    detailsGrenzen: 'Grenzen im Detail',
+    detailsDaten: 'Daten und Offline-Nutzung',
+    detailsMitwirkung: 'Zusammenarbeit und offene Forschungsfragen',
+    detailsQuellen: 'Quellen',
     matrixKopf: ['Befund', 'Umsetzung in Tap for Words', 'Noch zu prüfen'],
     matrix: [
       { befund: 'Übungssoftware verbessert geübte Wörter, aber nicht das Alltagsgespräch (Palmer et al. 2019).', umsetzung: 'Verständigung statt Übung: fertige Sätze für konkrete Situationen.', offen: 'Wird die App im Alltag weiter genutzt?' },
@@ -307,7 +335,7 @@ const fr: UeberTexte = {
     title: 'Tap for Words : bases scientifiques, évaluation et données',
     description: 'Bases scientifiques, limites, expérimentation en groupe, données locales et sources de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'Recherche et évaluation',
-    einleitung: 'Chaque choix de conception de Tap for Words découle de recherches publiées sur l’aphasie, la communication alternative et améliorée et l’ergonomie mobile. Vous voyez ici lesquelles, et où s’arrêtent les preuves.',
+    einleitung: 'Tap for Words s’appuie sur la recherche sur l’aphasie, la communication alternative et l’ergonomie pour les personnes âgées. Cinq principes, chacun avec ses sources.',
     aufDieserSeite: 'Sur cette page',
     uebersicht: 'À propos de Tap for Words',
     tabHinweis: 'Tap for Words reste ouvert dans l’onglet précédent.',
@@ -325,6 +353,23 @@ const fr: UeberTexte = {
     grundlagenTitel: 'Du constat à la conception',
     grundlagenNav: 'Du constat à la conception',
     grundlagenHinweis: 'Quel constat a mené à quel choix, et ce qui reste à vérifier avec des personnes aphasiques.',
+    prinzipien: [
+      { titel: 'Se comprendre plutôt que s’exercer', text: 'Des phrases prêtes pour le moment où la conversation a lieu.', belege: 'Palmer et al. 2019' },
+      { titel: 'Inclure l’interlocuteur', text: 'La carte d’aphasie explique aux autres comment aider dans l’échange.', belege: 'Kagan et al. 2001 ; Simmons-Mackie et al. 2016' },
+      { titel: 'Voir et entendre', text: 'Chaque phrase s’affiche en grand et est lue au débit qui convient.', belege: 'Brown et al. 2019 ; Hux et al. 2020' },
+      { titel: 'Simple à utiliser', text: 'Six grandes tuiles, Oui et Non toujours en haut, aucun geste caché.', belege: 'Gomez-Hernandez et al. 2023 ; Wildenbos et al. 2018' },
+      { titel: 'Moderne et personnel', text: 'Pas de « look senior », mais vos propres phrases et photos.', belege: 'Urbano et al. 2020 ; Light et al. 2019' },
+    ],
+    ehrlich: 'Conception fondée sur la recherche, pas encore étudiée cliniquement. Ni thérapie ni substitut à l’orthophonie.',
+    erprobungKurzTitel: 'Essayer avec votre groupe',
+    erprobungKurz: '30 à 45 minutes, cinq tâches du quotidien, sur les téléphones des participants. Pour groupes d’entraide, associations, cliniques et cabinets.',
+    mehrTitel: 'Pour les professionnels : tous les détails',
+    detailsMatrix: 'Tous les choix de conception avec constats et points à vérifier',
+    detailsErprobung: 'Déroulement des essais et mesures',
+    detailsGrenzen: 'Limites en détail',
+    detailsDaten: 'Données et usage hors ligne',
+    detailsMitwirkung: 'Collaboration et questions de recherche',
+    detailsQuellen: 'Sources',
     matrixKopf: ['Constat', 'Dans Tap for Words', 'Reste à vérifier'],
     matrix: [
       { befund: 'Les logiciels d’exercices améliorent les mots entraînés, mais pas la conversation quotidienne (Palmer et al. 2019).', umsetzung: 'Se comprendre plutôt que s’exercer : des phrases prêtes pour des situations concrètes.', offen: 'L’application reste-t-elle utilisée au quotidien ?' },
@@ -443,7 +488,7 @@ const en: UeberTexte = {
     title: 'Tap for Words: research, evaluation and privacy',
     description: 'Scientific background, limits, group testing guide, local storage and sources for Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'Research & evaluation',
-    einleitung: 'Every design decision in Tap for Words is derived from published research on aphasia, augmentative and alternative communication and mobile usability. Here you can see which research, and where the evidence ends.',
+    einleitung: 'Tap for Words is based on research on aphasia, augmentative and alternative communication and usability in later life. Five principles, each with evidence.',
     aufDieserSeite: 'On this page',
     uebersicht: 'About Tap for Words',
     tabHinweis: 'Tap for Words stays open in the previous tab.',
@@ -461,6 +506,23 @@ const en: UeberTexte = {
     grundlagenTitel: 'From finding to design',
     grundlagenNav: 'From finding to design',
     grundlagenHinweis: 'Which finding led to which decision, and what still needs to be tested with people with aphasia.',
+    prinzipien: [
+      { titel: 'Communication, not practice', text: 'Ready-made phrases for the moment the conversation happens.', belege: 'Palmer et al. 2019' },
+      { titel: 'Include the other person', text: 'The aphasia card tells others how they can help in conversation.', belege: 'Kagan et al. 2001; Simmons-Mackie et al. 2016' },
+      { titel: 'See and hear', text: 'Every phrase appears large and is read aloud at a suitable speed.', belege: 'Brown et al. 2019; Hux et al. 2020' },
+      { titel: 'Easy to use', text: 'Six large tiles, Yes and No always at the top, no hidden gestures.', belege: 'Gomez-Hernandez et al. 2023; Wildenbos et al. 2018' },
+      { titel: 'Modern and personal', text: 'No “senior look”, but your own phrases and photos.', belege: 'Urbano et al. 2020; Light et al. 2019' },
+    ],
+    ehrlich: 'Evidence-informed design, not yet clinically studied. Not therapy and no replacement for speech and language therapy.',
+    erprobungKurzTitel: 'Try it with your group',
+    erprobungKurz: '30 to 45 minutes, five everyday tasks, on participants’ own phones. For support groups, associations, clinics and therapists.',
+    mehrTitel: 'For professionals: all details',
+    detailsMatrix: 'All design decisions with evidence and open questions',
+    detailsErprobung: 'Testing procedure and measures',
+    detailsGrenzen: 'Limits in detail',
+    detailsDaten: 'Data and offline use',
+    detailsMitwirkung: 'Collaboration and open research questions',
+    detailsQuellen: 'Sources',
     matrixKopf: ['Finding', 'In Tap for Words', 'Still to be tested'],
     matrix: [
       { befund: 'Practice software improves practised words, but not everyday conversation (Palmer et al. 2019).', umsetzung: 'Communication instead of practice: ready-made phrases for concrete situations.', offen: 'Is the app still used in everyday life?' },
