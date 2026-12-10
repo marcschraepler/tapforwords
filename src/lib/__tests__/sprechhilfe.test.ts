@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { ausweisBild, hreflangPaar, SPRACHEN, satzVon, sprechhilfe, vorschaubild, type Sprache } from '../sprechhilfe';
+import { DESKTOP } from '../sprechhilfe-desktop';
 import { baueSicherung, leseSicherung, SICHERUNG_ART } from '../sprechhilfe-sicherung';
 import { installWeg, stimmenGeraet } from '../sprechhilfe-installieren';
 import { manifest, offlineBilder, offlineSeiten, workerQuelle } from '../sprechhilfe-worker';
@@ -754,5 +755,27 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       expect(f, s).not.toContain('service de Schlaganfall Navigator');
       expect(f, s).not.toContain('provided by Schlaganfall Navigator');
     }
+  });
+
+  it('trennt Tablet-App und Desktop-Landingpage konsistent über hover + pointer', () => {
+    expect(DESKTOP).toContain('(hover: hover)');
+    expect(DESKTOP).toContain('(pointer: fine)');
+    const erwarteteQuery = '@media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))';
+    for (const datei of [
+      'src/components/SprechhilfeRahmen.astro',
+      'src/components/sprechhilfe/DesktopSpalte.astro',
+      'src/components/sprechhilfe/SprechhilfeKopf.astro',
+      'src/components/sprechhilfe/Installieren.astro',
+    ]) {
+      const quelle = lies(datei);
+      expect(quelle, datei).toContain(erwarteteQuery);
+      expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(pointer: fine\)/);
+    }
+    const startseiteTs = lies('src/lib/client/sprechhilfe-startseite.ts');
+    expect(startseiteTs).toContain("from '../sprechhilfe-desktop'");
+    expect(startseiteTs).not.toContain('const DESKTOP =');
+    const rahmen = lies('src/components/SprechhilfeRahmen.astro');
+    expect(rahmen).toContain('--sh-tablet-max:');
+    expect(rahmen).toContain('--sh-tablet-lese:');
   });
 });

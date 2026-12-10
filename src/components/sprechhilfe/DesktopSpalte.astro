@@ -57,7 +57,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
 <style is:global>
   .sh-spalte { display: none; }
 
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
     html:root .sh-spalte {
       display: block;
       box-sizing: border-box;

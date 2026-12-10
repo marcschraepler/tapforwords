@@ -1,4 +1,5 @@
 import type Sortable from 'sortablejs';
+import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../sprechhilfe-fotos';
@@ -21,7 +22,6 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 
 const BEARBEITEN = '#bearbeiten';
 const SVG = 'http://www.w3.org/2000/svg';
-const DESKTOP = '(min-width: 64rem) and (min-height: 40rem) and (pointer: fine)';
 
 type Offen =
   | { art: 'neu' }

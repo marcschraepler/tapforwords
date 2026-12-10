@@ -52,7 +52,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
   .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }
   .sh-mit-spalte { display: none; }
   /* Dieselbe Bedingung wie die Begleitspalte: Dann steht der Code schon rechts daneben. */
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
     .sh-mit-spalte { display: block; }
     .sh-ohne-spalte { display: none; }
   }
