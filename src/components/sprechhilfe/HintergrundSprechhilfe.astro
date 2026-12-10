@@ -38,7 +38,7 @@ const fremd = sprache !== 'de';
           <p class="uh-welt-ziel">{h.ziel}</p>
         </header>
         <figure class="uh-bild">
-          <img src={`/forschung/start-${sprache === 'de' || sprache === 'fr' ? sprache : 'en'}.webp`} alt={h.bildAlt} width="390" height="780" decoding="async" />
+          <img src={`/forschung/start-${sprache === 'de' || sprache === 'fr' ? sprache : 'en'}.webp`} alt={h.bildAlt} width="377" height="784" decoding="async" />
         </figure>
         </div>
 
@@ -104,7 +104,7 @@ const fremd = sprache !== 'de';
   @media (min-width: 48rem) { .uh-oben { grid-template-columns: minmax(0, 1fr) 14rem; gap: 3.5rem; } }
   .uh-welt-kopf { max-width: 44rem; }
   .uh-bild { margin: 0; max-width: 14rem; }
-  .uh-bild img { display: block; width: 100%; height: auto; border: 1px solid #d9dfe6; border-radius: 1.5rem; box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.08); }
+  .uh-bild img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0.75rem 1.5rem rgba(15, 20, 25, 0.12)); }
   .uh-welt-h1 { margin: 0 0 1rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
   .uh-welt-lede { margin: 0 0 0.75rem; font-size: 1.25rem; line-height: 1.55; color: #364152; }
   .uh-welt-ziel { margin: 0; font-size: 1.125rem; line-height: 1.55; color: #364152; }
