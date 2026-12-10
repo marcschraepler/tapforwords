@@ -941,7 +941,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   /* Ruhige, kurze View Transitions speziell für Menschen mit kognitiver Ermüdung */
   ::view-transition-old(sh-inhalt),
-  ::view-transition-new(sh-inhalt) {
+  ::view-transition-new(sh-inhalt),
+  ::view-transition-old(sh-geraet),
+  ::view-transition-new(sh-geraet) {
     animation-duration: 140ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1468,7 +1470,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       border: var(--sh-rand) solid #1c2430;
       border-radius: 2.75rem;
       box-shadow: 0 1.5rem 3rem rgba(15, 20, 25, 0.25);
+      /* Seitenwechsel: Benannte Teile (Kopf, Inhalt, Reiter) malt der Browser als eigene Ebenen über der Seite,
+         ohne Clip durch overflow und runde Ecken. Dann ragten Liste und Ecken beim Tippen auf einen Reiter
+         über den Rahmen (Marc, 10.12.2026). Im Rahmen wechselt darum der ganze Bildschirm als eine Ebene. */
+      view-transition-name: sh-geraet;
     }
+    html:root .sh :is(.sh-leiste, .sh-inhalt, .sh-reiter) { view-transition-name: none; }
     /* Dialoge liegen im Top-Layer; sprechhilfe.ts setzt die genaue Position von .sh am Rechner. */
     html:root .sh-gross {
       inset: auto;

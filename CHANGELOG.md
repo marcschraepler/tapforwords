@@ -1,5 +1,10 @@
 # Changelog
 
+## Handyrahmen am Rechner: kein Überlauf beim Reiterwechsel (2026-12-10)
+
+- Beim Wechsel zwischen *Start*, *Sätze* und *Einstellungen* ragten Inhaltsliste und eckige Kanten kurz über den abgerundeten Handyrahmen hinaus. Ursache: Kopf, Inhalt und Reiterleiste hatten eigene View-Transition-Namen; der Browser malt solche Teile als eigene Ebenen ohne den Clip des Rahmens.
+- Am Rechner wechselt jetzt der ganze Bildschirm im Rahmen als eine Ebene (`sh-geraet`), mit derselben kurzen Überblendung. Auf dem Handy bleibt das bisherige Verhalten unverändert.
+
 ## Konsequente Reduktion des Funktionsumfangs (2026-12-10)
 
 ### Entfernte Funktionen
