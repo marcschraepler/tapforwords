@@ -70,7 +70,7 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
 const mitNamen = `${title} – Tap for Words`;
 const seitentitel = !title.toLowerCase().includes('tap for words') && mitNamen.length <= 65 ? mitNamen : title;
-const htmlLang = sprache === 'de' ? 'de-DE' : sprache;
+const htmlLang = sprache;
 const OG_LOCALES: Record<Sprache, string> = {
   de: 'de_DE',
   en: 'en_US',

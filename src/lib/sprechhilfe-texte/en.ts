@@ -32,7 +32,7 @@ export const en: SprechhilfeTexte = {
   tafel: [
     { wort: 'Pain', text: 'I am in pain.' },
     { wort: 'Thirst', text: 'I am thirsty.' },
-    { wort: 'Toilet', text: 'I need the toilet.' },
+    { wort: 'Bathroom', text: 'I need the bathroom.' },
     { wort: 'Help', text: 'I need help, please.' },
   ],
   kategorien: {
@@ -119,10 +119,10 @@ export const en: SprechhilfeTexte = {
     { label: 'I would like …', anfang: 'I would like', ende: '.', ergaenzungen: ['something to eat', 'something to drink', 'to go home', 'to go for a walk', 'to phone someone', 'to watch TV', 'to sleep', 'to be alone'] },
     { label: 'I need …', anfang: 'I need', ende: '.', ergaenzungen: ['help', 'some quiet', 'more time', 'some water', 'my glasses', 'my phone', 'a break', 'a pen'] },
     { label: 'I don’t want …', anfang: 'I don’t want', ende: '.', ergaenzungen: ['to eat', 'to drink', 'to phone anyone', 'to be alone', 'to talk about it', 'to be disturbed'] },
-    { label: 'I am looking for …', anfang: 'I am looking for', ende: '.', ergaenzungen: ['my glasses', 'my phone', 'my keys', 'my bag', 'the toilet', 'my family'] },
+    { label: 'I am looking for …', anfang: 'I am looking for', ende: '.', ergaenzungen: ['my glasses', 'my phone', 'my keys', 'my bag', 'the bathroom', 'my family'] },
     { label: 'I feel …', anfang: 'I feel', ende: '.', ergaenzungen: ['well', 'unwell', 'tired', 'lonely', 'unsure', 'calm'] },
-    { label: 'Where is …?', anfang: 'Where is', ende: '?', ergaenzungen: ['the toilet', 'my daughter', 'my son', 'the doctor', 'my phone', 'the way out'] },
-    { label: 'I want to talk about …', anfang: 'I want to talk about', ende: '.', ergaenzungen: ['my family', 'my hobby', 'the weather', 'work', 'my holiday', 'food'] },
+    { label: 'Where is …?', anfang: 'Where is', ende: '?', ergaenzungen: ['the bathroom', 'my daughter', 'my son', 'the doctor', 'my phone', 'the way out'] },
+    { label: 'I want to talk about …', anfang: 'I want to talk about', ende: '.', ergaenzungen: ['my family', 'my hobby', 'the weather', 'work', 'my vacation', 'food'] },
   ],
   vorlagenWoerter: {
     'vorlage-spazieren': 'Walk',
@@ -156,7 +156,7 @@ export const en: SprechhilfeTexte = {
     'vorlage-ueber-hobby': 'About hobby',
     'vorlage-ueber-wetter': 'About weather',
     'vorlage-ueber-arbeit': 'About work',
-    'vorlage-ueber-urlaub': 'About holiday',
+    'vorlage-ueber-urlaub': 'About vacation',
     'vorlage-ueber-essen': 'About food',
   },
   situationen: [
@@ -182,9 +182,9 @@ export const en: SprechhilfeTexte = {
       ],
     },
     {
-      art: 'station', slug: 'care', bildSatz: 'I cannot sleep.', kurz: 'Care', titel: 'Care and ward',
-      seitentitel: 'Phrases for care and hospital wards with aphasia',
-      beschreibung: 'Ready-made phrases for carers and hospital wards when speaking is hard. Show them large, let your phone say them, or print them. Free, no account.',
+      art: 'station', slug: 'care', bildSatz: 'I cannot sleep.', kurz: 'Care', titel: 'Care and hospital',
+      seitentitel: 'Phrases for care and the hospital with aphasia',
+      beschreibung: 'Ready-made phrases for caregivers and hospital stays when speaking is hard. Show them large, let your phone say them, or print them. Free, no account.',
       felder: [
         { wort: 'Hunger', text: 'I am hungry.' },
         { wort: 'Cold', text: 'I am cold.' },
@@ -233,9 +233,9 @@ export const en: SprechhilfeTexte = {
       ],
     },
     {
-      art: 'einkauf', slug: 'pharmacy', bildSatz: 'How much is this?', kurz: 'Shops', titel: 'Pharmacy and shops',
+      art: 'einkauf', slug: 'pharmacy', bildSatz: 'How much is this?', kurz: 'Stores', titel: 'Pharmacy and stores',
       seitentitel: 'Phrases for the pharmacy and shopping with aphasia',
-      beschreibung: 'Ready-made phrases for the pharmacy, shops and the till when speaking is hard. Show, speak or print them. Free, no account.',
+      beschreibung: 'Ready-made phrases for the pharmacy, stores and the checkout when speaking is hard. Show, speak or print them. Free, no account.',
       saetze: [
         { wort: 'Aphasia', text: AUSWEIS_SATZ },
         { wort: 'Prescription', text: 'I have a prescription.' },
@@ -256,7 +256,7 @@ export const en: SprechhilfeTexte = {
         { wort: 'Lost', text: 'I cannot find my way.' },
         { wort: 'Show the way', text: 'Please show me the way.' },
         { wort: 'Bus stop', text: 'Where is the bus stop?' },
-        { wort: 'Toilet', text: 'Where is the toilet?' },
+        { wort: 'Restroom', text: 'Where is the restroom?' },
         { wort: 'Home', text: 'I want to go home.' },
         { wort: 'Taxi', text: 'Please call me a taxi.' },
         { wort: 'Thanks', text: 'Thank you for your patience.' },
@@ -487,9 +487,9 @@ export const en: SprechhilfeTexte = {
         description: 'Choose the language for Tap for Words. Your own phrases and settings stay saved.',
       },
       lizenzen: {
-        titel: 'Technical information and licences',
-        title: 'Tap for Words: Technical information and licences',
-        description: 'Voices, speech models and open-source licences used by Tap for Words.',
+        titel: 'Technical information and licenses',
+        title: 'Tap for Words: Technical information and licenses',
+        description: 'Voices, speech models and open-source licenses used by Tap for Words.',
       },
       stimme: {
         titel: 'More voices',
@@ -613,7 +613,7 @@ export const en: SprechhilfeTexte = {
     vorlagen: {
       tafel: 'Communication board',
       sperr: 'Aphasia card for the lock screen',
-      aufsteller: 'Poster for wards and practices',
+      aufsteller: 'Poster for hospitals and clinics',
       ohneDrucker: 'For your phone',
       mitDrucker: 'To print',
     },
@@ -652,10 +652,10 @@ export const en: SprechhilfeTexte = {
     liegtSchon: 'The communication aid is on your home screen.',
   },
   aufstellerseite: {
-    title: 'Communication aid poster to print: QR code for wards and practices',
-    description: 'A printable sheet with a QR code to the communication aid for people with aphasia: for wards, practices, advice centres and support groups. Free.',
-    ueberschrift: 'Poster for wards and practices',
-    hinweis: 'Print this sheet and put it up on the ward, in the practice or in the support group. The QR code opens the communication aid on a phone.',
+    title: 'Communication aid poster to print: QR code for hospitals and clinics',
+    description: 'A printable sheet with a QR code to the communication aid for people with aphasia: for hospitals, clinics, counseling centers and support groups. Free.',
+    ueberschrift: 'Poster for hospitals and clinics',
+    hinweis: 'Print this sheet and put it up in the hospital, the clinic or the support group. The QR code opens the communication aid on a phone.',
     frage: 'Is speaking hard?',
     text: 'The communication aid shows your phrases large on your phone and says them. Free, no account.',
     fuss: 'Tap for Words · Originally initiated by Schlaganfall Navigator',
@@ -691,7 +691,7 @@ export const en: SprechhilfeTexte = {
     description: 'Show your personal aphasia card, have it read aloud, print a wallet card or save it for your phone’s lock screen. Free, no account.',
     ueberschrift: 'My aphasia card',
     bearbeitenTitel: 'Edit my card',
-    bearbeitenBeschreibung: 'Customise your communication preferences, difficulties and optional personal details.',
+    bearbeitenBeschreibung: 'Customize your communication preferences, difficulties and optional personal details.',
     zeigen: 'Show my card',
     bearbeiten: 'Edit my card',
     sperrbild: 'Save for lock screen',

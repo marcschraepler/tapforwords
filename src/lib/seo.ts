@@ -54,11 +54,13 @@ export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
 export const IMPRESSUM_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/legal-notice/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/legal-notice/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/legal-notice/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/legal-notice/' },
 ];
 
 export const DATENSCHUTZ_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/privacy/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/privacy/' },
+  { hreflang: 'fr', href: 'https://tapforwords.app/fr/privacy/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/privacy/' },
 ];

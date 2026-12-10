@@ -110,7 +110,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       description: 'Feedback, clinical input and questions about Tap for Words, the free communication aid for aphasia.',
       ueberschrift: 'Contact and feedback',
       einleitung: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
-      fachTitel: 'For clinicians and organisations',
+      fachTitel: 'For clinicians and organizations',
       fachText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
       formularHinweis: 'Alternatively, you can use the',
       formularLink: 'feedback form inside the app',

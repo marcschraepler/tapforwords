@@ -9,39 +9,16 @@
     { "sprache": "fr", "art": "m", "name": "Pierre", "engine": "piper", "modell": "fr/fr_FR/upmc/medium/fr_FR-upmc-medium", "sprecher": "pierre", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 77, "datensatz": { "name": "UPMC Pierre", "url": "https://github.com/marytts/upmc-pierre-data", "lizenz": "CC BY-SA 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/" } },
     { "sprache": "it", "art": "w", "name": "Paola", "engine": "piper", "modell": "it/it_IT/paola/medium/it_IT-paola-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OHF Voice Datasets (Paola)", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
     { "sprache": "it", "art": "m", "name": "Nicola", "engine": "kokoro", "modell": "im_nicola", "ladbar": false, "datensatz": { "name": "Kokoro-82M", "url": "https://huggingface.co/hexgrad/Kokoro-82M", "lizenz": "Apache 2.0", "lizenzUrl": "https://www.apache.org/licenses/LICENSE-2.0" } },
-    { "sprache": "en", "art": "w", "name": "Cori", "engine": "piper", "modell": "en/en_GB/cori/medium/en_GB-cori-medium", "basis": "hifi_tts_92", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "Hi-Fi Multi-Speaker English TTS Dataset", "url": "https://www.openslr.org/109/", "lizenz": "CC BY 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/" } },
-    { "sprache": "en", "art": "m", "name": "Northern English male", "engine": "piper", "modell": "en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium", "basis": "rdh", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OpenSLR 83, UK and Ireland English Dialects", "url": "https://www.openslr.org/83/", "lizenz": "CC BY-SA 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/" } },
-    {
-      "sprache": "sv",
-      "art": "w",
-      "name": "Alma",
-      "engine": "piper",
-      "modell": "sv/sv_SE/alma/medium/sv_SE-alma-medium",
-      "basis": "NST Swedish TTS Dataset",
-      "ladbar": false,
-      "groesseMb": 63,
-      "datensatz": {
-        "name": "Alma, NST Swedish TTS Dataset",
-        "url": "https://huggingface.co/yeagersthlm/piper-voice-sv-alma",
-        "lizenz": "CC BY 4.0",
-        "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/"
-      }
-    },
-    {
-      "sprache": "sv",
-      "art": "m",
-      "name": "NST",
-      "engine": "piper",
-      "modell": "sv/sv_SE/nst/medium/sv_SE-nst-medium",
-      "basis": "from scratch",
-      "ladbar": false,
-      "groesseMb": 63,
-      "datensatz": {
-        "name": "NST Swedish (KBLab)",
-        "url": "https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/",
-        "lizenz": "CC0 1.0",
-        "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    }
+    { "sprache": "en", "art": "w", "name": "Kathleen", "engine": "piper", "modell": "en/en_US/kathleen/medium/en_US-kathleen-medium", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "en", "art": "m", "name": "Joe", "engine": "piper", "modell": "en/en_US/joe/medium/en_US-joe-medium", "ladbar": true, "groesseMb": 63, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "sv", "art": "w", "name": "Alma", "engine": "piper", "modell": "sv/sv_SE/alma/medium/sv_SE-alma-medium", "basis": "NST Swedish TTS Dataset", "ladbar": false, "groesseMb": 63, "datensatz": { "name": "Alma, NST Swedish TTS Dataset", "url": "https://huggingface.co/yeagersthlm/piper-voice-sv-alma", "lizenz": "CC BY 4.0", "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/" } },
+    { "sprache": "sv", "art": "m", "name": "NST", "engine": "piper", "modell": "sv/sv_SE/nst/medium/sv_SE-nst-medium", "basis": "from scratch", "ladbar": false, "groesseMb": 63, "datensatz": { "name": "NST Swedish (KBLab)", "url": "https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "es", "art": "w", "name": "Sharvard", "engine": "piper", "modell": "es/es_ES/sharvard/medium/es_ES-sharvard-medium", "sprecher": "F", "ladbar": false, "datensatz": { "name": "Sharvard Corpus", "url": "https://datashare.ed.ac.uk/handle/10283/574", "lizenz": "CC BY 3.0", "lizenzUrl": "https://creativecommons.org/licenses/by/3.0/" } },
+    { "sprache": "es", "art": "m", "name": "Davefx", "engine": "piper", "modell": "es/es_ES/davefx/medium/es_ES-davefx-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "pt", "art": "m", "name": "Faber", "engine": "piper", "modell": "pt/pt_BR/faber/medium/pt_BR-faber-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "nl", "art": "w", "name": "Nathalie", "engine": "piper", "modell": "nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "nl", "art": "m", "name": "Pim", "engine": "piper", "modell": "nl/nl_NL/pim/medium/nl_NL-pim-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "pl", "art": "w", "name": "Gosia", "engine": "piper", "modell": "pl/pl_PL/gosia/medium/pl_PL-gosia-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } },
+    { "sprache": "pl", "art": "m", "name": "Darkman", "engine": "piper", "modell": "pl/pl_PL/darkman/medium/pl_PL-darkman-medium", "ladbar": false, "datensatz": { "name": "OHF Voice Datasets", "url": "https://github.com/OHF-Voice/voice-datasets", "lizenz": "CC0 1.0", "lizenzUrl": "https://creativecommons.org/publicdomain/zero/1.0/" } }
   ]
 }

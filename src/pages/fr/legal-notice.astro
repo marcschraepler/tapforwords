@@ -1,0 +1,54 @@
+---
+import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
+import { IMPRESSUM_HREFLANG } from '../../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="fr"
+  title="Mentions légales"
+  description="Mentions légales et informations obligatoires sur l’éditeur de l’aide à la communication Tap for Words."
+  ueberschrift="Mentions légales"
+  einleitung="Informations conformément au § 5 de la loi autrichienne sur le commerce électronique (ECG) et au § 5 de la loi allemande sur les services numériques (DDG)."
+  sprachPfade={IMPRESSUM_SPRACHPFADE}
+  alternates={IMPRESSUM_HREFLANG}
+  noindex
+>
+  <p>
+    <em>Cette traduction française est fournie à titre informatif. Seule la <a href="/de/legal-notice/" hreflang="de">version allemande</a> fait foi.</em>
+  </p>
+
+  <section aria-labelledby="imp-fr-editeur">
+    <h2 id="imp-fr-editeur">Éditeur</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_LAND.fr}
+    </address>
+  </section>
+
+  <section aria-labelledby="imp-fr-contact">
+    <h2 id="imp-fr-contact">Contact</h2>
+    <p>
+      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+    </p>
+    <p>
+      Vous pouvez aussi utiliser le <a href="/fr/help/feedback/">formulaire de retour dans l’application</a> ou la <a href="/fr/contact/">page de contact</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="imp-fr-contenu">
+    <h2 id="imp-fr-contenu">Responsable du contenu</h2>
+    <p>{RECHTLICHES_ANBIETER.name} (adresse ci-dessus)</p>
+  </section>
+
+  <section aria-labelledby="imp-fr-portee">
+    <h2 id="imp-fr-portee">Portée de l’application</h2>
+    <p>
+      Tap for Words est une aide à la communication gratuite pour la vie quotidienne. Elle ne fournit ni conseil médical, ni diagnostic, ni thérapie et ne remplace pas une prise en charge médicale ou orthophonique.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Dernière mise à jour : décembre 2026</p>
+</RechtlichesRahmen>

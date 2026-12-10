@@ -546,7 +546,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       const kopf = html.slice(0, html.indexOf('</head>'));
       expect(kopf, pfad).toContain('beforeinstallprompt');
       expect(kopf.indexOf('beforeinstallprompt'), pfad).toBeLessThan(kopf.search(/<script type="module"/) === -1 ? Infinity : kopf.search(/<script type="module"/));
-      expect(html, pfad).toContain(`<html lang="${sprache === 'de' ? 'de-DE' : sprache}"`);
+      expect(html, pfad).toContain(`<html lang="${sprache}"`);
     }
   });
 
@@ -599,8 +599,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       )
       .join('');
     const hinaus = [...inhalt.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !SPRACHEN.some((s) => [sprechhilfe(s).pfade.hilfe, sprechhilfe(s).pfade.hilfeInfo, sprechhilfe(s).pfade.info].includes(z)));
-    expect(hinaus).toEqual(['/privacy/', '/legal-notice/']);
-    expect(inhalt.match(/\(en anglais\)/g)).toHaveLength(2);
+    // Datenschutz und Impressum gibt es seit 10.12.2026 auch auf Französisch.
+    expect(hinaus).toEqual([]);
+    expect(inhalt).toContain('href="/fr/privacy/"');
+    expect(inhalt).toContain('href="/fr/legal-notice/"');
+    expect(inhalt).not.toContain('(en anglais)');
     expect(inhalt).toContain(`href="${f.pfade.rueckmeldung}"`);
   });
 
@@ -821,9 +824,9 @@ describe('Stimmen nach Region des Geräts', () => {
       { lang: 'en-GB', localService: true, name: 'Daniel', voiceURI: 'daniel' },
       { lang: 'en-US', localService: true, name: 'Samantha', voiceURI: 'samantha' },
     ];
-    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('daniel');
-    setzeGeraeteSprachen(['en-US', 'en']);
     expect(lokal(stimmen, 'en')[0].voiceURI).toBe('samantha');
+    setzeGeraeteSprachen(['en-GB', 'en']);
+    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('daniel');
     setzeGeraeteSprachen([]);
   });
 });

@@ -1,0 +1,102 @@
+---
+import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
+import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
+import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
+---
+
+<RechtlichesRahmen
+  sprache="fr"
+  title="Politique de confidentialité"
+  description="Politique de confidentialité de Tap for Words : stockage local dans le navigateur, utilisation hors ligne et mesure d’audience respectueuse de la vie privée."
+  ueberschrift="Politique de confidentialité"
+  einleitung="Informations sur le traitement des données personnelles lors de l’utilisation de Tap for Words (conformément à l’art. 13 du RGPD)."
+  sprachPfade={DATENSCHUTZ_SPRACHPFADE}
+  alternates={DATENSCHUTZ_HREFLANG}
+>
+  <p>
+    <em>Cette traduction française est fournie à titre informatif. Seule la <a href="/de/privacy/" hreflang="de">version allemande</a> fait foi.</em>
+  </p>
+
+  <section aria-labelledby="ds-fr-resume">
+    <h2 id="ds-fr-resume">En bref</h2>
+    <ul>
+      <li>Vos phrases, photos, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil.</li>
+      <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
+      <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="ds-fr-responsable">
+    <h2 id="ds-fr-responsable">1. Responsable du traitement</h2>
+    <address>
+      {RECHTLICHES_ANBIETER.name}<br />
+      {RECHTLICHES_ANBIETER.strasse}<br />
+      {RECHTLICHES_ANBIETER.ort}<br />
+      {RECHTLICHES_LAND.fr}
+    </address>
+    <p>
+      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-fr-hebergement">
+    <h2 id="ds-fr-hebergement">2. Hébergement et journaux du serveur</h2>
+    <p>
+      Lorsque vous accédez à cette application web, des données de connexion techniquement nécessaires (adresse IP, date et heure de l’accès, adresse demandée, informations sur le navigateur) sont traitées pour afficher les pages et assurer la sécurité et la stabilité.
+    </p>
+    <p>
+      La base juridique est l’art. 6, par. 1, point f) du RGPD (intérêt légitime à fournir une application sûre et fiable). Les polices et icônes sont servies directement depuis ce serveur ; aucun service de polices externe n’est chargé.
+    </p>
+    <p>
+      Ce site est hébergé sur Cloudflare Pages, un service de Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis. Cloudflare est certifié dans le cadre du EU-US Data Privacy Framework.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-fr-local">
+    <h2 id="ds-fr-local">3. Stockage local et utilisation hors ligne</h2>
+    <p>
+      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs.
+    </p>
+    <p>
+      <strong>Remarque pour iOS/Safari :</strong> le navigateur peut supprimer automatiquement les données locales d’un site après sept jours sans utilisation, sauf si l’application a été ajoutée à l’écran d’accueil. Vous pouvez sauvegarder et restaurer vos données localement dans les réglages de l’application.
+    </p>
+    <p>
+      <strong>Liens partagés :</strong> lorsque vous partagez des phrases par un lien, elles sont encodées dans la partie de l’adresse après <code>#</code>. Pour des raisons techniques, cette partie n’est pas envoyée au serveur. Les photos ne sont jamais partagées par lien.
+    </p>
+    <p>
+      Ce stockage local étant strictement nécessaire à la fonction que vous demandez expressément, aucun consentement n’est requis (§ 165, al. 3 TKG 2021 autrichienne / § 25, al. 2, n° 2 TDDDG allemande).
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-fr-mesure">
+    <h2 id="ds-fr-mesure">4. Mesure d’audience respectueuse de la vie privée (Umami)</h2>
+    <p>
+      Pour améliorer l’application, nous utilisons l’outil de mesure Umami (hébergé sur <code>stats.msvg.eu</code>). Umami n’utilise <strong>aucun cookie</strong>, ne crée pas de profil personnel et ne vous suit pas sur d’autres sites.
+    </p>
+    <p>
+      Avant l’envoi, la partie de l’adresse après <code>#</code> est supprimée automatiquement, de sorte que les phrases partagées ne sont jamais transmises. Seules des données d’utilisation générales et agrégées (sections consultées, langue choisie, type d’appareil) sont enregistrées. La base juridique est l’art. 6, par. 1, point f) du RGPD.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-fr-contact">
+    <h2 id="ds-fr-contact">5. Contact et formulaire de retour</h2>
+    <p>
+      Lorsque vous nous contactez par le <a href="/fr/help/feedback/">formulaire de retour</a> ou par courriel, nous traitons les informations fournies (type de retour, message, nom et adresse électronique facultatifs, dernière page de l’application consultée) uniquement pour traiter votre demande et y donner suite. Les messages envoyés par le formulaire sont transmis à l’exploitant par le service d’envoi de courriels de Cloudflare.
+    </p>
+    <p>
+      La base juridique est l’art. 6, par. 1, point b) ou point f) du RGPD. Vos données sont supprimées une fois votre demande traitée, sauf obligation légale de conservation.
+    </p>
+  </section>
+
+  <section aria-labelledby="ds-fr-droits">
+    <h2 id="ds-fr-droits">6. Vos droits</h2>
+    <p>
+      En vertu du RGPD, vous disposez d’un droit d’accès (art. 15), de rectification (art. 16), d’effacement (art. 17), de limitation du traitement (art. 18), de portabilité (art. 20) et d’opposition (art. 21).
+    </p>
+    <p>
+      Vous avez également le droit d’introduire une réclamation auprès d’une autorité de protection des données (art. 77 du RGPD). Vous pouvez supprimer à tout moment les données enregistrées localement dans les réglages de l’application ou de votre navigateur.
+    </p>
+  </section>
+
+  <p class="sh-recht-stand">Dernière mise à jour : décembre 2026</p>
+</RechtlichesRahmen>

@@ -589,7 +589,7 @@ export const fr: SprechhilfeTexte = {
       detailsKnopf: 'Ajouter un message ou un e-mail (facultatif)',
       fehlerServer: 'Cela n’a pas fonctionné. Réessayez plus tard.',
     },
-    links: { impressum: 'Mentions légales (en anglais)', datenschutz: 'Protection des données (en anglais)', kontakt: 'Contact' },
+    links: { impressum: 'Mentions légales', datenschutz: 'Protection des données', kontakt: 'Contact' },
     stimmeLabel: 'Voix',
     maennlich: 'Masculine',
     weiblich: 'Féminine',

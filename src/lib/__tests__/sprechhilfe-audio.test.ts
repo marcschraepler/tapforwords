@@ -21,6 +21,8 @@ describe('Sprechhilfe: Audio der festen Sätze', () => {
     for (const sprache of SPRACHEN.filter((s) => s in manifest))
       for (const art of ARTEN) {
         const eintraege = manifest[sprache]?.[art] ?? {};
+        // Nicht jede Sprache hat beide Stimmen (Portugiesisch: keine freie Frauenstimme); dann spricht das Gerät.
+        if (Object.keys(eintraege).length === 0 && !existsSync(join(ORDNER, sprache, art))) continue;
         expect(Object.keys(eintraege).sort(), `${sprache}/${art}: ${HINWEIS}`).toEqual([...festeTexte(sprache)].sort());
         for (const name of Object.values(eintraege)) expect(existsSync(join(ORDNER, sprache, art, `${name}.m4a`)), HINWEIS).toBe(true);
         expect(readdirSync(join(ORDNER, sprache, art)).sort(), `verwaiste Dateien in ${sprache}/${art}`).toEqual([...new Set(Object.values(eintraege))].map((n) => `${n}.m4a`).sort());

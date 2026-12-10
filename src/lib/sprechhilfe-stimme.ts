@@ -31,7 +31,7 @@ const VORRANG: Record<Sprache, readonly string[]> = {
   de: ['de-de'],
   fr: ['fr-ca', 'fr-ch', 'fr-fr'],
   it: ['it-ch', 'it-it'],
-  en: ['en-gb', 'en-ie', 'en-au', 'en-us'],
+  en: ['en-us', 'en-ca', 'en-gb', 'en-ie', 'en-au'],
   sv: ['sv-se', 'sv-fi'],
   es: ['es-es', 'es-mx', 'es-419', 'es-us', 'es-ar'],
   pt: ['pt-br', 'pt-pt'],
