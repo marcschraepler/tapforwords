@@ -6,13 +6,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SprechhilfeKopf from './SprechhilfeKopf.astro';
 import SprechhilfeFuss from './SprechhilfeFuss.astro';
-import { ueberTexte, STUDIEN, PRAXIS, quelleNachId, type UeberSprache } from '../../lib/sprechhilfe-ueber';
+import { hintergrundTexte, STUDIEN, PRAXIS, quelleNachId } from '../../lib/sprechhilfe-ueber';
+import type { Sprache } from '../../lib/sprechhilfe-basen';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 
-interface Props { sprache: UeberSprache; alternates: { hreflang: string; href: string }[] }
+interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
-const t = ueberTexte(sprache);
-const h = t.hintergrund;
+const h = hintergrundTexte(sprache);
 const w = weltTexte(sprache);
 const fremd = sprache !== 'de';
 ---
@@ -38,7 +38,7 @@ const fremd = sprache !== 'de';
           <p class="uh-welt-ziel">{h.ziel}</p>
         </header>
         <figure class="uh-bild">
-          <img src={`/forschung/start-${sprache === 'de' || sprache === 'fr' ? sprache : 'en'}.webp`} alt={h.bildAlt} width="377" height="784" decoding="async" />
+          <img src={`/forschung/start-${sprache}.webp`} alt={h.bildAlt} width="377" height="784" decoding="async" />
         </figure>
         </div>
 

@@ -39,6 +39,16 @@ const VORRANG: Record<Sprache, readonly string[]> = {
   pl: ['pl-pl'],
 };
 
+/**
+ * Sprachen des Geräts (`navigator.languages`), klein geschrieben. Eine Stimme in genau der Region
+ * des Geräts geht der festen Reihenfolge vor: Wer sein Telefon auf „English (US)“ stellt, hört
+ * amerikanisches Englisch, auch wenn VORRANG britisches zuerst nennt.
+ */
+let geraeteSprachen: readonly string[] = [];
+export function setzeGeraeteSprachen(sprachen: readonly string[]): void {
+  geraeteSprachen = sprachen.map((s) => sprache(s));
+}
+
 /** Apples Klang- und Scherzstimmen (Eloquence, Effekte): verständlich sprechen die übrigen. */
 const KUNSTSTIMME = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
 /** Chrome meldet dieselben Stimmen nur mit ihrem Namen, ohne Kennung. */
@@ -50,6 +60,7 @@ export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewue
   const lokal = stimmen.filter((s) => s.localService && sprache(s.lang).split('-')[0] === gewuenscht);
   const natuerlich = lokal.filter((s) => !KUNSTSTIMME.test(s.voiceURI ?? '') && !KUNSTNAME.test(s.name ?? ''));
   const rang = (s: T) => {
+    if (geraeteSprachen.includes(sprache(s.lang))) return -1;
     const platz = VORRANG[gewuenscht].indexOf(sprache(s.lang));
     return platz < 0 ? VORRANG[gewuenscht].length : platz;
   };

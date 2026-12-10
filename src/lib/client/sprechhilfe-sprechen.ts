@@ -1,9 +1,11 @@
 import { STORAGE_KEYS } from '../constants';
-import { TEMPO, eigeneKennung, entscheideStimme, geschlecht, lokaleStimmen, tempoName, waehleStimme, type Entscheidung, type Geschlecht } from '../sprechhilfe-stimme';
+import { TEMPO, eigeneKennung, entscheideStimme, geschlecht, lokaleStimmen, setzeGeraeteSprachen, tempoName, waehleStimme, type Entscheidung, type Geschlecht } from '../sprechhilfe-stimme';
 import { audioAdresse, entsperreAudio, haltOffline, hatMitgelieferteStimme, spieleAudio, stoppeAudio, verzeichnis } from './sprechhilfe-audio';
 import { aktualisiereLaufzeit, erzeuge, istGeladen } from './sprechhilfe-laden';
 import { seitenTexte } from './sprechhilfe-texte';
 import type { Sprache } from '../sprechhilfe-basen';
+
+if (typeof navigator !== 'undefined') setzeGeraeteSprachen(navigator.languages?.length ? navigator.languages : [navigator.language ?? '']);
 
 /**
  * Sprachausgabe der Sprechhilfe: mit einer Stimme des Geräts oder, für das gewünschte Geschlecht,

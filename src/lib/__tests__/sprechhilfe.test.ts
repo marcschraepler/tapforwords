@@ -812,3 +812,17 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
     expect(rahmen).toContain('--sh-tablet-lese:');
   });
 });
+
+describe('Stimmen nach Region des Geräts', () => {
+  it('zieht die Region des Geräts der festen Reihenfolge vor', async () => {
+    const { lokaleStimmen: lokal, setzeGeraeteSprachen } = await import('../sprechhilfe-stimme');
+    const stimmen = [
+      { lang: 'en-GB', localService: true, name: 'Daniel', voiceURI: 'daniel' },
+      { lang: 'en-US', localService: true, name: 'Samantha', voiceURI: 'samantha' },
+    ];
+    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('daniel');
+    setzeGeraeteSprachen(['en-US', 'en']);
+    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('samantha');
+    setzeGeraeteSprachen([]);
+  });
+});

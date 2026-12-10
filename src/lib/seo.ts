@@ -42,6 +42,12 @@ export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/background/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/background/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/background/' },
+  { hreflang: 'it', href: 'https://tapforwords.app/it/background/' },
+  { hreflang: 'sv', href: 'https://tapforwords.app/sv/background/' },
+  { hreflang: 'es', href: 'https://tapforwords.app/es/background/' },
+  { hreflang: 'pt', href: 'https://tapforwords.app/pt/background/' },
+  { hreflang: 'nl', href: 'https://tapforwords.app/nl/background/' },
+  { hreflang: 'pl', href: 'https://tapforwords.app/pl/background/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/background/' },
 ];
 

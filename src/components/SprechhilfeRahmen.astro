@@ -1558,7 +1558,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
     .sh-druckfuss-qr svg { width: 24mm; height: 24mm; }
     .sh-druckfuss p { margin: 0; }
-    @page { size: A4; margin: 14mm; }
+    /* Ohne feste Größe: A4 in Europa, Letter in Nordamerika, je nach Drucker. */
+    @page { margin: 14mm; }
   }
 </style>
 

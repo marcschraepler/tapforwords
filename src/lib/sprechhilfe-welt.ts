@@ -179,10 +179,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.it,
       ueber: '/it/about/',
-      forschung: '/background/',
+      forschung: '/it/background/',
       kontakt: '/it/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Aiuto alla comunicazione, non è uno strumento terapeutico.',
       kontakt: 'Contatto',
@@ -221,10 +221,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.sv,
       ueber: '/sv/about/',
-      forschung: '/background/',
+      forschung: '/sv/background/',
       kontakt: '/sv/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Samtalsstöd, inget terapiverktyg.',
       kontakt: 'Kontakt',
@@ -263,10 +263,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.es,
       ueber: '/es/about/',
-      forschung: '/background/',
+      forschung: '/es/background/',
       kontakt: '/es/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Ayuda de comunicación diaria. No es un tratamiento.',
       kontakt: 'Contacto',
@@ -305,10 +305,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pt,
       ueber: '/pt/about/',
-      forschung: '/background/',
+      forschung: '/pt/background/',
       kontakt: '/pt/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Ajuda de comunicação diária. Não é terapia.',
       kontakt: 'Contato',
@@ -347,10 +347,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.nl,
       ueber: '/nl/about/',
-      forschung: '/background/',
+      forschung: '/nl/background/',
       kontakt: '/nl/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Hulpmiddel voor alledaagse communicatie. Geen therapie.',
       kontakt: 'Contact',
@@ -389,10 +389,10 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pl,
       ueber: '/pl/about/',
-      forschung: '/background/',
+      forschung: '/pl/background/',
       kontakt: '/pl/contact/',
     },
-    forschungFremdsprache: true,
+    forschungFremdsprache: false,
     fuss: {
       abgrenzung: 'Pomoc w codziennej komunikacji. Nie jest terapią.',
       kontakt: 'Kontakt',
