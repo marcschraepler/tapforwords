@@ -443,7 +443,7 @@ export const pt: SprechhilfeTexte = {
   meineseite: {
     sortieren: "Ordenar",
     editor: "Editar frase",
-    aufStartAnzeigen: "Mostrar no ecrã inicial",
+    aufStartAnzeigen: "Mostrar na tela inicial",
     bildHinzufuegen: "Adicionar imagem",
     sammlungLeer: "Ainda não existem frases próprias.",
     ausSammlung: "Retirar das minhas frases",
@@ -666,7 +666,7 @@ export const pt: SprechhilfeTexte = {
   },
   aufstellerseite: {
     title: 'Cartaz imprimível: ajuda para falar com código QR',
-    description: 'Folha A4 com código QR da ajuda para falar na afasia: para hospital, consultório e grupos de apoio. Imprimir grátis.',
+    description: 'Folha para imprimir com código QR da ajuda para falar na afasia: para hospital, consultório e grupos de apoio. Imprimir grátis.',
     ueberschrift: 'Cartaz para clínica e consultório',
     hinweis: 'Imprima esta folha e coloque na enfermaria, no consultório ou no grupo de apoio. O código QR abre a ajuda diretamente no celular.',
     frage: 'Dificuldade para falar?',

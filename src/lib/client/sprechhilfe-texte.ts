@@ -14,9 +14,12 @@ export const seitenTexte = (): SeitenTexte => JSON.parse(document.getElementById
 export const fuelle = (vorlage: string, werte: Record<string, string | number>): string =>
   vorlage.replace(/\{(\w+)\}/g, (treffer, name: string) => String(werte[name] ?? treffer));
 
-export function mengen(t: ReturnType<typeof seitenTexte>['t'], n: number, m: number): { saetze: string; fotos: string } {
+export function mengen(t: ReturnType<typeof seitenTexte>['t'], n: number, m: number, sprache?: Sprache): { saetze: string; fotos: string } {
+  const regel = new Intl.PluralRules(sprache ?? 'en');
+  const form = (k: number, eins: string, einige: string | undefined, viele: string) =>
+    k === 1 ? eins : fuelle(regel.select(k) === 'few' && einige ? einige : viele, { n: k });
   return {
-    saetze: n === 1 ? t.satzEins : fuelle(t.saetzeViele, { n }),
-    fotos: m === 1 ? t.fotoEins : fuelle(t.fotosViele, { n: m }),
+    saetze: form(n, t.satzEins, t.saetzeEinige, t.saetzeViele),
+    fotos: form(m, t.fotoEins, t.fotosEinige, t.fotosViele),
   };
 }

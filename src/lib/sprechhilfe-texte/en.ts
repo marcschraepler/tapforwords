@@ -653,7 +653,7 @@ export const en: SprechhilfeTexte = {
   },
   aufstellerseite: {
     title: 'Communication aid poster to print: QR code for wards and practices',
-    description: 'An A4 sheet with a QR code to the communication aid for people with aphasia: for wards, practices, advice centres and support groups. Free.',
+    description: 'A printable sheet with a QR code to the communication aid for people with aphasia: for wards, practices, advice centres and support groups. Free.',
     ueberschrift: 'Poster for wards and practices',
     hinweis: 'Print this sheet and put it up on the ward, in the practice or in the support group. The QR code opens the communication aid on a phone.',
     frage: 'Is speaking hard?',

@@ -22,14 +22,28 @@ export const RECHTLICHES_PFADE = {
   en: { impressum: '/legal-notice/', datenschutz: '/privacy/' },
 } as const;
 
+// Rechtstexte gibt es nur auf Deutsch und Englisch. Die übrigen Sprachen führen im Sprachschalter
+// zurück zur eigenen App-Startseite, sonst bliebe man nach einem Klick im Footer im Englischen hängen.
+const APP_STARTSEITEN = {
+  es: '/es/',
+  fr: '/fr/',
+  it: '/it/',
+  nl: '/nl/',
+  pl: '/pl/',
+  pt: '/pt/',
+  sv: '/sv/',
+} as const;
+
 export const IMPRESSUM_SPRACHPFADE = {
   de: RECHTLICHES_PFADE.de.impressum,
   en: RECHTLICHES_PFADE.en.impressum,
+  ...APP_STARTSEITEN,
 } as const;
 
 export const DATENSCHUTZ_SPRACHPFADE = {
   de: RECHTLICHES_PFADE.de.datenschutz,
   en: RECHTLICHES_PFADE.en.datenschutz,
+  ...APP_STARTSEITEN,
 } as const;
 
 export function rechtlichePfade(sprache: Sprache): { impressum: string; datenschutz: string; fremd?: 'en' } {

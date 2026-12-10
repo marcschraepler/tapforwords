@@ -318,13 +318,14 @@ describe('Sprechhilfe: weitere Sprachen', () => {
       expect(s.saetze.length, s.slug).toBe(d.situationen[i].saetze.length);
       expect(s.felder.length, s.slug).toBe(d.situationen[i].felder.length);
     });
-    expect(Object.keys(f.client)).toEqual(Object.keys(d.client));
+    const ohneMehrzahl = (o: object) => Object.keys(o).filter((k) => !['saetzeEinige', 'fotosEinige'].includes(k));
+    expect(ohneMehrzahl(f.client)).toEqual(ohneMehrzahl(d.client));
   });
 
   it.each(andere)('behält die Platzhalter jeder Meldung (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const platzhalter = (t: string) => [...t.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
-    for (const [k, v] of Object.entries(d.client)) expect(platzhalter(f.client[k as keyof typeof f.client]), k).toEqual(platzhalter(v));
+    for (const [k, v] of Object.entries(d.client)) expect(platzhalter(f.client[k as keyof typeof f.client] ?? ''), k).toEqual(platzhalter(v));
   });
 
   it.each(andere)('trägt kein deutsches Wort, keinen Gedankenstrich und kein Gendern mit Zeichen (%s)', (sprache) => {

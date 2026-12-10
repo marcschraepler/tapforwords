@@ -13,13 +13,14 @@ import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
 const iphone = (): boolean =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-async function teileOderLade(datei: File): Promise<void> {
+/** `false`, wenn die Person das Teilen-Menü abgebrochen hat: dann nichts als gesichert melden. */
+async function teileOderLade(datei: File): Promise<boolean> {
   if (iphone() && navigator.canShare?.({ files: [datei] })) {
     try {
       await navigator.share({ files: [datei] });
-      return;
+      return true;
     } catch (e) {
-      if ((e as DOMException).name === 'AbortError') return;
+      if ((e as DOMException).name === 'AbortError') return false;
     }
   }
   const url = URL.createObjectURL(datei);
@@ -28,6 +29,7 @@ async function teileOderLade(datei: File): Promise<void> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
 }
 
 const alsDataUrl = (bild: Blob): Promise<string> =>
@@ -51,7 +53,7 @@ function alsBlob(dataUrl: string): Blob {
 export function sicherung(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-sicherung]');
   if (!box) return;
-  const { t } = seitenTexte();
+  const { t, sprache } = seitenTexte();
   const meldung = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
   const wahl = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
   const melde = (text: string, fehler = false) => {
@@ -85,8 +87,8 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       }
       if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(t.sicherungLeer);
       const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln))], dateiName(t.sicherungDatei), { type: 'application/json' });
-      await teileOderLade(datei);
-      const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length));
+      if (!(await teileOderLade(datei))) return;
+      const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length, sprache));
       melde([gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '));
     },
     { signal },
@@ -121,7 +123,14 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
             ohnePlatz++;
             continue;
           }
-          await speichereFoto({ id: f.id, text: f.text, erstellt: f.erstellt, bild: alsBlob(f.bild), ...(f.wort && { wort: f.wort }) });
+          let bild: Blob;
+          try {
+            bild = alsBlob(f.bild);
+          } catch {
+            // Beschädigtes Foto in der Datei überspringen, statt es als „kein Platz“ zu melden.
+            continue;
+          }
+          await speichereFoto({ id: f.id, text: f.text, erstellt: f.erstellt, bild, ...(f.wort && { wort: f.wort }) });
           fotosNeu++;
           platz--;
         }
@@ -152,7 +161,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ ...vorhanden, ...inhalt.kacheln }));
       }
 
-      const bericht = [fuelle(t.sicherungGeladen, mengen(t, b.uebernommen, fotosNeu))];
+      const bericht = [fuelle(t.sicherungGeladen, mengen(t, b.uebernommen, fotosNeu, sprache))];
       if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));
       if (geordnet) bericht.push(t.sicherungOrdnungGeladen);
       if (inhalt.karte) bericht.push(t.sicherungKarteGeladen);

@@ -666,7 +666,7 @@ export const es: SprechhilfeTexte = {
   },
   aufstellerseite: {
     title: 'Cartel imprimible: ayuda para hablar con código QR',
-    description: 'Hoja A4 con código QR de la ayuda para hablar en afasia: para hospital, consulta, asesoría y grupos de apoyo. Imprimir gratis.',
+    description: 'Hoja imprimible con código QR de la ayuda para hablar en afasia: para hospital, consulta, asesoría y grupos de apoyo. Imprimir gratis.',
     ueberschrift: 'Cartel para clínica y consulta',
     hinweis: 'Imprima esta hoja y colóquela en la planta, la consulta o el grupo de apoyo. El código QR abre la ayuda directamente en el móvil.',
     frage: '¿Cuesta hablar?',

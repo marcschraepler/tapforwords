@@ -860,4 +860,8 @@ export const de = {
 };
 
 /** Ohne `ueberPfad` hat die Sprache keine Website-Seite, nur das Werkzeug (Italienisch, Marc 07.12.2026). */
-export type SprechhilfeTexte = Omit<typeof de, 'ueberPfad'> & { ueberPfad?: string };
+export type SprechhilfeTexte = Omit<typeof de, 'ueberPfad' | 'client'> & {
+  ueberPfad?: string;
+  /** `…Einige`: eigene Mehrzahlform für 2–4, 22–24 … (Intl.PluralRules „few“), z. B. Polnisch. */
+  client: (typeof de)['client'] & { saetzeEinige?: string; fotosEinige?: string };
+};

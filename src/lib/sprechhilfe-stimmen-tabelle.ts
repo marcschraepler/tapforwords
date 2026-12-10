@@ -45,16 +45,20 @@ export const APPLE_NACH_NAME = aus(
    en-us|allison, en-us|ava, en-us|joelle, en-us|kathy, en-us|nicky, en-us|noelle,
    en-us|princess, en-us|samantha, en-us|susan, en-us|vicki, en-us|victoria, en-us|zoe,
    en-za|tessa, fr-be|aude, fr-ca|amelie, fr-ca|chantal, fr-fr|audrey, fr-fr|aurelie,
-   fr-fr|marie, it-it|alice, sv-se|alva, sv-se|klara`,
+   fr-fr|marie, it-it|alice, sv-se|alva, sv-se|klara, es-es|monica, es-es|marisol,
+   es-mx|paulina, pt-br|luciana, pt-pt|joana, pt-pt|catarina, nl-nl|claire, nl-be|ellen, pl-pl|zosia, pl-pl|ewa`,
   `de-de|markus, de-de|martin, de-de|stimme 4, de-de|viktor, de-de|yannick, en-au|gordon,
    en-au|lee, en-gb|arthur, en-gb|daniel, en-gb|malcolm, en-gb|oliver, en-in|aman,
    en-in|rishi, en-us|aaron, en-us|alex, en-us|bruce, en-us|evan, en-us|fred,
    en-us|junior, en-us|nathan, en-us|ralph, en-us|tom, fr-ca|nicolas, fr-fr|daniel,
-   fr-fr|thomas, sv-se|oskar`,
+   fr-fr|thomas, sv-se|oskar, es-es|jorge, es-mx|juan, pt-br|felipe,
+   nl-nl|xander, pl-pl|krzysztof`,
 );
 
 /** Vorname hinter „Microsoft “ im Stimmnamen von Windows. */
 export const MICROSOFT_NACH_NAME = aus(
-  `hedda, katja, caroline, hortense, julie, elsa, catherine, linda, hazel, susan, heera, zira, jenny, aria, sonia, neerja, denise`,
-  `michael, stefan, karsten, claude, paul, guillaume, cosimo, james, richard, george, ravi, sean, david, mark, guy, ryan, prabhat, henri, conrad, bengt`,
+  `hedda, katja, caroline, hortense, julie, elsa, catherine, linda, hazel, susan, heera, zira, jenny, aria, sonia, neerja, denise, helena, laura, elvira, dalia, maria,
+   francisca, raquel, fenna, colette, hanna, paulina, agnieszka, zofia`,
+  `michael, stefan, karsten, claude, paul, guillaume, cosimo, james, richard, george, ravi, sean, david, mark, guy, ryan, prabhat, henri, conrad, bengt, pablo, raul, alvaro, jorge, daniel, antonio, duarte,
+   frank, maarten, adam, marek`,
 );

@@ -17,14 +17,14 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   const meldung = el('[data-sh-reset-meldung]');
   const eigenes = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
   const bestand = el('[data-sh-reset-bestand]');
-  const { t } = seitenTexte();
+  const { t, sprache } = seitenTexte();
   let fotos: Foto[] = [];
   let gefragtUm = 0;
 
   const zahlen = () => {
     const n = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).length;
     const m = fotos.length;
-    return { n, m, ...mengen(t, n, m) };
+    return { n, m, ...mengen(t, n, m, sprache) };
   };
 
   const zeigeBestand = async () => {

@@ -134,7 +134,13 @@ const geraeteStimmen = (): SpeechSynthesisVoice[] => (kannSprechen() ? window.sp
 export const verfuegbareStimmen = (): SpeechSynthesisVoice[] => lokaleStimmen(geraeteStimmen(), seitenTexte().sprache);
 
 function entscheidung(sprache: Sprache = seitenTexte().sprache): Entscheidung<SpeechSynthesisVoice> | null {
-  return entscheideStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
+  const e = entscheideStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
+  // Sprachen ohne Aufnahmen (es, pt, nl, pl): Die mitgelieferte Stimme gibt es dort nicht, also spricht und gilt die Gerätestimme.
+  if (e?.typ === 'sprechhilfe' && !hatMitgelieferteStimme(e.art, sprache)) {
+    const geraet = waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)));
+    return geraet ? { typ: 'geraet', stimme: geraet } : null;
+  }
+  return e;
 }
 
 /** Die Gerätestimme, die einspringt, wo die mitgelieferte Stimme keinen fertigen Satz hat. */

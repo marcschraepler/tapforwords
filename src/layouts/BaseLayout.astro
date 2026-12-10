@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import { type Sprache } from '../lib/sprechhilfe-basen';
 import { siteOriginFrom } from '../lib/site';
 import { seoDescription } from '../lib/seo';
+import { vorschaubild } from '../lib/sprechhilfe';
 import '../styles/global.css';
 
 interface Props {
@@ -43,7 +44,7 @@ const {
   noindex: noindexProp = false,
   jsonLd,
   vollbild = false,
-  manifest = '/manifest.webmanifest',
+  manifest,
   appTitel = 'Tap for Words',
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
   themaFarbe = '#F4F5F7',
@@ -55,14 +56,16 @@ const noindex = noindexProp || /\/(help\/|my-card\/(edit|print)\/)/.test(Astro.u
 const ogTitleMitMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
 const siteOrigin = siteOriginFrom(Astro.site);
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();
-const defaultOgImage = `${siteOrigin}/og/tapforwords-og.png`;
+const sprachVorschau = vorschaubild(sprache, 'tafel');
+const defaultOgImage = new URL(sprachVorschau.bild.replace(/^\//, ''), `${siteOrigin}/`).href;
+const manifestPfad = manifest ?? (sprache === 'en' ? '/manifest.webmanifest' : `/${sprache}/manifest.webmanifest`);
 const ogImageResolved = ogImage
   ? ogImage.startsWith('http')
     ? ogImage
     : new URL(ogImage.replace(/^\//, ''), `${siteOrigin}/`).href
   : defaultOgImage;
 
-const bildText = ogImageAlt ?? 'Tap for Words — free communication aid for aphasia';
+const bildText = ogImageAlt ?? (ogImage ? 'Tap for Words — free communication aid for aphasia' : sprachVorschau.alt);
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
 const mitNamen = `${title} – Tap for Words`;
@@ -70,12 +73,12 @@ const seitentitel = !title.toLowerCase().includes('tap for words') && mitNamen.l
 const htmlLang = sprache === 'de' ? 'de-DE' : sprache;
 const OG_LOCALES: Record<Sprache, string> = {
   de: 'de_DE',
-  en: 'en_GB',
+  en: 'en_US',
   fr: 'fr_FR',
   it: 'it_IT',
   sv: 'sv_SE',
   es: 'es_ES',
-  pt: 'pt_PT',
+  pt: 'pt_BR',
   nl: 'nl_NL',
   pl: 'pl_PL',
 };
@@ -94,7 +97,7 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     {!noindex && <link rel="canonical" href={canonicalURL} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 
-    <link rel="manifest" href={manifest} />
+    <link rel="manifest" href={manifestPfad} />
     <meta name="theme-color" content={themaFarbe} />
     <meta name="color-scheme" content="only light" />
     {vollbild && <meta name="mobile-web-app-capable" content="yes" />}

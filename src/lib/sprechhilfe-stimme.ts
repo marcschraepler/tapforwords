@@ -73,8 +73,8 @@ export type { Geschlecht };
 export function geschlecht(s: StimmeInfo): Geschlecht | null {
   const name = (s.name ?? '').toLowerCase();
   const voll = `${name} ${(s.voiceURI ?? '').toLowerCase()}`;
-  if (/\b(female|weiblich|femme|femminile|kvinna|kvinnlig)\b/.test(voll)) return 'w';
-  if (/\b(male|männlich|homme|maschile|manlig)\b/.test(voll)) return 'm';
+  if (/\b(female|weiblich|femme|femminile|kvinna|kvinnlig|femenina|feminina|vrouw|kobieta)\b/.test(voll)) return 'w';
+  if (/\b(male|männlich|homme|maschile|manlig|masculina|masculino|man|mężczyzna)\b/.test(voll)) return 'm';
   const microsoft = /^microsoft (\p{L}+)/u.exec(name)?.[1];
   return (
     APPLE_NACH_KENNUNG[s.voiceURI ?? ''] ??
