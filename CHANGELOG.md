@@ -10,7 +10,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 ### Deutsch
 
 - **Erste Veröffentlichung.** Tap for Words ist eine kostenlose, werbefreie Sprechhilfe für Menschen mit Aphasie: Tippen zeigt einen Satz groß und spricht ihn vor. Ohne Anmeldung.
-- **Start:** Die Kommunikationstafel mit *Ja*, *Nein*, *Weiß nicht* und 12 Standardkacheln. Eigene Kacheln lassen sich ergänzen.
+- **Start:** Die Kommunikationstafel mit *Ja*, *Nein*, *Weiß nicht* und Standardkacheln. Eigene Kacheln lassen sich ergänzen.
 - **Sätze:** Sechs Gesprächssätze wie „Bitte langsamer.“ und „Ich möchte selbst entscheiden.“, dazu eigene Sätze mit Bild oder Foto, bearbeiten und sortieren.
 - **Nachricht schreiben:** Große Tasten für Buchstaben und Zahlen, wahlweise die normale Tastatur.
 - **Aphasiekarte:** Eine persönliche Karte, die sich ausdrucken lässt, um Gesprächspartnern zu erklären, wie sie helfen können.
@@ -21,7 +21,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 ### English
 
 - **First release.** Tap for Words is a free, ad-free speech aid for people with aphasia: tapping shows a sentence in large type and speaks it aloud. No sign-up.
-- **Home:** The communication board with *Yes*, *No*, *I don't know* and 12 default tiles. You can add your own tiles.
+- **Home:** The communication board with *Yes*, *No*, *I don't know* and default tiles. You can add your own tiles.
 - **Phrases:** Six conversation phrases such as "Please slow down." and "I want to decide for myself.", plus your own phrases with a picture or photo, editable and sortable.
 - **Write a message:** Large keys for letters and numbers, or the regular keyboard.
 - **Aphasia card:** A personal card you can print to explain to conversation partners how they can help.
