@@ -48,6 +48,10 @@ Vorabversionen verändern das Changelog nicht; ihre Notizen stammen aus `[Unrele
 
 `package.json` steht bereits auf `1.0.0`, `[Unreleased]` enthält die Notizen der Erstveröffentlichung. Einmalig: `npm run release -- 1.0.0`. Vorher klären: Lizenz (siehe unten).
 
+## Prüfung vor dem Release
+
+`.github/workflows/ci.yml` führt check, lint, build und test für jeden Pull Request und jeden Push auf `main` aus. Ein Release soll nur von einem `main` mit grüner CI geschnitten werden. Empfohlen: in den Repository-Einstellungen den Merge in `main` an diese Prüfung („Gates“) binden.
+
 ## Offen
 
 - **Lizenz:** Ohne Lizenzdatei gilt „alle Rechte vorbehalten“. Die Wahl ist offen (GPL-3.0 wurde erwogen; Abhängigkeiten wie espeak-ng sind zu prüfen). Vor dem ersten öffentlichen Release entscheiden.
