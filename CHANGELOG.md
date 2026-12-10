@@ -1,5 +1,13 @@
 # Changelog
 
+## Persönliche Startseite einfacher anpassen (2026-12-10)
+
+- Eine einzige, nach Rasterseiten gegliederte Liste zeigt die sichtbaren Aussagen. „Bearbeiten“ öffnet darin die Aktionen zum Entfernen und Verschieben. „Fertig“ beendet den Modus. Das separate Sortierfenster und die Sichtbarkeitsschalter entfallen.
+- „Aussagen hinzufügen“ öffnet eine eigene Ansicht in den Einstellungen. Plus fügt eine Aussage direkt am Ende hinzu. Hinzufügen und Entfernen bieten „Rückgängig“. Auch die letzte Kachel darf entfernt werden. Entfernte eigene Sätze und Fotos können in der Auswahl bearbeitet werden.
+- Suche und beschrifteter Kategoriefilter stehen auf „Sätze“ und in der Auswahl bei ausreichender Breite nebeneinander.
+- Lokale Abnahme mit 433 automatisierten Tests und mobilem Chromium. Geprüft wurden unter anderem Sortieren über Seitengrenzen, Fokus, Rückgängig, persönliche Sätze und Fotos, Offline-Zugriff und vergrößerte Schrift.
+
+
 ## Konsequente Vereinfachung der Kommunikationsoberfläche: Home | Phrases | Settings (2026-12-10)
 
 ### Neue Hauptnavigation & direkter Einstieg in Sätze (*Phrases*)

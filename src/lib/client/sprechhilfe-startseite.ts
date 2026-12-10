@@ -1,4 +1,3 @@
-import type Sortable from 'sortablejs';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
@@ -23,6 +22,8 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 };
 
 const BEARBEITEN = '#bearbeiten';
+const AUSWAHL = '#aussagen-hinzufuegen';
+const verwaltet = () => [BEARBEITEN, AUSWAHL].includes(location.hash);
 const CHEVRON_SVG =
   '<svg class="sh-zeile-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1 0 17Z"/></svg>';
 const CHECK_SVG =
@@ -59,9 +60,9 @@ function verwaltung(root: HTMLElement, signal: AbortSignal): void {
     start.hidden = an;
     root.classList.toggle('sh-verwaltet', an);
   };
-  window.addEventListener('popstate', () => zeigeAn(location.hash === BEARBEITEN), { signal });
-  window.addEventListener('hashchange', () => zeigeAn(location.hash === BEARBEITEN), { signal });
-  zeigeAn(location.hash === BEARBEITEN);
+  window.addEventListener('popstate', () => zeigeAn(verwaltet()), { signal });
+  window.addEventListener('hashchange', () => zeigeAn(verwaltet()), { signal });
+  zeigeAn(verwaltet());
 }
 
 function bildElement(href: string): SVGSVGElement {
@@ -87,15 +88,13 @@ function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
 }
 
 /**
- * „Meine Startseite“: eine Liste aller Kacheln zum Ordnen und Ausblenden, ein Blatt zum Anlegen und Ändern
- * (Marc, 08.12.2026). Die Liste entsteht aus dem Raster auf Start, damit beide nie auseinanderlaufen.
+ * Die Home-Verwaltung und die Auswahl verwenden die Aussagen aus dem Start-Raster,
+ * einschließlich der ausgeblendeten Einträge.
  */
 export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (satz: string, von: HTMLElement, bild?: string) => void): void {
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
   const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
   const blatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
-  const weitereBlatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-weitere-blatt]');
-  const reihenfolgeBlatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-reihenfolge-blatt]');
   if (!box || !raster || !blatt) return;
   const { t } = seitenTexte();
   const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
@@ -103,6 +102,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const bibDaten: BibliothekDaten = bibRoh ? (JSON.parse(bibRoh) as BibliothekDaten) : { kategorien: [], aussagen: {} };
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
   const liste = el('[data-sh-kachelliste]');
+  const weitere = el('[data-sh-weitere-seite]');
+  const modus = el<HTMLButtonElement>('[data-sh-edit]');
+  let bearbeitet = false;
   const formular = el<HTMLFormElement>('[data-sh-neu]');
   const satzFeld = el<HTMLInputElement>('#sh-neuer-satz');
   const wortFeld = el<HTMLInputElement>('#sh-wort');
@@ -173,7 +175,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let zurueck: Zurueck | null = null;
   let fotosGehen = true;
   let zuletztGespeichert = '';
-  const ausgewaehlteWeitere = new Set<string>();
 
   const merke = (schluessel: string, wert: unknown) => {
     const ok = schreibe(schluessel, JSON.stringify(wert));
@@ -221,7 +222,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         kennung,
         art: (li.dataset.shArt as KachelArt | undefined) ?? 'aussage',
         wort: li.querySelector('.sh-wort, .sh-satztext, .sh-fototext')?.textContent?.trim() || t.foto,
-        satz: knopf?.dataset.satz ?? '',
+        satz: fotos.find((foto) => fotoKennung(foto.id) === kennung)?.text ?? knopf?.dataset.satz ?? '',
         bild: li.querySelector('.sh-bild image')?.getAttribute('href') ?? li.querySelector('img')?.getAttribute('src') ?? '',
         stufe: std?.stufe,
         aus: li.hasAttribute('data-sh-ausgeblendet'),
@@ -232,106 +233,27 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     });
 
   const zeile = (k: ReturnType<typeof kacheln>[number]): HTMLLIElement => {
-    const { kennung, art, wort, satz, bild, stufe, aus, untertitel } = k;
+    const { kennung, wort, satz, bild, stufe } = k;
     const li = document.createElement('li');
-    li.className = aus ? 'sh-zeile sh-zeile-aus' : 'sh-zeile';
     li.dataset.id = kennung;
-    const knopf = (klasse: string, haken: string) => {
-      const btn = Object.assign(document.createElement('button'), { type: 'button', className: klasse });
-      btn.setAttribute(haken, '');
-      return btn;
-    };
     const rahmen = spanne('sh-zeile-bild', bild || stufe !== undefined ? '' : '„“');
     rahmen.setAttribute('aria-hidden', 'true');
     if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
     else if (stufe !== undefined) rahmen.append(erstelleSkalaSpan(stufe));
     const text = spanne('sh-zeile-text', '');
     text.append(spanne('sh-zeile-wort', wort));
-    const sub = aus ? t.zeileAus : art === 'aussage' ? (satz && satz !== wort ? satz : '') : untertitel;
-    if (sub) text.append(spanne('sh-zeile-zustand', sub));
-
-    const hatEditor = true;
+    if (satz) text.append(spanne('sh-zeile-zustand', satz));
     const linksTeil = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
     linksTeil.setAttribute('data-sh-zeile', '');
     linksTeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
     linksTeil.append(rahmen, text);
-    if (hatEditor) linksTeil.insertAdjacentHTML('beforeend', CHEVRON_SVG);
-
-    const schalter = knopf('sh-schalter', 'data-sh-schalter');
-    schalter.setAttribute('role', 'switch');
-    schalter.setAttribute('aria-checked', String(!aus));
-    schalter.setAttribute('aria-label', fuelle(t.aufStartLabel, { wort }));
-
-    li.append(linksTeil, schalter);
+    linksTeil.insertAdjacentHTML('beforeend', CHEVRON_SVG);
+    li.append(linksTeil);
     return li;
   };
 
-  /** Persönliche Kommunikationsaussagen in ihrer aktuellen Reihenfolge. */
   const zeichneListe = () => {
-    const einSet = new Set(eintrag().ein ?? []);
-    const alle = kacheln();
-    const sichtbarOderAktiv = alle.filter((k) => !k.standardAus || einSet.has(k.kennung) || !k.aus);
-
-    const frag = document.createDocumentFragment();
-    if (sichtbarOderAktiv.length > 0) {
-      const h3 = document.createElement('h3');
-      h3.className = 'sh-seitenmarke';
-      h3.textContent = m.abschnittAussagen ?? 'Communication phrases';
-      const ul = document.createElement('ul');
-      ul.className = 'sh-gruppe';
-      ul.setAttribute('role', 'list');
-      ul.append(...sichtbarOderAktiv.map(zeile));
-      frag.append(h3, ul);
-    }
-    liste.replaceChildren(frag);
-
-    const ausgeblendet = sichtbarOderAktiv.filter((k) => k.aus).length;
-    const zahl = el('[data-sh-aus-zahl]');
-    zahl.hidden = ausgeblendet === 0;
-    zahl.textContent = fuelle(t.ausgeblendetZahl, { n: ausgeblendet });
-  };
-
-  let ziehen: Sortable[] = [];
-  const zerstoereZiehen = () => {
-    ziehen.forEach((z) => z.destroy());
-    ziehen = [];
-  };
-  const aktiviereZiehen = () => {
-    zerstoereZiehen();
-    if (!reihenfolgeBlatt?.open) return;
-    const ziel = reihenfolgeBlatt.querySelector<HTMLElement>('[data-sh-reihenfolge-liste]');
-    if (!ziel) return;
-    void import('./ziehen').then(({ ziehbar }) => {
-      if (signal.aborted || !reihenfolgeBlatt.open) return;
-      zerstoereZiehen();
-      ziehen = [...ziel.querySelectorAll<HTMLElement>('ul')].map((ul) =>
-        ziehbar(ul, {
-          group: 'sh-ordnung',
-          draggable: 'li',
-          handle: '.sh-griff',
-          delay: 80,
-          delayOnTouchOnly: false,
-          touchStartThreshold: 6,
-          chosenClass: 'sh-gewaehlt',
-          ghostClass: 'sh-platz',
-          fallbackClass: 'sh-schwebt',
-          fallbackOnBody: false,
-          onStart: () => haptik('mittel'),
-          onEnd: (e) => {
-            const sichtbarNeu = [...ziel.querySelectorAll<HTMLElement>('li:not(.sh-schwebt)')].map((li) => li.dataset.id!);
-            const kennung = (e.item as HTMLElement).dataset.id!;
-            const gesamt = mischeOrdnung(sichtbarNeu, kennungenImRaster());
-            queueMicrotask(() => ordneUm(gesamt, kennung));
-          },
-        }),
-      );
-    });
-  };
-
-  const zeichneReihenfolge = () => {
-    if (!reihenfolgeBlatt) return;
-    zerstoereZiehen();
-    const ziel = reihenfolgeBlatt.querySelector<HTMLElement>('[data-sh-reihenfolge-liste]')!;
+    modus.textContent = bearbeitet ? t.fertig : m.bearbeiten;
     const sichtbar = kacheln().filter((k) => !k.aus);
     const frag = document.createDocumentFragment();
     for (let i = 0; i < sichtbar.length; i += 6) {
@@ -343,16 +265,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       ul.className = 'sh-gruppe';
       ul.setAttribute('role', 'list');
       sichtbar.slice(i, i + 6).forEach((k, offset) => {
+        if (!bearbeitet) {
+          ul.append(zeile(k));
+          return;
+        }
         const pos = i + offset;
         const row = document.createElement('li');
         row.className = 'sh-reihenfolge-zeile';
         row.dataset.id = k.kennung;
-        const griff = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-griff' });
-        griff.setAttribute('data-sh-griff', '');
-        griff.setAttribute('aria-label', fuelle(t.verschiebenLabel, { wort: k.wort }));
-        const striche = spanne('sh-griff-striche', '≡');
-        striche.setAttribute('aria-hidden', 'true');
-        griff.append(striche);
+        const entfernen = Object.assign(document.createElement('button'), { type: 'button', textContent: '−' });
+        entfernen.dataset.shEntfernen = '';
+        entfernen.setAttribute('aria-label', `${m.entfernen} · ${k.wort}`);
         const bildEl = spanne('sh-zeile-bild', k.bild || k.stufe !== undefined ? '' : '„“');
         bildEl.setAttribute('aria-hidden', 'true');
         if (k.bild) bildEl.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy', draggable: false }));
@@ -365,116 +288,68 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         runter.dataset.shOrdnungSchritt = '1';
         runter.setAttribute('aria-label', fuelle(t.nachUntenLabel, { wort: k.wort }));
         pfa.append(hoch, runter);
-        row.append(griff, bildEl, spanne('sh-zeile-wort', k.wort), pfa);
+        row.append(entfernen, bildEl, spanne('sh-zeile-wort', k.wort), pfa);
         ul.append(row);
       });
       frag.append(h3, ul);
     }
-    ziel.replaceChildren(frag);
-    aktiviereZiehen();
-  };
-
-  const aktualisiereWeitereKnopf = () => {
-    const btn = weitereBlatt?.querySelector<HTMLButtonElement>('[data-sh-weitere-uebernehmen]');
-    if (!btn) return;
-    const n = ausgewaehlteWeitere.size;
-    btn.disabled = n === 0;
-    btn.textContent = n === 1 ? (m.hinzufuegenEine ?? 'Add 1 phrase') : fuelle(m.hinzufuegenAnzahl ?? 'Add {n} phrases', { n });
+    liste.replaceChildren(frag);
   };
 
   const zeichneWeitere = () => {
-    if (!weitereBlatt) return;
-    const ziel = weitereBlatt.querySelector<HTMLElement>('[data-sh-weitere-liste]')!;
-    const sucheEl = weitereBlatt.querySelector<HTMLInputElement>('[data-sh-weitere-suche]');
-    const katEl = weitereBlatt.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]');
-    const leerEl = weitereBlatt.querySelector<HTMLElement>('[data-sh-weitere-leer]');
-    const suche = (sucheEl?.value ?? '').trim().toLowerCase();
-    const gewaehlteKat = katEl?.value ?? '';
-
-    const alleFesten = kacheln().filter((k) => standard.has(k.kennung));
-    const passt = (k: (typeof alleFesten)[number]) => {
-      const kats = bibDaten.aussagen[k.kennung] ?? [];
-      if (gewaehlteKat && !kats.includes(gewaehlteKat)) return false;
-      if (!suche) return true;
-      return k.wort.toLowerCase().includes(suche) || k.satz.toLowerCase().includes(suche);
-    };
-    const gefiltert = alleFesten.filter(passt);
-    const verfuegbar = gefiltert.filter((k) => k.aus);
-    const schonDa = gefiltert.filter((k) => !k.aus);
-
-    const frag = document.createDocumentFragment();
-    const baueWahlZeile = (k: (typeof alleFesten)[number]) => {
-      const label = document.createElement('label');
-      label.className = 'sh-weitere-zeile';
-      const cb = Object.assign(document.createElement('input'), {
-        type: 'checkbox',
-        value: k.kennung,
-        checked: ausgewaehlteWeitere.has(k.kennung),
-      });
-      label.append(cb);
-      if (k.bild) label.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
-      else if (k.stufe !== undefined) label.append(erstelleSkalaSpan(k.stufe));
-      const txt = spanne('sh-weitere-zeile-text', '');
-      txt.append(spanne('sh-weitere-zeile-wort', k.wort));
-      if (k.satz && k.satz !== k.wort) txt.append(spanne('sh-weitere-zeile-satz', k.satz));
-      label.append(txt);
-      return label;
-    };
-
-    if (verfuegbar.length > 0) {
-      if (!gewaehlteKat && !suche && bibDaten.kategorien.length > 0) {
-        const gezeigt = new Set<string>();
-        for (const kat of bibDaten.kategorien) {
-          const eintraege = verfuegbar.filter((k) => !gezeigt.has(k.kennung) && (bibDaten.aussagen[k.kennung] ?? []).includes(kat.id));
-          if (eintraege.length === 0) continue;
-          const h3 = document.createElement('h3');
-          h3.className = 'sh-seitenmarke';
-          h3.textContent = kat.titel;
-          frag.append(h3);
-          for (const k of eintraege) {
-            gezeigt.add(k.kennung);
-            frag.append(baueWahlZeile(k));
-          }
-        }
-        for (const k of verfuegbar) {
-          if (!gezeigt.has(k.kennung)) frag.append(baueWahlZeile(k));
-        }
-      } else {
-        for (const k of verfuegbar) frag.append(baueWahlZeile(k));
+    const ziel = el('[data-sh-weitere-liste]');
+    const suche = el<HTMLInputElement>('[data-sh-weitere-suche]').value.trim().toLowerCase();
+    const kategorie = el<HTMLSelectElement>('[data-sh-weitere-kategorie]').value;
+    const stufe = (k: ReturnType<typeof kacheln>[number]) => k.li.dataset.shEigen ? 0 : k.standardAus ? 1 : 2;
+    const treffer = kacheln().sort((a, b) => stufe(a) - stufe(b) || Number(a.li.dataset.shNr) - Number(b.li.dataset.shNr))
+      .filter(({ kennung, wort, satz }) =>
+      (!kategorie || bibDaten.aussagen[kennung]?.includes(kategorie)) &&
+      (!suche || wort.toLowerCase().includes(suche) || satz.toLowerCase().includes(suche)),
+    );
+    el('[data-sh-weitere-leer]').hidden = treffer.length > 0;
+    ziel.replaceChildren(...treffer.map((k) => {
+      const row = zeile(k);
+      row.className = 'sh-weitere-zeile';
+      const text = row.firstElementChild!;
+      const bildUndText = document.createElement('div');
+      bildUndText.className = 'sh-zeile-auf';
+      bildUndText.append(...Array.from(text.children).slice(0, -1));
+      row.replaceChildren(bildUndText);
+      const aktion = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf' });
+      aktion.innerHTML = k.aus ? '<span aria-hidden="true">+</span>' : CHECK_SVG;
+      aktion.dataset.shHinzufuegen = '';
+      aktion.setAttribute('aria-disabled', String(!k.aus));
+      aktion.setAttribute('aria-label', k.aus ? `${m.hinzufuegen} · ${k.wort}` : `${m.bereitsDa} · ${k.wort}`);
+      row.append(aktion);
+      if (k.aus && !standard.has(k.kennung)) {
+        const editor = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: m.bearbeiten });
+        editor.dataset.shZeile = '';
+        editor.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: k.wort }));
+        row.append(editor);
       }
-    }
+      return row;
+    }));
+  };
 
-    if (schonDa.length > 0) {
-      const h3 = document.createElement('h3');
-      h3.className = 'sh-seitenmarke';
-      h3.textContent = m.bereitsAufStart ?? 'Already on home';
-      frag.append(h3);
-      const ul = document.createElement('ul');
-      ul.className = 'sh-gruppe';
-      ul.setAttribute('role', 'list');
-      for (const k of schonDa) {
-        const li = document.createElement('li');
-        li.className = 'sh-weitere-da';
-        if (k.bild) li.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
-        else if (k.stufe !== undefined) li.append(erstelleSkalaSpan(k.stufe));
-        const txt = spanne('sh-weitere-da-text', '');
-        txt.append(spanne('sh-weitere-da-wort', k.wort), spanne('sh-weitere-da-sub', m.bereitsHinzu ?? 'Already added'));
-        li.append(txt);
-        li.insertAdjacentHTML('beforeend', CHECK_SVG);
-        ul.append(li);
-      }
-      frag.append(ul);
+  const ansicht = () => {
+    const auswahl = location.hash === AUSWAHL;
+    el('[data-sh-verwaltung-inhalt]').hidden = auswahl;
+    weitere.hidden = !auswahl;
+    const zurueckLink = root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]');
+    if (zurueckLink) {
+      zurueckLink.dataset.shEinstellungen ??= zurueckLink.getAttribute('href') ?? '';
+      zurueckLink.setAttribute('href', auswahl ? BEARBEITEN : zurueckLink.dataset.shEinstellungen);
     }
-
-    if (leerEl) leerEl.hidden = gefiltert.length > 0;
-    ziel.replaceChildren(frag);
-    aktualisiereWeitereKnopf();
+    const titel = root.querySelector('.sh-verwaltet-titel');
+    if (titel) titel.textContent = auswahl ? m.hinzufuegen : el('[data-sh-meine-titel]').textContent;
+    if (auswahl) zeichneWeitere();
+    else zeichneListe();
   };
 
   const alles = () => {
     ordneKacheln(root);
     zeichneListe();
-    if (reihenfolgeBlatt?.open) zeichneReihenfolge();
+    if (!weitere.hidden) zeichneWeitere();
   };
 
   const ordneUm = (folge: string[], kennung: string) => {
@@ -484,26 +359,20 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     schliesseLeiste();
     alles();
     const wort = kacheln().find((k) => k.kennung === kennung)?.wort ?? '';
-    const msg = `${wort}: ${fuelle(t.stelle, { n: folge.indexOf(kennung) + 1, max: folge.length })}`;
+    const sichtbar = kacheln().filter((k) => !k.aus).map((k) => k.kennung);
+    const msg = `${wort}: ${fuelle(t.stelle, { n: sichtbar.indexOf(kennung) + 1, max: sichtbar.length })}`;
     status.textContent = msg;
-    const rStatus = reihenfolgeBlatt?.querySelector<HTMLElement>('[data-sh-reihenfolge-status]');
-    if (rStatus) rStatus.textContent = msg;
     trackUmami('sprechhilfe-startseite', { aktion: 'verschoben' });
   };
   const zeileVon = (kennung: string) => liste.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"]`);
 
-  let leisteTimer: ReturnType<typeof setTimeout> | undefined;
   const zeigeLeiste = (text: string, was: Zurueck | null) => {
-    clearTimeout(leisteTimer);
     zurueck = was;
     el('[data-sh-rueck-text]').textContent = text;
     el('[data-sh-rueck-knopf]').hidden = !was;
     leiste.hidden = false;
-    leisteTimer = setTimeout(() => schliesseLeiste(), 6000);
   };
   function schliesseLeiste() {
-    clearTimeout(leisteTimer);
-    leisteTimer = undefined;
     zurueck = null;
     leiste.hidden = true;
   }
@@ -532,6 +401,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }),
     );
     zeichneListe();
+    if (!weitere.hidden) zeichneWeitere();
   };
 
   const ladeFotos = async () => {
@@ -614,7 +484,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.visualViewport?.addEventListener('resize', folgeSichtfeld, { signal });
   window.visualViewport?.addEventListener('scroll', folgeSichtfeld, { signal });
 
-  const alleDialoge = [blatt, weitereBlatt, reihenfolgeBlatt].filter((d): d is HTMLDialogElement => Boolean(d));
+  const alleDialoge = [blatt];
   const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => {
     const alsApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
     if (window.matchMedia?.(DESKTOP).matches !== true || alsApp || root.closest('.sh-arbeitsplatz')) {
@@ -638,7 +508,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const schliesseDialog = (d: HTMLDialogElement) => {
     stoppe();
-    if (d === reihenfolgeBlatt) zerstoereZiehen();
     if (d.close) d.close();
     else d.removeAttribute('open');
   };
@@ -718,8 +587,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     { signal },
   );
   macheBlattSchliessbar(blatt, verlasseBlatt, signal);
-  if (weitereBlatt) macheBlattSchliessbar(weitereBlatt, () => schliesseDialog(weitereBlatt), signal);
-  if (reihenfolgeBlatt) macheBlattSchliessbar(reihenfolgeBlatt, () => schliesseDialog(reihenfolgeBlatt), signal);
 
   const zeigeNeue = (kennung: string) => {
     status.textContent = t.kachelDaListe;
@@ -860,20 +727,21 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const ziel = e.target as HTMLElement;
       const treffer = (s: string) => ziel.closest<HTMLElement>(s);
       const kennung = treffer('li[data-id]')?.dataset.id;
-      if (kennung && treffer('[data-sh-schalter]')) {
-        const k = kacheln();
-        const war = k.find((x) => x.kennung === kennung)!.aus;
-        // Eine leere Startseite hilft beim Sprechen nicht.
-        if (!war && k.filter((x) => !x.aus).length === 1) {
-          haptik('warnung');
-          return zeigeLeiste(t.kachelBleibt, null);
-        }
-        haptik('leicht');
-        schliesseLeiste();
-        stelleAus(kennung, !war);
+      if (treffer('[data-sh-edit]')) {
+        bearbeitet = !bearbeitet;
+        zeichneListe();
+        return;
+      }
+      if (kennung && treffer('[data-sh-entfernen]')) {
+        const zeilen = Array.from(liste.querySelectorAll<HTMLElement>('[data-sh-entfernen]'));
+        const pos = zeilen.indexOf(treffer('[data-sh-entfernen]')!);
+        const vorher = eintrag();
+        const wort = kacheln().find((k) => k.kennung === kennung)?.wort ?? '';
+        stelleAus(kennung, true);
         alles();
-        zeileVon(kennung)?.querySelector<HTMLElement>('[data-sh-schalter]')?.focus();
-        trackUmami('sprechhilfe-startseite', { aktion: war ? 'ein' : 'aus' });
+        const neu = liste.querySelectorAll<HTMLElement>('[data-sh-entfernen]');
+        (neu[pos] ?? neu[pos - 1] ?? modus).focus();
+        zeigeLeiste(`${m.entfernt} · ${wort}`, { art: 'start', eintrag: vorher });
         return;
       }
       if (kennung && treffer('[data-sh-zeile]')) {
@@ -891,20 +759,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (treffer('[data-sh-kachel-neu]')) {
         return oeffneBlatt({ art: 'neu' });
       }
-      if (treffer('[data-sh-weitere-knopf]') && weitereBlatt) {
-        ausgewaehlteWeitere.clear();
-        const sucheEl = weitereBlatt.querySelector<HTMLInputElement>('[data-sh-weitere-suche]');
-        const katEl = weitereBlatt.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]');
-        if (sucheEl) sucheEl.value = '';
-        if (katEl) katEl.value = '';
-        zeichneWeitere();
-        return oeffneDialog(weitereBlatt);
-      }
-      if (treffer('[data-sh-reihenfolge-knopf]') && reihenfolgeBlatt) {
-        oeffneDialog(reihenfolgeBlatt);
-        zeichneReihenfolge();
-        return;
-      }
       if (treffer('[data-sh-bild-aendern]')) {
         const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
         if (picker) picker.hidden = !picker.hidden;
@@ -915,25 +769,23 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         if (text) sprich(text);
         return;
       }
-      if (treffer('[data-sh-weitere-zu]') && weitereBlatt) return schliesseDialog(weitereBlatt);
-      if (treffer('[data-sh-weitere-uebernehmen]') && weitereBlatt) {
-        const gewaehlte = [...ausgewaehlteWeitere];
-        if (gewaehlte.length === 0) return;
-        const e = eintrag();
-        const basisFolge = mischeOrdnung(kennungenImRaster(), e.r);
-        // Neu ausgewählte Aussagen immer am Ende der sichtbaren Kacheln ergänzen, ohne bestehende Plätze zu verschieben.
-        const sichtbarVorher = basisFolge.filter((k) => !gewaehlte.includes(k) && !e.aus.includes(k) && (!standard.get(k)?.standardAus || (e.ein ?? []).includes(k)));
-        const restVorher = basisFolge.filter((k) => !gewaehlte.includes(k) && !sichtbarVorher.includes(k));
-        const r = [...sichtbarVorher, ...gewaehlte, ...restVorher];
-        const aus = e.aus.filter((k) => !gewaehlte.includes(k));
-        const ein = [...new Set([...(e.ein ?? []), ...gewaehlte])];
-        speichereEintrag({ r, aus, ein });
-        ausgewaehlteWeitere.clear();
+      if (kennung && treffer('[data-sh-hinzufuegen]')) {
+        const alle = kacheln();
+        const kachel = alle.find((k) => k.kennung === kennung);
+        if (!kachel?.aus) return;
+        const vorher = eintrag();
+        const sichtbar = alle.filter((k) => !k.aus).map((k) => k.kennung);
+        const rest = alle.filter((k) => k.aus && k.kennung !== kennung).map((k) => k.kennung);
+        speichereEintrag({
+          r: mischeOrdnung([...sichtbar, kennung, ...rest], vorher.r),
+          aus: vorher.aus.filter((id) => id !== kennung),
+          ein: kachel.standardAus ? [...new Set([...(vorher.ein ?? []), kennung])] : vorher.ein,
+        });
         alles();
-        schliesseDialog(weitereBlatt);
+        weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-hinzufuegen]`)?.focus();
+        zeigeLeiste(t.kachelDaListe, { art: 'start', eintrag: vorher });
         return;
       }
-      if (treffer('[data-sh-reihenfolge-zu], [data-sh-reihenfolge-fertig]') && reihenfolgeBlatt) return schliesseDialog(reihenfolgeBlatt);
       const ordnungSchritt = treffer('[data-sh-ordnung-schritt]') as HTMLButtonElement | null;
       if (kennung && ordnungSchritt) {
         const schritt = Number(ordnungSchritt.dataset.shOrdnungSchritt) as -1 | 1;
@@ -948,7 +800,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         [gesamt[a], gesamt[b]] = [gesamt[b], gesamt[a]];
         haptik('leicht');
         ordneUm(gesamt, kennung);
-        const neuZeile = reihenfolgeBlatt?.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"]`);
+        const neuZeile = zeileVon(kennung);
         const fokusKnopf = neuZeile?.querySelector<HTMLButtonElement>(`[data-sh-ordnung-schritt="${schritt}"]`);
         if (fokusKnopf && !fokusKnopf.disabled) fokusKnopf.focus();
         else neuZeile?.querySelector<HTMLButtonElement>(`[data-sh-ordnung-schritt="${-schritt}"]`)?.focus();
@@ -988,44 +840,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     { signal },
   );
 
-  reihenfolgeBlatt?.addEventListener(
-    'keydown',
-    (e) => {
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      const kennung = (e.target as HTMLElement).closest('[data-sh-griff]')?.closest('li')?.dataset.id;
-      if (!kennung) return;
-      e.preventDefault();
-      const schritt = e.key === 'ArrowUp' ? -1 : 1;
-      reihenfolgeBlatt.querySelector<HTMLButtonElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-ordnung-schritt="${schritt}"]`)?.click();
-      reihenfolgeBlatt.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-griff]`)?.focus();
-    },
-    { signal },
-  );
-
-  weitereBlatt?.addEventListener(
-    'change',
-    (ev) => {
-      const target = ev.target as HTMLElement;
-      if (target.matches('input[type="checkbox"]')) {
-        const cb = target as HTMLInputElement;
-        if (cb.checked) ausgewaehlteWeitere.add(cb.value);
-        else ausgewaehlteWeitere.delete(cb.value);
-        aktualisiereWeitereKnopf();
-        return;
-      }
-      if (target.matches('[data-sh-weitere-kategorie]')) {
-        zeichneWeitere();
-      }
-    },
-    { signal },
-  );
-  weitereBlatt?.addEventListener(
-    'input',
-    (ev) => {
-      if ((ev.target as HTMLElement).matches('[data-sh-weitere-suche]')) zeichneWeitere();
-    },
-    { signal },
-  );
+  el('[data-sh-weitere-kategorie]').addEventListener('change', zeichneWeitere, { signal });
+  el('[data-sh-weitere-suche]').addEventListener('input', zeichneWeitere, { signal });
 
   formular.addEventListener(
     'input',
@@ -1081,6 +897,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       haptik('erfolg');
       const neu = offen.art === 'neu';
       schliesseBlatt();
+      if (!weitere.hidden) {
+        zeichneWeitere();
+        weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(zuletztGespeichert)}"] [data-sh-zeile]`)?.focus();
+      }
       if (neu) zeigeNeue(zuletztGespeichert);
     },
     { signal },
@@ -1106,16 +926,24 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   root.addEventListener('sh-meine-neu', ladeNeu, { signal });
 
   signal.addEventListener('abort', () => {
-    clearTimeout(leisteTimer);
-    zerstoereZiehen();
     urls.forEach((u) => URL.revokeObjectURL(u));
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
   });
 
   verwaltung(root, signal);
-  if (!box.hidden) zeichneListe();
-  window.addEventListener('popstate', () => !box.hidden && zeichneListe(), { signal });
-  window.addEventListener('hashchange', () => !box.hidden && zeichneListe(), { signal });
+  root.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
+    if (!link || (link.getAttribute('href') !== AUSWAHL &&
+      !(location.hash === AUSWAHL && link.matches('[data-sh-bearbeiten-knopf]')))) return;
+    event.preventDefault();
+    location.hash = link.hash;
+  }, { capture: true, signal });
+  ansicht();
+  window.addEventListener('hashchange', () => {
+    schliesseLeiste();
+    ansicht();
+    if (verwaltet()) (weitere.hidden ? el('[data-sh-meine-titel]') : el('[data-sh-weitere-titel]')).focus();
+  }, { signal });
   zeichneSaetze();
   void ladeFotos();
 }

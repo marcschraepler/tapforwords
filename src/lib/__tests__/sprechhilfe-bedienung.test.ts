@@ -30,7 +30,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe']);
+    const dynamisch = new Set(['data-sh-foto', 'data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -55,7 +55,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   const zeile = (kennung: string) => `li[data-id="${kennung}"]`;
   const aufStart = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
 
-  const starte = (saetze: string[] = []) => {
+  const starte = (saetze: string[] = [], hash = '#bearbeiten') => {
+    history.replaceState(null, '', hash || '/');
     if (saetze.length) localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(saetze));
     const html = readFileSync(seite, 'utf8');
     const dok = new DOMParser().parseFromString(html, 'text/html');
@@ -85,7 +86,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   });
 
   it('öffnet über #bearbeiten (Einstellungen) das Anlegen und verlinkt mit „Zurück“ direkt zu den Einstellungen', () => {
-    starte();
+    starte([], '');
     const box = root.querySelector<HTMLElement>('[data-sh-meine]')!;
     const start = root.querySelector<HTMLElement>('[data-sh-start]')!;
     const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')!;
@@ -129,9 +130,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   it('ändert einen Satz, ohne dass seine Kachel den Platz verliert', () => {
     starte(['Alt.', 'Anderer.']);
     const kennung = satzKennung('Alt.');
-    klick('[data-sh-reihenfolge-knopf]');
-    root.querySelector<HTMLElement>(`dialog[data-sh-reihenfolge-blatt] li[data-id="${kennung}"] [data-sh-ordnung-schritt="-1"]`)!.click();
-    klick('[data-sh-reihenfolge-fertig]');
+    klick('[data-sh-edit]');
+    root.querySelector<HTMLElement>(`[data-sh-kachelliste] li[data-id="${kennung}"] [data-sh-ordnung-schritt="-1"]`)!.click();
+    klick('[data-sh-edit]');
     const pos = aufStart().findIndex((li) => li.dataset.shId === kennung);
     klick(`${zeile(kennung)} [data-sh-zeile]`);
     expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe('Alt.');
@@ -141,18 +142,19 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(ordnung().r[pos]).toBe(satzKennung('Neu.'));
   });
 
-  it('blendet mit dem Schalter aus, lässt die letzte Kachel stehen und stellt „Wie am Anfang“ wieder her', () => {
+  it('entfernt auch die letzte Kachel und erhält die leere Tafel bei Rückgängig nach dem Zurücksetzen', () => {
     starte();
     const alle = [...root.querySelectorAll<HTMLElement>('[data-sh-kachelliste] li[data-id]')].map((li) => li.dataset.id!);
-    for (const k of alle) klick(`${zeile(k)} [data-sh-schalter]`);
-    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(1);
-    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toBe('Eine Kachel muss bleiben.');
+    klick('[data-sh-edit]');
+    for (const k of alle) klick(`${zeile(k)} [data-sh-entfernen]`);
+    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(0);
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('entfernt');
     klick('[data-sh-anfangszustand]');
     klick('[data-sh-anfang-ja]');
     expect(ordnung()).toBeUndefined();
     expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(12);
     klick('[data-sh-rueck-knopf]');
-    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(1);
+    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(0);
   });
 
   it('fragt vor dem Verwerfen, zeigt das Bildfeld direkt und meldet das Hinzufügen ohne Overlay-Leiste', () => {
@@ -178,9 +180,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
   });
 
-  it('zeigt den Zustand direkt am Schalter, die korrekte Kachelvorschau und unterschiedliche Dialoge je Kacheltyp', () => {
+  it('zeigt die Kachelvorschau und stellt eine entfernte Standardaussage wieder her', () => {
     starte();
-    const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
+    const [erste] = aufStart().map((li) => li.dataset.shId!);
     expect(root.querySelector('[data-sh-griff]')).toBeNull();
     expect(root.querySelector(`${zeile(erste)} [data-sh-zeile]`)).not.toBeNull();
     klick(`${zeile(erste)} [data-sh-zeile]`);
@@ -195,40 +197,59 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick('[data-sh-anfangszustand]');
     klick('[data-sh-anfang-ja]');
     expect(aufStart()[0].querySelector('.sh-wort')!.textContent).toBe('Hilfe');
-    klick(`${zeile(erste)} [data-sh-schalter]`);
-    expect(root.querySelector(`${zeile(erste)} .sh-zeile-zustand`)!.textContent).toBe('Ausgeblendet');
-    expect(root.querySelector(`${zeile(zweite)} [data-sh-schalter]`)!.getAttribute('aria-checked')).toBe('true');
-    expect(root.querySelector(`${zeile(erste)} [data-sh-schalter]`)!.getAttribute('aria-checked')).toBe('false');
+    klick('[data-sh-edit]');
+    klick(`${zeile(erste)} [data-sh-entfernen]`);
+    expect(root.querySelector(zeile(erste))).toBeNull();
+    klick('[data-sh-rueck-knopf]');
+    expect(root.querySelector(zeile(erste))).not.toBeNull();
   });
 
   it('wählt weitere mitgelieferte Aussagen aus und fügt sie am Ende hinzu, ohne bestehende Positionen zu verschieben', () => {
     starte();
     const vorherErste = aufStart()[0].dataset.shId;
-    klick('[data-sh-weitere-knopf]');
-    const dialog = root.querySelector<HTMLDialogElement>('dialog[data-sh-weitere-blatt]')!;
-    expect(dialog.hasAttribute('open')).toBe(true);
-    const wartenCb = dialog.querySelector<HTMLInputElement>('input[value="warten"]')!;
-    wartenCb.checked = true;
-    wartenCb.dispatchEvent(new Event('change', { bubbles: true }));
-    klick('[data-sh-weitere-uebernehmen]');
-    expect(aufStart()[0].dataset.shId).toBe(vorherErste);
+    history.replaceState(null, '', '#aussagen-hinzufuegen');
+    window.dispatchEvent(new Event('hashchange'));
+    expect(root.querySelector<HTMLElement>('[data-sh-weitere-seite]')!.hidden).toBe(false);
+    klick(`${zeile('warten')} [data-sh-hinzufuegen]`);
+    klick(`${zeile('warten')} [data-sh-hinzufuegen]`);    expect(aufStart()[0].dataset.shId).toBe(vorherErste);
     const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
     expect(sichtbare).toHaveLength(13);
     expect(sichtbare.at(-1)).toBe('warten');
+    klick('[data-sh-rueck-knopf]');
+    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(12);
   });
 
-  it('verschiebt Kacheln über „Reihenfolge ändern“ mit Griff und Pfeil-Buttons in Seitengruppen', () => {
+  it('bearbeitet einen entfernten eigenen Satz direkt in der Auswahl und lässt ihn ausgeblendet', () => {
+    starte(['Alter Satz.']);
+    const alt = satzKennung('Alter Satz.');
+    klick('[data-sh-edit]');
+    klick(`${zeile(alt)} [data-sh-entfernen]`);
+    history.replaceState(null, '', '#aussagen-hinzufuegen');
+    window.dispatchEvent(new Event('hashchange'));
+    klick(`[data-sh-weitere-seite] ${zeile(alt)} [data-sh-zeile]`);
+    sende('Neuer Satz.', 'Neuer Name');
+    const neu = satzKennung('Neuer Satz.');
+    expect(ordnung().aus).toContain(neu);
+    expect(ordnung().aus).not.toContain(alt);
+    expect(root.querySelector(`[data-sh-weitere-seite] ${zeile(neu)}`)?.textContent).toContain('Neuer Satz.');
+    expect(root.querySelector(`[data-sh-kachelliste] ${zeile(neu)}`)).toBeNull();
+  });
+
+  it('verschiebt Kacheln mit Pfeilen innerhalb der Liste und über eine Seitengrenze', () => {
     starte();
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
-    klick('[data-sh-reihenfolge-knopf]');
-    const dialog = root.querySelector<HTMLDialogElement>('dialog[data-sh-reihenfolge-blatt]')!;
-    expect(dialog.hasAttribute('open')).toBe(true);
+    klick('[data-sh-edit]');
+    const dialog = root.querySelector<HTMLDialogElement>('[data-sh-kachelliste]')!;
     expect([...dialog.querySelectorAll('.sh-seitenmarke')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2']);
-    expect(dialog.querySelector(`li[data-id="${zweite}"] [data-sh-griff]`)).not.toBeNull();
     dialog.querySelector<HTMLButtonElement>(`li[data-id="${zweite}"] [data-sh-ordnung-schritt="-1"]`)!.click();
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
-    expect(root.querySelector('[data-sh-reihenfolge-status]')!.textContent).toContain(': Stelle 1 von 107');
-    klick('[data-sh-reihenfolge-fertig]');
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 12');
+    const sichtbare = () => aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
+    const sechste = sichtbare()[5].dataset.shId!;
+    klick(`${zeile(sechste)} [data-sh-ordnung-schritt="1"]`);
+    expect(sichtbare()[6].dataset.shId).toBe(sechste);
+    expect(document.activeElement?.closest<HTMLLIElement>('li')?.dataset.id).toBe(sechste);
+    klick('[data-sh-edit]');
   });
 
   it('vereinfacht die Einstellungsübersicht auf 4+1 und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
@@ -242,8 +263,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
 
     starte();
     expect(root.querySelector('[data-sh-meine] .sh-meine-anzeige')).toBeNull();
-    const knoepfe = [...root.querySelectorAll<HTMLElement>('[data-sh-meine] .sh-meine-oben > button')];
-    expect(knoepfe.map((k) => k.hasAttribute('data-sh-weitere-knopf') ? 'choose' : k.hasAttribute('data-sh-kachel-neu') ? 'add' : 'order')).toEqual(['choose', 'add', 'order']);
+    expect(root.querySelector('.sh-meine-oben a')?.getAttribute('href')).toBe('#aussagen-hinzufuegen');
+    expect(root.querySelectorAll('.sh-meine-oben > button')).toHaveLength(1);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht auf Kommunikationstafeln', () => {

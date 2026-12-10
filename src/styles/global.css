@@ -227,3 +227,22 @@
 @media (forced-colors: active) {
   button[aria-pressed="true"], button[aria-pressed="true"] * { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
+
+
+.sh-aussage-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.sh-aussage-filter > :first-child { flex: 1 1 9rem; min-width: 0; }
+.sh-aussage-kategorie { position: relative; flex: 1 1 8rem; min-width: 0; }
+.sh-aussage-kategorie svg {
+  position: absolute;
+  inset-inline-start: .65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  pointer-events: none;
+}
+.sh-aussage-kategorie > select { padding-inline-start: 2rem; }

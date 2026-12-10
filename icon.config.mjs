@@ -205,6 +205,7 @@ export const ICON_PH = [
   'list-checks-bold',
   'magnifying-glass',
   'magnifying-glass-bold',
+  'funnel-simple-bold',
   'map-pin',
   'map-pin-plus',
   'megaphone-simple',

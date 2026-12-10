@@ -99,7 +99,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
           if (istTafel && !ziel) {
             const h = location.hash;
             const gewaehlt = sessionStorage.getItem('sh-start-gewaehlt') === '1';
-            if (istListe && !gewaehlt && h !== '#bearbeiten' && h !== '#drucken') {
+            if (istListe && !gewaehlt && h !== '#bearbeiten' && h !== '#aussagen-hinzufuegen' && h !== '#drucken') {
               sessionStorage.setItem('sh-start-gewaehlt', '1');
               location.replace(schreibenPfad + location.search);
               return;

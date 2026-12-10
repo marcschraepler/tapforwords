@@ -119,15 +119,16 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     document.body.append(root);
     abbruch = new AbortController();
     startseite(root, abbruch.signal, () => {});
-    root.querySelector<HTMLButtonElement>('[data-sh-weitere-knopf]')!.click();
-    const dialog = root.querySelector<HTMLDialogElement>('dialog[data-sh-weitere-blatt]')!;
+    history.replaceState(null, '', '#aussagen-hinzufuegen');
+    window.dispatchEvent(new Event('hashchange'));
+    const dialog = root.querySelector<HTMLElement>('[data-sh-weitere-seite]')!;
     // Suche nach „Taxi“
     const suche = dialog.querySelector<HTMLInputElement>('[data-sh-weitere-suche]')!;
     suche.value = 'Taxi';
     suche.dispatchEvent(new Event('input', { bubbles: true }));
     const zeilen = [...dialog.querySelectorAll<HTMLElement>('.sh-weitere-zeile')];
     expect(zeilen).toHaveLength(1);
-    expect(zeilen[0].querySelector<HTMLInputElement>('input')!.value).toBe('taxi');
+    expect(zeilen[0].dataset.id).toBe('taxi');
 
     // Kategorie „Bedürfnisse“ zeigt „Hilfe“ als bereits hinzugefügt
     suche.value = '';
@@ -135,8 +136,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     const kat = dialog.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]')!;
     kat.value = 'beduerfnisse';
     kat.dispatchEvent(new Event('change', { bubbles: true }));
-    const schonDa = [...dialog.querySelectorAll<HTMLElement>('.sh-weitere-da-wort')].map((el) => el.textContent);
-    expect(schonDa).toContain('Hilfe');
+    const schonDa = [...dialog.querySelectorAll<HTMLElement>('[data-sh-hinzufuegen][aria-disabled=true]')].map((el) => el.closest('li')?.getAttribute('data-id'));
+    expect(schonDa).toContain('hilfe');
+    history.replaceState(null, '', '/');
   });
 
   it('blendet die Blätternavigation aus, wenn höchstens 6 Kacheln sichtbar sind', () => {

@@ -55,7 +55,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     data-sh-foto-label={f.client.foto}
   >
     <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
-      <div class="sh-bib-filter">
+      <div class="sh-bib-filter sh-aussage-filter">
         <div class="sh-bib-suche-box">
           <Icon name="ph:magnifying-glass-bold" class="sh-bib-suche-icon" aria-hidden="true" />
           <input
@@ -67,13 +67,13 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
             autocomplete="off"
           />
         </div>
-        <select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
-          <option value="">{t.alleSaetze}</option>
+        <label class="sh-aussage-kategorie"><Icon name="ph:funnel-simple-bold" aria-hidden="true" /><select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
+          <option value="">{f.meineseite.kategorieFilter} · {t.alleSaetze}</option>
           {f.bibliothek.kategorien.map((k) => (
             <option value={k.id} selected={startKategorie === k.id}>{k.titel}</option>
           ))}
           <option value="zuletzt">{t.zuletzt}</option>
-        </select>
+        </select></label>
       </div>
 
       <div class="sh-verlauf-kopf" data-sh-verlauf-kopf hidden>
@@ -222,7 +222,6 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
   [data-sh-tasten-abc][hidden],
   [data-sh-tasten-123][hidden] { display: none; }
 
-  .sh-bib-filter { display: grid; gap: 0.5rem; margin-bottom: 0.5rem; }
   .sh-bib-suche-box { position: relative; display: flex; align-items: center; }
   .sh-bib-suche-icon { position: absolute; left: 0.875rem; width: 1.125rem; height: 1.125rem; color: var(--sh-leise); pointer-events: none; }
   .sh-bib-suche, .sh-bib-kategorie {
@@ -237,6 +236,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     font-family: inherit;
   }
   .sh-bib-suche { padding-left: 2.5rem; }
+  .sh-aussage-kategorie .sh-bib-kategorie { padding-inline-start: 2rem; }
 
   .sh-bib-liste { margin-bottom: 0.75rem; }
   .sh-bib-liste > li[hidden],
