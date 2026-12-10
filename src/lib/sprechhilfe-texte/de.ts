@@ -630,7 +630,7 @@ export const de = {
     weitereStimmen: 'Andere Stimme wählen',
     installEinleitung: 'So liegt Tap for Words als eigenes Symbol auf Ihrem Startbildschirm. Sie können es auch jederzeit ohne Installation nutzen.',
     keinTon: 'Kein Ton zu hören?',
-    stimmeWaehlen: 'Stimme wählen',
+    stimmeWaehlen: 'Stimme auswählen',
     geraetHinweis: 'Diese Stimmen bringt Ihr Gerät mit. Am Handy sind es oft andere als am Computer.',
     andereStimmen: 'Weitere Stimmen zeigen ({anzahl})',
     stimmenNeuHinweis: 'Neue Stimmen holen Sie in den Einstellungen Ihres Geräts. Danach können Sie sie hier wählen.',

@@ -22,23 +22,21 @@ const t = f.hilfeseite;
   dock={false}
   zahnrad={false}
 >
-  <h2 class="sh-feldtitel sh-stimme-titel" id="sh-stimme-titel">{t.stimmeLabel}</h2>
+  <h2 class="sh-feldtitel sh-stimme-titel" id="sh-stimme-titel">{t.stimmeWaehlen}</h2>
   <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
   <div data-sh-stimmen hidden>
-    <div class="sh-geschlecht" role="radiogroup" aria-labelledby="sh-stimme-titel" data-sh-geschlecht-wahl>
-      {(['m', 'w'] as const).map((art) => (
-        <button type="button" class="sh-geschlecht-knopf" data-sh-geschlecht={art} role="radio" aria-checked="false">
-          <Icon name={art === 'm' ? 'ph:gender-male-bold' : 'ph:gender-female-bold'} aria-hidden="true" />
-          <span>{art === 'm' ? t.maennlich : t.weiblich}</span>
-        </button>
-      ))}
-    </div>
-
-    <StimmeTesten sprache={sprache} />
-
-    <Weg href={f.pfade.stimme} label={t.stimmeWaehlen} art="zeile" wert={{ art: 'stimme', m: t.maennlich, w: t.weiblich }} />
-
-    <ul class="sh-ton-schalter sh-liste-gruppe" role="list">
+    <ul class="sh-ton-gruppe sh-liste-gruppe" role="list">
+      <li class="sh-ton-geschlecht">
+        <div class="sh-geschlecht" role="radiogroup" aria-labelledby="sh-stimme-titel" data-sh-geschlecht-wahl>
+          {(['m', 'w'] as const).map((art) => (
+            <button type="button" class="sh-geschlecht-knopf" data-sh-geschlecht={art} role="radio" aria-checked="false">
+              <Icon name={art === 'm' ? 'ph:gender-male-bold' : 'ph:gender-female-bold'} aria-hidden="true" />
+              <span>{art === 'm' ? t.maennlich : t.weiblich}</span>
+            </button>
+          ))}
+        </div>
+      </li>
+      <li><Weg href={f.pfade.stimme} label={t.stimmeLabel} art="zeile" wert={{ art: 'stimme', m: t.maennlich, w: t.weiblich }} /></li>
       <li>
         <button type="button" class="sh-switch-zeile" role="switch" aria-checked="false" data-sh-langsamer>
           <span>{t.langsamerSprechen}</span>
@@ -52,20 +50,32 @@ const t = f.hilfeseite;
       <button type="button" class="sh-tempo-standard" data-sh-tempo-standard>{t.tempoStandard}</button>
     </p>
 
-    <Weg href={f.pfade.tonhilfe} label={t.keinTon} art="zeile" />
+    <StimmeTesten sprache={sprache} />
+
+    <p class="sh-kein-ton">
+      <a href={f.pfade.tonhilfe}>
+        <span>{t.keinTon}</span>
+        <Icon name="ph:caret-right-bold" aria-hidden="true" />
+      </a>
+    </p>
     <StimmeLaden sprache={sprache} />
   </div>
 </SprechhilfeRahmen>
 
 <style>
   .sh-stimme-titel { margin-top: 0.25rem; }
+  .sh-ton-gruppe { margin-top: 0; }
+  .sh-ton-geschlecht { padding: 0.75rem; }
+  .sh-ton-gruppe :global(.sh-weg-link) { min-height: 3.5rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .sh-ton-gruppe :global(.sh-weg-link:focus-visible),
+  .sh-ton-gruppe :global(.sh-switch-zeile:focus-visible) { outline-offset: -4px; }
   /* iOS Segmented Control ohne Layout-Sprung */
   .sh-geschlecht {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
     gap: 0.25rem;
     padding: 0.25rem;
-    border-radius: var(--sh-radius-gruppe);
+    border-radius: var(--sh-radius-klein);
     background: var(--sh-flaeche-sekundaer);
   }
   .sh-geschlecht[hidden] { display: none; }
@@ -77,7 +87,7 @@ const t = f.hilfeseite;
     min-height: 3.25rem;
     padding: 0.375rem 0.75rem;
     border: 0;
-    border-radius: calc(var(--sh-radius-gruppe) - 0.2rem);
+    border-radius: calc(var(--sh-radius-klein) - 0.15rem);
     background: transparent;
     color: var(--sh-tinte);
     font-size: 1.0625rem;
@@ -94,9 +104,14 @@ const t = f.hilfeseite;
   }
   .sh-geschlecht-knopf[aria-checked='true'] :global(svg) { display: none; }
   .sh-geschlecht-knopf[aria-checked='true'] span::before { content: '✓ ' / ''; color: var(--sh-blau); }
-  .sh-ton-schalter { margin-top: 1rem; }
-  .sh-ton-schalter :global(.sh-switch-zeile:focus-visible) { outline-offset: -4px; }
+  .sh-geschlecht-knopf:focus-visible { outline-offset: 2px; }
   .sh-tempo-sonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 0; font-size: 1rem; }
   .sh-tempo-sonder[hidden] { display: none; }
   .sh-tempo-standard { min-height: 44px; padding: 0 0.5rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  /* Hilfe als Nebenaktion: abgesetzt und leiser als die Hörprobe, Tippfläche bleibt groß. */
+  .sh-kein-ton { display: flex; justify-content: center; margin: 1.5rem 0 0; }
+  .sh-kein-ton a { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 48px; min-width: 44px; padding: 0 1rem; border-radius: var(--sh-radius-klein); color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 600; text-decoration: none; }
+  .sh-kein-ton a span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .sh-kein-ton a :global(svg) { width: 1rem; height: 1rem; flex: none; }
+  .sh-kein-ton a:hover span { text-decoration-thickness: 2px; }
 </style>

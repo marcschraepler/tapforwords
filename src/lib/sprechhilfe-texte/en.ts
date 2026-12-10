@@ -595,7 +595,7 @@ export const en: SprechhilfeTexte = {
     weitereStimmen: 'Choose another voice',
     installEinleitung: 'This puts Tap for Words on your home screen like an app. You can also use it at any time without installing.',
     keinTon: 'No sound?',
-    stimmeWaehlen: 'Choose voice',
+    stimmeWaehlen: 'Choose your voice',
     geraetHinweis: 'These voices come with your device. A phone often has different ones than a computer.',
     andereStimmen: 'Show more voices ({anzahl})',
     stimmenNeuHinweis: 'You add new voices in your device settings. After that, you can choose them here.',
