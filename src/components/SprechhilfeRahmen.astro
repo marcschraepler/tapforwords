@@ -570,7 +570,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     0%, 100% { box-shadow: 0 0 0 2px rgba(7, 84, 154, 0.2); }
     50% { box-shadow: 0 0 0 6px rgba(7, 84, 154, 0.35); }
   }
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     .sh-einstieg-hinweis { display: none; }
   }
   .sh-jn {
@@ -620,7 +620,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 5.5rem; }
 
   /* Auf sehr niedrigen Handys passt die dritte Kachelreihe sonst nicht ins Bild. */
-  @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 64rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:not([data-sh-ansicht='liste']) .sh-inhalt:has(.sh-kachel-karte) .sh-kacheln { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
@@ -799,7 +799,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   /* Schmale Bildschirme: lange Ortsnamen brauchen höchstens drei Zeilen, sonst rutschen die Antworten */
   /* Der Desktop-Rahmen ist 3rem flacher als das Fenster; dort gelten die engen Zeilen schon früher. */
-  @media screen and (max-height: 700px), screen and (min-width: 64rem) and (max-height: 55.5rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (max-height: 700px), screen and (min-width: 80rem) and (max-height: 55.5rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) { grid-template-rows: repeat(6, minmax(3.5rem, 1fr)); grid-auto-rows: minmax(3.5rem, 1fr); gap: 0.25rem; }
     html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel { gap: 0.5rem; padding: 0 0.5rem; line-height: 1.1; }
     html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) .sh-kachel .sh-bild { width: 2.75rem; height: 2.75rem; }
@@ -1253,10 +1253,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   /* Tablet-Layout (iPadOS / Android-Tablets / PWA-Fenster): eigenständige Vollbild-App ohne Desktop-Rahmen.
      Greift ab 45rem × 32rem ausschließlich außerhalb der Desktop-Landingpage. */
-  @media screen and (min-width: 45rem) and (min-height: 32rem) and (pointer: coarse),
+  @media screen and (min-width: 45rem) and (min-height: 32rem) and (any-pointer: coarse),
+         screen and (min-width: 45rem) and (min-height: 32rem) and (pointer: coarse),
          screen and (min-width: 45rem) and (min-height: 32rem) and (hover: none),
          screen and (min-width: 45rem) and (min-height: 32rem) and (display-mode: standalone),
-         screen and (min-width: 45rem) and (min-height: 32rem) and (max-width: 63.9375rem),
+         screen and (min-width: 45rem) and (min-height: 32rem) and (max-width: 79.9375rem),
          screen and (min-width: 45rem) and (min-height: 32rem) and (max-height: 39.9375rem) {
     .sh {
       max-width: none;
@@ -1266,7 +1267,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
     .sh-leiste {
       min-height: 3.75rem;
-      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--sh-tablet-max)) / 2));
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--sh-tablet-max)) / 2 + 1.5rem));
     }
     .sh-titel {
       font-size: 2rem;
@@ -1284,6 +1285,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       padding-inline: 1.5rem;
     }
     .sh-einstieg-hinweis {
+      width: min(calc(100% - 3rem), calc(var(--sh-tablet-max) - 3rem));
       padding: 0.625rem 0.75rem 0.625rem 1rem;
     }
     .sh-jn-knopf {
@@ -1376,10 +1378,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
 
   /* Tablet im Querformat: 3 × 2 Kacheln ohne Scrollen, ausgewogene Proportionen */
-  @media screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (pointer: coarse),
+  @media screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (any-pointer: coarse),
+         screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (pointer: coarse),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (hover: none),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (display-mode: standalone),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-width: 63.9375rem),
+         screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-width: 79.9375rem),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-height: 39.9375rem) {
     .sh {
       --sh-tablet-max: 68rem;
@@ -1406,10 +1409,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
 
-  @media screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (pointer: coarse),
+  @media screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (any-pointer: coarse),
+         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (pointer: coarse),
          screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (hover: none),
          screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (display-mode: standalone),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (max-width: 63.9375rem),
+         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (max-width: 79.9375rem),
          screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (max-height: 39.9375rem) {
     .sh-karte-bitten {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1429,7 +1433,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   /* Desktop: die echte Sprechhilfe im Handyrahmen, daneben die reduzierte Begleitspalte, gerahmt von Produktkopf und -fuß. */
   .sh-welt-schale { display: contents; }
   .sh-buehne { display: contents; }
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:root {
       --sh-hoehe: clamp(41.5rem, calc(100dvh - 9.5rem), 49rem);
       --sh-breite: clamp(23.5rem, 25.5vw, 25.5rem);
@@ -1488,7 +1492,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
 
   /* Bildanleitung am Rechner: Arbeitsplatz statt Handyrahmen. Angehörige bereiten dort vor; das Handy zeigt nur die Wiedergabe. */
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone)) {
+  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:root:has(.sh-arbeitsplatz) { overflow: auto; }
     html:root .sh-buehne.sh-arbeitsplatz {
       grid-template-columns: minmax(0, 46rem) 20rem;

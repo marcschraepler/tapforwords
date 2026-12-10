@@ -757,10 +757,12 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
     }
   });
 
-  it('trennt Tablet-App und Desktop-Landingpage konsistent über hover + pointer', () => {
+  it('trennt Tablet-App und Desktop-Landingpage konsistent über 80rem + hover + pointer + not (any-pointer: coarse)', () => {
+    expect(DESKTOP).toContain('(min-width: 80rem)');
     expect(DESKTOP).toContain('(hover: hover)');
     expect(DESKTOP).toContain('(pointer: fine)');
-    const erwarteteQuery = '@media screen and (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (display-mode: standalone))';
+    expect(DESKTOP).toContain('(not (any-pointer: coarse))');
+    const erwarteteQuery = '@media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone))';
     for (const datei of [
       'src/components/SprechhilfeRahmen.astro',
       'src/components/sprechhilfe/DesktopSpalte.astro',
@@ -770,6 +772,7 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       const quelle = lies(datei);
       expect(quelle, datei).toContain(erwarteteQuery);
       expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(pointer: fine\)/);
+      expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(hover: hover\)/);
     }
     const startseiteTs = lies('src/lib/client/sprechhilfe-startseite.ts');
     expect(startseiteTs).toContain("from '../sprechhilfe-desktop'");
