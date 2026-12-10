@@ -29,15 +29,6 @@ export interface UeberSeiteTexte {
   forschungLink: string;
 }
 
-interface Grundsatz {
-  titel: string;
-  text: string;
-  folge?: {
-    id: string;
-    teile: { text?: string; link?: Quelle }[];
-    zweiterAbsatz: string;
-  };
-}
 
 export interface HintergrundTexte {
   pfad: string;
@@ -56,15 +47,29 @@ export interface HintergrundTexte {
   grundlagenTitel: string;
   grundlagenNav: string;
   grundlagenHinweis: string;
-  grundlagen: Grundsatz[];
+  matrixKopf: [string, string, string];
+  matrix: { befund: string; umsetzung: string; offen: string }[];
+  karte: { teile: { text?: string; link?: Quelle }[]; text: string };
+  standards: string;
+  weggelassenTitel: string;
+  weggelassen: string[];
+  zahlStudien: string;
+  zahlPraxis: string;
+  zahlSprachen: string;
   grenzenTitel: string;
   grenzenNav: string;
+  grenzenHinweis: string;
   grenzen: string[];
   datenschutzTitel: string;
   datenschutzNav: string;
   datenschutz: string[];
   datenschutzLink: string;
   erprobungTitel: string;
+  erprobungNav: string;
+  messTitel: string;
+  mess: string;
+  regel: string;
+  anfrageLink: string;
   erprobungText: string;
   erprobungAufgaben: string[];
   erprobungHinweis: string;
@@ -73,6 +78,7 @@ export interface HintergrundTexte {
   mitwirkungTitel: string;
   mitwirkungNav: string;
   mitwirkungText: string;
+  mitwirkungGesucht: string;
   forschungsfragenTitel: string;
   forschungsfragen: string[];
   mitwirkungHinweis: string;
@@ -114,6 +120,7 @@ const ASHA_APHASIA = 'https://www.asha.org/practice-portal/clinical-topics/aphas
 
 /** Literaturverzeichnis für alle Sprachen, alphabetisch; Kurzzitate im Fließtext verweisen hierauf. */
 export const STUDIEN: Literatur[] = [
+  { zitat: 'Al-Tamimi et al. (2026). R-SPEAK, an AI-based smartphone app to enhance communication in people with expressive aphasia: qualitative acceptability and usability study.', quelle: 'J Med Internet Res', kennung: 'DOI', href: DOI('10.2196/93518') },
   { zitat: 'Brown J. A. et al. (2019). Comprehension of single versus combined modality information by people with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('30054630') },
   { zitat: 'Gomez-Hernandez M. et al. (2023). Design guidelines of mobile apps for older adults.', kennung: 'DOI', href: DOI('10.2196/43186') },
   { zitat: 'Hux K. et al. (2020). Effect of text-to-speech rate on reading comprehension by adults with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('31689376') },
@@ -121,10 +128,12 @@ export const STUDIEN: Literatur[] = [
   { zitat: 'Kagan A. et al. (2001). Training volunteers as conversation partners using “Supported Conversation for Adults with Aphasia” (SCA): a controlled trial.', quelle: 'J Speech Lang Hear Res', kennung: 'PubMed', href: PUBMED('11407567') },
   { zitat: 'Knollman-Porter K. et al. (2022). Reading comprehension and processing time when people with aphasia use text-to-speech technology with personalized supports and features.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('34941376') },
   { zitat: 'Light J. et al. (2019). Designing effective AAC displays for individuals with developmental or acquired disabilities.', kennung: 'PMC', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6436972/' },
+  { zitat: 'Liu N. et al. (2021). Mobile health applications for older adults: a systematic review of interface and persuasive feature design.', quelle: 'J Am Med Inform Assoc', kennung: 'DOI', href: DOI('10.1093/jamia/ocab151') },
   { zitat: 'Palmer R. et al. (2019). Self-managed, computerised speech and language therapy for patients with chronic aphasia post-stroke compared with usual care or attention control (Big CACTUS): a multicentre, single-blinded, randomised controlled trial.', quelle: 'Lancet Neurol', kennung: 'PubMed', href: PUBMED('31397288') },
   { zitat: 'Rose T. A., Worrall L. (2011). Aphasia friendly written health information: content and design characteristics.', quelle: 'Int J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('21682542') },
   { zitat: 'Simmons-Mackie N. et al. (2010). Communication partner training in aphasia: a systematic review.', quelle: 'Arch Phys Med Rehabil', kennung: 'PubMed', href: PUBMED('21112422') },
   { zitat: 'Simmons-Mackie N. et al. (2016). Communication partner training in aphasia: an updated systematic review.', quelle: 'Arch Phys Med Rehabil', kennung: 'PubMed', href: PUBMED('27117383') },
+  { zitat: 'Urbano I. C. V. P. et al. (2020). From skeuomorphism to flat design: age-related differences in performance and aesthetic perceptions.', quelle: 'Behav Inf Technol', kennung: 'DOI', href: DOI('10.1080/0144929X.2020.1814867') },
   { zitat: 'Wildenbos G. A. et al. (2018). Aging barriers influencing mobile health usability for older adults (MOLD-US).', quelle: 'Int J Med Inform', kennung: 'DOI', href: DOI('10.1016/j.ijmedinf.2018.03.012') },
 ];
 
@@ -132,9 +141,11 @@ export const PRAXIS: Literatur[] = [
   { zitat: 'American Speech-Language-Hearing Association (ASHA). Aphasia: Practice Portal.', kennung: 'asha.org', href: ASHA_APHASIA },
   { zitat: 'American Stroke Association. Aphasia.', kennung: 'stroke.org', href: ASA_ID },
   { zitat: 'Aphasia Institute. Supported Conversation for Adults with Aphasia (SCA).', kennung: 'aphasia.ca', href: APHASIA_INSTITUTE },
+  { zitat: 'Apple. Human Interface Guidelines: Accessibility.', kennung: 'developer.apple.com', href: 'https://developer.apple.com/design/human-interface-guidelines/accessibility' },
   { zitat: 'Australian Aphasia Association. Printable aphasia ID card.', kennung: 'aphasia.org.au', href: AAA_ID },
   { zitat: 'Canadian Stroke Best Practice Recommendations. Section 7: Language and communication.', kennung: 'strokebestpractices.ca', href: CANADA },
   { zitat: 'National Aphasia Association. Aphasia ID card and other identification.', kennung: 'aphasia.org', href: NAA_ID },
+  { zitat: 'NHS England. NHS App Design System.', kennung: 'nhsapp.service.nhs.uk', href: 'https://design-system.nhsapp.service.nhs.uk/' },
   { zitat: 'W3C. Web Content Accessibility Guidelines (WCAG) 2.2, target level AA.', kennung: 'w3.org', href: 'https://www.w3.org/TR/WCAG22/' },
 ];
 
@@ -160,49 +171,64 @@ const de: UeberTexte = {
     title: 'Tap for Words: Forschung, Grundlagen und Datenschutz',
     description: 'Wissenschaftliche Grundlagen, Grenzen, Erprobung in Gruppen, Datenspeicherung und Quellen von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Forschung und Erprobung',
-    einleitung: 'Worauf die Gestaltung beruht, was noch nicht belegt ist und wie Sie Tap for Words erproben können.',
+    einleitung: 'Jede Gestaltungsentscheidung in Tap for Words leitet sich aus veröffentlichter Forschung zu Aphasie, unterstützter Kommunikation und mobiler Bedienbarkeit ab. Hier sehen Sie, aus welcher, und wo die Belege enden.',
     aufDieserSeite: 'Auf dieser Seite',
     uebersicht: 'Über Tap for Words',
     tabHinweis: 'Tap for Words bleibt im bisherigen Tab geöffnet.',
-    kurzprofilTitel: 'Wissenschaftliches Kurzprofil',
-    kurzprofilNav: 'Kurzprofil',
+    kurzprofilTitel: 'Auf einen Blick',
+    kurzprofilNav: 'Auf einen Blick',
     kurzprofil: [
       { label: 'Zweck', wert: 'Unterstützte Kommunikation (AAC) im Alltag bei Aphasie. Kein Sprachtraining, keine Therapie, keine Diagnostik.' },
       { label: 'Ansatz', wert: 'Bilder und fertige Alltagssätze, groß angezeigt und vorgelesen; dazu Schreiben, eigene Inhalte und Aphasiekarte.' },
-      { label: 'Zugang', wert: 'Kostenlos, browserbasiert, ohne Anmeldung; eigene Sätze und Fotos bleiben lokal auf dem Gerät.' },
-      { label: 'Evidenzstand', wert: 'Gestaltung auf Basis veröffentlichter Forschung; nicht klinisch validiert.' },
-      { label: 'Gesucht', wert: 'Fachliche Prüfung, Erprobung mit Betroffenen und Zusammenarbeit mit Aphasieverbänden.' },
+      { label: 'Zugang', wert: 'Kostenlos, werbefrei, ohne Anmeldung, im Browser und offline, in 9 Sprachen. Eigene Inhalte bleiben auf dem Gerät.' },
+      { label: 'Evidenzstand', wert: 'Evidenzinformiert gestaltet; Gebrauchstauglichkeit und Nutzen sind noch nicht mit Betroffenen untersucht.' },
+      { label: 'Gesucht', wert: 'Fachliche Prüfung, Erprobung mit Betroffenen und Forschungspartner.' },
     ],
     warumTitel: 'Warum es Tap for Words gibt',
     warum: 'Wenn nach einem Schlaganfall die Worte fehlen, kann es schwer sein, im Gespräch zu sagen, was man gerade braucht. Dafür wurde Tap for Words entwickelt: Mit einem Tipp auf ein Bild lässt sich ein fertiger Satz groß zeigen und vorlesen.',
-    grundlagenTitel: 'Wissenschaftliche Grundlagen',
-    grundlagenNav: 'Wissenschaftliche Grundlagen',
-    grundlagenHinweis: 'Die Studien stützen einzelne Gestaltungsentscheidungen. Sie belegen nicht, dass Tap for Words selbst gebrauchstauglich oder wirksam ist. Studien mit älteren Erwachsenen oder zur Lesetherapie sind nur begrenzt übertragbar.',
-    grundlagen: [
-      { titel: 'Verständigung vor Übung.', text: 'Übungssoftware verbessert geübte Wörter, in einer großen Studie aber nicht das Alltagsgespräch (Palmer et al. 2019). Tap for Words setzt deshalb im Gespräch selbst an.' },
-      {
-        titel: 'Gesprächspartner sind entscheidend.',
-        text: 'Geschulte Gesprächspartner erleichtern die Verständigung (Kagan et al. 2001; Simmons-Mackie et al. 2010, 2016). Die Aphasiekarte gibt solche Hinweise an unbekannte Gesprächspartner weiter.',
-        folge: {
-          id: 'uh-aphasia-card',
-          teile: [
-            { text: 'Persönliche Aphasiekarte. Vorbilder sind die Ausweise der ' },
-            { link: { text: 'National Aphasia Association', href: NAA_ID } },
-            { text: ', der ' },
-            { link: { text: 'American Stroke Association', href: ASA_ID } },
-            { text: ' und der ' },
-            { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
-            { text: '.' },
-          ],
-          zweiterAbsatz: 'Tap for Words ergänzt Sprachausgabe, Druckfassung und Sperrbildschirm; ob das im Alltag hilft, ist noch zu untersuchen.',
-        },
-      },
-      { titel: 'Text und Stimme zusammen.', text: 'Text mit gleichzeitiger Sprachausgabe wird häufig bevorzugt (Brown et al. 2019; Knollman-Porter et al. 2022). Das Sprechtempo lässt sich anpassen (Hux et al. 2020).' },
-      { titel: 'Große, getrennte Bedienflächen.', text: 'Große Kacheln, mindestens 16 px Schrift, kein Satzbau aus Einzelsymbolen. Grundlage sind Empfehlungen für ältere Menschen (Gomez-Hernandez et al. 2023), Co-Design mit Betroffenen (iReadMore 2022) und MOLD-US (Wildenbos et al. 2018).' },
-      { titel: 'Persönliche Inhalte.', text: 'Forschung zu AAC-Displays betont den Wert persönlich bedeutsamer Fotos (Light et al. 2019). Deshalb lassen sich eigene Sätze und Fotos ergänzen.' },
+    grundlagenTitel: 'Vom Befund zur Gestaltung',
+    grundlagenNav: 'Vom Befund zur Gestaltung',
+    grundlagenHinweis: 'Welcher Befund zu welcher Entscheidung geführt hat und was mit Betroffenen noch zu prüfen ist.',
+    matrixKopf: ['Befund', 'Umsetzung in Tap for Words', 'Noch zu prüfen'],
+    matrix: [
+      { befund: 'Übungssoftware verbessert geübte Wörter, aber nicht das Alltagsgespräch (Palmer et al. 2019).', umsetzung: 'Verständigung statt Übung: fertige Sätze für konkrete Situationen.', offen: 'Wird die App im Alltag weiter genutzt?' },
+      { befund: 'Geschulte Gesprächspartner erleichtern die Verständigung (Kagan et al. 2001; Simmons-Mackie et al. 2010, 2016).', umsetzung: 'Die Aphasiekarte erklärt dem Gegenüber, wie es helfen kann.', offen: 'Verstehen unbekannte Gesprächspartner die Karte?' },
+      { befund: 'Text mit Sprachausgabe wird oft bevorzugt; das Tempo beeinflusst das Verstehen (Brown et al. 2019; Knollman-Porter et al. 2022; Hux et al. 2020).', umsetzung: 'Jeder Satz wird groß gezeigt und vorgelesen; Tempo einstellbar; der Satz bleibt auch ohne Ton sichtbar.', offen: 'Passende Standardgeschwindigkeit' },
+      { befund: 'Ältere Menschen profitieren von Vereinfachung, großen getrennten Tippflächen und beständiger Navigation (Gomez-Hernandez et al. 2023; Liu et al. 2021).', umsetzung: 'Sechs große Kacheln je Seite; Ja, Nein und Weiß nicht immer oben; Tippflächen über 44 pt, Schrift ab 16 px.', offen: 'Zahl der Kacheln je Seite' },
+      { befund: 'Sehr flache Oberflächen erschweren Älteren das Erkennen von Bedienelementen (Urbano et al. 2020).', umsetzung: 'Zeitgemäße Gestaltung statt Seniorenoptik, mit klar erkennbaren Schaltflächen.', offen: 'Ästhetische Präferenz der Zielgruppe' },
+      { befund: 'Co-Design mit Betroffenen betont Selbstbestimmung und wenig Ablenkung (iReadMore 2022).', umsetzung: 'Eigene Sätze, Fotos und Stimme; Nutzung und Bearbeitung klar getrennt.', offen: 'Selbstständiges Anlegen eigener Sätze' },
+      { befund: 'Persönlich bedeutsame Fotos sind für AAC wertvoll (Light et al. 2019).', umsetzung: 'Eigene Fotos zu eigenen Sätzen.', offen: 'Nutzen eigener Fotos gegenüber Illustrationen' },
+      { befund: 'Alters- und krankheitsbedingte Hürden wirken zusammen (Wildenbos et al. 2018).', umsetzung: 'Bedeutung nie nur über Farbe oder Ton; Bedienung mit einem Finger; Hilfe, wenn kein Ton zu hören ist.', offen: 'Bedienung bei Halbseitenlähmung und Sehstörungen' },
+      { befund: 'Aphasiegerechte Information braucht kurze Sätze und klare Gestaltung (Rose & Worrall 2011).', umsetzung: 'Kurze Sätze, große Schrift und viel Weißraum in allen Texten.', offen: 'Verständlichkeit der Hilfetexte' },
+      { befund: 'Smartphone-AAC soll zeitgemäß wirken, damit sie im Alltag akzeptiert wird (Al-Tamimi et al. 2026).', umsetzung: 'Läuft auf dem eigenen Handy, ohne Spezialgerät.', offen: 'Soziale Akzeptanz im Alltag' },
     ],
-    grenzenTitel: 'Erprobung und Grenzen',
-    grenzenNav: 'Erprobung und Grenzen',
+    karte: {
+      teile: [
+        { text: 'Die Aphasiekarte orientiert sich an den Ausweisen der ' },
+        { link: { text: 'National Aphasia Association', href: NAA_ID } },
+        { text: ', der ' },
+        { link: { text: 'American Stroke Association', href: ASA_ID } },
+        { text: ' und der ' },
+        { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
+        { text: '.' },
+      ],
+      text: 'Tap for Words ergänzt Sprachausgabe, Druckfassung und Sperrbildschirm.',
+    },
+    standards: 'Standards: WCAG 2.2 (Ziel AA), Apple Human Interface Guidelines und NHS App Design System.',
+    weggelassenTitel: 'Bewusst weggelassen',
+    weggelassen: [
+      'Kein Satzbau aus Einzelsymbolen',
+      'Kein Übungs- oder Punktesystem',
+      'Kein Konto und keine Speicherung von Inhalten auf einem Server',
+      'Keine Werbung',
+      'Keine Aktion, die nur über eine Geste erreichbar ist',
+    ],
+    zahlStudien: 'Studien',
+    zahlPraxis: 'Praxisquellen und Standards',
+    zahlSprachen: '9 Sprachen',
+    grenzenTitel: 'Evidenzstand und Grenzen',
+    grenzenNav: 'Evidenzstand und Grenzen',
+    grenzenHinweis: 'Die zitierten Studien stützen einzelne Gestaltungsentscheidungen. Ob Tap for Words selbst gebrauchstauglich ist und im Alltag hilft, ist noch nicht untersucht. Studien mit älteren Erwachsenen oder zur Lesetherapie sind nur begrenzt übertragbar.',
     grenzen: [
       'Keine Therapie und kein Ersatz für Logopädie oder ein individuell angepasstes Kommunikationsgerät.',
       'Nicht klinisch validiert; eine Überlegenheit gegenüber anderen Angeboten ist nicht belegt.',
@@ -218,7 +244,12 @@ const de: UeberTexte = {
       'Ein geteilter Link enthält die ausgewählten Sätze nur im Link selbst, nicht auf dem Server; Fotos werden nie geteilt. Anonyme Nutzungsstatistik ohne Cookies (Umami): siehe Datenschutzerklärung.',
     ],
     datenschutzLink: 'Vollständige Datenschutzerklärung',
-    erprobungTitel: 'Erprobung durch Einrichtungen und Selbsthilfegruppen',
+    erprobungTitel: 'Erprobung mit Gruppen und Einrichtungen',
+    erprobungNav: 'Erprobung',
+    messTitel: 'Was erhoben wird',
+    mess: 'Selbstständiger Aufgabenerfolg, Hilfebedarf, Fehlaktionen, Orientierung, Verständlichkeit, Anstrengung, Vertrauen und ästhetische Präferenz. Berücksichtigt werden unterschiedliche Schweregrade, motorische und visuelle Einschränkungen sowie Technikerfahrung.',
+    regel: 'Entscheidungsregel: Die moderne Gestaltung bleibt, solange sie keine zusätzlichen kritischen Bedienfehler verursacht.',
+    anfrageLink: 'Erprobung anfragen',
     erprobungText: 'Selbsthilfegruppen, Verbände, Kliniken und Praxen können Tap for Words unverbindlich ausprobieren: auf den eigenen Handys der Teilnehmenden, etwa 30 bis 45 Minuten, freiwillig und ohne Zeitdruck.',
     erprobungAufgaben: [
       'Sagen Sie mit Tap for Words, dass Sie Durst haben.',
@@ -232,7 +263,8 @@ const de: UeberTexte = {
     rueckmeldungLink: 'Rückmeldung geben',
     mitwirkungTitel: 'Zusammenarbeit',
     mitwirkungNav: 'Zusammenarbeit',
-    mitwirkungText: 'Willkommen sind fachliche Rückmeldungen, Co-Design, Erprobungen, Hilfe bei weiteren Sprachfassungen und die Zusammenarbeit mit Aphasieverbänden. Mittel, Datenzugriff oder formale Studien sind nicht Teil des Angebots.',
+    mitwirkungText: 'Tap for Words bringt mit: eine funktionsfähige Anwendung in 9 Sprachen, offen dokumentierte Gestaltungsentscheidungen und kurze Entwicklungszyklen.',
+    mitwirkungGesucht: 'Gesucht: Fachleute für Prüfung und Co-Design sowie Forschungspartner, die eine Evaluation methodisch verantworten (Protokoll, gegebenenfalls Ethikvotum).',
     forschungsfragenTitel: 'Offene Fragen für Erprobung und Forschung',
     forschungsfragen: [
       'Welche Kommunikationsaufgaben führen Menschen mit Aphasie selbstständig aus, und wo entstehen Missverständnisse?',
@@ -275,49 +307,64 @@ const fr: UeberTexte = {
     title: 'Tap for Words : bases scientifiques, évaluation et données',
     description: 'Bases scientifiques, limites, expérimentation en groupe, données locales et sources de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'Recherche et évaluation',
-    einleitung: 'Sur quoi repose la conception, ce qui n’est pas encore démontré et comment tester Tap for Words.',
+    einleitung: 'Chaque choix de conception de Tap for Words découle de recherches publiées sur l’aphasie, la communication alternative et améliorée et l’ergonomie mobile. Vous voyez ici lesquelles, et où s’arrêtent les preuves.',
     aufDieserSeite: 'Sur cette page',
     uebersicht: 'À propos de Tap for Words',
     tabHinweis: 'Tap for Words reste ouvert dans l’onglet précédent.',
-    kurzprofilTitel: 'Fiche scientifique synthétique',
-    kurzprofilNav: 'Fiche synthétique',
+    kurzprofilTitel: 'En bref',
+    kurzprofilNav: 'En bref',
     kurzprofil: [
       { label: 'Objectif', wert: 'Communication améliorée et alternative (CAA) au quotidien en cas d’aphasie. Ni rééducation, ni thérapie, ni diagnostic.' },
       { label: 'Approche', wert: 'Images et phrases du quotidien toutes prêtes, affichées en grand et lues à voix haute ; écriture, contenus personnels et carte d’aphasie.' },
-      { label: 'Accès', wert: 'Gratuit, dans le navigateur, sans inscription ; phrases et photos personnelles restent sur l’appareil.' },
-      { label: 'Statut', wert: 'Conception fondée sur la recherche publiée ; aucune validation clinique.' },
-      { label: 'Recherché', wert: 'Avis professionnels, essais avec des personnes aphasiques et collaboration avec des associations d’aphasie.' },
+      { label: 'Accès', wert: 'Gratuit, sans publicité, sans inscription, dans le navigateur et hors ligne, en 9 langues. Les contenus personnels restent sur l’appareil.' },
+      { label: 'Statut', wert: 'Conception fondée sur la recherche ; l’utilisabilité et le bénéfice n’ont pas encore été étudiés avec des personnes aphasiques.' },
+      { label: 'Recherché', wert: 'Avis professionnels, essais avec des personnes aphasiques et partenaires de recherche.' },
     ],
     warumTitel: 'Pourquoi Tap for Words existe',
     warum: 'Quand les mots manquent après un AVC, il peut être difficile de dire ce dont on a besoin. C’est pour cela que Tap for Words a été créé : touchez une image pour afficher une phrase en grand et la faire lire à voix haute.',
-    grundlagenTitel: 'Bases scientifiques',
-    grundlagenNav: 'Bases scientifiques',
-    grundlagenHinweis: 'Ces travaux éclairent certains choix de conception. Ils ne démontrent pas que Tap for Words lui-même soit utilisable ou efficace. Les études auprès de personnes âgées ou sur la rééducation de la lecture ne sont que partiellement transposables.',
-    grundlagen: [
-      { titel: 'Se comprendre avant de s’exercer.', text: 'Les logiciels d’exercices améliorent les mots entraînés, mais pas la conversation quotidienne dans une grande étude (Palmer et al. 2019). Tap for Words intervient donc dans la conversation elle-même.' },
-      {
-        titel: 'Les interlocuteurs comptent.',
-        text: 'Des interlocuteurs formés facilitent l’échange (Kagan et al. 2001 ; Simmons-Mackie et al. 2010, 2016). La carte d’aphasie transmet ce type de conseils à des interlocuteurs inconnus.',
-        folge: {
-          id: 'uh-aphasia-card',
-          teile: [
-            { text: 'Carte personnelle d’aphasie. Elle s’inspire des cartes de la ' },
-            { link: { text: 'National Aphasia Association', href: NAA_ID } },
-            { text: ', de l’' },
-            { link: { text: 'American Stroke Association', href: ASA_ID } },
-            { text: ' et de l’' },
-            { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
-            { text: '.' },
-          ],
-          zweiterAbsatz: 'Tap for Words y ajoute la lecture vocale, une version imprimable et un écran de verrouillage ; leur utilité au quotidien reste à évaluer.',
-        },
-      },
-      { titel: 'Texte et voix ensemble.', text: 'Le texte accompagné d’une lecture à voix haute est souvent préféré (Brown et al. 2019 ; Knollman-Porter et al. 2022). La vitesse de lecture est réglable (Hux et al. 2020).' },
-      { titel: 'Grandes zones tactiles séparées.', text: 'Grandes tuiles, texte d’au moins 16 px, pas de construction de phrase symbole par symbole. Fondé sur les recommandations pour adultes âgés (Gomez-Hernandez et al. 2023), le co-design avec des personnes aphasiques (iReadMore 2022) et MOLD-US (Wildenbos et al. 2018).' },
-      { titel: 'Contenus personnels.', text: 'La recherche sur les écrans de CAA souligne l’intérêt de photos personnellement significatives (Light et al. 2019). On peut donc ajouter ses propres phrases et photos.' },
+    grundlagenTitel: 'Du constat à la conception',
+    grundlagenNav: 'Du constat à la conception',
+    grundlagenHinweis: 'Quel constat a mené à quel choix, et ce qui reste à vérifier avec des personnes aphasiques.',
+    matrixKopf: ['Constat', 'Dans Tap for Words', 'Reste à vérifier'],
+    matrix: [
+      { befund: 'Les logiciels d’exercices améliorent les mots entraînés, mais pas la conversation quotidienne (Palmer et al. 2019).', umsetzung: 'Se comprendre plutôt que s’exercer : des phrases prêtes pour des situations concrètes.', offen: 'L’application reste-t-elle utilisée au quotidien ?' },
+      { befund: 'Des interlocuteurs formés facilitent l’échange (Kagan et al. 2001 ; Simmons-Mackie et al. 2010, 2016).', umsetzung: 'La carte d’aphasie explique à l’interlocuteur comment aider.', offen: 'Des interlocuteurs inconnus comprennent-ils la carte ?' },
+      { befund: 'Le texte avec lecture vocale est souvent préféré ; le débit influence la compréhension (Brown et al. 2019 ; Knollman-Porter et al. 2022 ; Hux et al. 2020).', umsetzung: 'Chaque phrase est affichée en grand et lue ; débit réglable ; la phrase reste visible sans son.', offen: 'Débit par défaut adapté' },
+      { befund: 'Les personnes âgées profitent de la simplification, de grandes zones tactiles séparées et d’une navigation stable (Gomez-Hernandez et al. 2023 ; Liu et al. 2021).', umsetzung: 'Six grandes tuiles par page ; Oui, Non et Je ne sais pas toujours en haut ; zones tactiles de plus de 44 pt, texte dès 16 px.', offen: 'Nombre de tuiles par page' },
+      { befund: 'Les interfaces très plates rendent les commandes plus difficiles à repérer pour les personnes âgées (Urbano et al. 2020).', umsetzung: 'Une conception actuelle plutôt qu’un « look senior », avec des boutons bien reconnaissables.', offen: 'Préférence esthétique du public' },
+      { befund: 'Le co-design avec des personnes aphasiques souligne l’autonomie et le peu de distractions (iReadMore 2022).', umsetzung: 'Phrases, photos et voix personnelles ; utilisation et modification clairement séparées.', offen: 'Création autonome de phrases personnelles' },
+      { befund: 'Les photos personnellement significatives sont précieuses en CAA (Light et al. 2019).', umsetzung: 'Photos personnelles associées aux phrases personnelles.', offen: 'Intérêt des photos personnelles par rapport aux illustrations' },
+      { befund: 'Les obstacles liés à l’âge et à la maladie se cumulent (Wildenbos et al. 2018).', umsetzung: 'Le sens ne passe jamais par la seule couleur ou le seul son ; utilisation à un doigt ; aide en l’absence de son.', offen: 'Utilisation en cas d’hémiparésie et de troubles visuels' },
+      { befund: 'Une information adaptée à l’aphasie demande des phrases courtes et une mise en page claire (Rose & Worrall 2011).', umsetzung: 'Phrases courtes, grand texte et beaucoup d’espace dans tous les textes.', offen: 'Clarté des textes d’aide' },
+      { befund: 'Une CAA sur smartphone doit paraître actuelle pour être acceptée au quotidien (Al-Tamimi et al. 2026).', umsetzung: 'Fonctionne sur son propre téléphone, sans appareil spécialisé.', offen: 'Acceptation sociale au quotidien' },
     ],
-    grenzenTitel: 'Expérimentation et limites',
-    grenzenNav: 'Expérimentation et limites',
+    karte: {
+      teile: [
+        { text: 'La carte d’aphasie s’inspire des cartes de la ' },
+        { link: { text: 'National Aphasia Association', href: NAA_ID } },
+        { text: ', de l’' },
+        { link: { text: 'American Stroke Association', href: ASA_ID } },
+        { text: ' et de l’' },
+        { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
+        { text: '.' },
+      ],
+      text: 'Tap for Words y ajoute la lecture vocale, une version imprimable et un écran de verrouillage.',
+    },
+    standards: 'Normes : WCAG 2.2 (niveau AA visé), Apple Human Interface Guidelines et NHS App Design System.',
+    weggelassenTitel: 'Volontairement absent',
+    weggelassen: [
+      'Pas de construction de phrase symbole par symbole',
+      'Pas d’exercices ni de points',
+      'Pas de compte ni de stockage de contenus sur un serveur',
+      'Pas de publicité',
+      'Aucune action accessible uniquement par un geste',
+    ],
+    zahlStudien: 'études',
+    zahlPraxis: 'sources pratiques et normes',
+    zahlSprachen: '9 langues',
+    grenzenTitel: 'Niveau de preuve et limites',
+    grenzenNav: 'Preuves et limites',
+    grenzenHinweis: 'Les études citées étayent des choix de conception particuliers. L’utilisabilité de Tap for Words et son utilité au quotidien n’ont pas encore été étudiées. Les études auprès de personnes âgées ou sur la rééducation de la lecture ne sont que partiellement transposables.',
     grenzen: [
       'Ni thérapie ni substitut à l’orthophonie / la logopédie ou à un appareil de communication spécialisé.',
       'Aucune validation clinique ; aucune supériorité démontrée par rapport à d’autres solutions de CAA.',
@@ -333,7 +380,12 @@ const fr: UeberTexte = {
       'Un lien partagé contient les phrases choisies uniquement dans le lien, pas sur le serveur ; les photos ne sont jamais partagées. Statistiques anonymes sans cookies (Umami) : voir la politique de confidentialité.',
     ],
     datenschutzLink: 'Politique de confidentialité complète (en anglais)',
-    erprobungTitel: 'Expérimentation par les structures et groupes d’entraide',
+    erprobungTitel: 'Essais avec des groupes et des structures',
+    erprobungNav: 'Essais',
+    messTitel: 'Ce qui est mesuré',
+    mess: 'Réussite autonome des tâches, besoin d’aide, erreurs, orientation, compréhension, effort, confiance et préférence esthétique. Les différents degrés de sévérité, les limitations motrices et visuelles et l’expérience technique sont pris en compte.',
+    regel: 'Règle de décision : la conception actuelle est conservée tant qu’elle n’entraîne pas d’erreurs d’utilisation critiques supplémentaires.',
+    anfrageLink: 'Demander un essai',
     erprobungText: 'Groupes d’entraide, associations, cliniques et cabinets peuvent essayer Tap for Words sans engagement : sur les téléphones des participants, environ 30 à 45 minutes, sur base volontaire et sans pression.',
     erprobungAufgaben: [
       'Dites avec Tap for Words que vous avez soif.',
@@ -347,7 +399,8 @@ const fr: UeberTexte = {
     rueckmeldungLink: 'Donner un avis',
     mitwirkungTitel: 'Collaboration',
     mitwirkungNav: 'Collaboration',
-    mitwirkungText: 'Avis professionnels, co-design, essais d’utilisabilité, aide pour d’autres versions linguistiques et collaboration avec des associations d’aphasie sont les bienvenus. Financement, accès aux données ou études formelles ne font pas partie de l’offre.',
+    mitwirkungText: 'Tap for Words apporte : une application fonctionnelle en 9 langues, des choix de conception documentés ouvertement et des cycles de développement courts.',
+    mitwirkungGesucht: 'Recherché : des professionnels pour l’examen et le co-design, et des partenaires de recherche qui assument la responsabilité méthodologique d’une évaluation (protocole, avis éthique si nécessaire).',
     forschungsfragenTitel: 'Questions ouvertes pour l’expérimentation',
     forschungsfragen: [
       'Quelles tâches de communication les personnes aphasiques accomplissent-elles de manière autonome, et où surviennent des blocages ?',
@@ -390,49 +443,64 @@ const en: UeberTexte = {
     title: 'Tap for Words: research, evaluation and privacy',
     description: 'Scientific background, limits, group testing guide, local storage and sources for Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'Research & evaluation',
-    einleitung: 'What the design is based on, what is not yet proven and how you can test Tap for Words.',
+    einleitung: 'Every design decision in Tap for Words is derived from published research on aphasia, augmentative and alternative communication and mobile usability. Here you can see which research, and where the evidence ends.',
     aufDieserSeite: 'On this page',
     uebersicht: 'About Tap for Words',
     tabHinweis: 'Tap for Words stays open in the previous tab.',
-    kurzprofilTitel: 'Scientific Fact Sheet',
-    kurzprofilNav: 'Fact sheet',
+    kurzprofilTitel: 'At a glance',
+    kurzprofilNav: 'At a glance',
     kurzprofil: [
       { label: 'Purpose', wert: 'Everyday Augmentative and Alternative Communication (AAC) for people with aphasia. Not language training, therapy or diagnostics.' },
       { label: 'Approach', wert: 'Pictures and ready-made everyday phrases, shown large and read aloud; plus writing, personal content and an aphasia card.' },
-      { label: 'Access', wert: 'Free, browser-based, no sign-up; personal phrases and photos stay on your device.' },
-      { label: 'Evidence status', wert: 'Design based on published research; not clinically validated.' },
-      { label: 'Looking for', wert: 'Professional review, testing with people with aphasia and collaboration with aphasia associations.' },
+      { label: 'Access', wert: 'Free, ad-free, no sign-up, in the browser and offline, in 9 languages. Personal content stays on the device.' },
+      { label: 'Evidence status', wert: 'Evidence-informed design; usability and benefit have not yet been studied with people with aphasia.' },
+      { label: 'Looking for', wert: 'Professional review, testing with people with aphasia and research partners.' },
     ],
     warumTitel: 'Why we built Tap for Words',
     warum: 'When words are hard to find after a stroke, it can be difficult to say what you need in a conversation. That is why we built Tap for Words: tap a picture to show a ready-made phrase large and have it read aloud.',
-    grundlagenTitel: 'Scientific background',
-    grundlagenNav: 'Scientific background',
-    grundlagenHinweis: 'These studies inform individual design choices. They do not show that Tap for Words itself is usable or effective. Findings from older-adult or reading-therapy studies transfer only with caution.',
-    grundlagen: [
-      { titel: 'Communication before practice.', text: 'Practice software improves practised words, but in a large trial it did not improve everyday conversation (Palmer et al. 2019). Tap for Words therefore supports the conversation itself.' },
-      {
-        titel: 'Communication partners matter.',
-        text: 'Trained conversation partners make communication easier (Kagan et al. 2001; Simmons-Mackie et al. 2010, 2016). The aphasia card passes this kind of guidance on to unfamiliar conversation partners.',
-        folge: {
-          id: 'uh-aphasia-card',
-          teile: [
-            { text: 'Personal aphasia card. It is modelled on the ID cards of the ' },
-            { link: { text: 'National Aphasia Association', href: NAA_ID } },
-            { text: ', the ' },
-            { link: { text: 'American Stroke Association', href: ASA_ID } },
-            { text: ' and the ' },
-            { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
-            { text: '.' },
-          ],
-          zweiterAbsatz: 'Tap for Words adds speech output, a printable version and a lock screen; whether this helps in everyday life remains to be evaluated.',
-        },
-      },
-      { titel: 'Text and voice together.', text: 'Text with simultaneous speech output is often preferred (Brown et al. 2019; Knollman-Porter et al. 2022). Speaking speed can be adjusted (Hux et al. 2020).' },
-      { titel: 'Large, separated targets.', text: 'Large tiles, at least 16 px text, no symbol-by-symbol sentence building. Based on usability guidelines for older adults (Gomez-Hernandez et al. 2023), co-design with people with aphasia (iReadMore 2022) and MOLD-US (Wildenbos et al. 2018).' },
-      { titel: 'Personally meaningful content.', text: 'AAC display research highlights the value of personally meaningful photos (Light et al. 2019). Users can therefore add their own phrases and photos.' },
+    grundlagenTitel: 'From finding to design',
+    grundlagenNav: 'From finding to design',
+    grundlagenHinweis: 'Which finding led to which decision, and what still needs to be tested with people with aphasia.',
+    matrixKopf: ['Finding', 'In Tap for Words', 'Still to be tested'],
+    matrix: [
+      { befund: 'Practice software improves practised words, but not everyday conversation (Palmer et al. 2019).', umsetzung: 'Communication instead of practice: ready-made phrases for concrete situations.', offen: 'Is the app still used in everyday life?' },
+      { befund: 'Trained conversation partners make communication easier (Kagan et al. 2001; Simmons-Mackie et al. 2010, 2016).', umsetzung: 'The aphasia card tells the other person how they can help.', offen: 'Do unfamiliar partners understand the card?' },
+      { befund: 'Text with speech output is often preferred; speaking rate affects comprehension (Brown et al. 2019; Knollman-Porter et al. 2022; Hux et al. 2020).', umsetzung: 'Every phrase is shown large and read aloud; adjustable speed; the phrase stays visible without sound.', offen: 'Suitable default speed' },
+      { befund: 'Older adults benefit from simplification, large separated targets and stable navigation (Gomez-Hernandez et al. 2023; Liu et al. 2021).', umsetzung: 'Six large tiles per page; Yes, No and Don’t know always at the top; targets over 44 pt, text from 16 px.', offen: 'Number of tiles per page' },
+      { befund: 'Very flat interfaces make controls harder to recognise for older adults (Urbano et al. 2020).', umsetzung: 'Contemporary design instead of a “senior look”, with clearly recognisable buttons.', offen: 'Aesthetic preference of the target group' },
+      { befund: 'Co-design with people with aphasia stresses autonomy and few distractions (iReadMore 2022).', umsetzung: 'Own phrases, photos and voice; using and editing clearly separated.', offen: 'Creating own phrases independently' },
+      { befund: 'Personally meaningful photos are valuable in AAC (Light et al. 2019).', umsetzung: 'Own photos with own phrases.', offen: 'Benefit of own photos versus illustrations' },
+      { befund: 'Age- and condition-related barriers interact (Wildenbos et al. 2018).', umsetzung: 'Meaning never conveyed by colour or sound alone; one-finger operation; help when there is no sound.', offen: 'Use with hemiparesis and visual impairment' },
+      { befund: 'Aphasia-friendly information needs short sentences and clear design (Rose & Worrall 2011).', umsetzung: 'Short sentences, large text and plenty of white space throughout.', offen: 'Clarity of help texts' },
+      { befund: 'Smartphone AAC should look contemporary to be accepted in daily life (Al-Tamimi et al. 2026).', umsetzung: 'Runs on the person’s own phone, no special device needed.', offen: 'Social acceptance in daily life' },
     ],
-    grenzenTitel: 'Testing and limits',
-    grenzenNav: 'Testing & limits',
+    karte: {
+      teile: [
+        { text: 'The aphasia card is modelled on the ID cards of the ' },
+        { link: { text: 'National Aphasia Association', href: NAA_ID } },
+        { text: ', the ' },
+        { link: { text: 'American Stroke Association', href: ASA_ID } },
+        { text: ' and the ' },
+        { link: { text: 'Australian Aphasia Association', href: AAA_ID } },
+        { text: '.' },
+      ],
+      text: 'Tap for Words adds speech output, a printable version and a lock screen.',
+    },
+    standards: 'Standards: WCAG 2.2 (target AA), Apple Human Interface Guidelines and NHS App Design System.',
+    weggelassenTitel: 'Deliberately left out',
+    weggelassen: [
+      'No sentence building from single symbols',
+      'No practice or points system',
+      'No account and no storage of content on a server',
+      'No advertising',
+      'No action that is only reachable by a gesture',
+    ],
+    zahlStudien: 'studies',
+    zahlPraxis: 'practice sources and standards',
+    zahlSprachen: '9 languages',
+    grenzenTitel: 'Evidence status and limits',
+    grenzenNav: 'Evidence and limits',
+    grenzenHinweis: 'The studies cited support individual design decisions. Whether Tap for Words itself is usable and helps in everyday life has not yet been studied. Findings from older-adult or reading-therapy studies transfer only with caution.',
     grenzen: [
       'Not therapy, and no replacement for speech and language therapy or a specialist AAC device.',
       'Not clinically validated; no superiority over other AAC tools is claimed.',
@@ -448,7 +516,12 @@ const en: UeberTexte = {
       'A shared link contains the chosen phrases only in the link itself, not on the server; photos are never shared. Anonymous, cookie-free usage statistics (Umami): see the privacy policy.',
     ],
     datenschutzLink: 'Full privacy policy',
-    erprobungTitel: 'Testing with clinics and support groups',
+    erprobungTitel: 'Testing with groups and organisations',
+    erprobungNav: 'Testing',
+    messTitel: 'What is measured',
+    mess: 'Independent task success, need for help, errors, orientation, comprehensibility, effort, trust and aesthetic preference. Different severity levels, motor and visual impairments and technology experience are taken into account.',
+    regel: 'Decision rule: the contemporary design stays as long as it does not cause additional critical usage errors.',
+    anfrageLink: 'Request a test session',
     erprobungText: 'Support groups, associations, clinics and therapists can try Tap for Words without obligation: on participants’ own phones, around 30 to 45 minutes, voluntary and without time pressure.',
     erprobungAufgaben: [
       'Use Tap for Words to say you are thirsty.',
@@ -462,7 +535,8 @@ const en: UeberTexte = {
     rueckmeldungLink: 'Send feedback',
     mitwirkungTitel: 'Collaboration',
     mitwirkungNav: 'Collaboration',
-    mitwirkungText: 'Professional feedback, co-design, usability testing, help with further language versions and collaboration with aphasia associations are welcome. Funding, data access or formal studies are not part of the offer.',
+    mitwirkungText: 'Tap for Words brings: a working application in 9 languages, openly documented design decisions and short development cycles.',
+    mitwirkungGesucht: 'Looking for: experts for review and co-design, and research partners who take methodological responsibility for an evaluation (protocol, ethics approval where needed).',
     forschungsfragenTitel: 'Open questions for testing and research',
     forschungsfragen: [
       'Which communication tasks can people with aphasia complete independently, and where do breakdowns occur?',
