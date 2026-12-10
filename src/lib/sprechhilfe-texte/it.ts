@@ -657,7 +657,7 @@ export const it: SprechhilfeTexte = {
     hinweis: 'Stampi questo foglio e lo esponga in reparto, nello studio o nel gruppo di auto-aiuto. Il codice QR apre l’aiuto sul telefono.',
     frage: 'Parlare è difficile?',
     text: 'L’aiuto alla comunicazione mostra le frasi in grande sul telefono e le pronuncia. Gratis, senza registrazione.',
-    fuss: 'Tap for Words · Iniziato originariamente da Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Stampa la locandina',
   },
   installieren: {

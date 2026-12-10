@@ -658,7 +658,7 @@ export const en: SprechhilfeTexte = {
     hinweis: 'Print this sheet and put it up in the hospital, the clinic or the support group. The QR code opens the communication aid on a phone.',
     frage: 'Is speaking hard?',
     text: 'The communication aid shows your phrases large on your phone and says them. Free, no account.',
-    fuss: 'Tap for Words · Originally initiated by Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Print the poster',
   },
   installieren: {

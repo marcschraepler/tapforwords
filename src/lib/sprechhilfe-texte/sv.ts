@@ -655,7 +655,7 @@ export const sv: SprechhilfeTexte = {
     hinweis: 'Skriv ut bladet och sätt upp det på avdelningen, mottagningen eller i stödgruppen. QR-koden öppnar samtalsstödet på en telefon.',
     frage: 'Är det svårt att prata?',
     text: 'Samtalsstödet visar dina meningar stort på telefonen och läser upp dem. Gratis, utan konto.',
-    fuss: 'Tap for Words · Ursprungligen initierat av Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Skriv ut affischen',
   },
   installieren: {

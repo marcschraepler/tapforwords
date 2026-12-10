@@ -684,7 +684,7 @@ export const fr: SprechhilfeTexte = {
     hinweis: 'Imprimez cette page et posez-la dans le service, au cabinet ou dans le groupe d’entraide. Le code QR ouvre l’aide directement sur le téléphone.',
     frage: 'Parler est difficile ?',
     text: 'Vos phrases s’affichent en grand sur le téléphone et sont lues à voix haute. Gratuit, sans inscription.',
-    fuss: 'Tap for Words · Initié à l’origine par Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Imprimer l’affiche',
   },
   installieren: {

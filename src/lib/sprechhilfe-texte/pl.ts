@@ -671,7 +671,7 @@ export const pl: SprechhilfeTexte = {
     hinweis: 'Wydrukuj tę stronę i połóż na oddziale, w gabinecie lub na spotkaniu grupy wsparcia. Kod QR otwiera pomoc od razu w telefonie.',
     frage: 'Trudności z mówieniem?',
     text: 'Pomoc w mówieniu wyświetla zdania dużymi literami na telefonie i czyta je na głos. Bezpłatnie, bez rejestracji.',
-    fuss: 'Tap for Words · Pierwotnie zainicjowane przez Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Drukuj plakat',
   },
   installieren: {

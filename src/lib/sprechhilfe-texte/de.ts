@@ -694,7 +694,7 @@ export const de = {
     hinweis: 'Drucken Sie dieses Blatt aus und legen Sie es auf Station, in der Praxis oder in der Selbsthilfegruppe aus. Der QR-Code öffnet die Sprechhilfe direkt am Handy.',
     frage: 'Sprechen fällt schwer?',
     text: 'Die Sprechhilfe zeigt Ihre Sätze groß auf dem Handy und spricht sie vor. Kostenlos, ohne Anmeldung.',
-    fuss: 'Tap for Words · Ursprünglich initiiert vom Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Aufsteller ausdrucken',
   },
   /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */

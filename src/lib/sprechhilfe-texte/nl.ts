@@ -671,7 +671,7 @@ export const nl: SprechhilfeTexte = {
     hinweis: 'Print dit blad uit en leg het neer op de afdeling, in de praktijk of bij de patiëntenvereniging. De QR-code opent de praathulp direct op de telefoon.',
     frage: 'Moeite met praten?',
     text: 'De praathulp toont uw zinnen groot op de telefoon en leest ze voor. Gratis, zonder registratie.',
-    fuss: 'Tap for Words · Oorspronkelijk gestart door Schlaganfall Navigator',
+    fuss: 'Tap for Words · tapforwords.app',
     drucken: 'Poster printen',
   },
   installieren: {
