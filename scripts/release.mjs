@@ -20,7 +20,7 @@ const trocken = flags.has('--dry-run');
 
 const wurzel = new URL('../', import.meta.url);
 const pfad = (p) => new URL(p, wurzel);
-const sh = (cmd, a, opt = {}) => execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }).trim();
+const sh = (cmd, a, opt = {}) => (execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }) ?? '').trim();
 const abbruch = (text) => {
   console.error(`Abbruch: ${text}`);
   process.exit(1);
