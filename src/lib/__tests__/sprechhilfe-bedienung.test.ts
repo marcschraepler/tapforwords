@@ -53,6 +53,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     sende(satz, wort, bild);
   };
   const zeile = (kennung: string) => `li[data-id="${kennung}"]`;
+  const vonStartNehmen = (id: string) => {
+    klick(`[data-sh-kachelliste] ${zeile(id)} [data-sh-zeile]`);
+    root.querySelector<HTMLInputElement>('input[name="auf-home"]')!.checked = false;
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+  };
   const aufStart = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
 
   const starte = (saetze: string[] = [], hash = '#bearbeiten') => {
@@ -149,8 +154,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   it('entfernt auch die letzte Kachel und erhält die leere Tafel bei Rückgängig nach dem Zurücksetzen', () => {
     starte();
     const alle = [...root.querySelectorAll<HTMLElement>('[data-sh-kachelliste] li[data-id]')].map((li) => li.dataset.id!);
-    klick('[data-sh-edit]');
-    for (const k of alle) klick(`${zeile(k)} [data-sh-entfernen]`);
+    for (const k of alle) vonStartNehmen(k);
     expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(0);
     expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('entfernt');
     klick('[data-sh-anfangszustand]');
@@ -201,8 +205,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick('[data-sh-anfangszustand]');
     klick('[data-sh-anfang-ja]');
     expect(aufStart()[0].querySelector('.sh-wort')!.textContent).toBe('Hilfe');
-    klick('[data-sh-edit]');
-    klick(`${zeile(erste)} [data-sh-entfernen]`);
+    vonStartNehmen(erste);
     expect(root.querySelector(zeile(erste))).toBeNull();
     klick('[data-sh-rueck-knopf]');
     expect(root.querySelector(zeile(erste))).not.toBeNull();
@@ -217,25 +220,22 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick(`${zeile('warten')} [data-sh-hinzufuegen]`);
     klick(`${zeile('warten')} [data-sh-hinzufuegen]`);    expect(aufStart()[0].dataset.shId).toBe(vorherErste);
     const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
-    expect(sichtbare).toHaveLength(13);
-    expect(sichtbare.at(-1)).toBe('warten');
-    klick('[data-sh-rueck-knopf]');
-    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(12);
+    expect(sichtbare).toHaveLength(12);
+    const sammlung = JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!).phrases.r;
+    expect(sammlung.filter((id: string) => id === 'warten')).toHaveLength(1);
+    expect(sammlung.at(-1)).toBe('warten');
   });
 
-  it('bearbeitet einen entfernten eigenen Satz direkt in der Auswahl und lässt ihn ausgeblendet', () => {
+  it('bearbeitet einen von Start entfernten eigenen Satz in der Sammlung und lässt ihn ausgeblendet', () => {
     starte(['Alter Satz.']);
     const alt = satzKennung('Alter Satz.');
-    klick('[data-sh-edit]');
-    klick(`${zeile(alt)} [data-sh-entfernen]`);
-    history.replaceState(null, '', '#aussagen-hinzufuegen');
-    window.dispatchEvent(new Event('hashchange'));
-    klick(`[data-sh-weitere-seite] ${zeile(alt)} [data-sh-zeile]`);
+    vonStartNehmen(alt);
+    klick(`[data-sh-persoenliche-aussagen] ${zeile(alt)} [data-sh-zeile]`);
     sende('Neuer Satz.', 'Neuer Name');
     const neu = satzKennung('Neuer Satz.');
     expect(ordnung().aus).toContain(neu);
     expect(ordnung().aus).not.toContain(alt);
-    expect(root.querySelector(`[data-sh-weitere-seite] ${zeile(neu)}`)?.textContent).toContain('Neuer Satz.');
+    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile(neu)}`)?.textContent).toContain('Neuer Satz.');
     expect(root.querySelector(`[data-sh-kachelliste] ${zeile(neu)}`)).toBeNull();
   });
 
@@ -258,6 +258,26 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(sichtbare()[6].dataset.shId).toBe(sechste);
     expect(document.activeElement?.closest<HTMLLIElement>('li')?.dataset.id).toBe(sechste);
     klick('[data-sh-edit]');
+  });
+
+  it('sortiert die Sammlung getrennt von Start und entfernt eine Vorlage nur aus der Sammlung', () => {
+    starte();
+    const sammlung = root.querySelector('[data-sh-persoenliche-aussagen]')!;
+    const ids = () => [...sammlung.querySelectorAll<HTMLElement>('li')].map((row) => row.dataset.id);
+    const start = () => aufStart().map((row) => row.dataset.shId);
+    const vorher = start();
+    klick('[data-sh-edit]');
+    const ziel = sammlung.querySelector('select')!;
+    ziel.value = '2';
+    ziel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(ids()[2]).toBe('langsamer');
+    expect(start()).toEqual(vorher);
+    klick('[data-sh-edit]');
+    klick(`[data-sh-persoenliche-aussagen] ${zeile('langsamer')} [data-sh-zeile]`);
+    klick('[data-sh-kachel-loeschen]');
+    expect(ids()).not.toContain('langsamer');
+    expect(start()).toEqual(vorher);
+    expect(aufStart().some((row) => row.dataset.shId === 'langsamer')).toBe(true);
   });
 
   it('vereinfacht die Einstellungsübersicht auf 4+1 und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {

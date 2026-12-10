@@ -10,7 +10,7 @@ import { verkleinere } from './bild-verkleinern';
 import { haptik } from './haptik';
 import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
-import { macheBlattSchliessbar } from './sprechhilfe-blatt';
+import { ziehbar } from './ziehen';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
@@ -25,8 +25,8 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 const BEARBEITEN = '#bearbeiten';
 const AUSWAHL = '#aussagen-hinzufuegen';
 const verwaltet = () => [BEARBEITEN, AUSWAHL].includes(location.hash);
-const CHEVRON_SVG =
-  '<svg class="sh-zeile-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1 0 17Z"/></svg>';
+const STIFT_SVG =
+  '<svg class="sh-zeile-stift" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
 const CHECK_SVG =
   '<svg class="sh-zeile-chevron" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m229.66 77.66-128 128a8 8 0 0 1-11.32 0l-56-56a8 8 0 0 1 11.32-11.32L96 188.69 218.34 66.34a8 8 0 0 1 11.32 11.32Z"/></svg>';
 
@@ -103,7 +103,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const modus = el<HTMLButtonElement>('[data-sh-edit]');
   let bearbeitet = false;
   const formular = el<HTMLFormElement>('[data-sh-neu]');
-  const satzFeld = el<HTMLInputElement>('#sh-neuer-satz');
+  const satzFeld = el<HTMLTextAreaElement>('#sh-neuer-satz');
   const wortFeld = el<HTMLInputElement>('#sh-wort');
   const wahl = el<HTMLInputElement>('[data-sh-foto-wahl]');
   const fehler = el('[data-sh-fehler]');
@@ -246,72 +246,70 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const zeile = (k: ReturnType<typeof kacheln>[number]): HTMLLIElement => {
     const { kennung, wort, satz, bild, stufe } = k;
     const li = document.createElement('li');
+    li.className = 'sh-zeile';
     li.dataset.id = kennung;
     const rahmen = spanne('sh-zeile-bild', bild || stufe !== undefined ? '' : '„“');
     rahmen.setAttribute('aria-hidden', 'true');
     if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
     else if (stufe !== undefined) rahmen.append(erstelleSkalaSpan(stufe));
-    const text = spanne('sh-zeile-text', '');
-    text.append(spanne('sh-zeile-wort', wort));
-    if (satz) text.append(spanne('sh-zeile-zustand', satz));
-    const linksTeil = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
-    linksTeil.setAttribute('data-sh-zeile', '');
-    linksTeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
-    linksTeil.append(rahmen, text);
-    linksTeil.insertAdjacentHTML('beforeend', CHEVRON_SVG);
-    li.append(linksTeil);
+    const text = satz || wort;
+    const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
+    knopf.dataset.shZeile = '';
+    knopf.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: text }));
+    knopf.append(rahmen, spanne('sh-zeile-text', text));
+    knopf.insertAdjacentHTML('beforeend', STIFT_SVG);
+    li.append(knopf);
     return li;
   };
 
+  const persoenlicheListe = el<HTMLUListElement>('[data-sh-persoenliche-aussagen]');
+  const startListe = document.createElement('ul');
+  startListe.className = 'sh-gruppe';
+  startListe.setAttribute('role', 'list');
+  liste.append(startListe);
+  const sortierungen: ReturnType<typeof ziehbar>[] = [];
+  const beendeSortierungen = () => sortierungen.splice(0).forEach((sortierung) => sortierung.destroy());
+  signal.addEventListener('abort', beendeSortierungen, { once: true });
+
+  const aktuelleAuswahl = () => aussagenAuswahl(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[PHRASES]?.r);
+
   const zeichneListe = () => {
-    modus.textContent = bearbeitet ? t.fertig : m.bearbeiten;
-    const sichtbar = kacheln().filter((k) => !k.aus);
-    const frag = document.createDocumentFragment();
-    {
-      const ul = document.createElement('ul');
-      ul.className = 'sh-gruppe';
-      ul.setAttribute('role', 'list');
-      sichtbar.forEach((k, pos) => {
-        if (!bearbeitet) {
-          ul.append(zeile(k));
-          return;
-        }
-        const row = document.createElement('li');
-        row.className = 'sh-reihenfolge-zeile';
-        row.dataset.id = k.kennung;
-        const entfernen = Object.assign(document.createElement('button'), { type: 'button', textContent: '−' });
-        entfernen.dataset.shEntfernen = '';
-        entfernen.setAttribute('aria-label', `${m.entfernen} · ${k.wort}`);
-        const bildEl = spanne('sh-zeile-bild', k.bild || k.stufe !== undefined ? '' : '„“');
-        bildEl.setAttribute('aria-hidden', 'true');
-        if (k.bild) bildEl.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy', draggable: false }));
-        else if (k.stufe !== undefined) bildEl.append(erstelleSkalaSpan(k.stufe));
+    beendeSortierungen();
+    modus.textContent = bearbeitet ? t.fertig : m.sortieren;
+    modus.setAttribute('aria-pressed', String(bearbeitet));
+    const alle = kacheln();
+    const bestand = new Map(alle.map((k) => [k.kennung, k]));
+    const gruppen = [
+      { ul: persoenlicheListe, ids: aktuelleAuswahl().filter((id) => bestand.has(id)) },
+      { ul: startListe, ids: alle.filter((k) => !k.aus).map((k) => k.kennung) },
+    ];
+    for (const { ul, ids } of gruppen) {
+      ul.replaceChildren(...ids.map((id, pos) => {
+        const kachel = bestand.get(id)!;
+        const row = zeile(kachel);
+        if (!bearbeitet) return row;
+        row.classList.add('sh-sortierzeile');
+        const griff = spanne('sh-sortiergriff', '⠿');
+        griff.setAttribute('aria-hidden', 'true');
         const position = document.createElement('select');
         position.dataset.shPosition = '';
-        position.setAttribute('aria-label', k.wort + ' · ' + m.bearbeiten);
-        for (const [index, ziel] of sichtbar.entries()) {
-          position.add(new Option(`${index + 1} · ${ziel.wort}`, String(index), false, index === pos));
-        }
-        row.append(entfernen, bildEl, spanne('sh-zeile-wort', k.wort), position);
-        ul.append(row);
-      });
-      frag.append(ul);
-    }
-    liste.replaceChildren(frag);
-    const bestand = new Map(kacheln().map((k) => [k.kennung, k]));
-    const auswahl = aussagenAuswahl(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[PHRASES]?.r);
-    el('[data-sh-persoenliche-aussagen]').replaceChildren(...auswahl.flatMap((id) => {
-      const kachel = bestand.get(id);
-      if (!kachel) return [];
-      const row = zeile(kachel);
-      if (standard.has(id)) {
-        const entfernen = Object.assign(document.createElement('button'), { type: 'button', textContent: m.entfernen });
-        entfernen.dataset.shAusAussagen = '';
-        entfernen.setAttribute('aria-label', m.entfernen + ' · ' + kachel.wort);
-        row.append(entfernen);
+        position.setAttribute('aria-label', m.sortieren + ' · ' + (kachel.satz || kachel.wort));
+        ids.forEach((_, index) => position.add(new Option(String(index + 1), String(index), false, index === pos)));
+        row.append(griff, position);
+        return row;
+      }));
+      if (bearbeitet && ids.length > 1) {
+        sortierungen.push(ziehbar(ul, {
+          handle: '.sh-sortiergriff',
+          onEnd: (event) => {
+            if (event.oldIndex === event.newIndex || !event.item.dataset.id) return;
+            const reihenfolge = Array.from(ul.children, (row) => (row as HTMLElement).dataset.id!);
+            const id = event.item.dataset.id;
+            queueMicrotask(() => speichereSortierung(ul, reihenfolge, id));
+          },
+        }));
       }
-      return [row];
-    }));
+    }
   };
 
   const zeichneWeitere = () => {
@@ -325,34 +323,19 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       (!suche || wort.toLowerCase().includes(suche) || satz.toLowerCase().includes(suche)),
     );
     el('[data-sh-weitere-leer]').hidden = treffer.length > 0;
+    const auswahl = new Set(aktuelleAuswahl());
     ziel.replaceChildren(...treffer.map((k) => {
       const row = zeile(k);
-      row.className = 'sh-weitere-zeile';
-      const text = row.firstElementChild!;
-      const bildUndText = document.createElement('div');
-      bildUndText.className = 'sh-zeile-auf';
-      bildUndText.append(...Array.from(text.children).slice(0, -1));
-      row.replaceChildren(bildUndText);
-      const aktion = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf' });
-      aktion.innerHTML = k.aus ? '<span aria-hidden="true">+</span>' : CHECK_SVG;
+      row.classList.add('sh-weitere-zeile');
+      const aktion = row.querySelector<HTMLButtonElement>('button')!;
+      aktion.removeAttribute('data-sh-zeile');
       aktion.dataset.shHinzufuegen = '';
-      aktion.setAttribute('aria-disabled', String(!k.aus));
-      aktion.setAttribute('aria-label', k.aus ? `${m.hinzufuegen} · ${k.wort}` : `${m.bereitsDa} · ${k.wort}`);
-      row.append(aktion);
-      const gemerkt = (aussagenAuswahl(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[PHRASES]?.r)).includes(k.kennung);
-      if (standard.has(k.kennung)) {
-        const merken = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: gemerkt ? '✓' : '+' });
-        merken.dataset.shMerken = '';
-        merken.setAttribute('aria-disabled', String(gemerkt));
-        merken.setAttribute('aria-label', `${gemerkt ? m.bereitsDa : m.hinzufuegen} · ${k.wort}`);
-        row.append(merken);
-      }
-      if (k.aus && !standard.has(k.kennung)) {
-        const editor = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: m.bearbeiten });
-        editor.dataset.shZeile = '';
-        editor.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: k.wort }));
-        row.append(editor);
-      }
+      aktion.lastElementChild?.remove();
+      const gemerkt = auswahl.has(k.kennung);
+      aktion.setAttribute('aria-disabled', String(gemerkt));
+      aktion.setAttribute('aria-label', (gemerkt ? m.inSammlung : m.hinzufuegen) + ' · ' + (k.satz || k.wort));
+      if (gemerkt) aktion.insertAdjacentHTML('beforeend', CHECK_SVG);
+      else aktion.append(spanne('sh-zeile-stift', '+'));
       return row;
     }));
   };
@@ -492,11 +475,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         bildBox.replaceChildren(Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' }), spanne('', t.foto));
       } else if (bild) {
         const labelAlt = formular.querySelector<HTMLInputElement>(`input[name="sh-bild"][value="${CSS.escape(bild)}"]`)?.closest('label')?.querySelector('img')?.alt;
-        bildBox.replaceChildren(bildElement(kachelbild(bild)), spanne('', labelAlt || (m.aktuellesBild ?? 'Original picture')));
+        bildBox.replaceChildren(bildElement(kachelbild(bild)), spanne('', labelAlt || m.aktuellesBild));
       } else if (stufe !== undefined) {
-        bildBox.replaceChildren(erstelleSkalaSpan(stufe), spanne('', m.aktuellesBild ?? 'Original picture'));
+        bildBox.replaceChildren(erstelleSkalaSpan(stufe), spanne('', m.aktuellesBild));
       } else {
-        bildBox.replaceChildren(spanne('', m.ohneBild ?? 'No picture'));
+        bildBox.replaceChildren(spanne('', m.ohneBild));
       }
     }
   };
@@ -541,6 +524,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.addEventListener('scroll', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { passive: true, signal });
 
   const homeFeld = formular.querySelector<HTMLInputElement>('input[name="auf-home"]');
+  const zeigeHomeFelder = () => {
+    el('[data-sh-kachelfelder]').hidden = !homeFeld?.checked;
+  };
+  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm(), homeFeld?.checked]);
+  let originalEntwurf = '';
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
     if (homeFeld) homeFeld.checked = 'kennung' in was && kacheln().some((k) => k.kennung === was.kennung && !k.aus);
     offen = was;
@@ -549,8 +537,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     wahl.value = '';
     zeige(fehler, '');
     schliesseLeiste();
-    const kachel = was.art === 'neu' ? undefined : kacheln().find((k) => k.kennung === was.kennung);
-    el('[data-sh-blatt-titel]').textContent = kachel?.wort ?? t.kachelNeu;
+    el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
     blatt.toggleAttribute('data-neu', was.art === 'neu');
     el('[data-sh-verwerfen-frage]').hidden = true;
     folgeSichtfeld();
@@ -572,10 +559,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       el('[data-sh-bildwahl]').hidden = false;
       el('[data-sh-foto-neu]').hidden = true;
       if (bildPicker) bildPicker.hidden = true;
+      bildAendern?.setAttribute('aria-expanded', 'false');
       if (bildAendern) bildAendern.hidden = false;
       if (anhoeren) anhoeren.hidden = !was.hatSatz;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
-      el('[data-sh-kachel-loeschen]').hidden = true;
+      el('[data-sh-kachel-loeschen]').hidden = !aktuelleAuswahl().includes(was.kennung);
+      el('[data-sh-kachel-loeschen]').textContent = m.ausSammlung;
     } else {
       satzFeld.hidden = false;
       if (satzLabel) satzLabel.hidden = false;
@@ -585,14 +574,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === (extra?.b ?? '')));
       el('[data-sh-bildwahl]').hidden = was.art === 'foto';
       el('[data-sh-foto-neu]').hidden = !fotosGehen;
-      if (bildPicker) bildPicker.hidden = was.art !== 'neu';
-      if (bildAendern) bildAendern.hidden = was.art === 'neu';
+      if (bildPicker) bildPicker.hidden = true;
+      bildAendern?.setAttribute('aria-expanded', 'false');
+      if (bildAendern) bildAendern.hidden = false;
       if (anhoeren) anhoeren.hidden = false;
       el('[data-sh-foto-neu-text]').textContent = was.art === 'foto' ? t.fotoAnderes : t.fotoEigenes;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
+      el('[data-sh-kachel-loeschen]').textContent = m.loeschen;
     }
+    zeigeHomeFelder();
     zeigeVorschau();
+    originalEntwurf = entwurf();
     sortiereBilder(true);
     oeffneDialog(blatt);
     if (was.art === 'neu') satzFeld.focus();
@@ -601,8 +594,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = () => {
-    const getippt = satzFeld.value.trim();
-    if (offen.art !== 'neu' || !getippt) return schliesseBlatt();
+    if (!neuesBild && entwurf() === originalEntwurf) return schliesseBlatt();
     el('[data-sh-verwerfen-frage]').hidden = false;
     el('[data-sh-weiter]').focus();
   };
@@ -614,14 +606,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     { signal },
   );
-  macheBlattSchliessbar(blatt, verlasseBlatt, signal);
+
+  const fokusZeile = (id: string) => {
+    (persoenlicheListe.querySelector<HTMLElement>(`li[data-id="${CSS.escape(id)}"] [data-sh-zeile]`) ??
+      zeileVon(id)?.querySelector<HTMLElement>('[data-sh-zeile]') ?? modus).focus();
+  };
 
   const zeigeNeue = (kennung: string) => {
     status.textContent = t.kachelDaListe;
     const li = zeileVon(kennung);
     li?.classList.add('sh-neu-da');
     setTimeout(() => li?.classList.remove('sh-neu-da'), 2500);
-    li?.querySelector<HTMLElement>('[data-sh-zeile]')?.focus();
+    fokusZeile(kennung);
     li?.scrollIntoView?.({ block: 'center' });
   };
 
@@ -754,21 +750,30 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
   };
 
-  liste.addEventListener('change', (event) => {
+  const speichereSortierung = (ul: HTMLUListElement, ids: string[], id: string) => {
+    if (ul === persoenlicheListe) {
+      aendereAussagen((alt) => mischeOrdnung(ids, alt));
+      zeichneListe();
+      const kachel = kacheln().find((k) => k.kennung === id);
+      status.textContent = (kachel?.satz || kachel?.wort || '') + ': ' + fuelle(t.stelle, { n: ids.indexOf(id) + 1, max: ids.length });
+    } else {
+      ordneUm([...ids, ...kacheln().filter((k) => k.aus).map((k) => k.kennung)], id);
+    }
+    ul.querySelector<HTMLSelectElement>(`li[data-id="${CSS.escape(id)}"] select`)?.focus();
+  };
+  box.addEventListener('change', (event) => {
     const ziel = event.target;
     if (!(ziel instanceof HTMLSelectElement) || ziel.dataset.shPosition === undefined) return;
-    const id = ziel.closest<HTMLElement>('li')?.dataset.id;
-    if (!id) return;
-    const alle = kacheln();
-    const sichtbar = alle.filter((k) => !k.aus).map((k) => k.kennung);
-    const pos = sichtbar.indexOf(id);
+    const row = ziel.closest<HTMLLIElement>('li');
+    const ul = row?.parentElement;
+    if (!row?.dataset.id || !(ul instanceof HTMLUListElement)) return;
+    const ids = Array.from(ul.children, (item) => (item as HTMLElement).dataset.id!);
+    const pos = ids.indexOf(row.dataset.id);
     const neu = Number(ziel.value);
-    if (pos < 0 || !Number.isInteger(neu) || neu < 0 || neu >= sichtbar.length || pos === neu) return;
-    sichtbar.splice(pos, 1);
-    sichtbar.splice(neu, 0, id);
-    haptik('leicht');
-    ordneUm([...sichtbar, ...alle.filter((k) => k.aus).map((k) => k.kennung)], id);
-    zeileVon(id)?.querySelector('select')?.focus();
+    if (pos < 0 || !Number.isInteger(neu) || neu < 0 || neu >= ids.length || pos === neu) return;
+    ids.splice(pos, 1);
+    ids.splice(neu, 0, row.dataset.id);
+    speichereSortierung(ul, ids, row.dataset.id);
   }, { signal });
 
   box.addEventListener(
@@ -780,24 +785,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (treffer('[data-sh-edit]')) {
         bearbeitet = !bearbeitet;
         zeichneListe();
-        return;
-      }
-      if (kennung && treffer('[data-sh-entfernen]')) {
-        const zeilen = Array.from(liste.querySelectorAll<HTMLElement>('[data-sh-entfernen]'));
-        const pos = zeilen.indexOf(treffer('[data-sh-entfernen]')!);
-        const vorher = eintrag();
-        const wort = kacheln().find((k) => k.kennung === kennung)?.wort ?? '';
-        stelleAus(kennung, true);
-        alles();
-        const neu = liste.querySelectorAll<HTMLElement>('[data-sh-entfernen]');
-        (neu[pos] ?? neu[pos - 1] ?? modus).focus();
-        zeigeLeiste(`${m.entfernt} · ${wort}`, { art: 'start', eintrag: vorher });
-        return;
-      }
-      if (kennung && treffer('button')?.dataset.shAusAussagen !== undefined) {
-        aendereAussagen((ids) => ids.filter((id) => id !== kennung));
-        zeichneListe();
-        el('[data-sh-kachel-neu]').focus();
         return;
       }
       if (kennung && treffer('[data-sh-zeile]')) {
@@ -817,7 +804,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       if (treffer('[data-sh-bild-aendern]')) {
         const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
-        if (picker) picker.hidden = !picker.hidden;
+        if (picker) {
+          picker.hidden = !picker.hidden;
+          treffer('[data-sh-bild-aendern]')?.setAttribute('aria-expanded', String(!picker.hidden));
+        }
         return;
       }
       if (treffer('[data-sh-anhoeren]')) {
@@ -825,27 +815,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         if (text) sprich(text);
         return;
       }
-      if (kennung && treffer('button')?.dataset.shMerken !== undefined) {
+      if (kennung && treffer('[data-sh-hinzufuegen]')) {
+        if (aktuelleAuswahl().includes(kennung)) return;
         aendereAussagen((ids) => [...ids, kennung]);
         alles();
-        weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] button:last-child`)?.focus();
-        return;
-      }
-      if (kennung && treffer('[data-sh-hinzufuegen]')) {
-        const alle = kacheln();
-        const kachel = alle.find((k) => k.kennung === kennung);
-        if (!kachel?.aus) return;
-        const vorher = eintrag();
-        const sichtbar = alle.filter((k) => !k.aus).map((k) => k.kennung);
-        const rest = alle.filter((k) => k.aus && k.kennung !== kennung).map((k) => k.kennung);
-        speichereEintrag({
-          r: mischeOrdnung([...sichtbar, kennung, ...rest], vorher.r),
-          aus: vorher.aus.filter((id) => id !== kennung),
-          ein: kachel.standardAus ? [...new Set([...(vorher.ein ?? []), kennung])] : vorher.ein,
-        });
-        alles();
         weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-hinzufuegen]`)?.focus();
-        zeigeLeiste(t.kachelDaListe, { art: 'start', eintrag: vorher });
         return;
       }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
@@ -856,6 +830,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
       if (treffer('[data-sh-kachel-loeschen]')) {
+        if (offen.art === 'fest') {
+          const id = offen.kennung;
+          if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
+          schliesseBlatt();
+          zeichneListe();
+          modus.focus();
+          return;
+        }
         if ((offen.art === 'satz' || offen.art === 'foto') && !window.confirm((treffer('[data-sh-kachel-loeschen]')?.textContent ?? '').trim() + '?')) return;
         return void loesche();
       }
@@ -893,6 +875,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     (e) => {
       zeige(fehler, '');
       const feldName = (e.target as HTMLInputElement).name;
+      if (feldName === 'auf-home') zeigeHomeFelder();
       if (feldName === 'sh-bild') neuesBild = null;
       else sortiereBilder(false);
       zeigeVorschau();
@@ -949,16 +932,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
             aus: vorher.aus.filter((k) => k !== id), ein: [...new Set([...(vorher.ein ?? []), id])] });
         } else if (!homeFeld.checked && sichtbar) {
           stelleAus(id, true);
-          zeigeLeiste(t.kachelDaListe, { art: 'start', eintrag: vorher });
+          zeigeLeiste(m.entfernt, { art: 'start', eintrag: vorher });
         }
       }
       const neu = offen.art === 'neu';
       schliesseBlatt();
-      if (!weitere.hidden) {
-        zeichneWeitere();
-        weitere.querySelector<HTMLElement>(`li[data-id="${CSS.escape(zuletztGespeichert)}"] [data-sh-zeile]`)?.focus();
-      }
+      alles();
       if (neu) zeigeNeue(zuletztGespeichert);
+      else if (weitere.hidden) fokusZeile(zuletztGespeichert);
     },
     { signal },
   );

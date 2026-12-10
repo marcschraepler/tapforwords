@@ -110,3 +110,14 @@ Die Bedienung orientiert sich an den [Apple Human Interface Guidelines](https://
 ## Persönliche Aussagen
 
 Die kurze Aussagenliste verwendet eine separate Folge von Aussage-IDs in der bestehenden Ordnung. Ein leerer Eintrag bezeichnet eine bewusst leere Liste. Beim ersten Laden mit früherer Listenpräferenz übernimmt die Anwendung die Home-Reihenfolge. Spätere Änderungen an Home ändern die Reihenfolge der kurzen Liste nicht.
+
+
+## 10. Visueller Feinschliff der Aussagenverwaltung
+
+Im Ausgangsstand fehlte den dynamischen Einträgen die Klasse `sh-zeile`. Dadurch wirkten die für diese Klasse vorgesehenen Layout- und Trennregeln nicht. Im mobilen Browser belegte der erste Zeilenbutton rund 194 px von 351 px. Weitere Ursachen waren die intrinsische Textbreite, `object-fit: cover` für Piktogramme und eine separat gerenderte Entfernen-Aktion mit einem missverständlichen Startseiten-Label.
+
+Verwaltung und Auswahl verwenden dieselbe Zeilenstruktur. Explizit globale Nachfahren unter der Astro-Komponentenwurzel erfassen die vom Client erzeugten Elemente. Der flexible Textcontainer umbricht, Bild und Stift haben feste Spalten. Gemessen bei 390 px: volle Zeilenbreite von 366 px, identische Stiftposition und ein Trenner von 1 px zwischen den Aussagen. `contain` erhält die vollständigen Piktogramme.
+
+Der Satzeditor wahrt die Dialogsemantik und nutzt am Smartphone die volle sichtbare Höhe. Die Bildzeile öffnet die bestehende Auswahl. Der Switch steuert die Sichtbarkeit der Kachelfelder. Zuordnung und Entfernen aus der Sammlung sind getrennte Aktionen. Die Sortierung verwendet den bestehenden Sortable-Helfer. Ein natives Feld für die nummerierte Zielposition bietet eine Tastatur- und Tippalternative. Beide Listen behalten eigene Reihenfolgen im vorhandenen Speicherformat. Die Service-Worker-Versionen der neun Sprachen wurden erhöht. [Apple HIG zu Listen](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) · [WCAG 2.2 zu Ziehbewegungen](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+
+Mobiler Chromium-Lauf bei 390 und 320 px. Deutsch wurde frisch und mit Testfoto geprüft. Englisch wurde visuell geprüft, Französisch und Polnisch zusätzlich bei 150 Prozent Schrift. Ein horizontaler Überlauf der französischen Editor-Fußzeile wurde durch eine begrenzte Grid-Spalte behoben und erneut geprüft. Geprüft wurden Editor-Rückfrage, Bildwechsel, Anhören als Bedienelement, Startseiten-Switch, Entfernen und Rückgängig, Sortiergriff und Zielposition, Vorlagensuche und der Schreibzugang. Sicherung und Wiederherstellung mit Testfoto sowie Offline-Neuladen mit Foto und Vollbild waren erfolgreich. Akustische Ausgabe, reale iOS-Tastatur und VoiceOver bleiben für den Gerätetest offen.

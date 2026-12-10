@@ -130,14 +130,15 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(zeilen).toHaveLength(1);
     expect(zeilen[0].dataset.id).toBe('taxi');
 
-    // Kategorie „Bedürfnisse“ zeigt „Hilfe“ als bereits hinzugefügt
+    zeilen[0].querySelector('button')!.click();
+    // Kategorie „Unterwegs“ zeigt „Taxi“ als bereits in der Sammlung
     suche.value = '';
     suche.dispatchEvent(new Event('input', { bubbles: true }));
     const kat = dialog.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]')!;
-    kat.value = 'beduerfnisse';
+    kat.value = 'unterwegs';
     kat.dispatchEvent(new Event('change', { bubbles: true }));
     const schonDa = [...dialog.querySelectorAll<HTMLElement>('[data-sh-hinzufuegen][aria-disabled=true]')].map((el) => el.closest('li')?.getAttribute('data-id'));
-    expect(schonDa).toContain('hilfe');
+    expect(schonDa).toContain('taxi');
     history.replaceState(null, '', '/');
   });
 

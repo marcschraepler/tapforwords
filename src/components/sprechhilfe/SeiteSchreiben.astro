@@ -56,7 +56,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
     data-sh-foto-label={f.client.foto}
   >
     <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
-      <button type="button" class="sh-knopf" data-sh-bibliothek-knopf aria-expanded="false">{f.meineseite.mehrAussagen}</button>
+
       <div class="sh-bib-filter sh-aussage-filter">
         <div class="sh-bib-suche-box">
           <Icon name="ph:magnifying-glass-bold" class="sh-bib-suche-icon" aria-hidden="true" />
@@ -70,7 +70,7 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
           />
         </div>
         <label class="sh-aussage-kategorie"><Icon name="ph:funnel-simple-bold" aria-hidden="true" /><select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
-          <option value="">{f.meineseite.kategorieFilter} · {t.alleSaetze}</option>
+          <option value="">{f.meineseite.kategorieFilter} · {f.meineseite.alleKategorien}</option>
           {f.bibliothek.kategorien.map((k) => (
             <option value={k.id} selected={startKategorie === k.id}>{k.titel}</option>
           ))}
@@ -120,6 +120,10 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
 
       <ul class="sh-liste-gruppe sh-verlauf-voll-liste" role="list" data-sh-verlauf-liste data-sh-bereich="verlauf" hidden></ul>
 
+      <button type="button" class="sh-einstieg sh-bibliothek-einstieg" data-sh-bibliothek-knopf aria-expanded="false">
+        <span class="sh-einstieg-innen"><Icon name="ph:list-bullets-bold" aria-hidden="true" />{f.meineseite.mehrAussagen}</span>
+        <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+      </button>
       <div class="sh-schreiben-einstieg">
         <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
           <span class="sh-einstieg-innen">
@@ -204,6 +208,8 @@ const bibliothekGeordnet = [...standardAussagen, ...weitereAussagen];
 </SprechhilfeRahmen>
 
 <style>
+  .sh-bibliothek-einstieg { width: 100%; margin-block: .625rem; }
+  .sh-bib-ansicht:has([data-sh-bibliothek-knopf][aria-expanded="true"]) .sh-bibliothek-einstieg { order: -1; }
   .sh-bib-filter[hidden] { display: none; }
   :global(html:not([data-sh-liste-migration='1'])) .sh-phrases-karte { display: none; }
 

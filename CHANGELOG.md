@@ -1,5 +1,12 @@
 # Changelog
 
+## UX-Feinschliff für persönliche Aussagen
+
+- Verwaltungszeilen zeigen das vollständige Gesprochene mit Piktogramm oder Foto und einem einheitlich ausgerichteten Stift. „Aussagen hinzufügen“ ergänzt die persönliche Sammlung. Die Zuordnung zur Startseite erfolgt im Editor.
+- Anlegen und Bearbeiten verwenden denselben Editor mit mehrzeiligem Satzfeld, gemeinsamer Bildauswahl und Startseiten-Switch. Kurztext und Kachelvorschau erscheinen bei aktiver Zuordnung. Der Rückweg fragt bei ungespeicherten Änderungen nach.
+- Beide Reihenfolgen lassen sich direkt in der Verwaltung über Verschiebegriffe oder nummerierte Zielpositionen ändern. „Weitere Aussagen“ steht am Ende der kurzen Kommunikationsliste. „Nachricht schreiben“ bleibt angeheftet.
+- Check, Lint, Build und 436 Tests erfolgreich. Mobile Chromium-Prüfung mit Standard- und personalisierten Daten, Bildauswahl, Offline-Neuladen und Foto-Wiederherstellung in separatem Profil.
+
 ## Persönliche Aussagen
 
 - „Sätze“ beginnt mit einer persönlichen Auswahl. Der vollständige Wortschatz bleibt bei Bedarf erreichbar.

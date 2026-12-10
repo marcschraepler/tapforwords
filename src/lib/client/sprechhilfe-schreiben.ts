@@ -269,7 +269,14 @@ export function schreibseite(
   bibliothekKnopf?.addEventListener('click', () => {
     katalogOffen = !katalogOffen;
     filtereBib();
-    if (katalogOffen) bibSuche?.focus();
+    if (katalogOffen) {
+      bibFilter?.before(bibliothekKnopf);
+      bibSuche?.focus();
+      bibSuche?.scrollIntoView?.({ block: 'nearest' });
+    } else {
+      (verlaufListe ?? bibListe)?.after(bibliothekKnopf);
+      bibliothekKnopf.focus();
+    }
   }, { signal });
   const merken = root.querySelector<HTMLButtonElement>('[data-sh-aussage-merken]');
   let vorlage: string | undefined;
