@@ -19,6 +19,8 @@ const w = weltTexte(sprache);
 const fremd = sprache !== 'de';
 const og = vorschaubild(sprache, 'tafel');
 const origin = siteOriginFrom(Astro.site);
+const [vorNavigator = '', navigatorName = '', nachNavigator = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
+const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -88,7 +90,7 @@ const jsonLd = {
 
             <section aria-labelledby="us-entstehung">
               <h2 id="us-entstehung">{u.entstehungTitel}</h2>
-              <p>{u.entstehungText}</p>
+              <p>{vorNavigator}<a class="us-welt-inline-link" href={u.navigatorPfad} hreflang={navigatorFremdsprache ? 'en' : undefined} data-umami-event="sprechhilfe-navigator">{navigatorName}</a>{nachNavigator}</p>
               <p class="us-welt-forschung">
                 <a href={w.pfade.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined}>{u.forschungLink}</a>
               </p>
@@ -163,6 +165,10 @@ const jsonLd = {
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .us-welt a.us-welt-inline-link {
+    display: inline;
+    min-height: 0;
   }
   .us-welt a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);

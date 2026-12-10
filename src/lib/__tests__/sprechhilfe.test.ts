@@ -734,6 +734,17 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       expect(ueber, s).not.toContain('Über die Sprechhilfe');
       expect(ueber, s).not.toContain('Was die Sprechhilfe kann');
       expect(ueber, s).not.toContain('Forschung und Entwicklungsstand');
+      expect(ueber, s).not.toContain('Originally initiated');
+      expect(ueber, s).not.toContain('Ursprünglich initiiert');
+      expect(ueber, s).not.toContain('Initié à l’origine');
+      const erwartetesZiel = s === 'de'
+        ? 'https://schlaganfall-navigator.de/'
+        : s === 'fr'
+          ? 'https://schlaganfall-navigator.de/fr/'
+          : 'https://schlaganfall-navigator.de/en/';
+      expect(ueber, s).toContain(`href="${erwartetesZiel}"`);
+      expect(ueber, s).toContain(`>${'Schlaganfall Navigator'}</a>`);
+      expect(ueber, s).not.toContain(`href="${erwartetesZiel}" target="_blank"`);
     }
     for (const s of ['de', 'fr', 'en'] as const) {
       const t = ueberTexte(s);

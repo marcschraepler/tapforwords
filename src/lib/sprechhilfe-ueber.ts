@@ -22,6 +22,7 @@ export interface UeberSeiteTexte {
   zweckText: string;
   entstehungTitel: string;
   entstehungText: string;
+  navigatorPfad: string;
   forschungLink: string;
 }
 
@@ -451,6 +452,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Eine Alltagshilfe zur Verständigung. Kein Sprachtraining, keine Therapie und keine Diagnostik.',
     entstehungTitel: 'Entstehung',
     entstehungText: 'Tap for Words ist aus dem Projekt Schlaganfall Navigator und persönlicher Erfahrung mit einem Schlaganfall entstanden.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/',
     forschungLink: 'Forschung & Erprobung',
   },
   en: {
@@ -473,6 +475,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'An everyday communication aid. Not language training, therapy or diagnostics.',
     entstehungTitel: 'Origin',
     entstehungText: 'Tap for Words grew out of the Schlaganfall Navigator project and personal experience of stroke.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Research & evaluation',
   },
   fr: {
@@ -495,6 +498,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Une aide à la communication au quotidien. Ni entraînement linguistique, ni thérapie, ni diagnostic.',
     entstehungTitel: 'Genèse',
     entstehungText: 'Tap for Words est né du projet Schlaganfall Navigator et d’une expérience personnelle d’AVC.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/fr/',
     forschungLink: 'Recherche et évaluation',
   },
   it: {
@@ -517,6 +521,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Un aiuto alla comunicazione quotidiana. Non è terapia, allenamento linguistico né diagnostica.',
     entstehungTitel: 'Origine',
     entstehungText: 'Sviluppato a partire da un’esperienza personale di ictus nell’ambito del progetto Schlaganfall Navigator.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Ricerca e valutazione',
   },
   sv: {
@@ -539,6 +544,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Ett vardagsstöd för kommunikation. Inte språkträning, terapi eller diagnostik.',
     entstehungTitel: 'Bakgrund',
     entstehungText: 'Tap for Words har vuxit fram ur projektet Schlaganfall Navigator och egen erfarenhet av stroke.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Forskning och utprovning',
   },
   es: {
@@ -561,6 +567,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Una ayuda de comunicación para el día a día. No es entrenamiento lingüístico, terapia ni diagnóstico.',
     entstehungTitel: 'Origen y estado',
     entstehungText: 'Desarrollada a partir de experiencia personal con el ictus en el marco del proyecto Schlaganfall Navigator. Esta versión en español es nueva; agradecemos sugerencias de mejora lingüística o clínica.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Investigación y evaluación',
   },
   pt: {
@@ -583,6 +590,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Uma ajuda de comunicação para o cotidiano. Não é treinamento de fala, terapia nem diagnóstico.',
     entstehungTitel: 'Origem e estado da tradução',
     entstehungText: 'Desenvolvida a partir de experiência pessoal com AVC no projeto Schlaganfall Navigator. Esta versão em português é nova e adota o português do Brasil (pt-BR) como base; sugestões de revisão linguística (inclusive pt-PT) são bem-vindas.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Pesquisa e avaliação',
   },
   nl: {
@@ -605,6 +613,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Een hulpmiddel voor alledaagse communicatie. Geen taaltraining, therapie of diagnostiek.',
     entstehungTitel: 'Achtergrond en status',
     entstehungText: 'Ontwikkeld vanuit persoonlijke beroerte-ervaring binnen het project Schlaganfall Navigator. Deze Nederlandse versie is nieuw; opmerkingen ter verbetering zijn welkom.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Onderzoek en beproeving',
   },
   pl: {
@@ -627,6 +636,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     zweckText: 'Codzienne wsparcie w komunikacji. Nie jest to trening mowy, terapia ani diagnostyka.',
     entstehungTitel: 'Pochodzenie i status',
     entstehungText: 'Narzędzie powstało na podstawie osobistych doświadczeń po udarze w ramach projektu Schlaganfall Navigator. Ta polska wersja językowa jest nowa; uwagi dotyczące języka i treści są mile widziane.',
+    navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Badania i próby',
   },
 };

@@ -14,8 +14,6 @@ export interface WeltTexte {
   pfade: { anwendung: string; ueber: string; forschung: string; kontakt: string };
   forschungFremdsprache: boolean;
   fuss: {
-    anbieter: string;
-    anbieterPfad: string;
     abgrenzung: string;
     kontakt: string;
     datenschutz: string;
@@ -60,8 +58,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: false,
     fuss: {
-      anbieter: 'Ursprünglich initiiert vom Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Kommunikationshilfe, kein Therapieangebot.',
       kontakt: 'Kontakt',
       datenschutz: 'Datenschutz',
@@ -104,8 +100,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: false,
     fuss: {
-      anbieter: 'Originally initiated by Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/en/about/',
       abgrenzung: 'Communication aid, not a therapy tool.',
       kontakt: 'Contact',
       datenschutz: 'Privacy',
@@ -148,8 +142,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: false,
     fuss: {
-      anbieter: 'Initié à l’origine par Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/fr/a-propos/',
       abgrenzung: 'Aide à la communication, pas un outil de thérapie.',
       kontakt: 'Contact',
       datenschutz: 'Confidentialité',
@@ -192,8 +184,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Iniziato originariamente da Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Aiuto alla comunicazione, non è uno strumento terapeutico.',
       kontakt: 'Contatto',
       datenschutz: 'Privacy',
@@ -236,8 +226,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Ursprungligen initierat av Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Samtalsstöd, inget terapiverktyg.',
       kontakt: 'Kontakt',
       datenschutz: 'Integritet',
@@ -280,8 +268,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Iniciado originalmente por Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Ayuda de comunicación diaria. No es un tratamiento.',
       kontakt: 'Contacto',
       datenschutz: 'Privacidad',
@@ -324,8 +310,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Iniciado originalmente pelo Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Ajuda de comunicação diária. Não é terapia.',
       kontakt: 'Contato',
       datenschutz: 'Privacidade',
@@ -368,8 +352,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Oorspronkelijk geïnitieerd door Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Hulpmiddel voor alledaagse communicatie. Geen therapie.',
       kontakt: 'Contact',
       datenschutz: 'Privacy',
@@ -412,8 +394,6 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
     },
     forschungFremdsprache: true,
     fuss: {
-      anbieter: 'Pierwotnie zainicjowane przez Schlaganfall Navigator',
-      anbieterPfad: 'https://schlaganfall-navigator.de/?von=tapforwords',
       abgrenzung: 'Pomoc w codziennej komunikacji. Nie jest terapią.',
       kontakt: 'Kontakt',
       datenschutz: 'Prywatność',

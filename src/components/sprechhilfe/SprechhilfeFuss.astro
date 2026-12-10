@@ -1,7 +1,6 @@
 ---
 /**
  * Einheitliche, flache Fußzeile der Sprechhilfe-Produktwelt:
- * Absender („Ein Angebot von Schlaganfall Navigator“, nur Projektname verlinkt),
  * Abgrenzung sowie Kontakt, Datenschutz und Impressum.
  */
 import type { Sprache } from '../../lib/sprechhilfe-basen';
@@ -17,13 +16,11 @@ interface Props {
 const { sprache, nurDesktop = false } = Astro.props;
 const w = weltTexte(sprache);
 const recht = rechtlichePfade(sprache);
-const [vorName = '', name = '', nachName = ''] = w.fuss.anbieter.split(/(Schlaganfall Navigator)/);
 ---
 
 <footer class:list={['sh-welt-fuss', { 'sh-welt-nur-desktop': nurDesktop }]} data-pagefind-ignore>
   <div class="sh-welt-fuss-innen">
     <p class="sh-welt-fuss-links">
-      <span>{vorName}<a href={w.fuss.anbieterPfad} target="_blank" rel="noopener" data-umami-event="sprechhilfe-navigator">{name}</a>{nachName}</span>
       <span class="sh-welt-fuss-abgrenzung">{w.fuss.abgrenzung}</span>
     </p>
     <nav class="sh-welt-fuss-rechts" aria-label={w.fuss.kontakt}>
