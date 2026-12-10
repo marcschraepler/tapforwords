@@ -1,0 +1,35 @@
+---
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="stimmenNeu"
+  title={t.bereiche.stimmenNeu.title}
+  description={t.bereiche.stimmenNeu.description}
+  ueberschrift={t.bereiche.stimmenNeu.titel}
+  zurueckHref={f.pfade.stimme}
+  zurueckAuch={[f.pfade.tonhilfe]}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <p class="sh-neu-hinweis">{t.stimmenNeuHinweis}</p>
+  {Object.entries(t.stimmenWege).map(([geraet, weg]) => (
+    <section class="sh-stimmen-weg" data-sh-stimmen-geraet={geraet}>
+      <h2 class="sh-feldtitel">{weg.name}</h2>
+      <ol>{[...weg.schritte, t.neuOeffnen].map((s) => <li>{s}</li>)}</ol>
+    </section>
+  ))}
+</SprechhilfeRahmen>
+
+<style>
+  .sh-neu-hinweis { margin: 0.25rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-stimmen-weg[hidden] { display: none; }
+  .sh-stimmen-weg ol { display: grid; gap: 0.625rem; margin: 0; padding: 0.875rem 1rem 0.875rem 2.5rem; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); list-style: decimal; font-size: 1.0625rem; line-height: 1.45; }
+</style>

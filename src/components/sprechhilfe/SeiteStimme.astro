@@ -15,8 +15,8 @@ const t = f.hilfeseite;
   title={t.bereiche.stimme.title}
   description={t.bereiche.stimme.description}
   ueberschrift={t.bereiche.stimme.titel}
-  zurueckHref={f.pfade.tonhilfe}
-  zurueckAuch={[f.pfade.ton]}
+  zurueckHref={f.pfade.ton}
+  zurueckAuch={[f.pfade.tonhilfe]}
   jaNein={false}
   dock={false}
   zahnrad={false}
@@ -30,12 +30,15 @@ const t = f.hilfeseite;
     </div>
     <div data-sh-geraet-gruppe hidden>
       <h2 class="sh-feldtitel">{t.gruppeGeraet}</h2>
+      <p class="sh-geraet-hinweis">{t.geraetHinweis}</p>
       <ul class="sh-stimmen" role="list" data-sh-stimmen-liste data-m={t.artWort.m} data-w={t.artWort.w} data-anhoeren={t.anhoeren}></ul>
       <p class="sh-nur-eine" data-sh-nur-eine hidden>{t.nurEine}</p>
     </div>
+    <button type="button" class="sh-weitere" data-sh-weitere data-vorlage={t.andereStimmen} hidden>{t.andereStimmen}</button>
+    <ul class="sh-stimmen" role="list" data-sh-weitere-liste hidden></ul>
+    <Weg href={f.pfade.stimmenNeu} label={t.stimmenLaden} art="zeile" />
   </div>
   <p class="sh-test-stumm" data-sh-test-stumm role="status"></p>
-  <Weg href={`${f.pfade.tonhilfe}#stimmen`} label={t.stimmenLaden} />
 </SprechhilfeRahmen>
 
 <style>
@@ -45,6 +48,9 @@ const t = f.hilfeseite;
   .sh-stimmen :global(.sh-tempo-knopf[aria-checked='true']) { border-color: var(--sh-blau); background: var(--sh-blau-hell); box-shadow: inset 0 0 0 1px var(--sh-blau); }
   .sh-stimmen :global(small) { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--sh-leise); }
   .sh-stimmen :global([data-sh-anhoeren]) { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 3.5rem; border: 1.5px solid var(--sh-blau); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-taste); color: var(--sh-blau-tief); font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sh-geraet-hinweis { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); }
+  .sh-weitere { display: flex; align-items: center; min-height: 3.25rem; margin-top: 0.25rem; padding: 0 0.25rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sh-weitere[hidden], .sh-stimmen[hidden] { display: none; }
   .sh-nur-eine { margin: 0.5rem 0 0; font-size: 1.0625rem; }
   .sh-test-stumm { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
   .sh-test-stumm:empty { margin: 0; }

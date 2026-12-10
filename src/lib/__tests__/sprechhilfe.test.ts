@@ -665,7 +665,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('trennt Ton, Stimmwahl und Tonhilfe auf eigene Seiten (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(seite(f.pfade.tonhilfe), f.pfade.stimme).toContain(`href="${f.pfade.stimme}"`);
-    expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.tonhilfe}" class="sh-zurueck"`);
+    expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
+    expect(seite(f.pfade.ton), f.pfade.ton).toContain(`href="${f.pfade.stimme}"`);
+    expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.stimmenNeu}"`);
+    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.stimmenNeu}"`);
+    expect(seite(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="sh-zurueck"`);
+    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('sh-stimmen-weg');
     expect(seite(f.pfade.stimme), f.pfade.stimme).not.toContain('class="sh-zahnrad"');
     expect(seite(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
     expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.hilfeInfo}" class="sh-zurueck"`);

@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import StimmeTesten from './StimmeTesten.astro';
 import StimmeLaden from './StimmeLaden.astro';
+import Weg from './Weg.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
@@ -24,7 +25,6 @@ const t = f.hilfeseite;
   <h2 class="sh-feldtitel sh-stimme-titel" id="sh-stimme-titel">{t.stimmeLabel}</h2>
   <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
   <div data-sh-stimmen hidden>
-    <p class="sh-aktive" data-sh-aktive-stimme data-vorlage={t.stimmeAktiv} data-m={t.stimmeEigen.m} data-w={t.stimmeEigen.w}></p>
     <div class="sh-geschlecht" role="radiogroup" aria-labelledby="sh-stimme-titel" data-sh-geschlecht-wahl>
       {(['m', 'w'] as const).map((art) => (
         <button type="button" class="sh-geschlecht-knopf" data-sh-geschlecht={art} role="radio" aria-checked="false">
@@ -35,6 +35,8 @@ const t = f.hilfeseite;
     </div>
 
     <StimmeTesten sprache={sprache} />
+
+    <Weg href={f.pfade.stimme} label={t.stimmeWaehlen} art="zeile" wert={{ art: 'stimme', m: t.maennlich, w: t.weiblich }} />
 
     <ul class="sh-ton-schalter sh-liste-gruppe" role="list">
       <li>
@@ -50,14 +52,13 @@ const t = f.hilfeseite;
       <button type="button" class="sh-tempo-standard" data-sh-tempo-standard>{t.tempoStandard}</button>
     </p>
 
-    <p class="sh-kein-ton"><a href={f.pfade.tonhilfe}>{t.keinTon}</a></p>
+    <Weg href={f.pfade.tonhilfe} label={t.keinTon} art="zeile" />
     <StimmeLaden sprache={sprache} />
   </div>
 </SprechhilfeRahmen>
 
 <style>
-  /* Die Zeile „Stimme: …“ darunter trägt das Wort schon sichtbar. */
-  .sh-stimme-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sh-stimme-titel { margin-top: 0.25rem; }
   /* iOS Segmented Control ohne Layout-Sprung */
   .sh-geschlecht {
     display: grid;
@@ -98,8 +99,4 @@ const t = f.hilfeseite;
   .sh-tempo-sonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 0; font-size: 1rem; }
   .sh-tempo-sonder[hidden] { display: none; }
   .sh-tempo-standard { min-height: 44px; padding: 0 0.5rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
-  .sh-aktive { margin: 0 0 0.5rem; font-size: 1.0625rem; font-weight: 600; color: var(--sh-leise); }
-  .sh-aktive:empty { display: none; }
-  .sh-kein-ton { margin: 0.75rem 0 0; font-size: 1.0625rem; }
-  .sh-kein-ton a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 </style>

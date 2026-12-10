@@ -1,7 +1,7 @@
 import { trackUmami } from '../umami-track';
 import { hatMitgelieferteStimme } from './sprechhilfe-audio';
 import { stimmeLaden } from './sprechhilfe-laden-bedienung';
-import { TEMPO_STANDARD, eigeneKennung, geschlecht, tempoName } from '../sprechhilfe-stimme';
+import { TEMPO_STANDARD, eigeneKennung, geschlecht, teileStimmen, tempoName } from '../sprechhilfe-stimme';
 import { SPRECHEN_EREIGNIS, aktiveStimme, aktivesGeschlecht, probeMit, setzeGeschlecht, setzeStimme, sprich, sprichtGerade, stimmenStand, stoppe, verfuegbareStimmen } from './sprechhilfe-sprechen';
 import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
@@ -91,6 +91,10 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
   const geraet = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
   const zeigeLaden = stimmeLaden(block, signal);
   const nurEine = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
+  const weitere = block.querySelector<HTMLButtonElement>('[data-sh-weitere]');
+  const weitereListe = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
+  /** „Weitere Stimmen zeigen“ klappt nicht wieder zu: einmal geöffnet, bleibt die ganze Liste stehen. */
+  let alleOffen = false;
   const regionen = new Intl.DisplayNames([seitenTexte().sprache], { type: 'region' });
   const regionName = (code?: string): string => {
     if (!code || !/^[A-Z]{2}$|^\d{3}$/.test(code)) return '';
@@ -143,7 +147,14 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
     eigene?.replaceChildren(...mitgeliefert.map((a) => zeile(eigeneKennung(a), eigene.dataset[a] ?? '', '', eigene.dataset[a] ?? '')));
     if (eigeneGruppe) eigeneGruppe.hidden = mitgeliefert.length === 0;
     const mitRegion = new Set(stimmen.map((s) => s.lang)).size > 1;
-    liste?.replaceChildren(...stimmen.map((s) => geraeteZeile(s, mitRegion)));
+    const { vorn, rest } = weitere && weitereListe ? teileStimmen(stimmen, aktiveStimme()) : { vorn: stimmen, rest: [] };
+    liste?.replaceChildren(...vorn.map((s) => geraeteZeile(s, mitRegion)));
+    weitereListe?.replaceChildren(...rest.map((s) => geraeteZeile(s, mitRegion)));
+    if (weitere) {
+      weitere.hidden = alleOffen || rest.length === 0;
+      weitere.textContent = fuelle(weitere.dataset.vorlage ?? '', { anzahl: String(rest.length) });
+    }
+    if (weitereListe) weitereListe.hidden = !alleOffen || rest.length === 0;
     if (geraet) geraet.hidden = stimmen.length === 0;
     if (nurEine) nurEine.hidden = stimmen.length !== 1;
   };
@@ -164,6 +175,12 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
       if (art) {
         setzeGeschlecht(art);
         hoerprobe();
+        return;
+      }
+      if (ziel.closest('[data-sh-weitere]')) {
+        alleOffen = true;
+        zeige();
+        weitereListe?.querySelector<HTMLElement>('[data-sh-stimme]')?.focus();
         return;
       }
       const anhoeren = ziel.closest<HTMLButtonElement>('[data-sh-anhoeren]');

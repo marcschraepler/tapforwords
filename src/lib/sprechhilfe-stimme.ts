@@ -115,3 +115,24 @@ export function entscheideStimme<T extends StimmeInfo>(stimmen: readonly T[], ge
   if (art && (!geraet || geschlecht(geraet) !== art)) return { typ: 'sprechhilfe', art };
   return geraet ? { typ: 'geraet', stimme: geraet } : null;
 }
+
+/** So viele Gerätestimmen stehen sichtbar in der Liste; die übrigen liegen hinter „Weitere Stimmen zeigen“. */
+export const STIMMEN_VORN = 5;
+
+/**
+ * Teilt die sortierten Gerätestimmen (siehe `lokaleStimmen`): vorn die Region der ersten Stimme,
+ * also meist die des Geräts, höchstens `STIMMEN_VORN`, mindestens drei, wenn es so viele gibt.
+ * Die gewählte Stimme steht immer vorn, damit niemand sie suchen muss.
+ */
+export function teileStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewaehlt: string | null = null): { vorn: T[]; rest: T[] } {
+  if (stimmen.length <= STIMMEN_VORN) return { vorn: [...stimmen], rest: [] };
+  const region = sprache(stimmen[0].lang);
+  const vorn = stimmen.filter((s) => sprache(s.lang) === region).slice(0, STIMMEN_VORN);
+  for (const s of stimmen) {
+    if (vorn.length >= 3) break;
+    if (!vorn.includes(s)) vorn.push(s);
+  }
+  const aktiv = stimmen.find((s) => s.voiceURI === gewaehlt);
+  if (aktiv && !vorn.includes(aktiv)) vorn.push(aktiv);
+  return { vorn, rest: stimmen.filter((s) => !vorn.includes(s)) };
+}

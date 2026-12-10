@@ -15,42 +15,27 @@ const t = f.hilfeseite;
   seite="tonhilfe"
   title={t.bereiche.tonhilfe.title}
   description={t.bereiche.tonhilfe.description}
-  ueberschrift={t.bereiche.tonhilfe.titel}
+  ueberschrift={t.keinTon}
   zurueckHref={f.pfade.hilfeInfo}
-  zurueckAuch={[f.pfade.ton]}
+  zurueckAuch={[f.pfade.ton, f.pfade.stimme]}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
-  <h2 class="sh-feldtitel">{t.keinTon}</h2>
+  <StimmeTesten sprache={sprache} />
   <ul class="sh-pruefen" role="list">
     {t.tonCheck.map((satz) => (
       <li><Icon name="ph:check-bold" aria-hidden="true" /><span>{satz}</span></li>
     ))}
     <li data-sh-stimmen-geraet="iphone"><Icon name="ph:check-bold" aria-hidden="true" /><span>{t.tonCheckIphone}</span></li>
   </ul>
-  <StimmeTesten sprache={sprache} />
-
-  <h2 class="sh-feldtitel" id="stimmen">{t.stimmenLaden}</h2>
-  {Object.entries(t.stimmenWege).map(([geraet, weg]) => (
-    <div class="sh-stimmen-weg" data-sh-stimmen-geraet={geraet}>
-      <h3>{weg.name}</h3>
-      <ol>{[...weg.schritte, t.neuOeffnen].map((s) => <li>{s}</li>)}</ol>
-    </div>
-  ))}
-
-  <h2 class="sh-feldtitel">{t.ohneNetzTitel}</h2>
-  <p class="sh-ohne-netz">{t.ohneNetzTon}</p>
-
-  <Weg href={f.pfade.stimme} label={t.weitereStimmen} />
+  <Weg href={f.pfade.stimme} label={t.weitereStimmen} art="zeile" />
+  <Weg href={f.pfade.stimmenNeu} label={t.stimmenLaden} art="zeile" />
 </SprechhilfeRahmen>
 
 <style>
-  .sh-pruefen { display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0.75rem 1rem; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; line-height: 1.45; }
+  .sh-pruefen { margin-top: 1rem !important; display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0.75rem 1rem; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; line-height: 1.45; }
   .sh-pruefen li { display: flex; gap: 0.5rem; }
-  .sh-pruefen li[hidden], .sh-stimmen-weg[hidden] { display: none; }
+  .sh-pruefen li[hidden] { display: none; }
   .sh-pruefen :global(svg) { width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; flex-shrink: 0; color: var(--color-brand-blue); }
-  .sh-stimmen-weg h3 { margin: 0.75rem 0 0.375rem; font-size: 1.0625rem; font-weight: 700; }
-  .sh-stimmen-weg ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; }
-  .sh-ohne-netz { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
 </style>

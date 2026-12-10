@@ -51,6 +51,18 @@ function registriereOffline(): void {
   });
 }
 
+/** Pfad der zuletzt geöffneten Seite dieser Sitzung; ein Neuladen derselben Seite zählt nicht als Wechsel. */
+function merkeVorherigeSeite(): string | null {
+  try {
+    const jetzt = sessionStorage.getItem('sh-seite-jetzt');
+    if (jetzt && jetzt !== location.pathname) sessionStorage.setItem('sh-seite-vorher', jetzt);
+    sessionStorage.setItem('sh-seite-jetzt', location.pathname);
+    return sessionStorage.getItem('sh-seite-vorher');
+  } catch {
+    return null;
+  }
+}
+
 onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
   const grossText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
@@ -148,12 +160,15 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   );
 
   // Zurück führt wie der Browser zur vorherigen Ansicht, damit deren Stand erhalten bleibt; sonst gilt der Link.
+  // Der ClientRouter lässt document.referrer auf dem ersten Aufruf stehen: die vorige Seite selbst merken.
+  const vorherigeSeite = merkeVorherigeSeite();
   const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
   zurueck?.addEventListener(
     'click',
     (e) => {
-      if (history.length < 2 || !document.referrer) return;
-      const von = new URL(document.referrer);
+      const vorher = vorherigeSeite ?? document.referrer;
+      if (history.length < 2 || !vorher) return;
+      const von = new URL(vorher, location.origin);
       const hilfe = zurueck.dataset.shZurueck ?? '';
       const auch: string[] = zurueck.dataset.shZurueckAuch ? JSON.parse(zurueck.dataset.shZurueckAuch) : [];
       const passt =

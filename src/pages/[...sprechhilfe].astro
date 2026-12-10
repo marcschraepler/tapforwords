@@ -3,6 +3,7 @@
 import SeiteAnzeige from '../components/sprechhilfe/SeiteAnzeige.astro';
 import SeiteTon from '../components/sprechhilfe/SeiteTon.astro';
 import SeiteStimme from '../components/sprechhilfe/SeiteStimme.astro';
+import SeiteStimmenNeu from '../components/sprechhilfe/SeiteStimmenNeu.astro';
 import SeiteTonhilfe from '../components/sprechhilfe/SeiteTonhilfe.astro';
 import SeiteInstall from '../components/sprechhilfe/SeiteInstall.astro';
 import SeiteVorlagen from '../components/sprechhilfe/SeiteVorlagen.astro';
@@ -36,6 +37,7 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   ton: SeiteTon,
   anzeige: SeiteAnzeige,
   stimme: SeiteStimme,
+  stimmenNeu: SeiteStimmenNeu,
   tonhilfe: SeiteTonhilfe,
   install: SeiteInstall,
   vorlagen: SeiteVorlagen,
