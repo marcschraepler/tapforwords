@@ -578,6 +578,8 @@ export const en: SprechhilfeTexte = {
     abschnittSchwer: 'What I find hard',
     abschnittName: 'Name and contact',
     belegung: '{n} of {max} selected',
+    testen: 'Preview full screen & listen',
+    optional: 'Optional',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',

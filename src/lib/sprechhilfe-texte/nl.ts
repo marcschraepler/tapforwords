@@ -603,6 +603,8 @@ export const nl: SprechhilfeTexte = {
     abschnittSchwer: 'Wat ik moeilijk vind',
     abschnittName: 'Naam en contact',
     belegung: '{n} van {max} gekozen',
+    testen: 'Volledig scherm bekijken en beluisteren',
+    optional: 'Optioneel',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',

@@ -603,6 +603,8 @@ export const pl: SprechhilfeTexte = {
     abschnittSchwer: 'Co sprawia trudność',
     abschnittName: 'Imię i kontakt',
     belegung: 'Wybrano {n} z {max}',
+    testen: 'Pokaż na pełnym ekranie i posłuchaj',
+    optional: 'Opcjonalnie',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',

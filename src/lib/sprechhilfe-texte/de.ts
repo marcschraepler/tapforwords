@@ -615,6 +615,8 @@ export const de = {
     abschnittSchwer: 'Was mir schwerfällt',
     abschnittName: 'Name und Kontakt',
     belegung: '{n} von {max} gewählt',
+    testen: 'Im Vollbild ansehen & anhören',
+    optional: 'Freiwillig',
   },
   appKurzname: 'Tap for Words',
   /** Projektseite in der Seitensprache; leer, wo die Startseite genügt. */

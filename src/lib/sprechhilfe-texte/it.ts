@@ -577,6 +577,8 @@ export const it: SprechhilfeTexte = {
     abschnittSchwer: 'Cosa mi è difficile',
     abschnittName: 'Nome e contatto',
     belegung: '{n} di {max} scelte',
+    testen: 'Mostra a schermo intero e ascolta',
+    optional: 'Facoltativo',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',

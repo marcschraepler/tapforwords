@@ -575,6 +575,8 @@ export const sv: SprechhilfeTexte = {
     abschnittSchwer: 'Det jag har svårt med',
     abschnittName: 'Namn och kontakt',
     belegung: '{n} av {max} valda',
+    testen: 'Visa i helskärm och lyssna',
+    optional: 'Frivilligt',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/en/about/',

@@ -31,10 +31,16 @@ export function fuelleKarte(box: ParentNode, k: KarteInhalt): void {
   setze('kurz', k.kurz);
   setze('schwer-titel', k.schwer.length ? k.schwerTitel : '');
   setze('schwer', k.schwer.join(' · '));
+  box.querySelectorAll<HTMLElement>('[data-sk-schwer-wrap]').forEach((el) => (el.hidden = !k.schwer.length));
+  box.querySelectorAll<HTMLElement>('[data-sk="schwer-pills"]').forEach((el) =>
+    el.replaceChildren(...k.schwer.map((text) => Object.assign(document.createElement('span'), { className: 'sk-schwer-pill', textContent: text }))),
+  );
   setze('bitte', k.bitten.length ? k.bitte : '');
   setze('dank', k.dank);
   setze('name', k.name);
   setze('anrufen', k.anrufen);
+  box.querySelectorAll<HTMLElement>('[data-sk="anrufen-wrap"]').forEach((el) => (el.hidden = !k.anrufen));
+  box.querySelectorAll<HTMLElement>('[data-sk-fuss-wrap]').forEach((el) => (el.hidden = !k.name && !k.anrufen && !k.dank));
   const link = box.querySelector<HTMLAnchorElement>('[data-sk-anruf-link]');
   if (link) {
     link.hidden = !k.tel;
@@ -76,6 +82,7 @@ function vorschauAnheften(root: HTMLElement, signal: AbortSignal): (ziel: HTMLEl
   const knopf = bereich.querySelector<HTMLButtonElement>('[data-sh-vorschau-knopf]')!;
   const titel = bereich.querySelector<HTMLElement>('h2')!;
   const karte = bereich.querySelector<HTMLElement>('[data-sh-karte-vorschau]')!;
+  const testen = bereich.querySelector<HTMLElement>('[data-sh-karte]');
   const rahmen = bereich.closest<HTMLElement>('.sh');
   const leiste = rahmen?.querySelector<HTMLElement>('.sh-leiste');
   /** Im Desktop-Handyrahmen scrollt der Rahmen, auf dem Handy das Fenster. */
@@ -109,6 +116,7 @@ function vorschauAnheften(root: HTMLElement, signal: AbortSignal): (ziel: HTMLEl
       knopf.textContent = (offen ? knopf.dataset.kurz : knopf.dataset.zeigen) ?? '';
       titel.hidden = !offen;
       karte.hidden = !offen;
+      if (testen) testen.hidden = !offen;
       messe();
     },
     { signal },
@@ -139,9 +147,13 @@ export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
   const status = form.querySelector<HTMLElement>('[data-sh-karte-status]')!;
   const voll = form.querySelector<HTMLElement>('[data-sh-karte-voll]')!;
   const belegung = form.querySelector<HTMLElement>('[data-sh-karte-belegung]')!;
+  const ueberStand = form.querySelector<HTMLElement>('[data-sh-karte-ueber-stand]');
+  const kontaktStand = form.querySelector<HTMLElement>('[data-sh-karte-kontakt-stand]');
+  const bittenGruppe = form.querySelector<HTMLElement>('[data-sh-bitten-gruppe]');
   const abschnitte = Array.from(form.querySelectorAll<HTMLDetailsElement>('details'));
   const fehler = form.querySelector<HTMLElement>('[data-sh-karte-fehler]')!;
   const eigenFeld = form.querySelector<HTMLElement>('[data-sh-karte-eigen]')!;
+  const testenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-karte-vorschau] ~ [data-sh-karte]');
   const feld = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const kaesten = (name: string) => Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
   const TEXTFELDER = ['eigen', 'eigeneBitte', 'name', 'kontaktName', 'kontaktTelefon'] as const;
@@ -151,9 +163,20 @@ export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
   const gewaehlt = () => kaesten('bitten').filter((x) => x.checked).length + (feld('eigeneBitte').value.trim() ? 1 : 0);
 
   const zeige = (karte: Karte) => {
-    fuelleKarte(vorschau, karteInhalt(texte, karte));
+    const inhalt = karteInhalt(texte, karte);
+    fuelleKarte(vorschau, inhalt);
+    if (testenKnopf) testenKnopf.dataset.satz = inhalt.gesprochen;
     const n = karte.bitten.length + (karte.eigeneBitte ? 1 : 0);
     belegung.textContent = (belegung.dataset.vorlage ?? '').replace('{n}', String(n)).replace('{max}', String(BITTEN_MAX));
+    if (bittenGruppe) bittenGruppe.dataset.voll = String(n >= BITTEN_MAX);
+    if (ueberStand) {
+      const teile = [inhalt.titel, karte.schwer.length ? `${karte.schwer.length}×` : ''].filter(Boolean);
+      ueberStand.textContent = teile.join(' · ');
+    }
+    if (kontaktStand) {
+      const teile = [karte.name, karte.kontaktName || karte.kontaktTelefon].filter(Boolean);
+      kontaktStand.textContent = teile.length ? teile.join(' · ') : (kontaktStand.dataset.optional ?? '');
+    }
     voll.hidden = n < BITTEN_MAX;
     eigenFeld.hidden = karte.kopf !== 'eigen';
   };
@@ -224,6 +247,23 @@ export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
   form.addEventListener('input', uebernimm, { signal });
+  vorschau.querySelectorAll<HTMLElement>('[data-sk-springe]').forEach((zone) =>
+    zone.addEventListener(
+      'click',
+      () => {
+        const index = Number(zone.dataset.skSpringe);
+        const ziel = abschnitte[index];
+        if (!ziel) return;
+        abschnitte.forEach((a) => (a.open = a === ziel));
+        const kopf = ziel.querySelector('summary');
+        if (kopf) {
+          halteSichtbar(kopf, 130);
+          kopf.focus({ preventScroll: true });
+        }
+      },
+      { signal },
+    ),
+  );
   abschnitte.forEach((abschnitt) =>
     abschnitt.addEventListener(
       'toggle',

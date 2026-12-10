@@ -2,9 +2,10 @@
 /** Aphasiekarte anpassen: oben die fertige Karte, darunter je Thema ein Aufklappabschnitt; Speichern bei jeder Änderung. */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import ExpanderSymbol from '../ExpanderSymbol.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-import { BITTE_IDS, KARTE_MAX, SCHWER_IDS, STANDARD_KARTE, karteInhalt } from '../../lib/sprechhilfe-karte';
+import { BITTE_BILD, BITTE_IDS, KARTE_MAX, SCHWER_IDS, STANDARD_KARTE, karteInhalt } from '../../lib/sprechhilfe-karte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -39,27 +40,63 @@ const person = [
       <h2 id="sk-vorschau" class="sk-titel">{t.vorschau}</h2>
       <button type="button" class="sk-klappen" aria-expanded="true" aria-controls="sk-karte" aria-label={t.vorschauVerbergen} data-sh-vorschau-knopf data-zeigen={t.vorschauZeigen} data-verbergen={t.vorschauVerbergen} data-kurz={t.verbergen}>{t.verbergen}</button>
     </div>
-    <div id="sk-karte" class="sk-vorschau" data-sh-karte-vorschau>
-      <p class="sk-kopf" data-sk="titel">{k.titel}</p>
-      <p class="sk-zeile" data-sk="kurz">{k.kurz}</p>
-      <p class="sk-fett" data-sk="schwer-titel" hidden></p>
-      <p class="sk-zeile" data-sk="schwer" hidden></p>
-      <p class="sk-fett" data-sk="bitte">{k.bitte}</p>
-      <ul class="sk-liste" data-sk="bitten">{k.bitten.map((b) => <li>{b.text}</li>)}</ul>
-      <p class="sk-zeile" data-sk="dank" hidden></p>
-      <p class="sk-fett" data-sk="name" hidden></p>
-      <p class="sk-zeile" data-sk="anrufen" hidden></p>
+    <div id="sk-karte" class="sk-vorschau sk-pass" data-sh-karte-vorschau>
+      <button type="button" class="sk-pass-zone sk-pass-kopf" data-sk-springe="1" aria-label={t.abschnittUeberMich}>
+        <span class="sk-pass-marke">
+          <Icon name="ph:identification-card-bold" aria-hidden="true" />
+          <span>{f.tafelseite.karteKachel}</span>
+        </span>
+        <span class="sk-kopf" data-sk="titel">{k.titel}</span>
+        <span class="sk-kurz" data-sk="kurz">{k.kurz}</span>
+      </button>
+
+      <div class="sk-pass-koerper">
+        <button type="button" class="sk-pass-zone sk-pass-bitten" data-sk-springe="0" aria-label={t.abschnittHilft}>
+          <span class="sk-fett" data-sk="bitte">{k.bitte}</span>
+          <ul class="sk-liste" data-sk="bitten" data-sk-bilder>
+            {k.bitten.map((b) => (
+              <li><SprechhilfeSymbol name={`bild:${b.bild}`} /><span>{b.text}</span></li>
+            ))}
+          </ul>
+        </button>
+
+        <button type="button" class="sk-pass-zone sk-pass-schwer" data-sk-springe="1" aria-label={t.abschnittSchwer} data-sk-schwer-wrap hidden>
+          <span class="sk-fett" data-sk="schwer-titel">{k.schwerTitel}</span>
+          <span class="sk-schwer-pills" data-sk="schwer-pills"></span>
+          <span class="sr-only" data-sk="schwer"></span>
+        </button>
+      </div>
+
+      <button type="button" class="sk-pass-zone sk-pass-fuss" data-sk-springe="2" aria-label={t.abschnittName} data-sk-fuss-wrap hidden>
+        <span class="sk-person-zeile">
+          <span class="sk-fett" data-sk="name" hidden></span>
+          <span class="sk-kontakt-zeile" data-sk-anrufen-wrap hidden>
+            <Icon name="ph:phone-bold" aria-hidden="true" />
+            <span data-sk="anrufen"></span>
+          </span>
+        </span>
+        <span class="sk-dank-zeile" data-sk="dank" hidden></span>
+      </button>
     </div>
+
+    <button type="button" class="sk-testen" data-satz={k.gesprochen} data-sh-karte data-sh-ohne-verlauf>
+      <Icon name="ph:eye-bold" aria-hidden="true" />
+      <span>{t.testen}</span>
+    </button>
   </section>
 
   <form data-sh-karte-form>
     <details class="sk-abschnitt group" name="sk">
       <summary><span>{t.abschnittHilft}<small data-sh-karte-belegung data-vorlage={t.belegung}></small></span><ExpanderSymbol /></summary>
-      <fieldset class="sk-gruppe">
+      <fieldset class="sk-gruppe" data-sh-bitten-gruppe data-voll="false">
         <legend class="sr-only">{t.abschnittHilft}</legend>
         <p class="sk-voll" data-sh-karte-voll data-text={t.voll} role="status" hidden>{t.voll}</p>
         {BITTE_IDS.map((id) => (
-          <label class="sk-wahl"><input type="checkbox" name="bitten" value={id} /><span>{f.karte.bitten[id]}</span></label>
+          <label class="sk-wahl sk-wahl-mit-bild">
+            <input type="checkbox" name="bitten" value={id} />
+            <SprechhilfeSymbol name={`bild:${BITTE_BILD[id]}`} />
+            <span>{f.karte.bitten[id]}</span>
+          </label>
         ))}
         <label class="sk-feld"><span>{t.eigeneBitte}</span><input type="text" name="eigeneBitte" maxlength={KARTE_MAX.eigeneBitte} autocomplete="off" /></label>
         <label class="sk-wahl"><input type="checkbox" name="dank" /><span>{t.dank}</span></label>
@@ -67,7 +104,7 @@ const person = [
     </details>
 
     <details class="sk-abschnitt group" name="sk">
-      <summary><span>{t.abschnittUeberMich}</span><ExpanderSymbol /></summary>
+      <summary><span>{t.abschnittUeberMich}<small data-sh-karte-ueber-stand></small></span><ExpanderSymbol /></summary>
       <fieldset class="sk-gruppe">
         <legend class="sk-untertitel">{t.unterSatz}</legend>
         {koepfe.map((o) => (
@@ -85,7 +122,7 @@ const person = [
     </details>
 
     <details class="sk-abschnitt group" name="sk">
-      <summary><span>{t.abschnittName}</span><ExpanderSymbol /></summary>
+      <summary><span>{t.abschnittName}<small data-sh-karte-kontakt-stand data-optional={t.optional}></small></span><ExpanderSymbol /></summary>
       <fieldset class="sk-gruppe">
         <legend class="sr-only">{t.abschnittName}</legend>
         {person.map((p) => (
@@ -112,13 +149,89 @@ const person = [
   .sk-titel[hidden], .sk-vorschau[hidden] { display: none; }
   .sk-klappen { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-radius: var(--sh-radius-klein); background: none; color: var(--sh-blau); font-size: 1rem; font-weight: 600; cursor: pointer; }
   .sk-klappen[aria-expanded='false'] { width: 100%; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-weight: 700; }
-  .sk-vorschau { padding: 0.75rem 1rem; border-top: 5px solid var(--tfw-primary); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); overflow-wrap: anywhere; border-radius: var(--sh-radius-gruppe); }
-  .sk-vorschau > p { margin: 0; line-height: 1.3; }
-  .sk-vorschau > [hidden] { display: none; }
-  .sk-vorschau .sk-kopf { font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
-  .sk-vorschau .sk-fett { margin-top: 0.375rem; font-size: 1rem; font-weight: 700; }
-  .sk-vorschau .sk-zeile { font-size: 1rem; }
-  .sk-liste { margin: 0.125rem 0 0; padding-left: 1.25rem; list-style: disc; font-size: 1rem; line-height: 1.3; }
+  /* Echtes Ausweis-Mockup im Apple-Wallet-Stil */
+  .sk-vorschau {
+    padding: 0;
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--sh-flaeche);
+    box-shadow: 0 8px 20px rgba(15, 20, 25, 0.1), 0 1px 3px rgba(15, 20, 25, 0.08);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .sk-pass-zone {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sk-pass-zone[hidden] { display: none; }
+  .sk-pass-zone:focus-visible { outline-offset: -4px; }
+  .sk-pass-kopf {
+    display: grid;
+    gap: 0.1875rem;
+    padding: 0.75rem 1rem 0.875rem;
+    background: linear-gradient(135deg, var(--tfw-primary) 0%, var(--tfw-primary-active) 100%);
+    color: #ffffff;
+  }
+  .sk-pass-marke {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    opacity: 0.92;
+  }
+  .sk-pass-marke :global(svg) { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+  .sk-pass-kopf .sk-kopf { font-size: 1.25rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
+  .sk-pass-kopf .sk-kurz { font-size: 0.9375rem; font-weight: 500; line-height: 1.3; opacity: 0.94; }
+  .sk-pass-kopf .sk-kurz[hidden] { display: none; }
+  .sk-pass-koerper { display: grid; gap: 0.5rem; padding: 0.75rem 1rem; }
+  .sk-pass-bitten { display: grid; gap: 0.375rem; padding: 0; }
+  .sk-pass-koerper .sk-fett { font-size: 0.9375rem; font-weight: 700; color: var(--sh-leise); }
+  .sk-liste { display: grid; gap: 0.375rem; margin: 0; padding: 0; list-style: none; font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--sh-tinte); }
+  .sk-liste :global(li) { display: flex; align-items: center; gap: 0.5rem; }
+  .sk-liste :global(.sh-bild) { flex-shrink: 0; width: 1.75rem; height: 1.75rem; object-fit: contain; mix-blend-mode: multiply; }
+  .sk-pass-schwer { display: grid; gap: 0.375rem; padding: 0.625rem 0 0; border-top: 1.5px dashed var(--sh-linie); }
+  .sk-schwer-pills { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .sk-schwer-pills :global(.sk-schwer-pill) { display: inline-flex; align-items: center; padding: 0.1875rem 0.5rem; border-radius: 999px; background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-size: 0.875rem; font-weight: 600; line-height: 1.25; }
+  .sk-pass-fuss { display: grid; gap: 0.25rem; padding: 0.625rem 1rem; border-top: 1px solid var(--sh-trenner); background: #f8fafc; font-size: 0.9375rem; color: var(--sh-tinte); }
+  .sk-person-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+  .sk-person-zeile .sk-fett { font-weight: 700; color: var(--sh-tinte); }
+  .sk-kontakt-zeile { display: inline-flex; align-items: center; gap: 0.3125rem; font-weight: 600; color: var(--sh-blau-tief); }
+  .sk-kontakt-zeile[hidden] { display: none; }
+  .sk-kontakt-zeile :global(svg) { width: 1rem; height: 1rem; flex-shrink: 0; }
+  .sk-dank-zeile { font-size: 0.9375rem; font-weight: 500; color: var(--sh-leise); }
+  .sk-dank-zeile[hidden] { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .sk-pass-koerper .sk-pass-zone:hover,
+    .sk-pass-fuss:hover { background: rgba(7, 84, 154, 0.04); }
+  }
+  .sk-testen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.875rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--sh-linie);
+    border-radius: var(--sh-radius-klein);
+    background: var(--sh-flaeche);
+    box-shadow: var(--sh-schatten-taste);
+    color: var(--sh-blau-tief);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sk-testen:hover { background: var(--sh-blau-hell); border-color: var(--sh-blau); }
+  .sk-testen :global(svg) { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
   form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
   .sk-abschnitt { border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); overflow: hidden; }
   .sk-abschnitt summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 1rem; color: var(--sh-tinte); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; }
@@ -129,8 +242,10 @@ const person = [
   .sk-untergruppe { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--sh-trenner); }
   .sk-voll { margin: 0.5rem 0 0; padding: 0.25rem 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
   .sk-voll[hidden] { display: none; }
-  .sk-wahl { background: var(--sh-grund); display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid transparent; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; cursor: pointer; border-radius: var(--sh-radius-klein); }
+  .sk-wahl { background: var(--sh-grund); display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid transparent; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; cursor: pointer; border-radius: var(--sh-radius-klein); transition: opacity 150ms ease, background-color 150ms ease; }
   .sk-wahl input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--color-brand-blue); }
+  .sk-wahl-mit-bild :global(.sh-bild) { flex: none; width: 2rem; height: 2rem; object-fit: contain; mix-blend-mode: multiply; }
+  .sk-gruppe[data-voll='true'] .sk-wahl:not(:has(:checked)) { opacity: 0.58; }
   .sk-wahl:has(:checked) { border-color: var(--sh-blau); background: var(--sh-blau-hell); }
   .sk-feld { display: block; margin-top: 0.75rem; font-size: 1.0625rem; font-weight: 600; }
   .sk-feld[hidden] { display: none; }

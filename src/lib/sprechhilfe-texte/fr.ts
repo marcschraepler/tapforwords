@@ -604,6 +604,8 @@ export const fr: SprechhilfeTexte = {
     abschnittSchwer: 'Ce qui m’est difficile',
     abschnittName: 'Nom et contact',
     belegung: '{n} sur {max} choisies',
+    testen: 'Voir en plein écran et écouter',
+    optional: 'Facultatif',
   },
   appKurzname: 'Tap for Words',
   projektPfad: 'https://schlaganfall-navigator.de/fr/a-propos/',

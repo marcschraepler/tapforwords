@@ -206,7 +206,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         <div class="sh-gross-buehne" data-sh-gross-buehne>
           <img class="sh-gross-bild" data-sh-gross-bild alt={t.fotoAlt} hidden />
           <p class="sh-gross-text" data-sh-gross-text></p>
-          {(seite === 'tafel' || seite === 'gespraech' || typeof seite === 'number') && (
+          {(seite === 'tafel' || seite === 'gespraech' || seite === 'karte' || typeof seite === 'number') && (
             <div class="sh-gross-karte" data-sh-gross-karte hidden>
               <p class="sh-karte-titel" data-sk="titel">{karte.titel}</p>
               <p class="sh-karte-kurz" data-sk="kurz">{karte.kurz}</p>
