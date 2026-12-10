@@ -50,6 +50,8 @@ export function ordnen(root: HTMLElement, signal: AbortSignal): void {
     });
   };
 
+  if (location.hash === '#ordnen') box.dataset.bearbeiten = 'true';
+
   knopf.hidden = false;
   knopf.addEventListener(
     'click',

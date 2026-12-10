@@ -437,7 +437,7 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
 
   it.each(SPRACHEN)('bietet im Manifest Schnellzugriffe innerhalb des eigenen Bereichs, mit Symbol (%s)', (sprache) => {
     const m = manifest(sprache);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.kurz, sprechhilfe(sprache).reiter[1].label]);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([sprechhilfe(sprache).gespraechseite.sprung.themen, sprechhilfe(sprache).reiter[1].label]);
     for (const k of m.shortcuts) {
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
       for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);

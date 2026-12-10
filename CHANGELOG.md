@@ -1,5 +1,28 @@
 # Changelog
 
+## Vereinfachung der Informationsarchitektur & Personalisierung (2026-12-10)
+
+### Ausgangsproblem & neue Informationsarchitektur
+- **Auflösung des Talk-Sammelordners (`SeiteTafel.astro`, `Raster.astro`, `SeiteGespraechOrdner.astro`):** Die übergroße horizontale *Talk*-Kachel und die zusätzliche Navigationsebene über *Conversation* wurden aufgelöst.
+- **Gleichmäßiges 2×3-Kommunikationsraster:** Drei gleichwertige Standardseiten mit je sechs gleich großen Kacheln:
+  - **Seite 1 (Unmittelbare Kommunikation):** *Help*, *Toilet*, *Thirst*, *Pain*, *Don’t understand*, *Say again* — alle sechs Kacheln lösen direkt eine Aussage aus.
+  - **Seite 2 (Verständigung unterstützen):** *More time*, *Speak slowly*, *Write it down*, *Not what I mean*, *Topic* (`→`), *How much?* (`→`).
+  - **Seite 3 (Alltagssituationen):** *At home* (`→`), *Care* (`→`), *Doctor* (`→`), *Offices* (`→`), *Shops* (`→`), *Out* (`→`).
+- **Eindeutige Kacheltypen (`art?: 'aussage' | 'thema' | 'werkzeug'`):** Direkte Aussagen, situative Themenbereiche und spezialisierte Werkzeuge werden intern und in der Personalisierung klar unterschieden; die persönliche Aphasiekarte bleibt unverändert als eigenständiger horizontaler Bereich oberhalb des Rasters.
+- **Erhalt aller Gesprächsinhalte & Kompatibilität:** Übrige Gesprächsaussagen (*Please wait*, *That is nearly right*, *Please ask me yes or no questions*, *Please show me*) sind über *Choose more phrases* direkt zur Startseite hinzufügbar sowie unter *Say more → Find a phrase → Conversation phrases* verfügbar. Bestehende URLs (`/conversation/`, `/ask/`) bleiben als kompatible Übergangsseiten erhalten; `/topic/` und `/how-much/` führen direkt zu Home zurück.
+
+### Personalisierung (*Edit home* / *Startseite anpassen*)
+- **Gruppierte Übersicht (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** Trennung in *Communication phrases* und *Topics and tools*, ohne permanente Drag-and-drop-Griffe in den Standardzeilen.
+- **Typspezifische Bearbeitungsdialoge:**
+  - *Direkte Aussage:* Korrekte Kachelvorschau inkl. Standardpiktogramm, *Word on the tile*, *What I want to say*, *Picture* (*Change picture*), *Listen* (spielt den aktuellen Eingabetext ab) und *Save*.
+  - *Themenbereich & Werkzeug:* Eigenständiger Dialog mit Kachelvorschau (`→`), *Show on home*-Schalter und direktem Einstieg *Edit phrases* in den Ordnen-Modus der jeweiligen Seite (`#ordnen`); kein unpassender Satzeditor für die Intensitätsskala *How much?*.
+- **Weitere Aussagen & Reihenfolge:** *Choose more phrases* ergänzt ausgewählte Aussagen am Ende ohne Verschieben bestehender Plätze und schützt vor Duplikaten (*Already on home*). *Change tile order* gruppiert sichtbare Kacheln seitenweise und bietet große `↑`/`↓`-Buttons.
+
+### Datenmigration, Tests & Einschränkungen
+- **Idempotente Migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unveränderte Standardkonfigurationen übernehmen das neue 3×6-Raster; bestehende persönliche Konfigurationen mit `gespraech` behalten alle eigenen Sätze, Fotos und Positionen. War `gespraech` ausgeblendet, bleiben die 8 neuen Gesprächskacheln ausgeblendet; war es sichtbar, werden sie am Ende ergänzt. Alte Backup-Dateien (`version: 1`) werden beim Import automatisch migriert.
+- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` und `npm run test` (12 Testdateien, 409 Tests) bestanden.
+- **Abgrenzung:** Die neue Standardbelegung ist eine fachlich begründete Produkthypothese (Light et al. 2019; ASHA; Gomez-Hernandez et al. 2023) und ersetzt keine klinische Evaluation mit Betroffenen.
+
 ## Persönliche Aphasiekarte V2 (2026-12-10)
 
 ### Persönlicher digitaler Aphasie-Ausweis

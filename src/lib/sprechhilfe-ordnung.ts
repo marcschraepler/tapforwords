@@ -8,11 +8,25 @@ import { STORAGE_KEYS } from './constants';
 export interface OrdnungEintrag {
   r: string[];
   aus: string[];
+  /** Standardmäßig ausgeblendete mitgelieferte Kacheln, die ausdrücklich aktiviert wurden. */
+  ein?: string[];
 }
 export type Ordnung = Record<string, OrdnungEintrag>;
 
 const MAX_JE_LISTE = 80;
 const MAX_SEITEN = 20;
+
+/** Kennungen der neuen direkten Gesprächsaussagen & Werkzeuge, die zuvor hinter „gespraech“ lagen. */
+export const GESPRAECH_NEU_AUF_START: readonly string[] = [
+  'verstehe',
+  'noch-einmal',
+  'zeit',
+  'langsamer',
+  'aufschreiben',
+  'nicht-das',
+  'thema',
+  'wie-sehr',
+];
 
 const kennungen = (wert: unknown): string[] =>
   Array.isArray(wert) ? [...new Set(wert.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_JE_LISTE) : [];
@@ -22,8 +36,11 @@ export function pruefeOrdnung(daten: unknown): Ordnung {
   return Object.fromEntries(
     Object.entries(daten)
       .filter((paar): paar is [string, Record<string, unknown>] => Boolean(paar[1]) && typeof paar[1] === 'object' && !Array.isArray(paar[1]))
-      .map(([seite, e]) => [seite, { r: kennungen(e.r), aus: kennungen(e.aus) }] as const)
-      .filter(([, e]) => e.r.length > 0 || e.aus.length > 0)
+      .map(([seite, e]) => {
+        const ein = kennungen(e.ein);
+        return [seite, { r: kennungen(e.r), aus: kennungen(e.aus), ...(ein.length > 0 && { ein }) }] as const;
+      })
+      .filter(([, e]) => e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_SEITEN),
   );
 }
@@ -75,17 +92,70 @@ function kurz(text: string): string {
 export const satzKennung = (satz: string): string => `s:${kurz(satz)}`;
 export const fotoKennung = (id: string): string => `f:${kurz(id)}`;
 
-/** Anders als `ordne()`: neue eigene Kacheln stehen immer am Ende, damit sie keine gewohnte verschieben. */
-export function ordneStart(feste: readonly string[], eigene: readonly string[], eintrag?: OrdnungEintrag): { reihenfolge: string[]; aus: Set<string> } {
+/** Anders als `ordne()`: neue eigene Kacheln und optionale Aussagen stehen immer am Ende, damit sie keine gewohnte verschieben. */
+export function ordneStart(
+  feste: readonly string[],
+  eigene: readonly string[],
+  eintrag?: OrdnungEintrag,
+  standardAus: readonly string[] = [],
+): { reihenfolge: string[]; aus: Set<string> } {
   const alle = [...feste, ...eigene];
+  const standardAusSet = new Set(standardAus);
+  const einSet = new Set(eintrag?.ein ?? []);
   const reihenfolge = [...new Set(eintrag?.r ?? [])].filter((k) => alle.includes(k));
-  feste.forEach((kennung, i) => {
+  const regulaerFeste = feste.filter((k) => !standardAusSet.has(k));
+  regulaerFeste.forEach((kennung, i) => {
     if (reihenfolge.includes(kennung)) return;
-    const vor = i > 0 ? reihenfolge.indexOf(feste[i - 1]) : -1;
+    const vor = i > 0 ? reihenfolge.indexOf(regulaerFeste[i - 1]) : -1;
     reihenfolge.splice(vor < 0 ? reihenfolge.length : vor + 1, 0, kennung);
   });
   reihenfolge.push(...eigene.filter((k) => !reihenfolge.includes(k)));
-  return { reihenfolge, aus: new Set((eintrag?.aus ?? []).filter((k) => alle.includes(k))) };
+  reihenfolge.push(...feste.filter((k) => standardAusSet.has(k) && !reihenfolge.includes(k)));
+  const aus = new Set((eintrag?.aus ?? []).filter((k) => alle.includes(k)));
+  for (const k of standardAus) {
+    if (alle.includes(k) && !einSet.has(k)) aus.add(k);
+  }
+  return { reihenfolge, aus };
+}
+
+/**
+ * Idempotente Migration von älteren Startseiten-Ständen (mit aufgelöstem „gespraech“-Ordner):
+ * - Unveränderter Standard (kein start-Eintrag): übernimmt direkt das neue Raster.
+ * - Persönliche Ordnung mit „gespraech“: entfernt „gespraech“; war es ausgeblendet, bleiben die 8 neuen
+ *   Gesprächskacheln ausgeblendet; war es sichtbar, werden sie am Ende ergänzt, ohne bestehende Plätze zu verschieben.
+ */
+export function migriereStartOrdnung(
+  ordnung: Ordnung,
+  kacheln?: Record<string, unknown>,
+): { ordnung: Ordnung; geaendert: boolean; kachelnGeaendert: boolean } {
+  const start = ordnung[START];
+  const hatKachel = Boolean(kacheln && Object.hasOwn(kacheln, 'gespraech'));
+  if (hatKachel && kacheln) delete kacheln.gespraech;
+  if (!start) return { ordnung, geaendert: false, kachelnGeaendert: hatKachel };
+
+  const hatR = start.r.includes('gespraech');
+  const hatAus = start.aus.includes('gespraech');
+  if (!hatR && !hatAus) return { ordnung, geaendert: false, kachelnGeaendert: hatKachel };
+
+  const r = start.r.filter((k) => k !== 'gespraech');
+  const aus = start.aus.filter((k) => k !== 'gespraech');
+  const ein = start.ein ? [...start.ein] : [];
+
+  if (hatAus) {
+    for (const k of GESPRAECH_NEU_AUF_START) {
+      if (!aus.includes(k) && !ein.includes(k)) aus.push(k);
+    }
+  } else {
+    for (const k of GESPRAECH_NEU_AUF_START) {
+      if (!r.includes(k)) r.push(k);
+    }
+  }
+
+  const neuStart: OrdnungEintrag = { r, aus, ...(ein.length > 0 && { ein }) };
+  const neuOrdnung: Ordnung = { ...ordnung };
+  if (neuStart.r.length > 0 || neuStart.aus.length > 0 || (neuStart.ein?.length ?? 0) > 0) neuOrdnung[START] = neuStart;
+  else delete neuOrdnung[START];
+  return { ordnung: neuOrdnung, geaendert: true, kachelnGeaendert: hatKachel };
 }
 
 /** Gerade fehlende Kennungen (gelöscht mit Rückgängig, Foto noch nicht geladen) behalten ihren Platz. */

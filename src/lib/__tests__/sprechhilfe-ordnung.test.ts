@@ -8,7 +8,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { kennungVon, ladeOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
+import { kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('übersteht kaputte Speicherstände', () => {
@@ -55,7 +55,47 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
       return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId);
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
-    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(11);
+    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(22);
+  });
+
+  it('migriert alte Startseiten-Einstellungen mit „gespraech“ idempotent und erhält persönliche Positionen', () => {
+    // Fall A: Unveränderter Standard (kein start-Eintrag)
+    expect(migriereStartOrdnung({})).toEqual({ ordnung: {}, geaendert: false, kachelnGeaendert: false });
+
+    // Fall B1: „gespraech“ war sichtbar -> wird entfernt, 8 neue Kacheln kommen ans Ende, eigene Positionen bleiben
+    const sichtbar = migriereStartOrdnung({
+      start: { r: ['s:eigen', 'durst', 'gespraech', 'arzt'], aus: ['schmerzen'] },
+    }, { gespraech: { w: 'Talk' }, durst: { w: 'Wasser' } });
+    expect(sichtbar.geaendert).toBe(true);
+    expect(sichtbar.kachelnGeaendert).toBe(true);
+    expect(sichtbar.ordnung.start.r.slice(0, 3)).toEqual(['s:eigen', 'durst', 'arzt']);
+    expect(sichtbar.ordnung.start.r).toContain('verstehe');
+    expect(sichtbar.ordnung.start.r).toContain('thema');
+    expect(sichtbar.ordnung.start.r).toContain('wie-sehr');
+    expect(sichtbar.ordnung.start.r).not.toContain('gespraech');
+    expect(sichtbar.ordnung.start.aus).toEqual(['schmerzen']);
+
+    // Idempotenz: zweiter Lauf ändert nichts mehr
+    expect(migriereStartOrdnung(sichtbar.ordnung).geaendert).toBe(false);
+
+    // Fall B2: „gespraech“ war ausgeblendet -> die 8 neuen Kacheln bleiben ebenfalls ausgeblendet
+    const ausgeblendet = migriereStartOrdnung({
+      start: { r: ['hilfe', 'gespraech'], aus: ['gespraech'] },
+    });
+    expect(ausgeblendet.ordnung.start.aus).toContain('verstehe');
+    expect(ausgeblendet.ordnung.start.aus).toContain('wie-sehr');
+    expect(ausgeblendet.ordnung.start.aus).not.toContain('gespraech');
+  });
+
+  it('behandelt standardAus-Kacheln in ordneStart() erst nach explizitem Aktivieren über „ein“ als sichtbar', () => {
+    const std = ['hilfe', 'durst', 'warten', 'zeigen'];
+    const stdAus = ['warten', 'zeigen'];
+    const ohneEin = ordneStart(std, ['s:1'], undefined, stdAus);
+    expect(ohneEin.reihenfolge).toEqual(['hilfe', 'durst', 's:1', 'warten', 'zeigen']);
+    expect([...ohneEin.aus]).toEqual(['warten', 'zeigen']);
+
+    const mitEin = ordneStart(std, ['s:1'], { r: ['hilfe', 'durst', 's:1', 'warten'], aus: [], ein: ['warten'] }, stdAus);
+    expect([...mitEin.aus]).toEqual(['zeigen']);
   });
 
   it('blendet aus und wieder ein', () => {

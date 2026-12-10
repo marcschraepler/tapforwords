@@ -10,17 +10,42 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.tafelseite;
 
-const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, bereich: 'dringend', ohneVerlauf: true }));
-const [zuhause, ...orte] = f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol, href: s.pfad }));
-// Seite 1: Dringendes (2×2) + Gespräch (kompakt quer); Seite 2: die Orte (Marc, 10.12.2026); Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
+const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, art: 'aussage' as const, bereich: 'dringend', ohneVerlauf: true }));
+const [verstehe, nochEinmal, langsamer, warten, zeit, nichtDas, fastRichtig, jaOderNein, zeigen, aufschreiben] = f.gespraechshilfe.map((k) => ({
+  ...k,
+  wort: k.wort!,
+  art: 'aussage' as const,
+  bereich: 'gespraechshilfe',
+  ohneVerlauf: true,
+}));
+const [zuhause, ...orte] = f.situationen.map((s) => ({
+  wort: s.kurz,
+  symbol: s.symbol,
+  href: s.pfad,
+  art: 'thema' as const,
+  untertitel: f.meineseite.themaUnter,
+}));
+// Seite 1: Unmittelbare Kommunikation; Seite 2: Verständigung unterstützen + Werkzeuge; Seite 3: Alltagssituationen.
+// Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
 const kacheln: Kachel[] = [
   hilfe,
   toilette,
   durst,
   schmerzen,
-  { wort: f.gespraechseite.kurz, symbol: 'bild:gespraech', href: f.pfade.gespraech, quer: true },
+  verstehe,
+  nochEinmal,
+  zeit,
+  langsamer,
+  aufschreiben,
+  nichtDas,
+  { wort: f.gespraechseite.sprung.themen, symbol: 'bild:thema', href: f.pfade.thema, art: 'werkzeug', untertitel: f.meineseite.themaAuswahl },
+  { wort: f.gespraechseite.sprung.skala, symbol: 'bild:wie-sehr', href: f.pfade.staerke, art: 'werkzeug', untertitel: f.meineseite.skalaAuswahl },
   zuhause,
   ...orte,
+  { ...warten, standardAus: true },
+  { ...fastRichtig, standardAus: true },
+  { ...jaOderNein, standardAus: true },
+  { ...zeigen, standardAus: true },
 ];
 const gruppen = [
   ...f.situationen.map((s) => ({ titel: s.titel, saetze: [...s.felder, ...s.saetze] })),

@@ -6,7 +6,7 @@
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from './sprechhilfe-fotos';
 import { bereinigeSatz, bereinigeWort, pruefeSatzbilder, type Satzbilder } from './sprechhilfe-saetze';
 import { EIGENE_MAX_ANZAHL } from './sprechhilfe-grenzen';
-import { pruefeOrdnung, type Ordnung } from './sprechhilfe-ordnung';
+import { migriereStartOrdnung, pruefeOrdnung, type Ordnung } from './sprechhilfe-ordnung';
 import { bereinigeKarte, type Karte } from './sprechhilfe-karte';
 
 export const SICHERUNG_ART = 'sprechhilfe-sicherung';
@@ -126,7 +126,9 @@ export function leseSicherung(text: string): { saetze: string[]; fotos: Sicherun
   const karte = bereinigeKarte(s.karte);
   const satzbilder = pruefeSatzbilder(s.satzbilder);
   const kacheln = pruefeKacheln(s.kacheln);
-  return { saetze, fotos, ordnung: pruefeOrdnung(s.ordnung), ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(kacheln && { kacheln }) };
+  const migriert = migriereStartOrdnung(pruefeOrdnung(s.ordnung), kacheln);
+  const bereinigteKacheln = kacheln && Object.keys(kacheln).length > 0 ? kacheln : undefined;
+  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }) };
 }
 
 export function dateiName(praefix: string, jetzt = new Date()): string {

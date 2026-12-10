@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v88' },
-  fr: { praefix: 'aide-communication-', version: 'v82' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v76' },
-  en: { praefix: 'communication-aid-', version: 'v75' },
-  sv: { praefix: 'samtalsstod-', version: 'v26' },
-  es: { praefix: 'ayuda-hablar-', version: 'v10' },
-  pt: { praefix: 'ajuda-falar-', version: 'v10' },
-  nl: { praefix: 'praathulp-', version: 'v10' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v10' },
+  de: { praefix: 'sprechhilfe-', version: 'v89' },
+  fr: { praefix: 'aide-communication-', version: 'v83' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v77' },
+  en: { praefix: 'communication-aid-', version: 'v76' },
+  sv: { praefix: 'samtalsstod-', version: 'v27' },
+  es: { praefix: 'ayuda-hablar-', version: 'v11' },
+  pt: { praefix: 'ajuda-falar-', version: 'v11' },
+  nl: { praefix: 'praathulp-', version: 'v11' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v11' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -232,10 +232,10 @@ export function manifest(sprache: Sprache) {
       label,
     })),
     /** Langes Drücken auf das Symbol (Android, Windows): direkt in einen Bereich, ohne über die Tafel. */
-    shortcuts: (['gespraech', 'schreiben'] as const).map((bereich) => ({
-      name: bereich === 'gespraech' ? f.gespraechseite.kurz : f.reiter[1].label,
+    shortcuts: (['thema', 'schreiben'] as const).map((bereich) => ({
+      name: bereich === 'thema' ? f.gespraechseite.sprung.themen : f.reiter[1].label,
       url: `${f.pfade[bereich]}?von=kurzbefehl`,
-      icons: [{ src: `/sprechhilfe-bilder/kurz-${bereich}.png`, sizes: '192x192', type: 'image/png' }],
+      icons: [{ src: `/sprechhilfe-bilder/kurz-${bereich === 'thema' ? 'gespraech' : bereich}.png`, sizes: '192x192', type: 'image/png' }],
     })),
   };
 }

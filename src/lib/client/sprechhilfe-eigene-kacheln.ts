@@ -1,5 +1,5 @@
-import { ladeOrdnung, ordneStart, START } from '../sprechhilfe-ordnung';
-import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { ladeOrdnung, migriereStartOrdnung, ordneStart, START } from '../sprechhilfe-ordnung';
+import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 
 /** Erst die festen (unter 100), dann die Sätze, dann die Fotos: der Stand ohne eigene Ordnung. */
 const AB = { satz: 100, foto: 200 } as const;
@@ -29,8 +29,12 @@ export function ordneKacheln(root: HTMLElement): void {
   if (!raster) return;
   const standard = ([...raster.children] as HTMLElement[]).sort((a, b) => Number(a.dataset.shNr) - Number(b.dataset.shNr));
   const kennungen = (eigen: boolean) => standard.filter((li) => (Number(li.dataset.shNr) >= AB.satz) === eigen).map((li) => li.dataset.shId!);
-  const eintrag = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START];
-  const { reihenfolge, aus } = ordneStart(kennungen(false), kennungen(true), eintrag);
+  const standardAus = standard.filter((li) => li.hasAttribute('data-sh-standard-aus')).map((li) => li.dataset.shId!);
+  const rohOrdnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+  const migriert = migriereStartOrdnung(rohOrdnung);
+  if (migriert.geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(migriert.ordnung));
+  const eintrag = migriert.ordnung[START];
+  const { reihenfolge, aus } = ordneStart(kennungen(false), kennungen(true), eintrag, standardAus);
   const nach = new Map(standard.map((li) => [li.dataset.shId!, li]));
   reihenfolge.forEach((k) => {
     const li = nach.get(k)!;

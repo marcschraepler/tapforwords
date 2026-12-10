@@ -11,19 +11,47 @@ interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.meineseite;
+const meineTexte = JSON.stringify({
+  abschnittAussagen: t.abschnittAussagen,
+  abschnittThemen: t.abschnittThemen,
+  abschnittGespraech: t.abschnittGespraech,
+  bereitsAufStart: t.bereitsAufStart,
+  bereitsHinzu: t.bereitsHinzu,
+  hinzufuegenAnzahl: t.hinzufuegenAnzahl,
+  hinzufuegenEine: t.hinzufuegenEine,
+  aktuellesBild: t.aktuellesBild,
+  ohneBild: t.ohneBild,
+  themaSaetzeUnter: t.themaSaetzeUnter,
+});
 ---
 
-<div class="sh-meine" data-sh-meine hidden data-pagefind-ignore>
+<div class="sh-meine" data-sh-meine data-sh-meine-texte={meineTexte} hidden data-pagefind-ignore>
   <h2 class="sh-meine-titel sr-only" tabindex="-1" data-sh-meine-titel>{t.bereich}</h2>
 
   <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{t.speicherfehler}</p>
 
-  <button type="button" class="sh-knopf-haupt sh-kachel-neu" data-sh-kachel-neu data-sh-nicht-drucken>
-    <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
-  </button>
+  <div class="sh-meine-oben" data-sh-nicht-drucken>
+    <button type="button" class="sh-knopf-haupt sh-kachel-neu" data-sh-kachel-neu>
+      <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
+    </button>
+    <button type="button" class="sh-knopf sh-kachel-weitere" data-sh-weitere-knopf>
+      <span>{t.weitereAuswaehlen}</span>
+    </button>
+  </div>
   <p class="sh-aus-zahl" data-sh-aus-zahl hidden data-sh-nicht-drucken></p>
 
   <div data-sh-kachelliste data-sh-nicht-drucken></div>
+
+  <ul class="sh-gruppe sh-meine-ordnung-link" role="list" data-sh-nicht-drucken>
+    <li>
+      <button type="button" class="sh-zeile-link" data-sh-reihenfolge-knopf>
+        <span class="sh-zeile-bild" aria-hidden="true"><Icon name="ph:arrows-down-up" /></span>
+        <span class="sh-zeile-wort">{t.reihenfolgeKnopf}</span>
+        <Icon name="ph:caret-right-bold" class="sh-zeile-chevron" aria-hidden="true" />
+      </button>
+    </li>
+  </ul>
+
   <p class="sh-nur-leser" data-sh-ordnen-status role="status"></p>
   <ul class="sh-druck-eigene" data-sh-eigene></ul>
 
@@ -63,23 +91,33 @@ const t = f.meineseite;
     </div>
     <div class="sh-vorschau" data-sh-blatt-vorschau aria-hidden="true"></div>
     <form data-sh-neu novalidate>
-      <label for="sh-neuer-satz">{t.satz}</label>
+      <label for="sh-wort">{t.wortFeld}</label>
+      <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
+      <label for="sh-neuer-satz">{t.wasSagen}</label>
       <input id="sh-neuer-satz" type="text" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" enterkeyhint="done" placeholder={t.satzPlatzhalter} />
       <div class="sh-bildteil" id="sh-bildteil" data-sh-bildteil>
-      <label for="sh-wort">{t.wort}</label>
-      <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
-      <button type="button" class="sh-knopf sh-foto-neu" data-sh-foto-neu><Icon name="ph:camera-bold" aria-hidden="true" /><span data-sh-foto-neu-text></span></button>
-      <input type="file" accept="image/*" data-sh-foto-wahl hidden />
-      <fieldset class="sh-bildwahl" data-sh-bildwahl>
-        <legend>{t.bild}</legend>
-        <div class="sh-bildwahl-leiste" data-sh-bildwahl-leiste>
-          <label class="sh-bild-ohne"><input type="radio" name="sh-bild" value="" /><span>{t.ohneBild}</span></label>
-          {bildwahl(sprache).map((b) => (
-            <label><input type="radio" name="sh-bild" value={b.name} /><img src={kachelbild(b.name)} alt={b.wort} width="64" height="64" loading="lazy" /></label>
-          ))}
+        <span class="sh-feldlabel">{t.bild}</span>
+        <div class="sh-aktuelles-bild" data-sh-aktuelles-bild></div>
+        <button type="button" class="sh-knopf sh-bild-aendern" data-sh-bild-aendern>
+          <Icon name="ph:image-bold" aria-hidden="true" /><span>{t.bildAendern}</span>
+        </button>
+        <div class="sh-bild-picker" data-sh-bild-picker hidden>
+          <button type="button" class="sh-knopf sh-foto-neu" data-sh-foto-neu><Icon name="ph:camera-bold" aria-hidden="true" /><span data-sh-foto-neu-text></span></button>
+          <input type="file" accept="image/*" data-sh-foto-wahl hidden />
+          <fieldset class="sh-bildwahl" data-sh-bildwahl>
+            <legend class="sr-only">{t.bild}</legend>
+            <div class="sh-bildwahl-leiste" data-sh-bildwahl-leiste>
+              <label class="sh-bild-ohne"><input type="radio" name="sh-bild" value="" /><span>{t.ohneBild}</span></label>
+              {bildwahl(sprache).map((b) => (
+                <label><input type="radio" name="sh-bild" value={b.name} /><img src={kachelbild(b.name)} alt={b.wort} width="64" height="64" loading="lazy" /></label>
+              ))}
+            </div>
+          </fieldset>
         </div>
-      </fieldset>
       </div>
+      <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren>
+        <Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{t.anhoeren}</span>
+      </button>
       <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.kachelLoeschen}</button>
       <div class="sh-blatt-fuss">
         <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
@@ -87,12 +125,110 @@ const t = f.meineseite;
       </div>
     </form>
   </dialog>
+
+  <dialog class="sh-blatt" data-sh-thema-blatt aria-labelledby="sh-thema-titel">
+    <div class="sh-griffleiste" aria-hidden="true"></div>
+    <div class="sh-blatt-kopf">
+      <h2 id="sh-thema-titel" data-sh-thema-titel></h2>
+      <button type="button" class="sh-blatt-zu" data-sh-thema-zu aria-label={t.schliessen}>
+        <Icon name="ph:x-bold" aria-hidden="true" />
+      </button>
+    </div>
+    <div class="sh-vorschau sh-vorschau-thema" data-sh-thema-vorschau aria-hidden="true"></div>
+    <ul class="sh-gruppe sh-thema-aktionen" role="list">
+      <li class="sh-zeile sh-zeile-kompakt">
+        <span class="sh-zeile-auf"><span class="sh-zeile-wort">{t.aufStartZeigen}</span></span>
+        <button type="button" class="sh-schalter" role="switch" aria-checked="true" data-sh-thema-schalter aria-label={t.aufStartZeigen}></button>
+      </li>
+      <li>
+        <a href="#" class="sh-zeile-link sh-thema-saetze-link" data-sh-thema-saetze>
+          <span class="sh-zeile-text">
+            <span class="sh-zeile-wort">{t.saetzeBearbeiten}</span>
+            <span class="sh-zeile-zustand" data-sh-thema-saetze-unter></span>
+          </span>
+          <Icon name="ph:caret-right-bold" class="sh-zeile-chevron" aria-hidden="true" />
+        </a>
+      </li>
+    </ul>
+    <div class="sh-blatt-fuss">
+      <button type="button" class="sh-knopf-haupt" data-sh-thema-fertig>{t.fertig}</button>
+    </div>
+  </dialog>
+
+  <dialog class="sh-blatt" data-sh-weitere-blatt aria-labelledby="sh-weitere-titel">
+    <div class="sh-griffleiste" aria-hidden="true"></div>
+    <div class="sh-blatt-kopf">
+      <h2 id="sh-weitere-titel">{t.weitereAuswaehlen}</h2>
+      <button type="button" class="sh-blatt-zu" data-sh-weitere-zu aria-label={t.schliessen}>
+        <Icon name="ph:x-bold" aria-hidden="true" />
+      </button>
+    </div>
+    <p class="sh-weitere-hinweis">{t.weitereHinweis}</p>
+    <div class="sh-weitere-liste" data-sh-weitere-liste></div>
+    <div class="sh-blatt-fuss">
+      <button type="button" class="sh-knopf-haupt" data-sh-weitere-uebernehmen></button>
+    </div>
+  </dialog>
+
+  <dialog class="sh-blatt" data-sh-reihenfolge-blatt aria-labelledby="sh-reihenfolge-titel">
+    <div class="sh-griffleiste" aria-hidden="true"></div>
+    <div class="sh-blatt-kopf">
+      <h2 id="sh-reihenfolge-titel">{t.reihenfolgeKnopf}</h2>
+      <button type="button" class="sh-blatt-zu" data-sh-reihenfolge-zu aria-label={t.schliessen}>
+        <Icon name="ph:x-bold" aria-hidden="true" />
+      </button>
+    </div>
+    <p class="sh-weitere-hinweis">{t.reihenfolgeAnleitung}</p>
+    <div class="sh-reihenfolge-liste" data-sh-reihenfolge-liste></div>
+    <p class="sh-nur-leser" data-sh-reihenfolge-status role="status"></p>
+    <div class="sh-blatt-fuss">
+      <button type="button" class="sh-knopf-haupt" data-sh-reihenfolge-fertig>{t.fertig}</button>
+    </div>
+  </dialog>
 </div>
 
 <style>
   .sh-meine { flex: 1; display: flex; flex-direction: column; }
   .sh-meine[hidden] { display: none; }
-  .sh-kachel-neu { width: 100%; min-height: 3.5rem; margin-bottom: 0.75rem; }
+  .sh-meine-oben { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .sh-kachel-neu, .sh-kachel-weitere { width: 100%; min-height: 3.5rem; }
+  .sh-meine-ordnung-link { margin-top: 0.75rem; }
+  .sh-zeile-link { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.625rem 0.875rem; border: 0; background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+  .sh-zeile-link .sh-zeile-text, .sh-zeile-link > .sh-zeile-wort { flex: 1; min-width: 0; }
+  .sh-zeile-chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--sh-chevron); }
+  .sh-zeile-kompakt { justify-content: space-between; padding-right: 0.25rem; }
+  .sh-zeile-kompakt .sh-zeile-auf { padding-left: 0.25rem; }
+  .sh-feldlabel { font-size: 1.0625rem; font-weight: 700; }
+  .sh-aktuelles-bild { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--sh-trenner); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1rem; font-weight: 500; }
+  .sh-aktuelles-bild :global(img), .sh-aktuelles-bild :global(svg) { width: 2.25rem; height: 2.25rem; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
+  .sh-anhoeren-knopf { margin-top: 0.375rem; }
+  .sh-bild-picker { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
+  .sh-bild-picker[hidden] { display: none; }
+  .sh-vorschau-thema { position: relative; }
+  .sh-vorschau-thema :global(.sh-ordnerzeichen) { position: absolute; top: 0.5rem; right: 0.5rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau); color: #fff; }
+  .sh-vorschau-thema :global(.sh-ordnerzeichen svg) { width: 1.125rem; height: 1.125rem; }
+  .sh-thema-aktionen { margin-bottom: 1rem; }
+  .sh-weitere-hinweis { margin: 0 0 0.75rem; font-size: 1rem; color: var(--sh-leise); }
+  .sh-weitere-liste, .sh-reihenfolge-liste { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .sh-weitere-liste :global(.sh-weitere-zeile) { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--sh-trenner); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); text-align: left; cursor: pointer; }
+  .sh-weitere-liste :global(.sh-weitere-zeile:has(input:checked)) { border-color: var(--sh-blau); background: var(--sh-blau-hell); }
+  .sh-weitere-liste :global(.sh-weitere-zeile input) { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--sh-blau); cursor: pointer; }
+  .sh-weitere-liste :global(.sh-weitere-zeile img) { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; }
+  .sh-weitere-liste :global(.sh-weitere-zeile-text) { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .sh-weitere-liste :global(.sh-weitere-da) { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-leise); }
+  .sh-weitere-liste :global(.sh-weitere-da + .sh-weitere-da) { border-top: 1px solid var(--sh-trenner); }
+  .sh-weitere-liste :global(.sh-weitere-da img) { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; opacity: 0.7; }
+  .sh-weitere-liste :global(.sh-weitere-da-text) { flex: 1; min-width: 0; display: grid; }
+  .sh-weitere-liste :global(.sh-weitere-da-wort) { font-size: 1rem; font-weight: 600; color: var(--sh-tinte); }
+  .sh-weitere-liste :global(.sh-weitere-da-sub) { font-size: 0.875rem; color: var(--sh-leise); }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile) { display: flex; align-items: center; gap: 0.625rem; min-height: 3.75rem; padding: 0.5rem 0.75rem; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile + .sh-reihenfolge-zeile) { border-top: 1px solid var(--sh-trenner); }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile .sh-zeile-wort) { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 600; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-pfa) { display: flex; gap: 0.375rem; flex: none; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-pfa button) { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--sh-radius-klein); background: var(--sh-blau-hell); color: var(--sh-blau-tief); cursor: pointer; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-pfa button:disabled) { background: var(--sh-flaeche-sekundaer); color: var(--sh-chevron); cursor: default; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-pfa svg) { width: 1.25rem; height: 1.25rem; }
   .sh-meine-aktionen { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
   .sh-meine-aktionen button[hidden] { display: none; }
   .sh-meine-aktionen .sh-knopf { width: 100%; min-height: 3rem; font-size: 1rem; color: var(--sh-leise); border-color: var(--sh-trenner); }

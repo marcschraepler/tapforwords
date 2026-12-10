@@ -97,6 +97,22 @@ const t = f.schreibseite;
             </ul>
           </section>
         ))}
+        <section class="sh-anfang">
+          <button type="button" class="sh-anfang-auf" data-sh-anfang-auf>
+            <span>{t.gespraechSaetze}</span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+          <ul class="sh-saetze" role="list" hidden>
+            {f.gespraechshilfe.map((g) => (
+              <li>
+                <button type="button" class="sh-satz sh-satz-zeile" data-satz={g.text}>
+                  <span>{g.text}</span>
+                  <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
 
