@@ -366,7 +366,7 @@ export const pl: SprechhilfeTexte = {
     schritt3: 'Gotowe: wszystkie kafelki i „Zdania” są już dostępne.',
   },
   tafelseite: {
-    title: 'Pomoc w mówieniu przy afazji: bezpłatna tablica na telefon',
+    title: 'Tap for Words | Pomoc w mówieniu przy afazji',
     description: 'Wyświetla zdania takie jak „Czuję ból” dużymi literami na telefonie i odczytuje je na głos. Dla osób z afazją po udarze: bezpłatnie, bez rejestracji i offline.',
     ueberschrift: 'Co chcesz powiedzieć?',
     woSind: 'Gdzie jesteś?',
@@ -671,7 +671,7 @@ export const pl: SprechhilfeTexte = {
     hinweis: 'Wydrukuj tę stronę i połóż na oddziale, w gabinecie lub na spotkaniu grupy wsparcia. Kod QR otwiera pomoc od razu w telefonie.',
     frage: 'Trudności z mówieniem?',
     text: 'Pomoc w mówieniu wyświetla zdania dużymi literami na telefonie i czyta je na głos. Bezpłatnie, bez rejestracji.',
-    fuss: 'Tap for Words · Inicjatywa Schlaganfall Navigator',
+    fuss: 'Tap for Words · Pierwotnie zainicjowane przez Schlaganfall Navigator',
     drucken: 'Drukuj plakat',
   },
   installieren: {

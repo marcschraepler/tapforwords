@@ -316,7 +316,7 @@ export const it: SprechhilfeTexte = {
     schritt3: 'Fatto: tutte le tessere e «Frasi» sono pronti.',
   },
   tafelseite: {
-    title: 'Afasia: aiuto gratuito alla comunicazione sul telefono',
+    title: 'Tap for Words | Aiuto gratuito alla comunicazione per l’afasia',
     description: 'Mostra in grande sul telefono frasi come «Ho dolore» e le pronuncia. Per persone con afasia dopo un ictus: gratis, senza registrazione, anche senza rete.',
     ueberschrift: 'Che cosa vuole dire?',
     woSind: 'Dove si trova?',

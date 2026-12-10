@@ -366,7 +366,7 @@ export const nl: SprechhilfeTexte = {
     schritt3: 'Klaar: alle tegels en ‘Zinnen’ staan voor je klaar.',
   },
   tafelseite: {
-    title: 'Praathulp bij afasie: gratis communicatiebord voor de telefoon',
+    title: 'Tap for Words | Praathulp bij afasie',
     description: 'Toont zinnen zoals ‘Ik heb pijn’ groot op de telefoon en leest ze voor. Voor mensen met afasie na een beroerte: gratis, zonder registratie en offline.',
     ueberschrift: 'Wat wilt u zeggen?',
     woSind: 'Waar bent u?',
@@ -671,7 +671,7 @@ export const nl: SprechhilfeTexte = {
     hinweis: 'Print dit blad uit en leg het neer op de afdeling, in de praktijk of bij de patiëntenvereniging. De QR-code opent de praathulp direct op de telefoon.',
     frage: 'Moeite met praten?',
     text: 'De praathulp toont uw zinnen groot op de telefoon en leest ze voor. Gratis, zonder registratie.',
-    fuss: 'Tap for Words · Een aanbod van Schlaganfall Navigator',
+    fuss: 'Tap for Words · Oorspronkelijk gestart door Schlaganfall Navigator',
     drucken: 'Poster printen',
   },
   installieren: {

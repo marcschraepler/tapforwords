@@ -366,7 +366,7 @@ export const es: SprechhilfeTexte = {
     schritt3: 'Listo: todas las casillas y «Frases» están disponibles.',
   },
   tafelseite: {
-    title: 'Ayuda para hablar en afasia: tablero gratuito para el móvil',
+    title: 'Tap for Words | Ayuda para hablar en afasia',
     description: 'Muestra frases como «Tengo dolor» en grande en el móvil y las lee en voz alta. Para personas con afasia tras un ictus: gratuita, sin registro y sin conexión.',
     ueberschrift: '¿Qué desea decir?',
     woSind: '¿Dónde está?',
@@ -671,7 +671,7 @@ export const es: SprechhilfeTexte = {
     hinweis: 'Imprima esta hoja y colóquela en la planta, la consulta o el grupo de apoyo. El código QR abre la ayuda directamente en el móvil.',
     frage: '¿Cuesta hablar?',
     text: 'La ayuda para hablar muestra sus frases en grande en el móvil y las lee en voz alta. Gratuita, sin registro.',
-    fuss: 'Tap for Words · Un proyecto de Schlaganfall Navigator',
+    fuss: 'Tap for Words · Iniciado originalmente por Schlaganfall Navigator',
     drucken: 'Imprimir cartel',
   },
   installieren: {

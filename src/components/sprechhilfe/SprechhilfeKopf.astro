@@ -71,13 +71,17 @@ const sprachen = sprachPfade
         data-sh-sprachwahl-desktop
       >
         <ul role="list" class="sh-welt-sprache-liste">
-          {sprachen.map((s) => (
+          {sprachen.map((s) => {
+            const ziel = sprachPfade ? sprachPfade[s] : weltPfad(s, bereich ?? 'anwendung');
+            // Sprachen ohne eigene Seite verweisen auf die englische Fassung.
+            const zielSprache = s === 'en' || !ziel || ziel.startsWith(`/${s}/`) ? s : 'en';
+            return (
             <li>
               <a
-                href={sprachPfade ? sprachPfade[s] : weltPfad(s, bereich ?? 'anwendung')}
+                href={ziel}
                 class="sh-welt-sprache-link"
                 lang={s}
-                hreflang={s}
+                hreflang={zielSprache}
                 aria-current={s === sprache ? 'page' : undefined}
                 data-sh-sprache={s}
               >
@@ -85,7 +89,8 @@ const sprachen = sprachPfade
                 {s === sprache && <Icon name="ph:check-bold" aria-hidden="true" />}
               </a>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </div>
