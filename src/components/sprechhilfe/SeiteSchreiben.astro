@@ -117,6 +117,12 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
         </div>
       </div>
 
+      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
+        <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
+        <Icon name="ph:keyboard-bold" class="sh-tasten-icon-zu" aria-hidden="true" />
+        <span data-sh-tasten-text>{t.grosseTasten}</span>
+      </button>
+
       <div class="sh-tasten-block" data-sh-tastenfeld hidden>
         <div class="sh-tasten-seg" role="group" aria-label={t.tastenArtLabel}>
           <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcKurz}</button>
@@ -150,12 +156,6 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
           </ul>
         </div>
       </div>
-
-      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
-        <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
-        <Icon name="ph:keyboard-bold" class="sh-tasten-icon-zu" aria-hidden="true" />
-        <span data-sh-tasten-text>{t.grosseTasten}</span>
-      </button>
     </div>
   </div>
 </SprechhilfeRahmen>

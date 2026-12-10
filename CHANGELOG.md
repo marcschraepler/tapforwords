@@ -1,5 +1,10 @@
 # Changelog
 
+## Nachricht schreiben: Tastatur-Schalter bleibt an seinem Platz (2026-12-10)
+
+- Mit „Große Tasten“ an lag der Rückweg („Normale Tastatur“) unter dem Tastenfeld, oft hinter der Reiterleiste. Viele tippten deshalb auf „Zurück“ und verließen ungewollt die ganze Ansicht.
+- Der Schalter steht jetzt in beiden Zuständen direkt unter „Löschen“, über dem Tastenfeld: „Große Tasten (ABC & 123)“ ↔ „Normale Tastatur“. „Zurück“ verlässt weiterhin immer „Nachricht schreiben“.
+
 ## Sätze: Lautsprecher-Symbol wieder in fester Größe (2026-12-10)
 
 - Bei der Reduktion des Funktionsumfangs ist die Größenregel für das Lautsprecher-Symbol in der Satzliste versehentlich weggefallen. Eigene Sätze zeigten dadurch ein riesiges Symbol, das die Zeile aufblähte; die Standardsätze zeigten es zu klein. Die Regel (1,25 rem, Blau) ist wiederhergestellt.
