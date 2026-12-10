@@ -237,7 +237,13 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .sh-bib-liste :global(.sh-satz-ton),
+  .sh-bib-liste :global(.sh-satz-ton) {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sh-blau);
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
   .sh-schreiben-einstieg { flex: none; padding-top: .5rem; }
   @media (max-width: 899px) and (min-height: 360px) {
     :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"]))) { height: 100dvh; min-height: 0; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Sätze: Lautsprecher-Symbol wieder in fester Größe (2026-12-10)
+
+- Bei der Reduktion des Funktionsumfangs ist die Größenregel für das Lautsprecher-Symbol in der Satzliste versehentlich weggefallen. Eigene Sätze zeigten dadurch ein riesiges Symbol, das die Zeile aufblähte; die Standardsätze zeigten es zu klein. Die Regel (1,25 rem, Blau) ist wiederhergestellt.
+
 ## Handyrahmen am Rechner: kein Überlauf beim Reiterwechsel (2026-12-10)
 
 - Beim Wechsel zwischen *Start*, *Sätze* und *Einstellungen* ragten Inhaltsliste und eckige Kanten kurz über den abgerundeten Handyrahmen hinaus. Ursache: Kopf, Inhalt und Reiterleiste hatten eigene View-Transition-Namen; der Browser malt solche Teile als eigene Ebenen ohne den Clip des Rahmens.
