@@ -758,7 +758,7 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
     expect(tafel).toContain('class="sh-ausweis-banner"');
     expect(tafel).toContain(f.tafelseite.karteTitel);
     expect(tafel).toContain('class="sh-spalte-karte"');
-    expect(tafel).toContain('#uh-aphasia-card');
+    expect(tafel).not.toContain('#uh-aphasia-card');
     const karte = seite(f.pfade.karte);
     expect(karte).not.toContain('Card preview');
     expect(karte).not.toContain('Kartenvorschau');

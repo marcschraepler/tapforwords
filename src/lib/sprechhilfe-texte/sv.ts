@@ -299,7 +299,6 @@ export const sv: SprechhilfeTexte = {
     kopiert: 'Länk kopierad',
     karteTitel: 'Personligt afasikort',
     karteText: 'Visa andra hur de kan stödja samtalet. Inspirerat av etablerade afasikort, med valfri uppläsning.',
-    karteLink: 'Bakgrund och källor',
   },
   erstinfo: {
     unterzeile: 'Dina ord. Ett tryck.',

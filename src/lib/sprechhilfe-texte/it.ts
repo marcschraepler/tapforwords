@@ -301,7 +301,6 @@ export const it: SprechhilfeTexte = {
     kopiert: 'Link copiato',
     karteTitel: 'Scheda personale per l’afasia',
     karteText: 'Mostri agli altri come facilitare la comunicazione. Ispirata alle schede afasia riconosciute, con sintesi vocale facoltativa.',
-    karteLink: 'Fondamenti e fonti',
   },
   erstinfo: {
     unterzeile: 'Parole con un tocco.',

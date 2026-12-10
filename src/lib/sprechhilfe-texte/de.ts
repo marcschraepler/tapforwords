@@ -337,7 +337,6 @@ export const de = {
     kopiert: 'Link kopiert',
     karteTitel: 'Persönlicher Aphasie-Ausweis',
     karteText: 'Zeigen Sie anderen, wie man Sie im Gespräch unterstützen kann. Angelehnt an etablierte Aphasie-Ausweise, mit optionaler Sprachausgabe.',
-    karteLink: 'Begründung und Quellen',
   },
   erstinfo: {
     unterzeile: 'Worte per Fingertipp.',

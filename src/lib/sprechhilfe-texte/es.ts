@@ -351,7 +351,6 @@ export const es: SprechhilfeTexte = {
     kopiert: 'Enlace copiado',
     karteTitel: 'Tarjeta personal de afasia',
     karteText: 'Muestre a otras personas cómo facilitar la comunicación. Inspirada en tarjetas de afasia reconocidas, con lectura en voz alta opcional.',
-    karteLink: 'Fundamentos y fuentes',
   },
   erstinfo: {
     unterzeile: 'Tus palabras. Un toque.',

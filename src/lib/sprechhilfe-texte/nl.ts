@@ -351,7 +351,6 @@ export const nl: SprechhilfeTexte = {
     kopiert: 'Link gekopieerd',
     karteTitel: 'Persoonlijke afasiekaart',
     karteText: 'Laat anderen zien hoe ze uw communicatie kunnen ondersteunen. Geïnspireerd op erkende afasiekaarten, met optionele spraakuitvoer.',
-    karteLink: 'Onderbouwing en bronnen',
   },
   erstinfo: {
     unterzeile: 'Jouw woorden. Eén tik.',

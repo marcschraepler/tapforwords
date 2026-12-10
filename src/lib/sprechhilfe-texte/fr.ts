@@ -328,7 +328,6 @@ export const fr: SprechhilfeTexte = {
     kopiert: 'Lien copié',
     karteTitel: 'Carte personnelle d’aphasie',
     karteText: 'Montrez aux autres comment faciliter l’échange. Inspirée des cartes d’aphasie reconnues, avec lecture vocale facultative.',
-    karteLink: 'Fondements et sources',
   },
   erstinfo: {
     unterzeile: 'Vos mots, d’un geste.',

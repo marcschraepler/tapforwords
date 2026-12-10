@@ -302,7 +302,6 @@ export const en: SprechhilfeTexte = {
     kopiert: 'Link copied',
     karteTitel: 'Personal aphasia ID card',
     karteText: 'Show others how to support your communication. Inspired by established aphasia ID cards, with optional speech output.',
-    karteLink: 'Design rationale and sources',
   },
   erstinfo: {
     unterzeile: 'Your words. One tap.',

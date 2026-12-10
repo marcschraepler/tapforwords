@@ -351,7 +351,6 @@ export const pl: SprechhilfeTexte = {
     kopiert: 'Link skopiowany',
     karteTitel: 'Osobista karta afazji',
     karteText: 'Pokaż innym, jak wspierać Twoją komunikację. Inspirowana uznanymi kartami afazji, z opcjonalnym odczytywaniem na głos.',
-    karteLink: 'Podstawy i źródła',
   },
   erstinfo: {
     unterzeile: 'Twoje słowa. Jedno dotknięcie.',
