@@ -134,7 +134,7 @@ describe('Sprechhilfe: eigene Sätze und Link', () => {
   it('meldet bei jedem gezeigten Satz die Herkunft als Bereich, nie den Satz', () => {
     const client = lies('src/lib/client/sprechhilfe.ts');
     expect(client).toContain("trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() })");
-    const seiten = komponenten();
+    const seiten = komponenten() + '\n' + lies('src/lib/sprechhilfe-bibliothek.ts');
     const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
     for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'verlauf']) expect(bereiche, b).toContain(b);
     expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
@@ -467,7 +467,9 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
 
   it('trägt Reihenfolge und Ausblendung mit, liest alte Dateien ohne Ordnung und übergeht kaputte', () => {
     const ordnung = { arzt: { r: ['rezept', 'ausweis'], aus: ['langsamer'] } };
-    expect(leseSicherung(JSON.stringify(baueSicherung([], [], ordnung)))!.ordnung).toEqual(ordnung);
+    expect(leseSicherung(JSON.stringify(baueSicherung([], [], ordnung)))!.ordnung).toEqual({
+      arzt: { r: ['rezept-neu', 'ausweis'], aus: ['arzt-langsamer'] },
+    });
     const alt = { art: SICHERUNG_ART, version: 1, erstellt: '2026-12-01', saetze: ['A.'], fotos: [] };
     expect(leseSicherung(JSON.stringify(alt))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
     for (const kaputt of [null, 'x', [], { arzt: 3 }]) {
@@ -650,7 +652,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       for (const [kachel] of kacheln) expect(kachel, pfad).toContain('data-sh-karte');
       if (kacheln.length) expect(html, pfad).toContain('data-sh-gross-karte');
     }
-    expect(seite(f.pfade.tafel)).toContain('class="sh-ordnerzeichen"');
+    expect(seite(f.pfade.tafel)).not.toContain('class="sh-ordnerzeichen"');
   });
 
   it.each(SPRACHEN)('trennt Ton, Stimmwahl und Tonhilfe auf eigene Seiten (%s)', (sprache) => {

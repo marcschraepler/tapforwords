@@ -1,20 +1,23 @@
 ---
 import Raster, { type Kachel } from './Raster.astro';
-import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import OrdnenKnopf from './OrdnenKnopf.astro';
 import { sprechhilfe, type GespraechOrdner, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache; ordner: GespraechOrdner }
 const { sprache, ordner } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.gespraechseite;
 const inhalt: Record<GespraechOrdner, { ueberschrift: string; kacheln: Kachel[] }> = {
-  nachfragen: { ueberschrift: t.sprung.hilfe, kacheln: f.gespraechshilfe.map((s) => ({ ...s, wort: s.wort!, bereich: 'gespraechshilfe' })) },
+  nachfragen: {
+    ueberschrift: t.sprung.hilfe,
+    kacheln: f.bibliothek.aussagen
+      .filter((a) => a.bereich === 'gespraechshilfe')
+      .map((a) => ({ id: a.id, wort: a.wort, text: a.text, symbol: a.symbol, bereich: 'gespraechshilfe' })),
+  },
   thema: { ueberschrift: t.sprung.themen, kacheln: f.esGehtUm.map((s) => ({ ...s, wort: s.wort!, bereich: 'es-geht-um' })) },
   staerke: { ueberschrift: t.sprung.skala, kacheln: f.skala.map((s) => ({ ...s, bereich: 'skala' })) },
 };
 const { ueberschrift, kacheln } = inhalt[ordner];
-const ordnen = ordner === 'staerke' ? undefined : ordner;
+const ordnung = ordner === 'staerke' ? undefined : ordner;
 ---
 
 <SprechhilfeRahmen
@@ -23,22 +26,10 @@ const ordnen = ordner === 'staerke' ? undefined : ordner;
   title={t.unterseiten[ordner].title}
   description={t.unterseiten[ordner].description}
   ueberschrift={ueberschrift}
-  zurueckHref={f.pfade.tafel}
+  zurueckHref={f.pfade.schreiben}
   jaNein
-  zahnrad={!ordnen}
+  zahnrad={!ordnung}
 >
   {ordner === 'staerke' && <p class="sh-skala-hinweis">{t.skalaHinweis}</p>}
-  {ordnen && <OrdnenKnopf sprache={sprache} slot="kopf" />}
-  {ordnen ? (
-    <div class="sh-ordnen-box" data-sh-ordnen-box data-bearbeiten="false">
-      <p class="sh-ordnen-stand" data-sh-ordnen-status role="status"></p>
-      <Raster sprache={sprache} kacheln={kacheln} ordnen={ordnen} />
-      <button type="button" class="sh-knopf sh-ordnen-reset" data-sh-ordnen-reset hidden>
-        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-        <span>{f.client.seiteZuruecksetzen}</span>
-      </button>
-    </div>
-  ) : (
-    <Raster sprache={sprache} kacheln={kacheln} skala />
-  )}
+  <Raster sprache={sprache} kacheln={kacheln} skala={ordner === 'staerke'} ordnung={ordnung} />
 </SprechhilfeRahmen>

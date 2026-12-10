@@ -4,49 +4,41 @@ import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import EigeneVerwaltung from './EigeneVerwaltung.astro';
 import { Icon } from 'astro-icon/components';
 import Raster, { type Kachel } from './Raster.astro';
-import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { sprechhilfe, STANDARD_START_IDS, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.tafelseite;
 
-const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, art: 'aussage' as const, bereich: 'dringend', ohneVerlauf: true }));
-const [verstehe, nochEinmal, langsamer, warten, zeit, nichtDas, fastRichtig, jaOderNein, zeigen, aufschreiben] = f.gespraechshilfe.map((k) => ({
-  ...k,
-  wort: k.wort!,
-  art: 'aussage' as const,
-  bereich: 'gespraechshilfe',
-  ohneVerlauf: true,
-}));
-const [zuhause, ...orte] = f.situationen.map((s) => ({
-  wort: s.kurz,
-  symbol: s.symbol,
-  href: s.pfad,
-  art: 'thema' as const,
-  untertitel: f.meineseite.themaUnter,
-}));
-// Seite 1: Unmittelbare Kommunikation; Seite 2: Verständigung unterstützen + Werkzeuge; Seite 3: Alltagssituationen.
-// Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
+const standardAussagen = STANDARD_START_IDS.map((id) => f.bibliothek.nachId.get(id)!);
+const weitereAussagen = f.bibliothek.aussagen.filter((a) => !a.standardAufStart);
+// Seite 1: Unmittelbare Verständigung & Bedürfnisse; Seite 2: Bedürfnisse, Zeit & Gefühle/Bewertung.
+// Alle Kacheln auf Start lösen unmittelbar eine Aussage aus (keine Ordner, keine Werkzeuge).
 const kacheln: Kachel[] = [
-  hilfe,
-  toilette,
-  durst,
-  schmerzen,
-  verstehe,
-  nochEinmal,
-  zeit,
-  langsamer,
-  aufschreiben,
-  nichtDas,
-  { wort: f.gespraechseite.sprung.themen, symbol: 'bild:thema', href: f.pfade.thema, art: 'werkzeug', untertitel: f.meineseite.themaAuswahl },
-  { wort: f.gespraechseite.sprung.skala, symbol: 'bild:wie-sehr', href: f.pfade.staerke, art: 'werkzeug', untertitel: f.meineseite.skalaAuswahl },
-  zuhause,
-  ...orte,
-  { ...warten, standardAus: true },
-  { ...fastRichtig, standardAus: true },
-  { ...jaOderNein, standardAus: true },
-  { ...zeigen, standardAus: true },
+  ...standardAussagen.map((a) => ({
+    id: a.id,
+    wort: a.wort,
+    text: a.text,
+    symbol: a.symbol,
+    art: 'aussage' as const,
+    bereich: a.bereich,
+    ohneVerlauf: true,
+  })),
+  ...weitereAussagen.map((a) => ({
+    id: a.id,
+    wort: a.wort,
+    text: a.text,
+    symbol: a.symbol,
+    art: 'aussage' as const,
+    bereich: a.bereich,
+    ohneVerlauf: true,
+    standardAus: true,
+  })),
 ];
+const bibliothekJson = JSON.stringify({
+  kategorien: f.bibliothek.kategorien,
+  aussagen: Object.fromEntries(f.bibliothek.aussagen.map((a) => [a.id, a.kategorien])),
+}).replace(/</g, '\\u003c');
 const gruppen = [
   ...f.situationen.map((s) => ({ titel: s.titel, saetze: [...s.felder, ...s.saetze] })),
   { titel: f.gespraechseite.nichtWeiter, saetze: f.gespraechshilfe },
@@ -94,6 +86,7 @@ const appLd = {
   <div class="sh-start" data-sh-start>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="start" />
   </div>
+  <script type="application/json" id="sh-bibliothek" is:inline set:html={bibliothekJson} />
   <EigeneVerwaltung sprache={sprache} />
 
   <div class="sh-nur-druck">

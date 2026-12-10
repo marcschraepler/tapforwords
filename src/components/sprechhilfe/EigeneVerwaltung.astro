@@ -14,15 +14,14 @@ const f = sprechhilfe(sprache);
 const t = f.meineseite;
 const meineTexte = JSON.stringify({
   abschnittAussagen: t.abschnittAussagen,
-  abschnittThemen: t.abschnittThemen,
-  abschnittGespraech: t.abschnittGespraech,
   bereitsAufStart: t.bereitsAufStart,
   bereitsHinzu: t.bereitsHinzu,
   hinzufuegenAnzahl: t.hinzufuegenAnzahl,
   hinzufuegenEine: t.hinzufuegenEine,
   aktuellesBild: t.aktuellesBild,
   ohneBild: t.ohneBild,
-  themaSaetzeUnter: t.themaSaetzeUnter,
+  kategorieAlle: t.kategorieAlle,
+  keineTreffer: t.keineTreffer,
 });
 ---
 
@@ -126,35 +125,6 @@ const meineTexte = JSON.stringify({
     </form>
   </dialog>
 
-  <dialog class="sh-blatt" data-sh-thema-blatt aria-labelledby="sh-thema-titel">
-    <div class="sh-griffleiste" aria-hidden="true"></div>
-    <div class="sh-blatt-kopf">
-      <h2 id="sh-thema-titel" data-sh-thema-titel></h2>
-      <button type="button" class="sh-blatt-zu" data-sh-thema-zu aria-label={t.schliessen}>
-        <Icon name="ph:x-bold" aria-hidden="true" />
-      </button>
-    </div>
-    <div class="sh-vorschau sh-vorschau-thema" data-sh-thema-vorschau aria-hidden="true"></div>
-    <ul class="sh-gruppe sh-thema-aktionen" role="list">
-      <li class="sh-zeile sh-zeile-kompakt">
-        <span class="sh-zeile-auf"><span class="sh-zeile-wort">{t.aufStartZeigen}</span></span>
-        <button type="button" class="sh-schalter" role="switch" aria-checked="true" data-sh-thema-schalter aria-label={t.aufStartZeigen}></button>
-      </li>
-      <li>
-        <a href="#" class="sh-zeile-link sh-thema-saetze-link" data-sh-thema-saetze>
-          <span class="sh-zeile-text">
-            <span class="sh-zeile-wort">{t.saetzeBearbeiten}</span>
-            <span class="sh-zeile-zustand" data-sh-thema-saetze-unter></span>
-          </span>
-          <Icon name="ph:caret-right-bold" class="sh-zeile-chevron" aria-hidden="true" />
-        </a>
-      </li>
-    </ul>
-    <div class="sh-blatt-fuss">
-      <button type="button" class="sh-knopf-haupt" data-sh-thema-fertig>{t.fertig}</button>
-    </div>
-  </dialog>
-
   <dialog class="sh-blatt" data-sh-weitere-blatt aria-labelledby="sh-weitere-titel">
     <div class="sh-griffleiste" aria-hidden="true"></div>
     <div class="sh-blatt-kopf">
@@ -164,6 +134,23 @@ const meineTexte = JSON.stringify({
       </button>
     </div>
     <p class="sh-weitere-hinweis">{t.weitereHinweis}</p>
+    <div class="sh-weitere-filter">
+      <input
+        type="search"
+        class="sh-weitere-suche"
+        data-sh-weitere-suche
+        placeholder={t.aussageSuchen}
+        aria-label={t.aussageSuchen}
+        autocomplete="off"
+      />
+      <select class="sh-weitere-kategorie" data-sh-weitere-kategorie aria-label={t.kategorieFilter}>
+        <option value="">{t.kategorieAlle}</option>
+        {f.bibliothek.kategorien.map((k) => (
+          <option value={k.id}>{k.titel}</option>
+        ))}
+      </select>
+    </div>
+    <p class="sh-weitere-hinweis" data-sh-weitere-leer hidden>{t.keineTreffer}</p>
     <div class="sh-weitere-liste" data-sh-weitere-liste></div>
     <div class="sh-blatt-fuss">
       <button type="button" class="sh-knopf-haupt" data-sh-weitere-uebernehmen></button>
@@ -212,12 +199,16 @@ const meineTexte = JSON.stringify({
   .sh-vorschau-thema :global(.sh-ordnerzeichen svg) { width: 1.125rem; height: 1.125rem; }
   .sh-thema-aktionen { margin-bottom: 1rem; }
   .sh-weitere-hinweis { margin: 0 0 0.75rem; font-size: 1rem; color: var(--sh-leise); }
+  .sh-weitere-filter { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .sh-weitere-suche, .sh-weitere-kategorie { width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1rem; font-family: inherit; }
   .sh-weitere-liste, .sh-reihenfolge-liste { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
   .sh-weitere-liste :global(.sh-weitere-zeile) { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--sh-trenner); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); text-align: left; cursor: pointer; }
   .sh-weitere-liste :global(.sh-weitere-zeile:has(input:checked)) { border-color: var(--sh-blau); background: var(--sh-blau-hell); }
   .sh-weitere-liste :global(.sh-weitere-zeile input) { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--sh-blau); cursor: pointer; }
   .sh-weitere-liste :global(.sh-weitere-zeile img) { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; }
-  .sh-weitere-liste :global(.sh-weitere-zeile-text) { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .sh-weitere-liste :global(.sh-weitere-zeile-text) { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+  .sh-weitere-liste :global(.sh-weitere-zeile-wort) { font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+  .sh-weitere-liste :global(.sh-weitere-zeile-satz) { font-size: 0.9375rem; font-weight: 400; color: var(--sh-leise); line-height: 1.3; }
   .sh-weitere-liste :global(.sh-weitere-da) { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-leise); }
   .sh-weitere-liste :global(.sh-weitere-da + .sh-weitere-da) { border-top: 1px solid var(--sh-trenner); }
   .sh-weitere-liste :global(.sh-weitere-da img) { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; opacity: 0.7; }

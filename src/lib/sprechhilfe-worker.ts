@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v91' },
-  fr: { praefix: 'aide-communication-', version: 'v85' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v79' },
-  en: { praefix: 'communication-aid-', version: 'v78' },
-  sv: { praefix: 'samtalsstod-', version: 'v29' },
-  es: { praefix: 'ayuda-hablar-', version: 'v13' },
-  pt: { praefix: 'ajuda-falar-', version: 'v13' },
-  nl: { praefix: 'praathulp-', version: 'v13' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v13' },
+  de: { praefix: 'sprechhilfe-', version: 'v92' },
+  fr: { praefix: 'aide-communication-', version: 'v86' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v80' },
+  en: { praefix: 'communication-aid-', version: 'v79' },
+  sv: { praefix: 'samtalsstod-', version: 'v30' },
+  es: { praefix: 'ayuda-hablar-', version: 'v14' },
+  pt: { praefix: 'ajuda-falar-', version: 'v14' },
+  nl: { praefix: 'praathulp-', version: 'v14' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v14' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -42,8 +42,8 @@ export function offlineSeiten(sprache: Sprache): string[] {
 export function offlineBilder(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
   const namen = [
-    ...[...f.tafel, ...f.esGehtUm, ...f.gespraechshilfe].map((s) => s.symbol),
-    ...f.situationen.flatMap((s) => [s.symbol, ...[...s.felder, ...s.saetze].map((x) => x.symbol)]),
+    ...[...f.bibliothek.aussagen, ...f.esGehtUm].map((s) => s.symbol),
+    ...f.situationen.map((s) => s.symbol),
     'bild:hilfe', 'bild:ausweis', 'bild:thema', 'bild:wie-sehr', ...[...Object.values(BITTE_BILD), EIGENE_BITTE_BILD].map((n) => `bild:${n}`), 'bild:gespraech',
   ];
   return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src];

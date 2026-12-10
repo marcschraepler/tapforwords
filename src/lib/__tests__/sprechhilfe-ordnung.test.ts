@@ -2,7 +2,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ordnen } from '../client/sprechhilfe-ordnen';
 import { sicherung } from '../client/sprechhilfe-sicherung';
 import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
@@ -55,36 +54,36 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
       return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId);
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
-    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(22);
+    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(65);
   });
 
-  it('migriert alte Startseiten-Einstellungen mit „gespraech“ idempotent und erhält persönliche Positionen', () => {
+  it('migriert alte Startseiten-Einstellungen mit Ordnern/Werkzeugen idempotent und erhält direkte Aussagen sowie eigene Inhalte', () => {
     // Fall A: Unveränderter Standard (kein start-Eintrag)
     expect(migriereStartOrdnung({})).toEqual({ ordnung: {}, geaendert: false, kachelnGeaendert: false });
 
-    // Fall B1: „gespraech“ war sichtbar -> wird entfernt, 8 neue Kacheln kommen ans Ende, eigene Positionen bleiben
-    const sichtbar = migriereStartOrdnung({
-      start: { r: ['s:eigen', 'durst', 'gespraech', 'arzt'], aus: ['schmerzen'] },
-    }, { gespraech: { w: 'Talk' }, durst: { w: 'Wasser' } });
+    // Fall B1: Alte Ordner/Werkzeuge werden entfernt, direkte Aussagen & eigene Positionen bleiben;
+    // vormals standardmäßige Aussagen („langsamer“, „aufschreiben“, „nicht-das“) bleiben über „ein“ sichtbar.
+    const sichtbar = migriereStartOrdnung(
+      {
+        start: { r: ['s:eigen', 'durst', 'gespraech', 'arzt', 'langsamer', 'thema', 'wie-sehr'], aus: ['schmerzen'] },
+      },
+      { gespraech: { w: 'Talk' }, arzt: { w: 'Doctor' }, durst: { w: 'Wasser' } },
+    );
     expect(sichtbar.geaendert).toBe(true);
     expect(sichtbar.kachelnGeaendert).toBe(true);
-    expect(sichtbar.ordnung.start.r.slice(0, 3)).toEqual(['s:eigen', 'durst', 'arzt']);
-    expect(sichtbar.ordnung.start.r).toContain('verstehe');
-    expect(sichtbar.ordnung.start.r).toContain('thema');
-    expect(sichtbar.ordnung.start.r).toContain('wie-sehr');
-    expect(sichtbar.ordnung.start.r).not.toContain('gespraech');
+    expect(sichtbar.ordnung.start.r).toEqual(['s:eigen', 'durst', 'langsamer']);
+    expect(sichtbar.ordnung.start.ein).toEqual(['langsamer']);
     expect(sichtbar.ordnung.start.aus).toEqual(['schmerzen']);
 
     // Idempotenz: zweiter Lauf ändert nichts mehr
     expect(migriereStartOrdnung(sichtbar.ordnung).geaendert).toBe(false);
 
-    // Fall B2: „gespraech“ war ausgeblendet -> die 8 neuen Kacheln bleiben ebenfalls ausgeblendet
+    // Fall B2: Ausgeblendete Ordner führen nicht zum Einblenden neuer Kacheln
     const ausgeblendet = migriereStartOrdnung({
-      start: { r: ['hilfe', 'gespraech'], aus: ['gespraech'] },
+      start: { r: ['hilfe', 'gespraech', 'zuhause'], aus: ['gespraech', 'zuhause'] },
     });
-    expect(ausgeblendet.ordnung.start.aus).toContain('verstehe');
-    expect(ausgeblendet.ordnung.start.aus).toContain('wie-sehr');
-    expect(ausgeblendet.ordnung.start.aus).not.toContain('gespraech');
+    expect(ausgeblendet.ordnung.start.r).toEqual(['hilfe']);
+    expect(ausgeblendet.ordnung.start.aus).toEqual([]);
   });
 
   it('behandelt standardAus-Kacheln in ordneStart() erst nach explizitem Aktivieren über „ein“ als sichtbar', () => {
@@ -155,54 +154,9 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/doctor/index.html'))
     expect([...root.querySelectorAll<HTMLElement>('[data-sh-ausgeblendet]')].map((li) => li.dataset.shId)).toEqual([...soll.aus]);
   });
 
-  it('verschiebt, blendet aus und speichert bei jedem Tipp', () => {
+  it('bietet auf aktiven Kommunikationsseiten keinen Ordnen-Knopf mehr', () => {
     const root = lade();
-    const standard = folge(root);
-    const abbruch = new AbortController();
-    ordnen(root, abbruch.signal);
-    const knopf = root.querySelector<HTMLButtonElement>('[data-sh-ordnen-knopf]')!;
-    knopf.click();
-    expect(knopf.getAttribute('aria-pressed')).toBe('true');
-    const zeile = (k: string) => root.querySelector<HTMLElement>(`li[data-sh-id="${k}"]`)!;
-    expect(zeile(standard[0]).querySelector<HTMLButtonElement>('[data-sh-schritt="-1"]')!.disabled).toBe(true);
-    zeile(standard[1]).querySelector<HTMLButtonElement>('[data-sh-schritt="-1"]')!.click();
-    expect(folge(root).slice(0, 2)).toEqual([standard[1], standard[0]]);
-    zeile(standard[2]).querySelector<HTMLButtonElement>('[data-sh-auge]')!.click();
-    const gespeichert = ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).arzt;
-    expect(gespeichert.r).toEqual(folge(root));
-    expect(gespeichert.aus).toEqual([standard[2]]);
-    abbruch.abort();
-  });
-
-  it('setzt die Reihenfolge nur dieser Seite zurück', () => {
-    const root = lade();
-    const standard = folge(root);
-    const abbruch = new AbortController();
-    ordnen(root, abbruch.signal);
-    const reset = root.querySelector<HTMLButtonElement>('[data-sh-ordnen-reset]')!;
-    expect(reset.hidden).toBe(true);
-    root.querySelector<HTMLButtonElement>('[data-sh-ordnen-knopf]')!.click();
-    expect(reset.hidden).toBe(false);
-    root.querySelector<HTMLElement>(`li[data-sh-id="${standard[1]}"] [data-sh-schritt="-1"]`)!.click();
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), amt: { r: ['x'], aus: [] } }));
-    reset.click();
-    expect(folge(root)).toEqual(standard);
-    const alles = ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    expect(alles.arzt).toBeUndefined();
-    expect(alles.amt).toEqual({ r: ['x'], aus: [] });
-    abbruch.abort();
-  });
-
-  it('lässt den letzten sichtbaren Satz nicht ausblenden', () => {
-    const root = lade();
-    const abbruch = new AbortController();
-    ordnen(root, abbruch.signal);
-    root.querySelector<HTMLButtonElement>('[data-sh-ordnen-knopf]')!.click();
-    const augen = [...root.querySelectorAll<HTMLButtonElement>('[data-sh-auge]')];
-    augen.forEach((auge) => auge.click());
-    expect(root.querySelectorAll('li[data-sh-ausgeblendet]')).toHaveLength(augen.length - 1);
-    expect(augen.at(-1)!.disabled).toBe(true);
-    abbruch.abort();
+    expect(root.querySelector('[data-sh-ordnen-knopf]')).toBeNull();
   });
 });
 

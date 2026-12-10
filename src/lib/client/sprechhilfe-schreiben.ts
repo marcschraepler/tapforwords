@@ -30,6 +30,26 @@ export function schreibseite(root: HTMLElement, signal: AbortSignal, zeigeGross:
   const tastenAbc = bereich.querySelector<HTMLElement>('[data-sh-tasten-abc]');
   const tasten123 = bereich.querySelector<HTMLElement>('[data-sh-tasten-123]');
   const tastenArtKnoepfe = [...bereich.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
+  const bibSuche = bereich.querySelector<HTMLInputElement>('[data-sh-bib-suche]');
+  const bibKat = bereich.querySelector<HTMLSelectElement>('[data-sh-bib-kategorie]');
+  const bibLeer = bereich.querySelector<HTMLElement>('[data-sh-bib-leer]');
+  const bibItems = [...bereich.querySelectorAll<HTMLElement>('[data-sh-bib-item]')];
+
+  const filtereBib = () => {
+    const suche = (bibSuche?.value ?? '').trim().toLowerCase();
+    const kat = bibKat?.value ?? '';
+    let sichtbar = 0;
+    for (const item of bibItems) {
+      const kats = (item.dataset.shKat ?? '').split(',');
+      const text = item.dataset.shSuche ?? '';
+      const passt = (!kat || kats.includes(kat)) && (!suche || text.includes(suche));
+      item.hidden = !passt;
+      if (passt) sichtbar++;
+    }
+    if (bibLeer) bibLeer.hidden = sichtbar > 0;
+  };
+  bibSuche?.addEventListener('input', filtereBib, { signal });
+  bibKat?.addEventListener('change', filtereBib, { signal });
 
   let offen = '';
   let geleert: string | null = null;

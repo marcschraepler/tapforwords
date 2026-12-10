@@ -76,4 +76,14 @@ Bereits mit dem bestehenden Ereignis `sprechhilfe-gross` (`{ seite, quelle, app 
 
 ### Qualitativer Nutzertest (Konzept für die Evaluation mit Betroffenen)
 - **Aufgaben:** (1) Aphasiekarte dem Gegenüber zeigen, (2) auf eine Rückfrage mit *Ja / Nein / Weiß nicht* reagieren (sowohl auf Start als auch innerhalb *Arzt*), (3) eine direkte Aussage auf Seite 1 oder 2 auslösen, (4) in einen Themenbereich wechseln und per *Zurück* zurückkehren.
+### Kriterien & Architekturstand (aktualisiert am 10.12.2026)
 - **Kriterien:** Zeit bis zur richtigen Auswahl, Fehlbedienungen, Selbstständigkeit, einhändige Erreichbarkeit, wahrgenommene kognitive Anstrengung sowie persönliche Präferenz (neutrale vs. farbliche Antwortkacheln, Position der Aphasiekarte). Eine geringe Nutzungshäufigkeit einzelner Funktionen begründet allein keine Entfernung.
+
+---
+
+## 7. Vereinfachung der Informationsarchitektur & des Datenmodells (10.12.2026)
+
+- **Start (persönliche Kommunikationstafel):** Zeigt ausschließlich die Aphasiekarte, *Ja / Nein / Weiß nicht* und direkte Kommunikationsaussagen (standardmäßig 2×6 Kacheln aus `STANDARD_START_IDS`). Keine Ordner-, Themen- oder Werkzeugkacheln und keine Navigationspfeile auf Start.
+- **Zentrale Aussagenbibliothek (`src/lib/sprechhilfe-bibliothek.ts`):** Alle 65 regulären Aussagen besitzen stabile, sprachunabhängige IDs und sind 10 Filterkategorien zugeordnet. Sowohl *Kacheln anpassen → Weitere Aussagen auswählen* als auch *Mehr sagen → Weitere Aussagen* und die 6 Alltagssituationen greifen auf denselben Bestand zu.
+- **Mehr sagen (`SeiteSchreiben.astro`):** Bündelt *Weitere Aussagen* (Bibliothek + Satzanfänge), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* und den optionalen, flachen Zugang zu den 6 Alltagssituationen.
+- **Konfiguration & Kommunikation getrennt:** Aktive Kommunikationsseiten (*Start*, *Situationen*, *Gesprächshilfen*) enthalten keine *Ordnen*-Buttons mehr; die gesamte Tafel-Personalisierung erfolgt zentral unter *Einstellungen → Kacheln anpassen*.

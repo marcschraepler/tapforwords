@@ -1,21 +1,27 @@
 ---
-import Raster from './Raster.astro';
-import { Icon } from 'astro-icon/components';
+import Raster, { type Kachel } from './Raster.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import OrdnenKnopf from './OrdnenKnopf.astro';
-import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { situationsAussagen, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props { sprache: Sprache; nummer: number }
 const { sprache, nummer } = Astro.props;
 const f = sprechhilfe(sprache);
 const situation = f.situationen[nummer];
-const kacheln = [...situation.felder, ...situation.saetze].map((s) => ({
-  ...s,
-  wort: s.symbol === 'bild:ausweis' ? f.tafelseite.karteKachel : s.wort!,
+const ausBibliothek: Kachel[] = situationsAussagen(f.bibliothek, situation.art).map((a) => ({
+  id: a.id,
+  wort: a.wort,
+  text: a.text,
+  symbol: a.symbol,
   bereich: situation.art,
-  karte: s.symbol === 'bild:ausweis',
   mitDruck: true,
 }));
+const hatAusweis = situation.saetze.some((s) => s.symbol === 'bild:ausweis');
+const kacheln: Kachel[] = hatAusweis
+  ? [
+      { id: 'ausweis', wort: f.tafelseite.karteKachel, text: f.karte.text, symbol: 'bild:ausweis', bereich: situation.art, karte: true, mitDruck: true },
+      ...ausBibliothek,
+    ]
+  : ausBibliothek;
 ---
 
 <SprechhilfeRahmen
@@ -24,17 +30,9 @@ const kacheln = [...situation.felder, ...situation.saetze].map((s) => ({
   title={situation.seitentitel}
   description={situation.beschreibung}
   ueberschrift={situation.kurz}
-  zurueckHref={f.pfade.tafel}
+  zurueckHref={f.pfade.schreiben}
   jaNein
   zahnrad={false}
 >
-  <OrdnenKnopf sprache={sprache} slot="kopf" />
-  <div class="sh-ordnen-box" data-sh-ordnen-box data-bearbeiten="false">
-    <p class="sh-ordnen-stand" data-sh-ordnen-status role="status"></p>
-    <Raster sprache={sprache} kacheln={kacheln} ordnen={situation.art} />
-    <button type="button" class="sh-knopf sh-ordnen-reset" data-sh-ordnen-reset hidden>
-      <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-      <span>{f.client.seiteZuruecksetzen}</span>
-    </button>
-  </div>
+  <Raster sprache={sprache} kacheln={kacheln} ordnung={situation.art} />
 </SprechhilfeRahmen>

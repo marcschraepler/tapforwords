@@ -13,20 +13,33 @@ export interface OrdnungEintrag {
 }
 export type Ordnung = Record<string, OrdnungEintrag>;
 
-const MAX_JE_LISTE = 80;
+const MAX_JE_LISTE = 120;
 const MAX_SEITEN = 20;
 
-/** Kennungen der neuen direkten Gesprächsaussagen & Werkzeuge, die zuvor hinter „gespraech“ lagen. */
-export const GESPRAECH_NEU_AUF_START: readonly string[] = [
-  'verstehe',
-  'noch-einmal',
-  'zeit',
-  'langsamer',
-  'aufschreiben',
-  'nicht-das',
+/** Alte Ordner- und Werkzeugkennungen auf Start, die in der neuen Architektur entfallen. */
+export const ALTE_START_ORDNER: readonly string[] = [
+  'gespraech',
+  'zuhause',
+  'station',
+  'arzt',
+  'amt',
+  'einkauf',
+  'unterwegs',
   'thema',
   'wie-sehr',
 ];
+
+/** Ehemals standardmäßig auf Start sichtbare direkte Aussagen, die nun optional über die Bibliothek wählbar sind. */
+const VORMALS_STANDARD_AUF_START: readonly string[] = ['langsamer', 'aufschreiben', 'nicht-das'];
+
+/** Zuordnung alter per-Situation-Symbolkennungen auf die eindeutigen Bibliotheks-IDs. */
+const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
+  zuhause: { danke: 'danke-familie' },
+  arzt: { langsamer: 'arzt-langsamer', aufschreiben: 'arzt-aufschreiben', rezept: 'rezept-neu' },
+  amt: { zeit: 'amt-zeit' },
+  einkauf: { rezept: 'rezept-haben', danke: 'danke-geduld' },
+  unterwegs: { toilette: 'wo-toilette', zuhause: 'nach-hause', danke: 'danke-geduld' },
+};
 
 const kennungen = (wert: unknown): string[] =>
   Array.isArray(wert) ? [...new Set(wert.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_JE_LISTE) : [];
@@ -119,43 +132,87 @@ export function ordneStart(
 }
 
 /**
- * Idempotente Migration von älteren Startseiten-Ständen (mit aufgelöstem „gespraech“-Ordner):
- * - Unveränderter Standard (kein start-Eintrag): übernimmt direkt das neue Raster.
- * - Persönliche Ordnung mit „gespraech“: entfernt „gespraech“; war es ausgeblendet, bleiben die 8 neuen
- *   Gesprächskacheln ausgeblendet; war es sichtbar, werden sie am Ende ergänzt, ohne bestehende Plätze zu verschieben.
+ * Idempotente Migration von älteren Startseiten- und Situations-Ordnungen:
+ * - Unveränderter Standard (kein start-Eintrag): übernimmt direkt die neue 2×6-Standardbelegung.
+ * - Persönliche Ordnung mit alten Ordnern/Werkzeugen (z. B. „gespraech“, „zuhause“, „thema“, „wie-sehr“):
+ *   entfernt die Ordner-/Werkzeugkacheln ohne große Mengen neuer Kacheln einzublenden, erhält alle direkten
+ *   Aussagen, eigenen Sätze und Fotos in ihrer relativen Reihenfolge und hält zuvor sichtbare v2-Aussagen
+ *   („langsamer“, „aufschreiben“, „nicht-das“) über `ein` sichtbar.
+ * - Situations-Ordnungen: migriert alte kollidierende Symbol-IDs auf die neuen eindeutigen Bibliotheks-IDs.
  */
 export function migriereStartOrdnung(
   ordnung: Ordnung,
   kacheln?: Record<string, unknown>,
 ): { ordnung: Ordnung; geaendert: boolean; kachelnGeaendert: boolean } {
-  const start = ordnung[START];
-  const hatKachel = Boolean(kacheln && Object.hasOwn(kacheln, 'gespraech'));
-  if (hatKachel && kacheln) delete kacheln.gespraech;
-  if (!start) return { ordnung, geaendert: false, kachelnGeaendert: hatKachel };
-
-  const hatR = start.r.includes('gespraech');
-  const hatAus = start.aus.includes('gespraech');
-  if (!hatR && !hatAus) return { ordnung, geaendert: false, kachelnGeaendert: hatKachel };
-
-  const r = start.r.filter((k) => k !== 'gespraech');
-  const aus = start.aus.filter((k) => k !== 'gespraech');
-  const ein = start.ein ? [...start.ein] : [];
-
-  if (hatAus) {
-    for (const k of GESPRAECH_NEU_AUF_START) {
-      if (!aus.includes(k) && !ein.includes(k)) aus.push(k);
+  let kachelnGeaendert = false;
+  if (kacheln) {
+    for (const alt of ALTE_START_ORDNER) {
+      if (Object.hasOwn(kacheln, alt)) {
+        delete kacheln[alt];
+        kachelnGeaendert = true;
+      }
     }
-  } else {
-    for (const k of GESPRAECH_NEU_AUF_START) {
-      if (!r.includes(k)) r.push(k);
+  }
+
+  let geaendert = false;
+  const neuOrdnung: Ordnung = { ...ordnung };
+
+  // 1. Situations-Ordnungen auf eindeutige Bibliotheks-IDs migrieren (nur wenn noch keine neuen Ziel-IDs enthalten sind)
+  for (const [seite, karte] of Object.entries(SITUATIONS_ID_MIGRATION)) {
+    const eintrag = neuOrdnung[seite];
+    if (!eintrag) continue;
+    const zielWerte = new Set(Object.values(karte));
+    const schonMigriert = [...eintrag.r, ...eintrag.aus, ...(eintrag.ein ?? [])].some((k) => zielWerte.has(k));
+    if (schonMigriert) continue;
+    const mappeListe = (liste: readonly string[]) => {
+      let geaendertListe = false;
+      const neu: string[] = [];
+      for (const k of liste) {
+        const ziel = karte[k] ?? k;
+        if (ziel !== k) geaendertListe = true;
+        if (!neu.includes(ziel)) neu.push(ziel);
+      }
+      return { neu, geaendertListe };
+    };
+    const rRes = mappeListe(eintrag.r);
+    const ausRes = mappeListe(eintrag.aus);
+    const einRes = eintrag.ein ? mappeListe(eintrag.ein) : undefined;
+    if (rRes.geaendertListe || ausRes.geaendertListe || einRes?.geaendertListe) {
+      neuOrdnung[seite] = {
+        r: rRes.neu,
+        aus: ausRes.neu,
+        ...(einRes && einRes.neu.length > 0 && { ein: einRes.neu }),
+      };
+      geaendert = true;
+    }
+  }
+
+  // 2. Start-Ordnung migrieren
+  const start = neuOrdnung[START];
+  if (!start) return { ordnung: neuOrdnung, geaendert, kachelnGeaendert };
+
+  const ordnerSet = new Set(ALTE_START_ORDNER);
+  const hatAlteOrdner =
+    start.r.some((k) => ordnerSet.has(k)) ||
+    start.aus.some((k) => ordnerSet.has(k)) ||
+    (start.ein?.some((k) => ordnerSet.has(k)) ?? false);
+
+  if (!hatAlteOrdner) return { ordnung: neuOrdnung, geaendert, kachelnGeaendert };
+
+  const r = start.r.filter((k) => !ordnerSet.has(k));
+  const aus = start.aus.filter((k) => !ordnerSet.has(k));
+  const ein = (start.ein ?? []).filter((k) => !ordnerSet.has(k));
+
+  for (const k of VORMALS_STANDARD_AUF_START) {
+    if (r.includes(k) && !aus.includes(k) && !ein.includes(k)) {
+      ein.push(k);
     }
   }
 
   const neuStart: OrdnungEintrag = { r, aus, ...(ein.length > 0 && { ein }) };
-  const neuOrdnung: Ordnung = { ...ordnung };
   if (neuStart.r.length > 0 || neuStart.aus.length > 0 || (neuStart.ein?.length ?? 0) > 0) neuOrdnung[START] = neuStart;
   else delete neuOrdnung[START];
-  return { ordnung: neuOrdnung, geaendert: true, kachelnGeaendert: hatKachel };
+  return { ordnung: neuOrdnung, geaendert: true, kachelnGeaendert };
 }
 
 /** Gerade fehlende Kennungen (gelöscht mit Rückgängig, Foto noch nicht geladen) behalten ihren Platz. */

@@ -5,9 +5,8 @@ export function festeTexte(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
   const texte = [
     ...f.antworten,
-    ...f.tafel,
+    ...f.bibliothek.aussagen,
     ...f.esGehtUm,
-    ...f.gespraechshilfe,
     ...f.skala,
     ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze]),
   ].map((s) => s.text);

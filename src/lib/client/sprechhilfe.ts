@@ -14,7 +14,6 @@ import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-s
 import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
-import { ordnen } from './sprechhilfe-ordnen';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
 import { kachelRaster } from './sprechhilfe-kacheln';
 import { rueckkehr } from './sprechhilfe-rueckkehr';
@@ -350,7 +349,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   karteDrucken(root, signal);
   aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
-  ordnen(root, signal);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);

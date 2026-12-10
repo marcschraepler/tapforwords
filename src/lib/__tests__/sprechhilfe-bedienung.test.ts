@@ -30,7 +30,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt']);
+    const dynamisch = new Set(['data-sh-foto', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -77,7 +77,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   it('zeigt vorhandene eigene Sätze als Kacheln hinter den sichtbaren festen, ohne den Speicher zu ändern', () => {
     starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.firstElementChild as HTMLElement);
-    expect(sichtbare).toHaveLength(20);
+    expect(sichtbare).toHaveLength(14);
     expect(sichtbare[0].dataset.satz).toBe(sprechhilfe('de').tafel[3].text);
     expect(sichtbare.slice(-2).map((k) => k.dataset.satz)).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     expect(gespeichert()).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
@@ -150,7 +150,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick('[data-sh-anfangszustand]');
     klick('[data-sh-anfang-ja]');
     expect(ordnung()).toBeUndefined();
-    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(18);
+    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(12);
     klick('[data-sh-rueck-knopf]');
     expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet'))).toHaveLength(1);
   });
@@ -189,11 +189,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     sende('Sofort helfen!', 'Notfall');
     expect(aufStart()[0].querySelector('.sh-wort')!.textContent).toBe('Notfall');
     expect(aufStart()[0].querySelector<HTMLElement>('.sh-kachel')!.dataset.satz).toBe('Sofort helfen!');
-    // Themenbereich öffnet den eigenen Themen-Dialog statt des Satzeditors
-    klick(`${zeile('arzt')} [data-sh-zeile]`);
-    expect(root.querySelector('dialog[data-sh-thema-blatt]')!.hasAttribute('open')).toBe(true);
-    expect(root.querySelector<HTMLAnchorElement>('[data-sh-thema-saetze]')!.getAttribute('href')).toContain('#ordnen');
-    klick('[data-sh-thema-fertig]');
+    // Auf Start gibt es keine Themen- oder Werkzeugkacheln mehr
+    expect(root.querySelector('dialog[data-sh-thema-blatt]')).toBeNull();
     // Standard wiederherstellen
     klick('[data-sh-anfangszustand]');
     klick('[data-sh-anfang-ja]');
@@ -212,11 +209,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(dialog.hasAttribute('open')).toBe(true);
     const wartenCb = dialog.querySelector<HTMLInputElement>('input[value="warten"]')!;
     wartenCb.checked = true;
-    dialog.dispatchEvent(new Event('change'));
+    wartenCb.dispatchEvent(new Event('change', { bubbles: true }));
     klick('[data-sh-weitere-uebernehmen]');
     expect(aufStart()[0].dataset.shId).toBe(vorherErste);
     const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
-    expect(sichtbare).toHaveLength(19);
+    expect(sichtbare).toHaveLength(13);
     expect(sichtbare.at(-1)).toBe('warten');
   });
 
@@ -226,11 +223,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick('[data-sh-reihenfolge-knopf]');
     const dialog = root.querySelector<HTMLDialogElement>('dialog[data-sh-reihenfolge-blatt]')!;
     expect(dialog.hasAttribute('open')).toBe(true);
-    expect([...dialog.querySelectorAll('.sh-seitenmarke')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2', 'Seite 3']);
+    expect([...dialog.querySelectorAll('.sh-seitenmarke')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2']);
     expect(dialog.querySelector(`li[data-id="${zweite}"] [data-sh-griff]`)).not.toBeNull();
     dialog.querySelector<HTMLButtonElement>(`li[data-id="${zweite}"] [data-sh-ordnung-schritt="-1"]`)!.click();
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
-    expect(root.querySelector('[data-sh-reihenfolge-status]')!.textContent).toContain(': Stelle 1 von 22');
+    expect(root.querySelector('[data-sh-reihenfolge-status]')!.textContent).toContain(': Stelle 1 von 65');
     klick('[data-sh-reihenfolge-fertig]');
   });
 
@@ -468,9 +465,9 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechh
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
       const kacheln = [...dok.querySelectorAll('.sh-kacheln li .sh-kachel')];
       expect(kacheln.length, pfad).toBeGreaterThan(0);
-      expect(kacheln.length, pfad).toBeLessThanOrEqual(pfad === f.pfade.tafel ? 24 : 12);
+      expect(kacheln.length, pfad).toBeLessThanOrEqual(pfad === f.pfade.tafel ? 65 : 24);
       const woerter = kacheln.map((k) => (k.querySelector('.sh-wort') ?? k).textContent!.trim());
-      expect(new Set(woerter).size, `${pfad} ${woerter}`).toBe(woerter.length);
+      if (pfad !== f.pfade.tafel) expect(new Set(woerter).size, `${pfad} ${woerter}`).toBe(woerter.length);
       for (const wort of woerter) expect(wort.length, wort).toBeLessThanOrEqual(16);
       for (const k of kacheln.filter((k) => k.hasAttribute('data-satz'))) expect(k.textContent, pfad).toContain(k.getAttribute('data-satz'));
     }
@@ -682,35 +679,30 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     document.body.innerHTML = '';
   });
 
-  it('merkt Seite und Ordner und stellt beides nur nach „Zurück“ wieder her', () => {
+  it('merkt die aktuelle Seite beim Verlassen und stellt sie nach „Zurück“ wieder her', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    expect(stand(root)).toBe('2 von 3');
-    const ordner = root.querySelector<HTMLAnchorElement>('li:not([data-sh-aus]) a.sh-ordner')!;
-    ordner.addEventListener('click', (e) => e.preventDefault());
-    ordner.click();
-    expect(merker()).toEqual({ blatt: 1, ziel: ordner.getAttribute('href') });
+    expect(stand(root)).toBe('2 von 2');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(merker().blatt).toBe(1);
 
-    expect(stand(starte())).toBe('1 von 3');
+    expect(stand(starte())).toBe('1 von 2');
 
     const alles = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)!);
     alles[location.pathname].zurueck = true;
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(alles));
     root = starte();
-    expect(stand(root)).toBe('2 von 3');
-    expect(document.activeElement?.getAttribute('href')).toBe(ordner.getAttribute('href'));
+    expect(stand(root)).toBe('2 von 2');
     expect(merker().zurueck).toBeUndefined();
   });
 
   it('hält beim Verlassen die aktuelle Seite fest, nicht die eines früheren Besuchs', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    const ordner = root.querySelector<HTMLAnchorElement>('li:not([data-sh-aus]) a.sh-ordner')!;
-    ordner.addEventListener('click', (e) => e.preventDefault());
-    ordner.click();
     window.dispatchEvent(new Event('pagehide'));
+    expect(merker().blatt).toBe(1);
     root = starte();
-    expect(stand(root)).toBe('1 von 3');
+    expect(stand(root)).toBe('1 von 2');
     window.dispatchEvent(new Event('pagehide'));
     expect(merker()).toEqual({ blatt: 0, ziel: '' });
   });

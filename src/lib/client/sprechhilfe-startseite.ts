@@ -31,10 +31,12 @@ const UP_SVG =
   '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m208.49 120.49a12 12 0 0 1-17 0L140 69v147a12 12 0 0 1-24 0V69l-51.51 51.49a12 12 0 0 1-17-17l72-72a12 12 0 0 1 17 0l72 72a12 12 0 0 1 0 17Z"/></svg>';
 const DOWN_SVG =
   '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m208.49 152.49-72 72a12 12 0 0 1-17 0l-72-72a12 12 0 0 1 17-17L116 187V40a12 12 0 0 1 24 0v147l51.51-51.51a12 12 0 0 1 17 17Z"/></svg>';
-const PFEIL_SVG =
-  '<span class="sh-ordnerzeichen" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="m224.49 136.49-72 72a12 12 0 0 1-17-17L187 140H40a12 12 0 0 1 0-24h147l-51.51-51.51a12 12 0 0 1 17-17l72 72a12 12 0 0 1 0 17Z"/></svg></span>';
 
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
+interface BibliothekDaten {
+  kategorien: { id: string; titel: string }[];
+  aussagen: Record<string, string[]>;
+}
 type Offen =
   | { art: 'neu' }
   | { art: 'fest'; kennung: string; hatSatz: boolean }
@@ -102,12 +104,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
   const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
   const blatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
-  const themaBlatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-thema-blatt]');
   const weitereBlatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-weitere-blatt]');
   const reihenfolgeBlatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-reihenfolge-blatt]');
   if (!box || !raster || !blatt) return;
   const { t } = seitenTexte();
   const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
+  const bibRoh = root.querySelector('#sh-bibliothek')?.textContent;
+  const bibDaten: BibliothekDaten = bibRoh ? (JSON.parse(bibRoh) as BibliothekDaten) : { kategorien: [], aussagen: {} };
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
   const liste = el('[data-sh-kachelliste]');
   const formular = el<HTMLFormElement>('[data-sh-neu]');
@@ -182,12 +185,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let fotos: Foto[] = [];
   let urls: string[] = [];
   let offen: Offen = { art: 'neu' };
-  let offenThema = '';
   let neuesBild: Blob | null = null;
   let vorschauUrl = '';
   let zurueck: Zurueck | null = null;
   let fotosGehen = true;
   let zuletztGespeichert = '';
+  const ausgewaehlteWeitere = new Set<string>();
 
   const merke = (schluessel: string, wert: unknown) => {
     const ok = schreibe(schluessel, JSON.stringify(wert));
@@ -262,14 +265,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const sub = aus ? t.zeileAus : art === 'aussage' ? (satz && satz !== wort ? satz : '') : untertitel;
     if (sub) text.append(spanne('sh-zeile-zustand', sub));
 
-    const hatEditor = kennung !== 'wie-sehr';
-    const linksTeil = hatEditor
-      ? Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' })
-      : Object.assign(document.createElement('div'), { className: 'sh-zeile-auf' });
-    if (hatEditor) {
-      linksTeil.setAttribute('data-sh-zeile', '');
-      linksTeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
-    }
+    const hatEditor = true;
+    const linksTeil = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
+    linksTeil.setAttribute('data-sh-zeile', '');
+    linksTeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
     linksTeil.append(rahmen, text);
     if (hatEditor) linksTeil.insertAdjacentHTML('beforeend', CHEVRON_SVG);
 
@@ -282,28 +281,23 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     return li;
   };
 
-  /** Alle Kacheln gruppiert in „Kommunikationsaussagen“ und „Themenbereiche & Werkzeuge“. */
+  /** Persönliche Kommunikationsaussagen in ihrer aktuellen Reihenfolge. */
   const zeichneListe = () => {
     const einSet = new Set(eintrag().ein ?? []);
     const alle = kacheln();
     const sichtbarOderAktiv = alle.filter((k) => !k.standardAus || einSet.has(k.kennung) || !k.aus);
-    const aussagen = sichtbarOderAktiv.filter((k) => k.art === 'aussage');
-    const themen = sichtbarOderAktiv.filter((k) => k.art !== 'aussage');
 
     const frag = document.createDocumentFragment();
-    const baueGruppe = (titelText: string, eintraege: typeof alle) => {
-      if (eintraege.length === 0) return;
+    if (sichtbarOderAktiv.length > 0) {
       const h3 = document.createElement('h3');
       h3.className = 'sh-seitenmarke';
-      h3.textContent = titelText;
+      h3.textContent = m.abschnittAussagen ?? 'Communication phrases';
       const ul = document.createElement('ul');
       ul.className = 'sh-gruppe';
       ul.setAttribute('role', 'list');
-      ul.append(...eintraege.map(zeile));
+      ul.append(...sichtbarOderAktiv.map(zeile));
       frag.append(h3, ul);
-    };
-    baueGruppe(m.abschnittAussagen ?? 'Communication phrases', aussagen);
-    baueGruppe(m.abschnittThemen ?? 'Topics and tools', themen);
+    }
     liste.replaceChildren(frag);
 
     const ausgeblendet = sichtbarOderAktiv.filter((k) => k.aus).length;
@@ -394,31 +388,75 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     aktiviereZiehen();
   };
 
+  const aktualisiereWeitereKnopf = () => {
+    const btn = weitereBlatt?.querySelector<HTMLButtonElement>('[data-sh-weitere-uebernehmen]');
+    if (!btn) return;
+    const n = ausgewaehlteWeitere.size;
+    btn.disabled = n === 0;
+    btn.textContent = n === 1 ? (m.hinzufuegenEine ?? 'Add 1 phrase') : fuelle(m.hinzufuegenAnzahl ?? 'Add {n} phrases', { n });
+  };
+
   const zeichneWeitere = () => {
     if (!weitereBlatt) return;
     const ziel = weitereBlatt.querySelector<HTMLElement>('[data-sh-weitere-liste]')!;
-    const btn = weitereBlatt.querySelector<HTMLButtonElement>('[data-sh-weitere-uebernehmen]')!;
-    const alle = kacheln();
-    const gespraech = alle.filter((k) => standard.get(k.kennung)?.bereich === 'gespraechshilfe');
-    const verfuegbar = gespraech.filter((k) => k.aus);
-    const schonDa = gespraech.filter((k) => !k.aus);
+    const sucheEl = weitereBlatt.querySelector<HTMLInputElement>('[data-sh-weitere-suche]');
+    const katEl = weitereBlatt.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]');
+    const leerEl = weitereBlatt.querySelector<HTMLElement>('[data-sh-weitere-leer]');
+    const suche = (sucheEl?.value ?? '').trim().toLowerCase();
+    const gewaehlteKat = katEl?.value ?? '';
+
+    const alleFesten = kacheln().filter((k) => standard.has(k.kennung));
+    const passt = (k: (typeof alleFesten)[number]) => {
+      const kats = bibDaten.aussagen[k.kennung] ?? [];
+      if (gewaehlteKat && !kats.includes(gewaehlteKat)) return false;
+      if (!suche) return true;
+      return k.wort.toLowerCase().includes(suche) || k.satz.toLowerCase().includes(suche);
+    };
+    const gefiltert = alleFesten.filter(passt);
+    const verfuegbar = gefiltert.filter((k) => k.aus);
+    const schonDa = gefiltert.filter((k) => !k.aus);
 
     const frag = document.createDocumentFragment();
+    const baueWahlZeile = (k: (typeof alleFesten)[number]) => {
+      const label = document.createElement('label');
+      label.className = 'sh-weitere-zeile';
+      const cb = Object.assign(document.createElement('input'), {
+        type: 'checkbox',
+        value: k.kennung,
+        checked: ausgewaehlteWeitere.has(k.kennung),
+      });
+      label.append(cb);
+      if (k.bild) label.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
+      const txt = spanne('sh-weitere-zeile-text', '');
+      txt.append(spanne('sh-weitere-zeile-wort', k.wort));
+      if (k.satz && k.satz !== k.wort) txt.append(spanne('sh-weitere-zeile-satz', k.satz));
+      label.append(txt);
+      return label;
+    };
+
     if (verfuegbar.length > 0) {
-      const h3 = document.createElement('h3');
-      h3.className = 'sh-seitenmarke';
-      h3.textContent = m.abschnittGespraech ?? 'Conversation';
-      frag.append(h3);
-      for (const k of verfuegbar) {
-        const label = document.createElement('label');
-        label.className = 'sh-weitere-zeile';
-        const cb = Object.assign(document.createElement('input'), { type: 'checkbox', value: k.kennung });
-        label.append(cb);
-        if (k.bild) label.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
-        label.append(spanne('sh-weitere-zeile-text', k.satz || k.wort));
-        frag.append(label);
+      if (!gewaehlteKat && !suche && bibDaten.kategorien.length > 0) {
+        const gezeigt = new Set<string>();
+        for (const kat of bibDaten.kategorien) {
+          const eintraege = verfuegbar.filter((k) => !gezeigt.has(k.kennung) && (bibDaten.aussagen[k.kennung] ?? []).includes(kat.id));
+          if (eintraege.length === 0) continue;
+          const h3 = document.createElement('h3');
+          h3.className = 'sh-seitenmarke';
+          h3.textContent = kat.titel;
+          frag.append(h3);
+          for (const k of eintraege) {
+            gezeigt.add(k.kennung);
+            frag.append(baueWahlZeile(k));
+          }
+        }
+        for (const k of verfuegbar) {
+          if (!gezeigt.has(k.kennung)) frag.append(baueWahlZeile(k));
+        }
+      } else {
+        for (const k of verfuegbar) frag.append(baueWahlZeile(k));
       }
     }
+
     if (schonDa.length > 0) {
       const h3 = document.createElement('h3');
       h3.className = 'sh-seitenmarke';
@@ -439,13 +477,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       frag.append(ul);
     }
+
+    if (leerEl) leerEl.hidden = gefiltert.length > 0;
     ziel.replaceChildren(frag);
-    const updateKnopf = () => {
-      const n = ziel.querySelectorAll<HTMLInputElement>('input:checked').length;
-      btn.disabled = n === 0;
-      btn.textContent = n === 1 ? (m.hinzufuegenEine ?? 'Add 1 phrase') : fuelle(m.hinzufuegenAnzahl ?? 'Add {n} phrases', { n });
-    };
-    updateKnopf();
+    aktualisiereWeitereKnopf();
   };
 
   const alles = () => {
@@ -588,7 +623,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.visualViewport?.addEventListener('resize', folgeSichtfeld, { signal });
   window.visualViewport?.addEventListener('scroll', folgeSichtfeld, { signal });
 
-  const alleDialoge = [blatt, themaBlatt, weitereBlatt, reihenfolgeBlatt].filter((d): d is HTMLDialogElement => Boolean(d));
+  const alleDialoge = [blatt, weitereBlatt, reihenfolgeBlatt].filter((d): d is HTMLDialogElement => Boolean(d));
   const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => {
     const alsApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
     if (window.matchMedia?.(DESKTOP).matches !== true || alsApp || root.closest('.sh-arbeitsplatz')) {
@@ -676,23 +711,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const schliesseBlatt = () => schliesseDialog(blatt);
 
-  const oeffneThemaBlatt = (kennung: string) => {
-    if (!themaBlatt) return;
-    const k = kacheln().find((x) => x.kennung === kennung);
-    const std = standard.get(kennung);
-    if (!k || !std) return;
-    offenThema = kennung;
-    themaBlatt.querySelector<HTMLElement>('[data-sh-thema-titel]')!.textContent = k.wort;
-    const vorschau = themaBlatt.querySelector<HTMLElement>('[data-sh-thema-vorschau]')!;
-    vorschau.replaceChildren(...(std.bild ? [bildElement(kachelbild(std.bild))] : []), spanne('sh-wort', k.wort));
-    vorschau.insertAdjacentHTML('beforeend', PFEIL_SVG);
-    themaBlatt.querySelector<HTMLButtonElement>('[data-sh-thema-schalter]')!.setAttribute('aria-checked', String(!k.aus));
-    const link = themaBlatt.querySelector<HTMLAnchorElement>('[data-sh-thema-saetze]')!;
-    link.href = `${std.href ?? '#'}#ordnen`;
-    themaBlatt.querySelector<HTMLElement>('[data-sh-thema-saetze-unter]')!.textContent = fuelle(m.themaSaetzeUnter ?? '{wort}', { wort: k.wort });
-    oeffneDialog(themaBlatt);
-  };
-
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = () => {
     const getippt = satzFeld.value.trim();
@@ -709,7 +727,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     { signal },
   );
   macheBlattSchliessbar(blatt, verlasseBlatt, signal);
-  if (themaBlatt) macheBlattSchliessbar(themaBlatt, () => schliesseDialog(themaBlatt), signal);
   if (weitereBlatt) macheBlattSchliessbar(weitereBlatt, () => schliesseDialog(weitereBlatt), signal);
   if (reihenfolgeBlatt) macheBlattSchliessbar(reihenfolgeBlatt, () => schliesseDialog(reihenfolgeBlatt), signal);
 
@@ -870,7 +887,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       if (kennung && treffer('[data-sh-zeile]')) {
         const k = kacheln().find((x) => x.kennung === kennung)!;
-        if (k.art !== 'aussage') return oeffneThemaBlatt(kennung);
         const satz = k.li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
         const foto = k.li.dataset.shEigen === 'foto' ? fotos.find((f) => fotoKennung(f.id) === kennung) : undefined;
         return oeffneBlatt(
@@ -885,6 +901,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return oeffneBlatt({ art: 'neu' });
       }
       if (treffer('[data-sh-weitere-knopf]') && weitereBlatt) {
+        ausgewaehlteWeitere.clear();
+        const sucheEl = weitereBlatt.querySelector<HTMLInputElement>('[data-sh-weitere-suche]');
+        const katEl = weitereBlatt.querySelector<HTMLSelectElement>('[data-sh-weitere-kategorie]');
+        if (sucheEl) sucheEl.value = '';
+        if (katEl) katEl.value = '';
         zeichneWeitere();
         return oeffneDialog(weitereBlatt);
       }
@@ -903,33 +924,20 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         if (text) sprich(text);
         return;
       }
-      if (treffer('[data-sh-thema-schalter]') && offenThema) {
-        const k = kacheln();
-        const aktuell = k.find((x) => x.kennung === offenThema);
-        if (!aktuell) return;
-        if (!aktuell.aus && k.filter((x) => !x.aus).length === 1) {
-          haptik('warnung');
-          return zeigeLeiste(t.kachelBleibt, null);
-        }
-        haptik('leicht');
-        stelleAus(offenThema, !aktuell.aus);
-        alles();
-        themaBlatt?.querySelector<HTMLButtonElement>('[data-sh-thema-schalter]')?.setAttribute('aria-checked', String(aktuell.aus));
-        return;
-      }
-      if (treffer('[data-sh-thema-zu], [data-sh-thema-fertig]') && themaBlatt) return schliesseDialog(themaBlatt);
       if (treffer('[data-sh-weitere-zu]') && weitereBlatt) return schliesseDialog(weitereBlatt);
       if (treffer('[data-sh-weitere-uebernehmen]') && weitereBlatt) {
-        const gewaehlte = [...weitereBlatt.querySelectorAll<HTMLInputElement>('input:checked')].map((cb) => cb.value);
+        const gewaehlte = [...ausgewaehlteWeitere];
         if (gewaehlte.length === 0) return;
         const e = eintrag();
         const basisFolge = mischeOrdnung(kennungenImRaster(), e.r);
         // Neu ausgewählte Aussagen immer am Ende der sichtbaren Kacheln ergänzen, ohne bestehende Plätze zu verschieben.
-        const rOhne = basisFolge.filter((k) => !gewaehlte.includes(k));
-        const r = [...rOhne, ...gewaehlte];
+        const sichtbarVorher = basisFolge.filter((k) => !gewaehlte.includes(k) && !e.aus.includes(k) && (!standard.get(k)?.standardAus || (e.ein ?? []).includes(k)));
+        const restVorher = basisFolge.filter((k) => !gewaehlte.includes(k) && !sichtbarVorher.includes(k));
+        const r = [...sichtbarVorher, ...gewaehlte, ...restVorher];
         const aus = e.aus.filter((k) => !gewaehlte.includes(k));
         const ein = [...new Set([...(e.ein ?? []), ...gewaehlte])];
         speichereEintrag({ r, aus, ein });
+        ausgewaehlteWeitere.clear();
         alles();
         schliesseDialog(weitereBlatt);
         return;
@@ -1005,12 +1013,25 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   weitereBlatt?.addEventListener(
     'change',
-    () => {
-      const btn = weitereBlatt.querySelector<HTMLButtonElement>('[data-sh-weitere-uebernehmen]');
-      if (!btn) return;
-      const n = weitereBlatt.querySelectorAll<HTMLInputElement>('input:checked').length;
-      btn.disabled = n === 0;
-      btn.textContent = n === 1 ? (m.hinzufuegenEine ?? 'Add 1 phrase') : fuelle(m.hinzufuegenAnzahl ?? 'Add {n} phrases', { n });
+    (ev) => {
+      const target = ev.target as HTMLElement;
+      if (target.matches('input[type="checkbox"]')) {
+        const cb = target as HTMLInputElement;
+        if (cb.checked) ausgewaehlteWeitere.add(cb.value);
+        else ausgewaehlteWeitere.delete(cb.value);
+        aktualisiereWeitereKnopf();
+        return;
+      }
+      if (target.matches('[data-sh-weitere-kategorie]')) {
+        zeichneWeitere();
+      }
+    },
+    { signal },
+  );
+  weitereBlatt?.addEventListener(
+    'input',
+    (ev) => {
+      if ((ev.target as HTMLElement).matches('[data-sh-weitere-suche]')) zeichneWeitere();
     },
     { signal },
   );

@@ -12,6 +12,7 @@
  */
 import { ZAHLEN } from './kommunikationstafel';
 import { SPRACHEN, SPRECHHILFE_BASEN, type Sprache } from './sprechhilfe-basen';
+import { baueBibliothek } from './sprechhilfe-bibliothek';
 import { de, type SituationText, type SprechhilfeTexte } from './sprechhilfe-texte/de';
 import { en } from './sprechhilfe-texte/en';
 import { fr } from './sprechhilfe-texte/fr';
@@ -23,6 +24,7 @@ import { es } from './sprechhilfe-texte/es';
 import { sv } from './sprechhilfe-texte/sv';
 
 export { SPRACHEN, SPRECHHILFE_BASEN, type Sprache, type SprechhilfeTexte };
+export { STANDARD_START_IDS, situationsAussagen, type AussagenBibliothek, type BibliothekAussage, type BibliothekKategorie, type KategorieId } from './sprechhilfe-bibliothek';
 
 export interface Satz {
   /** Kurzes Wort auf dem Feld. */
@@ -105,10 +107,12 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
 
   /** Reiter am unteren Rand, auf jeder Hauptseite des Werkzeugs gleich. */
   const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'hilfe'; auch?: string[] }[] = [
-    { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
-    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:chat-circle-dots-bold', symbolAktiv: 'ph:chat-circle-dots-fill' },
+    { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill' },
+    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:chat-circle-dots-bold', symbolAktiv: 'ph:chat-circle-dots-fill', auch: [...situationen.map((s) => s.pfad), pfade.gespraech, ...GESPRAECH_ORDNER.map((o) => pfade[o])] },
     { href: pfade.hilfe, label: t.reiter.hilfe, symbol: 'ph:gear-six-bold', symbolAktiv: 'ph:gear-six-fill', art: 'hilfe', auch: [pfade.hilfeInfo, pfade.sprache, pfade.ton, pfade.anzeige, pfade.stimme, pfade.tonhilfe, pfade.install, pfade.vorlagen, pfade.sicherung, pfade.anleitung, pfade.info, pfade.lizenzen, pfade.rueckmeldung, pfade.karte, pfade.karteBearbeiten, pfade.karteDrucken, pfade.ausweis, pfade.aufsteller] },
   ];
+
+  const bibliothek = baueBibliothek(t);
 
   return {
     ...t,
@@ -117,6 +121,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     url: `https://tapforwords.app${basis}`,
     pfade,
     reiter,
+    bibliothek,
     /**
      * Ja, Nein und Weiß nicht stehen oben auf Start (Marc, 08.12.2026). Die dritte Antwort
      * gehört dazu, weil Ja und Nein allein „Weiß nicht“ als Zustimmung oder Ablehnung
@@ -173,10 +178,8 @@ export const sprechhilfe = (sprache: Sprache) => FASSUNGEN[sprache];
 export function bildwahl(sprache: Sprache): { name: string; wort: string }[] {
   const f = sprechhilfe(sprache);
   const kacheln = [
-    ...f.tafel,
+    ...f.bibliothek.aussagen,
     ...f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol })),
-    ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze]),
-    ...f.gespraechshilfe,
     ...f.esGehtUm,
   ];
   const namen = new Map<string, string>();

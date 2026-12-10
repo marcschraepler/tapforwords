@@ -10,6 +10,8 @@ import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { kennungVon } from '../../lib/sprechhilfe-ordnung';
 
 export interface Kachel {
+  /** Stabile, sprachunabhängige ID (z. B. aus der Aussagenbibliothek). */
+  id?: string;
   wort: string;
   symbol?: string;
   /** Kacheltyp zur klaren Unterscheidung in Personalisierung und Screenreader. */
@@ -50,13 +52,13 @@ const { sprache, kacheln, skala = false, ordnen, ordnung } = Astro.props;
 const schluessel = ordnen ?? ordnung;
 const t = sprechhilfe(sprache).client;
 const label = (vorlage: string, wort: string) => vorlage.replace('{wort}', wort);
-const maxKacheln = ordnung === 'start' ? 24 : 12;
+const maxKacheln = ordnung === 'start' ? 80 : 36;
 if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst ${maxKacheln}`);
 ---
 
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
   {kacheln.map((k, i) => (
-    <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-art={k.art} data-sh-standard-aus={k.standardAus ? '' : undefined} data-sh-ausgeblendet={k.standardAus ? '' : undefined} data-sh-untertitel={k.untertitel} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
+    <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-art={k.art} data-sh-standard-aus={k.standardAus ? '' : undefined} data-sh-ausgeblendet={k.standardAus ? '' : undefined} data-sh-untertitel={k.untertitel} data-sh-id={k.id ?? (k.href && !ordnung ? undefined : kennungVon(k.symbol, i))} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
       {k.href ? (
         <a href={k.href} class:list={['sh-kachel sh-ordner', { 'sh-kachel-quer': k.quer }]}>
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
@@ -99,21 +101,46 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
         ul.dataset.shGemerkt = roh();
         const eintrag = JSON.parse(ul.dataset.shGemerkt);
         if (eintrag) {
-          const neuAufStart = ['verstehe', 'noch-einmal', 'zeit', 'langsamer', 'aufschreiben', 'nicht-das', 'thema', 'wie-sehr'];
+          const alteOrdner = ['gespraech', 'zuhause', 'station', 'arzt', 'amt', 'einkauf', 'unterwegs', 'thema', 'wie-sehr'];
+          const vormalsStd = ['langsamer', 'aufschreiben', 'nicht-das'];
+          const sitMap = {
+            zuhause: { danke: 'danke-familie' },
+            arzt: { langsamer: 'arzt-langsamer', aufschreiben: 'arzt-aufschreiben', rezept: 'rezept-neu' },
+            amt: { zeit: 'amt-zeit' },
+            einkauf: { rezept: 'rezept-haben', danke: 'danke-geduld' },
+            unterwegs: { toilette: 'wo-toilette', zuhause: 'nach-hause', danke: 'danke-geduld' },
+          };
           const li = {};
           const standard = Array.prototype.map.call(ul.children, function (el) { li[el.dataset.shId] = el; return el.dataset.shId; });
-          const istStart = ul.dataset.shOrdnung === 'start';
+          const seiteKey = ul.dataset.shOrdnung;
+          const istStart = seiteKey === 'start';
           let r = (eintrag.r || []).slice();
           let aus = (eintrag.aus || []).slice();
-          const ein = eintrag.ein || [];
-          if (istStart && (r.indexOf('gespraech') >= 0 || aus.indexOf('gespraech') >= 0)) {
-            const warAus = aus.indexOf('gespraech') >= 0;
-            r = r.filter(function (k) { return k !== 'gespraech'; });
-            aus = aus.filter(function (k) { return k !== 'gespraech'; });
-            neuAufStart.forEach(function (k) {
-              if (warAus) { if (aus.indexOf(k) < 0 && ein.indexOf(k) < 0) aus.push(k); }
-              else { if (r.indexOf(k) < 0) r.push(k); }
-            });
+          let ein = (eintrag.ein || []).slice();
+          if (istStart) {
+            const hatAlt = r.some(function (k) { return alteOrdner.indexOf(k) >= 0; }) || aus.some(function (k) { return alteOrdner.indexOf(k) >= 0; });
+            if (hatAlt) {
+              r = r.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
+              aus = aus.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
+              ein = ein.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
+              vormalsStd.forEach(function (k) {
+                if (r.indexOf(k) >= 0 && aus.indexOf(k) < 0 && ein.indexOf(k) < 0) ein.push(k);
+              });
+            }
+          } else if (sitMap[seiteKey]) {
+            const m = sitMap[seiteKey];
+            const zielWerte = Object.keys(m).map(function (k) { return m[k]; });
+            const schonMigriert = r.concat(aus, ein).some(function (k) { return zielWerte.indexOf(k) >= 0; });
+            if (!schonMigriert) {
+              const um = function (liste) {
+                const out = [];
+                liste.forEach(function (k) { const z = m[k] || k; if (out.indexOf(z) < 0) out.push(z); });
+                return out;
+              };
+              r = um(r);
+              aus = um(aus);
+              ein = um(ein);
+            }
           }
           const regulaer = istStart ? standard.filter(function (k) { return !li[k].hasAttribute('data-sh-standard-aus'); }) : standard;
           const folge = r.filter(function (k) { return standard.indexOf(k) >= 0; });

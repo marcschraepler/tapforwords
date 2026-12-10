@@ -6,6 +6,14 @@ interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
+const ortsIcon: Record<string, string> = {
+  zuhause: 'ph:house-bold',
+  station: 'ph:bed-bold',
+  arzt: 'ph:stethoscope-bold',
+  einkauf: 'ph:shopping-bag-bold',
+  amt: 'ph:bank-bold',
+  unterwegs: 'ph:bus-bold',
+};
 ---
 
 <SprechhilfeRahmen
@@ -24,12 +32,12 @@ const t = f.schreibseite;
     <div class="sh-einstieg-ansicht" data-sh-einstieg data-sh-nicht-drucken>
       <ul class="sh-liste-gruppe sh-mit-symbol sh-wege-haupt" role="list">
         <li>
-          <button type="button" class="sh-weg-zeile" data-sh-modus="saetze">
+          <button type="button" class="sh-weg-zeile" data-sh-modus="aussagen">
             <span class="sh-weg-links">
-              <span class="sh-weg-symbol"><Icon name="ph:chat-circle-dots-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-symbol"><Icon name="ph:book-open-bold" aria-hidden="true" /></span>
               <span class="sh-weg-text">
-                <span class="sh-weg-titel">{t.satzFinden}</span>
-                <span class="sh-weg-unter">{t.satzFindenUnter}</span>
+                <span class="sh-weg-titel">{t.weitereAussagen}</span>
+                <span class="sh-weg-unter">{t.weitereAussagenUnter}</span>
               </span>
             </span>
             <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
@@ -40,8 +48,20 @@ const t = f.schreibseite;
             <span class="sh-weg-links">
               <span class="sh-weg-symbol"><Icon name="ph:keyboard-bold" aria-hidden="true" /></span>
               <span class="sh-weg-text">
-                <span class="sh-weg-titel">{t.nachrichtSchreiben}</span>
-                <span class="sh-weg-unter">{t.nachrichtSchreibenUnter}</span>
+                <span class="sh-weg-titel">{t.selbstSchreiben}</span>
+                <span class="sh-weg-unter">{t.selbstSchreibenUnter}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sh-weg-zeile" data-sh-modus="hilfen">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:sliders-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{t.kommunikationshilfen}</span>
+                <span class="sh-weg-unter">{t.kommunikationshilfenUnter}</span>
               </span>
             </span>
             <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
@@ -66,6 +86,116 @@ const t = f.schreibseite;
           </button>
         </div>
       </section>
+
+      <section class="sh-situationen-vorschau" aria-labelledby="sh-situationen-titel">
+        <h2 class="sh-sektion-titel" id="sh-situationen-titel">{t.situationenTitel}</h2>
+        <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
+          {f.situationen.map((s) => (
+            <li>
+              <a href={s.pfad} class="sh-weg-zeile sh-weg-zeile-kompakt">
+                <span class="sh-weg-links">
+                  <span class="sh-weg-symbol"><Icon name={ortsIcon[s.art] ?? 'ph:house-bold'} aria-hidden="true" /></span>
+                  <span class="sh-weg-text">
+                    <span class="sh-weg-titel">{s.kurz}</span>
+                  </span>
+                </span>
+                <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="sh-tafel" data-sh-tafel="aussagen" role="region" aria-label={t.weitereAussagen} tabindex="-1" hidden data-sh-nicht-drucken>
+      <div class="sh-bib-filter">
+        <input
+          type="search"
+          class="sh-bib-suche"
+          data-sh-bib-suche
+          placeholder={f.meineseite.aussageSuchen}
+          aria-label={f.meineseite.aussageSuchen}
+          autocomplete="off"
+        />
+        <select class="sh-bib-kategorie" data-sh-bib-kategorie aria-label={f.meineseite.kategorieFilter}>
+          <option value="">{f.meineseite.kategorieAlle}</option>
+          {f.bibliothek.kategorien.map((k) => (
+            <option value={k.id}>{k.titel}</option>
+          ))}
+        </select>
+      </div>
+      <p class="sh-hinweis" data-sh-bib-leer hidden>{f.meineseite.keineTreffer}</p>
+      <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste>
+        {f.bibliothek.aussagen.map((a) => (
+          <li data-sh-bib-item data-sh-kat={a.kategorien.join(',')} data-sh-suche={`${a.wort} ${a.text}`.toLowerCase()}>
+            <button type="button" class="sh-satz sh-satz-zeile" data-satz={a.text} data-sh-bereich={a.bereich}>
+              <span class="sh-bib-text">
+                <span class="sh-bib-wort">{a.wort}</span>
+                {a.text !== a.wort && <span class="sh-bib-satz">{a.text}</span>}
+              </span>
+              <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="sh-bib-anfaenge">
+        <h2 class="sh-sektion-titel">{t.satzanfaengeTitel}</h2>
+        <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
+          <li>
+            <button type="button" class="sh-weg-zeile sh-weg-zeile-kompakt" data-sh-modus="saetze">
+              <span class="sh-weg-links">
+                <span class="sh-weg-symbol"><Icon name="ph:chat-circle-dots-bold" aria-hidden="true" /></span>
+                <span class="sh-weg-text">
+                  <span class="sh-weg-titel">{t.satzFinden}</span>
+                  <span class="sh-weg-unter">{t.satzFindenUnter}</span>
+                </span>
+              </span>
+              <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sh-tafel" data-sh-tafel="hilfen" role="region" aria-label={t.kommunikationshilfen} tabindex="-1" hidden data-sh-nicht-drucken>
+      <ul class="sh-liste-gruppe sh-mit-symbol" role="list">
+        <li>
+          <a href={f.pfade.thema} class="sh-weg-zeile sh-weg-zeile-kompakt">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:list-bullets-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{f.gespraechseite.sprung.themen}</span>
+                <span class="sh-weg-unter">{f.meineseite.themaAuswahl}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <a href={f.pfade.staerke} class="sh-weg-zeile sh-weg-zeile-kompakt">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:gauge-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{f.gespraechseite.sprung.skala}</span>
+                <span class="sh-weg-unter">{f.meineseite.skalaAuswahl}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <a href={f.pfade.nachfragen} class="sh-weg-zeile sh-weg-zeile-kompakt">
+            <span class="sh-weg-links">
+              <span class="sh-weg-symbol"><Icon name="ph:question-bold" aria-hidden="true" /></span>
+              <span class="sh-weg-text">
+                <span class="sh-weg-titel">{f.gespraechseite.sprung.hilfe}</span>
+                <span class="sh-weg-unter">{t.gespraechSaetze}</span>
+              </span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </a>
+        </li>
+      </ul>
     </div>
 
     <div class="sh-tafel" data-sh-tafel="saetze" role="region" aria-label={t.satzFinden} tabindex="-1" hidden data-sh-nicht-drucken>
@@ -233,9 +363,21 @@ const t = f.schreibseite;
     background: var(--sh-flaeche);
     color: var(--sh-tinte);
     text-align: left;
+    text-decoration: none;
     font-family: inherit;
     cursor: pointer;
   }
+  .sh-weg-zeile-kompakt { min-height: 3.75rem; padding-block: 0.5rem; }
+  .sh-situationen-vorschau { display: grid; gap: 0.375rem; }
+  .sh-bib-filter { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .sh-bib-suche, .sh-bib-kategorie { width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1rem; font-family: inherit; }
+  .sh-bib-liste { margin-bottom: 1rem; }
+  .sh-bib-liste > li[hidden] { display: none; }
+  .sh-bib-liste > li + li { border-top: 1px solid var(--sh-trenner); }
+  .sh-bib-text { display: grid; gap: 0.125rem; min-width: 0; text-align: left; }
+  .sh-bib-wort { font-size: 1.0625rem; font-weight: 600; color: var(--sh-tinte); }
+  .sh-bib-satz { font-size: 0.9375rem; font-weight: 400; color: var(--sh-leise); }
+  .sh-bib-anfaenge { display: grid; gap: 0.375rem; margin-top: 0.5rem; }
   .sh-weg-zeile:focus-visible { outline-offset: -4px; }
   .sh-weg-links {
     display: flex;

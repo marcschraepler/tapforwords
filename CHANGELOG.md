@@ -1,5 +1,25 @@
 # Changelog
 
+## Vereinfachung der Informationsarchitektur und des Datenmodells (2026-12-10)
+
+### Zentrale Aussagenbibliothek & vereinfachtes Datenmodell
+- **Entkopplung vom Orts-/Ordnerschema (`src/lib/sprechhilfe-bibliothek.ts`):** Alle 65 regulären Kommunikationsaussagen sind nun mit stabilen, sprachunabhängigen IDs, Piktogrammen, Sprachfassungen und Mehrfach-Kategorien (`KATEGORIE_IDS`, 10 Kategorien) zentral modelliert.
+- **Kollisionsauflösung & Deduplizierung:** Die 7 bisherigen Symbol-/ID-Kollisionen (`danke-familie` vs. `danke-geduld`, `rezept-neu` vs. `rezept-haben`, `langsamer` vs. `arzt-langsamer`, `aufschreiben` vs. `arzt-aufschreiben`, `zeit` vs. `amt-zeit`, `toilette` vs. `wo-toilette`, `nach-hause` vs. `zuhause`) wurden sauber getrennt bzw. über Sprachfassungen hinweg dedupliziert. Alle gesprochenen Satztexte und `.m4a`-Audiodateien bleiben unverändert kompatibel.
+
+### Neue Startseite & erweiterte Personalisierung
+- **Einheitliche Startseite (`SeiteTafel.astro`, `Raster.astro`):** Jede Kommunikationskachel auf **Start** löst unmittelbar eine Aussage aus (keine Ordner-, Themen- oder Werkzeugkacheln, keine Navigationspfeile). Neue Nutzer erhalten zwei 2×3-Rasterseiten (Seite 1: *Hilfe*, *Toilette*, *Durst*, *Schmerzen*, *Verstehe nicht*, *Noch einmal*; Seite 2: *Hunger*, *Mehr Zeit*, *Traurig*, *Freude*, *Gefällt mir*, *Gefällt nicht*). Bei höchstens 6 Kacheln entfällt die Blätternavigation automatisch. Aphasiekarte und *Ja / Nein / Weiß nicht* bleiben oben auf allen Seiten sichtbar.
+- **Aussagenbibliothek in „Kacheln anpassen“ (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Weitere Aussagen auswählen* erschließt nun alle 65 Aussagen mit Suche, 10 Kategorien, Mehrfachauswahl, vollständiger Aussage und Duplikatschutz (*Bereits hinzugefügt*). Der veraltete Themen-Dialog (`themaBlatt`) und die Gruppe *Themenbereiche & Werkzeuge* wurden entfernt.
+- **Keine Konfigurationsaktionen auf aktiven Tafeln:** Der *Ordnen*-Button wurde von `SeiteSituation.astro` und `SeiteGespraechOrdner.astro` entfernt; bestehende Nutzer-Sortierungen werden weiterhin lesend angewendet.
+
+### Bereich „Mehr sagen“ & Alltagssituationen
+- **Gebündelte Struktur (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Mehr sagen* führt nun zu *Weitere Aussagen* (durchsuch- und filterbare Aussagenbibliothek + Satzanfänge), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* und dem optionalen, flachen Zugang zu den 6 Alltagssituationen.
+- **Situationen als Ansichten derselben Bibliothek (`SeiteSituation.astro`):** Alle 6 Alltagssituationen speisen sich direkt aus `situationsAussagen()` der zentralen Bibliothek ohne redundante Wortschatzbestände und kehren per *Zurück* zu *Mehr sagen* zurück.
+
+### Migration, Tests & offene Punkte für Nutzertests
+- **Idempotente Migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unveränderte Standardkonfigurationen übernehmen die neue 2×6-Startseite; individuelle Startseiten und ältere `version: 1`-Backups behalten alle direkten Aussagen, eigenen Sätze, Fotos und Positionen ohne Expansion alter Ordner. Kollidierende Situations-IDs werden automatisch auf die neuen Bibliotheks-IDs migriert.
+- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 431 Tests, 0 übersprungen) bestanden.
+- **Verbleibende Risiken & offene Fragen für die Nutzertests:** (1) Reicht die zweistufige Aufteilung auf Start (12 Grundaussagen) für den Erstkontakt ohne Überforderung, oder fehlen bestimmte Alltagsaussagen (z. B. *Kalt* / *Müde* / *Danke*) bereits auf Seite 2? (2) Finden Angehörige den Zugang zu den 53 weiteren Aussagen unter *Einstellungen → Kacheln anpassen → Weitere Aussagen auswählen* sowie zu den Alltagssituationen unter *Mehr sagen* intuitiv? (3) Bewährt sich die reine Lesbarkeit ohne *Ordnen*-Button auf Situationsseiten?
+
 ## Optimierung der Kommunikationsoberfläche (2026-12-10)
 
 - **Aphasiekarte an erster Stelle (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** Der horizontale Einstieg *Meine Aphasiekarte* steht nun direkt unterhalb der Seitenüberschrift und unmittelbar oberhalb von *Ja / Nein / Weiß nicht* (auf allen Rasterseiten der Startansicht sichtbar).
