@@ -1,5 +1,13 @@
 # Changelog
 
+## Einstellungen weiter vereinfachen (2026-12-10)
+
+### Einstellungsübersicht & „Kacheln anpassen“
+- **Einstellungsübersicht auf 4 + 1 reduziert (`SeiteHilfe.astro`):** Erste Gruppe enthält ausschließlich *Meine Aphasiekarte*, *Kacheln anpassen*, *Stimme* und *Sprache*; zweite Gruppe enthält *Hilfe und Informationen*.
+- **Darstellungsauswahl integriert (`EigeneVerwaltung.astro`, `SeiteAnzeige.astro`):** *Kacheln oder Liste* liegt nun als erste Zeile (mit aktuellem Wert und Chevron) unter *Kacheln anpassen*, gefolgt von *Eigenen Satz hinzufügen*, *Reihenfolge ändern*, *Weitere Aussagen auswählen* und der beruhigten Kachelliste. Die bestehende Anzeige-URL (`/help/display/` bzw. je Sprache) bleibt vollständig erhalten; der Zurück-Button führt nun direkt zurück zu *Kacheln anpassen* (`#bearbeiten`).
+- **Beruhigte Kachelzeilen & kombinierter Sortiermodus (`sprechhilfe-startseite.ts`):** Im Normalzustand öffnet die Bild-/Textfläche der Zeile die Bearbeitung, der Sichtbarkeitsschalter bleibt separat, und permanente Verschiebegriffe entfallen. Im Sortiermodus (*Reihenfolge ändern*) stehen sowohl Drag-and-drop (`.sh-griff`) als auch große `↑`/`↓`-Buttons und Tastaturpfeile zur Verfügung; Sichtbarkeitsschalter und Bearbeitungsaktionen sind währenddessen ausgeblendet.
+- **Lokalisierung & Offline-Worker:** Alle 9 Sprachfassungen auf *Kacheln anpassen* (*Customize tiles*, *Personnaliser les cases* usw.) vereinheitlicht; Cache-Versionen in `sprechhilfe-worker.ts` aktualisiert.
+
 ## Vereinfachung der Informationsarchitektur & Personalisierung (2026-12-10)
 
 ### Ausgangsproblem & neue Informationsarchitektur

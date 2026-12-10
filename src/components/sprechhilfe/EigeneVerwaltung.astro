@@ -4,6 +4,7 @@
  * eigene anlegen. Gruppierte Liste, Blatt von unten, Rückgängig-Leiste. Die Zeilen baut client/sprechhilfe-startseite.ts.
  */
 import { Icon } from 'astro-icon/components';
+import Weg from './Weg.astro';
 import { bildwahl, EIGENE_MAX_LAENGE, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORT_MAX_LAENGE } from '../../lib/sprechhilfe-grenzen';
 import { kachelbild } from '../../lib/sprechhilfe-bilder';
@@ -30,9 +31,18 @@ const meineTexte = JSON.stringify({
 
   <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{t.speicherfehler}</p>
 
+  <ul class="sh-liste-gruppe sh-mit-symbol sh-meine-anzeige" role="list" data-sh-nicht-drucken>
+    <li>
+      <Weg href={f.pfade.anzeige} label={f.hilfeseite.bereiche.anzeige.titel} symbol="ph:squares-four-bold" wert={{ art: 'ansicht', werte: f.hilfeseite.anzeige }} />
+    </li>
+  </ul>
+
   <div class="sh-meine-oben" data-sh-nicht-drucken>
     <button type="button" class="sh-knopf-haupt sh-kachel-neu" data-sh-kachel-neu>
       <Icon name="ph:plus-bold" aria-hidden="true" /><span>{t.neueKachel}</span>
+    </button>
+    <button type="button" class="sh-knopf sh-kachel-reihenfolge" data-sh-reihenfolge-knopf>
+      <Icon name="ph:arrows-down-up" aria-hidden="true" /><span>{t.reihenfolgeKnopf}</span>
     </button>
     <button type="button" class="sh-knopf sh-kachel-weitere" data-sh-weitere-knopf>
       <span>{t.weitereAuswaehlen}</span>
@@ -41,16 +51,6 @@ const meineTexte = JSON.stringify({
   <p class="sh-aus-zahl" data-sh-aus-zahl hidden data-sh-nicht-drucken></p>
 
   <div data-sh-kachelliste data-sh-nicht-drucken></div>
-
-  <ul class="sh-gruppe sh-meine-ordnung-link" role="list" data-sh-nicht-drucken>
-    <li>
-      <button type="button" class="sh-zeile-link" data-sh-reihenfolge-knopf>
-        <span class="sh-zeile-bild" aria-hidden="true"><Icon name="ph:arrows-down-up" /></span>
-        <span class="sh-zeile-wort">{t.reihenfolgeKnopf}</span>
-        <Icon name="ph:caret-right-bold" class="sh-zeile-chevron" aria-hidden="true" />
-      </button>
-    </li>
-  </ul>
 
   <p class="sh-nur-leser" data-sh-ordnen-status role="status"></p>
   <ul class="sh-druck-eigene" data-sh-eigene></ul>
@@ -190,9 +190,11 @@ const meineTexte = JSON.stringify({
 <style>
   .sh-meine { flex: 1; display: flex; flex-direction: column; }
   .sh-meine[hidden] { display: none; }
+  .sh-meine-anzeige { margin: 0 0 0.75rem; }
+  .sh-meine-anzeige :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .sh-meine-anzeige :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
   .sh-meine-oben { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
-  .sh-kachel-neu, .sh-kachel-weitere { width: 100%; min-height: 3.5rem; }
-  .sh-meine-ordnung-link { margin-top: 0.75rem; }
+  .sh-kachel-neu, .sh-kachel-reihenfolge, .sh-kachel-weitere { width: 100%; min-height: 3.5rem; }
   .sh-zeile-link { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.625rem 0.875rem; border: 0; background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
   .sh-zeile-link .sh-zeile-text, .sh-zeile-link > .sh-zeile-wort { flex: 1; min-width: 0; }
   .sh-zeile-chevron { flex: none; width: 1.125rem; height: 1.125rem; color: var(--sh-chevron); }
@@ -222,7 +224,8 @@ const meineTexte = JSON.stringify({
   .sh-weitere-liste :global(.sh-weitere-da-text) { flex: 1; min-width: 0; display: grid; }
   .sh-weitere-liste :global(.sh-weitere-da-wort) { font-size: 1rem; font-weight: 600; color: var(--sh-tinte); }
   .sh-weitere-liste :global(.sh-weitere-da-sub) { font-size: 0.875rem; color: var(--sh-leise); }
-  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile) { display: flex; align-items: center; gap: 0.625rem; min-height: 3.75rem; padding: 0.5rem 0.75rem; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile) { display: flex; align-items: center; gap: 0.5rem; min-height: 3.75rem; padding: 0.5rem 0.75rem 0.5rem 0.375rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile .sh-griff) { margin-left: 0; }
   .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile + .sh-reihenfolge-zeile) { border-top: 1px solid var(--sh-trenner); }
   .sh-reihenfolge-liste :global(.sh-reihenfolge-zeile .sh-zeile-wort) { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 600; }
   .sh-reihenfolge-liste :global(.sh-reihenfolge-pfa) { display: flex; gap: 0.375rem; flex: none; }

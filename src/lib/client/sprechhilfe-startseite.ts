@@ -1,3 +1,4 @@
+import type Sortable from 'sortablejs';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
@@ -270,6 +271,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       linksTeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
     }
     linksTeil.append(rahmen, text);
+    if (hatEditor) linksTeil.insertAdjacentHTML('beforeend', CHEVRON_SVG);
 
     const schalter = knopf('sh-schalter', 'data-sh-schalter');
     schalter.setAttribute('role', 'switch');
@@ -277,12 +279,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     schalter.setAttribute('aria-label', fuelle(t.aufStartLabel, { wort }));
 
     li.append(linksTeil, schalter);
-    if (hatEditor) {
-      const pfeil = knopf('sh-zeile-bearbeiten', 'data-sh-zeile');
-      pfeil.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
-      pfeil.innerHTML = CHEVRON_SVG;
-      li.append(pfeil);
-    }
     return li;
   };
 
@@ -316,8 +312,46 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     zahl.textContent = fuelle(t.ausgeblendetZahl, { n: ausgeblendet });
   };
 
+  let ziehen: Sortable[] = [];
+  const zerstoereZiehen = () => {
+    ziehen.forEach((z) => z.destroy());
+    ziehen = [];
+  };
+  const aktiviereZiehen = () => {
+    zerstoereZiehen();
+    if (!reihenfolgeBlatt?.open) return;
+    const ziel = reihenfolgeBlatt.querySelector<HTMLElement>('[data-sh-reihenfolge-liste]');
+    if (!ziel) return;
+    void import('./ziehen').then(({ ziehbar }) => {
+      if (signal.aborted || !reihenfolgeBlatt.open) return;
+      zerstoereZiehen();
+      ziehen = [...ziel.querySelectorAll<HTMLElement>('ul')].map((ul) =>
+        ziehbar(ul, {
+          group: 'sh-ordnung',
+          draggable: 'li',
+          handle: '.sh-griff',
+          delay: 80,
+          delayOnTouchOnly: false,
+          touchStartThreshold: 6,
+          chosenClass: 'sh-gewaehlt',
+          ghostClass: 'sh-platz',
+          fallbackClass: 'sh-schwebt',
+          fallbackOnBody: false,
+          onStart: () => haptik('mittel'),
+          onEnd: (e) => {
+            const sichtbarNeu = [...ziel.querySelectorAll<HTMLElement>('li:not(.sh-schwebt)')].map((li) => li.dataset.id!);
+            const kennung = (e.item as HTMLElement).dataset.id!;
+            const gesamt = mischeOrdnung(sichtbarNeu, kennungenImRaster());
+            queueMicrotask(() => ordneUm(gesamt, kennung));
+          },
+        }),
+      );
+    });
+  };
+
   const zeichneReihenfolge = () => {
     if (!reihenfolgeBlatt) return;
+    zerstoereZiehen();
     const ziel = reihenfolgeBlatt.querySelector<HTMLElement>('[data-sh-reihenfolge-liste]')!;
     const sichtbar = kacheln().filter((k) => !k.aus);
     const frag = document.createDocumentFragment();
@@ -334,9 +368,15 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const row = document.createElement('li');
         row.className = 'sh-reihenfolge-zeile';
         row.dataset.id = k.kennung;
+        const griff = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-griff' });
+        griff.setAttribute('data-sh-griff', '');
+        griff.setAttribute('aria-label', fuelle(t.verschiebenLabel, { wort: k.wort }));
+        const striche = spanne('sh-griff-striche', '≡');
+        striche.setAttribute('aria-hidden', 'true');
+        griff.append(striche);
         const bildEl = spanne('sh-zeile-bild', k.bild ? '' : '„“');
         bildEl.setAttribute('aria-hidden', 'true');
-        if (k.bild) bildEl.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy' }));
+        if (k.bild) bildEl.append(Object.assign(document.createElement('img'), { src: k.bild, alt: '', loading: 'lazy', draggable: false }));
         const pfa = spanne('sh-reihenfolge-pfa', '');
         const hoch = Object.assign(document.createElement('button'), { type: 'button', innerHTML: UP_SVG, disabled: pos === 0 });
         hoch.dataset.shOrdnungSchritt = '-1';
@@ -345,12 +385,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         runter.dataset.shOrdnungSchritt = '1';
         runter.setAttribute('aria-label', fuelle(t.nachUntenLabel, { wort: k.wort }));
         pfa.append(hoch, runter);
-        row.append(bildEl, spanne('sh-zeile-wort', k.wort), pfa);
+        row.append(griff, bildEl, spanne('sh-zeile-wort', k.wort), pfa);
         ul.append(row);
       });
       frag.append(h3, ul);
     }
     ziel.replaceChildren(frag);
+    aktiviereZiehen();
   };
 
   const zeichneWeitere = () => {
@@ -571,6 +612,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const schliesseDialog = (d: HTMLDialogElement) => {
     stoppe();
+    if (d === reihenfolgeBlatt) zerstoereZiehen();
     if (d.close) d.close();
     else d.removeAttribute('open');
   };
@@ -847,8 +889,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return oeffneDialog(weitereBlatt);
       }
       if (treffer('[data-sh-reihenfolge-knopf]') && reihenfolgeBlatt) {
+        oeffneDialog(reihenfolgeBlatt);
         zeichneReihenfolge();
-        return oeffneDialog(reihenfolgeBlatt);
+        return;
       }
       if (treffer('[data-sh-bild-aendern]')) {
         const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
@@ -946,6 +989,20 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     { signal },
   );
 
+  reihenfolgeBlatt?.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      const kennung = (e.target as HTMLElement).closest('[data-sh-griff]')?.closest('li')?.dataset.id;
+      if (!kennung) return;
+      e.preventDefault();
+      const schritt = e.key === 'ArrowUp' ? -1 : 1;
+      reihenfolgeBlatt.querySelector<HTMLButtonElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-ordnung-schritt="${schritt}"]`)?.click();
+      reihenfolgeBlatt.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"] [data-sh-griff]`)?.focus();
+    },
+    { signal },
+  );
+
   weitereBlatt?.addEventListener(
     'change',
     () => {
@@ -1038,6 +1095,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   signal.addEventListener('abort', () => {
     clearTimeout(leisteTimer);
+    zerstoereZiehen();
     urls.forEach((u) => URL.revokeObjectURL(u));
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
   });

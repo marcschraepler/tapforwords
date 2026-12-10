@@ -220,17 +220,32 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(sichtbare.at(-1)).toBe('warten');
   });
 
-  it('verschiebt Kacheln über „Reihenfolge ändern“ mit Pfeil-Buttons und Seitengruppen', () => {
+  it('verschiebt Kacheln über „Reihenfolge ändern“ mit Griff und Pfeil-Buttons in Seitengruppen', () => {
     starte();
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
     klick('[data-sh-reihenfolge-knopf]');
     const dialog = root.querySelector<HTMLDialogElement>('dialog[data-sh-reihenfolge-blatt]')!;
     expect(dialog.hasAttribute('open')).toBe(true);
     expect([...dialog.querySelectorAll('.sh-seitenmarke')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2', 'Seite 3']);
+    expect(dialog.querySelector(`li[data-id="${zweite}"] [data-sh-griff]`)).not.toBeNull();
     dialog.querySelector<HTMLButtonElement>(`li[data-id="${zweite}"] [data-sh-ordnung-schritt="-1"]`)!.click();
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
     expect(root.querySelector('[data-sh-reihenfolge-status]')!.textContent).toContain(': Stelle 1 von 22');
     klick('[data-sh-reihenfolge-fertig]');
+  });
+
+  it('vereinfacht die Einstellungsübersicht auf 4+1 und bündelt „Kacheln oder Liste“ unter „Kacheln anpassen“', () => {
+    const f = sprechhilfe('de');
+    const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
+    const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
+    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.hilfeInfo]);
+
+    const anzeigeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.anzeige}index.html`), 'utf8'), 'text/html');
+    expect(anzeigeDok.querySelector<HTMLAnchorElement>('[data-sh-zurueck]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
+
+    starte();
+    const anzeigeLink = root.querySelector<HTMLAnchorElement>('[data-sh-meine] .sh-meine-anzeige a.sh-weg-link');
+    expect(anzeigeLink?.getAttribute('href')).toBe(f.pfade.anzeige);
   });
 
   it('meldet, wenn der Browser das Speichern verweigert, und arbeitet weiter', () => {
