@@ -53,10 +53,10 @@ const appLd = {
   jaNein
   jsonLd={appLd}
 >
-  <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-bearbeiten-knopf data-sh-hilfe-pfad={f.pfade.hilfe} hidden>
+  <a slot="kopf-links" href={f.pfade.hilfe} class="sh-zurueck" data-sh-bearbeiten-knopf data-sh-zurueck hidden>
     <Icon name="ph:arrow-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
-  </button>
+  </a>
   <div class="sh-start" data-sh-start>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="start" />
   </div>

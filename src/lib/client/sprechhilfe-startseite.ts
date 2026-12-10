@@ -10,10 +10,14 @@ import { haptik } from './haptik';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
-import { KACHELN_JE_SEITE } from './sprechhilfe-kacheln';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { teilen, zeige } from './sprechhilfe-teilen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
+
+const zeige = (el: HTMLElement | null | undefined, text: string) => {
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = !text;
+};
 
 const BEARBEITEN = '#bearbeiten';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -30,8 +34,8 @@ type Zurueck =
   | { art: 'foto'; foto: Foto; aus: boolean }
   | { art: 'start'; eintrag: OrdnungEintrag; kacheln?: Record<string, StandardAenderung> };
 
-/** Wechselt auf Start zwischen den Kacheln und „Meine Startseite“; die Zurücktaste führt wieder zu den Kacheln. */
-function verwaltung(root: HTMLElement, signal: AbortSignal): () => void {
+/** Wechselt auf Start zwischen den Kacheln und „Meine Startseite“; der Zurück-Link führt zu den Einstellungen. */
+function verwaltung(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
   const start = root.querySelector<HTMLElement>('[data-sh-start]');
   const fertig = root.querySelector<HTMLElement>('[data-sh-bearbeiten-knopf]');
@@ -42,42 +46,9 @@ function verwaltung(root: HTMLElement, signal: AbortSignal): () => void {
     start.hidden = an;
     root.classList.toggle('sh-verwaltet', an);
   };
-  const oeffne = () => {
-    if (location.hash !== BEARBEITEN) history.pushState({ shBearbeiten: true }, '', BEARBEITEN);
-    zeigeAn(true);
-    window.scrollTo?.(0, 0);
-    box?.querySelector<HTMLElement>('[data-sh-meine-titel]')?.focus();
-  };
-  fertig?.addEventListener(
-    'click',
-    () => {
-      const hilfePfad = fertig.dataset.shHilfePfad ?? '';
-      const ausEinstellungen = (() => {
-        if (!document.referrer || history.length < 2 || !hilfePfad) return false;
-        try {
-          const von = new URL(document.referrer);
-          return von.origin === location.origin && von.pathname === hilfePfad;
-        } catch {
-          return false;
-        }
-      })();
-      if ((history.state as { shBearbeiten?: boolean } | null)?.shBearbeiten) {
-        zeigeAn(false);
-        history.back();
-      } else if (ausEinstellungen) {
-        history.back();
-      } else {
-        zeigeAn(false);
-        history.replaceState(null, '', location.pathname + location.search);
-        root.querySelector<HTMLElement>('[data-sh-start] li:not([data-sh-aus], [data-sh-ausgeblendet]) .sh-kachel')?.focus();
-      }
-    },
-    { signal },
-  );
   window.addEventListener('popstate', () => zeigeAn(location.hash === BEARBEITEN), { signal });
   window.addEventListener('hashchange', () => zeigeAn(location.hash === BEARBEITEN), { signal });
   zeigeAn(location.hash === BEARBEITEN);
-  return oeffne;
 }
 
 function bildElement(href: string): SVGSVGElement {
@@ -264,7 +235,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (aus) text.append(spanne('sh-zeile-zustand', t.zeileAus));
     auf.append(rahmen, text);
     const bearbeiten = knopf('sh-zeile-bearbeiten', 'data-sh-zeile');
-    bearbeiten.setAttribute('aria-label', `${t.kachelNeu}: ${wort}`);
+    bearbeiten.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
     bearbeiten.innerHTML = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.31 73.37 182.63 28.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69A15.86 15.86 0 0 0 104 219.31L227.31 96a16 16 0 0 0 0-22.63ZM92.69 208H48v-44.69l88-88L180.69 120ZM192 108.68 147.31 64l24-24L216 84.68Z"/></svg>';
     const schalter = knopf('sh-schalter', 'data-sh-schalter');
     schalter.setAttribute('role', 'switch');
@@ -352,13 +323,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const zeileVon = (kennung: string) => liste.querySelector<HTMLElement>(`li[data-id="${CSS.escape(kennung)}"]`);
 
+  let leisteTimer: ReturnType<typeof setTimeout> | undefined;
   const zeigeLeiste = (text: string, was: Zurueck | null) => {
+    clearTimeout(leisteTimer);
     zurueck = was;
     el('[data-sh-rueck-text]').textContent = text;
     el('[data-sh-rueck-knopf]').hidden = !was;
     leiste.hidden = false;
+    leisteTimer = setTimeout(() => schliesseLeiste(), 6000);
   };
   function schliesseLeiste() {
+    clearTimeout(leisteTimer);
+    leisteTimer = undefined;
     zurueck = null;
     leiste.hidden = true;
   }
@@ -366,7 +342,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const zeichneSaetze = () => {
     setzeEigeneKacheln(root, 'satz', saetze.map((satz) => ({ kennung: satzKennung(satz), kachel: satzKachel(satz, bildVon(bilder, satz)) })));
     el('[data-sh-eigene]').replaceChildren(...saetze.map((satz) => Object.assign(document.createElement('li'), { textContent: satz })));
-    box.querySelectorAll<HTMLElement>('[data-sh-mit-saetzen]').forEach((e) => (e.hidden = saetze.length === 0));
     zeichneListe();
   };
 
@@ -438,11 +413,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     );
   };
 
-  const zeigeBildteil = (an: boolean) => {
-    el('[data-sh-bildteil]').hidden = !an;
-    el('[data-sh-bild-dazu]').setAttribute('aria-expanded', String(an));
-    el('[data-sh-blatt-vorschau]').hidden = !an && offen.art === 'neu';
-  };
   const folgeSichtfeld = () => {
     const v = window.visualViewport;
     if (!v) return;
@@ -497,7 +467,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       el('[data-sh-foto-neu]').hidden = true;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = true;
-      zeigeBildteil(true);
     } else {
       satzFeld.hidden = false;
       if (satzLabel) satzLabel.hidden = false;
@@ -510,7 +479,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       el('[data-sh-foto-neu-text]').textContent = was.art === 'foto' ? t.fotoAnderes : t.fotoEigenes;
       el('[data-sh-neu-senden-text]').textContent = was.art === 'neu' ? t.aufStart : t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
-      zeigeBildteil(was.art === 'foto' || !!extra);
     }
     zeigeVorschau();
     sortiereBilder(true);
@@ -549,11 +517,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   macheBlattSchliessbar(blatt, verlasseBlatt, signal);
 
   const zeigeNeue = (kennung: string) => {
-    const sichtbar = kacheln().filter((k) => !k.aus);
-    const seite = Math.floor(sichtbar.findIndex((k) => k.kennung === kennung) / KACHELN_JE_SEITE) + 1;
-    zeigeLeiste(document.documentElement.dataset.shAnsicht === 'liste' ? t.kachelDaListe : fuelle(t.kachelDa, { n: seite }), null);
+    status.textContent = t.kachelDaListe;
     const li = zeileVon(kennung);
     li?.classList.add('sh-neu-da');
+    setTimeout(() => li?.classList.remove('sh-neu-da'), 2500);
     li?.querySelector<HTMLElement>('[data-sh-zeile]')?.focus();
     li?.scrollIntoView?.({ block: 'center' });
   };
@@ -727,13 +694,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         el('[data-sh-verwerfen-frage]').hidden = true;
         return satzFeld.focus();
       }
-      if (treffer('[data-sh-bild-dazu]')) {
-        zeigeBildteil(true);
-        return wortFeld.focus();
-      }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
       if (treffer('[data-sh-kachel-loeschen]')) return void loesche();
       if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();
+      if (treffer('[data-sh-rueck-zu]')) return schliesseLeiste();
       if (treffer('[data-sh-anfangszustand]')) {
         el('[data-sh-anfang-frage]').hidden = false;
         return el('[data-sh-anfang-nein]').focus();
@@ -851,6 +815,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   root.addEventListener('sh-meine-neu', ladeNeu, { signal });
 
   signal.addEventListener('abort', () => {
+    clearTimeout(leisteTimer);
     ziehen.forEach((z) => z.destroy());
     urls.forEach((u) => URL.revokeObjectURL(u));
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
@@ -858,7 +823,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   const ausNeu = location.hash === '#neu';
   if (ausNeu) history.replaceState(null, '', location.pathname + location.search + BEARBEITEN);
-  const oeffne = verwaltung(root, signal);
+  verwaltung(root, signal);
   if (!box.hidden) zeichneListe();
   window.addEventListener('popstate', () => !box.hidden && zeichneListe(), { signal });
   window.addEventListener('hashchange', () => !box.hidden && zeichneListe(), { signal });
@@ -868,12 +833,4 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     oeffneBlatt({ art: 'neu' }, ausSchreiben ?? '');
   }
   void ladeFotos();
-  teilen(root, signal, {
-    aktuell: () => saetze,
-    uebernimm: (neu) => {
-      speichereSaetze(neu);
-      zeichneSaetze();
-    },
-    oeffne,
-  });
 }

@@ -4,7 +4,7 @@ import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { FOTO_MAX_ANZAHL } from '../sprechhilfe-fotos';
 import { ladeOrdnung } from '../sprechhilfe-ordnung';
 import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
-import { baueSicherung, dateiName, leseSicherung, type SicherungFoto } from '../sprechhilfe-sicherung';
+import { baueSicherung, dateiName, leseSicherung, type SicherungFoto, type StandardAenderung } from '../sprechhilfe-sicherung';
 import { alleFotos, speichereFoto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
@@ -76,8 +76,15 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       const geordnet = Object.keys(ordnung).length > 0;
       const karteRoh = lies(STORAGE_KEYS.SPRECHHILFE_KARTE);
       const karte = karteRoh ? ladeKarte(karteRoh) : undefined;
-      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte) return melde(t.sicherungLeer);
-      const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER))))], dateiName(t.sicherungDatei), { type: 'application/json' });
+      let kacheln: Record<string, StandardAenderung> = {};
+      try {
+        const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
+        if (roh && typeof roh === 'object' && !Array.isArray(roh)) kacheln = roh as Record<string, StandardAenderung>;
+      } catch {
+        kacheln = {};
+      }
+      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(t.sicherungLeer);
+      const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln))], dateiName(t.sicherungDatei), { type: 'application/json' });
       await teileOderLade(datei);
       const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length));
       melde([gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '));
@@ -126,6 +133,17 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       if (geordnet) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), ...inhalt.ordnung }));
 
       if (inhalt.karte) speichereKarte(inhalt.karte);
+
+      if (inhalt.kacheln) {
+        let vorhanden: Record<string, StandardAenderung> = {};
+        try {
+          const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
+          if (roh && typeof roh === 'object' && !Array.isArray(roh)) vorhanden = roh as Record<string, StandardAenderung>;
+        } catch {
+          vorhanden = {};
+        }
+        schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ ...vorhanden, ...inhalt.kacheln }));
+      }
 
       const bericht = [fuelle(t.sicherungGeladen, mengen(t, b.uebernommen, fotosNeu))];
       if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));

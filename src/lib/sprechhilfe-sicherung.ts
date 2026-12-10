@@ -20,6 +20,12 @@ export interface SicherungFoto {
   wort?: string;
 }
 
+export interface StandardAenderung {
+  w?: string;
+  s?: string;
+  b?: string;
+}
+
 export interface Sicherung {
   art: typeof SICHERUNG_ART;
   version: 1;
@@ -30,18 +36,58 @@ export interface Sicherung {
   ordnung?: Ordnung;
   karte?: Karte;
   satzbilder?: Satzbilder;
+  kacheln?: Record<string, StandardAenderung>;
 }
 
 /** Ein verkleinertes Foto (1200 px, JPEG) hat rund 300 KB; das Zehnfache fängt fremde Dateien ab. */
 const BILD_MAX_ZEICHEN = 4_000_000;
 const BILD_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
-export function baueSicherung(saetze: readonly string[], fotos: readonly SicherungFoto[], ordnung: Ordnung = {}, jetzt = new Date(), karte?: Karte, satzbilder: Satzbilder = {}): Sicherung {
-  return { art: SICHERUNG_ART, version: 1, erstellt: jetzt.toISOString(), saetze: [...saetze], fotos: [...fotos], ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }) };
+function pruefeKacheln(roh: unknown): Record<string, StandardAenderung> | undefined {
+  if (!roh || typeof roh !== 'object' || Array.isArray(roh)) return undefined;
+  const ergebnis: Record<string, StandardAenderung> = {};
+  for (const [k, v] of Object.entries(roh as Record<string, unknown>)) {
+    if (!k || k.length > 80 || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const x = v as Record<string, unknown>;
+    const eintrag: StandardAenderung = {};
+    if (typeof x.w === 'string') {
+      const w = bereinigeWort(x.w);
+      if (w) eintrag.w = w;
+    }
+    if (typeof x.s === 'string') {
+      const s = bereinigeSatz(x.s);
+      if (s) eintrag.s = s;
+    }
+    if (typeof x.b === 'string' && x.b.length <= 80) eintrag.b = x.b;
+    if (Object.keys(eintrag).length > 0) ergebnis[k] = eintrag;
+  }
+  return Object.keys(ergebnis).length > 0 ? ergebnis : undefined;
+}
+
+export function baueSicherung(
+  saetze: readonly string[],
+  fotos: readonly SicherungFoto[],
+  ordnung: Ordnung = {},
+  jetzt = new Date(),
+  karte?: Karte,
+  satzbilder: Satzbilder = {},
+  kacheln?: Record<string, StandardAenderung>,
+): Sicherung {
+  return {
+    art: SICHERUNG_ART,
+    version: 1,
+    erstellt: jetzt.toISOString(),
+    saetze: [...saetze],
+    fotos: [...fotos],
+    ordnung,
+    ...(Object.keys(satzbilder).length > 0 && { satzbilder }),
+    ...(karte && { karte }),
+    ...(kacheln && Object.keys(kacheln).length > 0 && { kacheln }),
+  };
 }
 
 /** `null`, wenn die Datei keine Sicherung ist; sonst nur, was die Sprechhilfe selbst anlegen könnte. */
-export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte } | null {
+export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung> } | null {
   let roh: unknown;
   try {
     roh = JSON.parse(text);
@@ -79,7 +125,8 @@ export function leseSicherung(text: string): { saetze: string[]; fotos: Sicherun
     .slice(0, FOTO_MAX_ANZAHL);
   const karte = bereinigeKarte(s.karte);
   const satzbilder = pruefeSatzbilder(s.satzbilder);
-  return { saetze, fotos, ordnung: pruefeOrdnung(s.ordnung), ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }) };
+  const kacheln = pruefeKacheln(s.kacheln);
+  return { saetze, fotos, ordnung: pruefeOrdnung(s.ordnung), ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(kacheln && { kacheln }) };
 }
 
 export function dateiName(praefix: string, jetzt = new Date()): string {

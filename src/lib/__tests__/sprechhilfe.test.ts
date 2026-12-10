@@ -472,6 +472,8 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
     for (const kaputt of [null, 'x', [], { arzt: 3 }]) {
       expect(leseSicherung(JSON.stringify({ ...alt, ordnung: kaputt }))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
     }
+    const kacheln = { 't:hilfe': { w: 'Notfall', s: 'Bitte helfen!', b: 'schmerz' } };
+    expect(leseSicherung(JSON.stringify(baueSicherung([], [], {}, new Date(), undefined, {}, kacheln)))?.kacheln).toEqual(kacheln);
   });
 
   it.each(SPRACHEN)('hat einen Sperrbildschirm mit dem Ausweis mit drei Bitten, je mit Piktogramm (%s)', (sprache) => {

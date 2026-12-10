@@ -349,7 +349,7 @@ export const de = {
     sicherung: 'Sicherung',
     neueKachel: 'Eigenen Satz hinzufügen',
     mehr: 'Teilen, drucken & sichern',
-    wieAmAnfang: 'Standard-Reihenfolge wiederherstellen',
+    wieAmAnfang: 'Standard wiederherstellen',
     satz: 'Satz',
     wort: 'Wort auf der Kachel (freiwillig)',
     bild: 'Bild',
@@ -695,6 +695,7 @@ export const de = {
     kachelNeu: 'Eigener Satz',
     aufStart: 'Satz hinzufügen',
     verschiebenLabel: '{wort} verschieben',
+    bearbeitenLabel: '{wort} bearbeiten',
     aufStartLabel: '{wort} auf Start zeigen',
     zeileAus: 'Ausgeblendet',
     seite: 'Seite {n}',
@@ -707,8 +708,8 @@ export const de = {
     zuLang: 'Bitte kürzer schreiben (höchstens {max} Zeichen).',
     zeileAn: 'Sichtbar',
     ausgeblendetZahl: '{n} ausgeblendet',
-    kachelDa: 'Satz hinzugefügt. Er steht auf Start, Seite {n}.',
-    kachelDaListe: 'Satz hinzugefügt. Er steht auf Start.',
+    kachelDa: 'Satz hinzugefügt.',
+    kachelDaListe: 'Satz hinzugefügt.',
   },
 };
 

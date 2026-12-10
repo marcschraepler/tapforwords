@@ -8,8 +8,6 @@ import { kachelRaster } from '../client/sprechhilfe-kacheln';
 import { rueckkehr } from '../client/sprechhilfe-rueckkehr';
 import { STORAGE_KEYS } from '../constants';
 import { satzKennung } from '../sprechhilfe-ordnung';
-import { kodiereSaetze } from '../sprechhilfe-saetze';
-import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
@@ -85,19 +83,22 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
   });
 
-  it('öffnet über #bearbeiten (Einstellungen) das Anlegen und führt mit „Fertig“ zurück zu den Kacheln', () => {
+  it('öffnet über #bearbeiten (Einstellungen) das Anlegen und verlinkt mit „Zurück“ direkt zu den Einstellungen', () => {
     starte();
     const box = root.querySelector<HTMLElement>('[data-sh-meine]')!;
     const start = root.querySelector<HTMLElement>('[data-sh-start]')!;
-    expect([box.hidden, start.hidden]).toEqual([true, false]);
+    const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')!;
+    expect([box.hidden, start.hidden, zurueck.hidden]).toEqual([true, false, true]);
     history.pushState(null, '', '#bearbeiten');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect([box.hidden, start.hidden]).toEqual([false, true]);
+    expect([box.hidden, start.hidden, zurueck.hidden]).toEqual([false, true, false]);
     expect(location.hash).toBe('#bearbeiten');
+    expect(zurueck.getAttribute('href')).toBe(sprechhilfe('de').pfade.hilfe);
+    expect(zurueck.hasAttribute('data-sh-zurueck')).toBe(true);
     tippe('Hallo.');
-    klick('[data-sh-bearbeiten-knopf]');
-    expect([box.hidden, start.hidden]).toEqual([true, false]);
     expect(start.querySelector('[data-sh-eigen="satz"]')!.textContent).toBe('Hallo.');
+    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toBe('Satz hinzugefügt.');
   });
 
   it('fügt hinzu, speichert und lehnt Doppel ab', () => {
@@ -152,21 +153,20 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(ordnung().aus).toHaveLength(alle.length - 1);
   });
 
-  it('fragt vor dem Verwerfen, behält den Satz beim Bild-Aufklappen und nennt die Seite', () => {
+  it('fragt vor dem Verwerfen, zeigt das Bildfeld direkt und meldet das Hinzufügen ohne Overlay-Leiste', () => {
     starte();
     const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
     const bildteil = root.querySelector<HTMLElement>('[data-sh-bildteil]')!;
     klick('[data-sh-kachel-neu]');
-    expect(bildteil.hidden).toBe(true);
-    satz.value = 'Ich möchte eine Pause.';
-    klick('[data-sh-bild-dazu]');
     expect(bildteil.hidden).toBe(false);
+    satz.value = 'Ich möchte eine Pause.';
     klick('[data-sh-blatt-zu]');
     expect(root.querySelector<HTMLElement>('[data-sh-verwerfen-frage]')!.hidden).toBe(false);
     klick('[data-sh-weiter]');
     expect(satz.value).toBe('Ich möchte eine Pause.');
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toMatch(/Seite \d/);
+    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toBe('Satz hinzugefügt.');
   });
 
   it('öffnet das Blatt auch, wenn das Kachelraster schon blättert', () => {
@@ -211,7 +211,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const [erste, zweite] = aufStart().map((li) => li.dataset.shId!);
     expect(root.querySelectorAll('.sh-seitenmarke')).toHaveLength(0);
     expect(root.querySelector('[data-sh-mehr-menue]')).toBeNull();
-    expect(root.querySelector<HTMLElement>('[data-sh-teilen]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-teilen]')).toBeNull();
     root.querySelector(`${zeile(zweite)} [data-sh-griff]`)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
     expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 12');
@@ -227,44 +227,6 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     tippe('Ich heiße Anna.');
     expect(root.querySelector<HTMLElement>('[data-sh-speicherfehler]')!.hidden).toBe(false);
     expect(liste()).toEqual(['Ich heiße Anna.']);
-  });
-
-  it('meldet beim Import, was nicht ankommt, und übernimmt erst nach Bestätigung', () => {
-    const viele = Array.from({ length: EIGENE_MAX_ANZAHL + 2 }, (_, i) => `Satz ${i}.`);
-    history.replaceState(null, '', `/#s=${kodiereSaetze(viele)}`);
-    starte(['Eigener.']);
-    const kasten = root.querySelector<HTMLElement>('[data-sh-import]')!;
-    expect(kasten.hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('[data-sh-meine]')!.hidden).toBe(false);
-    expect(kasten.querySelector('[data-sh-import-hinweis]')!.textContent).toContain('2 weitere');
-    expect(liste()).toEqual(['Eigener.']);
-    expect(location.hash).toBe('#bearbeiten');
-    klick('[data-sh-import-ja]');
-    expect(liste()).toHaveLength(EIGENE_MAX_ANZAHL);
-    expect(root.querySelector('[data-sh-bericht]')!.textContent).toMatch(/ohne Platz/);
-  });
-
-  it('sagt, wenn ein Link nichts Lesbares enthält', () => {
-    history.replaceState(null, '', '/#s=%%');
-    history.replaceState(null, '', '/#s=AAAA');
-    starte();
-    expect(root.querySelector('[data-sh-bericht]')!.textContent).toContain('keine lesbaren Sätze');
-  });
-
-  it('zeigt vor dem Teilen die Sätze und schickt nur die gewählten', async () => {
-    starte(['A.', 'B.', 'C.']);
-    const teilen = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'share', { value: teilen, configurable: true });
-    klick('[data-sh-teilen]');
-    const boxen = [...root.querySelectorAll<HTMLInputElement>('[data-sh-teilen-liste] input')];
-    expect(boxen.map((b) => b.value)).toEqual(['A.', 'B.', 'C.']);
-    boxen[1].checked = false;
-    klick('[data-sh-teilen-los]');
-    await vi.waitFor(() => expect(teilen).toHaveBeenCalled());
-    const url = new URL(teilen.mock.calls[0][0].url);
-    const { dekodiereSaetze } = await import('../sprechhilfe-saetze');
-    expect(dekodiereSaetze(url.hash.replace('#s=', ''))).toEqual(['A.', 'C.']);
-    Reflect.deleteProperty(navigator, 'share');
   });
 });
 
@@ -386,19 +348,15 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
     expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
   });
 
-  it('meldet auf Französisch und teilt den französischen Link', async () => {
+  it('meldet auf Französisch beim Hinzufügen eines eigenen Satzes', () => {
     const root = lade('');
     startseite(root, abbruch.signal, () => {});
     root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Bonjour.';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
     expect(root.querySelector('[data-sh-blatt-titel]')!.textContent).not.toBe('Eigener Satz');
-    const teilen = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'share', { value: teilen, configurable: true });
-    root.querySelector<HTMLElement>('[data-sh-teilen]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-teilen-los]')!.click();
-    await vi.waitFor(() => expect(teilen).toHaveBeenCalled());
-    expect(new URL(teilen.mock.calls[0][0].url).pathname).toBe('/fr/');
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toBe('Phrase ajoutée.');
+    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
   });
 });
 
