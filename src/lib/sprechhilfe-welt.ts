@@ -48,7 +48,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   de: {
     produktName: 'Tap for Words',
     navLabel: 'Bereiche von Tap for Words',
-    nav: { anwendung: 'Anwendung', ueber: 'Über Tap for Words', forschung: 'Forschung & Erprobung' },
+    nav: { anwendung: 'Anwendung', ueber: 'Über Tap for Words', forschung: 'Forschung & Gestaltung' },
     spracheLabel: 'Sprache wählen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.de,
@@ -90,7 +90,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   en: {
     produktName: 'Tap for Words',
     navLabel: 'Tap for Words sections',
-    nav: { anwendung: 'App', ueber: 'About', forschung: 'Research & evaluation' },
+    nav: { anwendung: 'App', ueber: 'About', forschung: 'Research & design' },
     spracheLabel: 'Choose language',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.en,
@@ -132,7 +132,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   fr: {
     produktName: 'Tap for Words',
     navLabel: 'Rubriques de Tap for Words',
-    nav: { anwendung: 'Application', ueber: 'À propos', forschung: 'Recherche et évaluation' },
+    nav: { anwendung: 'Application', ueber: 'À propos', forschung: 'Recherche et conception' },
     spracheLabel: 'Choisir la langue',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.fr,
@@ -174,7 +174,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   it: {
     produktName: 'Tap for Words',
     navLabel: 'Sezioni di Tap for Words',
-    nav: { anwendung: 'Applicazione', ueber: 'Informazioni', forschung: 'Ricerca e valutazione' },
+    nav: { anwendung: 'Applicazione', ueber: 'Informazioni', forschung: 'Ricerca e design' },
     spracheLabel: 'Scegli la lingua',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.it,
@@ -216,7 +216,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   sv: {
     produktName: 'Tap for Words',
     navLabel: 'Delar av Tap for Words',
-    nav: { anwendung: 'Användning', ueber: 'Om Tap for Words', forschung: 'Forskning och utprovning' },
+    nav: { anwendung: 'Användning', ueber: 'Om Tap for Words', forschung: 'Forskning och design' },
     spracheLabel: 'Välj språk',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.sv,
@@ -258,7 +258,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   es: {
     produktName: 'Tap for Words',
     navLabel: 'Secciones de Tap for Words',
-    nav: { anwendung: 'Aplicación', ueber: 'Acerca de', forschung: 'Investigación y evaluación' },
+    nav: { anwendung: 'Aplicación', ueber: 'Acerca de', forschung: 'Investigación y diseño' },
     spracheLabel: 'Elegir idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.es,
@@ -300,7 +300,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   pt: {
     produktName: 'Tap for Words',
     navLabel: 'Seções do Tap for Words',
-    nav: { anwendung: 'Aplicativo', ueber: 'Sobre', forschung: 'Pesquisa e avaliação' },
+    nav: { anwendung: 'Aplicativo', ueber: 'Sobre', forschung: 'Pesquisa e design' },
     spracheLabel: 'Escolher idioma',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pt,
@@ -342,7 +342,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   nl: {
     produktName: 'Tap for Words',
     navLabel: 'Onderdelen van Tap for Words',
-    nav: { anwendung: 'Toepassing', ueber: 'Over Tap for Words', forschung: 'Onderzoek en beproeving' },
+    nav: { anwendung: 'Toepassing', ueber: 'Over Tap for Words', forschung: 'Onderzoek en ontwerp' },
     spracheLabel: 'Taal kiezen',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.nl,
@@ -384,7 +384,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   pl: {
     produktName: 'Tap for Words',
     navLabel: 'Sekcje Tap for Words',
-    nav: { anwendung: 'Aplikacja', ueber: 'O aplikacji', forschung: 'Badania i próby' },
+    nav: { anwendung: 'Aplikacja', ueber: 'O aplikacji', forschung: 'Badania i projekt' },
     spracheLabel: 'Wybierz język',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.pl,
