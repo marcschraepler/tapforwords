@@ -214,7 +214,7 @@ export function hreflangPaar(seite: SeitenSchluessel | number) {
 }
 
 /** Nach jedem Lauf von scripts/generate-sprechhilfe-og.mjs hochzählen: Messenger halten Vorschaubilder wochenlang. */
-export const SPRECHHILFE_OG_VERSION = '2026-12-10a';
+export const SPRECHHILFE_OG_VERSION = '2026-12-10b';
 
 /** Vorschaubild beim Teilen: je Ort mit dessen Satz, sonst „Ich habe Durst“. */
 export function vorschaubild(sprache: Sprache, seite: SeitenSchluessel | number) {

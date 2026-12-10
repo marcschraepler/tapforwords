@@ -49,7 +49,7 @@ export const en: SprechhilfeTexte = {
     amt: 'Offices',
   },
   karte: {
-    ausweisTitel: 'Aphasia ID card',
+    ausweisTitel: 'Aphasia card',
     titel: 'I have aphasia.',
     kurz: 'Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.',
     worteKurz: AUSWEIS_KURZ,
@@ -687,8 +687,8 @@ export const en: SprechhilfeTexte = {
     sperrAuswahlHinweis: 'Your card includes many preferences. Text on the lock screen scales to remain readable; if needed, you can adjust your selection when editing your card.',
   },
   karteseite: {
-    title: 'My aphasia card: personal digital aphasia ID card',
-    description: 'Show your personal aphasia ID card, have it read aloud, print a wallet card or save it for your phone’s lock screen. Free, no account.',
+    title: 'My aphasia card: a personal card for people with aphasia',
+    description: 'Show your personal aphasia card, have it read aloud, print a wallet card or save it for your phone’s lock screen. Free, no account.',
     ueberschrift: 'My aphasia card',
     bearbeitenTitel: 'Edit my card',
     bearbeitenBeschreibung: 'Customise your communication preferences, difficulties and optional personal details.',
@@ -697,7 +697,7 @@ export const en: SprechhilfeTexte = {
     sperrbild: 'Save for lock screen',
     drucken: 'Print wallet card',
     druckenTitel: 'Print wallet card',
-    druckenBeschreibung: 'Print your personal aphasia ID card in credit card size (86 × 54 mm) for your wallet.',
+    druckenBeschreibung: 'Print your personal aphasia card in credit card size (86 × 54 mm) for your wallet.',
     druckenKnopf: 'Print card',
     druckenHinweis: 'Credit card size (86 × 54 mm). Longer cards are arranged on front and back for folding.',
     druckenGross: 'Use larger print version',

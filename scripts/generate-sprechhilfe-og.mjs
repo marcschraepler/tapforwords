@@ -1,7 +1,7 @@
 // Bilder der Sprechhilfe, lokal erzeugt und eingecheckt:
 // - Vorschaubilder (1200×630) für WhatsApp, Mail und soziale Netze, je Sprache eines für die
 //   Werkzeugseiten und eines je Ort mit dessen `bildSatz` (public/og/);
-// - Sperrbildschirm mit dem Aphasie-Ausweis und Symbole der Schnellzugriffe (public/sprechhilfe-bilder/).
+// - Sperrbildschirm mit der Aphasiekarte und Symbole der Schnellzugriffe (public/sprechhilfe-bilder/).
 //   node --experimental-strip-types scripts/generate-sprechhilfe-og.mjs
 // Danach SPRECHHILFE_OG_VERSION in src/lib/sprechhilfe.ts hochzählen, sonst zeigen Messenger wochenlang das alte Bild.
 // Vorschaubild: gemaltes Kachelbild zum Satz aus public/sprechhilfe-bilder/kacheln/ (Entwurf C, Marc 05.12.2026).

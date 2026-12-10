@@ -540,7 +540,7 @@ export const fr: SprechhilfeTexte = {
       vorlagen: {
         titel: 'Carte et impressions',
         title: 'Tap for Words : Carte et impressions',
-        description: 'Carte aphasie pour l’écran verrouillé, tableau de communication et affiche à imprimer.',
+        description: 'Carte d’aphasie pour l’écran verrouillé, tableau de communication et affiche à imprimer.',
       },
       sicherung: {
         titel: 'Sauvegarder mes données',
@@ -566,7 +566,7 @@ export const fr: SprechhilfeTexte = {
     info: {
       einleitung: 'Tap for Words vous aide à communiquer lorsque les mots sont difficiles à trouver.',
       punkte: ['Gratuit', 'Sans publicité', 'Sans inscription'],
-      lokal: 'Vos phrases, photos, votre carte aphasie et vos réglages sont enregistrés uniquement sur cet appareil.',
+      lokal: 'Vos phrases, photos, votre carte d’aphasie et vos réglages sont enregistrés uniquement sur cet appareil.',
     },
     melden: {
       title: 'Tap for Words : Donner votre avis',
@@ -638,7 +638,7 @@ export const fr: SprechhilfeTexte = {
     neuOeffnen: 'Rouvrez ensuite l’aide.',
     vorlagen: {
       tafel: 'Tableau de communication',
-      sperr: 'Carte aphasie pour l’écran verrouillé',
+      sperr: 'Carte d’aphasie pour l’écran verrouillé',
       aufsteller: 'Affiche pour service et cabinet',
       ohneDrucker: 'Pour votre téléphone',
       mitDrucker: 'À imprimer',
@@ -698,12 +698,12 @@ export const fr: SprechhilfeTexte = {
   },
   ausweisseite: {
     datei: 'carte-aphasie',
-    title: 'Carte aphasie pour l’écran verrouillé',
-    description: 'Enregistrer la carte aphasie comme fond d’écran verrouillé. Gratuit, pour les personnes aphasiques après un AVC.',
+    title: 'Carte d’aphasie pour l’écran verrouillé',
+    description: 'Enregistrer la carte d’aphasie comme fond d’écran verrouillé. Gratuit, pour les personnes aphasiques après un AVC.',
     ueberschrift: 'Écran verrouillé',
     sperrTitel: 'Sur l’écran verrouillé',
     sperrText: 'L’image montre la carte sans qu’il faille déverrouiller le téléphone.',
-    sperrAlt: 'Fond d’écran avec la carte aphasie et les demandes à l’interlocuteur',
+    sperrAlt: 'Fond d’écran avec la carte d’aphasie et les demandes à l’interlocuteur',
     bildSpeichern: 'Enregistrer l’image',
     iphone: 'Touchez « Enregistrer l’image » puis « Enregistrer l’image » dans la liste. Ouvrez ensuite l’image dans Photos, touchez le symbole de partage et choisissez « Utiliser comme fond d’écran ».',
     android: 'Touchez « Enregistrer l’image ». Ouvrez ensuite l’image dans la galerie et choisissez « Définir comme fond d’écran » dans le menu à trois points, puis « Écran de verrouillage ».',
