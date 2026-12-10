@@ -47,6 +47,13 @@ export interface HintergrundTexte {
   grundlagenTitel: string;
   grundlagenNav: string;
   grundlagenHinweis: string;
+  kernTitel: string;
+  kern: string[];
+  befundeMehr: string;
+  erprobungMehr: string;
+  forschungMehr: string;
+  quellenMehr: string;
+  mitmachenTitel: string;
   matrixKopf: [string, string, string];
   matrix: { befund: string; umsetzung: string; offen: string }[];
   karte: { teile: { text?: string; link?: Quelle }[]; text: string };
@@ -171,7 +178,7 @@ const de: UeberTexte = {
     title: 'Tap for Words: Forschung, Grundlagen und Datenschutz',
     description: 'Wissenschaftliche Grundlagen, Grenzen, Erprobung in Gruppen, Datenspeicherung und Quellen von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Forschung und Erprobung',
-    einleitung: 'Jede Gestaltungsentscheidung in Tap for Words leitet sich aus veröffentlichter Forschung zu Aphasie, unterstützter Kommunikation und mobiler Bedienbarkeit ab. Hier sehen Sie, aus welcher, und wo die Belege enden.',
+    einleitung: 'Worauf die Gestaltung von Tap for Words beruht und was noch nicht belegt ist.',
     aufDieserSeite: 'Auf dieser Seite',
     uebersicht: 'Über Tap for Words',
     tabHinweis: 'Tap for Words bleibt im bisherigen Tab geöffnet.',
@@ -189,6 +196,18 @@ const de: UeberTexte = {
     grundlagenTitel: 'Vom Befund zur Gestaltung',
     grundlagenNav: 'Vom Befund zur Gestaltung',
     grundlagenHinweis: 'Welcher Befund zu welcher Entscheidung geführt hat und was mit Betroffenen noch zu prüfen ist.',
+    kernTitel: 'Warum die App so aussieht',
+    kern: [
+      'Verständigung statt Übung: Übungsprogramme helfen kaum im Alltagsgespräch. Deshalb gibt es fertige Sätze für konkrete Situationen.',
+      'Das Gegenüber hilft mit: Die Aphasiekarte erklärt anderen, wie sie das Gespräch erleichtern.',
+      'Sehen und hören: Jeder Satz wird groß gezeigt und vorgelesen.',
+      'Groß und beständig: wenige große Kacheln, Ja und Nein immer an derselben Stelle.',
+    ],
+    befundeMehr: 'Alle Befunde mit Studien und offenen Fragen',
+    erprobungMehr: 'So läuft eine Erprobung ab',
+    forschungMehr: 'Für Forschung und Fachleute',
+    quellenMehr: 'Quellen',
+    mitmachenTitel: 'Mitmachen',
     matrixKopf: ['Befund', 'Umsetzung in Tap for Words', 'Noch zu prüfen'],
     matrix: [
       { befund: 'Übungssoftware verbessert geübte Wörter, aber nicht das Alltagsgespräch (Palmer et al. 2019).', umsetzung: 'Verständigung statt Übung: fertige Sätze für konkrete Situationen.', offen: 'Wird die App im Alltag weiter genutzt?' },
@@ -307,7 +326,7 @@ const fr: UeberTexte = {
     title: 'Tap for Words : bases scientifiques, évaluation et données',
     description: 'Bases scientifiques, limites, expérimentation en groupe, données locales et sources de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'Recherche et évaluation',
-    einleitung: 'Chaque choix de conception de Tap for Words découle de recherches publiées sur l’aphasie, la communication alternative et améliorée et l’ergonomie mobile. Vous voyez ici lesquelles, et où s’arrêtent les preuves.',
+    einleitung: 'Sur quoi repose la conception de Tap for Words, et ce qui n’est pas encore démontré.',
     aufDieserSeite: 'Sur cette page',
     uebersicht: 'À propos de Tap for Words',
     tabHinweis: 'Tap for Words reste ouvert dans l’onglet précédent.',
@@ -325,6 +344,18 @@ const fr: UeberTexte = {
     grundlagenTitel: 'Du constat à la conception',
     grundlagenNav: 'Du constat à la conception',
     grundlagenHinweis: 'Quel constat a mené à quel choix, et ce qui reste à vérifier avec des personnes aphasiques.',
+    kernTitel: 'Pourquoi l’application est ainsi',
+    kern: [
+      'Se comprendre plutôt que s’exercer : les logiciels d’exercices aident peu dans la conversation quotidienne. D’où des phrases prêtes pour des situations concrètes.',
+      'L’interlocuteur aide aussi : la carte d’aphasie explique aux autres comment faciliter l’échange.',
+      'Voir et entendre : chaque phrase est affichée en grand et lue à voix haute.',
+      'Grand et stable : peu de grandes cases, Oui et Non toujours au même endroit.',
+    ],
+    befundeMehr: 'Tous les constats avec études et questions ouvertes',
+    erprobungMehr: 'Déroulement d’un essai',
+    forschungMehr: 'Pour la recherche et les professionnels',
+    quellenMehr: 'Sources',
+    mitmachenTitel: 'Participer',
     matrixKopf: ['Constat', 'Dans Tap for Words', 'Reste à vérifier'],
     matrix: [
       { befund: 'Les logiciels d’exercices améliorent les mots entraînés, mais pas la conversation quotidienne (Palmer et al. 2019).', umsetzung: 'Se comprendre plutôt que s’exercer : des phrases prêtes pour des situations concrètes.', offen: 'L’application reste-t-elle utilisée au quotidien ?' },
@@ -443,7 +474,7 @@ const en: UeberTexte = {
     title: 'Tap for Words: research, evaluation and privacy',
     description: 'Scientific background, limits, group testing guide, local storage and sources for Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'Research & evaluation',
-    einleitung: 'Every design decision in Tap for Words is derived from published research on aphasia, augmentative and alternative communication and mobile usability. Here you can see which research, and where the evidence ends.',
+    einleitung: 'What the design of Tap for Words is based on, and what has not yet been shown.',
     aufDieserSeite: 'On this page',
     uebersicht: 'About Tap for Words',
     tabHinweis: 'Tap for Words stays open in the previous tab.',
@@ -461,6 +492,18 @@ const en: UeberTexte = {
     grundlagenTitel: 'From finding to design',
     grundlagenNav: 'From finding to design',
     grundlagenHinweis: 'Which finding led to which decision, and what still needs to be tested with people with aphasia.',
+    kernTitel: 'Why the app looks the way it does',
+    kern: [
+      'Communication, not practice: practice software does little for everyday conversation. So there are ready-made phrases for concrete situations.',
+      'The other person helps too: the aphasia card tells others how to make the conversation easier.',
+      'See and hear: every phrase is shown large and read aloud.',
+      'Large and consistent: a few large tiles, Yes and No always in the same place.',
+    ],
+    befundeMehr: 'All findings with studies and open questions',
+    erprobungMehr: 'How a trial works',
+    forschungMehr: 'For researchers and professionals',
+    quellenMehr: 'Sources',
+    mitmachenTitel: 'Get involved',
     matrixKopf: ['Finding', 'In Tap for Words', 'Still to be tested'],
     matrix: [
       { befund: 'Practice software improves practised words, but not everyday conversation (Palmer et al. 2019).', umsetzung: 'Communication instead of practice: ready-made phrases for concrete situations.', offen: 'Is the app still used in everyday life?' },

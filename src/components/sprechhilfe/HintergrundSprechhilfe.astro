@@ -2,7 +2,7 @@
 /**
  * Wissenschaftliche Dokumentation „Forschung und Erprobung“ innerhalb der Sprechhilfe-Produktwelt (DE, FR, EN):
  * Kurzprofil, Grundlagen mit Übertragbarkeitsgrenzen, Entwicklungsstand, Datenschutz, Gruppen-Erprobung, Zusammenarbeit und Quellen.
- * Flaches Layout mit dezenter seitlicher Abschnittsnavigation („Auf dieser Seite“).
+ * Oben nur eine kurze Fassung; Belege, Methodik und Quellen stehen in aufklappbaren Abschnitten, damit die Seite für Laien lesbar bleibt.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SprechhilfeKopf from './SprechhilfeKopf.astro';
@@ -39,129 +39,124 @@ const fremd = sprache !== 'de';
         <header class="uh-welt-kopf">
           <h1 class="uh-welt-h1">{h.ueberschrift}</h1>
           <p class="uh-welt-lede">{h.einleitung}</p>
-          <p class="uh-zahlen">
-            <span><strong>{STUDIEN.length}</strong> {h.zahlStudien}</span>
-            <span><strong>{PRAXIS.length}</strong> {h.zahlPraxis}</span>
-            <span>{h.zahlSprachen}</span>
-          </p>
         </header>
 
-        <div class="uh-welt-raster">
-          <nav class="uh-welt-nav" aria-label={h.aufDieserSeite} data-pagefind-ignore>
-            <p class="uh-welt-nav-titel">{h.aufDieserSeite}</p>
-            <ul role="list">
-              <li><a href="#uh-kurzprofil">{h.kurzprofilNav}</a></li>
-              <li><a href="#uh-grundlagen">{h.grundlagenNav}</a></li>
-              <li><a href="#uh-grenzen">{h.grenzenNav}</a></li>
-              <li><a href="#uh-erprobung">{h.erprobungNav}</a></li>
-              <li><a href="#uh-daten">{h.datenschutzNav}</a></li>
-              <li><a href="#uh-mitwirkung">{h.mitwirkungNav}</a></li>
-              <li><a href="#uh-quellen">{h.quellenNav}</a></li>
-            </ul>
-          </nav>
-
-          <div class="uh-welt-inhalt">
-            <section id="uh-kurzprofil" aria-labelledby="uh-kurzprofil-h">
-              <h2 id="uh-kurzprofil-h">{h.kurzprofilTitel}</h2>
-              <dl class="uh-dl">
-                {h.kurzprofil.map((e) => (
-                  <div class="uh-dl-zeile">
-                    <dt>{e.label}</dt>
-                    <dd>{e.wert}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section id="uh-grundlagen" aria-labelledby="uh-grundlagen-h">
-              <h2 id="uh-grundlagen-h">{h.grundlagenTitel}</h2>
-              <p>{h.grundlagenHinweis}</p>
-              <table class="uh-matrix">
-                <thead>
-                  <tr>{h.matrixKopf.map((k) => <th scope="col">{k}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {h.matrix.map((z) => (
-                    <tr>
-                      <td data-kopf={h.matrixKopf[0]}>{z.befund}</td>
-                      <td data-kopf={h.matrixKopf[1]}>{z.umsetzung}</td>
-                      <td data-kopf={h.matrixKopf[2]} class="uh-offen">{z.offen}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p id="uh-aphasia-card" class="uh-folge">
-                {h.karte.teile.map((teil) =>
-                  teil.link ? (
-                    <a href={teil.link.href} target="_blank" rel="noopener">{teil.link.text}</a>
-                  ) : (
-                    teil.text
-                  ),
-                )} {h.karte.text}
-              </p>
-              <p class="uh-grau">{h.standards}</p>
-              <h3 class="uh-unter">{h.weggelassenTitel}</h3>
-              <ul class="uh-punkte">{h.weggelassen.map((w) => <li>{w}</li>)}</ul>
-            </section>
-
-            <section id="uh-grenzen" class="uh-kasten" aria-labelledby="uh-grenzen-h">
-              <h2 id="uh-grenzen-h">{h.grenzenTitel}</h2>
-              <p>{h.grenzenHinweis}</p>
-              <ul class="uh-punkte">{h.grenzen.map((g) => <li>{g}</li>)}</ul>
-            </section>
-
-            <section id="uh-erprobung" aria-labelledby="uh-erprobung-h">
-              <h2 id="uh-erprobung-h">{h.erprobungTitel}</h2>
-              <p>{h.erprobungText}</p>
-              <ol class="uh-aufgaben">{h.erprobungAufgaben.map((a) => <li>{a}</li>)}</ol>
-              <h3 class="uh-unter">{h.messTitel}</h3>
-              <p>{h.mess}</p>
-              <p>{h.regel}</p>
-              <p>{h.erprobungHinweis}</p>
-              <p class="uh-wege" data-pagefind-ignore>
-                <Fragment set:html="<!--email_off-->" /><a class="uh-knopf" href={`mailto:${RECHTLICHES_ANBIETER.email}?subject=${encodeURIComponent(h.anfrageLink)}`}>{h.anfrageLink}</a><Fragment set:html="<!--/email_off-->" />
-                <a href={f.pfade.aufsteller}>{h.aufstellerLink}</a>
-              </p>
-            </section>
-
-            <section id="uh-daten" aria-labelledby="uh-daten-h">
-              <h2 id="uh-daten-h">{h.datenschutzTitel}</h2>
-              <ul class="uh-punkte">{h.datenschutz.map((d) => <li>{d}</li>)}</ul>
-              <p><a href={recht.datenschutz} hreflang={recht.fremd}>{h.datenschutzLink}</a></p>
-            </section>
-
-            <section id="uh-mitwirkung" aria-labelledby="uh-mitwirkung-h">
-              <h2 id="uh-mitwirkung-h">{h.mitwirkungTitel}</h2>
-              <p>{h.mitwirkungText}</p>
-              <p>{h.mitwirkungGesucht}</p>
-              <h3 class="uh-unter">{h.forschungsfragenTitel}</h3>
-              <ul class="uh-punkte">{h.forschungsfragen.map((q) => <li>{q}</li>)}</ul>
-              <p>{h.mitwirkungHinweis} <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" /></p>
-              <p class="uh-wege" data-pagefind-ignore>
-                <a href={w.pfade.kontakt}>{h.kontaktLink} &rarr;</a>
-              </p>
-            </section>
-
-            <section id="uh-quellen" class="uh-quellen" aria-labelledby="uh-quellen-h">
-              <h2 id="uh-quellen-h">{h.quellenTitel}</h2>
-              {[
-                { titel: h.quellenStudien, liste: STUDIEN },
-                { titel: h.quellenPraxis, liste: PRAXIS },
-              ].map((gruppe) => (
-                <>
-                  <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
-                  <ul class="uh-literatur" role="list">
-                    {gruppe.liste.map((q) => (
-                      <li lang="en">
-                        {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
+        <div class="uh-welt-inhalt">
+          <section id="uh-kurzprofil" aria-labelledby="uh-kurzprofil-h">
+            <h2 id="uh-kurzprofil-h">{h.kurzprofilTitel}</h2>
+            <dl class="uh-dl">
+              {h.kurzprofil.map((e) => (
+                <div class="uh-dl-zeile">
+                  <dt>{e.label}</dt>
+                  <dd>{e.wert}</dd>
+                </div>
               ))}
-              <p class="uh-grau">{h.stand}</p>
-            </section>
-          </div>
+            </dl>
+          </section>
+
+          <section id="uh-kern" aria-labelledby="uh-kern-h">
+            <h2 id="uh-kern-h">{h.kernTitel}</h2>
+            <ul class="uh-punkte">{h.kern.map((k) => <li>{k}</li>)}</ul>
+            <details id="uh-grundlagen" class="uh-mehr">
+              <summary>{h.befundeMehr}</summary>
+              <div class="uh-mehr-inhalt">
+                <p>{h.grundlagenHinweis}</p>
+                <table class="uh-matrix">
+                  <thead>
+                    <tr>{h.matrixKopf.map((k) => <th scope="col">{k}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {h.matrix.map((z) => (
+                      <tr>
+                        <td data-kopf={h.matrixKopf[0]}>{z.befund}</td>
+                        <td data-kopf={h.matrixKopf[1]}>{z.umsetzung}</td>
+                        <td data-kopf={h.matrixKopf[2]} class="uh-offen">{z.offen}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p id="uh-aphasia-card" class="uh-folge">
+                  {h.karte.teile.map((teil) =>
+                    teil.link ? (
+                      <a href={teil.link.href} target="_blank" rel="noopener">{teil.link.text}</a>
+                    ) : (
+                      teil.text
+                    ),
+                  )} {h.karte.text}
+                </p>
+                <p class="uh-grau">{h.standards}</p>
+                <h3 class="uh-unter">{h.weggelassenTitel}</h3>
+                <ul class="uh-punkte">{h.weggelassen.map((w) => <li>{w}</li>)}</ul>
+              </div>
+            </details>
+          </section>
+
+          <section id="uh-grenzen" class="uh-kasten" aria-labelledby="uh-grenzen-h">
+            <h2 id="uh-grenzen-h">{h.grenzenTitel}</h2>
+            <p>{h.grenzenHinweis}</p>
+            <ul class="uh-punkte">{h.grenzen.map((g) => <li>{g}</li>)}</ul>
+          </section>
+
+          <section id="uh-mitmachen" aria-labelledby="uh-mitmachen-h">
+            <h2 id="uh-mitmachen-h">{h.mitmachenTitel}</h2>
+            <p>{h.erprobungText}</p>
+            <p class="uh-wege" data-pagefind-ignore>
+              <Fragment set:html="<!--email_off-->" /><a class="uh-knopf" href={`mailto:${RECHTLICHES_ANBIETER.email}?subject=${encodeURIComponent(h.anfrageLink)}`}>{h.anfrageLink}</a><Fragment set:html="<!--/email_off-->" />
+              <a href={w.pfade.kontakt}>{h.kontaktLink} &rarr;</a>
+            </p>
+            <details id="uh-erprobung" class="uh-mehr">
+              <summary>{h.erprobungMehr}</summary>
+              <div class="uh-mehr-inhalt">
+                <ol class="uh-aufgaben">{h.erprobungAufgaben.map((a) => <li>{a}</li>)}</ol>
+                <h3 class="uh-unter">{h.messTitel}</h3>
+                <p>{h.mess}</p>
+                <p>{h.regel}</p>
+                <p>{h.erprobungHinweis}</p>
+                <p><a href={f.pfade.aufsteller}>{h.aufstellerLink}</a></p>
+              </div>
+            </details>
+            <details id="uh-mitwirkung" class="uh-mehr">
+              <summary>{h.forschungMehr}</summary>
+              <div class="uh-mehr-inhalt">
+                <p>{h.mitwirkungText}</p>
+                <p>{h.mitwirkungGesucht}</p>
+                <h3 class="uh-unter">{h.forschungsfragenTitel}</h3>
+                <ul class="uh-punkte">{h.forschungsfragen.map((q) => <li>{q}</li>)}</ul>
+                <p>{h.mitwirkungHinweis} <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" /></p>
+              </div>
+            </details>
+          </section>
+
+          <section class="uh-anhang">
+            <details id="uh-daten" class="uh-mehr">
+              <summary>{h.datenschutzTitel}</summary>
+              <div class="uh-mehr-inhalt">
+                <ul class="uh-punkte">{h.datenschutz.map((d) => <li>{d}</li>)}</ul>
+                <p><a href={recht.datenschutz} hreflang={recht.fremd}>{h.datenschutzLink}</a></p>
+              </div>
+            </details>
+            <details id="uh-quellen" class="uh-mehr uh-quellen">
+              <summary>{h.quellenMehr} ({STUDIEN.length} {h.zahlStudien}, {PRAXIS.length} {h.zahlPraxis})</summary>
+              <div class="uh-mehr-inhalt">
+                {[
+                  { titel: h.quellenStudien, liste: STUDIEN },
+                  { titel: h.quellenPraxis, liste: PRAXIS },
+                ].map((gruppe) => (
+                  <>
+                    <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
+                    <ul class="uh-literatur" role="list">
+                      {gruppe.liste.map((q) => (
+                        <li lang="en">
+                          {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ))}
+              </div>
+            </details>
+            <p class="uh-grau uh-stand">{h.stand}</p>
+          </section>
         </div>
       </article>
     </div>
@@ -185,39 +180,10 @@ const fremd = sprache !== 'de';
     padding: 3rem 2rem 4rem;
     box-sizing: border-box;
   }
-  .uh-welt-kopf { max-width: 44rem; margin-bottom: 2.75rem; }
+  .uh-welt { max-width: 44rem; margin: 0 auto; }
+  .uh-welt-kopf { margin-bottom: 2.25rem; }
   .uh-welt-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
   .uh-welt-lede { margin: 0; font-size: 1.25rem; line-height: 1.5; color: #364152; }
-
-  .uh-welt-raster {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-  @media (min-width: 56rem) {
-    .uh-welt-raster {
-      grid-template-columns: 14rem minmax(0, 44rem);
-      gap: 3.5rem;
-      align-items: start;
-    }
-    .uh-welt-nav {
-      position: sticky;
-      top: 5.5rem;
-      padding-right: 1.5rem;
-      border-right: 1px solid #d9dfe6;
-    }
-  }
-  .uh-welt-nav-titel { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 700; color: #0f1419; }
-  .uh-welt-nav ul { margin: 0; padding: 0; list-style: none; }
-  .uh-welt-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    font-size: 0.9375rem;
-    color: #46536a;
-    text-decoration: none;
-  }
-  .uh-welt-nav a:hover { color: var(--color-brand-blue-dark, #004a94); text-decoration: underline; text-underline-offset: 3px; }
 
   .uh-welt-inhalt { overflow-wrap: break-word; hyphens: auto; }
   .uh-welt-inhalt section { scroll-margin-top: 5.5rem; }
@@ -250,8 +216,6 @@ const fremd = sprache !== 'de';
   .uh-folge p:last-child { margin-bottom: 0; }
   .uh-wege { margin-top: 0.75rem; }
   .uh-grau { color: #46536a; font-size: 0.9375rem; }
-  .uh-zahlen { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1rem 0 0; font-size: 1rem; color: #364152; }
-  .uh-zahlen strong { color: #0f1419; font-weight: 700; }
   .uh-matrix { width: 100%; margin: 0.5rem 0 1rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; hyphens: auto; }
   .uh-matrix th { text-align: left; font-weight: 600; color: #0f1419; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 2px solid #c5cdd8; vertical-align: bottom; }
   .uh-matrix td { padding: 0.75rem 0.75rem 0.75rem 0; border-bottom: 1px solid #d9dfe6; vertical-align: top; color: #1c2430; }
@@ -265,6 +229,23 @@ const fremd = sprache !== 'de';
     .uh-matrix td { border: 0; padding: 0.125rem 0; }
     .uh-matrix td::before { content: attr(data-kopf); display: block; font-size: 0.8125rem; font-weight: 600; color: #46536a; }
   }
+  .uh-mehr { margin-top: 1rem; border-top: 1px solid #d9dfe6; border-bottom: 1px solid #d9dfe6; scroll-margin-top: 5.5rem; }
+  .uh-mehr + .uh-mehr { margin-top: 0; border-top: 0; }
+  .uh-mehr summary {
+    display: flex; align-items: center; gap: 0.75rem; min-height: 52px; cursor: pointer;
+    font-size: 1.0625rem; font-weight: 600; color: var(--color-brand-blue-dark, #004a94); list-style: none;
+  }
+  .uh-mehr summary::-webkit-details-marker { display: none; }
+  .uh-mehr summary::before {
+    content: ''; flex: none; width: 0.55rem; height: 0.55rem; margin-left: 0.2rem;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); transition: transform 0.15s;
+  }
+  .uh-mehr[open] summary::before { transform: rotate(45deg); }
+  .uh-mehr summary:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 4px; }
+  .uh-mehr-inhalt { padding: 0.25rem 0 1.25rem; }
+  .uh-stand { margin-top: 1rem; }
+  @media (prefers-reduced-motion: reduce) { .uh-mehr summary::before { transition: none; } }
   .uh-kasten { padding: 1.25rem 1.5rem; background: #ffffff; border: 1px solid #d9dfe6; border-radius: 12px; }
   .uh-kasten .uh-punkte:last-child { margin-bottom: 0; }
   .uh-wege { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
@@ -290,7 +271,7 @@ const fremd = sprache !== 'de';
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .uh-welt-inhalt p > a, .uh-welt-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .uh-welt-inhalt p > a { display: inline-flex; align-items: center; min-height: 44px; }
   .uh-welt-inhalt li a, .uh-welt-inhalt .uh-folge a { display: inline; min-height: 0; }
   .uh-welt a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
