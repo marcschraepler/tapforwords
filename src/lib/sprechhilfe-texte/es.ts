@@ -342,8 +342,8 @@ export const es: SprechhilfeTexte = {
   desktop: {
     titel: 'Ayuda para hablar en afasia',
     beschreibung: 'Comunicarse en el día a día con imágenes y frases leídas en voz alta.',
-    merkmale: 'Gratuita · Sin anuncios · Sin registro',
-    technik: 'Directamente en el navegador, sin instalación.',
+    zielgruppe: 'Para personas con afasia y quienes hablan con ellas.',
+    merkmale: 'Gratuita · Sin anuncios · Sin registro · En el navegador',
     ausprobieren: '← Pruébelo ahora: haga clic en «Sed».',
     qr: 'Usar en el móvil',
     qrHinweis: 'Escanee el código QR o comparta el enlace.',
@@ -351,6 +351,7 @@ export const es: SprechhilfeTexte = {
     kopiert: 'Enlace copiado',
     karteTitel: 'Tarjeta personal de afasia',
     karteText: 'Muestre a otras personas cómo facilitar la comunicación. Inspirada en tarjetas de afasia reconocidas, con lectura en voz alta opcional.',
+    karteHinweis: '← Ábrala en la aplicación: haga clic en «Mi tarjeta de afasia».',
   },
   erstinfo: {
     unterzeile: 'Tus palabras. Un toque.',

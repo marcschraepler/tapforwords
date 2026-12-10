@@ -290,8 +290,8 @@ export const sv: SprechhilfeTexte = {
   desktop: {
     titel: 'Samtalsstöd vid afasi',
     beschreibung: 'Tryck på en bild för att visa eller höra vardagsmeningar upplästa.',
-    merkmale: 'Gratis · Utan reklam · Utan konto',
-    technik: 'Direkt i webbläsaren, utan installation.',
+    zielgruppe: 'För personer med afasi och alla som pratar med dem.',
+    merkmale: 'Gratis · Utan reklam · Utan konto · Direkt i webbläsaren',
     ausprobieren: '← Prova direkt: klicka på ”Törst”.',
     qr: 'Använd på telefonen',
     qrHinweis: 'Skanna QR-koden eller dela länken.',
@@ -299,6 +299,7 @@ export const sv: SprechhilfeTexte = {
     kopiert: 'Länk kopierad',
     karteTitel: 'Personligt afasikort',
     karteText: 'Visa andra hur de kan stödja samtalet. Inspirerat av etablerade afasikort, med valfri uppläsning.',
+    karteHinweis: '← Öppna det i appen: klicka på ”Mitt afasikort”.',
   },
   erstinfo: {
     unterzeile: 'Dina ord. Ett tryck.',

@@ -27,8 +27,8 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
 <aside class="sh-spalte" data-pagefind-ignore>
   <h2 class="sh-spalte-titel">{d.titel}</h2>
   <p class="sh-spalte-beschreibung">{f.desktop.beschreibung}</p>
+  <p class="sh-spalte-zielgruppe">{d.zielgruppe}</p>
   <p class="sh-spalte-merkmale">{f.desktop.merkmale}</p>
-  <p class="sh-spalte-technik">{f.desktop.technik}</p>
   <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>
 
   <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
@@ -56,6 +56,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <section class="sh-spalte-karte" aria-labelledby="sh-spalte-karte-titel">
     <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.karteTitel}</h3>
     <p class="sh-spalte-karte-text">{d.karteText}</p>
+    <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{d.karteHinweis}</p>
   </section>
 </aside>
 
@@ -81,22 +82,24 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       color: #0f1419;
     }
     .sh-spalte-beschreibung {
-      margin: 0 0 1.375rem;
+      margin: 0 0 0.5rem;
       font-size: 1.1875rem;
       line-height: 1.5;
       color: #364152;
       max-width: 34ch;
     }
+    .sh-spalte-zielgruppe {
+      margin: 0 0 1.375rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #46536a;
+      max-width: 48ch;
+    }
     .sh-spalte-merkmale {
-      margin: 0 0 0.25rem;
+      margin: 0 0 1.75rem;
       font-size: 0.9375rem;
       font-weight: 600;
       color: #0f1419;
-    }
-    .sh-spalte-technik {
-      margin: 0 0 1.75rem;
-      font-size: 0.9375rem;
-      color: #46536a;
     }
     .sh-spalte-ausprobieren {
       margin: 0;
@@ -199,6 +202,9 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       line-height: 1.5;
       color: #46536a;
       max-width: 44ch;
+    }
+    .sh-spalte-karte-hinweis {
+      margin-top: 0.75rem;
     }
   }
 </style>
