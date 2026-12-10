@@ -7,6 +7,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Deutsch
 
 - **Erste Veröffentlichung.** Tap for Words ist eine kostenlose, werbefreie Sprechhilfe für Menschen mit Aphasie: Tippen zeigt einen Satz groß und spricht ihn vor. Ohne Anmeldung.
@@ -29,4 +31,5 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/commits/main
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/marcschraepler/tapforwords/releases/tag/v1.0.0
