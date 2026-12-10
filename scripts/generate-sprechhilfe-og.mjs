@@ -99,47 +99,55 @@ for (const [sprache, t] of SPRACHEN) {
 function sperrbildschirm(t) {
   const B = 1290;
   const innen = 970;
-  const block = (text, g, gewicht, faktor, einzug = 0) =>
-    umbrechen(text, Math.floor((innen - einzug) / (g * faktor))).map((z, i) => ({ z: i === 0 && einzug ? `•  ${z}` : z, g, gewicht, x: i === 0 ? 0 : einzug }));
+  const block = (text, g, gewicht, faktor, einzug = 0, kopf = false) =>
+    umbrechen(text, Math.floor((innen - einzug) / (g * faktor))).map((z, i) => ({ z: i === 0 && einzug ? `•  ${z}` : z, g, gewicht, x: i === 0 ? 0 : einzug, kopf }));
   let skala = 1;
-  let zeilen;
+  let kopfZeilen;
+  let koerperZeilen;
+  let kopfHoehe;
+  let koerperHoehe;
   let hoehe;
   do {
     const g = (n) => Math.round(n * skala);
-    zeilen = [
-      ...block(t.karte.titel, g(116), 800, 0.54),
-      { abstand: g(40) },
-      ...block(t.karte.kurz, g(70), 600, 0.5),
-      { linie: g(56) },
-      ...block(t.karte.bitte, g(66), 700, 0.5),
-      ...t.karte.hinweise.flatMap((h) => [{ abstand: g(16) }, ...block(h, g(60), 400, 0.47, g(44))]),
+    kopfZeilen = [
+      ...block(t.karte.ausweisTitel, g(44), 600, 0.5, 0, true),
+      { abstand: g(12) },
+      ...block(t.karte.titel, g(92), 800, 0.54, 0, true),
+      { abstand: g(20) },
+      ...block(t.karte.kurz, g(50), 500, 0.48, 0, true),
     ];
-    hoehe = zeilen.reduce((summe, z) => summe + (z.abstand ?? z.linie ?? z.g * 1.22), 0) + 2 * 80 + 28;
+    kopfHoehe = kopfZeilen.reduce((summe, z) => summe + (z.abstand ?? z.g * 1.22), 0) + g(104);
+    koerperZeilen = [
+      ...block(t.karte.bitte, g(60), 700, 0.5),
+      ...t.karte.hinweise.flatMap((h) => [{ abstand: g(16) }, ...block(h, g(58), 500, 0.48, g(44))]),
+    ];
+    koerperHoehe = koerperZeilen.reduce((summe, z) => summe + (z.abstand ?? z.g * 1.22), 0) + g(116);
+    hoehe = kopfHoehe + koerperHoehe;
     skala -= 0.03;
-  } while (hoehe > 1450 && skala > 0.6);
-  const oben = 960;
-  let y = oben + 28 + 80;
+  } while (hoehe > 1600 && skala > 0.55);
+  const oben = 880;
+  let y = oben + Math.round(56 * skala);
   const teile = [];
-  for (const z of zeilen) {
+  for (const z of [...kopfZeilen, { abstand: Math.round(64 * skala) }, ...koerperZeilen]) {
     if (z.abstand) y += z.abstand;
-    else if (z.linie) {
-      teile.push(`<rect x="160" y="${y + z.linie / 2 - 2}" width="${innen}" height="4" fill="#CCD3DA"/>`);
-      y += z.linie;
-    } else {
+    else {
       y += z.g * 1.22;
-      teile.push(`<text x="${160 + (z.x ?? 0)}" y="${y - z.g * 0.25}" font-family="${SCHRIFT}" font-size="${z.g}" font-weight="${z.gewicht}" fill="#14283D">${esc(z.z)}</text>`);
+      teile.push(`<text x="${160 + (z.x ?? 0)}" y="${y - z.g * 0.25}" font-family="${SCHRIFT}" font-size="${z.g}" font-weight="${z.gewicht}" fill="${z.kopf ? '#FFFFFF' : '#14283D'}">${esc(z.z)}</text>`);
     }
   }
   const unten = oben + hoehe;
   const mehr = umbrechen(t.ausweisseite.mehr, 48);
-  const fuss = [...mehr.map((z) => ({ z, g: 46, gewicht: 400 })), { z: t.kurzadresse, g: passend([t.kurzadresse], 1100, 50, 700), gewicht: 700 }]
-    .map((z, i) => `<text x="${B / 2}" y="${unten + 110 + i * 64}" font-family="${SCHRIFT}" font-size="${z.g}" font-weight="${z.gewicht}" fill="#FFFFFF" text-anchor="middle">${esc(z.z)}</text>`)
+  const fuss = [...mehr.map((z) => ({ z, g: 42, gewicht: 400 })), { z: t.kurzadresse, g: passend([t.kurzadresse], 1100, 46, 700), gewicht: 700 }]
+    .map((z, i) => `<text x="${B / 2}" y="${unten + 90 + i * 60}" font-family="${SCHRIFT}" font-size="${z.g}" font-weight="${z.gewicht}" fill="#FFFFFF" text-anchor="middle">${esc(z.z)}</text>`)
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${B}" height="2796" viewBox="0 0 ${B} 2796">
     <rect width="${B}" height="2796" fill="#07549A"/>
-    <rect x="80" y="${oben}" width="1130" height="${hoehe}" fill="#FFFFFF"/>
-    <rect x="80" y="${oben}" width="1130" height="28" fill="#DCECF8"/>
-    ${teile.join('')}
+    <clipPath id="karte"><rect x="80" y="${oben}" width="1130" height="${hoehe}" rx="48"/></clipPath>
+    <g clip-path="url(#karte)">
+      <rect x="80" y="${oben}" width="1130" height="${hoehe}" fill="#FFFFFF"/>
+      <rect x="80" y="${oben}" width="1130" height="${kopfHoehe}" fill="#063C70"/>
+      ${teile.join('')}
+    </g>
     ${fuss}
   </svg>`;
 }

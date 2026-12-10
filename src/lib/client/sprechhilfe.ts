@@ -22,7 +22,7 @@ import { sperreNachOeffnen } from './sprechhilfe-sperre';
 import { installHilfe } from './sprechhilfe-installieren';
 import { stimmenGeraet } from '../sprechhilfe-installieren';
 import { seitenTexte } from './sprechhilfe-texte';
-import { eigeneKarte, fuelleKarte, karteAusgeben, karteBearbeiten, uebernimmAlteKarte } from './sprechhilfe-karte';
+import { eigeneKarte, fuelleKarte, karteAnzeigen, karteAusgeben, karteBearbeiten, karteDrucken, uebernimmAlteKarte } from './sprechhilfe-karte';
 import { karteInhalt } from '../sprechhilfe-karte';
 import type { Sprache } from '../sprechhilfe-basen';
 
@@ -228,7 +228,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       dialog.showModal();
       geoeffnet();
     }
-    if (satz) sprich(satz, satzSprache);
+    if (satz && !alsKarte) sprich(satz, satzSprache);
     trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() });
   };
 
@@ -237,7 +237,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     'click',
     (e) => {
       const ziel = e.target as HTMLElement;
-      const satzKnopf = ziel.closest<HTMLElement>('[data-satz]');
+      const satzKnopf = ziel.closest<HTMLElement>('[data-satz], [data-sh-karte]');
       if (satzKnopf && !satzKnopf.closest('[data-sh-gross]')) {
         const motiv = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector('.sh-bild image')?.getAttribute('href');
         zeigeGross(satzKnopf.dataset.satz ?? '', satzKnopf, motiv ?? undefined, Boolean(motiv));
@@ -344,8 +344,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   }
 
   uebernimmAlteKarte();
+  karteAnzeigen(root, signal);
   karteBearbeiten(root, signal);
   karteAusgeben(root, signal);
+  karteDrucken(root, signal);
   aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
   ordnen(root, signal);

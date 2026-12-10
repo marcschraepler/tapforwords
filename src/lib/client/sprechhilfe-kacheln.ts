@@ -22,10 +22,29 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     const verteile = () => {
       const bearbeiten = modus?.dataset.bearbeiten === 'true';
       const kacheln = [...raster.querySelectorAll<HTMLElement>('li')].filter((li) => bearbeiten || !li.hasAttribute('data-sh-ausgeblendet'));
-      blaetter = bearbeiten ? 1 : Math.max(1, Math.ceil(kacheln.length / KACHELN_JE_SEITE));
-      blatt = Math.min(wunsch, blaetter - 1);
+      if (bearbeiten) {
+        blaetter = 1;
+        blatt = 0;
+        kacheln.forEach((li) => li.removeAttribute('data-sh-aus'));
+      } else {
+        const seiten: HTMLElement[][] = [[]];
+        let belegt = 0;
+        for (const li of kacheln) {
+          const gewicht = Number(li.dataset.shQuer) || 1;
+          if (belegt > 0 && belegt + gewicht > KACHELN_JE_SEITE) {
+            seiten.push([]);
+            belegt = 0;
+          }
+          seiten.at(-1)!.push(li);
+          belegt += gewicht;
+        }
+        blaetter = Math.max(1, seiten.length);
+        blatt = Math.min(wunsch, blaetter - 1);
+        seiten.forEach((gruppe, idx) =>
+          gruppe.forEach((li) => li.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)),
+        );
+      }
       raster.dataset.shSeitennr = String(blatt);
-      kacheln.forEach((li, i) => li.toggleAttribute('data-sh-aus', blaetter > 1 && Math.floor(i / KACHELN_JE_SEITE) !== blatt));
       leiste.hidden = blaetter === 1;
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));

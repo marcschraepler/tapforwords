@@ -55,7 +55,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
       return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId);
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
-    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(12);
+    if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(11);
   });
 
   it('blendet aus und wieder ein', () => {

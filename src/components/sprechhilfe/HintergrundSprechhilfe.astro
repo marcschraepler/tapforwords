@@ -70,7 +70,27 @@ const fremd = sprache !== 'de';
             <section id="uh-grundlagen" aria-labelledby="uh-grundlagen-h">
               <h2 id="uh-grundlagen-h">{h.grundlagenTitel}</h2>
               <p>{h.grundlagenHinweis}</p>
-              <ul class="uh-punkte">{h.grundlagen.map((g) => <li><strong>{g.titel}</strong> {g.text}</li>)}</ul>
+              <ul class="uh-punkte">
+                {h.grundlagen.map((g) => (
+                  <li>
+                    <strong>{g.titel}</strong> {g.text}
+                    {g.folge && (
+                      <div id={g.folge.id} class="uh-folge">
+                        <p>
+                          {g.folge.teile.map((teil) =>
+                            teil.link ? (
+                              <a href={teil.link.href} target="_blank" rel="noopener">{teil.link.text}</a>
+                            ) : (
+                              teil.text
+                            ),
+                          )}
+                        </p>
+                        <p>{g.folge.zweiterAbsatz}</p>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
 
             <section id="uh-grenzen" aria-labelledby="uh-grenzen-h">
@@ -191,6 +211,9 @@ const fremd = sprache !== 'de';
   .uh-punkte { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: disc; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
   .uh-aufgaben { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: decimal; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
   .uh-punkte li + li, .uh-aufgaben li + li { margin-top: 0.5rem; }
+  .uh-folge { margin-top: 0.75rem; scroll-margin-top: 5.5rem; }
+  .uh-folge p { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
+  .uh-folge p:last-child { margin-bottom: 0; }
   .uh-wege { margin-top: 0.75rem; }
   .uh-grau { color: #46536a; font-size: 0.9375rem; }
   .uh-quellen ul { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: disc; font-size: 1rem; line-height: 1.55; }
