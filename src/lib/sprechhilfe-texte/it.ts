@@ -581,6 +581,7 @@ export const it: SprechhilfeTexte = {
     ladenEntfernen: 'Rimuovere la voce dal dispositivo',
     ladenFehler: 'Al momento non è possibile scaricare la voce. Riprovi più tardi.',
     aussprache: 'La pronuncia delle Sue frasi è generata da',
+    bilder: 'Le immagini delle caselle sono state create per Tap for Words con la generazione di immagini IA (ChatGPT di OpenAI).',
     quelltext: 'codice sorgente',
     lizenzenGeraet: 'La sintesi vocale utilizza le voci installate localmente sul dispositivo.',
     tonCheckIphone: 'iPhone: disattivi la modalità silenziosa.',

@@ -595,6 +595,7 @@ export const nl: SprechhilfeTexte = {
     ladenEntfernen: 'Stem van apparaat verwijderen',
     ladenFehler: 'De stem kan nu niet worden geladen. Probeer het later opnieuw.',
     aussprache: 'Spraak gegenereerd door',
+    bilder: 'De afbeeldingen op de tegels zijn voor Tap for Words gemaakt met AI-beeldgeneratie (ChatGPT van OpenAI).',
     quelltext: 'Broncode',
     lizenzenGeraet: 'Voor het voorlezen worden de lokaal op uw apparaat geïnstalleerde stemmen gebruikt.',
     tonCheckIphone: 'iPhone: zet de zijschakelaar niet op stil.',

@@ -595,6 +595,7 @@ export const pl: SprechhilfeTexte = {
     ladenEntfernen: 'Usuń głos z urządzenia',
     ladenFehler: 'Nie można teraz pobrać głosu. Spróbuj później.',
     aussprache: 'Mowę generuje',
+    bilder: 'Obrazki na kafelkach powstały dla Tap for Words dzięki generowaniu obrazów przez AI (ChatGPT firmy OpenAI).',
     quelltext: 'Kod źródłowy',
     lizenzenGeraet: 'Do odczytywania używane są głosy zainstalowane lokalnie na urządzeniu.',
     tonCheckIphone: 'iPhone: wyłącz boczny przełącznik wyciszenia.',

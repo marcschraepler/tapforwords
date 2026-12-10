@@ -595,6 +595,7 @@ export const es: SprechhilfeTexte = {
     ladenEntfernen: 'Quitar voz del dispositivo',
     ladenFehler: 'No se pudo descargar la voz ahora. Inténtelo más tarde.',
     aussprache: 'Lectura generada por',
+    bilder: 'Las imágenes de las casillas se crearon para Tap for Words con generación de imágenes por IA (ChatGPT de OpenAI).',
     quelltext: 'Código fuente',
     lizenzenGeraet: 'La lectura en voz alta utiliza las voces instaladas localmente en su dispositivo.',
     tonCheckIphone: 'iPhone: desactive el modo silencio lateral.',

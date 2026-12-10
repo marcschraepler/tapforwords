@@ -617,6 +617,7 @@ export const de = {
     ladenEntfernen: 'Stimme vom Gerät entfernen',
     ladenFehler: 'Die Stimme lässt sich gerade nicht laden. Bitte versuchen Sie es später noch einmal.',
     aussprache: 'Die Aussprache eigener Sätze erzeugt',
+    bilder: 'Die Bilder der Kacheln wurden für Tap for Words mit KI-Bildgenerierung (ChatGPT von OpenAI) erstellt.',
     quelltext: 'Quelltext',
     lizenzenGeraet: 'Für die Sprachausgabe werden die lokal auf Ihrem Gerät installierten Stimmen verwendet.',
     tonCheckIphone: 'iPhone: Schalten Sie den Stummmodus aus.',

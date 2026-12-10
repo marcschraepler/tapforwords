@@ -579,6 +579,7 @@ export const sv: SprechhilfeTexte = {
     ladenEntfernen: 'Ta bort rösten från enheten',
     ladenFehler: 'Rösten kan inte hämtas just nu. Försök igen senare.',
     aussprache: 'Uttalet för dina egna meningar skapas av',
+    bilder: 'Bilderna på rutorna har skapats för Tap for Words med AI-bildgenerering (ChatGPT från OpenAI).',
     quelltext: 'källkod',
     lizenzenGeraet: 'Uppläsningen använder rösterna som finns installerade på din enhet.',
     tonCheckIphone: 'iPhone: stäng av ljudlöst läge.',

@@ -595,6 +595,7 @@ export const pt: SprechhilfeTexte = {
     ladenEntfernen: 'Remover voz do dispositivo',
     ladenFehler: 'Não foi possível baixar a voz agora. Tente mais tarde.',
     aussprache: 'Fala gerada por',
+    bilder: 'As imagens dos blocos foram criadas para o Tap for Words com geração de imagens por IA (ChatGPT da OpenAI).',
     quelltext: 'Código-fonte',
     lizenzenGeraet: 'A leitura em voz alta usa as vozes instaladas localmente no seu dispositivo.',
     tonCheckIphone: 'iPhone: desative o modo silencioso lateral.',

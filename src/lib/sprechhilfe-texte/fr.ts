@@ -608,6 +608,7 @@ export const fr: SprechhilfeTexte = {
     ladenEntfernen: 'Supprimer la voix de l’appareil',
     ladenFehler: 'Impossible de télécharger la voix pour le moment. Veuillez réessayer plus tard.',
     aussprache: 'La prononciation de vos propres phrases est produite par',
+    bilder: 'Les images des tuiles ont été créées pour Tap for Words par génération d’images par IA (ChatGPT d’OpenAI).',
     quelltext: 'code source',
     lizenzenGeraet: 'La lecture vocale utilise les voix installées localement sur votre appareil.',
     tonCheckIphone: 'iPhone : désactivez le mode silencieux.',
