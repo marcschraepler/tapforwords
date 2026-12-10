@@ -205,7 +205,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector('[data-sh-teilen]')).toBeNull();
     root.querySelector(`${zeile(zweite)} [data-sh-griff]`)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([zweite, erste]);
-    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 12');
+    expect(root.querySelector('[data-sh-ordnen-status]')!.textContent).toContain(': Stelle 1 von 11');
     root.querySelector(`${zeile(erste)} [data-sh-griff]`)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(aufStart().map((li) => li.dataset.shId).slice(0, 2)).toEqual([erste, zweite]);
   });
@@ -475,7 +475,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button')];
     expect(knoepfe.map((k) => k.querySelector('.sh-kurz')?.textContent)).toEqual([f.rahmen.davor, f.rahmen.mehr]);
     expect(knoepfe.map((k) => k.querySelector('.sh-lang')?.textContent?.replace('·', '').trim())).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
-    expect(dok.querySelector('.sh-kachel-karte .sh-wort')?.textContent).toBe(f.tafelseite.karteKachel);
+    expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();
+    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-titel')?.textContent).toBe(f.tafelseite.karteTitel);
+    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-unter')?.textContent).toBe(f.tafelseite.karteUnter);
   });
 });
 

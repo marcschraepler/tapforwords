@@ -6,17 +6,38 @@
  */
 import type { SprechhilfeTexte } from './sprechhilfe-texte/de';
 
-export const KOPF_IDS = ['aphasie', 'person', 'schlaganfall', 'eigen'] as const;
+export const KOPF_IDS = ['aphasie', 'worte', 'person', 'schlaganfall', 'eigen'] as const;
 export const SCHWER_IDS = ['verstehenSchnell', 'zahlen', 'woerter', 'aussprechen', 'schreiben', 'lesen'] as const;
-export const BITTE_IDS = ['langsam', 'tempo', 'jaNein', 'zeit', 'aufschreiben', 'zeigen'] as const;
+export const BITTE_IDS = [
+  'zeit',
+  'langsam',
+  'jaNein',
+  'aufschreiben',
+  'zeigen',
+  'direkt',
+  'kurzeSaetze',
+  'verstehenPruefen',
+  'hilfeNutzen',
+  'tempo',
+] as const;
 export type KopfId = (typeof KOPF_IDS)[number];
 export type SchwerId = (typeof SCHWER_IDS)[number];
 export type BitteId = (typeof BITTE_IDS)[number];
 
-export const BITTE_BILD: Record<BitteId, string> = { langsam: 'langsamer', tempo: 'langsamer', jaNein: 'ja-oder-nein', zeit: 'zeit', aufschreiben: 'aufschreiben', zeigen: 'zeigen' };
+export const BITTE_BILD: Record<BitteId, string> = {
+  zeit: 'zeit',
+  langsam: 'langsamer',
+  jaNein: 'ja-oder-nein',
+  aufschreiben: 'aufschreiben',
+  zeigen: 'zeigen',
+  direkt: 'mit-mir-reden',
+  kurzeSaetze: 'einfach',
+  verstehenPruefen: 'verstehe',
+  hilfeNutzen: 'gespraech',
+  tempo: 'langsamer',
+};
 export const EIGENE_BITTE_BILD = 'mit-mir-reden';
-export const BITTEN_MAX = 3;
-export const KARTE_MAX = { eigen: 120, eigeneBitte: 120, name: 40, kontaktName: 40, kontaktTelefon: 25 } as const;
+export const KARTE_MAX = { eigen: 160, eigeneBitte: 160, name: 60, kontaktName: 60, kontaktTelefon: 30 } as const;
 
 export interface Karte {
   kopf: KopfId;
@@ -35,7 +56,7 @@ export const STANDARD_KARTE: Readonly<Karte> = {
   kopf: 'aphasie',
   eigen: '',
   schwer: [],
-  bitten: ['langsam', 'jaNein', 'zeit'],
+  bitten: ['zeit', 'langsam', 'jaNein'],
   eigeneBitte: '',
   dank: false,
   name: '',
@@ -55,7 +76,7 @@ export function bereinigeKarte(roh: unknown): Karte | null {
     kopf: KOPF_IDS.find((id) => id === r.kopf) ?? STANDARD_KARTE.kopf,
     eigen: text(r.eigen, KARTE_MAX.eigen),
     schwer: auswahl(r.schwer, SCHWER_IDS),
-    bitten: (Array.isArray(r.bitten) ? auswahl(r.bitten, BITTE_IDS) : [...STANDARD_KARTE.bitten]).slice(0, BITTEN_MAX - (eigeneBitte ? 1 : 0)),
+    bitten: Array.isArray(r.bitten) ? auswahl(r.bitten, BITTE_IDS) : [...STANDARD_KARTE.bitten],
     eigeneBitte,
     dank: r.dank === true,
     name: text(r.name, KARTE_MAX.name),
@@ -103,6 +124,7 @@ export function ausAlterKarte(roh: string | null): Karte | null {
 }
 
 export interface KarteInhalt {
+  ausweisTitel: string;
   titel: string;
   kurz: string;
   schwerTitel: string;
@@ -110,7 +132,11 @@ export interface KarteInhalt {
   bitte: string;
   bitten: { text: string; bild: string }[];
   dank: string;
+  nameLabel: string;
   name: string;
+  kontaktLabel: string;
+  kontaktName: string;
+  kontaktTelefon: string;
   anrufen: string;
   /** Wählbare Nummer der Vertrauensperson für den Anruf-Link der Vollbildkarte; leer ohne Ziffern. */
   tel: string;
@@ -121,25 +147,41 @@ export interface KarteInhalt {
 export function karteInhalt(t: SprechhilfeTexte['karte'], karte: Karte): KarteInhalt {
   const eigen = karte.kopf === 'eigen' && karte.eigen !== '';
   const titel = eigen ? karte.eigen : karte.kopf === 'person' || karte.kopf === 'schlaganfall' ? t.koepfe[karte.kopf] : t.titel;
+  const kurz = eigen ? '' : karte.kopf === 'worte' ? t.worteKurz : t.kurz;
+  const schwer = karte.schwer.map((id) => t.schwer[id]);
   const bitten = [
     ...karte.bitten.map((id) => ({ text: t.bitten[id], bild: BITTE_BILD[id] })),
     ...(karte.eigeneBitte ? [{ text: karte.eigeneBitte, bild: EIGENE_BITTE_BILD }] : []),
   ];
-  const wieStandard = karte.kopf === 'aphasie' && !karte.eigeneBitte && karte.bitten.join() === STANDARD_KARTE.bitten.join();
-  const anrufen = [karte.kontaktName, karte.kontaktTelefon.replace(/ /g, '\u00a0')].filter(Boolean).join(', ');
-  return {
+  const kontaktTelefon = karte.kontaktTelefon.replace(/ /g, '\u00a0');
+  const anrufen = [karte.kontaktName, kontaktTelefon].filter(Boolean).join(', ');
+  const schwerSatz = schwer.length ? `${t.schwerTitel} ${schwer.join(', ')}.` : '';
+  const gesprochen = [
     titel,
-    kurz: eigen ? '' : t.kurz,
+    kurz,
+    schwerSatz,
+    ...karte.bitten.map((id) => t.gesprochen[id]),
+    karte.eigeneBitte,
+    karte.dank ? t.dank : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return {
+    ausweisTitel: t.ausweisTitel,
+    titel,
+    kurz,
     schwerTitel: t.schwerTitel,
-    schwer: karte.schwer.map((id) => t.schwer[id]),
+    schwer,
     bitte: t.bitte,
     bitten,
     dank: karte.dank ? t.dank : '',
+    nameLabel: t.nameLabel,
     name: karte.name,
+    kontaktLabel: t.kontaktLabel,
+    kontaktName: karte.kontaktName,
+    kontaktTelefon,
     anrufen: anrufen ? `${t.anrufen} ${anrufen}` : '',
     tel: /\d/.test(karte.kontaktTelefon) ? karte.kontaktTelefon.replace(/[^\d+]/g, '') : '',
-    gesprochen: wieStandard
-      ? [titel, t.text.slice(t.titel.length).trim()].join(' ')
-      : [titel, ...karte.bitten.map((id) => t.gesprochen[id]), karte.eigeneBitte].filter(Boolean).join(' '),
+    gesprochen,
   };
 }

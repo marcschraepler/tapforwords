@@ -1,5 +1,6 @@
 ---
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import EigeneVerwaltung from './EigeneVerwaltung.astro';
 import { Icon } from 'astro-icon/components';
 import Raster, { type Kachel } from './Raster.astro';
@@ -11,15 +12,13 @@ const t = f.tafelseite;
 
 const [schmerzen, durst, toilette, hilfe] = f.tafel.map((k) => ({ ...k, wort: k.wort!, bereich: 'dringend', ohneVerlauf: true }));
 const [zuhause, ...orte] = f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol, href: s.pfad }));
-// Seite 1 zum Sagen, Seite 2 die Orte (Marc, 05.12.2026); Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
-const karte = { wort: t.karteKachel, symbol: 'bild:ausweis', text: f.karte.text, karte: true, bereich: 'gegenueber' };
+// Seite 1: Dringendes (2×2) + Gespräch (kompakt quer); Seite 2: die Orte (Marc, 10.12.2026); Wichtiges links, weil bei Aphasie oft die rechte Seite betroffen ist.
 const kacheln: Kachel[] = [
   hilfe,
-  karte,
   toilette,
   durst,
   schmerzen,
-  { wort: f.gespraechseite.kurz, symbol: 'bild:gespraech', href: f.pfade.gespraech },
+  { wort: f.gespraechseite.kurz, symbol: 'bild:gespraech', href: f.pfade.gespraech, quer: true },
   zuhause,
   ...orte,
 ];
@@ -58,6 +57,16 @@ const appLd = {
     <span>{f.rahmen.zurueck}</span>
   </a>
   <div class="sh-start" data-sh-start>
+    <div class="sh-ausweis-bereich" data-sh-bereich="gegenueber" data-sh-nicht-drucken>
+      <button type="button" class="sh-ausweis-banner" data-sh-karte data-sh-ohne-verlauf>
+        <SprechhilfeSymbol name="bild:ausweis" />
+        <span class="sh-ausweis-banner-text">
+          <span class="sh-ausweis-banner-titel">{t.karteTitel}</span>
+          <span class="sh-ausweis-banner-unter">{t.karteUnter}</span>
+        </span>
+        <Icon name="ph:caret-right-bold" class="sh-ausweis-banner-pfeil" aria-hidden="true" />
+      </button>
+    </div>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="start" />
   </div>
   <EigeneVerwaltung sprache={sprache} />

@@ -7,12 +7,11 @@
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SprechhilfeSymbol from './SprechhilfeSymbol.astro';
 import DesktopSpalte from './sprechhilfe/DesktopSpalte.astro';
+import AphasieKarte from './sprechhilfe/AphasieKarte.astro';
 import SprechhilfeKopf from './sprechhilfe/SprechhilfeKopf.astro';
 import SprechhilfeFuss from './sprechhilfe/SprechhilfeFuss.astro';
 import { SPRECHHILFE_BASEN } from '../lib/sprechhilfe-basen';
-import { STANDARD_KARTE, karteInhalt } from '../lib/sprechhilfe-karte';
 import { SPRECHHILFE_LEISTE } from '../lib/sprechhilfe-worker';
 import { hreflangPaar, seitenPfad, sprechhilfe, vorschaubild, type SeitenSchluessel, type Sprache } from '../lib/sprechhilfe';
 import { audioVerzeichnis } from '../lib/sprechhilfe-stimmen-daten';
@@ -60,7 +59,6 @@ const basis = eigen?.basis ?? f.basis;
 const clientTexte = JSON.stringify({ sprache, basis, t: eigen ? {} : f.client, karte: eigen ? undefined : f.karte }).replace(/</g, '\\u003c');
 const sprachen = Object.keys(eigen?.pfade ?? SPRECHHILFE_BASEN) as Sprache[];
 const kopfSprachPfade = Object.fromEntries(sprachen.map((s) => [s, eigen ? eigen.pfade[s] : seitenPfad(s, seite)])) as Partial<Record<Sprache, string>>;
-const karte = karteInhalt(f.karte, STANDARD_KARTE);
 const og = eigen ? undefined : vorschaubild(sprache, seite);
 const v = f.vorschaubild;
 const geteilt =
@@ -208,22 +206,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
           <p class="sh-gross-text" data-sh-gross-text></p>
           {(seite === 'tafel' || seite === 'gespraech' || seite === 'karte' || typeof seite === 'number') && (
             <div class="sh-gross-karte" data-sh-gross-karte hidden>
-              <p class="sh-karte-titel" data-sk="titel">{karte.titel}</p>
-              <p class="sh-karte-kurz" data-sk="kurz">{karte.kurz}</p>
-              <p class="sh-karte-schwer-titel" data-sk="schwer-titel" hidden></p>
-              <p class="sh-karte-schwer" data-sk="schwer" hidden></p>
-              <ul class="sh-karte-bitten" role="list" data-sk="bitten" data-sk-bilder>
-                {karte.bitten.map((b) => (
-                  <li><SprechhilfeSymbol name={`bild:${b.bild}`} /><span>{b.text}</span></li>
-                ))}
-              </ul>
-              <p class="sh-karte-dank" data-sk="dank" hidden></p>
-              <p class="sh-karte-person" data-sk="name" hidden></p>
-              <p class="sh-karte-person" data-sk="anrufen" data-sk-anruf hidden></p>
-              <a class="sh-karte-anruf" href="tel:" data-sk-anruf-link hidden>
-                <Icon name="ph:phone-bold" aria-hidden="true" />
-                <span data-sk-anruf-text></span>
-              </a>
+              <AphasieKarte sprache={sprache} groesse="voll" mitAnrufLink />
             </div>
           )}
         </div>
@@ -235,7 +218,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
               <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
               <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
               <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
-              <span class="sh-n-sagen">{t.nochmal}</span>
+              <span class="sh-n-sagen sh-n-nochmal">{t.nochmal}</span>
+              <span class="sh-n-sagen sh-n-vorlesen">{t.vorlesen}</span>
               <span class="sh-n-stopp">{t.stopp}</span>
             </button>
           </div>
@@ -704,6 +688,52 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-kachel-foto img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
   .sh-fototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .sh-kachel-karte { border-color: var(--sh-blau); background: var(--sh-blau-hell); color: var(--sh-blau-tief); }
+  .sh-ausweis-bereich { margin-bottom: var(--sh-luecke); }
+  .sh-ausweis-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 4rem;
+    padding: 0.625rem 0.875rem;
+    border: 1.5px solid var(--sh-blau);
+    border-radius: var(--sh-radius);
+    background: var(--sh-blau-hell);
+    color: var(--sh-blau-tief);
+    text-align: left;
+    cursor: pointer;
+  }
+  .sh-ausweis-banner .sh-bild { flex-shrink: 0; width: 2.5rem; height: 2.5rem; object-fit: contain; mix-blend-mode: multiply; }
+  .sh-ausweis-banner-text { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+  .sh-ausweis-banner-titel { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; color: var(--sh-tinte); }
+  .sh-ausweis-banner-unter { font-size: 0.9375rem; font-weight: 500; line-height: 1.2; color: var(--sh-leise); }
+  .sh-ausweis-banner-pfeil { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--sh-blau-tief); }
+  .sh-kacheln li.sh-kachel-quer-li { grid-column: 1 / -1; container-type: normal; }
+  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 2.75rem 0.5rem 0.875rem;
+    text-align: left;
+  }
+  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-bild {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+  }
+  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-ordnerzeichen {
+    top: 50%;
+    right: 0.875rem;
+    transform: translateY(-50%);
+    width: auto;
+    height: auto;
+    background: transparent;
+    color: var(--sh-chevron);
+  }
+  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-ordnerzeichen svg {
+    color: var(--sh-chevron);
+  }
   .sh-start { flex: 1; display: flex; flex-direction: column; }
   .sh-start[hidden] { display: none; }
   .sh-verwaltet :is(.sh-jn, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-reiter) { display: none; }
@@ -1125,34 +1155,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-gross-innen.sh-motiv .sh-gross-bild { flex: none; width: 34%; max-height: 100%; }
   }
   .sh-gross-text.sh-gross-lang { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
-  .sh-gross-karte { display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; text-align: center; color: var(--sh-tinte); overflow-wrap: anywhere; }
+  .sh-gross-karte { display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
   .sh-gross-karte[hidden] { display: none; }
-  .sh-karte-titel { margin: 0; font-size: clamp(2rem, min(11vw, 6dvh), 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
-  .sh-karte-kurz { margin: 0.75rem 0 1rem; font-size: clamp(1.25rem, 5.5vw, 1.5rem); font-weight: 500; line-height: 1.35; color: var(--sh-leise); text-wrap: balance; }
-  .sh-karte-bitten { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; text-align: left; }
-  .sh-karte-bitten li { display: flex; align-items: center; gap: 0.875rem; padding: 0.375rem 0.75rem; border-radius: var(--sh-radius); background: var(--sh-grund); font-size: clamp(1.25rem, 5.5vw, 1.375rem); font-weight: 700; line-height: 1.25; }
-  .sh-karte-bitten .sh-bild { flex-shrink: 0; width: min(5.25rem, 10dvh); height: min(5.25rem, 10dvh); object-fit: contain; mix-blend-mode: multiply; }
-  .sh-karte-schwer-titel { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--color-border); font-size: 1.125rem; font-weight: 700; }
-  .sh-karte-schwer { margin: 0 0 0.5rem; font-size: clamp(1.25rem, 5.5vw, 1.625rem); line-height: 1.3; }
-  .sh-karte-dank { margin: 0.5rem 0 0; font-size: 1.25rem; font-weight: 600; }
-  .sh-karte-person { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-  .sh-gross-karte > [hidden] { display: none; }
-  .sh-karte-anruf { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 4rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius); background: var(--sh-blau); color: #fff; font-size: 1.25rem; font-weight: 700; line-height: 1.25; text-decoration: none; flex-shrink: 0; box-shadow: var(--sh-schatten-taste); }
-  .sh-karte-anruf svg { flex: none; width: 1.5rem; height: 1.5rem; }
-  /* Mit Person und Anruf passt die Karte sonst nicht auf ein Handy ohne Scrollen; der Anruf-Link soll sichtbar sein. */
-  @media not screen and (orientation: landscape) and (max-height: 500px) {
-    .sh-gross-karte:has(> .sh-karte-anruf:not([hidden])) .sh-karte-titel { font-size: clamp(1.75rem, min(10vw, 5.5dvh), 3rem); }
-    .sh-gross-karte:has(> .sh-karte-anruf:not([hidden])) .sh-karte-kurz { margin: 0.375rem 0 0.5rem; }
-    .sh-gross-karte:has(> .sh-karte-anruf:not([hidden])) .sh-karte-bitten .sh-bild { width: min(3.5rem, 7dvh); height: min(3.5rem, 7dvh); }
-  }
+  .sh-gross-innen:has(.sh-gross-karte:not([hidden])) .sh-gross-buehne { justify-content: flex-start; }
+  .sh-gross-innen:has(.sh-gross-karte:not([hidden])) .sh-n-nochmal { display: none; }
+  .sh-gross-innen:not(:has(.sh-gross-karte:not([hidden]))) .sh-n-vorlesen { display: none; }
   .sh-gross-knoepfe { display: grid; gap: 0.5rem; }
-  @media screen and (orientation: landscape) and (max-height: 500px) {
-    .sh-karte-titel { font-size: 2rem; }
-    .sh-karte-kurz { margin: 0.25rem 0 0.5rem; font-size: 1.125rem; }
-    .sh-karte-bitten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; text-align: center; }
-    .sh-karte-bitten li { flex-direction: column; gap: 0.25rem; font-size: 1.0625rem; }
-    .sh-karte-bitten .sh-bild { width: 3rem; height: 3rem; }
-  }
   .sh-gross-helfer { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
   .sh-gross-hinweis { margin: 0; font-size: 1.125rem; line-height: 1.4; text-align: center; color: #0f1419; }
   .sh-gross-nochmal,
@@ -1203,9 +1211,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     color: var(--sh-blau-tief);
     font-size: 1.25rem;
   }
-  /* Mit Anruf bleibt er die einzige gefüllte Fläche; „Nochmal“ und „Zurück“ teilen sich darunter eine Zeile. */
-  .sh-gross-innen:has(.sh-gross-karte:not([hidden]) .sh-karte-anruf:not([hidden])) .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
-  .sh-gross-innen:has(.sh-gross-karte:not([hidden]) .sh-karte-anruf:not([hidden])) .sh-gross-nochmal { background: var(--sh-flaeche); border-color: var(--sh-linie); color: var(--sh-tinte); }
 
   /* Flaches Querformat: Reiter als Leiste links, volle Breite. Die Breite in em
      lässt bei groß gestellter Schrift die untere Leiste stehen. */
@@ -1398,6 +1403,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       grid-template-rows: repeat(var(--sh-zeilen), minmax(7.5rem, 1fr));
       grid-auto-rows: minmax(7.5rem, 1fr);
     }
+    .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li {
+      grid-column: span 2;
+    }
     html[data-sh-ansicht='liste'] .sh-kacheln[data-sh-kacheln]:not([data-bearbeiten='true'] *) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(4.5rem, 1fr));
@@ -1406,27 +1414,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) {
       max-width: 46rem;
       grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    }
-  }
-
-  @media screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (any-pointer: coarse),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (pointer: coarse),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (hover: none),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (display-mode: standalone),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (max-width: 79.9375rem),
-         screen and (min-width: 56rem) and (min-height: 32rem) and (max-height: 54rem) and (orientation: landscape) and (max-height: 39.9375rem) {
-    .sh-karte-bitten {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.625rem;
-      text-align: center;
-    }
-    .sh-karte-bitten li {
-      flex-direction: column;
-      gap: 0.375rem;
-    }
-    .sh-karte-bitten .sh-bild {
-      width: 3.75rem;
-      height: 3.75rem;
     }
   }
 

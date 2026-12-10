@@ -45,9 +45,13 @@ function setze(ctx: CanvasRenderingContext2D, { inhalt: k, mitPerson }: Sperrbil
       kopf,
     }));
   };
-  const kopfZeilen: Zeile[] = [...block(k.titel, g(104), 800, false, true)];
-  if (k.kurz) kopfZeilen.push({ abstand: g(24) }, ...block(k.kurz, g(62), 600, false, true));
-  const kopfHoehe = kopfZeilen.reduce((summe, z) => summe + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(112);
+  const kopfZeilen: Zeile[] = [
+    ...block(k.ausweisTitel, g(44), 600, false, true),
+    { abstand: g(12) },
+    ...block(k.titel, g(92), 800, false, true),
+  ];
+  if (k.kurz) kopfZeilen.push({ abstand: g(20) }, ...block(k.kurz, g(50), 500, false, true));
+  const kopfHoehe = kopfZeilen.reduce((summe, z) => summe + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(104);
 
   const koerperZeilen: Zeile[] = [];
   if (k.bitten.length) {
@@ -61,8 +65,8 @@ function setze(ctx: CanvasRenderingContext2D, { inhalt: k, mitPerson }: Sperrbil
   if (k.dank) koerperZeilen.push({ abstand: g(36) }, ...block(k.dank, g(52), 600));
   if (mitPerson && (k.name || k.anrufen)) {
     koerperZeilen.push({ abstand: g(52), linie: true });
-    if (k.name) koerperZeilen.push(...block(k.name, g(58), 700));
-    if (k.anrufen) koerperZeilen.push(...block(k.anrufen, g(56), 600));
+    if (k.name) koerperZeilen.push(...block(`${k.nameLabel}: ${k.name}`, g(56), 700));
+    if (k.anrufen) koerperZeilen.push(...block(k.anrufen, g(54), 600));
   }
   const koerperHoehe = koerperZeilen.reduce((summe, z) => summe + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(116);
   return { zeilen: [...kopfZeilen, { abstand: g(64) }, ...koerperZeilen], kopfHoehe, hoehe: kopfHoehe + koerperHoehe };
@@ -83,7 +87,7 @@ export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob 
     satz = setze(ctx, angaben, skala);
   }
 
-  ctx.fillStyle = '#063C70';
+  ctx.fillStyle = '#07549A';
   ctx.fillRect(0, 0, B, H);
 
   ctx.save();
@@ -95,10 +99,7 @@ export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob 
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(80, OBEN, 1130, satz.hoehe);
 
-  const grad = ctx.createLinearGradient(80, OBEN, 1210, OBEN + satz.kopfHoehe);
-  grad.addColorStop(0, '#07549A');
-  grad.addColorStop(1, '#063C70');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#063C70';
   ctx.fillRect(80, OBEN, 1130, satz.kopfHoehe);
 
   ctx.textBaseline = 'alphabetic';

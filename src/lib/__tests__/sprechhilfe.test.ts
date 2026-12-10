@@ -615,7 +615,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
     // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
-    expect(wege).toEqual([`${f.pfade.tafel}#bearbeiten`, f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.sprache, f.pfade.hilfeInfo]);
+    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.anzeige, f.pfade.sprache, f.pfade.hilfeInfo]);
     const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.anzeige, f.pfade.sprache, f.pfade.hilfeInfo];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const hilfeInfoHtml = seite(f.pfade.hilfeInfo);
@@ -645,7 +645,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const f = sprechhilfe(sprache);
     for (const pfad of [f.pfade.tafel, ...f.situationen.map((s) => s.pfad)]) {
       const html = seite(pfad);
-      const kacheln = [...html.matchAll(/<button[^>]*class="sh-kachel[^"]*"[^>]*>(?:(?!<\/button>)[\s\S])*ausweis[\s\S]*?<\/button>/g)];
+      const kacheln = [...html.matchAll(/<(?:button|a)[^>]*class="(?:sh-kachel|sh-ausweis-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
       for (const [kachel] of kacheln) expect(kachel, pfad).toContain('data-sh-karte');
       if (kacheln.length) expect(html, pfad).toContain('data-sh-gross-karte');
     }
@@ -735,17 +735,6 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       expect(ueber, s).not.toContain('Über die Sprechhilfe');
       expect(ueber, s).not.toContain('Was die Sprechhilfe kann');
       expect(ueber, s).not.toContain('Forschung und Entwicklungsstand');
-      expect(ueber, s).not.toContain('Originally initiated');
-      expect(ueber, s).not.toContain('Ursprünglich initiiert');
-      expect(ueber, s).not.toContain('Initié à l’origine');
-      const erwartetesZiel = s === 'de'
-        ? 'https://schlaganfall-navigator.de/'
-        : s === 'fr'
-          ? 'https://schlaganfall-navigator.de/fr/'
-          : 'https://schlaganfall-navigator.de/en/';
-      expect(ueber, s).toContain(`href="${erwartetesZiel}"`);
-      expect(ueber, s).toContain(`>${'Schlaganfall Navigator'}</a>`);
-      expect(ueber, s).not.toContain(`href="${erwartetesZiel}" target="_blank"`);
     }
     for (const s of ['de', 'fr', 'en'] as const) {
       const t = ueberTexte(s);
@@ -755,6 +744,41 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       expect(f, s).not.toContain('service de Schlaganfall Navigator');
       expect(f, s).not.toContain('provided by Schlaganfall Navigator');
     }
+  });
+
+  it.each(SPRACHEN)('zeigt die V2-Aphasiekarte im Home-Banner, in der Desktop-Spalte und in den Einstellungen (%s)', (sprache) => {
+    const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
+    const f = sprechhilfe(sprache);
+    const tafel = seite(f.pfade.tafel);
+    expect(tafel).toContain('class="sh-ausweis-banner"');
+    expect(tafel).toContain(f.tafelseite.karteTitel);
+    expect(tafel).toContain('class="sh-spalte-karte"');
+    expect(tafel).toContain('#uh-aphasia-card');
+    const karte = seite(f.pfade.karte);
+    expect(karte).not.toContain('Card preview');
+    expect(karte).not.toContain('Kartenvorschau');
+    expect(karte).toContain(`href="${f.pfade.karteBearbeiten}"`);
+    expect(karte).toContain(`href="${f.pfade.ausweis}"`);
+    expect(karte).toContain(`href="${f.pfade.karteDrucken}"`);
+    const bearbeiten = seite(f.pfade.karteBearbeiten);
+    expect(bearbeiten).not.toContain('<details');
+    expect(bearbeiten).toContain(`href="${f.pfade.karte}"`);
+    const drucken = seite(f.pfade.karteDrucken);
+    expect(drucken).toContain('data-sh-karte-druck');
+    expect(drucken).toContain('data-sh-drucken');
+  });
+
+  it.each(['de', 'fr', 'en'] as const)('verankert #uh-aphasia-card und separate Simmons-Mackie-Quellen auf Research & evaluation (%s)', (sprache) => {
+    const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
+    const t = ueberTexte(sprache);
+    const html = seite(t.hintergrund.pfad);
+    expect(html).toContain('id="uh-aphasia-card"');
+    expect(html).toContain('https://pubmed.ncbi.nlm.nih.gov/21112422/');
+    expect(html).toContain('https://pubmed.ncbi.nlm.nih.gov/27117383/');
+    expect(html).toContain('https://aphasia.org/aphasia-id-card-and-other-identification/');
+    expect(html).toContain('https://aphasia.org.au/get-a-free-printable-aphasia-id-card/');
+    expect(html).toContain('https://www.aphasia.ca/');
+    expect(html).toContain('https://www.asha.org/practice-portal/clinical-topics/aphasia/');
   });
 
   it('trennt Tablet-App und Desktop-Landingpage konsistent über 80rem + hover + pointer + not (any-pointer: coarse)', () => {

@@ -22,7 +22,7 @@ const bild = ausweisBild(sprache);
 >
   <div data-sh-karte-ausgabe data-mehr={t.mehr} data-kurzadresse={f.kurzadresse}>
   <p class="aw-anpassen" data-sh-nicht-drucken>
-    <a class="sh-knopf aw-speichern" href={f.pfade.karte}>
+    <a class="sh-knopf aw-speichern" href={f.pfade.karteBearbeiten}>
       <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
       <span>{f.karteseite.anpassen}</span>
     </a>
@@ -30,6 +30,7 @@ const bild = ausweisBild(sprache);
   <section class="aw-abschnitt" aria-labelledby="aw-sperr" data-sh-nicht-drucken>
     <h2 id="aw-sperr" class="aw-titel">{t.sperrTitel}</h2>
     <p class="sh-hinweis">{t.sperrText}</p>
+    <p class="sh-hinweis aw-lang-hinweis" data-sh-sperr-hinweis hidden>{t.sperrAuswahlHinweis}</p>
     <div class="aw-sperr">
       <img src={bild.src} alt={t.sperrAlt} width="1290" height="2796" loading="lazy" decoding="async" class="aw-sperr-bild" data-sh-sperrbild />
       <div class="aw-sperr-text">
@@ -37,6 +38,7 @@ const bild = ausweisBild(sprache);
           <Icon name="ph:download-simple-bold" aria-hidden="true" />
           <span>{t.bildSpeichern}</span>
         </a>
+        <p class="aw-geraet">{t.momentaufnahme}</p>
         <p class="aw-geraet"><strong>iPhone:</strong> {t.iphone}</p>
         <p class="aw-geraet"><strong>Android:</strong> {t.android}</p>
         <p class="aw-geraet aw-notfall">{t.notfall}</p>
@@ -54,4 +56,5 @@ const bild = ausweisBild(sprache);
   .aw-geraet { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--sh-leise); }
   .aw-notfall { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--sh-trenner); }
   .aw-anpassen { margin: 0 0 1.25rem; }
+  .aw-lang-hinweis[hidden] { display: none; }
 </style>

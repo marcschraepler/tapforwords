@@ -11,6 +11,8 @@ import SeiteAnleitung from '../components/sprechhilfe/SeiteAnleitung.astro';
 import SeiteAufsteller from '../components/sprechhilfe/SeiteAufsteller.astro';
 import SeiteAusweis from '../components/sprechhilfe/SeiteAusweis.astro';
 import SeiteKarte from '../components/sprechhilfe/SeiteKarte.astro';
+import SeiteKarteBearbeiten from '../components/sprechhilfe/SeiteKarteBearbeiten.astro';
+import SeiteKarteDrucken from '../components/sprechhilfe/SeiteKarteDrucken.astro';
 import SeiteGespraech from '../components/sprechhilfe/SeiteGespraech.astro';
 import SeiteGespraechOrdner from '../components/sprechhilfe/SeiteGespraechOrdner.astro';
 import SeiteRueckmeldung from '../components/sprechhilfe/SeiteRueckmeldung.astro';
@@ -45,6 +47,8 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   aufsteller: SeiteAufsteller,
   ausweis: SeiteAusweis,
   karte: SeiteKarte,
+  karteBearbeiten: SeiteKarteBearbeiten,
+  karteDrucken: SeiteKarteDrucken,
 };
 
 export function getStaticPaths() {

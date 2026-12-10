@@ -26,6 +26,8 @@ export interface Kachel {
   stufe?: number;
   /** Dauerhaft sichtbare Start-Kacheln sollen eigene Sätze im Verlauf nicht verdrängen. */
   ohneVerlauf?: boolean;
+  /** Kompakte horizontale Kachel über die volle Breite des 2-Spalten-Rasters. */
+  quer?: boolean;
 }
 
 interface Props {
@@ -47,15 +49,15 @@ if (kacheln.length > 12) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln
 
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
   {kacheln.map((k, i) => (
-    <li data-sh-bereich={k.bereich} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
+    <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-id={k.href && !ordnung ? undefined : kennungVon(k.symbol, i)} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
       {k.href ? (
-        <a href={k.href} class="sh-kachel sh-ordner">
+        <a href={k.href} class:list={['sh-kachel sh-ordner', { 'sh-kachel-quer': k.quer }]}>
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
           <span class="sh-wort">{k.wort}</span>
-          <span class="sh-ordnerzeichen" aria-hidden="true"><Icon name="ph:arrow-right-bold" /></span>
+          <span class="sh-ordnerzeichen" aria-hidden="true"><Icon name={k.quer ? 'ph:caret-right-bold' : 'ph:arrow-right-bold'} /></span>
         </a>
       ) : (
-        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined} data-sh-ohne-verlauf={k.karte || k.ohneVerlauf ? '' : undefined}>
+        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte, 'sh-kachel-quer': k.quer }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined} data-sh-ohne-verlauf={k.karte || k.ohneVerlauf ? '' : undefined}>
           {k.symbol && <SprechhilfeSymbol name={k.symbol} />}
           {k.stufe !== undefined && <span class="sh-skala-feld" aria-hidden="true"><span class={`sh-skala-kreis sh-skala-kreis-${k.stufe}`}></span></span>}
           <span class="sh-wort">{k.wort}</span>
