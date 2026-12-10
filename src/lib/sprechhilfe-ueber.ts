@@ -517,7 +517,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Was Tap for Words kann',
     funktionen: [
       { titel: 'Sätze zeigen und vorlesen', text: 'Mit Bildern fertige Sätze für Alltagssituationen auswählen und groß anzeigen.' },
-      { titel: 'Sätze', text: 'Alle verfügbaren Aussagen direkt durchsuchen und vorlesen lassen oder eine eigene Nachricht schreiben.' },
+      { titel: 'Sätze', text: 'Alle verfügbaren Sätze direkt durchsuchen und vorlesen lassen oder eine eigene Nachricht schreiben.' },
       { titel: 'Persönliche Inhalte', text: 'Eigene Sätze und Fotos hinzufügen. Stimme, Tempo und Darstellung anpassen.' },
       { titel: 'Aphasiekarte', text: 'Persönlichen Aphasie-Ausweis mit eigenen Kommunikationswünschen zeigen, vorlesen lassen, für das Portemonnaie drucken oder für den Sperrbildschirm speichern.' },
     ],

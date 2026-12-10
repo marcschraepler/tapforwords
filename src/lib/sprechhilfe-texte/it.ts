@@ -409,7 +409,7 @@ export const it: SprechhilfeTexte = {
     uebernehmen: 'Aggiungi',
     nichtUebernehmen: 'Non aggiungere',
     speicherfehler: 'Il browser non permette di salvare, per esempio in modalità privata. Le frasi restano solo finché la pagina è aperta.',
-    bereich: "Gestisci frasi",
+    bereich: "Le mie frasi",
     nurHier: 'Resta su questo dispositivo.',
     satzPlatzhalter: 'Per esempio: Mi chiamo …',
     abbrechen: 'Annulla',

@@ -436,7 +436,7 @@ export const fr: SprechhilfeTexte = {
     uebernehmen: 'Ajouter',
     nichtUebernehmen: 'Ne pas ajouter',
     speicherfehler: 'Le navigateur n’autorise pas l’enregistrement, par exemple en navigation privée. Vos phrases restent seulement tant que cette page est ouverte.',
-    bereich: "Gérer les phrases",
+    bereich: "Mes phrases",
     nurHier: 'Reste sur cet appareil.',
     satzPlatzhalter: 'Par exemple : Je m’appelle …',
     abbrechen: 'Annuler',

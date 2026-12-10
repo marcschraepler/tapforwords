@@ -410,7 +410,7 @@ export const en: SprechhilfeTexte = {
     uebernehmen: 'Add them',
     nichtUebernehmen: 'Don’t add',
     speicherfehler: 'The browser does not allow saving, for example in private mode. Your phrases only stay while this page is open.',
-    bereich: "Manage phrases",
+    bereich: "My phrases",
     nurHier: 'Stays on this device.',
     satzPlatzhalter: 'For example: My name is …',
     abbrechen: 'Cancel',

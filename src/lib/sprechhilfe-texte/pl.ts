@@ -459,7 +459,7 @@ export const pl: SprechhilfeTexte = {
     uebernehmen: 'Dodaj',
     nichtUebernehmen: 'Nie dodawaj',
     speicherfehler: 'Przeglądarka nie pozwala na zapisywanie danych (np. w trybie prywatnym). Zdania są widoczne tylko do zamknięcia strony.',
-    bereich: "Zarządzaj zdaniami",
+    bereich: "Moje zdania",
     nurHier: 'Pozostaje na tym urządzeniu.',
     satzPlatzhalter: 'Na przykład: Nazywam się …',
     abbrechen: 'Anuluj',

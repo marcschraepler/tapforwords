@@ -459,7 +459,7 @@ export const es: SprechhilfeTexte = {
     uebernehmen: 'Añadir',
     nichtUebernehmen: 'No añadir',
     speicherfehler: 'El navegador no permite guardar datos (por ejemplo, en modo privado). Las frases solo duran mientras esta página esté abierta.',
-    bereich: "Gestionar frases",
+    bereich: "Mis frases",
     nurHier: 'Permanece en este dispositivo.',
     satzPlatzhalter: 'Por ejemplo: Me llamo …',
     abbrechen: 'Cancelar',

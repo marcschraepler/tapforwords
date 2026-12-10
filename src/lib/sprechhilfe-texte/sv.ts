@@ -407,7 +407,7 @@ export const sv: SprechhilfeTexte = {
     uebernehmen: 'Lägg till dem',
     nichtUebernehmen: 'Lägg inte till',
     speicherfehler: 'Webbläsaren tillåter inte att spara, till exempel i privat läge. Meningarna finns bara kvar så länge sidan är öppen.',
-    bereich: "Hantera fraser",
+    bereich: "Mina fraser",
     nurHier: 'Finns kvar på den här enheten.',
     satzPlatzhalter: 'Till exempel: Jag heter …',
     abbrechen: 'Avbryt',

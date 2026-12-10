@@ -1,5 +1,10 @@
 # Changelog
 
+## Einstellungen: „Meine Sätze“ statt „Eigene Aussagen“ (2026-12-10)
+
+- Der Einstellungspunkt heißt jetzt „Meine Sätze“, wie der Reiter „Sätze“ und passend zu „Meine Aphasiekarte“. Editor, Knöpfe und Hinweise sprechen ebenfalls von „Satz“ statt „Aussage“; in den anderen Sprachen ist der Punkt jetzt ein Nomen statt eines Verbs.
+- Das Symbol des Punkts ist dasselbe wie beim Reiter „Sätze“ (Liste statt Kachelraster).
+
 ## Nachricht schreiben: Tastatur-Schalter bleibt an seinem Platz (2026-12-10)
 
 - Mit „Große Tasten“ an lag der Rückweg („Normale Tastatur“) unter dem Tastenfeld, oft hinter der Reiterleiste. Viele tippten deshalb auf „Zurück“ und verließen ungewollt die ganze Ansicht.

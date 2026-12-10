@@ -459,7 +459,7 @@ export const nl: SprechhilfeTexte = {
     uebernehmen: 'Overnemen',
     nichtUebernehmen: 'Niet overnemen',
     speicherfehler: 'De browser staat opslaan niet toe, bijvoorbeeld in privémodus. Uw zinnen blijven alleen bewaard zolang deze pagina open is.',
-    bereich: "Zinnen beheren",
+    bereich: "Mijn zinnen",
     nurHier: 'Blijft op dit apparaat.',
     satzPlatzhalter: 'Bijvoorbeeld: Ik heet …',
     abbrechen: 'Annuleren',
