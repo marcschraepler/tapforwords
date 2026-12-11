@@ -12,6 +12,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Neu:** „Über Tap for Words“, „Forschung & Gestaltung“ und der Kontakt für Fachleute sind direkt in der App lesbar, ohne neuen Browser-Tab und nach dem ersten Laden auch offline.
 - **Verbessert:** Die Einstellungen sind neu gegliedert. „Meine Daten sichern“ und „Hilfe zur Bedienung“ erreichen Sie ohne Zwischenseite.
 - **Verbessert:** Die Informationsseiten sind kürzer und übersichtlicher; Einzelheiten und Quellen lassen sich aufklappen.
+- **Verbessert:** Die Einstellungen zeigen bei der Stimme, ob eine männliche oder weibliche eingestellt ist.
 - **Behoben:** Bei sehr großer Schrift bleiben Titel und Einstellungen lesbar und nichts ragt seitlich hinaus.
 
 ### English
@@ -19,6 +20,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **New:** “About Tap for Words”, “Research & design” and the contact form for professionals can be read right inside the app, without a new browser tab and, after the first load, offline too.
 - **Improved:** Settings have a new structure. Backup and “How to use” open without an extra page in between.
 - **Improved:** The information pages are shorter and easier to scan; details and sources expand on tap.
+- **Improved:** Settings show whether the selected voice is male or female.
 - **Fixed:** With very large text, titles and settings stay readable and nothing sticks out sideways.
 
 ## [1.0.0] - 2026-12-10

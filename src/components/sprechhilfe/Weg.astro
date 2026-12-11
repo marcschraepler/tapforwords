@@ -7,7 +7,7 @@ interface Props {
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
   /** Aktueller Wert rechts in der Zeile; bei „ansicht“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
-  wert?: { art: 'ansicht'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme'; m: string; w: string };
+  wert?: { art: 'ansicht'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme'; m: string; w: string } | { art: 'geschlecht'; m: string; w: string };
   hreflang?: string;
   target?: string;
   /** Führt aus der App hinaus: Zeichen dafür statt Pfeil nach rechts. */
@@ -28,7 +28,9 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, extern 
       ? <span class="sh-weg-wert">{wert.text}</span>
       : wert.art === 'stimme'
         ? <span class="sh-weg-wert" data-sh-aktive-stimme data-vorlage="{name}" data-m={wert.m} data-w={wert.w}></span>
-        : <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>
+        : wert.art === 'geschlecht'
+          ? <span class="sh-weg-wert" data-sh-geschlecht-wert data-m={wert.m} data-w={wert.w}></span>
+          : <span class="sh-weg-wert" data-sh-wert={wert.art} data-werte={JSON.stringify(wert.werte)}></span>
   )}
   <Icon name={extern ? 'ph:arrow-square-out-bold' : 'ph:caret-right-bold'} class="sh-einstieg-pfeil" aria-hidden="true" />
 </a>
