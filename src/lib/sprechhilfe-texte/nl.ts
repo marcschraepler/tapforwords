@@ -336,6 +336,7 @@ export const nl: SprechhilfeTexte = {
     vorlesen: 'Voorlezen',
     stopp: 'Stoppen',
     zurueck: 'Terug',
+    neuesFenster: 'opent in een nieuw venster',
     druckfuss: 'Deze zinnen op de telefoon tonen en laten voorlezen:',
   },
   desktop: {

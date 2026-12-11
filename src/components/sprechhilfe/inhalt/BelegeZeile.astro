@@ -1,14 +1,15 @@
 ---
 import { quelleNachId } from '../../../lib/sprechhilfe-ueber';
-interface Props { label: string; belege: string[] }
-const { label, belege } = Astro.props;
+import ExternerHinweis from './ExternerHinweis.astro';
+interface Props { label: string; belege: string[]; neuesFenster: string }
+const { label, belege, neuesFenster } = Astro.props;
 ---
 
 <p class="uh-prinzip-belege">
   <span class="uh-belege-label">{label}: </span>
   {belege.map((id, i) => {
     const q = quelleNachId(id);
-    return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}</a></> : null;
+    return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}<ExternerHinweis text={neuesFenster} /></a></> : null;
   })}
 </p>
 

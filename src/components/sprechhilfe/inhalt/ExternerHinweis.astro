@@ -1,0 +1,11 @@
+---
+import { Icon } from 'astro-icon/components';
+interface Props { text: string }
+const { text } = Astro.props;
+---
+
+<Icon name="ph:arrow-square-out-bold" class="sh-extern-symbol" aria-hidden="true" /><span class="sr-only"> ({text})</span>
+
+<style>
+  :global(.sh-extern-symbol) { display: inline-block; width: 0.875em; height: 0.875em; margin-inline-start: 0.2em; vertical-align: -0.05em; }
+</style>

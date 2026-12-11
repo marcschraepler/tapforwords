@@ -12,12 +12,14 @@ import Leitlinien from './inhalt/Leitlinien.astro';
 import QuellenVerzeichnis from './inhalt/QuellenVerzeichnis.astro';
 import type { Sprache } from '../../lib/sprechhilfe-basen';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { sprechhilfe } from '../../lib/sprechhilfe';
 
 interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
 const h = hintergrundTexte(sprache);
 const w = weltTexte(sprache);
 const fremd = sprache !== 'de';
+const { neuesFenster } = sprechhilfe(sprache).rahmen;
 ---
 
 <BaseLayout
@@ -51,12 +53,12 @@ const fremd = sprache !== 'de';
               <p class="uh-prinzip-bereich">{p.bereich}</p>
               <h2 class="uh-prinzip-titel">{p.titel}</h2>
               {p.text.map((satz) => <p class="uh-prinzip-text">{satz}</p>)}
-              <BelegeZeile label={h.belegeLabel} belege={p.belege} />
+              <BelegeZeile label={h.belegeLabel} belege={p.belege} neuesFenster={neuesFenster} />
             </li>
           ))}
         </ul>
 
-        <div class="uh-leitlinien-box"><Leitlinien teile={h.leitlinien} /></div>
+        <div class="uh-leitlinien-box"><Leitlinien teile={h.leitlinien} neuesFenster={neuesFenster} /></div>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
           <h2 id="uh-austausch-h">{h.austauschTitel}</h2>
@@ -64,7 +66,7 @@ const fremd = sprache !== 'de';
           <p><a href={w.pfade.kontakt}>{h.kontaktLink}</a></p>
         </section>
 
-        <QuellenVerzeichnis h={h} />
+        <QuellenVerzeichnis h={h} neuesFenster={neuesFenster} />
       </article>
     </div>
     <SprechhilfeFuss sprache={sprache} />

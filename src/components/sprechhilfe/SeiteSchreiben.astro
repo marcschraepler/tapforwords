@@ -305,7 +305,7 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     font-family: inherit;
     resize: none;
   }
-  .sh-schreibfeld::placeholder { color: #73808C; font-weight: 500; }
+  .sh-schreibfeld::placeholder { color: var(--sh-leise); font-weight: 500; }
   .sh-schreiben[data-tasten='abc'] .sh-schreibfeld,
   .sh-schreiben[data-tasten='123'] .sh-schreibfeld {
     min-height: 3.75rem;
@@ -372,7 +372,7 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     gap: 0.25rem;
   }
   .sh-tasten-seg button {
-    min-height: 2.75rem;
+    min-height: var(--tap-min);
     border: 0;
     border-radius: 0.5rem;
     background: transparent;

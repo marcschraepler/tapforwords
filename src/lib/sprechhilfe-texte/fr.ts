@@ -313,6 +313,7 @@ export const fr: SprechhilfeTexte = {
     vorlesen: 'Lire à voix haute',
     stopp: 'Arrêter',
     zurueck: 'Retour',
+    neuesFenster: "s'ouvre dans une nouvelle fenêtre",
     druckfuss: 'Montrer et faire lire ces phrases sur le téléphone :',
   },
   desktop: {

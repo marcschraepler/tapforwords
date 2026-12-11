@@ -285,6 +285,7 @@ export const sv: SprechhilfeTexte = {
     vorlesen: 'Läs upp',
     stopp: 'Stoppa',
     zurueck: 'Tillbaka',
+    neuesFenster: 'öppnas i ett nytt fönster',
     druckfuss: 'Visa meningarna på en telefon och få dem upplästa:',
   },
   desktop: {

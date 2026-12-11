@@ -36,7 +36,7 @@ const SYMBOLE = ['ph:brain-bold', 'ph:hand-bold', 'ph:waveform-bold', 'ph:user-b
     {h.prinzipien.map((p, i) => (
       <Aufklapp titel={p.bereich} unter={p.titel} symbol={SYMBOLE[i]} id={p.id}>
         {p.text.map((satz) => <p>{satz}</p>)}
-        <BelegeZeile label={h.belegeLabel} belege={p.belege} />
+        <BelegeZeile label={h.belegeLabel} belege={p.belege} neuesFenster={f.rahmen.neuesFenster} />
       </Aufklapp>
     ))}
   </div>
@@ -44,10 +44,10 @@ const SYMBOLE = ['ph:brain-bold', 'ph:hand-bold', 'ph:waveform-bold', 'ph:user-b
   <div class="sh-fo-karte sh-fo-quellen">
     <Aufklapp titel={h.quellenTitel} symbol="ph:book-open-bold">
       <p>{h.studienHinweis}</p>
-      <QuellenVerzeichnis h={h} offen />
+      <QuellenVerzeichnis h={h} neuesFenster={f.rahmen.neuesFenster} offen />
     </Aufklapp>
     <Aufklapp titel={h.leitlinienTitel} symbol="ph:seal-check-bold">
-      <Leitlinien teile={h.leitlinien} />
+      <Leitlinien teile={h.leitlinien} neuesFenster={f.rahmen.neuesFenster} />
     </Aufklapp>
   </div>
 

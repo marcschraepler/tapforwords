@@ -287,6 +287,7 @@ export const it: SprechhilfeTexte = {
     vorlesen: 'Leggi ad alta voce',
     stopp: 'Stop',
     zurueck: 'Indietro',
+    neuesFenster: 'si apre in una nuova finestra',
     druckfuss: 'Mostrare queste frasi sul telefono e farle leggere:',
   },
   desktop: {

@@ -1,8 +1,9 @@
 ---
 import { STUDIEN, PRAXIS, type HintergrundTexte } from '../../../lib/sprechhilfe-ueber';
+import ExternerHinweis from './ExternerHinweis.astro';
 /** `offen`: ohne eigenes <details>, für Seiten, die selbst auf- und zuklappen. */
-interface Props { h: HintergrundTexte; offen?: boolean }
-const { h, offen = false } = Astro.props;
+interface Props { h: HintergrundTexte; neuesFenster: string; offen?: boolean }
+const { h, neuesFenster, offen = false } = Astro.props;
 const Huelle = offen ? 'div' : 'details';
 ---
 
@@ -18,7 +19,7 @@ const Huelle = offen ? 'div' : 'details';
         <ul class="uh-literatur" role="list">
           {gruppe.liste.map((q) => (
             <li lang="en">
-              {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
+              {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}<ExternerHinweis text={neuesFenster} /></a>
             </li>
           ))}
         </ul>

@@ -322,6 +322,7 @@ export const de = {
     vorlesen: 'Vorlesen',
     stopp: 'Stoppen',
     zurueck: 'Zurück',
+    neuesFenster: 'öffnet in neuem Fenster',
     druckfuss: 'Diese Sätze am Handy zeigen und vorlesen lassen:',
   },
   desktop: {

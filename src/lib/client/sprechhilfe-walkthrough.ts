@@ -29,7 +29,7 @@ export function walkthrough(
   const text = karte.querySelector<HTMLElement>('[data-sh-wt-text]');
   const schliessen = karte.querySelector<HTMLButtonElement>('[data-sh-wt-zu]');
   const grossHinweis = root.querySelector<HTMLElement>('[data-sh-wt-gross]');
-  const durstKachel = root.querySelector<HTMLElement>('[data-sh-start] li[data-sh-nr="3"] .sh-kachel');
+  const durstKachel = root.querySelector<HTMLElement>('[data-sh-start] li[data-sh-id="durst"] .sh-kachel');
   const schritt3 = karte.dataset.shWtEnde ?? '';
 
   let stufe: 1 | 2 | 3 | 0 = 1;

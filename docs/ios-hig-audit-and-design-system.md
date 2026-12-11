@@ -10,10 +10,10 @@
 | Apple-Referenz | Übernommene Prinzipien & Muster | Konkrete Umsetzung in Tap for Words |
 | --- | --- | --- |
 | **Designing for iOS & Layout** | Klare Hierarchie durch System Grouped Background, weiße Inhaltsflächen, Safe-Area-Respekt und großzügigen Weißraum | `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, konsistente `14px`/`16px`-Eckenradien, Safe-Area-Padding in Header, Tab Bar, Sheets und Vollbild |
-| **Navigation Bars** | Große Titel auf Top-Level-Ansichten; zentrierter Inline-Titel mit randlosem blau getöntem Chevron-Zurück-Button auf Unterseiten; Frostglas-Material | `.sh-leiste` (Large Title auf Start/Write/Settings) und `.sh-leiste-unter` (`ph:caret-left-bold` + Label + zentrierter Titel) mit `backdrop-filter: saturate(180%) blur(16px)` und `@media (prefers-reduced-transparency: reduce)`-Fallback |
-| **Tab Bars** | Transluzente untere Leiste für die 3 Hauptbereiche ohne Aktionsbuttons | `.sh-reiter` mit Frostglas, einheitlichen inaktiven Tabs, gefülltem Icon + `--tfw-primary` + weicher Pill (`--tfw-soft-blue`) für den aktiven Tab |
+| **Navigation Bars** | Große Titel auf Top-Level-Ansichten; zentrierter Inline-Titel mit randlosem blau getöntem Chevron-Zurück-Button auf Unterseiten; deckende Fläche | `.sh-leiste` (Large Title auf Start/Write/Settings) und `.sh-leiste-unter` (`ph:caret-left-bold` + Label + zentrierter Titel) mit deckender Fläche `--tfw-canvas`, keine Glaseffekte (Projektregel) |
+| **Tab Bars** | Deckende untere Leiste für die 3 Hauptbereiche ohne Aktionsbuttons | `.sh-reiter` auf `--tfw-surface`, einheitlichen inaktiven Tabs, gefülltem Icon + `--tfw-primary` + weicher Pill (`--tfw-soft-blue`) für den aktiven Tab |
 | **Lists and Tables** | Inset Grouped Lists mit feinen eingerückten Trennlinien und dezenten rechten Chevrons als Disclosure-Indikator | `.sh-liste-gruppe` (`.sh-mit-symbol` mit eingerücktem `3.5rem`-Trenner) in `SeiteHilfe`, `SeiteAnleitung`, `SeiteInfo`, `SeiteSprache`, `SeiteTon`, `SeiteSchreiben` (Satzanfänge) und `EigeneVerwaltung`; `ph:caret-right-bold` in `Weg.astro` |
-| **Toggles** | Einheitlicher iOS-Schalter mit unmittelbarer Wirkung, ausschließlich innerhalb von Listenzeilen | Eine gemeinsame Switch-Geometrie (`51×31px` Spur, `27×27px` weißer Daumen mit weichem Schatten, barrierefreies `--tfw-switch-on: #1E7E34`) in `SeiteTon` |
+| **Toggles** | Einheitlicher iOS-Schalter mit unmittelbarer Wirkung, ausschließlich innerhalb von Zeilen | Eine gemeinsame Switch-Geometrie (`51×31px` Spur, `27×27px` weißer Daumen mit weichem Schatten, Maße aus `--tfw-switch-breite/-hoehe/-daumen`, barrierefreies `--tfw-switch-on: #1E7E34`, Zustand zusätzlich als Strich (an) bzw. Kreis (aus)) in `SeiteTon` und im Satzeditor (`EigeneVerwaltung`) |
 | **Segmented Controls & Selection** | Segmented Control ohne Layout-Sprung; eindeutige Checkmark- bzw. Innenrahmen-Auswahl | `SeiteTon` (`Männlich` / `Weiblich` als `.sh-geschlecht` Segmented Control); `SeiteSprache` (iOS-Checkmark-Liste); `SeiteAnzeige`, `SeiteKarte`, `SeiteRueckmeldung` (`inset box-shadow` + Häkchen) |
 | **Text Fields, Text Views & Write** | Ruhige Eingabefelder ohne Resize-Griff; vertraute iOS-Notes/Messages-Eingabe; iOS-Keycap-Tastatur | Ruhige Textarea/Inputs (`1.5px solid var(--sh-linie)`), einheitliche Button-Hierarchie für „Zeichen löschen“ und „Alle löschen“ über alle Write-Modi hinweg, iOS-Keycaps in ABC/Zahlen, begrenztes zentriertes Modal-Sheet für „Zeichnen“ auf Tablet/Desktop |
 | **Sheets & Modals** | Grabber, zentrierter Titel, runder Close-Button, klar getrennte Aktionen | `.sh-blatt` in `EigeneVerwaltung` und `.sh-zeichnen` in `SeiteSchreiben` |
@@ -26,13 +26,13 @@
 
 - **Flächen:** `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, `--tfw-surface-secondary: #E9E9EF`
 - **Typografie & Kontrast:** `--tfw-ink: #14283D`, `--tfw-muted: #52606D` (≥ 5,7:1 auf Weiß), `--tfw-primary: #07549A`, `--tfw-primary-active: #063C70`, `--tfw-soft-blue: #E8F2FC`
-- **Linien & Semantik:** `--tfw-divider: rgba(60, 60, 67, 0.18)`, `--tfw-control-border: #C5CCD4`, `--tfw-switch-on: #1E7E34`, `--tfw-chevron: #8E8E93`, `--tfw-success-ink: #17663C`, `--tfw-danger-ink: #A32932`
+- **Linien & Semantik:** `--tfw-divider: rgba(60, 60, 67, 0.18)`, `--tfw-control-border: #C5CCD4`, `--tfw-switch-on: #1E7E34`, `--tfw-switch-breite/-hoehe/-daumen: 3.1875rem / 1.9375rem / 1.6875rem`, `--tfw-chevron: #8E8E93`, `--tfw-success-ink: #17663C`, `--tfw-danger-ink: #A32932`
 
 ---
 
 ## 3. Bewusste Abweichungen von den Apple HIG (für Menschen mit Aphasie)
 
-1. **Deutlich größere Tippflächen:** Zentrale Kommunikationskacheln, Ja/Nein/Weiß-nicht-Tasten, Vollbild-Aktionen und Listenzeilen bleiben bewusst bei `48px`–`100+ px` statt nur `44×44 pt`.
+1. **Deutlich größere Tippflächen:** Zentrale Kommunikationskacheln, Ja/Nein/Weiß-nicht-Tasten, Vollbild-Aktionen und Listenzeilen bleiben bewusst bei `48px`–`100+ px` statt nur `44×44 pt`. Kopfknöpfe, Zurück und Anruf-Link haben mindestens `--tap-min` (48 px); nur auf Displays bis 700 px Höhe und im flachen Querformat verdichten Blättern-Knöpfe und Zeilen auf 44 px.
 2. **Aktiver Tab-Bar-Reiter mit weicher Pill + gefülltem Icon:** Statt ausschließlich blauer Einfärbung trägt der aktive Tab zusätzlich eine hellblaue Pill (`--tfw-soft-blue`), damit der aktive Bereich auch bei Farbsehschwäche eindeutig erkennbar ist (WCAG 1.4.1).
 3. **Kombination aus Symbol und Text in Navigations- und Aktionsbuttons:** „Ordnen“, „Bearbeiten“, „Fertig“, „Zurück“ und alle Write-Aktionen zeigen weiterhin verständliche Wörter zusammen mit Symbolen (Erkennen statt Erinnern), nicht nur alleinstehende Icons.
 4. **Gemischte Groß-/Kleinschreibung statt Versalien:** Sektionsüberschriften verwenden normale Groß-/Kleinschreibung (`15px`–`17px`, `font-weight: 600`) statt kleiner Versalien (`13px uppercase`), um die Lesbarkeit bei Aphasie und vergrößerter Schrift zu sichern.
@@ -127,3 +127,7 @@ Mobiler Chromium-Lauf bei 390 und 320 px. Deutsch wurde frisch und mit Testfoto 
 ## 7. Informationsseiten in der App (11.12.2026)
 
 „Über Tap for Words“, „Forschung & Gestaltung“ und der fachliche Kontakt liegen im App-Rahmen unter `/help/` und speisen sich aus denselben Daten wie die Website. Neues Muster: die aufklappbare Zeile (`inhalt/Aufklapp.astro`, natives `<details>`, Zeilenhöhe ≥ 56 px, sichtbarer Fokus). Es gilt nur auf Informationsseiten; die Kommunikationsoberfläche bleibt ohne Akkordeons.
+
+## 11. Angleichung an HIG und Projektregeln (11.12.2026)
+
+Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies ersetzt die Frostglas-Angaben früherer Abschnitte. Die Beschriftung der Tab Bar ist größer, Zurück, Kopfknöpfe und Anruf-Link haben mindestens 48 px. Beide Schalter teilen eine Geometrie und zeigen den Zustand auch als Form. Links in neuem Fenster tragen Symbol und vorgelesenen Hinweis. Der Einladungspuls beim ersten Start endet nach drei Durchläufen. Offen sind die Prüfung auf realen Apple-Geräten (Safari, installierte PWA, VoiceOver, großer Text, erhöhter Kontrast), ein Nutzertest zu den Schalterformen und die Farbtokens der Website- und Desktop-Komponenten.

@@ -287,6 +287,7 @@ export const en: SprechhilfeTexte = {
     vorlesen: 'Read aloud',
     stopp: 'Stop',
     zurueck: 'Back',
+    neuesFenster: 'opens in a new window',
     druckfuss: 'Show these phrases on a phone and have them read aloud:',
   },
   desktop: {

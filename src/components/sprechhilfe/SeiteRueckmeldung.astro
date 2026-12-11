@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
+import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ANLIEGEN, FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../lib/kontakt';
 import { RECHTLICHES_ANBIETER, rechtlichePfade } from '../../lib/rechtliches';
@@ -60,7 +61,7 @@ const probleme = optionen('problem', m.probleme);
     </div>
     <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
     <button type="submit" class="sh-knopf sh-knopf-blau">{m.senden}</button>
-    <p class="sh-melden-recht"><a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}</a></p>
+    <p class="sh-melden-recht"><a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}<ExternerHinweis text={f.rahmen.neuesFenster} /></a></p>
   </form>
   <div data-sh-melden-danke hidden>
     <p class="sh-melden-danke" role="status" tabindex="-1">{m.danke}</p>

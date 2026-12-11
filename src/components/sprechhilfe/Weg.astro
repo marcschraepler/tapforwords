@@ -12,16 +12,18 @@ interface Props {
   target?: string;
   /** Führt aus der App hinaus: Zeichen dafür statt Pfeil nach rechts. */
   extern?: boolean;
+  externHinweis?: string;
   rel?: string;
   [attribut: `data-${string}`]: string | boolean | undefined;
 }
-const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, extern = false, ...daten } = Astro.props;
+const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, extern = false, externHinweis, ...daten } = Astro.props;
 ---
 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${art}`]} {...daten}>
   <span class="sh-einstieg-innen">
     {symbol && <Icon name={symbol} aria-hidden="true" />}
     <span>{label}</span>
+    {extern && externHinweis && <span class="sr-only"> ({externHinweis})</span>}
   </span>
   {wert && (
     wert.art === 'fest'

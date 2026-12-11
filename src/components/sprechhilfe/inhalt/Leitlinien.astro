@@ -1,10 +1,11 @@
 ---
-interface Props { teile: [string, string, string, string] }
-const { teile } = Astro.props;
+import ExternerHinweis from './ExternerHinweis.astro';
+interface Props { teile: [string, string, string, string]; neuesFenster: string }
+const { teile, neuesFenster } = Astro.props;
 ---
 
 <p class="uh-leitlinien">
-  {teile[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2</a>{teile[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines</a>{teile[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System</a>{teile[3]}
+  {teile[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2<ExternerHinweis text={neuesFenster} /></a>{teile[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines<ExternerHinweis text={neuesFenster} /></a>{teile[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System<ExternerHinweis text={neuesFenster} /></a>{teile[3]}
 </p>
 
 <style>

@@ -3,6 +3,7 @@
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Aufklapp from './inhalt/Aufklapp.astro';
+import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ueberWeltTexte } from '../../lib/sprechhilfe-ueber';
@@ -66,17 +67,17 @@ const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !=
       <p>{u.zweckText}</p>
     </Aufklapp>
     <Aufklapp titel={u.entstehungTitel}>
-      <p>{vorNavigator}<a class="sh-info-link" href={u.navigatorPfad} target="_blank" rel="noopener" hreflang={navigatorFremdsprache ? 'en' : undefined}>{navigatorName}</a>{nachNavigator}</p>
+      <p>{vorNavigator}<a class="sh-info-link" href={u.navigatorPfad} target="_blank" rel="noopener" hreflang={navigatorFremdsprache ? 'en' : undefined}>{navigatorName}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>{nachNavigator}</p>
     </Aufklapp>
   </div>
 
   <h2 class="sh-info-h2 sh-info-technik">{u.technikTitel}</h2>
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href="https://github.com/marcschraepler/tapforwords" label={t.quelltext} symbol="ph:github-logo-bold" target="_blank" rel="noopener" extern /></li>
+      <li><Weg href="https://github.com/marcschraepler/tapforwords" label={t.quelltext} symbol="ph:github-logo-bold" target="_blank" rel="noopener" extern externHinweis={f.rahmen.neuesFenster} /></li>
       <li><Weg href={f.pfade.lizenzen} label={t.bereiche.lizenzen.titel} symbol="ph:file-text-bold" /></li>
-      <li><Weg href={recht.datenschutz} hreflang={recht.fremd} label={t.links.datenschutz} symbol="ph:shield-check-bold" target="_blank" rel="noopener" extern /></li>
-      <li><Weg href={recht.impressum} hreflang={recht.fremd} label={t.links.impressum} symbol="ph:scales-bold" target="_blank" rel="noopener" extern /></li>
+      <li><Weg href={recht.datenschutz} hreflang={recht.fremd} label={t.links.datenschutz} symbol="ph:shield-check-bold" target="_blank" rel="noopener" extern externHinweis={f.rahmen.neuesFenster} /></li>
+      <li><Weg href={recht.impressum} hreflang={recht.fremd} label={t.links.impressum} symbol="ph:scales-bold" target="_blank" rel="noopener" extern externHinweis={f.rahmen.neuesFenster} /></li>
     </ul>
   </div>
   <p class="sh-info-version">{versionsText(sprache)}</p>

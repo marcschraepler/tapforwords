@@ -1,5 +1,6 @@
 ---
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { stimmenDer } from '../../lib/sprechhilfe-stimmen-daten';
 
@@ -31,17 +32,17 @@ const stimmen = stimmenDer(sprache);
         {stimmen.map((s) => (
           <li>
             {s.art === 'w' ? t.weiblich : t.maennlich}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
-            <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}</a>{' '}
-            (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}</a>)
-            {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</>}
+            <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>{' '}
+            (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>)
+            {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS<ExternerHinweis text={f.rahmen.neuesFenster} /></a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0<ExternerHinweis text={f.rahmen.neuesFenster} /></a>)</>}
           </li>
         ))}
       </ul>
       <h2 class="sh-feldtitel">{t.lizenzAussprache}</h2>
       <p class="sh-lizenz-espeak">
-        {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a>{' '}
-        (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>,{' '}
-        <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}</a>).
+        {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternerHinweis text={f.rahmen.neuesFenster} /></a>{' '}
+        (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternerHinweis text={f.rahmen.neuesFenster} /></a>,{' '}
+        <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>).
       </p>
     </>
   ) : (

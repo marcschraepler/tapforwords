@@ -336,6 +336,7 @@ export const pl: SprechhilfeTexte = {
     vorlesen: 'Czytaj na głos',
     stopp: 'Zatrzymaj',
     zurueck: 'Wstecz',
+    neuesFenster: 'otwiera się w nowym oknie',
     druckfuss: 'Pokaż i odsłuchaj te zdania w telefonie:',
   },
   desktop: {

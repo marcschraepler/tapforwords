@@ -88,7 +88,7 @@ describe('sprechhilfe-walkthrough', () => {
           <button type="button" data-sh-wt-zu>x</button>
         </aside>
         <div data-sh-start>
-          <ul><li data-sh-nr="3"><button class="sh-kachel">Durst</button></li></ul>
+          <ul><li data-sh-id="durst"><button class="sh-kachel">Durst</button></li></ul>
         </div>
         <dialog data-sh-gross>
           <p data-sh-wt-gross hidden>Schritt 2</p>

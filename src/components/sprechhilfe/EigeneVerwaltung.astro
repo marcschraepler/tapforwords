@@ -140,20 +140,20 @@ const meineTexte = JSON.stringify({
   .sh-meine :global(.sh-neu-da) { background: var(--sh-blau-hell); }
   .sh-meine :global(.sh-gewaehlt) { background: var(--sh-blau-hell); }
   .sh-meine :global(.sh-platz) { background: var(--sh-blau-hell); opacity: 0.45; }
-  .sh-meine :global(.sh-schwebt) { opacity: 1 !important; border: 1.5px solid var(--color-brand-blue); border-radius: var(--sh-radius-gruppe); background: #fff; box-shadow: 0 10px 24px rgb(15 20 25 / 0.2); list-style: none; cursor: grabbing; }
+  .sh-meine :global(.sh-schwebt) { opacity: 1 !important; border: 1.5px solid var(--color-brand-blue); border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: 0 10px 24px rgb(15 20 25 / 0.2); list-style: none; cursor: grabbing; }
 
   .sh-nur-leser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sh-druck-eigene { display: none; }
-  .sh-leiste { position: sticky; bottom: var(--sh-blaettern-unten, 0.5rem); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 14px; background: #10233f; color: #fff; font-size: 1rem; box-shadow: 0 6px 18px rgb(15 20 25 / 0.25); }
+  .sh-leiste { position: sticky; bottom: var(--sh-blaettern-unten, 0.5rem); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius-gruppe); background: var(--tfw-ink); color: var(--sh-flaeche); font-size: 1rem; box-shadow: 0 6px 18px rgb(15 20 25 / 0.25); }
   .sh-leiste[hidden] { display: none; }
   .sh-leiste span { min-width: 0; overflow-wrap: anywhere; }
   .sh-leiste-knoepfe { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
-  .sh-leiste-knoepfe button { flex-shrink: 0; min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: 10px; background: #fff; color: #10233f; font-size: 1rem; font-weight: 700; cursor: pointer; }
-  .sh-leiste-knoepfe .sh-leiste-zu { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; background: rgb(255 255 255 / 0.16); color: #fff; }
+  .sh-leiste-knoepfe button { flex-shrink: 0; min-height: var(--tap-min); padding: 0 0.75rem; border: 0; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--tfw-ink); font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .sh-leiste-knoepfe .sh-leiste-zu { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); padding: 0; background: rgb(255 255 255 / 0.16); color: var(--sh-flaeche); }
   .sh-leiste button[hidden] { display: none; }
 
-  .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund, #f3f1ec); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-  .sh-blatt::backdrop { background: rgb(15 20 25 / 0.62); backdrop-filter: blur(2px); }
+  .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .sh-blatt::backdrop { background: rgb(15 20 25 / 0.62); }
   @media (prefers-reduced-motion: no-preference) {
     .sh-blatt {
       transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
@@ -188,21 +188,23 @@ const meineTexte = JSON.stringify({
   .sh-bildwahl img { width: 100%; height: auto; pointer-events: none; }
   .sh-bildwahl label:has(input:checked) { box-shadow: inset 0 0 0 2.5px var(--sh-blau); background: var(--sh-blau-hell); }
   .sh-bildwahl label:has(input:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
-  .sh-loeschen-text { justify-self: center; min-height: 44px; margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
-  .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund, #f3f1ec); }
+  .sh-loeschen-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+  .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund); }
   .sh-blatt-fuss button { width: 100%; min-height: 3.5rem; }
   .sh-bildteil { display: grid; gap: 0.375rem; }
   .sh-blatt textarea { padding: .75rem; resize: vertical; }
   .sh-blatt [hidden] { display: none !important; }
   .sh-kachelfelder { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .sh-blatt-kopf { flex-direction: row-reverse; justify-content: flex-end; }
-  .sh-blatt-kopf button { display: flex; min-height: 44px; align-items: center; gap: .25rem; }
+  .sh-blatt-kopf button { display: flex; min-height: var(--tap-min); align-items: center; gap: .25rem; }
   .sh-home-switch { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 52px; padding: .5rem .75rem; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); cursor: pointer; }
   .sh-home-switch > span, .sh-bild-aendern > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
-  .sh-home-switch input { appearance: none; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 999px; background: var(--sh-switch-aus); cursor: pointer; }
-  .sh-home-switch input::before { content: ''; display: block; width: 25px; height: 25px; margin: 3px; border-radius: 50%; background: white; }
+  .sh-home-switch input { appearance: none; position: relative; flex: none; width: var(--tfw-switch-breite); height: var(--tfw-switch-hoehe); margin: 0; border-radius: 999px; background: var(--sh-switch-aus); cursor: pointer; transition: background-color 180ms ease; }
+  .sh-home-switch input::before { content: ''; position: absolute; z-index: 1; top: calc((var(--tfw-switch-hoehe) - var(--tfw-switch-daumen)) / 2); left: calc((var(--tfw-switch-hoehe) - var(--tfw-switch-daumen)) / 2); width: var(--tfw-switch-daumen); height: var(--tfw-switch-daumen); border-radius: 50%; background: var(--sh-flaeche); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.12); transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1); }
+  .sh-home-switch input::after { content: ''; position: absolute; top: 50%; right: 0.5rem; width: 0.5rem; height: 0.5rem; border: 2px solid var(--sh-leise); border-radius: 50%; transform: translateY(-50%); }
   .sh-home-switch input:checked { background: var(--sh-switch-an); }
-  .sh-home-switch input:checked::before { transform: translateX(20px); }
+  .sh-home-switch input:checked::before { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
+  .sh-home-switch input:checked::after { right: auto; left: 0.75rem; width: 2px; height: 0.75rem; border: 0; border-radius: 1px; background: var(--sh-flaeche); }
   .sh-meine :global(.sh-zeile-stift) { flex: none; width: 20px; color: var(--sh-blau); }
   .sh-meine :global(.sh-zeile-auf:focus-visible) { outline-offset: -3px; }
   .sh-meine :global(.sh-zeile button[aria-disabled='true']) { color: var(--sh-leise); cursor: default; }
