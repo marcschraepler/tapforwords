@@ -91,6 +91,11 @@ export type Anlass = keyof typeof ANLIEGEN;
 
 export const KONTAKT_ENDPUNKT = '/api/kontakt';
 
+/** Öffentlicher Schlüssel des Turnstile-Widgets; leer = Bot-Prüfung im Browser aus. */
+export const TURNSTILE_SITEKEY: string = '0x4AAAAAAGrBlv5t0vMUZxDq';
+export const TURNSTILE_AKTION = 'kontakt';
+export const TURNSTILE_FELD = 'cf-turnstile-response';
+
 export const MAX_NACHRICHT = 2000;
 export const MAX_KURZ = 300;
 /** Verstecktes Feld, das nur Skripte ausfuellen. */

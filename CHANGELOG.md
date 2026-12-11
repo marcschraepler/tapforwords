@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Kontakt- und Rückmeldeformular sind vor automatischem Spam geschützt, ohne Rätsel oder zusätzliche Schritte.
 - **Neu:** „Über Tap for Words“, „Forschung & Gestaltung“ und der Kontakt für Fachleute sind direkt in der App lesbar, ohne neuen Browser-Tab und nach dem ersten Laden auch offline.
 - **Verbessert:** Die Startseite am Computer zeigt, dass es Tap for Words in neun Sprachen gibt und die Gestaltung auf Forschung aufbaut, und verlinkt zum Quellcode.
 - **Verbessert:** Die Startseite am Computer nennt die Nutzung ohne Internet und die Speicherung auf dem Gerät.
@@ -24,6 +25,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** The contact and feedback forms are protected against automated spam, with no puzzles or extra steps.
 - **New:** “About Tap for Words”, “Research & design” and the contact form for professionals can be read right inside the app, without a new browser tab and, after the first load, offline too.
 - **Improved:** The desktop start page shows that Tap for Words is available in nine languages with a research-informed design, and links to the source code.
 - **Improved:** The desktop start page mentions offline use and on-device storage.

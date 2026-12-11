@@ -1,8 +1,9 @@
-import { ANLIEGEN, FALLE, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/kontakt';
+import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/kontakt';
 
 interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_EMAIL_TOKEN?: string;
+  TURNSTILE_SECRET?: string;
 }
 
 interface PagesContext {
@@ -13,12 +14,29 @@ interface PagesContext {
 const ERLAUBTE_ANLAESSE = new Set<Anlass>(['sprechhilfe', 'allgemein']);
 const ABSENDER = { address: 'contact@tapforwords.app', name: 'Tap for Words' };
 const EMPFAENGER = 'marc@marcschraepler.com';
+const HOSTNAME = 'tapforwords.app';
 
 function json(daten: unknown, status = 200): Response {
   return new Response(JSON.stringify(daten), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
+}
+
+async function istMensch(secret: string, token: unknown, ip: string | null): Promise<boolean> {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret, response: token, ...(ip ? { remoteip: ip } : {}) }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const ergebnis = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+    return ergebnis.success === true && ergebnis.action === TURNSTILE_AKTION && ergebnis.hostname === HOSTNAME;
+  } catch (err) {
+    console.error('Turnstile siteverify failed:', err);
+    return false;
+  }
 }
 
 function baueText(anlass: Anlass, werte: Record<string, string>): string {
@@ -57,6 +75,12 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const { werte, fehler } = pruefeKontakt(anlass, (feld) => daten.get(feld));
   if (fehler.length > 0) {
     return json({ ok: false, fehler }, 400);
+  }
+
+  // Ohne Secret (Preview, lokal) bleibt das Formular nutzbar.
+  const secret = context.env.TURNSTILE_SECRET;
+  if (secret && !(await istMensch(secret, daten.get(TURNSTILE_FELD), context.request.headers.get('CF-Connecting-IP')))) {
+    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Verification failed.' }] }, 403);
   }
 
   const accountId = context.env.CLOUDFLARE_ACCOUNT_ID;

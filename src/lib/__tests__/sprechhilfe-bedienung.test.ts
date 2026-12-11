@@ -11,6 +11,9 @@ import { satzKennung, STANDARD_PHRASES_IDS } from '../sprechhilfe-ordnung';
 import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
+// Das Turnstile-Skript lädt in jsdom nie; die Prüfung selbst testet kontakt-botschutz.test.ts.
+vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
+
 /**
  * Eigene Sätze auf Start (Marc, 08.12.2026) im DOM (nicht nur Datenstrukturen): hinzufügen, ändern,
  * löschen und zurücknehmen, Speicherfehler, Import-Meldung, Teilen mit Auswahl.

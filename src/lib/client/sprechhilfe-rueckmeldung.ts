@@ -1,5 +1,6 @@
 import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../kontakt';
 import { trackUmami } from '../umami-track';
+import { botSchutz } from './turnstile';
 
 /** Sendet ohne Seitenwechsel; ohne Netz bleibt alles Getippte stehen. */
 export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
@@ -12,6 +13,7 @@ export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
     meldung.hidden = !text;
   };
   form.noValidate = true;
+  const pruefen = botSchutz(form, signal);
   const problemFeld = form.querySelector<HTMLFieldSetElement>('[data-sh-melden-problem]');
   const zeigeProbleme = () => {
     if (!problemFeld) return;
@@ -66,6 +68,7 @@ export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
       knopf.disabled = true;
       knopf.textContent = form.dataset.sendet ?? beschriftung;
       try {
+        await pruefen(daten);
         const antwort = await fetch(KONTAKT_ENDPUNKT, { method: 'POST', body: daten, headers: { Accept: 'application/json' } });
         if (!antwort.ok) return nochmal(form.dataset.fehlerServer);
         const ergebnis = (await (antwort.json?.().catch(() => null) ?? null)) as { ok?: boolean } | null;

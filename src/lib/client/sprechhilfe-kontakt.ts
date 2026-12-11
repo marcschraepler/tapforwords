@@ -1,5 +1,6 @@
 import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../kontakt';
 import { trackUmami } from '../umami-track';
+import { botSchutz } from './turnstile';
 
 /** Sendet das Kontaktformular der Produktwelt ohne Seitenwechsel. */
 export function kontaktFormular(form: HTMLFormElement, signal: AbortSignal): void {
@@ -12,6 +13,7 @@ export function kontaktFormular(form: HTMLFormElement, signal: AbortSignal): voi
     meldung.hidden = !text;
   };
   form.noValidate = true;
+  const pruefen = botSchutz(form, signal);
 
   const nochmal = (text?: string) => {
     melde(text);
@@ -32,6 +34,7 @@ export function kontaktFormular(form: HTMLFormElement, signal: AbortSignal): voi
       knopf.disabled = true;
       knopf.textContent = form.dataset.sendet ?? beschriftung;
       try {
+        await pruefen(daten);
         const antwort = await fetch(KONTAKT_ENDPUNKT, {
           method: 'POST',
           body: daten,
