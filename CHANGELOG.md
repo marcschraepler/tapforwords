@@ -9,6 +9,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Die Kontaktseite verweist nicht mehr zusätzlich auf das Rückmeldeformular in der App.
+- **Verbessert:** Markierter Text ist deutlich zu erkennen: weiße Schrift auf kräftigem Blau.
 - **Verbessert:** Auf der Kontaktseite steht der Link zum Datenschutz nur noch unten auf der Seite.
 - **Verbessert:** Kontakt- und Rückmeldeformular sind vor automatischem Spam geschützt, ohne Rätsel oder zusätzliche Schritte.
 - **Neu:** „Über Tap for Words“, „Forschung & Gestaltung“ und der Kontakt für Fachleute sind direkt in der App lesbar, ohne neuen Browser-Tab und nach dem ersten Laden auch offline.
@@ -26,6 +28,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** The contact page no longer points to the additional feedback form inside the app.
+- **Improved:** Selected text is clearly visible: white text on a strong blue.
 - **Improved:** On the contact page, the privacy link now appears only at the bottom of the page.
 - **Improved:** The contact and feedback forms are protected against automated spam, with no puzzles or extra steps.
 - **New:** “About Tap for Words”, “Research & design” and the contact form for professionals can be read right inside the app, without a new browser tab and, after the first load, offline too.

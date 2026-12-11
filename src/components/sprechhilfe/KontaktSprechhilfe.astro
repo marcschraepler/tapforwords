@@ -5,14 +5,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SprechhilfeKopf from './SprechhilfeKopf.astro';
 import SprechhilfeFuss from './SprechhilfeFuss.astro';
-import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { type Sprache } from '../../lib/sprechhilfe';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
 import KontaktFormular from './inhalt/KontaktFormular.astro';
 
 interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
 const { sprache, alternates } = Astro.props;
-const f = sprechhilfe(sprache);
 const w = weltTexte(sprache);
 const k = w.kontaktseite;
 const fm = k.formular;
@@ -47,9 +46,6 @@ const fm = k.formular;
         <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">
           <h2 id="sh-kontakt-fach">{k.fachTitel}</h2>
           <p>{k.fachText}</p>
-          <p class="sh-kontakt-formular">
-            {k.formularHinweis} <a href={f.pfade.rueckmeldung}>{k.formularLink}</a>.
-          </p>
         </section>
 
         <p class="sh-kontakt-zurueck">
@@ -96,7 +92,6 @@ const fm = k.formular;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .sh-kontakt-formular a { display: inline; min-height: 0; }
   .sh-kontakt a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
