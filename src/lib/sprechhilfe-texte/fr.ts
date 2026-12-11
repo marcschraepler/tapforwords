@@ -12,7 +12,6 @@ export const fr: SprechhilfeTexte = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/fr',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
-  ueberPfad: '/fr/about/',
   vorschaubild: {
     marke: 'Tap for Words · Aide à la communication',
     titel: 'Aide pour parler',
@@ -23,7 +22,7 @@ export const fr: SprechhilfeTexte = {
     ogBeschreibung: 'Touchez une image : le téléphone affiche la phrase et la lit. Gratuit, sans inscription.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', hilfeInfo: 'informations', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', anleitung: 'mode-emploi', info: 'a-propos', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage' },
+  slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', anleitung: 'mode-emploi', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   reiter: { tafel: 'Accueil', schreiben: 'Phrases', hilfe: 'Réglages' },
   antworten: [
@@ -506,11 +505,6 @@ export const fr: SprechhilfeTexte = {
     ueberschrift: 'Réglages',
     gruppen: { anpassen: 'Adapter', hilfe: 'Aide et informations' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Aide et informations',
-        title: 'Tap for Words : Aide et informations',
-        description: 'Mode d’emploi, écran d’accueil, aide audio, sauvegarde, avis et informations sur Tap for Words.',
-      },
       sprache: {
         titel: 'Langue',
         title: 'Tap for Words : Langue',
@@ -564,11 +558,6 @@ export const fr: SprechhilfeTexte = {
         description: 'À quoi sert l’aide à la communication pour l’aphasie et ce que deviennent vos données.',
       },
     },
-    info: {
-      einleitung: 'Tap for Words vous aide à communiquer lorsque les mots sont difficiles à trouver.',
-      punkte: ['Gratuit', 'Sans publicité', 'Sans inscription'],
-      lokal: 'Vos phrases, photos, votre carte d’aphasie et vos réglages sont enregistrés uniquement sur cet appareil.',
-    },
     melden: {
       title: 'Tap for Words : Donner votre avis',
       description: 'Dites-nous ce qui vous plaît, ce qui ne marche pas ou ce qui manque.',
@@ -610,7 +599,9 @@ export const fr: SprechhilfeTexte = {
     ladenFehler: 'Impossible de télécharger la voix pour le moment. Veuillez réessayer plus tard.',
     aussprache: 'La prononciation de vos propres phrases est produite par',
     bilder: 'Les images des tuiles ont été créées pour Tap for Words par génération d’images par IA (ChatGPT d’OpenAI).',
-    quelltext: 'code source',
+    quelltext: 'Code source',
+    lizenzAussprache: 'Prononciation',
+    lizenzBilder: 'Images',
     lizenzenGeraet: 'La lecture vocale utilise les voix installées localement sur votre appareil.',
     tonCheckIphone: 'iPhone : désactivez le mode silencieux.',
     artWort: { m: 'masculine', w: 'féminine' },
@@ -755,7 +746,6 @@ export const fr: SprechhilfeTexte = {
     optional: 'Facultatif',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/fr/a-propos/',
   manifestBeschreibung: 'Montrer des phrases en grand et les faire lire, en cas d’aphasie',
   client: {
     seiteZuruecksetzen: 'Réinitialiser l’ordre',

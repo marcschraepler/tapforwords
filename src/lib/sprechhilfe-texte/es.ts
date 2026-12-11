@@ -23,7 +23,6 @@ export const es: SprechhilfeTexte = {
     gespraech: 'conversacion',
     schreiben: 'abc',
     hilfe: 'ayuda',
-    hilfeInfo: 'informacion',
     sprache: 'idioma',
     lizenzen: 'licencias',
     aufsteller: 'cartel',
@@ -36,7 +35,7 @@ export const es: SprechhilfeTexte = {
     vorlagen: 'plantillas',
     sicherung: 'copia',
     anleitung: 'guia',
-    info: 'acerca',
+    info: 'acerca', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'comentarios',
     stimme: 'elegir-voz', stimmenNeu: 'anadir-voces',
     tonhilfe: 'ayuda-sonido',
@@ -529,11 +528,6 @@ export const es: SprechhilfeTexte = {
     ueberschrift: 'Ajustes',
     gruppen: { anpassen: 'Personalizar', hilfe: 'Ayuda e información' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Ayuda e información',
-        title: 'Tap for Words: Ayuda e información',
-        description: 'Guía de uso, pantalla de inicio, ayuda de sonido, copia de seguridad, comentarios e información sobre Tap for Words.',
-      },
       sprache: {
         titel: 'Idioma',
         title: 'Tap for Words: Idioma',
@@ -554,11 +548,6 @@ export const es: SprechhilfeTexte = {
       anleitung: { titel: 'Cómo usarla', title: 'Tap for Words: Cómo usarla', description: 'Uso en imágenes: decir una frase, buscar más, escribir y añadir fotos.' },
       anzeige: { titel: 'Tarjetas o lista', title: 'Tap for Words: Tarjetas o lista', description: 'Mostrar frases como tarjetas grandes o como lista de frases completas.' },
       info: { titel: 'Acerca de Tap for Words', title: 'Acerca de Tap for Words', description: 'Para qué sirve esta ayuda y cómo protege sus datos.' },
-    },
-    info: {
-      einleitung: 'Tap for Words le ayuda a comunicarse cuando cuesta encontrar las palabras.',
-      punkte: ['Gratuito', 'Sin anuncios', 'Sin registro'],
-      lokal: 'Sus frases propias, fotos, tarjeta de afasia y ajustes se guardan solo en este dispositivo.',
     },
     melden: {
       title: 'Tap for Words: Enviar comentarios',
@@ -602,6 +591,8 @@ export const es: SprechhilfeTexte = {
     aussprache: 'Lectura generada por',
     bilder: 'Las imágenes de las casillas se crearon para Tap for Words con generación de imágenes por IA (ChatGPT de OpenAI).',
     quelltext: 'Código fuente',
+    lizenzAussprache: 'Pronunciación',
+    lizenzBilder: 'Imágenes',
     lizenzenGeraet: 'La lectura en voz alta utiliza las voces instaladas localmente en su dispositivo.',
     tonCheckIphone: 'iPhone: desactive el modo silencio lateral.',
     artWort: { m: 'masculina', w: 'femenina' },
@@ -746,7 +737,6 @@ export const es: SprechhilfeTexte = {
     optional: 'Opcional',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Mostrar frases en grande y escucharlas en voz alta en afasia',
   client: {
     seiteZuruecksetzen: 'Restablecer orden',

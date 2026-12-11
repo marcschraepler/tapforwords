@@ -37,6 +37,7 @@ const stimmen = stimmenDer(sprache);
           </li>
         ))}
       </ul>
+      <h2 class="sh-feldtitel">{t.lizenzAussprache}</h2>
       <p class="sh-lizenz-espeak">
         {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a>{' '}
         (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>,{' '}
@@ -46,6 +47,7 @@ const stimmen = stimmenDer(sprache);
   ) : (
     <p class="sh-lizenz-geraet">{t.lizenzenGeraet}</p>
   )}
+  <h2 class="sh-feldtitel">{t.lizenzBilder}</h2>
   <p class="sh-lizenz-geraet">{t.bilder}</p>
 </SprechhilfeRahmen>
 

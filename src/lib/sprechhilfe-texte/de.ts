@@ -20,7 +20,6 @@ export const de = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/de',
   /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
-  ueberPfad: '/de/about/',
   /** Vorschaubild beim Teilen (scripts/generate-sprechhilfe-og.mjs). */
   vorschaubild: {
     marke: 'Tap for Words · Sprechhilfe bei Aphasie',
@@ -32,7 +31,7 @@ export const de = {
     ogBeschreibung: 'Bild antippen: Das Handy zeigt den Satz groß und liest ihn vor. Kostenlos, ohne Anmeldung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', hilfeInfo: 'informationen', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', info: 'ueber', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige' },
+  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { tafel: 'Start', schreiben: 'Sätze', hilfe: 'Einstellungen' },
   antworten: [
@@ -515,11 +514,6 @@ export const de = {
     ueberschrift: 'Einstellungen',
     gruppen: { anpassen: 'Anpassen', hilfe: 'Hilfe und Informationen' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Hilfe und Informationen',
-        title: 'Tap for Words: Hilfe und Informationen',
-        description: 'Bedienung, Startbildschirm, Tonhilfe, Datensicherung, Rückmeldung und Informationen zu Tap for Words.',
-      },
       sprache: {
         titel: 'Sprache',
         title: 'Tap for Words: Sprache',
@@ -573,11 +567,6 @@ export const de = {
         description: 'Wozu die Sprechhilfe bei Aphasie da ist und was mit Ihren Daten geschieht.',
       },
     },
-    info: {
-      einleitung: 'Tap for Words hilft Ihnen, sich mitzuteilen, wenn Worte schwer zu finden sind.',
-      punkte: ['Kostenlos', 'Werbefrei', 'Ohne Anmeldung'],
-      lokal: 'Ihre eigenen Sätze, Fotos, Aphasiekarte und Einstellungen werden nur auf diesem Gerät gespeichert.',
-    },
     melden: {
       title: 'Tap for Words: Rückmeldung geben',
       description: 'Sagen Sie uns, was an der Sprechhilfe gefällt, was nicht klappt oder was fehlt.',
@@ -620,6 +609,8 @@ export const de = {
     aussprache: 'Die Aussprache eigener Sätze erzeugt',
     bilder: 'Die Bilder der Kacheln wurden für Tap for Words mit KI-Bildgenerierung (ChatGPT von OpenAI) erstellt.',
     quelltext: 'Quelltext',
+    lizenzAussprache: 'Aussprache',
+    lizenzBilder: 'Bilder',
     lizenzenGeraet: 'Für die Sprachausgabe werden die lokal auf Ihrem Gerät installierten Stimmen verwendet.',
     tonCheckIphone: 'iPhone: Schalten Sie den Stummmodus aus.',
     artWort: { m: 'männlich', w: 'weiblich' },
@@ -767,7 +758,6 @@ export const de = {
   },
   appKurzname: 'Tap for Words',
   /** Projektseite in der Seitensprache; leer, wo die Startseite genügt. */
-  projektPfad: 'https://schlaganfall-navigator.de/',
   manifestBeschreibung: 'Sätze groß zeigen und vorsprechen lassen, bei Aphasie',
   /** Meldungen, die erst im Browser entstehen; landen als JSON auf der Seite. */
   client: {
@@ -860,9 +850,7 @@ export const de = {
   },
 };
 
-/** Ohne `ueberPfad` hat die Sprache keine Website-Seite, nur das Werkzeug (Italienisch, Marc 07.12.2026). */
-export type SprechhilfeTexte = Omit<typeof de, 'ueberPfad' | 'client'> & {
-  ueberPfad?: string;
+export type SprechhilfeTexte = Omit<typeof de, 'client'> & {
   /** `…Einige`: eigene Mehrzahlform für 2–4, 22–24 … (Intl.PluralRules „few“), z. B. Polnisch. */
   client: (typeof de)['client'] & { saetzeEinige?: string; fotosEinige?: string };
 };

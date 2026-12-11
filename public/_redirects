@@ -30,8 +30,8 @@
 /abc/ /de/write/ 301
 /hilfe /de/help/ 301
 /hilfe/ /de/help/ 301
-/hilfe/informationen /de/help/information/ 301
-/hilfe/informationen/ /de/help/information/ 301
+/hilfe/informationen /de/help/how-to/ 301
+/hilfe/informationen/ /de/help/how-to/ 301
 /hilfe/ton /de/help/sound/ 301
 /hilfe/ton/ /de/help/sound/ 301
 /hilfe/stimme-waehlen /de/help/choose-voice/ 301
@@ -142,3 +142,22 @@
 /pl/kontakt/ /pl/contact/ 301
 /pl/kontakt-pomoc-w-mowieniu /pl/contact/ 301
 /pl/kontakt-pomoc-w-mowieniu/ /pl/contact/ 301
+# Zwischenseite „Hilfe und Informationen“ entfällt (11.12.2026)
+/help/information /help/how-to/ 301
+/help/information/ /help/how-to/ 301
+/de/help/information /de/help/how-to/ 301
+/de/help/information/ /de/help/how-to/ 301
+/fr/help/information /fr/help/how-to/ 301
+/fr/help/information/ /fr/help/how-to/ 301
+/it/help/information /it/help/how-to/ 301
+/it/help/information/ /it/help/how-to/ 301
+/sv/help/information /sv/help/how-to/ 301
+/sv/help/information/ /sv/help/how-to/ 301
+/es/help/information /es/help/how-to/ 301
+/es/help/information/ /es/help/how-to/ 301
+/pt/help/information /pt/help/how-to/ 301
+/pt/help/information/ /pt/help/how-to/ 301
+/nl/help/information /nl/help/how-to/ 301
+/nl/help/information/ /nl/help/how-to/ 301
+/pl/help/information /pl/help/how-to/ 301
+/pl/help/information/ /pl/help/how-to/ 301

@@ -9,13 +9,23 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Neu:** „Über Tap for Words“, „Forschung & Gestaltung“ und der Kontakt für Fachleute sind direkt in der App lesbar, ohne neuen Browser-Tab und nach dem ersten Laden auch offline.
 - **Verbessert:** Die Startseite am Computer zeigt, dass es Tap for Words in neun Sprachen gibt und die Gestaltung auf Forschung aufbaut, und verlinkt zum Quellcode.
 - **Verbessert:** Die Startseite am Computer nennt die Nutzung ohne Internet und die Speicherung auf dem Gerät.
+- **Verbessert:** Die Einstellungen sind neu gegliedert. „Meine Daten sichern“ und „Hilfe zur Bedienung“ erreichen Sie ohne Zwischenseite.
+- **Verbessert:** Die Informationsseiten sind kürzer und übersichtlicher; Einzelheiten und Quellen lassen sich aufklappen.
+- **Verbessert:** Die Einstellungen zeigen bei der Stimme, ob eine männliche oder weibliche eingestellt ist.
+- **Behoben:** Bei sehr großer Schrift bleiben Titel und Einstellungen lesbar und nichts ragt seitlich hinaus.
 
 ### English
 
+- **New:** “About Tap for Words”, “Research & design” and the contact form for professionals can be read right inside the app, without a new browser tab and, after the first load, offline too.
 - **Improved:** The desktop start page shows that Tap for Words is available in nine languages with a research-informed design, and links to the source code.
 - **Improved:** The desktop start page mentions offline use and on-device storage.
+- **Improved:** Settings have a new structure. Backup and “How to use” open without an extra page in between.
+- **Improved:** The information pages are shorter and easier to scan; details and sources expand on tap.
+- **Improved:** Settings show whether the selected voice is male or female.
+- **Fixed:** With very large text, titles and settings stay readable and nothing sticks out sideways.
 
 ## [1.0.0] - 2026-12-10
 

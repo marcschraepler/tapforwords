@@ -349,7 +349,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-leiste-unter,
   .sh-verwaltet .sh-leiste {
     display: grid;
-    grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) minmax(4.5rem, auto);
+    grid-template-columns: minmax(min(4.5rem, 25%), auto) minmax(0, 1fr) minmax(min(4.5rem, 25%), auto);
     align-items: center;
     gap: 0.25rem;
   }
@@ -357,6 +357,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-verwaltet .sh-leiste .sh-zurueck { justify-self: start; }
   .sh-leiste-unter .sh-leiste-rechts,
   .sh-verwaltet .sh-leiste .sh-leiste-rechts { justify-self: end; margin-left: 0; }
+  /* rem im Container-Query folgt der Schriftgröße: Bei sehr großer Schrift bekommt der Titel eine eigene Zeile. */
+  .sh-leiste-unter { container-type: inline-size; }
+  @container (max-width: 16rem) {
+    .sh-leiste-unter > .sh-zurueck { grid-column: 1 / -1; }
+    .sh-leiste-unter .sh-titel:not(.sh-verwaltet-titel) { grid-column: 1 / -1; order: 2; text-align: left; }
+  }
   .sh-unterzeile { display: block; font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--sh-leise); }
   @media (max-height: 600px) and (max-width: 599px), (max-height: 480px) {
     .sh-unterzeile { display: none; }
@@ -422,6 +428,14 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-liste-gruppe.sh-mit-symbol > li + li::before { left: 3.5rem; }
   .sh-liste-gruppe > li:has(> [hidden]) { display: none; }
+  /* Bei sehr großer Schrift bekommt die Beschriftung die ganze Zeile; Zeichen und Pfeil weichen. */
+  .sh-wege { container-type: inline-size; }
+  @container (max-width: 16rem) {
+    .sh-wege .sh-weg-link { flex-wrap: wrap; padding-inline: 0.5rem; }
+    .sh-wege .sh-weg-link svg { display: none; }
+    .sh-wege .sh-weg-link .sh-einstieg-innen { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+    .sh-wege .sh-weg-link .sh-weg-wert { margin-left: 0; text-align: left; }
+  }
 
   .sh-switch-zeile {
     display: flex;
@@ -1088,6 +1102,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-reiter-link svg { width: 1.625rem; height: 1.625rem; flex-shrink: 0; }
   /* Bei stark vergrößerter Schrift trennt das Wort, statt aus dem Reiter zu laufen. */
   .sh-reiter-link { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+  /* Nur bei sehr großer Schrift (rem folgt ihr) darf auch mitten im Wort getrennt werden. */
+  .sh-reiter { container-type: inline-size; }
+  @container (max-width: 16rem) { .sh-reiter-link { overflow-wrap: anywhere; } }
   .sh-reiter-link[aria-current='page'] {
     background: var(--sh-blau-hell);
     color: var(--sh-blau-tief);

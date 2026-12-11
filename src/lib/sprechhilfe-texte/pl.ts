@@ -23,7 +23,6 @@ export const pl: SprechhilfeTexte = {
     gespraech: 'rozmowa',
     schreiben: 'abc',
     hilfe: 'pomoc',
-    hilfeInfo: 'informacje',
     sprache: 'jezyk',
     lizenzen: 'licencje',
     aufsteller: 'plakat',
@@ -36,7 +35,7 @@ export const pl: SprechhilfeTexte = {
     vorlagen: 'wzory',
     sicherung: 'kopia',
     anleitung: 'instrukcja',
-    info: 'o-pomocy',
+    info: 'o-pomocy', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'opinia',
     stimme: 'wybierz-glos', stimmenNeu: 'dodaj-glosy',
     tonhilfe: 'pomoc-dzwiek',
@@ -529,11 +528,6 @@ export const pl: SprechhilfeTexte = {
     ueberschrift: 'Ustawienia',
     gruppen: { anpassen: 'Dostosuj', hilfe: 'Pomoc i informacje' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Pomoc i informacje',
-        title: 'Tap for Words: Pomoc i informacje',
-        description: 'Instrukcja, ekran główny, pomoc z dźwiękiem, kopia zapasowa, opinie i informacje o Tap for Words.',
-      },
       sprache: {
         titel: 'Język',
         title: 'Tap for Words: Język',
@@ -554,11 +548,6 @@ export const pl: SprechhilfeTexte = {
       anleitung: { titel: 'Jak korzystać', title: 'Tap for Words: Jak korzystać', description: 'Obsługa w krokach: mówienie zdania, szukanie innych, pisanie i zdjęcia.' },
       anzeige: { titel: 'Karty lub lista', title: 'Tap for Words: Karty lub lista', description: 'Wyświetlanie zdań jako dużych kart albo jako listy pełnych zdań.' },
       info: { titel: 'O Tap for Words', title: 'O Tap for Words', description: 'Do czego służy to narzędzie i jak chroni Twoje dane.' },
-    },
-    info: {
-      einleitung: 'Tap for Words pomaga w porozumiewaniu się, gdy trudno znaleźć słowa.',
-      punkte: ['Bezpłatne', 'Bez reklam', 'Bez rejestracji'],
-      lokal: 'Twoje zdania, zdjęcia, karta afazji i ustawienia są zapisywane tylko na tym urządzeniu.',
     },
     melden: {
       title: 'Tap for Words: Przekaż opinię',
@@ -602,6 +591,8 @@ export const pl: SprechhilfeTexte = {
     aussprache: 'Mowę generuje',
     bilder: 'Obrazki na kafelkach powstały dla Tap for Words dzięki generowaniu obrazów przez AI (ChatGPT firmy OpenAI).',
     quelltext: 'Kod źródłowy',
+    lizenzAussprache: 'Wymowa',
+    lizenzBilder: 'Obrazy',
     lizenzenGeraet: 'Do odczytywania używane są głosy zainstalowane lokalnie na urządzeniu.',
     tonCheckIphone: 'iPhone: wyłącz boczny przełącznik wyciszenia.',
     artWort: { m: 'męski', w: 'żeński' },
@@ -746,7 +737,6 @@ export const pl: SprechhilfeTexte = {
     optional: 'Opcjonalnie',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Wyświetlanie zdań dużymi literami i czytanie na głos przy afazji',
   client: {
     seiteZuruecksetzen: 'Przywróć kolejność',

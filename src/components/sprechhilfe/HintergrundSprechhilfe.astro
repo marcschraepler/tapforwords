@@ -1,12 +1,15 @@
 ---
 /**
- * „Wissenschaftliche Grundlagen“ (Navigation „Forschung & Gestaltung“, DE, FR, EN): kompakte Produktseite mit
+ * „Wissenschaftliche Grundlagen“ (Navigation „Forschung & Gestaltung“): kompakte Produktseite mit
  * sechs Gestaltungsprinzipien, je mit anklickbaren Belegen, fachlichem Austausch und einem aufklappbaren Quellenverzeichnis.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SprechhilfeKopf from './SprechhilfeKopf.astro';
 import SprechhilfeFuss from './SprechhilfeFuss.astro';
-import { hintergrundTexte, STUDIEN, PRAXIS, quelleNachId } from '../../lib/sprechhilfe-ueber';
+import { hintergrundTexte } from '../../lib/sprechhilfe-ueber';
+import BelegeZeile from './inhalt/BelegeZeile.astro';
+import Leitlinien from './inhalt/Leitlinien.astro';
+import QuellenVerzeichnis from './inhalt/QuellenVerzeichnis.astro';
 import type { Sprache } from '../../lib/sprechhilfe-basen';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 
@@ -48,20 +51,12 @@ const fremd = sprache !== 'de';
               <p class="uh-prinzip-bereich">{p.bereich}</p>
               <h2 class="uh-prinzip-titel">{p.titel}</h2>
               {p.text.map((satz) => <p class="uh-prinzip-text">{satz}</p>)}
-              <p class="uh-prinzip-belege">
-                <span class="uh-belege-label">{h.belegeLabel}: </span>
-                {p.belege.map((id, i) => {
-                  const q = quelleNachId(id);
-                  return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}</a></> : null;
-                })}
-              </p>
+              <BelegeZeile label={h.belegeLabel} belege={p.belege} />
             </li>
           ))}
         </ul>
 
-        <p class="uh-leitlinien">
-          {h.leitlinien[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2</a>{h.leitlinien[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines</a>{h.leitlinien[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System</a>{h.leitlinien[3]}
-        </p>
+        <div class="uh-leitlinien-box"><Leitlinien teile={h.leitlinien} /></div>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
           <h2 id="uh-austausch-h">{h.austauschTitel}</h2>
@@ -69,27 +64,7 @@ const fremd = sprache !== 'de';
           <p><a href={w.pfade.kontakt}>{h.kontaktLink}</a></p>
         </section>
 
-        <details id="uh-quellen" class="uh-quellen">
-          <summary>{h.quellenTitel}</summary>
-          <div class="uh-details-inhalt">
-            {[
-              { titel: h.quellenStudien, liste: STUDIEN },
-              { titel: h.quellenPraxis, liste: PRAXIS },
-            ].map((gruppe) => (
-              <>
-                <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
-                <ul class="uh-literatur" role="list">
-                  {gruppe.liste.map((q) => (
-                    <li lang="en">
-                      {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ))}
-            <p class="uh-grau">{h.stand}</p>
-          </div>
-        </details>
+        <QuellenVerzeichnis h={h} />
       </article>
     </div>
     <SprechhilfeFuss sprache={sprache} />
@@ -115,33 +90,13 @@ const fremd = sprache !== 'de';
   .uh-prinzip-bereich { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-brand-blue-dark, #004a94); }
   .uh-welt .uh-prinzip-titel { margin: 0 0 0.625rem; font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
   .uh-prinzip-text { margin: 0 0 0.375rem; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
-  .uh-prinzip-belege { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.5; color: #5b6880; }
-  .uh-belege-label { font-weight: 600; color: #46536a; }
-  .uh-welt .uh-prinzip-belege a { font-weight: 400; color: #46536a; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-  .uh-welt .uh-prinzip-belege a:hover { color: var(--color-brand-blue-dark, #004a94); }
-
-  .uh-leitlinien { max-width: 44rem; margin: -1.5rem 0 2.5rem; font-size: 0.9375rem; line-height: 1.55; color: #46536a; }
-  .uh-welt .uh-leitlinien a { font-weight: 500; color: #46536a; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .uh-leitlinien-box { margin: -1.5rem 0 2.5rem; }
   .uh-austausch { padding-top: 2.25rem; border-top: 1px solid #d9dfe6; margin-bottom: 2.25rem; }
   .uh-austausch > * { max-width: 44rem; }
   .uh-austausch h2 { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; }
   .uh-austausch p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
 
-  .uh-quellen { border-top: 1px solid #d9dfe6; border-bottom: 1px solid #d9dfe6; }
-  .uh-quellen summary { display: flex; align-items: center; min-height: 52px; cursor: pointer; font-size: 1.0625rem; font-weight: 600; color: #0f1419; list-style: none; }
-  .uh-quellen summary::-webkit-details-marker { display: none; }
-  .uh-quellen summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.5rem; margin-right: 0.5rem; font-size: 1.25rem; color: var(--color-brand-blue-dark, #004a94); }
-  .uh-quellen[open] > summary::before { content: "−"; }
-  .uh-quellen summary:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 4px; }
-  .uh-details-inhalt { padding: 0 0 1.25rem 2rem; }
-  .uh-quellen-gruppe { margin: 0.75rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; color: #364152; }
-  .uh-literatur { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.5; color: #46536a; }
-  .uh-literatur li { padding-left: 1.25rem; text-indent: -1.25rem; }
-  .uh-literatur li + li { margin-top: 0.5rem; }
-  .uh-grau { color: #5b6880; font-size: 0.875rem; }
-
   .uh-welt a { color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .uh-welt .uh-literatur a { font-weight: 500; white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .uh-austausch p > a { display: inline-flex; align-items: center; min-height: 44px; }
   .uh-welt a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); box-shadow: 0 0 0 2px #ffffff; outline-offset: 2px; border-radius: 2px; }
   @media (max-width: 48rem) { .sh-welt-main { padding: 2rem 1rem 3rem; } }

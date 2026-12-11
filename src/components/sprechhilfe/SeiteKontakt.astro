@@ -1,0 +1,39 @@
+---
+/** Fachlicher Kontakt in der App: dasselbe Formular wie auf der Website unter /contact/. */
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import KontaktFormular from './inhalt/KontaktFormular.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const k = weltTexte(sprache).kontaktseite;
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="kontakt"
+  title={k.title}
+  description={k.description}
+  ueberschrift={k.formular.titel}
+  zurueckHref={f.pfade.rueckmeldung}
+  zurueckAuch={[f.pfade.forschung]}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <h2 class="sh-ko-h">{k.fachTitel}</h2>
+  <p class="sh-ko-text">{k.fachText}</p>
+  <p class="sh-ko-mail">
+    <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+  </p>
+  <KontaktFormular sprache={sprache} seite={f.pfade.kontakt} app />
+</SprechhilfeRahmen>
+
+<style>
+  .sh-ko-h { margin: 0.5rem 0; font-size: 1.1875rem; line-height: 1.3; }
+  .sh-ko-text { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
+  .sh-ko-mail { margin: 0 0 1rem; font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .sh-ko-mail a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); font-weight: 600; text-decoration: underline; }
+</style>

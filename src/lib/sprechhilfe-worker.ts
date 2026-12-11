@@ -23,20 +23,20 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v95' },
-  fr: { praefix: 'aide-communication-', version: 'v89' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v83' },
-  en: { praefix: 'communication-aid-', version: 'v82' },
-  sv: { praefix: 'samtalsstod-', version: 'v33' },
-  es: { praefix: 'ayuda-hablar-', version: 'v17' },
-  pt: { praefix: 'ajuda-falar-', version: 'v17' },
-  nl: { praefix: 'praathulp-', version: 'v17' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v17' },
+  de: { praefix: 'sprechhilfe-', version: 'v96' },
+  fr: { praefix: 'aide-communication-', version: 'v90' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v84' },
+  en: { praefix: 'communication-aid-', version: 'v83' },
+  sv: { praefix: 'samtalsstod-', version: 'v34' },
+  es: { praefix: 'ayuda-hablar-', version: 'v18' },
+  pt: { praefix: 'ajuda-falar-', version: 'v18' },
+  nl: { praefix: 'praathulp-', version: 'v18' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v18' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.hilfeInfo, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
+  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.forschung, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
 export function offlineBilder(sprache: Sprache): string[] {

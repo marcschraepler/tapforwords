@@ -1,0 +1,48 @@
+---
+import { STUDIEN, PRAXIS, type HintergrundTexte } from '../../../lib/sprechhilfe-ueber';
+/** `offen`: ohne eigenes <details>, für Seiten, die selbst auf- und zuklappen. */
+interface Props { h: HintergrundTexte; offen?: boolean }
+const { h, offen = false } = Astro.props;
+const Huelle = offen ? 'div' : 'details';
+---
+
+<Huelle id="uh-quellen" class:list={[!offen && 'uh-quellen']}>
+  {!offen && <summary>{h.quellenTitel}</summary>}
+  <div class="uh-details-inhalt">
+    {[
+      { titel: h.quellenStudien, liste: STUDIEN },
+      { titel: h.quellenPraxis, liste: PRAXIS },
+    ].map((gruppe) => (
+      <>
+        <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
+        <ul class="uh-literatur" role="list">
+          {gruppe.liste.map((q) => (
+            <li lang="en">
+              {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <p class="uh-grau">{h.stand}</p>
+  </div>
+</Huelle>
+
+<style>
+  .uh-quellen { border-top: 1px solid #d9dfe6; border-bottom: 1px solid #d9dfe6; }
+  .uh-quellen summary { display: flex; align-items: center; min-height: 52px; cursor: pointer; font-size: 1.0625rem; font-weight: 600; color: #0f1419; list-style: none; }
+  .uh-quellen summary::-webkit-details-marker { display: none; }
+  .uh-quellen summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.5rem; margin-right: 0.5rem; font-size: 1.25rem; color: var(--color-brand-blue-dark, #004a94); }
+  .uh-quellen[open] > summary::before { content: "−"; }
+  .uh-quellen summary:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 4px; }
+  .uh-details-inhalt { padding: 0 0 1.25rem 2rem; }
+  .uh-quellen-gruppe { margin: 0.75rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; color: #364152; }
+  .uh-literatur { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.5; color: #46536a; }
+  .uh-literatur li { padding-left: 1.25rem; text-indent: -1.25rem; }
+  .uh-literatur li + li { margin-top: 0.5rem; }
+  .uh-grau { color: #5b6880; font-size: 0.875rem; }
+
+  .uh-literatur a { color: var(--color-brand-blue-dark, #004a94); font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .uh-literatur a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  @media (max-width: 30rem) { .uh-details-inhalt { padding-left: 0; } }
+</style>

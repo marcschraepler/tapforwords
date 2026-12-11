@@ -48,7 +48,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
   .sh-install { margin-top: 1rem; }
   .sh-install-erklaerung { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.5; color: var(--sh-tinte); }
   .sh-install-knopf { width: 100%; }
-  .sh-install-qr { width: 10rem; margin: 0.75rem 0 0; }
+  .sh-install-qr { width: min(10rem, 100%); margin: 0.75rem 0 0; }
   .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }
   .sh-mit-spalte { display: none; }
   /* Dieselbe Bedingung wie die Begleitspalte: Dann steht der Code schon rechts daneben. */

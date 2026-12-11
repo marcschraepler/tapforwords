@@ -1,0 +1,21 @@
+---
+import { quelleNachId } from '../../../lib/sprechhilfe-ueber';
+interface Props { label: string; belege: string[] }
+const { label, belege } = Astro.props;
+---
+
+<p class="uh-prinzip-belege">
+  <span class="uh-belege-label">{label}: </span>
+  {belege.map((id, i) => {
+    const q = quelleNachId(id);
+    return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}</a></> : null;
+  })}
+</p>
+
+<style>
+  .uh-prinzip-belege { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.5; color: #5b6880; }
+  .uh-belege-label { font-weight: 600; color: #46536a; }
+  a { display: inline-block; padding-block: 0.125rem; color: #46536a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--color-brand-blue-dark, #004a94); }
+  a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+</style>

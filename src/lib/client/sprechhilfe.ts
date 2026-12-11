@@ -9,7 +9,7 @@ import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { walkthrough } from './sprechhilfe-walkthrough';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
@@ -102,9 +102,14 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (stimmenStand() === 'keine') meldeStimmeFehlt(kannSprechen() ? 'keine-stimme' : 'nicht-unterstuetzt');
   };
 
+  const geschlechtWert = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
   const stimmeGeaendert = () => {
     pruefeStimmeFehlt();
     zeigeStimmen();
+    if (geschlechtWert) {
+      const art = aktivesGeschlecht();
+      geschlechtWert.textContent = art ? (geschlechtWert.dataset[art] ?? '') : '';
+    }
     const stand = stimmenStand();
     const bereit = stand === 'bereit';
     const keine = stand === 'keine';
@@ -387,7 +392,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       art === 'tempo' ? tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD) : lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' ? 'liste' : 'kacheln',
     );
   werte();
-  window.addEventListener('pageshow', (e) => e.persisted && werte(), { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });
   startseite(root, signal, zeigeGross);
   wieder.fokus();
   if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
