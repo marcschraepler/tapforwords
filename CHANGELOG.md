@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Auf der Kontaktseite entfällt der zusätzliche Zurück-Link am Seitenende.
 - **Verbessert:** Die Kontaktseite verweist nicht mehr zusätzlich auf das Rückmeldeformular in der App.
 - **Verbessert:** Markierter Text ist deutlich zu erkennen: weiße Schrift auf kräftigem Blau.
 - **Verbessert:** Auf der Kontaktseite steht der Link zum Datenschutz nur noch unten auf der Seite.
@@ -28,6 +29,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** The contact page no longer has the extra back link at the end.
 - **Improved:** The contact page no longer points to the additional feedback form inside the app.
 - **Improved:** Selected text is clearly visible: white text on a strong blue.
 - **Improved:** On the contact page, the privacy link now appears only at the bottom of the page.
