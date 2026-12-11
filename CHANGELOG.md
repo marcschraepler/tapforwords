@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Zum Schutz vor Spam zeigen die Kontakt- und Rückmeldeseiten keine E-Mail-Adresse mehr; Nachrichten gehen über das Formular.
 - **Verbessert:** Auf der Kontaktseite entfällt der zusätzliche Zurück-Link am Seitenende.
 - **Verbessert:** Die Kontaktseite verweist nicht mehr zusätzlich auf das Rückmeldeformular in der App.
 - **Verbessert:** Markierter Text ist deutlich zu erkennen: weiße Schrift auf kräftigem Blau.
@@ -29,6 +30,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** To reduce spam, the contact and feedback pages no longer show an email address; messages go through the form.
 - **Improved:** The contact page no longer has the extra back link at the end.
 - **Improved:** The contact page no longer points to the additional feedback form inside the app.
 - **Improved:** Selected text is clearly visible: white text on a strong blue.

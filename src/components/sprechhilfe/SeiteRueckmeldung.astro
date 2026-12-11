@@ -5,7 +5,7 @@ import Weg from './Weg.astro';
 import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ANLIEGEN, FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../lib/kontakt';
-import { RECHTLICHES_ANBIETER, rechtlichePfade } from '../../lib/rechtliches';
+import { rechtlichePfade } from '../../lib/rechtliches';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
@@ -76,9 +76,6 @@ const probleme = optionen('problem', m.probleme);
     <div data-sh-einstellungen>
       <ul class="sh-wege" role="list">
         <li><Weg href={f.pfade.kontakt} label={k.formular.titel} /></li>
-        <li class="sh-fach-mail">
-          <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}><Icon name="ph:envelope-bold" aria-hidden="true" /><span>{RECHTLICHES_ANBIETER.email}</span></a><Fragment set:html="<!--/email_off-->" />
-        </li>
       </ul>
     </div>
   </section>
@@ -121,9 +118,6 @@ const probleme = optionen('problem', m.probleme);
   .sh-fach ul { list-style: none; margin: 0; padding: 0; }
   .sh-fach li { border-top: 1px solid var(--sh-trenner); }
   .sh-fach :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .sh-fach-mail a { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 1rem; color: var(--color-brand-blue-dark); font-weight: 600; }
-  .sh-fach-mail span { min-width: 0; text-decoration: underline; }
-  .sh-fach-mail :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; }
   .sh-melden fieldset { min-width: 0; }
   .sh-melden-art span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 </style>
