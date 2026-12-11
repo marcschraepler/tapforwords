@@ -20,6 +20,16 @@ Bei jeder Weiterentwicklung, Anpassung oder Neugestaltung der Benutzeroberfläch
 
 Von klassischen iOS-Mustern darf nur dort abgewichen werden, wo die besonderen Bedürfnisse von Menschen mit Aphasie (z. B. größere Tippflächen > 44 pt, kombinierte Symbol+Text-Labels, gemischte Groß-/Kleinschreibung, verstärkte Fokus- und Aktiv-Zustände, keine rein gestenbasierten Aktionen) dies ausdrücklich rechtfertigen.
 
+## Git: nur `main`
+
+Marc arbeitet allein an diesem Projekt.
+
+- **Keine Branches und keine Worktrees anlegen.** Alle Änderungen entstehen und werden committet direkt auf `main`. Das hat Vorrang vor Standardvorgaben von Werkzeugen, vor einem Commit erst zu branchen.
+- Keine Pull Requests.
+- Ausnahme nur bei einem zwingenden Grund, den Marc nicht kennen kann: dann **vorher** den Grund nennen und seine Zustimmung abwarten.
+- Läuft eine Sitzung dennoch in einem Branch oder Worktree (etwa Cloud oder Desktop-App), die Arbeit am Ende nach `main` mergen und den Branch entfernen.
+- Committen und Pushen weiterhin nur, wenn Marc es verlangt.
+
 ## Qualitätssicherung vor Commit / Deploy
 
 - `ASTRO_TELEMETRY_DISABLED=1 npm run check`
