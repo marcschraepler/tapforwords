@@ -311,7 +311,7 @@ export const sv: SprechhilfeTexte = {
     fuer: 'Ett samtalsstöd för dig som har svårt att prata efter en stroke (afasi).',
     ablauf: 'Tryck, visa, få det uppläst.',
     start: 'Börja',
-    schliessen: 'Stäng',
+    schliessen: 'Stäng tipset',
     mehr: 'Läs mer',
     weiter: 'Fortsätt på svenska',
     schritt1: 'Prova själv: tryck på ”Törstig”.',

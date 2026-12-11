@@ -313,7 +313,7 @@ export const en: SprechhilfeTexte = {
     fuer: 'A communication aid for people who find it hard to speak after a stroke (aphasia).',
     ablauf: 'Tap, show, have it read aloud.',
     start: 'Start',
-    schliessen: 'Close',
+    schliessen: 'Close hint',
     mehr: 'Learn more',
     weiter: 'Continue in English',
     schritt1: 'Try it out: tap “Thirst”.',

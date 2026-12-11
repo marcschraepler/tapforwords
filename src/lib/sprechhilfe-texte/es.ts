@@ -362,7 +362,7 @@ export const es: SprechhilfeTexte = {
     fuer: 'Una ayuda de comunicación para personas que tienen dificultad para hablar tras un ictus (afasia).',
     ablauf: 'Tocar, mostrar, escuchar.',
     start: 'Iniciar ayuda para hablar',
-    schliessen: 'Cerrar',
+    schliessen: 'Cerrar el aviso',
     mehr: 'Más información',
     weiter: 'Continuar en español',
     schritt1: 'Pruébelo: toque «Sed».',

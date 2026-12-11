@@ -102,11 +102,12 @@ describe('sprechhilfe-walkthrough', () => {
     const grossText = root.querySelector<HTMLElement>('[data-sh-wt-gross]')!;
     const controller = new AbortController();
 
-    const weiter = walkthrough(root, dialog, controller.signal, () => false);
+    const weiter = walkthrough(root, dialog, controller.signal);
     expect(karte.hidden).toBe(false);
     expect(kachel.classList.contains('sh-kachel-einladung')).toBe(true);
 
     weiter();
+    expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).not.toBeNull();
     expect(kachel.classList.contains('sh-kachel-einladung')).toBe(false);
     expect(grossText.hidden).toBe(false);
 
@@ -118,12 +119,15 @@ describe('sprechhilfe-walkthrough', () => {
     controller.abort();
   });
 
-  it('startet nicht im Standalone-Modus', () => {
+  it('startet auch in der installierten App', () => {
     document.body.innerHTML = `<div data-sprechhilfe><aside data-sh-walkthrough hidden></aside></div>`;
     const root = document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
     const controller = new AbortController();
-    walkthrough(root, null, controller.signal, () => true);
-    expect(root.querySelector<HTMLElement>('[data-sh-walkthrough]')!.hidden).toBe(true);
+    localStorage.clear();
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(display-mode: standalone)' }));
+    walkthrough(root, null, controller.signal);
+    expect(root.querySelector<HTMLElement>('[data-sh-walkthrough]')!.hidden).toBe(false);
     controller.abort();
+    vi.unstubAllGlobals();
   });
 });

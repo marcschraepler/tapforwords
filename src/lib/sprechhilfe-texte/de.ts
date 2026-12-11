@@ -348,7 +348,7 @@ export const de = {
     fuer: 'Eine Sprechhilfe für Menschen, die nach einem Schlaganfall schwer sprechen können (Aphasie).',
     ablauf: 'Antippen, zeigen, vorlesen lassen.',
     start: 'Tap for Words starten',
-    schliessen: 'Schließen',
+    schliessen: 'Hinweis schließen',
     mehr: 'Mehr erfahren',
     weiter: 'Auf Deutsch weiter',
     schritt1: 'Probieren Sie es aus: Tippen Sie auf „Durst“.',

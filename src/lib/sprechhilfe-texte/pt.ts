@@ -362,7 +362,7 @@ export const pt: SprechhilfeTexte = {
     fuer: 'Uma ajuda de comunicação para pessoas que têm dificuldade para falar após um AVC (afasia).',
     ablauf: 'Tocar, mostrar, ouvir.',
     start: 'Iniciar ajuda para falar',
-    schliessen: 'Fechar',
+    schliessen: 'Fechar a dica',
     mehr: 'Saiba mais',
     weiter: 'Continuar em português',
     schritt1: 'Experimente: toque em «Sede».',

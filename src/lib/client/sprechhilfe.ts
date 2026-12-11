@@ -193,7 +193,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
   halteWachSolangeOffen(dialog, signal);
-  const schrittWeiter = walkthrough(root, dialog, signal, alsApp);
+  const schrittWeiter = walkthrough(root, dialog, signal);
 
   const richteDialogAus = () => {
     if (!dialog) return;

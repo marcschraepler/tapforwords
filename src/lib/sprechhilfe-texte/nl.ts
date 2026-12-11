@@ -362,7 +362,7 @@ export const nl: SprechhilfeTexte = {
     fuer: 'Een praathulp voor mensen die na een beroerte moeilijk kunnen spreken (afasie).',
     ablauf: 'Aantikken, tonen, laten voorlezen.',
     start: 'Praathulp starten',
-    schliessen: 'Sluiten',
+    schliessen: 'Tip sluiten',
     mehr: 'Meer informatie',
     weiter: 'Verder in het Nederlands',
     schritt1: 'Probeer het: tik op ‘Dorst’.',

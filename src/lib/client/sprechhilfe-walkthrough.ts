@@ -10,7 +10,7 @@ const NUTZUNG = [
 ];
 
 /**
- * Dezenter, nicht-blockierender 3-Schritte-Einstieg beim allerersten mobilen Browser-Besuch:
+ * Dezenter, nicht-blockierender 3-Schritte-Einstieg beim allerersten mobilen Besuch, auch in der installierten App:
  * 1. Schmale Hinweiskarte + ruhige Hervorhebung auf „Durst“ (App bleibt voll bedienbar).
  * 2. Einzeiler in der Großanzeige beim ersten Kachel-Tipp.
  * 3. Kurze Abschlussmeldung nach „Zurück“, danach dauerhaft beendet.
@@ -19,10 +19,9 @@ export function walkthrough(
   root: HTMLElement,
   dialog: HTMLDialogElement | null,
   signal: AbortSignal,
-  alsApp: () => boolean,
 ): () => void {
   const karte = root.querySelector<HTMLElement>('[data-sh-walkthrough]');
-  if (!karte || alsApp() || window.matchMedia?.(DESKTOP).matches === true) return () => undefined;
+  if (!karte || window.matchMedia?.(DESKTOP).matches === true) return () => undefined;
   if (NUTZUNG.some((k) => lies(k) !== null)) return () => undefined;
 
   const titel = karte.querySelector<HTMLElement>('[data-sh-wt-titel]');
@@ -85,6 +84,7 @@ export function walkthrough(
   return () => {
     if (stufe === 1) {
       stufe = 2;
+      schreibe(STORAGE_KEYS.SPRECHHILFE_ERSTINFO, 'gesehen');
       durstKachel?.classList.remove('sh-kachel-einladung');
       if (grossHinweis) grossHinweis.hidden = false;
     } else if (stufe === 3) {
