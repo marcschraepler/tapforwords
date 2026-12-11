@@ -43,7 +43,7 @@ const recht = rechtlichePfade(sprache);
 
     <p class="sh-kontakt-fehler" data-sh-kontakt-fehler role="alert" hidden></p>
     <button type="submit" class="sh-kontakt-knopf">{fm.senden}</button>
-    <p class="sh-kontakt-recht"><a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a></p>
+    {app && <p class="sh-kontakt-recht"><a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a></p>}
   </form>
   <div data-sh-kontakt-danke hidden>
     <p class="sh-kontakt-danke" role="status" tabindex="-1">{fm.danke}</p>
