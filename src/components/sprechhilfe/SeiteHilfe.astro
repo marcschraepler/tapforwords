@@ -1,17 +1,19 @@
 ---
 /**
  * Einstellungen als eigenständiger Hauptbereich (mit unterer Navigation, ohne Zurück-Button):
- * oben die fünf Anpassungsbereiche mit Symbol und ggf. aktuellem Wert,
+ * oben die Anpassungsbereiche mit Symbol und ggf. aktuellem Wert,
  * darunter visuell nachgeordnet Hilfe und Informationen.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
+const w = weltTexte(sprache);
 ---
 
 <SprechhilfeRahmen
@@ -23,27 +25,34 @@ const t = f.hilfeseite;
   jaNein={false}
 >
   <div data-sh-einstellungen>
-    <h2 class="sh-voll">{t.gruppen.anpassen}</h2>
+    <h2 class="sh-gruppe">{t.gruppen.anpassen}</h2>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.karte} label={f.karteseite.eintrag} symbol="ph:identification-card-bold" /></li>
       <li><Weg href={`${f.pfade.tafel}#bearbeiten`} label={f.meineseite.bereich} symbol="ph:list-bullets-bold" /></li>
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" /></li>
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
+      <li><Weg href={f.pfade.sicherung} label={t.bereiche.sicherung.titel} symbol="ph:floppy-disk-bold" /></li>
     </ul>
-    <h2 class="sh-voll">{t.gruppen.hilfe}</h2>
+    <h2 class="sh-gruppe">{t.gruppen.hilfe}</h2>
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.hilfeInfo} label={t.bereiche.hilfeInfo.titel} symbol="ph:question-bold" /></li>
+      <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} symbol="ph:question-bold" /></li>
+      <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
+      <li><Weg href={f.pfade.forschung} label={w.nav.forschung} symbol="ph:book-open-bold" /></li>
+      <li><Weg href={f.pfade.rueckmeldung} label={w.kontaktseite.ueberschrift} symbol="ph:chat-circle-bold" /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-wege-leise { margin-top: 1.25rem; }
+  .sh-gruppe { margin: 0.5rem 1rem 0.375rem; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--sh-leise); }
+  .sh-wege + .sh-gruppe { margin-top: 1.25rem; }
+  .sh-wege { margin-top: 0; }
   .sh-wege :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
   .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
   @media (max-height: 700px) {
-    .sh-wege { margin-top: 0.25rem; }
+    /* Auf niedrigen Geräten haben alle Einträge Vorrang vor sichtbaren Überschriften. */
+    .sh-gruppe { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .sh-wege-leise { margin-top: 0.75rem; }
     .sh-wege :global(.sh-weg-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
     .sh-wege-leise :global(.sh-weg-link) { min-height: 3rem; }

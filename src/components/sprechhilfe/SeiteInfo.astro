@@ -1,8 +1,11 @@
 ---
+/** „Über Tap for Words“ in der App: dieselben Inhalte wie die Website unter /about/ (sprechhilfe-ueber.ts). */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import Aufklapp from './inhalt/Aufklapp.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { ueberWeltTexte } from '../../lib/sprechhilfe-ueber';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { rechtlichePfade } from '../../lib/rechtliches';
 import { versionsText } from '../../lib/version';
@@ -10,9 +13,13 @@ interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
-const i = t.info;
+const u = ueberWeltTexte(sprache);
 const w = weltTexte(sprache);
 const recht = rechtlichePfade(sprache);
+const [vorNavigator = '', navigatorName = '', nachNavigator = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
+/** In der Reihenfolge von u.funktionen; dieselben Zeichen wie an den Funktionen selbst. */
+const SYMBOLE = ['ph:speaker-high-bold', 'ph:list-bullets-bold', 'ph:camera-bold', 'ph:identification-card-bold'];
+const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';
 ---
 
 <SprechhilfeRahmen
@@ -21,36 +28,80 @@ const recht = rechtlichePfade(sprache);
   title={t.bereiche.info.title}
   description={t.bereiche.info.description}
   ueberschrift={t.bereiche.info.titel}
-  zurueckHref={f.pfade.hilfeInfo}
+  zurueckHref={f.pfade.hilfe}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
-  <p class="sh-info-lede">{i.einleitung}</p>
+  <p class="sh-info-lede">{u.einleitungKurz}</p>
   <ul class="sh-info-punkte" role="list">
-    {i.punkte.map((p) => <li><Icon name="ph:check-bold" aria-hidden="true" /><span>{p}</span></li>)}
+    {f.desktop.merkmale.split(' · ').map((p) => <li><Icon name="ph:check-bold" aria-hidden="true" /><span>{p}</span></li>)}
   </ul>
-  <p class="sh-info-lokal">{i.lokal}</p>
-  <p class="sh-info-grenze">{w.fuss.abgrenzung}</p>
-  <ul class="sh-wege sh-liste-gruppe" role="list">
-    <li><Weg href={w.pfade.ueber} label={t.bereiche.info.titel} target="_blank" rel="noopener" /></li>
-    <li><Weg href={w.pfade.forschung} label={w.forschungFremdsprache ? `${w.nav.forschung} (English)` : w.nav.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined} target="_blank" rel="noopener" /></li>
-    <li><Weg href={f.pfade.lizenzen} label={t.bereiche.lizenzen.titel} /></li>
-    <li><Weg href={recht.datenschutz} label={t.links.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
-    <li><Weg href={recht.impressum} label={t.links.impressum} hreflang={recht.fremd} target="_blank" rel="noopener" /></li>
+
+  <h2 class="sh-info-h2">{u.funktionenTitel}</h2>
+  <ul class="sh-info-karte sh-info-funktionen" role="list">
+    {u.funktionen.map((x, i) => (
+      <li>
+        <Icon name={SYMBOLE[i]!} class="sh-info-symbol" aria-hidden="true" />
+        <div>
+          <h3>{x.titel}</h3>
+          <p>{x.kurz}</p>
+        </div>
+      </li>
+    ))}
   </ul>
+
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-info-forschung" role="list">
+      <li><Weg href={f.pfade.forschung} label={w.nav.forschung} symbol="ph:book-open-bold" /></li>
+    </ul>
+  </div>
+
+  <div class="sh-info-karte sh-info-mehr">
+    <Aufklapp titel={u.zugangTitel}>
+      <p>{u.zugangKurz}</p>
+      <p>{u.stimmeHinweis}</p>
+    </Aufklapp>
+    <Aufklapp titel={u.zweckTitel}>
+      <p>{u.zweckText}</p>
+    </Aufklapp>
+    <Aufklapp titel={u.entstehungTitel}>
+      <p>{vorNavigator}<a class="sh-info-link" href={u.navigatorPfad} target="_blank" rel="noopener" hreflang={navigatorFremdsprache ? 'en' : undefined}>{navigatorName}</a>{nachNavigator}</p>
+    </Aufklapp>
+  </div>
+
+  <h2 class="sh-info-h2 sh-info-technik">{u.technikTitel}</h2>
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href="https://github.com/marcschraepler/tapforwords" label={t.quelltext} symbol="ph:github-logo-bold" target="_blank" rel="noopener" extern /></li>
+      <li><Weg href={f.pfade.lizenzen} label={t.bereiche.lizenzen.titel} symbol="ph:file-text-bold" /></li>
+      <li><Weg href={recht.datenschutz} hreflang={recht.fremd} label={t.links.datenschutz} symbol="ph:shield-check-bold" target="_blank" rel="noopener" extern /></li>
+      <li><Weg href={recht.impressum} hreflang={recht.fremd} label={t.links.impressum} symbol="ph:scales-bold" target="_blank" rel="noopener" extern /></li>
+    </ul>
+  </div>
   <p class="sh-info-version">{versionsText(sprache)}</p>
 </SprechhilfeRahmen>
 
 <style>
   .sh-info-lede { margin: 0.5rem 0 0; font-size: 1.1875rem; line-height: 1.5; }
-  .sh-info-punkte { display: grid; gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: 1.0625rem; line-height: 1.4; }
-  .sh-info-punkte li { display: flex; gap: 0.5rem; }
-  .sh-info-punkte :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-brand-blue); }
-  .sh-info-lokal { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--sh-tinte); }
-  .sh-info-grenze { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--sh-leise); }
-  .sh-info-version { margin: 1.25rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); text-align: center; }
-  .sh-wege { margin-top: 1.25rem; }
-  .sh-wege :global(.sh-weg-link) { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-info-punkte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: 0.5rem 1rem; list-style: none; margin: 1rem 0 0; padding: 0.875rem 1rem; background: var(--sh-flaeche); border-radius: var(--sh-radius-gruppe); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; line-height: 1.4; }
+  .sh-info-punkte li { display: flex; gap: 0.5rem; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-info-punkte :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sh-blau); }
+  .sh-info-h2 { margin: 1.5rem 0 0.5rem; font-size: 1.0625rem; font-weight: 700; }
+  .sh-info-karte { margin: 0; background: var(--sh-flaeche); border-radius: var(--sh-radius-gruppe); box-shadow: var(--sh-schatten-karte); }
+  .sh-info-funktionen { list-style: none; padding: 0; }
+  .sh-info-funktionen li { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .sh-info-funktionen li > div { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-info-funktionen li + li, .sh-info-mehr > :global(* + *) { border-top: 1px solid var(--sh-trenner); }
+  .sh-info-funktionen :global(.sh-info-symbol) { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.5rem; border-radius: 0.625rem; background: var(--sh-blau-hell); color: var(--sh-blau); }
+  h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .sh-info-funktionen p { margin: 0.125rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); }
+  .sh-info-technik { margin: 1.25rem 1rem 0.375rem; font-size: 1rem; color: var(--sh-leise); }
+  .sh-info-technik + div .sh-wege { margin-top: 0; }
+  .sh-info-forschung { margin-top: 1.25rem; }
+  .sh-info-mehr { margin: 1.25rem 0; }
+  .sh-info-link { color: var(--color-brand-blue-dark); text-decoration: underline; }
+  .sh-info-version { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); text-align: center; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
 </style>

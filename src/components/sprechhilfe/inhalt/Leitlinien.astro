@@ -1,0 +1,14 @@
+---
+interface Props { teile: [string, string, string, string] }
+const { teile } = Astro.props;
+---
+
+<p class="uh-leitlinien">
+  {teile[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2</a>{teile[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines</a>{teile[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System</a>{teile[3]}
+</p>
+
+<style>
+  .uh-leitlinien { max-width: 44rem; margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #46536a; }
+  a { font-weight: 500; color: #46536a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+</style>

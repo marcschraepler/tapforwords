@@ -20,7 +20,7 @@ export const sv: SprechhilfeTexte = {
     ogBeschreibung: 'Tryck på en bild: telefonen visar meningen stort och läser upp den. Gratis, utan konto.',
     alt: 'Telefon som visar samtalsstödet med stor text: ”{satz}”',
   },
-  slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', hilfeInfo: 'hjalp-och-info', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', anleitung: 'sa-gor-du', info: 'om', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning' },
+  slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', anleitung: 'sa-gor-du', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
   reiter: { tafel: 'Start', schreiben: 'Fraser', hilfe: 'Inställningar' },
   antworten: [
@@ -473,11 +473,6 @@ export const sv: SprechhilfeTexte = {
     ueberschrift: 'Inställningar',
     gruppen: { anpassen: 'Anpassa', hilfe: 'Hjälp och information' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Hjälp och information',
-        title: 'Tap for Words: Hjälp och information',
-        description: 'Hjälp att använda Tap for Words, hemskärm, ljudhjälp, säkerhetskopia, synpunkter och information.',
-      },
       sprache: {
         titel: 'Språk',
         title: 'Tap for Words: Språk',
@@ -531,11 +526,6 @@ export const sv: SprechhilfeTexte = {
         description: 'Vad samtalsstödet vid afasi är till för och vad som händer med dina data.',
       },
     },
-    info: {
-      einleitung: 'Tap for Words hjälper dig att kommunicera när orden är svåra att hitta.',
-      punkte: ['Gratis', 'Reklamfri', 'Ingen inloggning'],
-      lokal: 'Dina egna meningar, foton, afasikort och inställningar sparas bara på den här enheten.',
-    },
     melden: {
       title: 'Tap for Words: Ge synpunkter',
       description: 'Berätta vad du tycker om, vad som inte fungerar eller vad som saknas.',
@@ -577,7 +567,9 @@ export const sv: SprechhilfeTexte = {
     ladenFehler: 'Rösten kan inte hämtas just nu. Försök igen senare.',
     aussprache: 'Uttalet för dina egna meningar skapas av',
     bilder: 'Bilderna på rutorna har skapats för Tap for Words med AI-bildgenerering (ChatGPT från OpenAI).',
-    quelltext: 'källkod',
+    quelltext: 'Källkod',
+    lizenzAussprache: 'Uttal',
+    lizenzBilder: 'Bilder',
     lizenzenGeraet: 'Uppläsningen använder rösterna som finns installerade på din enhet.',
     tonCheckIphone: 'iPhone: stäng av ljudlöst läge.',
     artWort: { m: 'man', w: 'kvinna' },
@@ -722,7 +714,6 @@ export const sv: SprechhilfeTexte = {
     optional: 'Frivilligt',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Visa meningar stort och få dem upplästa, för personer med afasi',
   client: {
     seiteZuruecksetzen: 'Återställ ordning',

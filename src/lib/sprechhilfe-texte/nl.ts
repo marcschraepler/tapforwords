@@ -23,7 +23,6 @@ export const nl: SprechhilfeTexte = {
     gespraech: 'gesprek',
     schreiben: 'abc',
     hilfe: 'hulp',
-    hilfeInfo: 'informatie',
     sprache: 'taal',
     lizenzen: 'licenties',
     aufsteller: 'poster',
@@ -36,7 +35,7 @@ export const nl: SprechhilfeTexte = {
     vorlagen: 'sjablonen',
     sicherung: 'backup',
     anleitung: 'uitleg',
-    info: 'over',
+    info: 'over', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'feedback',
     stimme: 'stem-kiezen', stimmenNeu: 'stemmen-toevoegen',
     tonhilfe: 'geluid-hulp',
@@ -525,11 +524,6 @@ export const nl: SprechhilfeTexte = {
     ueberschrift: 'Instellingen',
     gruppen: { anpassen: 'Aanpassen', hilfe: 'Hulp en informatie' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Hulp en informatie',
-        title: 'Tap for Words: Hulp en informatie',
-        description: 'Uitleg, beginscherm, geluidshulp, back-up, feedback en informatie over Tap for Words.',
-      },
       sprache: {
         titel: 'Taal',
         title: 'Tap for Words: Taal',
@@ -550,11 +544,6 @@ export const nl: SprechhilfeTexte = {
       anleitung: { titel: 'Hoe het werkt', title: 'Tap for Words: Hoe het werkt', description: 'De praathulp in stappen: zin zeggen, meer zinnen vinden, schrijven en eigen foto’s.' },
       anzeige: { titel: 'Kaarten of lijst', title: 'Tap for Words: Kaarten of lijst', description: 'Zinnen als grote kaarten of als lijst met volledige zinnen weergeven.' },
       info: { titel: 'Over Tap for Words', title: 'Over Tap for Words', description: 'Waar de praathulp voor is en wat er met uw gegevens gebeurt.' },
-    },
-    info: {
-      einleitung: 'Tap for Words helpt u communiceren wanneer woorden moeilijk te vinden zijn.',
-      punkte: ['Gratis', 'Zonder reclame', 'Zonder account'],
-      lokal: 'Uw eigen zinnen, foto’s, afasiekaart en instellingen worden alleen op dit apparaat opgeslagen.',
     },
     melden: {
       title: 'Tap for Words: Feedback geven',
@@ -598,6 +587,8 @@ export const nl: SprechhilfeTexte = {
     aussprache: 'Spraak gegenereerd door',
     bilder: 'De afbeeldingen op de tegels zijn voor Tap for Words gemaakt met AI-beeldgeneratie (ChatGPT van OpenAI).',
     quelltext: 'Broncode',
+    lizenzAussprache: 'Uitspraak',
+    lizenzBilder: 'Afbeeldingen',
     lizenzenGeraet: 'Voor het voorlezen worden de lokaal op uw apparaat geïnstalleerde stemmen gebruikt.',
     tonCheckIphone: 'iPhone: zet de zijschakelaar niet op stil.',
     artWort: { m: 'mannelijk', w: 'vrouwelijk' },
@@ -742,7 +733,6 @@ export const nl: SprechhilfeTexte = {
     optional: 'Optioneel',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Zinnen groot tonen en laten voorlezen bij afasie',
   client: {
     seiteZuruecksetzen: 'Volgorde herstellen',

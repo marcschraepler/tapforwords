@@ -26,6 +26,7 @@ export interface WeltTexte {
     einleitung: string;
     fachTitel: string;
     fachText: string;
+    fachKurz: string;
     formularHinweis: string;
     formularLink: string;
     zurueck: string;
@@ -70,6 +71,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
       fachTitel: 'Für Fachleute und Einrichtungen',
       fachText: 'Wir freuen uns über Hinweise zur Gebrauchstauglichkeit, fachliche Einschätzungen, Ideen zur Erprobung und Beiträge zu weiteren Sprachfassungen.',
+      fachKurz: 'Hinweise zu Gebrauchstauglichkeit, Erprobung und Sprachfassungen sind willkommen.',
       formularHinweis: 'Alternativ können Sie auch das',
       formularLink: 'Rückmeldeformular in der Anwendung',
       zurueck: 'Zurück zu Tap for Words',
@@ -112,6 +114,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
       fachTitel: 'For clinicians and organizations',
       fachText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
+      fachKurz: 'We welcome input on usability, testing and language versions.',
       formularHinweis: 'Alternatively, you can use the',
       formularLink: 'feedback form inside the app',
       zurueck: 'Back to Tap for Words',
@@ -154,6 +157,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
       fachTitel: 'Pour les professionnels et les structures',
       fachText: 'Nous accueillons volontiers les retours sur l’ergonomie, les avis cliniques, les propositions d’expérimentation et les contributions à d’autres langues.',
+      fachKurz: 'Vos retours sur l’ergonomie, les essais et les langues sont les bienvenus.',
       formularHinweis: 'Vous pouvez également utiliser le',
       formularLink: 'formulaire d’avis dans l’application',
       zurueck: 'Retour à Tap for Words',
@@ -196,6 +200,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
       fachTitel: 'Per professionisti ed enti',
       fachText: 'Accogliamo con piacere segnalazioni sull’usabilità, pareri clinici, idee per la sperimentazione e contributi per altre lingue.',
+      fachKurz: 'Sono benvenuti pareri su usabilità, sperimentazione e lingue.',
       formularHinweis: 'In alternativa può utilizzare il',
       formularLink: 'modulo di feedback nell’applicazione',
       zurueck: 'Torna a Tap for Words',
@@ -238,6 +243,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
       fachTitel: 'För vårdpersonal och föreningar',
       fachText: 'Vi välkomnar synpunkter på användbarhet, klinisk bedömning, förslag på utprovning och bidrag till fler språkversioner.',
+      fachKurz: 'Vi välkomnar synpunkter om användbarhet, utprovning och språk.',
       formularHinweis: 'Alternativt kan du använda',
       formularLink: 'synpunktsformuläret i verktyget',
       zurueck: 'Tillbaka till Tap for Words',
@@ -280,6 +286,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
       fachTitel: 'Para profesionales y asociaciones',
       fachText: 'Agradecemos comentarios sobre usabilidad, valoración clínica, propuestas de evaluación y colaboración en la revisión lingüística de nuevas versiones.',
+      fachKurz: 'Agradecemos aportaciones sobre usabilidad, pruebas e idiomas.',
       formularHinweis: 'También puede usar el',
       formularLink: 'formulario de comentarios dentro de la aplicación',
       zurueck: 'Volver a Tap for Words',
@@ -322,6 +329,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
       fachTitel: 'Para profissionais e associações',
       fachText: 'Recebemos com satisfação comentários sobre usabilidade, avaliação fonoaudiológica ou clínica, propostas de teste e revisão linguística (pt-BR e pt-PT).',
+      fachKurz: 'Comentários sobre usabilidade, testes e idiomas são bem-vindos.',
       formularHinweis: 'Se preferir, você também pode usar o',
       formularLink: 'formulário de retorno dentro do aplicativo',
       zurueck: 'Voltar para Tap for Words',
@@ -364,6 +372,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
       fachTitel: 'Voor zorgprofessionals en verenigingen',
       fachText: 'Wij verwelkomen opmerkingen over bruikbaarheid, klinische beoordeling, ideeën voor praktijktoetsing en taalrevisie.',
+      fachKurz: 'Opmerkingen over bruikbaarheid, praktijktoetsing en taal zijn welkom.',
       formularHinweis: 'U kunt ook het',
       formularLink: 'feedbackformulier in de toepassing gebruiken',
       zurueck: 'Terug naar Tap for Words',
@@ -406,6 +415,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
       einleitung: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
       fachTitel: 'Dla specjalistów i stowarzyszeń',
       fachText: 'Zapraszamy do zgłaszania uwag dotyczących użyteczności, oceny klinicznej lub logopedycznej, prób z grupami oraz korekty językowej.',
+      fachKurz: 'Zapraszamy do uwag o użyteczności, próbach i wersjach językowych.',
       formularHinweis: 'Możesz również skorzystać z',
       formularLink: 'formularza opinii w aplikacji',
       zurueck: 'Powrót do Tap for Words',

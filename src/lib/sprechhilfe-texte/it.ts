@@ -20,7 +20,7 @@ export const it: SprechhilfeTexte = {
     ogBeschreibung: 'Tocchi un’immagine: il telefono mostra la frase e la legge. Gratis, senza registrazione.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', hilfeInfo: 'supporto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', info: 'informazioni', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione' },
+  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   reiter: { tafel: 'Inizio', schreiben: 'Frasi', hilfe: 'Impostazioni' },
   antworten: [
@@ -475,11 +475,6 @@ export const it: SprechhilfeTexte = {
     ueberschrift: 'Impostazioni',
     gruppen: { anpassen: 'Adattare', hilfe: 'Aiuto e informazioni' },
     bereiche: {
-      hilfeInfo: {
-        titel: 'Aiuto e informazioni',
-        title: 'Tap for Words: Aiuto e informazioni',
-        description: 'Guida all’uso, schermata Home, aiuto audio, copia di sicurezza, feedback e informazioni su Tap for Words.',
-      },
       sprache: {
         titel: 'Lingua',
         title: 'Tap for Words: Lingua',
@@ -533,11 +528,6 @@ export const it: SprechhilfeTexte = {
         description: 'A cosa serve l’aiuto alla comunicazione per l’afasia e cosa succede ai Suoi dati.',
       },
     },
-    info: {
-      einleitung: 'Tap for Words La aiuta a comunicare quando è difficile trovare le parole.',
-      punkte: ['Gratis', 'Senza pubblicità', 'Senza registrazione'],
-      lokal: 'Frasi personali, foto, scheda afasia e impostazioni restano salvate solo su questo dispositivo.',
-    },
     melden: {
       title: 'Tap for Words: Invia un feedback',
       description: 'Ci dica che cosa Le piace, che cosa non funziona o che cosa manca.',
@@ -579,7 +569,9 @@ export const it: SprechhilfeTexte = {
     ladenFehler: 'Al momento non è possibile scaricare la voce. Riprovi più tardi.',
     aussprache: 'La pronuncia delle Sue frasi è generata da',
     bilder: 'Le immagini delle caselle sono state create per Tap for Words con la generazione di immagini IA (ChatGPT di OpenAI).',
-    quelltext: 'codice sorgente',
+    quelltext: 'Codice sorgente',
+    lizenzAussprache: 'Pronuncia',
+    lizenzBilder: 'Immagini',
     lizenzenGeraet: 'La sintesi vocale utilizza le voci installate localmente sul dispositivo.',
     tonCheckIphone: 'iPhone: disattivi la modalità silenziosa.',
     artWort: { m: 'maschile', w: 'femminile' },
@@ -724,7 +716,6 @@ export const it: SprechhilfeTexte = {
     optional: 'Facoltativo',
   },
   appKurzname: 'Tap for Words',
-  projektPfad: 'https://schlaganfall-navigator.de/en/about/',
   manifestBeschreibung: 'Mostrare le frasi in grande e farle pronunciare, per persone con afasia',
   client: {
     seiteZuruecksetzen: 'Ripristina ordine',

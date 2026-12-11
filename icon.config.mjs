@@ -167,6 +167,11 @@ export const ICON_PH = [
   'bed-bold',
   'hand-waving-bold',
   'book-open-bold',
+  // Informationsseiten in der App (11.12.2026)
+  'brain-bold',
+  'hand-bold',
+  'waveform-bold',
+  'github-logo-bold',
   'book-open-duotone',
   'bookmark-simple',
   'bookmark-simple-fill',

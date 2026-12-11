@@ -114,4 +114,14 @@ const t = f.hilfeseite;
   .sh-kein-ton a span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .sh-kein-ton a :global(svg) { width: 1rem; height: 1rem; flex: none; }
   .sh-kein-ton a:hover span { text-decoration-thickness: 2px; }
+  /* Bei sehr großer Schrift rückt der Schalter unter die Beschriftung, statt abgeschnitten zu werden. */
+  .sh-ton-gruppe { container-type: inline-size; }
+  @container (max-width: 16rem) {
+    .sh-ton-gruppe :global(.sh-switch-zeile),
+    .sh-ton-gruppe :global(.sh-weg-link) { flex-wrap: wrap; padding-inline: 0.5rem; }
+    .sh-ton-gruppe :global(.sh-switch-zeile > span:first-child),
+    .sh-ton-gruppe :global(.sh-einstieg-innen) { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+    .sh-ton-gruppe :global(.sh-weg-link svg) { display: none; }
+    .sh-ton-gruppe :global(.sh-weg-wert) { margin-left: 0; text-align: left; }
+  }
 </style>

@@ -1,6 +1,5 @@
 /**
- * Landingpage und konsolidierte Hintergrund-/Fachseite der Sprechhilfe (DE, FR, EN).
- * Italienisch und Schwedisch gibt es nur im Werkzeug, ohne eigene Website-Seiten.
+ * Inhalte für „Über Tap for Words“ und „Forschung & Gestaltung“, gemeinsam für Website und App.
  * Mitwirkende werden erst mit Namen genannt, wenn sie zugestimmt haben.
  */
 import type { Sprache } from './sprechhilfe-basen';
@@ -14,11 +13,15 @@ export interface UeberSeiteTexte {
   description: string;
   ueberschrift: string;
   einleitung: string;
+  /** Kurzfassungen für die App; die Website zeigt die langen Texte. */
+  einleitungKurz: string;
   funktionenTitel: string;
-  funktionen: { titel: string; text: string }[];
+  funktionen: { titel: string; text: string; kurz: string }[];
   zurAnwendung: string;
   zugangTitel: string;
   zugangText: string;
+  /** App: ohne die Merkmale, die dort direkt darüber stehen. */
+  zugangKurz: string;
   stimmeHinweis: string;
   zweckTitel: string;
   zweckText: string;
@@ -26,6 +29,7 @@ export interface UeberSeiteTexte {
   entstehungText: string;
   navigatorPfad: string;
   forschungLink: string;
+  technikTitel: string;
 }
 
 
@@ -35,34 +39,25 @@ export interface HintergrundTexte {
   description: string;
   ueberschrift: string;
   einleitung: string;
+  einleitungKurz: string;
+  evaluierungHinweis: string;
   ziel: string;
+  prinzipienTitel: string;
   prinzipien: { bereich: string; titel: string; text: string[]; belege: string[]; id?: string }[];
     belegeLabel: string;
     bildAlt: string;
     leitlinien: [string, string, string, string];
   austauschTitel: string;
   austausch: string[];
+  /** Erster Teil von austausch[0], für die Quellen in der App. */
+  studienHinweis: string;
+  austauschKurz: string;
+  leitlinienTitel: string;
   kontaktLink: string;
   quellenTitel: string;
   quellenStudien: string;
   quellenPraxis: string;
   stand: string;
-}
-
-export interface UeberTexte {
-  title: string;
-  description: string;
-  ueberschrift: string;
-  unterzeile: string;
-  einleitung: string;
-  oeffnen: string;
-  neuerTab: string;
-  vertrauen: string;
-  bildAlt: string;
-  moeglichkeiten: string[];
-  abgrenzung: string;
-  hintergrundLink: string;
-  hintergrund: HintergrundTexte;
 }
 
 const PUBMED = (id: string) => `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
@@ -107,157 +102,119 @@ export const PRAXIS: Literatur[] = [
   { zitat: 'W3C. Web Content Accessibility Guidelines (WCAG) 2.2, target level AA.', kennung: 'w3.org', href: 'https://www.w3.org/TR/WCAG22/' },
 ];
 
-const de: UeberTexte = {
-  title: 'Tap for Words: kostenlose Sprechhilfe fürs Handy',
-  description: 'Tap for Words, die kostenlose Sprechhilfe bei Aphasie: Bild oder Satz antippen, der Satz wird groß angezeigt und vorgelesen. Ohne Anmeldung, auch offline.',
-  ueberschrift: 'Tap for Words',
-  unterzeile: 'Sich verständigen, wenn Worte fehlen.',
-  einleitung: 'Tippen Sie auf ein Bild. Tap for Words zeigt den passenden Satz und liest ihn vor.',
-  oeffnen: 'Tap for Words öffnen',
-  neuerTab: '(öffnet in neuem Tab)',
-  vertrauen: 'Kostenlos, werbefrei, ohne Anmeldung und Installation.',
-  bildAlt: 'Startseite von Tap for Words: oben die persönliche Aphasiekarte, darunter Ja, Nein und Weiß nicht sowie sechs große Kacheln für Hilfe, Toilette, Durst, Schmerzen, Verstehe nicht und Noch einmal',
-  moeglichkeiten: [
-    'Wünsche und Bedürfnisse ausdrücken',
-    'Sätze zeigen und vorlesen lassen',
-    'Eigene Sätze und Fotos hinzufügen',
+const de: HintergrundTexte = {
+  pfad: '/de/background/',
+  title: 'Tap for Words: Wissenschaftliche Grundlagen der Gestaltung',
+  description: 'Welche Forschung in die Gestaltung von Tap for Words eingeflossen ist: Aphasie-Forschung, unterstützte Kommunikation und Bedienbarkeit digitaler Anwendungen, mit Quellen.',
+  ueberschrift: 'Wissenschaftliche Grundlagen',
+  einleitung: 'Tap for Words wurde für Menschen mit Aphasie entwickelt. Erkenntnisse aus der Aphasie-Forschung, der unterstützten Kommunikation und der Forschung zur Bedienbarkeit digitaler Anwendungen sind in die Gestaltung eingeflossen.',
+  einleitungKurz: 'Erkenntnisse aus Aphasie-Forschung, unterstützter Kommunikation und Bedienbarkeitsforschung sind in die Gestaltung eingeflossen.',
+  evaluierungHinweis: 'Die Anwendung selbst wurde noch nicht wissenschaftlich evaluiert.',
+  ziel: 'Unser Ziel ist eine zeitgemäße Kommunikationshilfe, die verständlich, einfach bedienbar und persönlich anpassbar ist.',
+  prinzipienTitel: 'Unsere Gestaltungsprinzipien',
+  prinzipien: [
+    { bereich: 'Kognitive Entlastung', titel: 'Wenige Möglichkeiten auf einmal', text: ['Der Startbildschirm zeigt sechs Kacheln mit Bild und kurzem Satz. Weitere Sätze folgen seitenweise.', 'Ja, Nein und Weiß nicht stehen dort immer über den Kacheln bereit.'], belege: ['rose2011', 'gomez2023'] },
+    { bereich: 'Motorische Zugänglichkeit', titel: 'Für die einhändige Bedienung gestaltet', text: ['Große Tippflächen und die Reiterleiste unten im Daumenbereich. Keine Funktion setzt eine Wischgeste voraus.', 'Beim Antippen einer Schaltfläche erscheint eine sichtbare Rückmeldung.'], belege: ['liu2021', 'wildenbos2018'] },
+    { bereich: 'Multimodale Kommunikation', titel: 'Sehen, hören und zeigen', text: ['Ein Tipp auf eine Kachel zeigt den Satz groß und liest ihn vor.', 'Stimme und Sprechtempo lassen sich einstellen. Ohne Ton bleibt der Satz zum Zeigen auf dem Bildschirm.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
+    { bereich: 'Selbstbestimmung', titel: 'Eigene Inhalte, getrennt vom Gespräch', text: ['Eigene Sätze und Fotos ergänzen die vorbereiteten Inhalte.', 'Bearbeiten und Ordnen geschehen in einem eigenen Modus.'], belege: ['light2019', 'ireadmore2022'] },
+    { bereich: 'Gesprächspartner einbeziehen', titel: 'Gemeinsam im Gespräch', text: ['Die persönliche Aphasiekarte erklärt, was Aphasie ist und was im Gespräch hilft. Sie lässt sich zeigen, vorlesen oder ausdrucken.', 'Sätze wie „Bitte sprechen Sie in meinem Tempo“ helfen, das Gespräch zu lenken.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
+    { bereich: 'Zeitgemäße Ästhetik', titel: 'Gestaltung auf Augenhöhe', text: ['Tap for Words folgt den Konventionen aktueller Smartphone-Apps: ruhige Farben, klare Schrift, vertraute Bedienelemente.', 'Ziel ist eine zeitgemäße Kommunikationshilfe ohne stigmatisierende Gestaltung.'], belege: ['urbano2020', 'altamimi2026'] },
   ],
-  abgrenzung: 'Eine Alltagshilfe zur Verständigung. Kein Therapieangebot.',
-  hintergrundLink: 'Wissenschaftliche Grundlagen',
-  hintergrund: {
-    pfad: '/de/background/',
-    title: 'Tap for Words: Wissenschaftliche Grundlagen der Gestaltung',
-    description: 'Welche Forschung in die Gestaltung von Tap for Words eingeflossen ist: Aphasie-Forschung, unterstützte Kommunikation und Bedienbarkeit digitaler Anwendungen, mit Quellen.',
-    ueberschrift: 'Wissenschaftliche Grundlagen',
-    einleitung: 'Tap for Words wurde für Menschen mit Aphasie entwickelt. Erkenntnisse aus der Aphasie-Forschung, der unterstützten Kommunikation und der Forschung zur Bedienbarkeit digitaler Anwendungen sind in die Gestaltung eingeflossen.',
-    ziel: 'Unser Ziel ist eine zeitgemäße Kommunikationshilfe, die verständlich, einfach bedienbar und persönlich anpassbar ist.',
-    prinzipien: [
-      { bereich: 'Kognitive Entlastung', titel: 'Wenige Möglichkeiten auf einmal', text: ['Der Startbildschirm zeigt sechs Kacheln mit Bild und kurzem Satz. Weitere Sätze folgen seitenweise.', 'Ja, Nein und Weiß nicht stehen dort immer über den Kacheln bereit.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Motorische Zugänglichkeit', titel: 'Für die einhändige Bedienung gestaltet', text: ['Große Tippflächen und die Reiterleiste unten im Daumenbereich. Keine Funktion setzt eine Wischgeste voraus.', 'Beim Antippen einer Schaltfläche erscheint eine sichtbare Rückmeldung.'], belege: ['liu2021', 'wildenbos2018'] },
-      { bereich: 'Multimodale Kommunikation', titel: 'Sehen, hören und zeigen', text: ['Ein Tipp auf eine Kachel zeigt den Satz groß und liest ihn vor.', 'Stimme und Sprechtempo lassen sich einstellen. Ohne Ton bleibt der Satz zum Zeigen auf dem Bildschirm.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Selbstbestimmung', titel: 'Eigene Inhalte, getrennt vom Gespräch', text: ['Eigene Sätze und Fotos ergänzen die vorbereiteten Inhalte.', 'Bearbeiten und Ordnen geschehen in einem eigenen Modus.'], belege: ['light2019', 'ireadmore2022'] },
-      { bereich: 'Gesprächspartner einbeziehen', titel: 'Gemeinsam im Gespräch', text: ['Die persönliche Aphasiekarte erklärt, was Aphasie ist und was im Gespräch hilft. Sie lässt sich zeigen, vorlesen oder ausdrucken.', 'Sätze wie „Bitte sprechen Sie in meinem Tempo“ helfen, das Gespräch zu lenken.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Zeitgemäße Ästhetik', titel: 'Gestaltung auf Augenhöhe', text: ['Tap for Words folgt den Konventionen aktueller Smartphone-Apps: ruhige Farben, klare Schrift, vertraute Bedienelemente.', 'Ziel ist eine zeitgemäße Kommunikationshilfe ohne stigmatisierende Gestaltung.'], belege: ['urbano2020', 'altamimi2026'] },
-    ],
-    belegeLabel: 'Forschungsgrundlage',
-    leitlinien: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
-    bildAlt: 'Startbildschirm von Tap for Words: Aphasiekarte, darunter Ja, Nein und Weiß nicht, sechs Kacheln mit Bild und Wort, unten die Reiterleiste.',
-    austauschTitel: 'Fachlicher Austausch',
-    austausch: ['Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung; die Anwendung selbst wurde noch nicht wissenschaftlich evaluiert.', 'Wir freuen uns über fachliche Rückmeldungen und den Austausch mit Menschen aus Forschung, Logopädie und unterstützter Kommunikation.'],
-    kontaktLink: 'Kontakt aufnehmen',
-    quellenTitel: 'Wissenschaftliche Quellen und Referenzen',
-    quellenStudien: 'Studien',
-    quellenPraxis: 'Praxis und Leitlinien',
-    stand: 'Stand: Dezember 2026',
-  },
+  belegeLabel: 'Forschungsgrundlage',
+  leitlinien: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
+  bildAlt: 'Startbildschirm von Tap for Words: Aphasiekarte, darunter Ja, Nein und Weiß nicht, sechs Kacheln mit Bild und Wort, unten die Reiterleiste.',
+  austauschTitel: 'Fachlicher Austausch',
+  austausch: ['Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung; die Anwendung selbst wurde noch nicht wissenschaftlich evaluiert.', 'Wir freuen uns über fachliche Rückmeldungen und den Austausch mit Menschen aus Forschung, Logopädie und unterstützter Kommunikation.'],
+  studienHinweis: 'Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung.',
+  austauschKurz: 'Wir freuen uns über Rückmeldungen aus Forschung, Therapie und Einrichtungen.',
+  leitlinienTitel: 'Gestaltungsrichtlinien',
+  kontaktLink: 'Kontakt aufnehmen',
+  quellenTitel: 'Wissenschaftliche Quellen und Referenzen',
+  quellenStudien: 'Studien',
+  quellenPraxis: 'Praxis und Leitlinien',
+  stand: 'Stand: Dezember 2026',
 };
 
-const fr: UeberTexte = {
-  title: 'Tap for Words : aide à la communication gratuite pour l’aphasie',
-  description: 'Aide à la communication gratuite pour les personnes avec une aphasie : choisir une image ou une phrase, l’aide affiche la phrase en grand et la lit à voix haute. Sans inscription, sans installation, même hors ligne.',
-  ueberschrift: 'Tap for Words',
-  unterzeile: 'Se faire comprendre quand les mots manquent.',
-  einleitung: 'Touchez une image. L’aide affiche la phrase correspondante et la lit à voix haute.',
-  oeffnen: 'Ouvrir Tap for Words',
-  neuerTab: '(s’ouvre dans un nouvel onglet)',
-  vertrauen: 'Gratuite, sans publicité, sans inscription et sans installation.',
-  bildAlt: 'Accueil de Tap for Words : en haut la carte d’aphasie, en dessous Oui, Non et Je ne sais pas puis six grandes cases pour Aide, Toilettes, Soif, Douleur, Pas compris et Répéter',
-  moeglichkeiten: [
-    'Exprimer vos envies et vos besoins',
-    'Montrer des phrases et les faire lire',
-    'Ajouter vos phrases et vos photos',
+const fr: HintergrundTexte = {
+  pfad: '/fr/background/',
+  title: 'Tap for Words : fondements scientifiques de la conception',
+  description: 'Les recherches qui ont guidé la conception de Tap for Words : aphasie, communication alternative et améliorée et ergonomie des applications numériques, avec sources.',
+  ueberschrift: 'Fondements scientifiques',
+  einleitung: 'Tap for Words a été conçu pour les personnes aphasiques. Des connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée et de la recherche sur l’ergonomie des applications numériques ont guidé sa conception.',
+  einleitungKurz: 'La conception s’appuie sur des recherches sur l’aphasie, la communication alternative et améliorée et l’ergonomie.',
+  evaluierungHinweis: 'L’application elle-même n’a pas encore été évaluée scientifiquement.',
+  ziel: 'Notre objectif : une aide à la communication actuelle, compréhensible, simple à utiliser et personnalisable.',
+  prinzipienTitel: 'Nos principes de conception',
+  prinzipien: [
+    { bereich: 'Allègement cognitif', titel: 'Peu de choix à la fois', text: ['L’écran d’accueil montre six tuiles avec une image et une phrase courte. Les autres phrases suivent page par page.', 'Oui, Non et Je ne sais pas sont toujours prêts au-dessus des tuiles.'], belege: ['rose2011', 'gomez2023'] },
+    { bereich: 'Accessibilité motrice', titel: 'Conçu pour une utilisation à une main', text: ['De grandes zones tactiles et une barre d’onglets en bas, à portée du pouce. Aucune fonction ne dépend d’un geste de balayage.', 'Toucher un bouton déclenche un retour visuel.'], belege: ['liu2021', 'wildenbos2018'] },
+    { bereich: 'Communication multimodale', titel: 'Voir, entendre et montrer', text: ['Un toucher sur une tuile affiche la phrase en grand et la lit à voix haute.', 'La voix et le débit sont réglables. Sans son, la phrase reste à l’écran pour être montrée.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
+    { bereich: 'Autodétermination', titel: 'Contenus personnels, séparés de la conversation', text: ['Phrases et photos personnelles complètent les contenus préparés.', 'Modifier et ranger se font dans un mode à part.'], belege: ['light2019', 'ireadmore2022'] },
+    { bereich: 'Partenaires de conversation', titel: 'Communiquer ensemble', text: ['La carte d’aphasie personnelle explique ce qu’est l’aphasie et ce qui aide dans la conversation. Elle peut être montrée, lue à voix haute ou imprimée.', 'Des phrases comme « S’il vous plaît, parlez à mon rythme » aident à orienter l’échange.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
+    { bereich: 'Esthétique actuelle', titel: 'Une conception qui respecte l’adulte', text: ['Tap for Words suit les conventions des applications actuelles : couleurs calmes, typographie claire, commandes familières.', 'L’objectif est une aide à la communication actuelle, sans design stigmatisant.'], belege: ['urbano2020', 'altamimi2026'] },
   ],
-  abgrenzung: 'Une aide à la communication au quotidien. Pas un outil de thérapie.',
-  hintergrundLink: 'Fondements scientifiques',
-  hintergrund: {
-    pfad: '/fr/background/',
-    title: 'Tap for Words : fondements scientifiques de la conception',
-    description: 'Les recherches qui ont guidé la conception de Tap for Words : aphasie, communication alternative et améliorée et ergonomie des applications numériques, avec sources.',
-    ueberschrift: 'Fondements scientifiques',
-    einleitung: 'Tap for Words a été conçu pour les personnes aphasiques. Des connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée et de la recherche sur l’ergonomie des applications numériques ont guidé sa conception.',
-    ziel: 'Notre objectif : une aide à la communication actuelle, compréhensible, simple à utiliser et personnalisable.',
-    prinzipien: [
-      { bereich: 'Allègement cognitif', titel: 'Peu de choix à la fois', text: ['L’écran d’accueil montre six tuiles avec une image et une phrase courte. Les autres phrases suivent page par page.', 'Oui, Non et Je ne sais pas sont toujours prêts au-dessus des tuiles.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Accessibilité motrice', titel: 'Conçu pour une utilisation à une main', text: ['De grandes zones tactiles et une barre d’onglets en bas, à portée du pouce. Aucune fonction ne dépend d’un geste de balayage.', 'Toucher un bouton déclenche un retour visuel.'], belege: ['liu2021', 'wildenbos2018'] },
-      { bereich: 'Communication multimodale', titel: 'Voir, entendre et montrer', text: ['Un toucher sur une tuile affiche la phrase en grand et la lit à voix haute.', 'La voix et le débit sont réglables. Sans son, la phrase reste à l’écran pour être montrée.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Autodétermination', titel: 'Contenus personnels, séparés de la conversation', text: ['Phrases et photos personnelles complètent les contenus préparés.', 'Modifier et ranger se font dans un mode à part.'], belege: ['light2019', 'ireadmore2022'] },
-      { bereich: 'Partenaires de conversation', titel: 'Communiquer ensemble', text: ['La carte d’aphasie personnelle explique ce qu’est l’aphasie et ce qui aide dans la conversation. Elle peut être montrée, lue à voix haute ou imprimée.', 'Des phrases comme « S’il vous plaît, parlez à mon rythme » aident à orienter l’échange.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Esthétique actuelle', titel: 'Une conception qui respecte l’adulte', text: ['Tap for Words suit les conventions des applications actuelles : couleurs calmes, typographie claire, commandes familières.', 'L’objectif est une aide à la communication actuelle, sans design stigmatisant.'], belege: ['urbano2020', 'altamimi2026'] },
-    ],
-    belegeLabel: 'Appui scientifique',
-    leitlinien: ['Pour la conception, nous nous appuyons également sur les ', ', les ', ' et le ', '.'],
-    bildAlt: 'Écran d’accueil de Tap for Words : carte d’aphasie, puis Oui, Non et Je ne sais pas, six tuiles avec image et mot, et la barre d’onglets en bas.',
-    austauschTitel: 'Échange professionnel',
-    austausch: ['Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception ; l’application elle-même n’a pas encore fait l’objet d’une évaluation scientifique.', 'Nous accueillons volontiers les retours et les échanges avec des personnes de la recherche, de l’orthophonie et de la communication alternative et améliorée.'],
-    kontaktLink: 'Nous contacter',
-    quellenTitel: 'Sources et références scientifiques',
-    quellenStudien: 'Études',
-    quellenPraxis: 'Pratique et recommandations',
-    stand: 'État : décembre 2026',
-  },
+  belegeLabel: 'Appui scientifique',
+  leitlinien: ['Pour la conception, nous nous appuyons également sur les ', ', les ', ' et le ', '.'],
+  bildAlt: 'Écran d’accueil de Tap for Words : carte d’aphasie, puis Oui, Non et Je ne sais pas, six tuiles avec image et mot, et la barre d’onglets en bas.',
+  austauschTitel: 'Échange professionnel',
+  austausch: ['Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception ; l’application elle-même n’a pas encore fait l’objet d’une évaluation scientifique.', 'Nous accueillons volontiers les retours et les échanges avec des personnes de la recherche, de l’orthophonie et de la communication alternative et améliorée.'],
+  studienHinweis: 'Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception.',
+  austauschKurz: 'Les retours de la recherche, des thérapeutes et des établissements sont les bienvenus.',
+  leitlinienTitel: 'Recommandations de conception',
+  kontaktLink: 'Nous contacter',
+  quellenTitel: 'Sources et références scientifiques',
+  quellenStudien: 'Études',
+  quellenPraxis: 'Pratique et recommandations',
+  stand: 'État : décembre 2026',
 };
 
-const en: UeberTexte = {
-  title: 'Tap for Words: free communication aid for aphasia',
-  description: 'Free communication aid for people with aphasia: choose a picture or a phrase, and the phrase is shown large and read aloud. No sign-up, no installation, works offline.',
-  ueberschrift: 'Tap for Words',
-  unterzeile: 'Making yourself understood when words are missing.',
-  einleitung: 'Tap a picture. Tap for Words shows the matching phrase and reads it aloud.',
-  oeffnen: 'Open Tap for Words',
-  neuerTab: '(opens in a new tab)',
-  vertrauen: 'Free, no adverts, no sign-up and nothing to install.',
-  bildAlt: 'Start page of Tap for Words: My aphasia card at the top, below it Yes, No and Don’t know, then six large tiles for Help, Bathroom, Thirst, Pain, Don’t understand and Say again',
-  moeglichkeiten: [
-    'Express what you want and need',
-    'Show phrases and have them read aloud',
-    'Add your own phrases and photos',
+const en: HintergrundTexte = {
+  pfad: '/background/',
+  title: 'Tap for Words: the scientific background of the design',
+  description: 'The research that shaped the design of Tap for Words: aphasia research, augmentative and alternative communication and the usability of digital applications, with sources.',
+  ueberschrift: 'Scientific background',
+  einleitung: 'Tap for Words was developed for people with aphasia. Findings from aphasia research, augmentative and alternative communication and research on the usability of digital applications have shaped its design.',
+  einleitungKurz: 'Informed by research on aphasia, augmentative and alternative communication and usability.',
+  evaluierungHinweis: 'The app itself has not yet been scientifically evaluated.',
+  ziel: 'Our aim is a contemporary communication aid that is easy to understand, simple to use and personally adaptable.',
+  prinzipienTitel: 'Our design principles',
+  prinzipien: [
+    { bereich: 'Cognitive load', titel: 'Few choices at a time', text: ['The home screen shows six tiles with a picture and a short phrase. More phrases follow page by page.', 'Yes, No and Don’t know are always ready above the tiles.'], belege: ['rose2011', 'gomez2023'] },
+    { bereich: 'Motor access', titel: 'Designed for one-handed use', text: ['Large touch targets and a tab bar at the bottom, within thumb reach. No function depends on a swipe gesture.', 'Tapping a button gives visible feedback.'], belege: ['liu2021', 'wildenbos2018'] },
+    { bereich: 'Multimodal communication', titel: 'See, hear and show', text: ['Tapping a tile shows the phrase in large type and reads it aloud.', 'Voice and speaking rate can be adjusted. Without sound, the phrase stays on screen to show.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
+    { bereich: 'Self-determination', titel: 'Own content, kept apart from conversation', text: ['Own phrases and photos complement the prepared content.', 'Editing and arranging happen in a separate mode.'], belege: ['light2019', 'ireadmore2022'] },
+    { bereich: 'Conversation partners', titel: 'Communicating together', text: ['The personal aphasia card explains what aphasia is and what helps in conversation. It can be shown, read aloud or printed.', 'Phrases such as “Please speak at my pace” help steer the conversation.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
+    { bereich: 'Contemporary aesthetics', titel: 'Design that respects adults', text: ['Tap for Words follows the conventions of current smartphone apps: calm colors, clear type, familiar controls.', 'The aim is a contemporary communication aid without stigmatizing design.'], belege: ['urbano2020', 'altamimi2026'] },
   ],
-  abgrenzung: 'An everyday communication aid. Not a therapy tool.',
-  hintergrundLink: 'Scientific background',
-  hintergrund: {
-    pfad: '/background/',
-    title: 'Tap for Words: the scientific background of the design',
-    description: 'The research that shaped the design of Tap for Words: aphasia research, augmentative and alternative communication and the usability of digital applications, with sources.',
-    ueberschrift: 'Scientific background',
-    einleitung: 'Tap for Words was developed for people with aphasia. Findings from aphasia research, augmentative and alternative communication and research on the usability of digital applications have shaped its design.',
-    ziel: 'Our aim is a contemporary communication aid that is easy to understand, simple to use and personally adaptable.',
-    prinzipien: [
-      { bereich: 'Cognitive load', titel: 'Few choices at a time', text: ['The home screen shows six tiles with a picture and a short phrase. More phrases follow page by page.', 'Yes, No and Don’t know are always ready above the tiles.'], belege: ['rose2011', 'gomez2023'] },
-      { bereich: 'Motor access', titel: 'Designed for one-handed use', text: ['Large touch targets and a tab bar at the bottom, within thumb reach. No function depends on a swipe gesture.', 'Tapping a button gives visible feedback.'], belege: ['liu2021', 'wildenbos2018'] },
-      { bereich: 'Multimodal communication', titel: 'See, hear and show', text: ['Tapping a tile shows the phrase in large type and reads it aloud.', 'Voice and speaking rate can be adjusted. Without sound, the phrase stays on screen to show.'], belege: ['brown2019', 'hux2020', 'knollman2022'] },
-      { bereich: 'Self-determination', titel: 'Own content, kept apart from conversation', text: ['Own phrases and photos complement the prepared content.', 'Editing and arranging happen in a separate mode.'], belege: ['light2019', 'ireadmore2022'] },
-      { bereich: 'Conversation partners', titel: 'Communicating together', text: ['The personal aphasia card explains what aphasia is and what helps in conversation. It can be shown, read aloud or printed.', 'Phrases such as “Please speak at my pace” help steer the conversation.'], belege: ['kagan2001', 'simmons2010', 'simmons2016'], id: 'uh-aphasia-card' },
-      { bereich: 'Contemporary aesthetics', titel: 'Design that respects adults', text: ['Tap for Words follows the conventions of current smartphone apps: calm colors, clear type, familiar controls.', 'The aim is a contemporary communication aid without stigmatizing design.'], belege: ['urbano2020', 'altamimi2026'] },
-    ],
-    belegeLabel: 'Research basis',
-    leitlinien: ['In our design we also follow ', ', the ', ' and the ', '.'],
-    bildAlt: 'Tap for Words home screen: aphasia card, then Yes, No and Don’t know, six picture tiles with a word, and the tab bar at the bottom.',
-    austauschTitel: 'Professional exchange',
-    austausch: ['The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision; the app itself has not yet been scientifically evaluated.', 'We welcome professional feedback and exchange with people from research, speech-language pathology and augmentative and alternative communication.'],
-    kontaktLink: 'Get in touch',
-    quellenTitel: 'Scientific sources and references',
-    quellenStudien: 'Studies',
-    quellenPraxis: 'Practice and guidelines',
-    stand: 'As of December 2026',
-  },
+  belegeLabel: 'Research basis',
+  leitlinien: ['In our design we also follow ', ', the ', ' and the ', '.'],
+  bildAlt: 'Tap for Words home screen: aphasia card, then Yes, No and Don’t know, six picture tiles with a word, and the tab bar at the bottom.',
+  austauschTitel: 'Professional exchange',
+  austausch: ['The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision; the app itself has not yet been scientifically evaluated.', 'We welcome professional feedback and exchange with people from research, speech-language pathology and augmentative and alternative communication.'],
+  studienHinweis: 'The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision.',
+  austauschKurz: 'We welcome feedback from researchers, clinicians and organizations.',
+  leitlinienTitel: 'Design guidelines',
+  kontaktLink: 'Get in touch',
+  quellenTitel: 'Scientific sources and references',
+  quellenStudien: 'Studies',
+  quellenPraxis: 'Practice and guidelines',
+  stand: 'As of December 2026',
 };
 
 /** Sprachen mit eigener Landingpage und Hintergrundseite. */
-export type UeberSprache = 'de' | 'fr' | 'en';
+type UrspruenglicheSprache = 'de' | 'fr' | 'en';
 
-const TEXTE: Record<UeberSprache, UeberTexte> = { de, fr, en };
-
-export const ueberTexte = (sprache: UeberSprache): UeberTexte => TEXTE[sprache];
-
-/** Wissenschaftliche Grundlagen in den übrigen Sprachen (10.12.2026): gleicher Aufbau, gleiche Belege. */
-const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTexte> = {
+const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, HintergrundTexte> = {
   it: {
     pfad: '/it/background/',
     title: "Tap for Words: i fondamenti scientifici del design",
     description: "Le ricerche che hanno guidato il design di Tap for Words: afasia, comunicazione aumentativa e alternativa e usabilità delle applicazioni digitali, con fonti.",
     ueberschrift: "Fondamenti scientifici",
     einleitung: "Tap for Words è stato sviluppato per le persone con afasia. Il design si basa su conoscenze tratte dalla ricerca sull’afasia, dalla comunicazione aumentativa e alternativa e dalla ricerca sull’usabilità delle applicazioni digitali.",
+    einleitungKurz: 'Il design si ispira alla ricerca su afasia, comunicazione aumentativa e alternativa e usabilità.',
+    evaluierungHinweis: 'L’applicazione stessa non è ancora stata valutata scientificamente.',
     ziel: "Il nostro obiettivo è un ausilio per la comunicazione attuale, comprensibile, semplice da usare e personalizzabile.",
+    prinzipienTitel: 'I nostri principi di design',
     prinzipien: [
       { bereich: "Alleggerimento cognitivo", titel: "Poche scelte alla volta", text: ["La schermata iniziale mostra sei riquadri con un’immagine e una frase breve. Le altre frasi seguono pagina per pagina.", "Sì, No e Non so sono sempre pronti sopra i riquadri."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Accessibilità motoria", titel: "Progettato per l’uso con una mano", text: ["Grandi aree di tocco e una barra delle schede in basso, a portata di pollice. Nessuna funzione richiede un gesto di scorrimento.", "Toccando un pulsante compare un riscontro visibile."], belege: ["liu2021", "wildenbos2018"] },
@@ -271,6 +228,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Schermata iniziale di Tap for Words: scheda afasia, poi Sì, No e Non so, sei riquadri con immagine e parola e la barra delle schede in basso.",
     austauschTitel: "Confronto professionale",
     austausch: ["Gli studi citati descrivono risultati generali della ricerca. La loro applicazione in Tap for Words è una nostra scelta di design; l’applicazione stessa non è ancora stata valutata scientificamente.", "Accogliamo volentieri riscontri e scambi con persone che lavorano nella ricerca, nella logopedia e nella comunicazione aumentativa e alternativa."],
+    studienHinweis: 'Gli studi citati descrivono risultati generali della ricerca. La loro applicazione in Tap for Words è una nostra scelta di design.',
+    austauschKurz: 'Sono benvenuti i riscontri di ricercatori, terapisti e strutture.',
+    leitlinienTitel: 'Linee guida di design',
     kontaktLink: "Contattaci",
     quellenTitel: "Fonti e riferimenti scientifici",
     quellenStudien: "Studi",
@@ -283,7 +243,10 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     description: "Forskningen bakom utformningen av Tap for Words: afasiforskning, alternativ och kompletterande kommunikation och digitala tjänsters användbarhet, med källor.",
     ueberschrift: "Vetenskaplig grund",
     einleitung: "Tap for Words har utvecklats för personer med afasi. Utformningen bygger på kunskap från afasiforskning, alternativ och kompletterande kommunikation och forskning om digitala tjänsters användbarhet.",
+    einleitungKurz: 'Utformningen bygger på forskning om afasi, alternativ och kompletterande kommunikation och användbarhet.',
+    evaluierungHinweis: 'Själva appen har ännu inte utvärderats vetenskapligt.',
     ziel: "Vårt mål är ett modernt kommunikationshjälpmedel som är lätt att förstå, enkelt att använda och går att anpassa personligt.",
+    prinzipienTitel: 'Våra designprinciper',
     prinzipien: [
       { bereich: "Kognitiv avlastning", titel: "Få val åt gången", text: ["Startskärmen visar sex rutor med bild och en kort fras. Fler fraser följer sida för sida.", "Ja, Nej och Vet inte finns alltid redo ovanför rutorna."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Motorisk tillgänglighet", titel: "Utformad för användning med en hand", text: ["Stora tryckytor och ett flikfält längst ner, inom räckhåll för tummen. Ingen funktion kräver en svepgest.", "När man trycker på en knapp syns en tydlig återkoppling."], belege: ["liu2021", "wildenbos2018"] },
@@ -297,6 +260,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Startskärmen i Tap for Words: afasikort, därefter Ja, Nej och Vet inte, sex rutor med bild och ord samt flikfältet längst ner.",
     austauschTitel: "Professionellt utbyte",
     austausch: ["De nämnda studierna beskriver allmänna forskningsresultat. Hur de tillämpas i Tap for Words är vårt eget designbeslut; själva appen har ännu inte utvärderats vetenskapligt.", "Vi välkomnar synpunkter och utbyte med personer inom forskning, logopedi och alternativ och kompletterande kommunikation."],
+    studienHinweis: 'De nämnda studierna beskriver allmänna forskningsresultat. Hur de tillämpas i Tap for Words är vårt eget designbeslut.',
+    austauschKurz: 'Vi välkomnar synpunkter från forskare, kliniker och organisationer.',
+    leitlinienTitel: 'Riktlinjer för design',
     kontaktLink: "Kontakta oss",
     quellenTitel: "Vetenskapliga källor och referenser",
     quellenStudien: "Studier",
@@ -309,7 +275,10 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     description: "La investigación que ha guiado el diseño de Tap for Words: afasia, comunicación aumentativa y alternativa y usabilidad de las aplicaciones digitales, con fuentes.",
     ueberschrift: "Fundamentos científicos",
     einleitung: "Tap for Words se ha desarrollado para personas con afasia. Su diseño se basa en conocimientos de la investigación sobre la afasia, de la comunicación aumentativa y alternativa y de la investigación sobre la usabilidad de las aplicaciones digitales.",
+    einleitungKurz: 'El diseño se basa en la investigación sobre afasia, comunicación aumentativa y alternativa y usabilidad.',
+    evaluierungHinweis: 'La aplicación en sí todavía no se ha evaluado científicamente.',
     ziel: "Nuestro objetivo es una ayuda para la comunicación actual, comprensible, fácil de usar y adaptable a cada persona.",
+    prinzipienTitel: 'Nuestros principios de diseño',
     prinzipien: [
       { bereich: "Alivio cognitivo", titel: "Pocas opciones a la vez", text: ["La pantalla de inicio muestra seis casillas con una imagen y una frase corta. Las demás frases siguen página a página.", "Sí, No y No sé están siempre disponibles encima de las casillas."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Accesibilidad motora", titel: "Diseñado para usarse con una mano", text: ["Grandes áreas táctiles y una barra de pestañas en la parte inferior, al alcance del pulgar. Ninguna función depende de un gesto de deslizamiento.", "Al tocar un botón aparece una respuesta visible."], belege: ["liu2021", "wildenbos2018"] },
@@ -323,6 +292,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Pantalla de inicio de Tap for Words: tarjeta de afasia, después Sí, No y No sé, seis casillas con imagen y palabra y la barra de pestañas en la parte inferior.",
     austauschTitel: "Intercambio profesional",
     austausch: ["Los estudios citados describen resultados generales de la investigación. Su aplicación en Tap for Words es una decisión de diseño nuestra; la aplicación en sí todavía no se ha evaluado científicamente.", "Agradecemos los comentarios y el intercambio con personas de la investigación, la logopedia y la comunicación aumentativa y alternativa."],
+    studienHinweis: 'Los estudios citados describen resultados generales de la investigación. Su aplicación en Tap for Words es una decisión de diseño nuestra.',
+    austauschKurz: 'Agradecemos las opiniones de investigadores, terapeutas y entidades.',
+    leitlinienTitel: 'Pautas de diseño',
     kontaktLink: "Contactar",
     quellenTitel: "Fuentes y referencias científicas",
     quellenStudien: "Estudios",
@@ -335,7 +307,10 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     description: "A pesquisa que orientou o design do Tap for Words: afasia, comunicação aumentativa e alternativa e usabilidade de aplicativos digitais, com fontes.",
     ueberschrift: "Fundamentos científicos",
     einleitung: "O Tap for Words foi desenvolvido para pessoas com afasia. O design se baseia em conhecimentos da pesquisa sobre afasia, da comunicação aumentativa e alternativa e da pesquisa sobre a usabilidade de aplicativos digitais.",
+    einleitungKurz: 'O design baseia-se em pesquisas sobre afasia, comunicação aumentativa e alternativa e usabilidade.',
+    evaluierungHinweis: 'O próprio aplicativo ainda não foi avaliado cientificamente.',
     ziel: "Nosso objetivo é um recurso de comunicação atual, compreensível, simples de usar e adaptável a cada pessoa.",
+    prinzipienTitel: 'Os nossos princípios de design',
     prinzipien: [
       { bereich: "Alívio cognitivo", titel: "Poucas opções de cada vez", text: ["A tela inicial mostra seis blocos com uma imagem e uma frase curta. As outras frases seguem página a página.", "Sim, Não e Não sei ficam sempre disponíveis acima dos blocos."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Acessibilidade motora", titel: "Projetado para uso com uma mão", text: ["Grandes áreas de toque e uma barra de abas na parte inferior, ao alcance do polegar. Nenhuma função depende de um gesto de deslizar.", "Ao tocar em um botão, aparece uma resposta visível."], belege: ["liu2021", "wildenbos2018"] },
@@ -349,6 +324,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Tela inicial do Tap for Words: cartão de afasia, depois Sim, Não e Não sei, seis blocos com imagem e palavra e a barra de abas na parte inferior.",
     austauschTitel: "Intercâmbio profissional",
     austausch: ["Os estudos citados descrevem resultados gerais de pesquisa. A aplicação deles no Tap for Words é uma decisão de design nossa; o aplicativo em si ainda não foi avaliado cientificamente.", "Agradecemos comentários e o intercâmbio com pessoas da pesquisa, da fonoaudiologia e da comunicação aumentativa e alternativa."],
+    studienHinweis: 'Os estudos citados descrevem resultados gerais de pesquisa. A aplicação deles no Tap for Words é uma decisão de design nossa.',
+    austauschKurz: 'Comentários de pesquisadores, terapeutas e instituições são bem-vindos.',
+    leitlinienTitel: 'Diretrizes de design',
     kontaktLink: "Entrar em contato",
     quellenTitel: "Fontes e referências científicas",
     quellenStudien: "Estudos",
@@ -361,7 +339,10 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     description: "Het onderzoek achter het ontwerp van Tap for Words: afasieonderzoek, ondersteunde communicatie en de bruikbaarheid van digitale toepassingen, met bronnen.",
     ueberschrift: "Wetenschappelijke basis",
     einleitung: "Tap for Words is ontwikkeld voor mensen met afasie. Het ontwerp bouwt voort op inzichten uit afasieonderzoek, ondersteunde communicatie en onderzoek naar de bruikbaarheid van digitale toepassingen.",
+    einleitungKurz: 'Het ontwerp is gebaseerd op onderzoek naar afasie, ondersteunde communicatie en bruikbaarheid.',
+    evaluierungHinweis: 'De app zelf is nog niet wetenschappelijk geëvalueerd.',
     ziel: "Ons doel is een eigentijds communicatiehulpmiddel dat begrijpelijk, eenvoudig te bedienen en persoonlijk aan te passen is.",
+    prinzipienTitel: 'Onze ontwerpprincipes',
     prinzipien: [
       { bereich: "Cognitieve ontlasting", titel: "Weinig keuzes tegelijk", text: ["Het startscherm toont zes tegels met een afbeelding en een korte zin. Meer zinnen volgen pagina voor pagina.", "Ja, Nee en Weet ik niet staan altijd klaar boven de tegels."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Motorische toegankelijkheid", titel: "Ontworpen voor bediening met één hand", text: ["Grote tikvlakken en een tabbalk onderaan, binnen bereik van de duim. Geen enkele functie vraagt om een veegbeweging.", "Bij het tikken op een knop verschijnt zichtbare feedback."], belege: ["liu2021", "wildenbos2018"] },
@@ -375,6 +356,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Startscherm van Tap for Words: afasiekaart, daaronder Ja, Nee en Weet ik niet, zes tegels met afbeelding en woord en de tabbalk onderaan.",
     austauschTitel: "Vakinhoudelijke uitwisseling",
     austausch: ["De genoemde studies beschrijven algemene onderzoeksresultaten. De toepassing ervan in Tap for Words is onze eigen ontwerpkeuze; de app zelf is nog niet wetenschappelijk geëvalueerd.", "We stellen feedback en uitwisseling met mensen uit onderzoek, logopedie en ondersteunde communicatie zeer op prijs."],
+    studienHinweis: 'De genoemde studies beschrijven algemene onderzoeksresultaten. De toepassing ervan in Tap for Words is onze eigen ontwerpkeuze.',
+    austauschKurz: 'Reacties van onderzoekers, therapeuten en organisaties zijn welkom.',
+    leitlinienTitel: 'Ontwerprichtlijnen',
     kontaktLink: "Contact opnemen",
     quellenTitel: "Wetenschappelijke bronnen en referenties",
     quellenStudien: "Studies",
@@ -387,7 +371,10 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     description: "Badania, na których opiera się projekt Tap for Words: afazja, komunikacja wspomagająca i alternatywna oraz użyteczność aplikacji cyfrowych, ze źródłami.",
     ueberschrift: "Podstawy naukowe",
     einleitung: "Aplikacja Tap for Words powstała dla osób z afazją. Jej projekt opiera się na wiedzy z badań nad afazją, komunikacji wspomagającej i alternatywnej oraz badań nad użytecznością aplikacji cyfrowych.",
+    einleitungKurz: 'Projekt opiera się na badaniach nad afazją, komunikacją wspomagającą i alternatywną oraz użytecznością.',
+    evaluierungHinweis: 'Sama aplikacja nie została jeszcze poddana ocenie naukowej.',
     ziel: "Naszym celem jest nowoczesna pomoc w komunikacji: zrozumiała, prosta w obsłudze i dająca się dopasować do własnych potrzeb.",
+    prinzipienTitel: 'Nasze zasady projektowania',
     prinzipien: [
       { bereich: "Odciążenie poznawcze", titel: "Niewiele możliwości naraz", text: ["Ekran startowy pokazuje sześć kafelków z obrazkiem i krótkim zdaniem. Kolejne zdania są na następnych stronach.", "Tak, Nie i Nie wiem są zawsze dostępne nad kafelkami."], belege: ["rose2011", "gomez2023"] },
       { bereich: "Dostępność ruchowa", titel: "Zaprojektowana do obsługi jedną ręką", text: ["Duże pola dotyku i pasek kart na dole, w zasięgu kciuka. Żadna funkcja nie wymaga gestu przesunięcia.", "Po dotknięciu przycisku pojawia się widoczna reakcja."], belege: ["liu2021", "wildenbos2018"] },
@@ -401,6 +388,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
     bildAlt: "Ekran startowy Tap for Words: karta afazji, niżej Tak, Nie i Nie wiem, sześć kafelków z obrazkiem i słowem oraz pasek kart na dole.",
     austauschTitel: "Wymiana fachowa",
     austausch: ["Przytoczone badania opisują ogólne wyniki naukowe. Ich zastosowanie w Tap for Words to nasza decyzja projektowa; sama aplikacja nie została jeszcze oceniona naukowo.", "Chętnie przyjmiemy uwagi i nawiążemy kontakt z osobami zajmującymi się badaniami, logopedią oraz komunikacją wspomagającą i alternatywną."],
+    studienHinweis: 'Przytoczone badania opisują ogólne wyniki naukowe. Ich zastosowanie w Tap for Words to nasza decyzja projektowa.',
+    austauschKurz: 'Zapraszamy do uwag badaczy, terapeutów i instytucji.',
+    leitlinienTitel: 'Wytyczne projektowe',
     kontaktLink: "Skontaktuj się",
     quellenTitel: "Źródła i literatura naukowa",
     quellenStudien: "Badania",
@@ -409,8 +399,9 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UeberSprache>, HintergrundTex
   },
 };
 
-export const hintergrundTexte = (sprache: Sprache): HintergrundTexte =>
-  sprache === 'de' || sprache === 'fr' || sprache === 'en' ? TEXTE[sprache].hintergrund : HINTERGRUND_WEITERE[sprache];
+const HINTERGRUND: Record<Sprache, HintergrundTexte> = { de, fr, en, ...HINTERGRUND_WEITERE };
+
+export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => HINTERGRUND[sprache];
 
 const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
@@ -418,16 +409,18 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     description: 'Funktionsumfang, Alltagssituationen, Datenschutz, Offline-Nutzung und Entstehung von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Über Tap for Words',
     einleitung: 'Wenn die Worte fehlen: Tap for Words zeigt fertige Sätze groß an und liest sie vor. Für Gespräche zu Hause, beim Arzt und unterwegs.',
+    einleitungKurz: 'Eine Sprechhilfe für Menschen mit Aphasie.',
     funktionenTitel: 'Was Tap for Words kann',
     funktionen: [
-      { titel: 'Antippen und vorlesen', text: 'Bild antippen: Der passende Satz erscheint groß und wird vorgelesen.' },
-      { titel: 'Suchen und schreiben', text: 'Alle Sätze durchsuchen oder eine eigene Nachricht schreiben und vorlesen lassen.' },
-      { titel: 'Persönlich anpassen', text: 'Eigene Sätze und Fotos ergänzen. Stimme, Tempo und Darstellung einstellen.' },
-      { titel: 'Aphasiekarte', text: 'Zeigt anderen, wie sie Ihnen im Gespräch helfen können. Zum Vorzeigen, Vorlesen, für das Portemonnaie oder den Sperrbildschirm.' },
+      { titel: 'Antippen und vorlesen', text: 'Bild antippen: Der passende Satz erscheint groß und wird vorgelesen.', kurz: 'Bild antippen, Satz sehen und hören.' },
+      { titel: 'Suchen und schreiben', text: 'Alle Sätze durchsuchen oder eine eigene Nachricht schreiben und vorlesen lassen.', kurz: 'Sätze finden oder selbst schreiben.' },
+      { titel: 'Persönlich anpassen', text: 'Eigene Sätze und Fotos ergänzen. Stimme, Tempo und Darstellung einstellen.', kurz: 'Eigene Sätze und Fotos ergänzen.' },
+      { titel: 'Aphasiekarte', text: 'Zeigt anderen, wie sie Ihnen im Gespräch helfen können. Zum Vorzeigen, Vorlesen, für das Portemonnaie oder den Sperrbildschirm.', kurz: 'Anderen zeigen, wie sie helfen können.' },
     ],
     zurAnwendung: 'Tap for Words öffnen',
     zugangTitel: 'Zugang und Datenschutz',
     zugangText: 'Kostenlos, werbefrei, ohne Anmeldung. Läuft im Browser und nach dem ersten Laden auch offline. Ihre Sätze, Fotos und Ihre Karte bleiben auf Ihrem Gerät.',
+    zugangKurz: 'Nach dem ersten Laden auch offline nutzbar. Ihre Sätze, Fotos und Ihre Karte bleiben auf Ihrem Gerät.',
     stimmeHinweis: 'Vorgelesen wird mit den Stimmen Ihres Geräts; die Standardsätze sind zusätzlich als Aufnahme dabei.',
     zweckTitel: 'Zweck und Grenzen',
     zweckText: 'Eine Alltagshilfe zur Verständigung. Kein Sprachtraining, keine Therapie und keine Diagnostik.',
@@ -435,22 +428,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words ist aus dem Projekt Schlaganfall Navigator und persönlicher Erfahrung mit einem Schlaganfall entstanden.',
     navigatorPfad: 'https://schlaganfall-navigator.de/',
     forschungLink: 'Forschung & Gestaltung',
+    technikTitel: 'Technik und Rechtliches',
   },
   en: {
     title: 'About Tap for Words: communication aid for aphasia',
     description: 'Features, everyday situations, privacy, offline use and background of Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'About Tap for Words',
     einleitung: 'When words are hard to find, Tap for Words shows ready-made phrases in large print and reads them aloud. For conversations at home, at the doctor’s and out and about.',
+    einleitungKurz: 'A communication aid for people with aphasia.',
     funktionenTitel: 'What Tap for Words can do',
     funktionen: [
-      { titel: 'Tap and speak', text: 'Tap a picture: the matching phrase appears large and is read aloud.' },
-      { titel: 'Search and write', text: 'Search all phrases or write your own message and have it read aloud.' },
-      { titel: 'Make it personal', text: 'Add your own phrases and photos. Adjust voice, speed and display.' },
-      { titel: 'Aphasia card', text: 'Shows others how they can help you in conversation. To show, read aloud, carry in your wallet or use as a lock screen.' },
+      { titel: 'Tap and speak', text: 'Tap a picture: the matching phrase appears large and is read aloud.', kurz: 'Tap a picture to see and hear the phrase.' },
+      { titel: 'Search and write', text: 'Search all phrases or write your own message and have it read aloud.', kurz: 'Find a phrase or write your own.' },
+      { titel: 'Make it personal', text: 'Add your own phrases and photos. Adjust voice, speed and display.', kurz: 'Add your own phrases and photos.' },
+      { titel: 'Aphasia card', text: 'Shows others how they can help you in conversation. To show, read aloud, carry in your wallet or use as a lock screen.', kurz: 'Show others how they can help.' },
     ],
     zurAnwendung: 'Open Tap for Words',
     zugangTitel: 'Access and privacy',
     zugangText: 'Free, ad-free, no sign-up. Runs in the browser and, after the first load, offline too. Your phrases, photos and card stay on your device.',
+    zugangKurz: 'Works offline after the first load. Your phrases, photos and card stay on your device.',
     stimmeHinweis: 'Phrases are read aloud with your device’s voices; the standard phrases also come as recordings.',
     zweckTitel: 'Purpose and limits',
     zweckText: 'An everyday communication aid. Not language training, therapy or diagnostics.',
@@ -458,22 +454,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words grew out of the Schlaganfall Navigator project and personal experience of stroke.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Research & design',
+    technikTitel: 'Technical and legal',
   },
   fr: {
     title: 'À propos de Tap for Words : aide à la communication pour l’aphasie',
     description: 'Fonctions, situations du quotidien, confidentialité, usage hors ligne et genèse de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'À propos de Tap for Words',
     einleitung: 'Quand les mots manquent, Tap for Words affiche des phrases toutes prêtes en grand et les lit à voix haute. Pour échanger à la maison, chez le médecin et en déplacement.',
+    einleitungKurz: 'Une aide à la communication pour les personnes aphasiques.',
     funktionenTitel: 'Ce que permet Tap for Words',
     funktionen: [
-      { titel: 'Toucher et écouter', text: 'Touchez une image : la phrase correspondante s’affiche en grand et est lue à voix haute.' },
-      { titel: 'Chercher et écrire', text: 'Cherchez parmi toutes les phrases ou écrivez votre propre message et faites-le lire.' },
-      { titel: 'Personnaliser', text: 'Ajoutez vos phrases et photos. Réglez la voix, le débit et l’affichage.' },
-      { titel: 'Carte d’aphasie', text: 'Montre aux autres comment vous aider dans l’échange. À montrer, faire lire, garder dans le portefeuille ou sur l’écran verrouillé.' },
+      { titel: 'Toucher et écouter', text: 'Touchez une image : la phrase correspondante s’affiche en grand et est lue à voix haute.', kurz: 'Touchez une image pour voir et entendre la phrase.' },
+      { titel: 'Chercher et écrire', text: 'Cherchez parmi toutes les phrases ou écrivez votre propre message et faites-le lire.', kurz: 'Trouver une phrase ou l’écrire soi-même.' },
+      { titel: 'Personnaliser', text: 'Ajoutez vos phrases et photos. Réglez la voix, le débit et l’affichage.', kurz: 'Ajouter ses phrases et ses photos.' },
+      { titel: 'Carte d’aphasie', text: 'Montre aux autres comment vous aider dans l’échange. À montrer, faire lire, garder dans le portefeuille ou sur l’écran verrouillé.', kurz: 'Montrer aux autres comment aider.' },
     ],
     zurAnwendung: 'Ouvrir Tap for Words',
     zugangTitel: 'Accès et confidentialité',
     zugangText: 'Gratuit, sans publicité, sans inscription. Fonctionne dans le navigateur et, après le premier chargement, hors ligne. Vos phrases, photos et votre carte restent sur votre appareil.',
+    zugangKurz: 'Utilisable hors ligne après le premier chargement. Vos phrases, photos et votre carte restent sur votre appareil.',
     stimmeHinweis: 'La lecture utilise les voix de votre appareil ; les phrases standard sont aussi fournies en enregistrement.',
     zweckTitel: 'Objectif et limites',
     zweckText: 'Une aide à la communication au quotidien. Ni entraînement linguistique, ni thérapie, ni diagnostic.',
@@ -481,22 +480,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words est né du projet Schlaganfall Navigator et d’une expérience personnelle d’AVC.',
     navigatorPfad: 'https://schlaganfall-navigator.de/fr/',
     forschungLink: 'Recherche et conception',
+    technikTitel: 'Technique et mentions légales',
   },
   it: {
     title: 'Informazioni su Tap for Words: aiuto per l’afasia',
     description: 'Funzioni, situazioni quotidiane, privacy, uso offline e origine di Tap for Words, l’aiuto alla comunicazione per l’afasia.',
     ueberschrift: 'Informazioni su Tap for Words',
     einleitung: 'Quando mancano le parole, Tap for Words mostra frasi pronte in grande e le legge ad alta voce. Per conversare a casa, dal medico e fuori.',
+    einleitungKurz: 'Un aiuto alla comunicazione per le persone con afasia.',
     funktionenTitel: 'Cosa offre Tap for Words',
     funktionen: [
-      { titel: 'Mostrare e leggere frasi', text: 'Scegliere con le immagini frasi pronte per le situazioni quotidiane e mostrarle in grande.' },
-      { titel: 'Dire di più', text: 'Esprimere i propri pensieri con inizi di frase, testo libero o tasti grandi ABC e 123.' },
-      { titel: 'Contenuti personali', text: 'Aggiungere frasi e foto personali. Regolare voce, velocità e visualizzazione.' },
-      { titel: 'Scheda afasia', text: 'Mostrare una scheda afasia personale con le proprie preferenze di comunicazione, farla leggere ad alta voce, stamparla o salvarla per la schermata di blocco.' },
+      { titel: 'Mostrare e leggere frasi', text: 'Scegliere con le immagini frasi pronte per le situazioni quotidiane e mostrarle in grande.', kurz: 'Tocca un’immagine per vedere e sentire la frase.' },
+      { titel: 'Dire di più', text: 'Esprimere i propri pensieri con inizi di frase, testo libero o tasti grandi ABC e 123.', kurz: 'Trova una frase o scrivine una.' },
+      { titel: 'Contenuti personali', text: 'Aggiungere frasi e foto personali. Regolare voce, velocità e visualizzazione.', kurz: 'Aggiungi frasi e foto tue.' },
+      { titel: 'Scheda afasia', text: 'Mostrare una scheda afasia personale con le proprie preferenze di comunicazione, farla leggere ad alta voce, stamparla o salvarla per la schermata di blocco.', kurz: 'Mostra agli altri come aiutarti.' },
     ],
     zurAnwendung: 'Apri Tap for Words',
     zugangTitel: 'Accesso e privacy',
     zugangText: 'Gratis, senza pubblicità, senza registrazione nel browser; utilizzabile offline dopo il primo caricamento. Frasi, foto e dati della scheda restano sul dispositivo.',
+    zugangKurz: 'Utilizzabile offline dopo il primo caricamento. Frasi, foto e scheda restano sul dispositivo.',
     stimmeHinweis: 'La lettura vocale dipende dalle voci disponibili sul dispositivo; per le frasi standard sono incluse registrazioni audio.',
     zweckTitel: 'Scopo e limiti',
     zweckText: 'Un aiuto alla comunicazione quotidiana. Non è terapia, allenamento linguistico né diagnostica.',
@@ -504,22 +506,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words è nato dal progetto Schlaganfall Navigator e da un’esperienza personale di ictus.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Ricerca e design',
+    technikTitel: 'Tecnica e note legali',
   },
   sv: {
     title: 'Om Tap for Words: samtalsstöd vid afasi',
     description: 'Funktioner, vardagssituationer, integritet, offlineanvändning och bakgrund till Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
     ueberschrift: 'Om Tap for Words',
     einleitung: 'När orden saknas visar Tap for Words färdiga meningar stort och läser upp dem. För samtal hemma, hos läkaren och på språng.',
+    einleitungKurz: 'Ett samtalsstöd för personer med afasi.',
     funktionenTitel: 'Vad Tap for Words kan',
     funktionen: [
-      { titel: 'Visa och läsa upp meningar', text: 'Välj färdiga meningar med bilder för vardagssituationer och visa dem stort.' },
-      { titel: 'Säg mer', text: 'Uttryck egna tankar med meningsbörjan, fri text eller stora ABC- och 123-knappar.' },
-      { titel: 'Eget innehåll', text: 'Lägg till egna meningar och foton. Anpassa röst, tempo och visning.' },
-      { titel: 'Afasikort', text: 'Visa ett personligt afasikort med dina kommunikationsönskemål, få det uppläst, skriv ut det eller spara det för låsskärmen.' },
+      { titel: 'Visa och läsa upp meningar', text: 'Välj färdiga meningar med bilder för vardagssituationer och visa dem stort.', kurz: 'Tryck på en bild för att se och höra meningen.' },
+      { titel: 'Säg mer', text: 'Uttryck egna tankar med meningsbörjan, fri text eller stora ABC- och 123-knappar.', kurz: 'Hitta en mening eller skriv en egen.' },
+      { titel: 'Eget innehåll', text: 'Lägg till egna meningar och foton. Anpassa röst, tempo och visning.', kurz: 'Lägg till egna meningar och foton.' },
+      { titel: 'Afasikort', text: 'Visa ett personligt afasikort med dina kommunikationsönskemål, få det uppläst, skriv ut det eller spara det för låsskärmen.', kurz: 'Visa andra hur de kan hjälpa.' },
     ],
     zurAnwendung: 'Öppna Tap for Words',
     zugangTitel: 'Tillgång och integritet',
     zugangText: 'Gratis, utan reklam, utan konto direkt i webbläsaren; fungerar offline efter första laddningen. Egna meningar, foton och kortuppgifter sparas lokalt på enheten.',
+    zugangKurz: 'Fungerar offline efter första laddningen. Dina meningar, foton och ditt kort stannar på din enhet.',
     stimmeHinweis: 'Uppläsningen beror på tillgängliga röster på enheten; inspelningar ingår för standardmeningar.',
     zweckTitel: 'Syfte och gränser',
     zweckText: 'Ett vardagsstöd för kommunikation. Inte språkträning, terapi eller diagnostik.',
@@ -527,22 +532,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words har vuxit fram ur projektet Schlaganfall Navigator och egen erfarenhet av stroke.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Forskning och design',
+    technikTitel: 'Teknik och juridik',
   },
   es: {
     title: 'Acerca de Tap for Words: ayuda para hablar en afasia',
     description: 'Funciones, situaciones cotidianas, privacidad, uso sin conexión y origen de Tap for Words, la ayuda para hablar en afasia.',
     ueberschrift: 'Acerca de Tap for Words',
     einleitung: 'Cuando faltan las palabras, Tap for Words muestra frases preparadas en tamaño grande y las lee en voz alta. Para conversar en casa, en el médico y fuera.',
+    einleitungKurz: 'Una ayuda para la comunicación de personas con afasia.',
     funktionenTitel: 'Qué puede hacer Tap for Words',
     funktionen: [
-      { titel: 'Mostrar y escuchar frases', text: 'Elegir frases con imágenes para situaciones diarias y mostrarlas en tamaño grande.' },
-      { titel: 'Decir más', text: 'Expresar ideas propias mediante inicios de frase, texto libre o teclas grandes ABC y 123.' },
-      { titel: 'Contenidos propios', text: 'Añadir frases y fotos propias. Ajustar voz, velocidad y tamaño de pantalla.' },
-      { titel: 'Tarjeta de afasia', text: 'Mostrar una tarjeta de afasia personal con sus preferencias de comunicación, escucharla en voz alta, imprimirla o guardarla para la pantalla de bloqueo.' },
+      { titel: 'Mostrar y escuchar frases', text: 'Elegir frases con imágenes para situaciones diarias y mostrarlas en tamaño grande.', kurz: 'Toque una imagen para ver y oír la frase.' },
+      { titel: 'Decir más', text: 'Expresar ideas propias mediante inicios de frase, texto libre o teclas grandes ABC y 123.', kurz: 'Busque una frase o escriba la suya.' },
+      { titel: 'Contenidos propios', text: 'Añadir frases y fotos propias. Ajustar voz, velocidad y tamaño de pantalla.', kurz: 'Añada sus propias frases y fotos.' },
+      { titel: 'Tarjeta de afasia', text: 'Mostrar una tarjeta de afasia personal con sus preferencias de comunicación, escucharla en voz alta, imprimirla o guardarla para la pantalla de bloqueo.', kurz: 'Muestre a otros cómo pueden ayudar.' },
     ],
     zurAnwendung: 'Abrir Tap for Words',
     zugangTitel: 'Acceso y privacidad',
     zugangText: 'Gratuita, sin anuncios ni registro directamente en el navegador; funciona sin conexión tras la primera carga. Las frases, fotos y datos de la tarjeta permanecen en el dispositivo.',
+    zugangKurz: 'Funciona sin conexión tras la primera carga. Sus frases, fotos y tarjeta permanecen en su dispositivo.',
     stimmeHinweis: 'La lectura en voz alta depende de las voces disponibles en el dispositivo.',
     zweckTitel: 'Finalidad y límites',
     zweckText: 'Una ayuda de comunicación para el día a día. No es entrenamiento lingüístico, terapia ni diagnóstico.',
@@ -550,22 +558,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words surgió del proyecto Schlaganfall Navigator y de la experiencia personal con un ictus. Esta versión en español es nueva; agradecemos sugerencias de mejora lingüística o clínica.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Investigación y diseño',
+    technikTitel: 'Información técnica y legal',
   },
   pt: {
     title: 'Sobre o Tap for Words: ajuda para falar na afasia',
     description: 'Funções, situações do dia a dia, privacidade, uso offline e origem do Tap for Words, a ajuda para falar na afasia.',
     ueberschrift: 'Sobre o Tap for Words',
     einleitung: 'Quando faltam as palavras, o Tap for Words mostra frases prontas em tamanho grande e as lê em voz alta. Para conversar em casa, no médico e fora.',
+    einleitungKurz: 'Um recurso de comunicação para pessoas com afasia.',
     funktionenTitel: 'O que o Tap for Words faz',
     funktionen: [
-      { titel: 'Mostrar e ouvir frases', text: 'Escolher frases prontas com imagens para situações cotidianas e exibi-las em tamanho grande.' },
-      { titel: 'Dizer mais', text: 'Expressar ideias próprias com inícios de frase, texto livre ou teclas grandes ABC e 123.' },
-      { titel: 'Conteúdo próprio', text: 'Adicionar frases e fotos próprias. Ajustar voz, velocidade e visualização.' },
-      { titel: 'Cartão de afasia', text: 'Mostrar um cartão de afasia pessoal com suas preferências de comunicação, ouvir em voz alta, imprimir ou salvar para a tela de bloqueio.' },
+      { titel: 'Mostrar e ouvir frases', text: 'Escolher frases prontas com imagens para situações cotidianas e exibi-las em tamanho grande.', kurz: 'Toque numa imagem para ver e ouvir a frase.' },
+      { titel: 'Dizer mais', text: 'Expressar ideias próprias com inícios de frase, texto livre ou teclas grandes ABC e 123.', kurz: 'Encontre uma frase ou escreva a sua.' },
+      { titel: 'Conteúdo próprio', text: 'Adicionar frases e fotos próprias. Ajustar voz, velocidade e visualização.', kurz: 'Adicione suas frases e fotos.' },
+      { titel: 'Cartão de afasia', text: 'Mostrar um cartão de afasia pessoal com suas preferências de comunicação, ouvir em voz alta, imprimir ou salvar para a tela de bloqueio.', kurz: 'Mostre aos outros como podem ajudar.' },
     ],
     zurAnwendung: 'Abrir Tap for Words',
     zugangTitel: 'Acesso e privacidade',
     zugangText: 'Gratuita, sem anúncios e sem cadastro diretamente no navegador; funciona offline após o primeiro carregamento. Frases, fotos e dados do cartão permanecem no dispositivo.',
+    zugangKurz: 'Funciona offline após o primeiro carregamento. Suas frases, fotos e cartão permanecem no seu aparelho.',
     stimmeHinweis: 'A leitura em voz alta depende das vozes disponíveis no dispositivo.',
     zweckTitel: 'Finalidade e limites',
     zweckText: 'Uma ajuda de comunicação para o cotidiano. Não é treinamento de fala, terapia nem diagnóstico.',
@@ -573,22 +584,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'O Tap for Words nasceu do projeto Schlaganfall Navigator e da experiência pessoal com um AVC. Esta versão em português é nova e adota o português do Brasil (pt-BR) como base; sugestões de revisão linguística (inclusive pt-PT) são bem-vindas.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Pesquisa e design',
+    technikTitel: 'Informações técnicas e legais',
   },
   nl: {
     title: 'Over Tap for Words: praathulp bij afasie',
     description: 'Functies, alledaagse situaties, privacy, offline gebruik en achtergrond van Tap for Words, de gratis praathulp bij afasie.',
     ueberschrift: 'Over Tap for Words',
     einleitung: 'Als woorden ontbreken, toont Tap for Words kant-en-klare zinnen groot en leest ze voor. Voor gesprekken thuis, bij de dokter en onderweg.',
+    einleitungKurz: 'Een praathulp voor mensen met afasie.',
     funktionenTitel: 'Wat Tap for Words kan',
     funktionen: [
-      { titel: 'Zinnen tonen en voorlezen', text: 'Kies kant-en-klare zinnen met afbeeldingen voor alledaagse situaties en toon ze groot.' },
-      { titel: 'Meer zeggen', text: 'Breng eigen gedachten over via zinsbegin, vrije tekst of grote ABC- en 123-toetsen.' },
-      { titel: 'Eigen inhoud', text: 'Voeg eigen zinnen en foto’s toe. Pas stem, tempo en weergave aan.' },
-      { titel: 'Afasiekaart', text: 'Een persoonlijke afasiekaart met uw communicatievoorkeuren tonen, laten voorlezen, printen of opslaan voor het toegangsscherm.' },
+      { titel: 'Zinnen tonen en voorlezen', text: 'Kies kant-en-klare zinnen met afbeeldingen voor alledaagse situaties en toon ze groot.', kurz: 'Tik op een plaatje om de zin te zien en te horen.' },
+      { titel: 'Meer zeggen', text: 'Breng eigen gedachten over via zinsbegin, vrije tekst of grote ABC- en 123-toetsen.', kurz: 'Zoek een zin of schrijf zelf.' },
+      { titel: 'Eigen inhoud', text: 'Voeg eigen zinnen en foto’s toe. Pas stem, tempo en weergave aan.', kurz: 'Voeg eigen zinnen en foto’s toe.' },
+      { titel: 'Afasiekaart', text: 'Een persoonlijke afasiekaart met uw communicatievoorkeuren tonen, laten voorlezen, printen of opslaan voor het toegangsscherm.', kurz: 'Laat anderen zien hoe ze kunnen helpen.' },
     ],
     zurAnwendung: 'Tap for Words openen',
     zugangTitel: 'Toegang en privacy',
     zugangText: 'Gratis, zonder reclame en zonder registratie direct in de browser; offline bruikbaar na het eerste laden. Eigen zinnen, foto’s en kaartgegevens blijven lokaal op het apparaat.',
+    zugangKurz: 'Offline te gebruiken na het eerste laden. Uw zinnen, foto’s en kaart blijven op uw apparaat.',
     stimmeHinweis: 'Het voorlezen hangt af van de beschikbare stemmen op het apparaat.',
     zweckTitel: 'Doel en grenzen',
     zweckText: 'Een hulpmiddel voor alledaagse communicatie. Geen taaltraining, therapie of diagnostiek.',
@@ -596,22 +610,25 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words is ontstaan uit het project Schlaganfall Navigator en persoonlijke ervaring met een beroerte. Deze Nederlandse versie is nieuw; opmerkingen ter verbetering zijn welkom.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Onderzoek en ontwerp',
+    technikTitel: 'Techniek en juridisch',
   },
   pl: {
     title: 'O Tap for Words: pomoc w mówieniu przy afazji',
     description: 'Funkcje, codzienne sytuacje, prywatność, działanie offline i historia Tap for Words, pomocy w mówieniu przy afazji.',
     ueberschrift: 'O Tap for Words',
     einleitung: 'Gdy brakuje słów, Tap for Words pokazuje gotowe zdania w dużym rozmiarze i odczytuje je na głos. Do rozmów w domu, u lekarza i poza domem.',
+    einleitungKurz: 'Pomoc w komunikacji dla osób z afazją.',
     funktionenTitel: 'Co potrafi Tap for Words',
     funktionen: [
-      { titel: 'Pokazywanie i odczytywanie zdań', text: 'Wybieranie gotowych zdań z obrazkami do codziennych sytuacji i wyświetlanie ich w dużym rozmiarze.' },
-      { titel: 'Więcej słów', text: 'Wyrażanie własnych myśli za pomocą początków zdań, tekstu lub dużych przycisków ABC i 123.' },
-      { titel: 'Własne treści', text: 'Dodawanie własnych zdań i zdjęć. Regulacja głosu, tempa oraz wyglądu.' },
-      { titel: 'Karta afazji', text: 'Pokazać osobistą kartę afazji z własnymi preferencjami komunikacji, odczytać ją na głos, wydrukować lub zapisać na ekran blokady.' },
+      { titel: 'Pokazywanie i odczytywanie zdań', text: 'Wybieranie gotowych zdań z obrazkami do codziennych sytuacji i wyświetlanie ich w dużym rozmiarze.', kurz: 'Dotknij obrazka, aby zobaczyć i usłyszeć zdanie.' },
+      { titel: 'Więcej słów', text: 'Wyrażanie własnych myśli za pomocą początków zdań, tekstu lub dużych przycisków ABC i 123.', kurz: 'Znajdź zdanie lub napisz własne.' },
+      { titel: 'Własne treści', text: 'Dodawanie własnych zdań i zdjęć. Regulacja głosu, tempa oraz wyglądu.', kurz: 'Dodaj własne zdania i zdjęcia.' },
+      { titel: 'Karta afazji', text: 'Pokazać osobistą kartę afazji z własnymi preferencjami komunikacji, odczytać ją na głos, wydrukować lub zapisać na ekran blokady.', kurz: 'Pokaż innym, jak mogą pomóc.' },
     ],
     zurAnwendung: 'Otwórz Tap for Words',
     zugangTitel: 'Dostęp i prywatność',
     zugangText: 'Bezpłatnie, bez reklam i bez rejestracji w przeglądarce; działa offline po pierwszym wczytaniu. Własne zdania, zdjęcia i dane karty pozostają lokalnie na urządzeniu.',
+    zugangKurz: 'Po pierwszym wczytaniu działa też offline. Twoje zdania, zdjęcia i karta zostają na urządzeniu.',
     stimmeHinweis: 'Odczytywanie na głos zależy od dostępnych głosów na urządzeniu.',
     zweckTitel: 'Przeznaczenie i granice',
     zweckText: 'Codzienne wsparcie w komunikacji. Nie jest to trening mowy, terapia ani diagnostyka.',
@@ -619,6 +636,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     entstehungText: 'Tap for Words wyrosło z projektu Schlaganfall Navigator i osobistych doświadczeń po udarze. Ta polska wersja językowa jest nowa; uwagi dotyczące języka i treści są mile widziane.',
     navigatorPfad: 'https://schlaganfall-navigator.de/en/',
     forschungLink: 'Badania i projekt',
+    technikTitel: 'Technika i informacje prawne',
   },
 };
 

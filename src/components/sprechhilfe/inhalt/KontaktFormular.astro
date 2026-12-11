@@ -1,0 +1,115 @@
+---
+/** Ausführliches Kontaktformular, auf der Website und in der App dasselbe. */
+import { weltTexte } from '../../../lib/sprechhilfe-welt';
+import { rechtlichePfade } from '../../../lib/rechtliches';
+import { FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../../lib/kontakt';
+import type { Sprache } from '../../../lib/sprechhilfe-basen';
+interface Props { sprache: Sprache; seite: string; app?: boolean }
+const { sprache, seite, app = false } = Astro.props;
+const w = weltTexte(sprache);
+const fm = w.kontaktseite.formular;
+const recht = rechtlichePfade(sprache);
+---
+
+<div>
+  <form
+    class:list={['sh-kontakt-form', app && 'sh-kontakt-app']}
+    action={KONTAKT_ENDPUNKT}
+    method="post"
+    data-sh-kontakt
+    data-sendet={fm.sendet}
+    data-leer={fm.leer}
+    data-email-falsch={fm.emailFalsch}
+    data-fehler={fm.fehler}
+  >
+    <input type="hidden" name="anlass" value="allgemein" />
+    <input type="hidden" name="seite" value={seite} />
+    <div hidden><input type="text" name={FALLE} tabindex="-1" autocomplete="off" aria-label={FALLE} /></div>
+
+    <div class="sh-kontakt-feld">
+      <label for="sh-k-nachricht">{fm.nachrichtLabel}</label>
+      <textarea id="sh-k-nachricht" name="nachricht" rows="5" maxlength={MAX_NACHRICHT} required></textarea>
+    </div>
+
+    <div class="sh-kontakt-feld">
+      <label for="sh-k-name">{fm.nameLabel}</label>
+      <input id="sh-k-name" type="text" name="name" autocomplete="name" maxlength={MAX_KURZ} />
+    </div>
+
+    <div class="sh-kontakt-feld">
+      <label for="sh-k-email">{fm.emailLabel}</label>
+      <input id="sh-k-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+    </div>
+
+    <p class="sh-kontakt-fehler" data-sh-kontakt-fehler role="alert" hidden></p>
+    <button type="submit" class="sh-kontakt-knopf">{fm.senden}</button>
+    <p class="sh-kontakt-recht"><a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a></p>
+  </form>
+  <div data-sh-kontakt-danke hidden>
+    <p class="sh-kontakt-danke" role="status" tabindex="-1">{fm.danke}</p>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../../../lib/client/lifecycle';
+  import { kontaktFormular } from '../../../lib/client/sprechhilfe-kontakt';
+  onPage<HTMLFormElement>('[data-sh-kontakt]', kontaktFormular);
+</script>
+
+<style>
+  .sh-kontakt-form { display: grid; gap: 1rem; }
+  .sh-kontakt-form[hidden] { display: none; }
+  .sh-kontakt-feld { display: grid; gap: 0.375rem; }
+  .sh-kontakt-feld label { font-size: 1rem; font-weight: 600; color: #0f1419; }
+  .sh-kontakt-feld input,
+  .sh-kontakt-feld textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.75rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0f1419;
+    font: inherit;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  .sh-kontakt-feld input:focus-visible,
+  .sh-kontakt-feld textarea:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    outline-offset: 2px;
+    border-color: var(--color-brand-blue-dark, #004a94);
+  }
+  .sh-kontakt-knopf {
+    justify-self: start;
+    min-height: 48px;
+    padding: 0.75rem 1.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-brand-blue-dark, #004a94);
+    color: #ffffff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sh-kontakt-knopf:hover { background: #003875; }
+  .sh-kontakt-knopf:disabled { opacity: 0.7; cursor: wait; }
+  .sh-kontakt-knopf:focus-visible {
+    outline: 3px solid var(--tfw-primary-active, #063c70);
+    box-shadow: 0 0 0 2px #ffffff;
+    outline-offset: 2px;
+  }
+  .sh-kontakt-fehler { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid #b3261e; border-radius: 6px; background: #fef2f2; color: #b3261e; font-weight: 600; }
+  .sh-kontakt-danke { margin: 0; padding: 0.875rem 1rem; border: 2px solid #1b5e20; border-radius: 6px; background: #e7f4ea; color: #1b5e20; font-size: 1.0625rem; font-weight: 600; }
+  .sh-kontakt-recht { margin: 0; font-size: 0.9375rem; }
+  [data-sh-kontakt-danke][hidden] { display: none; }
+  .sh-kontakt-recht a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .sh-kontakt-recht a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  .sh-kontakt-app .sh-kontakt-feld label { color: var(--sh-tinte); }
+  .sh-kontakt-app .sh-kontakt-feld input,
+  .sh-kontakt-app .sh-kontakt-feld textarea { border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; }
+  .sh-kontakt-app .sh-kontakt-knopf { justify-self: stretch; min-height: 3.5rem; border-radius: var(--sh-radius-gruppe); font-size: 1.0625rem; }
+  .sh-kontakt-app { grid-template-columns: minmax(0, 1fr); }
+  .sh-kontakt-app .sh-kontakt-feld { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; hyphens: auto; }
+</style>

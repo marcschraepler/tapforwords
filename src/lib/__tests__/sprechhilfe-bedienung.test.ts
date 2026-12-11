@@ -26,7 +26,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
         .map((d) => readFileSync(resolve(process.cwd(), ordner, d), 'utf8'))
         .join('\n');
     const client = lesen('src/lib/client');
-    const seiten = lesen('src/components/sprechhilfe') + readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
+    const seiten = lesen('src/components/sprechhilfe') + lesen('src/components/sprechhilfe/inhalt') + readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
@@ -189,11 +189,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)}`)).not.toBeNull();
   });
 
-  it('vereinfacht die Einstellungsübersicht auf 4+1 und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
+  it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
     const f = sprechhilfe('de');
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.hilfeInfo]);
+    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.forschung, f.pfade.rueckmeldung]);
 
     const anzeigeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.anzeige}index.html`), 'utf8'), 'text/html');
     expect(anzeigeDok.querySelector<HTMLAnchorElement>('[data-sh-zurueck]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
@@ -223,7 +223,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
       expect(dok.querySelector('.sh-jn'), pfad).not.toBeNull();
     }
-    for (const pfad of [f.pfade.hilfe, f.pfade.hilfeInfo, f.pfade.ton, f.pfade.karte]) {
+    for (const pfad of [f.pfade.hilfe, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
       expect(dok.querySelector('.sh-jn'), pfad).toBeNull();
     }
