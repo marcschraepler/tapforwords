@@ -69,10 +69,12 @@ describe('Release-Management: CHANGELOG.md', () => {
 
   it('das echte CHANGELOG.md ist schneidbar und zweisprachig', () => {
     const md = readFileSync(resolve(__dirname, '../../../CHANGELOG.md'), 'utf8');
-    const offen = abschnitt(md, 'Unreleased') ?? abschnitt(md, APP_VERSION);
-    expect(hatEintraege(offen)).toBe(true);
-    expect(offen).toContain('### Deutsch');
-    expect(offen).toContain('### English');
+    // Vor einem Release stehen die Notizen unter [Unreleased], danach im Abschnitt der aktuellen Version.
+    const unreleased = abschnitt(md, 'Unreleased');
+    const neueste = hatEintraege(unreleased) ? unreleased : abschnitt(md, APP_VERSION);
+    expect(hatEintraege(neueste)).toBe(true);
+    expect(neueste).toContain('### Deutsch');
+    expect(neueste).toContain('### English');
     expect(() => schneideRelease(md, { version: '99.0.0', datum: '2099-01-01', vorherige: null, repoUrl: REPO })).not.toThrow();
   });
 });

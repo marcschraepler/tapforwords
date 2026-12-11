@@ -20,7 +20,7 @@ const trocken = flags.has('--dry-run');
 
 const wurzel = new URL('../', import.meta.url);
 const pfad = (p) => new URL(p, wurzel);
-const sh = (cmd, a, opt = {}) => execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }).trim();
+const sh = (cmd, a, opt = {}) => (execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }) ?? '').trim();
 const abbruch = (text) => {
   console.error(`Abbruch: ${text}`);
   process.exit(1);
@@ -49,13 +49,8 @@ if (trocken) {
   process.exit(0);
 }
 
-if (!flags.has('--skip-checks')) {
-  for (const schritt of [['run', 'check'], ['run', 'lint'], ['run', 'build'], ['run', 'test']]) {
-    console.log(`\n$ npm ${schritt.join(' ')}`);
-    sh('npm', schritt, { stdio: 'inherit' });
-  }
-}
-
+// Erst Version und Changelog schreiben, dann die Gates auf genau diesem Stand laufen lassen.
+// Schlägt ein Gate fehl, kehrt das Arbeitsverzeichnis in den sauberen Ausgangszustand zurück.
 if (version !== pkg.version) sh('npm', ['version', version, '--no-git-tag-version']);
 const dateien = ['package.json', 'package-lock.json'];
 if (!vorabversion) {
@@ -63,6 +58,19 @@ if (!vorabversion) {
   writeFileSync(pfad('CHANGELOG.md'), schneideRelease(changelog, { version, datum, vorherige: letzteVeroeffentlichung(changelog), repoUrl }));
   dateien.push('CHANGELOG.md');
 }
+
+if (!flags.has('--skip-checks')) {
+  try {
+    for (const schritt of [['run', 'check'], ['run', 'lint'], ['run', 'build'], ['run', 'test']]) {
+      console.log(`\n$ npm ${schritt.join(' ')}`);
+      sh('npm', schritt, { stdio: 'inherit' });
+    }
+  } catch {
+    sh('git', ['checkout', '--', ...dateien]);
+    abbruch('Ein Gate ist fehlgeschlagen. Version und Changelog sind zurückgesetzt; es wurde nichts committet oder getaggt.');
+  }
+}
+
 sh('git', ['add', ...dateien]);
 sh('git', ['commit', '-m', `Release ${tag}`]);
 sh('git', ['tag', '-a', tag, '-m', `Tap for Words ${version}`]);

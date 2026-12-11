@@ -35,9 +35,9 @@ Keine Dateinamen, keine Testzahlen, keine Entwicklerbegriffe. Entwicklungsdetail
 1. `main` ist aktuell, sauber und grün; `[Unreleased]` ist gefüllt und gegengelesen.
 2. Probelauf: `npm run release -- minor --dry-run`
 3. Release: `npm run release -- minor` (oder `patch`, `major`, `1.1.0-rc.1`)
-   - führt check, lint, build und test aus (`--skip-checks` überspringt das),
    - erhöht die Version in `package.json` und `package-lock.json`,
    - verschiebt `[Unreleased]` in den neuen Versionsabschnitt mit Datum und Vergleichslinks,
+   - führt auf diesem Stand check, lint, build und test aus (`--skip-checks` überspringt das); schlägt ein Gate fehl, werden Version und Changelog zurückgesetzt,
    - committet „Release vX.Y.Z“ und setzt den Tag `vX.Y.Z`.
 4. Veröffentlichen: `git push origin main vX.Y.Z`
 5. Der Workflow `.github/workflows/release.yml` prüft Tag gegen `package.json`, führt die Qualitäts-Gates aus und erstellt das GitHub Release mit den Notizen aus dem Changelog.
