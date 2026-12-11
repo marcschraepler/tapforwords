@@ -362,10 +362,11 @@ export const pl: SprechhilfeTexte = {
     fuer: 'Pomoc w komunikacji dla osób, które po udarze mają trudności z mówieniem (afazja).',
     ablauf: 'Dotknij, pokaż, odsłuchaj.',
     start: 'Uruchom pomoc w mówieniu',
-    schliessen: 'Zamknij wskazówkę',
+    titel: 'Jak to działa',
+    verstanden: 'Rozumiem',
     mehr: 'Więcej informacji',
     weiter: 'Kontynuuj po polsku',
-    schritt1: 'Wypróbuj: dotknij „Pragnienie”.',
+    schritt1: 'Dotknij obrazka, na przykład „Pragnienie”. Zdanie pojawi się dużymi literami i zostanie przeczytane na głos.',
     schritt2: 'Tak każde zdanie jest pokazywane dużymi literami i czytane na głos.',
   },
   tafelseite: {

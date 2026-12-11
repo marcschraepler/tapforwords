@@ -65,6 +65,7 @@ export const ICON_PH = [
   'chart-bar-bold',
   'credit-card-bold',
   'envelope-bold',
+  'hand-tap-bold',
   'gear-six-bold',
   'gear-six-fill',
   'squares-four-bold',

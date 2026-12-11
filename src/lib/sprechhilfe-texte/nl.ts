@@ -362,10 +362,11 @@ export const nl: SprechhilfeTexte = {
     fuer: 'Een praathulp voor mensen die na een beroerte moeilijk kunnen spreken (afasie).',
     ablauf: 'Aantikken, tonen, laten voorlezen.',
     start: 'Praathulp starten',
-    schliessen: 'Tip sluiten',
+    titel: 'Zo werkt het',
+    verstanden: 'Begrepen',
     mehr: 'Meer informatie',
     weiter: 'Verder in het Nederlands',
-    schritt1: 'Probeer het: tik op ‘Dorst’.',
+    schritt1: 'Tik op een plaatje, bijvoorbeeld ‘Dorst’. De zin wordt groot getoond en voorgelezen.',
     schritt2: 'Zo wordt elke zin groot getoond en voorgelezen.',
   },
   tafelseite: {

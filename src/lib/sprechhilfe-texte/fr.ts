@@ -339,10 +339,11 @@ export const fr: SprechhilfeTexte = {
     fuer: 'Une aide à la communication pour les personnes qui ont du mal à parler après un AVC (aphasie).',
     ablauf: 'Toucher, montrer, faire lire à voix haute.',
     start: 'Commencer',
-    schliessen: 'Fermer l’astuce',
+    titel: 'Comment ça marche',
+    verstanden: 'J’ai compris',
     mehr: 'En savoir plus',
     weiter: 'Continuer en français',
-    schritt1: 'Essayez : touchez « Soif ».',
+    schritt1: 'Touchez une image, par exemple « Soif ». La phrase s’affiche en grand et est lue à voix haute.',
     schritt2: 'Chaque phrase s’affiche en grand et est lue à voix haute.',
   },
   tafelseite: {

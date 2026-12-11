@@ -216,7 +216,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
-    schrittWeiter();
+    if (!von.hasAttribute('data-sh-karte')) schrittWeiter();
     haptik('leicht');
     von.classList.remove('sh-tipp-impuls');
     void von.offsetWidth;

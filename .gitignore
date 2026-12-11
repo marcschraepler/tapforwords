@@ -41,3 +41,6 @@ public/sprechhilfe-stimmen/
 
 # Temporary files
 .tmp/
+
+# Interner KI-Kontext, nicht fuer das oeffentliche Repo
+docs/ki-kontext-tapforwords.md
