@@ -1552,6 +1552,15 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     html:root .sh-arbeitsplatz > .sh-spalte { position: sticky; top: 1.5rem; width: auto; }
   }
 
+  /* Im Querformat fehlt Höhe: „Verstanden“ steht neben dem Text statt darunter. */
+  @media screen and (orientation: landscape) and (min-width: 35em) {
+    .sh .sh-einstieg-hinweis { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .sh .sh-einstieg-hinweis-kopf,
+    .sh .sh-einstieg-hinweis-text { grid-column: 1; }
+    .sh .sh-einstieg-hinweis-text { padding-bottom: 0.5rem; }
+    .sh .sh-einstieg-hinweis-zu { grid-column: 2; grid-row: 1 / span 2; margin-block: 0.5rem; }
+  }
+
   @media print {
     .sh-zurueck,
     .sh-leiste-rechts,

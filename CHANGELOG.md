@@ -20,7 +20,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Verbessert:** Ruhigere, deckende Leisten oben und unten, größere Beschriftung der unteren Leiste, größere Schaltflächen für Zurück und Anrufen. Schalter zeigen „Ein“ und „Aus“ auch ohne Farbe. Links, die ein neues Fenster öffnen, sind gekennzeichnet.
 - **Behoben:** Beim ersten Start wird jetzt die Kachel „Durst“ hervorgehoben, die der Hinweis nennt.
 - **Verbessert:** Der kurze Hinweis zum ersten Antippen erscheint jetzt auch in der installierten App.
-- **Verbessert:** Der Hinweis beim ersten Start heißt „So funktioniert es“, steht dunkel hinterlegt in weißer Schrift und hat eine große Schaltfläche „Verstanden“. Das Beispielbild ist ruhig umrahmt und blinkt nicht mehr. Nach dem ersten angetippten Satz kommt der Hinweis nicht wieder.
+- **Verbessert:** Der Hinweis beim ersten Start heißt „So funktioniert es“, steht dunkel hinterlegt in weißer Schrift und hat eine große Schaltfläche „Verstanden“. Das Beispielbild ist ruhig umrahmt und blinkt nicht mehr. Nach dem ersten angetippten Satz kommt der Hinweis nicht wieder. Im Querformat ist er flacher.
 
 ### English
 
@@ -35,7 +35,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Improved:** Calmer, solid bars at the top and bottom, larger labels in the bottom bar, and larger Back and Call buttons. Switches show on and off without relying on color. Links that open a new window are marked.
 - **Fixed:** On first launch, the highlighted tile is now “Thirst”, the one the hint names.
 - **Improved:** The short first-tap hint now also appears in the installed app.
-- **Improved:** The first-launch hint is now titled “How it works”, has a dark background with white text and a large “Got it” button. The example picture has a steady frame and no longer pulses. After your first tapped phrase the hint does not return.
+- **Improved:** The first-launch hint is now titled “How it works”, has a dark background with white text and a large “Got it” button. The example picture has a steady frame and no longer pulses. After your first tapped phrase the hint does not return. In landscape it takes up less height.
 
 ## [1.0.0] - 2026-12-10
 
