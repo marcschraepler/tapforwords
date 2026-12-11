@@ -6,6 +6,7 @@
  */
 import QRCode from 'qrcode';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { weltTexte } from '../../lib/sprechhilfe-welt';
 
 interface Props {
   sprache: Sprache;
@@ -15,6 +16,7 @@ interface Props {
 const { sprache, qrPfad = Astro.url.pathname } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
+const w = weltTexte(sprache);
 const origin = new URL(f.url).origin;
 const kopierZiel = `${origin}${qrPfad}`;
 const qrZiel = `${kopierZiel}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
@@ -30,7 +32,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <p class="sh-spalte-zielgruppe">{d.zielgruppe}</p>
   <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>
   <p class="sh-spalte-merkmale">{f.desktop.merkmale}</p>
-  <p class="sh-spalte-sprachen">{d.sprachen}</p>
+  <p class="sh-spalte-sprachen">{d.lokal} · {d.sprachen} · <a href={w.pfade.forschung}>{d.forschung}</a></p>
   <p class="sh-spalte-quellcode"><a href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{d.quellcode}</a></p>
 
   <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
@@ -113,15 +115,22 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       margin: 0;
       font-size: 0.875rem;
     }
+    .sh-spalte-quellcode a,
+    .sh-spalte-sprachen a {
+      color: #46536a;
+      font-weight: 400;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .sh-spalte-quellcode a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      color: #46536a;
-      text-decoration: underline;
-      text-underline-offset: 3px;
     }
-    .sh-spalte-quellcode a:focus-visible {
+    /* Innenabstand vergrößert die Klickfläche, ohne die Zeile zu verschieben. */
+    .sh-spalte-sprachen a { padding-block: 0.25rem; }
+    .sh-spalte-quellcode a:focus-visible,
+    .sh-spalte-sprachen a:focus-visible {
       outline: 3px solid var(--tfw-primary-active, #063c70);
       outline-offset: 2px;
       border-radius: 2px;
