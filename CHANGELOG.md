@@ -9,11 +9,11 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
-- **Verbessert:** Die Startseite am Computer zeigt, dass es Tap for Words in neun Sprachen gibt, und verlinkt zur Forschungsgrundlage der Gestaltung und zum Quellcode.
+- **Verbessert:** Die Startseite am Computer zeigt, dass es Tap for Words in neun Sprachen gibt und die Gestaltung auf Forschung aufbaut, und verlinkt zum Quellcode.
 
 ### English
 
-- **Improved:** The desktop start page shows that Tap for Words is available in nine languages and links to the research behind the design and to the source code.
+- **Improved:** The desktop start page shows that Tap for Words is available in nine languages with a research-informed design, and links to the source code.
 
 ## [1.0.0] - 2026-12-10
 

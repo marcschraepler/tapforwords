@@ -6,7 +6,6 @@
  */
 import QRCode from 'qrcode';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-import { weltTexte } from '../../lib/sprechhilfe-welt';
 
 interface Props {
   sprache: Sprache;
@@ -16,7 +15,6 @@ interface Props {
 const { sprache, qrPfad = Astro.url.pathname } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
-const w = weltTexte(sprache);
 const origin = new URL(f.url).origin;
 const kopierZiel = `${origin}${qrPfad}`;
 const qrZiel = `${kopierZiel}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
@@ -32,10 +30,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <p class="sh-spalte-zielgruppe">{d.zielgruppe}</p>
   <p class="sh-spalte-merkmale">{f.desktop.merkmale}</p>
   <p class="sh-spalte-sprachen">{d.sprachen}</p>
-  <ul class="sh-spalte-links" role="list">
-    <li><a href={w.pfade.forschung}>{d.forschung}</a></li>
-    <li><a href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{d.quellcode}</a></li>
-  </ul>
+  <p class="sh-spalte-quellcode"><a href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{d.quellcode}</a></p>
   <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>
 
   <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
@@ -114,25 +109,19 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       font-weight: 600;
       color: #0f1419;
     }
-    .sh-spalte-links {
-      display: flex;
-      flex-wrap: wrap;
-      column-gap: 1.5rem;
-      margin: 0 0 0.75rem;
-      padding: 0;
-      list-style: none;
-      font-size: 0.9375rem;
+    .sh-spalte-quellcode {
+      margin: 0 0 1.25rem;
+      font-size: 0.875rem;
     }
-    .sh-spalte-links li { margin: 0; }
-    .sh-spalte-links a {
+    .sh-spalte-quellcode a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      color: var(--color-brand-blue-dark, #004a94);
+      color: #46536a;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .sh-spalte-links a:focus-visible {
+    .sh-spalte-quellcode a:focus-visible {
       outline: 3px solid var(--tfw-primary-active, #063c70);
       outline-offset: 2px;
       border-radius: 2px;
@@ -144,6 +133,10 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       color: var(--color-brand-blue-dark, #004a94);
     }
 
+    .sh-spalte-ausprobieren:not(.sh-spalte-karte-hinweis) {
+      font-size: 1.1875rem;
+      font-weight: 700;
+    }
     .sh-spalte-qr {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
