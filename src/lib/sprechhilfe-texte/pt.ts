@@ -367,7 +367,6 @@ export const pt: SprechhilfeTexte = {
     weiter: 'Continuar em português',
     schritt1: 'Experimente: toque em «Sede».',
     schritt2: 'Assim, cada frase é mostrada em grande e lida em voz alta.',
-    schritt3: 'Pronto: todos os cartões e «Frases» estão disponíveis.',
   },
   tafelseite: {
     title: 'Tap for Words | Ajuda para falar na afasia',

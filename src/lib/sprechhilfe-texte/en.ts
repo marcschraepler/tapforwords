@@ -318,7 +318,6 @@ export const en: SprechhilfeTexte = {
     weiter: 'Continue in English',
     schritt1: 'Try it out: tap “Thirst”.',
     schritt2: 'Every phrase is shown large and read aloud like this.',
-    schritt3: 'All set: all tiles and “Phrases” are ready to use.',
   },
   tafelseite: {
     title: 'Tap for Words | Free communication aid for aphasia',

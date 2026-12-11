@@ -79,12 +79,10 @@ describe('sprechhilfe-walkthrough', () => {
     vi.unstubAllGlobals();
   });
 
-  it('durchläuft alle 3 Schritte und merkt den Abschluss dauerhaft', () => {
+  it('blendet den Hinweis beim ersten Antippen aus und merkt das dauerhaft', () => {
     document.body.innerHTML = `
       <div data-sprechhilfe>
-        <aside data-sh-walkthrough data-sh-wt-ende="Fertig" hidden>
-          <strong data-sh-wt-titel>Titel</strong>
-          <span data-sh-wt-text>Schritt 1</span>
+        <aside data-sh-walkthrough hidden>
           <button type="button" data-sh-wt-zu>x</button>
         </aside>
         <div data-sh-start>
@@ -107,13 +105,13 @@ describe('sprechhilfe-walkthrough', () => {
     expect(kachel.classList.contains('sh-kachel-einladung')).toBe(true);
 
     weiter();
+    expect(karte.hidden).toBe(true);
     expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).not.toBeNull();
     expect(kachel.classList.contains('sh-kachel-einladung')).toBe(false);
     expect(grossText.hidden).toBe(false);
 
     dialog.dispatchEvent(new Event('close'));
     expect(grossText.hidden).toBe(true);
-    expect(root.querySelector('[data-sh-wt-text]')?.textContent).toBe('Fertig');
     expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).toBe('gesehen');
 
     controller.abort();

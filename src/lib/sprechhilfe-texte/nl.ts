@@ -367,7 +367,6 @@ export const nl: SprechhilfeTexte = {
     weiter: 'Verder in het Nederlands',
     schritt1: 'Probeer het: tik op ‘Dorst’.',
     schritt2: 'Zo wordt elke zin groot getoond en voorgelezen.',
-    schritt3: 'Klaar: alle tegels en ‘Zinnen’ staan voor je klaar.',
   },
   tafelseite: {
     title: 'Tap for Words | Praathulp bij afasie',

@@ -353,7 +353,6 @@ export const de = {
     weiter: 'Auf Deutsch weiter',
     schritt1: 'Probieren Sie es aus: Tippen Sie auf „Durst“.',
     schritt2: 'So wird jeder Satz groß gezeigt und vorgelesen.',
-    schritt3: 'Fertig, alle Kacheln und „Sätze“ stehen bereit.',
   },
   tafelseite: {
     title: 'Tap for Words | Kostenlose Sprechhilfe bei Aphasie',

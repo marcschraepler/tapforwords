@@ -318,7 +318,6 @@ export const it: SprechhilfeTexte = {
     weiter: 'Continua in italiano',
     schritt1: 'Provalo: tocca «Sete».',
     schritt2: 'Ogni frase viene mostrata in grande e letta ad alta voce.',
-    schritt3: 'Fatto: tutte le tessere e «Frasi» sono pronti.',
   },
   tafelseite: {
     title: 'Tap for Words | Aiuto gratuito alla comunicazione per l’afasia',

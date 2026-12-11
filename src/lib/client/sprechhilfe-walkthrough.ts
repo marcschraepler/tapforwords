@@ -9,36 +9,42 @@ const NUTZUNG = [
   STORAGE_KEYS.SPRECHHILFE_VERLAUF,
 ];
 
+/** Die Höhe läuft mit auf null, damit der Inhalt darunter nachrückt statt zu springen. */
+function blendeAus(karte: HTMLElement) {
+  if (!karte.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true) {
+    karte.hidden = true;
+    return;
+  }
+  const abstand = parseFloat(getComputedStyle(karte.parentElement!).rowGap) || 0;
+  karte.style.overflow = 'hidden';
+  karte.style.minHeight = '0';
+  karte.animate(
+    [
+      { height: `${karte.offsetHeight}px`, opacity: 1 },
+      { height: '0px', opacity: 0, paddingBlock: '0px', borderBlockWidth: '0px', marginTop: '0px', marginBottom: `${-abstand}px` },
+    ],
+    { duration: 200, easing: 'ease' },
+  ).onfinish = () => {
+    karte.hidden = true;
+  };
+}
+
 /**
- * Dezenter, nicht-blockierender 3-Schritte-Einstieg beim allerersten mobilen Besuch, auch in der installierten App:
- * 1. Schmale Hinweiskarte + ruhige Hervorhebung auf „Durst“ (App bleibt voll bedienbar).
- * 2. Einzeiler in der Großanzeige beim ersten Kachel-Tipp.
- * 3. Kurze Abschlussmeldung nach „Zurück“, danach dauerhaft beendet.
+ * Nicht-blockierender Einstieg beim allerersten mobilen Besuch, auch in der installierten App:
+ * Hinweiskarte plus Hervorhebung auf „Durst“; beim ersten Kachel-Tipp ein Einzeiler in der Großanzeige.
  */
-export function walkthrough(
-  root: HTMLElement,
-  dialog: HTMLDialogElement | null,
-  signal: AbortSignal,
-): () => void {
+export function walkthrough(root: HTMLElement, dialog: HTMLDialogElement | null, signal: AbortSignal): () => void {
   const karte = root.querySelector<HTMLElement>('[data-sh-walkthrough]');
   if (!karte || window.matchMedia?.(DESKTOP).matches === true) return () => undefined;
   if (NUTZUNG.some((k) => lies(k) !== null)) return () => undefined;
 
-  const titel = karte.querySelector<HTMLElement>('[data-sh-wt-titel]');
-  const text = karte.querySelector<HTMLElement>('[data-sh-wt-text]');
-  const schliessen = karte.querySelector<HTMLButtonElement>('[data-sh-wt-zu]');
   const grossHinweis = root.querySelector<HTMLElement>('[data-sh-wt-gross]');
   const durstKachel = root.querySelector<HTMLElement>('[data-sh-start] li[data-sh-id="durst"] .sh-kachel');
-  const schritt3 = karte.dataset.shWtEnde ?? '';
-
-  let stufe: 1 | 2 | 3 | 0 = 1;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let offen = true;
 
   const beende = () => {
-    clearTimeout(timer);
-    stufe = 0;
-    karte.hidden = true;
-    if (grossHinweis) grossHinweis.hidden = true;
+    offen = false;
+    blendeAus(karte);
     durstKachel?.classList.remove('sh-kachel-einladung');
     schreibe(STORAGE_KEYS.SPRECHHILFE_ERSTINFO, 'gesehen');
   };
@@ -46,7 +52,7 @@ export function walkthrough(
   karte.hidden = false;
   durstKachel?.classList.add('sh-kachel-einladung');
 
-  schliessen?.addEventListener(
+  karte.querySelector<HTMLButtonElement>('[data-sh-wt-zu]')?.addEventListener(
     'click',
     () => {
       haptik('leicht');
@@ -58,37 +64,14 @@ export function walkthrough(
   dialog?.addEventListener(
     'close',
     () => {
-      if (stufe !== 2) return;
-      stufe = 3;
       if (grossHinweis) grossHinweis.hidden = true;
-      if (titel) titel.hidden = true;
-      if (text && schritt3) text.textContent = schritt3;
-      schreibe(STORAGE_KEYS.SPRECHHILFE_ERSTINFO, 'gesehen');
-      timer = setTimeout(beende, 7000);
     },
     { signal },
   );
 
-  root.addEventListener(
-    'click',
-    (e) => {
-      if (stufe !== 3) return;
-      if ((e.target as HTMLElement).closest('[data-sh-walkthrough]')) return;
-      beende();
-    },
-    { capture: true, signal },
-  );
-
-  signal.addEventListener('abort', () => clearTimeout(timer));
-
   return () => {
-    if (stufe === 1) {
-      stufe = 2;
-      schreibe(STORAGE_KEYS.SPRECHHILFE_ERSTINFO, 'gesehen');
-      durstKachel?.classList.remove('sh-kachel-einladung');
-      if (grossHinweis) grossHinweis.hidden = false;
-    } else if (stufe === 3) {
-      beende();
-    }
+    if (!offen) return;
+    beende();
+    if (grossHinweis) grossHinweis.hidden = false;
   };
 }

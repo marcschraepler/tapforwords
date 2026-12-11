@@ -344,7 +344,6 @@ export const fr: SprechhilfeTexte = {
     weiter: 'Continuer en français',
     schritt1: 'Essayez : touchez « Soif ».',
     schritt2: 'Chaque phrase s’affiche en grand et est lue à voix haute.',
-    schritt3: 'C’est prêt : toutes les tuiles et « Phrases » sont disponibles.',
   },
   tafelseite: {
     title: 'Tap for Words | Aide à la communication gratuite pour l’aphasie',

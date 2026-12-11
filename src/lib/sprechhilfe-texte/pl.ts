@@ -367,7 +367,6 @@ export const pl: SprechhilfeTexte = {
     weiter: 'Kontynuuj po polsku',
     schritt1: 'Wypróbuj: dotknij „Pragnienie”.',
     schritt2: 'Tak każde zdanie jest pokazywane dużymi literami i czytane na głos.',
-    schritt3: 'Gotowe: wszystkie kafelki i „Zdania” są już dostępne.',
   },
   tafelseite: {
     title: 'Tap for Words | Pomoc w mówieniu przy afazji',

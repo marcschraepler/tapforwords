@@ -165,10 +165,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     </header>
 
     {erklaert && (
-      <aside class="sh-einstieg-hinweis" data-sh-walkthrough data-sh-wt-ende={f.erstinfo.schritt3} hidden aria-label={f.desktop.titel}>
+      <aside class="sh-einstieg-hinweis" data-sh-walkthrough hidden aria-label={f.desktop.titel}>
         <div class="sh-einstieg-hinweis-text">
-          <strong data-sh-wt-titel>{f.desktop.titel}</strong>
-          <span data-sh-wt-text>{f.erstinfo.schritt1}</span>
+          <strong>{f.desktop.titel}</strong>
+          <span>{f.erstinfo.schritt1}</span>
         </div>
         <button type="button" class="sh-einstieg-hinweis-zu" data-sh-wt-zu aria-label={f.erstinfo.schliessen}>
           <Icon name="ph:x-bold" aria-hidden="true" />
@@ -546,22 +546,18 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     gap: 0.5rem;
     margin: 0.25rem 0.75rem 0.25rem;
     padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-    border: 1px solid var(--tfw-hint-border);
+    border: 1px solid var(--tfw-divider);
+    /* Akzentbalken statt blauer Fläche: weder Aphasiekarte noch Sprechkachel. */
+    border-inline-start: 4px solid var(--tfw-primary);
     border-radius: var(--sh-radius-klein);
-    /* Neutral statt Blau, damit der einmalige Hinweis nicht wie die Aphasiekarte darunter wirkt. */
-    background: var(--sh-flaeche-sekundaer);
+    background: var(--sh-flaeche);
     color: var(--sh-tinte);
     font-size: 1rem;
     line-height: 1.3;
   }
   .sh-einstieg-hinweis[hidden] { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .sh-einstieg-hinweis { transition: opacity 200ms ease, display 200ms allow-discrete; }
-    .sh-einstieg-hinweis[hidden] { opacity: 0; }
-  }
   .sh-einstieg-hinweis-text { display: grid; gap: 0.125rem; min-width: 0; }
   .sh-einstieg-hinweis-text strong { font-size: 1rem; font-weight: 700; }
-  .sh-einstieg-hinweis-text strong[hidden] { display: none; }
   .sh-einstieg-hinweis-zu {
     display: grid;
     place-items: center;
