@@ -40,3 +40,11 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect(links).toContain(f.pfade.kontakt);
   });
 });
+
+describe('_redirects', () => {
+  it('hat alle festen Regeln vor den Platzhalter-Regeln, sonst wertet Cloudflare sie nicht aus', () => {
+    const regeln = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);
+    const platzhalter = regeln.map((q) => /\*|\/:/.test(q));
+    expect(platzhalter.slice(platzhalter.indexOf(true)).every(Boolean)).toBe(true);
+  });
+});

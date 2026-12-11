@@ -1,7 +1,5 @@
 /en / 301
-/en/* /:splat 301
 /sprechhilfe /de/ 301
-/sprechhilfe/* /de/:splat 301
 /ueber /de/about/ 301
 /ueber/ /de/about/ 301
 /ueber-die-sprechhilfe /de/about/ 301
@@ -73,7 +71,6 @@
 /unterwegs /de/out-and-about/ 301
 /unterwegs/ /de/out-and-about/ 301
 /fr/aide-a-la-communication /fr/ 301
-/fr/aide-a-la-communication/* /fr/:splat 301
 /fr/a-propos /fr/about/ 301
 /fr/a-propos/ /fr/about/ 301
 /fr/a-propos-aide-a-la-communication /fr/about/ 301
@@ -85,7 +82,6 @@
 /fr/aide-a-la-communication-contact /fr/contact/ 301
 /fr/aide-a-la-communication-contact/ /fr/contact/ 301
 /it/aiuto-alla-comunicazione /it/ 301
-/it/aiuto-alla-comunicazione/* /it/:splat 301
 /it/informazioni /it/about/ 301
 /it/informazioni/ /it/about/ 301
 /it/informazioni-aiuto-alla-comunicazione /it/about/ 301
@@ -95,7 +91,6 @@
 /it/contatto-aiuto-alla-comunicazione /it/contact/ 301
 /it/contatto-aiuto-alla-comunicazione/ /it/contact/ 301
 /sv/samtalsstod /sv/ 301
-/sv/samtalsstod/* /sv/:splat 301
 /sv/om /sv/about/ 301
 /sv/om/ /sv/about/ 301
 /sv/om-samtalsstod /sv/about/ 301
@@ -105,7 +100,6 @@
 /sv/kontakt-samtalsstod /sv/contact/ 301
 /sv/kontakt-samtalsstod/ /sv/contact/ 301
 /es/ayuda-para-hablar /es/ 301
-/es/ayuda-para-hablar/* /es/:splat 301
 /es/acerca-de /es/about/ 301
 /es/acerca-de/ /es/about/ 301
 /es/sobre-ayuda-para-hablar /es/about/ 301
@@ -115,7 +109,6 @@
 /es/contacto-ayuda-para-hablar /es/contact/ 301
 /es/contacto-ayuda-para-hablar/ /es/contact/ 301
 /pt/ajuda-para-falar /pt/ 301
-/pt/ajuda-para-falar/* /pt/:splat 301
 /pt/sobre /pt/about/ 301
 /pt/sobre/ /pt/about/ 301
 /pt/sobre-ajuda-para-falar /pt/about/ 301
@@ -125,7 +118,6 @@
 /pt/contato-ajuda-para-falar /pt/contact/ 301
 /pt/contato-ajuda-para-falar/ /pt/contact/ 301
 /nl/praathulp /nl/ 301
-/nl/praathulp/* /nl/:splat 301
 /nl/over /nl/about/ 301
 /nl/over/ /nl/about/ 301
 /nl/over-praathulp /nl/about/ 301
@@ -133,7 +125,6 @@
 /nl/contact-praathulp /nl/contact/ 301
 /nl/contact-praathulp/ /nl/contact/ 301
 /pl/pomoc-w-mowieniu /pl/ 301
-/pl/pomoc-w-mowieniu/* /pl/:splat 301
 /pl/o-aplikacji /pl/about/ 301
 /pl/o-aplikacji/ /pl/about/ 301
 /pl/o-pomocy-w-mowieniu /pl/about/ 301
@@ -161,3 +152,14 @@
 /nl/help/information/ /nl/help/how-to/ 301
 /pl/help/information /pl/help/how-to/ 301
 /pl/help/information/ /pl/help/how-to/ 301
+
+# Platzhalter-Regeln stehen zuletzt: Nach der ersten wertet Cloudflare nur noch 100 Regeln aus.
+/en/* /:splat 301
+/sprechhilfe/* /de/:splat 301
+/fr/aide-a-la-communication/* /fr/:splat 301
+/it/aiuto-alla-comunicazione/* /it/:splat 301
+/sv/samtalsstod/* /sv/:splat 301
+/es/ayuda-para-hablar/* /es/:splat 301
+/pt/ajuda-para-falar/* /pt/:splat 301
+/nl/praathulp/* /nl/:splat 301
+/pl/pomoc-w-mowieniu/* /pl/:splat 301

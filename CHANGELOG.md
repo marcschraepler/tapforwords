@@ -15,6 +15,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Verbessert:** Die Einstellungen sind neu gegliedert. „Meine Daten sichern“ und „Hilfe zur Bedienung“ erreichen Sie ohne Zwischenseite.
 - **Verbessert:** Die Informationsseiten sind kürzer und übersichtlicher; Einzelheiten und Quellen lassen sich aufklappen.
 - **Verbessert:** Die Einstellungen zeigen bei der Stimme, ob eine männliche oder weibliche eingestellt ist.
+- **Behoben:** Alte Adressen und Lesezeichen leiten wieder zur richtigen Seite weiter.
 - **Behoben:** Bei sehr großer Schrift bleiben Titel und Einstellungen lesbar und nichts ragt seitlich hinaus.
 
 ### English
@@ -25,6 +26,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Improved:** Settings have a new structure. Backup and “How to use” open without an extra page in between.
 - **Improved:** The information pages are shorter and easier to scan; details and sources expand on tap.
 - **Improved:** Settings show whether the selected voice is male or female.
+- **Fixed:** Old addresses and bookmarks redirect to the right page again.
 - **Fixed:** With very large text, titles and settings stay readable and nothing sticks out sideways.
 
 ## [1.0.0] - 2026-12-10
