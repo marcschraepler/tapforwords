@@ -5,6 +5,8 @@
 
 ---
 
+**App-Symbol (Familienprinzip):** Die Produkte der Familie teilen das Blau `#07549A` und ein weißes, flächiges Symbol ohne Schrift; jedes hat ein eigenes Motiv. Tap for Words: Sprechblase mit zwei Textlinien. Gepflegt wird nur `src/assets/brand/tapforwords-icon-master.svg`; `npm run icons` leitet daraus alle Formate ab. Im Web (Favicon, Bildmarke in der Kopfzeile) mit gerundeten Ecken.
+
 ## 1. Übernommene Apple Human Interface Guidelines (HIG)
 
 | Apple-Referenz | Übernommene Prinzipien & Muster | Konkrete Umsetzung in Tap for Words |

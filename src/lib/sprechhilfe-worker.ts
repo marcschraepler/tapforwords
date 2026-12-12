@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v97' },
-  fr: { praefix: 'aide-communication-', version: 'v91' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v85' },
-  en: { praefix: 'communication-aid-', version: 'v84' },
-  sv: { praefix: 'samtalsstod-', version: 'v35' },
-  es: { praefix: 'ayuda-hablar-', version: 'v19' },
-  pt: { praefix: 'ajuda-falar-', version: 'v19' },
-  nl: { praefix: 'praathulp-', version: 'v19' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v19' },
+  de: { praefix: 'sprechhilfe-', version: 'v98' },
+  fr: { praefix: 'aide-communication-', version: 'v92' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v86' },
+  en: { praefix: 'communication-aid-', version: 'v85' },
+  sv: { praefix: 'samtalsstod-', version: 'v36' },
+  es: { praefix: 'ayuda-hablar-', version: 'v20' },
+  pt: { praefix: 'ajuda-falar-', version: 'v20' },
+  nl: { praefix: 'praathulp-', version: 'v20' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v20' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -46,7 +46,7 @@ export function offlineBilder(sprache: Sprache): string[] {
     ...f.situationen.map((s) => s.symbol),
     'bild:hilfe', 'bild:ausweis', 'bild:thema', 'bild:wie-sehr', ...[...Object.values(BITTE_BILD), EIGENE_BITTE_BILD].map((n) => `bild:${n}`), 'bild:gespraech',
   ];
-  return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src];
+  return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src, `${BILDORDNER}brand-mark.svg`];
 }
 
 const RUMPF = String.raw`/** Verweise in einer Datei: href/src im HTML, url() im CSS, import im Skript. Nur /_astro/ zählt. */

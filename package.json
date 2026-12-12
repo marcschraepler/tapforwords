@@ -24,6 +24,7 @@
     "test": "vitest run",
     "release": "node scripts/release.mjs",
     "release:notes": "node scripts/release-notes.mjs",
+    "icons": "node scripts/generate-brand-icons.mjs",
     "sprechhilfe:stimmen": "node scripts/sprechhilfe-stimmen-laden.mjs",
     "sprechhilfe:audio": "node scripts/sprechhilfe-audio.mjs"
   },

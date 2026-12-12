@@ -29,6 +29,7 @@ const sprachen = sprachPfade
 <header class:list={['sh-welt-kopf', { 'sh-welt-nur-desktop': nurDesktop }]} data-sh-welt-kopf data-pagefind-ignore>
   <div class="sh-welt-kopf-innen">
     <a href={eigenName ? (sprachPfade?.[sprache] ?? w.pfade.anwendung) : w.pfade.anwendung} class="sh-welt-marke">
+      {!eigenName && <img src="/sprechhilfe-bilder/brand-mark.svg" alt="" width="34" height="34" />}
       {eigenName ?? w.produktName}
     </a>
 
@@ -128,11 +129,12 @@ const sprachen = sprachPfade
   .sh-welt-marke {
     display: inline-flex;
     align-items: center;
+    gap: 0.625rem;
     min-height: 44px;
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
     color: var(--tfw-ink, #14283D);
     text-decoration: none;
   }

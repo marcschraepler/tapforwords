@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Neues, ruhigeres App-Symbol: eine weiße Sprechblase auf Blau. Es steht am Computer auch oben neben dem Namen.
 - **Verbessert:** Zum Schutz vor Spam zeigen die Kontakt- und Rückmeldeseiten keine E-Mail-Adresse mehr; Nachrichten gehen über das Formular.
 - **Verbessert:** Auf der Kontaktseite entfällt der zusätzliche Zurück-Link am Seitenende.
 - **Verbessert:** Die Kontaktseite verweist nicht mehr zusätzlich auf das Rückmeldeformular in der App.
@@ -30,6 +31,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** New, calmer app icon: a white speech bubble on blue. On desktop it also appears at the top next to the name.
 - **Improved:** To reduce spam, the contact and feedback pages no longer show an email address; messages go through the form.
 - **Improved:** The contact page no longer has the extra back link at the end.
 - **Improved:** The contact page no longer points to the additional feedback form inside the app.
