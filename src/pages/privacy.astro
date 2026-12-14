@@ -74,13 +74,16 @@ import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
       What is sent: the app page you open, the domain of the site you came from, where applicable a fixed label for how you reached the app (e.g. a QR code), screen size and browser language, and individual events about which functions were used or did not work technically (for example that a phrase was shown large, from which broad area, whether the first-run hint was completed, or that no voice was available or saving failed). Each identical event is sent at most once each time the app is opened.
     </p>
     <p>
-      <strong>Not sent</strong> are your phrases or messages, which tile or answer you tap, photos, details on your aphasia card, or anything you type into forms.
+      <strong>Not sent</strong> are your phrases or messages, photos, details on your aphasia card, or anything you type into forms. Which tile or answer you tap is not part of these analytics; only the count described below applies to it.
+    </p>
+    <p>
+      <strong>Anonymous count of start page tiles:</strong> to see which of the built-in tiles on the start page are needed (Yes, No, Don’t know and the twelve default tiles such as “Help” or “Thirst”), the app reports the tile’s name to our server at Cloudflare, at most once per tile each time the app is opened. Only that name is passed on to Umami, without your IP address, browser identification, location or any session identifier of yours; Umami stores it with the time. Your own phrases and photos are not counted.
     </p>
     <p>
       With each transmission the analytics server processes your IP address and browser identification. From these, Umami derives a pseudonymous session identifier, your approximate location (country, region, city), browser, operating system and device type, and stores them with the individual page views and events.
     </p>
     <p>
-      If your browser sends “Global Privacy Control” or “Do Not Track”, the analytics script is not loaded. The legal basis is Art. 6(1)(f) GDPR; you may object to this processing.
+      If your browser sends “Global Privacy Control” or “Do Not Track”, the analytics script is not loaded and no tile is counted. The legal basis is Art. 6(1)(f) GDPR; you may object to this processing.
     </p>
   </section>
 

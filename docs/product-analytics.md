@@ -6,9 +6,9 @@ Leitsatz: so viel Erkenntnis wie sinnvoll, so wenig Information über Menschen u
 
 ## Technik und Regeln
 
-Einzige Schnittstelle ist `src/lib/umami-track.ts`.
+Einzige Schnittstelle im Browser ist `src/lib/umami-track.ts`. Daneben steht nur die anonyme Kachelzählung (Abschnitt „Kachelzählung“).
 
-- **Nie erfasst:** Satztexte (vorgegebene oder eigene), geschriebene Nachrichten, Kachel-IDs, Antworten, Bedürfnisse oder Beschwerden, Fotos und Dateinamen, Namen, Kontaktdaten, Telefonnummern, Aphasiekarte, Formulareingaben, Tastatureingaben, Inhalte aus LocalStorage oder IndexedDB, Klickpositionen, Bildschirmaufzeichnungen, eigene Nutzerkennungen.
+- **Nie erfasst:** Satztexte (vorgegebene oder eigene), geschriebene Nachrichten, Kachel-IDs, Antworten, Bedürfnisse oder Beschwerden (in der Seitenstatistik; Ausnahme ist die Kachelzählung unten), Fotos und Dateinamen, Namen, Kontaktdaten, Telefonnummern, Aphasiekarte, Formulareingaben, Tastatureingaben, Inhalte aus LocalStorage oder IndexedDB, Klickpositionen, Bildschirmaufzeichnungen, eigene Nutzerkennungen.
 - **Allowlist:** Ereignisname, Schlüssel und Wert müssen in `EREIGNISSE` stehen. Alles andere wird nicht gesendet.
 - **Adressen:** nur bekannte App-Seiten; `#`-Teil und Seitentitel werden nie gesendet; von Parametern nur `von`, `utm_source`, `utm_medium`, `utm_campaign` mit festen Werten; von fremden Herkunftsseiten nur die Domain. Orts- und Gesprächsseiten werden zu `situation` und `conversation` zusammengefasst.
 - **Höchstens einmal:** Jedes Ereignis mit gleichen Werten wird je geladener App nur einmal gesendet.
@@ -70,6 +70,18 @@ Am 14.12.2026 auf Marcs Entscheidung eingeschaltet, obwohl die erste offene Date
 | Volle Adressen, Titel, Herkunfts-URLs | siehe Regeln oben | Konnten Eingetipptes und fremde Kennungen enthalten |
 
 Zahlen ab dem 14.12.2026 sind deshalb nicht mit früheren vergleichbar. Alte Daten in Umami wurden nicht gelöscht.
+
+## Kachelzählung
+
+Am 14.12.2026 auf Marcs Entscheidung eingebaut, um zu sehen, ob die Startkacheln und Ja, Nein, Weiß nicht benutzt werden.
+
+- **Weg:** App → `POST /api/kachel` (nur der Name) → `functions/api/kachel.ts` → eigene Umami-Website „Tap for Words – Kacheln“ (`ad0e735d-ba08-46fa-b75e-579624bc11a7`).
+- **Anonym:** Die Funktion reicht weder IP noch Browserkennung oder Kopfzeilen weiter, sondern setzt feste Werte. In Umami stammt alles aus einem Sammeleintrag; „Besucher“, „Besuche“, Gerät und Browser sind dort bedeutungslos.
+- **Umfang:** nur die Kennungen in `src/lib/kachel-zaehlung.ts`; eigene Sätze und Fotos nie. Je geladener App höchstens einmal je Kachel; nichts bei Global Privacy Control oder Do Not Track, nichts außerhalb von `tapforwords.app`.
+- **Ablesen:** Website „Tap for Words – Kacheln“ → Events. Die Zahl heißt „in so vielen App-Ladevorgängen angetippt“.
+- **Grenzen:** Kein Nachweis für Nutzen. Jeder mit Kenntnis der Adresse könnte Meldungen erzeugen. Bei sehr wenigen Nutzern ließe sich über die Uhrzeit ein Bezug zu einem Besuch der Seitenstatistik vermuten.
+
+Ein Eintrag `test` vom 14.12.2026 stammt von der Einrichtung.
 
 ## B. Dashboard-Konzept
 

@@ -1,5 +1,5 @@
 import { onPage } from './lifecycle';
-import { bereichsGruppe, trackUmami } from '../umami-track';
+import { bereichsGruppe, trackUmami, zaehleKachel } from '../umami-track';
 import { merkeSprachwahl } from './sprechhilfe-sprache';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
@@ -258,6 +258,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     }
     if (satz && !alsKarte) sprich(satz, satzSprache);
     trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });
+    zaehleKachel(von.dataset.shZaehl ?? von.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
   };
 
 

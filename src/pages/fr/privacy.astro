@@ -74,13 +74,16 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
       Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, si l’indication du premier lancement a été terminée, ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
     </p>
     <p>
-      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, la case ou la réponse touchée, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires.
+      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.
+    </p>
+    <p>
+      <strong>Comptage anonyme des cases de l’accueil :</strong> pour savoir lesquelles des cases intégrées de l’accueil sont utiles (Oui, Non, Je ne sais pas et les douze cases prédéfinies comme « Aide » ou « Soif »), l’application signale le nom de la case à notre serveur chez Cloudflare, au plus une fois par case à chaque ouverture de l’application. Seul ce nom est transmis à Umami, sans votre adresse IP, identification du navigateur, lieu ni identifiant de session ; Umami l’enregistre avec l’heure. Vos propres phrases et photos ne sont pas comptées.
     </p>
     <p>
       À chaque envoi, le serveur de mesure traite votre adresse IP et l’identification du navigateur. Umami en déduit un identifiant de session pseudonyme, le lieu approximatif (pays, région, ville), le navigateur, le système d’exploitation et le type d’appareil, et les enregistre avec chaque consultation et événement.
     </p>
     <p>
-      Si votre navigateur envoie « Global Privacy Control » ou « Do Not Track », l’outil de mesure n’est pas chargé. La base juridique est l’art. 6, par. 1, point f) du RGPD ; vous pouvez vous opposer à ce traitement.
+      Si votre navigateur envoie « Global Privacy Control » ou « Do Not Track », l’outil de mesure n’est pas chargé et aucune case n’est comptée. La base juridique est l’art. 6, par. 1, point f) du RGPD ; vous pouvez vous opposer à ce traitement.
     </p>
   </section>
 

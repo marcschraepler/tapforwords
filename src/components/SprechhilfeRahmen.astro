@@ -180,7 +180,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     {jaNein && (
       <div class="sh-jn" data-pagefind-ignore data-sh-bereich="antwort">
         {f.antworten.map((s, i) => (
-          <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-ohne-verlauf>
+          <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-zaehl={['ja', 'nein', 'weiss-nicht'][i]} data-sh-ohne-verlauf>
             <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-bold'][i]} aria-hidden="true" />
             <span>{s.wort}</span>
           </button>

@@ -2,6 +2,7 @@
  * Einzige Schnittstelle zur Umami-Statistik. Alles, was das Gerät verlässt, läuft durch `filtere()`:
  * nur Ereignisse und Werte aus EREIGNISSE, nur bekannte Adressen. Regeln: docs/product-analytics.md.
  */
+import { KACHEL_PFAD, istKachel } from './kachel-zaehlung';
 import { SPRACHEN } from './sprechhilfe-basen';
 
 const SKRIPT = 'https://stats.msvg.eu/script.js';
@@ -201,6 +202,19 @@ const widersprochen = (): boolean => {
   const n = globalThis.navigator as (Navigator & { globalPrivacyControl?: boolean }) | undefined;
   return n?.globalPrivacyControl === true || n?.doNotTrack === '1';
 };
+
+const gezaehlt = new Set<string>();
+
+/** Höchstens einmal je Kachel und geladener App, ohne Cookies und ohne Adresse der Seite. */
+export function zaehleKachel(id: string | undefined): void {
+  try {
+    if (!istKachel(id) || gezaehlt.has(id) || !HOSTS.includes(location.hostname) || widersprochen()) return;
+    gezaehlt.add(id);
+    void fetch(KACHEL_PFAD, { method: 'POST', body: id, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+  } catch {
+    /* Statistik darf ausfallen, die Sprechhilfe nicht */
+  }
+}
 
 /**
  * Lädt den Tracker erst, nachdem der Filter steht: Umami sendet ungefiltert, wenn die Funktion aus

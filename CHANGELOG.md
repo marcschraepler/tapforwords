@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Neu:** Die App zählt anonym, welche fest eingebauten Kacheln der Startseite und welche der Antworten Ja, Nein, Weiß nicht benutzt werden, ohne Bezug zu Ihnen oder Ihrem Gerät. Eigene Sätze und Fotos werden nicht gezählt.
 - **Verbessert:** Die Nutzungsstatistik ist deutlich sparsamer: Sie erfährt nicht mehr, wie oft oder an welchem Ort in der App ein Satz angetippt wurde, und zählt keine Anrufe mehr. Neu erfasst wird ohne Inhalte, ob der erste Hinweis, die Sprachausgabe, das Speichern und die Sicherung funktionieren. Widerspricht Ihr Browser dem Tracking, wird nichts gesendet.
 - **Verbessert:** Die Datenschutzerklärung beschreibt genauer, was die Statistik erfasst.
 - **Verbessert:** Das Vorschaubild beim Teilen eines Links ist heller und klarer und sagt, dass Tap for Words kostenlos und werbefrei ist.
@@ -34,6 +35,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **New:** The app anonymously counts which built-in start page tiles and which of the answers Yes, No, Don’t know are used, with no link to you or your device. Your own phrases and photos are not counted.
 - **Improved:** Usage statistics collect far less: they no longer learn how often or in which place in the app a phrase was tapped, and calls are no longer counted. Newly recorded, without any content, is whether the first hint, speech output, saving and backups work. If your browser objects to tracking, nothing is sent.
 - **Improved:** The privacy policy describes more precisely what the statistics record.
 - **Improved:** The preview image shown when sharing a link is brighter and clearer and says that Tap for Words is free and ad-free.

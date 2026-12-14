@@ -70,13 +70,16 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
       Übermittelt werden: die aufgerufene Seite der App, die Domain der Seite, von der Sie kommen, gegebenenfalls eine feste Kennzeichnung des Zugangswegs (z. B. QR-Code), Bildschirmgröße und Browsersprache sowie einzelne Ereignisse dazu, welche Funktionen benutzt wurden oder technisch nicht funktioniert haben (z. B. dass ein Satz groß angezeigt wurde, aus welchem groben Bereich, ob der Hinweis beim ersten Start abgeschlossen wurde, oder dass keine Stimme verfügbar war oder das Speichern scheiterte). Jedes gleiche Ereignis wird je geöffneter App höchstens einmal gesendet.
     </p>
     <p>
-      <strong>Nicht übermittelt</strong> werden Ihre Sätze oder Nachrichten, welche Kachel oder Antwort Sie antippen, Fotos, Angaben auf der Aphasiekarte oder Eingaben in Formularen.
+      <strong>Nicht übermittelt</strong> werden Ihre Sätze oder Nachrichten, Fotos, Angaben auf der Aphasiekarte oder Eingaben in Formularen. Welche Kachel oder Antwort Sie antippen, gehört nicht zu dieser Statistik; dafür gilt allein die folgende Zählung.
+    </p>
+    <p>
+      <strong>Anonyme Zählung der Startkacheln:</strong> Um zu erkennen, welche fest eingebauten Kacheln der Startseite gebraucht werden (Ja, Nein, Weiß nicht sowie die zwölf vorgegebenen Kacheln wie „Hilfe“ oder „Durst“), meldet die App den Namen der Kachel an unseren Server bei Cloudflare, je geöffneter App höchstens einmal je Kachel. Von dort geht nur dieser Name an Umami, ohne Ihre IP-Adresse, Browserkennung, Ort oder eine Sitzungskennung von Ihnen; Umami speichert ihn mit dem Zeitpunkt. Eigene Sätze und Fotos werden nicht gezählt.
     </p>
     <p>
       Der Statistikserver verarbeitet bei jeder Übermittlung Ihre IP-Adresse und Browserkennung. Daraus leitet Umami eine pseudonyme Sitzungskennung, den ungefähren Ort (Land, Region, Stadt), Browser, Betriebssystem und Gerätetyp ab und speichert diese Angaben zu den einzelnen Aufrufen und Ereignissen.
     </p>
     <p>
-      Sendet Ihr Browser „Global Privacy Control“ oder „Do Not Track“, wird die Statistik nicht geladen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; Sie können der Verarbeitung widersprechen.
+      Sendet Ihr Browser „Global Privacy Control“ oder „Do Not Track“, wird die Statistik nicht geladen und keine Kachel gezählt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; Sie können der Verarbeitung widersprechen.
     </p>
   </section>
 
