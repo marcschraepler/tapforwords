@@ -32,6 +32,9 @@ export const SPRECHEN_EREIGNIS = 'sprechhilfe-sprechen';
 const melde = () => document.dispatchEvent(new CustomEvent(SPRECHEN_EREIGNIS));
 /** Eine Ansage kam nicht zustande; die Oberfläche sagt es, statt stumm zu bleiben. */
 export const TONFEHLER_EREIGNIS = 'sprechhilfe-tonfehler';
+/** Es ist wirklich etwas zu hören (nicht nur angefordert). */
+export const TONSTART_EREIGNIS = 'sprechhilfe-tonstart';
+const meldeTonstart = () => document.dispatchEvent(new CustomEvent(TONSTART_EREIGNIS));
 
 /** Ohne `text`: spricht irgendetwas; mit `text`: genau dieser Satz. */
 export const sprichtGerade = (text?: string): boolean => gesprochen !== null && (text === undefined || text === gesprochen);
@@ -248,11 +251,17 @@ function beginne(text: string): { mein: number; beendet: () => void; gescheitert
 function spiele(text: string, quelle: string, ersatz: SpeechSynthesisVoice | null): boolean {
   if (kannSprechen()) window.speechSynthesis.cancel();
   const { mein, beendet, gescheitert } = beginne(text);
-  spieleAudio(quelle, tempo(), beendet, () => {
-    if (mein !== auftrag) return;
-    if (ersatz) ansage(text, ersatz);
-    else gescheitert();
-  });
+  spieleAudio(
+    quelle,
+    tempo(),
+    beendet,
+    () => {
+      if (mein !== auftrag) return;
+      if (ersatz) ansage(text, ersatz);
+      else gescheitert();
+    },
+    meldeTonstart,
+  );
   return true;
 }
 
@@ -285,7 +294,7 @@ function rechne(text: string, sprache: Sprache, art: Geschlecht, ersatz: SpeechS
     if (tonAdresse) URL.revokeObjectURL(tonAdresse);
     tonAdresse = URL.createObjectURL(ton);
     melde();
-    spieleAudio(tonAdresse, tempo(), beendet, notweg);
+    spieleAudio(tonAdresse, tempo(), beendet, notweg, meldeTonstart);
   });
   return true;
 }
@@ -308,6 +317,7 @@ function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | 
   let begonnen = false;
   let gestartetUm = 0;
   const markiereBegonnen = () => {
+    if (!begonnen) meldeTonstart();
     begonnen = true;
   };
   const notweg = () => {

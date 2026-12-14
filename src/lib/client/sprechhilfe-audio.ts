@@ -65,12 +65,13 @@ function beende(weiter: () => void): void {
   weiter();
 }
 
-export function spieleAudio(quelle: string, tempo: number, fertig: () => void, fehler: () => void): void {
+export function spieleAudio(quelle: string, tempo: number, fertig: () => void, fehler: () => void, begonnen?: () => void): void {
   element ??= new Audio();
   const a = element;
   clearInterval(waechter);
   a.onended = () => beende(fertig);
   a.onerror = () => beende(fehler);
+  a.onplaying = begonnen ?? null;
   a.src = quelle;
   a.preservesPitch = true;
   // Das Laden einer neuen Quelle setzt playbackRate auf defaultPlaybackRate zurück.
@@ -89,6 +90,7 @@ export function stoppeAudio(): void {
   if (!element) return;
   element.onended = null;
   element.onerror = null;
+  element.onplaying = null;
   element.pause();
 }
 
@@ -100,6 +102,7 @@ export function entsperreAudio(): void {
   element ??= new Audio();
   element.onended = null;
   element.onerror = null;
+  element.onplaying = null;
   element.src = STILLE;
   void element.play().catch(() => {});
 }

@@ -43,8 +43,8 @@ export const speichereFoto = (foto: Foto) => mitStore('readwrite', (s) => s.put(
 export const loescheFoto = (id: string) => mitStore('readwrite', (s) => s.delete(id));
 export const loescheAlleFotos = () => mitStore('readwrite', (s) => s.clear());
 
-/** Neues Foto speichern; an die Statistik geht nur die Anzahl. */
-export async function neuesFoto(foto: Foto, bestand: readonly Foto[]): Promise<void> {
+/** Neues Foto speichern; an die Statistik geht nur, dass eines dazukam. */
+export async function neuesFoto(foto: Foto): Promise<void> {
   await speichereFoto(foto);
-  trackUmami('sprechhilfe-foto-neu', { anzahl: bestand.length + 1 });
+  trackUmami('sprechhilfe-foto-neu');
 }

@@ -158,7 +158,7 @@ export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
     zeige(karte);
     if (!gemeldet && !istStandard(karte)) {
       gemeldet = true;
-      trackUmami('sprechhilfe-karte-angepasst', { bitten: karte.bitten.length, schwer: karte.schwer.length });
+      trackUmami('sprechhilfe-karte-angepasst');
     }
     bleibtGespeichert();
   };

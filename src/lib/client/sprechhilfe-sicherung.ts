@@ -1,3 +1,4 @@
+import { trackUmami } from '../umami-track';
 import { ladeKarte } from '../sprechhilfe-karte';
 import { eigeneBilder, speichereKarte } from './sprechhilfe-karte';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
@@ -87,7 +88,12 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       }
       if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(t.sicherungLeer);
       const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln))], dateiName(t.sicherungDatei), { type: 'application/json' });
-      if (!(await teileOderLade(datei))) return;
+      try {
+        if (!(await teileOderLade(datei))) return;
+      } catch (e) {
+        trackUmami('sprechhilfe-sicherung-fehler', { grund: 'unknown' });
+        throw e;
+      }
       const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length, sprache));
       melde([gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '));
     },
@@ -103,7 +109,10 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       wahl.value = '';
       if (!datei) return;
       const inhalt = leseSicherung(await datei.text().catch(() => ''));
-      if (!inhalt) return melde(t.sicherungFalsch, true);
+      if (!inhalt) {
+        trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: 'format' });
+        return melde(t.sicherungFalsch, true);
+      }
 
       const b = fuegeHinzuMitBericht(ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)), inhalt.saetze);
       if (b.uebernommen > 0) schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(b.liste.slice(0, EIGENE_MAX_ANZAHL)));
@@ -134,7 +143,8 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
           fotosNeu++;
           platz--;
         }
-      } catch {
+      } catch (e) {
+        trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
         ohnePlatz += inhalt.fotos.length - fotosNeu;
       }
 

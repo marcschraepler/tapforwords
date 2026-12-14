@@ -9,6 +9,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Die Nutzungsstatistik ist deutlich sparsamer: Sie erfährt nicht mehr, wie oft oder an welchem Ort in der App ein Satz angetippt wurde, und zählt keine Anrufe mehr. Widerspricht Ihr Browser dem Tracking, wird nichts gesendet.
+- **Verbessert:** Die Datenschutzerklärung beschreibt genauer, was die Statistik erfasst.
 - **Verbessert:** Das Vorschaubild beim Teilen eines Links ist heller und klarer und sagt, dass Tap for Words kostenlos und werbefrei ist.
 - **Verbessert:** Neues, ruhigeres App-Symbol: eine weiße Sprechblase auf Blau. Es steht am Computer auch oben neben dem Namen.
 - **Verbessert:** Zum Schutz vor Spam zeigen die Kontakt- und Rückmeldeseiten keine E-Mail-Adresse mehr; Nachrichten gehen über das Formular.
@@ -32,6 +34,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** Usage statistics collect far less: they no longer learn how often or in which place in the app a phrase was tapped, and calls are no longer counted. If your browser objects to tracking, nothing is sent.
+- **Improved:** The privacy policy describes more precisely what the statistics record.
 - **Improved:** The preview image shown when sharing a link is brighter and clearer and says that Tap for Words is free and ad-free.
 - **Improved:** New, calmer app icon: a white speech bubble on blue. On desktop it also appears at the top next to the name.
 - **Improved:** To reduce spam, the contact and feedback pages no longer show an email address; messages go through the form.

@@ -556,7 +556,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const foto: Foto = { id: alt?.id ?? crypto.randomUUID(), bild, text: bereinigeFotoText(text), erstellt: alt?.erstellt ?? Date.now(), ...(wort && { wort }) };
     try {
       if (alt) await speichereFoto(foto);
-      else await neuesFoto(foto, fotos);
+      else await neuesFoto(foto);
       fotos = await alleFotos();
     } catch {
       return t.fotoNichtGespeichert;

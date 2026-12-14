@@ -135,24 +135,9 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     ))}
     <slot name="head" />
     <ClientRouter fallback="swap" />
-    <script
-      defer
-      is:inline
-      src="https://stats.msvg.eu/script.js"
-      data-website-id="7f570603-0aea-41f4-a076-038df0698b0e"
-      data-before-send="tfwBeforeSend"
-    ></script>
-    <script is:inline>
-      window.tfwBeforeSend = function (_type, payload) {
-        if (payload && payload.url) {
-          try {
-            const u = new URL(payload.url, location.origin);
-            u.hash = '';
-            payload.url = u.toString();
-          } catch (_) {}
-        }
-        return payload;
-      };
+    <script>
+      import { starteAnalytics } from '../lib/umami-track';
+      starteAnalytics();
     </script>
   </head>
   <body class="bg-bg-page text-text-primary min-h-screen flex flex-col antialiased selection:bg-brand-blue selection:text-white overflow-x-clip">

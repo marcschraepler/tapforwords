@@ -133,22 +133,12 @@ describe('Sprechhilfe: eigene Sätze und Link', () => {
 
   it('meldet bei jedem gezeigten Satz die Herkunft als Bereich, nie den Satz', () => {
     const client = lies('src/lib/client/sprechhilfe.ts');
-    expect(client).toContain("trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() })");
+    expect(client).toContain("trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() })");
     const seiten = komponenten() + '\n' + lies('src/lib/sprechhilfe-bibliothek.ts');
     const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
     for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
     expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
     expect(lies('src/lib/client/sprechhilfe-schreiben.ts')).toContain("opts.art === 'satz' ? 'eigene' : 'foto'");
-  });
-
-  it('schickt keinen Satz an die Statistik', () => {
-    const client = readdirSync(resolve(wurzel, 'src/lib/client'))
-      .filter((d) => /^sprechhilfe.*\.ts$/.test(d))
-      .map((d) => lies(`src/lib/client/${d}`))
-      .join('\n');
-    for (const aufruf of client.matchAll(/trackUmami\('[\w-]+'(?:,([^)]*))?\)/g)) {
-      expect(aufruf[1] ?? '', aufruf[0]).not.toMatch(/satz|text|liste\b(?!\.length)/i);
-    }
   });
 });
 
@@ -251,9 +241,8 @@ describe('Sprechhilfe: Fotos', () => {
   it('schickt kein Foto in einen Link und nicht an die Statistik', () => {
     const fotos = lies('src/lib/client/sprechhilfe-fotos.ts');
     expect(fotos).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|navigator\.share|clipboard/);
-    // An die Statistik geht höchstens die Anzahl der Fotos, nie Bild oder Text.
     const aufrufe = [...fotos.matchAll(/trackUmami\(([^)]*\))/g)].map((m) => m[1]);
-    expect(aufrufe).toEqual(["'sprechhilfe-foto-neu', { anzahl: bestand.length + 1 })"]);
+    expect(aufrufe).toEqual(["'sprechhilfe-foto-neu')"]);
     expect(fotos).not.toMatch(/kodiere/);
   });
 });

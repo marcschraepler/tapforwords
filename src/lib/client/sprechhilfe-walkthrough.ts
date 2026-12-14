@@ -1,3 +1,4 @@
+import { trackUmami } from '../umami-track';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { haptik } from './haptik';
 import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
@@ -42,7 +43,8 @@ export function walkthrough(root: HTMLElement, dialog: HTMLDialogElement | null,
   const durstKachel = root.querySelector<HTMLElement>('[data-sh-start] li[data-sh-id="durst"] .sh-kachel');
   let offen = true;
 
-  const beende = () => {
+  const beende = (weg: 'verstanden' | 'angetippt') => {
+    trackUmami('sprechhilfe-onboarding-abgeschlossen', { weg });
     offen = false;
     blendeAus(karte);
     durstKachel?.classList.remove('sh-kachel-einladung');
@@ -50,13 +52,14 @@ export function walkthrough(root: HTMLElement, dialog: HTMLDialogElement | null,
   };
 
   karte.hidden = false;
+  trackUmami('sprechhilfe-onboarding-angezeigt');
   durstKachel?.classList.add('sh-kachel-einladung');
 
   karte.querySelector<HTMLButtonElement>('[data-sh-wt-zu]')?.addEventListener(
     'click',
     () => {
       haptik('leicht');
-      beende();
+      beende('verstanden');
     },
     { signal },
   );
@@ -71,7 +74,7 @@ export function walkthrough(root: HTMLElement, dialog: HTMLDialogElement | null,
 
   return () => {
     if (!offen) return;
-    beende();
+    beende('angetippt');
     if (grossHinweis) grossHinweis.hidden = false;
   };
 }

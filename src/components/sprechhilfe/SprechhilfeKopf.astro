@@ -285,6 +285,7 @@ const sprachen = sprachPfade
   import { onPage } from '../../lib/client/lifecycle';
   import { trackUmami } from '../../lib/umami-track';
   import { merkeSprachwahl } from '../../lib/client/sprechhilfe-sprache';
+  import type { Sprache } from '../../lib/sprechhilfe-basen';
 
   onPage<HTMLElement>('[data-sh-welt-kopf]', (kopf, signal) => {
     const knopf = kopf.querySelector<HTMLButtonElement>('[data-sh-sprachwahl-desktop-knopf]');
@@ -334,7 +335,7 @@ const sprachen = sprachPfade
         () => {
           const ziel = a.dataset.shSprache ?? '';
           merkeSprachwahl(ziel);
-          trackUmami('sprechhilfe-sprache', { ziel, ort: 'produktkopf' });
+          trackUmami('sprechhilfe-sprache', { ziel: ziel as Sprache });
         },
         { signal },
       ),

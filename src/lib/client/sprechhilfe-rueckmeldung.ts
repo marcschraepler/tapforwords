@@ -1,5 +1,5 @@
 import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../kontakt';
-import { trackUmami } from '../umami-track';
+import { trackUmami, type Daten } from '../umami-track';
 import { botSchutz } from './turnstile';
 
 /** Sendet ohne Seitenwechsel; ohne Netz bleibt alles Getippte stehen. */
@@ -73,7 +73,7 @@ export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
         if (!antwort.ok) return nochmal(form.dataset.fehlerServer);
         const ergebnis = (await (antwort.json?.().catch(() => null) ?? null)) as { ok?: boolean } | null;
         if (ergebnis !== null && ergebnis.ok === false) return nochmal(form.dataset.fehlerServer);
-        trackUmami('sprechhilfe-rueckmeldung', { art: String(daten.get('art') ?? ''), problem: String(daten.get('problem') ?? '') });
+        trackUmami('sprechhilfe-rueckmeldung', { art: (String(daten.get('art') ?? '') || 'ohne') as Daten<'sprechhilfe-rueckmeldung'>['art'] });
         form.hidden = true;
         danke.hidden = false;
         danke.querySelector<HTMLElement>('[role="status"]')?.focus();

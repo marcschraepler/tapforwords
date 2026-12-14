@@ -1,5 +1,5 @@
 import { onPage } from './lifecycle';
-import { trackUmami } from '../umami-track';
+import { bereichsGruppe, trackUmami } from '../umami-track';
 import { merkeSprachwahl } from './sprechhilfe-sprache';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
@@ -9,7 +9,7 @@ import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { walkthrough } from './sprechhilfe-walkthrough';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
@@ -29,19 +29,15 @@ import type { Sprache } from '../sprechhilfe-basen';
  * Sprechhilfe: Tippen zeigt einen Satz groß und spricht ihn mit einer Stimme
  * des Geräts. Nichts verlässt das Gerät: eigene Sätze liegen im localStorage,
  * ein geteilter Link trägt sie hinter `#`, den der Browser nie an den Server
- * schickt. An Umami gehen nur Ereignisnamen, nie ein Satz.
+ * schickt. An Umami geht nur, was `umami-track.ts` ausdrücklich erlaubt, nie ein Satz.
  */
-
-function seitenName(): string {
-  return location.pathname.slice(seitenTexte().basis.length).replace(/\/$/, '') || 'tafel';
-}
 
 /** Vom Startbildschirm geöffnet (eigenes Fenster statt Browser-Tab). */
 const alsApp = (): boolean =>
   window.matchMedia?.('(display-mode: standalone)').matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Woher ein gezeigter Satz kam (Bereich der Seite), nie der Satz selbst. */
-const quelleVon = (el: HTMLElement): string => el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst';
+const quelleVon = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
 
 function registriereOffline(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -76,7 +72,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const geraet = stimmenGeraet(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (geraet) root.querySelectorAll<HTMLElement>('[data-sh-stimmen-geraet]').forEach((el) => (el.hidden = el.dataset.shStimmenGeraet !== geraet));
   const { t } = seitenTexte();
-  const spracheDerSeite = seitenTexte().sprache;
   let stimmeFehltGemeldet = false;
   let ausloeser: HTMLElement | null = null;
   let satzSprache: Sprache | undefined;
@@ -93,10 +88,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   root.addEventListener('touchstart', () => {}, { passive: true, signal });
 
   // Frage der Empfehlungsmail: Wo bricht es ab? Einmal je Seitenaufruf, ohne Satz.
-  const meldeStimmeFehlt = (grund: string) => {
+  const meldeStimmeFehlt = (grund: 'keine-stimme' | 'nicht-unterstuetzt' | 'ansage-fehlgeschlagen') => {
     if (stimmeFehltGemeldet) return;
     stimmeFehltGemeldet = true;
-    trackUmami('sprechhilfe-stimme-fehlt', { grund, sprache: spracheDerSeite, seite: seitenName() });
+    trackUmami('sprechhilfe-stimme-fehlt', { grund });
   };
   const pruefeStimmeFehlt = () => {
     if (stimmenStand() === 'keine') meldeStimmeFehlt(kannSprechen() ? 'keine-stimme' : 'nicht-unterstuetzt');
@@ -133,6 +128,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     nochmal.dataset.rechnet = String(rechnetGerade());
   };
   document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
+  document.addEventListener(TONSTART_EREIGNIS, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });
   document.addEventListener(
     TONFEHLER_EREIGNIS,
     () => {
@@ -261,7 +257,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       geoeffnet();
     }
     if (satz && !alsKarte) sprich(satz, satzSprache);
-    trackUmami('sprechhilfe-gross', { seite: seitenName(), quelle: quelleVon(von), app: alsApp() });
+    trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });
   };
 
 
@@ -276,21 +272,20 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
         return;
       }
       if (ziel.closest('[data-sh-schliessen]')) dialog?.close();
-      if (ziel.closest('[data-sk-anruf-link]')) trackUmami('sprechhilfe-karte-anruf', { app: alsApp() });
       if (ziel.closest('[data-sh-nochmal]') && grossText?.textContent) {
         if (sprichtGerade()) {
           haptik('mittel');
-          const lang = grossText.classList.contains('sh-gross-lang');
           stoppe();
-          trackUmami('sprechhilfe-stopp', { quelle: 'gross', seite: seitenName(), lang });
+          trackUmami('sprechhilfe-stopp', { quelle: 'gross' });
         } else {
           haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
           sprich(grossText.textContent, satzSprache);
+          trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
       if (ziel.closest('[data-sh-drucken]')) {
-        trackUmami('sprechhilfe-drucken', { seite: seitenName() });
+        trackUmami('sprechhilfe-drucken');
         window.print();
       }
     },
@@ -317,7 +312,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       () => {
         const ziel = a.dataset.shSprache ?? '';
         merkeSprachwahl(ziel);
-        trackUmami('sprechhilfe-sprache', { ziel, seite: seitenName() });
+        trackUmami('sprechhilfe-sprache', { ziel: ziel as Sprache });
       },
       { signal },
     ),
@@ -357,7 +352,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       kopierKnopf.dataset.kopiert = 'true';
       if (kopierText) kopierText.textContent = bestaetigt;
       if (kopierStatus) kopierStatus.textContent = bestaetigt;
-      trackUmami('sprechhilfe-link-kopieren', { sprache: spracheDerSeite, seite: seitenName() });
+      trackUmami('sprechhilfe-link-kopieren');
       clearTimeout(kopierTimer);
       kopierTimer = setTimeout(() => {
         kopierKnopf.dataset.kopiert = 'false';
@@ -371,7 +366,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   // Der Link „Tafel ausdrucken“ in den Einstellungen öffnet die Tafel mit diesem Anker.
   if (location.hash === '#drucken') {
     history.replaceState(null, '', location.pathname + location.search);
-    trackUmami('sprechhilfe-drucken', { seite: seitenName() });
+    trackUmami('sprechhilfe-drucken');
     window.print();
   }
 
@@ -419,7 +414,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   }
   // Start vom Startbildschirm oder über einen Schnellzugriff (start_url und shortcuts im Manifest tragen ?von=).
   const von = new URLSearchParams(location.search).get('von');
-  if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von, seite: seitenName() });
+  if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von });
   if (alsApp() || (lies(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') !== '[]') bleibtGespeichert();
   registriereOffline();
 });

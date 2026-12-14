@@ -13,7 +13,7 @@ function probiere(): void {
   const probe = seitenTexte().t.stimmProbe;
   if (sprichtGerade(probe)) {
     stoppe();
-    trackUmami('sprechhilfe-stopp', { quelle: 'probe', seite: 'hilfe-ton' });
+    trackUmami('sprechhilfe-stopp', { quelle: 'probe' });
   } else sprich(probe);
 }
 

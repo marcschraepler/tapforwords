@@ -61,9 +61,6 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
       <strong>Remarque pour iOS/Safari :</strong> le navigateur peut supprimer automatiquement les données locales d’un site après sept jours sans utilisation, sauf si l’application a été ajoutée à l’écran d’accueil. Vous pouvez sauvegarder et restaurer vos données localement dans les réglages de l’application.
     </p>
     <p>
-      <strong>Liens partagés :</strong> lorsque vous partagez des phrases par un lien, elles sont encodées dans la partie de l’adresse après <code>#</code>. Pour des raisons techniques, cette partie n’est pas envoyée au serveur. Les photos ne sont jamais partagées par lien.
-    </p>
-    <p>
       Ce stockage local étant strictement nécessaire à la fonction que vous demandez expressément, aucun consentement n’est requis (§ 165, al. 3 TKG 2021 autrichienne / § 25, al. 2, n° 2 TDDDG allemande).
     </p>
   </section>
@@ -71,10 +68,19 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
   <section aria-labelledby="ds-fr-mesure">
     <h2 id="ds-fr-mesure">4. Mesure d’audience respectueuse de la vie privée (Umami)</h2>
     <p>
-      Pour améliorer l’application, nous utilisons l’outil de mesure Umami (hébergé sur <code>stats.msvg.eu</code>). Umami n’utilise <strong>aucun cookie</strong>, ne crée pas de profil personnel et ne vous suit pas sur d’autres sites.
+      Pour améliorer l’application, nous utilisons l’outil de mesure Umami (sur <code>stats.msvg.eu</code>). Umami n’utilise <strong>aucun cookie</strong> et ne vous suit pas sur d’autres sites.
     </p>
     <p>
-      Avant l’envoi, la partie de l’adresse après <code>#</code> est supprimée automatiquement, de sorte que les phrases partagées ne sont jamais transmises. Seules des données d’utilisation générales et agrégées (sections consultées, langue choisie, type d’appareil) sont enregistrées. La base juridique est l’art. 6, par. 1, point f) du RGPD.
+      Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, ou qu’aucune voix n’était disponible). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
+    </p>
+    <p>
+      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, la case ou la réponse touchée, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires.
+    </p>
+    <p>
+      À chaque envoi, le serveur de mesure traite votre adresse IP et l’identification du navigateur. Umami en déduit un identifiant de session pseudonyme, le lieu approximatif (pays, région, ville), le navigateur, le système d’exploitation et le type d’appareil, et les enregistre avec chaque consultation et événement.
+    </p>
+    <p>
+      Si votre navigateur envoie « Global Privacy Control » ou « Do Not Track », l’outil de mesure n’est pas chargé. La base juridique est l’art. 6, par. 1, point f) du RGPD ; vous pouvez vous opposer à ce traitement.
     </p>
   </section>
 

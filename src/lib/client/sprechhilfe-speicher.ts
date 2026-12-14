@@ -1,4 +1,8 @@
 import { STORAGE_KEYS } from '../constants';
+import { trackUmami } from '../umami-track';
+
+export const meldeSpeicherfehler = (e: unknown): void =>
+  trackUmami('sprechhilfe-speicher-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
 
 export function lies(schluessel: string): string | null {
   try {
@@ -13,7 +17,8 @@ export function schreibe(schluessel: string, wert: string): boolean {
   try {
     localStorage.setItem(schluessel, wert);
     return true;
-  } catch {
+  } catch (e) {
+    meldeSpeicherfehler(e);
     return false;
   }
 }
