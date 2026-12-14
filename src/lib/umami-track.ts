@@ -8,12 +8,6 @@ const SKRIPT = 'https://stats.msvg.eu/script.js';
 export const WEBSITE_ID = '7f570603-0aea-41f4-a076-038df0698b0e';
 const HOSTS = ['tapforwords.app', 'www.tapforwords.app'];
 
-/**
- * Vorbereitete Ereignisse, die erst nach Klärung der Rechtsgrundlage gesendet werden dürfen
- * (docs/product-analytics.md, „Offene Datenschutzfragen“).
- */
-export const NEUE_EREIGNISSE_AKTIV: boolean = false;
-
 type Werte = readonly (string | boolean)[];
 
 const FEHLER_SPEICHER = ['quota', 'unknown'] as const;
@@ -21,7 +15,7 @@ const JA_NEIN = [true, false] as const;
 
 export const BEREICHE = ['kacheln', 'gespraech', 'satzanfang', 'geschrieben', 'orte', 'eigene', 'verlauf', 'karte', 'sonst'] as const;
 
-const AKTIV = {
+export const EREIGNISSE = {
   'sprechhilfe-gross': { quelle: BEREICHE, app: JA_NEIN },
   'sprechhilfe-stimme-fehlt': { grund: ['keine-stimme', 'nicht-unterstuetzt', 'ansage-fehlgeschlagen'] },
   'sprechhilfe-stopp': { quelle: ['gross', 'probe'] },
@@ -39,9 +33,6 @@ const AKTIV = {
   'sprechhilfe-kontakt-formular': {},
   // Wird per data-umami-event im Markup ausgelöst.
   'sprechhilfe-navigator': {},
-} as const satisfies Record<string, Record<string, Werte>>;
-
-const VORBEREITET = {
   'sprechhilfe-onboarding-angezeigt': {},
   'sprechhilfe-onboarding-abgeschlossen': { weg: ['verstanden', 'angetippt'] },
   'sprechhilfe-audio-start': {},
@@ -51,8 +42,6 @@ const VORBEREITET = {
   'sprechhilfe-wiederherstellung-fehler': { grund: ['format', ...FEHLER_SPEICHER] },
 } as const satisfies Record<string, Record<string, Werte>>;
 
-export const EREIGNISSE = { ...AKTIV, ...VORBEREITET };
-
 export type Ereignis = keyof typeof EREIGNISSE;
 export type Daten<E extends Ereignis> = { [K in keyof (typeof EREIGNISSE)[E]]: (typeof EREIGNISSE)[E][K] extends Werte ? (typeof EREIGNISSE)[E][K][number] : never };
 type Argumente<E extends Ereignis> = keyof (typeof EREIGNISSE)[E] extends never ? [] : [daten: Daten<E>];
@@ -60,7 +49,6 @@ type Argumente<E extends Ereignis> = keyof (typeof EREIGNISSE)[E] extends never 
 /** `null`, sobald Name, Schlüssel oder Wert nicht ausdrücklich erlaubt sind. */
 export function pruefeEreignis(name: unknown, daten: unknown): { name: Ereignis; data?: Record<string, string | boolean> } | null {
   if (typeof name !== 'string' || !Object.hasOwn(EREIGNISSE, name)) return null;
-  if (!NEUE_EREIGNISSE_AKTIV && Object.hasOwn(VORBEREITET, name)) return null;
   const schema = EREIGNISSE[name as Ereignis] as Record<string, Werte>;
   if (daten !== undefined && (daten === null || typeof daten !== 'object' || Object.getPrototypeOf(daten) !== Object.prototype)) return null;
   const roh = (daten ?? {}) as Record<string, unknown>;

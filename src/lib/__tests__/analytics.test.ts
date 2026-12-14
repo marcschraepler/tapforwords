@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EREIGNISSE, WEBSITE_ID, bereichsGruppe, filtere, pruefeEreignis, saubererPfad } from '../umami-track';
+import { WEBSITE_ID, bereichsGruppe, filtere, pruefeEreignis, saubererPfad } from '../umami-track';
 
 const BASIS = 'https://tapforwords.app';
 const payload = (mehr: Record<string, unknown> = {}) => ({ website: WEBSITE_ID, hostname: 'tapforwords.app', screen: '390x844', language: 'de-AT', title: 'Meine Karte – Erika Muster', url: '/de/write/', referrer: '', ...mehr });
@@ -34,12 +34,11 @@ describe('Analytics: Ereignisse', () => {
     }
   });
 
-  it('sendet vorbereitete Ereignisse noch nicht (Rechtsgrundlage offen)', () => {
-    for (const name of ['sprechhilfe-onboarding-angezeigt', 'sprechhilfe-audio-start']) {
-      expect(Object.hasOwn(EREIGNISSE, name)).toBe(true);
-      expect(pruefeEreignis(name, undefined)).toBeNull();
-    }
-    expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'quota' })).toBeNull();
+  it('nimmt Onboarding, Audio und Fehler nur mit festen Werten an', () => {
+    expect(pruefeEreignis('sprechhilfe-audio-start', undefined)).toEqual({ name: 'sprechhilfe-audio-start' });
+    expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'quota' })).not.toBeNull();
+    expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'QuotaExceededError: Ich habe Durst.' })).toBeNull();
+    expect(pruefeEreignis('sprechhilfe-onboarding-abgeschlossen', { weg: 'Ich habe Durst.' })).toBeNull();
   });
 
   it('fasst Orte und Antworten zu groben Gruppen zusammen', () => {

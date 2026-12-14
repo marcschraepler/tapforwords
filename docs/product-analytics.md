@@ -21,8 +21,6 @@ Ein neues Ereignis braucht: Eintrag in `EREIGNISSE`, Aufruf, Test in `src/lib/__
 
 Alle Namen beginnen mit `sprechhilfe-`. Jede Zahl bedeutet: „in so vielen App-Ladevorgängen kam das mindestens einmal vor“, nicht „so oft“.
 
-### Aktiv
-
 | Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
 | --- | --- | --- | --- | --- |
 | `gross` | Satz groß angezeigt | `quelle`: kacheln, gespraech, satzanfang, geschrieben, orte, eigene, verlauf, karte, sonst; `app`: installiert ja/nein | Wird die Kernfunktion genutzt, über welche Bereiche | Anzeige ist nicht gleich gelungene Verständigung; auch Ausprobieren zählt |
@@ -44,11 +42,19 @@ Alle Namen beginnen mit `sprechhilfe-`. Jede Zahl bedeutet: „in so vielen App-
 
 Die Zeile `navigator` wird per `data-umami-event` im Markup ausgelöst und unterliegt nicht der Einmal-Regel.
 
-### Vorbereitet, ausgeschaltet
+### Erstnutzung, Audio und Fehler
 
-`onboarding-angezeigt`, `onboarding-abgeschlossen` (`weg`: verstanden, angetippt), `audio-start`, `audio-wiederholt`, `speicher-fehler` (`grund`: quota, unknown), `sicherung-fehler` (`grund`: unknown), `wiederherstellung-fehler` (`grund`: format, quota, unknown).
+Am 14.12.2026 auf Marcs Entscheidung eingeschaltet, obwohl die erste offene Datenschutzfrage nicht geklärt ist.
 
-Sie erweitern die Erfassung und werden erst gesendet, wenn die erste offene Datenschutzfrage entschieden ist. Einschalten: `NEUE_EREIGNISSE_AKTIV` auf `true`, danach Tests und diese Datei anpassen.
+| Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
+| --- | --- | --- | --- | --- |
+| `onboarding-angezeigt` | Hinweis beim ersten Start erscheint | – | Bezugsgröße für die Erstnutzung | Auch nach gelöschten Browserdaten |
+| `onboarding-abgeschlossen` | Hinweis beendet | `weg`: verstanden, angetippt | Wird der Hinweis verstanden oder übergangen | Sagt nichts darüber, ob er gelesen wurde |
+| `audio-start` | In der Großanzeige ist etwas zu hören | – | Kommt die Sprachausgabe zustande | Stumm geschaltete Geräte zählen mit |
+| `audio-wiederholt` | „Nochmal“ | – | Reicht einmaliges Hören | Gründe unbekannt |
+| `speicher-fehler` | Speichern im Browser scheitert | `grund`: quota, unknown | Datenverlust erkennen | Nur LocalStorage |
+| `sicherung-fehler` | Sicherungsdatei nicht erstellt | `grund`: unknown | Zuverlässigkeit der Sicherung | – |
+| `wiederherstellung-fehler` | Sicherung nicht eingelesen | `grund`: format, quota, unknown | Zuverlässigkeit der Wiederherstellung | Falsche Datei zählt als format |
 
 ### Entfernt oder vergröbert (seit 14.12.2026)
 
@@ -72,7 +78,7 @@ Nur Anteile und Verläufe betrachten; keine Aussage über Zahl der Betroffenen o
 | Bereich | Ansicht | Entscheidung, die es stützt |
 | --- | --- | --- |
 | Reichweite | Seiten, Herkunft, Länder, Geräte | Welche Sprachen, Kanäle und Bildschirmgrößen Vorrang haben |
-| Erstnutzung | Anteil Besuche mit `gross` an allen Besuchen; später Onboarding | Ob der Einstieg verständlich genug ist |
+| Erstnutzung | `onboarding-abgeschlossen` zu `onboarding-angezeigt`; Anteil Besuche mit `gross` | Ob der Einstieg verständlich genug ist |
 | Kernfunktion | `gross` nach `quelle`, `stopp` | Welche Bereiche gepflegt oder vereinfacht werden |
 | Personalisierung | `satz-neu`, `foto-neu`, `karte-angepasst` | Ob sich Aufwand an diesen Funktionen lohnt |
 | Installation | `install-knopf`, `installiert`, `app-start` | Ob die Installationshilfe reicht |
@@ -105,7 +111,7 @@ Session Replay und Heatmaps bleiben ausgeschaltet.
 
 Keine davon ist geklärt; nichts hier ist eine Rechtsfreigabe.
 
-1. **Einwilligung.** § 165 Abs. 3 TKG 2021 verlangt für das Erheben personenbezogener Daten durch Dienste der Informationsgesellschaft eine informierte Einwilligung, außer das ist für den gewünschten Dienst unbedingt erforderlich ([RIS](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011678&Paragraf=165)). Die Datenschutzbehörde hält Dienste, die Nutzerverhalten auswerten, nicht für technisch notwendig ([DSB-FAQ](https://www.dsb.gv.at/faqs/datenschutz-cookies); zu Analyse ohne Cookies sagt sie nichts Ausdrückliches). Nach den [EDSA-Leitlinien 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) (Rn. 53–55) fällt auch ein Skript, das Informationen vom Gerät zurücksendet, unter Art. 5 Abs. 3 ePrivacy-Richtlinie; über Ausnahmen sagen sie nichts. Das betrifft die schon bisher laufende Statistik ebenso wie die vorbereiteten Ereignisse.
+1. **Einwilligung.** § 165 Abs. 3 TKG 2021 verlangt für das Erheben personenbezogener Daten durch Dienste der Informationsgesellschaft eine informierte Einwilligung, außer das ist für den gewünschten Dienst unbedingt erforderlich ([RIS](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011678&Paragraf=165)). Die Datenschutzbehörde hält Dienste, die Nutzerverhalten auswerten, nicht für technisch notwendig ([DSB-FAQ](https://www.dsb.gv.at/faqs/datenschutz-cookies); zu Analyse ohne Cookies sagt sie nichts Ausdrückliches). Nach den [EDSA-Leitlinien 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) (Rn. 53–55) fällt auch ein Skript, das Informationen vom Gerät zurücksendet, unter Art. 5 Abs. 3 ePrivacy-Richtlinie; über Ausnahmen sagen sie nichts. Das betrifft die schon bisher laufende Statistik ebenso wie die am 14.12.2026 ergänzten Ereignisse.
 2. **Gesundheitsdaten.** Ob die Nutzung einer Aphasie-Hilfe auf Gesundheit schließen lässt (Art. 9 DSGVO), ist nicht geklärt.
 3. **Speicherdauer.** Eine automatische Löschung in Umami ist nicht eingerichtet bekannt; die Datenschutzerklärung nennt keine Frist.
 4. **Serverseite.** Standort und Betreiber von `stats.msvg.eu` (hinter Cloudflare), Protokolle von Server und Proxy mit IP-Adressen und der tatsächliche Wechselrhythmus der Sitzungskennung (`SALT_ROTATION`, Vorgabe monatlich) sind nicht geprüft.
