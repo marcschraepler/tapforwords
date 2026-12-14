@@ -11,6 +11,7 @@ export const pt: SprechhilfeTexte = {
     titel: 'Ajuda para falar',
     unter: 'após um AVC',
     fuss: 'Toque para mostrar e ouvir',
+    frei: 'Gratuita e sem anúncios',
     zitat: '«{satz}»',
     ogTitel: 'Ajuda para falar: quando faltam as palavras após um AVC',
     ogBeschreibung: 'Toque em uma imagem: o celular mostra a frase em tamanho grande e a lê em voz alta. Gratuita, sem cadastro.',

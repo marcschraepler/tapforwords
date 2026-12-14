@@ -26,6 +26,7 @@ export const de = {
     titel: 'Hilfe beim Sprechen',
     unter: 'nach einem Schlaganfall',
     fuss: 'Antippen und vorlesen lassen',
+    frei: 'Kostenlos und werbefrei',
     zitat: '„{satz}“',
     ogTitel: 'Sprechhilfe: wenn nach dem Schlaganfall Worte fehlen',
     ogBeschreibung: 'Bild antippen: Das Handy zeigt den Satz groß und liest ihn vor. Kostenlos, ohne Anmeldung.',

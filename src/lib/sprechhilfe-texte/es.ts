@@ -11,6 +11,7 @@ export const es: SprechhilfeTexte = {
     titel: 'Ayuda para hablar',
     unter: 'después de un ictus',
     fuss: 'Toque para mostrar y escuchar',
+    frei: 'Gratuita y sin anuncios',
     zitat: '«{satz}»',
     ogTitel: 'Ayuda para hablar: cuando faltan las palabras tras un ictus',
     ogBeschreibung: 'Toque una imagen: el móvil muestra la frase en grande y la lee en voz alta. Gratuita, sin registro.',

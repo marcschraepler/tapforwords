@@ -61,23 +61,25 @@ function bild(t, satz, motiv) {
   const zitat = v.zitat.replace('{satz}', satz);
   let g = 58;
   let zeilen = [zitat];
-  while (g > 44 && breite(zitat, g, 800) > 560) g -= 2;
-  if (breite(zitat, g, 800) > 560) {
+  while (g > 44 && breite(zitat, g, 800) > 590) g -= 2;
+  if (breite(zitat, g, 800) > 590) {
     g = 44;
-    zeilen = umbrechen(zitat, Math.floor(560 / (g * 0.55)));
+    zeilen = umbrechen(zitat, Math.floor(590 / (g * 0.55)));
   }
-  const motivGroesse = 210 - (zeilen.length - 1) * g * 1.15;
+  const motivGroesse = 228 - (zeilen.length - 1) * g * 1.15;
   const text = (y, groesse, gewicht, farbe, inhalt) =>
     `<text x="600" y="${y}" font-family="${SCHRIFT}" font-size="${groesse}" font-weight="${gewicht}" fill="${farbe}" text-anchor="middle">${esc(inhalt)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <rect width="1200" height="630" fill="#F4F5F7"/>
+    <rect width="1200" height="630" fill="#FFFFFF"/>
     <rect width="1200" height="12" fill="#07549A"/>
-    ${text(105, passend([v.titel], 580, 58, 800), 800, '#14283D', v.titel)}
-    ${text(165, passend([v.unter], 580, 36, 400), 400, '#626F7D', v.unter)}
-    <rect x="300" y="200" width="600" height="320" fill="#FFFFFF" stroke="#07549A" stroke-width="8"/>
-    <image x="${600 - motivGroesse / 2}" y="212" width="${motivGroesse}" height="${motivGroesse}" href="data:image/png;base64,${motiv}"/>
-    ${zeilen.map((z, i) => text(490 - (zeilen.length - 1 - i) * g * 1.15, g, 800, '#14283D', z)).join('')}
-    ${text(585, passend([v.fuss], 580, 34, 700), 700, '#07549A', v.fuss)}
+    ${text(76, passend([v.titel], 600, 60, 800), 800, '#14283D', v.titel)}
+    ${text(118, passend([v.unter], 600, 36, 400), 400, '#52606D', v.unter)}
+    <rect x="289" y="146" width="622" height="328" fill="#FFFFFF" stroke="#07549A" stroke-width="8"/>
+    <image x="${600 - motivGroesse / 2}" y="156" width="${motivGroesse}" height="${motivGroesse}" href="data:image/png;base64,${motiv}"/>
+    ${zeilen.map((z, i) => text(450 - (zeilen.length - 1 - i) * g * 1.15, g, 800, '#14283D', z)).join('')}
+    ${text(517, passend([v.fuss], 600, 34, 700), 700, '#07549A', v.fuss)}
+    ${text(564, passend([v.frei], 600, 40, 800), 800, '#14283D', v.frei)}
+    ${text(604, 24, 600, '#52606D', 'Tap for Words')}
   </svg>`;
 }
 

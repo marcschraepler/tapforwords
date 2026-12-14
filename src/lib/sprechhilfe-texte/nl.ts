@@ -11,6 +11,7 @@ export const nl: SprechhilfeTexte = {
     titel: 'Praathulp',
     unter: 'na een beroerte',
     fuss: 'Tik om te tonen en voor te lezen',
+    frei: 'Gratis en zonder reclame',
     zitat: '‘{satz}’',
     ogTitel: 'Praathulp: als na een beroerte woorden ontbreken',
     ogBeschreibung: 'Tik op een afbeelding: de telefoon toont de zin groot en leest deze voor. Gratis, zonder registratie.',

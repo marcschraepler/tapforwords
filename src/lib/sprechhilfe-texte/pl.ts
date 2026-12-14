@@ -11,6 +11,7 @@ export const pl: SprechhilfeTexte = {
     titel: 'Pomoc w mówieniu',
     unter: 'po udarze',
     fuss: 'Dotknij, aby pokazać i odsłuchać',
+    frei: 'Bezpłatnie i bez reklam',
     zitat: '„{satz}”',
     ogTitel: 'Pomoc w mówieniu: gdy po udarze brakuje słów',
     ogBeschreibung: 'Dotknij obrazka: telefon wyświetli zdanie dużymi literami i przeczyta je na głos. Bezpłatnie, bez rejestracji.',

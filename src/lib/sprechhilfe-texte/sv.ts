@@ -15,6 +15,7 @@ export const sv: SprechhilfeTexte = {
     titel: 'Stöd för att prata',
     unter: 'efter en stroke',
     fuss: 'Tryck och få det uppläst',
+    frei: 'Gratis och utan reklam',
     zitat: '”{satz}”',
     ogTitel: 'När orden inte kommer efter en stroke',
     ogBeschreibung: 'Tryck på en bild: telefonen visar meningen stort och läser upp den. Gratis, utan konto.',

@@ -15,6 +15,7 @@ export const en: SprechhilfeTexte = {
     titel: 'Help with speaking',
     unter: 'after a stroke',
     fuss: 'Tap and have it read aloud',
+    frei: 'Free and ad-free',
     zitat: '“{satz}”',
     ogTitel: 'When words are hard to find after a stroke',
     ogBeschreibung: 'Tap a picture: your phone shows the phrase large and reads it aloud. Free, no sign-up.',
