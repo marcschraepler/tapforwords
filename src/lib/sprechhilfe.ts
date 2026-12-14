@@ -142,7 +142,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
      */
     skala: t.skala.map((s, stufe) => ({ ...s, stufe })),
     /**
-     * Die Tafel ordnet nach Orten statt nach Wortarten (Annoni, 04.12.2026, nach dem
+     * Die Tafel ordnet nach Orten statt nach Wortarten (Fachrückmeldung 04.12.2026, nach dem
      * Vorbild der schwedischen Aphasie-Vereinigung). Zuhause trägt Gefühle und
      * Mitreden: Menschen mit Aphasie wollen nicht nur versorgt werden (Fried-Oken
      * 2015); Gegenüber ist dort die Familie, deshalb „du“.

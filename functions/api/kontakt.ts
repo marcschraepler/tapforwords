@@ -4,6 +4,8 @@ interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_EMAIL_TOKEN?: string;
   TURNSTILE_SECRET?: string;
+  // Secret, damit die private Adresse nicht im öffentlichen Repo steht.
+  KONTAKT_EMPFAENGER?: string;
 }
 
 interface PagesContext {
@@ -13,7 +15,6 @@ interface PagesContext {
 
 const ERLAUBTE_ANLAESSE = new Set<Anlass>(['sprechhilfe', 'allgemein']);
 const ABSENDER = { address: 'contact@tapforwords.app', name: 'Tap for Words' };
-const EMPFAENGER = 'marc@marcschraepler.com';
 const HOSTNAME = 'tapforwords.app';
 
 function json(daten: unknown, status = 200): Response {
@@ -85,8 +86,9 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   const accountId = context.env.CLOUDFLARE_ACCOUNT_ID;
   const token = context.env.CLOUDFLARE_EMAIL_TOKEN;
-  if (!accountId || !token) {
-    console.error('CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_EMAIL_TOKEN missing.');
+  const empfaenger = context.env.KONTAKT_EMPFAENGER;
+  if (!accountId || !token || !empfaenger) {
+    console.error('CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_TOKEN or KONTAKT_EMPFAENGER missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 
@@ -102,7 +104,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       },
       body: JSON.stringify({
         from: ABSENDER,
-        to: EMPFAENGER,
+        to: empfaenger,
         ...(werte.email ? { reply_to: werte.email } : {}),
         subject: betreff,
         text,

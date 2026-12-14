@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../../functions/api/kontakt';
 
-const env = { CLOUDFLARE_ACCOUNT_ID: 'a', CLOUDFLARE_EMAIL_TOKEN: 't', TURNSTILE_SECRET: 's' };
+const env = { CLOUDFLARE_ACCOUNT_ID: 'a', CLOUDFLARE_EMAIL_TOKEN: 't', TURNSTILE_SECRET: 's', KONTAKT_EMPFAENGER: 'name@example.com' };
 
 function anfrage(token?: string): Request {
   const daten = new FormData();

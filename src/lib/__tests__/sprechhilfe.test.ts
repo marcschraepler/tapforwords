@@ -45,7 +45,7 @@ const alleSaetze = SPRACHEN.flatMap(saetzeVon);
 const komponenten = () => readdirSync(resolve(wurzel, 'src/components/sprechhilfe'), { recursive: true, encoding: 'utf8' }).filter((d) => d.endsWith('.astro')).map((d) => lies(`src/components/sprechhilfe/${d}`)).join('\n');
 
 describe('Sprechhilfe: Inhalte', () => {
-  it('zeigt Dringendes ohne Ortswahl und ordnet den Rest nach sechs Orten (Annoni, 04.12.2026)', () => {
+  it('zeigt Dringendes ohne Ortswahl und ordnet den Rest nach sechs Orten (Fachrückmeldung, 04.12.2026)', () => {
     expect(TAFEL.map((s) => s.text)).toEqual(['Ich habe Schmerzen.', 'Ich habe Durst.', 'Ich muss auf die Toilette.', 'Ich brauche bitte Hilfe.']);
     expect(SITUATIONEN.map((s) => s.art)).toEqual(['zuhause', 'station', 'arzt', 'amt', 'einkauf', 'unterwegs']);
     for (const s of SITUATIONEN) {
@@ -704,7 +704,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
 });
 
 describe('Sprechhilfe: Großanzeige', () => {
-  it('hat keinen Knopf zum Umdrehen; das Handy dreht man selbst (Annoni und Marc, 04.12.2026)', () => {
+  it('hat keinen Knopf zum Umdrehen; das Handy dreht man selbst (Entscheidung 04.12.2026)', () => {
     expect(lies('src/components/SprechhilfeRahmen.astro')).not.toMatch(/umdrehen/i);
     expect(lies('src/lib/client/sprechhilfe.ts')).not.toMatch(/umdrehen/i);
   });
