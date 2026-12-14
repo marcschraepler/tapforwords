@@ -789,6 +789,8 @@ export const it: SprechhilfeTexte = {
     sicherungGespeichert: 'Copia creata: {saetze}, {fotos}.',
     sicherungGeladen: 'Copia caricata. Aggiunte: {saetze}, {fotos}.',
     sicherungOhnePlatz: '{n} non avevano più posto.',
+    sicherungUnvollstaendig: 'Non è stato possibile salvare tutto. La memoria del dispositivo potrebbe essere piena.',
+    sicherungNichtBereit: 'Al momento non funziona. Controlli la connessione a Internet e riapra la pagina.',
     sicherungFalsch: 'Questo file non è una copia dell’aiuto alla comunicazione.',
     sicherungOrdnungDabei: 'L’ordine è incluso.',
     sicherungOrdnungGeladen: 'L’ordine è stato ripreso.',

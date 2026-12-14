@@ -815,6 +815,8 @@ export const fr: SprechhilfeTexte = {
     sicherungGespeichert: 'Sauvegarde créée : {saetze}, {fotos}.',
     sicherungGeladen: 'Sauvegarde chargée. Ajouté : {saetze}, {fotos}.',
     sicherungOhnePlatz: '{n} n’avaient plus de place.',
+    sicherungUnvollstaendig: 'Tout n’a pas pu être enregistré. La mémoire de l’appareil est peut-être pleine.',
+    sicherungNichtBereit: 'Cela ne fonctionne pas pour le moment. Vérifiez la connexion Internet et rouvrez la page.',
     sicherungFalsch: 'Ce fichier n’est pas une sauvegarde de l’aide à la communication.',
     sicherungOrdnungDabei: 'L’ordre est inclus.',
     sicherungOrdnungGeladen: 'L’ordre a été repris.',

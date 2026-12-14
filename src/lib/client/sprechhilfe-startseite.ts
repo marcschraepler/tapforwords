@@ -588,7 +588,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       zeigeLeiste(fuelle(t.geloescht, { satz }), was);
     } else if (offen.art === 'foto') {
       const { foto, kennung } = offen;
-      const was: Zurueck = { art: 'foto', foto, aus: eintrag().aus.includes(kennung) };
+      // Firefox und Safari können ein Bild aus der Datenbank nicht neu speichern, wenn sein Eintrag gelöscht ist.
+      // Lässt es sich nicht lesen, bleibt das Löschen trotzdem möglich.
+      const bild = await foto.bild
+        .arrayBuffer()
+        .then((daten) => new Blob([daten], { type: foto.bild.type }))
+        .catch(() => foto.bild);
+      const was: Zurueck = { art: 'foto', foto: { ...foto, bild }, aus: eintrag().aus.includes(kennung) };
       stelleAus(kennung, false);
       try {
         await loescheFoto(foto.id);

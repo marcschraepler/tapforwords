@@ -102,7 +102,10 @@ export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenSta
     beiAenderung(stand);
   };
   pruefe();
-  void pruefeGeladen().then(() => (window.requestIdleCallback ?? setTimeout)(bereiteVor));
+  void pruefeGeladen().then(() => {
+    if (aufGeraet.size > 0 && !signal.aborted) beiAenderung(stand);
+    (window.requestIdleCallback ?? setTimeout)(bereiteVor);
+  });
   window.addEventListener('pageshow', (e) => e.persisted && void pruefeGeladen(), { signal });
   // Alle Sätze auf einmal holen: einzeln abgerufen, verriete jede Anfrage dem Server den angetippten Satz.
   const holeStimme = () => {
@@ -123,7 +126,9 @@ export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenSta
       pruefe();
     } else if (++versuche >= 12) {
       clearInterval(nachsehen);
+      abgewartet = true;
       stand = kannAusgeben() ? 'bereit' : 'keine';
+      holeStimme();
       beiAenderung(stand);
     }
   }, 250);
@@ -136,14 +141,24 @@ const geraeteStimmen = (): SpeechSynthesisVoice[] => (kannSprechen() ? window.sp
 
 export const verfuegbareStimmen = (): SpeechSynthesisVoice[] => lokaleStimmen(geraeteStimmen(), seitenTexte().sprache);
 
+/** Erst nach Ablauf der Wartezeit in `initStimme` gilt eine leere Stimmenliste als endgültig. */
+let abgewartet = false;
+
+/** Ohne Gerätestimme (etwa im Facebook-Browser auf Android) sprechen die Aufnahmen, auch ohne vorherige Wahl. */
+function aufnahmenStattStille(sprache: Sprache): Entscheidung<SpeechSynthesisVoice> | null {
+  if (kannSprechen() && !abgewartet && geraeteStimmen().length === 0) return null;
+  const art = (['w', 'm'] as const).find((a) => hatMitgelieferteStimme(a, sprache));
+  return art ? { typ: 'sprechhilfe', art } : null;
+}
+
 function entscheidung(sprache: Sprache = seitenTexte().sprache): Entscheidung<SpeechSynthesisVoice> | null {
   const e = entscheideStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
   // Sprachen ohne Aufnahmen (es, pt, nl, pl): Die mitgelieferte Stimme gibt es dort nicht, also spricht und gilt die Gerätestimme.
   if (e?.typ === 'sprechhilfe' && !hatMitgelieferteStimme(e.art, sprache)) {
     const geraet = waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)));
-    return geraet ? { typ: 'geraet', stimme: geraet } : null;
+    return geraet ? { typ: 'geraet', stimme: geraet } : aufnahmenStattStille(sprache);
   }
-  return e;
+  return e ?? aufnahmenStattStille(sprache);
 }
 
 /** Die Gerätestimme, die einspringt, wo die mitgelieferte Stimme keinen fertigen Satz hat. */
@@ -157,6 +172,13 @@ function kannAusgeben(sprache?: Sprache): boolean {
 }
 
 export const hatStimme = (sprache?: Sprache): boolean => kannAusgeben(sprache);
+
+/** Selbst geschriebene Sätze haben keine Aufnahme: Sie brauchen eine Gerätestimme oder eine geladene Stimme. */
+export function kannFreiSprechen(): boolean {
+  if (ersatzStimme()) return true;
+  const e = entscheidung();
+  return e?.typ === 'sprechhilfe' && aufGeraet.has(e.art);
+}
 
 export const aktiveStimme = (): string | null => {
   const e = entscheidung();

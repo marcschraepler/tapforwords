@@ -806,6 +806,8 @@ export const pt: SprechhilfeTexte = {
     sicherungGespeichert: 'Backup criado com {saetze} e {fotos}.',
     sicherungGeladen: 'Backup carregado: {saetze} e {fotos} adicionados.',
     sicherungOhnePlatz: '{n} ficaram sem espaço.',
+    sicherungUnvollstaendig: 'Não foi possível salvar tudo. Talvez o espaço do aparelho esteja cheio.',
+    sicherungNichtBereit: 'Isso não funciona agora. Verifique a conexão com a internet e abra a página novamente.',
     sicherungFalsch: 'Este arquivo não é um backup da ajuda para falar.',
     sicherungOrdnungDabei: 'A ordem está incluída.',
     sicherungOrdnungGeladen: 'A ordem foi restaurada.',

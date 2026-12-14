@@ -808,6 +808,8 @@ export const pl: SprechhilfeTexte = {
     sicherungGespeichert: 'Kopia utworzona: {saetze} i {fotos}.',
     sicherungGeladen: 'Kopia wczytana: dodano {saetze} i {fotos}.',
     sicherungOhnePlatz: '{n} nie zmieściło się.',
+    sicherungUnvollstaendig: 'Nie udało się zapisać wszystkiego. Pamięć urządzenia może być pełna.',
+    sicherungNichtBereit: 'To teraz nie działa. Proszę sprawdzić połączenie z internetem i otworzyć stronę ponownie.',
     sicherungFalsch: 'Ten plik nie jest kopią pomocy w mówieniu.',
     sicherungOrdnungDabei: 'Kolejność jest dołączona.',
     sicherungOrdnungGeladen: 'Kolejność została wczytana.',

@@ -787,6 +787,8 @@ export const sv: SprechhilfeTexte = {
     sicherungGespeichert: 'Säkerhetskopia skapad: {saetze}, {fotos}.',
     sicherungGeladen: 'Säkerhetskopian är inläst. Tillagt: {saetze}, {fotos}.',
     sicherungOhnePlatz: '{n} fick inte plats.',
+    sicherungUnvollstaendig: 'Allt kunde inte sparas. Enhetens lagring kan vara full.',
+    sicherungNichtBereit: 'Det fungerar inte just nu. Kontrollera internetanslutningen och öppna sidan igen.',
     sicherungFalsch: 'Filen är inte en säkerhetskopia från samtalsstödet.',
     sicherungOrdnungDabei: 'Ordningen ingår.',
     sicherungOrdnungGeladen: 'Ordningen har hämtats.',

@@ -10,6 +10,11 @@ describe('Sprachweiche auf dem Server', () => {
     expect(sprachweicheZiel(u('/?utm_source=x'), 'HEAD', 'pl', null)).toBe('/pl/?utm_source=x');
     expect(sprachweicheZiel(u('/'), 'GET', 'ja-JP,sv;q=0.5', null)).toBe('/sv/');
   });
+  it('leitet beim Wechsel innerhalb der Seite nicht um, auch wenn das Cookie der Sprachwahl fehlt', () => {
+    expect(sprachweicheZiel(u('/'), 'GET', 'de', null, 'https://tapforwords.app/write/')).toBeNull();
+    expect(sprachweicheZiel(u('/'), 'GET', 'de', null, 'https://www.facebook.com/')).toBe('/de/');
+    expect(sprachweicheZiel(u('/'), 'GET', 'de', null, 'https://tapforwords.app.example/')).toBe('/de/');
+  });
   it('bleibt auf Englisch', () => {
     expect(sprachweicheZiel(u('/'), 'GET', 'en-US,de;q=0.9', null)).toBeNull();
     expect(sprachweicheZiel(u('/'), 'GET', 'ja-JP', null)).toBeNull();

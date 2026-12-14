@@ -789,6 +789,8 @@ export const en: SprechhilfeTexte = {
     sicherungGespeichert: 'Backup created: {saetze}, {fotos}.',
     sicherungGeladen: 'Backup loaded. Added: {saetze}, {fotos}.',
     sicherungOhnePlatz: '{n} had no room left.',
+    sicherungUnvollstaendig: 'Not everything could be saved. The device storage may be full.',
+    sicherungNichtBereit: 'This does not work right now. Check your internet connection and open the page again.',
     sicherungFalsch: 'This file is not a backup from the communication aid.',
     sicherungOrdnungDabei: 'The order is included.',
     sicherungOrdnungGeladen: 'The order has been applied.',

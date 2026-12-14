@@ -9,7 +9,7 @@ import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { walkthrough } from './sprechhilfe-walkthrough';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
@@ -78,7 +78,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const keineStimmeText = keineStimme?.textContent ?? '';
 
   const zeigeTon = () => {
-    const spricht = stimmenStand() === 'bereit';
+    const spricht = stimmenStand() === 'bereit' && kannFreiSprechen();
     if (zeigenKnopf) zeigenKnopf.dataset.spricht = String(spricht);
     if (zeigenText) zeigenText.textContent = spricht ? t.zeigenUndSprechen : t.grossZeigen;
   };
@@ -210,6 +210,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   window.addEventListener('resize', () => dialog?.open && richteDialogAus(), { signal });
   window.addEventListener('scroll', () => dialog?.open && richteDialogAus(), { passive: true, signal });
 
+  /** Auch bei bereiter Stimme bleibt ein Satz ohne Aufnahme still, wenn das Gerät selbst nicht spricht. */
+  const meldeStill = (spricht: boolean) => {
+    if (stimmenStand() !== 'bereit') return;
+    if (nochmal) nochmal.hidden = !spricht;
+    if (!spricht && keineStimme) keineStimme.hidden = false;
+  };
+
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
     if (!von.hasAttribute('data-sh-karte')) schrittWeiter();
@@ -256,7 +263,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       dialog.showModal();
       geoeffnet();
     }
-    if (satz && !alsKarte) sprich(satz, satzSprache);
+    if (satz && !alsKarte) meldeStill(sprich(satz, satzSprache));
+    else if (nochmal) nochmal.hidden = stimmenStand() !== 'bereit';
     trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });
     zaehleKachel(von.dataset.shZaehl ?? von.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
   };
@@ -268,7 +276,9 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       const ziel = e.target as HTMLElement;
       const satzKnopf = ziel.closest<HTMLElement>('[data-satz], [data-sh-karte]');
       if (satzKnopf && !satzKnopf.closest('[data-sh-gross]')) {
-        const motiv = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector('.sh-bild image')?.getAttribute('href');
+        // Eine Kachel ohne Bild behält ihr früheres Symbol versteckt im Dokument.
+        const symbol = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector<SVGSVGElement>('.sh-bild');
+        const motiv = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
         zeigeGross(satzKnopf.dataset.satz ?? '', satzKnopf, motiv ?? undefined, Boolean(motiv));
         return;
       }
@@ -281,7 +291,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
         } else {
           haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
-          sprich(grossText.textContent, satzSprache);
+          meldeStill(sprich(grossText.textContent, satzSprache));
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
@@ -392,11 +402,28 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   startseite(root, signal, zeigeGross);
   wieder.fokus();
   if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
-    void import('./sprechhilfe-sicherung').then(({ sicherung, bildSpeichern }) => {
-      if (signal.aborted) return;
-      sicherung(root, signal);
-      bildSpeichern(root, signal);
-    });
+    void import('./sprechhilfe-sicherung').then(
+      ({ sicherung, bildSpeichern }) => {
+        if (signal.aborted) return;
+        sicherung(root, signal);
+        bildSpeichern(root, signal);
+      },
+      () => {
+        const meldung = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
+        root.querySelectorAll('[data-sh-sicherung-speichern], [data-sh-sicherung-laden]').forEach((k) =>
+          k.addEventListener(
+            'click',
+            () => {
+              if (!meldung) return;
+              meldung.textContent = t.sicherungNichtBereit;
+              meldung.classList.add('sh-fehler');
+              meldung.hidden = false;
+            },
+            { signal },
+          ),
+        );
+      },
+    );
   }
   zuruecksetzen(root, signal);
   installHilfe(root, signal, alsApp);

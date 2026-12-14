@@ -32,6 +32,15 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Behoben:** Beim ersten Start wird jetzt die Kachel „Durst“ hervorgehoben, die der Hinweis nennt.
 - **Verbessert:** Der kurze Hinweis zum ersten Antippen erscheint jetzt auch in der installierten App.
 - **Verbessert:** Der Hinweis beim ersten Start heißt „So funktioniert es“, steht dunkel hinterlegt in weißer Schrift und hat eine große Schaltfläche „Verstanden“. Das Beispielbild ist ruhig umrahmt und blinkt nicht mehr. Nach dem ersten angetippten Satz kommt der Hinweis nicht wieder. Im Querformat ist er flacher.
+- **Behoben:** Auf Geräten und in Browsern ohne eigene Vorlesestimme, etwa beim Öffnen aus anderen Apps, sprechen die eingebauten Sätze jetzt mit der mitgelieferten Stimme. Bisher blieben sie stumm.
+- **Behoben:** Bei sehr großer Schrift bleiben „Vorherige“, „Weitere“ und die untere Leiste vollständig im Bild.
+- **Behoben:** Der Hinweis beim ersten Start ist sofort da und verschiebt die Kacheln nicht mehr nachträglich.
+- **Behoben:** Wer eine Sprache gewählt hat, bleibt beim Wechsel zur Startseite in dieser Sprache.
+- **Behoben:** Kacheln ohne Bild zeigen in der großen Ansicht kein früheres Bild mehr.
+- **Daten:** Ein gelöschtes Foto lässt sich mit „Rückgängig“ in allen Browsern wieder zurückholen.
+- **Daten:** Passt beim Laden einer Sicherung nicht alles in den Speicher, sagt die App das jetzt, statt Erfolg zu melden.
+- **Daten:** „Meine Daten sichern“ funktioniert auch ohne Internet, nachdem die App einmal geladen wurde.
+- **Daten:** Neue Fotos mit durchsichtigem Hintergrund werden weiß statt schwarz hinterlegt.
 
 ### English
 
@@ -58,6 +67,15 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Fixed:** On first launch, the highlighted tile is now “Thirst”, the one the hint names.
 - **Improved:** The short first-tap hint now also appears in the installed app.
 - **Improved:** The first-launch hint is now titled “How it works”, has a dark background with white text and a large “Got it” button. The example picture has a steady frame and no longer pulses. After your first tapped phrase the hint does not return. In landscape it takes up less height.
+- **Fixed:** On devices and in browsers without their own reading voice, for example when opened from another app, the built-in phrases now speak with the included voice. Until now they stayed silent.
+- **Fixed:** With very large text, “Previous”, “Next” and the bottom bar stay fully on screen.
+- **Fixed:** The first-launch hint is there right away and no longer moves the tiles afterwards.
+- **Fixed:** Once you have chosen a language, going to the start page keeps that language.
+- **Fixed:** Tiles without a picture no longer show an earlier picture in the large view.
+- **Data:** A deleted photo can be brought back with “Undo” in every browser.
+- **Data:** If not everything fits into storage when loading a backup, the app now says so instead of reporting success.
+- **Data:** Backing up your data also works offline once the app has been loaded.
+- **Data:** New photos with a transparent background get a white background instead of black.
 
 ## [1.0.0] - 2026-12-10
 

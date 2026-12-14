@@ -1,14 +1,8 @@
 import { trackUmami } from '../umami-track';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { haptik } from './haptik';
+import { ERSTINFO_NUTZUNG } from '../sprechhilfe-erstinfo';
 import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-
-const NUTZUNG = [
-  STORAGE_KEYS.SPRECHHILFE_ERSTINFO,
-  STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN,
-  STORAGE_KEYS.SPRECHHILFE_SAETZE,
-  STORAGE_KEYS.SPRECHHILFE_VERLAUF,
-];
 
 /** Die Höhe läuft mit auf null, damit der Inhalt darunter nachrückt statt zu springen. */
 function blendeAus(karte: HTMLElement) {
@@ -37,7 +31,7 @@ function blendeAus(karte: HTMLElement) {
 export function walkthrough(root: HTMLElement, dialog: HTMLDialogElement | null, signal: AbortSignal): () => void {
   const karte = root.querySelector<HTMLElement>('[data-sh-walkthrough]');
   if (!karte || window.matchMedia?.(DESKTOP).matches === true) return () => undefined;
-  if (NUTZUNG.some((k) => lies(k) !== null)) return () => undefined;
+  if (ERSTINFO_NUTZUNG.some((k) => lies(k) !== null)) return () => undefined;
 
   const grossHinweis = root.querySelector<HTMLElement>('[data-sh-wt-gross]');
   const durstKachel = root.querySelector<HTMLElement>('[data-sh-start] li[data-sh-id="durst"] .sh-kachel');

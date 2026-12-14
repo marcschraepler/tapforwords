@@ -568,6 +568,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
     vi.useFakeTimers();
     stelle([]);
     lade(f.pfade.ton);
+    document.getElementById('sh-audio')?.remove();
     initStimme(abbruch.signal, () => undefined);
     vi.advanceTimersByTime(2900);
     expect(stimmenStand()).toBe('laedt');

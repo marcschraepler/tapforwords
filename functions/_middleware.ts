@@ -14,7 +14,7 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
     return Response.redirect(url.toString(), 301);
   }
   // Erstbesuch auf / nach Browsersprache weiterleiten, bevor die englische Seite lädt.
-  const ziel = sprachweicheZiel(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'));
+  const ziel = sprachweicheZiel(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'), request.headers.get('Referer'));
   if (ziel) {
     return new Response(null, {
       status: 302,

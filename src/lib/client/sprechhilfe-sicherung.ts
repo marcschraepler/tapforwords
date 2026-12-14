@@ -114,11 +114,18 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         return melde(t.sicherungFalsch, true);
       }
 
+      let vollstaendig = true;
+      const merke = (schluessel: string, wert: unknown): boolean => {
+        const ok = schreibe(schluessel, JSON.stringify(wert));
+        if (!ok) vollstaendig = false;
+        return ok;
+      };
+
       const b = fuegeHinzuMitBericht(ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)), inhalt.saetze);
-      if (b.uebernommen > 0) schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(b.liste.slice(0, EIGENE_MAX_ANZAHL)));
+      const saetzeNeu = b.uebernommen > 0 && merke(STORAGE_KEYS.SPRECHHILFE_SAETZE, b.liste.slice(0, EIGENE_MAX_ANZAHL)) ? b.uebernommen : 0;
 
       if (inhalt.satzbilder)
-        schreibe(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, JSON.stringify({ ...ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), ...inhalt.satzbilder }));
+        merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, { ...ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), ...inhalt.satzbilder });
 
       let fotosNeu = 0;
       let ohnePlatz = b.keinPlatz;
@@ -148,17 +155,18 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         ohnePlatz += inhalt.fotos.length - fotosNeu;
       }
 
-      const geordnet = Object.keys(inhalt.ordnung).length > 0;
+      let geordnet = Object.keys(inhalt.ordnung).length > 0;
       if (geordnet) {
         const lokal = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
         const neu = { ...lokal, ...inhalt.ordnung };
         if (lokal.phrases && inhalt.ordnung.phrases) {
           neu.phrases = { r: [...new Set([...inhalt.ordnung.phrases.r, ...lokal.phrases.r])], aus: [] };
         }
-        schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(neu));
+        geordnet = merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, neu);
       }
 
-      if (inhalt.karte) speichereKarte(inhalt.karte);
+      const karteNeu = inhalt.karte ? speichereKarte(inhalt.karte) : false;
+      if (inhalt.karte && !karteNeu) vollstaendig = false;
 
       if (inhalt.kacheln) {
         let vorhanden: Record<string, StandardAenderung> = {};
@@ -168,14 +176,15 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         } catch {
           vorhanden = {};
         }
-        schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ ...vorhanden, ...inhalt.kacheln }));
+        merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, { ...vorhanden, ...inhalt.kacheln });
       }
 
-      const bericht = [fuelle(t.sicherungGeladen, mengen(t, b.uebernommen, fotosNeu, sprache))];
+      const bericht = [fuelle(t.sicherungGeladen, mengen(t, saetzeNeu, fotosNeu, sprache))];
       if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));
       if (geordnet) bericht.push(t.sicherungOrdnungGeladen);
-      if (inhalt.karte) bericht.push(t.sicherungKarteGeladen);
-      melde(bericht.join(' '));
+      if (karteNeu) bericht.push(t.sicherungKarteGeladen);
+      if (!vollstaendig) bericht.unshift(t.sicherungUnvollstaendig);
+      melde(bericht.join(' '), !vollstaendig);
       root.dispatchEvent(new CustomEvent('sh-meine-neu'));
       bleibtGespeichert();
     },

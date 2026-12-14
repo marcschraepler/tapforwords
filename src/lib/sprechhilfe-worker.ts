@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v98' },
-  fr: { praefix: 'aide-communication-', version: 'v92' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v86' },
-  en: { praefix: 'communication-aid-', version: 'v85' },
-  sv: { praefix: 'samtalsstod-', version: 'v36' },
-  es: { praefix: 'ayuda-hablar-', version: 'v20' },
-  pt: { praefix: 'ajuda-falar-', version: 'v20' },
-  nl: { praefix: 'praathulp-', version: 'v20' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v20' },
+  de: { praefix: 'sprechhilfe-', version: 'v99' },
+  fr: { praefix: 'aide-communication-', version: 'v93' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v87' },
+  en: { praefix: 'communication-aid-', version: 'v86' },
+  sv: { praefix: 'samtalsstod-', version: 'v37' },
+  es: { praefix: 'ayuda-hablar-', version: 'v21' },
+  pt: { praefix: 'ajuda-falar-', version: 'v21' },
+  nl: { praefix: 'praathulp-', version: 'v21' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v21' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -49,11 +49,11 @@ export function offlineBilder(sprache: Sprache): string[] {
   return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src, `${BILDORDNER}brand-mark.svg`];
 }
 
-const RUMPF = String.raw`/** Verweise in einer Datei: href/src im HTML, url() im CSS, import im Skript. Nur /_astro/ zählt. */
+const RUMPF = String.raw`/** Verweise in einer Datei: href/src im HTML, url() im CSS, import im Skript. Nur /_astro/ zählt. \x60 ist der Backtick, den der Build für import() schreibt. */
 function verweise(text, pfad) {
   const treffer = [];
   if (/\.css$/.test(pfad)) for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) treffer.push(m[1]);
-  else if (/\.js$/.test(pfad)) for (const m of text.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) treffer.push(m[1]);
+  else if (/\.js$/.test(pfad)) for (const m of text.matchAll(/(?:from|import)\s*\(?\s*["'\x60](\.{1,2}\/[^"'\x60]+)["'\x60]/g)) treffer.push(m[1]);
   else for (const m of text.matchAll(/(?:href|src)="(\/_astro\/[^"]+)"/g)) treffer.push(m[1]);
   const basis = self.location.origin + pfad;
   return treffer

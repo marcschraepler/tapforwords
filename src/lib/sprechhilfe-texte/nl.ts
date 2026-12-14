@@ -806,6 +806,8 @@ export const nl: SprechhilfeTexte = {
     sicherungGespeichert: 'Back-up gemaakt met {saetze} en {fotos}.',
     sicherungGeladen: 'Back-up geladen: {saetze} en {fotos} toegevoegd.',
     sicherungOhnePlatz: '{n} hadden geen plek meer.',
+    sicherungUnvollstaendig: 'Niet alles kon worden opgeslagen. Mogelijk is het geheugen vol.',
+    sicherungNichtBereit: 'Dit werkt nu niet. Controleer de internetverbinding en open de pagina opnieuw.',
     sicherungFalsch: 'Dit bestand is geen back-up van de praathulp.',
     sicherungOrdnungDabei: 'De volgorde zit erbij.',
     sicherungOrdnungGeladen: 'De volgorde is overgenomen.',
