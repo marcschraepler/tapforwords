@@ -441,7 +441,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   .sh-zeigen-knopf,
   .sh-wort-knopf { width: 100%; }
   .sh-wort-knopf { min-height: 3.5rem; }
-  .sh-wort-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
+  .sh-wort-knopf[aria-disabled='true']:not([data-gespeichert='true']) { opacity: 0.42; box-shadow: none; }
   .sh-wort-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-tinte); }
   .sh-wort-pult > .sh-schreib-label + .sh-wort-text { margin-top: -0.25rem; color: var(--sh-leise); }
   .sh-wort-hinweis { white-space: pre-line; font-weight: 600; }

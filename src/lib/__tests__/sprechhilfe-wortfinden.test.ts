@@ -142,7 +142,7 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
     expect(q).not.toMatch(/\{[a-zA-Z]+\}/);
     const basis = basisVon(s);
     expect(basis).toBe(`https://tapforwords.app${sprechhilfe(s).pfade.schreiben}#wort=`);
-    expect(q.split(basis)).toHaveLength(3);
+    expect(q.split(basis)).toHaveLength(2);
     for (const andere of SPRACHEN) if (andere !== s) expect(q, `${s} enthält Adresse von ${andere}`).not.toContain(basisVon(andere));
     expect(q).toContain('%20');
     expect(q).toContain('Damit macht man Haare trocken.');
@@ -153,7 +153,7 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
       const t = sprechhilfe(s).schreibseite.wortFinden;
       expect(t.promptMitRuecklinks.startsWith(t.prompt.split('\n')[0]), s).toBe(true);
       expect(t.promptMitRuecklinks.split('{beschreibung}'), s).toHaveLength(2);
-      expect(t.promptMitRuecklinks.split('{ruecklinkBasis}'), s).toHaveLength(3);
+      expect(t.promptMitRuecklinks.split('{ruecklinkBasis}'), s).toHaveLength(2);
       expect(t.promptMitRuecklinks, s).not.toMatch(/ChatGPT|OpenAI|\{anbieter\}|\{betreiber\}/);
       expect(t.prompt, s).not.toContain('{ruecklinkBasis}');
     }
@@ -163,16 +163,10 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
     const { prompt } = mit('de', 'Föhn?');
     expect(prompt).toBe(
       [
-        'Ich suche ein Wort auf Deutsch.', '', 'Meine Beschreibung:', '„Föhn?“', '', 'Welches Wort könnte ich meinen?', '',
-        'Nenne höchstens drei passende, gebräuchliche Wörter.', 'Das wahrscheinlichste Wort zuerst.', 'Berücksichtige auch unvollständige Sätze, einzelne Stichwörter und Schreibfehler.', '',
-        'Gib jedes vorgeschlagene Wort als anklickbaren Markdown-Link aus.', '',
-        'Verwende für jeden Link ausschließlich diese feste Basisadresse:', basisVon('de'), '',
-        'Hänge an diese Basisadresse nur das jeweilige vorgeschlagene Wort an. Kodiere das Wort für eine URL mit UTF-8 und Prozentkodierung. Leerzeichen werden zu %20. Der sichtbare Linktext bleibt das normal geschriebene Wort.', '',
-        'Beispiel für das Ausgabeformat:', `[Apfel](${basisVon('de')}Apfel)`, '',
-        'Das Beispiel zeigt nur die Formatierung und ist kein Vorschlag.', '',
-        'Schreibe jeden Link in einen eigenen Absatz.', '',
-        'Keine Einleitung.', 'Keine Erklärungen.', 'Keine Nummerierung.', 'Keine Aufzählungszeichen.', 'Keine Rückfragen.', 'Keine weiteren Links.', 'Kein Codeblock.', '',
-        'Falls du keine anklickbaren Links erstellen kannst, nenne nur die passenden Wörter untereinander.',
+        'Ich suche ein Wort auf Deutsch.', '', 'Meine Beschreibung:', '„Föhn?“', '',
+        'Welches Wort könnte ich meinen? Nenne höchstens drei gebräuchliche Wörter, das wahrscheinlichste zuerst.', '',
+        `Gib jedes Wort als anklickbaren Markdown-Link in einem eigenen Absatz aus, im Format [Wort](${basisVon('de')}Wort). Kodiere das Wort in der Adresse mit UTF-8 und Prozentkodierung (Leerzeichen = %20).`, '',
+        'Nur die Links, ohne Einleitung, Erklärungen oder weitere Links. Falls du keine Links erstellen kannst, nenne nur die Wörter.',
       ].join('\n'),
     );
   });
@@ -180,7 +174,7 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
   it('ersetzt Platzhalter in der Nutzereingabe nicht erneut', () => {
     const { prompt } = mit('de', '{ruecklinkBasis} {beschreibung} $& https://böse.example/');
     expect(prompt).toContain('„{ruecklinkBasis} {beschreibung} $& https://böse.example/“');
-    expect(prompt.split(basisVon('de'))).toHaveLength(3);
+    expect(prompt.split(basisVon('de'))).toHaveLength(2);
   });
 
   it('codiert den vollständigen Prompt genau einmal und behält Sonderzeichen', () => {
