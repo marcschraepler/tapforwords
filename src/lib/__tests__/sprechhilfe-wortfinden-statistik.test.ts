@@ -43,7 +43,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     feld.dispatchEvent(new Event('input'));
   };
   const aufrufe = () => vi.mocked(trackUmami).mock.calls;
-  const nur = (name: string) => aufrufe().filter(([n]) => n === name).map(([, daten]) => daten);
+  const nur = (name: string) => aufrufe().filter((a) => a[0] === name).map((a) => (a as unknown[])[1]);
 
   beforeEach(() => {
     localStorage.clear();
