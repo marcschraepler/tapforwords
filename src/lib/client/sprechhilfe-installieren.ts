@@ -47,7 +47,6 @@ export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () 
   // Einstellungen: am Computer stehen beide Wege als Text da, in der App nur der Satz, dass sie schon liegt.
   const ersatz = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
   const fertig = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
-  const ohne = root.querySelector<HTMLElement>('[data-sh-install-ohne]');
   const { t } = seitenTexte();
 
   const zeige = () => {
@@ -61,7 +60,6 @@ export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () 
     const liegtSchon = installiert || alsApp();
     if (ersatz) ersatz.hidden = weg !== null || liegtSchon;
     if (fertig) fertig.hidden = !liegtSchon;
-    if (ohne) ohne.hidden = liegtSchon;
     for (const kasten of kaesten) {
       kasten.hidden = weg === null;
       kasten.querySelectorAll<HTMLElement>('[data-sh-install-weg]').forEach((el) => (el.hidden = el.dataset.shInstallWeg !== weg));
