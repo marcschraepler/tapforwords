@@ -201,3 +201,10 @@ Help (`SeiteAnleitung.astro`, route `how-to`) is a navigation list with exactly 
 - **I hear no sound** (`SeiteTonhilfe.astro`): two hints, the voice test (`StimmeTesten.astro`, only one blue action) and one row to the voice list. *Add voices* is reached from the voice list, not from here.
 - **Add app** (`SeiteInstall.astro`): intro, the existing per-device install path (`installieren.ts`, one way per device, in-app browsers get the open-in-browser hint) and “Also works without installing”, hidden once the app is installed.
 - Short texts of these pages live in `sprechhilfe-hilfe-texte.ts` (nine languages).
+
+## 16. Settings and My data (15.12.2026)
+
+- **Settings** (`SeiteHilfe.astro`): two white groups without visible headings (the old group names stay as `aria-label` for screen readers). First group: Voice, Language (values stay right-aligned), My aphasia card, My data. Second group: Help, About Tap for Words, For professionals.
+- **My data** (`SeiteSicherung.astro`, route `backup`): one sentence about local storage, one group with *Back up data* and *Restore data* (real buttons, no chevron because they act immediately) and a separate row *Reset*. The note about what restoring does (`sicherung.ladenText`) appears when the row is tapped, before the file picker opens; the result message after saving or restoring is unchanged.
+- **Reset** (`SeiteZuruecksetzen.astro`, route `reset`, back to My data): the existing “delete own data” action with its confirmation (*Keep* is the main button, a short lock against double taps) and the existing result message. Nothing destructive happens on opening the page.
+- Labels: `karteseite.ueberschrift` (My aphasia card) and `sprechhilfe-daten-texte.ts` (nine languages).

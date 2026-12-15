@@ -37,7 +37,7 @@ const CACHE: Record<Sprache, { praefix: string; version: string }> = {
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.funktion, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
+  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.funktion, f.pfade.zuruecksetzen, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
 export function offlineBilder(sprache: Sprache): string[] {

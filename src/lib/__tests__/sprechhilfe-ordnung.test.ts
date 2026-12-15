@@ -192,8 +192,9 @@ describe('Sprechhilfe: Sicherung laden', () => {
 });
 
 const VERWALTUNG = resolve(process.cwd(), 'dist/de/help/backup/index.html');
+const ZURUECKSETZEN = resolve(process.cwd(), 'dist/de/help/reset/index.html');
 
-describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen', () => {
+describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhilfe: Sichern und zurücksetzen', () => {
   const eigene = '["Mein Satz"]';
   const ordnung = '{"arzt":{"r":[],"aus":["rezept"]}}';
   let abbruch: AbortController;
@@ -201,6 +202,9 @@ describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen
   const lade = async () => {
     const dok = new DOMParser().parseFromString(readFileSync(VERWALTUNG, 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    // Seit 15.12.2026 liegen Sichern und Zurücksetzen auf zwei Seiten; die Client-Logik arbeitet auf beiden Teilen gemeinsam.
+    const reset = new DOMParser().parseFromString(readFileSync(ZURUECKSETZEN, 'utf8'), 'text/html');
+    root.append(document.importNode(reset.querySelector<HTMLElement>('[data-sh-reset]')!, true));
     const texte = dok.getElementById('sh-texte')!;
     document.body.replaceChildren(root);
     if (!document.getElementById('sh-texte')) document.body.append(document.importNode(texte, true));
@@ -223,7 +227,7 @@ describe.skipIf(!existsSync(VERWALTUNG))('Sprechhilfe: Sichern und zurücksetzen
     document.body.replaceChildren();
   });
 
-  it('bietet auf der Sicherungsseite keinen allgemeinen Reset mehr an und blendet Löschen ohne Eigenes aus', async () => {
+  it('bietet beim Zurücksetzen keinen allgemeinen Reset an und blendet Löschen ohne Eigenes aus', async () => {
     const el = await lade();
     expect(document.querySelector('[data-sh-reset-ordnung]')).toBeNull();
     expect(document.querySelector('[data-sh-reset-einstellungen]')).toBeNull();

@@ -7,7 +7,7 @@ import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
 /** Ein zittriger Doppeltipp auf den roten Einstieg darf nicht gleich löschen. */
 const SPERRE_MS = 800;
 
-/** „Meine Daten sichern“: Eigenes löschen erst nach Bestätigung, nur sichtbar, wenn es etwas zu löschen gibt. */
+/** „Zurücksetzen“: Eigenes löschen erst nach Bestätigung, nur sichtbar, wenn es etwas zu löschen gibt. */
 export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-reset]');
   if (!box) return;
@@ -17,6 +17,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   const meldung = el('[data-sh-reset-meldung]');
   const eigenes = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
   const bestand = el('[data-sh-reset-bestand]');
+  const leerText = el('[data-sh-reset-leer]');
   const { t, sprache } = seitenTexte();
   let fotos: Foto[] = [];
   let gefragtUm = 0;
@@ -33,6 +34,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     const karte = lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null;
     const leer = z.n === 0 && z.m === 0 && !karte;
     eigenes.hidden = leer;
+    leerText.hidden = !leer;
     eigenes.disabled = leer;
     bestand.textContent = leer ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
   };

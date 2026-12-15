@@ -57,7 +57,9 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
   const { t, sprache } = seitenTexte();
   const meldung = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
   const wahl = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
+  const hinweis = box.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]');
   const melde = (text: string, fehler = false) => {
+    if (hinweis) hinweis.hidden = true;
     if (!meldung) return;
     meldung.textContent = text;
     meldung.classList.toggle('sh-fehler', fehler);
@@ -100,7 +102,19 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
-  box.querySelector('[data-sh-sicherung-laden]')?.addEventListener('click', () => wahl?.click(), { signal });
+  box.querySelector('[data-sh-sicherung-laden]')?.addEventListener(
+    'click',
+    () => {
+      // Was das Laden bewirkt, steht da, bevor etwas übernommen wird.
+      if (hinweis) {
+        hinweis.textContent = hinweis.dataset.text ?? '';
+        hinweis.hidden = false;
+        if (meldung) meldung.hidden = true;
+      }
+      wahl?.click();
+    },
+    { signal },
+  );
 
   wahl?.addEventListener(
     'change',

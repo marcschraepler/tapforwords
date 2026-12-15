@@ -1,92 +1,63 @@
 ---
 /**
- * Eine Verwaltungsseite: sichern, laden, zurücksetzen, Eigenes löschen (UX-Auftrag 07.12.2026).
- * Nur das Löschen fragt nach, auf derselben Seite und ohne Fenster; „Behalten“ ist der Hauptknopf.
+ * „Meine Daten“: ein Satz, eine Gruppe mit zwei Aktionen (lösen sofort aus, daher ohne Pfeil) und eine eigene Zeile zum Zurücksetzen.
+ * Was beim Laden passiert, steht erst beim Tippen da, nicht vorab (Auftrag 15.12.2026).
  */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import Weg from './Weg.astro';
+import { DATEN_TEXTE } from '../../lib/sprechhilfe-daten-texte';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
-const s = t.sicherung;
-const z = t.zuruecksetzen;
+const d = DATEN_TEXTE[sprache];
 ---
 
 <SprechhilfeRahmen
   sprache={sprache}
   seite="sicherung"
-  title={t.bereiche.sicherung.title}
+  title={`Tap for Words: ${d.titel}`}
   description={t.bereiche.sicherung.description}
-  ueberschrift={t.bereiche.sicherung.titel}
+  ueberschrift={d.titel}
   zurueckHref={f.pfade.hilfe}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
-  <div data-sh-reset>
-    <div data-sh-reset-wahl>
-      <div data-sh-sicherung>
-        <button type="button" class="sh-aktion" data-sh-sicherung-speichern>
-          <Icon name="ph:download-simple-bold" aria-hidden="true" />
-          <span class="sh-aktion-titel">{s.erstellen}</span>
-          <span class="sh-aktion-text">{s.erstellenText}</span>
+  <p class="sh-daten-info">{d.info}</p>
+  <div data-sh-sicherung>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li>
+        <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-speichern>
+          <span class="sh-einstieg-innen"><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{d.sichern}</span></span>
         </button>
-        <button type="button" class="sh-aktion" data-sh-sicherung-laden>
-          <Icon name="ph:upload-simple-bold" aria-hidden="true" />
-          <span class="sh-aktion-titel">{s.laden}</span>
-          <span class="sh-aktion-text">{s.ladenText}</span>
+      </li>
+      <li>
+        <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-laden>
+          <span class="sh-einstieg-innen"><Icon name="ph:upload-simple-bold" aria-hidden="true" /><span>{d.wiederherstellen}</span></span>
         </button>
-        <input type="file" accept="application/json,.json" data-sh-sicherung-datei hidden tabindex="-1" aria-hidden="true" />
-        <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
-      </div>
-
-      <p class="sh-reset-meldung" data-sh-reset-meldung role="status" tabindex="-1" hidden>
-        <span data-sh-reset-text></span>
-      </p>
-      <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes hidden>
-        <Icon name="ph:trash-bold" aria-hidden="true" />
-        <span class="sh-aktion-titel">{z.eigenes}</span>
-        <span class="sh-aktion-text" data-sh-reset-bestand data-nichts={z.nichts}></span>
-      </button>
-    </div>
-
-    <div class="sh-reset-frage" data-sh-reset-bestaetigen hidden>
-      <h2 class="sh-reset-titel" tabindex="-1" data-sh-reset-titel>{z.frage}</h2>
-      <ul class="sh-reset-was" role="list">
-        <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-sh-reset-saetze></strong></li>
-        <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-sh-reset-fotos></strong></li>
-      </ul>
-      <p class="sh-reset-weg">{z.beides}</p>
-      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-behalten><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.behalten}</span></button>
-      <button type="button" class="sh-knopf sh-reset-loeschen" data-sh-reset-loeschen><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
-    </div>
+      </li>
+    </ul>
+    <input type="file" accept="application/json,.json" data-sh-sicherung-datei hidden tabindex="-1" aria-hidden="true" />
+    <p class="sh-hinweis" data-sh-sicherung-hinweis role="status" data-text={t.sicherung.ladenText} hidden></p>
+    <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
   </div>
+  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-zuruecksetzen" role="list">
+    <li><Weg href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
+  </ul>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-gruppe { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
-  .sh-aktion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.875rem; width: 100%; min-height: 4rem; margin-top: 0.625rem; padding: 0.75rem 1rem; border: 0; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); color: var(--sh-tinte); line-height: 1.35; text-align: left; cursor: pointer; border-radius: var(--sh-radius-gruppe); }
-  .sh-aktion :global(svg) { grid-row: span 2; width: 1.625rem; height: 1.625rem; color: var(--sh-blau); }
-  .sh-aktion-titel { font-size: 1.0625rem; font-weight: 700; }
-  .sh-aktion-text { font-size: 0.9375rem; color: var(--sh-leise); }
-  .sh-aktion-rot[hidden] { display: none; }
-  .sh-aktion-rot { margin-top: 2rem; box-shadow: var(--sh-schatten-karte), inset 0 0 0 1.5px var(--color-danger); color: var(--color-danger); }
-  .sh-aktion-rot :global(svg) { color: var(--color-danger); }
-  .sh-aktion:disabled { opacity: 0.5; cursor: default; }
-  .sh-meldung { margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
-  .sh-reset-meldung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
-  .sh-reset-meldung[hidden],
-  .sh-reset-meldung [hidden] { display: none; }
-  .sh-reset-frage { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
-  .sh-reset-frage[hidden] { display: none; }
-  .sh-reset-titel { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 700; text-wrap: balance; }
-  .sh-reset-was { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
-  .sh-reset-was li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; border-radius: var(--sh-radius-gruppe); }
-  .sh-reset-was :global(svg) { width: 3rem; height: 3rem; color: var(--color-brand-blue-dark); }
-  .sh-reset-was strong { font-size: 1.375rem; }
-  .sh-reset-weg { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
-  .sh-reset-frage .sh-knopf { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
-  .sh-reset-loeschen { margin-top: 1.25rem; border-color: var(--color-danger); color: var(--color-danger); }
+  .sh-daten-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-wege { margin: 0; }
+  .sh-zuruecksetzen { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  .sh-wege :global(.sh-einstieg-innen svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }
+  .sh-hinweis { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-hinweis[hidden], .sh-meldung[hidden] { display: none; }
+  .sh-fehler { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
+  .sh-meldung { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
 </style>
