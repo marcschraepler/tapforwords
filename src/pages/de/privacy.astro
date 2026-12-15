@@ -1,7 +1,10 @@
 ---
+import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
 import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
 import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
 import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
+const wortNr = WORTANBIETER.aktiv ? 1 : 0;
 ---
 
 <RechtlichesRahmen
@@ -19,6 +22,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
       <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser.</li>
       <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
       <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
+      {WORTANBIETER.aktiv && <li>{fuelleAnbieter('Nur wenn Sie in „Wort finden“ ausdrücklich auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an den externen Dienst {anbieter} übermittelt.')}</li>}
     </ul>
   </section>
 
@@ -83,8 +87,20 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
     </p>
   </section>
 
+  {WORTANBIETER.aktiv && (
+    <section aria-labelledby="ds-wortsuche">
+      <h2 id="ds-wortsuche">5. {fuelleAnbieter('Optionale Wortsuche mit {anbieter}')}</h2>
+      <p>{fuelleAnbieter('Wenn Sie die Funktion „Wort finden“ verwenden und auf „Mit {anbieter} finden“ tippen, öffnet sich der externe Dienst {anbieter} von {betreiber}.')}</p>
+      <p>{fuelleAnbieter('Ihre Beschreibung wird zusammen mit einer vorbereiteten Anfrage über die Internetadresse an den Anbieter übermittelt. Die Internetadresse kann im Browserverlauf gespeichert werden.')}</p>
+      <p>{fuelleAnbieter('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
+      <p>{fuelleAnbieter('Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein.')}</p>
+      <p>{fuelleAnbieter('Für die Verarbeitung beim externen Anbieter gelten dessen Datenschutzbestimmungen.')}</p>
+      <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Datenschutz bei {betreiber}')}</a></p>
+    </section>
+  )}
+
   <section aria-labelledby="ds-kontakt">
-    <h2 id="ds-kontakt">5. Kontaktaufnahme und Rückmeldeformular</h2>
+    <h2 id="ds-kontakt">{5 + wortNr}. Kontaktaufnahme und Rückmeldeformular</h2>
     <p>
       Wenn Sie uns über das <a href="/de/help/feedback/">Rückmeldeformular</a> oder per E-Mail kontaktieren, verarbeiten wir die von Ihnen mitgeteilten Angaben (z. B. Art der Rückmeldung, Nachricht, optional Name und E-Mail-Adresse sowie den Pfad der zuletzt besuchten App-Seite) ausschließlich zur Bearbeitung Ihres Anliegens und für eventuelle Rückfragen. Nachrichten aus dem Formular werden über den E-Mail-Versanddienst von Cloudflare an den Betreiber zugestellt. Zum Schutz vor automatisiertem Spam prüft Cloudflare Turnstile, ob die Eingabe von einem Menschen stammt. Dafür wird erst beim Benutzen des Formulars ein Skript von Cloudflare geladen, das technische Angaben wie IP-Adresse und Browsermerkmale verarbeitet (Art. 6 Abs. 1 lit. f DSGVO).
     </p>
@@ -94,7 +110,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
   </section>
 
   <section aria-labelledby="ds-rechte">
-    <h2 id="ds-rechte">6. Ihre Rechte</h2>
+    <h2 id="ds-rechte">{6 + wortNr}. Ihre Rechte</h2>
     <p>
       Sie haben gegenüber uns im Rahmen der gesetzlichen Vorgaben jederzeit das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) sowie Widerspruch gegen die Verarbeitung (Art. 21 DSGVO).
     </p>

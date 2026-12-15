@@ -1,7 +1,10 @@
 ---
+import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
 import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
 import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
 import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
+const wortNr = WORTANBIETER.aktiv ? 1 : 0;
 ---
 
 <RechtlichesRahmen
@@ -23,6 +26,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
       <li>Vos phrases, photos, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil.</li>
       <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
       <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
+      {WORTANBIETER.aktiv && <li>{fuelleAnbieter('Votre description n’est transmise au service externe {anbieter} que si vous appuyez expressément sur « Trouver avec {anbieter} » dans « Trouver un mot ».')}</li>}
     </ul>
   </section>
 
@@ -87,8 +91,20 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
     </p>
   </section>
 
+  {WORTANBIETER.aktiv && (
+    <section aria-labelledby="ds-fr-mots">
+      <h2 id="ds-fr-mots">5. {fuelleAnbieter('Recherche de mot facultative avec {anbieter}')}</h2>
+      <p>{fuelleAnbieter('Si vous utilisez la fonction « Trouver un mot » et appuyez sur « Trouver avec {anbieter} », le service externe {anbieter} de {betreiber} s’ouvre.')}</p>
+      <p>{fuelleAnbieter('Votre description est transmise au fournisseur avec une requête préparée, via l’adresse web. Cette adresse peut être enregistrée dans l’historique du navigateur.')}</p>
+      <p>{fuelleAnbieter('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
+      <p>{fuelleAnbieter('N’indiquez pas de données personnelles ni de données de santé.')}</p>
+      <p>{fuelleAnbieter('Le traitement chez le fournisseur externe est soumis à sa propre politique de confidentialité.')}</p>
+      <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Confidentialité chez {betreiber}')}</a></p>
+    </section>
+  )}
+
   <section aria-labelledby="ds-fr-contact">
-    <h2 id="ds-fr-contact">5. Contact et formulaire de retour</h2>
+    <h2 id="ds-fr-contact">{5 + wortNr}. Contact et formulaire de retour</h2>
     <p>
       Lorsque vous nous contactez par le <a href="/fr/help/feedback/">formulaire de retour</a> ou par courriel, nous traitons les informations fournies (type de retour, message, nom et adresse électronique facultatifs, dernière page de l’application consultée) uniquement pour traiter votre demande et y donner suite. Les messages envoyés par le formulaire sont transmis à l’exploitant par le service d’envoi de courriels de Cloudflare. Pour bloquer le spam automatisé, Cloudflare Turnstile vérifie que l’envoi provient d’une personne. Un script de Cloudflare n’est chargé que lorsque vous utilisez le formulaire ; il traite des données techniques telles que l’adresse IP et les caractéristiques du navigateur (art. 6, par. 1, point f, du RGPD).
     </p>
@@ -98,7 +114,7 @@ import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
   </section>
 
   <section aria-labelledby="ds-fr-droits">
-    <h2 id="ds-fr-droits">6. Vos droits</h2>
+    <h2 id="ds-fr-droits">{6 + wortNr}. Vos droits</h2>
     <p>
       En vertu du RGPD, vous disposez d’un droit d’accès (art. 15), de rectification (art. 16), d’effacement (art. 17), de limitation du traitement (art. 18), de portabilité (art. 20) et d’opposition (art. 21).
     </p>

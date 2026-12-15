@@ -376,6 +376,18 @@ export const en: SprechhilfeTexte = {
     gespraechSaetze: 'Conversation phrases',
     nachrichtSchreiben: 'Write a message',
     nachrichtSchreibenUnter: 'Keyboard or large ABC & 123 keys',
+    wortFinden: {
+      titel: 'Find a word',
+      label: 'What do you mean?',
+      hilfe: 'Describe it in a few words.',
+      beispiel: 'Example: You use it to dry your hair.',
+      hinweis: 'Your description is sent to {anbieter}.\nPlease do not enter personal details.',
+      knopf: 'Find with {anbieter}',
+      leer: 'Please describe the word first.',
+      offline: 'You need the internet to find a word.',
+      fehler: 'The word search could not be opened.\nPlease try again.',
+      prompt: 'I am looking for a word in English.\n\nMy description:\n“{beschreibung}”\n\nWhich word might I mean?\n\nGive at most three matching words.\nThe most likely word first.\nUse simple, common words.\nWrite each word on its own line.\nGive only the words.\nNo introduction, no explanations, no numbering and no follow-up questions.',
+    },
     grosseTasten: 'Large keys (ABC & 123)',
     normaleTastatur: 'Standard keyboard',
     abcKurz: 'ABC',
@@ -485,6 +497,19 @@ export const en: SprechhilfeTexte = {
     description: 'How the communication aid for people with aphasia works: show phrases large, have them spoken, add to the home screen. Free, data stays on the device.',
     ueberschrift: 'Settings',
     gruppen: { anpassen: 'Adjust', hilfe: 'Help and information' },
+    wortFinden: {
+      titel: 'Find a word with {anbieter}',
+      absaetze: [
+        'If a word escapes you, you can describe it under “Phrases”.',
+        '{anbieter} from {betreiber} suggests matching words.',
+        'Your description is only sent to {anbieter} once you tap “Find with {anbieter}”. It may appear in your browser history.',
+        'Do not enter names, addresses or health details.',
+        'You need the internet for this. The provider may ask about cookies or a sign-in.',
+        'The suggestions can be wrong.',
+        'You can still use every other feature of Tap for Words without this AI service.',
+      ],
+      link: 'Privacy at {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Language',

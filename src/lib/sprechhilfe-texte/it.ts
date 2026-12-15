@@ -376,6 +376,18 @@ export const it: SprechhilfeTexte = {
     gespraechSaetze: 'Frasi per la conversazione',
     nachrichtSchreiben: 'Scrivi un messaggio',
     nachrichtSchreibenUnter: 'Tastiera o tasti grandi ABC & 123',
+    wortFinden: {
+      titel: 'Trovare una parola',
+      label: 'Che cosa intende?',
+      hilfe: 'La descriva con poche parole.',
+      beispiel: 'Esempio: serve per asciugare i capelli.',
+      hinweis: 'La sua descrizione viene inviata a {anbieter}.\nNon inserisca dati personali.',
+      knopf: 'Trova con {anbieter}',
+      leer: 'Descriva prima la parola.',
+      offline: 'Serve internet per trovare una parola.',
+      fehler: 'Non è stato possibile aprire la ricerca di parole.\nRiprovi.',
+      prompt: 'Cerco una parola in italiano.\n\nLa mia descrizione:\n«{beschreibung}»\n\nQuale parola potrei intendere?\n\nIndica al massimo tre parole adatte.\nPrima la parola più probabile.\nUsa parole semplici e comuni.\nScrivi ogni parola su una riga a parte.\nIndica solo le parole.\nNiente introduzione, niente spiegazioni, niente numerazione e niente domande.',
+    },
     grosseTasten: 'Tasti grandi (ABC & 123)',
     normaleTastatur: 'Tastiera normale',
     abcKurz: 'ABC',
@@ -485,6 +497,19 @@ export const it: SprechhilfeTexte = {
     description: 'Come funziona l’aiuto per persone con afasia: frasi in grande, lettura vocale, schermata Home. Gratis, anche senza rete, i dati restano sul dispositivo.',
     ueberschrift: 'Impostazioni',
     gruppen: { anpassen: 'Adattare', hilfe: 'Aiuto e informazioni' },
+    wortFinden: {
+      titel: 'Trovare una parola con {anbieter}',
+      absaetze: [
+        'Se le manca una parola, può descriverla in «Frasi».',
+        '{anbieter} di {betreiber} le propone parole adatte.',
+        'La sua descrizione viene inviata a {anbieter} solo quando tocca «Trova con {anbieter}». Può comparire nella cronologia del browser.',
+        'Non inserisca nomi, indirizzi o dati sulla salute.',
+        'Serve internet. Il fornitore può chiedere dei cookie o un accesso.',
+        'I suggerimenti possono essere sbagliati.',
+        'Tutte le altre funzioni di Tap for Words restano utilizzabili senza questo servizio di IA.',
+      ],
+      link: 'Privacy presso {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Lingua',

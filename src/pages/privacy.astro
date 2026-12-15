@@ -1,7 +1,10 @@
 ---
+import { WORTANBIETER } from '../lib/sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from '../lib/sprechhilfe-wortfinden';
 import RechtlichesRahmen from '../components/sprechhilfe/RechtlichesRahmen.astro';
 import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../lib/rechtliches';
 import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
+const wortNr = WORTANBIETER.aktiv ? 1 : 0;
 ---
 
 <RechtlichesRahmen
@@ -23,6 +26,7 @@ import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
       <li>Your custom phrases, photos, aphasia card, and settings stay exclusively local in the browser on your device.</li>
       <li>No user accounts are created and no advertising or tracking cookies are set.</li>
       <li>Speech output runs directly on your device; after the initial load, the app also works offline.</li>
+      {WORTANBIETER.aktiv && <li>{fuelleAnbieter('Only if you expressly tap “Find with {anbieter}” in “Find a word” is your description sent to the external service {anbieter}.')}</li>}
     </ul>
   </section>
 
@@ -87,8 +91,20 @@ import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
     </p>
   </section>
 
+  {WORTANBIETER.aktiv && (
+    <section aria-labelledby="ds-en-wordsearch">
+      <h2 id="ds-en-wordsearch">5. {fuelleAnbieter('Optional word search with {anbieter}')}</h2>
+      <p>{fuelleAnbieter('If you use the “Find a word” feature and tap “Find with {anbieter}”, the external service {anbieter} from {betreiber} opens.')}</p>
+      <p>{fuelleAnbieter('Your description is transmitted to the provider together with a prepared request via the web address. The web address may be stored in your browser history.')}</p>
+      <p>{fuelleAnbieter('Tap for Words does not store your word description permanently. Your saved phrases, photos and aphasia card are not sent along with the word search.')}</p>
+      <p>{fuelleAnbieter('Please do not enter personal or health data.')}</p>
+      <p>{fuelleAnbieter('The provider’s own privacy terms apply to processing on its side.')}</p>
+      <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Privacy at {betreiber}')}</a></p>
+    </section>
+  )}
+
   <section aria-labelledby="ds-en-contact">
-    <h2 id="ds-en-contact">5. Contact and feedback form</h2>
+    <h2 id="ds-en-contact">{5 + wortNr}. Contact and feedback form</h2>
     <p>
       When you contact us via the <a href="/help/feedback/">feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions. Messages sent via the form are delivered to the operator by Cloudflare's email sending service. To block automated spam, Cloudflare Turnstile checks that the submission comes from a person. A Cloudflare script is loaded only when you use the form; it processes technical data such as your IP address and browser characteristics (Art. 6(1)(f) GDPR).
     </p>
@@ -98,7 +114,7 @@ import { DATENSCHUTZ_HREFLANG } from '../lib/seo';
   </section>
 
   <section aria-labelledby="ds-en-rights">
-    <h2 id="ds-en-rights">6. Your rights</h2>
+    <h2 id="ds-en-rights">{6 + wortNr}. Your rights</h2>
     <p>
       Under the GDPR, you have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and objection (Art. 21 GDPR).
     </p>

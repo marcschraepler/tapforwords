@@ -402,6 +402,18 @@ export const fr: SprechhilfeTexte = {
     gespraechSaetze: 'Aide à la conversation',
     nachrichtSchreiben: 'Écrire un message',
     nachrichtSchreibenUnter: 'Clavier ou grandes touches ABC & 123',
+    wortFinden: {
+      titel: 'Trouver un mot',
+      label: 'Que voulez-vous dire ?',
+      hilfe: 'Décrivez-le en quelques mots.',
+      beispiel: 'Exemple : ça sert à sécher les cheveux.',
+      hinweis: 'Votre description est envoyée à {anbieter}.\nN’indiquez pas de données personnelles.',
+      knopf: 'Trouver avec {anbieter}',
+      leer: 'Décrivez d’abord le mot.',
+      offline: 'Il faut Internet pour trouver un mot.',
+      fehler: 'La recherche de mot n’a pas pu s’ouvrir.\nVeuillez réessayer.',
+      prompt: 'Je cherche un mot en français.\n\nMa description :\n« {beschreibung} »\n\nQuel mot pourrais-je vouloir dire ?\n\nDonne au maximum trois mots qui conviennent.\nLe mot le plus probable en premier.\nUtilise des mots simples et courants.\nÉcris chaque mot sur sa propre ligne.\nDonne uniquement les mots.\nPas d’introduction, pas d’explications, pas de numérotation et pas de questions.',
+    },
     grosseTasten: 'Grandes touches (ABC & 123)',
     normaleTastatur: 'Clavier normal',
     abcKurz: 'ABC',
@@ -511,6 +523,19 @@ export const fr: SprechhilfeTexte = {
     description: 'Comment fonctionne l’aide à la communication pour les personnes avec une aphasie : montrer en grand, faire lire, ajouter à l’écran d’accueil. Gratuit, sans inscription, les données restent sur l’appareil.',
     ueberschrift: 'Réglages',
     gruppen: { anpassen: 'Adapter', hilfe: 'Aide et informations' },
+    wortFinden: {
+      titel: 'Trouver un mot avec {anbieter}',
+      absaetze: [
+        'Quand un mot vous manque, vous pouvez le décrire sous « Phrases ».',
+        '{anbieter} de {betreiber} vous propose des mots qui conviennent.',
+        'Votre description n’est envoyée à {anbieter} que lorsque vous appuyez sur « Trouver avec {anbieter} ». Elle peut apparaître dans l’historique du navigateur.',
+        'N’indiquez ni noms, ni adresses, ni données de santé.',
+        'Il faut pour cela une connexion Internet. Le fournisseur peut demander d’accepter des cookies ou de se connecter.',
+        'Les propositions peuvent être fausses.',
+        'Vous pouvez continuer à utiliser toutes les autres fonctions de Tap for Words sans ce service d’IA.',
+      ],
+      link: 'Confidentialité chez {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Langue',

@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Neu:** Unter „Sätze“ können Sie jetzt ein fehlendes Wort beschreiben und mit einem externen KI-Dienst passende Wörter suchen.
 - **Verbessert:** Eigene Wörter und Sätze ohne Bild erscheinen auf der Startseite als gut lesbare Wortkarte mit größerer Schrift und in den Listen mit einem ruhigen Anfangsbuchstaben-Symbol.
 - **Neu:** Eigene Wörter und Sätze lassen sich jetzt direkt aus „Sätze“ über „+ Neu“ hinzufügen, ohne erst in die Einstellungen zu wechseln.
 - **Verbessert:** In „Meine Sätze“ sind die schnelle Texteingabe („Hinzufügen“) und das Anlegen mit Bild oder Foto klar getrennt; Sätze auf der Startseite tragen ein kleines „Start“-Abzeichen.
@@ -53,6 +54,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **New:** Under “Phrases”, you can now describe a missing word and use an external AI service to find matching words.
 - **Improved:** Custom words and phrases without a picture now appear on the home screen as clear word cards with larger text, and in lists with a calm initial-letter badge.
 - **New:** Your own words and phrases can now be added directly from “Phrases” via “+ Add”, without going into Settings first.
 - **Improved:** In “My phrases”, quick text entry (“Add”) and creating with a picture or photo are clearly separated; phrases shown on Home carry a small “Home” badge.

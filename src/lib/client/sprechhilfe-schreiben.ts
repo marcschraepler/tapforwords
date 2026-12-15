@@ -2,6 +2,7 @@ import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
 import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
+import { erstelleWortUebergabe } from '../sprechhilfe-wortfinden';
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
@@ -46,6 +47,16 @@ export function schreibseite(
   const tastenAbc = bereich.querySelector<HTMLElement>('[data-sh-tasten-abc]');
   const tasten123 = bereich.querySelector<HTMLElement>('[data-sh-tasten-123]');
   const tastenArtKnoepfe = [...bereich.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
+
+  // „Wort finden“: eigenes Feld, nur im Speicher der Ansicht; fehlt es, ist die Funktion abgeschaltet.
+  const wortTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-finden"]');
+  const wortFeld = wortTafel?.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]') ?? null;
+  const wortKnopf = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-los]');
+  const wortStatus = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-status]');
+  const wortLeeren = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-leeren]');
+  const wortRueck = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
+  const wortTastenPlatz = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
+  const wortAktiv = !!(wortTafel && wortFeld);
 
   const festeItems = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]:not([data-sh-eigen])') ?? [])];
   const festeIds = festeItems.map((li) => li.dataset.shId!);
@@ -193,19 +204,47 @@ export function schreibseite(
     }
   };
 
-  let offen = '';
+  let offen: '' | 'schreiben' | 'wort-finden' = '';
   let geleert: string | null = null;
-  let tastenModus: TastenModus = 'system';
-
-  const ansEnde = () => {
-    feld.scrollTop = feld.scrollHeight;
+  let wortGeleert: string | null = null;
+  const imWort = () => offen === 'wort-finden' && wortFeld !== null;
+  const aktivesFeld = (): HTMLTextAreaElement => (imWort() ? wortFeld! : feld);
+  const merke = (f: HTMLTextAreaElement) => {
+    if (f === feld) merkeEntwurf(feld.value);
   };
+  const setzeWortStatus = (text: string) => {
+    if (wortStatus) wortStatus.textContent = text;
+  };
+  let tastenModus: TastenModus = 'system';
 
   const zeigeRueck = (sichtbar: boolean) => {
     if (rueck) rueck.hidden = !sichtbar;
   };
 
+  const zeigeWortRueck = (sichtbar: boolean) => {
+    if (wortRueck) wortRueck.hidden = !sichtbar;
+  };
+
+  const aktualisiereWortLeer = () => {
+    if (!wortFeld) return;
+    wortKnopf?.setAttribute('aria-disabled', String(wortFeld.value.trim().length === 0));
+    if (wortLeeren) wortLeeren.hidden = wortFeld.value.length === 0;
+  };
+
+  const verwerfeWort = () => {
+    if (!wortFeld) return;
+    wortFeld.value = '';
+    wortGeleert = null;
+    zeigeWortRueck(false);
+    setzeWortStatus('');
+    aktualisiereWortLeer();
+  };
+
   const aktualisiereLeer = () => {
+    if (imWort()) {
+      aktualisiereWortLeer();
+      return;
+    }
     const leerText = feld.value.trim().length === 0;
     const keinZeichen = feld.value.length === 0;
     zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
@@ -224,6 +263,7 @@ export function schreibseite(
       tastenText.textContent = (gross ? tastenSchalter.dataset.shTastenAn : tastenSchalter.dataset.shTastenAus) ?? '';
     }
     feld.inputMode = gross ? 'none' : '';
+    if (wortFeld) wortFeld.inputMode = gross ? 'none' : '';
     for (const k of tastenArtKnoepfe) {
       k.setAttribute('aria-pressed', String(k.dataset.shTastenArt === modus));
     }
@@ -254,8 +294,9 @@ export function schreibseite(
     { signal },
   );
 
-  const normalisiereHash = (rawHash: string): { modus: '' | 'schreiben'; autoAbc?: boolean } => {
+  const normalisiereHash = (rawHash: string): { modus: '' | 'schreiben' | 'wort-finden'; autoAbc?: boolean } => {
     if (rawHash === 'schreiben') return { modus: 'schreiben' };
+    if (rawHash === 'wort-finden' && wortAktiv) return { modus: 'wort-finden' };
     if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
     return { modus: '' };
   };
@@ -268,21 +309,31 @@ export function schreibseite(
     offen = modus;
     if (autoAbc && tastenModus === 'system') setzeTastenModus('abc');
     const imSchreiben = modus === 'schreiben';
+    const imWortModus = modus === 'wort-finden';
+    const unten = imSchreiben || imWortModus;
+    if (vorher === 'wort-finden' && !imWortModus) verwerfeWort();
     if (schreibTafel) schreibTafel.hidden = !imSchreiben;
-    if (bibAnsicht) bibAnsicht.hidden = imSchreiben;
+    if (wortTafel) wortTafel.hidden = !imWortModus;
+    if (bibAnsicht) bibAnsicht.hidden = unten;
+    // Die eine Tastatur wandert in die geöffnete Ansicht, statt dupliziert zu werden.
+    if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
+      if (imWortModus) wortTastenPlatz.append(tastenSchalter, tastenFeld);
+      else schreibTafel.append(tastenSchalter, tastenFeld);
+    }
     bereich.dataset.modus = modus;
-    if (zurueck) zurueck.hidden = !imSchreiben;
-    if (saetzeNeu) saetzeNeu.hidden = imSchreiben;
-    root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', imSchreiben);
+    bereich.toggleAttribute('data-unter', unten);
+    if (zurueck) zurueck.hidden = !unten;
+    if (saetzeNeu) saetzeNeu.hidden = unten;
+    root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', unten);
     if (titel) {
-      const unterTitel = schreibTafel?.getAttribute('aria-label') ?? '';
-      const neuerTitel = imSchreiben ? unterTitel : hauptTitel;
+      const unterTitel = (imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
+      const neuerTitel = unten ? unterTitel : hauptTitel;
       titel.textContent = neuerTitel;
-      titel.classList.toggle('sh-titel-lang', imSchreiben && neuerTitel.length > 22);
+      titel.classList.toggle('sh-titel-lang', unten && neuerTitel.length > 22);
     }
     window.scrollTo?.(0, 0);
-    if (imSchreiben && tastenModus === 'system') feld.focus({ preventScroll: true });
-    else if (vorher === 'schreiben') bereich.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')?.focus({ preventScroll: true });
+    if (unten && tastenModus === 'system') aktivesFeld().focus({ preventScroll: true });
+    else if (vorher !== '' && !unten) bereich.querySelector<HTMLElement>(`[data-sh-modus="${vorher}"]`)?.focus({ preventScroll: true });
   };
 
   const oeffne = (hash: string) => {
@@ -296,6 +347,18 @@ export function schreibseite(
   window.addEventListener('popstate', zeigeBereich, { signal });
   window.addEventListener('hashchange', zeigeBereich, { signal });
 
+  wortFeld?.addEventListener(
+    'input',
+    () => {
+      wortGeleert = null;
+      zeigeWortRueck(false);
+      setzeWortStatus('');
+      aktualisiereWortLeer();
+    },
+    { signal },
+  );
+  window.addEventListener('online', () => setzeWortStatus(''), { signal });
+
   feld.addEventListener(
     'input',
     () => {
@@ -307,6 +370,28 @@ export function schreibseite(
     },
     { signal },
   );
+
+  const starteWortSuche = () => {
+    if (!wortTafel || !wortFeld) return;
+    const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value);
+    if (!uebergabe) {
+      haptik('warnung');
+      setzeWortStatus(wortTafel.dataset.shWortLeer ?? '');
+      wortFeld.focus();
+      return;
+    }
+    if (navigator.onLine === false) {
+      setzeWortStatus(wortTafel.dataset.shWortOffline ?? '');
+      return;
+    }
+    setzeWortStatus('');
+    try {
+      // window.open mit noopener liefert auch bei Erfolg null; der Rückgabewert sagt nichts über Erfolg.
+      window.open(uebergabe.url, '_blank', 'noopener,noreferrer');
+    } catch {
+      setzeWortStatus(wortTafel.dataset.shWortFehler ?? '');
+    }
+  };
 
   root.addEventListener(
     'click',
@@ -324,6 +409,34 @@ export function schreibseite(
         oeffne('schreiben');
         return;
       }
+      if (modus?.dataset.shModus === 'wort-finden' && wortAktiv) {
+        oeffne('wort-finden');
+        return;
+      }
+      if (wortTafel && ziel.closest('[data-sh-wort-los]')) {
+        starteWortSuche();
+        return;
+      }
+      if (wortFeld && ziel.closest('[data-sh-wort-leeren]')) {
+        haptik('mittel');
+        if (wortFeld.value.trim().length > 0) {
+          wortGeleert = wortFeld.value;
+          zeigeWortRueck(true);
+        }
+        wortFeld.value = '';
+        setzeWortStatus('');
+        aktualisiereWortLeer();
+        if (tastenModus === 'system') wortFeld.focus();
+        return;
+      }
+      if (wortFeld && ziel.closest('[data-sh-wort-rueck-knopf]') && wortGeleert !== null) {
+        wortFeld.value = wortGeleert;
+        wortGeleert = null;
+        zeigeWortRueck(false);
+        aktualisiereWortLeer();
+        if (tastenModus === 'system') wortFeld.focus();
+        return;
+      }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
         if (history.state?.shBereich) {
           history.back();
@@ -336,7 +449,7 @@ export function schreibseite(
       if (ziel.closest('[data-sh-tasten-umschalten]')) {
         haptik('leicht');
         setzeTastenModus(tastenModus === 'system' ? 'abc' : 'system');
-        if (tastenModus === 'system') feld.focus();
+        if (tastenModus === 'system') aktivesFeld().focus();
         return;
       }
       const artKnopf = ziel.closest<HTMLElement>('[data-sh-tasten-art]');
@@ -348,21 +461,35 @@ export function schreibseite(
       const taste = ziel.closest<HTMLElement>('[data-sh-taste]');
       if (taste) {
         haptik('leicht');
-        geleert = null;
-        zeigeRueck(false);
-        feld.value = anhaengen(feld.value, taste.dataset.shTaste ?? '');
+        const ziel2 = aktivesFeld();
+        if (ziel2 === feld) {
+          geleert = null;
+          zeigeRueck(false);
+        } else {
+          wortGeleert = null;
+          zeigeWortRueck(false);
+          setzeWortStatus('');
+        }
+        ziel2.value = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
         aktualisiereLeer();
-        merkeEntwurf(feld.value);
-        ansEnde();
+        merke(ziel2);
+        ziel2.scrollTop = ziel2.scrollHeight;
         return;
       }
       if (ziel.closest('[data-sh-zeichen-zurueck]')) {
         haptik('leicht');
-        geleert = null;
-        zeigeRueck(false);
-        feld.value = loescheLetztes(feld.value);
+        const ziel2 = aktivesFeld();
+        if (ziel2 === feld) {
+          geleert = null;
+          zeigeRueck(false);
+        } else {
+          wortGeleert = null;
+          zeigeWortRueck(false);
+          setzeWortStatus('');
+        }
+        ziel2.value = loescheLetztes(ziel2.value);
         aktualisiereLeer();
-        merkeEntwurf(feld.value);
+        merke(ziel2);
         return;
       }
       if (ziel.closest('[data-sh-leeren]')) {

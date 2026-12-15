@@ -133,3 +133,17 @@ Mobiler Chromium-Lauf bei 390 und 320 px. Deutsch wurde frisch und mit Testfoto 
 ## 11. Angleichung an HIG und Projektregeln (11.12.2026)
 
 Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies ersetzt die Frostglas-Angaben früherer Abschnitte. Die Beschriftung der Tab Bar ist größer, Zurück, Kopfknöpfe und Anruf-Link haben mindestens 48 px. Beide Schalter teilen eine Geometrie und zeigen den Zustand auch als Form. Links in neuem Fenster tragen Symbol und vorgelesenen Hinweis. Der Erststart-Hinweis ist ein dunkel hinterlegter Hinweis (Textfarbe als Fläche, weiße Schrift) mit weißer Schaltfläche „Verstanden“; die Beispielkachel trägt einen statischen Rahmen ohne Puls. Offen sind die Prüfung auf realen Apple-Geräten (Safari, installierte PWA, VoiceOver, großer Text, erhöhter Kontrast), ein Nutzertest zu den Schalterformen und die Farbtokens der Website- und Desktop-Komponenten.
+
+## 12. Wort finden (externe Wortsuche)
+
+**Zweck:** Wem ein Wort fehlt, beschreibt es unter „Sätze“ (`#wort-finden`, zweiter Einstieg über „Nachricht schreiben“) und öffnet mit einem Tipp einen externen KI-Dienst, der höchstens drei Wörter vorschlägt. Keine Funktion der Sprechhilfe hängt davon ab.
+
+**Konfiguration:** `src/lib/sprechhilfe-wortanbieter.ts` ist die einzige Quelle für Aktivierung, Anbietername, Betreiber, Datenschutz-URL und den Aufbau der Ziel-URL. Alle Texte tragen die Platzhalter `{anbieter}` und `{betreiber}`; der Prompt je Sprache steht in `sprechhilfe-texte/*` (`schreibseite.wortFinden.prompt`), die reine Logik in `src/lib/sprechhilfe-wortfinden.ts`.
+
+**Anbieter tauschen:** `name`, `betreiber`, `datenschutz` und `urlErstellen()` ändern. **Abschalten:** `aktiv: false`; Einstieg, Unteransicht, Einstellungs-Eintrag und Datenschutzabschnitt entfallen, `#wort-finden` zeigt die Satzliste. Beides wirkt erst nach neuem Build und Veröffentlichung (kein Remote-Schalter).
+
+**Abhängigkeit:** Die Übergabe nutzt den URL-Parameter `?q=` des Anbieters, der sich jederzeit ändern oder eine Anmeldung/Bestätigung verlangen kann. Das ist nicht zugesichert.
+
+**Datenschutzgrenzen:** Die Beschreibung steckt in der externen URL (Browserverlauf, Anbieter); Kodierung ist keine Verschlüsselung. Sie wird nirgends gespeichert (nicht im Entwurf, nicht in Storage, Analytics, Hash oder History-State) und beim Verlassen der Unteransicht verworfen. Es gibt keinen Kontakt zum Anbieter vor dem Tipp (kein preconnect/prefetch, CSP unverändert, die externe Adresse steht erst im Tipp-Handler).
+
+**Nach einem Anbieterwechsel manuell prüfen:** die fünf Testbeschreibungen (Haare trocken, Brot heiß braun, rund Zeit, Wein öffnen, Regen trocken) auf iPhone Safari, Android Chrome und installierter PWA, mit und ohne Anmeldung, bei Cookie-Abfrage, mit installierter Anbieter-App und die Rückkehr zu Tap for Words; ferner Datenschutzseiten und Anbieter-Link.

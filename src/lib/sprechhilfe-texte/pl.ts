@@ -425,6 +425,18 @@ export const pl: SprechhilfeTexte = {
     gespraechSaetze: 'Zwroty do rozmowy',
     nachrichtSchreiben: 'Napisz wiadomość',
     nachrichtSchreibenUnter: 'Klawiatura lub duże przyciski ABC i 123',
+    wortFinden: {
+      titel: 'Znajdź słowo',
+      label: 'Co masz na myśli?',
+      hilfe: 'Opisz to kilkoma słowami.',
+      beispiel: 'Przykład: tym suszy się włosy.',
+      hinweis: 'Twój opis zostanie wysłany do {anbieter}.\nNie wpisuj danych osobowych.',
+      knopf: 'Znajdź z {anbieter}',
+      leer: 'Najpierw opisz słowo.',
+      offline: 'Do znalezienia słowa potrzebny jest internet.',
+      fehler: 'Nie udało się otworzyć wyszukiwania słów.\nSpróbuj ponownie.',
+      prompt: 'Szukam słowa po polsku.\n\nMój opis:\n„{beschreibung}”\n\nJakie słowo mogę mieć na myśli?\n\nPodaj najwyżej trzy pasujące słowa.\nNajpierw najbardziej prawdopodobne.\nUżywaj prostych, powszechnych słów.\nKażde słowo napisz w osobnym wierszu.\nPodaj tylko słowa.\nBez wstępu, bez wyjaśnień, bez numeracji i bez pytań.',
+    },
     grosseTasten: 'Duże przyciski (ABC i 123)',
     normaleTastatur: 'Zwykła klawiatura',
     abcKurz: 'ABC',
@@ -534,6 +546,19 @@ export const pl: SprechhilfeTexte = {
     description: 'Jak działa pomoc w mówieniu przy afazji: pokazywanie zdań dużymi literami, odczytywanie na głos, dodanie do ekranu głównego. Bezpłatnie.',
     ueberschrift: 'Ustawienia',
     gruppen: { anpassen: 'Dostosuj', hilfe: 'Pomoc i informacje' },
+    wortFinden: {
+      titel: 'Znajdź słowo z {anbieter}',
+      absaetze: [
+        'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Zdania”.',
+        '{anbieter} firmy {betreiber} podpowie pasujące słowa.',
+        'Twój opis zostanie wysłany do {anbieter} dopiero po dotknięciu „Znajdź z {anbieter}”. Może pozostać w historii przeglądarki.',
+        'Nie wpisuj imion, nazwisk, adresów ani danych o zdrowiu.',
+        'Potrzebny jest do tego internet. Dostawca może zapytać o pliki cookie lub logowanie.',
+        'Podpowiedzi mogą być błędne.',
+        'Wszystkich pozostałych funkcji Tap for Words możesz nadal używać bez tej usługi AI.',
+      ],
+      link: 'Prywatność w {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Język',

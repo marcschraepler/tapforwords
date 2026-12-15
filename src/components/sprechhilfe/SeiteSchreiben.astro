@@ -4,6 +4,8 @@ import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import { sprechhilfe, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
+import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
 
 interface Props {
   sprache: Sprache;
@@ -20,6 +22,8 @@ const f = sprechhilfe(sprache);
 const t = f.schreibseite;
 const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
 const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !basis.includes(a))];
+const wortAktiv = WORTANBIETER.aktiv;
+const w = t.wortFinden;
 ---
 
 <SprechhilfeRahmen
@@ -82,6 +86,15 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
       </ul>
 
       <div class="sh-schreiben-einstieg">
+        {wortAktiv && (
+          <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="wort-finden">
+            <span class="sh-einstieg-innen">
+              <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
+              <span>{w.titel}</span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
           <span class="sh-einstieg-innen">
             <Icon name="ph:keyboard-bold" aria-hidden="true" />
@@ -161,6 +174,54 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
         </div>
       </div>
     </div>
+    {wortAktiv && (
+      <div
+        class="sh-tafel sh-schreib-ansicht"
+        data-sh-tafel="wort-finden"
+        role="region"
+        aria-label={w.titel}
+        tabindex="-1"
+        hidden
+        data-sh-nicht-drucken
+        data-sh-wort-prompt={w.prompt}
+        data-sh-wort-leer={w.leer}
+        data-sh-wort-offline={w.offline}
+        data-sh-wort-fehler={w.fehler}
+      >
+        <div class="sh-nachricht-pult sh-wort-pult">
+          <label class="sh-schreib-label" for="sh-wortfeld">{w.label}</label>
+          <p class="sh-wort-text" id="sh-wort-hilfe">{w.hilfe}</p>
+          <textarea
+            id="sh-wortfeld"
+            class="sh-schreibfeld"
+            rows="3"
+            maxlength="200"
+            placeholder={t.platzhalter}
+            autocomplete="off"
+            autocapitalize="sentences"
+            enterkeyhint="done"
+            aria-describedby="sh-wort-hilfe sh-wort-beispiel"
+            data-sh-wort-feld></textarea>
+          <p class="sh-wort-text" id="sh-wort-beispiel">{w.beispiel}</p>
+          <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
+          <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true">
+            <span>{fuelleAnbieter(w.knopf)}</span>
+            <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
+            <span class="sr-only">({f.rahmen.neuesFenster})</span>
+          </button>
+          <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-status role="status"></p>
+        </div>
+        <div class="sh-wort-tasten" data-sh-wort-tasten></div>
+        <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-wort-leeren hidden>
+          <Icon name="ph:trash-bold" aria-hidden="true" />
+          <span>{t.leeren}</span>
+        </button>
+        <div class="sh-rueck" data-sh-wort-rueck hidden role="status">
+          <span>{t.geleert}</span>
+          <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.rueckgaengig}</button>
+        </div>
+      </div>
+    )}
   </div>
 </SprechhilfeRahmen>
 
@@ -256,20 +317,20 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     opacity: 0.78;
     flex-shrink: 0;
   }
-  .sh-schreiben-einstieg { flex: none; padding-top: .5rem; }
+  .sh-schreiben-einstieg { flex: none; display: flex; flex-direction: column; gap: .5rem; padding-top: .5rem; }
   /* „Nachricht schreiben“ bleibt immer über der Reiterleiste sichtbar; nur die Satzliste scrollt.
-     Gilt für Handy, Tablet und den Handyrahmen am Rechner (Marc, 10.12.2026). */
-  @media (min-height: 360px) {
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"]))) { height: 100dvh; min-height: 0; }
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"])) > .sh-inhalt),
+     Unterhalb von 480px Höhe (Querformat) scrollt stattdessen der ganze Inhalt, damit die Liste nutzbar bleibt. Gilt für Handy, Tablet und den Handyrahmen am Rechner (Marc, 10.12.2026). */
+  @media (min-height: 480px) {
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter]))) { height: 100dvh; min-height: 0; }
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > .sh-inhalt),
     .sh-schreiben, .sh-bib-ansicht { min-height: 0; }
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-modus="schreiben"])) > :is(.sh-leiste, .sh-jn, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > :is(.sh-leiste, .sh-jn, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
     .sh-bib-liste { overflow-y: auto; overscroll-behavior-y: contain; flex: 1 1 auto; }
     .sh-bib-liste :global(button) { scroll-margin-block: .25rem; }
   }
   /* Im Handyrahmen behält das Gerät seine feste Höhe statt 100dvh. */
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    :global(html:root .sh:not(.sh-arbeitsplatz *):has([data-sh-schreiben]):not(:has([data-modus="schreiben"]))) { height: var(--sh-hoehe); }
+    :global(html:root .sh:not(.sh-arbeitsplatz *):has([data-sh-schreiben]):not(:has([data-unter]))) { height: var(--sh-hoehe); }
   }
   .sh-schreiben-knopf {
     min-height: 3.75rem;
@@ -323,8 +384,8 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     min-height: 3.75rem;
     font-size: 1.125rem;
   }
-  .sh-schreiben[data-tasten='abc'] .sh-schreib-label,
-  .sh-schreiben[data-tasten='123'] .sh-schreib-label {
+  .sh-schreiben[data-tasten='abc'] .sh-nachricht-pult:not(.sh-wort-pult) .sh-schreib-label,
+  .sh-schreiben[data-tasten='123'] .sh-nachricht-pult:not(.sh-wort-pult) .sh-schreib-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -333,7 +394,18 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     white-space: nowrap;
   }
 
-  .sh-zeigen-knopf { width: 100%; }
+  .sh-zeigen-knopf,
+  .sh-wort-knopf { width: 100%; }
+  .sh-wort-knopf { min-height: 3.5rem; }
+  .sh-wort-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
+  .sh-wort-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-tinte); }
+  .sh-wort-pult > .sh-schreib-label + .sh-wort-text { margin-top: -0.25rem; color: var(--sh-leise); }
+  .sh-wort-hinweis { white-space: pre-line; font-weight: 600; }
+  .sh-wort-tasten { display: flex; flex-direction: column; gap: 0.75rem; }
+  .sh-wort-tasten:empty { display: none; }
+  .sh-leer-hinweis:empty { display: none; }
+  .sh-leer-hinweis { white-space: pre-line; }
+  .sh-wort-knopf :global(svg) { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
   .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
   .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
   .sh-zeigen-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }

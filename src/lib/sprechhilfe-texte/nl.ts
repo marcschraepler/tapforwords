@@ -425,6 +425,18 @@ export const nl: SprechhilfeTexte = {
     gespraechSaetze: 'Gesprekshulp',
     nachrichtSchreiben: 'Bericht schrijven',
     nachrichtSchreibenUnter: 'Toetsenbord of grote ABC- & 123-toetsen',
+    wortFinden: {
+      titel: 'Woord zoeken',
+      label: 'Wat bedoelt u?',
+      hilfe: 'Beschrijf het in een paar woorden.',
+      beispiel: 'Voorbeeld: daarmee droog je je haar.',
+      hinweis: 'Uw beschrijving wordt naar {anbieter} gestuurd.\nVoer geen persoonlijke gegevens in.',
+      knopf: 'Zoeken met {anbieter}',
+      leer: 'Beschrijf eerst het woord.',
+      offline: 'U hebt internet nodig om een woord te zoeken.',
+      fehler: 'De woordzoeker kon niet worden geopend.\nProbeer het opnieuw.',
+      prompt: 'Ik zoek een woord in het Nederlands.\n\nMijn beschrijving:\n“{beschreibung}”\n\nWelk woord zou ik kunnen bedoelen?\n\nNoem hoogstens drie passende woorden.\nHet meest waarschijnlijke woord eerst.\nGebruik eenvoudige, gangbare woorden.\nSchrijf elk woord op een eigen regel.\nNoem alleen de woorden.\nGeen inleiding, geen uitleg, geen nummering en geen vragen.',
+    },
     grosseTasten: 'Grote toetsen (ABC & 123)',
     normaleTastatur: 'Normaal toetsenbord',
     abcKurz: 'ABC',
@@ -534,6 +546,19 @@ export const nl: SprechhilfeTexte = {
     description: 'Zo werkt de praathulp bij afasie: zinnen groot tonen, laten voorlezen, op het beginscherm zetten. Gratis, zonder registratie.',
     ueberschrift: 'Instellingen',
     gruppen: { anpassen: 'Aanpassen', hilfe: 'Hulp en informatie' },
+    wortFinden: {
+      titel: 'Woord zoeken met {anbieter}',
+      absaetze: [
+        'Als u een woord kwijt bent, kunt u het beschrijven onder “Zinnen”.',
+        '{anbieter} van {betreiber} stelt passende woorden voor.',
+        'Uw beschrijving wordt pas naar {anbieter} gestuurd als u op “Zoeken met {anbieter}” tikt. Ze kan in de browsergeschiedenis terechtkomen.',
+        'Voer geen namen, adressen of gezondheidsgegevens in.',
+        'Hiervoor hebt u internet nodig. De aanbieder kan om cookies of een aanmelding vragen.',
+        'De suggesties kunnen onjuist zijn.',
+        'Alle andere functies van Tap for Words kunt u zonder deze AI-dienst blijven gebruiken.',
+      ],
+      link: 'Privacy bij {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Taal',

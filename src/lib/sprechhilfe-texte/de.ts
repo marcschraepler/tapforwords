@@ -411,6 +411,18 @@ export const de = {
     gespraechSaetze: 'Gesprächshilfen',
     nachrichtSchreiben: 'Nachricht schreiben',
     nachrichtSchreibenUnter: 'Tastatur oder große ABC- & 123-Tasten',
+    wortFinden: {
+      titel: 'Wort finden',
+      label: 'Was meinen Sie?',
+      hilfe: 'Beschreiben Sie es mit wenigen Worten.',
+      beispiel: 'Beispiel: Damit macht man Haare trocken.',
+      hinweis: 'Ihre Beschreibung wird an {anbieter} gesendet.\nBitte keine persönlichen Daten eingeben.',
+      knopf: 'Mit {anbieter} finden',
+      leer: 'Bitte beschreiben Sie zuerst das Wort.',
+      offline: 'Sie brauchen Internet, um ein Wort zu finden.',
+      fehler: 'Die Wortsuche konnte nicht geöffnet werden.\nBitte versuchen Sie es noch einmal.',
+      prompt: 'Ich suche ein Wort auf Deutsch.\n\nMeine Beschreibung:\n„{beschreibung}“\n\nWelches Wort könnte ich meinen?\n\nNenne höchstens drei passende Wörter.\nDas wahrscheinlichste Wort zuerst.\nVerwende einfache, gebräuchliche Wörter.\nSchreibe jedes Wort in eine eigene Zeile.\nNenne nur die Wörter.\nKeine Einleitung, keine Erklärungen, keine Nummerierung und keine Rückfragen.',
+    },
     grosseTasten: 'Große Tasten (ABC & 123)',
     normaleTastatur: 'Normale Tastatur',
     abcKurz: 'ABC',
@@ -520,6 +532,19 @@ export const de = {
     description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorsprechen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, Daten bleiben auf dem Gerät.',
     ueberschrift: 'Einstellungen',
     gruppen: { anpassen: 'Anpassen', hilfe: 'Hilfe und Informationen' },
+    wortFinden: {
+      titel: 'Wort finden mit {anbieter}',
+      absaetze: [
+        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Sätze“ beschreiben.',
+        '{anbieter} von {betreiber} schlägt Ihnen passende Wörter vor.',
+        'Erst wenn Sie auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an {anbieter} gesendet. Sie kann im Browserverlauf stehen.',
+        'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',
+        'Sie brauchen dafür Internet. Der Anbieter kann nach Cookies oder einer Anmeldung fragen.',
+        'Die Vorschläge können falsch sein.',
+        'Alle anderen Funktionen von Tap for Words können Sie weiterhin ohne diesen KI-Dienst nutzen.',
+      ],
+      link: 'Datenschutz bei {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Sprache',

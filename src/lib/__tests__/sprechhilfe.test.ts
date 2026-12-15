@@ -687,12 +687,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   /** Keine Akkordeons (Marc, 07.12.2026): Navigation, Auswahl, Aktion und Zurück sind die einzigen Muster.
-   *  Ausnahmen: der Karteneditor (Marc, 07.12.2026) und die Informationsseiten Über und Forschung (Auftrag 11.12.2026). */
+   *  Ausnahmen: der Karteneditor (Marc, 07.12.2026) die Informationsseiten Über und Forschung (Auftrag 11.12.2026) und der Hinweis „Wort finden“ in den Einstellungen. */
   it.each(SPRACHEN)('klappt nirgends etwas auf und lässt keine Platzhalter stehen (%s)', (sprache) => {
     for (const pfad of offlineSeiten(sprache)) {
       const inhalt = seite(pfad).match(/<main[\s\S]*<\/main>/)![0];
-      const { karte, info, forschung } = sprechhilfe(sprache).pfade;
-      if (![karte, info, forschung].includes(pfad)) expect(inhalt, pfad).not.toMatch(/<details/);
+      const { karte, info, forschung, hilfe } = sprechhilfe(sprache).pfade;
+      if (![karte, info, forschung, hilfe].includes(pfad)) expect(inhalt, pfad).not.toMatch(/<details/);
       expect(inhalt.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), pfad).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
     }
   });

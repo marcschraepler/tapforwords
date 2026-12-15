@@ -374,6 +374,18 @@ export const sv: SprechhilfeTexte = {
     gespraechSaetze: 'Samtalsfraser',
     nachrichtSchreiben: 'Skriv ett meddelande',
     nachrichtSchreibenUnter: 'Tangentbord eller stora ABC- & 123-knappar',
+    wortFinden: {
+      titel: 'Hitta ett ord',
+      label: 'Vad menar du?',
+      hilfe: 'Beskriv det med några få ord.',
+      beispiel: 'Exempel: Med den torkar man håret.',
+      hinweis: 'Din beskrivning skickas till {anbieter}.\nSkriv inte in personuppgifter.',
+      knopf: 'Hitta med {anbieter}',
+      leer: 'Beskriv ordet först.',
+      offline: 'Du behöver internet för att hitta ett ord.',
+      fehler: 'Ordsökningen kunde inte öppnas.\nFörsök igen.',
+      prompt: 'Jag söker ett ord på svenska.\n\nMin beskrivning:\n”{beschreibung}”\n\nVilket ord kan jag mena?\n\nNämn högst tre passande ord.\nDet mest sannolika ordet först.\nAnvänd enkla, vanliga ord.\nSkriv varje ord på en egen rad.\nNämn bara orden.\nIngen inledning, inga förklaringar, ingen numrering och inga följdfrågor.',
+    },
     grosseTasten: 'Stora knappar (ABC & 123)',
     normaleTastatur: 'Vanligt tangentbord',
     abcKurz: 'ABC',
@@ -483,6 +495,19 @@ export const sv: SprechhilfeTexte = {
     description: 'Så fungerar samtalsstödet för personer med afasi: visa meningar stort, få dem upplästa, lägg det på hemskärmen. Gratis, dina data stannar på enheten.',
     ueberschrift: 'Inställningar',
     gruppen: { anpassen: 'Anpassa', hilfe: 'Hjälp och information' },
+    wortFinden: {
+      titel: 'Hitta ett ord med {anbieter}',
+      absaetze: [
+        'Om du saknar ett ord kan du beskriva det under ”Fraser”.',
+        '{anbieter} från {betreiber} föreslår passande ord.',
+        'Din beskrivning skickas först till {anbieter} när du trycker på ”Hitta med {anbieter}”. Den kan synas i webbläsarens historik.',
+        'Skriv inte in namn, adresser eller hälsouppgifter.',
+        'Du behöver internet för detta. Leverantören kan fråga om cookies eller inloggning.',
+        'Förslagen kan vara fel.',
+        'Alla andra funktioner i Tap for Words kan du fortsätta använda utan den här AI-tjänsten.',
+      ],
+      link: 'Integritet hos {betreiber}',
+    },
     bereiche: {
       sprache: {
         titel: 'Språk',

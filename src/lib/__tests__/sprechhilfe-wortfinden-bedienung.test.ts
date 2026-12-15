@@ -1,0 +1,301 @@
+// @vitest-environment jsdom
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { schreibseite } from '../client/sprechhilfe-schreiben';
+import { STORAGE_KEYS } from '../constants';
+import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+
+/** Markup stammt aus dem Build; ohne Build entfällt die Datei wie bei den übrigen DOM-Tests. */
+const dist = (pfad: string) => resolve(process.cwd(), 'dist', pfad);
+const f = sprechhilfe('de');
+const seiteSchreiben = dist(`${f.pfade.schreiben.slice(1)}index.html`);
+const seiteHilfe = dist(`${f.pfade.hilfe.slice(1)}index.html`);
+
+describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', () => {
+  let root: HTMLElement;
+  let abbruch: AbortController;
+  let geoeffnet: ReturnType<typeof vi.fn>;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const starte = (entferneWort = false) => {
+    const dok = new DOMParser().parseFromString(readFileSync(seiteSchreiben, 'utf8'), 'text/html');
+    if (entferneWort) dok.querySelectorAll('[data-sh-modus="wort-finden"], [data-sh-tafel="wort-finden"]').forEach((e) => e.remove());
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.append(root);
+    abbruch = new AbortController();
+    schreibseite(root, abbruch.signal, () => {});
+  };
+  const zurueck = async () => {
+    q('[data-sh-schreib-zurueck]').click();
+    await new Promise((r) => setTimeout(r, 50));
+  };
+  const oeffneWort = () => q('[data-sh-modus="wort-finden"]').click();
+  const schreibe = (text: string) => {
+    const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    feld.value = text;
+    feld.dispatchEvent(new Event('input'));
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    geoeffnet = vi.fn(() => null);
+    vi.stubGlobal('open', geoeffnet);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    starte();
+  });
+  afterEach(() => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', location.pathname);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('zeigt beide Einstiege in der Reihenfolge Wort finden, Nachricht schreiben mit gleicher Gestaltung', () => {
+    const knoepfe = [...root.querySelectorAll<HTMLElement>('.sh-schreiben-einstieg > button')];
+    expect(knoepfe.map((k) => k.dataset.shModus)).toEqual(['wort-finden', 'schreiben']);
+    expect(knoepfe[0].className).toBe(knoepfe[1].className);
+    expect(knoepfe[0].textContent).toContain(f.schreibseite.wortFinden.titel);
+    expect(knoepfe[0].querySelector('svg')).not.toBeNull();
+  });
+
+  it('öffnet die Unteransicht, blendet Liste, Einstiege und Neu aus und kehrt zurück', async () => {
+    oeffneWort();
+    expect(location.hash).toBe('#wort-finden');
+    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+    expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
+    expect(q('[data-sh-saetze-neu]').hidden).toBe(true);
+    expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
+    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(true);
+    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
+    expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
+
+    await zurueck();
+    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+    expect(q('[data-sh-saetze-neu]').hidden).toBe(false);
+    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
+    expect(document.activeElement).toBe(q('[data-sh-modus="wort-finden"]'));
+  });
+
+  it('führt bei direktem Einstieg über den Hash zurück zur Satzliste und lässt andere Hashes funktionieren', () => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', '#wort-finden');
+    starte();
+    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+    q('[data-sh-schreib-zurueck]').click();
+    expect(location.hash).toBe('');
+    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+
+    q('[data-sh-modus="schreiben"]').click();
+    expect(location.hash).toBe('#schreiben');
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
+    history.replaceState(null, '', '#abc');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-sh-tastenfeld]').hidden).toBe(false);
+  });
+
+  it('folgt dem Zurück des Browsers', () => {
+    oeffneWort();
+    history.back();
+    return new Promise<void>((fertig) => setTimeout(() => {
+      expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+      fertig();
+    }, 50));
+  });
+
+  it('übergibt nichts bei leerer Eingabe, zeigt den Hinweis und fokussiert das Feld', () => {
+    oeffneWort();
+    expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('true');
+    schreibe('   ');
+    q('[data-sh-wort-los]').click();
+    expect(geoeffnet).not.toHaveBeenCalled();
+    expect(q('[data-sh-wort-status]').textContent).toBe(f.schreibseite.wortFinden.leer);
+    expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
+    schreibe('Föhn');
+    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('öffnet bei gültiger Eingabe genau einmal den Anbieter, ohne vorher etwas zu senden', () => {
+    oeffneWort();
+    schreibe('Damit macht man Haare trocken.');
+    expect(geoeffnet).not.toHaveBeenCalled();
+    expect(root.querySelector('a[href*="chatgpt"], link[rel=preconnect], link[rel=prefetch]')).toBeNull();
+    q('[data-sh-wort-los]').click();
+    expect(geoeffnet).toHaveBeenCalledTimes(1);
+    const [url, ziel, merkmale] = geoeffnet.mock.calls[0];
+    const u = new URL(url);
+    expect(u.origin).toBe('https://chatgpt.com');
+    expect(u.searchParams.get('q')).toContain('„Damit macht man Haare trocken.“');
+    expect([...u.searchParams.keys()]).toEqual(['q']);
+    expect(ziel).toBe('_blank');
+    expect(merkmale).toBe('noopener,noreferrer');
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Damit macht man Haare trocken.');
+    expect(q('[data-sh-wort-status]').textContent).toBe('');
+  });
+
+  it('wertet den null-Rückgabewert von window.open nicht als Fehler und meldet echte Ausnahmen', () => {
+    oeffneWort();
+    schreibe('Uhr');
+    q('[data-sh-wort-los]').click();
+    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    geoeffnet.mockImplementation(() => { throw new Error('x'); });
+    q('[data-sh-wort-los]').click();
+    expect(q('[data-sh-wort-status]').textContent).toBe(f.schreibseite.wortFinden.fehler);
+  });
+
+  it('bleibt offline ohne Navigation, behält die Eingabe und räumt den Hinweis bei Rückkehr der Verbindung', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    oeffneWort();
+    schreibe('Regenschirm');
+    q('[data-sh-wort-los]').click();
+    expect(geoeffnet).not.toHaveBeenCalled();
+    expect(q('[data-sh-wort-status]').textContent).toBe(f.schreibseite.wortFinden.offline);
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Regenschirm');
+    window.dispatchEvent(new Event('online'));
+    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    expect(geoeffnet).not.toHaveBeenCalled();
+  });
+
+  it('bedient dasselbe Tastenfeld für das aktive Feld und trennt es vom Nachrichtenfeld', () => {
+    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
+    window.dispatchEvent(new Event('pageshow'));
+    const nachricht = q<HTMLTextAreaElement>('[data-sh-feld]');
+    expect(nachricht.value).toBe('Mein Entwurf');
+    oeffneWort();
+    const wort = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    expect(root.querySelectorAll('[data-sh-tastenfeld]')).toHaveLength(1);
+    q('[data-sh-tasten-umschalten]').click();
+    expect(q('[data-sh-wort-tasten]').contains(q('[data-sh-tastenfeld]'))).toBe(true);
+    q('[data-sh-taste="u"]').click();
+    q('[data-sh-taste="h"]').click();
+    q('[data-sh-taste="r"]').click();
+    q('[data-sh-tasten-art="123"]').click();
+    q('[data-sh-taste="5"]').click();
+    q('[data-sh-zeichen-zurueck]').click();
+    expect(wort.value).toBe('Uhr');
+    expect(nachricht.value).toBe('Mein Entwurf');
+    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF)).toBe('Mein Entwurf');
+    expect(q('[data-sh-wort-leeren]').hidden).toBe(false);
+
+    q('[data-sh-schreib-zurueck]').click();
+    q('[data-sh-modus="schreiben"]').click();
+    expect(q('[data-sh-tafel="schreiben"]').contains(q('[data-sh-tastenfeld]'))).toBe(true);
+    q('[data-sh-taste="x"]').click();
+    expect(nachricht.value).toBe('Mein Entwurfx');
+    expect(wort.value).toBe('');
+  });
+
+  it('löscht und stellt nur die Wortbeschreibung wieder her', () => {
+    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
+    window.dispatchEvent(new Event('pageshow'));
+    oeffneWort();
+    expect(q('[data-sh-wort-leeren]').hidden).toBe(true);
+    schreibe('Korkenzieher');
+    q('[data-sh-wort-leeren]').click();
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('');
+    expect(q('[data-sh-wort-rueck]').hidden).toBe(false);
+    q('[data-sh-wort-rueck-knopf]').click();
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Korkenzieher');
+    expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
+  });
+
+  it('speichert die Beschreibung nirgends und verwirft sie beim Verlassen', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    oeffneWort();
+    schreibe('Geheime Beschreibung');
+    q('[data-sh-wort-leeren]').click();
+    q('[data-sh-wort-rueck-knopf]').click();
+    window.dispatchEvent(new Event('pagehide'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Geheime Beschreibung');
+    for (const [, wert] of setItem.mock.calls) expect(String(wert)).not.toContain('Geheime');
+    expect(JSON.stringify({ ...localStorage })).not.toContain('Geheime');
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain('Geheime');
+    expect(location.href).not.toContain('Geheime');
+    expect(JSON.stringify(history.state)).not.toContain('Geheime');
+
+    await zurueck();
+    oeffneWort();
+    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('');
+    expect(q('[data-sh-wort-rueck]').hidden).toBe(true);
+  });
+
+  it('verwendet kein gespeichertes Material aus der App im Prompt', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Ich heiße Anna Muster.']));
+    oeffneWort();
+    schreibe('Uhr');
+    q('[data-sh-wort-los]').click();
+    const q2 = new URL(geoeffnet.mock.calls[0][0]).searchParams.get('q')!;
+    expect(q2).not.toContain('Anna');
+  });
+
+  it('verknüpft Feld, Label, Hilfetext und Beispiel und kennzeichnet das externe Ziel', () => {
+    const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
+    const ids = feld.getAttribute('aria-describedby')!.split(' ');
+    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel]);
+    expect(feld.maxLength).toBe(200);
+    expect(feld.rows).toBe(3);
+    const knopf = q('[data-sh-wort-los]');
+    expect(knopf.textContent).toContain('Mit ChatGPT finden');
+    expect(knopf.textContent).toContain(f.rahmen.neuesFenster);
+    expect(knopf.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('[data-sh-wort-status]').getAttribute('role')).toBe('status');
+    expect(root.textContent).toContain('Ihre Beschreibung wird an ChatGPT gesendet.');
+  });
+
+  it('verhält sich mit abgeschaltetem Anbieter wie zuvor', () => {
+    abbruch.abort();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', '#wort-finden');
+    starte(true);
+    expect(root.querySelector('[data-sh-modus="wort-finden"]')).toBeNull();
+    expect(root.querySelectorAll('.sh-schreiben-einstieg > button')).toHaveLength(1);
+    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
+    q('[data-sh-modus="schreiben"]').click();
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    q('[data-sh-feld]').focus();
+    q('[data-sh-taste="a"]').click();
+    expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('A');
+  });
+});
+
+describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
+  const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
+
+  it('führt den Eintrag zwischen Anleitung und Sicherung, geschlossen und mit Datenschutzlink', () => {
+    const dok = lade(seiteHilfe);
+    const gruppe = [...dok.querySelectorAll('ul.sh-wege-leise > li')];
+    const idx = gruppe.findIndex((li) => li.querySelector('details'));
+    expect(idx).toBe(1);
+    const details = gruppe[idx].querySelector('details')!;
+    expect(details.hasAttribute('open')).toBe(false);
+    expect(details.querySelector('.sh-aufklapp-titel')!.textContent).toBe('Wort finden mit ChatGPT');
+    const link = details.querySelector<HTMLAnchorElement>('a')!;
+    expect(link.href).toBe('https://openai.com/policies/eu-privacy-policy/');
+    expect(link.textContent).toContain('Datenschutz bei OpenAI');
+    expect(details.textContent).toContain('Sie kann im Browserverlauf stehen.');
+    expect(gruppe[idx - 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
+    expect(gruppe[idx + 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
+  });
+
+  it('ergänzt die Datenschutzseiten und lädt vorab nichts vom Anbieter', () => {
+    for (const p of ['de/privacy', 'privacy', 'fr/privacy']) {
+      const html = readFileSync(dist(`${p}/index.html`), 'utf8');
+      expect(html, p).toMatch(/ChatGPT/);
+      expect(html, p).toContain('OpenAI');
+    }
+    for (const s of SPRACHEN) {
+      const html = readFileSync(dist(`${sprechhilfe(s).pfade.schreiben.slice(1)}index.html`), 'utf8');
+      expect(html, s).not.toMatch(/rel="(?:preconnect|dns-prefetch|prefetch|preload)"[^>]*(?:chatgpt|openai)/i);
+      expect(html, s).not.toMatch(/href="https:\/\/chatgpt\.com/);
+    }
+  });
+});
