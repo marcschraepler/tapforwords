@@ -200,6 +200,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector('[data-sh-meine] [data-sh-kachel-neu]')).not.toBeNull();
     expect(root.querySelector('[data-sh-meine] [data-sh-persoenliche-aussagen]')).not.toBeNull();
     expect(root.querySelector('[data-sh-meine] [href="#aussagen-hinzufuegen"]')).toBeNull();
+
+    // Direkteingabe einzelner Wörter ohne Schublade
+    const schnell = root.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]')!;
+    schnell.value = 'Brille';
+    root.querySelector<HTMLFormElement>('[data-sh-schnell]')!.requestSubmit();
+    expect(gespeichert()).toContain('Brille');
+    expect(schnell.value).toBe('');
+    expect(root.querySelector<HTMLDialogElement>('[data-sh-blatt]')!.open).toBe(false);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht auf Kommunikationstafeln', () => {

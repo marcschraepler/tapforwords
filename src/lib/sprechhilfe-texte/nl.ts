@@ -466,7 +466,7 @@ export const nl: SprechhilfeTexte = {
     speicherfehler: 'De browser staat opslaan niet toe, bijvoorbeeld in privémodus. Uw zinnen blijven alleen bewaard zolang deze pagina open is.',
     bereich: "Mijn zinnen",
     nurHier: 'Blijft op dit apparaat.',
-    satzPlatzhalter: 'Bijvoorbeeld: Ik heet …',
+    satzPlatzhalter: 'Woord of zin, bijv. Bril of Ik heet …',
     abbrechen: 'Annuleren',
     teilen: 'Zinnen per link delen',
     imLink: 'Deze zinnen komen in de link:',

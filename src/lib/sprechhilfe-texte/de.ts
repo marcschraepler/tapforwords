@@ -452,7 +452,7 @@ export const de = {
     speicherfehler: 'Der Browser lässt das Speichern nicht zu, etwa im privaten Modus. Ihre Sätze bleiben nur, solange diese Seite offen ist.',
     bereich: 'Meine Sätze',
     nurHier: 'Bleibt auf diesem Gerät.',
-    satzPlatzhalter: 'Zum Beispiel: Ich heiße …',
+    satzPlatzhalter: 'Wort oder Satz, z. B. Brille oder Ich heiße …',
     abbrechen: 'Abbrechen',
     teilen: 'Sätze per Link teilen',
     imLink: 'Diese Sätze kommen in den Link:',

@@ -415,7 +415,7 @@ export const sv: SprechhilfeTexte = {
     speicherfehler: 'Webbläsaren tillåter inte att spara, till exempel i privat läge. Meningarna finns bara kvar så länge sidan är öppen.',
     bereich: "Mina fraser",
     nurHier: 'Finns kvar på den här enheten.',
-    satzPlatzhalter: 'Till exempel: Jag heter …',
+    satzPlatzhalter: 'Ord eller fras, t.ex. Glasögon eller Jag heter …',
     abbrechen: 'Avbryt',
     teilen: 'Dela meningar med en länk',
     imLink: 'De här meningarna hamnar i länken:',

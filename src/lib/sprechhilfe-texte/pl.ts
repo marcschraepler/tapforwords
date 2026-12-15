@@ -466,7 +466,7 @@ export const pl: SprechhilfeTexte = {
     speicherfehler: 'Przeglądarka nie pozwala na zapisywanie danych (np. w trybie prywatnym). Zdania są widoczne tylko do zamknięcia strony.',
     bereich: "Moje zdania",
     nurHier: 'Pozostaje na tym urządzeniu.',
-    satzPlatzhalter: 'Na przykład: Nazywam się …',
+    satzPlatzhalter: 'Słowo lub zwrot, np. Okulary lub Nazywam się …',
     abbrechen: 'Anuluj',
     teilen: 'Udostępnij zdania linkiem',
     imLink: 'Te zdania znajdą się w linku:',

@@ -466,7 +466,7 @@ export const es: SprechhilfeTexte = {
     speicherfehler: 'El navegador no permite guardar datos (por ejemplo, en modo privado). Las frases solo duran mientras esta página esté abierta.',
     bereich: "Mis frases",
     nurHier: 'Permanece en este dispositivo.',
-    satzPlatzhalter: 'Por ejemplo: Me llamo …',
+    satzPlatzhalter: 'Palabra o frase, p. ej. Gafas o Me llamo …',
     abbrechen: 'Cancelar',
     teilen: 'Compartir frases por enlace',
     imLink: 'Estas frases irán en el enlace:',

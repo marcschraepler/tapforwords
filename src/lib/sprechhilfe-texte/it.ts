@@ -417,7 +417,7 @@ export const it: SprechhilfeTexte = {
     speicherfehler: 'Il browser non permette di salvare, per esempio in modalità privata. Le frasi restano solo finché la pagina è aperta.',
     bereich: "Le mie frasi",
     nurHier: 'Resta su questo dispositivo.',
-    satzPlatzhalter: 'Per esempio: Mi chiamo …',
+    satzPlatzhalter: 'Parola o frase, es. Occhiali o Mi chiamo …',
     abbrechen: 'Annulla',
     teilen: 'Condividi le frasi con un link',
     imLink: 'Queste frasi entrano nel link:',

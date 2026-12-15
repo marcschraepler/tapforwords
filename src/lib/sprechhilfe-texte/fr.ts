@@ -443,7 +443,7 @@ export const fr: SprechhilfeTexte = {
     speicherfehler: 'Le navigateur n’autorise pas l’enregistrement, par exemple en navigation privée. Vos phrases restent seulement tant que cette page est ouverte.',
     bereich: "Mes phrases",
     nurHier: 'Reste sur cet appareil.',
-    satzPlatzhalter: 'Par exemple : Je m’appelle …',
+    satzPlatzhalter: 'Mot ou phrase, par ex. Lunettes ou Je m’appelle …',
     abbrechen: 'Annuler',
     teilen: 'Partager par un lien',
     imLink: 'Ces phrases seront dans le lien :',

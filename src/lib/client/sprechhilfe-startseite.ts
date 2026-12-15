@@ -813,6 +813,38 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
   });
 
+  const schnellForm = box.querySelector<HTMLFormElement>('[data-sh-schnell]');
+  const schnellEingabe = box.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]');
+  const schnellFehler = box.querySelector<HTMLElement>('[data-sh-schnell-fehler]');
+  schnellEingabe?.addEventListener('input', () => zeige(schnellFehler, ''), { signal });
+  schnellForm?.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      if (!schnellEingabe) return;
+      const satz = bereinigeSatz(schnellEingabe.value);
+      if (!satz) {
+        schnellEingabe.focus();
+        return;
+      }
+      if (saetze.includes(satz)) return zeige(schnellFehler, t.schonDa);
+      if (saetze.length >= EIGENE_MAX_ANZAHL) return zeige(schnellFehler, fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }));
+      zeige(schnellFehler, '');
+      speichereSaetze([...saetze, satz]);
+      const id = satzKennung(satz);
+      stelleAus(id, true);
+      aendereAussagen((ids) => [...ids, id]);
+      trackUmami('sprechhilfe-satz-neu');
+      bleibtGespeichert();
+      schnellEingabe.value = '';
+      zuletztGespeichert = id;
+      zeichneSaetze();
+      alles();
+      schnellEingabe.focus();
+    },
+    { signal },
+  );
+
   verwaltung(root, signal);
   window.addEventListener('hashchange', () => {
     schliesseLeiste();

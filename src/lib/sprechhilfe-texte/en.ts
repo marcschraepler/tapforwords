@@ -417,7 +417,7 @@ export const en: SprechhilfeTexte = {
     speicherfehler: 'The browser does not allow saving, for example in private mode. Your phrases only stay while this page is open.',
     bereich: "My phrases",
     nurHier: 'Stays on this device.',
-    satzPlatzhalter: 'For example: My name is …',
+    satzPlatzhalter: 'Word or phrase, e.g. Glasses or My name is …',
     abbrechen: 'Cancel',
     teilen: 'Share phrases by link',
     imLink: 'These phrases go into the link:',
