@@ -1,4 +1,4 @@
-import { kachelbild } from '../sprechhilfe-bilder';
+import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
 import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
@@ -90,6 +90,7 @@ export function schreibseite(
       btn.setAttribute('data-sh-ohne-verlauf', '');
     }
 
+    const label = opts.text || opts.wort || bereich.dataset.shFotoLabel || 'Foto';
     const bildRahmen = document.createElement('span');
     bildRahmen.className = 'sh-bib-bild';
     bildRahmen.setAttribute('aria-hidden', 'true');
@@ -98,12 +99,13 @@ export function schreibseite(
     } else if (opts.bild) {
       bildRahmen.append(erstelleBildSvg(kachelbild(opts.bild)));
     } else {
-      bildRahmen.textContent = '„“';
+      bildRahmen.classList.add('sh-bild-monogramm');
+      bildRahmen.textContent = anfangszeichen(label);
     }
 
     const satzSpan = document.createElement('span');
     satzSpan.className = 'sh-bib-satz';
-    satzSpan.textContent = opts.text || opts.wort || bereich.dataset.shFotoLabel || 'Foto';
+    satzSpan.textContent = label;
 
     btn.append(bildRahmen, satzSpan);
     btn.insertAdjacentHTML('beforeend', SPEAKER_SVG);

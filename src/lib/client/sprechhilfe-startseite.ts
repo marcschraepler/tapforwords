@@ -1,7 +1,7 @@
 import { initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
-import { kachelbild } from '../sprechhilfe-bilder';
+import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../sprechhilfe-fotos';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { fotoKennung, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, satzKennung, START, type OrdnungEintrag } from '../sprechhilfe-ordnung';
@@ -75,13 +75,20 @@ function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
   const knopf = document.createElement('button');
   knopf.type = 'button';
   knopf.dataset.satz = satz;
+  const anzeige = (extra?.w ?? satz).trim();
+  const groesse = anzeige.length <= 16 ? ' sh-kachel-kurz' : anzeige.length > 40 ? ' sh-kachel-lang' : '';
   if (!extra) {
-    knopf.className = 'sh-kachel sh-kachel-satz';
+    knopf.className = `sh-kachel sh-kachel-satz${groesse}`;
     knopf.append(spanne('sh-satztext', satz));
     return knopf;
   }
+  if (!extra.b) {
+    knopf.className = `sh-kachel sh-kachel-satz${groesse}`;
+    knopf.append(spanne(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? satz), spanne('sh-voll', satz));
+    return knopf;
+  }
   knopf.className = 'sh-kachel';
-  if (extra.b) knopf.append(bildElement(kachelbild(extra.b)));
+  knopf.append(bildElement(kachelbild(extra.b)));
   knopf.append(spanne(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? satz), spanne('sh-voll', satz));
   return knopf;
 }
@@ -245,11 +252,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const li = document.createElement('li');
     li.className = 'sh-zeile';
     li.dataset.id = kennung;
-    const rahmen = spanne('sh-zeile-bild', bild || stufe !== undefined ? '' : '„“');
+    const text = satz || wort;
+    const ohneBild = !bild && stufe === undefined;
+    const rahmen = spanne(ohneBild ? 'sh-zeile-bild sh-bild-monogramm' : 'sh-zeile-bild', ohneBild ? anfangszeichen(text) : '');
     rahmen.setAttribute('aria-hidden', 'true');
     if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
     else if (stufe !== undefined) rahmen.append(erstelleSkalaSpan(stufe));
-    const text = satz || wort;
     const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
     knopf.dataset.shZeile = '';
     knopf.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: text }));

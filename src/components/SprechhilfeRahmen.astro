@@ -754,7 +754,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-kachel .sh-ordnerzeichen svg,
   .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg { width: 1.125rem; height: 1.125rem; margin: 0; color: #fff; }
   /* Eigene Sätze sind oft lang: die Kachel kürzt sichtbar, gezeigt und gesprochen wird der ganze Satz. */
-  .sh-kachel-satz { font-size: 1.0625rem; }
+  .sh-kachel-satz { font-size: 1.25rem; font-weight: 700; line-height: 1.25; padding-inline: 0.75rem; }
+  .sh-kachel-satz.sh-kachel-kurz { font-size: 1.625rem; line-height: 1.15; }
+  .sh-kachel-satz.sh-kachel-lang { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
   .sh-kachel-satz .sh-satztext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
   .sh-wort-lang { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .sh-kachel-foto { overflow: hidden; }
@@ -825,7 +827,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-fertig-knopf { background: var(--sh-blau); color: #fff; font-weight: 700; padding-inline: 0.875rem; }
   .sh-fertig-knopf[hidden] { display: none; }
   @media screen and (max-height: 700px) {
-    .sh-kachel-satz { font-size: 1rem; }
+    .sh-kachel-satz { font-size: 1.125rem; }
+    .sh-kachel-satz.sh-kachel-kurz { font-size: 1.375rem; }
+    .sh-kachel-satz.sh-kachel-lang { font-size: 1rem; }
     .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 3; line-clamp: 3; }
   }
   @media print {
