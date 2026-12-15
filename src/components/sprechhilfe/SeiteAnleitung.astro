@@ -73,6 +73,7 @@ const [, schreiben] = f.reiter;
   </ul>
   <div class="sh-weitere" data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe" role="list">
+      {WORT_FINDEN_AKTIV && <li><Weg href={f.pfade.wortFinden} label={WORT_SEITEN[sprache].hilfe} /></li>}
       <li><Weg href={f.pfade.install} label={t.bereiche.install.titel} data-sh-nur-browser /></li>
       <li><Weg href={f.pfade.tonhilfe} label={t.keinTon} /></li>
     </ul>

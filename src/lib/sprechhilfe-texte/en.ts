@@ -353,6 +353,8 @@ export const en: SprechhilfeTexte = {
     description: 'Browse and search all phrases, show them large or have them read aloud, or write your own message. Free.',
     ueberschrift: 'Words',
     alleSaetze: 'All phrases',
+    saetze: 'Phrases',
+    bearbeiten: 'Edit',
     suchePlatzhalter: 'Search phrases',
     nachricht: 'Your message',
     platzhalter: 'Write here …',
@@ -513,6 +515,8 @@ export const en: SprechhilfeTexte = {
     description: 'How the communication aid for people with aphasia works: show phrases large, have them spoken, add to the home screen. Free, your phrases and photos stay on the device.',
     ueberschrift: 'Settings',
     gruppen: { anpassen: 'Adjust', hilfe: 'Help and information' },
+    karteBearbeiten: 'Edit aphasia card',
+    hilfe: 'Help',
     wortFinden: {
       titel: 'Find a word with {anbieter}',
       absaetze: [

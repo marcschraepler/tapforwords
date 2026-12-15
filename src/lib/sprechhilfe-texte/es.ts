@@ -318,7 +318,7 @@ export const es: SprechhilfeTexte = {
     einstellungenKurz: 'Ajustes',
     einstellungenHinweis: 'ver opciones',
     davor: 'Anterior',
-    mehr: 'Más',
+    mehr: 'Siguiente',
     davorLang: 'Tarjetas anteriores',
     mehrLang: 'Más tarjetas',
     stand: '{n} de {max}',
@@ -402,6 +402,8 @@ export const es: SprechhilfeTexte = {
     description: 'Buscar y consultar todas las frases, mostrarlas en grande o escucharlas, o escribir un mensaje propio. Gratuita.',
     ueberschrift: 'Palabras',
     alleSaetze: 'Todas las frases',
+    saetze: 'Frases',
+    bearbeiten: 'Editar',
     suchePlatzhalter: 'Buscar frases',
     nachricht: 'Su mensaje',
     platzhalter: 'Escriba aquí …',
@@ -562,6 +564,8 @@ export const es: SprechhilfeTexte = {
     description: 'Cómo funciona la ayuda para hablar en afasia: mostrar frases en grande, escucharlas, añadir a la pantalla de inicio. Gratuita, sin registro.',
     ueberschrift: 'Ajustes',
     gruppen: { anpassen: 'Personalizar', hilfe: 'Ayuda e información' },
+    karteBearbeiten: 'Editar tarjeta de afasia',
+    hilfe: 'Ayuda',
     wortFinden: {
       titel: 'Encontrar una palabra con {anbieter}',
       absaetze: [

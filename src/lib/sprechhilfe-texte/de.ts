@@ -303,8 +303,8 @@ export const de = {
     einstellungen: 'Einstellungen und Hilfe',
     einstellungenKurz: 'Einstellungen',
     einstellungenHinweis: 'bitte ansehen',
-    davor: 'Vorherige',
-    mehr: 'Weitere',
+    davor: 'Zurück',
+    mehr: 'Weiter',
     davorLang: 'Vorherige Kacheln',
     mehrLang: 'Weitere Kacheln',
     stand: '{n} von {max}',
@@ -388,6 +388,8 @@ export const de = {
     description: 'Alle Sätze der Sprechhilfe durchsuchen, anhören, vorlesen lassen oder eine eigene Nachricht schreiben. Groß zeigen oder vorlesen lassen. Kostenlos.',
     ueberschrift: 'Worte',
     alleSaetze: 'Alle Sätze',
+    saetze: 'Sätze',
+    bearbeiten: 'Bearbeiten',
     suchePlatzhalter: 'Sätze suchen',
     nachricht: 'Ihre Nachricht',
     platzhalter: 'Hier schreiben …',
@@ -548,6 +550,8 @@ export const de = {
     description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorsprechen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, eigene Sätze und Fotos bleiben auf dem Gerät.',
     ueberschrift: 'Einstellungen',
     gruppen: { anpassen: 'Anpassen', hilfe: 'Hilfe und Informationen' },
+    karteBearbeiten: 'Aphasiekarte bearbeiten',
+    hilfe: 'Hilfe',
     wortFinden: {
       titel: 'Wort finden mit {anbieter}',
       absaetze: [

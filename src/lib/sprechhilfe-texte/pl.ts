@@ -317,8 +317,8 @@ export const pl: SprechhilfeTexte = {
     einstellungen: 'Ustawienia i pomoc',
     einstellungenKurz: 'Ustawienia',
     einstellungenHinweis: 'zobacz opcje',
-    davor: 'Poprzednie',
-    mehr: 'Więcej',
+    davor: 'Wstecz',
+    mehr: 'Dalej',
     davorLang: 'Poprzednie karty',
     mehrLang: 'Więcej kart',
     stand: '{n} z {max}',
@@ -402,6 +402,8 @@ export const pl: SprechhilfeTexte = {
     description: 'Przeglądaj i przeszukuj wszystkie zdania, pokazuj dużymi literami lub odsłuchaj, albo napisz własną wiadomość. Bezpłatnie.',
     ueberschrift: 'Słowa',
     alleSaetze: 'Wszystkie zdania',
+    saetze: 'Zdania',
+    bearbeiten: 'Edytuj',
     suchePlatzhalter: 'Szukaj zdań',
     nachricht: 'Twoja wiadomość',
     platzhalter: 'Napisz tutaj …',
@@ -562,6 +564,8 @@ export const pl: SprechhilfeTexte = {
     description: 'Jak działa pomoc w mówieniu przy afazji: pokazywanie zdań dużymi literami, odczytywanie na głos, dodanie do ekranu głównego. Bezpłatnie.',
     ueberschrift: 'Ustawienia',
     gruppen: { anpassen: 'Dostosuj', hilfe: 'Pomoc i informacje' },
+    karteBearbeiten: 'Edytuj kartę afazji',
+    hilfe: 'Pomoc',
     wortFinden: {
       titel: 'Znajdź słowo z {anbieter}',
       absaetze: [

@@ -266,8 +266,8 @@ export const sv: SprechhilfeTexte = {
     einstellungen: 'Inställningar och hjälp',
     einstellungenKurz: 'Inställningar',
     einstellungenHinweis: 'titta gärna',
-    davor: 'Förra',
-    mehr: 'Fler',
+    davor: 'Tillbaka',
+    mehr: 'Nästa',
     davorLang: 'Förra rutorna',
     mehrLang: 'Fler rutor',
     stand: '{n} av {max}',
@@ -351,6 +351,8 @@ export const sv: SprechhilfeTexte = {
     description: 'Bläddra och sök bland alla meningar, visa dem stort eller få dem upplästa, eller skriv ett eget meddelande. Gratis.',
     ueberschrift: 'Ord',
     alleSaetze: 'Alla fraser',
+    saetze: 'Fraser',
+    bearbeiten: 'Ändra',
     suchePlatzhalter: 'Sök fraser',
     nachricht: 'Ditt meddelande',
     platzhalter: 'Skriv här …',
@@ -511,6 +513,8 @@ export const sv: SprechhilfeTexte = {
     description: 'Så fungerar samtalsstödet för personer med afasi: visa meningar stort, få dem upplästa, lägg det på hemskärmen. Gratis, dina fraser och foton stannar på enheten.',
     ueberschrift: 'Inställningar',
     gruppen: { anpassen: 'Anpassa', hilfe: 'Hjälp och information' },
+    karteBearbeiten: 'Ändra afasikortet',
+    hilfe: 'Hjälp',
     wortFinden: {
       titel: 'Hitta ett ord med {anbieter}',
       absaetze: [

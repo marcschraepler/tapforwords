@@ -82,6 +82,11 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
         )}
       </div>
 
+      <div class="sh-saetze-kopf">
+        <h2 class="sh-saetze-titel">{t.saetze}</h2>
+        <a href={`${f.pfade.tafel}#bearbeiten`} class="sh-saetze-bearbeiten">{t.bearbeiten}</a>
+      </div>
+
       <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste tabindex="0" aria-label={f.reiter[1].label}>
         {bibliothekGeordnet.map((a) => (
           <li
@@ -391,6 +396,9 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     opacity: 0.78;
     flex-shrink: 0;
   }
+  .sh-saetze-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.125rem 1rem; }
+  .sh-saetze-titel { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--sh-leise); }
+  .sh-saetze-bearbeiten { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--color-brand-blue-dark); text-decoration: none; }
   /* Zwei gleiche Werkzeugkacheln; die Spalten ergeben sich aus der Breite in rem: Bei großer Schrift oder schmalem Gerät steht jede Kachel allein in einer Zeile, ohne „Wort finden“ füllt „Schreiben“ die Breite. */
   .sh-schreiben-einstieg { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--sh-luecke); padding-bottom: .75rem; }
   /* „Schreiben“ und „Wort finden“ stehen fest über der Liste; nur die Liste scrollt.

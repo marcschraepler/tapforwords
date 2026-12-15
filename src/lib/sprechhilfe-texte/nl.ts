@@ -318,7 +318,7 @@ export const nl: SprechhilfeTexte = {
     einstellungenKurz: 'Instellingen',
     einstellungenHinweis: 'bekijken',
     davor: 'Vorige',
-    mehr: 'Meer',
+    mehr: 'Volgende',
     davorLang: 'Vorige kaarten',
     mehrLang: 'Meer kaarten',
     stand: '{n} van {max}',
@@ -402,6 +402,8 @@ export const nl: SprechhilfeTexte = {
     description: 'Alle zinnen doorzoeken, groot tonen of laten voorlezen, of zelf een bericht schrijven. Gratis.',
     ueberschrift: 'Woorden',
     alleSaetze: 'Alle zinnen',
+    saetze: 'Zinnen',
+    bearbeiten: 'Bewerken',
     suchePlatzhalter: 'Zinnen zoeken',
     nachricht: 'Uw bericht',
     platzhalter: 'Typ hier …',
@@ -562,6 +564,8 @@ export const nl: SprechhilfeTexte = {
     description: 'Zo werkt de praathulp bij afasie: zinnen groot tonen, laten voorlezen, op het beginscherm zetten. Gratis, zonder registratie.',
     ueberschrift: 'Instellingen',
     gruppen: { anpassen: 'Aanpassen', hilfe: 'Hulp en informatie' },
+    karteBearbeiten: 'Afasiekaart bewerken',
+    hilfe: 'Hulp',
     wortFinden: {
       titel: 'Woord zoeken met {anbieter}',
       absaetze: [

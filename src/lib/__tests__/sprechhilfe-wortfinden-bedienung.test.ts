@@ -509,14 +509,13 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
 describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
 
-  it('führt den Eintrag als Unterseite zwischen Anleitung und Sicherung', () => {
-    const dok = lade(seiteHilfe);
-    const gruppe = [...dok.querySelectorAll('ul.sh-wege-leise > li')];
-    expect(gruppe.some((li) => li.querySelector('details'))).toBe(false);
-    expect(gruppe[1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.wortFinden);
-    expect(gruppe[1].textContent).toContain(WORT_SEITEN.de.hilfe);
-    expect(gruppe[0].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
-    expect(gruppe[2].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
+  it('führt den Eintrag aus der Hilfe in die Unterseite und nicht mehr aus den Einstellungen', () => {
+    const einstellungen = lade(seiteHilfe);
+    expect([...einstellungen.querySelectorAll('a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
+    const hilfe = lade(dist(`${f.pfade.anleitung.slice(1)}index.html`));
+    const wege = [...hilfe.querySelectorAll<HTMLAnchorElement>('.sh-weitere a')];
+    expect(wege[0].getAttribute('href')).toBe(f.pfade.wortFinden);
+    expect(wege[0].textContent).toContain(WORT_SEITEN.de.hilfe);
   });
 
   it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink und Weg in die Funktion', () => {
@@ -535,7 +534,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(link.textContent).toContain('Datenschutz bei OpenAI');
     const knopf = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.textContent!.includes('Wort finden öffnen'))!;
     expect(knopf.getAttribute('href')).toBe(`${f.pfade.schreiben}#wort-finden`);
-    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.hilfe);
+    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.anleitung);
   });
 
   it('ergänzt die Datenschutzseiten und lädt vorab nichts vom Anbieter', () => {

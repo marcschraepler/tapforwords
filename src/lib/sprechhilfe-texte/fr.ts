@@ -294,8 +294,8 @@ export const fr: SprechhilfeTexte = {
     einstellungen: 'Réglages et aide',
     einstellungenKurz: 'Réglages',
     einstellungenHinweis: 'à regarder',
-    davor: 'Avant',
-    mehr: 'Suite',
+    davor: 'Précédent',
+    mehr: 'Suivant',
     davorLang: 'Tuiles d’avant',
     mehrLang: 'Autres tuiles',
     stand: '{n} sur {max}',
@@ -379,6 +379,8 @@ export const fr: SprechhilfeTexte = {
     description: 'Parcourir et rechercher toutes les phrases, les afficher en grand ou les faire lire, ou écrire un message. Gratuit.',
     ueberschrift: 'Mots',
     alleSaetze: 'Toutes les phrases',
+    saetze: 'Phrases',
+    bearbeiten: 'Modifier',
     suchePlatzhalter: 'Rechercher des phrases',
     nachricht: 'Votre message',
     platzhalter: 'Écrire ici …',
@@ -539,6 +541,8 @@ export const fr: SprechhilfeTexte = {
     description: 'Comment fonctionne l’aide à la communication pour les personnes avec une aphasie : montrer en grand, faire lire, ajouter à l’écran d’accueil. Gratuit, sans inscription, vos phrases et photos restent sur l’appareil.',
     ueberschrift: 'Réglages',
     gruppen: { anpassen: 'Adapter', hilfe: 'Aide et informations' },
+    karteBearbeiten: 'Modifier la carte d’aphasie',
+    hilfe: 'Aide',
     wortFinden: {
       titel: 'Trouver un mot avec {anbieter}',
       absaetze: [

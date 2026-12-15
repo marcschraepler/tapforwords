@@ -268,8 +268,8 @@ export const it: SprechhilfeTexte = {
     einstellungen: 'Impostazioni e aiuto',
     einstellungenKurz: 'Opzioni',
     einstellungenHinweis: 'da controllare',
-    davor: 'Prima',
-    mehr: 'Altre',
+    davor: 'Indietro',
+    mehr: 'Avanti',
     davorLang: 'Caselle precedenti',
     mehrLang: 'Altre caselle',
     stand: '{n} di {max}',
@@ -353,6 +353,8 @@ export const it: SprechhilfeTexte = {
     description: 'Sfogliare e cercare tutte le frasi, mostrarle in grande o farle leggere ad alta voce, o scrivere un messaggio. Gratis.',
     ueberschrift: 'Parole',
     alleSaetze: 'Tutte le frasi',
+    saetze: 'Frasi',
+    bearbeiten: 'Modifica',
     suchePlatzhalter: 'Cerca frasi',
     nachricht: 'Il Suo messaggio',
     platzhalter: 'Scriva qui …',
@@ -513,6 +515,8 @@ export const it: SprechhilfeTexte = {
     description: 'Come funziona l’aiuto per persone con afasia: frasi in grande, lettura vocale, schermata Home. Gratis, anche senza rete, frasi e foto restano sul dispositivo.',
     ueberschrift: 'Impostazioni',
     gruppen: { anpassen: 'Adattare', hilfe: 'Aiuto e informazioni' },
+    karteBearbeiten: 'Modifica la scheda afasia',
+    hilfe: 'Aiuto',
     wortFinden: {
       titel: 'Trovare una parola con {anbieter}',
       absaetze: [

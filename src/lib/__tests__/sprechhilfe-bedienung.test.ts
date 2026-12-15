@@ -136,7 +136,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
   });
 
-  it('öffnet über #bearbeiten (Einstellungen) das Anlegen und verlinkt mit „Zurück“ direkt zu den Einstellungen', () => {
+  it('öffnet über #bearbeiten (Worte) das Anlegen und verlinkt mit „Zurück“ direkt zu Worte', () => {
     starte([], '');
     const box = root.querySelector<HTMLElement>('[data-sh-meine]')!;
     const start = root.querySelector<HTMLElement>('[data-sh-start]')!;
@@ -146,7 +146,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     expect([box.hidden, start.hidden, zurueck.hidden]).toEqual([false, true, false]);
     expect(location.hash).toBe('#bearbeiten');
-    expect(zurueck.getAttribute('href')).toBe(sprechhilfe('de').pfade.hilfe);
+    expect(zurueck.getAttribute('href')).toBe(sprechhilfe('de').pfade.schreiben);
     expect(zurueck.hasAttribute('data-sh-zurueck')).toBe(true);
     tippe('Hallo.');
     expect(start.querySelector('[data-sh-eigen="satz"]')!.textContent).toBe('Hallo.');
@@ -239,7 +239,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const f = sprechhilfe('de');
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.anleitung, f.pfade.wortFinden, f.pfade.sicherung, f.pfade.info]);
+    // Marc, 15.12.2026: Eigene Sätze verwaltet allein „Worte“; die Hilfe zu „Wort finden“ liegt in der Hilfe.
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
 
     const anzeigeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.anzeige}index.html`), 'utf8'), 'text/html');
     expect(anzeigeDok.querySelector<HTMLAnchorElement>('[data-sh-zurueck]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
@@ -272,11 +273,12 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const satzZeile = [...root.querySelectorAll('[data-sh-persoenliche-aussagen] li')].find((li) => li.textContent?.includes('Ich brauche meine Brille.'))!;
     expect(satzZeile.querySelector('.sh-zeile-start')?.textContent).toBe(f.reiter[0].label);
 
-    // Direkteinstieg aus Sätze -> Meine Sätze und Rückweg
+    // Aus Worte: „+ Neu“ und „Bearbeiten“ führen in die Verwaltung, „Zurück“ zu Worte
     const schreibenHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.schreiben}index.html`), 'utf8');
     const schreibenDok = new DOMParser().parseFromString(schreibenHtml, 'text/html');
     expect(schreibenDok.querySelector<HTMLAnchorElement>('[data-sh-saetze-neu]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
-    expect(root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')?.dataset.shZurueckAuch).toContain(f.pfade.schreiben);
+    expect(schreibenDok.querySelector<HTMLAnchorElement>('.sh-saetze-bearbeiten')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
+    expect(root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')?.getAttribute('href')).toBe(f.pfade.schreiben);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf Start', () => {

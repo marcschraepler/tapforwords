@@ -637,23 +637,22 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const f = sprechhilfe(sprache);
     const uebersicht = seite(f.pfade.hilfe);
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
-    // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
-    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.anleitung, f.pfade.wortFinden, f.pfade.sicherung, f.pfade.info]);
-    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.wortFinden, f.pfade.info];
+    // Marc, 15.12.2026: sechs Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ erklärt die Hilfe.
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(infoWege).toEqual(expect.arrayContaining([f.pfade.forschung, f.pfade.rueckmeldung]));
     for (const pfad of [f.pfade.forschung, f.pfade.rueckmeldung]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
     expect(seite(f.pfade.anzeige)).toContain(`href="${f.pfade.tafel}#bearbeiten" class="sh-zurueck"`);
     const anleitungWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(anleitungWege).toEqual([f.pfade.install, f.pfade.tonhilfe]);
-    for (const pfad of [f.pfade.install, f.pfade.tonhilfe]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
+    expect(anleitungWege).toEqual([f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]);
+    for (const pfad of [f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
     expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.rueckmeldung}" class="sh-zurueck"`);
     expect(uebersicht).toContain('class="sh-reiter"');
     expect(uebersicht).not.toContain('class="sh-zurueck"');
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
-    for (const pfad of [...direkt, f.pfade.install, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const pfad of [...direkt, f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }
