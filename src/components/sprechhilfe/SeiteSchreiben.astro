@@ -205,9 +205,10 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby={ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel'}
+            aria-describedby={ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden'}
             data-sh-wort-feld></textarea>
           <p class="sh-wort-text" id="sh-wort-beispiel">{w.beispiel}</p>
+          <p class="sh-wort-text" id="sh-wort-senden">{fuelleAnbieter(w.senden)}</p>
           {ruecklinks && <p class="sh-wort-text" id="sh-wort-weiter">{w.ruecklinkHilfe}</p>}
           <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
           <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true">

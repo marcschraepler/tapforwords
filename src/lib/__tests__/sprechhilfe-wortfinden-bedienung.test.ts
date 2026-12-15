@@ -249,7 +249,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
-    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel, f.schreibseite.wortFinden.ruecklinkHilfe]);
+    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel, f.schreibseite.wortFinden.senden.replace('{anbieter}', 'ChatGPT'), f.schreibseite.wortFinden.ruecklinkHilfe]);
     expect(feld.maxLength).toBe(200);
     expect(feld.rows).toBe(3);
     const knopf = q('[data-sh-wort-los]');
