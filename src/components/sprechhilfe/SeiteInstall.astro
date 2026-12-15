@@ -1,27 +1,29 @@
 ---
 import Installieren from './Installieren.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { HILFE_TEXTE } from '../../lib/sprechhilfe-hilfe-texte';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
+const h = HILFE_TEXTE[sprache];
 const geraete = [['iPhone', f.installieren.iphone], ['Android', f.installieren.android]] as const;
 ---
 
 <SprechhilfeRahmen
   sprache={sprache}
   seite="install"
-  title={t.bereiche.install.title}
+  title={`Tap for Words: ${h.installTitel}`}
   description={t.bereiche.install.description}
-  ueberschrift={t.bereiche.install.titel}
+  ueberschrift={h.installTitel}
   zurueckHref={f.pfade.anleitung}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
   <div class="sh-start">
-    <p>{t.installEinleitung}</p>
+    <p>{h.install.einleitung}</p>
     <Installieren sprache={sprache} />
     <div data-sh-install-ersatz>
       {geraete.map(([name, schritte]) => (
@@ -30,10 +32,12 @@ const geraete = [['iPhone', f.installieren.iphone], ['Android', f.installieren.a
       ))}
     </div>
     <p data-sh-install-fertig hidden>{t.liegtSchon}</p>
+    <p class="sh-ohne" data-sh-install-ohne>{h.install.ohne}</p>
   </div>
 </SprechhilfeRahmen>
 
 <style>
   .sh-start p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
   .sh-start ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
+  .sh-start .sh-ohne { font-size: 1rem; color: var(--sh-leise); }
 </style>

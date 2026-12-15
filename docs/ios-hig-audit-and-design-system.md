@@ -190,3 +190,14 @@ People with aphasia and professionals use the same app with separate information
 - Back navigation: detail page → *For professionals* → Settings; Licences → Technology and privacy; Feedback → About.
 - The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
 
+
+## 15. Help in Settings (15.12.2026)
+
+Help (`SeiteAnleitung.astro`, route `how-to`) is a navigation list with exactly four rows and no other content. Every row opens its own page; back always returns to Help.
+
+- **Three element types stay distinct:** navigation (white row with chevron), action (blue main button or tile that really does something), information (plain left-aligned text). Nothing on these pages imitates a control.
+- **How the app works** (`SeiteFunktion.astro`, route `how-it-works`): one real thirst tile (speaks, leaves no history via `data-sh-ohne-verlauf`) and three text hints. Labels come from the UI (`rahmen.mehr`, the Words tab, `karteKachel`).
+- **I am missing a word** (`SeiteWortfinden.astro`): example as text, example word as typography only, one row to the real feature. The data-transfer notes stay below under “Good to know”; the provider name comes from `WORTANBIETER`.
+- **I hear no sound** (`SeiteTonhilfe.astro`): two hints, the voice test (`StimmeTesten.astro`, only one blue action) and one row to the voice list. *Add voices* is reached from the voice list, not from here.
+- **Add app** (`SeiteInstall.astro`): intro, the existing per-device install path (`installieren.ts`, one way per device, in-app browsers get the open-in-browser hint) and “Also works without installing”, hidden once the app is installed.
+- Short texts of these pages live in `sprechhilfe-hilfe-texte.ts` (nine languages).

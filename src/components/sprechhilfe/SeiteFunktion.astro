@@ -1,0 +1,57 @@
+---
+/**
+ * „So funktioniert die App“: eine echte Kachel zum Ausprobieren (ohne Spuren im Verlauf), darunter drei Hinweise als Text.
+ * Keine nachgebildeten Bedienelemente.
+ */
+import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { HILFE_TEXTE } from '../../lib/sprechhilfe-hilfe-texte';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const h = HILFE_TEXTE[sprache];
+const durst = f.tafel[1];
+const hinweise = [
+  { name: f.rahmen.mehr, text: h.funktion.weiter },
+  { name: f.reiter[1].label, text: h.funktion.worte },
+  { name: f.tafelseite.karteKachel.replaceAll('­', ''), text: h.funktion.karte },
+];
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="funktion"
+  title={`Tap for Words: ${h.nav.funktion}`}
+  description={f.hilfeseite.bereiche.anleitung.description}
+  ueberschrift={h.nav.funktion}
+  zurueckHref={f.pfade.anleitung}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <p class="sh-tippen">{h.funktion.tippen}</p>
+  <div class="sh-uebung" data-sh-bereich="uebung">
+    <button type="button" class="sh-kachel" data-satz={durst.text} data-sh-ohne-verlauf>
+      <SprechhilfeSymbol name={durst.symbol} />
+      <span class="sh-wort">{durst.wort}</span>
+      <span class="sh-voll">{durst.text}</span>
+    </button>
+  </div>
+  <p class="sh-vorgelesen">{h.funktion.vorgelesen}</p>
+  <ul class="sh-hinweise" role="list">
+    {hinweise.map((x) => <li><strong>{x.name}</strong>: {x.text}</li>)}
+  </ul>
+</SprechhilfeRahmen>
+
+<style>
+  p { margin: 0; }
+  .sh-tippen { margin: 0.25rem 0 0.75rem; text-align: center; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+  .sh-uebung { width: min(11rem, 100%); height: 11rem; margin: 0 auto; }
+  .sh-uebung .sh-wort { max-width: 100%; overflow-wrap: anywhere; }
+  .sh-uebung .sh-kachel { height: 100%; }
+  .sh-uebung :global(.sh-bild) { width: 6rem; height: 6rem; }
+  .sh-vorgelesen { margin-top: 0.75rem; text-align: center; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-hinweise { display: grid; gap: 0.75rem; margin: 1.5rem 0 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-hinweise li { overflow-wrap: anywhere; hyphens: auto; }
+</style>

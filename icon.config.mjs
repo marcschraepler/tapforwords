@@ -125,6 +125,7 @@ export const ICON_PH = [
   'globe-bold',
   'star-bold',
   'speaker-high-bold',
+  'speaker-x-bold',
   'stop-bold',
   'speaker-slash-bold',
   'x-bold',

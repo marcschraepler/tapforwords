@@ -651,12 +651,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
     expect(seite(f.pfade.anzeige)).toContain(`href="${f.pfade.tafel}#bearbeiten" class="sh-zurueck"`);
     const anleitungWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(anleitungWege).toEqual([f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]);
-    for (const pfad of [f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
+    // Marc, 15.12.2026: Hilfe ist eine reine Liste mit vier Einträgen, jede Detailseite führt zurück in die Hilfe.
+    expect(anleitungWege).toEqual([f.pfade.funktion, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.install]);
+    for (const pfad of [f.pfade.funktion, f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
     expect(uebersicht).toContain('class="sh-reiter"');
     expect(uebersicht).not.toContain('class="sh-zurueck"');
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
-    for (const pfad of [...direkt, f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const pfad of [...direkt, f.pfade.funktion, f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }
@@ -687,7 +688,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
     expect(seite(f.pfade.ton), f.pfade.ton).toContain(`href="${f.pfade.stimme}"`);
     expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.stimmenNeu}"`);
-    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.stimmenNeu}"`);
+    // Stimmen hinzufügen ist nur noch über die Stimmwahl erreichbar (Auftrag 15.12.2026), nicht mehr direkt aus der Tonhilfe.
+    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
     expect(seite(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="sh-zurueck"`);
     expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('sh-stimmen-weg');
     expect(seite(f.pfade.stimme), f.pfade.stimme).not.toContain('class="sh-zahnrad"');

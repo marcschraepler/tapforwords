@@ -8,6 +8,7 @@ import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
+import { HILFE_TEXTE } from '../sprechhilfe-hilfe-texte';
 
 vi.mock('../client/sprechhilfe-sprechen', () => ({
   SPRECHEN_EREIGNIS: 'sprechhilfe-sprechen',
@@ -513,17 +514,20 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     const einstellungen = lade(seiteHilfe);
     expect([...einstellungen.querySelectorAll('a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
     const hilfe = lade(dist(`${f.pfade.anleitung.slice(1)}index.html`));
-    const wege = [...hilfe.querySelectorAll<HTMLAnchorElement>('.sh-weitere a')];
-    expect(wege[0].getAttribute('href')).toBe(f.pfade.wortFinden);
-    expect(wege[0].textContent).toContain(WORT_SEITEN.de.hilfe);
+    const wege = [...hilfe.querySelectorAll<HTMLAnchorElement>('.sh-wege a')];
+    expect(wege[1].getAttribute('href')).toBe(f.pfade.wortFinden);
+    expect(wege[1].textContent).toContain(HILFE_TEXTE.de.nav.wort);
   });
 
   it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink und Weg in die Funktion', () => {
     const dok = lade(dist(`${f.pfade.wortFinden.slice(1)}index.html`));
     const text = dok.querySelector('main')!.textContent!;
-    expect(dok.title).toContain('Wort finden mit ChatGPT');
-    expect(dok.querySelector('h1')!.textContent).toContain(WORT_SEITEN.de.hilfe);
-    expect(text).toContain('Sie wissen, was Sie meinen, aber das Wort fehlt?');
+    expect(dok.title).toContain('Mir fehlt ein Wort');
+    expect(dok.querySelector('h1')!.textContent).toContain('Mir fehlt ein Wort');
+    expect(text).toContain('Beschreiben Sie, was Sie meinen.');
+    expect(text).toContain('Damit macht man Haare trocken.');
+    expect(text).toContain('ChatGPT schlägt passende Wörter vor.');
+    expect(text).toContain(WORT_SEITEN.de.beispielWort);
     expect(text).toContain('Sie kann im Browserverlauf stehen.');
     expect(text).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
     expect(text).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');

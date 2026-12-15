@@ -1,41 +1,44 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Weg from './Weg.astro';
 import StimmeTesten from './StimmeTesten.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { HILFE_TEXTE } from '../../lib/sprechhilfe-hilfe-texte';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
+const h = HILFE_TEXTE[sprache];
 ---
 
 <SprechhilfeRahmen
   sprache={sprache}
   seite="tonhilfe"
-  title={t.bereiche.tonhilfe.title}
+  title={`Tap for Words: ${h.nav.ton}`}
   description={t.bereiche.tonhilfe.description}
-  ueberschrift={t.keinTon}
+  ueberschrift={h.nav.ton}
   zurueckHref={f.pfade.anleitung}
   zurueckAuch={[f.pfade.ton, f.pfade.stimme]}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
-  <StimmeTesten sprache={sprache} />
-  <ul class="sh-pruefen" role="list">
-    {t.tonCheck.map((satz) => (
-      <li><Icon name="ph:check-bold" aria-hidden="true" /><span>{satz}</span></li>
-    ))}
-    <li data-sh-stimmen-geraet="iphone"><Icon name="ph:check-bold" aria-hidden="true" /><span>{t.tonCheckIphone}</span></li>
-  </ul>
-  <Weg href={f.pfade.stimme} label={t.weitereStimmen} art="zeile" />
-  <Weg href={f.pfade.stimmenNeu} label={t.stimmenLaden} art="zeile" />
+  <div class="sh-hinweise">
+    {h.ton.hinweise.map((satz) => <p>{satz}</p>)}
+    <p data-sh-stimmen-geraet="iphone">{t.tonCheckIphone}</p>
+  </div>
+  <StimmeTesten sprache={sprache} label={h.ton.testen} />
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} symbol="ph:speaker-high-bold" /></li>
+    </ul>
+  </div>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-pruefen { margin-top: 1rem !important; display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0.75rem 1rem; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; line-height: 1.45; }
-  .sh-pruefen li { display: flex; gap: 0.5rem; }
-  .sh-pruefen li[hidden] { display: none; }
-  .sh-pruefen :global(svg) { width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; flex-shrink: 0; color: var(--color-brand-blue); }
+  .sh-hinweise { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-hinweise p { margin: 0 0 0.75rem; }
+  .sh-wege { margin: 1.25rem 0 0; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
 </style>

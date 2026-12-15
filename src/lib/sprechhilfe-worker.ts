@@ -24,20 +24,20 @@ export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v110' },
-  fr: { praefix: 'aide-communication-', version: 'v104' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v98' },
-  en: { praefix: 'communication-aid-', version: 'v97' },
-  sv: { praefix: 'samtalsstod-', version: 'v48' },
-  es: { praefix: 'ayuda-hablar-', version: 'v32' },
-  pt: { praefix: 'ajuda-falar-', version: 'v32' },
-  nl: { praefix: 'praathulp-', version: 'v32' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v32' },
+  de: { praefix: 'sprechhilfe-', version: 'v111' },
+  fr: { praefix: 'aide-communication-', version: 'v105' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v99' },
+  en: { praefix: 'communication-aid-', version: 'v98' },
+  sv: { praefix: 'samtalsstod-', version: 'v49' },
+  es: { praefix: 'ayuda-hablar-', version: 'v33' },
+  pt: { praefix: 'ajuda-falar-', version: 'v33' },
+  nl: { praefix: 'praathulp-', version: 'v33' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v33' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
+  return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad), f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.vorlagen, f.pfade.sicherung, f.pfade.anleitung, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.funktion, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.anzeige, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
 export function offlineBilder(sprache: Sprache): string[] {

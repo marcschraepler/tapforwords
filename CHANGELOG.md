@@ -5,6 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** Simplified app information and introduced a dedicated section for professionals.
+- **Improved:** Simplified help to make everyday questions and common problems easier to resolve.
 
 ## [1.1.1] - 2026-12-15
 

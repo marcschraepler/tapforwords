@@ -45,7 +45,7 @@ export const nl: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin',
+    entstehung: 'origin', funktion: 'how-it-works',
   },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉËÏÓ',
   reiter: { tafel: 'Start', schreiben: 'Woorden', hilfe: 'Instellingen' },
