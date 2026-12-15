@@ -2,18 +2,19 @@
 import { STUDIEN, PRAXIS, type HintergrundTexte } from '../../../lib/sprechhilfe-ueber';
 import ExternerHinweis from './ExternerHinweis.astro';
 /** `offen`: ohne eigenes <details>, für Seiten, die selbst auf- und zuklappen. */
-interface Props { h: HintergrundTexte; neuesFenster: string; offen?: boolean }
-const { h, neuesFenster, offen = false } = Astro.props;
+/** `nur`: nur eine der beiden Gruppen (Studien oder Praxis und Leitlinien). */
+interface Props { h: HintergrundTexte; neuesFenster: string; offen?: boolean; nur?: 'studien' | 'praxis' }
+const { h, neuesFenster, offen = false, nur } = Astro.props;
 const Huelle = offen ? 'div' : 'details';
 ---
 
-<Huelle id="uh-quellen" class:list={[!offen && 'uh-quellen']}>
+<Huelle id={nur === 'praxis' ? 'uh-quellen-praxis' : 'uh-quellen'} class:list={[!offen && 'uh-quellen']}>
   {!offen && <summary>{h.quellenTitel}</summary>}
   <div class="uh-details-inhalt">
     {[
-      { titel: h.quellenStudien, liste: STUDIEN },
-      { titel: h.quellenPraxis, liste: PRAXIS },
-    ].map((gruppe) => (
+      { art: 'studien', titel: h.quellenStudien, liste: STUDIEN },
+      { art: 'praxis', titel: h.quellenPraxis, liste: PRAXIS },
+    ].filter((g) => !nur || g.art === nur).map((gruppe) => (
       <>
         <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
         <ul class="uh-literatur" role="list">
@@ -25,7 +26,7 @@ const Huelle = offen ? 'div' : 'details';
         </ul>
       </>
     ))}
-    <p class="uh-grau">{h.stand}</p>
+    {nur !== 'studien' && <p class="uh-grau">{h.stand}</p>}
   </div>
 </Huelle>
 

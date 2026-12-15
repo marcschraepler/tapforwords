@@ -105,7 +105,7 @@ const GESPRAECHSSEITEN = ['ask', 'conversation', 'how-much', 'topic'];
 const SEITEN = new Set([
   '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write',
   'my-card', 'my-card/edit', 'my-card/print', 'help',
-  ...['about', 'add-voices', 'backup', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'how-to', 'install', 'language', 'licences', 'print', 'research', 'sound', 'sound-help'].map((s) => `help/${s}`),
+  ...['about', 'add-voices', 'backup', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'how-to', 'install', 'language', 'licences', 'origin', 'print', 'professionals', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology'].map((s) => `help/${s}`),
 ]);
 
 /** Nur Adressen der App; alles andere (Tippfehler, eingefügter Text) ist `null`. */

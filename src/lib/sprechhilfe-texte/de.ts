@@ -32,7 +32,7 @@ export const de = {
     ogBeschreibung: 'Bild antippen: Das Handy zeigt den Satz groß und liest ihn vor. Kostenlos, ohne Anmeldung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige' },
+  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { tafel: 'Start', schreiben: 'Worte', hilfe: 'Einstellungen' },
   antworten: [

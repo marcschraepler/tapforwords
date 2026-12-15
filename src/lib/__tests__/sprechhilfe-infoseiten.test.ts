@@ -3,61 +3,94 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { weltTexte } from '../sprechhilfe-welt';
+import { rechtlichePfade } from '../rechtliches';
 import { versionsText } from '../version';
 import { hintergrundTexte, ueberAppTexte, ueberWeltTexte, STUDIEN, PRAXIS, quelleNachId } from '../sprechhilfe-ueber';
 
-/** Informationsseiten in der App (Auftrag 11.12.2026): dieselben Inhalte wie die Website. */
+/** Informationsseiten in der App (Auftrag 15.12.2026): Über Tap for Words ist kurz, die Fachinformationen liegen unter „Für Fachkräfte“. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
+const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
+const wegeVon = (pfad: string) => [...hauptteil(pfad).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
 
 describe('Sprechhilfe: Informationsseiten in der App', () => {
-  const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
-
-  it.each(SPRACHEN)('zeigt in der App nur die kompakte Produktinformation (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt unter „Über“ nur zwei Absätze, drei Einträge und die Version (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const u = ueberAppTexte(sprache);
+    const recht = rechtlichePfade(sprache);
     const info = hauptteil(f.pfade.info);
-    for (const text of [u.kopf, u.absatz1, u.absatz2, ...u.funktionen.flatMap((x) => [x.titel, x.kurz]), f.desktop.merkmale.split(' · ').slice(0, 3).join(' · '), u.kontaktUnter, u.hintergruende, versionsText(sprache)]) {
-      expect(info.textContent).toContain(text);
-    }
-    expect(info.querySelectorAll('details')).toHaveLength(0);
-    expect(info.querySelectorAll('.sh-info-karte li')).toHaveLength(3);
-    const wege = [...info.querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.rueckmeldung, f.pfade.forschung]);
-    const recht = [...info.querySelectorAll('a[target="_blank"]')].map((a) => a.getAttribute('href') ?? '');
-    expect(recht).toHaveLength(2);
-    expect(recht[0]).toMatch(/privacy/);
-    expect(recht[1]).toMatch(/legal-notice/);
+    expect([...info.querySelectorAll('p.sh-info-text')].map((p) => p.textContent)).toEqual([u.absatz1, u.absatz2]);
+    expect(info.textContent).toContain(versionsText(sprache));
+    expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
+    expect(info.querySelectorAll('.sh-wege')).toHaveLength(1);
+    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, recht.datenschutz, recht.impressum]);
+    expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 1)).toEqual([u.nav.rueckmeldung]);
   });
 
-  it.each(SPRACHEN)('zeigt auf der Hintergrundseite die verlagerten Inhalte in fester Reihenfolge (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt unter „Für Fachkräfte“ genau sechs Zeilen ohne weiteren Text (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    const u = ueberWeltTexte(sprache);
-    const app = ueberAppTexte(sprache);
-    const seite_ = hauptteil(f.pfade.forschung);
-    const titel = [...seite_.querySelectorAll('details > summary .sh-aufklapp-titel, h2')].map((e) => e.textContent!.trim());
-    expect(titel.slice(0, 4)).toEqual([u.zugangTitel, u.zweckTitel, u.entstehungTitel, weltTexte(sprache).nav.forschung]);
-    expect(titel.at(-1)).toBe(app.technikTitel);
-    for (const text of [u.zugangKurz, u.stimmeHinweis, u.zweckText]) expect(seite_.textContent).toContain(text);
-    const links = [...seite_.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toContain('https://github.com/marcschraepler/tapforwords');
-    expect(links).toContain(f.pfade.lizenzen);
-    expect(links).toContain(u.navigatorPfad);
+    const n = ueberAppTexte(sprache).nav;
+    const fach = hauptteil(f.pfade.fachkraefte);
+    expect(wegeVon(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
+    expect([...fach.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
+    expect(fach.querySelectorAll('p:not(.einschub), h2, details, button')).toHaveLength(0);
+    expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
 
-  it.each(SPRACHEN)('zeigt in der App alle Prinzipien, Belege und Quellen (%s)', (sprache) => {
+  it.each(SPRACHEN)('führt „Wissenschaftliche Grundlagen“ in fester Reihenfolge mit allen Quellen (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const h = hintergrundTexte(sprache);
-    const forschung = hauptteil(f.pfade.forschung);
+    const grundlagen = hauptteil(f.pfade.grundlagen);
+    const text = grundlagen.textContent!;
+    const reihenfolge = [h.einleitungKurz, h.evaluierungHinweis, h.quellenStudien, h.quellenPraxis];
+    expect(reihenfolge.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
+    expect(grundlagen.querySelector('.sh-fach-fett')!.textContent).toBe(h.evaluierungHinweis);
+    expect(grundlagen.querySelectorAll('details')).toHaveLength(0);
+    const links = [...grundlagen.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const q of [...STUDIEN, ...PRAXIS]) expect(links, q.zitat).toContain(q.href);
+  });
+
+  it.each(SPRACHEN)('zeigt unter „Gestaltungsprinzipien“ alle Prinzipien mit Text und Belegen (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const h = hintergrundTexte(sprache);
+    const seite_ = hauptteil(f.pfade.forschung);
     expect(h.prinzipien).toHaveLength(7);
     expect(ueberWeltTexte(sprache).funktionen).toHaveLength(5);
-    for (const text of [h.einleitungKurz, h.evaluierungHinweis, h.prinzipienTitel, h.studienHinweis, h.austauschKurz, ...h.prinzipien.flatMap((p) => [p.bereich, p.titel, ...p.text])]) {
-      expect(forschung.textContent).toContain(text);
+    expect(seite_.querySelectorAll('details, .sh-aufklapp')).toHaveLength(0);
+    expect(seite_.querySelectorAll('section')).toHaveLength(h.prinzipien.length);
+    for (const p of h.prinzipien) {
+      for (const text of [p.bereich, p.titel, ...p.text]) expect(seite_.textContent).toContain(text);
+      if (p.id) expect(seite_.querySelector(`section#${p.id}`), p.id).not.toBeNull();
     }
-    const links = [...forschung.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    const links = [...seite_.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     for (const id of h.prinzipien.flatMap((p) => p.belege)) expect(links, id).toContain(quelleNachId(id)!.href);
-    for (const q of [...STUDIEN, ...PRAXIS]) expect(links, q.zitat).toContain(q.href);
-    expect(links).toContain(f.pfade.kontakt);
+  });
+
+  it.each(SPRACHEN)('trägt Einsatz, Technik und Entstehung aus den gemeinsamen Inhaltsdaten (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const u = ueberWeltTexte(sprache);
+    const n = ueberAppTexte(sprache).nav;
+    const recht = rechtlichePfade(sprache);
+    const einsatz = [...hauptteil(f.pfade.einsatz).querySelectorAll('p:not(.einschub)')].map((p) => p.textContent).join(' ');
+    expect(einsatz).toContain(u.zweckText);
+    const technik = hauptteil(f.pfade.technik);
+    for (const text of [u.zugangKurz, u.stimmeHinweis]) expect(technik.textContent).toContain(text);
+    expect(wegeVon(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, recht.datenschutz]);
+    expect(technik.querySelectorAll('.sh-wege a')[2]!.textContent).toContain(n.datenschutzerklaerung);
+    const entstehung = hauptteil(f.pfade.entstehung);
+    entstehung.querySelectorAll('.sr-only').forEach((e) => e.remove());
+    expect(entstehung.textContent).toContain(u.entstehungText);
+    expect([...entstehung.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPfad);
+  });
+
+  it.each(SPRACHEN)('legt den fachlichen Austausch hinter „Für Fachkräfte“ und lässt ihn aus der Rückmeldung (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
+    expect(hauptteil(f.pfade.kontakt).querySelector('form')).not.toBeNull();
+    const rueck = hauptteil(f.pfade.rueckmeldung);
+    expect(rueck.querySelector('form [name="art"]')).not.toBeNull();
+    expect(rueck.querySelectorAll('input[name="art"]')).toHaveLength(3);
+    expect(rueck.querySelector('.sh-fach')).toBeNull();
+    expect([...rueck.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain(f.pfade.kontakt);
   });
 });
 

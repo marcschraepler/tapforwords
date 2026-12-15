@@ -1,13 +1,15 @@
 ---
-/** Fachlicher Kontakt in der App: dasselbe Formular wie auf der Website unter /contact/. */
+/** „Fachlicher Austausch“ in der App (Route „contact“): dasselbe Formular wie auf der Website unter /contact/. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import KontaktFormular from './inhalt/KontaktFormular.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
+import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const k = weltTexte(sprache).kontaktseite;
+const n = ueberAppTexte(sprache).nav;
 ---
 
 <SprechhilfeRahmen
@@ -15,19 +17,16 @@ const k = weltTexte(sprache).kontaktseite;
   seite="kontakt"
   title={k.title}
   description={k.description}
-  ueberschrift={k.formular.titel}
-  zurueckHref={f.pfade.rueckmeldung}
-  zurueckAuch={[f.pfade.forschung]}
+  ueberschrift={n.austausch}
+  zurueckHref={f.pfade.fachkraefte}
   jaNein={false}
   dock={false}
   zahnrad={false}
 >
-  <h2 class="sh-ko-h">{k.fachTitel}</h2>
   <p class="sh-ko-text">{k.fachText}</p>
   <KontaktFormular sprache={sprache} seite={f.pfade.kontakt} app />
 </SprechhilfeRahmen>
 
 <style>
-  .sh-ko-h { margin: 0.5rem 0; font-size: 1.1875rem; line-height: 1.3; }
   .sh-ko-text { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
 </style>

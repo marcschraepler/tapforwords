@@ -22,6 +22,11 @@ import { WORT_FINDEN_AKTIV } from '../lib/sprechhilfe-wortanbieter';
 import SeiteInfo from '../components/sprechhilfe/SeiteInfo.astro';
 import SeiteHilfe from '../components/sprechhilfe/SeiteHilfe.astro';
 import SeiteForschung from '../components/sprechhilfe/SeiteForschung.astro';
+import SeiteFachkraefte from '../components/sprechhilfe/SeiteFachkraefte.astro';
+import SeiteGrundlagen from '../components/sprechhilfe/SeiteGrundlagen.astro';
+import SeiteEinsatz from '../components/sprechhilfe/SeiteEinsatz.astro';
+import SeiteTechnik from '../components/sprechhilfe/SeiteTechnik.astro';
+import SeiteEntstehung from '../components/sprechhilfe/SeiteEntstehung.astro';
 import SeiteKontakt from '../components/sprechhilfe/SeiteKontakt.astro';
 import SeiteSprache from '../components/sprechhilfe/SeiteSprache.astro';
 import SeiteLizenzen from '../components/sprechhilfe/SeiteLizenzen.astro';
@@ -36,6 +41,11 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   schreiben: SeiteSchreiben,
   hilfe: SeiteHilfe,
   forschung: SeiteForschung,
+  fachkraefte: SeiteFachkraefte,
+  grundlagen: SeiteGrundlagen,
+  einsatz: SeiteEinsatz,
+  technik: SeiteTechnik,
+  entstehung: SeiteEntstehung,
   kontakt: SeiteKontakt,
   sprache: SeiteSprache,
   ton: SeiteTon,

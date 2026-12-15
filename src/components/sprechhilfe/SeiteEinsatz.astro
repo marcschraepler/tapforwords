@@ -1,0 +1,15 @@
+---
+/** „Einsatz und Grenzen“: nur der vorhandene Text zu Zweck und Grenzen. */
+import FachSeite from './FachSeite.astro';
+import type { Sprache } from '../../lib/sprechhilfe';
+import { ueberAppTexte, ueberWeltTexte } from '../../lib/sprechhilfe-ueber';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const u = ueberWeltTexte(sprache);
+const n = ueberAppTexte(sprache).nav;
+const absaetze = u.zweckText.split(/(?<=\.)\s+/);
+---
+
+<FachSeite sprache={sprache} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.zweckText} ueberschrift={n.einsatz}>
+  {absaetze.map((a) => <p>{a}</p>)}
+</FachSeite>

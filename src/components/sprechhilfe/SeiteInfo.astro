@@ -1,12 +1,9 @@
 ---
-/** „Über Tap for Words“ in der App: bewusst nur die Kurzfassung; Vertiefendes steht unter „Hintergründe zum Projekt“. */
-import { Icon } from 'astro-icon/components';
+/** „Über Tap for Words“ in der App: zwei Zeilen Text, drei Einträge und die Version. Alles Vertiefende steht unter „Für Fachkräfte“. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
-import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { rechtlichePfade } from '../../lib/rechtliches';
 import { versionsText } from '../../lib/version';
 interface Props { sprache: Sprache }
@@ -14,10 +11,8 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const u = ueberAppTexte(sprache);
-const w = weltTexte(sprache);
 const recht = rechtlichePfade(sprache);
-const SYMBOLE = ['ph:speaker-high-bold', 'ph:pencil-simple-bold', 'ph:identification-card-bold'];
-const merkmale = f.desktop.merkmale.split(' · ').slice(0, 3).join(' · ');
+const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis: f.rahmen.neuesFenster, hreflang: recht.fremd } as const;
 ---
 
 <SprechhilfeRahmen
@@ -31,54 +26,25 @@ const merkmale = f.desktop.merkmale.split(' · ').slice(0, 3).join(' · ');
   dock={false}
   zahnrad={false}
 >
-  <h2 class="sh-info-kopf">{u.kopf}</h2>
   <p class="sh-info-text">{u.absatz1}</p>
   <p class="sh-info-text">{u.absatz2}</p>
 
-  <ul class="sh-info-karte" role="list">
-    {u.funktionen.map((x, i) => (
-      <li>
-        <Icon name={SYMBOLE[i]!} class="sh-info-symbol" aria-hidden="true" />
-        <div>
-          <h3>{x.titel}</h3>
-          <p>{x.kurz}</p>
-        </div>
-      </li>
-    ))}
-  </ul>
-
-  <p class="sh-info-merkmale">{merkmale}</p>
-
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.rueckmeldung} label={w.kontaktseite.ueberschrift} unter={u.kontaktUnter} symbol="ph:chat-circle-bold" /></li>
-      <li><Weg href={f.pfade.forschung} label={u.hintergruende} symbol="ph:book-open-bold" /></li>
+      <li><Weg href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
+      <li><Weg href={recht.datenschutz} label={t.links.datenschutz} symbol="ph:shield-check-bold" {...extern} /></li>
+      <li><Weg href={recht.impressum} label={t.links.impressum} symbol="ph:file-text-bold" {...extern} /></li>
     </ul>
   </div>
 
-  <p class="sh-info-fuss">
-    <a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>
-    <span aria-hidden="true"> · </span>
-    <a href={recht.impressum} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.impressum}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>
-    <span aria-hidden="true"> · </span>
-    <span>{versionsText(sprache)}</span>
-  </p>
+  <p class="sh-info-fuss">{versionsText(sprache)}</p>
 </SprechhilfeRahmen>
 
 <style>
-  .sh-info-kopf { margin: 0.75rem 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
-  .sh-info-text { margin: 0.5rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .sh-info-karte { list-style: none; margin: 1.25rem 0 0; padding: 0; background: var(--sh-flaeche); border-radius: var(--sh-radius-gruppe); box-shadow: var(--sh-schatten-karte); }
-  .sh-info-karte li { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
-  .sh-info-karte li > div { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-info-karte li + li { border-top: 1px solid var(--sh-trenner); }
-  .sh-info-karte :global(.sh-info-symbol) { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.5rem; border-radius: 0.625rem; background: var(--sh-blau-hell); color: var(--sh-blau); }
-  h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
-  .sh-info-karte p { margin: 0.125rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--sh-leise); }
-  .sh-info-merkmale { margin: 1rem 0 0; font-size: 1rem; font-weight: 500; line-height: 1.4; text-align: center; color: var(--sh-blau-tief); }
-  .sh-wege { margin: 1rem 0 0; }
+  .sh-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+  .sh-info-text + .sh-info-text { margin-top: 0.5rem; }
+  .sh-wege { margin: 1.5rem 0 0; }
   .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
   .sh-info-fuss { margin: 1rem 0 0; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--sh-leise); }
-  .sh-info-fuss a { display: inline-block; padding: 0.625rem 0.25rem; color: var(--sh-blau-tief); text-decoration: underline; }
 </style>

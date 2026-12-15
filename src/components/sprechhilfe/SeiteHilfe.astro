@@ -1,17 +1,19 @@
 ---
 /**
  * Einstellungen als eigenständiger Hauptbereich (mit unterer Navigation, ohne Zurück-Button):
- * oben vier Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Hilfe und Über.
+ * oben vier Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Hilfe, Über und Für Fachkräfte.
  * Eigene Sätze verwaltet „Worte“; die Hilfe zu „Wort finden“ liegt in der Hilfe.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
+const nav = ueberAppTexte(sprache).nav;
 ---
 
 <SprechhilfeRahmen
@@ -34,6 +36,7 @@ const t = f.hilfeseite;
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.anleitung} label={t.hilfe} symbol="ph:question-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
+      <li><Weg href={f.pfade.fachkraefte} label={nav.fachkraefte} symbol="ph:users-three-bold" /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>

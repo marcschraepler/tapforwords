@@ -240,7 +240,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
     // Marc, 15.12.2026: Eigene Sätze verwaltet allein „Worte“; die Hilfe zu „Wort finden“ liegt in der Hilfe.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.fachkraefte]);
 
     const anzeigeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.anzeige}index.html`), 'utf8'), 'text/html');
     expect(anzeigeDok.querySelector<HTMLAnchorElement>('[data-sh-zurueck]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);

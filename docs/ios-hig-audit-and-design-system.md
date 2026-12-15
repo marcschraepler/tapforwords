@@ -179,3 +179,14 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 - [ ] Texts in `sprechhilfe-wort-seiten.ts` name the provider only as a placeholder; check whether they fit the internal search. Statistics: errors of the own service (service unreachable, no word) and the choice of a suggestion are not captured and would need to be added
 - [ ] `WORTSUCHE_INTERN.aktiv` to `true`, deliberately adjust guard test (`sprechhilfe-wortfinden.test.ts`, „ist im Repo ausgeschaltet“ (is switched off in the repo)), build, `wrangler pages deploy`
 - [ ] `CHANGELOG.md` under `## [Unreleased]`, suggestion: German „**Neu:** Wort finden zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst.“ / English „**New:** Find a word now shows up to three words right inside the app, with no switch to another service.“
+
+## 14. Information Architecture: About vs. For Professionals (15.12.2026)
+
+People with aphasia and professionals use the same app with separate information paths. Settings → *Help and information* lists Help, *About Tap for Words* and *For professionals* (regular row, no badge, no mode).
+
+- **About** (`SeiteInfo.astro`): two short paragraphs, one group with Feedback, Privacy, Legal notice, and the version (`versionsText`). No accordions.
+- **For professionals** (`SeiteFachkraefte.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
+- Text pages share `FachSeite.astro` (plain left-aligned text, no cards, no accordions). Content comes from `sprechhilfe-ueber.ts` and is not duplicated; app-specific labels live in `UeberAppTexte.nav`.
+- Back navigation: detail page → *For professionals* → Settings; Licences → Technology and privacy; Feedback → About.
+- The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
+

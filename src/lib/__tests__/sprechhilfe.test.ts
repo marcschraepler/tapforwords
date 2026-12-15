@@ -491,8 +491,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const info = seite(f.pfade.info);
     const hintergrund = seite(w.pfade.forschung);
     expect(ueber).toContain(`href="${w.pfade.forschung}"`);
-    expect(info).toContain(`href="${f.pfade.forschung}"`);
-    expect(seite(f.pfade.forschung)).toContain(`href="${f.pfade.lizenzen}"`);
+    expect(seite(f.pfade.fachkraefte)).toContain(`href="${f.pfade.forschung}"`);
+    expect(info).not.toContain(`href="${f.pfade.forschung}"`);
+    expect(seite(f.pfade.technik)).toContain(`href="${f.pfade.lizenzen}"`);
     expect(info).not.toContain('eSpeak NG');
     expect(seite(f.pfade.lizenzen)).toContain('eSpeak NG');
     // QR-Aufsteller gehört bewusst nicht auf die Seite „Wissenschaftliche Grundlagen“ (Briefing 10.12.2026).
@@ -503,7 +504,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('hält die App-Seiten aus dem Index, die Website-Seiten darin (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const w = weltTexte(sprache);
-    for (const pfad of [f.pfade.info, f.pfade.forschung, f.pfade.kontakt, f.pfade.rueckmeldung]) {
+    for (const pfad of [f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt, f.pfade.rueckmeldung]) {
       expect(seite(pfad), pfad).toContain('content="noindex, follow"');
     }
     for (const pfad of [w.pfade.ueber, w.pfade.forschung, w.pfade.kontakt]) {
@@ -520,7 +521,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(regeln).toContain(`${alt.slice(0, -1)} ${f.pfade.anleitung} 301`);
     expect(regeln.filter((r) => r.split(' ')[1]?.includes('/help/information'))).toEqual([]);
     expect(offlineSeiten(sprache)).not.toContain(alt);
-    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.forschung, f.pfade.kontakt]));
+    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]));
   });
 
   // Ein längerer Name bricht in der Reiterleiste um, macht sie höher und verschiebt damit auch die Blätterleiste auf Start.
@@ -591,7 +592,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   it('verbindet alle Fassungen wechselseitig per hreflang', () => {
-    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
+    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
     for (const k of schluessel) {
       const paar = hreflangPaar(k);
       for (const { href } of paar) {
@@ -637,18 +638,21 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const f = sprechhilfe(sprache);
     const uebersicht = seite(f.pfade.hilfe);
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    // Marc, 15.12.2026: sechs Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ erklärt die Hilfe.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
-    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info];
+    // Marc, 15.12.2026: sieben Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ erklärt die Hilfe, Fachinformationen liegen unter „Für Fachkräfte“.
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.fachkraefte]);
+    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info, f.pfade.fachkraefte];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoWege).toEqual(expect.arrayContaining([f.pfade.forschung, f.pfade.rueckmeldung]));
-    for (const pfad of [f.pfade.forschung, f.pfade.rueckmeldung]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    expect(infoWege[0]).toBe(f.pfade.rueckmeldung);
+    expect(seite(f.pfade.rueckmeldung)).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    const fachWege = [...seite(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
+    for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
+    expect(seite(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
     expect(seite(f.pfade.anzeige)).toContain(`href="${f.pfade.tafel}#bearbeiten" class="sh-zurueck"`);
     const anleitungWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(anleitungWege).toEqual([f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]);
     for (const pfad of [f.pfade.wortFinden, f.pfade.install, f.pfade.tonhilfe]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
-    expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.rueckmeldung}" class="sh-zurueck"`);
     expect(uebersicht).toContain('class="sh-reiter"');
     expect(uebersicht).not.toContain('class="sh-zurueck"');
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
@@ -693,12 +697,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   /** Keine Akkordeons (Marc, 07.12.2026): Navigation, Auswahl, Aktion und Zurück sind die einzigen Muster.
-   *  Ausnahmen: der Karteneditor (Marc, 07.12.2026) die Informationsseiten Über und Forschung (Auftrag 11.12.2026). */
+   *  Ausnahme: der Karteneditor (Marc, 07.12.2026). */
   it.each(SPRACHEN)('klappt nirgends etwas auf und lässt keine Platzhalter stehen (%s)', (sprache) => {
     for (const pfad of offlineSeiten(sprache)) {
       const inhalt = seite(pfad).match(/<main[\s\S]*<\/main>/)![0];
-      const { karte, info, forschung } = sprechhilfe(sprache).pfade;
-      if (![karte, info, forschung].includes(pfad)) expect(inhalt, pfad).not.toMatch(/<details/);
+      const { karte } = sprechhilfe(sprache).pfade;
+      if (pfad !== karte) expect(inhalt, pfad).not.toMatch(/<details/);
       expect(inhalt.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), pfad).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
     }
   });

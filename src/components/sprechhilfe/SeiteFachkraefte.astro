@@ -1,0 +1,43 @@
+---
+/** Einstieg „Für Fachkräfte“: nur sechs Zeilen, jede öffnet eine eigene Seite in der App. */
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import Weg from './Weg.astro';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const n = ueberAppTexte(sprache).nav;
+const zeilen = [
+  { href: f.pfade.grundlagen, label: n.grundlagen, symbol: 'ph:book-open-bold' },
+  { href: f.pfade.forschung, label: n.prinzipien, symbol: 'ph:squares-four-bold' },
+  { href: f.pfade.einsatz, label: n.einsatz, symbol: 'ph:target-bold' },
+  { href: f.pfade.technik, label: n.technik, symbol: 'ph:shield-check-bold' },
+  { href: f.pfade.entstehung, label: n.entstehung, symbol: 'ph:info-bold' },
+  { href: f.pfade.kontakt, label: n.austausch, symbol: 'ph:chat-circle-bold' },
+];
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="fachkraefte"
+  title={`Tap for Words: ${n.fachkraefte}`}
+  description={f.hilfeseite.bereiche.info.description}
+  ueberschrift={n.fachkraefte}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  dock={false}
+  zahnrad={false}
+>
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      {zeilen.map((z) => <li><Weg href={z.href} label={z.label} symbol={z.symbol} /></li>)}
+    </ul>
+  </div>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-wege { margin: 0.75rem 0 0; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+</style>
