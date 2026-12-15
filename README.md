@@ -2,14 +2,12 @@
 
 [tapforwords.app](https://tapforwords.app)
 
-**English:** A free, ad-free speech aid for people with aphasia. Tapping shows a sentence in large type and speaks it aloud. No sign-up; your own phrases, photos and settings stay on your device. Available in nine languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish).
-
-**Deutsch:** Eine kostenlose, werbefreie Sprechhilfe für Menschen mit Aphasie. Tippen zeigt einen Satz groß und spricht ihn vor. Ohne Anmeldung; eigene Sätze, Fotos und Einstellungen bleiben auf dem Gerät. In neun Sprachen.
+A free, ad-free speech aid for people with aphasia. Tapping shows a sentence in large type and speaks it aloud. No sign-up; your own phrases, photos and settings stay on your device. Available in nine languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish).
 
 <p align="center">
   <img src="docs/screenshots/start.png" alt="Home: picture tiles and the answers Yes, No and Don't know" width="240">
-  <img src="docs/screenshots/worte.png" alt="Words: the tools Write and Find a word above the list of words and phrases" width="240">
-  <img src="docs/screenshots/wort-finden.png" alt="Find a word: describe a missing word and look it up" width="240">
+  <img src="docs/screenshots/words.png" alt="Words: the tools Write and Find a word above the list of words and phrases" width="240">
+  <img src="docs/screenshots/find-a-word.png" alt="Find a word: describe a missing word and look it up" width="240">
 </p>
 
 ## Releases
