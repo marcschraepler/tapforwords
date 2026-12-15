@@ -6,6 +6,12 @@
 
 **Deutsch:** Eine kostenlose, werbefreie Sprechhilfe für Menschen mit Aphasie. Tippen zeigt einen Satz groß und spricht ihn vor. Ohne Anmeldung; eigene Sätze, Fotos und Einstellungen bleiben auf dem Gerät. In neun Sprachen.
 
+<p align="center">
+  <img src="docs/screenshots/start.png" alt="Home: picture tiles and the answers Yes, No and Don't know" width="240">
+  <img src="docs/screenshots/worte.png" alt="Words: the tools Write and Find a word above the list of words and phrases" width="240">
+  <img src="docs/screenshots/wort-finden.png" alt="Find a word: describe a missing word and look it up" width="240">
+</p>
+
 ## Releases
 
 Versions are published as [GitHub Releases](../../releases) and follow [Semantic Versioning](https://semver.org/). What changed for users is in [CHANGELOG.md](CHANGELOG.md), in German and English. How releases are cut: [docs/release-management.md](docs/release-management.md).
