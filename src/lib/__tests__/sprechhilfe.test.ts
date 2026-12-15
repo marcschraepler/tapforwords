@@ -481,7 +481,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
   const pfadeVon = (sprache: Sprache) => {
     const f = sprechhilfe(sprache);
-    return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, f.pfade.schreiben, ...f.situationen.map((s) => s.pfad)];
+    return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)];
   };
 
   it.each(SPRACHEN)('verlinkt eindeutig zwischen Website, App-Seiten und Werkzeug (%s)', (sprache) => {
@@ -530,11 +530,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(name).not.toMatch(/\s/);
   });
 
-  it.each(SPRACHEN)('zeigt die drei Antworten auf allen Kommunikationstafeln und drei Reiter (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und nicht auf den Seiten unter Worte, und drei Reiter (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);
     expect(f.reiter[1].symbol).toBe('ph:list-bullets-bold');
-    const tafeln = new Set([f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, f.pfade.schreiben, ...f.situationen.map((s) => s.pfad)]);
+    const tafeln = new Set([f.pfade.tafel]);
     for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(tafeln.has(pfad));
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });

@@ -279,7 +279,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')?.dataset.shZurueckAuch).toContain(f.pfade.schreiben);
   });
 
-  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht auf Kommunikationstafeln', () => {
+  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf Start', () => {
     const f = sprechhilfe('de');
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
@@ -293,11 +293,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(rahmenCss).not.toContain('.sh-ja { background:');
     expect(rahmenCss).not.toContain('.sh-nein { background:');
 
-    for (const pfad of [f.situationen[2].pfad, f.pfade.thema, f.pfade.staerke]) {
-      const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
-      expect(dok.querySelector('.sh-jn'), pfad).not.toBeNull();
-    }
-    for (const pfad of [f.pfade.hilfe, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
+    for (const pfad of [f.pfade.hilfe, f.pfade.schreiben, f.pfade.gespraech, f.situationen[2].pfad, f.pfade.thema, f.pfade.staerke, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
       expect(dok.querySelector('.sh-jn'), pfad).toBeNull();
     }

@@ -73,6 +73,16 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(einstieg.compareDocumentPosition(q('[data-sh-bib-liste]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('zeigt auf Worte keine Antwortzeile und Werkzeugkacheln aus Symbol über Beschriftung ohne Pfeil', () => {
+    expect(root.querySelector('.sh-jn, .sh-jn-knopf, [data-sh-zaehl]')).toBeNull();
+    for (const k of root.querySelectorAll<HTMLElement>('.sh-schreiben-einstieg > button')) {
+      expect(k.querySelector('.sh-einstieg-pfeil')).toBeNull();
+      const innen = k.querySelector('.sh-einstieg-innen')!;
+      expect([...innen.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg', 'span']);
+      expect(k.children).toHaveLength(1);
+    }
+  });
+
   it('öffnet die Unteransicht, blendet Liste, Einstiege und Neu aus und kehrt zurück', async () => {
     oeffneWort();
     expect(location.hash).toBe('#wort-finden');

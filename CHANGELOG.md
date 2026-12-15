@@ -7,6 +7,16 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ## [Unreleased]
 
+### Deutsch
+
+- **Verbessert:** „Worte“ ist übersichtlicher: „Schreiben“ und „Wort finden“ stehen nebeneinander als hellblaue Kacheln über der Liste, und die Liste hat mehr Platz.
+- **Verbessert:** Ja, Nein und Weiß nicht gibt es nur noch auf „Start“. Unter „Worte“ entfällt die Zeile.
+
+### English
+
+- **Improved:** “Words” is clearer: “Write” and “Find a word” now sit side by side as light blue tiles above the list, and the list has more room.
+- **Improved:** Yes, No and Don't know now appear only on “Home”. The row is gone from “Words”.
+
 ## [1.1.0] - 2026-12-15
 
 ### Deutsch

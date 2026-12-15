@@ -37,7 +37,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   title={title ?? t.title}
   description={description ?? t.description}
   ueberschrift={ueberschrift ?? f.reiter[1].label}
-  jaNein
 >
   <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
@@ -72,7 +71,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             <Icon name="ph:keyboard-bold" aria-hidden="true" />
             <span>{t.nachrichtSchreiben}</span>
           </span>
-          <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
         </button>
         {wortAktiv && (
           <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="wort-finden">
@@ -80,7 +78,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
               <Icon name="wort-finden" aria-hidden="true" />
               <span>{w.titel}</span>
             </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -394,14 +391,15 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     opacity: 0.78;
     flex-shrink: 0;
   }
-  .sh-schreiben-einstieg { flex: none; display: flex; flex-direction: column; gap: .5rem; padding-bottom: .75rem; }
+  /* Zwei gleiche Werkzeugkacheln; die Spalten ergeben sich aus der Breite in rem: Bei großer Schrift oder schmalem Gerät steht jede Kachel allein in einer Zeile, ohne „Wort finden“ füllt „Schreiben“ die Breite. */
+  .sh-schreiben-einstieg { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--sh-luecke); padding-bottom: .75rem; }
   /* „Schreiben“ und „Wort finden“ stehen fest über der Liste; nur die Liste scrollt.
      Die Schwelle steht in em: Bei großer Browserschrift scrollt die ganze Seite, statt der Liste 0 px zu lassen. Unter 30em Höhe (Querformat) ebenso (Marc, 15.12.2026). */
   @media (min-height: 30em) {
     :global(.sh:has([data-sh-schreiben]):not(:has([data-unter]))) { height: 100dvh; min-height: 0; }
     :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > .sh-inhalt),
     .sh-schreiben, .sh-bib-ansicht { min-height: 0; }
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > :is(.sh-leiste, .sh-jn, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
+    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > :is(.sh-leiste, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
     .sh-bib-liste { overflow-y: auto; overscroll-behavior-y: contain; flex: 1 1 auto; }
     .sh-bib-liste :global(button) { scroll-margin-block: .25rem; }
   }
@@ -409,19 +407,33 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     :global(html:root .sh:not(.sh-arbeitsplatz *):has([data-sh-schreiben]):not(:has([data-unter]))) { height: var(--sh-hoehe); }
   }
-  @media (max-height: 29.99em) and (min-width: 37.5em) {
-    .sh-schreiben-einstieg { flex-direction: row; }
-    .sh-schreiben-knopf { flex: 1 1 0; min-width: 0; }
-  }
+  /* Aussehen wie die Aphasiekarte auf Start: hellblaue Fläche, blauer Rahmen, Symbol über der Beschriftung. */
   .sh-schreiben-knopf {
-    min-height: 3.5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 4.5rem;
+    padding: 0.5rem 0.625rem;
     font-size: 1.0625rem;
-    padding: 0.5rem 0.875rem;
+    border-color: var(--sh-blau);
+    background: var(--sh-blau-hell);
+    box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .sh-schreiben-knopf .sh-einstieg-innen {
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-wrap: break-word;
+    hyphens: manual;
   }
   .sh-schreiben-knopf .sh-einstieg-innen svg {
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0.375rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    background: none;
+    color: var(--sh-blau);
   }
 
   /* Nachricht schreiben */
