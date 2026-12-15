@@ -44,7 +44,7 @@ export interface WortsucheIntern {
  * Modell wechseln: `modell` ändern und den Modelltest (scripts/wortsuche-modelltest-faelle.json) wiederholen; Cloudflare schaltet Modelle ab.
  */
 export const WORTSUCHE_INTERN: WortsucheIntern = {
-  aktiv: false,
+  aktiv: true,
   modell: '@cf/google/gemma-4-26b-a4b-it',
   betreiber: 'Cloudflare',
   datenschutz: 'https://www.cloudflare.com/privacypolicy/',
