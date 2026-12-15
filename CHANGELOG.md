@@ -10,7 +10,6 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 ### Deutsch
 
 - **Neu:** Unter „Sätze“ können Sie ein fehlendes Wort beschreiben und mit einem externen KI-Dienst suchen. Wenn die Vorschläge als Links erscheinen, können Sie ein Wort antippen, vorlesen lassen und speichern.
-- **Neu:** „Wort finden“ zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst. Dafür wird Ihre Beschreibung über das Internet an einen KI-Dienst gesendet, und nur dann, wenn Sie „Wort finden“ antippen. Der Weg über ChatGPT bleibt als Alternative.
 - **Daten:** Ein gefundenes Wort wird nur gespeichert, wenn Sie „Wort speichern“ antippen. Es erscheint dann wie ein eigenes Wort in „Sätze“ und in Ihrer Sicherung.
 - **Verbessert:** Eigene Wörter und Sätze ohne Bild erscheinen auf der Startseite als gut lesbare Wortkarte mit größerer Schrift und in den Listen mit einem ruhigen Anfangsbuchstaben-Symbol.
 - **Neu:** Eigene Wörter und Sätze lassen sich jetzt direkt aus „Sätze“ über „+ Neu“ hinzufügen, ohne erst in die Einstellungen zu wechseln.
@@ -57,7 +56,6 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 ### English
 
 - **New:** Under “Phrases”, you can describe a missing word and look it up with an external AI service. When suggestions appear as links, you can tap a word, hear it aloud and save it.
-- **New:** “Find a word” now shows up to three words right inside the app, with no switch to another service. Your description is sent over the internet to an AI service, and only when you tap “Find a word”. The ChatGPT route stays available as an alternative.
 - **Data:** A found word is only saved when you tap “Save word”. It then appears like your own words under “Phrases” and in your backup.
 - **Improved:** Custom words and phrases without a picture now appear on the home screen as clear word cards with larger text, and in lists with a calm initial-letter badge.
 - **New:** Your own words and phrases can now be added directly from “Phrases” via “+ Add”, without going into Settings first.

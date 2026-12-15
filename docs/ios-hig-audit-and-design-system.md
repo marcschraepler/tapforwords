@@ -156,7 +156,7 @@ Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies
 
 ## 13. Wort finden direkt in der App (Wortsuche, ausgeschaltet)
 
-**Stand 15.12.2026:** gebaut, im Repo ausgeschaltet. Einziger Schalter: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` (App und Server). Aus: Build und `/api/wort` (404) verhalten sich wie vor der Funktion, die ChatGPT-Übergabe aus Abschnitt 12 bleibt unverändert. An: Der Hauptknopf heißt „Wort finden“, die Beschreibung geht an die eigene Funktion `functions/api/wort.ts`, bis zu drei Wörter erscheinen als große Schaltflächen. „Mit ChatGPT finden“ erscheint danach nur als ruhiger zweiter Weg (wenn `WORTANBIETER.aktiv`), nie automatisch.
+**Stand 15.12.2026:** Schalter im Repo auf `false`, nichts davon ist live; online läuft die ChatGPT-Übergabe. Bewusst zurückgestellt, bis Gerätetest und Rückmeldungen zeigen, dass der Umweg über ChatGPT stört. Workers-Tarif ist Paid (läuft am 27.12.2026 aus), Mehrverbrauch über 10.000 Neurons pro Tag würde berechnet. Einschalten: Schalter auf `true`, Wächtertest anpassen, Changelog-Eintrag (Vorschlag unten), bauen, deployen.
 
 **Ablauf:** `src/lib/client/sprechhilfe-wort-intern.ts` (POST `{sprache, beschreibung}`, 10 s Zeitgrenze, verspätete Antworten verworfen, Wörter nur per `textContent`). Tipp auf ein Wort öffnet die vorhandene Wortkarte (Vorlesen, „Wort speichern“); Zurück führt zur selben Liste, „Anderes Wort suchen“ und eine geänderte Beschreibung leeren sie. Nichts wird automatisch gesprochen oder gespeichert.
 

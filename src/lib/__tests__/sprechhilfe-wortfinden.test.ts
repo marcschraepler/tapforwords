@@ -323,7 +323,7 @@ describe('Wort finden: eigene Wortsuche, Serverprompt', () => {
 
 describe('Wort finden: eigene Wortsuche, Schalter', () => {
   it('ist im Repo ausgeschaltet und nennt Modell und Betreiber', () => {
-    expect(WORTSUCHE_INTERN.aktiv).toBe(true);
+    expect(WORTSUCHE_INTERN.aktiv).toBe(false);
     expect(WORTSUCHE_INTERN.modell).toMatch(/^@cf\//);
     expect(WORTSUCHE_INTERN.betreiber).toBe('Cloudflare');
   });

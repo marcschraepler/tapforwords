@@ -7,7 +7,6 @@ import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { WORTSUCHE_INTERN } from '../sprechhilfe-wortanbieter';
 
 vi.mock('../client/sprechhilfe-sprechen', () => ({
   SPRECHEN_EREIGNIS: 'sprechhilfe-sprechen',
@@ -16,9 +15,6 @@ vi.mock('../client/sprechhilfe-sprechen', () => ({
   sprichtGerade: vi.fn(() => false),
   stoppe: vi.fn(),
 }));
-
-/** Die folgenden Tests beschreiben den reinen ChatGPT-Weg und gelten nur bei ausgeschalteter Wortsuche. */
-const nurOhneWortsuche = it.skipIf(WORTSUCHE_INTERN.aktiv);
 
 /** Markup stammt aus dem Build; ohne Build entfällt die Datei wie bei den übrigen DOM-Tests. */
 const dist = (pfad: string) => resolve(process.cwd(), 'dist', pfad);
@@ -135,7 +131,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('false');
   });
 
-  nurOhneWortsuche('öffnet bei gültiger Eingabe genau einmal den Anbieter, ohne vorher etwas zu senden', () => {
+  it('öffnet bei gültiger Eingabe genau einmal den Anbieter, ohne vorher etwas zu senden', () => {
     oeffneWort();
     schreibe('Damit macht man Haare trocken.');
     expect(geoeffnet).not.toHaveBeenCalled();
@@ -153,7 +149,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-status]').textContent).toBe('');
   });
 
-  nurOhneWortsuche('wertet den null-Rückgabewert von window.open nicht als Fehler und meldet echte Ausnahmen', () => {
+  it('wertet den null-Rückgabewert von window.open nicht als Fehler und meldet echte Ausnahmen', () => {
     oeffneWort();
     schreibe('Uhr');
     q('[data-sh-wort-los]').click();
@@ -240,7 +236,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-rueck]').hidden).toBe(true);
   });
 
-  nurOhneWortsuche('verwendet kein gespeichertes Material aus der App im Prompt', () => {
+  it('verwendet kein gespeichertes Material aus der App im Prompt', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Ich heiße Anna Muster.']));
     oeffneWort();
     schreibe('Uhr');
@@ -249,7 +245,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q2).not.toContain('Anna');
   });
 
-  nurOhneWortsuche('verknüpft Feld, Label, Hilfetext und Beispiel und kennzeichnet das externe Ziel', () => {
+  it('verknüpft Feld, Label, Hilfetext und Beispiel und kennzeichnet das externe Ziel', () => {
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
@@ -262,22 +258,6 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(knopf.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(q('[data-sh-wort-status]').getAttribute('role')).toBe('status');
     expect(root.textContent).toContain('Ihre Beschreibung wird an ChatGPT gesendet.');
-  });
-
-  it.skipIf(!WORTSUCHE_INTERN.aktiv)('nutzt bei eingeschalteter Wortsuche ChatGPT nur über den Ausweichknopf und ohne Senden vorab', () => {
-    oeffneWort();
-    expect(q('[data-sh-wort-los]').textContent).toContain(f.schreibseite.wortFinden.intern.knopf);
-    schreibe('Damit macht man Haare trocken.');
-    expect(geoeffnet).not.toHaveBeenCalled();
-    q('[data-sh-wort-extern]').click();
-    expect(geoeffnet).toHaveBeenCalledTimes(1);
-    const [url, ziel, merkmale] = geoeffnet.mock.calls[0];
-    const u = new URL(url);
-    expect(u.origin).toBe('https://chatgpt.com');
-    expect(u.searchParams.get('q')).toContain('„Damit macht man Haare trocken.“');
-    expect([...u.searchParams.keys()]).toEqual(['q']);
-    expect(ziel).toBe('_blank');
-    expect(merkmale).toBe('noopener,noreferrer');
   });
 
   it('verhält sich mit abgeschaltetem Anbieter wie zuvor', () => {
@@ -475,7 +455,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(eigene()).toEqual(['Hallo']);
     });
 
-    nurOhneWortsuche('setzt die Wortsuche auch nach einem Rücklink mit dem Anbieter-Prompt fort', () => {
+    it('setzt die Wortsuche auch nach einem Rücklink mit dem Anbieter-Prompt fort', () => {
       neuStarten('#wort=F%C3%B6hn');
       q('[data-sh-wort-anderes]').click();
       schreibe('Uhr');
@@ -490,7 +470,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
 describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
 
-  nurOhneWortsuche('führt den Eintrag zwischen Anleitung und Sicherung, geschlossen und mit Datenschutzlink', () => {
+  it('führt den Eintrag zwischen Anleitung und Sicherung, geschlossen und mit Datenschutzlink', () => {
     const dok = lade(seiteHilfe);
     const gruppe = [...dok.querySelectorAll('ul.sh-wege-leise > li')];
     const idx = gruppe.findIndex((li) => li.querySelector('details'));
