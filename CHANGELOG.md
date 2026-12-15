@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
 - **Improved:** Settings are calmer: six entries instead of eight. “Edit aphasia card” and “Back up my data” sit with Voice and Language, and “Help” leads to the how-to guide and the help for “Find a word”.
 - **Improved:** Your own phrases are now managed only under “Words”: “+ Add” adds one, “Edit” next to “Phrases” opens the list, and “Back” returns to “Words”. “My phrases” is gone from Settings.
 - **Improved:** The buttons for paging through the Home tiles have shorter, clearer labels in most languages (in German: “Zurück” and “Weiter”).
@@ -78,6 +80,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/marcschraepler/tapforwords/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcschraepler/tapforwords/releases/tag/v1.0.0
