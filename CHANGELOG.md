@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Verbessert:** Die Einstellungen sind übersichtlicher: „Forschung & Gestaltung“ sowie „Kontakt und Rückmeldung“ liegen jetzt gebündelt unter „Über Tap for Words“. In „Hilfe zur Bedienung“ entfällt der doppelte Öffnen-Knopf, und am Computer erscheinen die Klick-Hinweise nur noch auf der Startseite.
 - **Behoben:** Auf Geräten ohne eigene Vorlesestimme sprechen die eingebauten Sätze jetzt schon beim allerersten Antippen sofort, ohne mehrere Sekunden zu warten.
 - **Behoben:** Auf sehr kleinen Bildschirmen und im Querformat verdeckt die Blättern-Leiste beim ersten Start keine Kacheln mehr.
 - **Neu:** Die App zählt anonym, welche fest eingebauten Kacheln der Startseite und welche der Antworten Ja, Nein, Weiß nicht benutzt werden, ohne Bezug zu Ihnen oder Ihrem Gerät. Eigene Sätze und Fotos werden nicht gezählt.
@@ -46,6 +47,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Improved:** Settings are simpler: “Research & design” and “Contact and feedback” are now grouped under “About Tap for Words”. “How to use” no longer shows a duplicate “Open Tap for Words” button, and on desktop the try-it-out hints appear only on the start page.
 - **Fixed:** On devices without their own reading voice, built-in phrases now speak immediately on the very first tap instead of waiting several seconds.
 - **Fixed:** On very small screens and in landscape, the pagination bar no longer covers tiles while the first-launch hint is visible.
 - **New:** The app anonymously counts which built-in start page tiles and which of the answers Yes, No, Don’t know are used, with no link to you or your device. Your own phrases and photos are not counted.

@@ -11,8 +11,10 @@ interface Props {
   sprache: Sprache;
   /** Ziel des QR-Codes; aus den Einstellungen holt niemand die Einstellungsseite aufs Handy. */
   qrPfad?: string;
+  /** Nur auf der Startseite sind „Durst“ und „Meine Aphasiekarte“ direkt im Handy-Rahmen sichtbar. */
+  istTafel?: boolean;
 }
-const { sprache, qrPfad = Astro.url.pathname } = Astro.props;
+const { sprache, qrPfad = Astro.url.pathname, istTafel = false } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
 const origin = new URL(f.url).origin;
@@ -28,7 +30,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <h2 class="sh-spalte-titel">{d.titel}</h2>
   <p class="sh-spalte-beschreibung">{f.desktop.beschreibung}</p>
   <p class="sh-spalte-zielgruppe">{d.zielgruppe}</p>
-  <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>
+  {istTafel && <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>}
   <p class="sh-spalte-merkmale">{f.desktop.merkmale}</p>
   <p class="sh-spalte-sprachen">{d.lokal} · {d.sprachen} · {d.forschung}</p>
   <p class="sh-spalte-quellcode"><a href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{d.quellcode}</a></p>
@@ -58,7 +60,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <section class="sh-spalte-karte" aria-labelledby="sh-spalte-karte-titel">
     <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.karteTitel}</h3>
     <p class="sh-spalte-karte-text">{d.karteText}</p>
-    <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{d.karteHinweis}</p>
+    {istTafel && <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{d.karteHinweis}</p>}
   </section>
 </aside>
 
@@ -137,6 +139,9 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       margin: 1.5rem 0;
       font-size: 1.1875rem;
       font-weight: 700;
+    }
+    .sh-buehne:has([data-sh-meine]:not([hidden])) .sh-spalte-ausprobieren {
+      display: none;
     }
     .sh-spalte-qr {
       display: grid;

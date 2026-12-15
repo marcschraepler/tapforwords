@@ -8,12 +8,10 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-import { weltTexte } from '../../lib/sprechhilfe-welt';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
-const w = weltTexte(sprache);
 ---
 
 <SprechhilfeRahmen
@@ -37,8 +35,6 @@ const w = weltTexte(sprache);
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} symbol="ph:question-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
-      <li><Weg href={f.pfade.forschung} label={w.nav.forschung} symbol="ph:book-open-bold" /></li>
-      <li><Weg href={f.pfade.rueckmeldung} label={w.kontaktseite.ueberschrift} symbol="ph:chat-circle-bold" /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>
