@@ -142,8 +142,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     const u = new URL(url);
     expect(u.origin).toBe('https://chatgpt.com');
     expect(u.searchParams.get('q')).toContain('„Damit macht man Haare trocken.“');
-    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
-    expect(u.searchParams.get('temporary-chat')).toBe('true');
+    expect([...u.searchParams.keys()]).toEqual(['q']);
     expect(ziel).toBe('_blank');
     expect(merkmale).toBe('noopener,noreferrer');
     expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Damit macht man Haare trocken.');
@@ -485,7 +484,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(details.textContent).toContain('Sie kann im Browserverlauf stehen.');
     expect(details.textContent).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
     expect(details.textContent).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
-    expect(details.textContent).toContain('Tap for Words versucht, einen temporären Chat zu öffnen. Ob das gelingt, hängt von ChatGPT ab.');
+    expect(details.textContent).not.toContain('temporären Chat');
     const absaetze = [...details.querySelectorAll('p')].map((p) => p.textContent);
     expect(absaetze[1]).toContain('schlägt Ihnen passende Wörter vor');
     expect(absaetze[2]).toContain('Wenn die Wörter als Links erscheinen');

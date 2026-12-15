@@ -38,8 +38,7 @@ describe('Wort finden: Prompt und Adresse', () => {
     const u = new URL(frage('x&q=zwei&model=gpt#frag')!.url);
     expect(u.origin).toBe('https://chatgpt.com');
     expect(u.pathname).toBe('/');
-    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
-    expect(u.searchParams.get('temporary-chat')).toBe('true');
+    expect([...u.searchParams.keys()]).toEqual(['q']);
     expect(u.hash).toBe('');
     expect(u.searchParams.get('q')).toContain('x&q=zwei&model=gpt#frag');
   });
@@ -116,7 +115,7 @@ describe('Wort finden: Anbieter', () => {
   it('hält die Standardkonfiguration auf fester HTTPS-Adresse', () => {
     expect(WORTANBIETER.aktiv).toBe(true);
     expect(WORTANBIETER.datenschutz.startsWith('https://')).toBe(true);
-    expect(WORTANBIETER.urlErstellen('a b')).toBe('https://chatgpt.com/?temporary-chat=true&q=a+b');
+    expect(WORTANBIETER.urlErstellen('a b')).toBe('https://chatgpt.com/?q=a+b');
   });
 
   it('nennt den Anbieter außerhalb der Konfiguration in keiner Oberflächenvorlage', () => {
@@ -187,7 +186,7 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
   it('codiert den vollständigen Prompt genau einmal und behält Sonderzeichen', () => {
     const { url, prompt } = mit('fr', 'Café à la crème & 100% # ?');
     const u = new URL(url);
-    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
+    expect([...u.searchParams.keys()]).toEqual(['q']);
     expect(u.searchParams.get('q')).toBe(prompt);
     expect(url).not.toMatch(/%25(?:23|3F|26)/);
     expect(url).not.toContain('#wort=');
@@ -206,12 +205,13 @@ describe('Wort finden: Prompt mit Rücklinks', () => {
   });
 });
 
-describe('Wort finden: temporärer Chat', () => {
-  it('fordert genau einmal einen temporären Chat und genau einmal q an', () => {
+describe('Wort finden: Anbieter-URL', () => {
+  it('fordert bewusst keinen temporären Chat an, weil dann die kontofreie Suche nicht sofort antwortet', () => {
     const u = new URL(WORTANBIETER.urlErstellen('x'));
-    expect(u.searchParams.getAll('temporary-chat')).toEqual(['true']);
+    expect(u.searchParams.has('temporary-chat')).toBe(false);
+    expect(WORTANBIETER.temporaererChat).toBe(false);
     expect(u.searchParams.getAll('q')).toEqual(['x']);
-    expect([...u.searchParams.keys()]).toHaveLength(2);
+    expect([...u.searchParams.keys()]).toHaveLength(1);
   });
 
   it('übergibt Prompt, Rücklinks und Unicode unverändert', () => {

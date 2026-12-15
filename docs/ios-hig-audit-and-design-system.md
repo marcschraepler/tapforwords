@@ -146,7 +146,7 @@ Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies
 
 **`aktiv` und `ruecklinks`:** `aktiv: false` entfernt alles und bereinigt eingehende `#wort=`-Fragmente. `aktiv: true, ruecklinks: false` verwendet den alten Prompt ohne Linkwunsch und blendet Hilfesatz sowie Einstellungshinweise aus; früher erzeugte Links bleiben lesbar. Beides braucht neuen Build.
 
-**Temporärer Chat (`temporaererChat`):** `urlErstellen()` setzt `temporary-chat=true`. Das ist ChatGPT-spezifisch, steht deshalb nur in der Anbieterdatei und steuert über `temporaererChat` den Hinweis in Einstellungen und Datenschutzseiten. Ob ChatGPT den Modus aktiviert, ist nicht zugesichert; es gibt keinen zweiten Versuch mit regulärem Chat. Beeinträchtigt der Parameter die kontofreie Suche, `url.searchParams.set('temporary-chat', 'true')` und `temporaererChat` entfernen.
+**Temporärer Chat (`temporaererChat`):** Derzeit aus. `temporary-chat=true` ist ChatGPT-spezifisch und wurde getestet: Ohne Konto (Inkognito) beantwortet ChatGPT die Anfrage dann nicht mehr sofort, ohne den Parameter schon. Deshalb setzt `urlErstellen()` ihn nicht, und `temporaererChat: false` blendet den Hinweis in Einstellungen und Datenschutzseiten aus. Wieder einschalten: `url.searchParams.set('temporary-chat', 'true');` vor `q` ergänzen und `temporaererChat: true` setzen. Ob ChatGPT den Modus aktiviert, wäre nicht zugesichert; es gibt keinen zweiten Versuch mit regulärem Chat.
 
 **Abhängigkeit:** Die Übergabe nutzt den URL-Parameter `?q=` des Anbieters, der sich jederzeit ändern oder eine Anmeldung/Bestätigung verlangen kann. Das ist nicht zugesichert.
 
