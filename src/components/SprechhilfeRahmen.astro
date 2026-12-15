@@ -779,7 +779,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-ausweis-banner .sh-bild { flex-shrink: 0; width: 3rem; height: 3rem; object-fit: contain; mix-blend-mode: multiply; }
   .sh-ausweis-banner-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; hyphens: auto; overflow-wrap: anywhere; }
-  .sh-ausweis-banner-titel { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; color: var(--sh-tinte); }
+  .sh-ausweis-banner-titel { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; color: var(--sh-tinte); hyphens: auto; }
   .sh-ausweis-banner-unter { font-size: 0.9375rem; font-weight: 500; line-height: 1.2; color: var(--sh-leise); }
   @media screen and (max-height: 700px) {
     .sh-ausweis-banner { min-height: 4.25rem; padding: 0.625rem 0.875rem; }

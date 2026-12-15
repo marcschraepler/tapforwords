@@ -18,8 +18,8 @@ const BILDORDNER = '/sprechhilfe-bilder/';
 
 export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbasis: sprechhilfe(sprache).basis.slice(1, -1) || undefined }, props: { sprache } }));
 
-/** Statusleiste der installierten App in der Farbe der Kopfzeile, damit beide eine Fläche bilden (Marc, 05.12.2026). */
-export const SPRECHHILFE_LEISTE = '#f3f1ec';
+/** Statusleiste der installierten App in der Farbe der Kopfzeile (--tfw-canvas), damit beide eine Fläche bilden. */
+export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
