@@ -523,6 +523,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.forschung, f.pfade.kontakt]));
   });
 
+  // Ein längerer Name bricht in der Reiterleiste um, macht sie höher und verschiebt damit auch die Blätterleiste auf Start.
+  it.each(SPRACHEN)('hält den Namen des zweiten Reiters kurz genug für eine Zeile (%s)', (sprache) => {
+    const name = sprechhilfe(sprache).reiter[1].label;
+    expect(name.length).toBeLessThanOrEqual(9);
+    expect(name).not.toMatch(/\s/);
+  });
+
   it.each(SPRACHEN)('zeigt die drei Antworten auf allen Kommunikationstafeln und drei Reiter (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);

@@ -20,7 +20,7 @@ const w = weltTexte(sprache);
 const recht = rechtlichePfade(sprache);
 const [vorNavigator = '', navigatorName = '', nachNavigator = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
 /** In der Reihenfolge von u.funktionen; dieselben Zeichen wie an den Funktionen selbst. */
-const SYMBOLE = ['ph:speaker-high-bold', 'ph:list-bullets-bold', ...(WORT_FINDEN_AKTIV ? ['ph:magnifying-glass-bold'] : []), 'ph:camera-bold', 'ph:identification-card-bold'];
+const SYMBOLE = ['ph:speaker-high-bold', 'ph:list-bullets-bold', ...(WORT_FINDEN_AKTIV ? ['wort-finden'] : []), 'ph:camera-bold', 'ph:identification-card-bold'];
 const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';
 ---
 

@@ -34,7 +34,7 @@ export const de = {
   },
   slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
-  reiter: { tafel: 'Start', schreiben: 'Sätze', hilfe: 'Einstellungen' },
+  reiter: { tafel: 'Start', schreiben: 'Worte', hilfe: 'Einstellungen' },
   antworten: [
     { wort: 'Ja', text: 'Ja.' },
     { wort: 'Nein', text: 'Nein.' },
@@ -386,7 +386,7 @@ export const de = {
   schreibseite: {
     title: 'Sätze bei Aphasie: finden, vorlesen oder Nachricht schreiben',
     description: 'Alle Sätze der Sprechhilfe durchsuchen, anhören, vorlesen lassen oder eine eigene Nachricht schreiben. Groß zeigen oder vorlesen lassen. Kostenlos.',
-    ueberschrift: 'Sätze',
+    ueberschrift: 'Worte',
     alleSaetze: 'Alle Sätze',
     suchePlatzhalter: 'Sätze suchen',
     nachricht: 'Ihre Nachricht',
@@ -409,7 +409,7 @@ export const de = {
     situationenTitel: 'Optionaler Zugang zu Situationen',
     satzanfaengeTitel: 'Satzanfänge',
     gespraechSaetze: 'Gesprächshilfen',
-    nachrichtSchreiben: 'Nachricht schreiben',
+    nachrichtSchreiben: 'Schreiben',
     nachrichtSchreibenUnter: 'Tastatur oder große ABC- & 123-Tasten',
     wortFinden: {
       titel: 'Wort finden',
@@ -551,7 +551,7 @@ export const de = {
     wortFinden: {
       titel: 'Wort finden mit {anbieter}',
       absaetze: [
-        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Sätze“ beschreiben.',
+        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Worte“ beschreiben.',
         '{anbieter} von {betreiber} schlägt Ihnen passende Wörter vor.',
         'Erst wenn Sie auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an {anbieter} gesendet. Sie kann im Browserverlauf stehen.',
         'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',
@@ -568,7 +568,7 @@ export const de = {
       intern: {
         titel: 'Wort finden',
         absaetze: [
-          'Wenn Ihnen ein Wort fehlt, können Sie es unter „Sätze“ beschreiben.',
+          'Wenn Ihnen ein Wort fehlt, können Sie es unter „Worte“ beschreiben.',
           'Ein KI-Dienst schlägt Ihnen bis zu drei passende Wörter vor.',
           'Erst wenn Sie auf „Wort finden“ tippen, wird Ihre Beschreibung über das Internet an den Dienst von {betreiber} gesendet. Tap for Words speichert sie nicht.',
           'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',

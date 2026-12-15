@@ -4,6 +4,7 @@ interface Merker {
   blatt: number;
   ziel: string;
   zurueck?: boolean;
+  reiter?: boolean;
 }
 
 const MAX_PFADE = 20;
@@ -26,7 +27,7 @@ function speichere(alles: Record<string, Merker>): void {
   }
 }
 
-/** Nur „Zurück“ führt an die alte Stelle; Reiter und neue Aufrufe beginnen auf Seite 1. */
+/** „Zurück“ und der Wechsel über die Reiterleiste führen an die alte Stelle; ein neuer Aufruf beginnt auf Seite 1. */
 function kamZurueck(merker: Merker): boolean {
   const art = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   return merker.zurueck === true || art === 'back_forward';
@@ -39,8 +40,10 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
   const alles = lade();
   const merker = alles[pfad];
   const zurueckHier = merker && kamZurueck(merker);
-  if (merker?.zurueck) {
+  const reiterHier = merker?.reiter === true;
+  if (merker?.zurueck || merker?.reiter) {
     delete merker.zurueck;
+    delete merker.reiter;
     speichere(alles);
   }
   /** Was in diesem Besuch angetippt wurde; ein älterer Besuch derselben Seite zählt nicht. */
@@ -88,6 +91,17 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
         merke(angetippt);
         return;
       }
+      const reiter = ziel.closest<HTMLAnchorElement>('a.sh-reiter-link');
+      if (reiter) {
+        if (reiter.pathname === pfad) return;
+        if (root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
+        const reiterStand = lade();
+        if (reiterStand[reiter.pathname]) {
+          reiterStand[reiter.pathname].reiter = true;
+          speichere(reiterStand);
+        }
+        return;
+      }
       const zurueck = ziel.closest<HTMLAnchorElement>('[data-sh-zurueck]');
       const stand = lade();
       if (zurueck && stand[zurueck.pathname]) {
@@ -106,8 +120,9 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     (e) => {
       if (!e.persisted) return;
       const stand = lade();
-      if (stand[pfad]?.zurueck) {
+      if (stand[pfad]?.zurueck || stand[pfad]?.reiter) {
         delete stand[pfad].zurueck;
+        delete stand[pfad].reiter;
         speichere(stand);
       }
       fokus();
@@ -115,5 +130,6 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     { signal },
   );
 
-  return zurueckHier ? { blatt: merker.blatt, fokus } : { blatt: 0, fokus: () => undefined };
+  if (zurueckHier) return { blatt: merker.blatt, fokus };
+  return { blatt: reiterHier ? merker.blatt : 0, fokus: () => undefined };
 }

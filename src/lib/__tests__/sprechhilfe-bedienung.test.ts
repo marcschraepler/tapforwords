@@ -752,6 +752,36 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     expect(merker().zurueck).toBeUndefined();
   });
 
+  it('stellt die Kachelseite nach dem Wechsel über die Reiterleiste wieder her, nicht bei neuem Aufruf', () => {
+    const root = starte();
+    const reiter = document.createElement('a');
+    reiter.className = 'sh-reiter-link';
+    reiter.href = '/anderer-reiter/';
+    reiter.addEventListener('click', (e) => e.preventDefault());
+    root.append(reiter);
+    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    reiter.click();
+    const alles = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)!);
+    expect(alles[location.pathname].blatt).toBe(1);
+    expect(alles['/anderer-reiter/']).toBeUndefined();
+    alles[location.pathname].reiter = true;
+    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(alles));
+    expect(stand(starte())).toBe('2 von 2');
+    expect(merker().reiter).toBeUndefined();
+    expect(stand(starte())).toBe('1 von 2');
+  });
+
+  it('merkt sich beim Tipp auf den eigenen Reiter nichts', () => {
+    const root = starte();
+    const reiter = document.createElement('a');
+    reiter.className = 'sh-reiter-link';
+    reiter.href = location.pathname;
+    reiter.addEventListener('click', (e) => e.preventDefault());
+    root.append(reiter);
+    reiter.click();
+    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)).toBeNull();
+  });
+
   it('hält beim Verlassen die aktuelle Seite fest, nicht die eines früheren Besuchs', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();

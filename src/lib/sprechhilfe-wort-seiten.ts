@@ -8,6 +8,7 @@ export interface WortSeitenTexte {
   gutZuWissen: string;
   oeffnen: string;
   anleitung: string;
+  hilfe: string;
   desktop: { titel: string; text: string; hinweis: string };
   ueber: { titel: string; text: string; kurz: string; zugang: string };
   forschung: { bereich: string; titel: string; text: [string, string] };
@@ -20,11 +21,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Föhn',
     gutZuWissen: 'Gut zu wissen',
     oeffnen: 'Wort finden öffnen',
-    anleitung: 'Ein Wort fehlt? Unter „Sätze“ beschreiben.',
+    anleitung: 'Ein Wort fehlt? Unter „Worte“ beschreiben.',
+    hilfe: 'Hilfe zu „Wort finden“',
     desktop: {
       titel: 'Wenn ein Wort fehlt',
       text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor, Tap for Words zeigt sie groß und liest sie vor.',
-      hinweis: '← In der Anwendung: „Sätze“, dann „Wort finden“.',
+      hinweis: '← In der Anwendung: „Worte“, dann „Wort finden“.',
     },
     ueber: {
       titel: 'Fehlendes Wort finden',
@@ -47,11 +49,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Hairdryer',
     gutZuWissen: 'Good to know',
     oeffnen: 'Open Find a word',
-    anleitung: 'Missing a word? Describe it under “Phrases”.',
+    anleitung: 'Missing a word? Describe it under “Words”.',
+    hilfe: 'Help with “Find a word”',
     desktop: {
       titel: 'When a word is missing',
       text: 'Describe what you mean. {anbieter} suggests matching words, Tap for Words shows them large and reads them aloud.',
-      hinweis: '← In the app: “Phrases”, then “Find a word”.',
+      hinweis: '← In the app: “Words”, then “Find a word”.',
     },
     ueber: {
       titel: 'Find a missing word',
@@ -74,11 +77,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Sèche-cheveux',
     gutZuWissen: 'Bon à savoir',
     oeffnen: 'Ouvrir Trouver un mot',
-    anleitung: 'Un mot manque ? Décrivez-le sous « Phrases ».',
+    anleitung: 'Un mot manque ? Décrivez-le sous « Mots ».',
+    hilfe: 'Aide pour « Trouver un mot »',
     desktop: {
       titel: 'Quand un mot manque',
       text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots, Tap for Words les affiche en grand et les lit à voix haute.',
-      hinweis: '← Dans l’application : « Phrases », puis « Trouver un mot ».',
+      hinweis: '← Dans l’application : « Mots », puis « Trouver un mot ».',
     },
     ueber: {
       titel: 'Trouver un mot manquant',
@@ -101,11 +105,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Asciugacapelli',
     gutZuWissen: 'Buono a sapersi',
     oeffnen: 'Apri Trovare una parola',
-    anleitung: 'Manca una parola? La descriva in «Frasi».',
+    anleitung: 'Manca una parola? La descriva in «Parole».',
+    hilfe: 'Guida a «Trovare una parola»',
     desktop: {
       titel: 'Quando manca una parola',
       text: 'Descriva che cosa intende. {anbieter} propone parole adatte, Tap for Words le mostra in grande e le legge ad alta voce.',
-      hinweis: '← Nell’app: «Frasi», poi «Trovare una parola».',
+      hinweis: '← Nell’app: «Parole», poi «Trovare una parola».',
     },
     ueber: {
       titel: 'Trovare una parola che manca',
@@ -128,11 +133,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Secador',
     gutZuWissen: 'Conviene saber',
     oeffnen: 'Abrir Encontrar una palabra',
-    anleitung: '¿Falta una palabra? Descríbala en «Frases».',
+    anleitung: '¿Falta una palabra? Descríbala en «Palabras».',
+    hilfe: 'Ayuda para «Encontrar una palabra»',
     desktop: {
       titel: 'Cuando falta una palabra',
       text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas, Tap for Words las muestra en grande y las lee en voz alta.',
-      hinweis: '← En la aplicación: «Frases» y luego «Encontrar una palabra».',
+      hinweis: '← En la aplicación: «Palabras» y luego «Encontrar una palabra».',
     },
     ueber: {
       titel: 'Encontrar la palabra que falta',
@@ -155,11 +161,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Secador',
     gutZuWissen: 'Bom saber',
     oeffnen: 'Abrir Encontrar uma palavra',
-    anleitung: 'Falta uma palavra? Descreva-a em “Frases”.',
+    anleitung: 'Falta uma palavra? Descreva-a em “Palavras”.',
+    hilfe: 'Ajuda para “Encontrar uma palavra”',
     desktop: {
       titel: 'Quando falta uma palavra',
       text: 'Descreva o que quer dizer. {anbieter} sugere palavras adequadas, o Tap for Words mostra-as em tamanho grande e lê-as em voz alta.',
-      hinweis: '← No aplicativo: “Frases” e depois “Encontrar uma palavra”.',
+      hinweis: '← No aplicativo: “Palavras” e depois “Encontrar uma palavra”.',
     },
     ueber: {
       titel: 'Encontrar a palavra que falta',
@@ -182,11 +189,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Föhn',
     gutZuWissen: 'Goed om te weten',
     oeffnen: 'Woord zoeken openen',
-    anleitung: 'Een woord kwijt? Beschrijf het onder “Zinnen”.',
+    anleitung: 'Een woord kwijt? Beschrijf het onder “Woorden”.',
+    hilfe: 'Hulp bij ‘Woord zoeken’',
     desktop: {
       titel: 'Als een woord ontbreekt',
       text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor, Tap for Words toont ze groot en leest ze voor.',
-      hinweis: '← In de app: ‘Zinnen’, daarna ‘Woord zoeken’.',
+      hinweis: '← In de app: ‘Woorden’, daarna ‘Woord zoeken’.',
     },
     ueber: {
       titel: 'Een ontbrekend woord vinden',
@@ -209,11 +217,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Suszarka',
     gutZuWissen: 'Warto wiedzieć',
     oeffnen: 'Otwórz Znajdź słowo',
-    anleitung: 'Brakuje słowa? Opisz je w zakładce „Zdania”.',
+    anleitung: 'Brakuje słowa? Opisz je w zakładce „Słowa”.',
+    hilfe: 'Pomoc: „Znajdź słowo”',
     desktop: {
       titel: 'Gdy brakuje słowa',
       text: 'Opisz, co masz na myśli. {anbieter} podpowie pasujące słowa, a Tap for Words pokaże je w dużym rozmiarze i odczyta na głos.',
-      hinweis: '← W aplikacji: „Zdania”, potem „Znajdź słowo”.',
+      hinweis: '← W aplikacji: „Słowa”, potem „Znajdź słowo”.',
     },
     ueber: {
       titel: 'Znajdowanie brakującego słowa',
@@ -236,11 +245,12 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     beispielWort: 'Hårtork',
     gutZuWissen: 'Bra att veta',
     oeffnen: 'Öppna Hitta ett ord',
-    anleitung: 'Saknas ett ord? Beskriv det under ”Fraser”.',
+    anleitung: 'Saknas ett ord? Beskriv det under ”Ord”.',
+    hilfe: 'Hjälp med ”Hitta ett ord”',
     desktop: {
       titel: 'När ett ord saknas',
       text: 'Beskriv vad du menar. {anbieter} föreslår passande ord, Tap for Words visar dem stort och läser upp dem.',
-      hinweis: '← I appen: ”Fraser”, sedan ”Hitta ett ord”.',
+      hinweis: '← I appen: ”Ord”, sedan ”Hitta ett ord”.',
     },
     ueber: {
       titel: 'Hitta ett ord som saknas',

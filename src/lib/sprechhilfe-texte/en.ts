@@ -23,7 +23,7 @@ export const en: SprechhilfeTexte = {
   },
   slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', anleitung: 'how-to', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  reiter: { tafel: 'Home', schreiben: 'Phrases', hilfe: 'Settings' },
+  reiter: { tafel: 'Home', schreiben: 'Words', hilfe: 'Settings' },
   antworten: [
     { wort: 'Yes', text: 'Yes.' },
     { wort: 'No', text: 'No.' },
@@ -351,7 +351,7 @@ export const en: SprechhilfeTexte = {
   schreibseite: {
     title: 'Phrases with aphasia: find a phrase or write a message',
     description: 'Browse and search all phrases, show them large or have them read aloud, or write your own message. Free.',
-    ueberschrift: 'Phrases',
+    ueberschrift: 'Words',
     alleSaetze: 'All phrases',
     suchePlatzhalter: 'Search phrases',
     nachricht: 'Your message',
@@ -374,7 +374,7 @@ export const en: SprechhilfeTexte = {
     situationenTitel: 'Optional access to situations',
     satzanfaengeTitel: 'Sentence starters',
     gespraechSaetze: 'Conversation phrases',
-    nachrichtSchreiben: 'Write a message',
+    nachrichtSchreiben: 'Write',
     nachrichtSchreibenUnter: 'Keyboard or large ABC & 123 keys',
     wortFinden: {
       titel: 'Find a word',
@@ -516,7 +516,7 @@ export const en: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Find a word with {anbieter}',
       absaetze: [
-        'If a word escapes you, you can describe it under “Phrases”.',
+        'If a word escapes you, you can describe it under “Words”.',
         '{anbieter} from {betreiber} suggests matching words.',
         'Your description is only sent to {anbieter} once you tap “Find with {anbieter}”. It may appear in your browser history.',
         'Do not enter names, addresses or health details.',
@@ -533,7 +533,7 @@ export const en: SprechhilfeTexte = {
       intern: {
         titel: 'Find a word',
         absaetze: [
-          'If a word escapes you, you can describe it under “Phrases”.',
+          'If a word escapes you, you can describe it under “Words”.',
           'An AI service suggests up to three matching words.',
           'Your description is only sent over the internet to the service from {betreiber} once you tap “Find word”. Tap for Words does not store it.',
           'Do not enter names, addresses or health details.',

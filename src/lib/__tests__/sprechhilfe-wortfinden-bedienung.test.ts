@@ -7,6 +7,7 @@ import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
 
 vi.mock('../client/sprechhilfe-sprechen', () => ({
   SPRECHEN_EREIGNIS: 'sprechhilfe-sprechen',
@@ -62,12 +63,14 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     vi.unstubAllGlobals();
   });
 
-  it('zeigt beide Einstiege in der Reihenfolge Wort finden, Nachricht schreiben mit gleicher Gestaltung', () => {
+  it('zeigt beide Einstiege über der Liste in der Reihenfolge Schreiben, Wort finden mit gleicher Gestaltung', () => {
     const knoepfe = [...root.querySelectorAll<HTMLElement>('.sh-schreiben-einstieg > button')];
-    expect(knoepfe.map((k) => k.dataset.shModus)).toEqual(['wort-finden', 'schreiben']);
+    expect(knoepfe.map((k) => k.dataset.shModus)).toEqual(['schreiben', 'wort-finden']);
     expect(knoepfe[0].className).toBe(knoepfe[1].className);
-    expect(knoepfe[0].textContent).toContain(f.schreibseite.wortFinden.titel);
-    expect(knoepfe[0].querySelector('svg')).not.toBeNull();
+    expect(knoepfe[1].textContent).toContain(f.schreibseite.wortFinden.titel);
+    expect(knoepfe[1].querySelector('svg')).not.toBeNull();
+    const einstieg = q('.sh-schreiben-einstieg');
+    expect(einstieg.compareDocumentPosition(q('[data-sh-bib-liste]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('öffnet die Unteransicht, blendet Liste, Einstiege und Neu aus und kehrt zurück', async () => {
@@ -269,6 +272,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     starte(true);
     expect(root.querySelector('[data-sh-modus="wort-finden"]')).toBeNull();
     expect(root.querySelectorAll('.sh-schreiben-einstieg > button')).toHaveLength(1);
+    expect(root.querySelector<HTMLElement>('.sh-schreiben-einstieg > button')!.dataset.shModus).toBe('schreiben');
     expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
     q('[data-sh-modus="schreiben"]').click();
@@ -500,7 +504,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     const gruppe = [...dok.querySelectorAll('ul.sh-wege-leise > li')];
     expect(gruppe.some((li) => li.querySelector('details'))).toBe(false);
     expect(gruppe[1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.wortFinden);
-    expect(gruppe[1].textContent).toContain('Wort finden');
+    expect(gruppe[1].textContent).toContain(WORT_SEITEN.de.hilfe);
     expect(gruppe[0].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
     expect(gruppe[2].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
   });
@@ -509,6 +513,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     const dok = lade(dist(`${f.pfade.wortFinden.slice(1)}index.html`));
     const text = dok.querySelector('main')!.textContent!;
     expect(dok.title).toContain('Wort finden mit ChatGPT');
+    expect(dok.querySelector('h1')!.textContent).toContain(WORT_SEITEN.de.hilfe);
     expect(text).toContain('Sie wissen, was Sie meinen, aber das Wort fehlt?');
     expect(text).toContain('Sie kann im Browserverlauf stehen.');
     expect(text).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');

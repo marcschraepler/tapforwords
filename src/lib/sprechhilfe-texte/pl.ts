@@ -43,7 +43,7 @@ export const pl: SprechhilfeTexte = {
     anzeige: 'wyglad',
   },
   buchstaben: 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ',
-  reiter: { tafel: 'Start', schreiben: 'Zdania', hilfe: 'Ustawienia' },
+  reiter: { tafel: 'Start', schreiben: 'Słowa', hilfe: 'Ustawienia' },
   antworten: [
     { wort: 'Tak', text: 'Tak.' },
     { wort: 'Nie', text: 'Nie.' },
@@ -400,7 +400,7 @@ export const pl: SprechhilfeTexte = {
   schreibseite: {
     title: 'Zdania przy afazji: znajdź zdanie lub napisz wiadomość',
     description: 'Przeglądaj i przeszukuj wszystkie zdania, pokazuj dużymi literami lub odsłuchaj, albo napisz własną wiadomość. Bezpłatnie.',
-    ueberschrift: 'Zdania',
+    ueberschrift: 'Słowa',
     alleSaetze: 'Wszystkie zdania',
     suchePlatzhalter: 'Szukaj zdań',
     nachricht: 'Twoja wiadomość',
@@ -423,7 +423,7 @@ export const pl: SprechhilfeTexte = {
     situationenTitel: 'Opcjonalny dostęp do sytuacji',
     satzanfaengeTitel: 'Początki zdań',
     gespraechSaetze: 'Zwroty do rozmowy',
-    nachrichtSchreiben: 'Napisz wiadomość',
+    nachrichtSchreiben: 'Napisz',
     nachrichtSchreibenUnter: 'Klawiatura lub duże przyciski ABC i 123',
     wortFinden: {
       titel: 'Znajdź słowo',
@@ -565,7 +565,7 @@ export const pl: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Znajdź słowo z {anbieter}',
       absaetze: [
-        'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Zdania”.',
+        'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Słowa”.',
         '{anbieter} firmy {betreiber} podpowie pasujące słowa.',
         'Twój opis zostanie wysłany do {anbieter} dopiero po dotknięciu „Znajdź z {anbieter}”. Może pozostać w historii przeglądarki.',
         'Nie wpisuj imion, nazwisk, adresów ani danych o zdrowiu.',
@@ -582,7 +582,7 @@ export const pl: SprechhilfeTexte = {
       intern: {
         titel: 'Znajdź słowo',
         absaetze: [
-          'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Zdania”.',
+          'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Słowa”.',
           'Usługa AI podpowie do trzech pasujących słów.',
           'Twój opis zostanie wysłany przez internet do usługi firmy {betreiber} dopiero po dotknięciu „Szukaj słowa”. Tap for Words go nie zapisuje.',
           'Nie wpisuj imion, nazwisk, adresów ani danych o zdrowiu.',

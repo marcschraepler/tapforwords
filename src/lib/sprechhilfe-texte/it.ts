@@ -23,7 +23,7 @@ export const it: SprechhilfeTexte = {
   },
   slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
-  reiter: { tafel: 'Inizio', schreiben: 'Frasi', hilfe: 'Impostazioni' },
+  reiter: { tafel: 'Inizio', schreiben: 'Parole', hilfe: 'Impostazioni' },
   antworten: [
     { wort: 'Sì', text: 'Sì.' },
     { wort: 'No', text: 'No.' },
@@ -351,7 +351,7 @@ export const it: SprechhilfeTexte = {
   schreibseite: {
     title: 'Frasi con l’afasia: trovare una frase o scrivere',
     description: 'Sfogliare e cercare tutte le frasi, mostrarle in grande o farle leggere ad alta voce, o scrivere un messaggio. Gratis.',
-    ueberschrift: 'Frasi',
+    ueberschrift: 'Parole',
     alleSaetze: 'Tutte le frasi',
     suchePlatzhalter: 'Cerca frasi',
     nachricht: 'Il Suo messaggio',
@@ -374,7 +374,7 @@ export const it: SprechhilfeTexte = {
     situationenTitel: 'Accesso facoltativo alle situazioni',
     satzanfaengeTitel: 'Inizi di frase',
     gespraechSaetze: 'Frasi per la conversazione',
-    nachrichtSchreiben: 'Scrivi un messaggio',
+    nachrichtSchreiben: 'Scrivere',
     nachrichtSchreibenUnter: 'Tastiera o tasti grandi ABC & 123',
     wortFinden: {
       titel: 'Trovare una parola',
@@ -516,7 +516,7 @@ export const it: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Trovare una parola con {anbieter}',
       absaetze: [
-        'Se le manca una parola, può descriverla in «Frasi».',
+        'Se le manca una parola, può descriverla in «Parole».',
         '{anbieter} di {betreiber} le propone parole adatte.',
         'La sua descrizione viene inviata a {anbieter} solo quando tocca «Trova con {anbieter}». Può comparire nella cronologia del browser.',
         'Non inserisca nomi, indirizzi o dati sulla salute.',
@@ -533,7 +533,7 @@ export const it: SprechhilfeTexte = {
       intern: {
         titel: 'Trovare una parola',
         absaetze: [
-          'Se le manca una parola, può descriverla in «Frasi».',
+          'Se le manca una parola, può descriverla in «Parole».',
           'Un servizio di IA le propone fino a tre parole adatte.',
           'La sua descrizione viene inviata via internet al servizio di {betreiber} solo quando tocca «Trova la parola». Tap for Words non la salva.',
           'Non inserisca nomi, indirizzi o dati sulla salute.',

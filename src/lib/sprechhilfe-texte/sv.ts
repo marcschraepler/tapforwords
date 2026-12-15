@@ -23,7 +23,7 @@ export const sv: SprechhilfeTexte = {
   },
   slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', anleitung: 'sa-gor-du', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
-  reiter: { tafel: 'Start', schreiben: 'Fraser', hilfe: 'Inställningar' },
+  reiter: { tafel: 'Start', schreiben: 'Ord', hilfe: 'Inställningar' },
   antworten: [
     { wort: 'Ja', text: 'Ja.' },
     { wort: 'Nej', text: 'Nej.' },
@@ -349,7 +349,7 @@ export const sv: SprechhilfeTexte = {
   schreibseite: {
     title: 'Fraser vid afasi: hitta en mening eller skriv',
     description: 'Bläddra och sök bland alla meningar, visa dem stort eller få dem upplästa, eller skriv ett eget meddelande. Gratis.',
-    ueberschrift: 'Fraser',
+    ueberschrift: 'Ord',
     alleSaetze: 'Alla fraser',
     suchePlatzhalter: 'Sök fraser',
     nachricht: 'Ditt meddelande',
@@ -372,7 +372,7 @@ export const sv: SprechhilfeTexte = {
     situationenTitel: 'Valfri ingång till situationer',
     satzanfaengeTitel: 'Meningsstarter',
     gespraechSaetze: 'Samtalsfraser',
-    nachrichtSchreiben: 'Skriv ett meddelande',
+    nachrichtSchreiben: 'Skriv',
     nachrichtSchreibenUnter: 'Tangentbord eller stora ABC- & 123-knappar',
     wortFinden: {
       titel: 'Hitta ett ord',
@@ -514,7 +514,7 @@ export const sv: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Hitta ett ord med {anbieter}',
       absaetze: [
-        'Om du saknar ett ord kan du beskriva det under ”Fraser”.',
+        'Om du saknar ett ord kan du beskriva det under ”Ord”.',
         '{anbieter} från {betreiber} föreslår passande ord.',
         'Din beskrivning skickas först till {anbieter} när du trycker på ”Hitta med {anbieter}”. Den kan synas i webbläsarens historik.',
         'Skriv inte in namn, adresser eller hälsouppgifter.',
@@ -531,7 +531,7 @@ export const sv: SprechhilfeTexte = {
       intern: {
         titel: 'Hitta ett ord',
         absaetze: [
-          'Om du saknar ett ord kan du beskriva det under ”Fraser”.',
+          'Om du saknar ett ord kan du beskriva det under ”Ord”.',
           'En AI-tjänst föreslår upp till tre passande ord.',
           'Din beskrivning skickas först via internet till tjänsten från {betreiber} när du trycker på ”Hitta ordet”. Tap for Words sparar den inte.',
           'Skriv inte in namn, adresser eller hälsouppgifter.',

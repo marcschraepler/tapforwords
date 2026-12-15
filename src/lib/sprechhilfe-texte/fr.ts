@@ -25,7 +25,7 @@ export const fr: SprechhilfeTexte = {
   },
   slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', anleitung: 'mode-emploi', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
-  reiter: { tafel: 'Accueil', schreiben: 'Phrases', hilfe: 'Réglages' },
+  reiter: { tafel: 'Accueil', schreiben: 'Mots', hilfe: 'Réglages' },
   antworten: [
     { wort: 'Oui', text: 'Oui.' },
     { wort: 'Non', text: 'Non.' },
@@ -377,7 +377,7 @@ export const fr: SprechhilfeTexte = {
   schreibseite: {
     title: 'Phrases avec l’aphasie : trouver une phrase ou écrire',
     description: 'Parcourir et rechercher toutes les phrases, les afficher en grand ou les faire lire, ou écrire un message. Gratuit.',
-    ueberschrift: 'Phrases',
+    ueberschrift: 'Mots',
     alleSaetze: 'Toutes les phrases',
     suchePlatzhalter: 'Rechercher des phrases',
     nachricht: 'Votre message',
@@ -400,7 +400,7 @@ export const fr: SprechhilfeTexte = {
     situationenTitel: 'Accès facultatif aux situations',
     satzanfaengeTitel: 'Débuts de phrases',
     gespraechSaetze: 'Aide à la conversation',
-    nachrichtSchreiben: 'Écrire un message',
+    nachrichtSchreiben: 'Écrire',
     nachrichtSchreibenUnter: 'Clavier ou grandes touches ABC & 123',
     wortFinden: {
       titel: 'Trouver un mot',
@@ -542,7 +542,7 @@ export const fr: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Trouver un mot avec {anbieter}',
       absaetze: [
-        'Quand un mot vous manque, vous pouvez le décrire sous « Phrases ».',
+        'Quand un mot vous manque, vous pouvez le décrire sous « Mots ».',
         '{anbieter} de {betreiber} vous propose des mots qui conviennent.',
         'Votre description n’est envoyée à {anbieter} que lorsque vous appuyez sur « Trouver avec {anbieter} ». Elle peut apparaître dans l’historique du navigateur.',
         'N’indiquez ni noms, ni adresses, ni données de santé.',
@@ -559,7 +559,7 @@ export const fr: SprechhilfeTexte = {
       intern: {
         titel: 'Trouver un mot',
         absaetze: [
-          'Quand un mot vous manque, vous pouvez le décrire sous « Phrases ».',
+          'Quand un mot vous manque, vous pouvez le décrire sous « Mots ».',
           'Un service d’IA vous propose jusqu’à trois mots qui conviennent.',
           'Votre description n’est envoyée par Internet au service de {betreiber} que lorsque vous appuyez sur « Trouver le mot ». Tap for Words ne la conserve pas.',
           'N’indiquez ni noms, ni adresses, ni données de santé.',

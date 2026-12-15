@@ -136,7 +136,7 @@ Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies
 
 ## 12. Wort finden (externe Wortsuche)
 
-**Zweck:** Wem ein Wort fehlt, beschreibt es unter „Sätze“ (`#wort-finden`, zweiter Einstieg über „Nachricht schreiben“) und öffnet mit einem Tipp einen externen KI-Dienst, der höchstens drei Wörter vorschlägt. Keine Funktion der Sprechhilfe hängt davon ab.
+**Zweck:** Wem ein Wort fehlt, beschreibt es unter „Worte“ (`#wort-finden`, zweiter Einstieg unter „Schreiben“, beide über der Liste) und öffnet mit einem Tipp einen externen KI-Dienst, der höchstens drei Wörter vorschlägt. Keine Funktion der Sprechhilfe hängt davon ab.
 
 **Konfiguration:** `src/lib/sprechhilfe-wortanbieter.ts` ist die einzige Quelle für Aktivierung, Anbietername, Betreiber, Datenschutz-URL und den Aufbau der Ziel-URL. Alle Texte tragen die Platzhalter `{anbieter}` und `{betreiber}`; der Prompt je Sprache steht in `sprechhilfe-texte/*` (`schreibseite.wortFinden.prompt`), die reine Logik in `src/lib/sprechhilfe-wortfinden.ts`.
 

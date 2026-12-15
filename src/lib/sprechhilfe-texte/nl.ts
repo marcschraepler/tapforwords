@@ -43,7 +43,7 @@ export const nl: SprechhilfeTexte = {
     anzeige: 'weergave',
   },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉËÏÓ',
-  reiter: { tafel: 'Start', schreiben: 'Zinnen', hilfe: 'Instellingen' },
+  reiter: { tafel: 'Start', schreiben: 'Woorden', hilfe: 'Instellingen' },
   antworten: [
     { wort: 'Ja', text: 'Ja.' },
     { wort: 'Nee', text: 'Nee.' },
@@ -400,7 +400,7 @@ export const nl: SprechhilfeTexte = {
   schreibseite: {
     title: 'Zinnen bij afasie: een zin vinden of schrijven',
     description: 'Alle zinnen doorzoeken, groot tonen of laten voorlezen, of zelf een bericht schrijven. Gratis.',
-    ueberschrift: 'Zinnen',
+    ueberschrift: 'Woorden',
     alleSaetze: 'Alle zinnen',
     suchePlatzhalter: 'Zinnen zoeken',
     nachricht: 'Uw bericht',
@@ -423,7 +423,7 @@ export const nl: SprechhilfeTexte = {
     situationenTitel: 'Optionele toegang tot situaties',
     satzanfaengeTitel: 'Zinsbeginnen',
     gespraechSaetze: 'Gesprekshulp',
-    nachrichtSchreiben: 'Bericht schrijven',
+    nachrichtSchreiben: 'Schrijven',
     nachrichtSchreibenUnter: 'Toetsenbord of grote ABC- & 123-toetsen',
     wortFinden: {
       titel: 'Woord zoeken',
@@ -565,7 +565,7 @@ export const nl: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Woord zoeken met {anbieter}',
       absaetze: [
-        'Als u een woord kwijt bent, kunt u het beschrijven onder “Zinnen”.',
+        'Als u een woord kwijt bent, kunt u het beschrijven onder “Woorden”.',
         '{anbieter} van {betreiber} stelt passende woorden voor.',
         'Uw beschrijving wordt pas naar {anbieter} gestuurd als u op “Zoeken met {anbieter}” tikt. Ze kan in de browsergeschiedenis terechtkomen.',
         'Voer geen namen, adressen of gezondheidsgegevens in.',
@@ -582,7 +582,7 @@ export const nl: SprechhilfeTexte = {
       intern: {
         titel: 'Woord zoeken',
         absaetze: [
-          'Als u een woord kwijt bent, kunt u het beschrijven onder “Zinnen”.',
+          'Als u een woord kwijt bent, kunt u het beschrijven onder “Woorden”.',
           'Een AI-dienst stelt maximaal drie passende woorden voor.',
           'Uw beschrijving wordt pas via internet naar de dienst van {betreiber} gestuurd als u op “Zoek het woord” tikt. Tap for Words slaat ze niet op.',
           'Voer geen namen, adressen of gezondheidsgegevens in.',

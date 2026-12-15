@@ -62,7 +62,7 @@ Eigene Eigenschaften, damit sichtbar wird, ob die Funktion gebraucht wird und ob
 
 | Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
 | --- | --- | --- | --- | --- |
-| `wort-offen` | Ansicht „Wort finden“ geöffnet | `weg`: saetze (Einstieg unter „Sätze“), link (Adresse mit `#wort-finden`, etwa von der Hilfeseite oder als Lesezeichen); `app` | Wird der Einstieg gefunden, wirkt die Hilfeseite | Neuladen der Seite zählt als link |
+| `wort-offen` | Ansicht „Wort finden“ geöffnet | `weg`: saetze (Einstieg unter „Worte“, Wert bleibt aus Gründen der Vergleichbarkeit), link (Adresse mit `#wort-finden`, etwa von der Hilfeseite oder als Lesezeichen); `app` | Wird der Einstieg gefunden, wirkt die Hilfeseite | Neuladen der Seite zählt als link |
 | `wort-suche` | Suche gestartet (Übergabe an den Dienst ausgelöst) | `anzahl`: 1, 2, 3plus (Suchen je geladener App); `ziel`: anbieter, intern; `app` | Wer nutzt es, wie oft je Besuch | Ab der dritten Suche nicht weitergezählt; ob das Fenster wirklich aufging, ist unbekannt |
 | `wort-zurueck` | Rückweg mit Wort aus dem Dienst | `ergebnis`: gueltig, ungueltig; `app` | Kommt der Umweg zurück | Der Rückweg öffnet oft einen neuen Tab, auf dem iPhone mitunter in Safari statt in der installierten App |
 | `wort-genutzt` | Gefundenes Wort vorgelesen oder gespeichert | `art`: vorgelesen, gespeichert; `app` | Hilft das Ergebnis | Vorlesen ohne Ton zählt nicht |

@@ -24,15 +24,15 @@ export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v108' },
-  fr: { praefix: 'aide-communication-', version: 'v102' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v96' },
-  en: { praefix: 'communication-aid-', version: 'v95' },
-  sv: { praefix: 'samtalsstod-', version: 'v46' },
-  es: { praefix: 'ayuda-hablar-', version: 'v30' },
-  pt: { praefix: 'ajuda-falar-', version: 'v30' },
-  nl: { praefix: 'praathulp-', version: 'v30' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v30' },
+  de: { praefix: 'sprechhilfe-', version: 'v109' },
+  fr: { praefix: 'aide-communication-', version: 'v103' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v97' },
+  en: { praefix: 'communication-aid-', version: 'v96' },
+  sv: { praefix: 'samtalsstod-', version: 'v47' },
+  es: { praefix: 'ayuda-hablar-', version: 'v31' },
+  pt: { praefix: 'ajuda-falar-', version: 'v31' },
+  nl: { praefix: 'praathulp-', version: 'v31' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v31' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -232,7 +232,7 @@ export function manifest(sprache: Sprache) {
       form_factor: 'narrow',
       label,
     })),
-    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Sätze oder Nachricht schreiben. */
+    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Worte oder Schreiben. */
     shortcuts: [
       {
         name: f.reiter[1].label,

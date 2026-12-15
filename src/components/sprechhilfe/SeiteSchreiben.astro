@@ -66,6 +66,25 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   >
     <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
 
+      <div class="sh-schreiben-einstieg">
+        <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
+          <span class="sh-einstieg-innen">
+            <Icon name="ph:keyboard-bold" aria-hidden="true" />
+            <span>{t.nachrichtSchreiben}</span>
+          </span>
+          <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+        </button>
+        {wortAktiv && (
+          <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="wort-finden">
+            <span class="sh-einstieg-innen">
+              <Icon name="wort-finden" aria-hidden="true" />
+              <span>{w.titel}</span>
+            </span>
+            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
       <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste tabindex="0" aria-label={f.reiter[1].label}>
         {bibliothekGeordnet.map((a) => (
           <li
@@ -90,24 +109,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
         ))}
       </ul>
 
-      <div class="sh-schreiben-einstieg">
-        {wortAktiv && (
-          <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="wort-finden">
-            <span class="sh-einstieg-innen">
-              <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
-              <span>{w.titel}</span>
-            </span>
-            <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-          </button>
-        )}
-        <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
-          <span class="sh-einstieg-innen">
-            <Icon name="ph:keyboard-bold" aria-hidden="true" />
-            <span>{t.nachrichtSchreiben}</span>
-          </span>
-          <Icon name="ph:caret-right-bold" class="sh-einstieg-pfeil" aria-hidden="true" />
-        </button>
-      </div>
     </div>
 
     <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.nachrichtSchreiben} tabindex="-1" hidden data-sh-nicht-drucken>
@@ -393,10 +394,10 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     opacity: 0.78;
     flex-shrink: 0;
   }
-  .sh-schreiben-einstieg { flex: none; display: flex; flex-direction: column; gap: .5rem; padding-top: .5rem; }
-  /* „Nachricht schreiben“ bleibt immer über der Reiterleiste sichtbar; nur die Satzliste scrollt.
-     Unterhalb von 480px Höhe (Querformat) scrollt stattdessen der ganze Inhalt, damit die Liste nutzbar bleibt. Gilt für Handy, Tablet und den Handyrahmen am Rechner (Marc, 10.12.2026). */
-  @media (min-height: 480px) {
+  .sh-schreiben-einstieg { flex: none; display: flex; flex-direction: column; gap: .5rem; padding-bottom: .75rem; }
+  /* „Schreiben“ und „Wort finden“ stehen fest über der Liste; nur die Liste scrollt.
+     Die Schwelle steht in em: Bei großer Browserschrift scrollt die ganze Seite, statt der Liste 0 px zu lassen. Unter 30em Höhe (Querformat) ebenso (Marc, 15.12.2026). */
+  @media (min-height: 30em) {
     :global(.sh:has([data-sh-schreiben]):not(:has([data-unter]))) { height: 100dvh; min-height: 0; }
     :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > .sh-inhalt),
     .sh-schreiben, .sh-bib-ansicht { min-height: 0; }
@@ -408,8 +409,12 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     :global(html:root .sh:not(.sh-arbeitsplatz *):has([data-sh-schreiben]):not(:has([data-unter]))) { height: var(--sh-hoehe); }
   }
+  @media (max-height: 29.99em) and (min-width: 37.5em) {
+    .sh-schreiben-einstieg { flex-direction: row; }
+    .sh-schreiben-knopf { flex: 1 1 0; min-width: 0; }
+  }
   .sh-schreiben-knopf {
-    min-height: 3.75rem;
+    min-height: 3.5rem;
     font-size: 1.0625rem;
     padding: 0.5rem 0.875rem;
   }

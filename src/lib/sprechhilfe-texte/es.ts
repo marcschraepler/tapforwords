@@ -43,7 +43,7 @@ export const es: SprechhilfeTexte = {
     anzeige: 'pantalla',
   },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚ',
-  reiter: { tafel: 'Inicio', schreiben: 'Frases', hilfe: 'Ajustes' },
+  reiter: { tafel: 'Inicio', schreiben: 'Palabras', hilfe: 'Ajustes' },
   antworten: [
     { wort: 'Sí', text: 'Sí.' },
     { wort: 'No', text: 'No.' },
@@ -400,7 +400,7 @@ export const es: SprechhilfeTexte = {
   schreibseite: {
     title: 'Frases con afasia: buscar una frase o escribir',
     description: 'Buscar y consultar todas las frases, mostrarlas en grande o escucharlas, o escribir un mensaje propio. Gratuita.',
-    ueberschrift: 'Frases',
+    ueberschrift: 'Palabras',
     alleSaetze: 'Todas las frases',
     suchePlatzhalter: 'Buscar frases',
     nachricht: 'Su mensaje',
@@ -423,7 +423,7 @@ export const es: SprechhilfeTexte = {
     situationenTitel: 'Acceso opcional a situaciones',
     satzanfaengeTitel: 'Inicios de frase',
     gespraechSaetze: 'Frases de conversación',
-    nachrichtSchreiben: 'Escribir un mensaje',
+    nachrichtSchreiben: 'Escribir',
     nachrichtSchreibenUnter: 'Teclado o teclas grandes ABC y 123',
     wortFinden: {
       titel: 'Encontrar una palabra',
@@ -565,7 +565,7 @@ export const es: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Encontrar una palabra con {anbieter}',
       absaetze: [
-        'Si le falta una palabra, puede describirla en «Frases».',
+        'Si le falta una palabra, puede describirla en «Palabras».',
         '{anbieter}, de {betreiber}, le propone palabras adecuadas.',
         'Su descripción solo se envía a {anbieter} cuando pulsa «Encontrar con {anbieter}». Puede quedar en el historial del navegador.',
         'No escriba nombres, direcciones ni datos de salud.',
@@ -582,7 +582,7 @@ export const es: SprechhilfeTexte = {
       intern: {
         titel: 'Encontrar una palabra',
         absaetze: [
-          'Si le falta una palabra, puede describirla en «Frases».',
+          'Si le falta una palabra, puede describirla en «Palabras».',
           'Un servicio de IA le propone hasta tres palabras adecuadas.',
           'Su descripción solo se envía por internet al servicio de {betreiber} cuando pulsa «Encontrar palabra». Tap for Words no la guarda.',
           'No escriba nombres, direcciones ni datos de salud.',

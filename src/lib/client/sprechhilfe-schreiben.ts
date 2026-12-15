@@ -30,9 +30,9 @@ const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
 };
 
 /**
- * „Sätze“ (Phrases): unmittelbare vollständige Aussagenliste mit gemeinsamer Personalisierung
+ * „Worte“ (Phrases): unmittelbare vollständige Aussagenliste mit gemeinsamer Personalisierung
  * wie Home (sichtbare Home-Aussagen zuerst in Home-Reihenfolge), optionaler Suche, Kategorie-
- * und Verlaufsfilter sowie direktem Einstieg in „Nachricht schreiben“.
+ * und Verlaufsfilter sowie direktem Einstieg in „Schreiben“.
  */
 export function schreibseite(
   root: HTMLElement,
@@ -86,7 +86,7 @@ export function schreibseite(
   const sichernText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
   const ergStatus = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
   let gefunden: string | null = null;
-  /** Eben gespeichertes Wort: in „Sätze“ hervorgehoben, bis man die Liste wieder verlässt. */
+  /** Eben gespeichertes Wort: in „Worte“ hervorgehoben, bis man die Liste wieder verlässt. */
   let neuId = '';
 
   const festeItems = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]:not([data-sh-eigen])') ?? [])];
@@ -156,7 +156,7 @@ export function schreibseite(
     return li;
   };
 
-  /** Die Aussagen von „Sätze“ für die gegebenen eigenen Kennungen, wie Start sie für sich bestimmt. */
+  /** Die Aussagen von „Worte“ für die gegebenen eigenen Kennungen, wie Start sie für sich bestimmt. */
   const berechneFolge = (eigeneIds: string[]): string[] => {
     const aenderungen = ladeStandardAenderungen();
     const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
@@ -642,7 +642,7 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
-        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Sätze“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
+        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Worte“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
         if (offen === 'wort-gefunden' && internSuche) {
           verlasseErgebnis();
           return;

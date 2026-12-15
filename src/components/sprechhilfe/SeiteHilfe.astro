@@ -7,6 +7,7 @@
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
+import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
 import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
@@ -34,7 +35,7 @@ const t = f.hilfeseite;
     <h2 class="sh-gruppe">{t.gruppen.hilfe}</h2>
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} symbol="ph:question-bold" /></li>
-      {WORT_FINDEN_AKTIV && <li><Weg href={f.pfade.wortFinden} label={f.schreibseite.wortFinden.titel} symbol="ph:magnifying-glass-bold" /></li>}
+      {WORT_FINDEN_AKTIV && <li><Weg href={f.pfade.wortFinden} label={WORT_SEITEN[sprache].hilfe} symbol="ph:lifebuoy-bold" /></li>}
       <li><Weg href={f.pfade.sicherung} label={t.bereiche.sicherung.titel} symbol="ph:floppy-disk-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
     </ul>
