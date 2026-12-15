@@ -1,4 +1,5 @@
 import { onPage } from './lifecycle';
+import { alsApp } from './als-app';
 import { bereichsGruppe, trackUmami, zaehleKachel } from '../umami-track';
 import { merkeSprachwahl } from './sprechhilfe-sprache';
 import { DESKTOP } from '../sprechhilfe-desktop';
@@ -32,10 +33,6 @@ import type { Sprache } from '../sprechhilfe-basen';
  * ein geteilter Link trägt sie hinter `#`, den der Browser nie an den Server
  * schickt. An Umami geht nur, was `umami-track.ts` ausdrücklich erlaubt, nie ein Satz.
  */
-
-/** Vom Startbildschirm geöffnet (eigenes Fenster statt Browser-Tab). */
-const alsApp = (): boolean =>
-  window.matchMedia?.('(display-mode: standalone)').matches === true || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Woher ein gezeigter Satz kam (Bereich der Seite), nie der Satz selbst. */
 const quelleVon = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));

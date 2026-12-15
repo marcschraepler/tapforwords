@@ -5,6 +5,9 @@
  * Vertiefende Informationen liegen in der Produktnavigation („Über die Sprechhilfe“, „Forschung & Erprobung“).
  */
 import QRCode from 'qrcode';
+import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
+import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props {
@@ -17,6 +20,7 @@ interface Props {
 const { sprache, qrPfad = Astro.url.pathname, istTafel = false } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
+const wort = WORT_SEITEN[sprache].desktop;
 const origin = new URL(f.url).origin;
 const kopierZiel = `${origin}${qrPfad}`;
 const qrZiel = `${kopierZiel}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
@@ -62,6 +66,13 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     <p class="sh-spalte-karte-text">{d.karteText}</p>
     {istTafel && <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{d.karteHinweis}</p>}
   </section>
+  {WORT_FINDEN_AKTIV && (
+    <section class="sh-spalte-karte" aria-labelledby="sh-spalte-wort-titel">
+      <h3 id="sh-spalte-wort-titel" class="sh-spalte-karte-titel">{wort.titel}</h3>
+      <p class="sh-spalte-karte-text">{fuelleAnbieter(wort.text)}</p>
+      {istTafel && <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{wort.hinweis}</p>}
+    </section>
+  )}
 </aside>
 
 <style is:global>

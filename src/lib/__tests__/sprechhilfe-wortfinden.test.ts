@@ -5,6 +5,8 @@ import { WORT_MAX_LAENGE } from '../sprechhilfe-grenzen';
 import { erstelleWortUebergabe, erstellePrompt, fuelleAnbieter, leseWortliste, leseWortRuecklink, normalisiereBeschreibung, pruefeWort, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
 import { WORT_SERVERPROMPT } from '../sprechhilfe-wortprompt';
 import { filtere, WEBSITE_ID } from '../umami-track';
+import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
+import { hintergrundTexte, ueberWeltTexte } from '../sprechhilfe-ueber';
 
 const vorlage = sprechhilfe('de').schreibseite.wortFinden.prompt;
 const frage = (roh: string, v = vorlage) => {
@@ -332,5 +334,17 @@ describe('Wort finden: eigene Wortsuche, Schalter', () => {
     const t = sprechhilfe(s).schreibseite.wortFinden.intern;
     for (const [name, wert] of Object.entries(t)) expect(wert.trim().length, `${s}.${name}`).toBeGreaterThan(0);
     expect(JSON.stringify(t), s).not.toMatch(/ChatGPT|OpenAI|Cloudflare|Gemma/);
+  });
+});
+
+describe('Wort finden: Texte für Hilfeseite, Desktop, Über und Forschung', () => {
+  it.each(SPRACHEN)('nennt den Anbieter nur als Platzhalter und füllt ihn auf den Seiten (%s)', (s) => {
+    const w = WORT_SEITEN[s];
+    expect(JSON.stringify(w)).not.toMatch(/ChatGPT|OpenAI/);
+    for (const text of [w.desktop.text, w.ueber.text, w.ueber.zugang, w.forschung.text[1]]) expect(text, s).toContain('{anbieter}');
+    expect(JSON.stringify([ueberWeltTexte(s), hintergrundTexte(s)])).not.toContain('{anbieter}');
+    for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, beispielWort: w.beispielWort, gutZuWissen: w.gutZuWissen, oeffnen: w.oeffnen, anleitung: w.anleitung, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
+      expect(v, `${s}.${k}`).toBeTruthy();
+    }
   });
 });

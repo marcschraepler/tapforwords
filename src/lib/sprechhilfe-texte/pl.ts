@@ -35,7 +35,7 @@ export const pl: SprechhilfeTexte = {
     install: 'zainstaluj',
     vorlagen: 'wzory',
     sicherung: 'kopia',
-    anleitung: 'instrukcja',
+    anleitung: 'instrukcja', wortFinden: 'znajdz-slowo',
     info: 'o-pomocy', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'opinia',
     stimme: 'wybierz-glos', stimmenNeu: 'dodaj-glosy',

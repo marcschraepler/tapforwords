@@ -3,6 +3,9 @@
  * Mitwirkende werden erst mit Namen genannt, wenn sie zugestimmt haben.
  */
 import type { Sprache } from './sprechhilfe-basen';
+import { WORT_FINDEN_AKTIV } from './sprechhilfe-wortanbieter';
+import { fuelleAnbieter } from './sprechhilfe-wortfinden';
+import { WORT_SEITEN } from './sprechhilfe-wort-seiten';
 
 
 /** Eintrag im Literaturverzeichnis: Zitat in Originalsprache, nur die Kennung am Ende ist Link. */
@@ -71,7 +74,9 @@ const ASHA_APHASIA = 'https://www.asha.org/practice-portal/clinical-topics/aphas
 
 /** Literaturverzeichnis für alle Sprachen, alphabetisch; Kurzzitate im Fließtext verweisen hierauf. */
 export const STUDIEN: Literatur[] = [
+  { id: 'adikari2025', kurz: 'Adikari et al. 2025', zitat: 'Adikari A. et al. (2025). Reconstructing impaired language using generative AI for people with aphasia.', quelle: 'Sci Rep', kennung: 'DOI', href: DOI('10.1038/s41598-025-24725-x') },
   { id: 'altamimi2026', kurz: 'R-SPEAK, Al-Tamimi et al. 2026', zitat: 'Al-Tamimi et al. (2026). R-SPEAK, an AI-based smartphone app to enhance communication in people with expressive aphasia: qualitative acceptability and usability study.', quelle: 'J Med Internet Res', kennung: 'DOI', href: DOI('10.2196/93518') },
+  { id: 'allen2025', kurz: 'Allen et al. 2025', zitat: 'Allen A. K. et al. (2025). Harnessing AI for aphasia: a case report on ChatGPT’s role in supporting written expression.', quelle: 'Front Rehabil Sci', kennung: 'DOI', href: DOI('10.3389/fresc.2025.1600145') },
   { id: 'brown2019', kurz: 'Brown et al. 2019', zitat: 'Brown J. A. et al. (2019). Comprehension of single versus combined modality information by people with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('30054630') },
   { id: 'gomez2023', kurz: 'Gomez-Hernandez et al. 2023', zitat: 'Gomez-Hernandez M. et al. (2023). Design guidelines of mobile apps for older adults: systematic review and thematic analysis.', quelle: 'JMIR Mhealth Uhealth', kennung: 'DOI', href: DOI('10.2196/43186') },
   { id: 'hux2020', kurz: 'Hux et al. 2020', zitat: 'Hux K. et al. (2020). Effect of text-to-speech rate on reading comprehension by adults with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('31689376') },
@@ -83,6 +88,7 @@ export const STUDIEN: Literatur[] = [
   { id: 'rose2011', kurz: 'Rose & Worrall 2011', zitat: 'Rose T. A., Worrall L. (2011). Aphasia friendly written health information: content and design characteristics.', quelle: 'Int J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('21682542') },
   { id: 'simmons2010', kurz: 'Simmons-Mackie et al. 2010', zitat: 'Simmons-Mackie N. et al. (2010). Communication partner training in aphasia: a systematic review.', quelle: 'Arch Phys Med Rehabil', kennung: 'PubMed', href: PUBMED('21112422') },
   { id: 'simmons2016', kurz: 'Simmons-Mackie et al. 2016', zitat: 'Simmons-Mackie N. et al. (2016). Communication partner training in aphasia: an updated systematic review.', quelle: 'Arch Phys Med Rehabil', kennung: 'PubMed', href: PUBMED('27117383') },
+  { id: 'tilton2023', kurz: 'Tilton-Bolowsky et al. 2023', zitat: 'Tilton-Bolowsky V. E. et al. (2023). Incorporating metacognitive strategy training into semantic treatment promotes restitutive and substitutive gains in naming: a single-subject investigation.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('37433115') },
   { id: 'urbano2020', kurz: 'Urbano et al. 2020', zitat: 'Urbano I. C. V. P. et al. (2020). From skeuomorphism to flat design: age-related differences in performance and aesthetic perceptions.', quelle: 'Behav Inf Technol', kennung: 'DOI', href: DOI('10.1080/0144929X.2020.1814867') },
   { id: 'wildenbos2018', kurz: 'Wildenbos et al. 2018', zitat: 'Wildenbos G. A. et al. (2018). Aging barriers influencing mobile health usability for older adults (MOLD-US).', quelle: 'Int J Med Inform', kennung: 'DOI', href: DOI('10.1016/j.ijmedinf.2018.03.012') },
 ];
@@ -401,7 +407,12 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
 
 const HINTERGRUND: Record<Sprache, HintergrundTexte> = { de, fr, en, ...HINTERGRUND_WEITERE };
 
-export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => HINTERGRUND[sprache];
+export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => {
+  const h = HINTERGRUND[sprache];
+  if (!WORT_FINDEN_AKTIV) return h;
+  const { bereich, titel, text } = WORT_SEITEN[sprache].forschung;
+  return { ...h, prinzipien: [...h.prinzipien, { bereich, titel, text: text.map((s) => fuelleAnbieter(s)), belege: ['tilton2023', 'allen2025', 'adikari2025'], id: 'uh-word-finding' }] };
+};
 
 const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
@@ -640,4 +651,15 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
 };
 
-export const ueberWeltTexte = (sprache: Sprache): UeberSeiteTexte => UEBER_SEITE[sprache];
+export const ueberWeltTexte = (sprache: Sprache): UeberSeiteTexte => {
+  const u = UEBER_SEITE[sprache];
+  if (!WORT_FINDEN_AKTIV) return u;
+  const w = WORT_SEITEN[sprache].ueber;
+  const zugang = fuelleAnbieter(w.zugang);
+  return {
+    ...u,
+    funktionen: [...u.funktionen.slice(0, 2), { titel: w.titel, text: fuelleAnbieter(w.text), kurz: w.kurz }, ...u.funktionen.slice(2)],
+    zugangText: `${u.zugangText} ${zugang}`,
+    zugangKurz: `${u.zugangKurz} ${zugang}`,
+  };
+};

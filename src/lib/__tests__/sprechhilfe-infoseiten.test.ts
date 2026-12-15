@@ -30,7 +30,8 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     const f = sprechhilfe(sprache);
     const h = hintergrundTexte(sprache);
     const forschung = hauptteil(f.pfade.forschung);
-    expect(h.prinzipien).toHaveLength(6);
+    expect(h.prinzipien).toHaveLength(7);
+    expect(ueberWeltTexte(sprache).funktionen).toHaveLength(5);
     for (const text of [h.einleitungKurz, h.evaluierungHinweis, h.prinzipienTitel, h.studienHinweis, h.austauschKurz, ...h.prinzipien.flatMap((p) => [p.bereich, p.titel, ...p.text])]) {
       expect(forschung.textContent).toContain(text);
     }

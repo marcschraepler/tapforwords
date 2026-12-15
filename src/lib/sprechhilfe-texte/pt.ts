@@ -35,7 +35,7 @@ export const pt: SprechhilfeTexte = {
     install: 'instalar-app',
     vorlagen: 'modelos',
     sicherung: 'backup',
-    anleitung: 'guia',
+    anleitung: 'guia', wortFinden: 'encontrar-palavra',
     info: 'sobre', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'retorno',
     stimme: 'escolher-voz', stimmenNeu: 'adicionar-vozes',

@@ -1,6 +1,6 @@
 # Product Analytics
 
-Stand: 14. Dezember 2026. Werkzeug: Umami unter `stats.msvg.eu`, Website „Tap for Words“.
+Stand: 15. Dezember 2026. Werkzeug: Umami unter `stats.msvg.eu`, Website „Tap for Words“.
 
 Leitsatz: so viel Erkenntnis wie sinnvoll, so wenig Information über Menschen und ihre Kommunikation wie möglich. Die App funktioniert vollständig ohne Statistik.
 
@@ -56,6 +56,26 @@ Am 14.12.2026 auf Marcs Entscheidung eingeschaltet, obwohl die erste offene Date
 | `sicherung-fehler` | Sicherungsdatei nicht erstellt | `grund`: unknown | Zuverlässigkeit der Sicherung | – |
 | `wiederherstellung-fehler` | Sicherung nicht eingelesen | `grund`: format, quota, unknown | Zuverlässigkeit der Wiederherstellung | Falsche Datei zählt als format |
 
+### Wort finden (seit 15.12.2026)
+
+Eigene Eigenschaften, damit sichtbar wird, ob die Funktion gebraucht wird und ob der Umweg über den externen Dienst Menschen verliert. Beschreibung und gefundenes Wort gehen nie an die Statistik, auch nicht Länge oder Sprache.
+
+| Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
+| --- | --- | --- | --- | --- |
+| `wort-offen` | Ansicht „Wort finden“ geöffnet | `weg`: saetze (Einstieg unter „Sätze“), link (Adresse mit `#wort-finden`, etwa von der Hilfeseite oder als Lesezeichen); `app` | Wird der Einstieg gefunden, wirkt die Hilfeseite | Neuladen der Seite zählt als link |
+| `wort-suche` | Suche gestartet (Übergabe an den Dienst ausgelöst) | `anzahl`: 1, 2, 3plus (Suchen je geladener App); `ziel`: anbieter, intern; `app` | Wer nutzt es, wie oft je Besuch | Ab der dritten Suche nicht weitergezählt; ob das Fenster wirklich aufging, ist unbekannt |
+| `wort-zurueck` | Rückweg mit Wort aus dem Dienst | `ergebnis`: gueltig, ungueltig; `app` | Kommt der Umweg zurück | Der Rückweg öffnet oft einen neuen Tab, auf dem iPhone mitunter in Safari statt in der installierten App |
+| `wort-genutzt` | Gefundenes Wort vorgelesen oder gespeichert | `art`: vorgelesen, gespeichert; `app` | Hilft das Ergebnis | Vorlesen ohne Ton zählt nicht |
+| `wort-fehler` | Etwas hat nicht geklappt | `grund`: leer, offline, fenster, voll, gesperrt | Wo Menschen hängen bleiben | Fehler des eigenen Dienstes (Wortsuche in der App) werden nicht erfasst |
+
+Was die Zahlen beantworten:
+
+| Frage | Antwort in Umami | Grenze |
+| --- | --- | --- |
+| Wer nutzt die Funktion? | Besuche mit `wort-suche`, aufgeteilt nach Land, Gerät, Browser, Sprachfassung (Seitenpfad) und `app` | Ob jemand betroffen, angehörig oder fachlich tätig ist, ist nicht erkennbar |
+| Wie häufig? | Anteil der Besuche mit `wort-suche`; `anzahl` zeigt die erste, zweite oder weitere Suche je geladener App | Ein Rückweg aus dem Dienst lädt die App neu und setzt den Zähler zurück |
+| Klappt es? | Trichter `wort-offen`, `wort-suche`, `wort-zurueck`, `wort-genutzt` | Wegen des neuen Tabs nur Verhältnisse betrachten, keine Einzelwege |
+
 ### Entfernt oder vergröbert (seit 14.12.2026)
 
 | Früher | Jetzt | Grund |
@@ -96,6 +116,7 @@ Nur Anteile und Verläufe betrachten; keine Aussage über Zahl der Betroffenen o
 | Installation | `install-knopf`, `installiert`, `app-start` | Ob die Installationshilfe reicht |
 | Technische Zuverlässigkeit | `stimme-fehlt` nach `grund`, je Browser und System | Wo Sprachausgabe nachgebessert werden muss |
 | Rückmeldungen | `rueckmeldung` nach `art` | Ob Probleme zunehmen |
+| Wort finden | `wort-offen`, `wort-suche` nach `anzahl` und `app`, `wort-zurueck`, `wort-genutzt`, `wort-fehler` | Ob die Funktion gebraucht wird und ob der Umweg über ChatGPT Menschen verliert |
 
 ## C. Umami einrichten
 
@@ -104,8 +125,8 @@ Eingerichtet ist das Board „Tap for Words – Produkt“ (Boards, https://stat
 Bei Bedarf in der Website-Ansicht:
 
 - **Events** → Properties: Verteilung von `quelle`, `grund`, `weg`, `ergebnis`, `art`.
-- **Breakdown:** `stimme-fehlt` nach Browser und Betriebssystem.
-- **Goals:** `sprechhilfe-gross` als Ziel ergibt den Anteil der Besuche mit Kernfunktion.
+- **Breakdown:** `stimme-fehlt` nach Browser und Betriebssystem; `wort-suche` nach Land, Gerät und Browser.
+- **Goals:** `sprechhilfe-gross` als Ziel ergibt den Anteil der Besuche mit Kernfunktion; `sprechhilfe-wort-suche` den Anteil der Besuche mit Wortsuche.
 
 Session Replay und Heatmaps bleiben ausgeschaltet.
 

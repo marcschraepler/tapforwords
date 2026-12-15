@@ -495,27 +495,32 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
 describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
 
-  it('führt den Eintrag zwischen Anleitung und Sicherung, geschlossen und mit Datenschutzlink', () => {
+  it('führt den Eintrag als Unterseite zwischen Anleitung und Sicherung', () => {
     const dok = lade(seiteHilfe);
     const gruppe = [...dok.querySelectorAll('ul.sh-wege-leise > li')];
-    const idx = gruppe.findIndex((li) => li.querySelector('details'));
-    expect(idx).toBe(1);
-    const details = gruppe[idx].querySelector('details')!;
-    expect(details.hasAttribute('open')).toBe(false);
-    expect(details.querySelector('.sh-aufklapp-titel')!.textContent).toBe('Wort finden mit ChatGPT');
-    const link = details.querySelector<HTMLAnchorElement>('a')!;
+    expect(gruppe.some((li) => li.querySelector('details'))).toBe(false);
+    expect(gruppe[1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.wortFinden);
+    expect(gruppe[1].textContent).toContain('Wort finden');
+    expect(gruppe[0].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
+    expect(gruppe[2].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
+  });
+
+  it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink und Weg in die Funktion', () => {
+    const dok = lade(dist(`${f.pfade.wortFinden.slice(1)}index.html`));
+    const text = dok.querySelector('main')!.textContent!;
+    expect(dok.title).toContain('Wort finden mit ChatGPT');
+    expect(text).toContain('Sie wissen, was Sie meinen, aber das Wort fehlt?');
+    expect(text).toContain('Sie kann im Browserverlauf stehen.');
+    expect(text).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
+    expect(text).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
+    expect(text).not.toContain('temporären Chat');
+    expect(dok.querySelectorAll('details')).toHaveLength(0);
+    const link = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.href.startsWith('https://openai.com/'))!;
     expect(link.href).toBe('https://openai.com/policies/eu-privacy-policy/');
     expect(link.textContent).toContain('Datenschutz bei OpenAI');
-    expect(details.textContent).toContain('Sie kann im Browserverlauf stehen.');
-    expect(details.textContent).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
-    expect(details.textContent).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
-    expect(details.textContent).not.toContain('temporären Chat');
-    const absaetze = [...details.querySelectorAll('p')].map((p) => p.textContent);
-    expect(absaetze[1]).toContain('schlägt Ihnen passende Wörter vor');
-    expect(absaetze[2]).toContain('Wenn die Wörter als Links erscheinen');
-    expect(absaetze[3]).toContain('vorlesen lassen');
-    expect(gruppe[idx - 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
-    expect(gruppe[idx + 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
+    const knopf = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.textContent!.includes('Wort finden öffnen'))!;
+    expect(knopf.getAttribute('href')).toBe(`${f.pfade.schreiben}#wort-finden`);
+    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.hilfe);
   });
 
   it('ergänzt die Datenschutzseiten und lädt vorab nichts vom Anbieter', () => {

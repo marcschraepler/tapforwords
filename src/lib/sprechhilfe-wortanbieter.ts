@@ -49,3 +49,6 @@ export const WORTSUCHE_INTERN: WortsucheIntern = {
   betreiber: 'Cloudflare',
   datenschutz: 'https://www.cloudflare.com/privacypolicy/',
 };
+
+/** Steht „Wort finden“ in irgendeiner Form zur Verfügung? Steuert Hilfeseite und alle Erwähnungen. */
+export const WORT_FINDEN_AKTIV: boolean = WORTANBIETER.aktiv || WORTSUCHE_INTERN.aktiv;

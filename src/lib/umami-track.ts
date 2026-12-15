@@ -27,6 +27,11 @@ export const EREIGNISSE = {
   'sprechhilfe-app-start': { weg: ['startbildschirm', 'kurzbefehl'] },
   'sprechhilfe-satz-neu': {},
   'sprechhilfe-foto-neu': {},
+  'sprechhilfe-wort-offen': { weg: ['saetze', 'link'], app: JA_NEIN },
+  'sprechhilfe-wort-suche': { anzahl: ['1', '2', '3plus'], ziel: ['anbieter', 'intern'], app: JA_NEIN },
+  'sprechhilfe-wort-zurueck': { ergebnis: ['gueltig', 'ungueltig'], app: JA_NEIN },
+  'sprechhilfe-wort-genutzt': { art: ['vorgelesen', 'gespeichert'], app: JA_NEIN },
+  'sprechhilfe-wort-fehler': { grund: ['leer', 'offline', 'fenster', 'voll', 'gesperrt'] },
   'sprechhilfe-installiert': {},
   'sprechhilfe-install-knopf': { ergebnis: ['accepted', 'dismissed', 'unbekannt'] },
   'sprechhilfe-stimme': { art: ['sprechhilfe', 'geraet'] },
@@ -100,7 +105,7 @@ const GESPRAECHSSEITEN = ['ask', 'conversation', 'how-much', 'topic'];
 const SEITEN = new Set([
   '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write',
   'my-card', 'my-card/edit', 'my-card/print', 'help',
-  ...['about', 'add-voices', 'backup', 'choose-voice', 'contact', 'display', 'feedback', 'how-to', 'install', 'language', 'licences', 'print', 'research', 'sound', 'sound-help'].map((s) => `help/${s}`),
+  ...['about', 'add-voices', 'backup', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'how-to', 'install', 'language', 'licences', 'print', 'research', 'sound', 'sound-help'].map((s) => `help/${s}`),
 ]);
 
 /** Nur Adressen der App; alles andere (Tippfehler, eingefügter Text) ist `null`. */

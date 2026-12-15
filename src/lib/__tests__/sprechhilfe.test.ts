@@ -584,7 +584,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   it('verbindet alle Fassungen wechselseitig per hreflang', () => {
-    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'info', 'lizenzen', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
+    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'anleitung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
     for (const k of schluessel) {
       const paar = hreflangPaar(k);
       for (const { href } of paar) {
@@ -632,8 +632,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
     // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
-    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.anleitung, f.pfade.sicherung, f.pfade.info]);
-    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info];
+    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.anleitung, f.pfade.wortFinden, f.pfade.sicherung, f.pfade.info]);
+    const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.wortFinden, f.pfade.info];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(infoWege).toEqual(expect.arrayContaining([f.pfade.forschung, f.pfade.rueckmeldung]));
@@ -687,12 +687,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   /** Keine Akkordeons (Marc, 07.12.2026): Navigation, Auswahl, Aktion und Zurück sind die einzigen Muster.
-   *  Ausnahmen: der Karteneditor (Marc, 07.12.2026) die Informationsseiten Über und Forschung (Auftrag 11.12.2026) und der Hinweis „Wort finden“ in den Einstellungen. */
+   *  Ausnahmen: der Karteneditor (Marc, 07.12.2026) die Informationsseiten Über und Forschung (Auftrag 11.12.2026). */
   it.each(SPRACHEN)('klappt nirgends etwas auf und lässt keine Platzhalter stehen (%s)', (sprache) => {
     for (const pfad of offlineSeiten(sprache)) {
       const inhalt = seite(pfad).match(/<main[\s\S]*<\/main>/)![0];
-      const { karte, info, forschung, hilfe } = sprechhilfe(sprache).pfade;
-      if (![karte, info, forschung, hilfe].includes(pfad)) expect(inhalt, pfad).not.toMatch(/<details/);
+      const { karte, info, forschung } = sprechhilfe(sprache).pfade;
+      if (![karte, info, forschung].includes(pfad)) expect(inhalt, pfad).not.toMatch(/<details/);
       expect(inhalt.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), pfad).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
     }
   });

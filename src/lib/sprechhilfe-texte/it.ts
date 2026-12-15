@@ -21,7 +21,7 @@ export const it: SprechhilfeTexte = {
     ogBeschreibung: 'Tocchi un’immagine: il telefono mostra la frase e la legge. Gratis, senza registrazione.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione' },
+  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   reiter: { tafel: 'Inizio', schreiben: 'Frasi', hilfe: 'Impostazioni' },
   antworten: [

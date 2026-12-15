@@ -41,6 +41,27 @@ describe('Analytics: Ereignisse', () => {
     expect(pruefeEreignis('sprechhilfe-onboarding-abgeschlossen', { weg: 'Ich habe Durst.' })).toBeNull();
   });
 
+  it('nimmt die Ereignisse zu „Wort finden“ nur mit festen Werten an', () => {
+    for (const [name, daten] of [
+      ['sprechhilfe-wort-offen', { weg: 'saetze', app: false }],
+      ['sprechhilfe-wort-offen', { weg: 'link', app: true }],
+      ['sprechhilfe-wort-suche', { anzahl: '1', ziel: 'anbieter', app: false }],
+      ['sprechhilfe-wort-suche', { anzahl: '3plus', ziel: 'intern', app: true }],
+      ['sprechhilfe-wort-zurueck', { ergebnis: 'gueltig', app: false }],
+      ['sprechhilfe-wort-genutzt', { art: 'gespeichert', app: false }],
+      ['sprechhilfe-wort-fehler', { grund: 'fenster' }],
+    ] as const) expect(pruefeEreignis(name, daten), name).toEqual({ name, data: daten });
+    for (const [name, daten] of [
+      ['sprechhilfe-wort-suche', { anzahl: '1', ziel: 'anbieter', app: false, wort: 'Föhn' }],
+      ['sprechhilfe-wort-suche', { anzahl: '4', ziel: 'anbieter', app: false }],
+      ['sprechhilfe-wort-suche', { anzahl: 1, ziel: 'anbieter', app: false }],
+      ['sprechhilfe-wort-genutzt', { art: 'Föhn', app: false }],
+      ['sprechhilfe-wort-fehler', { grund: 'Damit macht man Haare trocken.' }],
+      ['sprechhilfe-wort-zurueck', { ergebnis: 'Föhn', app: false }],
+    ] as const) expect(pruefeEreignis(name, daten), name).toBeNull();
+    expect(saubererPfad('/de/help/find-word/')).toBe('/de/help/find-word/');
+  });
+
   it('fasst Orte und Antworten zu groben Gruppen zusammen', () => {
     expect(['arzt', 'einkauf', 'zuhause'].map(bereichsGruppe)).toEqual(['orte', 'orte', 'orte']);
     expect(['antwort', 'skala', 'gegenueber'].map(bereichsGruppe)).toEqual(['gespraech', 'gespraech', 'gespraech']);

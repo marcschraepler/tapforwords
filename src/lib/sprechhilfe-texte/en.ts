@@ -21,7 +21,7 @@ export const en: SprechhilfeTexte = {
     ogBeschreibung: 'Tap a picture: your phone shows the phrase large and reads it aloud. Free, no sign-up.',
     alt: 'Phone showing the communication aid in large text: “{satz}”',
   },
-  slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', anleitung: 'how-to', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display' },
+  slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', anleitung: 'how-to', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   reiter: { tafel: 'Home', schreiben: 'Phrases', hilfe: 'Settings' },
   antworten: [

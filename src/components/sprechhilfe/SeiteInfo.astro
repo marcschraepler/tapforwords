@@ -7,6 +7,7 @@ import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ueberWeltTexte } from '../../lib/sprechhilfe-ueber';
+import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
 import { weltTexte } from '../../lib/sprechhilfe-welt';
 import { rechtlichePfade } from '../../lib/rechtliches';
 import { versionsText } from '../../lib/version';
@@ -19,7 +20,7 @@ const w = weltTexte(sprache);
 const recht = rechtlichePfade(sprache);
 const [vorNavigator = '', navigatorName = '', nachNavigator = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
 /** In der Reihenfolge von u.funktionen; dieselben Zeichen wie an den Funktionen selbst. */
-const SYMBOLE = ['ph:speaker-high-bold', 'ph:list-bullets-bold', 'ph:camera-bold', 'ph:identification-card-bold'];
+const SYMBOLE = ['ph:speaker-high-bold', 'ph:list-bullets-bold', ...(WORT_FINDEN_AKTIV ? ['ph:magnifying-glass-bold'] : []), 'ph:camera-bold', 'ph:identification-card-bold'];
 const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';
 ---
 

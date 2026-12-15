@@ -4,6 +4,8 @@ import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKe
 import { bereinigeSatz, bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
 import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../sprechhilfe-wortfinden';
+import { trackUmami } from '../umami-track';
+import { alsApp } from './als-app';
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
@@ -19,6 +21,13 @@ type TastenModus = 'system' | 'abc' | '123';
 
 const SPEAKER_SVG =
   '<svg class="sh-satz-ton" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M163.51,24.81a12,12,0,0,0-12.42,1.33L79.88,80H36A20,20,0,0,0,16,100v56a20,20,0,0,0,20,20H79.88l71.21,53.86A12,12,0,0,0,168,220V36A12,12,0,0,0,163.51,24.81ZM40,104H72v48H40Zm104,91.85-48-36.3V96.45l48-36.3Zm58.85-103.5a12,12,0,0,1,0,17,36.22,36.22,0,0,1,0,37.3,12,12,0,1,1-17-17,12.16,12.16,0,0,0,0-17,12,12,0,0,1,0-17A12,12,0,0,1,202.85,92.35Zm28.29-28.29a76.19,76.19,0,0,1,0,127.88,12,12,0,1,1-17-17,52.16,52.16,0,0,0,0-93.92,12,12,0,1,1,17-17Z"/></svg>';
+
+/** Suchen seit dem Laden der App, nur für die grobe Stufe in der Statistik; nie gespeichert. */
+let wortSuchen = 0;
+const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
+  wortSuchen++;
+  trackUmami('sprechhilfe-wort-suche', { anzahl: wortSuchen === 1 ? '1' : wortSuchen === 2 ? '2' : '3plus', ziel, app: alsApp() });
+};
 
 /**
  * „Sätze“ (Phrases): unmittelbare vollständige Aussagenliste mit gemeinsamer Personalisierung
@@ -376,6 +385,7 @@ export function schreibseite(
 
   const zeigeBereich = () => {
     const rucklink = nimmRuecklink();
+    if (rucklink) trackUmami('sprechhilfe-wort-zurueck', { ergebnis: rucklink, app: alsApp() });
     if (location.hash === '#wort-gefunden' && gefunden === null) {
       history.replaceState(history.state, '', location.pathname + location.search + (wortAktiv ? '#wort-finden' : ''));
     }
@@ -460,7 +470,9 @@ export function schreibseite(
 
   synchronisiereBestand();
   void ladeFotosUndSync();
+  const startHash = location.hash;
   zeigeBereich();
+  if (startHash === '#wort-finden' && wortAktiv) trackUmami('sprechhilfe-wort-offen', { weg: 'link', app: alsApp() });
   window.addEventListener('popstate', zeigeBereich, { signal });
   window.addEventListener('hashchange', zeigeBereich, { signal });
   window.addEventListener('pageshow', (e) => e.persisted && zeigeBereich(), { signal });
@@ -501,23 +513,28 @@ export function schreibseite(
     const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value, undefined, wortTafel.dataset.shWortBasis ?? '');
     if (!uebergabe) {
       haptik('warnung');
+      trackUmami('sprechhilfe-wort-fehler', { grund: 'leer' });
       setzeWortStatus(wortTafel.dataset.shWortLeer ?? '');
       wortFeld.focus();
       return;
     }
     if (navigator.onLine === false) {
+      trackUmami('sprechhilfe-wort-fehler', { grund: 'offline' });
       setzeWortStatus(wortTafel.dataset.shWortOffline ?? '');
       return;
     }
     setzeWortStatus('');
     if (internSuche && !extern) {
+      meldeWortSuche('intern');
       void internSuche.suche();
       return;
     }
     try {
       // window.open mit noopener liefert auch bei Erfolg null; der Rückgabewert sagt nichts über Erfolg.
       window.open(uebergabe.url, '_blank', 'noopener,noreferrer');
+      meldeWortSuche('anbieter');
     } catch {
+      trackUmami('sprechhilfe-wort-fehler', { grund: 'fenster' });
       setzeWortStatus(wortTafel.dataset.shWortFehler ?? '');
     }
   };
@@ -535,6 +552,7 @@ export function schreibseite(
       haptik('leicht');
       setzeErgebnisStatus('');
       setzeSichern('gespeichert');
+      trackUmami('sprechhilfe-wort-genutzt', { art: 'gespeichert', app: alsApp() });
       neuId = satzKennung(satz);
       synchronisiereBestand();
     } else if (ergebnis === 'schon-da') {
@@ -542,6 +560,7 @@ export function schreibseite(
       setzeSichern('schon');
     } else {
       haptik('warnung');
+      trackUmami('sprechhilfe-wort-fehler', { grund: ergebnis === 'voll' ? 'voll' : 'gesperrt' });
       setzeErgebnisStatus(ergebnis === 'voll' ? fuelle(d.shTextVoll ?? '', { max: EIGENE_MAX_ANZAHL }) : (d.shTextGesperrt ?? ''));
     }
   };
@@ -562,7 +581,10 @@ export function schreibseite(
           return;
         }
         if (!sprich(gefunden)) setzeErgebnisStatus(ergebnisTafel.dataset.shTextTon ?? '');
-        else setzeErgebnisStatus('');
+        else {
+          setzeErgebnisStatus('');
+          trackUmami('sprechhilfe-wort-genutzt', { art: 'vorgelesen', app: alsApp() });
+        }
         return;
       }
       if (ergebnisTafel && ziel.closest('[data-sh-wort-sichern]')) {
@@ -587,6 +609,7 @@ export function schreibseite(
         return;
       }
       if (modus?.dataset.shModus === 'wort-finden' && wortAktiv) {
+        trackUmami('sprechhilfe-wort-offen', { weg: 'saetze', app: alsApp() });
         oeffne('wort-finden');
         return;
       }

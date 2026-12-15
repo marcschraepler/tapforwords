@@ -35,7 +35,7 @@ export const nl: SprechhilfeTexte = {
     install: 'app-installeren',
     vorlagen: 'sjablonen',
     sicherung: 'backup',
-    anleitung: 'uitleg',
+    anleitung: 'uitleg', wortFinden: 'woord-zoeken',
     info: 'over', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'feedback',
     stimme: 'stem-kiezen', stimmenNeu: 'stemmen-toevoegen',

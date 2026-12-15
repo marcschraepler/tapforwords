@@ -1,12 +1,14 @@
 ---
 /**
  * „Hilfe zur Bedienung“: zuerst eine echte Kachel zum Ausprobieren (ohne Spuren im Verlauf),
- * darunter vier Bilder der echten Bedienelemente. Die Bilder sind flach, damit sie nicht wie Knöpfe wirken.
+ * darunter Bilder der echten Bedienelemente. Die Bilder sind flach, damit sie nicht wie Knöpfe wirken.
  */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
+import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
+import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
@@ -53,6 +55,14 @@ const [, schreiben] = f.reiter;
       </span>
       <p>{t.schritte.schreiben}</p>
     </li>
+    {WORT_FINDEN_AKTIV && (
+      <li>
+        <span class="sh-muster sh-muster-mehr" aria-hidden="true">
+          <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
+        </span>
+        <p>{WORT_SEITEN[sprache].anleitung}</p>
+      </li>
+    )}
     <li>
       <span class="sh-muster sh-kachel" aria-hidden="true">
         <SprechhilfeSymbol name="bild:ausweis" />
