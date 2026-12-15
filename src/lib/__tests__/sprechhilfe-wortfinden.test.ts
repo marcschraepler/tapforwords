@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { WORTANBIETER, type Wortanbieter } from '../sprechhilfe-wortanbieter';
-import { erstelleWortUebergabe, fuelleAnbieter, normalisiereBeschreibung, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
+import { WORT_MAX_LAENGE } from '../sprechhilfe-grenzen';
+import { erstelleWortUebergabe, fuelleAnbieter, leseWortRuecklink, normalisiereBeschreibung, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
+import { filtere, WEBSITE_ID } from '../umami-track';
 
 const vorlage = sprechhilfe('de').schreibseite.wortFinden.prompt;
 const frage = (roh: string, v = vorlage) => {
@@ -36,7 +38,8 @@ describe('Wort finden: Prompt und Adresse', () => {
     const u = new URL(frage('x&q=zwei&model=gpt#frag')!.url);
     expect(u.origin).toBe('https://chatgpt.com');
     expect(u.pathname).toBe('/');
-    expect([...u.searchParams.keys()]).toEqual(['q']);
+    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
+    expect(u.searchParams.get('temporary-chat')).toBe('true');
     expect(u.hash).toBe('');
     expect(u.searchParams.get('q')).toContain('x&q=zwei&model=gpt#frag');
   });
@@ -82,6 +85,7 @@ describe('Wort finden: Prompt und Adresse', () => {
 describe('Wort finden: Anbieter', () => {
   const anderer: Wortanbieter = {
     aktiv: true,
+    ruecklinks: false,
     name: 'Beispiel-KI',
     betreiber: 'Beispiel AG',
     datenschutz: 'https://example.org/datenschutz',
@@ -112,7 +116,7 @@ describe('Wort finden: Anbieter', () => {
   it('hält die Standardkonfiguration auf fester HTTPS-Adresse', () => {
     expect(WORTANBIETER.aktiv).toBe(true);
     expect(WORTANBIETER.datenschutz.startsWith('https://')).toBe(true);
-    expect(WORTANBIETER.urlErstellen('a b')).toBe('https://chatgpt.com/?q=a+b');
+    expect(WORTANBIETER.urlErstellen('a b')).toBe('https://chatgpt.com/?temporary-chat=true&q=a+b');
   });
 
   it('nennt den Anbieter außerhalb der Konfiguration in keiner Oberflächenvorlage', () => {
@@ -123,5 +127,156 @@ describe('Wort finden: Anbieter', () => {
       expect(JSON.stringify({ ...w, prompt: '' }), s).not.toMatch(/ChatGPT|OpenAI|chatgpt\.com/);
       expect(JSON.stringify(h), s).not.toMatch(/ChatGPT|OpenAI|chatgpt\.com/);
     }
+  });
+});
+
+describe('Wort finden: Prompt mit Rücklinks', () => {
+  const basisVon = (sprache: (typeof SPRACHEN)[number]) => ruecklinkBasis('https://tapforwords.app', sprechhilfe(sprache).pfade.schreiben);
+  const mit = (s: (typeof SPRACHEN)[number], roh: string) => {
+    const u = erstelleWortUebergabe(sprechhilfe(s).schreibseite.wortFinden.promptMitRuecklinks, roh, undefined, basisVon(s))!;
+    return { ...u, q: new URL(u.url).searchParams.get('q')! };
+  };
+
+  it.each(SPRACHEN)('liefert in %s Links auf den eigenen Schreibbereich ohne offene Platzhalter', (s) => {
+    const { q, prompt } = mit(s, 'Damit macht man Haare trocken.');
+    expect(q).toBe(prompt);
+    expect(q).not.toMatch(/\{[a-zA-Z]+\}/);
+    const basis = basisVon(s);
+    expect(basis).toBe(`https://tapforwords.app${sprechhilfe(s).pfade.schreiben}#wort=`);
+    expect(q.split(basis)).toHaveLength(3);
+    for (const andere of SPRACHEN) if (andere !== s) expect(q, `${s} enthält Adresse von ${andere}`).not.toContain(basisVon(andere));
+    expect(q).toContain('%20');
+    expect(q).toContain('Damit macht man Haare trocken.');
+  });
+
+  it('beginnt in jeder Sprache wie der bisherige Prompt', () => {
+    for (const s of SPRACHEN) {
+      const t = sprechhilfe(s).schreibseite.wortFinden;
+      expect(t.promptMitRuecklinks.startsWith(t.prompt.split('\n')[0]), s).toBe(true);
+      expect(t.promptMitRuecklinks.split('{beschreibung}'), s).toHaveLength(2);
+      expect(t.promptMitRuecklinks.split('{ruecklinkBasis}'), s).toHaveLength(3);
+      expect(t.promptMitRuecklinks, s).not.toMatch(/ChatGPT|OpenAI|\{anbieter\}|\{betreiber\}/);
+      expect(t.prompt, s).not.toContain('{ruecklinkBasis}');
+    }
+  });
+
+  it('nutzt für Deutsch die vorgegebene Vorlage', () => {
+    const { prompt } = mit('de', 'Föhn?');
+    expect(prompt).toBe(
+      [
+        'Ich suche ein Wort auf Deutsch.', '', 'Meine Beschreibung:', '„Föhn?“', '', 'Welches Wort könnte ich meinen?', '',
+        'Nenne höchstens drei passende, gebräuchliche Wörter.', 'Das wahrscheinlichste Wort zuerst.', 'Berücksichtige auch unvollständige Sätze, einzelne Stichwörter und Schreibfehler.', '',
+        'Gib jedes vorgeschlagene Wort als anklickbaren Markdown-Link aus.', '',
+        'Verwende für jeden Link ausschließlich diese feste Basisadresse:', basisVon('de'), '',
+        'Hänge an diese Basisadresse nur das jeweilige vorgeschlagene Wort an. Kodiere das Wort für eine URL mit UTF-8 und Prozentkodierung. Leerzeichen werden zu %20. Der sichtbare Linktext bleibt das normal geschriebene Wort.', '',
+        'Beispiel für das Ausgabeformat:', `[Apfel](${basisVon('de')}Apfel)`, '',
+        'Das Beispiel zeigt nur die Formatierung und ist kein Vorschlag.', '',
+        'Schreibe jeden Link in einen eigenen Absatz.', '',
+        'Keine Einleitung.', 'Keine Erklärungen.', 'Keine Nummerierung.', 'Keine Aufzählungszeichen.', 'Keine Rückfragen.', 'Keine weiteren Links.', 'Kein Codeblock.', '',
+        'Falls du keine anklickbaren Links erstellen kannst, nenne nur die passenden Wörter untereinander.',
+      ].join('\n'),
+    );
+  });
+
+  it('ersetzt Platzhalter in der Nutzereingabe nicht erneut', () => {
+    const { prompt } = mit('de', '{ruecklinkBasis} {beschreibung} $& https://böse.example/');
+    expect(prompt).toContain('„{ruecklinkBasis} {beschreibung} $& https://böse.example/“');
+    expect(prompt.split(basisVon('de'))).toHaveLength(3);
+  });
+
+  it('codiert den vollständigen Prompt genau einmal und behält Sonderzeichen', () => {
+    const { url, prompt } = mit('fr', 'Café à la crème & 100% # ?');
+    const u = new URL(url);
+    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
+    expect(u.searchParams.get('q')).toBe(prompt);
+    expect(url).not.toMatch(/%25(?:23|3F|26)/);
+    expect(url).not.toContain('#wort=');
+  });
+
+  it('wählt die Vorlage zentral nach dem Schalter ruecklinks', () => {
+    const w = sprechhilfe('de').schreibseite.wortFinden;
+    expect(waehleVorlage(w, { ruecklinks: true })).toBe(w.promptMitRuecklinks);
+    expect(waehleVorlage(w, { ruecklinks: false })).toBe(w.prompt);
+    expect(waehleVorlage(w)).toBe(WORTANBIETER.ruecklinks ? w.promptMitRuecklinks : w.prompt);
+  });
+
+  it('baut die Basis nur aus fester Herkunft und Schreibpfad', () => {
+    expect(ruecklinkBasis('https://tapforwords.app', '/fr/ecrire/')).toBe('https://tapforwords.app/fr/ecrire/#wort=');
+    expect(ruecklinkBasis('https://tapforwords.app', '/de/write/')).not.toMatch(/localhost|127\.0\.0\.1/);
+  });
+});
+
+describe('Wort finden: temporärer Chat', () => {
+  it('fordert genau einmal einen temporären Chat und genau einmal q an', () => {
+    const u = new URL(WORTANBIETER.urlErstellen('x'));
+    expect(u.searchParams.getAll('temporary-chat')).toEqual(['true']);
+    expect(u.searchParams.getAll('q')).toEqual(['x']);
+    expect([...u.searchParams.keys()]).toHaveLength(2);
+  });
+
+  it('übergibt Prompt, Rücklinks und Unicode unverändert', () => {
+    const prompt = 'Café ß „Föhn“\n[Föhn](https://tapforwords.app/de/write/#wort=F%C3%B6hn)';
+    const u = new URL(WORTANBIETER.urlErstellen(prompt));
+    expect(u.searchParams.get('q')).toBe(prompt);
+    expect(u.search).not.toMatch(/%2520|%25(?:0A|E2)/);
+  });
+
+  it('gibt ChatGPT-Parameter nicht an andere Anbieter weiter', () => {
+    const anderer = { urlErstellen: (p: string) => `https://ki.example.org/suche?text=${encodeURIComponent(p)}` };
+    expect(erstelleWortUebergabe('{beschreibung}', 'Uhr', anderer)!.url).not.toContain('temporary-chat');
+  });
+
+  it('nennt den temporären Chat in den Einstellungen nur über den Platzhalter', () => {
+    for (const s of SPRACHEN) {
+      const t = sprechhilfe(s).hilfeseite.wortFinden.temporaer;
+      expect(t, s).toContain('{anbieter}');
+      expect(t, s).not.toMatch(/ChatGPT|OpenAI/);
+    }
+  });
+});
+
+describe('Wort finden: Rücklink lesen', () => {
+  it.each([
+    ['#wort=F%C3%B6hn', 'Föhn'], ['#wort=Föhn', 'Föhn'], ['#wort=Haartrockner', 'Haartrockner'], ['#wort=Stra%C3%9Fe', 'Straße'],
+    ['#wort=Caf%C3%A9', 'Café'], ['#wort=cr%C3%A8me%20solaire', 'crème solaire'], ['#wort=porte-monnaie', 'porte-monnaie'],
+    ['#wort=Schl%C3%BCssel', 'Schlüssel'], ['#wort=Gro%C3%9Fmutter', 'Großmutter'], ['#wort=%C5%BAr%C3%B3d%C5%82o', 'źródło'],
+    ['#wort=%C5%9Bwi%C4%99to', 'święto'], ['#wort=%C3%A4pple', 'äpple'], ['#wort=Jabłko', 'Jabłko'], ['#wort=cora%C3%A7%C3%A3o', 'coração'],
+    ['#wort=ni%C3%B1o', 'niño'], ['#wort=citt%C3%A0', 'città'], ['#wort=l%27eau', "l'eau"], ['#wort=l%E2%80%99eau', 'l’eau'],
+    ['#wort=%20%20Uhr%20%20', 'Uhr'], ['#wort=zwei%20%20W%C3%B6rter', 'zwei Wörter'], ['#wort=Fo%CC%88hn', 'Föhn'],
+  ])('liest %s als „%s“', (hash, erwartet) => {
+    expect(leseWortRuecklink(hash)).toBe(erwartet);
+  });
+
+  it('gibt die Unicode-Normalform NFC zurück', () => {
+    expect(leseWortRuecklink('#wort=Fo%CC%88hn')!.normalize('NFD')).not.toBe(leseWortRuecklink('#wort=Fo%CC%88hn'));
+  });
+
+  it('nimmt genau die erlaubte Länge und lehnt Längeres vollständig ab', () => {
+    expect(leseWortRuecklink(`#wort=${'a'.repeat(WORT_MAX_LAENGE)}`)).toHaveLength(WORT_MAX_LAENGE);
+    expect(leseWortRuecklink(`#wort=${'a'.repeat(WORT_MAX_LAENGE + 1)}`)).toBeNull();
+    expect(leseWortRuecklink(`#wort=${'%C3%A4'.repeat(WORT_MAX_LAENGE)}`)).toHaveLength(WORT_MAX_LAENGE);
+    expect(leseWortRuecklink(`#wort=${'a'.repeat(5000)}`)).toBeNull();
+  });
+
+  it.each([
+    '', '#', '#wort', '#wort=', '#wort=%20', '#wort=%20%20', '#Wort=Föhn', 'wort=Föhn', '#wort-gefunden', '#abc', '#schreiben',
+    '#wort=%E0%A4%A', '#wort=%', '#wort=%ZZ', '#wort=%253Cb%253E', '#wort=F%25C3%25B6hn', '#wort=100%25',
+    '#wort=<b>x</b>', '#wort=%3Cscript%3Ealert(1)%3C%2Fscript%3E', '#wort=javascript:alert(1)', '#wort=https%3A%2F%2Fa.de', '#wort=a.de',
+    '#wort=a%40b.de', '#wort=Föhn&wort=x', '#wort=Föhn&x=1', '#wort=Föhn#x', '#wort=a%0Ab', '#wort=a%0D%0Ab', '#wort=a%09b', '#wort=%00',
+    '#wort=a%E2%80%AEb', '#wort=%E2%80%8Fa', '#wort=a%E2%80%8Bb', '#wort=%C2%A0a', '#wort=%F0%9F%98%80', '#wort=!!!', '#wort=---', '#wort=-a', '#wort=a-',
+    '#wort=a--b', '#wort=a%20-%20b', '#wort=123', '#wort=a1', '#wort=a_b', '#wort=a/b', '#wort=a%5Cb', '#wort=a=b',
+  ])('lehnt %j ab', (hash) => {
+    expect(leseWortRuecklink(hash)).toBeNull();
+  });
+});
+
+describe('Wort finden: Statistik', () => {
+  it('lässt weder Fragment noch Wort in einen Statistik-Payload', () => {
+    const roh = {
+      website: WEBSITE_ID, hostname: 'tapforwords.app', url: 'https://tapforwords.app/write/#wort=F%C3%B6hn',
+      title: 'Föhn', referrer: 'https://chatgpt.com/c/abc?q=Föhn', language: 'de-DE', screen: '390x844',
+    };
+    const gesendet = JSON.stringify(filtere('event', roh, 'https://tapforwords.app'));
+    expect(gesendet).not.toMatch(/F%C3|Föhn|wort=|chatgpt\.com\/c|q=/);
   });
 });

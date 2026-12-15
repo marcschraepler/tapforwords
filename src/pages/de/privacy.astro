@@ -95,6 +95,8 @@ const wortNr = WORTANBIETER.aktiv ? 1 : 0;
       <p>{fuelleAnbieter('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
       <p>{fuelleAnbieter('Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein.')}</p>
       <p>{fuelleAnbieter('Für die Verarbeitung beim externen Anbieter gelten dessen Datenschutzbestimmungen.')}</p>
+      {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words fordert bei {anbieter} einen temporären Chat an. Ob {anbieter} diesen Modus tatsächlich verwendet, kann Tap for Words nicht prüfen.')}</p>}
+      {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('Wenn Sie ein vorgeschlagenes Wort als Link öffnen, wird es über die Internetadresse an die Wortansicht von Tap for Words übergeben. Die Adresse kann im Browserverlauf erscheinen. Tap for Words speichert das Wort erst dauerhaft, wenn Sie ausdrücklich auf „Wort speichern“ tippen.')}</p>}
       <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Datenschutz bei {betreiber}')}</a></p>
     </section>
   )}

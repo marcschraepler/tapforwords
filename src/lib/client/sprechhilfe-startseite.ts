@@ -11,6 +11,7 @@ import { haptik } from './haptik';
 import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
+import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
@@ -858,15 +859,16 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         schnellEingabe.focus();
         return;
       }
-      if (saetze.includes(satz)) return zeige(schnellFehler, t.schonDa);
-      if (saetze.length >= EIGENE_MAX_ANZAHL) return zeige(schnellFehler, fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }));
+      const ergebnis = speichereNeuenSatz(satz, saetze, aussagenAuswahl, kennungenImRaster);
+      if (ergebnis === 'schon-da') return zeige(schnellFehler, t.schonDa);
+      if (ergebnis === 'voll') return zeige(schnellFehler, fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }));
       zeige(schnellFehler, '');
-      speichereSaetze([...saetze, satz]);
+      // Die Sitzung behält den Satz auch dann, wenn der Browser das Speichern verweigert (Hinweis unten).
+      saetze = [...saetze, satz];
+      el('[data-sh-speicherfehler]').hidden = ergebnis === 'gespeichert';
+      raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? null);
       const id = satzKennung(satz);
-      stelleAus(id, true);
-      aendereAussagen((ids) => [...ids, id]);
       trackUmami('sprechhilfe-satz-neu');
-      bleibtGespeichert();
       schnellEingabe.value = '';
       aktualisiereSchnell();
       if (schnellOk) {

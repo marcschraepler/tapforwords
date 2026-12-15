@@ -2,9 +2,19 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { speichereNeuenSatz } from '../client/sprechhilfe-eigene-speichern';
 import { schreibseite } from '../client/sprechhilfe-schreiben';
+import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+
+vi.mock('../client/sprechhilfe-sprechen', () => ({
+  SPRECHEN_EREIGNIS: 'sprechhilfe-sprechen',
+  TONFEHLER_EREIGNIS: 'sprechhilfe-tonfehler',
+  sprich: vi.fn(() => true),
+  sprichtGerade: vi.fn(() => false),
+  stoppe: vi.fn(),
+}));
 
 /** Markup stammt aus dem Build; ohne Build entfällt die Datei wie bei den übrigen DOM-Tests. */
 const dist = (pfad: string) => resolve(process.cwd(), 'dist', pfad);
@@ -132,7 +142,8 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     const u = new URL(url);
     expect(u.origin).toBe('https://chatgpt.com');
     expect(u.searchParams.get('q')).toContain('„Damit macht man Haare trocken.“');
-    expect([...u.searchParams.keys()]).toEqual(['q']);
+    expect([...u.searchParams.keys()]).toEqual(['temporary-chat', 'q']);
+    expect(u.searchParams.get('temporary-chat')).toBe('true');
     expect(ziel).toBe('_blank');
     expect(merkmale).toBe('noopener,noreferrer');
     expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Damit macht man Haare trocken.');
@@ -239,7 +250,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
-    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel]);
+    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel, f.schreibseite.wortFinden.ruecklinkHilfe]);
     expect(feld.maxLength).toBe(200);
     expect(feld.rows).toBe(3);
     const knopf = q('[data-sh-wort-los]');
@@ -265,6 +276,196 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     q('[data-sh-taste="a"]').click();
     expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('A');
   });
+  describe('Rücklink aus dem Anbieter', () => {
+    const NAME = STORAGE_KEYS.SPRECHHILFE_SAETZE;
+    const ordnung = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}');
+    const eigene = () => JSON.parse(localStorage.getItem(NAME) ?? '[]') as string[];
+    const neuStarten = (hash: string) => {
+      abbruch.abort();
+      document.body.innerHTML = '';
+      history.replaceState(null, '', hash);
+      starte();
+    };
+    const ergebnis = () => q('[data-sh-tafel="wort-gefunden"]');
+    const wort = () => q('[data-sh-wort-ergebnis]').textContent;
+
+    it('zeigt ein gültiges Wort groß, bereinigt die Adresse und löst nichts von selbst aus', () => {
+      const setItem = vi.spyOn(Storage.prototype, 'setItem');
+      neuStarten('#wort=F%C3%B6hn');
+      expect(ergebnis().hidden).toBe(false);
+      expect(wort()).toBe('Föhn');
+      expect(q('[data-sh-wort-ergebnis]').tagName).toBe('H2');
+      expect(location.hash).toBe('#wort-gefunden');
+      expect(location.href).not.toMatch(/F%C3|Föhn/);
+      expect(JSON.stringify(history.state)).not.toContain('hn');
+      expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
+      expect(q('[data-sh-saetze-neu]').hidden).toBe(true);
+      expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
+      expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
+      expect(document.activeElement).toBe(q('[data-sh-wort-ergebnis]'));
+      expect(document.activeElement).not.toBeInstanceOf(HTMLTextAreaElement);
+      expect(sprich).not.toHaveBeenCalled();
+      expect(setItem).not.toHaveBeenCalled();
+      expect(geoeffnet).not.toHaveBeenCalled();
+      expect(document.title).not.toContain('Föhn');
+      expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('Föhn');
+    });
+
+    it.each([['Haartrockner', '#wort=Haartrockner'], ['Straße', '#wort=Stra%C3%9Fe'], ['crème solaire', '#wort=cr%C3%A8me%20solaire']])('zeigt „%s“', (erwartet, hash) => {
+      neuStarten(hash);
+      expect(wort()).toBe(erwartet);
+    });
+
+    it('ersetzt ein schon gezeigtes Wort durch ein neu eingehendes', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      history.replaceState(null, '', '#wort=Handtuch');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      expect(wort()).toBe('Handtuch');
+      expect(location.hash).toBe('#wort-gefunden');
+    });
+
+    it('öffnet bei ungültigem Wort die Wortsuche mit Hinweis, ohne Fokus, Sprache oder Speicherung', () => {
+      for (const hash of ['#wort=', '#wort=%E0%A4%A', '#wort=%253Cb%253E', '#wort=<b>x</b>', '#wort=a%0Ab', '#wort=https%3A%2F%2Fa.de', '#wort=Föhn&x=1', `#wort=${'a'.repeat(31)}`]) {
+        neuStarten(hash);
+        expect(q('[data-sh-tafel="wort-finden"]').hidden, hash).toBe(false);
+        expect(ergebnis().hidden, hash).toBe(true);
+        expect(q('[data-sh-wort-status]').textContent, hash).toBe(f.schreibseite.wortFinden.ungueltig);
+        expect(location.hash, hash).toBe('#wort-finden');
+        expect(document.activeElement, hash).not.toBe(q('[data-sh-wort-feld]'));
+        expect(wort()).toBe('');
+      }
+      expect(sprich).not.toHaveBeenCalled();
+      expect(localStorage.length).toBe(0);
+    });
+
+    it('lässt andere Hashes unberührt und zeigt nach dem Neuladen der bereinigten Adresse die Wortsuche', () => {
+      neuStarten('#wort-gefunden');
+      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+      expect(ergebnis().hidden).toBe(true);
+      expect(location.hash).toBe('#wort-finden');
+      neuStarten('#abc');
+      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    });
+
+    it('führt Zurück und „Anderes Wort suchen“ intern in die Wortsuche, auch im frischen Tab', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-schreib-zurueck]').click();
+      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+      expect(location.hash).toBe('#wort-finden');
+      expect(wort()).toBe('');
+      q('[data-sh-schreib-zurueck]').click();
+      expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+
+      neuStarten('#wort=Handtuch');
+      q('[data-sh-wort-anderes]').click();
+      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+      expect(wort()).toBe('');
+      expect(geoeffnet).not.toHaveBeenCalled();
+    });
+
+    it('lässt einen Nachrichtenentwurf beim Anzeigen und Verlassen unberührt', () => {
+      sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-wort-anderes]').click();
+      expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF)).toBe('Mein Entwurf');
+      expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
+    });
+
+    it('liest erst auf Antippen vor, wechselt zu „Stoppen“ und stoppt beim Verlassen', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      const knopf = q('[data-sh-wort-vorlesen]');
+      expect(knopf.textContent).toContain(f.rahmen.vorlesen);
+      knopf.click();
+      expect(sprich).toHaveBeenCalledWith('Föhn');
+      vi.mocked(sprichtGerade).mockReturnValue(true);
+      document.dispatchEvent(new CustomEvent('sprechhilfe-sprechen'));
+      expect(knopf.textContent).toContain(f.rahmen.stopp);
+      knopf.click();
+      expect(stoppe).toHaveBeenCalled();
+      vi.mocked(sprichtGerade).mockReturnValue(false);
+      document.dispatchEvent(new CustomEvent('sprechhilfe-sprechen'));
+      expect(knopf.textContent).toContain(f.rahmen.vorlesen);
+      vi.mocked(stoppe).mockClear();
+      q('[data-sh-wort-anderes]').click();
+      expect(stoppe).toHaveBeenCalled();
+    });
+
+    it('meldet fehlenden Ton, lässt das Wort lesbar und das Speichern möglich', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      vi.mocked(sprich).mockReturnValueOnce(false);
+      q('[data-sh-wort-vorlesen]').click();
+      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.tonFehler);
+      expect(wort()).toBe('Föhn');
+      q('[data-sh-wort-sichern]').click();
+      expect(eigene()).toEqual(['Föhn']);
+    });
+
+    it('speichert erst auf Antippen, genau einmal und wie das Schnellhinzufügen', () => {
+      const bilder = JSON.stringify({ Hallo: { w: 'Hi' } });
+      localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, bilder);
+      localStorage.setItem(NAME, JSON.stringify(['Hallo']));
+      neuStarten('#wort=F%C3%B6hn');
+      expect(eigene()).toEqual(['Hallo']);
+      const knopf = q('[data-sh-wort-sichern]');
+      expect(knopf.textContent).toContain(f.schreibseite.wortFinden.speichern);
+      knopf.click();
+      expect(eigene()).toEqual(['Hallo', 'Föhn']);
+      expect(knopf.textContent).toContain(f.schreibseite.wortFinden.gespeichert);
+      expect(knopf.dataset.gespeichert).toBe('true');
+      const o = ordnung();
+      expect(o.start.aus.length).toBe(1);
+      expect(o.phrases.r).toContain(o.start.aus[0]);
+      expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)).toBe(bilder);
+      knopf.click();
+      expect(eigene()).toEqual(['Hallo', 'Föhn']);
+      expect(root.querySelectorAll('[data-sh-bib-liste] [data-satz="Föhn"]')).toHaveLength(1);
+    });
+
+    it('legt kein Duplikat an und ändert Vorhandenes nicht', () => {
+      localStorage.setItem(NAME, JSON.stringify(['Föhn']));
+      const vorher = JSON.stringify(ordnung());
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-wort-sichern]').click();
+      expect(eigene()).toEqual(['Föhn']);
+      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
+      expect(JSON.stringify(ordnung())).toBe(vorher);
+    });
+
+    it('respektiert die Obergrenze der Sammlung und löscht nichts', () => {
+      const voll = Array.from({ length: 20 }, (_, i) => `Satz ${i}`);
+      localStorage.setItem(NAME, JSON.stringify(voll));
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-wort-sichern]').click();
+      expect(eigene()).toEqual(voll);
+      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.voll.replace('{max}', '20'));
+      expect(q('[data-sh-wort-sichern]').dataset.gespeichert).toBe('false');
+      expect(wort()).toBe('Föhn');
+    });
+
+    it('zeigt bei Speicherfehlern keinen Erfolg und hinterlässt keine halbe Sammlung', () => {
+      localStorage.setItem(NAME, JSON.stringify(['Hallo']));
+      neuStarten('#wort=F%C3%B6hn');
+      const echt = Storage.prototype.setItem;
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+        if (k === STORAGE_KEYS.SPRECHHILFE_ORDNUNG) throw new DOMException('voll', 'QuotaExceededError');
+        return echt.call(this, k, v);
+      });
+      q('[data-sh-wort-sichern]').click();
+      expect(q('[data-sh-wort-sichern]').dataset.gespeichert).toBe('false');
+      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.speichernGesperrt);
+      expect(eigene()).toEqual(['Hallo']);
+    });
+
+    it('setzt die Wortsuche auch nach einem Rücklink mit dem Anbieter-Prompt fort', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-wort-anderes]').click();
+      schreibe('Uhr');
+      q('[data-sh-wort-los]').click();
+      const prompt = new URL(geoeffnet.mock.calls[0][0]).searchParams.get('q')!;
+      expect(prompt).toContain(`https://tapforwords.app${f.pfade.schreiben}#wort=`);
+      expect(prompt).not.toContain('{');
+    });
+  });
 });
 
 describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
@@ -282,6 +483,13 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(link.href).toBe('https://openai.com/policies/eu-privacy-policy/');
     expect(link.textContent).toContain('Datenschutz bei OpenAI');
     expect(details.textContent).toContain('Sie kann im Browserverlauf stehen.');
+    expect(details.textContent).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
+    expect(details.textContent).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
+    expect(details.textContent).toContain('Tap for Words versucht, einen temporären Chat zu öffnen. Ob das gelingt, hängt von ChatGPT ab.');
+    const absaetze = [...details.querySelectorAll('p')].map((p) => p.textContent);
+    expect(absaetze[1]).toContain('schlägt Ihnen passende Wörter vor');
+    expect(absaetze[2]).toContain('Wenn die Wörter als Links erscheinen');
+    expect(absaetze[3]).toContain('vorlesen lassen');
     expect(gruppe[idx - 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.anleitung);
     expect(gruppe[idx + 1].querySelector('a')!.getAttribute('href')).toBe(f.pfade.sicherung);
   });
@@ -297,5 +505,39 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
       expect(html, s).not.toMatch(/rel="(?:preconnect|dns-prefetch|prefetch|preload)"[^>]*(?:chatgpt|openai)/i);
       expect(html, s).not.toMatch(/href="https:\/\/chatgpt\.com/);
     }
+  });
+});
+
+describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
+  beforeEach(() => localStorage.clear());
+  const lesen = () => ({
+    saetze: JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') as string[],
+    ordnung: JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}'),
+  });
+
+  it('legt Satz, ausgeblendete Startkachel und Aussage in „Sätze“ an', () => {
+    expect(speichereNeuenSatz('Föhn', ['Hallo'], () => ['a', 'b'])).toBe('gespeichert');
+    const { saetze, ordnung } = lesen();
+    expect(saetze).toEqual(['Hallo', 'Föhn']);
+    expect(ordnung.start.aus).toHaveLength(1);
+    expect(ordnung.phrases).toEqual({ r: ['a', 'b', ordnung.start.aus[0]], aus: [] });
+  });
+
+  it('erkennt Duplikate und die Obergrenze, ohne etwas zu schreiben', () => {
+    expect(speichereNeuenSatz('Hallo', ['Hallo'], () => [])).toBe('schon-da');
+    expect(speichereNeuenSatz('Neu', Array.from({ length: 20 }, (_, i) => `s${i}`), () => [])).toBe('voll');
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('stellt die Sammlung bei einem Speicherfehler wieder her', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Hallo']));
+    const echt = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k === STORAGE_KEYS.SPRECHHILFE_ORDNUNG) throw new DOMException('voll', 'QuotaExceededError');
+      return echt.call(this, k, v);
+    });
+    expect(speichereNeuenSatz('Föhn', ['Hallo'], () => [])).toBe('nicht-gespeichert');
+    expect(lesen().saetze).toEqual(['Hallo']);
+    vi.restoreAllMocks();
   });
 });

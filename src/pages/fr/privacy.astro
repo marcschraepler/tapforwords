@@ -99,6 +99,8 @@ const wortNr = WORTANBIETER.aktiv ? 1 : 0;
       <p>{fuelleAnbieter('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
       <p>{fuelleAnbieter('N’indiquez pas de données personnelles ni de données de santé.')}</p>
       <p>{fuelleAnbieter('Le traitement chez le fournisseur externe est soumis à sa propre politique de confidentialité.')}</p>
+      {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words demande à {anbieter} une conversation temporaire. Tap for Words ne peut pas vérifier si {anbieter} utilise réellement ce mode.')}</p>}
+      {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('Si vous ouvrez un mot proposé sous forme de lien, il est transmis à l’affichage du mot de Tap for Words par l’adresse web. L’adresse peut apparaître dans l’historique de votre navigateur. Tap for Words n’enregistre le mot de façon durable que si vous touchez explicitement « Enregistrer le mot ».')}</p>}
       <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Confidentialité chez {betreiber}')}</a></p>
     </section>
   )}

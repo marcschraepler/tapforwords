@@ -41,7 +41,13 @@ const wort = t.wortFinden;
       {WORTANBIETER.aktiv && (
         <li class="sh-wort-hilfe">
           <Aufklapp titel={fuelleAnbieter(wort.titel)} symbol="ph:magnifying-glass-bold">
-            {wort.absaetze.map((a) => <p>{fuelleAnbieter(a)}</p>)}
+            {wort.absaetze.map((a, i) => (
+              <>
+                <p>{fuelleAnbieter(a)}</p>
+                {i === 1 && WORTANBIETER.ruecklinks && wort.ruecklinks.map((r) => <p>{fuelleAnbieter(r)}</p>)}
+                {i === 2 && WORTANBIETER.temporaererChat && <p>{fuelleAnbieter(wort.temporaer)}</p>}
+              </>
+            ))}
             <p><a class="sh-info-link" href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter(wort.link)}<ExternerHinweis text={f.rahmen.neuesFenster} /></a></p>
           </Aufklapp>
         </li>

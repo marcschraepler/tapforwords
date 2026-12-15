@@ -1,13 +1,17 @@
 import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
+import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung, unveraenderteAussagen } from '../sprechhilfe-ordnung';
-import { bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
+import { bereinigeSatz, bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
-import { erstelleWortUebergabe } from '../sprechhilfe-wortfinden';
+import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../sprechhilfe-wortfinden';
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
+import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { alleFotos, type Foto } from './sprechhilfe-fotos';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, sprich, sprichtGerade, stoppe } from './sprechhilfe-sprechen';
 import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { fuelle } from './sprechhilfe-texte';
 
 type TastenModus = 'system' | 'abc' | '123';
 
@@ -57,6 +61,16 @@ export function schreibseite(
   const wortRueck = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
   const wortTastenPlatz = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
   const wortAktiv = !!(wortTafel && wortFeld);
+
+  // Ergebnis eines Rücklinks: das Wort lebt nur in dieser Variable, nie in Speicher, URL oder History-State.
+  const ergebnisTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-gefunden"]');
+  const ergWort = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis]');
+  const vorlesenKnopf = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-vorlesen]');
+  const vorlesenText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-vorlesen-text]');
+  const sichernKnopf = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern]');
+  const sichernText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
+  const ergStatus = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
+  let gefunden: string | null = null;
 
   const festeItems = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]:not([data-sh-eigen])') ?? [])];
   const festeIds = festeItems.map((li) => li.dataset.shId!);
@@ -124,6 +138,18 @@ export function schreibseite(
     return li;
   };
 
+  /** Die Aussagen von „Sätze“ für die gegebenen eigenen Kennungen, wie Start sie für sich bestimmt. */
+  const berechneFolge = (eigeneIds: string[]): string[] => {
+    const aenderungen = ladeStandardAenderungen();
+    const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
+    const sichtbarAufHome = reihenfolge.filter((id) => !aus.has(id));
+    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    const gespeichert = ordnung[PHRASES]?.r;
+    const geaendert = gespeichert === undefined || unveraenderteAussagen(gespeichert) ? Object.keys(aenderungen) : [];
+    return initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
+      sichtbarAufHome, [...eigeneIds, ...geaendert, ...(ordnung.start?.ein ?? []).filter((id) => gespeichert === undefined && !aus.has(id))]);
+  };
+
   const synchronisiereBestand = () => {
     if (!bibListe) return;
     const aenderungen = ladeStandardAenderungen();
@@ -175,13 +201,7 @@ export function schreibseite(
     for (const li of festeItems) nachId.set(li.dataset.shId!, li);
     for (const li of eigeneNodes) nachId.set(li.dataset.shId!, li);
 
-    const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
-    const sichtbarAufHome = reihenfolge.filter((id) => !aus.has(id));
-    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    const gespeichert = ordnung[PHRASES]?.r;
-    const geaendert = gespeichert === undefined || unveraenderteAussagen(gespeichert) ? Object.keys(aenderungen) : [];
-    const zielFolge = initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
-      sichtbarAufHome, [...eigeneIds, ...geaendert, ...(ordnung.start?.ein ?? []).filter((id) => gespeichert === undefined && !aus.has(id))]);
+    const zielFolge = berechneFolge(eigeneIds);
     const frag = document.createDocumentFragment();
     for (const id of zielFolge) {
       const el = nachId.get(id);
@@ -204,7 +224,8 @@ export function schreibseite(
     }
   };
 
-  let offen: '' | 'schreiben' | 'wort-finden' = '';
+  type Bereich = '' | 'schreiben' | 'wort-finden' | 'wort-gefunden';
+  let offen: Bereich = '';
   let geleert: string | null = null;
   let wortGeleert: string | null = null;
   const imWort = () => offen === 'wort-finden' && wortFeld !== null;
@@ -294,26 +315,80 @@ export function schreibseite(
     { signal },
   );
 
-  const normalisiereHash = (rawHash: string): { modus: '' | 'schreiben' | 'wort-finden'; autoAbc?: boolean } => {
+  const normalisiereHash = (rawHash: string): { modus: Bereich; autoAbc?: boolean } => {
     if (rawHash === 'schreiben') return { modus: 'schreiben' };
     if (rawHash === 'wort-finden' && wortAktiv) return { modus: 'wort-finden' };
+    // Ohne Ergebnis im Speicher (etwa nach dem Neuladen) bleibt nur die Wortsuche.
+    if (rawHash === 'wort-gefunden' && wortAktiv) return { modus: gefunden !== null ? 'wort-gefunden' : 'wort-finden' };
     if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
     return { modus: '' };
   };
 
+  const setzeSichern = (zustand: 'offen' | 'gespeichert' | 'schon') => {
+    if (!ergebnisTafel || !sichernKnopf) return;
+    const gesichert = zustand !== 'offen';
+    sichernKnopf.dataset.gespeichert = String(gesichert);
+    sichernKnopf.setAttribute('aria-disabled', String(gesichert));
+    if (sichernText) {
+      const d = ergebnisTafel.dataset;
+      sichernText.textContent = (zustand === 'offen' ? d.shTextSpeichern : zustand === 'gespeichert' ? d.shTextGespeichert : d.shTextSchon) ?? '';
+    }
+  };
+  const setzeErgebnisStatus = (text: string) => {
+    if (ergStatus) ergStatus.textContent = text;
+  };
+  const zeigeVorlesen = () => {
+    if (!ergebnisTafel || !vorlesenKnopf || !vorlesenText) return;
+    const spricht = gefunden !== null && sprichtGerade(gefunden);
+    vorlesenKnopf.dataset.spricht = String(spricht);
+    vorlesenText.textContent = (spricht ? ergebnisTafel.dataset.shTextStopp : ergebnisTafel.dataset.shTextVorlesen) ?? '';
+  };
+  const zeigeErgebnis = () => {
+    if (ergWort) ergWort.textContent = gefunden ?? '';
+    setzeSichern('offen');
+    setzeErgebnisStatus('');
+    zeigeVorlesen();
+  };
+
+  /** Ein eingehendes `#wort=…` ist nur Transport: sofort aus der Adresse nehmen, prüfen, im Speicher der Ansicht halten. */
+  const nimmRuecklink = (): 'gueltig' | 'ungueltig' | null => {
+    if (!istWortRuecklink(location.hash)) return null;
+    const wort = wortAktiv ? leseWortRuecklink(location.hash) : null;
+    const ziel = !wortAktiv ? '' : wort ? '#wort-gefunden' : '#wort-finden';
+    history.replaceState(history.state, '', location.pathname + location.search + ziel);
+    if (!wortAktiv) return null;
+    if (wort === null) return 'ungueltig';
+    gefunden = wort;
+    return 'gueltig';
+  };
+
   const zeigeBereich = () => {
+    const rucklink = nimmRuecklink();
+    if (location.hash === '#wort-gefunden' && gefunden === null) {
+      history.replaceState(history.state, '', location.pathname + location.search + (wortAktiv ? '#wort-finden' : ''));
+    }
     const hash = location.hash.slice(1);
     const { modus, autoAbc } = normalisiereHash(hash);
-    if (modus === offen && !autoAbc) return;
+    // Ein neu eingehendes Wort ersetzt ein schon gezeigtes, auch wenn der Bereich derselbe bleibt.
+    if (modus === offen && !autoAbc && !rucklink) return;
     const vorher = offen;
     offen = modus;
     if (autoAbc && tastenModus === 'system') setzeTastenModus('abc');
     const imSchreiben = modus === 'schreiben';
     const imWortModus = modus === 'wort-finden';
-    const unten = imSchreiben || imWortModus;
+    const imErgebnis = modus === 'wort-gefunden';
+    const unten = imSchreiben || imWortModus || imErgebnis;
     if (vorher === 'wort-finden' && !imWortModus) verwerfeWort();
+    if (vorher === 'wort-gefunden' || imErgebnis) stoppe();
+    if (!imErgebnis) {
+      gefunden = null;
+      if (ergWort) ergWort.textContent = '';
+    } else {
+      zeigeErgebnis();
+    }
     if (schreibTafel) schreibTafel.hidden = !imSchreiben;
     if (wortTafel) wortTafel.hidden = !imWortModus;
+    if (ergebnisTafel) ergebnisTafel.hidden = !imErgebnis;
     if (bibAnsicht) bibAnsicht.hidden = unten;
     // Die eine Tastatur wandert in die geöffnete Ansicht, statt dupliziert zu werden.
     if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
@@ -326,14 +401,16 @@ export function schreibseite(
     if (saetzeNeu) saetzeNeu.hidden = unten;
     root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', unten);
     if (titel) {
-      const unterTitel = (imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
+      const unterTitel = (imErgebnis ? ergebnisTafel : imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
       const neuerTitel = unten ? unterTitel : hauptTitel;
       titel.textContent = neuerTitel;
       titel.classList.toggle('sh-titel-lang', unten && neuerTitel.length > 22);
     }
     window.scrollTo?.(0, 0);
-    if (unten && tastenModus === 'system') aktivesFeld().focus({ preventScroll: true });
-    else if (vorher !== '' && !unten) bereich.querySelector<HTMLElement>(`[data-sh-modus="${vorher}"]`)?.focus({ preventScroll: true });
+    if (imErgebnis) ergWort?.focus({ preventScroll: true });
+    else if (unten && tastenModus === 'system' && rucklink !== 'ungueltig') aktivesFeld().focus({ preventScroll: true });
+    else if (vorher !== '' && !unten) bereich.querySelector<HTMLElement>(`[data-sh-modus="${vorher === 'wort-gefunden' ? 'wort-finden' : vorher}"]`)?.focus({ preventScroll: true });
+    if (rucklink === 'ungueltig') setzeWortStatus(wortTafel?.dataset.shWortUngueltig ?? '');
   };
 
   const oeffne = (hash: string) => {
@@ -346,6 +423,14 @@ export function schreibseite(
   zeigeBereich();
   window.addEventListener('popstate', zeigeBereich, { signal });
   window.addEventListener('hashchange', zeigeBereich, { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && zeigeBereich(), { signal });
+  document.addEventListener(SPRECHEN_EREIGNIS, zeigeVorlesen, { signal });
+  document.addEventListener(
+    TONFEHLER_EREIGNIS,
+    () => offen === 'wort-gefunden' && setzeErgebnisStatus(ergebnisTafel?.dataset.shTextTon ?? ''),
+    { signal },
+  );
+  window.addEventListener('pagehide', stoppe, { signal });
 
   wortFeld?.addEventListener(
     'input',
@@ -373,7 +458,7 @@ export function schreibseite(
 
   const starteWortSuche = () => {
     if (!wortTafel || !wortFeld) return;
-    const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value);
+    const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value, undefined, wortTafel.dataset.shWortBasis ?? '');
     if (!uebergabe) {
       haptik('warnung');
       setzeWortStatus(wortTafel.dataset.shWortLeer ?? '');
@@ -393,10 +478,56 @@ export function schreibseite(
     }
   };
 
+  const liesEigeneKennungen = (): string[] => [
+    ...new Set([...ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung), ...fotos.map((f) => fotoKennung(f.id))]),
+  ];
+  // Erst die ausdrückliche Aktion legt das Wort an, über dieselbe Operation wie das Schnellhinzufügen auf Start.
+  const sichereWort = () => {
+    if (gefunden === null || !ergebnisTafel || sichernKnopf?.dataset.gespeichert === 'true') return;
+    const satz = bereinigeSatz(gefunden);
+    const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)), () => berechneFolge(liesEigeneKennungen()));
+    const d = ergebnisTafel.dataset;
+    if (ergebnis === 'gespeichert') {
+      haptik('leicht');
+      setzeErgebnisStatus('');
+      setzeSichern('gespeichert');
+      synchronisiereBestand();
+    } else if (ergebnis === 'schon-da') {
+      setzeErgebnisStatus('');
+      setzeSichern('schon');
+    } else {
+      haptik('warnung');
+      setzeErgebnisStatus(ergebnis === 'voll' ? fuelle(d.shTextVoll ?? '', { max: EIGENE_MAX_ANZAHL }) : (d.shTextGesperrt ?? ''));
+    }
+  };
+
+  const verlasseErgebnis = () => {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#wort-finden`);
+    zeigeBereich();
+  };
+
   root.addEventListener(
     'click',
     (e) => {
       const ziel = e.target as HTMLElement;
+      if (ergebnisTafel && ziel.closest('[data-sh-wort-vorlesen]')) {
+        if (gefunden === null) return;
+        if (sprichtGerade(gefunden)) {
+          stoppe();
+          return;
+        }
+        if (!sprich(gefunden)) setzeErgebnisStatus(ergebnisTafel.dataset.shTextTon ?? '');
+        else setzeErgebnisStatus('');
+        return;
+      }
+      if (ergebnisTafel && ziel.closest('[data-sh-wort-sichern]')) {
+        sichereWort();
+        return;
+      }
+      if (ergebnisTafel && ziel.closest('[data-sh-wort-anderes]')) {
+        verlasseErgebnis();
+        return;
+      }
       const fotoKnopf = ziel.closest<HTMLElement>('[data-sh-foto]');
       if (fotoKnopf && fotoKnopf.closest('[data-sh-bib-liste]')) {
         const i = Number(fotoKnopf.dataset.shFoto);
@@ -438,6 +569,11 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
+        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern in die Wortsuche der App.
+        if (offen === 'wort-gefunden') {
+          verlasseErgebnis();
+          return;
+        }
         if (history.state?.shBereich) {
           history.back();
           return;

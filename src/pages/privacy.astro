@@ -99,6 +99,8 @@ const wortNr = WORTANBIETER.aktiv ? 1 : 0;
       <p>{fuelleAnbieter('Tap for Words does not store your word description permanently. Your saved phrases, photos and aphasia card are not sent along with the word search.')}</p>
       <p>{fuelleAnbieter('Please do not enter personal or health data.')}</p>
       <p>{fuelleAnbieter('The provider’s own privacy terms apply to processing on its side.')}</p>
+      {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words requests a temporary chat from {anbieter}. Tap for Words cannot check whether {anbieter} actually uses that mode.')}</p>}
+      {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('If you open a suggested word as a link, it is passed to the word view of Tap for Words through the web address. The address may appear in your browser history. Tap for Words only saves the word permanently when you explicitly tap “Save word”.')}</p>}
       <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Privacy at {betreiber}')}</a></p>
     </section>
   )}

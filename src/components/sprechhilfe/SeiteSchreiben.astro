@@ -5,7 +5,8 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import { sprechhilfe, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
 import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
-import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
+import { siteOriginFrom } from '../../lib/site';
+import { fuelleAnbieter, ruecklinkBasis, waehleVorlage } from '../../lib/sprechhilfe-wortfinden';
 
 interface Props {
   sprache: Sprache;
@@ -24,6 +25,8 @@ const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
 const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !basis.includes(a))];
 const wortAktiv = WORTANBIETER.aktiv;
 const w = t.wortFinden;
+const ruecklinks = wortAktiv && WORTANBIETER.ruecklinks;
+const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben);
 ---
 
 <SprechhilfeRahmen
@@ -183,7 +186,9 @@ const w = t.wortFinden;
         tabindex="-1"
         hidden
         data-sh-nicht-drucken
-        data-sh-wort-prompt={w.prompt}
+        data-sh-wort-prompt={waehleVorlage(w)}
+        data-sh-wort-basis={ruecklinks ? rueckBasis : undefined}
+        data-sh-wort-ungueltig={w.ungueltig}
         data-sh-wort-leer={w.leer}
         data-sh-wort-offline={w.offline}
         data-sh-wort-fehler={w.fehler}
@@ -200,9 +205,10 @@ const w = t.wortFinden;
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby="sh-wort-hilfe sh-wort-beispiel"
+            aria-describedby={ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel'}
             data-sh-wort-feld></textarea>
           <p class="sh-wort-text" id="sh-wort-beispiel">{w.beispiel}</p>
+          {ruecklinks && <p class="sh-wort-text" id="sh-wort-weiter">{w.ruecklinkHilfe}</p>}
           <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
           <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true">
             <span>{fuelleAnbieter(w.knopf)}</span>
@@ -220,6 +226,43 @@ const w = t.wortFinden;
           <span>{t.geleert}</span>
           <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.rueckgaengig}</button>
         </div>
+      </div>
+    )}
+    {wortAktiv && (
+      <div
+        class="sh-tafel sh-schreib-ansicht sh-wort-ergebnis"
+        data-sh-tafel="wort-gefunden"
+        role="region"
+        aria-label={w.titel}
+        tabindex="-1"
+        hidden
+        data-sh-nicht-drucken
+        data-sh-text-speichern={w.speichern}
+        data-sh-text-gespeichert={w.gespeichert}
+        data-sh-text-schon={w.schonGespeichert}
+        data-sh-text-vorlesen={f.rahmen.vorlesen}
+        data-sh-text-stopp={f.rahmen.stopp}
+        data-sh-text-voll={f.client.voll}
+        data-sh-text-gesperrt={f.client.speichernGesperrt}
+        data-sh-text-ton={f.client.tonFehler}
+      >
+        <div class="sh-wort-karte">
+          <h2 class="sh-wort-gefunden" data-sh-wort-ergebnis tabindex="-1"></h2>
+        </div>
+        <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-vorlesen data-spricht="false">
+          <Icon name="ph:speaker-high-bold" aria-hidden="true" />
+          <span data-sh-wort-vorlesen-text>{f.rahmen.vorlesen}</span>
+        </button>
+        <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-sichern>
+          <Icon name="ph:plus-bold" aria-hidden="true" data-sh-wort-sichern-plus />
+          <Icon name="ph:check-bold" aria-hidden="true" data-sh-wort-sichern-haken />
+          <span data-sh-wort-sichern-text aria-live="polite">{w.speichern}</span>
+        </button>
+        <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-ergebnis-status role="status"></p>
+        <button type="button" class="sh-knopf sh-wort-knopf sh-wort-andere" data-sh-wort-anderes>
+          <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
+          <span>{w.anderes}</span>
+        </button>
       </div>
     )}
   </div>
@@ -406,6 +449,32 @@ const w = t.wortFinden;
   .sh-leer-hinweis:empty { display: none; }
   .sh-leer-hinweis { white-space: pre-line; }
   .sh-wort-knopf :global(svg) { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  .sh-wort-knopf :global([data-sh-wort-sichern-haken]),
+  .sh-wort-knopf[data-gespeichert='true'] :global([data-sh-wort-sichern-plus]) { display: none; }
+  .sh-wort-knopf[data-gespeichert='true'] :global([data-sh-wort-sichern-haken]) { display: inline-block; }
+  .sh-wort-knopf[data-gespeichert='true'] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
+  .sh-wort-karte {
+    display: grid;
+    place-items: center;
+    min-height: clamp(8rem, 24dvh, 14rem);
+    padding: 1.5rem 1rem;
+    border: 1.5px solid var(--sh-linie);
+    border-radius: var(--sh-radius);
+    background: var(--sh-flaeche);
+    box-shadow: var(--sh-schatten-karte);
+  }
+  .sh-wort-gefunden {
+    margin: 0;
+    max-width: 100%;
+    color: var(--sh-tinte);
+    font-size: clamp(2rem, 14vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .sh-wort-gefunden:focus { outline: none; }
   .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
   .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
   .sh-zeigen-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
