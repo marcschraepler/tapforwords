@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Behoben:** Am Computer bleibt die Spalte neben dem Handyrahmen beim Wechsel zwischen Start, Sätze und Einstellungen unverändert, der Rahmen springt nicht mehr.
 - **Verbessert:** „Wort finden“ hat eine eigene Hilfeseite in den Einstellungen und wird auf der Startseite am Computer, in der Hilfe zur Bedienung, unter „Über Tap for Words“ und „Forschung & Gestaltung“ erklärt.
 - **Verbessert:** Die Nutzungsstatistik zählt jetzt grob, ob „Wort finden“ benutzt wird und funktioniert. Ihre Beschreibung und das gefundene Wort werden dabei nicht erfasst.
 - **Neu:** Unter „Sätze“ können Sie ein fehlendes Wort beschreiben und mit einem externen KI-Dienst suchen. Wenn die Vorschläge als Links erscheinen, können Sie ein Wort antippen, vorlesen lassen und speichern.
@@ -62,6 +63,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Fixed:** On desktop, the column next to the phone frame stays unchanged when switching between Start, Phrases and Settings, so the frame no longer jumps.
 - **Improved:** “Find a word” now has its own help page in Settings and is explained on the home page on computers, in the how-to guide, and under “About” and “Research”.
 - **Improved:** Usage statistics now roughly count whether “Find a word” is used and works. Your description and the word found are not recorded.
 - **New:** Under “Phrases”, you can describe a missing word and look it up with an external AI service. When suggestions appear as links, you can tap a word, hear it aloud and save it.
