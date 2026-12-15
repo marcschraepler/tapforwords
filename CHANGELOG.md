@@ -7,6 +7,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Deutsch
 
 - **Verbessert:** „Schreiben“ und „Wort finden“ stehen jetzt oben, direkt unter Ja und Nein. Der Bereich „Sätze“ heißt jetzt „Worte“.
@@ -145,5 +147,6 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcschraepler/tapforwords/releases/tag/v1.0.0
