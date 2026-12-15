@@ -9,9 +9,7 @@ const BEISPIEL = `# Changelog
 
 ## [Unreleased]
 
-### Deutsch
-
-- **Neu:** Etwas.
+- **New:** Something.
 
 ## [1.0.0] - 2026-12-10
 
@@ -45,19 +43,19 @@ describe('Release-Management: CHANGELOG.md', () => {
     expect(hatEintraege(abschnitt(BEISPIEL, 'Unreleased'))).toBe(true);
     expect(abschnitt(BEISPIEL, '1.0.0')).toBe('- Erste Version.');
     expect(abschnitt(BEISPIEL, '9.9.9')).toBeNull();
-    expect(hatEintraege('### Deutsch\n\n')).toBe(false);
+    expect(hatEintraege('\n\n')).toBe(false);
   });
 
   it('nutzt für Vorabversionen ohne eigenen Abschnitt [Unreleased]', () => {
-    expect(releaseNotizen(BEISPIEL, '1.1.0-rc.1')).toContain('Etwas.');
+    expect(releaseNotizen(BEISPIEL, '1.1.0-rc.1')).toContain('Something.');
     expect(releaseNotizen(BEISPIEL, '1.1.0')).toBeNull();
   });
 
   it('schneidet ein Release und pflegt die Links', () => {
     const neu = schneideRelease(BEISPIEL, { version: '1.1.0', datum: '2027-01-05', vorherige: '1.0.0', repoUrl: REPO });
-    expect(neu).toContain('## [Unreleased]\n\n## [1.1.0] - 2027-01-05\n\n### Deutsch');
+    expect(neu).toContain('## [Unreleased]\n\n## [1.1.0] - 2027-01-05\n\n- **New:** Something.');
     expect(abschnitt(neu, 'Unreleased')).toBe('');
-    expect(abschnitt(neu, '1.1.0')).toContain('Etwas.');
+    expect(abschnitt(neu, '1.1.0')).toContain('Something.');
     expect(neu).toContain(`[Unreleased]: ${REPO}/compare/v1.1.0...HEAD\n[1.1.0]: ${REPO}/compare/v1.0.0...v1.1.0`);
     expect(neu).toContain(`[1.0.0]: ${REPO}/releases/tag/v1.0.0`);
     expect(letzteVeroeffentlichung(neu)).toBe('1.1.0');
@@ -67,14 +65,14 @@ describe('Release-Management: CHANGELOG.md', () => {
     expect(() => schneideRelease(BEISPIEL, { version: '1.0.0', datum: '2027-01-05', vorherige: null, repoUrl: REPO })).toThrow(/bereits/);
   });
 
-  it('das echte CHANGELOG.md ist schneidbar und zweisprachig', () => {
+  it('das echte CHANGELOG.md ist schneidbar und englisch', () => {
     const md = readFileSync(resolve(__dirname, '../../../CHANGELOG.md'), 'utf8');
     // Vor einem Release stehen die Notizen unter [Unreleased], danach im Abschnitt der aktuellen Version.
     const unreleased = abschnitt(md, 'Unreleased');
     const neueste = hatEintraege(unreleased) ? unreleased : abschnitt(md, APP_VERSION);
     expect(hatEintraege(neueste)).toBe(true);
-    expect(neueste).toContain('### Deutsch');
-    expect(neueste).toContain('### English');
+    expect(neueste).not.toContain('### Deutsch');
+    expect(neueste).toMatch(/^- \*\*(New|Improved|Fixed|Data):\*\* /m);
     expect(() => schneideRelease(md, { version: '99.0.0', datum: '2099-01-01', vorherige: null, repoUrl: REPO })).not.toThrow();
   });
 });

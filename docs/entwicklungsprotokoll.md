@@ -1,157 +1,157 @@
 # Entwicklungsprotokoll (bis 2026-12-10)
 
-Archiv der detaillierten Entwicklungsnotizen aus den ersten beiden Projekttagen. Ab Version 1.0.0 führt `CHANGELOG.md` die nutzerverständliche Release-Historie.
+Archive of the detailed development notes from the first two project days. From version 1.0.0 onward, `CHANGELOG.md` holds the user-facing release history.
 
-## Einstellungen: „Meine Sätze“ statt „Eigene Aussagen“ (2026-12-10)
+## Settings: „Meine Sätze“ (My sentences) instead of „Eigene Aussagen“ (Own statements) (2026-12-10)
 
-- Der Einstellungspunkt heißt jetzt „Meine Sätze“, wie der Reiter „Sätze“ und passend zu „Meine Aphasiekarte“. Editor, Knöpfe und Hinweise sprechen ebenfalls von „Satz“ statt „Aussage“; in den anderen Sprachen ist der Punkt jetzt ein Nomen statt eines Verbs.
-- Das Symbol des Punkts ist dasselbe wie beim Reiter „Sätze“ (Liste statt Kachelraster).
+- The settings item is now called „Meine Sätze“, like the „Sätze“ (Sentences) tab and matching „Meine Aphasiekarte“ (My aphasia card). Editor, buttons and hints also say „Satz“ (sentence) instead of „Aussage“ (statement); in the other languages the item is now a noun instead of a verb.
+- The item's icon is the same as the „Sätze“ tab's (list instead of tile grid).
 
-## Nachricht schreiben: Tastatur-Schalter bleibt an seinem Platz (2026-12-10)
+## Writing a message: keyboard switch stays in place (2026-12-10)
 
-- Mit „Große Tasten“ an lag der Rückweg („Normale Tastatur“) unter dem Tastenfeld, oft hinter der Reiterleiste. Viele tippten deshalb auf „Zurück“ und verließen ungewollt die ganze Ansicht.
-- Der Schalter steht jetzt in beiden Zuständen direkt unter „Löschen“, über dem Tastenfeld: „Große Tasten (ABC & 123)“ ↔ „Normale Tastatur“. „Zurück“ verlässt weiterhin immer „Nachricht schreiben“.
+- With „Große Tasten“ (Large keys) on, the way back („Normale Tastatur“, Normal keyboard) sat below the key field, often behind the tab bar. Many people therefore tapped „Zurück“ (Back) and unintentionally left the whole view.
+- In both states the switch now sits directly below „Löschen“ (Delete), above the key field: „Große Tasten (ABC & 123)“ ↔ „Normale Tastatur“. „Zurück“ still always leaves „Nachricht schreiben“ (Write a message).
 
-## Sätze: Lautsprecher-Symbol wieder in fester Größe (2026-12-10)
+## Sentences: speaker icon back at a fixed size (2026-12-10)
 
-- Bei der Reduktion des Funktionsumfangs ist die Größenregel für das Lautsprecher-Symbol in der Satzliste versehentlich weggefallen. Eigene Sätze zeigten dadurch ein riesiges Symbol, das die Zeile aufblähte; die Standardsätze zeigten es zu klein. Die Regel (1,25 rem, Blau) ist wiederhergestellt.
+- When the feature set was reduced, the size rule for the speaker icon in the sentence list was accidentally dropped. As a result, custom sentences showed a huge icon that bloated the row, while the default sentences showed it too small. The rule (1.25 rem, blue) has been restored.
 
-## Handyrahmen am Rechner: kein Überlauf beim Reiterwechsel (2026-12-10)
+## Phone frame on desktop: no overflow when switching tabs (2026-12-10)
 
-- Beim Wechsel zwischen *Start*, *Sätze* und *Einstellungen* ragten Inhaltsliste und eckige Kanten kurz über den abgerundeten Handyrahmen hinaus. Ursache: Kopf, Inhalt und Reiterleiste hatten eigene View-Transition-Namen; der Browser malt solche Teile als eigene Ebenen ohne den Clip des Rahmens.
-- Am Rechner wechselt jetzt der ganze Bildschirm im Rahmen als eine Ebene (`sh-geraet`), mit derselben kurzen Überblendung. Auf dem Handy bleibt das bisherige Verhalten unverändert.
+- When switching between *Start*, *Sätze* and *Einstellungen* (Settings), the content list and square edges briefly stuck out beyond the rounded phone frame. Cause: header, content and tab bar each had their own View Transition names; the browser paints such parts as separate layers without the frame's clip.
+- On desktop, the whole screen inside the frame now switches as a single layer (`sh-geraet`), with the same short cross-fade. Behavior on phones is unchanged.
 
-## Konsequente Reduktion des Funktionsumfangs (2026-12-10)
+## Consistent reduction of the feature set (2026-12-10)
 
-### Entfernte Funktionen
-- **Sätze (*Phrases*):** „Weitere Aussagen“, vollständige 107-Aussagen-Bibliothek aus der regulären Kommunikationsoberfläche, Suche, Kategoriefilter, Verlaufsfilter (*Zuletzt verwendet*) sowie dynamisch wandernde Bedienelemente entfernt.
-- **Einstellungen & Verwaltung:** „Aussagen hinzufügen“, getrennte Verwaltungslisten für *Home* und *Phrases*, Sortiermodus, Drag-and-drop, nummerierte Zielpositionen, Seitengruppierungen und separate Sichtbarkeitsverwaltung entfernt.
+### Removed features
+- **Sentences (*Phrases*):** Removed „Weitere Aussagen“ (More statements), the complete 107-statement library from the regular communication interface, search, category filter, history filter (*Zuletzt verwendet*, Recently used) and dynamically shifting controls.
+- **Settings & management:** Removed „Aussagen hinzufügen“ (Add statements), separate management lists for *Home* and *Phrases*, sort mode, drag-and-drop, numbered target positions, page groupings and separate visibility management.
 
-### Beibehaltene & vereinfachte Struktur
-- **Hauptnavigation:** Ausschließlich *Start / Home*, *Sätze / Phrases* und *Einstellungen / Settings*.
-- **Start:** Unveränderte Kommunikationstafel mit Aphasiekarte, *Ja / Nein / Weiß nicht* und 12 Standardkacheln (6 pro Rasterseite); optionale persönliche Kacheln werden am Ende ergänzt.
-- **Sätze:** Festes Grundangebot aus 6 Gesprächsaussagen (*Bitte langsamer.*, *Fragen Sie mich mit Ja oder Nein.*, *Das meine ich nicht.*, *Ich möchte selbst entscheiden.*, *Ich möchte mitreden.*, *Bitte sprechen Sie mit mir, nicht nur mit meiner Begleitung.*) plus persönliche Ergänzungen; ausschließlich der Aussagenbereich scrollt bei Bedarf, während Antwortgruppe, *Nachricht schreiben* und Hauptnavigation stabil bleiben.
-- **Eigene Aussagen:** Einheitliche Verwaltungsliste unter *Einstellungen → Eigene Aussagen* mit *+ Neue Aussage*, persönlichen Aussagen (Bild/Foto, vollständiger Satz, Bearbeitungssymbol) und einem gemeinsamen Editor für Erstellen und Bearbeiten inkl. optionalem Switch *Auch auf Start anzeigen*.
-- **Datenschutz & Migration:** Bestehende persönliche Sätze, Fotos, individuelle Kachelbelegungen, Reihenfolgen, Aphasiekarte, Sprach-/Stimmeinstellungen und Sicherungen bleiben vollständig erhalten; die 107-Aussagen-Datenbasis und Audioressourcen bleiben technisch für Kompatibilität und Backups bewahrt.
-- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 430 Tests, 0 übersprungen) bestanden.
+### Retained & simplified structure
+- **Main navigation:** Only *Start / Home*, *Sätze / Phrases* and *Einstellungen / Settings*.
+- **Start:** Unchanged communication board with aphasia card, *Ja / Nein / Weiß nicht* and 12 default tiles (6 per grid page); optional personal tiles are appended at the end.
+- **Sentences:** Fixed base set of 6 conversation statements (*Bitte langsamer.*, *Fragen Sie mich mit Ja oder Nein.*, *Das meine ich nicht.*, *Ich möchte selbst entscheiden.*, *Ich möchte mitreden.*, *Bitte sprechen Sie mit mir, nicht nur mit meiner Begleitung.*) plus personal additions; only the statement area scrolls when needed, while the answer group, *Nachricht schreiben* and main navigation stay stable.
+- **Own statements:** A single management list under *Einstellungen → Eigene Aussagen* with *+ Neue Aussage*, personal statements (image/photo, full sentence, edit icon) and a shared editor for creating and editing, including the optional switch *Auch auf Start anzeigen*.
+- **Privacy & migration:** Existing personal sentences, photos, custom tile assignments, orders, aphasia card, language/voice settings and backups are fully preserved; the 107-statement data base and audio resources are technically kept for compatibility and backups.
+- **Quality assurance:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 pages, all 9 languages) and `npm run test` (13 test files, 430 tests, 0 skipped) passed.
 
-## UX-Feinschliff für persönliche Aussagen
+## UX polish for personal statements
 
-- Verwaltungszeilen zeigen das vollständige Gesprochene mit Piktogramm oder Foto und einem einheitlich ausgerichteten Stift. „Aussagen hinzufügen“ ergänzt die persönliche Sammlung. Die Zuordnung zur Startseite erfolgt im Editor.
-- Anlegen und Bearbeiten verwenden denselben Editor mit mehrzeiligem Satzfeld, gemeinsamer Bildauswahl und Startseiten-Switch. Kurztext und Kachelvorschau erscheinen bei aktiver Zuordnung. Der Rückweg fragt bei ungespeicherten Änderungen nach.
-- Beide Reihenfolgen lassen sich direkt in der Verwaltung über Verschiebegriffe oder nummerierte Zielpositionen ändern. „Weitere Aussagen“ steht am Ende der kurzen Kommunikationsliste. „Nachricht schreiben“ bleibt angeheftet.
-- Check, Lint, Build und 436 Tests erfolgreich. Mobile Chromium-Prüfung mit Standard- und personalisierten Daten, Bildauswahl, Offline-Neuladen und Foto-Wiederherstellung in separatem Profil.
+- Management rows show the complete spoken text with pictogram or photo and a uniformly aligned pencil. „Aussagen hinzufügen“ adds to the personal collection. Assignment to the home page happens in the editor.
+- Creating and editing use the same editor with a multi-line sentence field, shared image selection and a home-page switch. Short text and tile preview appear when assignment is active. The way back asks about unsaved changes.
+- Both orders can be changed directly in management via drag handles or numbered target positions. „Weitere Aussagen“ sits at the end of the short communication list. „Nachricht schreiben“ stays pinned.
+- Check, lint, build and 436 tests succeeded. Mobile Chromium check with default and personalized data, image selection, offline reload and photo recovery in a separate profile.
 
-## Persönliche Aussagen
+## Personal statements
 
-- „Sätze“ beginnt mit einer persönlichen Auswahl. Der vollständige Wortschatz bleibt bei Bedarf erreichbar.
-- Die Verwaltung zeigt die kurze Aussagenliste und die Home-Kacheln. Kacheln können in einer durchgehenden Liste an eine Zielposition verschoben werden.
+- „Sätze“ starts with a personal selection. The full vocabulary remains reachable when needed.
+- Management shows the short statement list and the Home tiles. Tiles can be moved to a target position in one continuous list.
 
-## Persönliche Startseite einfacher anpassen (2026-12-10)
+## Customizing the personal home page more easily (2026-12-10)
 
-- Eine einzige, nach Rasterseiten gegliederte Liste zeigt die sichtbaren Aussagen. „Bearbeiten“ öffnet darin die Aktionen zum Entfernen und Verschieben. „Fertig“ beendet den Modus. Das separate Sortierfenster und die Sichtbarkeitsschalter entfallen.
-- „Aussagen hinzufügen“ öffnet eine eigene Ansicht in den Einstellungen. Plus fügt eine Aussage direkt am Ende hinzu. Hinzufügen und Entfernen bieten „Rückgängig“. Auch die letzte Kachel darf entfernt werden. Entfernte eigene Sätze und Fotos können in der Auswahl bearbeitet werden.
-- Suche und beschrifteter Kategoriefilter stehen auf „Sätze“ und in der Auswahl bei ausreichender Breite nebeneinander.
-- Lokale Abnahme mit 433 automatisierten Tests und mobilem Chromium. Geprüft wurden unter anderem Sortieren über Seitengrenzen, Fokus, Rückgängig, persönliche Sätze und Fotos, Offline-Zugriff und vergrößerte Schrift.
+- A single list, organized by grid pages, shows the visible statements. „Bearbeiten“ (Edit) opens the actions for removing and moving within it. „Fertig“ (Done) ends the mode. The separate sort window and the visibility switches are dropped.
+- „Aussagen hinzufügen“ opens its own view in settings. Plus adds a statement directly at the end. Adding and removing offer „Rückgängig“ (Undo). Even the last tile may be removed. Removed custom sentences and photos can be edited in the selection.
+- Search and the labeled category filter sit side by side on „Sätze“ and in the selection when the width allows.
+- Local acceptance with 433 automated tests and mobile Chromium. Checked, among other things: sorting across page boundaries, focus, undo, personal sentences and photos, offline access and enlarged text.
 
 
-## Konsequente Vereinfachung der Kommunikationsoberfläche: Home | Phrases | Settings (2026-12-10)
+## Consistent simplification of the communication interface: Home | Phrases | Settings (2026-12-10)
 
-### Neue Hauptnavigation & direkter Einstieg in Sätze (*Phrases*)
-- **Hauptnavigation (`sprechhilfe.ts`, `sprechhilfe-texte/*.ts`):** Alle 9 Sprachfassungen von *Home | Say more | Settings* auf *Home | Phrases | Settings* (DE: *Start | Sätze | Einstellungen*, FR: *Accueil | Phrases | Réglages*, ES: *Inicio | Frases | Ajustes*, IT: *Inizio | Frasi | Impostazioni*, NL: *Start | Zinnen | Instellingen*, PL: *Start | Zdania | Ustawienia*, PT: *Início | Frases | Definições*, SV: *Start | Fraser | Inställningar*) mit eindeutigem Listensymbol (`ph:list-bullets-bold` / `ph:list-bullets-fill`) umgestellt.
-- **Direkte vollständige Aussagenliste (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** Das vorgeschaltete *Say-more*-Menü sowie das Sammelmenü *Communication tools* wurden vollständig entfernt. Tippen auf *Phrases* zeigt unmittelbar *Ja / Nein / Weiß nicht*, das Suchfeld, die Kategorieauswahl (inkl. *Zuletzt verwendet* mit *Leeren* & *Rückgängig*), alle Aussagen mit Piktogramm bzw. Intensitätskreis links, ausschließlich dem vollständigen gesprochenen Satz und dezentem Lautsprechersymbol rechts (ohne Navigationspfeile) sowie die angeheftete Aktion **Write a message** (*Nachricht schreiben*).
-- **Gemeinsame Personalisierung (`sprechhilfe-bestand.ts`, `sprechhilfe-schreiben.ts`):** *Home* und *Phrases* greifen synchron auf dieselben lokalen Nutzerdaten zu. Ungefiltert erscheinen sichtbare persönliche Home-Aussagen in derselben Reihenfolge am Anfang der Liste, gefolgt von allen übrigen Bibliotheksaussagen ohne Duplikate; geänderte Satztexte/Piktogramme, eigene Sätze und persönliche Fotos sind in beiden Ansichten konsistent.
+### New main navigation & direct entry to sentences (*Phrases*)
+- **Main navigation (`sprechhilfe.ts`, `sprechhilfe-texte/*.ts`):** All 9 language versions switched from *Home | Say more | Settings* to *Home | Phrases | Settings* (DE: *Start | Sätze | Einstellungen*, FR: *Accueil | Phrases | Réglages*, ES: *Inicio | Frases | Ajustes*, IT: *Inizio | Frasi | Impostazioni*, NL: *Start | Zinnen | Instellingen*, PL: *Start | Zdania | Ustawienia*, PT: *Início | Frases | Definições*, SV: *Start | Fraser | Inställningar*) with an unambiguous list icon (`ph:list-bullets-bold` / `ph:list-bullets-fill`).
+- **Direct full statement list (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** The upstream *Say-more* menu and the collective *Communication tools* menu were removed entirely. Tapping *Phrases* immediately shows *Ja / Nein / Weiß nicht*, the search field, the category selection (including *Zuletzt verwendet* with *Leeren* (Clear) & *Rückgängig*), all statements with pictogram or intensity circle on the left, only the full spoken sentence and a subtle speaker icon on the right (no navigation arrows), plus the pinned action **Write a message** (*Nachricht schreiben*).
+- **Shared personalization (`sprechhilfe-bestand.ts`, `sprechhilfe-schreiben.ts`):** *Home* and *Phrases* access the same local user data in sync. Unfiltered, visible personal Home statements appear in the same order at the start of the list, followed by all remaining library statements without duplicates; changed sentence texts/pictograms, custom sentences and personal photos are consistent in both views.
 
-### Integration bisheriger Kommunikationswerkzeuge & Satzvorlagen
-- **Zentrale Aussagenbibliothek auf 107 Aussagen erweitert (`sprechhilfe-bibliothek.ts`):**
-  - *Topic* (6 Aussagen: `thema-person`, `thema-ort`, `thema-zeit`, `thema-problem`, `thema-frage`, `thema-schoen`) mit originalen Piktogrammen integriert.
-  - *How much?* (3 Intensitätsaussagen: `skala-wenig`, `skala-mittel`, `skala-viel` mit `stufe: 0 | 1 | 2`) inkl. nicht-diagnostischer visueller Kreisskala integriert.
-  - *Sentence starters* (33 deduplizierte vollständige Sätze unter Vermeidung von 13 Duplikaten zu Standardaussagen, inkl. Index-Zuordnung für FR/IT und kurzen Stichwörtern ≤ 16 Zeichen in `vorlagenWoerter`) integriert. Alle gesprochenen Satztexte und `.m4a`-Audiodateien bleiben unverändert kompatibel.
-- **Kategorien statt Ordner (`SeiteSituation.astro`, `SeiteGespraech.astro`, `SeiteGespraechOrdner.astro`):** Die 6 Alltagssituationen und ehemaligen Werkzeugseiten bleiben als kompatible Legacy-URLs erhalten und delegieren direkt auf die gefilterte *Phrases*-Ansicht.
+### Integration of former communication tools & sentence templates
+- **Central statement library extended to 107 statements (`sprechhilfe-bibliothek.ts`):**
+  - *Topic* (6 statements: `thema-person`, `thema-ort`, `thema-zeit`, `thema-problem`, `thema-frage`, `thema-schoen`) integrated with original pictograms.
+  - *How much?* (3 intensity statements: `skala-wenig`, `skala-mittel`, `skala-viel` with `stufe: 0 | 1 | 2`) integrated, including a non-diagnostic visual circle scale.
+  - *Sentence starters* (33 deduplicated full sentences, avoiding 13 duplicates of default statements, including index mapping for FR/IT and short keywords ≤ 16 characters in `vorlagenWoerter`) integrated. All spoken sentence texts and `.m4a` audio files remain compatible unchanged.
+- **Categories instead of folders (`SeiteSituation.astro`, `SeiteGespraech.astro`, `SeiteGespraechOrdner.astro`):** The 6 everyday situations and former tool pages remain as compatible legacy URLs and delegate directly to the filtered *Phrases* view.
 
-### Einstellungen (*Customize Home*) & Migration der Listenpräferenz
-- **Startseite anpassen (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Customize tiles* zu *Customize Home* (*Startseite anpassen*) umbenannt, *Tiles or list* aus dem regulären Konfigurationsbereich entfernt und die Aktionsreihenfolge auf *+ Choose phrases*, *Add your own phrase*, *Change order* und *My Home phrases* gestrafft.
-- **Kompatible Listen-Migration (`SprechhilfeRahmen.astro`, `sprechhilfe-ordnung.ts`, `sprechhilfe.ts`):** Bestehende Nutzer mit gespeicherter Listenpräferenz (`navigator-sprechhilfe-ansicht = 'liste'`) werden beim Einstieg auf *Home* vor dem ersten Paint auf *Phrases* geleitet, erhalten dort oberhalb von *Ja / Nein / Weiß nicht* direkten Zugang zu *Meine Aphasiekarte* und können über den *Home*-Tab bewusst auf das Kachelraster wechseln.
-- **Offline-Worker & Manifest (`sprechhilfe-worker.ts`):** Cache-Versionen aller 9 Sprachen erhöht und App-Schnellzugriffe auf *Phrases* und *Write a message* aktualisiert.
+### Settings (*Customize Home*) & migration of the list preference
+- **Customize home page (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Customize tiles* renamed to *Customize Home* (*Startseite anpassen*), *Tiles or list* removed from the regular configuration area, and the action order streamlined to *+ Choose phrases*, *Add your own phrase*, *Change order* and *My Home phrases*.
+- **Compatible list migration (`SprechhilfeRahmen.astro`, `sprechhilfe-ordnung.ts`, `sprechhilfe.ts`):** Existing users with a stored list preference (`navigator-sprechhilfe-ansicht = 'liste'`) are redirected to *Phrases* before first paint when entering *Home*, get direct access to *Meine Aphasiekarte* above *Ja / Nein / Weiß nicht* there, and can deliberately switch to the tile grid via the *Home* tab.
+- **Offline worker & manifest (`sprechhilfe-worker.ts`):** Cache versions of all 9 languages bumped and app shortcuts to *Phrases* and *Write a message* updated.
 
-### Qualitätssicherung, Browser-Prüfung & offene Punkte für Nutzertests
-- **Automatisierte Prüfungen:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 432 Tests, 0 übersprungen) bestanden.
-- **Mobiler Browser-Test (`390×844`):** Alle 7 Kernaufgaben (Hilfe, Durst, Traurigkeit, Aussage finden, Aussage zu Home hinzufügen, persönliche Nachricht schreiben, Aphasiekarte zeigen) sowie die Listen-Migration über `/help/display/` mit 0 Konsolenfehlern und 0 px horizontalem Überlauf verifiziert. Beobachtete Reibungspunkte: (1) Die 500-ms-Fehltipp-Sperre (`sperreNachOeffnen`) im Vollbilddialog verlangt bei sehr schnellem Rücktipp einen zweiten Tipp; (2) längere Stichwörter wie *„Don’t understand“* kürzen im *Change order*-Blatt auf 390 px mit Auslassungspunkten (`Don’t unders…`).
-- **Verbleibende Risiken & offene Fragen für Nutzertests:** (1) Finden ältere Nutzer mit Aphasie die Such-/Kategoriefilter auf *Phrases* trotz 107 Einträgen ausreichend ruhig, oder profitieren sie von weniger Filterkategorien? (2) Ist die angeheftete Aktion *Write a message* am unteren Rand von *Phrases* auch bei motorischen Einschränkungen treffsicher neben der Tab-Bar bedienbar? (3) Wird die 500-ms-Schutzsperre beim Schließen der Vollbildanzeige von Betroffenen als Schutz oder als Verzögerung wahrgenommen?
+### Quality assurance, browser check & open points for user tests
+- **Automated checks:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 pages, all 9 languages) and `npm run test` (13 test files, 432 tests, 0 skipped) passed.
+- **Mobile browser test (`390×844`):** All 7 core tasks (help, thirst, sadness, find a statement, add a statement to Home, write a personal message, show the aphasia card) as well as the list migration via `/help/display/` verified with 0 console errors and 0 px horizontal overflow. Observed friction points: (1) The 500 ms mis-tap lock (`sperreNachOeffnen`) in the full-screen dialog requires a second tap when tapping back very quickly; (2) longer keywords such as *„Don’t understand“* are truncated with an ellipsis in the *Change order* sheet at 390 px (`Don’t unders…`).
+- **Remaining risks & open questions for user tests:** (1) Do older users with aphasia find the search/category filters on *Phrases* calm enough despite 107 entries, or would they benefit from fewer filter categories? (2) Is the pinned *Write a message* action at the bottom of *Phrases* hit reliably next to the tab bar even with motor impairments? (3) Is the 500 ms protection lock when closing the full-screen display perceived by affected people as protection or as delay?
 
-## Vereinfachung der Informationsarchitektur und des Datenmodells (2026-12-10)
+## Simplifying the information architecture and data model (2026-12-10)
 
-### Zentrale Aussagenbibliothek & vereinfachtes Datenmodell
-- **Entkopplung vom Orts-/Ordnerschema (`src/lib/sprechhilfe-bibliothek.ts`):** Alle 65 regulären Kommunikationsaussagen sind nun mit stabilen, sprachunabhängigen IDs, Piktogrammen, Sprachfassungen und Mehrfach-Kategorien (`KATEGORIE_IDS`, 10 Kategorien) zentral modelliert.
-- **Kollisionsauflösung & Deduplizierung:** Die 7 bisherigen Symbol-/ID-Kollisionen (`danke-familie` vs. `danke-geduld`, `rezept-neu` vs. `rezept-haben`, `langsamer` vs. `arzt-langsamer`, `aufschreiben` vs. `arzt-aufschreiben`, `zeit` vs. `amt-zeit`, `toilette` vs. `wo-toilette`, `nach-hause` vs. `zuhause`) wurden sauber getrennt bzw. über Sprachfassungen hinweg dedupliziert. Alle gesprochenen Satztexte und `.m4a`-Audiodateien bleiben unverändert kompatibel.
+### Central statement library & simplified data model
+- **Decoupling from the location/folder scheme (`src/lib/sprechhilfe-bibliothek.ts`):** All 65 regular communication statements are now modeled centrally with stable, language-independent IDs, pictograms, language versions and multiple categories (`KATEGORIE_IDS`, 10 categories).
+- **Collision resolution & deduplication:** The 7 former symbol/ID collisions (`danke-familie` vs. `danke-geduld`, `rezept-neu` vs. `rezept-haben`, `langsamer` vs. `arzt-langsamer`, `aufschreiben` vs. `arzt-aufschreiben`, `zeit` vs. `amt-zeit`, `toilette` vs. `wo-toilette`, `nach-hause` vs. `zuhause`) were cleanly separated or deduplicated across language versions. All spoken sentence texts and `.m4a` audio files remain compatible unchanged.
 
-### Neue Startseite & erweiterte Personalisierung
-- **Einheitliche Startseite (`SeiteTafel.astro`, `Raster.astro`):** Jede Kommunikationskachel auf **Start** löst unmittelbar eine Aussage aus (keine Ordner-, Themen- oder Werkzeugkacheln, keine Navigationspfeile). Neue Nutzer erhalten zwei 2×3-Rasterseiten (Seite 1: *Hilfe*, *Toilette*, *Durst*, *Schmerzen*, *Verstehe nicht*, *Noch einmal*; Seite 2: *Hunger*, *Mehr Zeit*, *Traurig*, *Freude*, *Gefällt mir*, *Gefällt nicht*). Bei höchstens 6 Kacheln entfällt die Blätternavigation automatisch. Aphasiekarte und *Ja / Nein / Weiß nicht* bleiben oben auf allen Seiten sichtbar.
-- **Aussagenbibliothek in „Kacheln anpassen“ (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Weitere Aussagen auswählen* erschließt nun alle 65 Aussagen mit Suche, 10 Kategorien, Mehrfachauswahl, vollständiger Aussage und Duplikatschutz (*Bereits hinzugefügt*). Der veraltete Themen-Dialog (`themaBlatt`) und die Gruppe *Themenbereiche & Werkzeuge* wurden entfernt.
-- **Keine Konfigurationsaktionen auf aktiven Tafeln:** Der *Ordnen*-Button wurde von `SeiteSituation.astro` und `SeiteGespraechOrdner.astro` entfernt; bestehende Nutzer-Sortierungen werden weiterhin lesend angewendet.
+### New home page & extended personalization
+- **Unified home page (`SeiteTafel.astro`, `Raster.astro`):** Every communication tile on **Start** triggers a statement immediately (no folder, topic or tool tiles, no navigation arrows). New users get two 2×3 grid pages (page 1: *Hilfe*, *Toilette*, *Durst*, *Schmerzen*, *Verstehe nicht*, *Noch einmal*; page 2: *Hunger*, *Mehr Zeit*, *Traurig*, *Freude*, *Gefällt mir*, *Gefällt nicht*). With at most 6 tiles, the paging navigation disappears automatically. Aphasia card and *Ja / Nein / Weiß nicht* stay visible at the top on all pages.
+- **Statement library in „Kacheln anpassen“ (Customize tiles) (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** *Weitere Aussagen auswählen* now opens up all 65 statements with search, 10 categories, multi-select, full statement and duplicate protection (*Bereits hinzugefügt*, Already added). The obsolete topic dialog (`themaBlatt`) and the group *Themenbereiche & Werkzeuge* were removed.
+- **No configuration actions on active boards:** The *Ordnen* (Arrange) button was removed from `SeiteSituation.astro` and `SeiteGespraechOrdner.astro`; existing user sort orders are still applied read-only.
 
-### Bereich „Mehr sagen“ & Alltagssituationen
-- **Gebündelte Struktur (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Mehr sagen* führt nun zu *Weitere Aussagen* (durchsuch- und filterbare Aussagenbibliothek + Satzanfänge), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* und dem optionalen, flachen Zugang zu den 6 Alltagssituationen.
-- **Situationen als Ansichten derselben Bibliothek (`SeiteSituation.astro`):** Alle 6 Alltagssituationen speisen sich direkt aus `situationsAussagen()` der zentralen Bibliothek ohne redundante Wortschatzbestände und kehren per *Zurück* zu *Mehr sagen* zurück.
+### „Mehr sagen“ (Say more) area & everyday situations
+- **Bundled structure (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Mehr sagen* now leads to *Weitere Aussagen* (searchable and filterable statement library + sentence starters), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* and the optional, flat access to the 6 everyday situations.
+- **Situations as views of the same library (`SeiteSituation.astro`):** All 6 everyday situations draw directly from `situationsAussagen()` of the central library without redundant vocabulary stocks and return to *Mehr sagen* via *Zurück*.
 
-### Migration, Tests & offene Punkte für Nutzertests
-- **Idempotente Migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unveränderte Standardkonfigurationen übernehmen die neue 2×6-Startseite; individuelle Startseiten und ältere `version: 1`-Backups behalten alle direkten Aussagen, eigenen Sätze, Fotos und Positionen ohne Expansion alter Ordner. Kollidierende Situations-IDs werden automatisch auf die neuen Bibliotheks-IDs migriert.
-- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 Seiten, alle 9 Sprachen) und `npm run test` (13 Testdateien, 431 Tests, 0 übersprungen) bestanden.
-- **Verbleibende Risiken & offene Fragen für die Nutzertests:** (1) Reicht die zweistufige Aufteilung auf Start (12 Grundaussagen) für den Erstkontakt ohne Überforderung, oder fehlen bestimmte Alltagsaussagen (z. B. *Kalt* / *Müde* / *Danke*) bereits auf Seite 2? (2) Finden Angehörige den Zugang zu den 53 weiteren Aussagen unter *Einstellungen → Kacheln anpassen → Weitere Aussagen auswählen* sowie zu den Alltagssituationen unter *Mehr sagen* intuitiv? (3) Bewährt sich die reine Lesbarkeit ohne *Ordnen*-Button auf Situationsseiten?
+### Migration, tests & open points for user tests
+- **Idempotent migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unchanged default configurations adopt the new 2×6 home page; individual home pages and older `version: 1` backups keep all direct statements, custom sentences, photos and positions without expanding old folders. Colliding situation IDs are migrated automatically to the new library IDs.
+- **Quality assurance:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` (305 pages, all 9 languages) and `npm run test` (13 test files, 431 tests, 0 skipped) passed.
+- **Remaining risks & open questions for the user tests:** (1) Is the two-stage split on Start (12 basic statements) enough for first contact without overwhelming, or are certain everyday statements (e.g. *Kalt* / *Müde* / *Danke*) missing already on page 2? (2) Do relatives find the access to the 53 further statements under *Einstellungen → Kacheln anpassen → Weitere Aussagen auswählen* and to the everyday situations under *Mehr sagen* intuitive? (3) Does pure readability without an *Ordnen* button on situation pages hold up?
 
-## Optimierung der Kommunikationsoberfläche (2026-12-10)
+## Optimizing the communication interface (2026-12-10)
 
-- **Aphasiekarte an erster Stelle (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** Der horizontale Einstieg *Meine Aphasiekarte* steht nun direkt unterhalb der Seitenüberschrift und unmittelbar oberhalb von *Ja / Nein / Weiß nicht* (auf allen Rasterseiten der Startansicht sichtbar).
-- **Neutrale Antwortgruppe (`SprechhilfeRahmen.astro`):** *Ja*, *Nein* und *Weiß nicht* nutzen nun einheitliche neutrale Flächen (`--sh-flaeche`), Rahmen (`--sh-linie`) und Symbol-/Textfarben (`--sh-tinte`) ohne rote/grüne Hintergründe, mit klarem blauem Tipp-Feedback.
-- **Antwortgruppe auf weiterführenden Kommunikationstafeln (`SeiteSituation.astro`, `SeiteGespraechOrdner.astro`, `SeiteGespraech.astro`):** `jaNein` ist nun auf allen aktiven Kommunikationstafeln verfügbar (im Sortiermodus ausgeblendet), während Einstellungs-, Informations- und Eingabeseiten frei bleiben.
-- **Dokumentation & Tests:** `bildAlt` in `sprechhilfe-ueber.ts`, Designsystem-Dokumentation (`docs/ios-hig-audit-and-design-system.md` inkl. Umami-Auswertungskonzept und qualitativem Nutzertest-Leitfaden), Cache-Versionen (`sprechhilfe-worker.ts`) und Regressionstests ergänzt.
+- **Aphasia card in first position (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** The horizontal entry *Meine Aphasiekarte* now sits directly below the page heading and immediately above *Ja / Nein / Weiß nicht* (visible on all grid pages of the start view).
+- **Neutral answer group (`SprechhilfeRahmen.astro`):** *Ja*, *Nein* and *Weiß nicht* now use uniform neutral surfaces (`--sh-flaeche`), borders (`--sh-linie`) and icon/text colors (`--sh-tinte`) without red/green backgrounds, with clear blue tap feedback.
+- **Answer group on further communication boards (`SeiteSituation.astro`, `SeiteGespraechOrdner.astro`, `SeiteGespraech.astro`):** `jaNein` is now available on all active communication boards (hidden in sort mode), while settings, information and input pages stay free of it.
+- **Documentation & tests:** Added `bildAlt` in `sprechhilfe-ueber.ts`, design system documentation (`docs/ios-hig-audit-and-design-system.md` including Umami evaluation concept and qualitative user test guide), cache versions (`sprechhilfe-worker.ts`) and regression tests.
 
-## Einstellungen weiter vereinfachen (2026-12-10)
+## Simplifying settings further (2026-12-10)
 
-### Einstellungsübersicht & „Kacheln anpassen“
-- **Einstellungsübersicht auf 4 + 1 reduziert (`SeiteHilfe.astro`):** Erste Gruppe enthält ausschließlich *Meine Aphasiekarte*, *Kacheln anpassen*, *Stimme* und *Sprache*; zweite Gruppe enthält *Hilfe und Informationen*.
-- **Darstellungsauswahl integriert (`EigeneVerwaltung.astro`, `SeiteAnzeige.astro`):** *Kacheln oder Liste* liegt nun als erste Zeile (mit aktuellem Wert und Chevron) unter *Kacheln anpassen*, gefolgt von *Eigenen Satz hinzufügen*, *Reihenfolge ändern*, *Weitere Aussagen auswählen* und der beruhigten Kachelliste. Die bestehende Anzeige-URL (`/help/display/` bzw. je Sprache) bleibt vollständig erhalten; der Zurück-Button führt nun direkt zurück zu *Kacheln anpassen* (`#bearbeiten`).
-- **Beruhigte Kachelzeilen & kombinierter Sortiermodus (`sprechhilfe-startseite.ts`):** Im Normalzustand öffnet die Bild-/Textfläche der Zeile die Bearbeitung, der Sichtbarkeitsschalter bleibt separat, und permanente Verschiebegriffe entfallen. Im Sortiermodus (*Reihenfolge ändern*) stehen sowohl Drag-and-drop (`.sh-griff`) als auch große `↑`/`↓`-Buttons und Tastaturpfeile zur Verfügung; Sichtbarkeitsschalter und Bearbeitungsaktionen sind währenddessen ausgeblendet.
-- **Lokalisierung & Offline-Worker:** Alle 9 Sprachfassungen auf *Kacheln anpassen* (*Customize tiles*, *Personnaliser les cases* usw.) vereinheitlicht; Cache-Versionen in `sprechhilfe-worker.ts` aktualisiert.
+### Settings overview & „Kacheln anpassen“
+- **Settings overview reduced to 4 + 1 (`SeiteHilfe.astro`):** The first group contains only *Meine Aphasiekarte*, *Kacheln anpassen*, *Stimme* (Voice) and *Sprache* (Language); the second group contains *Hilfe und Informationen*.
+- **Display selection integrated (`EigeneVerwaltung.astro`, `SeiteAnzeige.astro`):** *Kacheln oder Liste* is now the first row (with current value and chevron) under *Kacheln anpassen*, followed by *Eigenen Satz hinzufügen*, *Reihenfolge ändern*, *Weitere Aussagen auswählen* and the calmed tile list. The existing display URL (`/help/display/` or per language) is fully preserved; the back button now leads directly back to *Kacheln anpassen* (`#bearbeiten`).
+- **Calmed tile rows & combined sort mode (`sprechhilfe-startseite.ts`):** In the normal state, the image/text area of the row opens editing, the visibility switch stays separate, and permanent drag handles are dropped. In sort mode (*Reihenfolge ändern*), drag-and-drop (`.sh-griff`) as well as large `↑`/`↓` buttons and keyboard arrows are available; visibility switches and edit actions are hidden meanwhile.
+- **Localization & offline worker:** All 9 language versions unified on *Kacheln anpassen* (*Customize tiles*, *Personnaliser les cases*, etc.); cache versions in `sprechhilfe-worker.ts` updated.
 
-## Vereinfachung der Informationsarchitektur & Personalisierung (2026-12-10)
+## Simplifying the information architecture & personalization (2026-12-10)
 
-### Ausgangsproblem & neue Informationsarchitektur
-- **Auflösung des Talk-Sammelordners (`SeiteTafel.astro`, `Raster.astro`, `SeiteGespraechOrdner.astro`):** Die übergroße horizontale *Talk*-Kachel und die zusätzliche Navigationsebene über *Conversation* wurden aufgelöst.
-- **Gleichmäßiges 2×3-Kommunikationsraster:** Drei gleichwertige Standardseiten mit je sechs gleich großen Kacheln:
-  - **Seite 1 (Unmittelbare Kommunikation):** *Help*, *Toilet*, *Thirst*, *Pain*, *Don’t understand*, *Say again* — alle sechs Kacheln lösen direkt eine Aussage aus.
-  - **Seite 2 (Verständigung unterstützen):** *More time*, *Speak slowly*, *Write it down*, *Not what I mean*, *Topic* (`→`), *How much?* (`→`).
-  - **Seite 3 (Alltagssituationen):** *At home* (`→`), *Care* (`→`), *Doctor* (`→`), *Offices* (`→`), *Shops* (`→`), *Out* (`→`).
-- **Eindeutige Kacheltypen (`art?: 'aussage' | 'thema' | 'werkzeug'`):** Direkte Aussagen, situative Themenbereiche und spezialisierte Werkzeuge werden intern und in der Personalisierung klar unterschieden; die persönliche Aphasiekarte bleibt unverändert als eigenständiger horizontaler Bereich oberhalb des Rasters.
-- **Erhalt aller Gesprächsinhalte & Kompatibilität:** Übrige Gesprächsaussagen (*Please wait*, *That is nearly right*, *Please ask me yes or no questions*, *Please show me*) sind über *Choose more phrases* direkt zur Startseite hinzufügbar sowie unter *Say more → Find a phrase → Conversation phrases* verfügbar. Bestehende URLs (`/conversation/`, `/ask/`) bleiben als kompatible Übergangsseiten erhalten; `/topic/` und `/how-much/` führen direkt zu Home zurück.
+### Initial problem & new information architecture
+- **Dissolving the Talk collective folder (`SeiteTafel.astro`, `Raster.astro`, `SeiteGespraechOrdner.astro`):** The oversized horizontal *Talk* tile and the additional navigation level via *Conversation* were dissolved.
+- **Even 2×3 communication grid:** Three equal default pages with six equally sized tiles each:
+  - **Page 1 (Immediate communication):** *Help*, *Toilet*, *Thirst*, *Pain*, *Don’t understand*, *Say again*, all six tiles trigger a statement directly.
+  - **Page 2 (Supporting understanding):** *More time*, *Speak slowly*, *Write it down*, *Not what I mean*, *Topic* (`→`), *How much?* (`→`).
+  - **Page 3 (Everyday situations):** *At home* (`→`), *Care* (`→`), *Doctor* (`→`), *Offices* (`→`), *Shops* (`→`), *Out* (`→`).
+- **Unambiguous tile types (`art?: 'aussage' | 'thema' | 'werkzeug'`):** Direct statements, situational topic areas and specialized tools are clearly distinguished internally and in personalization; the personal aphasia card remains unchanged as a standalone horizontal area above the grid.
+- **Preserving all conversation content & compatibility:** The remaining conversation statements (*Please wait*, *That is nearly right*, *Please ask me yes or no questions*, *Please show me*) can be added directly to the home page via *Choose more phrases* and are available under *Say more → Find a phrase → Conversation phrases*. Existing URLs (`/conversation/`, `/ask/`) remain as compatible transition pages; `/topic/` and `/how-much/` lead straight back to Home.
 
-### Personalisierung (*Edit home* / *Startseite anpassen*)
-- **Gruppierte Übersicht (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** Trennung in *Communication phrases* und *Topics and tools*, ohne permanente Drag-and-drop-Griffe in den Standardzeilen.
-- **Typspezifische Bearbeitungsdialoge:**
-  - *Direkte Aussage:* Korrekte Kachelvorschau inkl. Standardpiktogramm, *Word on the tile*, *What I want to say*, *Picture* (*Change picture*), *Listen* (spielt den aktuellen Eingabetext ab) und *Save*.
-  - *Themenbereich & Werkzeug:* Eigenständiger Dialog mit Kachelvorschau (`→`), *Show on home*-Schalter und direktem Einstieg *Edit phrases* in den Ordnen-Modus der jeweiligen Seite (`#ordnen`); kein unpassender Satzeditor für die Intensitätsskala *How much?*.
-- **Weitere Aussagen & Reihenfolge:** *Choose more phrases* ergänzt ausgewählte Aussagen am Ende ohne Verschieben bestehender Plätze und schützt vor Duplikaten (*Already on home*). *Change tile order* gruppiert sichtbare Kacheln seitenweise und bietet große `↑`/`↓`-Buttons.
+### Personalization (*Edit home* / *Startseite anpassen*)
+- **Grouped overview (`EigeneVerwaltung.astro`, `sprechhilfe-startseite.ts`):** Separation into *Communication phrases* and *Topics and tools*, without permanent drag-and-drop handles in the default rows.
+- **Type-specific edit dialogs:**
+  - *Direct statement:* Correct tile preview including default pictogram, *Word on the tile*, *What I want to say*, *Picture* (*Change picture*), *Listen* (plays the current input text) and *Save*.
+  - *Topic area & tool:* Standalone dialog with tile preview (`→`), *Show on home* switch and direct entry *Edit phrases* into the arrange mode of the respective page (`#ordnen`); no unsuitable sentence editor for the *How much?* intensity scale.
+- **More statements & order:** *Choose more phrases* appends selected statements at the end without shifting existing positions and protects against duplicates (*Already on home*). *Change tile order* groups visible tiles by page and offers large `↑`/`↓` buttons.
 
-### Datenmigration, Tests & Einschränkungen
-- **Idempotente Migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unveränderte Standardkonfigurationen übernehmen das neue 3×6-Raster; bestehende persönliche Konfigurationen mit `gespraech` behalten alle eigenen Sätze, Fotos und Positionen. War `gespraech` ausgeblendet, bleiben die 8 neuen Gesprächskacheln ausgeblendet; war es sichtbar, werden sie am Ende ergänzt. Alte Backup-Dateien (`version: 1`) werden beim Import automatisch migriert.
-- **Qualitätssicherung:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` und `npm run test` (12 Testdateien, 409 Tests) bestanden.
-- **Abgrenzung:** Die neue Standardbelegung ist eine fachlich begründete Produkthypothese (Light et al. 2019; ASHA; Gomez-Hernandez et al. 2023) und ersetzt keine klinische Evaluation mit Betroffenen.
+### Data migration, tests & limitations
+- **Idempotent migration (`sprechhilfe-ordnung.ts`, `sprechhilfe-sicherung.ts`):** Unchanged default configurations adopt the new 3×6 grid; existing personal configurations with `gespraech` keep all custom sentences, photos and positions. If `gespraech` was hidden, the 8 new conversation tiles stay hidden; if it was visible, they are appended at the end. Old backup files (`version: 1`) are migrated automatically on import.
+- **Quality assurance:** `ASTRO_TELEMETRY_DISABLED=1 npm run check`, `npm run lint`, `ASTRO_TELEMETRY_DISABLED=1 npm run build` and `npm run test` (12 test files, 409 tests) passed.
+- **Scope:** The new default layout is a professionally grounded product hypothesis (Light et al. 2019; ASHA; Gomez-Hernandez et al. 2023) and does not replace a clinical evaluation with affected people.
 
-## Persönliche Aphasiekarte V2 (2026-12-10)
+## Personal aphasia card V2 (2026-12-10)
 
-### Persönlicher digitaler Aphasie-Ausweis
-- **Home-Screen (`SeiteTafel.astro`, `Raster.astro`, `sprechhilfe-kacheln.ts`):** Aphasiekarte aus dem Kachel-Array gelöst und als eigenständigen horizontalen Bereich direkt unterhalb von *Yes / No / Don’t know* platziert. Bleibt auf allen Kommunikationsseiten erreichbar; öffnet die Karte unmittelbar und stumm. *Talk* als kompakte horizontale Kachel auf Seite 1 integriert.
-- **Einheitliche Ausweis-Komponente (`AphasieKarte.astro`):** Flacher dunkelblauer Kartenkopf (`#063C70`), weißer Kartenkörper, dezente Umrandung, klare Erklärung (*„Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.“*), optionale Kommunikationsschwierigkeiten, ausgewählte Kommunikationswünsche und freiwillige persönliche Angaben.
-- **Bewusste Sprachausgabe (`SprechhilfeRahmen.astro`, `sprechhilfe.ts`, `sprechhilfe-karte.ts`):** Keine automatische Sprachausgabe beim Öffnen der Karte. Bewusstes Vorlesen über primären **Read aloud** / **Stop**-Button außerhalb der Karte und sekundären **Back**-Button. Vorlesetext umfasst Titel, Erklärung, gewählte Kommunikationsschwierigkeiten und Wünsche — niemals Name oder Telefonnummer.
+### Personal digital aphasia ID
+- **Home screen (`SeiteTafel.astro`, `Raster.astro`, `sprechhilfe-kacheln.ts`):** Aphasia card detached from the tile array and placed as a standalone horizontal area directly below *Yes / No / Don’t know*. Remains reachable on all communication pages; opens the card immediately and silently. *Talk* integrated as a compact horizontal tile on page 1.
+- **Unified ID component (`AphasieKarte.astro`):** Flat dark-blue card header (`#063C70`), white card body, subtle border, clear explanation (*„Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.“*), optional communication difficulties, selected communication wishes and voluntary personal details.
+- **Deliberate speech output (`SprechhilfeRahmen.astro`, `sprechhilfe.ts`, `sprechhilfe-karte.ts`):** No automatic speech output when opening the card. Deliberate reading aloud via a primary **Read aloud** / **Stop** button outside the card and a secondary **Back** button. The read-aloud text covers title, explanation, selected communication difficulties and wishes, never name or phone number.
 
-### Einstellungen, Bearbeitung, Sperrbildschirm & Ausdruck
-- **Karteneinstellungen (`SeiteKarte.astro`):** Direkte Anzeige der persönlichen Karte (ohne „Card preview“-Überschrift, ohne „Hide“ und ohne versteckte Klick-Zonen), primärer Button **Show my card** sowie **Edit my card**, **Save for lock screen** und **Print wallet card**.
-- **Kartenbearbeitung (`SeiteKarteBearbeiten.astro`):** Ruhige Einstellungsansicht mit drei Bereichen (*What helps me*, *My communication*, *About me*), vollflächig antippbaren Zeilen ohne Drag-and-drop, erweiterten Kommunikationswünschen (`BITTE_IDS`) und ohne stille Kürzung (Entfernung von `BITTEN_MAX = 3`). Sofortige lokale Speicherung mit Status- und Fehlermeldung.
-- **Sperrbildschirm (`SeiteAusweis.astro`, `sprechhilfe-sperrbild.ts`, `generate-sprechhilfe-og.mjs`):** Flaches Ausweis-Design, Skalierung bei längeren Karten, standardmäßiges Ausblenden persönlicher Angaben (Opt-in), Momentaufnahmen-Hinweis.
-- **Portemonnaie-Ausdruck (`SeiteKarteDrucken.astro`):** Druckbare Karte im Kreditkartenformat (86 × 54 mm) mit automatischer Vorder-/Rückseite bei längeren Inhalten und optionaler größerer Druckfassung; lesbar ohne Hintergrunddruck, ohne Audio- und Navigationsbuttons.
+### Settings, editing, lock screen & print
+- **Card settings (`SeiteKarte.astro`):** Direct display of the personal card (no „Card preview“ heading, no „Hide“ and no hidden click zones), primary button **Show my card** as well as **Edit my card**, **Save for lock screen** and **Print wallet card**.
+- **Card editing (`SeiteKarteBearbeiten.astro`):** Calm settings view with three areas (*What helps me*, *My communication*, *About me*), fully tappable rows without drag-and-drop, extended communication wishes (`BITTE_IDS`) and without silent truncation (removal of `BITTEN_MAX = 3`). Immediate local saving with status and error message.
+- **Lock screen (`SeiteAusweis.astro`, `sprechhilfe-sperrbild.ts`, `generate-sprechhilfe-og.mjs`):** Flat ID design, scaling for longer cards, personal details hidden by default (opt-in), snapshot notice.
+- **Wallet print (`SeiteKarteDrucken.astro`):** Printable card in credit-card format (86 × 54 mm) with automatic front/back for longer content and an optional larger print version; legible without background printing, without audio and navigation buttons.
 
-### Website, Dokumentation & Lokalisierung
-- **Desktop-Landingpage (`DesktopSpalte.astro`):** Dezenter redaktioneller Hinweis unterhalb des QR-Codes mit Link auf `#uh-aphasia-card`.
-- **About-Seite (`sprechhilfe-ueber.ts`):** Zeile *Aphasia card* und Datenschutzhinweis in allen 9 Sprachen aktualisiert.
-- **Research & evaluation (`HintergrundSprechhilfe.astro`, `sprechhilfe-ueber.ts`):** Gesprächspartner-Begründung präzisiert, Absatz `id="uh-aphasia-card"` ergänzt, Kartenaufgabe und offene Frage unter *Testing and limits* erweitert, Simmons-Mackie (2010, 2016) separat verlinkt und praktische Verbandsreferenzen (NAA/ASA, AAA, Aphasia Institute, ASHA) ergänzt.
-- **Offline-Worker & Tests:** Cache-Versionen in `sprechhilfe-worker.ts` aktualisiert und Regressionstests ergänzt (12 Testdateien, 405 Tests bestanden).
+### Website, documentation & localization
+- **Desktop landing page (`DesktopSpalte.astro`):** Subtle editorial note below the QR code with a link to `#uh-aphasia-card`.
+- **About page (`sprechhilfe-ueber.ts`):** *Aphasia card* line and privacy note updated in all 9 languages.
+- **Research & evaluation (`HintergrundSprechhilfe.astro`, `sprechhilfe-ueber.ts`):** Conversation-partner rationale sharpened, paragraph `id="uh-aphasia-card"` added, card task and open question extended under *Testing and limits*, Simmons-Mackie (2010, 2016) linked separately and practical association references (NAA/ASA, AAA, Aphasia Institute, ASHA) added.
+- **Offline worker & tests:** Cache versions in `sprechhilfe-worker.ts` updated and regression tests added (12 test files, 405 tests passed).

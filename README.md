@@ -12,7 +12,7 @@ A free, ad-free speech aid for people with aphasia. Tapping shows a sentence in 
 
 ## Releases
 
-Versions are published as [GitHub Releases](../../releases) and follow [Semantic Versioning](https://semver.org/). What changed for users is in [CHANGELOG.md](CHANGELOG.md), in German and English. How releases are cut: [docs/release-management.md](docs/release-management.md).
+Versions are published as [GitHub Releases](../../releases) and follow [Semantic Versioning](https://semver.org/). What changed for users is in [CHANGELOG.md](CHANGELOG.md). How releases are cut: [docs/release-management.md](docs/release-management.md).
 
 ## Development
 

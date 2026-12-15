@@ -1,152 +1,152 @@
 # Product Analytics
 
-Stand: 15. Dezember 2026. Werkzeug: Umami unter `stats.msvg.eu`, Website „Tap for Words“.
+As of 15 December 2026. Tool: Umami at `stats.msvg.eu`, website "Tap for Words".
 
-Leitsatz: so viel Erkenntnis wie sinnvoll, so wenig Information über Menschen und ihre Kommunikation wie möglich. Die App funktioniert vollständig ohne Statistik.
+Guiding principle: as much insight as makes sense, as little information about people and their communication as possible. The app works fully without statistics.
 
-## Technik und Regeln
+## Technology and rules
 
-Einzige Schnittstelle im Browser ist `src/lib/umami-track.ts`. Daneben steht nur die anonyme Kachelzählung (Abschnitt „Kachelzählung“).
+The only browser interface is `src/lib/umami-track.ts`. Alongside it there is only the anonymous tile count (section „Kachelzählung“ (Tile count)).
 
-- **Nie erfasst:** Satztexte (vorgegebene oder eigene), geschriebene Nachrichten, Kachel-IDs, Antworten, Bedürfnisse oder Beschwerden (in der Seitenstatistik; Ausnahme ist die Kachelzählung unten), Fotos und Dateinamen, Namen, Kontaktdaten, Telefonnummern, Aphasiekarte, Formulareingaben, Tastatureingaben, Inhalte aus LocalStorage oder IndexedDB, Klickpositionen, Bildschirmaufzeichnungen, eigene Nutzerkennungen.
-- **Allowlist:** Ereignisname, Schlüssel und Wert müssen in `EREIGNISSE` stehen. Alles andere wird nicht gesendet.
-- **Adressen:** nur bekannte App-Seiten; `#`-Teil und Seitentitel werden nie gesendet; von Parametern nur `von`, `utm_source`, `utm_medium`, `utm_campaign` mit festen Werten; von fremden Herkunftsseiten nur die Domain. Orts- und Gesprächsseiten werden zu `situation` und `conversation` zusammengefasst.
-- **Höchstens einmal:** Jedes Ereignis mit gleichen Werten wird je geladener App nur einmal gesendet.
-- **Widerspruch:** Bei Global Privacy Control oder Do Not Track wird der Tracker nicht geladen.
-- **Ausfall:** Fehler im Filter oder beim Senden werden verschluckt; ohne Tracker geschieht nichts. Offline erfasste Ereignisse gehen verloren.
+- **Never collected:** sentence texts (predefined or custom), written messages, tile IDs, answers, needs or complaints (in the page statistics; the exception is the tile count below), photos and file names, names, contact details, phone numbers, aphasia card, form input, keystrokes, contents of LocalStorage or IndexedDB, click positions, screen recordings, custom user identifiers.
+- **Allowlist:** event name, key and value must be listed in `EREIGNISSE`. Anything else is not sent.
+- **Addresses:** known app pages only; the `#` part and page title are never sent; of the parameters only `von`, `utm_source`, `utm_medium`, `utm_campaign` with fixed values; for external referrers only the domain. Place and conversation pages are merged into `situation` and `conversation`.
+- **At most once:** each event with the same values is sent only once per loaded app.
+- **Opt-out:** with Global Privacy Control or Do Not Track the tracker is not loaded.
+- **Failure:** errors in the filter or when sending are swallowed; without the tracker nothing happens. Events recorded offline are lost.
 
-Ein neues Ereignis braucht: Eintrag in `EREIGNISSE`, Aufruf, Test in `src/lib/__tests__/analytics.test.ts`, Zeile in diesem Katalog und eine Prüfung, ob die Datenschutzerklärung noch stimmt. Neue Seiten müssen in `SEITEN` stehen, sonst werden sie nicht gezählt (ein Test prüft das gegen den Build).
+A new event needs: an entry in `EREIGNISSE`, a call, a test in `src/lib/__tests__/analytics.test.ts`, a row in this catalog and a check whether the privacy policy is still accurate. New pages must be listed in `SEITEN`, otherwise they are not counted (a test checks this against the build).
 
-## A. Ereigniskatalog
+## A. Event catalog
 
-Alle Namen beginnen mit `sprechhilfe-`. Jede Zahl bedeutet: „in so vielen App-Ladevorgängen kam das mindestens einmal vor“, nicht „so oft“.
+All names begin with `sprechhilfe-`. Each number means "in this many app loads the event occurred at least once", not "this many times".
 
-| Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
+| Event | Trigger | Properties | Purpose | Limits of interpretation |
 | --- | --- | --- | --- | --- |
-| `gross` | Satz groß angezeigt | `quelle`: kacheln, gespraech, satzanfang, geschrieben, orte, eigene, verlauf, karte, sonst; `app`: installiert ja/nein | Wird die Kernfunktion genutzt, über welche Bereiche | Anzeige ist nicht gleich gelungene Verständigung; auch Ausprobieren zählt |
-| `stopp` | Ansage abgebrochen | `quelle`: gross, probe | Hinweis auf zu lange oder unerwünschte Ansagen | Abbruch hat viele Gründe |
-| `stimme-fehlt` | Ansage nicht möglich | `grund`: keine-stimme, nicht-unterstuetzt, ansage-fehlgeschlagen | Technische Zuverlässigkeit der Sprachausgabe | Stumm geschaltete Geräte werden nicht erkannt |
-| `stimme` | Stimmart gewählt | `art`: sprechhilfe, geraet | Lohnt sich die mitgelieferte Stimme | Nur wer die Einstellung ändert |
-| `sprache` | Sprache gewechselt | `ziel`: eine der neun Sprachen | Welche Sprachfassungen gefragt sind | Verteilung aller Nutzer zeigen die Seitenpfade |
-| `satz-neu` | Eigenen Satz angelegt | – | Wird Personalisierung genutzt | Sagt nichts über Menge oder Inhalt |
-| `foto-neu` | Eigenes Foto angelegt | – | Wie oben | Wie oben |
-| `karte-angepasst` | Aphasiekarte geändert | – | Wird die Karte persönlich genutzt | Wie oben |
-| `drucken` | Karte oder Blatt gedruckt | – | Bedarf an Papier | Druckdialog, nicht Ausdruck |
-| `link-kopieren` | App-Link kopiert | – | Weitergabe | Kein Nachweis, dass er ankommt |
-| `install-knopf` | Installationsknopf benutzt | `ergebnis`: accepted, dismissed, unbekannt | Funktioniert der Installationsweg | Nur Browser mit Installationsdialog |
-| `installiert` | Browser meldet Installation | – | Installationen | iOS meldet das nie |
-| `app-start` | Start vom Startbildschirm oder Kurzbefehl | `weg`: startbildschirm, kurzbefehl | Nutzung der installierten App, auch auf iOS | Ein nur wieder geöffnetes Fenster zählt nicht |
-| `rueckmeldung` | Rückmeldung abgesendet | `art`: gefaellt, problem, idee, ohne | Stimmungsbild | Inhalt steht in der E-Mail, nicht in Umami |
-| `kontakt-formular` | Kontaktformular abgesendet | – | Interesse von Fachleuten | – |
-| `navigator` | Link zum Schlaganfall-Navigator | – | Wird der Verweis genutzt | – |
+| `gross` | Sentence shown large | `quelle`: kacheln, gespraech, satzanfang, geschrieben, orte, eigene, verlauf, karte, sonst; `app`: installed yes/no | Is the core function used, and via which areas | Display does not equal successful communication; trying it out also counts |
+| `stopp` | Announcement aborted | `quelle`: gross, probe | Hint at announcements that are too long or unwanted | Aborting has many reasons |
+| `stimme-fehlt` | Announcement not possible | `grund`: keine-stimme, nicht-unterstuetzt, ansage-fehlgeschlagen | Technical reliability of speech output | Muted devices are not detected |
+| `stimme` | Voice type chosen | `art`: sprechhilfe, geraet | Is the bundled voice worthwhile | Only those who change the setting |
+| `sprache` | Language switched | `ziel`: one of the nine languages | Which language versions are in demand | The distribution of all users is shown by the page paths |
+| `satz-neu` | Custom sentence created | – | Is personalization used | Says nothing about quantity or content |
+| `foto-neu` | Custom photo created | – | As above | As above |
+| `karte-angepasst` | Aphasia card changed | – | Is the card used personally | As above |
+| `drucken` | Card or sheet printed | – | Demand for paper | Print dialog, not printout |
+| `link-kopieren` | App link copied | – | Sharing | No proof that it arrives |
+| `install-knopf` | Install button used | `ergebnis`: accepted, dismissed, unbekannt | Does the installation path work | Only browsers with an install dialog |
+| `installiert` | Browser reports installation | – | Installations | iOS never reports this |
+| `app-start` | Launch from home screen or shortcut | `weg`: startbildschirm, kurzbefehl | Use of the installed app, also on iOS | A window that was merely reopened does not count |
+| `rueckmeldung` | Feedback submitted | `art`: gefaellt, problem, idee, ohne | Sentiment overview | Content is in the email, not in Umami |
+| `kontakt-formular` | Contact form submitted | – | Interest from professionals | – |
+| `navigator` | Link to the Schlaganfall-Navigator | – | Is the reference used | – |
 
-Die Zeile `navigator` wird per `data-umami-event` im Markup ausgelöst und unterliegt nicht der Einmal-Regel.
+The `navigator` row is triggered via `data-umami-event` in the markup and is not subject to the once-only rule.
 
-### Erstnutzung, Audio und Fehler
+### First use, audio and errors
 
-Am 14.12.2026 auf Marcs Entscheidung eingeschaltet, obwohl die erste offene Datenschutzfrage nicht geklärt ist.
+Enabled on 14.12.2026 on Marc's decision, although the first open privacy question has not been resolved.
 
-| Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
+| Event | Trigger | Properties | Purpose | Limits of interpretation |
 | --- | --- | --- | --- | --- |
-| `onboarding-angezeigt` | Hinweis beim ersten Start erscheint | – | Bezugsgröße für die Erstnutzung | Auch nach gelöschten Browserdaten |
-| `onboarding-abgeschlossen` | Hinweis beendet | `weg`: verstanden, angetippt | Wird der Hinweis verstanden oder übergangen | Sagt nichts darüber, ob er gelesen wurde |
-| `audio-start` | In der Großanzeige ist etwas zu hören | – | Kommt die Sprachausgabe zustande | Stumm geschaltete Geräte zählen mit |
-| `audio-wiederholt` | „Nochmal“ | – | Reicht einmaliges Hören | Gründe unbekannt |
-| `speicher-fehler` | Speichern im Browser scheitert | `grund`: quota, unknown | Datenverlust erkennen | Nur LocalStorage |
-| `sicherung-fehler` | Sicherungsdatei nicht erstellt | `grund`: unknown | Zuverlässigkeit der Sicherung | – |
-| `wiederherstellung-fehler` | Sicherung nicht eingelesen | `grund`: format, quota, unknown | Zuverlässigkeit der Wiederherstellung | Falsche Datei zählt als format |
+| `onboarding-angezeigt` | Hint appears at first launch | – | Baseline for first use | Also after browser data was deleted |
+| `onboarding-abgeschlossen` | Hint dismissed | `weg`: verstanden, angetippt | Is the hint understood or skipped | Says nothing about whether it was read |
+| `audio-start` | Something is audible in the large display | – | Does speech output happen | Muted devices count too |
+| `audio-wiederholt` | „Nochmal“ (Again) | – | Is hearing it once enough | Reasons unknown |
+| `speicher-fehler` | Saving in the browser fails | `grund`: quota, unknown | Detect data loss | LocalStorage only |
+| `sicherung-fehler` | Backup file not created | `grund`: unknown | Reliability of the backup | – |
+| `wiederherstellung-fehler` | Backup not read in | `grund`: format, quota, unknown | Reliability of the restore | Wrong file counts as format |
 
-### Wort finden (seit 15.12.2026)
+### Wort finden (Find a word) (since 15.12.2026)
 
-Eigene Eigenschaften, damit sichtbar wird, ob die Funktion gebraucht wird und ob der Umweg über den externen Dienst Menschen verliert. Beschreibung und gefundenes Wort gehen nie an die Statistik, auch nicht Länge oder Sprache.
+Dedicated properties, so that it becomes visible whether the function is needed and whether the detour via the external service loses people. The description and the word found never go to the statistics, nor does their length or language.
 
-| Ereignis | Auslöser | Eigenschaften | Wozu | Grenzen der Deutung |
+| Event | Trigger | Properties | Purpose | Limits of interpretation |
 | --- | --- | --- | --- | --- |
-| `wort-offen` | Ansicht „Wort finden“ geöffnet | `weg`: saetze (Einstieg unter „Worte“, Wert bleibt aus Gründen der Vergleichbarkeit), link (Adresse mit `#wort-finden`, etwa von der Hilfeseite oder als Lesezeichen); `app` | Wird der Einstieg gefunden, wirkt die Hilfeseite | Neuladen der Seite zählt als link |
-| `wort-suche` | Suche gestartet (Übergabe an den Dienst ausgelöst) | `anzahl`: 1, 2, 3plus (Suchen je geladener App); `ziel`: anbieter, intern; `app` | Wer nutzt es, wie oft je Besuch | Ab der dritten Suche nicht weitergezählt; ob das Fenster wirklich aufging, ist unbekannt |
-| `wort-zurueck` | Rückweg mit Wort aus dem Dienst | `ergebnis`: gueltig, ungueltig; `app` | Kommt der Umweg zurück | Der Rückweg öffnet oft einen neuen Tab, auf dem iPhone mitunter in Safari statt in der installierten App |
-| `wort-genutzt` | Gefundenes Wort vorgelesen oder gespeichert | `art`: vorgelesen, gespeichert; `app` | Hilft das Ergebnis | Vorlesen ohne Ton zählt nicht |
-| `wort-fehler` | Etwas hat nicht geklappt | `grund`: leer, offline, fenster, voll, gesperrt | Wo Menschen hängen bleiben | Fehler des eigenen Dienstes (Wortsuche in der App) werden nicht erfasst |
+| `wort-offen` | „Wort finden“ view opened | `weg`: saetze (entry under „Worte“ (Words); value kept for comparability), link (address with `#wort-finden`, e.g. from the help page or as a bookmark); `app` | Is the entry point found, does the help page work | Reloading the page counts as link |
+| `wort-suche` | Search started (handover to the service triggered) | `anzahl`: 1, 2, 3plus (searches per loaded app); `ziel`: anbieter, intern; `app` | Who uses it, how often per visit | Not counted further from the third search; whether the window actually opened is unknown |
+| `wort-zurueck` | Return with a word from the service | `ergebnis`: gueltig, ungueltig; `app` | Does the detour come back | The return often opens a new tab, on iPhone sometimes in Safari instead of the installed app |
+| `wort-genutzt` | Word found read aloud or saved | `art`: vorgelesen, gespeichert; `app` | Does the result help | Reading aloud without sound does not count |
+| `wort-fehler` | Something did not work | `grund`: leer, offline, fenster, voll, gesperrt | Where people get stuck | Errors of the own service (word search in the app) are not recorded |
 
-Was die Zahlen beantworten:
+What the numbers answer:
 
-| Frage | Antwort in Umami | Grenze |
+| Question | Answer in Umami | Limit |
 | --- | --- | --- |
-| Wer nutzt die Funktion? | Besuche mit `wort-suche`, aufgeteilt nach Land, Gerät, Browser, Sprachfassung (Seitenpfad) und `app` | Ob jemand betroffen, angehörig oder fachlich tätig ist, ist nicht erkennbar |
-| Wie häufig? | Anteil der Besuche mit `wort-suche`; `anzahl` zeigt die erste, zweite oder weitere Suche je geladener App | Ein Rückweg aus dem Dienst lädt die App neu und setzt den Zähler zurück |
-| Klappt es? | Trichter `wort-offen`, `wort-suche`, `wort-zurueck`, `wort-genutzt` | Wegen des neuen Tabs nur Verhältnisse betrachten, keine Einzelwege |
+| Who uses the function? | Visits with `wort-suche`, split by country, device, browser, language version (page path) and `app` | Whether someone is affected, a relative or a professional is not recognizable |
+| How often? | Share of visits with `wort-suche`; `anzahl` shows the first, second or further search per loaded app | A return from the service reloads the app and resets the counter |
+| Does it work? | Funnel `wort-offen`, `wort-suche`, `wort-zurueck`, `wort-genutzt` | Because of the new tab, look at ratios only, not individual paths |
 
-### Entfernt oder vergröbert (seit 14.12.2026)
+### Removed or coarsened (since 14.12.2026)
 
-| Früher | Jetzt | Grund |
+| Before | Now | Reason |
 | --- | --- | --- |
-| Ein Ereignis je angetipptem Satz | Einmal je Ladevorgang | Ergab mit Zeitstempeln einen Kommunikationsverlauf |
-| `quelle` mit Ort und Kachelart (arzt, antwort …) | Grobe Gruppe | Legt Aufenthaltsort oder Gesprächsinhalt nahe |
-| `seite`, `lang`, `ort` | entfällt | Steht bereits in der Seitenadresse |
-| `karte-anruf` | entfällt | Kontaktaufnahme ist Kommunikationsverhalten |
-| `bitten`, `schwer` an der Karte | entfällt | Beschreibt Einschränkungen der Person |
-| `anzahl` bei Fotos | entfällt | Keine Entscheidung hängt daran |
-| `problem` bei Rückmeldungen | nur `art` | Problemkategorie gehört in die Nachricht |
-| Volle Adressen, Titel, Herkunfts-URLs | siehe Regeln oben | Konnten Eingetipptes und fremde Kennungen enthalten |
+| One event per tapped sentence | Once per load | Together with timestamps this yielded a communication history |
+| `quelle` with place and tile type (arzt, antwort …) | Coarse group | Suggests location or conversation content |
+| `seite`, `lang`, `ort` | removed | Already in the page address |
+| `karte-anruf` | removed | Making contact is communication behavior |
+| `bitten`, `schwer` on the card | removed | Describes the person's impairments |
+| `anzahl` for photos | removed | No decision depends on it |
+| `problem` in feedback | `art` only | The problem category belongs in the message |
+| Full addresses, titles, referrer URLs | see rules above | Could contain typed input and third-party identifiers |
 
-Zahlen ab dem 14.12.2026 sind deshalb nicht mit früheren vergleichbar. Alte Daten in Umami wurden nicht gelöscht.
+Numbers from 14.12.2026 onward are therefore not comparable with earlier ones. Old data in Umami was not deleted.
 
-## Kachelzählung
+## Kachelzählung (Tile count)
 
-Am 14.12.2026 auf Marcs Entscheidung eingebaut, um zu sehen, ob die Startkacheln und Ja, Nein, Weiß nicht benutzt werden.
+Built in on 14.12.2026 on Marc's decision, to see whether the start tiles and „Ja“, „Nein“, „Weiß nicht“ (Yes, No, Don't know) are used.
 
-- **Weg:** App → `POST /api/kachel` (nur der Name) → `functions/api/kachel.ts` → eigene Umami-Website „Tap for Words – Kacheln“ (`ad0e735d-ba08-46fa-b75e-579624bc11a7`).
-- **Anonym:** Die Funktion reicht weder IP noch Browserkennung oder Kopfzeilen weiter, sondern setzt feste Werte. In Umami stammt alles aus einem Sammeleintrag; „Besucher“, „Besuche“, Gerät und Browser sind dort bedeutungslos.
-- **Umfang:** nur die Kennungen in `src/lib/kachel-zaehlung.ts`; eigene Sätze und Fotos nie. Je geladener App höchstens einmal je Kachel; nichts bei Global Privacy Control oder Do Not Track, nichts außerhalb von `tapforwords.app`.
-- **Ablesen:** Website „Tap for Words – Kacheln“ → Events. Die Zahl heißt „in so vielen App-Ladevorgängen angetippt“.
-- **Grenzen:** Kein Nachweis für Nutzen. Jeder mit Kenntnis der Adresse könnte Meldungen erzeugen. Bei sehr wenigen Nutzern ließe sich über die Uhrzeit ein Bezug zu einem Besuch der Seitenstatistik vermuten.
+- **Path:** app → `POST /api/kachel` (name only) → `functions/api/kachel.ts` → separate Umami website "Tap for Words – Kacheln" (`ad0e735d-ba08-46fa-b75e-579624bc11a7`).
+- **Anonymous:** The function forwards neither IP nor browser identifier nor headers, but sets fixed values. In Umami everything comes from one collective entry; "visitors", "visits", device and browser are meaningless there.
+- **Scope:** only the identifiers in `src/lib/kachel-zaehlung.ts`; never custom sentences and photos. At most once per tile per loaded app; nothing with Global Privacy Control or Do Not Track, nothing outside `tapforwords.app`.
+- **Reading:** website "Tap for Words – Kacheln" → Events. The number means "tapped in this many app loads".
+- **Limits:** No proof of benefit. Anyone who knows the address could generate reports. With very few users, the time of day could suggest a link to a visit in the page statistics.
 
-Ein Eintrag `test` vom 14.12.2026 stammt von der Einrichtung.
+An entry `test` from 14.12.2026 stems from the setup.
 
-## B. Dashboard-Konzept
+## B. Dashboard concept
 
-Nur Anteile und Verläufe betrachten; keine Aussage über Zahl der Betroffenen oder therapeutische Wirkung.
+Look only at shares and trends; no statement about the number of affected people or therapeutic effect.
 
-| Bereich | Ansicht | Entscheidung, die es stützt |
+| Area | View | Decision it supports |
 | --- | --- | --- |
-| Reichweite | Seiten, Herkunft, Länder, Geräte | Welche Sprachen, Kanäle und Bildschirmgrößen Vorrang haben |
-| Erstnutzung | `onboarding-abgeschlossen` zu `onboarding-angezeigt`; Anteil Besuche mit `gross` | Ob der Einstieg verständlich genug ist |
-| Kernfunktion | `gross` nach `quelle`, `stopp` | Welche Bereiche gepflegt oder vereinfacht werden |
-| Personalisierung | `satz-neu`, `foto-neu`, `karte-angepasst` | Ob sich Aufwand an diesen Funktionen lohnt |
-| Installation | `install-knopf`, `installiert`, `app-start` | Ob die Installationshilfe reicht |
-| Technische Zuverlässigkeit | `stimme-fehlt` nach `grund`, je Browser und System | Wo Sprachausgabe nachgebessert werden muss |
-| Rückmeldungen | `rueckmeldung` nach `art` | Ob Probleme zunehmen |
-| Wort finden | `wort-offen`, `wort-suche` nach `anzahl` und `app`, `wort-zurueck`, `wort-genutzt`, `wort-fehler` | Ob die Funktion gebraucht wird und ob der Umweg über ChatGPT Menschen verliert |
+| Reach | Pages, referrers, countries, devices | Which languages, channels and screen sizes take priority |
+| First use | `onboarding-abgeschlossen` to `onboarding-angezeigt`; share of visits with `gross` | Whether the entry is understandable enough |
+| Core function | `gross` by `quelle`, `stopp` | Which areas get maintained or simplified |
+| Personalization | `satz-neu`, `foto-neu`, `karte-angepasst` | Whether effort on these functions pays off |
+| Installation | `install-knopf`, `installiert`, `app-start` | Whether the installation help is sufficient |
+| Technical reliability | `stimme-fehlt` by `grund`, per browser and system | Where speech output needs improvement |
+| Feedback | `rueckmeldung` by `art` | Whether problems are increasing |
+| Wort finden | `wort-offen`, `wort-suche` by `anzahl` and `app`, `wort-zurueck`, `wort-genutzt`, `wort-fehler` | Whether the function is needed and whether the detour via ChatGPT loses people |
 
-## C. Umami einrichten
+## C. Setting up Umami
 
-Eingerichtet ist das Board „Tap for Words – Produkt“ (Boards, https://stats.msvg.eu/boards/ef6454f5-8da4-4e04-9b6f-dde8f66a3cb8) mit: Seiten und Sprachfassungen, Herkunft, Funktionsnutzung und Fehler, Ereignisse im Verlauf, Geräte, Länder. Zeitraum oben rechts auf mindestens 30 Tage stellen; bei kleinen Zahlen keine Schlüsse ziehen.
+The board "Tap for Words – Produkt" is set up (Boards, https://stats.msvg.eu/boards/ef6454f5-8da4-4e04-9b6f-dde8f66a3cb8) with: pages and language versions, referrers, feature usage and errors, events over time, devices, countries. Set the time range at the top right to at least 30 days; draw no conclusions from small numbers.
 
-Bei Bedarf in der Website-Ansicht:
+If needed in the website view:
 
-- **Events** → Properties: Verteilung von `quelle`, `grund`, `weg`, `ergebnis`, `art`.
-- **Breakdown:** `stimme-fehlt` nach Browser und Betriebssystem; `wort-suche` nach Land, Gerät und Browser.
-- **Goals:** `sprechhilfe-gross` als Ziel ergibt den Anteil der Besuche mit Kernfunktion; `sprechhilfe-wort-suche` den Anteil der Besuche mit Wortsuche.
+- **Events** → Properties: distribution of `quelle`, `grund`, `weg`, `ergebnis`, `art`.
+- **Breakdown:** `stimme-fehlt` by browser and operating system; `wort-suche` by country, device and browser.
+- **Goals:** `sprechhilfe-gross` as a goal gives the share of visits with the core function; `sprechhilfe-wort-suche` the share of visits with word search.
 
-Session Replay und Heatmaps bleiben ausgeschaltet.
+Session Replay and Heatmaps stay switched off.
 
-## D. Grenzen der Deutung
+## D. Limits of interpretation
 
-- Ein Besucher ist nicht gleich eine betroffene Person; Angehörige, Fachleute, Neugierige und Entwickler zählen mit.
-- Installation heißt nicht dauerhafte Nutzung.
-- Gesprochen oder groß angezeigt heißt nicht verstanden.
-- Seltene Funktionen können für einzelne Menschen entscheidend sein; niedrige Anteile allein rechtfertigen kein Entfernen.
-- Offline-Nutzung, Inhaltsblocker und Do Not Track fehlen in den Zahlen.
-- Sitzungskennungen sind keine Personen.
-- Qualitative Tests mit Menschen mit Aphasie bleiben nötig.
+- A visitor is not the same as an affected person; relatives, professionals, the curious and developers all count.
+- Installation does not mean lasting use.
+- Spoken or shown large does not mean understood.
+- Rare functions can be decisive for individual people; low shares alone do not justify removal.
+- Offline use, content blockers and Do Not Track are missing from the numbers.
+- Session identifiers are not people.
+- Qualitative tests with people with aphasia remain necessary.
 
-## Offene Datenschutzfragen
+## Open privacy questions
 
-Keine davon ist geklärt; nichts hier ist eine Rechtsfreigabe.
+None of these is resolved; nothing here is legal clearance.
 
-1. **Einwilligung.** § 165 Abs. 3 TKG 2021 verlangt für das Erheben personenbezogener Daten durch Dienste der Informationsgesellschaft eine informierte Einwilligung, außer das ist für den gewünschten Dienst unbedingt erforderlich ([RIS](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011678&Paragraf=165)). Die Datenschutzbehörde hält Dienste, die Nutzerverhalten auswerten, nicht für technisch notwendig ([DSB-FAQ](https://www.dsb.gv.at/faqs/datenschutz-cookies); zu Analyse ohne Cookies sagt sie nichts Ausdrückliches). Nach den [EDSA-Leitlinien 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) (Rn. 53–55) fällt auch ein Skript, das Informationen vom Gerät zurücksendet, unter Art. 5 Abs. 3 ePrivacy-Richtlinie; über Ausnahmen sagen sie nichts. Das betrifft die schon bisher laufende Statistik ebenso wie die am 14.12.2026 ergänzten Ereignisse.
-2. **Gesundheitsdaten.** Ob die Nutzung einer Aphasie-Hilfe auf Gesundheit schließen lässt (Art. 9 DSGVO), ist nicht geklärt.
-3. **Speicherdauer.** Eine automatische Löschung in Umami ist nicht eingerichtet bekannt; die Datenschutzerklärung nennt keine Frist.
-4. **Serverseite.** Standort und Betreiber von `stats.msvg.eu` (hinter Cloudflare), Protokolle von Server und Proxy mit IP-Adressen und der tatsächliche Wechselrhythmus der Sitzungskennung (`SALT_ROTATION`, Vorgabe monatlich) sind nicht geprüft.
+1. **Consent.** § 165 para. 3 TKG 2021 requires informed consent for the collection of personal data by information society services, unless this is strictly necessary for the requested service ([RIS](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011678&Paragraf=165)). The data protection authority does not consider services that analyze user behavior to be technically necessary ([DSB-FAQ](https://www.dsb.gv.at/faqs/datenschutz-cookies); on analytics without cookies it says nothing explicit). According to the [EDPB Guidelines 2/2023](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) (paras. 53–55), a script that sends information back from the device also falls under Art. 5(3) ePrivacy Directive; they say nothing about exceptions. This affects the statistics that were already running as much as the events added on 14.12.2026.
+2. **Health data.** Whether using an aphasia aid allows conclusions about health (Art. 9 GDPR) has not been clarified.
+3. **Retention period.** Automatic deletion in Umami is not known to be set up; the privacy policy states no period.
+4. **Server side.** Location and operator of `stats.msvg.eu` (behind Cloudflare), logs of server and proxy with IP addresses and the actual rotation rhythm of the session identifier (`SALT_ROTATION`, default monthly) have not been checked.
 
-Mögliche Wege zu 1: Einwilligung einholen, Statistik ganz abschalten, oder nach rechtlicher Beratung beim berechtigten Interesse bleiben.
+Possible paths for 1: obtain consent, switch statistics off entirely, or, after legal advice, stay with legitimate interest.

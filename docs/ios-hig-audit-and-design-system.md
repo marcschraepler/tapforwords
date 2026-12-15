@@ -1,181 +1,181 @@
-# Tap for Words: UX/UI-Audit und Designsystem nach Apple Human Interface Guidelines
+# Tap for Words: UX/UI Audit and Design System after the Apple Human Interface Guidelines
 
-**Datum:** 10.12.2026  
-**Ziel:** Konsistente, vertraute iOS-Standardanwendung (orientiert an Apple Settings, Notes, Messages, Contacts und Reminders) bei voller Wahrung der Verständlichkeit und Zugänglichkeit für Menschen mit Aphasie.
+**Date:** 10.12.2026  
+**Goal:** A consistent, familiar standard iOS application (modeled on Apple Settings, Notes, Messages, Contacts and Reminders) that fully preserves comprehensibility and accessibility for people with aphasia.
 
 ---
 
-**App-Symbol (Familienprinzip):** Die Produkte der Familie teilen das Blau `#07549A` und ein weißes, flächiges Symbol ohne Schrift; jedes hat ein eigenes Motiv. Tap for Words: Sprechblase mit zwei Textlinien. Gepflegt wird nur `src/assets/brand/tapforwords-icon-master.svg`; `npm run icons` leitet daraus alle Formate ab. Im Web (Favicon, Bildmarke in der Kopfzeile) mit gerundeten Ecken.
+**App icon (family principle):** The products of the family share the blue `#07549A` and a white, flat symbol without lettering; each has its own motif. Tap for Words: speech bubble with two text lines. Only `src/assets/brand/tapforwords-icon-master.svg` is maintained; `npm run icons` derives all formats from it. On the web (favicon, logo mark in the header) with rounded corners.
 
-## 1. Übernommene Apple Human Interface Guidelines (HIG)
+## 1. Adopted Apple Human Interface Guidelines (HIG)
 
-| Apple-Referenz | Übernommene Prinzipien & Muster | Konkrete Umsetzung in Tap for Words |
+| Apple reference | Adopted principles & patterns | Concrete implementation in Tap for Words |
 | --- | --- | --- |
-| **Designing for iOS & Layout** | Klare Hierarchie durch System Grouped Background, weiße Inhaltsflächen, Safe-Area-Respekt und großzügigen Weißraum | `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, konsistente `14px`/`16px`-Eckenradien, Safe-Area-Padding in Header, Tab Bar, Sheets und Vollbild |
-| **Navigation Bars** | Große Titel auf Top-Level-Ansichten; zentrierter Inline-Titel mit randlosem blau getöntem Chevron-Zurück-Button auf Unterseiten; deckende Fläche | `.sh-leiste` (Large Title auf Start/Write/Settings) und `.sh-leiste-unter` (`ph:caret-left-bold` + Label + zentrierter Titel) mit deckender Fläche `--tfw-canvas`, keine Glaseffekte (Projektregel) |
-| **Tab Bars** | Deckende untere Leiste für die 3 Hauptbereiche ohne Aktionsbuttons | `.sh-reiter` auf `--tfw-surface`, einheitlichen inaktiven Tabs, gefülltem Icon + `--tfw-primary` + weicher Pill (`--tfw-soft-blue`) für den aktiven Tab |
-| **Lists and Tables** | Inset Grouped Lists mit feinen eingerückten Trennlinien und dezenten rechten Chevrons als Disclosure-Indikator | `.sh-liste-gruppe` (`.sh-mit-symbol` mit eingerücktem `3.5rem`-Trenner) in `SeiteHilfe`, `SeiteAnleitung`, `SeiteInfo`, `SeiteSprache`, `SeiteTon`, `SeiteSchreiben` (Satzanfänge) und `EigeneVerwaltung`; `ph:caret-right-bold` in `Weg.astro` |
-| **Toggles** | Einheitlicher iOS-Schalter mit unmittelbarer Wirkung, ausschließlich innerhalb von Zeilen | Eine gemeinsame Switch-Geometrie (`51×31px` Spur, `27×27px` weißer Daumen mit weichem Schatten, Maße aus `--tfw-switch-breite/-hoehe/-daumen`, barrierefreies `--tfw-switch-on: #1E7E34`, Zustand zusätzlich als Strich (an) bzw. Kreis (aus)) in `SeiteTon` und im Satzeditor (`EigeneVerwaltung`) |
-| **Segmented Controls & Selection** | Segmented Control ohne Layout-Sprung; eindeutige Checkmark- bzw. Innenrahmen-Auswahl | `SeiteTon` (`Männlich` / `Weiblich` als `.sh-geschlecht` Segmented Control); `SeiteSprache` (iOS-Checkmark-Liste); `SeiteAnzeige`, `SeiteKarte`, `SeiteRueckmeldung` (`inset box-shadow` + Häkchen) |
-| **Text Fields, Text Views & Write** | Ruhige Eingabefelder ohne Resize-Griff; vertraute iOS-Notes/Messages-Eingabe; iOS-Keycap-Tastatur | Ruhige Textarea/Inputs (`1.5px solid var(--sh-linie)`), einheitliche Button-Hierarchie für „Zeichen löschen“ und „Alle löschen“ über alle Write-Modi hinweg, iOS-Keycaps in ABC/Zahlen, begrenztes zentriertes Modal-Sheet für „Zeichnen“ auf Tablet/Desktop |
-| **Sheets & Modals** | Grabber, zentrierter Titel, runder Close-Button, klar getrennte Aktionen | `.sh-blatt` in `EigeneVerwaltung` und `.sh-zeichnen` in `SeiteSchreiben` |
-| **Typography** | Systemschrift zuerst für vertraute iOS/macOS-Darstellung | `-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif` mit offline gebündeltem `Inter` als Fallback für Android/Windows/Linux |
-| **Accessibility, Inclusion, Cognitive & Assistive Access** | Wenige gleichzeitige Entscheidungen, Kombination aus Symbol + Text, hohe Kontraste (WCAG 2.2 AA), eindeutige Zustände, Reduced Motion & Reduced Transparency | Alle zentralen Tokens auf ≥ 4,5:1 geprüft; keine rein farb- oder gestenbasierten Aktionen; zweifarbiger `:focus-visible`-Ring |
+| **Designing for iOS & Layout** | Clear hierarchy through System Grouped Background, white content surfaces, safe-area respect and generous whitespace | `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, consistent `14px`/`16px` corner radii, safe-area padding in header, tab bar, sheets and full screen |
+| **Navigation Bars** | Large titles on top-level views; centered inline title with a borderless, blue-tinted chevron back button on subpages; opaque surface | `.sh-leiste` (large title on Start/Write/Settings) and `.sh-leiste-unter` (`ph:caret-left-bold` + label + centered title) with opaque surface `--tfw-canvas`, no glass effects (project rule) |
+| **Tab Bars** | Opaque bottom bar for the 3 main areas without action buttons | `.sh-reiter` on `--tfw-surface`, uniform inactive tabs, filled icon + `--tfw-primary` + soft pill (`--tfw-soft-blue`) for the active tab |
+| **Lists and Tables** | Inset grouped lists with fine inset dividers and subtle right-hand chevrons as disclosure indicator | `.sh-liste-gruppe` (`.sh-mit-symbol` with inset `3.5rem` divider) in `SeiteHilfe`, `SeiteAnleitung`, `SeiteInfo`, `SeiteSprache`, `SeiteTon`, `SeiteSchreiben` (sentence starters) and `EigeneVerwaltung`; `ph:caret-right-bold` in `Weg.astro` |
+| **Toggles** | Uniform iOS switch with immediate effect, exclusively inside rows | One shared switch geometry (`51×31px` track, `27×27px` white thumb with soft shadow, dimensions from `--tfw-switch-breite/-hoehe/-daumen`, accessible `--tfw-switch-on: #1E7E34`, state additionally as a dash (on) or circle (off)) in `SeiteTon` and in the sentence editor (`EigeneVerwaltung`) |
+| **Segmented Controls & Selection** | Segmented control without layout shift; unambiguous checkmark or inner-border selection | `SeiteTon` („Männlich“ (Male) / „Weiblich“ (Female) as `.sh-geschlecht` segmented control); `SeiteSprache` (iOS checkmark list); `SeiteAnzeige`, `SeiteKarte`, `SeiteRueckmeldung` (`inset box-shadow` + checkmark) |
+| **Text Fields, Text Views & Write** | Calm input fields without resize handle; familiar iOS Notes/Messages input; iOS keycap keyboard | Calm textarea/inputs (`1.5px solid var(--sh-linie)`), uniform button hierarchy for „Zeichen löschen“ (Delete character) and „Alle löschen“ (Delete all) across all Write modes, iOS keycaps in ABC/numbers, bounded centered modal sheet for „Zeichnen“ (Draw) on tablet/desktop |
+| **Sheets & Modals** | Grabber, centered title, round close button, clearly separated actions | `.sh-blatt` in `EigeneVerwaltung` and `.sh-zeichnen` in `SeiteSchreiben` |
+| **Typography** | System font first for a familiar iOS/macOS look | `-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif` with offline-bundled `Inter` as fallback for Android/Windows/Linux |
+| **Accessibility, Inclusion, Cognitive & Assistive Access** | Few simultaneous decisions, combination of symbol + text, high contrast (WCAG 2.2 AA), unambiguous states, Reduced Motion & Reduced Transparency | All core tokens verified at ≥ 4.5:1; no actions based on color or gestures alone; two-color `:focus-visible` ring |
 
 ---
 
-## 2. Konsolidierte Design-Tokens (`src/styles/global.css` & `SprechhilfeRahmen.astro`)
+## 2. Consolidated Design Tokens (`src/styles/global.css` & `SprechhilfeRahmen.astro`)
 
-- **Flächen:** `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, `--tfw-surface-secondary: #E9E9EF`
-- **Typografie & Kontrast:** `--tfw-ink: #14283D`, `--tfw-muted: #52606D` (≥ 5,7:1 auf Weiß), `--tfw-primary: #07549A`, `--tfw-primary-active: #063C70`, `--tfw-soft-blue: #E8F2FC`
-- **Linien & Semantik:** `--tfw-divider: rgba(60, 60, 67, 0.18)`, `--tfw-control-border: #C5CCD4`, `--tfw-switch-on: #1E7E34`, `--tfw-switch-breite/-hoehe/-daumen: 3.1875rem / 1.9375rem / 1.6875rem`, `--tfw-chevron: #8E8E93`, `--tfw-success-ink: #17663C`, `--tfw-danger-ink: #A32932`
-
----
-
-## 3. Bewusste Abweichungen von den Apple HIG (für Menschen mit Aphasie)
-
-1. **Deutlich größere Tippflächen:** Zentrale Kommunikationskacheln, Ja/Nein/Weiß-nicht-Tasten, Vollbild-Aktionen und Listenzeilen bleiben bewusst bei `48px`–`100+ px` statt nur `44×44 pt`. Kopfknöpfe, Zurück und Anruf-Link haben mindestens `--tap-min` (48 px); nur auf Displays bis 700 px Höhe und im flachen Querformat verdichten Blättern-Knöpfe und Zeilen auf 44 px.
-2. **Aktiver Tab-Bar-Reiter mit weicher Pill + gefülltem Icon:** Statt ausschließlich blauer Einfärbung trägt der aktive Tab zusätzlich eine hellblaue Pill (`--tfw-soft-blue`), damit der aktive Bereich auch bei Farbsehschwäche eindeutig erkennbar ist (WCAG 1.4.1).
-3. **Kombination aus Symbol und Text in Navigations- und Aktionsbuttons:** „Ordnen“, „Bearbeiten“, „Fertig“, „Zurück“ und alle Write-Aktionen zeigen weiterhin verständliche Wörter zusammen mit Symbolen (Erkennen statt Erinnern), nicht nur alleinstehende Icons.
-4. **Gemischte Groß-/Kleinschreibung statt Versalien:** Sektionsüberschriften verwenden normale Groß-/Kleinschreibung (`15px`–`17px`, `font-weight: 600`) statt kleiner Versalien (`13px uppercase`), um die Lesbarkeit bei Aphasie und vergrößerter Schrift zu sichern.
-5. **Keine rein gestenbasierten Bedienwege:** Sortier- und Schließfunktionen bieten immer sichtbare Button-Alternativen zu Drag-and-drop oder Wischgesten.
-6. **Starker zweifarbiger Tastatur-Fokusring:** Für externe Tastaturen und Schalterbedienung deutlich sichtbarer zweifarbiger Fokusring auf allen interaktiven Elementen.
+- **Surfaces:** `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, `--tfw-surface-secondary: #E9E9EF`
+- **Typography & contrast:** `--tfw-ink: #14283D`, `--tfw-muted: #52606D` (≥ 5.7:1 on white), `--tfw-primary: #07549A`, `--tfw-primary-active: #063C70`, `--tfw-soft-blue: #E8F2FC`
+- **Lines & semantics:** `--tfw-divider: rgba(60, 60, 67, 0.18)`, `--tfw-control-border: #C5CCD4`, `--tfw-switch-on: #1E7E34`, `--tfw-switch-breite/-hoehe/-daumen: 3.1875rem / 1.9375rem / 1.6875rem`, `--tfw-chevron: #8E8E93`, `--tfw-success-ink: #17663C`, `--tfw-danger-ink: #A32932`
 
 ---
 
-## 4. Durchgeführte Prüfungen
+## 3. Deliberate Deviations from the Apple HIG (for People with Aphasia)
 
-- **Statische Analyse & Build:** `ASTRO_TELEMETRY_DISABLED=1 npm run check` (0 Fehler, 0 Warnungen), `npm run lint` (0 Fehler), `ASTRO_TELEMETRY_DISABLED=1 npm run build` (alle 9 Sprachfassungen gebaut).
-- **Automatisierte Tests:** `npm run test` — alle 12 Testdateien / 395 Tests bestanden (0 fehlgeschlagen, 0 übersprungen).
-- **Browser-Prüfung (lokaler Preview-Server):** Geprüft in Mobile (`390×844`), Tablet (`768×1024`) und Desktop (`1440×900`) über Home, Write, ABC & Zahlen, Satzanfänge, Zeichnen, Einstellungen, Stimme und Kacheln ändern: 0 Konsolenfehler, 0 px horizontaler Überlauf, interaktive Zustandswechsel (Blättern, ABC-Eingabe, Schalter, Segmented Control, Draw-Modal) verifiziert.
-
----
-
-## 5. Offene Prüfungen auf realen Geräten und mit Nutzern
-
-Folgende Prüfungen konnten im lokalen Browser-Emulator nicht abschließend ersetzt werden und stehen auf realer Hardware noch aus:
-1. **Reales iPhone / iPad (iOS Safari & installierter PWA-Modus):** Prüfung von Hardware-Safe-Areas (Dynamic Island / Home Indicator), Zusammenspiel der nativen Bildschirmtastatur mit dem Nachrichtenfeld und Bottom Sheet, Taptic/Vibration sowie `backdrop-filter`-Darstellung.
-2. **Bedienungshilfen auf Apple-Geräten:** Realer Test mit **VoiceOver**, **Dynamic Type / Größerer Text** auf iOS und **Kontrast erhöhen / Transparenz reduzieren**.
-3. **Nutzerprüfung mit Menschen mit Aphasie:** Überprüfung der Verständlichkeit des randlosen iOS-Chevron-Zurück-Buttons (`‹ Zurück`), der Tab-Bar-Pill und des iOS Segmented Controls im Alltagseinsatz.
+1. **Significantly larger tap targets:** Central communication tiles, Yes/No/Don't-know keys, full-screen actions and list rows deliberately stay at `48px`–`100+ px` instead of just `44×44 pt`. Header buttons, Back and the call link have at least `--tap-min` (48 px); only on displays up to 700 px height and in flat landscape do paging buttons and rows tighten to 44 px.
+2. **Active tab bar item with soft pill + filled icon:** Instead of blue coloring alone, the active tab additionally carries a light-blue pill (`--tfw-soft-blue`) so the active area is clearly recognizable even with color vision deficiency (WCAG 1.4.1).
+3. **Combination of symbol and text in navigation and action buttons:** „Ordnen“ (Arrange), „Bearbeiten“ (Edit), „Fertig“ (Done), „Zurück“ (Back) and all Write actions still show understandable words together with symbols (recognition rather than recall), not standalone icons only.
+4. **Mixed case instead of all caps:** Section headings use normal upper/lower case (`15px`–`17px`, `font-weight: 600`) instead of small caps (`13px uppercase`) to secure legibility for aphasia and enlarged text.
+5. **No gesture-only interaction paths:** Sorting and closing functions always offer visible button alternatives to drag-and-drop or swipe gestures.
+6. **Strong two-color keyboard focus ring:** A clearly visible two-color focus ring on all interactive elements, for external keyboards and switch control.
 
 ---
 
-## 6. Optimierung der Kommunikationsoberfläche (10.12.2026)
+## 4. Checks Performed
 
-### Layout-Hierarchie & neutrale Antwortgruppe
-- **Aphasiekarte an erster Stelle (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** Der horizontale Einstieg „Meine Aphasiekarte“ steht direkt unterhalb der Seitenüberschrift und oberhalb von *Ja / Nein / Weiß nicht*. Er bleibt auf allen Rasterseiten der Startansicht sichtbar und öffnet ohne automatische Sprachausgabe.
-- **Neutrale Gestaltung der Antwortgruppe:** Alle drei Antwortkacheln (*Ja*, *Nein*, *Weiß nicht*) verwenden einheitlich `--sh-flaeche` (`#FFFFFF`), `1.5px solid var(--sh-linie)` und `--sh-tinte` (`#14283D`) statt roter/grüner Success-/Danger-Hintergründe. Die Unterscheidung erfolgt über Piktogramme (`check`, `x`, `question`) und Beschriftungen; Feedback beim Antippen über `--sh-blau-hell`, `--sh-blau` und Haptik.
-- **Verfügbarkeit auf weiterführenden Tafeln:** `jaNein` ist nun auch auf `SeiteSituation.astro` (alle 6 Alltagssituationen), `SeiteGespraechOrdner.astro` (*Thema*, *Wie sehr?*, *Nachfragen*) und `SeiteGespraech.astro` aktiv (im Sortiermodus ausgeblendet), während Verwaltungs-, Einstellungs-, Informations- und Eingabeseiten frei davon bleiben.
-
-### Datensparsame Nutzungsanalyse (Umami-Konzept, ohne Erweiterung des Trackings)
-Bereits mit dem bestehenden Ereignis `sprechhilfe-gross` (`{ seite, quelle, app }`) lassen sich relative Anteile nach Funktionsgruppen auswerten (`quelle` aus `data-sh-bereich`), ohne dass jemals gesprochene Sätze, Namen, Fotos oder Gesundheitsdaten übertragen werden:
-- **Antwortgruppe:** `quelle = 'antwort'`
-- **Grundbedürfnisse:** `quelle = 'dringend'`
-- **Gesprächssteuerung & Werkzeuge:** `quelle = 'gespraechshilfe' | 'es-geht-um' | 'skala'`
-- **Situationsbezogene Kommunikation:** `quelle = 'zuhause' | 'station' | 'arzt' | 'amt' | 'einkauf' | 'unterwegs'`
-- **Eigene Nachrichten:** `quelle = 'eigene' | 'foto' | 'geschrieben' | 'satzanfang'`
-- **Aphasiekarte:** `quelle = 'gegenueber'` sowie `sprechhilfe-karte-anruf` (Notfallkontakt-Tipps) und `sprechhilfe-karte-angepasst`.
-
-### Qualitativer Nutzertest (Konzept für die Evaluation mit Betroffenen)
-- **Aufgaben:** (1) Aphasiekarte dem Gegenüber zeigen, (2) auf eine Rückfrage mit *Ja / Nein / Weiß nicht* reagieren (sowohl auf Start als auch innerhalb *Arzt*), (3) eine direkte Aussage auf Seite 1 oder 2 auslösen, (4) in einen Themenbereich wechseln und per *Zurück* zurückkehren.
-### Kriterien & Architekturstand (aktualisiert am 10.12.2026)
-- **Kriterien:** Zeit bis zur richtigen Auswahl, Fehlbedienungen, Selbstständigkeit, einhändige Erreichbarkeit, wahrgenommene kognitive Anstrengung sowie persönliche Präferenz (neutrale vs. farbliche Antwortkacheln, Position der Aphasiekarte). Eine geringe Nutzungshäufigkeit einzelner Funktionen begründet allein keine Entfernung.
+- **Static analysis & build:** `ASTRO_TELEMETRY_DISABLED=1 npm run check` (0 errors, 0 warnings), `npm run lint` (0 errors), `ASTRO_TELEMETRY_DISABLED=1 npm run build` (all 9 language versions built).
+- **Automated tests:** `npm run test` — all 12 test files / 395 tests passed (0 failed, 0 skipped).
+- **Browser check (local preview server):** Checked in mobile (`390×844`), tablet (`768×1024`) and desktop (`1440×900`) across Home, Write, ABC & numbers, sentence starters, Draw, Settings, Voice and Customize tiles: 0 console errors, 0 px horizontal overflow, interactive state changes (paging, ABC input, switch, segmented control, draw modal) verified.
 
 ---
 
-## 7. Vereinfachung der Informationsarchitektur & des Datenmodells (10.12.2026)
+## 5. Open Checks on Real Devices and with Users
 
-- **Start (persönliche Kommunikationstafel):** Zeigt ausschließlich die Aphasiekarte, *Ja / Nein / Weiß nicht* und direkte Kommunikationsaussagen (standardmäßig 2×6 Kacheln aus `STANDARD_START_IDS`). Keine Ordner-, Themen- oder Werkzeugkacheln und keine Navigationspfeile auf Start.
-- **Zentrale Aussagenbibliothek (`src/lib/sprechhilfe-bibliothek.ts`):** Alle 65 regulären Aussagen besitzen stabile, sprachunabhängige IDs und sind 10 Filterkategorien zugeordnet. Sowohl *Kacheln anpassen → Weitere Aussagen auswählen* als auch *Mehr sagen → Weitere Aussagen* und die 6 Alltagssituationen greifen auf denselben Bestand zu.
-- **Mehr sagen (`SeiteSchreiben.astro`):** Bündelt *Weitere Aussagen* (Bibliothek + Satzanfänge), *Selbst schreiben*, *Kommunikationshilfen* (*Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* und den optionalen, flachen Zugang zu den 6 Alltagssituationen.
-- **Konfiguration & Kommunikation getrennt:** Aktive Kommunikationsseiten (*Start*, *Situationen*, *Gesprächshilfen*) enthalten keine *Ordnen*-Buttons mehr; die gesamte Tafel-Personalisierung erfolgt zentral unter *Einstellungen → Kacheln anpassen*.
-
----
-
-## 8. Konsequente Vereinfachung: Home | Phrases | Settings (10.12.2026)
-
-- **Drei klare Bereiche (`Home | Phrases | Settings`):** Ersetzt *Say more* in allen 9 Sprachfassungen durch das eindeutige Listensymbol (`ph:list-bullets-bold` / `ph:list-bullets-fill`). Die ersten beiden Reiter sind unmittelbare Kommunikationsoberflächen, der dritte dient ausschließlich der Konfiguration.
-- **Direkte Aussagenliste statt Vorschaltmenüs (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Say more* und *Communication tools* entfallen. *Phrases* öffnet direkt die vollständige Aussagenbibliothek (107 Aussagen inkl. *Topic*, visueller *How much?*-Kreise und 33 deduplizierter Satzvorlagen) mit synchronisierter Home-Reihenfolge am Listenanfang, Piktogramm links, alleinigem gesprochenem Satz und Lautsprechersymbol rechts sowie angeheftetem *Write a message*-Einstieg über der Tab-Bar.
-- **Gestrafftes *Customize Home* (`EigeneVerwaltung.astro`) & Listen-Migration:** *Tiles or list* entfällt aus den regulären Einstellungen; die Aktionen folgen der Hierarchie *+ Choose phrases* (primär), *Add your own phrase*, *Change order* und *My Home phrases*. Bestehende Listen-Nutzer (`SPRECHHILFE_ANSICHT = 'liste'`) starten kompatibel in *Phrases* inklusive Aphasiekarten-Banner oberhalb von *Ja / Nein / Weiß nicht*.
-
-
-## 9. Verwaltung der persönlichen Startseite (10.12.2026)
-
-- **Eine Liste.** Die Verwaltung zeigt die sichtbaren Kacheln in ihrer Home-Reihenfolge und gliedert sie nach sechs Kacheln je Rasterseite. Pfeile verschieben jeweils um eine Position. Fokus bleibt beim verschobenen Eintrag. Screenreader erhalten die neue sichtbare Position. Entfernen und Wiederherstellen ändern die Home-Belegung. Die letzte Kachel darf entfernt werden.
-- **Auswahl.** „Aussagen hinzufügen“ ist eine bildschirmfüllende Ansicht im vorhandenen Tafeldokument. Ein eigener URL-Fragmentzustand erhält Direktzugriff und Offline-Erreichbarkeit, ohne eine physische Seite pro Sprache in den Cache aufzunehmen. Der Editor für entfernte eigene Sätze und Fotos öffnet aus der Auswahl. Die Home-Zugehörigkeit bleibt beim Bearbeiten erhalten.
-- **Speicherung.** Die zentrale Bibliothek und die vorhandenen lokalen Speicherformate bleiben maßgeblich. Eine entfernte Aussage behält ihren Inhalt und ihre Kennung. Rückgängig verwendet die vorherige Ordnung. Erneutes Hinzufügen über Plus hängt den Eintrag am Ende an. Service-Worker-Versionen wurden für alle neun Sprachen erhöht.
-- **Prüfung.** Check, Lint, Build aller neun Sprachen und 433 Tests. Mobile Browserprüfung bei 390 × 844 mit sieben Abnahmebildern. Ergänzend 320 px und 150 Prozent Schrift, Sortieren über Seitengrenzen mit Fokusprüfung, Bibliothekssuche, Bearbeitung und Wiederaufnahme persönlicher Sätze, bestehendes Foto aus IndexedDB sowie Offline-Navigation. Die automatisierten Tests decken ältere Sicherungsformate ab.
-- **Nutzertests.** Auf realem iOS mit VoiceOver, großer Schrift und einhändiger Bedienung prüfen, ob Entfernen und Rückgängig schnell auffindbar sind und ob Plus und Bearbeiten bei persönlichen Aussagen sicher unterschieden werden. Die lokale Browserprüfung verwendet Chromium.
-
-Die Bedienung orientiert sich an den [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) und an [WCAG 2.2, Kriterium 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
-
-## Persönliche Aussagen
-
-Die kurze Aussagenliste verwendet eine separate Folge von Aussage-IDs in der bestehenden Ordnung. Ein leerer Eintrag bezeichnet eine bewusst leere Liste. Beim ersten Laden mit früherer Listenpräferenz übernimmt die Anwendung die Home-Reihenfolge. Spätere Änderungen an Home ändern die Reihenfolge der kurzen Liste nicht.
-
-
-## 10. Visueller Feinschliff der Aussagenverwaltung
-
-Im Ausgangsstand fehlte den dynamischen Einträgen die Klasse `sh-zeile`. Dadurch wirkten die für diese Klasse vorgesehenen Layout- und Trennregeln nicht. Im mobilen Browser belegte der erste Zeilenbutton rund 194 px von 351 px. Weitere Ursachen waren die intrinsische Textbreite, `object-fit: cover` für Piktogramme und eine separat gerenderte Entfernen-Aktion mit einem missverständlichen Startseiten-Label.
-
-Verwaltung und Auswahl verwenden dieselbe Zeilenstruktur. Explizit globale Nachfahren unter der Astro-Komponentenwurzel erfassen die vom Client erzeugten Elemente. Der flexible Textcontainer umbricht, Bild und Stift haben feste Spalten. Gemessen bei 390 px: volle Zeilenbreite von 366 px, identische Stiftposition und ein Trenner von 1 px zwischen den Aussagen. `contain` erhält die vollständigen Piktogramme.
-
-Der Satzeditor wahrt die Dialogsemantik und nutzt am Smartphone die volle sichtbare Höhe. Die Bildzeile öffnet die bestehende Auswahl. Der Switch steuert die Sichtbarkeit der Kachelfelder. Zuordnung und Entfernen aus der Sammlung sind getrennte Aktionen. Die Sortierung verwendet den bestehenden Sortable-Helfer. Ein natives Feld für die nummerierte Zielposition bietet eine Tastatur- und Tippalternative. Beide Listen behalten eigene Reihenfolgen im vorhandenen Speicherformat. Die Service-Worker-Versionen der neun Sprachen wurden erhöht. [Apple HIG zu Listen](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) · [WCAG 2.2 zu Ziehbewegungen](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
-
-Mobiler Chromium-Lauf bei 390 und 320 px. Deutsch wurde frisch und mit Testfoto geprüft. Englisch wurde visuell geprüft, Französisch und Polnisch zusätzlich bei 150 Prozent Schrift. Ein horizontaler Überlauf der französischen Editor-Fußzeile wurde durch eine begrenzte Grid-Spalte behoben und erneut geprüft. Geprüft wurden Editor-Rückfrage, Bildwechsel, Anhören als Bedienelement, Startseiten-Switch, Entfernen und Rückgängig, Sortiergriff und Zielposition, Vorlagensuche und der Schreibzugang. Sicherung und Wiederherstellung mit Testfoto sowie Offline-Neuladen mit Foto und Vollbild waren erfolgreich. Akustische Ausgabe, reale iOS-Tastatur und VoiceOver bleiben für den Gerätetest offen.
+The following checks could not be conclusively replaced by the local browser emulator and are still pending on real hardware:
+1. **Real iPhone / iPad (iOS Safari & installed PWA mode):** Checking hardware safe areas (Dynamic Island / Home Indicator), interplay of the native on-screen keyboard with the message field and bottom sheet, Taptic/vibration, and `backdrop-filter` rendering.
+2. **Accessibility features on Apple devices:** Real test with **VoiceOver**, **Dynamic Type / Larger Text** on iOS, and **Increase Contrast / Reduce Transparency**.
+3. **User testing with people with aphasia:** Checking the comprehensibility of the borderless iOS chevron back button (`‹ Zurück`), the tab bar pill and the iOS segmented control in everyday use.
 
 ---
 
-## 7. Informationsseiten in der App (11.12.2026)
+## 6. Optimizing the Communication Surface (10.12.2026)
 
-„Über Tap for Words“, „Forschung & Gestaltung“ und der fachliche Kontakt liegen im App-Rahmen unter `/help/` und speisen sich aus denselben Daten wie die Website. Neues Muster: die aufklappbare Zeile (`inhalt/Aufklapp.astro`, natives `<details>`, Zeilenhöhe ≥ 56 px, sichtbarer Fokus). Es gilt nur auf Informationsseiten; die Kommunikationsoberfläche bleibt ohne Akkordeons.
+### Layout hierarchy & neutral answer group
+- **Aphasia card first (`SeiteTafel.astro`, `SprechhilfeRahmen.astro`):** The horizontal entry „Meine Aphasiekarte“ (My aphasia card) sits directly below the page heading and above *Ja / Nein / Weiß nicht* (Yes / No / Don't know). It stays visible on all grid pages of the start view and opens without automatic speech output.
+- **Neutral design of the answer group:** All three answer tiles (*Ja*, *Nein*, *Weiß nicht*) uniformly use `--sh-flaeche` (`#FFFFFF`), `1.5px solid var(--sh-linie)` and `--sh-tinte` (`#14283D`) instead of red/green success/danger backgrounds. Distinction is through pictograms (`check`, `x`, `question`) and labels; tap feedback through `--sh-blau-hell`, `--sh-blau` and haptics.
+- **Availability on further boards:** `jaNein` is now also active on `SeiteSituation.astro` (all 6 everyday situations), `SeiteGespraechOrdner.astro` (*Thema* (Topic), *Wie sehr?* (How much?), *Nachfragen* (Follow-up questions)) and `SeiteGespraech.astro` (hidden in sort mode), while management, settings, information and input pages stay free of it.
 
-## 11. Angleichung an HIG und Projektregeln (11.12.2026)
+### Privacy-preserving usage analysis (Umami concept, without extending tracking)
+The existing event `sprechhilfe-gross` (`{ seite, quelle, app }`) already allows relative shares to be evaluated by function group (`quelle` from `data-sh-bereich`), without ever transmitting spoken sentences, names, photos or health data:
+- **Answer group:** `quelle = 'antwort'`
+- **Basic needs:** `quelle = 'dringend'`
+- **Conversation control & tools:** `quelle = 'gespraechshilfe' | 'es-geht-um' | 'skala'`
+- **Situation-related communication:** `quelle = 'zuhause' | 'station' | 'arzt' | 'amt' | 'einkauf' | 'unterwegs'`
+- **Own messages:** `quelle = 'eigene' | 'foto' | 'geschrieben' | 'satzanfang'`
+- **Aphasia card:** `quelle = 'gegenueber'` as well as `sprechhilfe-karte-anruf` (emergency contact tips) and `sprechhilfe-karte-angepasst`.
 
-Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies ersetzt die Frostglas-Angaben früherer Abschnitte. Die Beschriftung der Tab Bar ist größer, Zurück, Kopfknöpfe und Anruf-Link haben mindestens 48 px. Beide Schalter teilen eine Geometrie und zeigen den Zustand auch als Form. Links in neuem Fenster tragen Symbol und vorgelesenen Hinweis. Der Erststart-Hinweis ist ein dunkel hinterlegter Hinweis (Textfarbe als Fläche, weiße Schrift) mit weißer Schaltfläche „Verstanden“; die Beispielkachel trägt einen statischen Rahmen ohne Puls. Offen sind die Prüfung auf realen Apple-Geräten (Safari, installierte PWA, VoiceOver, großer Text, erhöhter Kontrast), ein Nutzertest zu den Schalterformen und die Farbtokens der Website- und Desktop-Komponenten.
+### Qualitative user test (concept for the evaluation with affected people)
+- **Tasks:** (1) Show the aphasia card to the other person, (2) respond to a follow-up question with *Ja / Nein / Weiß nicht* (both on Start and inside *Arzt* (Doctor)), (3) trigger a direct statement on page 1 or 2, (4) switch to a topic area and return via *Zurück* (Back).
+### Criteria & architecture status (updated 10.12.2026)
+- **Criteria:** Time to the correct choice, operating errors, independence, one-handed reachability, perceived cognitive effort and personal preference (neutral vs. colored answer tiles, position of the aphasia card). Low usage frequency of individual functions alone does not justify removal.
 
-## 12. Wort finden (externe Wortsuche)
+---
 
-**Zweck:** Wem ein Wort fehlt, beschreibt es unter „Worte“ (`#wort-finden`, zweite Werkzeugkachel neben „Schreiben“, beide hellblau wie die Aphasiekarte, über der Liste) und öffnet mit einem Tipp einen externen KI-Dienst, der höchstens drei Wörter vorschlägt. Keine Funktion der Sprechhilfe hängt davon ab.
+## 7. Simplifying the Information Architecture & Data Model (10.12.2026)
 
-**Konfiguration:** `src/lib/sprechhilfe-wortanbieter.ts` ist die einzige Quelle für Aktivierung, Anbietername, Betreiber, Datenschutz-URL und den Aufbau der Ziel-URL. Alle Texte tragen die Platzhalter `{anbieter}` und `{betreiber}`; der Prompt je Sprache steht in `sprechhilfe-texte/*` (`schreibseite.wortFinden.prompt`), die reine Logik in `src/lib/sprechhilfe-wortfinden.ts`.
+- **Start (personal communication board):** Shows only the aphasia card, *Ja / Nein / Weiß nicht* and direct communication statements (by default 2×6 tiles from `STANDARD_START_IDS`). No folder, topic or tool tiles and no navigation arrows on Start.
+- **Central statement library (`src/lib/sprechhilfe-bibliothek.ts`):** All 65 regular statements have stable, language-independent IDs and are assigned to 10 filter categories. *Kacheln anpassen → Weitere Aussagen auswählen* (Customize tiles → Choose more statements), *Mehr sagen → Weitere Aussagen* (Say more → More statements) and the 6 everyday situations all draw on the same inventory.
+- **Mehr sagen (Say more) (`SeiteSchreiben.astro`):** Bundles *Weitere Aussagen* (library + sentence starters), *Selbst schreiben* (Write yourself), *Kommunikationshilfen* (Communication aids: *Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* (Recently used) and the optional, flat access to the 6 everyday situations.
+- **Configuration and communication separated:** Active communication pages (*Start*, *Situationen*, *Gesprächshilfen*) no longer contain *Ordnen* (Arrange) buttons; your own phrases are created and managed only under *Worte* (via *+ Neu* or *Bearbeiten* next to *Sätze*); *Back* returns to *Worte*. *Einstellungen* has six entries: Voice, Language, Edit aphasia card, Back up my data, Help, About.
 
-**Anbieter tauschen:** `name`, `betreiber`, `datenschutz` und `urlErstellen()` ändern. **Abschalten:** `aktiv: false`; Einstieg, Unteransicht, Hilfeseite, Einstellungs-Eintrag, alle Erwähnungen (Desktop-Spalte, Anleitung, Über, Forschung) und Datenschutzabschnitt entfallen, `#wort-finden` zeigt die Satzliste. Beides wirkt erst nach neuem Build und Veröffentlichung (kein Remote-Schalter).
+---
 
-**Hilfeseite und Erwähnungen:** Die Hilfeseite `/help/find-word/` (`SeiteWortfinden.astro`) ist eine Unterseite wie die übrigen Einstellungen, kein Aufklapper. Alle neuen Texte (Seite, Anleitung, Desktop-Spalte, Über, Forschung) stehen in `src/lib/sprechhilfe-wort-seiten.ts` in neun Sprachen mit dem Platzhalter `{anbieter}`; der Schalter `WORT_FINDEN_AKTIV` in `sprechhilfe-wortanbieter.ts` steuert sie gemeinsam. Statistik: fünf Ereignisse `sprechhilfe-wort-*`, siehe `docs/product-analytics.md`.
+## 8. Consistent Simplification: Home | Phrases | Settings (10.12.2026)
 
-**Rücklinks (`ruecklinks`):** Der Prompt `promptMitRuecklinks` bittet den Anbieter, jedes Wort als Markdown-Link auf `{Origin}{pfade.schreiben}#wort=<Wort>` auszugeben (Origin aus `Astro.site`, nie localhost). Das Fragment bleibt beim Aufruf auf dem eigenen Server unsichtbar. `leseWortRuecklink()` (rein, in `sprechhilfe-wortfinden.ts`) decodiert genau einmal, normalisiert NFC und lässt nur Buchstaben, Leerzeichen, Bindestrich und Apostroph bis `WORT_MAX_LAENGE` zu; alles andere (HTML, URLs, Steuerzeichen, Doppelcodierung, Überlänge) ergibt `null` und die Wortsuche mit Hinweis. Ein gültiges Wort wird sofort per `replaceState` aus der Adresse entfernt (`#wort-gefunden`), liegt nur in einer Variable und wird nie automatisch vorgelesen oder gespeichert. Speichern nutzt `speichereNeuenSatz()` wie das Schnellhinzufügen; neue Einträge stehen in „Worte“ oben. Weil der Rücklink oft einen zweiten Tab öffnet, liest jede Änderung vorher den gespeicherten Bestand neu ein (`beobachteBestand()`). „Zurück“ führt von der Wortkarte zu „Worte“. `passeWortgroesseAn()` verkleinert lange Wörter bis 1,5 rem, erst darunter wird getrennt. Der Anbieter hält sich nicht zwingend an die Vorgabe; die Wortsuche funktioniert auch ohne Links.
+- **Three clear areas (`Home | Phrases | Settings`):** Replaces *Say more* in all 9 language versions with the unambiguous list symbol (`ph:list-bullets-bold` / `ph:list-bullets-fill`). The first two tabs are immediate communication surfaces, the third serves configuration only.
+- **Direct statement list instead of intermediate menus (`SeiteSchreiben.astro`, `sprechhilfe-schreiben.ts`):** *Say more* and *Communication tools* are dropped. *Phrases* opens the complete statement library directly (107 statements incl. *Topic*, visual *How much?* circles and 33 deduplicated sentence templates) with synchronized Home order at the start of the list, pictogram on the left, the spoken sentence alone and a speaker symbol on the right, and a pinned *Write a message* entry above the tab bar.
+- **Streamlined *Customize Home* (`EigeneVerwaltung.astro`) & list migration:** *Tiles or list* is dropped from the regular settings; the actions follow the hierarchy *+ Choose phrases* (primary), *Add your own phrase*, *Change order* and *My Home phrases*. Existing list users (`SPRECHHILFE_ANSICHT = 'liste'`) start compatibly in *Phrases*, including the aphasia card banner above *Ja / Nein / Weiß nicht*.
 
-**`aktiv` und `ruecklinks`:** `aktiv: false` entfernt alles und bereinigt eingehende `#wort=`-Fragmente. `aktiv: true, ruecklinks: false` verwendet den alten Prompt ohne Linkwunsch und blendet Hilfesatz sowie Einstellungshinweise aus; früher erzeugte Links bleiben lesbar. Beides braucht neuen Build.
 
-**Temporärer Chat (`temporaererChat`):** Derzeit aus. `temporary-chat=true` ist ChatGPT-spezifisch und wurde getestet: Ohne Konto (Inkognito) beantwortet ChatGPT die Anfrage dann nicht mehr sofort, ohne den Parameter schon. Deshalb setzt `urlErstellen()` ihn nicht, und `temporaererChat: false` blendet den Hinweis in Einstellungen und Datenschutzseiten aus. Wieder einschalten: `url.searchParams.set('temporary-chat', 'true');` vor `q` ergänzen und `temporaererChat: true` setzen. Ob ChatGPT den Modus aktiviert, wäre nicht zugesichert; es gibt keinen zweiten Versuch mit regulärem Chat.
+## 9. Managing the Personal Home Page (10.12.2026)
 
-**Abhängigkeit:** Die Übergabe nutzt den URL-Parameter `?q=` des Anbieters, der sich jederzeit ändern oder eine Anmeldung/Bestätigung verlangen kann. Das ist nicht zugesichert.
+- **One list.** The management view shows the visible tiles in their Home order and groups them by six tiles per grid page. Arrows move an entry by one position at a time. Focus stays on the moved entry. Screen readers receive the new visible position. Removing and restoring change the Home assignment. The last tile may be removed.
+- **Selection.** „Aussagen hinzufügen“ (Add statements) is a full-screen view in the existing board document. A dedicated URL fragment state preserves direct access and offline reachability without adding a physical page per language to the cache. The editor for removed own sentences and photos opens from the selection. Home membership is preserved when editing.
+- **Storage.** The central library and the existing local storage formats remain authoritative. A removed statement keeps its content and identifier. Undo uses the previous order. Adding again via plus appends the entry at the end. Service worker versions were raised for all nine languages.
+- **Verification.** Check, lint, build of all nine languages and 433 tests. Mobile browser check at 390 × 844 with seven acceptance screenshots. Additionally 320 px and 150 percent font size, sorting across page boundaries with focus check, library search, editing and resuming personal sentences, existing photo from IndexedDB, and offline navigation. The automated tests cover older backup formats.
+- **User tests.** On real iOS with VoiceOver, large text and one-handed use, check whether Remove and Undo are quickly findable and whether Plus and Edit are reliably distinguished for personal statements. The local browser check uses Chromium.
 
-**Datenschutzgrenzen:** Die Beschreibung steckt in der externen URL (Browserverlauf, Anbieter); Kodierung ist keine Verschlüsselung. Sie wird nirgends gespeichert (nicht im Entwurf, nicht in Storage, Analytics, Hash oder History-State) und beim Verlassen der Unteransicht verworfen. Es gibt keinen Kontakt zum Anbieter vor dem Tipp (kein preconnect/prefetch, CSP unverändert, die externe Adresse steht erst im Tipp-Handler).
+The interaction follows the [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) and [WCAG 2.2, Success Criterion 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
 
-**Nach einem Anbieterwechsel manuell prüfen:** die fünf Testbeschreibungen (Haare trocken, Brot heiß braun, rund Zeit, Wein öffnen, Regen trocken) auf iPhone Safari, Android Chrome und installierter PWA, mit und ohne Anmeldung, bei Cookie-Abfrage, mit installierter Anbieter-App und die Rückkehr zu Tap for Words; ferner, ob der Anbieter die Rücklinks erzeugt (Umlaute, Fragment bleibt erhalten, Rückweg ohne Anmeldung, installierte PWA), ob der temporäre Modus greift, Datenschutzseiten und Anbieter-Link.
+## Personal Statements
 
-**Aufbau von „Worte“ (Stand 15.12.2026):** Kopfzeile, dann eine Raster-Reihe mit den Werkzeugkacheln „Schreiben“ und „Wort finden“ (`auto-fit`, mindestens 8 rem je Spalte: bei großer Schrift oder sehr schmalem Gerät eine Spalte, ohne „Wort finden“ füllt „Schreiben“ die Breite), darunter die scrollbare Liste. Symbol über der Beschriftung, kein Pfeil, Fläche und Rahmen wie `.sh-ausweis-banner`. Ja, Nein und Weiß nicht stehen nur auf Start; alle Seiten, die `SeiteSchreiben` nutzen (Worte, Gespräch, Themen, Situationen), tragen keine Antwortzeile.
+The short statement list uses a separate sequence of statement IDs in the existing order. An empty entry denotes a deliberately empty list. On first load with a previous list preference, the application adopts the Home order. Later changes to Home do not change the order of the short list.
 
-## 13. Wort finden direkt in der App (Wortsuche, ausgeschaltet)
 
-**Stand 15.12.2026:** Schalter im Repo auf `false`, nichts davon ist live; online läuft die ChatGPT-Übergabe. Bewusst zurückgestellt, bis Gerätetest und Rückmeldungen zeigen, dass der Umweg über ChatGPT stört. Workers-Tarif ist Paid (läuft am 27.12.2026 aus), Mehrverbrauch über 10.000 Neurons pro Tag würde berechnet. Einschalten: Schalter auf `true`, Wächtertest anpassen, Changelog-Eintrag (Vorschlag unten), bauen, deployen.
+## 10. Visual Polish of the Statement Management
 
-**Ablauf:** `src/lib/client/sprechhilfe-wort-intern.ts` (POST `{sprache, beschreibung}`, 10 s Zeitgrenze, verspätete Antworten verworfen, Wörter nur per `textContent`). Tipp auf ein Wort öffnet die vorhandene Wortkarte (Vorlesen, „Wort speichern“); Zurück führt zur selben Liste, „Anderes Wort suchen“ und eine geänderte Beschreibung leeren sie. Nichts wird automatisch gesprochen oder gespeichert.
+In the initial state, the dynamic entries lacked the class `sh-zeile`. As a result, the layout and divider rules intended for this class had no effect. In the mobile browser, the first row button took up around 194 px of 351 px. Further causes were the intrinsic text width, `object-fit: cover` for pictograms and a separately rendered Remove action with a misleading Home label.
 
-**Server:** Prompt entsteht nur dort (`src/lib/sprechhilfe-wortprompt.ts`, ein Test hält die Vorlagen gleich zu `schreibseite.wortFinden.prompt`). Reihenfolge der Prüfungen: Schalter (404), Origin (403), Body bis 2 KB, JSON, Sprache, Beschreibung (400), Binding `AI` (503). Antwort `{woerter}` mit `no-store`; Modell-, Kontingent- und Zeitfehler ergeben 503 ohne Inhalt, im Log steht nur die Fehlerart. Beschreibung und Wörter werden nie geloggt oder in die Statistik gegeben.
+Management and selection use the same row structure. Explicitly global descendants under the Astro component root capture the elements generated by the client. The flexible text container wraps; image and pencil have fixed columns. Measured at 390 px: full row width of 366 px, identical pencil position and a 1 px divider between statements. `contain` preserves the complete pictograms.
 
-**Modell:** `@cf/google/gemma-4-26b-a4b-it` über Workers AI (Binding `AI` in `wrangler.jsonc`), mit `chat_template_kwargs.enable_thinking: false`; ohne diesen Schalter verbraucht das Modell alle Tokens für Denkschritte und liefert nichts. Modelltest vom 15.12.2026 (je Sprache 10 erfundene Beschreibungen, Treffer unter den ersten drei): de 9, en 9, fr 9, es 9, it 9, nl 9, pt 9, pl 8, sv 7. Rund 1,3 Neurons je Suche, damit grob 7.500 Suchen pro Tag im Gratis-Kontingent (10.000 Neurons, Reset 00:00 UTC), 1 bis 2 s. Mistral Small 3.1 lag in Schwedisch bei 8, kostet aber das Dreifache. Stichwortfälle („Küche, Brot, heiß, braun“) scheiterten bei allen Modellen. Qwen3 30B ist seit 20.11.2026 abgeschaltet: Cloudflare nimmt Modelle aus dem Angebot, das Modell regelmäßig prüfen. Die Fälle liegen in `scripts/wortsuche-modelltest-faelle.json`.
+The sentence editor preserves dialog semantics and uses the full visible height on smartphones. The image row opens the existing selection. The switch controls the visibility of the tile fields. Assignment and removal from the collection are separate actions. Sorting uses the existing Sortable helper. A native field for the numbered target position provides a keyboard and tap alternative. Both lists keep their own orders in the existing storage format. The service worker versions of the nine languages were raised. [Apple HIG on lists](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) · [WCAG 2.2 on dragging movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
 
-**Grenzen:** Im Free-Plan endet ein leeres Kontingent mit Fehler statt Rechnung; bei Workers Paid wird Mehrverbrauch berechnet (Marcs Konto: Paid bis 27.12.2026, danach Free, wenn nicht verlängert; Schätzung: rund 0,0014 Cent je Suche über dem Tageskontingent, also etwa 1,40 $ pro 100.000 Suchen). Die Origin-Prüfung ist fälschbar. Die Modellkennung endet in der API auf `-external`; ob die Verarbeitung bei Cloudflare bleibt, ist nicht belegt. Eine Verarbeitung in der EU wird nirgends behauptet.
+Mobile Chromium run at 390 and 320 px. German was checked fresh and with a test photo. English was checked visually, French and Polish additionally at 150 percent font size. A horizontal overflow of the French editor footer was fixed with a bounded grid column and rechecked. Checked were the editor confirmation prompt, image change, listening as a control, Home switch, removing and undo, sort handle and target position, template search and the write access. Backup and restore with a test photo as well as offline reload with photo and full screen were successful. Audio output, real iOS keyboard and VoiceOver remain open for the device test.
 
-**Einschalt-Checkliste (nur Marc):**
-- [x] Workers-Tarif geprüft: Paid bis 27.12.2026 (siehe Grenzen). Rate-Limiting-Regel für `/api/wort` ist seit 15.12.2026 aktiv (Zone tapforwords.app, 5 Anfragen pro 10 s und IP und Rechenzentrum, Sperre 10 s, Regel-ID 3eb86031531d40578119efb19c49fc67). Die Funktion akzeptiert nur die Herkunft tapforwords.app, www.tapforwords.app und localhost
-- [ ] Trefferquote je Sprache akzeptiert (Schwedisch 7 von 10 liegt unter der Schwelle 8)
-- [ ] Rechtliches bewertet: eigene Verantwortlichkeit, möglicher Gesundheitsbezug, Auftragsverarbeitung mit Cloudflare, Zweckbestimmung (MDR); Datenschutztexte (Hilfe, de/en/fr) danach prüfen
-- [ ] Auf iPhone und Android getestet, auch als installierte App; Speicherort nach dem ChatGPT-Rücklink prüfen (Safari und installierte App haben auf iOS vermutlich getrennte Speicher)
-- [ ] Mit mindestens einem Menschen mit Aphasie ausprobiert
-- [ ] Texte in `sprechhilfe-wort-seiten.ts` nennen den Anbieter nur als Platzhalter, prüfen ob sie zur internen Suche passen. Statistik: Fehler des eigenen Dienstes (Dienst nicht erreichbar, kein Wort) und die Wahl eines Vorschlags sind nicht erfasst und müssten ergänzt werden
-- [ ] `WORTSUCHE_INTERN.aktiv` auf `true`, Wächtertest (`sprechhilfe-wortfinden.test.ts`, „ist im Repo ausgeschaltet“) bewusst anpassen, bauen, `wrangler pages deploy`
-- [ ] `CHANGELOG.md` unter `## [Unreleased]`, Vorschlag: Deutsch „**Neu:** Wort finden zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst.“ / English „**New:** Find a word now shows up to three words right inside the app, with no switch to another service.“
+---
+
+## 7. Information Pages in the App (11.12.2026)
+
+„Über Tap for Words“ (About Tap for Words), „Forschung & Gestaltung“ (Research & Design) and the professional contact live in the app frame under `/help/` and draw on the same data as the website. New pattern: the expandable row (`inhalt/Aufklapp.astro`, native `<details>`, row height ≥ 56 px, visible focus). It applies only to information pages; the communication surface stays free of accordions.
+
+## 11. Alignment with HIG and Project Rules (11.12.2026)
+
+Navigation bar, tab bar and sheet background are opaque without glass effect; this replaces the frosted-glass statements of earlier sections. The tab bar label is larger; Back, header buttons and the call link have at least 48 px. Both switches share one geometry and also show the state as a shape. Links opening in a new window carry a symbol and a read-aloud hint. The first-start notice is a dark-backed notice (text color as surface, white text) with a white „Verstanden“ (Understood) button; the example tile carries a static border without pulse. Still open are the check on real Apple devices (Safari, installed PWA, VoiceOver, large text, increased contrast), a user test on the switch shapes and the color tokens of the website and desktop components.
+
+## 12. Find a Word (external word search)
+
+**Purpose:** Anyone who is missing a word describes it under „Worte“ (Words) (`#wort-finden`, second tool tile next to „Schreiben“ (Write), both light blue like the aphasia card, above the list) and with one tap opens an external AI service that suggests at most three words. No function of the speech aid depends on it.
+
+**Configuration:** `src/lib/sprechhilfe-wortanbieter.ts` is the single source for activation, provider name, operator, privacy URL and the construction of the target URL. All texts carry the placeholders `{anbieter}` and `{betreiber}`; the prompt per language is in `sprechhilfe-texte/*` (`schreibseite.wortFinden.prompt`), the pure logic in `src/lib/sprechhilfe-wortfinden.ts`.
+
+**Switching providers:** change `name`, `betreiber`, `datenschutz` and `urlErstellen()`. **Switching off:** `aktiv: false`; entry point, sub-view, help page, settings entry, all mentions (desktop column, guide, About, Research) and the privacy section are dropped, `#wort-finden` shows the sentence list. Both take effect only after a new build and release (no remote switch).
+
+**Help page and mentions:** The help page `/help/find-word/` (`SeiteWortfinden.astro`) is a subpage like the other settings, not an expander. All new texts (page, guide, desktop column, About, Research) are in `src/lib/sprechhilfe-wort-seiten.ts` in nine languages with the placeholder `{anbieter}`; the switch `WORT_FINDEN_AKTIV` in `sprechhilfe-wortanbieter.ts` controls them together. Statistics: five events `sprechhilfe-wort-*`, see `docs/product-analytics.md`.
+
+**Backlinks (`ruecklinks`):** The prompt `promptMitRuecklinks` asks the provider to output each word as a Markdown link to `{Origin}{pfade.schreiben}#wort=<Wort>` (origin from `Astro.site`, never localhost). The fragment stays invisible to our own server when called. `leseWortRuecklink()` (pure, in `sprechhilfe-wortfinden.ts`) decodes exactly once, normalizes to NFC and allows only letters, spaces, hyphen and apostrophe up to `WORT_MAX_LAENGE`; everything else (HTML, URLs, control characters, double encoding, excess length) yields `null` and the word search with a notice. A valid word is removed from the address immediately via `replaceState` (`#wort-gefunden`), lives only in a variable and is never read aloud or saved automatically. Saving uses `speichereNeuenSatz()` like the quick add; new entries appear at the top of „Worte“. Because the backlink often opens a second tab, every change first re-reads the stored inventory (`beobachteBestand()`). „Zurück“ (Back) leads from the word card to „Worte“. `passeWortgroesseAn()` shrinks long words down to 1.5 rem, only below that is hyphenation applied. The provider does not necessarily follow the instruction; the word search also works without links.
+
+**`aktiv` and `ruecklinks`:** `aktiv: false` removes everything and cleans up incoming `#wort=` fragments. `aktiv: true, ruecklinks: false` uses the old prompt without a link request and hides the help sentence and settings notes; previously generated links stay readable. Both need a new build.
+
+**Temporary chat (`temporaererChat`):** Currently off. `temporary-chat=true` is ChatGPT-specific and was tested: Without an account (incognito), ChatGPT then no longer answers the request immediately, while it does without the parameter. That is why `urlErstellen()` does not set it, and `temporaererChat: false` hides the notice in settings and privacy pages. To switch it back on: add `url.searchParams.set('temporary-chat', 'true');` before `q` and set `temporaererChat: true`. Whether ChatGPT activates the mode would not be guaranteed; there is no second attempt with a regular chat.
+
+**Dependency:** The handover uses the provider's URL parameter `?q=`, which can change at any time or require a login/confirmation. That is not guaranteed.
+
+**Privacy limits:** The description is part of the external URL (browser history, provider); encoding is not encryption. It is stored nowhere (not in the draft, not in storage, analytics, hash or history state) and is discarded when leaving the sub-view. There is no contact with the provider before the tap (no preconnect/prefetch, CSP unchanged, the external address appears only in the tap handler).
+
+**Manually check after a provider change:** the five test descriptions (hair dry, bread hot brown, round time, wine open, rain dry) on iPhone Safari, Android Chrome and installed PWA, with and without login, with a cookie prompt, with the provider app installed and the return to Tap for Words; furthermore whether the provider generates the backlinks (umlauts, fragment is preserved, return path without login, installed PWA), whether the temporary mode takes effect, privacy pages and provider link.
+
+**Structure of „Worte“ (as of 15.12.2026):** Header, then a grid row with the tool tiles „Schreiben“ and „Wort finden“ (Find a word) (`auto-fit`, at least 8 rem per column: with large text or a very narrow device one column, without „Wort finden“ „Schreiben“ fills the width), below it the scrollable list. Symbol above the label, no arrow, surface and border like `.sh-ausweis-banner`. Yes, No and Don't know appear only on Start; all pages that use `SeiteSchreiben` (Worte, Gespräch (Conversation), Themen (Topics), Situationen (Situations)) carry no answer row.
+
+## 13. Find a Word directly in the App (word search, switched off)
+
+**As of 15.12.2026:** Switch in the repo set to `false`, none of this is live; the ChatGPT handover runs online. Deliberately deferred until device testing and feedback show that the detour via ChatGPT is a problem. Workers plan is Paid (expires on 27.12.2026); overage beyond 10,000 neurons per day would be billed. To switch on: set the switch to `true`, adjust the guard test, changelog entry (suggestion below), build, deploy.
+
+**Flow:** `src/lib/client/sprechhilfe-wort-intern.ts` (POST `{sprache, beschreibung}`, 10 s timeout, late responses discarded, words only via `textContent`). Tapping a word opens the existing word card (read aloud, „Wort speichern“ (Save word)); Back leads to the same list, „Anderes Wort suchen“ (Search another word) and a changed description clear it. Nothing is spoken or saved automatically.
+
+**Server:** The prompt is created only there (`src/lib/sprechhilfe-wortprompt.ts`, a test keeps the templates identical to `schreibseite.wortFinden.prompt`). Order of checks: switch (404), origin (403), body up to 2 KB, JSON, language, description (400), binding `AI` (503). Response `{woerter}` with `no-store`; model, quota and timeout errors yield 503 without content, the log contains only the error type. Description and words are never logged or passed to statistics.
+
+**Model:** `@cf/google/gemma-4-26b-a4b-it` via Workers AI (binding `AI` in `wrangler.jsonc`), with `chat_template_kwargs.enable_thinking: false`; without this switch the model spends all tokens on thinking steps and returns nothing. Model test of 15.12.2026 (10 invented descriptions per language, hit among the first three): de 9, en 9, fr 9, es 9, it 9, nl 9, pt 9, pl 8, sv 7. Around 1.3 neurons per search, so roughly 7,500 searches per day within the free quota (10,000 neurons, reset 00:00 UTC), 1 to 2 s. Mistral Small 3.1 scored 8 in Swedish but costs three times as much. Keyword cases („Küche, Brot, heiß, braun“ (kitchen, bread, hot, brown)) failed with all models. Qwen3 30B has been shut down since 20.11.2026: Cloudflare removes models from the offering, so check the model regularly. The cases are in `scripts/wortsuche-modelltest-faelle.json`.
+
+**Limits:** On the Free plan an empty quota ends in an error instead of a bill; on Workers Paid overage is billed (Marc's account: Paid until 27.12.2026, then Free if not renewed; estimate: around 0.0014 cents per search above the daily quota, so about $1.40 per 100,000 searches). The origin check can be forged. The model identifier ends in `-external` in the API; whether processing stays at Cloudflare is not documented. Processing in the EU is claimed nowhere.
+
+**Switch-on checklist (Marc only):**
+- [x] Workers plan checked: Paid until 27.12.2026 (see Limits). Rate-limiting rule for `/api/wort` has been active since 15.12.2026 (zone tapforwords.app, 5 requests per 10 s per IP and data center, block for 10 s, rule ID 3eb86031531d40578119efb19c49fc67). The function accepts only the origins tapforwords.app, www.tapforwords.app and localhost
+- [ ] Hit rate per language accepted (Swedish 7 of 10 is below the threshold of 8)
+- [ ] Legal aspects assessed: own responsibility, possible health relation, data processing agreement with Cloudflare, intended purpose (MDR); then review privacy texts (Help, de/en/fr)
+- [ ] Tested on iPhone and Android, also as installed app; check the storage location after the ChatGPT backlink (Safari and installed app presumably have separate storage on iOS)
+- [ ] Tried with at least one person with aphasia
+- [ ] Texts in `sprechhilfe-wort-seiten.ts` name the provider only as a placeholder; check whether they fit the internal search. Statistics: errors of the own service (service unreachable, no word) and the choice of a suggestion are not captured and would need to be added
+- [ ] `WORTSUCHE_INTERN.aktiv` to `true`, deliberately adjust guard test (`sprechhilfe-wortfinden.test.ts`, „ist im Repo ausgeschaltet“ (is switched off in the repo)), build, `wrangler pages deploy`
+- [ ] `CHANGELOG.md` under `## [Unreleased]`, suggestion: German „**Neu:** Wort finden zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst.“ / English „**New:** Find a word now shows up to three words right inside the app, with no switch to another service.“

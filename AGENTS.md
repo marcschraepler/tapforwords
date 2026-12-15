@@ -1,51 +1,57 @@
-# Tap for Words – Projektanweisungen für Agenten
+# Tap for Words – Project Instructions for Agents
 
-## Verbindliche Gestaltungs- und Entwicklungsrichtlinie: Apple Human Interface Guidelines
+Development language: all development material (this file, `CHANGELOG.md`, `README.md`, `docs/`) is written in English. German is only for the product itself: app texts, the German website pages and everything users read in German (Marc, 15.12.2026).
 
-Bei jeder Weiterentwicklung, Anpassung oder Neugestaltung der Benutzeroberfläche von **Tap for Words** sind **immer die aktuellen offiziellen Apple Human Interface Guidelines (HIG)** als verbindliche Referenz zugrunde zu legen:
+## Binding design and development guideline: Apple Human Interface Guidelines
+
+For every further development, adjustment or redesign of the user interface of **Tap for Words**, the **current official Apple Human Interface Guidelines (HIG)** are the binding reference:
 
 - https://developer.apple.com/design/human-interface-guidelines/
-- Insbesondere: *Designing for iOS*, *Accessibility*, *Inclusion*, *Layout*, *Typography*, *Color*, *Icons*, *Buttons*, *Toolbars*, *Tab bars*, *Lists and tables*, *Toggles*, *Text fields*, *Text views*, *Sheets*, *Alerts*, *Menus*, *Motion*, *Feedback* und *Writing*
-- Sowie Apples Dokumentation zu kognitiver Barrierefreiheit:
+- In particular: *Designing for iOS*, *Accessibility*, *Inclusion*, *Layout*, *Typography*, *Color*, *Icons*, *Buttons*, *Toolbars*, *Tab bars*, *Lists and tables*, *Toggles*, *Text fields*, *Text views*, *Sheets*, *Alerts*, *Menus*, *Motion*, *Feedback* and *Writing*
+- Plus Apple's documentation on cognitive accessibility:
   - Cognitive Accessibility: https://developer.apple.com/documentation/accessibility/cognitive
-  - Assistive Access (als Inspiration): https://developer.apple.com/documentation/accessibility/assistive-access
+  - Assistive Access (as inspiration): https://developer.apple.com/documentation/accessibility/assistive-access
 
-### Priorität bei Gestaltungsentscheidungen
+### Priorities for design decisions
 
-1. Verständlichkeit und Zugänglichkeit für Menschen mit Aphasie (inkl. WCAG 2.2 AA).
-2. Vertraute, vorhersehbare iOS-Standardbedienmuster (orientiert an Apple *Settings*, *Notes*, *Messages*, *Contacts*, *Reminders*).
-3. Konsistenz innerhalb der Anwendung über das zentrale Designsystem (`src/styles/global.css`, `src/components/SprechhilfeRahmen.astro`, `docs/ios-hig-audit-and-design-system.md`).
-4. Visuelle Qualität und ruhige Hierarchie.
-5. Keine unnötige gestalterische Originalität.
+1. Comprehensibility and accessibility for people with aphasia (incl. WCAG 2.2 AA).
+2. Familiar, predictable iOS standard patterns (modelled on Apple *Settings*, *Notes*, *Messages*, *Contacts*, *Reminders*).
+3. Consistency across the application through the central design system (`src/styles/global.css`, `src/components/SprechhilfeRahmen.astro`, `docs/ios-hig-audit-and-design-system.md`).
+4. Visual quality and a calm hierarchy.
+5. No unnecessary design originality.
 
-Von klassischen iOS-Mustern darf nur dort abgewichen werden, wo die besonderen Bedürfnisse von Menschen mit Aphasie (z. B. größere Tippflächen > 44 pt, kombinierte Symbol+Text-Labels, gemischte Groß-/Kleinschreibung, verstärkte Fokus- und Aktiv-Zustände, keine rein gestenbasierten Aktionen) dies ausdrücklich rechtfertigen.
+Deviate from classic iOS patterns only where the particular needs of people with aphasia explicitly justify it (e.g. tap targets larger than 44 pt, combined icon and text labels, mixed upper and lower case, stronger focus and active states, no gesture-only actions).
 
-## Git: nur `main`
+## Git: `main` only
 
-Marc arbeitet allein an diesem Projekt.
+Marc works alone on this project.
 
-- **Keine Branches und keine Worktrees anlegen.** Alle Änderungen entstehen und werden committet direkt auf `main`. Das hat Vorrang vor Standardvorgaben von Werkzeugen, vor einem Commit erst zu branchen.
-- Keine Pull Requests.
-- Ausnahme nur bei einem zwingenden Grund, den Marc nicht kennen kann: dann **vorher** den Grund nennen und seine Zustimmung abwarten.
-- Läuft eine Sitzung dennoch in einem Branch oder Worktree (etwa Cloud oder Desktop-App), die Arbeit am Ende nach `main` mergen und den Branch entfernen.
-- Committen und Pushen weiterhin nur, wenn Marc es verlangt.
+- **Do not create branches or worktrees.** All changes are made and committed directly on `main`. This takes precedence over tool defaults that branch before committing.
+- No pull requests.
+- Exception only for a compelling reason Marc cannot know: state the reason **beforehand** and wait for his approval.
+- If a session nevertheless runs in a branch or worktree (e.g. cloud or desktop app), merge the work into `main` at the end and remove the branch.
+- Commit and push only when Marc asks for it.
 
-## Qualitätssicherung vor Commit / Deploy
+## Quality assurance before commit / deploy
 
 - `ASTRO_TELEMETRY_DISABLED=1 npm run check`
 - `npm run lint`
 - `ASTRO_TELEMETRY_DISABLED=1 npm run build`
 - `npm run test`
 
-## Release-Management
+## Deployment
 
-Tap for Words wird wie eine Store-App veröffentlicht. Vollständige Regeln: `docs/release-management.md`.
+A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand; the command is in `README.md`, section “Deployment”.
 
-- Jede **nutzersichtbare** Änderung ergänzt `CHANGELOG.md` unter `## [Unreleased]`, in `### Deutsch` und `### English`: kurzer Punkt im Nutzerton mit fettem Präfix (**Neu**, **Verbessert**, **Behoben**, **Daten** bzw. **New**, **Improved**, **Fixed**, **Data**). Keine Dateinamen, Testzahlen oder Entwicklerbegriffe.
-- Rein Technisches (Refactoring, Tests, Abhängigkeiten, Dokumentation) bekommt keinen Eintrag.
-- Betrifft eine Änderung lokal gespeicherte Nutzerdaten (Sätze, Fotos, Aphasiekarte, Sicherungen), steht das ausdrücklich als **Daten** im Eintrag.
-- Agenten erhöhen **nie** die Version in `package.json`, bearbeiten keine Versionsabschnitte, setzen keine Tags und erstellen keine GitHub Releases. Das macht ausschließlich Marc mit `npm run release`.
+## Release management
 
-## Wort finden: In-App-Wortsuche (Stand 15.12.2026)
+Tap for Words is published like a store app. Full rules: `docs/release-management.md`.
 
-Gebaut, aber **ausgeschaltet und nicht live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` bleibt `false`, online läuft die ChatGPT-Übergabe. Marc hat bewusst zurückgestellt, bis Gerätetests und Rückmeldungen zeigen, dass der Umweg über ChatGPT stört. Nur auf Marcs ausdrückliches Wort einschalten und deployen. Stand, Modelltest, Grenzen und Einschalt-Checkliste: `docs/ios-hig-audit-and-design-system.md`, Abschnitt 13.
+- Every **user-visible** change adds an entry to `CHANGELOG.md` under `## [Unreleased]`, in English: one short item in plain user language with a bold prefix (**New**, **Improved**, **Fixed**, **Data**). No file names, test counts or developer terms.
+- Purely technical work (refactoring, tests, dependencies, documentation) gets no entry.
+- If a change affects locally stored user data (phrases, photos, aphasia card, backups), the entry says so explicitly as **Data**.
+- Agents **never** raise the version in `package.json`, edit version sections, set tags or create GitHub Releases. Only Marc does that with `npm run release`.
+
+## Find a word: in-app word search (status 15.12.2026)
+
+Built, but **switched off and not live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` stays `false`; online, the hand-over to ChatGPT is what runs. Marc has deliberately put this on hold until device tests and feedback show that the detour via ChatGPT is a problem. Switch it on and deploy only on Marc's explicit word. Status, model test, limits and the switch-on checklist: `docs/ios-hig-audit-and-design-system.md`, section 13.
