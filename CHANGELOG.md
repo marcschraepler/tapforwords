@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Simplified the About screen to make essential information easier to find.
+
 ## [1.1.1] - 2026-12-15
 
 - **Improved:** Settings are calmer: six entries instead of eight. “Edit aphasia card” and “Back up my data” sit with Voice and Language, and “Help” leads to the how-to guide and the help for “Find a word”.

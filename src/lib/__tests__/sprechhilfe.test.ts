@@ -492,7 +492,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const hintergrund = seite(w.pfade.forschung);
     expect(ueber).toContain(`href="${w.pfade.forschung}"`);
     expect(info).toContain(`href="${f.pfade.forschung}"`);
-    expect(info).toContain(`href="${f.pfade.lizenzen}"`);
+    expect(seite(f.pfade.forschung)).toContain(`href="${f.pfade.lizenzen}"`);
     expect(info).not.toContain('eSpeak NG');
     expect(seite(f.pfade.lizenzen)).toContain('eSpeak NG');
     // QR-Aufsteller gehört bewusst nicht auf die Seite „Wissenschaftliche Grundlagen“ (Briefing 10.12.2026).

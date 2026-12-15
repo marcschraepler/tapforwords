@@ -4,6 +4,8 @@ import { Icon } from 'astro-icon/components';
 interface Props {
   href: string;
   label: string;
+  /** Zweite Zeile unter dem Titel, in leiser Schrift. */
+  unter?: string;
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
   /** Aktueller Wert rechts in der Zeile; bei „ansicht“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
@@ -16,13 +18,13 @@ interface Props {
   rel?: string;
   [attribut: `data-${string}`]: string | boolean | undefined;
 }
-const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, extern = false, externHinweis, ...daten } = Astro.props;
+const { href, label, unter, symbol, art = 'neben', wert, hreflang, target, rel, extern = false, externHinweis, ...daten } = Astro.props;
 ---
 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${art}`]} {...daten}>
   <span class="sh-einstieg-innen">
     {symbol && <Icon name={symbol} aria-hidden="true" />}
-    <span>{label}</span>
+    {unter ? <span class="sh-weg-text"><span>{label}</span><span class="sh-weg-unter">{unter}</span></span> : <span>{label}</span>}
     {extern && externHinweis && <span class="sr-only"> ({externHinweis})</span>}
   </span>
   {wert && (
@@ -40,6 +42,8 @@ const { href, label, symbol, art = 'neben', wert, hreflang, target, rel, extern 
 <style>
   .sh-weg-link { margin-top: 0.75rem; hyphens: auto; }
   .sh-weg-wert { margin-left: auto; color: var(--sh-leise); font-size: 1rem; font-weight: 500; text-align: right; }
+  .sh-weg-text { display: grid; gap: 0.125rem; min-width: 0; }
+  .sh-weg-unter { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--sh-leise); }
   .sh-weg-haupt { min-height: 5rem; }
   .sh-weg-neben { min-height: 3.5rem; }
   .sh-weg-neben :global(.sh-einstieg-innen svg) {

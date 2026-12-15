@@ -663,3 +663,136 @@ export const ueberWeltTexte = (sprache: Sprache): UeberSeiteTexte => {
     zugangKurz: `${u.zugangKurz} ${zugang}`,
   };
 };
+
+/** Kompakte Texte nur für die App-Ansicht „Über Tap for Words“ und den Titel der Hintergrundseite; die Website nutzt sie nicht. */
+export interface UeberAppTexte {
+  kopf: string;
+  absatz1: string;
+  absatz2: string;
+  funktionen: [{ titel: string; kurz: string }, { titel: string; kurz: string }, { titel: string; kurz: string }];
+  kontaktUnter: string;
+  hintergruende: string;
+  technikTitel: string;
+}
+
+const UEBER_APP: Record<Sprache, UeberAppTexte> = {
+  de: {
+    kopf: 'Wenn Worte fehlen.',
+    absatz1: 'Tap for Words hilft Menschen mit Aphasie, sich im Alltag verständlich zu machen.',
+    absatz2: 'Tippen Sie auf ein Bild. Der Satz wird angezeigt und vorgelesen.',
+    funktionen: [
+      { titel: 'Sätze zeigen und vorlesen', kurz: 'Mit einem Fingertipp.' },
+      { titel: 'Schreiben und anpassen', kurz: 'Eigene Sätze und Fotos hinzufügen.' },
+      { titel: 'Aphasiekarte zeigen', kurz: 'Anderen erklären, was hilft.' },
+    ],
+    kontaktUnter: 'Fragen oder Erfahrungen mitteilen',
+    hintergruende: 'Hintergründe zum Projekt',
+    technikTitel: 'Technik und Lizenzen',
+  },
+  en: {
+    kopf: 'When words are missing.',
+    absatz1: 'Tap for Words helps people with aphasia make themselves understood in everyday life.',
+    absatz2: 'Tap a picture. The phrase is shown and read aloud.',
+    funktionen: [
+      { titel: 'Show and read phrases aloud', kurz: 'With one tap.' },
+      { titel: 'Write and personalise', kurz: 'Add your own phrases and photos.' },
+      { titel: 'Show the aphasia card', kurz: 'Explain to others what helps.' },
+    ],
+    kontaktUnter: 'Ask questions or share your experience',
+    hintergruende: 'Background to the project',
+    technikTitel: 'Technical and licences',
+  },
+  fr: {
+    kopf: 'Quand les mots manquent.',
+    absatz1: 'Tap for Words aide les personnes aphasiques à se faire comprendre au quotidien.',
+    absatz2: 'Touchez une image. La phrase s’affiche et est lue à voix haute.',
+    funktionen: [
+      { titel: 'Afficher et lire des phrases', kurz: 'D’une simple touche.' },
+      { titel: 'Écrire et personnaliser', kurz: 'Ajouter vos phrases et photos.' },
+      { titel: 'Montrer la carte d’aphasie', kurz: 'Expliquer aux autres ce qui aide.' },
+    ],
+    kontaktUnter: 'Poser une question ou partager votre expérience',
+    hintergruende: 'Contexte du projet',
+    technikTitel: 'Technique et licences',
+  },
+  it: {
+    kopf: 'Quando mancano le parole.',
+    absatz1: 'Tap for Words aiuta le persone con afasia a farsi capire nella vita di tutti i giorni.',
+    absatz2: 'Tocca un’immagine. La frase viene mostrata e letta ad alta voce.',
+    funktionen: [
+      { titel: 'Mostrare e leggere le frasi', kurz: 'Con un tocco.' },
+      { titel: 'Scrivere e personalizzare', kurz: 'Aggiungi frasi e foto personali.' },
+      { titel: 'Mostrare la scheda sull’afasia', kurz: 'Spiegare agli altri cosa aiuta.' },
+    ],
+    kontaktUnter: 'Fai una domanda o racconta la tua esperienza',
+    hintergruende: 'Contesto del progetto',
+    technikTitel: 'Tecnica e licenze',
+  },
+  sv: {
+    kopf: 'När orden saknas.',
+    absatz1: 'Tap for Words hjälper personer med afasi att göra sig förstådda i vardagen.',
+    absatz2: 'Tryck på en bild. Meningen visas och läses upp.',
+    funktionen: [
+      { titel: 'Visa och läsa upp meningar', kurz: 'Med ett tryck.' },
+      { titel: 'Skriva och anpassa', kurz: 'Lägg till egna meningar och foton.' },
+      { titel: 'Visa afasikortet', kurz: 'Förklara för andra vad som hjälper.' },
+    ],
+    kontaktUnter: 'Ställ en fråga eller berätta om din erfarenhet',
+    hintergruende: 'Bakgrund till projektet',
+    technikTitel: 'Teknik och licenser',
+  },
+  es: {
+    kopf: 'Cuando faltan las palabras.',
+    absatz1: 'Tap for Words ayuda a las personas con afasia a hacerse entender en el día a día.',
+    absatz2: 'Toca una imagen. La frase se muestra y se lee en voz alta.',
+    funktionen: [
+      { titel: 'Mostrar y leer frases', kurz: 'Con un solo toque.' },
+      { titel: 'Escribir y personalizar', kurz: 'Añade tus propias frases y fotos.' },
+      { titel: 'Mostrar la tarjeta de afasia', kurz: 'Explicar a los demás qué ayuda.' },
+    ],
+    kontaktUnter: 'Plantea dudas o comparte tu experiencia',
+    hintergruende: 'Contexto del proyecto',
+    technikTitel: 'Técnica y licencias',
+  },
+  pt: {
+    kopf: 'Quando faltam as palavras.',
+    absatz1: 'O Tap for Words ajuda pessoas com afasia a se fazerem entender no dia a dia.',
+    absatz2: 'Toque em uma imagem. A frase é mostrada e lida em voz alta.',
+    funktionen: [
+      { titel: 'Mostrar e ler frases', kurz: 'Com um toque.' },
+      { titel: 'Escrever e personalizar', kurz: 'Adicione suas frases e fotos.' },
+      { titel: 'Mostrar o cartão de afasia', kurz: 'Explicar aos outros o que ajuda.' },
+    ],
+    kontaktUnter: 'Envie dúvidas ou conte sua experiência',
+    hintergruende: 'Contexto do projeto',
+    technikTitel: 'Técnica e licenças',
+  },
+  nl: {
+    kopf: 'Als woorden ontbreken.',
+    absatz1: 'Tap for Words helpt mensen met afasie zich in het dagelijks leven verstaanbaar te maken.',
+    absatz2: 'Tik op een afbeelding. De zin wordt getoond en voorgelezen.',
+    funktionen: [
+      { titel: 'Zinnen tonen en voorlezen', kurz: 'Met één tik.' },
+      { titel: 'Schrijven en aanpassen', kurz: 'Eigen zinnen en foto’s toevoegen.' },
+      { titel: 'Afasiekaart tonen', kurz: 'Anderen uitleggen wat helpt.' },
+    ],
+    kontaktUnter: 'Vragen of ervaringen delen',
+    hintergruende: 'Achtergronden van het project',
+    technikTitel: 'Techniek en licenties',
+  },
+  pl: {
+    kopf: 'Gdy brakuje słów.',
+    absatz1: 'Tap for Words pomaga osobom z afazją porozumiewać się na co dzień.',
+    absatz2: 'Dotknij obrazka. Zdanie zostanie wyświetlone i odczytane na głos.',
+    funktionen: [
+      { titel: 'Pokazywanie i czytanie zdań', kurz: 'Jednym dotknięciem.' },
+      { titel: 'Pisanie i dostosowywanie', kurz: 'Dodaj własne zdania i zdjęcia.' },
+      { titel: 'Pokaż kartę afazji', kurz: 'Wyjaśnij innym, co pomaga.' },
+    ],
+    kontaktUnter: 'Zadaj pytanie lub podziel się doświadczeniem',
+    hintergruende: 'Tło projektu',
+    technikTitel: 'Technika i licencje',
+  },
+};
+
+export const ueberAppTexte = (sprache: Sprache): UeberAppTexte => UEBER_APP[sprache];
