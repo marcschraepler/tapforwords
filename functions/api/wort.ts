@@ -13,6 +13,9 @@ interface PagesContext {
 }
 
 const MAX_BODY = 2048;
+// Die Rate-Limiting-Regel hängt an der Zone tapforwords.app; über *.pages.dev würde sie nicht greifen.
+const ERLAUBTE_HERKUNFT = new Set(['https://tapforwords.app', 'https://www.tapforwords.app']);
+const LOKAL = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 const ZEITGRENZE_MS = 8_000;
 
 const antwort = (status: number, daten?: unknown): Response =>
@@ -27,7 +30,8 @@ const antwort = (status: number, daten?: unknown): Response =>
  */
 export async function onRequestPost({ request, env }: PagesContext): Promise<Response> {
   if (!WORTSUCHE_INTERN.aktiv) return antwort(404);
-  if (request.headers.get('Origin') !== new URL(request.url).origin) return antwort(403);
+  const herkunft = request.headers.get('Origin') ?? '';
+  if (!ERLAUBTE_HERKUNFT.has(herkunft) && !LOKAL.test(herkunft)) return antwort(403);
 
   const text = await request.text();
   if (text.length > MAX_BODY) return antwort(400);

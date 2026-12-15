@@ -167,7 +167,7 @@ Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies
 **Grenzen:** Im Free-Plan endet ein leeres Kontingent mit Fehler statt Rechnung (Tarif im Dashboard prüfen: bei Workers Paid wird Mehrverbrauch berechnet). Die Origin-Prüfung ist fälschbar. Die Modellkennung endet in der API auf `-external`; ob die Verarbeitung bei Cloudflare bleibt, ist nicht belegt. Eine Verarbeitung in der EU wird nirgends behauptet.
 
 **Einschalt-Checkliste (nur Marc):**
-- [ ] Workers-Tarif geprüft; Rate-Limiting-Regel für `/api/wort` im Dashboard (Vorschlag: 10 pro Minute und IP)
+- [ ] Workers-Tarif geprüft. Rate-Limiting-Regel für `/api/wort` ist seit 15.12.2026 aktiv (Zone tapforwords.app, 5 Anfragen pro 10 s und IP und Rechenzentrum, Sperre 10 s, Regel-ID 3eb86031531d40578119efb19c49fc67). Die Funktion akzeptiert nur die Herkunft tapforwords.app, www.tapforwords.app und localhost
 - [ ] Trefferquote je Sprache akzeptiert (Schwedisch 7 von 10 liegt unter der Schwelle 8)
 - [ ] Rechtliches bewertet: eigene Verantwortlichkeit, möglicher Gesundheitsbezug, Auftragsverarbeitung mit Cloudflare, Zweckbestimmung (MDR); Datenschutztexte (Hilfe, de/en/fr) danach prüfen
 - [ ] Auf iPhone und Android getestet, auch als installierte App; Speicherort nach dem ChatGPT-Rücklink prüfen (Safari und installierte App haben auf iOS vermutlich getrennte Speicher)

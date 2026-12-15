@@ -69,6 +69,7 @@ describe('POST /api/wort', () => {
 
   it.each([
     ['fremde Herkunft', { Origin: 'https://boese.example' }],
+    ['pages.dev-Herkunft', { Origin: 'https://tapforwords.pages.dev' }],
     ['fehlende Herkunft', {}],
   ])('lehnt %s mit 403 ab', async (_n, kopf) => {
     expect((await rufe(anfrage({ sprache: 'de', beschreibung: 'x' }, kopf))).status).toBe(403);
