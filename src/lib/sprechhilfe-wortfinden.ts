@@ -46,6 +46,14 @@ export const istWortRuecklink = (hash: string): boolean => hash.startsWith(WORT_
 const WORT_FORM = /^\p{L}[\p{L}\p{M}]*(?:[ '’-][\p{L}\p{M}]+)*$/u;
 const UNZULAESSIG = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
+/** Prüft ein einzelnes, schon decodiertes Wort: Form, Länge, keine Steuerzeichen. `null` bei allem anderen. */
+export function pruefeWort(roh: string): string | null {
+  if (UNZULAESSIG.test(roh)) return null;
+  const wort = roh.normalize('NFC').replace(/^ +| +$/g, '').replace(/ {2,}/g, ' ');
+  if (wort.length === 0 || wort.length > WORT_MAX_LAENGE) return null;
+  return WORT_FORM.test(wort) ? wort : null;
+}
+
 /** Das Wort aus `#wort=…` oder `null`. Prüft nur die Form; Herkunft und Richtigkeit bleiben offen. */
 export function leseWortRuecklink(hash: string): string | null {
   if (!istWortRuecklink(hash)) return null;
@@ -57,8 +65,29 @@ export function leseWortRuecklink(hash: string): string | null {
   } catch {
     return null;
   }
-  if (UNZULAESSIG.test(wort)) return null;
-  wort = wort.normalize('NFC').replace(/^ +| +$/g, '').replace(/ {2,}/g, ' ');
-  if (wort.length === 0 || wort.length > WORT_MAX_LAENGE) return null;
-  return WORT_FORM.test(wort) ? wort : null;
+  return pruefeWort(wort);
+}
+
+export const WORTLISTE_MAX = 3;
+
+/** Zeilen einer Modellantwort zu höchstens drei gültigen, verschiedenen Wörtern. Alles andere (Einleitung, Links, Markup) fällt weg. */
+export function leseWortliste(antwort: unknown): string[] {
+  if (typeof antwort !== 'string') return [];
+  const gesehen = new Set<string>();
+  const woerter: string[] = [];
+  for (const zeile of antwort.split(/\r?\n/)) {
+    const roh = zeile
+      .replace(/^[\s\-*•\u2013\d.)]+/u, '')
+      .replace(/[\s.,;:!?]+$/u, '')
+      .replace(/^["“”„«»'’‘]+|["“”„«»'’‘]+$/gu, '')
+      .trim();
+    const wort = pruefeWort(roh);
+    if (!wort) continue;
+    const schluessel = wort.toLocaleLowerCase();
+    if (gesehen.has(schluessel)) continue;
+    gesehen.add(schluessel);
+    woerter.push(wort);
+    if (woerter.length === WORTLISTE_MAX) break;
+  }
+  return woerter;
 }

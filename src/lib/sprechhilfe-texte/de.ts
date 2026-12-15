@@ -430,6 +430,14 @@ export const de = {
       gespeichert: 'Wort gespeichert',
       schonGespeichert: 'Bereits gespeichert',
       anderes: 'Anderes Wort suchen',
+      intern: {
+        knopf: 'Wort finden',
+        sucht: 'Wörter werden gesucht …',
+        ueberschrift: 'Meinen Sie eines davon?',
+        keinTreffer: 'Es wurde kein passendes Wort gefunden.\nBeschreiben Sie es noch einmal anders.',
+        fehler: 'Die Wortsuche hat gerade nicht geklappt.\nBitte versuchen Sie es noch einmal.',
+        hinweis: 'Ihre Beschreibung wird über das Internet an einen KI-Dienst gesendet.\nBitte keine persönlichen Daten eingeben.',
+      },
     },
     grosseTasten: 'Große Tasten (ABC & 123)',
     normaleTastatur: 'Normale Tastatur',
@@ -557,6 +565,18 @@ export const de = {
       ],
       temporaer: 'Tap for Words versucht, einen temporären Chat zu öffnen. Ob das gelingt, hängt von {anbieter} ab.',
       link: 'Datenschutz bei {betreiber}',
+      intern: {
+        titel: 'Wort finden',
+        absaetze: [
+          'Wenn Ihnen ein Wort fehlt, können Sie es unter „Sätze“ beschreiben.',
+          'Ein KI-Dienst schlägt Ihnen bis zu drei passende Wörter vor.',
+          'Erst wenn Sie auf „Wort finden“ tippen, wird Ihre Beschreibung über das Internet an den Dienst von {betreiber} gesendet. Tap for Words speichert sie nicht.',
+          'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',
+          'Sie brauchen dafür Internet. Die Vorschläge können falsch sein.',
+          'Alle anderen Funktionen von Tap for Words können Sie weiterhin ohne diesen KI-Dienst nutzen.',
+        ],
+        ausweich: 'Wenn die Suche nicht klappt, können Sie die Beschreibung stattdessen an {anbieter} von {betreiber} übergeben. Sie kann dort und im Browserverlauf stehen.',
+      },
     },
     bereiche: {
       sprache: {

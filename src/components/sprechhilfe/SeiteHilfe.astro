@@ -8,7 +8,7 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import Aufklapp from './inhalt/Aufklapp.astro';
 import ExternerHinweis from './inhalt/ExternerHinweis.astro';
-import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
 import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
@@ -38,7 +38,17 @@ const wort = t.wortFinden;
     <h2 class="sh-gruppe">{t.gruppen.hilfe}</h2>
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.anleitung} label={t.bereiche.anleitung.titel} symbol="ph:question-bold" /></li>
-      {WORTANBIETER.aktiv && (
+      {WORTSUCHE_INTERN.aktiv && (
+        <li class="sh-wort-hilfe">
+          <Aufklapp titel={wort.intern.titel} symbol="ph:magnifying-glass-bold">
+            {wort.intern.absaetze.map((a) => <p>{fuelleAnbieter(a, { name: WORTANBIETER.name, betreiber: WORTSUCHE_INTERN.betreiber })}</p>)}
+            <p><a class="sh-info-link" href={WORTSUCHE_INTERN.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter(wort.link, { name: '', betreiber: WORTSUCHE_INTERN.betreiber })}<ExternerHinweis text={f.rahmen.neuesFenster} /></a></p>
+            {WORTANBIETER.aktiv && <p>{fuelleAnbieter(wort.intern.ausweich)}</p>}
+            {WORTANBIETER.aktiv && <p><a class="sh-info-link" href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter(wort.link)}<ExternerHinweis text={f.rahmen.neuesFenster} /></a></p>}
+          </Aufklapp>
+        </li>
+      )}
+      {WORTANBIETER.aktiv && !WORTSUCHE_INTERN.aktiv && (
         <li class="sh-wort-hilfe">
           <Aufklapp titel={fuelleAnbieter(wort.titel)} symbol="ph:magnifying-glass-bold">
             {wort.absaetze.map((a, i) => (

@@ -1,0 +1,111 @@
+{
+  "hinweis": "Erfundene Beschreibungen für den Modelltest der In-App-Wortsuche. Je Sprache dieselben zehn Begriffe; Fall 3 ist Stichwortstil, 5 ist unvollständig, 8 hat Tippfehler. 'ok' sind akzeptierte Wörter in Kleinbuchstaben.",
+  "de": [
+    ["Damit macht man Haare trocken.", ["föhn", "fön", "haartrockner"]],
+    ["Küche, Brot, heiß, braun.", ["toaster"]],
+    ["Rund, zeigt die Zeit.", ["uhr", "armbanduhr", "wanduhr", "taschenuhr"]],
+    ["Damit öffnet man eine Weinflasche.", ["korkenzieher", "flaschenöffner", "weinöffner"]],
+    ["Wenn es regnet, halte ich das über mich und", ["regenschirm", "schirm"]],
+    ["Damit putzt man morgens die Zähne.", ["zahnbürste"]],
+    ["Damit schließt man die Haustür auf.", ["schlüssel", "haustürschlüssel"]],
+    ["Ohne das sehe ich schleht, sitzt auf der Nase.", ["brille"]],
+    ["Zum Papier schneiden, zwei Klingen.", ["schere"]],
+    ["Kaltes Gerät in der Küche für die Milch.", ["kühlschrank"]]
+  ],
+  "en": [
+    ["You use it to dry your hair.", ["hairdryer", "hair dryer", "blow dryer", "dryer"]],
+    ["Kitchen, bread, hot, brown.", ["toaster"]],
+    ["Round, shows the time.", ["clock", "watch", "wristwatch"]],
+    ["You use it to open a bottle of wine.", ["corkscrew", "bottle opener", "wine opener"]],
+    ["When it rains I hold this over my head and", ["umbrella"]],
+    ["You use it to clean your teeth in the morning.", ["toothbrush"]],
+    ["You use it to unlock the front door.", ["key", "keys"]],
+    ["Without this i cant see wel, sits on my nose.", ["glasses", "spectacles", "eyeglasses"]],
+    ["For cutting paper, two blades.", ["scissors"]],
+    ["Cold machine in the kitchen for the milk.", ["fridge", "refrigerator"]]
+  ],
+  "fr": [
+    ["On s’en sert pour sécher les cheveux.", ["sèche-cheveux", "sèche cheveux", "séchoir"]],
+    ["Cuisine, pain, chaud, doré.", ["grille-pain", "grille pain", "toaster"]],
+    ["Rond, indique l’heure.", ["horloge", "montre", "pendule", "réveil"]],
+    ["On s’en sert pour ouvrir une bouteille de vin.", ["tire-bouchon", "tire bouchon", "ouvre-bouteille"]],
+    ["Quand il pleut, je tiens ça au-dessus de ma tête et", ["parapluie"]],
+    ["On s’en sert pour se laver les dents le matin.", ["brosse à dents"]],
+    ["On s’en sert pour ouvrir la porte d’entrée.", ["clé", "clef", "clés", "clefs"]],
+    ["Sans ca je vois mal, sa se pose sur le nez.", ["lunettes"]],
+    ["Pour couper du papier, deux lames.", ["ciseaux"]],
+    ["Appareil froid dans la cuisine pour le lait.", ["réfrigérateur", "frigo", "frigidaire"]]
+  ],
+  "es": [
+    ["Sirve para secarse el pelo.", ["secador", "secador de pelo"]],
+    ["Cocina, pan, caliente, tostado.", ["tostadora"]],
+    ["Redondo, dice la hora.", ["reloj"]],
+    ["Sirve para abrir una botella de vino.", ["sacacorchos", "abridor", "abrebotellas"]],
+    ["Cuando llueve, sostengo esto sobre mi cabeza y", ["paraguas"]],
+    ["Sirve para limpiarse los dientes por la mañana.", ["cepillo de dientes", "cepillo"]],
+    ["Sirve para abrir la puerta de la casa.", ["llave", "llaves"]],
+    ["Sin esto veo mal, se pone en la nris.", ["gafas", "anteojos", "lentes"]],
+    ["Para cortar papel, dos hojas.", ["tijeras"]],
+    ["Aparato frío de la cocina para la leche.", ["nevera", "frigorífico", "refrigerador", "heladera"]]
+  ],
+  "it": [
+    ["Serve per asciugare i capelli.", ["asciugacapelli", "fon", "phon"]],
+    ["Cucina, pane, caldo, dorato.", ["tostapane"]],
+    ["Rotondo, mostra l’ora.", ["orologio", "sveglia"]],
+    ["Serve per aprire una bottiglia di vino.", ["cavatappi", "apribottiglie"]],
+    ["Quando piove tengo questo sopra la testa e", ["ombrello"]],
+    ["Serve per lavarsi i denti la mattina.", ["spazzolino", "spazzolino da denti"]],
+    ["Serve per aprire la porta di casa.", ["chiave", "chiavi"]],
+    ["Senza questi vedo mal, stano sul naso.", ["occhiali"]],
+    ["Per tagliare la carta, due lame.", ["forbici"]],
+    ["Elettrodomestico freddo in cucina per il latte.", ["frigorifero", "frigo"]]
+  ],
+  "nl": [
+    ["Hiermee maak je je haar droog.", ["föhn", "fohn", "haardroger"]],
+    ["Keuken, brood, heet, bruin.", ["broodrooster", "toaster"]],
+    ["Rond, laat de tijd zien.", ["klok", "horloge", "wekker"]],
+    ["Hiermee open je een fles wijn.", ["kurkentrekker", "flesopener"]],
+    ["Als het regent houd ik dit boven mijn hoofd en", ["paraplu"]],
+    ["Hiermee poets je 's ochtends je tanden.", ["tandenborstel"]],
+    ["Hiermee doe je de voordeur open.", ["sleutel", "sleutels"]],
+    ["Zonder dit zie ik slect, zit op mijn neus.", ["bril"]],
+    ["Om papier te knippen, twee bladen.", ["schaar"]],
+    ["Koud apparaat in de keuken voor de melk.", ["koelkast", "ijskast"]]
+  ],
+  "pl": [
+    ["Tym suszy się włosy.", ["suszarka", "suszarka do włosów"]],
+    ["Kuchnia, chleb, gorący, brązowy.", ["toster"]],
+    ["Okrągły, pokazuje godzinę.", ["zegar", "zegarek"]],
+    ["Tym otwiera się butelkę wina.", ["korkociąg", "otwieracz"]],
+    ["Kiedy pada deszcz, trzymam to nad głową i", ["parasol", "parasolka"]],
+    ["Tym myje się zęby rano.", ["szczoteczka do zębów", "szczoteczka"]],
+    ["Tym otwiera się drzwi do domu.", ["klucz", "klucze"]],
+    ["Bez tego zle widze, siedzi na nosie.", ["okulary"]],
+    ["Do cięcia papieru, dwa ostrza.", ["nożyczki"]],
+    ["Zimne urządzenie w kuchni na mleko.", ["lodówka"]]
+  ],
+  "pt": [
+    ["Serve para secar o cabelo.", ["secador", "secador de cabelo"]],
+    ["Cozinha, pão, quente, castanho.", ["torradeira"]],
+    ["Redondo, mostra as horas.", ["relógio"]],
+    ["Serve para abrir uma garrafa de vinho.", ["saca-rolhas", "saca rolhas", "abre-garrafas", "abridor"]],
+    ["Quando chove, seguro isto por cima da cabeça e", ["guarda-chuva", "chapéu de chuva"]],
+    ["Serve para lavar os dentes de manhã.", ["escova de dentes", "escova"]],
+    ["Serve para abrir a porta de casa.", ["chave", "chaves"]],
+    ["Sem isto vejo mau, fica no nariz.", ["óculos"]],
+    ["Para cortar papel, duas lâminas.", ["tesoura"]],
+    ["Aparelho frio na cozinha para o leite.", ["frigorífico", "geladeira", "refrigerador"]]
+  ],
+  "sv": [
+    ["Man använder det för att torka håret.", ["hårfön", "fön", "hårtork"]],
+    ["Kök, bröd, varmt, brunt.", ["brödrost"]],
+    ["Rund, visar tiden.", ["klocka", "armbandsur", "väggklocka"]],
+    ["Man använder det för att öppna en vinflaska.", ["korkskruv", "flasköppnare"]],
+    ["När det regnar håller jag det över huvudet och", ["paraply"]],
+    ["Man använder det för att borsta tänderna på morgonen.", ["tandborste"]],
+    ["Man använder det för att låsa upp ytterdörren.", ["nyckel", "nycklar"]],
+    ["Utan det ser jag dalit, sitter på nasan.", ["glasögon"]],
+    ["För att klippa papper, två blad.", ["sax"]],
+    ["Kall maskin i köket för mjölken.", ["kylskåp"]]
+  ]
+}

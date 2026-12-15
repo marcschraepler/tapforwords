@@ -4,7 +4,7 @@ import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import { sprechhilfe, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
-import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { siteOriginFrom } from '../../lib/site';
 import { fuelleAnbieter, ruecklinkBasis, waehleVorlage } from '../../lib/sprechhilfe-wortfinden';
 
@@ -23,9 +23,11 @@ const f = sprechhilfe(sprache);
 const t = f.schreibseite;
 const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
 const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !basis.includes(a))];
-const wortAktiv = WORTANBIETER.aktiv;
+const intern = WORTSUCHE_INTERN.aktiv;
+const chatgpt = WORTANBIETER.aktiv;
+const wortAktiv = chatgpt || intern;
 const w = t.wortFinden;
-const ruecklinks = wortAktiv && WORTANBIETER.ruecklinks;
+const ruecklinks = chatgpt && WORTANBIETER.ruecklinks && !intern;
 const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben);
 ---
 
@@ -192,6 +194,11 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
         data-sh-wort-leer={w.leer}
         data-sh-wort-offline={w.offline}
         data-sh-wort-fehler={w.fehler}
+        data-sh-wort-intern={intern ? '' : undefined}
+        data-sh-wort-sprache={intern ? sprache : undefined}
+        data-sh-wort-sucht={intern ? w.intern.sucht : undefined}
+        data-sh-wort-kein={intern ? w.intern.keinTreffer : undefined}
+        data-sh-wort-fehler-intern={intern ? w.intern.fehler : undefined}
       >
         <div class="sh-nachricht-pult sh-wort-pult">
           <label class="sh-schreib-label" for="sh-wortfeld">{w.label}</label>
@@ -205,18 +212,43 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby={ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden'}
+            aria-describedby={intern ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-datenhinweis' : ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden'}
             data-sh-wort-feld></textarea>
           <p class="sh-wort-text" id="sh-wort-beispiel">{w.beispiel}</p>
-          <p class="sh-wort-text" id="sh-wort-senden">{fuelleAnbieter(w.senden)}</p>
+          {!intern && <p class="sh-wort-text" id="sh-wort-senden">{fuelleAnbieter(w.senden)}</p>}
           {ruecklinks && <p class="sh-wort-text" id="sh-wort-weiter">{w.ruecklinkHilfe}</p>}
-          <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
+          <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fuelleAnbieter(w.hinweis)}</p>
           <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true">
-            <span>{fuelleAnbieter(w.knopf)}</span>
-            <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
-            <span class="sr-only">({f.rahmen.neuesFenster})</span>
+            {intern ? (
+              <>
+                <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
+                <span>{w.intern.knopf}</span>
+              </>
+            ) : (
+              <>
+                <span>{fuelleAnbieter(w.knopf)}</span>
+                <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
+                <span class="sr-only">({f.rahmen.neuesFenster})</span>
+              </>
+            )}
           </button>
           <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-status role="status"></p>
+          {intern && (
+            <div class="sh-wort-vorschlaege" data-sh-wort-vorschlaege hidden>
+              <h2 class="sh-schreib-label" data-sh-wort-vorschlaege-titel tabindex="-1">{w.intern.ueberschrift}</h2>
+              <div class="sh-wort-liste" data-sh-wort-vorschlaege-liste></div>
+            </div>
+          )}
+          {intern && chatgpt && (
+            <div class="sh-wort-extern" data-sh-wort-extern-block hidden>
+              <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
+              <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-extern>
+                <span>{fuelleAnbieter(w.knopf)}</span>
+                <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
+                <span class="sr-only">({f.rahmen.neuesFenster})</span>
+              </button>
+            </div>
+          )}
         </div>
         <div class="sh-wort-tasten" data-sh-wort-tasten></div>
         <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-wort-leeren hidden>
@@ -440,6 +472,11 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
 
   .sh-zeigen-knopf,
   .sh-wort-knopf { width: 100%; }
+  .sh-wort-vorschlaege { display: flex; flex-direction: column; gap: 0.75rem; }
+  .sh-wort-vorschlaege[hidden], .sh-wort-extern[hidden] { display: none; }
+  .sh-wort-vorschlaege h2:focus { outline: none; }
+  .sh-wort-liste, .sh-wort-extern { display: flex; flex-direction: column; gap: 0.75rem; }
+  .sh-wort-liste :global(.sh-wort-vorschlag) { min-height: 4rem; font-size: 1.5rem; }
   .sh-wort-knopf { min-height: 3.5rem; }
   .sh-wort-knopf[aria-disabled='true']:not([data-gespeichert='true']) { opacity: 0.42; box-shadow: none; }
   .sh-wort-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-tinte); }

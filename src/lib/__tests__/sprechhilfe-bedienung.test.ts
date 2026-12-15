@@ -33,7 +33,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-foto', 'data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status', 'data-sh-verlauf', 'data-sh-verlauf-liste', 'data-sh-verlauf-kopf', 'data-sh-verlauf-leeren', 'data-sh-verlauf-rueck', 'data-sh-verlauf-rueck-knopf', 'data-sh-verlauf-leer']);
+    const dynamisch = new Set(['data-sh-foto', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status', 'data-sh-verlauf', 'data-sh-verlauf-liste', 'data-sh-verlauf-kopf', 'data-sh-verlauf-leeren', 'data-sh-verlauf-rueck', 'data-sh-verlauf-rueck-knopf', 'data-sh-verlauf-leer']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });

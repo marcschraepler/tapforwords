@@ -444,6 +444,14 @@ export const nl: SprechhilfeTexte = {
       gespeichert: 'Woord opgeslagen',
       schonGespeichert: 'Al opgeslagen',
       anderes: 'Ander woord zoeken',
+      intern: {
+        knopf: 'Zoek het woord',
+        sucht: 'Woorden worden gezocht …',
+        ueberschrift: 'Bedoelt u een van deze?',
+        keinTreffer: 'Er is geen passend woord gevonden.\nBeschrijf het op een andere manier.',
+        fehler: 'De woordzoeker werkte even niet.\nProbeer het opnieuw.',
+        hinweis: 'Uw beschrijving wordt via internet naar een AI-dienst gestuurd.\nVoer geen persoonlijke gegevens in.',
+      },
     },
     grosseTasten: 'Grote toetsen (ABC & 123)',
     normaleTastatur: 'Normaal toetsenbord',
@@ -571,6 +579,18 @@ export const nl: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words probeert een tijdelijke chat te openen. Of dat lukt, hangt af van {anbieter}.',
       link: 'Privacy bij {betreiber}',
+      intern: {
+        titel: 'Woord zoeken',
+        absaetze: [
+          'Als u een woord kwijt bent, kunt u het beschrijven onder “Zinnen”.',
+          'Een AI-dienst stelt maximaal drie passende woorden voor.',
+          'Uw beschrijving wordt pas via internet naar de dienst van {betreiber} gestuurd als u op “Zoek het woord” tikt. Tap for Words slaat ze niet op.',
+          'Voer geen namen, adressen of gezondheidsgegevens in.',
+          'Hiervoor hebt u internet nodig. De suggesties kunnen onjuist zijn.',
+          'Alle andere functies van Tap for Words kunt u zonder deze AI-dienst blijven gebruiken.',
+        ],
+        ausweich: 'Als het zoeken niet lukt, kunt u de beschrijving in plaats daarvan aan {anbieter} van {betreiber} geven. Ze kan daar en in de browsergeschiedenis terechtkomen.',
+      },
     },
     bereiche: {
       sprache: {

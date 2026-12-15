@@ -444,6 +444,14 @@ export const pl: SprechhilfeTexte = {
       gespeichert: 'Słowo zapisane',
       schonGespeichert: 'Już zapisane',
       anderes: 'Szukaj innego słowa',
+      intern: {
+        knopf: 'Szukaj słowa',
+        sucht: 'Szukam słów …',
+        ueberschrift: 'Czy to jedno z tych?',
+        keinTreffer: 'Nie znaleziono pasującego słowa.\nOpisz je inaczej.',
+        fehler: 'Wyszukiwanie nie zadziałało.\nSpróbuj ponownie.',
+        hinweis: 'Twój opis zostanie wysłany przez internet do usługi AI.\nNie wpisuj danych osobowych.',
+      },
     },
     grosseTasten: 'Duże przyciski (ABC i 123)',
     normaleTastatur: 'Zwykła klawiatura',
@@ -571,6 +579,18 @@ export const pl: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words próbuje otworzyć czat tymczasowy. To, czy się uda, zależy od {anbieter}.',
       link: 'Prywatność w {betreiber}',
+      intern: {
+        titel: 'Znajdź słowo',
+        absaetze: [
+          'Gdy brakuje Ci słowa, możesz je opisać w zakładce „Zdania”.',
+          'Usługa AI podpowie do trzech pasujących słów.',
+          'Twój opis zostanie wysłany przez internet do usługi firmy {betreiber} dopiero po dotknięciu „Szukaj słowa”. Tap for Words go nie zapisuje.',
+          'Nie wpisuj imion, nazwisk, adresów ani danych o zdrowiu.',
+          'Potrzebny jest do tego internet. Podpowiedzi mogą być błędne.',
+          'Wszystkich pozostałych funkcji Tap for Words możesz nadal używać bez tej usługi AI.',
+        ],
+        ausweich: 'Jeśli wyszukiwanie nie działa, możesz zamiast tego przekazać opis do {anbieter} firmy {betreiber}. Może tam pozostać oraz w historii przeglądarki.',
+      },
     },
     bereiche: {
       sprache: {

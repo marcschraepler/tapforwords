@@ -7,6 +7,7 @@ import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../s
 import { haptik } from './haptik';
 import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
+import { erzeugeWortInternSuche, type WortInternSuche } from './sprechhilfe-wort-intern';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { alleFotos, type Foto } from './sprechhilfe-fotos';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, sprich, sprichtGerade, stoppe } from './sprechhilfe-sprechen';
@@ -61,6 +62,8 @@ export function schreibseite(
   const wortRueck = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
   const wortTastenPlatz = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
   const wortAktiv = !!(wortTafel && wortFeld);
+  // Wortsuche direkt in der App: nur wenn der Build sie eingeschaltet hat (`data-sh-wort-intern`).
+  let internSuche: WortInternSuche | null = null;
 
   // Ergebnis eines Rücklinks: das Wort lebt nur in dieser Variable, nie in Speicher, URL oder History-State.
   const ergebnisTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-gefunden"]');
@@ -250,12 +253,14 @@ export function schreibseite(
     if (!wortFeld) return;
     wortKnopf?.setAttribute('aria-disabled', String(wortFeld.value.trim().length === 0));
     if (wortLeeren) wortLeeren.hidden = wortFeld.value.length === 0;
+    internSuche?.pruefeAenderung(wortFeld.value);
   };
 
   const verwerfeWort = () => {
     if (!wortFeld) return;
     wortFeld.value = '';
     wortGeleert = null;
+    internSuche?.zuruecksetzen();
     zeigeWortRueck(false);
     setzeWortStatus('');
     aktualisiereWortLeer();
@@ -378,7 +383,9 @@ export function schreibseite(
     const imWortModus = modus === 'wort-finden';
     const imErgebnis = modus === 'wort-gefunden';
     const unten = imSchreiben || imWortModus || imErgebnis;
-    if (vorher === 'wort-finden' && !imWortModus) verwerfeWort();
+    // Mit der eigenen Wortsuche bleiben Beschreibung und Vorschläge, solange man zwischen Suche und Wortkarte wechselt.
+    const bleibtImWort = internSuche !== null && (imWortModus || imErgebnis);
+    if ((vorher === 'wort-finden' || (internSuche !== null && vorher === 'wort-gefunden')) && !bleibtImWort && !imWortModus) verwerfeWort();
     if (vorher === 'wort-gefunden' || imErgebnis) stoppe();
     if (!imErgebnis) {
       gefunden = null;
@@ -418,6 +425,18 @@ export function schreibseite(
     zeigeBereich();
   };
 
+  if (wortAktiv && wortTafel?.hasAttribute('data-sh-wort-intern')) {
+    internSuche = erzeugeWortInternSuche({
+      tafel: wortTafel,
+      setzeStatus: setzeWortStatus,
+      waehle: (wort) => {
+        gefunden = wort;
+        oeffne('wort-gefunden');
+      },
+      signal,
+    });
+  }
+
   synchronisiereBestand();
   void ladeFotosUndSync();
   zeigeBereich();
@@ -456,7 +475,7 @@ export function schreibseite(
     { signal },
   );
 
-  const starteWortSuche = () => {
+  const starteWortSuche = (extern = false) => {
     if (!wortTafel || !wortFeld) return;
     const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value, undefined, wortTafel.dataset.shWortBasis ?? '');
     if (!uebergabe) {
@@ -470,6 +489,10 @@ export function schreibseite(
       return;
     }
     setzeWortStatus('');
+    if (internSuche && !extern) {
+      void internSuche.suche();
+      return;
+    }
     try {
       // window.open mit noopener liefert auch bei Erfolg null; der Rückgabewert sagt nichts über Erfolg.
       window.open(uebergabe.url, '_blank', 'noopener,noreferrer');
@@ -525,6 +548,7 @@ export function schreibseite(
         return;
       }
       if (ergebnisTafel && ziel.closest('[data-sh-wort-anderes]')) {
+        if (internSuche) verwerfeWort();
         verlasseErgebnis();
         return;
       }
@@ -542,6 +566,10 @@ export function schreibseite(
       }
       if (modus?.dataset.shModus === 'wort-finden' && wortAktiv) {
         oeffne('wort-finden');
+        return;
+      }
+      if (wortTafel && ziel.closest('[data-sh-wort-extern]')) {
+        starteWortSuche(true);
         return;
       }
       if (wortTafel && ziel.closest('[data-sh-wort-los]')) {

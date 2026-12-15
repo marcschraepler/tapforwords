@@ -421,6 +421,14 @@ export const fr: SprechhilfeTexte = {
       gespeichert: 'Mot enregistré',
       schonGespeichert: 'Déjà enregistré',
       anderes: 'Chercher un autre mot',
+      intern: {
+        knopf: 'Trouver le mot',
+        sucht: 'Recherche des mots …',
+        ueberschrift: 'Voulez-vous dire l’un de ces mots ?',
+        keinTreffer: 'Aucun mot ne correspond.\nDécrivez-le autrement.',
+        fehler: 'La recherche n’a pas fonctionné.\nVeuillez réessayer.',
+        hinweis: 'Votre description est envoyée par Internet à un service d’IA.\nN’indiquez pas de données personnelles.',
+      },
     },
     grosseTasten: 'Grandes touches (ABC & 123)',
     normaleTastatur: 'Clavier normal',
@@ -548,6 +556,18 @@ export const fr: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words essaie d’ouvrir une conversation temporaire. Le résultat dépend de {anbieter}.',
       link: 'Confidentialité chez {betreiber}',
+      intern: {
+        titel: 'Trouver un mot',
+        absaetze: [
+          'Quand un mot vous manque, vous pouvez le décrire sous « Phrases ».',
+          'Un service d’IA vous propose jusqu’à trois mots qui conviennent.',
+          'Votre description n’est envoyée par Internet au service de {betreiber} que lorsque vous appuyez sur « Trouver le mot ». Tap for Words ne la conserve pas.',
+          'N’indiquez ni noms, ni adresses, ni données de santé.',
+          'Il faut pour cela une connexion Internet. Les propositions peuvent être fausses.',
+          'Vous pouvez continuer à utiliser toutes les autres fonctions de Tap for Words sans ce service d’IA.',
+        ],
+        ausweich: 'Si la recherche ne fonctionne pas, vous pouvez transmettre la description à {anbieter} de {betreiber}. Elle peut alors y figurer, ainsi que dans l’historique du navigateur.',
+      },
     },
     bereiche: {
       sprache: {

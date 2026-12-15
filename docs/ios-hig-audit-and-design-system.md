@@ -153,3 +153,24 @@ Navigation Bar, Tab Bar und Sheet-Hintergrund sind ohne Glaseffekt deckend; dies
 **Datenschutzgrenzen:** Die Beschreibung steckt in der externen URL (Browserverlauf, Anbieter); Kodierung ist keine Verschlüsselung. Sie wird nirgends gespeichert (nicht im Entwurf, nicht in Storage, Analytics, Hash oder History-State) und beim Verlassen der Unteransicht verworfen. Es gibt keinen Kontakt zum Anbieter vor dem Tipp (kein preconnect/prefetch, CSP unverändert, die externe Adresse steht erst im Tipp-Handler).
 
 **Nach einem Anbieterwechsel manuell prüfen:** die fünf Testbeschreibungen (Haare trocken, Brot heiß braun, rund Zeit, Wein öffnen, Regen trocken) auf iPhone Safari, Android Chrome und installierter PWA, mit und ohne Anmeldung, bei Cookie-Abfrage, mit installierter Anbieter-App und die Rückkehr zu Tap for Words; ferner, ob der Anbieter die Rücklinks erzeugt (Umlaute, Fragment bleibt erhalten, Rückweg ohne Anmeldung, installierte PWA), ob der temporäre Modus greift, Datenschutzseiten und Anbieter-Link.
+
+## 13. Wort finden direkt in der App (Wortsuche, ausgeschaltet)
+
+**Stand 15.12.2026:** gebaut, im Repo ausgeschaltet. Einziger Schalter: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` (App und Server). Aus: Build und `/api/wort` (404) verhalten sich wie vor der Funktion, die ChatGPT-Übergabe aus Abschnitt 12 bleibt unverändert. An: Der Hauptknopf heißt „Wort finden“, die Beschreibung geht an die eigene Funktion `functions/api/wort.ts`, bis zu drei Wörter erscheinen als große Schaltflächen. „Mit ChatGPT finden“ erscheint danach nur als ruhiger zweiter Weg (wenn `WORTANBIETER.aktiv`), nie automatisch.
+
+**Ablauf:** `src/lib/client/sprechhilfe-wort-intern.ts` (POST `{sprache, beschreibung}`, 10 s Zeitgrenze, verspätete Antworten verworfen, Wörter nur per `textContent`). Tipp auf ein Wort öffnet die vorhandene Wortkarte (Vorlesen, „Wort speichern“); Zurück führt zur selben Liste, „Anderes Wort suchen“ und eine geänderte Beschreibung leeren sie. Nichts wird automatisch gesprochen oder gespeichert.
+
+**Server:** Prompt entsteht nur dort (`src/lib/sprechhilfe-wortprompt.ts`, ein Test hält die Vorlagen gleich zu `schreibseite.wortFinden.prompt`). Reihenfolge der Prüfungen: Schalter (404), Origin (403), Body bis 2 KB, JSON, Sprache, Beschreibung (400), Binding `AI` (503). Antwort `{woerter}` mit `no-store`; Modell-, Kontingent- und Zeitfehler ergeben 503 ohne Inhalt, im Log steht nur die Fehlerart. Beschreibung und Wörter werden nie geloggt oder in die Statistik gegeben.
+
+**Modell:** `@cf/google/gemma-4-26b-a4b-it` über Workers AI (Binding `AI` in `wrangler.jsonc`), mit `chat_template_kwargs.enable_thinking: false`; ohne diesen Schalter verbraucht das Modell alle Tokens für Denkschritte und liefert nichts. Modelltest vom 15.12.2026 (je Sprache 10 erfundene Beschreibungen, Treffer unter den ersten drei): de 9, en 9, fr 9, es 9, it 9, nl 9, pt 9, pl 8, sv 7. Rund 1,3 Neurons je Suche, damit grob 7.500 Suchen pro Tag im Gratis-Kontingent (10.000 Neurons, Reset 00:00 UTC), 1 bis 2 s. Mistral Small 3.1 lag in Schwedisch bei 8, kostet aber das Dreifache. Stichwortfälle („Küche, Brot, heiß, braun“) scheiterten bei allen Modellen. Qwen3 30B ist seit 20.11.2026 abgeschaltet: Cloudflare nimmt Modelle aus dem Angebot, das Modell regelmäßig prüfen. Die Fälle liegen in `scripts/wortsuche-modelltest-faelle.json`.
+
+**Grenzen:** Im Free-Plan endet ein leeres Kontingent mit Fehler statt Rechnung (Tarif im Dashboard prüfen: bei Workers Paid wird Mehrverbrauch berechnet). Die Origin-Prüfung ist fälschbar. Die Modellkennung endet in der API auf `-external`; ob die Verarbeitung bei Cloudflare bleibt, ist nicht belegt. Eine Verarbeitung in der EU wird nirgends behauptet.
+
+**Einschalt-Checkliste (nur Marc):**
+- [ ] Workers-Tarif geprüft; Rate-Limiting-Regel für `/api/wort` im Dashboard (Vorschlag: 10 pro Minute und IP)
+- [ ] Trefferquote je Sprache akzeptiert (Schwedisch 7 von 10 liegt unter der Schwelle 8)
+- [ ] Rechtliches bewertet: eigene Verantwortlichkeit, möglicher Gesundheitsbezug, Auftragsverarbeitung mit Cloudflare, Zweckbestimmung (MDR); Datenschutztexte (Hilfe, de/en/fr) danach prüfen
+- [ ] Auf iPhone und Android getestet, auch als installierte App; Speicherort nach dem ChatGPT-Rücklink prüfen (Safari und installierte App haben auf iOS vermutlich getrennte Speicher)
+- [ ] Mit mindestens einem Menschen mit Aphasie ausprobiert
+- [ ] `WORTSUCHE_INTERN.aktiv` auf `true`, Wächtertest (`sprechhilfe-wortfinden.test.ts`, „ist im Repo ausgeschaltet“) bewusst anpassen, bauen, `wrangler pages deploy`
+- [ ] `CHANGELOG.md` unter `## [Unreleased]`, Vorschlag: Deutsch „**Neu:** Wort finden zeigt bis zu drei Wörter jetzt direkt in der App, ohne Wechsel zu einem anderen Dienst.“ / English „**New:** Find a word now shows up to three words right inside the app, with no switch to another service.“

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { WORTANBIETER, type Wortanbieter } from '../sprechhilfe-wortanbieter';
+import { WORTANBIETER, WORTSUCHE_INTERN, type Wortanbieter } from '../sprechhilfe-wortanbieter';
 import { WORT_MAX_LAENGE } from '../sprechhilfe-grenzen';
-import { erstelleWortUebergabe, fuelleAnbieter, leseWortRuecklink, normalisiereBeschreibung, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
+import { erstelleWortUebergabe, erstellePrompt, fuelleAnbieter, leseWortliste, leseWortRuecklink, normalisiereBeschreibung, pruefeWort, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
+import { WORT_SERVERPROMPT } from '../sprechhilfe-wortprompt';
 import { filtere, WEBSITE_ID } from '../umami-track';
 
 const vorlage = sprechhilfe('de').schreibseite.wortFinden.prompt;
@@ -272,5 +273,64 @@ describe('Wort finden: Statistik', () => {
     };
     const gesendet = JSON.stringify(filtere('event', roh, 'https://tapforwords.app'));
     expect(gesendet).not.toMatch(/F%C3|Föhn|wort=|chatgpt\.com\/c|q=/);
+  });
+});
+
+describe('Wort finden: eigene Wortsuche, Wortliste', () => {
+  it.each([
+    ['Föhn\nHaartrockner\nHandtuch', ['Föhn', 'Haartrockner', 'Handtuch']],
+    ['1. Föhn\n2) Haartrockner\n- Handtuch', ['Föhn', 'Haartrockner', 'Handtuch']],
+    ['* „Föhn“.\n• "Haartrockner",', ['Föhn', 'Haartrockner']],
+    ['Föhn\nföhn\nFÖHN\nHaartrockner', ['Föhn', 'Haartrockner']],
+    ['a\nb\nc\nd\ne', ['a', 'b', 'c']],
+    ['  \n\nFöhn  \r\nUhr\r\n', ['Föhn', 'Uhr']],
+    ['sèche-cheveux\ngrille-pain\nl’eau', ['sèche-cheveux', 'grille-pain', 'l’eau']],
+    ['Föhn', ['Föhn']],
+  ])('liest %j', (antwort, erwartet) => {
+    expect(leseWortliste(antwort)).toEqual(erwartet);
+  });
+
+  it.each([
+    '', '   ', 'Das Wort ist: Föhn und noch viel mehr Text drumherum, der kein Wort ist', '<b>Föhn</b>', 'https://a.de', 'a@b.de', '[Föhn](https://x.de/#wort=F)',
+    '😀', '123', '---', 'x'.repeat(31), 'Föhn‮', 'a\u0000b',
+  ])('verwirft %j', (antwort) => {
+    expect(leseWortliste(antwort)).toEqual([]);
+  });
+
+  it.each([null, undefined, 5, {}, ['Föhn']])('liefert für %j eine leere Liste', (antwort) => {
+    expect(leseWortliste(antwort)).toEqual([]);
+  });
+
+  it('prüft ein Wort wie der Rücklink', () => {
+    expect(pruefeWort('  Föhn ')).toBe('Föhn');
+    expect(pruefeWort('a  b')).toBe('a b');
+    expect(pruefeWort('<b>')).toBeNull();
+    expect(pruefeWort('')).toBeNull();
+  });
+});
+
+describe('Wort finden: eigene Wortsuche, Serverprompt', () => {
+  it.each(SPRACHEN)('gleicht in %s der Vorlage der ChatGPT-Übergabe', (s) => {
+    const vorlage = sprechhilfe(s).schreibseite.wortFinden.prompt.replace('{beschreibung}', '{beschreibung}');
+    expect(WORT_SERVERPROMPT[s]).toBe(vorlage);
+    expect(WORT_SERVERPROMPT[s].split('{beschreibung}')).toHaveLength(2);
+  });
+
+  it('setzt die Beschreibung genau einmal ein', () => {
+    expect(erstellePrompt(WORT_SERVERPROMPT.de, 'Föhn {beschreibung}')).toContain('„Föhn {beschreibung}“');
+  });
+});
+
+describe('Wort finden: eigene Wortsuche, Schalter', () => {
+  it('ist im Repo ausgeschaltet und nennt Modell und Betreiber', () => {
+    expect(WORTSUCHE_INTERN.aktiv).toBe(false);
+    expect(WORTSUCHE_INTERN.modell).toMatch(/^@cf\//);
+    expect(WORTSUCHE_INTERN.betreiber).toBe('Cloudflare');
+  });
+
+  it.each(SPRACHEN)('hat in %s alle Texte der eigenen Wortsuche', (s) => {
+    const t = sprechhilfe(s).schreibseite.wortFinden.intern;
+    for (const [name, wert] of Object.entries(t)) expect(wert.trim().length, `${s}.${name}`).toBeGreaterThan(0);
+    expect(JSON.stringify(t), s).not.toMatch(/ChatGPT|OpenAI|Cloudflare|Gemma/);
   });
 });

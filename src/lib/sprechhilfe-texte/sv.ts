@@ -393,6 +393,14 @@ export const sv: SprechhilfeTexte = {
       gespeichert: 'Ordet sparat',
       schonGespeichert: 'Redan sparat',
       anderes: 'Sök ett annat ord',
+      intern: {
+        knopf: 'Hitta ordet',
+        sucht: 'Söker efter ord …',
+        ueberschrift: 'Menar du något av dessa?',
+        keinTreffer: 'Inget passande ord hittades.\nBeskriv det på ett annat sätt.',
+        fehler: 'Ordsökningen fungerade inte.\nFörsök igen.',
+        hinweis: 'Din beskrivning skickas via internet till en AI-tjänst.\nSkriv inte in personuppgifter.',
+      },
     },
     grosseTasten: 'Stora knappar (ABC & 123)',
     normaleTastatur: 'Vanligt tangentbord',
@@ -520,6 +528,18 @@ export const sv: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words försöker öppna en tillfällig chatt. Om det lyckas beror på {anbieter}.',
       link: 'Integritet hos {betreiber}',
+      intern: {
+        titel: 'Hitta ett ord',
+        absaetze: [
+          'Om du saknar ett ord kan du beskriva det under ”Fraser”.',
+          'En AI-tjänst föreslår upp till tre passande ord.',
+          'Din beskrivning skickas först via internet till tjänsten från {betreiber} när du trycker på ”Hitta ordet”. Tap for Words sparar den inte.',
+          'Skriv inte in namn, adresser eller hälsouppgifter.',
+          'Du behöver internet för detta. Förslagen kan vara fel.',
+          'Alla andra funktioner i Tap for Words kan du fortsätta använda utan den här AI-tjänsten.',
+        ],
+        ausweich: 'Om sökningen inte fungerar kan du i stället lämna beskrivningen till {anbieter} från {betreiber}. Den kan synas där och i webbläsarens historik.',
+      },
     },
     bereiche: {
       sprache: {

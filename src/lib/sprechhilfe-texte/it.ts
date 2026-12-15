@@ -395,6 +395,14 @@ export const it: SprechhilfeTexte = {
       gespeichert: 'Parola salvata',
       schonGespeichert: 'Già salvata',
       anderes: 'Cerca un’altra parola',
+      intern: {
+        knopf: 'Trova la parola',
+        sucht: 'Ricerca delle parole …',
+        ueberschrift: 'Intende una di queste?',
+        keinTreffer: 'Non è stata trovata nessuna parola adatta.\nLa descriva in un altro modo.',
+        fehler: 'La ricerca non ha funzionato.\nRiprovi.',
+        hinweis: 'La sua descrizione viene inviata via internet a un servizio di IA.\nNon inserisca dati personali.',
+      },
     },
     grosseTasten: 'Tasti grandi (ABC & 123)',
     normaleTastatur: 'Tastiera normale',
@@ -522,6 +530,18 @@ export const it: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words prova ad aprire una chat temporanea. Se ci riesce dipende da {anbieter}.',
       link: 'Privacy presso {betreiber}',
+      intern: {
+        titel: 'Trovare una parola',
+        absaetze: [
+          'Se le manca una parola, può descriverla in «Frasi».',
+          'Un servizio di IA le propone fino a tre parole adatte.',
+          'La sua descrizione viene inviata via internet al servizio di {betreiber} solo quando tocca «Trova la parola». Tap for Words non la salva.',
+          'Non inserisca nomi, indirizzi o dati sulla salute.',
+          'Serve internet. I suggerimenti possono essere sbagliati.',
+          'Tutte le altre funzioni di Tap for Words restano utilizzabili senza questo servizio di IA.',
+        ],
+        ausweich: 'Se la ricerca non funziona, può consegnare la descrizione a {anbieter} di {betreiber}. Può restare lì e nella cronologia del browser.',
+      },
     },
     bereiche: {
       sprache: {

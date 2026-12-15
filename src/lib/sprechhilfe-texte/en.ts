@@ -395,6 +395,14 @@ export const en: SprechhilfeTexte = {
       gespeichert: 'Word saved',
       schonGespeichert: 'Already saved',
       anderes: 'Search for another word',
+      intern: {
+        knopf: 'Find word',
+        sucht: 'Looking for words …',
+        ueberschrift: 'Do you mean one of these?',
+        keinTreffer: 'No matching word was found.\nTry describing it in a different way.',
+        fehler: 'The word search did not work just now.\nPlease try again.',
+        hinweis: 'Your description is sent over the internet to an AI service.\nPlease do not enter personal details.',
+      },
     },
     grosseTasten: 'Large keys (ABC & 123)',
     normaleTastatur: 'Standard keyboard',
@@ -522,6 +530,18 @@ export const en: SprechhilfeTexte = {
       ],
       temporaer: 'Tap for Words tries to open a temporary chat. Whether that works depends on {anbieter}.',
       link: 'Privacy at {betreiber}',
+      intern: {
+        titel: 'Find a word',
+        absaetze: [
+          'If a word escapes you, you can describe it under “Phrases”.',
+          'An AI service suggests up to three matching words.',
+          'Your description is only sent over the internet to the service from {betreiber} once you tap “Find word”. Tap for Words does not store it.',
+          'Do not enter names, addresses or health details.',
+          'You need the internet for this. The suggestions can be wrong.',
+          'You can still use every other feature of Tap for Words without this AI service.',
+        ],
+        ausweich: 'If the search does not work, you can hand the description to {anbieter} from {betreiber} instead. It may appear there and in your browser history.',
+      },
     },
     bereiche: {
       sprache: {

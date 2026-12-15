@@ -1,10 +1,12 @@
 ---
-import { WORTANBIETER } from '../../lib/sprechhilfe-wortanbieter';
+import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
 import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
 import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
 import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
-const wortNr = WORTANBIETER.aktiv ? 1 : 0;
+const intern = WORTSUCHE_INTERN.aktiv;
+const wortAktiv = WORTANBIETER.aktiv || intern;
+const wortNr = wortAktiv ? 1 : 0;
 ---
 
 <RechtlichesRahmen
@@ -22,6 +24,7 @@ const wortNr = WORTANBIETER.aktiv ? 1 : 0;
       <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser.</li>
       <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
       <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
+      {intern && <li>Nur wenn Sie in „Wort finden“ ausdrücklich auf „Wort finden“ tippen, wird Ihre Beschreibung an einen KI-Dienst bei Cloudflare gesendet.</li>}
       {WORTANBIETER.aktiv && <li>{fuelleAnbieter('Nur wenn Sie in „Wort finden“ ausdrücklich auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an den externen Dienst {anbieter} übermittelt.')}</li>}
     </ul>
   </section>
@@ -87,17 +90,29 @@ const wortNr = WORTANBIETER.aktiv ? 1 : 0;
     </p>
   </section>
 
-  {WORTANBIETER.aktiv && (
+  {wortAktiv && (
     <section aria-labelledby="ds-wortsuche">
-      <h2 id="ds-wortsuche">5. {fuelleAnbieter('Optionale Wortsuche mit {anbieter}')}</h2>
-      <p>{fuelleAnbieter('Wenn Sie die Funktion „Wort finden“ verwenden und auf „Mit {anbieter} finden“ tippen, öffnet sich der externe Dienst {anbieter} von {betreiber}.')}</p>
-      <p>{fuelleAnbieter('Ihre Beschreibung wird zusammen mit einer vorbereiteten Anfrage über die Internetadresse an den Anbieter übermittelt. Die Internetadresse kann im Browserverlauf gespeichert werden.')}</p>
-      <p>{fuelleAnbieter('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
-      <p>{fuelleAnbieter('Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein.')}</p>
-      <p>{fuelleAnbieter('Für die Verarbeitung beim externen Anbieter gelten dessen Datenschutzbestimmungen.')}</p>
-      {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words fordert bei {anbieter} einen temporären Chat an. Ob {anbieter} diesen Modus tatsächlich verwendet, kann Tap for Words nicht prüfen.')}</p>}
-      {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('Wenn Sie ein vorgeschlagenes Wort als Link öffnen, wird es über die Internetadresse an die Wortansicht von Tap for Words übergeben. Die Adresse kann im Browserverlauf erscheinen. Tap for Words speichert das Wort erst dauerhaft, wenn Sie ausdrücklich auf „Wort speichern“ tippen.')}</p>}
-      <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Datenschutz bei {betreiber}')}</a></p>
+      <h2 id="ds-wortsuche">5. {intern ? 'Optionale Wortsuche' : fuelleAnbieter('Optionale Wortsuche mit {anbieter}')}</h2>
+      {intern && (
+        <>
+          <p>Wenn Sie in „Wort finden“ auf „Wort finden“ tippen, wird Ihre Beschreibung an eine Funktion von Tap for Words bei Cloudflare gesendet. Diese gibt sie an einen KI-Dienst von Cloudflare (Workers AI) weiter, der bis zu drei Wörter vorschlägt.</p>
+          <p>Tap for Words speichert die Beschreibung und die Vorschläge nicht und schreibt sie weder in Protokolle noch in die Nutzungsstatistik. Laut Cloudflare werden die Inhalte nicht gespeichert und nicht zum Training von KI-Modellen genutzt. Cloudflare kann technische Angaben zur Verbindung verarbeiten, etwa die IP-Adresse.</p>
+          <p>Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein. Die Vorschläge können falsch sein.</p>
+          <p><a href={WORTSUCHE_INTERN.datenschutz} target="_blank" rel="noopener noreferrer">Datenschutz bei Cloudflare</a></p>
+        </>
+      )}
+      {WORTANBIETER.aktiv && (
+        <>
+        <p>{fuelleAnbieter('Wenn Sie die Funktion „Wort finden“ verwenden und auf „Mit {anbieter} finden“ tippen, öffnet sich der externe Dienst {anbieter} von {betreiber}.')}</p>
+        <p>{fuelleAnbieter('Ihre Beschreibung wird zusammen mit einer vorbereiteten Anfrage über die Internetadresse an den Anbieter übermittelt. Die Internetadresse kann im Browserverlauf gespeichert werden.')}</p>
+        <p>{fuelleAnbieter('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
+        <p>{fuelleAnbieter('Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein.')}</p>
+        <p>{fuelleAnbieter('Für die Verarbeitung beim externen Anbieter gelten dessen Datenschutzbestimmungen.')}</p>
+        {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words fordert bei {anbieter} einen temporären Chat an. Ob {anbieter} diesen Modus tatsächlich verwendet, kann Tap for Words nicht prüfen.')}</p>}
+        {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('Wenn Sie ein vorgeschlagenes Wort als Link öffnen, wird es über die Internetadresse an die Wortansicht von Tap for Words übergeben. Die Adresse kann im Browserverlauf erscheinen. Tap for Words speichert das Wort erst dauerhaft, wenn Sie ausdrücklich auf „Wort speichern“ tippen.')}</p>}
+        <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Datenschutz bei {betreiber}')}</a></p>
+        </>
+      )}
     </section>
   )}
 
