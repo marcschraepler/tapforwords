@@ -33,6 +33,7 @@ export function schreibseite(
   const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
   const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
   const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
+  const saetzeNeu = root.querySelector<HTMLElement>('[data-sh-saetze-neu]');
   const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
   const hauptTitel = titel?.textContent?.trim() ?? '';
 
@@ -269,6 +270,7 @@ export function schreibseite(
     if (bibAnsicht) bibAnsicht.hidden = imSchreiben;
     bereich.dataset.modus = modus;
     if (zurueck) zurueck.hidden = !imSchreiben;
+    if (saetzeNeu) saetzeNeu.hidden = imSchreiben;
     root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', imSchreiben);
     if (titel) {
       const unterTitel = schreibTafel?.getAttribute('aria-label') ?? '';

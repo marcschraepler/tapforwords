@@ -34,6 +34,10 @@ const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !ba
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
   </button>
+  <a slot="kopf" href={`${f.pfade.tafel}#bearbeiten`} class="sh-kopfknopf" data-sh-saetze-neu>
+    <Icon name="ph:plus-bold" aria-hidden="true" />
+    <span>{f.meineseite.hinzufuegenKurz}</span>
+  </a>
 
   <div slot="vor-jn" class="sh-ausweis-bereich sh-phrases-karte" data-sh-phrases-karte data-sh-bereich="gegenueber" data-sh-nicht-drucken>
     <button type="button" class="sh-ausweis-banner" data-sh-karte data-sh-ohne-verlauf>

@@ -632,7 +632,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     // Marc, 07.12.2026: Die Karte wird in den Einstellungen vor Ton und Stimme angepasst.
     // Marc, 08.12.2026: Eigene Sätze werden hier angelegt, nicht mehr über eine Kachel auf Start.
-    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(wege).toEqual([f.pfade.karte, `${f.pfade.tafel}#bearbeiten`, f.pfade.ton, f.pfade.sprache, f.pfade.anleitung, f.pfade.sicherung, f.pfade.info]);
     const direkt = [f.pfade.karte, f.pfade.ton, f.pfade.sprache, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info];
     for (const pfad of direkt) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);

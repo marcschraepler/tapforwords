@@ -815,7 +815,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-start { flex: 1; display: flex; flex-direction: column; }
   .sh-start[hidden] { display: none; }
-  .sh-verwaltet :is(.sh-jn, .sh-ausweis-bereich, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-reiter) { display: none; }
+  .sh-verwaltet :is(.sh-jn, .sh-ausweis-bereich, .sh-einstieg-hinweis, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-reiter) { display: none; }
   .sh:has([data-bearbeiten='true']) .sh-jn,
   .sh:has([data-modus='schreiben']) :is(.sh-jn, .sh-ausweis-bereich) { display: none; }
   .sh-verwaltet h1.sh-titel { display: none; }

@@ -9,7 +9,9 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
-- **Neu:** In „Meine Sätze“ lassen sich einzelne Wörter und Sätze jetzt direkt über ein Eingabefeld mit Plus-Taste hinzufügen, ohne erst ein Fenster zu öffnen.
+- **Neu:** Eigene Wörter und Sätze lassen sich jetzt direkt aus „Sätze“ über „+ Neu“ hinzufügen, ohne erst in die Einstellungen zu wechseln.
+- **Verbessert:** In „Meine Sätze“ sind die schnelle Texteingabe („Hinzufügen“) und das Anlegen mit Bild oder Foto klar getrennt; Sätze auf der Startseite tragen ein kleines „Start“-Abzeichen.
+- **Verbessert:** In den Einstellungen stehen oben nur noch die vier alltäglichen Anpassungen; „Meine Daten sichern“ liegt bei „Hilfe und Informationen“.
 - **Behoben:** Beim Zurückgehen aus „Meine Sätze“ in die Einstellungen blitzt die vorherige Tafel nicht mehr kurz auf.
 - **Behoben:** Das Fenster „Neuer Satz“ lässt sich jetzt eindeutig über „Zurück“, das Schließen-Symbol, „Schließen“ neben „Speichern“ oder Antippen außerhalb abbrechen; „Anhören“ erscheint erst, wenn ein Text eingegeben wurde.
 - **Verbessert:** Die Einstellungen sind übersichtlicher: „Forschung & Gestaltung“ sowie „Kontakt und Rückmeldung“ liegen jetzt gebündelt unter „Über Tap for Words“. In „Hilfe zur Bedienung“ entfällt der doppelte Öffnen-Knopf, und am Computer erscheinen die Klick-Hinweise nur noch auf der Startseite.
@@ -50,7 +52,9 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
-- **New:** In “My phrases”, single words and phrases can now be added directly from a text field with a plus button, without opening a sheet first.
+- **New:** Your own words and phrases can now be added directly from “Phrases” via “+ Add”, without going into Settings first.
+- **Improved:** In “My phrases”, quick text entry (“Add”) and creating with a picture or photo are clearly separated; phrases shown on Home carry a small “Home” badge.
+- **Improved:** Settings now group only the four everyday adjustments at the top, with “Back up my data” under “Help and information”.
 - **Fixed:** Going back from “My phrases” to Settings no longer briefly flashes the communication board.
 - **Fixed:** The “Create a phrase” sheet can now be cancelled clearly via Back, the close button, “Close” next to “Save”, or tapping outside; “Listen” only appears once text has been entered.
 - **Improved:** Settings are simpler: “Research & design” and “Contact and feedback” are now grouped under “About Tap for Words”. “How to use” no longer shows a duplicate “Open Tap for Words” button, and on desktop the try-it-out hints appear only on the start page.

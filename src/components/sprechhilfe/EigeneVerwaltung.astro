@@ -19,6 +19,7 @@ const meineTexte = JSON.stringify({
   entfernt: t.vonStartEntfernt,
   bildHinzufuegen: t.bildHinzufuegen,
   bildAendern: t.bildAendern,
+  startLabel: f.reiter[0].label,
 });
 ---
 
@@ -28,23 +29,27 @@ const meineTexte = JSON.stringify({
   <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{t.speicherfehler}</p>
 
   <form class="sh-schnell" data-sh-schnell novalidate data-sh-nicht-drucken>
-    <label for="sh-schnell-satz" class="sr-only">{t.wasSagen}</label>
-    <input
-      id="sh-schnell-satz"
-      type="text"
-      maxlength={EIGENE_MAX_LAENGE}
-      autocomplete="off"
-      enterkeyhint="done"
-      placeholder={t.satzPlatzhalter}
-      data-sh-schnell-eingabe
-    />
-    <button type="submit" class="sh-knopf-haupt sh-schnell-knopf" aria-label={t.neueKachel}>
-      <Icon name="ph:plus-bold" aria-hidden="true" />
-    </button>
+    <label for="sh-schnell-satz" class="sh-schnell-label">{t.wortOderSatz}</label>
+    <div class="sh-schnell-zeile">
+      <input
+        id="sh-schnell-satz"
+        type="text"
+        maxlength={EIGENE_MAX_LAENGE}
+        autocomplete="off"
+        enterkeyhint="done"
+        placeholder={t.satzPlatzhalter}
+        data-sh-schnell-eingabe
+      />
+      <button type="submit" class="sh-knopf-haupt sh-schnell-knopf" data-sh-schnell-knopf data-bereit="false">
+        <Icon name="ph:check-bold" aria-hidden="true" />
+        <span>{t.hinzufuegen}</span>
+      </button>
+    </div>
   </form>
+  <p class="sh-schnell-ok" data-sh-schnell-ok role="status" hidden data-sh-nicht-drucken>{t.hinzugefuegt}</p>
   <p class="sh-fehler sh-schnell-fehler" data-sh-schnell-fehler role="alert" hidden data-sh-nicht-drucken></p>
   <button type="button" class="sh-knopf sh-kachel-neu" data-sh-kachel-neu data-sh-nicht-drucken>
-    <Icon name="ph:camera-bold" aria-hidden="true" /><span>{t.bildHinzufuegen}</span>
+    <Icon name="ph:image-bold" aria-hidden="true" /><span>{t.mitBildAnlegen}</span>
   </button>
   <p data-sh-persoenliche-leer class="sh-sammlungsinfo">{t.sammlungLeer}</p>
   <ul class="sh-gruppe" role="list" data-sh-persoenliche-aussagen></ul>
@@ -119,9 +124,14 @@ const meineTexte = JSON.stringify({
 </div>
 
 <style>
-  .sh-schnell { display: flex; gap: 0.5rem; margin-block-end: 0.5rem; }
-  .sh-schnell input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; }
-  .sh-schnell-knopf { flex: none; width: 3.5rem; min-height: 3.25rem; padding: 0; }
+  .sh-schnell { display: grid; gap: 0.375rem; margin-block-end: 0.5rem; }
+  .sh-schnell-label { font-size: 1rem; font-weight: 700; color: var(--sh-tinte); }
+  .sh-schnell-zeile { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sh-schnell-zeile input { flex: 1 1 10rem; width: 100%; min-width: 0; min-height: 3.25rem; padding: 0 0.75rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; }
+  .sh-schnell-knopf { flex: 0 1 auto; min-height: 3.25rem; padding: 0 0.875rem; font-size: 1rem; transition: opacity 150ms ease; }
+  .sh-schnell-knopf[data-bereit='false'] { opacity: 0.65; }
+  .sh-schnell-ok { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--tfw-success-ink); border-radius: var(--sh-radius-klein); background: var(--tfw-success-bg); color: var(--tfw-success-ink); font-size: 0.9375rem; font-weight: 700; }
+  .sh-schnell-ok[hidden] { display: none; }
   .sh-schnell-fehler { margin: 0 0 0.5rem; }
   .sh-schnell-fehler[hidden] { display: none; }
   .sh-kachel-neu { width: 100%; min-height: 3rem; margin-block-end: 0.75rem; }
@@ -229,6 +239,7 @@ const meineTexte = JSON.stringify({
   .sh-home-switch input:checked { background: var(--sh-switch-an); }
   .sh-home-switch input:checked::before { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
   .sh-home-switch input:checked::after { right: auto; left: 0.75rem; width: 2px; height: 0.75rem; border: 0; border-radius: 1px; background: var(--sh-flaeche); }
+  .sh-meine :global(.sh-zeile-start) { flex: none; display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-size: 0.8125rem; font-weight: 700; }
   .sh-meine :global(.sh-zeile-stift) { flex: none; width: 20px; color: var(--sh-blau); }
   .sh-meine :global(.sh-zeile-auf:focus-visible) { outline-offset: -3px; }
   .sh-meine :global(.sh-zeile button[aria-disabled='true']) { color: var(--sh-leise); cursor: default; }

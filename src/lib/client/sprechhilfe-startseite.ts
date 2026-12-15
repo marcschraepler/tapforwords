@@ -27,6 +27,8 @@ const AUSWAHL = '#aussagen-hinzufuegen';
 const verwaltet = () => [BEARBEITEN, AUSWAHL].includes(location.hash);
 const STIFT_SVG =
   '<svg class="sh-zeile-stift" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
+const HAUS_SVG =
+  '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68Z"/></svg>';
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
 type Offen =
   | { art: 'neu' }
@@ -252,6 +254,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     knopf.dataset.shZeile = '';
     knopf.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: text }));
     knopf.append(rahmen, spanne('sh-zeile-text', text));
+    if (!k.aus && m.startLabel) {
+      const startBadge = document.createElement('span');
+      startBadge.className = 'sh-zeile-start';
+      startBadge.innerHTML = `${HAUS_SVG}<span></span>`;
+      startBadge.querySelector('span')!.textContent = m.startLabel;
+      knopf.append(startBadge);
+    }
     knopf.insertAdjacentHTML('beforeend', STIFT_SVG);
     li.append(knopf);
     return li;
@@ -815,8 +824,22 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   const schnellForm = box.querySelector<HTMLFormElement>('[data-sh-schnell]');
   const schnellEingabe = box.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]');
+  const schnellKnopf = box.querySelector<HTMLButtonElement>('[data-sh-schnell-knopf]');
+  const schnellOk = box.querySelector<HTMLElement>('[data-sh-schnell-ok]');
   const schnellFehler = box.querySelector<HTMLElement>('[data-sh-schnell-fehler]');
-  schnellEingabe?.addEventListener('input', () => zeige(schnellFehler, ''), { signal });
+  let schnellOkTimer: ReturnType<typeof setTimeout> | undefined;
+  const aktualisiereSchnell = () => {
+    if (schnellKnopf && schnellEingabe) schnellKnopf.dataset.bereit = String(Boolean(bereinigeSatz(schnellEingabe.value)));
+  };
+  schnellEingabe?.addEventListener(
+    'input',
+    () => {
+      zeige(schnellFehler, '');
+      if (schnellOk) schnellOk.hidden = true;
+      aktualisiereSchnell();
+    },
+    { signal },
+  );
   schnellForm?.addEventListener(
     'submit',
     (e) => {
@@ -837,6 +860,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       trackUmami('sprechhilfe-satz-neu');
       bleibtGespeichert();
       schnellEingabe.value = '';
+      aktualisiereSchnell();
+      if (schnellOk) {
+        schnellOk.hidden = false;
+        clearTimeout(schnellOkTimer);
+        schnellOkTimer = setTimeout(() => {
+          schnellOk.hidden = true;
+        }, 3000);
+      }
       zuletztGespeichert = id;
       zeichneSaetze();
       alles();
