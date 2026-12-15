@@ -9,6 +9,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Behoben:** Beim Zurückgehen aus „Meine Sätze“ in die Einstellungen blitzt die vorherige Tafel nicht mehr kurz auf.
 - **Behoben:** Das Fenster „Neuer Satz“ lässt sich jetzt eindeutig über „Zurück“, das Schließen-Symbol, „Schließen“ neben „Speichern“ oder Antippen außerhalb abbrechen; „Anhören“ erscheint erst, wenn ein Text eingegeben wurde.
 - **Verbessert:** Die Einstellungen sind übersichtlicher: „Forschung & Gestaltung“ sowie „Kontakt und Rückmeldung“ liegen jetzt gebündelt unter „Über Tap for Words“. In „Hilfe zur Bedienung“ entfällt der doppelte Öffnen-Knopf, und am Computer erscheinen die Klick-Hinweise nur noch auf der Startseite.
 - **Behoben:** Auf Geräten ohne eigene Vorlesestimme sprechen die eingebauten Sätze jetzt schon beim allerersten Antippen sofort, ohne mehrere Sekunden zu warten.
@@ -48,6 +49,7 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Fixed:** Going back from “My phrases” to Settings no longer briefly flashes the communication board.
 - **Fixed:** The “Create a phrase” sheet can now be cancelled clearly via Back, the close button, “Close” next to “Save”, or tapping outside; “Listen” only appears once text has been entered.
 - **Improved:** Settings are simpler: “Research & design” and “Contact and feedback” are now grouped under “About Tap for Words”. “How to use” no longer shows a duplicate “Open Tap for Words” button, and on desktop the try-it-out hints appear only on the start page.
 - **Fixed:** On devices without their own reading voice, built-in phrases now speak immediately on the very first tap instead of waiting several seconds.

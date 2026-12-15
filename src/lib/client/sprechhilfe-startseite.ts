@@ -50,8 +50,15 @@ function verwaltung(root: HTMLElement, signal: AbortSignal): void {
     start.hidden = an;
     root.classList.toggle('sh-verwaltet', an);
   };
-  window.addEventListener('popstate', () => zeigeAn(verwaltet()), { signal });
-  window.addEventListener('hashchange', () => zeigeAn(verwaltet()), { signal });
+  const pfad = location.pathname;
+  const aktualisiere = () => {
+    // Beim Zurück-Wechsel auf eine andere Seite (z. B. /help/) ändert sich location.pathname bereits vor dem Seitenwechsel:
+    // ohne diese Prüfung blitzt kurz die Starttafel auf, bevor der ClientRouter die Zielseite einsetzt.
+    if (location.pathname !== pfad) return;
+    zeigeAn(verwaltet());
+  };
+  window.addEventListener('popstate', aktualisiere, { signal });
+  window.addEventListener('hashchange', aktualisiere, { signal });
   zeigeAn(verwaltet());
 }
 
