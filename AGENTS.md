@@ -45,3 +45,7 @@ Tap for Words wird wie eine Store-App veröffentlicht. Vollständige Regeln: `do
 - Rein Technisches (Refactoring, Tests, Abhängigkeiten, Dokumentation) bekommt keinen Eintrag.
 - Betrifft eine Änderung lokal gespeicherte Nutzerdaten (Sätze, Fotos, Aphasiekarte, Sicherungen), steht das ausdrücklich als **Daten** im Eintrag.
 - Agenten erhöhen **nie** die Version in `package.json`, bearbeiten keine Versionsabschnitte, setzen keine Tags und erstellen keine GitHub Releases. Das macht ausschließlich Marc mit `npm run release`.
+
+## Wort finden: In-App-Wortsuche (Stand 15.12.2026)
+
+Gebaut, aber **ausgeschaltet und nicht live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` bleibt `false`, online läuft die ChatGPT-Übergabe. Marc hat bewusst zurückgestellt, bis Gerätetests und Rückmeldungen zeigen, dass der Umweg über ChatGPT stört. Nur auf Marcs ausdrückliches Wort einschalten und deployen. Stand, Modelltest, Grenzen und Einschalt-Checkliste: `docs/ios-hig-audit-and-design-system.md`, Abschnitt 13.
