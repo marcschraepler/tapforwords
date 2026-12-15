@@ -11,6 +11,11 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 - **Neu:** Unter „Sätze“ können Sie ein fehlendes Wort beschreiben und mit einem externen KI-Dienst suchen. Wenn die Vorschläge als Links erscheinen, können Sie ein Wort antippen, vorlesen lassen und speichern.
 - **Daten:** Ein gefundenes Wort wird nur gespeichert, wenn Sie „Wort speichern“ antippen. Es erscheint dann wie ein eigenes Wort in „Sätze“ und in Ihrer Sicherung.
+- **Daten:** Sind mehrere Fenster von Tap for Words offen, gehen gespeicherte Wörter und Sätze beim Speichern nicht mehr verloren.
+- **Verbessert:** Neue eigene Wörter und Sätze stehen in „Sätze“ ganz oben.
+- **Behoben:** Lange Wörter wie „Haartrockner“ stehen in einer Zeile und werden nicht mehr mitten im Wort getrennt.
+- **Verbessert:** „Wort finden“ zeigt weniger Text auf einmal. Schon gespeicherte Wörter sind sofort als gespeichert erkennbar, und von einem gefundenen Wort kommen Sie direkt zurück zu „Sätze“.
+- **Verbessert:** Die Startseite am Computer sagt genauer, was auf Ihrem Gerät bleibt: Ihre eigenen Sätze und Fotos.
 - **Verbessert:** Eigene Wörter und Sätze ohne Bild erscheinen auf der Startseite als gut lesbare Wortkarte mit größerer Schrift und in den Listen mit einem ruhigen Anfangsbuchstaben-Symbol.
 - **Neu:** Eigene Wörter und Sätze lassen sich jetzt direkt aus „Sätze“ über „+ Neu“ hinzufügen, ohne erst in die Einstellungen zu wechseln.
 - **Verbessert:** In „Meine Sätze“ sind die schnelle Texteingabe („Hinzufügen“) und das Anlegen mit Bild oder Foto klar getrennt; Sätze auf der Startseite tragen ein kleines „Start“-Abzeichen.
@@ -57,6 +62,11 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 - **New:** Under “Phrases”, you can describe a missing word and look it up with an external AI service. When suggestions appear as links, you can tap a word, hear it aloud and save it.
 - **Data:** A found word is only saved when you tap “Save word”. It then appears like your own words under “Phrases” and in your backup.
+- **Data:** When several Tap for Words windows are open, saved words and phrases are no longer lost when you save.
+- **Improved:** New words and phrases of your own appear at the top of “Phrases”.
+- **Fixed:** Long words stay on one line and are no longer split in the middle.
+- **Improved:** “Find a word” shows less text at once. Words you have already saved are marked as saved right away, and a found word takes you straight back to “Phrases”.
+- **Improved:** The home page on computers says more precisely what stays on your device: your own phrases and photos.
 - **Improved:** Custom words and phrases without a picture now appear on the home screen as clear word cards with larger text, and in lists with a calm initial-letter badge.
 - **New:** Your own words and phrases can now be added directly from “Phrases” via “+ Add”, without going into Settings first.
 - **Improved:** In “My phrases”, quick text entry (“Add”) and creating with a picture or photo are clearly separated; phrases shown on Home carry a small “Home” badge.

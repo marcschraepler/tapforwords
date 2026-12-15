@@ -296,7 +296,7 @@ export const it: SprechhilfeTexte = {
     beschreibung: 'Tocchi un’immagine: la frase appare in grande e viene letta ad alta voce.',
     zielgruppe: 'Per le persone con afasia e per chi parla con loro.',
     merkmale: 'Gratis · Senza pubblicità · Senza registrazione · Anche offline',
-    lokal: 'Resta sul dispositivo',
+    lokal: 'Le sue frasi e foto restano sul dispositivo',
     sprachen: '9 lingue',
     forschung: 'Ispirato alla ricerca',
     quellcode: 'Vedi il codice sorgente',
@@ -510,7 +510,7 @@ export const it: SprechhilfeTexte = {
   },
   hilfeseite: {
     title: 'Tap for Words: Impostazioni',
-    description: 'Come funziona l’aiuto per persone con afasia: frasi in grande, lettura vocale, schermata Home. Gratis, anche senza rete, i dati restano sul dispositivo.',
+    description: 'Come funziona l’aiuto per persone con afasia: frasi in grande, lettura vocale, schermata Home. Gratis, anche senza rete, frasi e foto restano sul dispositivo.',
     ueberschrift: 'Impostazioni',
     gruppen: { anpassen: 'Adattare', hilfe: 'Aiuto e informazioni' },
     wortFinden: {

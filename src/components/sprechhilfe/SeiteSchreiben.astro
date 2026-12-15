@@ -208,17 +208,14 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             class="sh-schreibfeld"
             rows="3"
             maxlength="200"
-            placeholder={t.platzhalter}
+            placeholder={w.beispiel}
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby={intern ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-datenhinweis' : ruecklinks ? 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden sh-wort-weiter' : 'sh-wort-hilfe sh-wort-beispiel sh-wort-senden'}
+            aria-describedby="sh-wort-hilfe sh-wort-datenhinweis"
             data-sh-wort-feld></textarea>
-          <p class="sh-wort-text" id="sh-wort-beispiel">{w.beispiel}</p>
-          {!intern && <p class="sh-wort-text" id="sh-wort-senden">{fuelleAnbieter(w.senden)}</p>}
-          {ruecklinks && <p class="sh-wort-text" id="sh-wort-weiter">{w.ruecklinkHilfe}</p>}
           <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fuelleAnbieter(w.hinweis)}</p>
-          <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true">
+          <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true" aria-describedby={intern ? undefined : 'sh-wort-danach'}>
             {intern ? (
               <>
                 <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
@@ -233,6 +230,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             )}
           </button>
           <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-status role="status"></p>
+          {!intern && <p class="sh-wort-text sh-wort-danach" id="sh-wort-danach">{[fuelleAnbieter(w.senden), ruecklinks && w.ruecklinkHilfe].filter(Boolean).join(' ')}</p>}
           {intern && (
             <div class="sh-wort-vorschlaege" data-sh-wort-vorschlaege hidden>
               <h2 class="sh-schreib-label" data-sh-wort-vorschlaege-titel tabindex="-1">{w.intern.ueberschrift}</h2>
@@ -341,6 +339,8 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     text-align: left;
     cursor: pointer;
   }
+  .sh-bib-liste :global([data-neu] .sh-bib-zeile) { background: var(--sh-blau-hell); }
+  .sh-bib-liste :global([data-neu] .sh-bild-monogramm) { background: var(--sh-flaeche); }
   .sh-bib-liste :global(.sh-bib-zeile:focus-visible) { outline-offset: -4px; }
   .sh-bib-liste :global(.sh-bib-bild) {
     display: grid;
@@ -481,6 +481,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   .sh-wort-knopf[aria-disabled='true']:not([data-gespeichert='true']) { opacity: 0.42; box-shadow: none; }
   .sh-wort-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-tinte); }
   .sh-wort-pult > .sh-schreib-label + .sh-wort-text { margin-top: -0.25rem; color: var(--sh-leise); }
+  .sh-wort-danach { color: var(--sh-leise); }
   .sh-wort-hinweis { white-space: pre-line; font-weight: 600; }
   .sh-wort-tasten { display: flex; flex-direction: column; gap: 0.75rem; }
   .sh-wort-tasten:empty { display: none; }
@@ -493,7 +494,8 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   .sh-wort-knopf[data-gespeichert='true'] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
   .sh-wort-karte {
     display: grid;
-    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
     min-height: clamp(8rem, 24dvh, 14rem);
     padding: 1.5rem 1rem;
     border: 1.5px solid var(--sh-linie);
@@ -503,15 +505,15 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   }
   .sh-wort-gefunden {
     margin: 0;
-    max-width: 100%;
     color: var(--sh-tinte);
     font-size: clamp(2rem, 14vw, 4.5rem);
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    overflow-wrap: normal;
+    hyphens: manual;
   }
+  .sh-wort-gefunden[data-umbruch] { overflow-wrap: anywhere; hyphens: auto; }
   .sh-wort-gefunden:focus { outline: none; }
   .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
   .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }

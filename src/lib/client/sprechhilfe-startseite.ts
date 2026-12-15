@@ -12,7 +12,7 @@ import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type Stand
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
-import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
@@ -164,7 +164,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   wendeStandardAn();
 
-  /** Quelle der Wahrheit während der Sitzung: bleibt gültig, auch wenn der Browser das Speichern verweigert. */
   let saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
   let bilder = ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER));
   let fotos: Foto[] = [];
@@ -175,9 +174,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let zurueck: Zurueck | null = null;
   let fotosGehen = true;
   let zuletztGespeichert = '';
+  /** Verweigert der Browser das Speichern, gilt der Stand dieser Sitzung; sonst immer der gespeicherte. */
+  const verweigert = new Set<string>();
 
   const merke = (schluessel: string, wert: unknown) => {
     const ok = schreibe(schluessel, JSON.stringify(wert));
+    if (ok) verweigert.delete(schluessel);
+    else verweigert.add(schluessel);
+    bestand.uebernimm();
     el('[data-sh-speicherfehler]').hidden = ok;
     return ok;
   };
@@ -575,7 +579,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       ersetzeKennung(offen.kennung, satzKennung(satz));
     } else {
       stelleAus(satzKennung(satz), true);
-      aendereAussagen((ids) => [...ids, satzKennung(satz)]);
+      aendereAussagen((ids) => [satzKennung(satz), ...ids]);
       trackUmami('sprechhilfe-satz-neu');
     }
     if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
@@ -607,7 +611,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
     if (offen.art === 'neu') {
       stelleAus(fotoKennung(foto.id), true);
-      aendereAussagen((ids) => [...ids, fotoKennung(foto.id)]);
+      aendereAussagen((ids) => [fotoKennung(foto.id), ...ids]);
     }
     zeichneFotos();
     zuletztGespeichert = fotoKennung(foto.id);
@@ -615,6 +619,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
 
   const loesche = async () => {
+    bestand.pruefe();
     if (offen.art === 'satz') {
       const { satz, kennung } = offen;
       const was: Zurueck = { art: 'satz', satz, index: saetze.indexOf(satz), bild: bildVon(bilder, satz), aus: eintrag().aus.includes(kennung) };
@@ -651,6 +656,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const was = zurueck;
     schliesseLeiste();
     if (!was) return;
+    bestand.pruefe();
     if (was.art === 'start') {
       speichereEintrag(was.eintrag);
       if (was.kacheln) {
@@ -720,6 +726,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (treffer('[data-sh-kachel-loeschen]')) {
         if (offen.art === 'fest') {
           const id = offen.kennung;
+          bestand.pruefe();
           if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
           schliesseBlatt();
           zeichneListe();
@@ -773,6 +780,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       // Ein Foto zu speichern dauert; ein zweiter Tipp legte es doppelt an.
       if (speichert) return;
       speichert = true;
+      bestand.pruefe();
       const satz = bereinigeSatz(satzFeld.value);
       const wort = bereinigeWort(wortFeld.value) || (homeFeld?.checked ? vorschlagKurztext() : '');
       const meldung =
@@ -825,6 +833,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     void ladeFotos();
   };
   root.addEventListener('sh-meine-neu', ladeNeu, { signal });
+  const bestand = beobachteBestand(signal, () => {
+    if (verweigert.size > 0) return;
+    kachelAenderungen = ladeStandardAenderungen();
+    wendeStandardAn();
+    ladeNeu();
+    raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? null);
+  });
 
   signal.addEventListener('abort', () => {
     urls.forEach((u) => URL.revokeObjectURL(u));
@@ -859,12 +874,16 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         schnellEingabe.focus();
         return;
       }
+      bestand.pruefe();
       const ergebnis = speichereNeuenSatz(satz, saetze, aussagenAuswahl, kennungenImRaster);
       if (ergebnis === 'schon-da') return zeige(schnellFehler, t.schonDa);
       if (ergebnis === 'voll') return zeige(schnellFehler, fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }));
       zeige(schnellFehler, '');
       // Die Sitzung behält den Satz auch dann, wenn der Browser das Speichern verweigert (Hinweis unten).
       saetze = [...saetze, satz];
+      if (ergebnis === 'gespeichert') verweigert.delete(STORAGE_KEYS.SPRECHHILFE_SAETZE);
+      else verweigert.add(STORAGE_KEYS.SPRECHHILFE_SAETZE);
+      bestand.uebernimm();
       el('[data-sh-speicherfehler]').hidden = ergebnis === 'gespeichert';
       raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? null);
       const id = satzKennung(satz);

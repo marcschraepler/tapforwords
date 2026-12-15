@@ -345,7 +345,7 @@ export const pl: SprechhilfeTexte = {
     beschreibung: 'Dotknij obrazka: zdanie pojawi się w dużym rozmiarze i zostanie odczytane.',
     zielgruppe: 'Dla osób z afazją i wszystkich, którzy z nimi rozmawiają.',
     merkmale: 'Bezpłatnie · Bez reklam · Bez rejestracji · Działa offline',
-    lokal: 'Zostaje na urządzeniu',
+    lokal: 'Własne zdania i zdjęcia zostają na urządzeniu',
     sprachen: '9 języków',
     forschung: 'Projekt czerpiący z badań',
     quellcode: 'Zobacz kod źródłowy',

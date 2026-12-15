@@ -7,6 +7,7 @@ import { startseite } from './sprechhilfe-startseite';
 import { schreibseite } from './sprechhilfe-schreiben';
 import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
+import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { walkthrough } from './sprechhilfe-walkthrough';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
@@ -267,6 +268,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       dialog.showModal();
       geoeffnet();
     }
+    if (!alsKarte) passeWortgroesseAn(grossText);
     if (satz && !alsKarte) meldeStill(sprich(satz, satzSprache));
     else if (nochmal) nochmal.hidden = stimmenStand() !== 'bereit';
     trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });

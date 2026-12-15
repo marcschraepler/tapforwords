@@ -1219,9 +1219,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     text-wrap: balance;
     letter-spacing: -0.015em;
     color: var(--sh-tinte);
-    overflow-wrap: anywhere;
+    width: 100%;
+    overflow-wrap: normal;
     white-space: pre-line;
   }
+  .sh-gross-text[data-umbruch] { overflow-wrap: anywhere; }
   .sh-gross-bild { max-width: 100%; max-height: 55dvh; object-fit: contain; }
   .sh-gross-innen.sh-mit-bild .sh-gross-text { font-size: clamp(1.5rem, 6vw, 2.25rem); }
   .sh-gross-innen.sh-mit-bild .sh-gross-text:empty { display: none; }

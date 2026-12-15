@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { speichereNeuenSatz } from '../client/sprechhilfe-eigene-speichern';
 import { startseite } from '../client/sprechhilfe-startseite';
 import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { kachelRaster } from '../client/sprechhilfe-kacheln';
@@ -77,6 +78,54 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   });
 
   // Marc, 08.12.2026: Eigene Sätze stehen als Kacheln hinter den festen, damit „Hilfe“ seinen Platz behält.
+  describe('zwei offene Tabs', () => {
+    const fremd = () => speichereNeuenSatz('Handtuch', gespeichert(), () => []);
+    const schnell = (satz: string) => {
+      root.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]')!.value = satz;
+      root.querySelector<HTMLFormElement>('[data-sh-schnell]')!.requestSubmit();
+    };
+
+    it('überschreibt beim Schnellhinzufügen kein Wort aus einem anderen Tab', () => {
+      starte(['Brille']);
+      fremd();
+      schnell('Apfel');
+      expect(gespeichert()).toEqual(['Brille', 'Handtuch', 'Apfel']);
+      expect(liste()).toEqual(['Brille', 'Handtuch', 'Apfel']);
+    });
+
+    it('überschreibt beim Anlegen und Löschen im Formular kein Wort aus einem anderen Tab', async () => {
+      starte(['Brille']);
+      fremd();
+      tippe('Apfel');
+      await vi.waitFor(() => expect(gespeichert()).toEqual(['Brille', 'Handtuch', 'Apfel']));
+      speichereNeuenSatz('Seife', gespeichert(), () => []);
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      klick(`${zeile(satzKennung('Brille'))} [data-sh-zeile]`);
+      klick('[data-sh-kachel-loeschen]');
+      await vi.waitFor(() => expect(gespeichert()).toEqual(['Handtuch', 'Apfel', 'Seife']));
+    });
+
+    it('zeigt fremde Wörter sofort und beim Wiederkehren in den Tab', () => {
+      starte();
+      fremd();
+      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.SPRECHHILFE_SAETZE }));
+      expect(liste()).toEqual(['Handtuch']);
+      speichereNeuenSatz('Seife', gespeichert(), () => []);
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(liste()).toEqual(['Handtuch', 'Seife']);
+    });
+
+    it('behält Sätze der Sitzung, wenn der Browser das Speichern verweigert', () => {
+      starte();
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('voll', 'QuotaExceededError'); });
+      schnell('Apfel');
+      setItem.mockRestore();
+      fremd();
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(liste()).toEqual(['Apfel']);
+    });
+  });
+
   it('zeigt vorhandene eigene Sätze als Kacheln hinter den sichtbaren festen, ohne den Speicher zu ändern', () => {
     starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.firstElementChild as HTMLElement);

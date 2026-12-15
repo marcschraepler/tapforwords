@@ -296,7 +296,7 @@ export const en: SprechhilfeTexte = {
     beschreibung: 'Tap a picture: the phrase appears in large print and is read aloud.',
     zielgruppe: 'For people with aphasia and everyone who talks with them.',
     merkmale: 'Free · Ad-free · No sign-up · Works offline',
-    lokal: 'Stays on your device',
+    lokal: 'Your own phrases and photos stay on your device',
     sprachen: '9 languages',
     forschung: 'Research-informed design',
     quellcode: 'View source code',
@@ -510,7 +510,7 @@ export const en: SprechhilfeTexte = {
   },
   hilfeseite: {
     title: 'Tap for Words: Settings',
-    description: 'How the communication aid for people with aphasia works: show phrases large, have them spoken, add to the home screen. Free, data stays on the device.',
+    description: 'How the communication aid for people with aphasia works: show phrases large, have them spoken, add to the home screen. Free, your phrases and photos stay on the device.',
     ueberschrift: 'Settings',
     gruppen: { anpassen: 'Adjust', hilfe: 'Help and information' },
     wortFinden: {

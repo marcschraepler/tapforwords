@@ -345,7 +345,7 @@ export const nl: SprechhilfeTexte = {
     beschreibung: 'Tik op een afbeelding: de zin verschijnt groot en wordt voorgelezen.',
     zielgruppe: 'Voor mensen met afasie en iedereen die met hen praat.',
     merkmale: 'Gratis · Zonder reclame · Zonder registratie · Werkt offline',
-    lokal: 'Blijft op uw apparaat',
+    lokal: 'Uw eigen zinnen en foto’s blijven op uw apparaat',
     sprachen: '9 talen',
     forschung: 'Op onderzoek geïnspireerd',
     quellcode: 'Broncode bekijken',

@@ -322,7 +322,7 @@ export const fr: SprechhilfeTexte = {
     beschreibung: 'Touchez une image : la phrase s’affiche en grand et est lue à voix haute.',
     zielgruppe: 'Pour les personnes aphasiques et tous ceux qui leur parlent.',
     merkmale: 'Gratuit · Sans publicité · Sans inscription · Hors ligne',
-    lokal: 'Reste sur votre appareil',
+    lokal: 'Vos phrases et photos restent sur votre appareil',
     sprachen: '9 langues',
     forschung: 'Éclairé par la recherche',
     quellcode: 'Voir le code source',
@@ -536,7 +536,7 @@ export const fr: SprechhilfeTexte = {
   },
   hilfeseite: {
     title: 'Tap for Words : Réglages',
-    description: 'Comment fonctionne l’aide à la communication pour les personnes avec une aphasie : montrer en grand, faire lire, ajouter à l’écran d’accueil. Gratuit, sans inscription, les données restent sur l’appareil.',
+    description: 'Comment fonctionne l’aide à la communication pour les personnes avec une aphasie : montrer en grand, faire lire, ajouter à l’écran d’accueil. Gratuit, sans inscription, vos phrases et photos restent sur l’appareil.',
     ueberschrift: 'Réglages',
     gruppen: { anpassen: 'Adapter', hilfe: 'Aide et informations' },
     wortFinden: {

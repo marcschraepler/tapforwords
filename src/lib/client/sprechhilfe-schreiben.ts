@@ -11,8 +11,9 @@ import { erzeugeWortInternSuche, type WortInternSuche } from './sprechhilfe-wort
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
 import { alleFotos, type Foto } from './sprechhilfe-fotos';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, sprich, sprichtGerade, stoppe } from './sprechhilfe-sprechen';
-import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { beobachteBestand, lies, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle } from './sprechhilfe-texte';
+import { halteWortgroesse, passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 
 type TastenModus = 'system' | 'abc' | '123';
 
@@ -42,6 +43,8 @@ export function schreibseite(
   const saetzeNeu = root.querySelector<HTMLElement>('[data-sh-saetze-neu]');
   const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
   const hauptTitel = titel?.textContent?.trim() ?? '';
+  const zurueckText = zurueck?.querySelector('span');
+  const zurueckStandard = zurueckText?.textContent ?? '';
 
   const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
   const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
@@ -74,6 +77,8 @@ export function schreibseite(
   const sichernText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
   const ergStatus = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
   let gefunden: string | null = null;
+  /** Eben gespeichertes Wort: in „Sätze“ hervorgehoben, bis man die Liste wieder verlässt. */
+  let neuId = '';
 
   const festeItems = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]:not([data-sh-eigen])') ?? [])];
   const festeIds = festeItems.map((li) => li.dataset.shId!);
@@ -106,6 +111,7 @@ export function schreibseite(
     li.setAttribute('data-sh-bib-item', '');
     li.dataset.shId = opts.id;
     li.dataset.shEigen = opts.art;
+    li.toggleAttribute('data-neu', opts.id === neuId);
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -348,9 +354,10 @@ export function schreibseite(
     vorlesenKnopf.dataset.spricht = String(spricht);
     vorlesenText.textContent = (spricht ? ergebnisTafel.dataset.shTextStopp : ergebnisTafel.dataset.shTextVorlesen) ?? '';
   };
+  const istGespeichert = () => gefunden !== null && ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).includes(bereinigeSatz(gefunden));
   const zeigeErgebnis = () => {
     if (ergWort) ergWort.textContent = gefunden ?? '';
-    setzeSichern('offen');
+    setzeSichern(istGespeichert() ? 'schon' : 'offen');
     setzeErgebnisStatus('');
     zeigeVorlesen();
   };
@@ -396,6 +403,7 @@ export function schreibseite(
     if (schreibTafel) schreibTafel.hidden = !imSchreiben;
     if (wortTafel) wortTafel.hidden = !imWortModus;
     if (ergebnisTafel) ergebnisTafel.hidden = !imErgebnis;
+    if (imErgebnis && ergWort) passeWortgroesseAn(ergWort);
     if (bibAnsicht) bibAnsicht.hidden = unten;
     // Die eine Tastatur wandert in die geöffnete Ansicht, statt dupliziert zu werden.
     if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
@@ -405,6 +413,12 @@ export function schreibseite(
     bereich.dataset.modus = modus;
     bereich.toggleAttribute('data-unter', unten);
     if (zurueck) zurueck.hidden = !unten;
+    if (zurueckText) zurueckText.textContent = imErgebnis && !internSuche ? hauptTitel : zurueckStandard;
+    if (neuId && !unten) bibListe?.scrollTo?.(0, 0);
+    if (neuId && vorher === '' && unten) {
+      neuId = '';
+      bibListe?.querySelector('[data-neu]')?.removeAttribute('data-neu');
+    }
     if (saetzeNeu) saetzeNeu.hidden = unten;
     root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', unten);
     if (titel) {
@@ -436,6 +450,13 @@ export function schreibseite(
       signal,
     });
   }
+
+  beobachteBestand(signal, () => {
+    synchronisiereBestand();
+    void ladeFotosUndSync();
+    if (offen === 'wort-gefunden' && istGespeichert() !== (sichernKnopf?.dataset.gespeichert === 'true')) setzeSichern(istGespeichert() ? 'schon' : 'offen');
+  });
+  if (ergWort) halteWortgroesse(ergWort, signal);
 
   synchronisiereBestand();
   void ladeFotosUndSync();
@@ -514,6 +535,7 @@ export function schreibseite(
       haptik('leicht');
       setzeErgebnisStatus('');
       setzeSichern('gespeichert');
+      neuId = satzKennung(satz);
       synchronisiereBestand();
     } else if (ergebnis === 'schon-da') {
       setzeErgebnisStatus('');
@@ -597,12 +619,12 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
-        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern in die Wortsuche der App.
-        if (offen === 'wort-gefunden') {
+        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Sätze“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
+        if (offen === 'wort-gefunden' && internSuche) {
           verlasseErgebnis();
           return;
         }
-        if (history.state?.shBereich) {
+        if (offen !== 'wort-gefunden' && history.state?.shBereich) {
           history.back();
           return;
         }

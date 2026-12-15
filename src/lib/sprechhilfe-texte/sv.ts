@@ -294,7 +294,7 @@ export const sv: SprechhilfeTexte = {
     beschreibung: 'Tryck på en bild: meningen visas stort och läses upp.',
     zielgruppe: 'För personer med afasi och alla som pratar med dem.',
     merkmale: 'Gratis · Utan reklam · Utan konto · Fungerar offline',
-    lokal: 'Stannar på din enhet',
+    lokal: 'Dina egna fraser och foton stannar på din enhet',
     sprachen: '9 språk',
     forschung: 'Forskningsinformerad design',
     quellcode: 'Visa källkoden',
@@ -508,7 +508,7 @@ export const sv: SprechhilfeTexte = {
   },
   hilfeseite: {
     title: 'Tap for Words: Inställningar',
-    description: 'Så fungerar samtalsstödet för personer med afasi: visa meningar stort, få dem upplästa, lägg det på hemskärmen. Gratis, dina data stannar på enheten.',
+    description: 'Så fungerar samtalsstödet för personer med afasi: visa meningar stort, få dem upplästa, lägg det på hemskärmen. Gratis, dina fraser och foton stannar på enheten.',
     ueberschrift: 'Inställningar',
     gruppen: { anpassen: 'Anpassa', hilfe: 'Hjälp och information' },
     wortFinden: {

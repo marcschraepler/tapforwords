@@ -331,7 +331,7 @@ export const de = {
     beschreibung: 'Bild antippen: Der Satz erscheint groß und wird vorgelesen.',
     zielgruppe: 'Für Menschen mit Aphasie und alle, die mit ihnen sprechen.',
     merkmale: 'Kostenlos · Werbefrei · Ohne Anmeldung · Auch offline',
-    lokal: 'Bleibt auf Ihrem Gerät',
+    lokal: 'Eigene Sätze und Fotos bleiben auf Ihrem Gerät',
     sprachen: '9 Sprachen',
     forschung: 'Forschungsorientierte Gestaltung',
     quellcode: 'Quellcode ansehen',
@@ -545,7 +545,7 @@ export const de = {
   },
   hilfeseite: {
     title: 'Tap for Words: Einstellungen',
-    description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorsprechen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, Daten bleiben auf dem Gerät.',
+    description: 'Wie die Sprechhilfe für Menschen mit Aphasie funktioniert: Sätze groß zeigen, vorsprechen lassen, auf den Startbildschirm legen. Kostenlos, ohne Anmeldung, eigene Sätze und Fotos bleiben auf dem Gerät.',
     ueberschrift: 'Einstellungen',
     gruppen: { anpassen: 'Anpassen', hilfe: 'Hilfe und Informationen' },
     wortFinden: {

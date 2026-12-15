@@ -345,7 +345,7 @@ export const pt: SprechhilfeTexte = {
     beschreibung: 'Toque em uma imagem: a frase aparece em tamanho grande e é lida em voz alta.',
     zielgruppe: 'Para pessoas com afasia e todos que conversam com elas.',
     merkmale: 'Gratuita · Sem anúncios · Sem cadastro · Funciona offline',
-    lokal: 'Fica no seu dispositivo',
+    lokal: 'As suas frases e fotos ficam no seu dispositivo',
     sprachen: '9 idiomas',
     forschung: 'Inspirado em pesquisas',
     quellcode: 'Ver o código-fonte',

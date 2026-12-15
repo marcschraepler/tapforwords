@@ -6,7 +6,7 @@ export type NeuerSatz = 'gespeichert' | 'nicht-gespeichert' | 'schon-da' | 'voll
 
 /**
  * Legt einen neuen eigenen Satz an, wie das Schnellhinzufügen auf Start: in die Sammlung, auf Start ausgeblendet,
- * hinten in „Sätze“. Gemeinsam für das Schnellhinzufügen und gefundene Wörter, damit beide dieselben Schlüssel gleich beschreiben.
+ * in „Sätze“ ganz oben, damit man das Gespeicherte sofort sieht. Gemeinsam für das Schnellhinzufügen und gefundene Wörter, damit beide dieselben Schlüssel gleich beschreiben.
  * `aussagenVorher` liefert die Aussagen von „Sätze“ vor dem neuen Satz (hängt vom DOM der Seite ab), `raster` die Kennungen der Startkacheln.
  */
 export function speichereNeuenSatz(
@@ -25,7 +25,7 @@ export function speichereNeuenSatz(
     aus: [...start.aus.filter((k) => k !== id), id],
     ...(start.ein && { ein: start.ein }),
   };
-  alles[PHRASES] = { r: [...new Set([...aussagenVorher(alles[PHRASES]?.r), id])], aus: [] };
+  alles[PHRASES] = { r: [...new Set([id, ...aussagenVorher(alles[PHRASES]?.r)])], aus: [] };
   const ok =
     schreibe(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify([...vorhandene, satz])) &&
     schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(alles));

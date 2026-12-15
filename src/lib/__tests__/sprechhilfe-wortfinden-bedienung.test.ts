@@ -245,15 +245,17 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q2).not.toContain('Anna');
   });
 
-  it('verknüpft Feld, Label, Hilfetext und Beispiel und kennzeichnet das externe Ziel', () => {
+  it('verknüpft Feld, Label, Hilfetext und Datenhinweis, zeigt das Beispiel nur im leeren Feld und kennzeichnet das externe Ziel', () => {
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
-    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.beispiel, f.schreibseite.wortFinden.senden.replace('{anbieter}', 'ChatGPT'), f.schreibseite.wortFinden.ruecklinkHilfe]);
+    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.hinweis.replace('{anbieter}', 'ChatGPT')]);
+    expect(feld.placeholder).toBe(f.schreibseite.wortFinden.beispiel);
     expect(feld.maxLength).toBe(200);
     expect(feld.rows).toBe(3);
     const knopf = q('[data-sh-wort-los]');
     expect(knopf.textContent).toContain('Mit ChatGPT finden');
+    expect(root.querySelector(`#${knopf.getAttribute('aria-describedby')}`)!.textContent).toBe(`${f.schreibseite.wortFinden.senden.replace('{anbieter}', 'ChatGPT')} ${f.schreibseite.wortFinden.ruecklinkHilfe}`);
     expect(knopf.textContent).toContain(f.rahmen.neuesFenster);
     expect(knopf.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(q('[data-sh-wort-status]').getAttribute('role')).toBe('status');
@@ -346,14 +348,16 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     });
 
-    it('führt Zurück und „Anderes Wort suchen“ intern in die Wortsuche, auch im frischen Tab', () => {
+    it('führt Zurück zu „Sätze“ und „Anderes Wort suchen“ in die Wortsuche, auch im frischen Tab', () => {
       neuStarten('#wort=F%C3%B6hn');
-      q('[data-sh-schreib-zurueck]').click();
-      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
-      expect(location.hash).toBe('#wort-finden');
-      expect(wort()).toBe('');
-      q('[data-sh-schreib-zurueck]').click();
+      const knopf = q('[data-sh-schreib-zurueck]');
+      expect(knopf.textContent!.trim()).toBe(f.reiter[1].label);
+      knopf.click();
       expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+      expect(location.hash).toBe('');
+      expect(wort()).toBe('');
+      oeffneWort();
+      expect(knopf.textContent!.trim()).toBe(f.rahmen.zurueck);
 
       neuStarten('#wort=Handtuch');
       q('[data-sh-wort-anderes]').click();
@@ -424,10 +428,31 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       const vorher = JSON.stringify(ordnung());
       neuStarten('#wort=F%C3%B6hn');
+      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
       q('[data-sh-wort-sichern]').click();
       expect(eigene()).toEqual(['Föhn']);
       expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
       expect(JSON.stringify(ordnung())).toBe(vorher);
+    });
+
+    it('zeigt das gespeicherte Wort ganz oben in „Sätze“ und hebt es nur beim ersten Mal hervor', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      q('[data-sh-wort-sichern]').click();
+      q('[data-sh-schreib-zurueck]').click();
+      const erste = () => q('[data-sh-bib-liste]').firstElementChild as HTMLElement;
+      expect(erste().querySelector<HTMLElement>('.sh-bib-zeile')!.dataset.satz).toBe('Föhn');
+      expect(erste().hasAttribute('data-neu')).toBe(true);
+      oeffneWort();
+      q('[data-sh-schreib-zurueck]').click();
+      expect(erste().hasAttribute('data-neu')).toBe(false);
+    });
+
+    it('übernimmt Wörter aus einem anderen Tab', () => {
+      neuStarten('#wort=F%C3%B6hn');
+      localStorage.setItem(NAME, JSON.stringify(['Föhn']));
+      window.dispatchEvent(new StorageEvent('storage', { key: NAME }));
+      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
+      expect(root.querySelectorAll('[data-sh-bib-liste] [data-satz="Föhn"]')).toHaveLength(1);
     });
 
     it('respektiert die Obergrenze der Sammlung und löscht nichts', () => {
@@ -519,7 +544,7 @@ describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
     const { saetze, ordnung } = lesen();
     expect(saetze).toEqual(['Hallo', 'Föhn']);
     expect(ordnung.start.aus).toHaveLength(1);
-    expect(ordnung.phrases).toEqual({ r: ['a', 'b', ordnung.start.aus[0]], aus: [] });
+    expect(ordnung.phrases).toEqual({ r: [ordnung.start.aus[0], 'a', 'b'], aus: [] });
   });
 
   it('erkennt Duplikate und die Obergrenze, ohne etwas zu schreiben', () => {
