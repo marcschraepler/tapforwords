@@ -11,6 +11,8 @@ const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}
 const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
+const alleTexte = (wert: unknown): string[] => (typeof wert === 'string' ? [wert] : Object.values(wert as object).flatMap(alleTexte));
+
 describe('Sprechhilfe: Hilfe', () => {
   it.each(SPRACHEN)('zeigt vier Zeilen und sonst nichts (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
@@ -84,7 +86,7 @@ describe('Sprechhilfe: Hilfe', () => {
 
   it('übersetzt jeden Text vollständig und lässt nur den Anbieter als Platzhalter stehen', () => {
     for (const sprache of SPRACHEN) {
-      const texte = Object.values(HILFE_TEXTE[sprache]).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v).flat()));
+      const texte = alleTexte(HILFE_TEXTE[sprache]);
       for (const text of texte) expect(text.replaceAll('{anbieter}', '')).not.toMatch(/[{}]/);
       expect(Object.keys(HILFE_TEXTE[sprache])).toEqual(Object.keys(HILFE_TEXTE.de));
     }
