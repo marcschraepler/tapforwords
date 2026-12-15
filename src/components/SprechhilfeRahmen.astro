@@ -712,9 +712,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-blaettern .sh-lang { display: none; }
   .sh-stand { flex: none; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-weight: 600; color: var(--sh-leise); }
   @media (max-width: 359px) {
-    .sh-blaettern button { gap: 0.25rem; font-size: 1rem; }
+    .sh-blaettern { gap: 0.25rem; }
+    .sh-blaettern button { gap: 0.25rem; padding: 0 0.25rem; font-size: 0.9375rem; }
     /* Ohne den negativen Rand bräche die deutsche Leiste bei 320 px schon mit normaler Schrift um. */
-    .sh-blaettern .sh-stand { min-width: 0; margin-inline: -0.1875rem; font-size: 1rem; }
+    .sh-blaettern .sh-stand { min-width: 0; margin-inline: -0.1875rem; font-size: 0.9375rem; }
   }
   .sh-kacheln li[hidden] { display: none; }
   @media screen {
@@ -897,6 +898,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-reiter { padding-block: 0.25rem; }
     .sh-reiter-link { min-height: 3.25rem; }
     .sh:has(.sh-reiter) { --sh-blaettern-unten: calc(3.75rem + 1px + env(safe-area-inset-bottom, 0px)); }
+    /* Auf niedrigen Displays (z. B. 320×568) nicht über die Kacheln legen, sonst verdeckt die Leiste „Durst“. */
+    .sh-blaettern { position: static; }
   }
   /* Schmale Bildschirme: lange Ortsnamen brauchen höchstens drei Zeilen, sonst rutschen die Antworten */
   @media screen and (max-width: 374px) {
@@ -1314,7 +1317,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
     .sh-kacheln { --sh-zeilen: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--sh-zeilen), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
     .sh:has(.sh-reiter) { --sh-blaettern-unten: 0.5rem; }
-    .sh-blaettern { padding-top: 0.25rem; }
+    .sh-blaettern { position: static; padding-top: 0.25rem; }
     .sh-blaettern button { min-height: 2.75rem; }
     .sh-kachel { gap: 0; padding: 0.125rem; line-height: 1.1; }
     .sh-skala-kreis-0 { width: 1rem; }

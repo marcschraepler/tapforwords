@@ -47,7 +47,7 @@ function pruefeKacheln(roh: unknown): Record<string, StandardAenderung> | undefi
   if (!roh || typeof roh !== 'object' || Array.isArray(roh)) return undefined;
   const ergebnis: Record<string, StandardAenderung> = {};
   for (const [k, v] of Object.entries(roh as Record<string, unknown>)) {
-    if (!k || k.length > 80 || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+    if (!k || k.length > 80 || k === '__proto__' || k === 'constructor' || k === 'prototype' || !v || typeof v !== 'object' || Array.isArray(v)) continue;
     const x = v as Record<string, unknown>;
     const eintrag: StandardAenderung = {};
     if (typeof x.w === 'string') {
@@ -58,7 +58,7 @@ function pruefeKacheln(roh: unknown): Record<string, StandardAenderung> | undefi
       const s = bereinigeSatz(x.s);
       if (s) eintrag.s = s;
     }
-    if (typeof x.b === 'string' && x.b.length <= 80) eintrag.b = x.b;
+    if (typeof x.b === 'string' && /^(?:bild:)?[a-z0-9-]{0,40}$/.test(x.b)) eintrag.b = x.b;
     if (Object.keys(eintrag).length > 0) ergebnis[k] = eintrag;
   }
   return Object.keys(ergebnis).length > 0 ? ergebnis : undefined;

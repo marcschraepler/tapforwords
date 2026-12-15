@@ -212,9 +212,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   /** Auch bei bereiter Stimme bleibt ein Satz ohne Aufnahme still, wenn das Gerät selbst nicht spricht. */
   const meldeStill = (spricht: boolean) => {
+    if (spricht) {
+      if (nochmal) nochmal.hidden = false;
+      return;
+    }
     if (stimmenStand() !== 'bereit') return;
-    if (nochmal) nochmal.hidden = !spricht;
-    if (!spricht && keineStimme) keineStimme.hidden = false;
+    if (nochmal) nochmal.hidden = true;
+    if (keineStimme) keineStimme.hidden = false;
   };
 
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {

@@ -1,4 +1,4 @@
-import { ladeOrdnung, START, ZURUECK_EIGENES } from '../sprechhilfe-ordnung';
+import { ladeOrdnung, PHRASES, START, ZURUECK_EIGENES } from '../sprechhilfe-ordnung';
 import { ladeEigene } from '../sprechhilfe-saetze';
 import { alleFotos, loescheAlleFotos, type Foto } from './sprechhilfe-fotos';
 import { entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
@@ -85,11 +85,14 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
         }
       });
       const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-      if (ordnung[START]) {
-        const eigen = (k: string) => /^[sf]:/.test(k);
-        ordnung[START] = { r: ordnung[START].r.filter((k) => !eigen(k)), aus: ordnung[START].aus.filter((k) => !eigen(k)) };
-        schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
+      const eigen = (k: string) => /^[sf]:/.test(k);
+      let geaendert = false;
+      for (const seite of [START, PHRASES]) {
+        if (!ordnung[seite]) continue;
+        ordnung[seite] = { r: ordnung[seite].r.filter((k) => !eigen(k)), aus: ordnung[seite].aus.filter((k) => !eigen(k)) };
+        geaendert = true;
       }
+      if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
       let text = t.eigenesWeg;
       if (fotos.length > 0) await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
       zurWahl();

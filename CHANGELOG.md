@@ -9,6 +9,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### Deutsch
 
+- **Behoben:** Auf Geräten ohne eigene Vorlesestimme sprechen die eingebauten Sätze jetzt schon beim allerersten Antippen sofort, ohne mehrere Sekunden zu warten.
+- **Behoben:** Auf sehr kleinen Bildschirmen und im Querformat verdeckt die Blättern-Leiste beim ersten Start keine Kacheln mehr.
 - **Neu:** Die App zählt anonym, welche fest eingebauten Kacheln der Startseite und welche der Antworten Ja, Nein, Weiß nicht benutzt werden, ohne Bezug zu Ihnen oder Ihrem Gerät. Eigene Sätze und Fotos werden nicht gezählt.
 - **Verbessert:** Die Nutzungsstatistik ist deutlich sparsamer: Sie erfährt nicht mehr, wie oft oder an welchem Ort in der App ein Satz angetippt wurde, und zählt keine Anrufe mehr. Neu erfasst wird ohne Inhalte, ob der erste Hinweis, die Sprachausgabe, das Speichern und die Sicherung funktionieren. Widerspricht Ihr Browser dem Tracking, wird nichts gesendet.
 - **Verbessert:** Die Datenschutzerklärung beschreibt genauer, was die Statistik erfasst.
@@ -44,6 +46,8 @@ Entwicklungsdetails der ersten Projekttage: [docs/entwicklungsprotokoll.md](docs
 
 ### English
 
+- **Fixed:** On devices without their own reading voice, built-in phrases now speak immediately on the very first tap instead of waiting several seconds.
+- **Fixed:** On very small screens and in landscape, the pagination bar no longer covers tiles while the first-launch hint is visible.
 - **New:** The app anonymously counts which built-in start page tiles and which of the answers Yes, No, Don’t know are used, with no link to you or your device. Your own phrases and photos are not counted.
 - **Improved:** Usage statistics collect far less: they no longer learn how often or in which place in the app a phrase was tapped, and calls are no longer counted. Newly recorded, without any content, is whether the first hint, speech output, saving and backups work. If your browser objects to tracking, nothing is sent.
 - **Improved:** The privacy policy describes more precisely what the statistics record.

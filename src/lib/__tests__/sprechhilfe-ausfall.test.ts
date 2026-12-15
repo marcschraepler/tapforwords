@@ -65,6 +65,34 @@ describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
     expect(hatStimme('fr')).toBe(false);
     expect(gespielt).toEqual([]);
   });
+
+  it('spielt bei leerer Gerätestimmen-Liste sofort die Aufnahme, ohne die 3-s-Frist abzuwarten', () => {
+    vi.useFakeTimers();
+    try {
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          getVoices: () => [],
+          speak: () => undefined,
+          cancel: () => undefined,
+          resume: () => undefined,
+          speaking: false,
+          pending: false,
+          paused: false,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        },
+      });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: class {} });
+      stelleSeite('de');
+      initStimme(ab.signal, () => undefined);
+      const satz = sprechhilfe('de').tafel[1].text;
+      expect(sprich(satz)).toBe(true);
+      expect(gespielt.at(-1)).toMatch(/^\/sprechhilfe-audio\/de\/w\//);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('Sprechhilfe: Laden einer Sicherung bei vollem Speicher', () => {

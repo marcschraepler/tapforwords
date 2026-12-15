@@ -43,7 +43,6 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
   let abbruch: AbortController;
   const liste = () => [...document.querySelectorAll('[data-sh-eigene] li')].map((b) => b.textContent);
   const gespeichert = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]');
-  const ordnung = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}').start;
   const klick = (selektor: string) => root.querySelector<HTMLElement>(selektor)!.click();
   const sende = (satz: string, wort = '', bild = '') => {
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = satz;
@@ -56,11 +55,6 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     sende(satz, wort, bild);
   };
   const zeile = (kennung: string) => `li[data-id="${kennung}"]`;
-  const vonStartNehmen = (id: string) => {
-    klick(`[data-sh-kachelliste] ${zeile(id)} [data-sh-zeile]`);
-    root.querySelector<HTMLInputElement>('input[name="auf-home"]')!.checked = false;
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-  };
   const aufStart = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
 
   const starte = (saetze: string[] = [], hash = '#bearbeiten') => {
@@ -268,7 +262,6 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   });
 
   it('zeigt direkt die kurze Aussagenliste ohne vorgeschaltetes Say-more-Menü, filtert per Suche/Kategorie/Verlauf und übernimmt Home-Anpassungen', async () => {
-    const { verlaufAnzeige } = await import('../client/sprechhilfe-verlauf');
     const { STANDARD_START_IDS } = await import('../sprechhilfe-bibliothek');
     const { satzKennung } = await import('../sprechhilfe-ordnung');
 
@@ -314,12 +307,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect(neuZeilen.find((li) => li.dataset.shId === 'hilfe')?.querySelector('.sh-bib-satz')?.textContent).toBe('Bitte sofort helfen!');
     // Eigener Satz ist sichtbar auf Home und steht vor ausgeblendetem Standardsatz „schmerzen“
     const eigenIndex = neuZeilen.findIndex((li) => li.dataset.shId === satzKennung('Mein eigener Satz.'));
-    const schmerzIndex = neuZeilen.findIndex((li) => li.dataset.shId === 'schmerzen');
     expect(eigenIndex).toBeGreaterThanOrEqual(6);
   });
 
   it('unterstützt kompatible Legacy-URLs direkt als gefilterte Sätze-Ansicht', () => {
-    for (const [pfad, erwartetKat, erwartetFilter] of [
+    for (const [pfad] of [
       ['de/doctor/index.html', 'arzt', undefined],
       ['de/topic/index.html', '', 'thema'],
       ['de/how-much/index.html', '', 'skala'],

@@ -23,15 +23,15 @@ export const SPRECHHILFE_LEISTE = '#f3f1ec';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v99' },
-  fr: { praefix: 'aide-communication-', version: 'v93' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v87' },
-  en: { praefix: 'communication-aid-', version: 'v86' },
-  sv: { praefix: 'samtalsstod-', version: 'v37' },
-  es: { praefix: 'ayuda-hablar-', version: 'v21' },
-  pt: { praefix: 'ajuda-falar-', version: 'v21' },
-  nl: { praefix: 'praathulp-', version: 'v21' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v21' },
+  de: { praefix: 'sprechhilfe-', version: 'v100' },
+  fr: { praefix: 'aide-communication-', version: 'v94' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v88' },
+  en: { praefix: 'communication-aid-', version: 'v87' },
+  sv: { praefix: 'samtalsstod-', version: 'v38' },
+  es: { praefix: 'ayuda-hablar-', version: 'v22' },
+  pt: { praefix: 'ajuda-falar-', version: 'v22' },
+  nl: { praefix: 'praathulp-', version: 'v22' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v22' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -168,7 +168,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith(BILDORDNER)) {
     event.respondWith(
-      caches.match(anfrage).then(
+      caches.match(anfrage, { ignoreVary: true }).then(
         (treffer) =>
           treffer ||
           fetch(anfrage).then((antwort) => {

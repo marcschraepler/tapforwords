@@ -235,7 +235,16 @@ export function probeMit(voiceURI: string, text: string): boolean {
 /** `true`, wenn tatsächlich gesprochen wird. `sprache` nur, wenn der Satz nicht aus der Seitensprache stammen kann. */
 export function sprich(text: string, sprache?: Sprache): boolean {
   const e = entscheidung(sprache);
-  if (!e) return false;
+  if (!e) {
+    // Während initStimme noch auf verzögerte Gerätestimmen wartet, sofort die Aufnahme spielen statt stumm zu bleiben.
+    const wunsch = gewuenschtesGeschlecht();
+    const reihenfolge: readonly Geschlecht[] = wunsch === 'm' ? ['m', 'w'] : ['w', 'm'];
+    for (const art of reihenfolge) {
+      const quelle = audioAdresse(text, art, sprache);
+      if (quelle) return spiele(text, quelle, null);
+    }
+    return false;
+  }
   if (e.typ === 'geraet') {
     const ersatzAudio = audioAdresse(text, gewuenschtesGeschlecht() ?? geschlecht(e.stimme) ?? 'w', sprache);
     if (ersatzAudio && stummeStimmen.has(e.stimme.voiceURI)) return spiele(text, ersatzAudio, null);
