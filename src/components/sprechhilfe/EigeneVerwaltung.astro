@@ -46,9 +46,12 @@ const meineTexte = JSON.stringify({
 
   <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
     <div class="sh-blatt-kopf">
+      <button type="button" class="sh-zurueck sh-blatt-zurueck" data-sh-blatt-zu>
+        <Icon name="ph:caret-left-bold" aria-hidden="true" /><span>{f.rahmen.zurueck}</span>
+      </button>
       <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
-      <button type="button" class="sh-sektion-aktion" data-sh-blatt-zu>
-        <Icon name="ph:caret-left-bold" aria-hidden="true" />{f.rahmen.zurueck}
+      <button type="button" class="sh-blatt-x" data-sh-blatt-zu aria-label={t.schliessen}>
+        <Icon name="ph:x-bold" aria-hidden="true" />
       </button>
     </div>
     <div class="sh-frage" data-sh-verwerfen-frage role="group" aria-labelledby="sh-verwerfen-text" hidden>
@@ -92,7 +95,10 @@ const meineTexte = JSON.stringify({
       <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.kachelLoeschen}</button>
       <div class="sh-blatt-fuss">
         <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
-        <button type="submit" class="sh-knopf-haupt"><span data-sh-neu-senden-text></span></button>
+        <div class="sh-blatt-aktionen">
+          <button type="button" class="sh-knopf" data-sh-blatt-zu>{t.schliessen}</button>
+          <button type="submit" class="sh-knopf-haupt"><span data-sh-neu-senden-text></span></button>
+        </div>
       </div>
     </form>
   </dialog>
@@ -171,10 +177,12 @@ const meineTexte = JSON.stringify({
       }
     }
   }
-  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0 0.5rem; background: inherit; }
-  .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; white-space: normal; }
-  .sh-blatt-kopf button { flex-shrink: 0; }
-  @media (hover: hover) and (pointer: fine) { .sh-blatt-zu:hover { background: rgb(15 20 25 / 0.15); } }
+  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; padding: 0.75rem 0 0.5rem; background: inherit; }
+  .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.1875rem; text-align: center; overflow-wrap: anywhere; white-space: normal; }
+  .sh-blatt-zurueck { justify-self: start; }
+  .sh-blatt-x { justify-self: end; display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; border-radius: 999px; background: var(--tfw-surface-secondary, #E9E9EF); color: var(--sh-tinte); cursor: pointer; }
+  .sh-blatt-x :global(svg) { width: 1.25rem; height: 1.25rem; }
+  @media (hover: hover) and (pointer: fine) { .sh-blatt-x:hover { background: rgb(15 20 25 / 0.14); } }
   .sh-blatt form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .sh-blatt form[hidden] { display: none; }
   .sh-blatt form > label { font-size: 1.0625rem; font-weight: 700; }
@@ -190,13 +198,12 @@ const meineTexte = JSON.stringify({
   .sh-bildwahl label:has(input:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
   .sh-loeschen-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
   .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund); }
-  .sh-blatt-fuss button { width: 100%; min-height: 3.5rem; }
+  .sh-blatt-aktionen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0.5rem; }
+  .sh-blatt-aktionen button { width: 100%; min-height: 3.5rem; }
   .sh-bildteil { display: grid; gap: 0.375rem; }
   .sh-blatt textarea { padding: .75rem; resize: vertical; }
   .sh-blatt [hidden] { display: none !important; }
   .sh-kachelfelder { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  .sh-blatt-kopf { flex-direction: row-reverse; justify-content: flex-end; }
-  .sh-blatt-kopf button { display: flex; min-height: var(--tap-min); align-items: center; gap: .25rem; }
   .sh-home-switch { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 52px; padding: .5rem .75rem; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); cursor: pointer; }
   .sh-home-switch > span, .sh-bild-aendern > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
   .sh-home-switch input { appearance: none; position: relative; flex: none; width: var(--tfw-switch-breite); height: var(--tfw-switch-hoehe); margin: 0; border-radius: 999px; background: var(--sh-switch-aus); cursor: pointer; transition: background-color 180ms ease; }

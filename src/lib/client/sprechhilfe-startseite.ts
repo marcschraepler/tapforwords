@@ -12,6 +12,7 @@ import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type Stand
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 
@@ -477,6 +478,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
     zeigeHomeFelder();
     aktualisiereBild();
+    aktualisiereAnhoeren();
     originalEntwurf = entwurf();
     sortiereBilder(true);
     oeffneDialog(blatt);
@@ -484,12 +486,22 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const schliesseBlatt = () => schliesseDialog(blatt);
 
+  const aktualisiereAnhoeren = () => {
+    const anhoeren = formular.querySelector<HTMLElement>('[data-sh-anhoeren]');
+    if (!anhoeren) return;
+    const hatText = Boolean(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
+    anhoeren.hidden = (offen.art === 'fest' && !offen.hatSatz) || !hatText;
+  };
+  satzFeld.addEventListener('input', aktualisiereAnhoeren, { signal });
+  wortFeld.addEventListener('input', aktualisiereAnhoeren, { signal });
+
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = () => {
     if (!neuesBild && entwurf() === originalEntwurf) return schliesseBlatt();
     el('[data-sh-verwerfen-frage]').hidden = false;
     el('[data-sh-weiter]').focus();
   };
+  macheBlattSchliessbar(blatt, verlasseBlatt, signal);
   blatt.addEventListener(
     'cancel',
     (e) => {
