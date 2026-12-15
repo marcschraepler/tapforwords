@@ -25,6 +25,16 @@ npm run test
 
 Pull requests run these four checks automatically (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
+## Deployment
+
+A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand, after `npm run build` has succeeded:
+
+```sh
+npx wrangler pages deploy dist --project-name tapforwords --branch main
+```
+
+Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
+
 ## Security
 
 Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
