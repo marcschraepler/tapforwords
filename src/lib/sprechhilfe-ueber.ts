@@ -424,7 +424,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Was Tap for Words kann',
     funktionen: [
       { titel: 'Antippen und vorlesen', text: 'Bild antippen: Der passende Satz erscheint groß und wird vorgelesen.', kurz: 'Bild antippen, Satz sehen und hören.' },
-      { titel: 'Suchen und schreiben', text: 'Alle Sätze durchsuchen oder eine eigene Nachricht schreiben und vorlesen lassen.', kurz: 'Sätze finden oder selbst schreiben.' },
+      { titel: 'Antippen und schreiben', text: 'Gespeicherte Sätze antippen oder eine eigene Nachricht schreiben und vorlesen lassen.', kurz: 'Sätze antippen oder selbst schreiben.' },
       { titel: 'Persönlich anpassen', text: 'Eigene Sätze und Fotos ergänzen. Stimme, Tempo und Darstellung einstellen.', kurz: 'Eigene Sätze und Fotos ergänzen.' },
       { titel: 'Aphasiekarte', text: 'Zeigt anderen, wie sie Ihnen im Gespräch helfen können. Zum Vorzeigen, Vorlesen, für das Portemonnaie oder den Sperrbildschirm.', kurz: 'Anderen zeigen, wie sie helfen können.' },
     ],
@@ -450,7 +450,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'What Tap for Words can do',
     funktionen: [
       { titel: 'Tap and speak', text: 'Tap a picture: the matching phrase appears large and is read aloud.', kurz: 'Tap a picture to see and hear the phrase.' },
-      { titel: 'Search and write', text: 'Search all phrases or write your own message and have it read aloud.', kurz: 'Find a phrase or write your own.' },
+      { titel: 'Phrases and writing', text: 'Tap a saved phrase or write your own message and have it read aloud.', kurz: 'Tap a phrase or write your own.' },
       { titel: 'Make it personal', text: 'Add your own phrases and photos. Adjust voice, speed and display.', kurz: 'Add your own phrases and photos.' },
       { titel: 'Aphasia card', text: 'Shows others how they can help you in conversation. To show, read aloud, carry in your wallet or use as a lock screen.', kurz: 'Show others how they can help.' },
     ],
@@ -476,7 +476,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Ce que permet Tap for Words',
     funktionen: [
       { titel: 'Toucher et écouter', text: 'Touchez une image : la phrase correspondante s’affiche en grand et est lue à voix haute.', kurz: 'Touchez une image pour voir et entendre la phrase.' },
-      { titel: 'Chercher et écrire', text: 'Cherchez parmi toutes les phrases ou écrivez votre propre message et faites-le lire.', kurz: 'Trouver une phrase ou l’écrire soi-même.' },
+      { titel: 'Phrases et écriture', text: 'Touchez une phrase enregistrée ou écrivez votre propre message et faites-le lire.', kurz: 'Toucher une phrase ou l’écrire soi-même.' },
       { titel: 'Personnaliser', text: 'Ajoutez vos phrases et photos. Réglez la voix, le débit et l’affichage.', kurz: 'Ajouter ses phrases et ses photos.' },
       { titel: 'Carte d’aphasie', text: 'Montre aux autres comment vous aider dans l’échange. À montrer, faire lire, garder dans le portefeuille ou sur l’écran verrouillé.', kurz: 'Montrer aux autres comment aider.' },
     ],
@@ -502,7 +502,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Cosa offre Tap for Words',
     funktionen: [
       { titel: 'Mostrare e leggere frasi', text: 'Scegliere con le immagini frasi pronte per le situazioni quotidiane e mostrarle in grande.', kurz: 'Tocca un’immagine per vedere e sentire la frase.' },
-      { titel: 'Dire di più', text: 'Esprimere i propri pensieri con inizi di frase, testo libero o tasti grandi ABC e 123.', kurz: 'Trova una frase o scrivine una.' },
+      { titel: 'Frasi e scrittura', text: 'Tocchi una frase salvata o scriva un messaggio proprio e lo faccia leggere.', kurz: 'Toccare una frase o scriverne una.' },
       { titel: 'Contenuti personali', text: 'Aggiungere frasi e foto personali. Regolare voce, velocità e visualizzazione.', kurz: 'Aggiungi frasi e foto tue.' },
       { titel: 'Scheda afasia', text: 'Mostrare una scheda afasia personale con le proprie preferenze di comunicazione, farla leggere ad alta voce, stamparla o salvarla per la schermata di blocco.', kurz: 'Mostra agli altri come aiutarti.' },
     ],
@@ -528,7 +528,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Vad Tap for Words kan',
     funktionen: [
       { titel: 'Visa och läsa upp meningar', text: 'Välj färdiga meningar med bilder för vardagssituationer och visa dem stort.', kurz: 'Tryck på en bild för att se och höra meningen.' },
-      { titel: 'Säg mer', text: 'Uttryck egna tankar med meningsbörjan, fri text eller stora ABC- och 123-knappar.', kurz: 'Hitta en mening eller skriv en egen.' },
+      { titel: 'Meningar och skrivande', text: 'Tryck på en sparad mening eller skriv ett eget meddelande och få det uppläst.', kurz: 'Tryck på en mening eller skriv själv.' },
       { titel: 'Eget innehåll', text: 'Lägg till egna meningar och foton. Anpassa röst, tempo och visning.', kurz: 'Lägg till egna meningar och foton.' },
       { titel: 'Afasikort', text: 'Visa ett personligt afasikort med dina kommunikationsönskemål, få det uppläst, skriv ut det eller spara det för låsskärmen.', kurz: 'Visa andra hur de kan hjälpa.' },
     ],
@@ -554,7 +554,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Qué puede hacer Tap for Words',
     funktionen: [
       { titel: 'Mostrar y escuchar frases', text: 'Elegir frases con imágenes para situaciones diarias y mostrarlas en tamaño grande.', kurz: 'Toque una imagen para ver y oír la frase.' },
-      { titel: 'Decir más', text: 'Expresar ideas propias mediante inicios de frase, texto libre o teclas grandes ABC y 123.', kurz: 'Busque una frase o escriba la suya.' },
+      { titel: 'Frases y escritura', text: 'Toque una frase guardada o escriba su propio mensaje y haga que se lea en voz alta.', kurz: 'Tocar una frase o escribirla usted.' },
       { titel: 'Contenidos propios', text: 'Añadir frases y fotos propias. Ajustar voz, velocidad y tamaño de pantalla.', kurz: 'Añada sus propias frases y fotos.' },
       { titel: 'Tarjeta de afasia', text: 'Mostrar una tarjeta de afasia personal con sus preferencias de comunicación, escucharla en voz alta, imprimirla o guardarla para la pantalla de bloqueo.', kurz: 'Muestre a otros cómo pueden ayudar.' },
     ],
@@ -580,7 +580,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'O que o Tap for Words faz',
     funktionen: [
       { titel: 'Mostrar e ouvir frases', text: 'Escolher frases prontas com imagens para situações cotidianas e exibi-las em tamanho grande.', kurz: 'Toque numa imagem para ver e ouvir a frase.' },
-      { titel: 'Dizer mais', text: 'Expressar ideias próprias com inícios de frase, texto livre ou teclas grandes ABC e 123.', kurz: 'Encontre uma frase ou escreva a sua.' },
+      { titel: 'Frases e escrita', text: 'Toque numa frase guardada ou escreva a sua própria mensagem e peça que seja lida.', kurz: 'Tocar numa frase ou escrever uma.' },
       { titel: 'Conteúdo próprio', text: 'Adicionar frases e fotos próprias. Ajustar voz, velocidade e visualização.', kurz: 'Adicione suas frases e fotos.' },
       { titel: 'Cartão de afasia', text: 'Mostrar um cartão de afasia pessoal com suas preferências de comunicação, ouvir em voz alta, imprimir ou salvar para a tela de bloqueio.', kurz: 'Mostre aos outros como podem ajudar.' },
     ],
@@ -606,7 +606,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Wat Tap for Words kan',
     funktionen: [
       { titel: 'Zinnen tonen en voorlezen', text: 'Kies kant-en-klare zinnen met afbeeldingen voor alledaagse situaties en toon ze groot.', kurz: 'Tik op een plaatje om de zin te zien en te horen.' },
-      { titel: 'Meer zeggen', text: 'Breng eigen gedachten over via zinsbegin, vrije tekst of grote ABC- en 123-toetsen.', kurz: 'Zoek een zin of schrijf zelf.' },
+      { titel: 'Zinnen en schrijven', text: 'Tik op een opgeslagen zin of schrijf een eigen bericht en laat het voorlezen.', kurz: 'Tik op een zin of schrijf zelf.' },
       { titel: 'Eigen inhoud', text: 'Voeg eigen zinnen en foto’s toe. Pas stem, tempo en weergave aan.', kurz: 'Voeg eigen zinnen en foto’s toe.' },
       { titel: 'Afasiekaart', text: 'Een persoonlijke afasiekaart met uw communicatievoorkeuren tonen, laten voorlezen, printen of opslaan voor het toegangsscherm.', kurz: 'Laat anderen zien hoe ze kunnen helpen.' },
     ],
@@ -632,7 +632,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     funktionenTitel: 'Co potrafi Tap for Words',
     funktionen: [
       { titel: 'Pokazywanie i odczytywanie zdań', text: 'Wybieranie gotowych zdań z obrazkami do codziennych sytuacji i wyświetlanie ich w dużym rozmiarze.', kurz: 'Dotknij obrazka, aby zobaczyć i usłyszeć zdanie.' },
-      { titel: 'Więcej słów', text: 'Wyrażanie własnych myśli za pomocą początków zdań, tekstu lub dużych przycisków ABC i 123.', kurz: 'Znajdź zdanie lub napisz własne.' },
+      { titel: 'Zdania i pisanie', text: 'Dotknij zapisanego zdania albo napisz własną wiadomość i odsłuchaj ją.', kurz: 'Dotknąć zdania albo napisać własne.' },
       { titel: 'Własne treści', text: 'Dodawanie własnych zdań i zdjęć. Regulacja głosu, tempa oraz wyglądu.', kurz: 'Dodaj własne zdania i zdjęcia.' },
       { titel: 'Karta afazji', text: 'Pokazać osobistą kartę afazji z własnymi preferencjami komunikacji, odczytać ją na głos, wydrukować lub zapisać na ekran blokady.', kurz: 'Pokaż innym, jak mogą pomóc.' },
     ],

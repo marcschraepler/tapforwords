@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The pictures of the app on the website and in the install window show the current version.
+- **Fixed:** The description of the app no longer promises a search through all phrases, which the app does not offer.
 - **Improved:** Fewer pages: the separate pages for conversation, asking again, topic, how much and the six places are gone. Their old addresses lead to “Words”. “Print templates”, “Display” and the printable poster page are gone too.
 - **Data:** If you had chosen the list view, the app now starts on “Home” again. Your phrases stay.
 - **Data:** Restoring a backup no longer brings phrases you had hidden back onto Home.
