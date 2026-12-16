@@ -25,7 +25,7 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const namen = gruppen[0]!.querySelectorAll('a');
-    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.bearbeiten);
+    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
     expect(gruppen[1]!.querySelector('li:last-child')!.hasAttribute('data-sh-nur-browser')).toBe(true);
     expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
     expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
