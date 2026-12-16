@@ -392,8 +392,7 @@ export const fr: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Clavier ou grandes touches ABC & 123',
     wortFinden: {
       titel: 'Trouver un mot',
-      label: 'Que voulez-vous dire ?',
-      hilfe: 'Décrivez-le en quelques mots.',
+      label: 'Décrivez ce que vous voulez dire.',
       beispiel: 'Exemple : ça sert à sécher les cheveux.',
       hinweis: 'Votre description est envoyée à {anbieter}.\nN’indiquez pas de données personnelles.',
       knopf: 'Trouver avec {anbieter}',
@@ -418,7 +417,7 @@ export const fr: SprechhilfeTexte = {
         hinweis: 'Votre description est envoyée par Internet à un service d’IA.\nN’indiquez pas de données personnelles.',
       },
     },
-    grosseTasten: 'Grandes touches (ABC & 123)',
+    grosseTasten: 'Grandes touches',
     normaleTastatur: 'Clavier normal',
     abcKurz: 'ABC',
     zahlenKurz: '123',

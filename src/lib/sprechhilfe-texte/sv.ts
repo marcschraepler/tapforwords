@@ -364,8 +364,7 @@ export const sv: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Tangentbord eller stora ABC- & 123-knappar',
     wortFinden: {
       titel: 'Hitta ett ord',
-      label: 'Vad menar du?',
-      hilfe: 'Beskriv det med några få ord.',
+      label: 'Beskriv vad du menar.',
       beispiel: 'Exempel: Med den torkar man håret.',
       hinweis: 'Din beskrivning skickas till {anbieter}.\nSkriv inte in personuppgifter.',
       knopf: 'Hitta med {anbieter}',
@@ -390,7 +389,7 @@ export const sv: SprechhilfeTexte = {
         hinweis: 'Din beskrivning skickas via internet till en AI-tjänst.\nSkriv inte in personuppgifter.',
       },
     },
-    grosseTasten: 'Stora knappar (ABC & 123)',
+    grosseTasten: 'Stora knappar',
     normaleTastatur: 'Vanligt tangentbord',
     abcKurz: 'ABC',
     zahlenKurz: '123',

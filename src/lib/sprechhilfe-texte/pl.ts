@@ -420,8 +420,7 @@ export const pl: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Klawiatura lub duże przyciski ABC i 123',
     wortFinden: {
       titel: 'Znajdź słowo',
-      label: 'Co masz na myśli?',
-      hilfe: 'Opisz to kilkoma słowami.',
+      label: 'Opisz, co masz na myśli.',
       beispiel: 'Przykład: tym suszy się włosy.',
       hinweis: 'Twój opis zostanie wysłany do {anbieter}.\nNie wpisuj danych osobowych.',
       knopf: 'Znajdź z {anbieter}',
@@ -446,7 +445,7 @@ export const pl: SprechhilfeTexte = {
         hinweis: 'Twój opis zostanie wysłany przez internet do usługi AI.\nNie wpisuj danych osobowych.',
       },
     },
-    grosseTasten: 'Duże przyciski (ABC i 123)',
+    grosseTasten: 'Duże przyciski',
     normaleTastatur: 'Zwykła klawiatura',
     abcKurz: 'ABC',
     zahlenKurz: '123',

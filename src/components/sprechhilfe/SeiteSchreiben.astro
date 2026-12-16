@@ -199,7 +199,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
       >
         <div class="sh-nachricht-pult sh-wort-pult">
           <label class="sh-schreib-label" for="sh-wortfeld">{w.label}</label>
-          <p class="sh-wort-text" id="sh-wort-hilfe">{w.hilfe}</p>
           <textarea
             id="sh-wortfeld"
             class="sh-schreibfeld"
@@ -209,7 +208,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby="sh-wort-hilfe sh-wort-datenhinweis"
+            aria-describedby="sh-wort-datenhinweis"
             data-sh-wort-feld></textarea>
           <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fuelleAnbieter(w.hinweis)}</p>
           <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true" aria-describedby={intern ? undefined : 'sh-wort-danach'}>

@@ -366,8 +366,7 @@ export const en: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Keyboard or large ABC & 123 keys',
     wortFinden: {
       titel: 'Find a word',
-      label: 'What do you mean?',
-      hilfe: 'Describe it in a few words.',
+      label: 'Describe what you mean.',
       beispiel: 'Example: You use it to dry your hair.',
       hinweis: 'Your description is sent to {anbieter}.\nPlease do not enter personal details.',
       knopf: 'Find with {anbieter}',
@@ -392,7 +391,7 @@ export const en: SprechhilfeTexte = {
         hinweis: 'Your description is sent over the internet to an AI service.\nPlease do not enter personal details.',
       },
     },
-    grosseTasten: 'Large keys (ABC & 123)',
+    grosseTasten: 'Large keys',
     normaleTastatur: 'Standard keyboard',
     abcKurz: 'ABC',
     zahlenKurz: '123',

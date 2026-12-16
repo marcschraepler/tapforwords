@@ -259,11 +259,11 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q2).not.toContain('Anna');
   });
 
-  it('verknüpft Feld, Label, Hilfetext und Datenhinweis, zeigt das Beispiel nur im leeren Feld und kennzeichnet das externe Ziel', () => {
+  it('verknüpft Feld, Label und Datenhinweis, zeigt das Beispiel nur im leeren Feld und kennzeichnet das externe Ziel', () => {
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
-    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hilfe, f.schreibseite.wortFinden.hinweis.replace('{anbieter}', 'ChatGPT')]);
+    expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.schreibseite.wortFinden.hinweis.replace('{anbieter}', 'ChatGPT')]);
     expect(feld.placeholder).toBe(f.schreibseite.wortFinden.beispiel);
     expect(feld.maxLength).toBe(200);
     expect(feld.rows).toBe(3);

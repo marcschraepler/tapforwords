@@ -401,8 +401,7 @@ export const de = {
     nachrichtSchreibenUnter: 'Tastatur oder große ABC- & 123-Tasten',
     wortFinden: {
       titel: 'Wort finden',
-      label: 'Was meinen Sie?',
-      hilfe: 'Beschreiben Sie es mit wenigen Worten.',
+      label: 'Beschreiben Sie, was Sie meinen.',
       beispiel: 'Beispiel: Damit macht man Haare trocken.',
       hinweis: 'Ihre Beschreibung wird an {anbieter} gesendet.\nBitte keine persönlichen Daten eingeben.',
       knopf: 'Mit {anbieter} finden',
@@ -427,7 +426,7 @@ export const de = {
         hinweis: 'Ihre Beschreibung wird über das Internet an einen KI-Dienst gesendet.\nBitte keine persönlichen Daten eingeben.',
       },
     },
-    grosseTasten: 'Große Tasten (ABC & 123)',
+    grosseTasten: 'Große Tasten',
     normaleTastatur: 'Normale Tastatur',
     abcKurz: 'ABC',
     zahlenKurz: '123',

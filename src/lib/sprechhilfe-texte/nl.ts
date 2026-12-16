@@ -420,8 +420,7 @@ export const nl: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Toetsenbord of grote ABC- & 123-toetsen',
     wortFinden: {
       titel: 'Woord zoeken',
-      label: 'Wat bedoelt u?',
-      hilfe: 'Beschrijf het in een paar woorden.',
+      label: 'Beschrijf wat u bedoelt.',
       beispiel: 'Voorbeeld: daarmee droog je je haar.',
       hinweis: 'Uw beschrijving wordt naar {anbieter} gestuurd.\nVoer geen persoonlijke gegevens in.',
       knopf: 'Zoeken met {anbieter}',
@@ -446,7 +445,7 @@ export const nl: SprechhilfeTexte = {
         hinweis: 'Uw beschrijving wordt via internet naar een AI-dienst gestuurd.\nVoer geen persoonlijke gegevens in.',
       },
     },
-    grosseTasten: 'Grote toetsen (ABC & 123)',
+    grosseTasten: 'Grote toetsen',
     normaleTastatur: 'Normaal toetsenbord',
     abcKurz: 'ABC',
     zahlenKurz: '123',

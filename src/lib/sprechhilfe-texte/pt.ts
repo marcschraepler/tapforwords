@@ -420,8 +420,7 @@ export const pt: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Teclado ou teclas grandes ABC e 123',
     wortFinden: {
       titel: 'Encontrar uma palavra',
-      label: 'O que quer dizer?',
-      hilfe: 'Descreva com poucas palavras.',
+      label: 'Descreva o que você quer dizer.',
       beispiel: 'Exemplo: serve para secar o cabelo.',
       hinweis: 'A sua descrição é enviada para {anbieter}.\nNão introduza dados pessoais.',
       knopf: 'Encontrar com {anbieter}',
@@ -446,7 +445,7 @@ export const pt: SprechhilfeTexte = {
         hinweis: 'A sua descrição é enviada pela internet para um serviço de IA.\nNão introduza dados pessoais.',
       },
     },
-    grosseTasten: 'Teclas grandes (ABC e 123)',
+    grosseTasten: 'Teclas grandes',
     normaleTastatur: 'Teclado normal',
     abcKurz: 'ABC',
     zahlenKurz: '123',

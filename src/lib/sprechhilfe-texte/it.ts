@@ -366,8 +366,7 @@ export const it: SprechhilfeTexte = {
     nachrichtSchreibenUnter: 'Tastiera o tasti grandi ABC & 123',
     wortFinden: {
       titel: 'Trovare una parola',
-      label: 'Che cosa intende?',
-      hilfe: 'La descriva con poche parole.',
+      label: 'Descriva che cosa intende.',
       beispiel: 'Esempio: serve per asciugare i capelli.',
       hinweis: 'La sua descrizione viene inviata a {anbieter}.\nNon inserisca dati personali.',
       knopf: 'Trova con {anbieter}',
@@ -392,7 +391,7 @@ export const it: SprechhilfeTexte = {
         hinweis: 'La sua descrizione viene inviata via internet a un servizio di IA.\nNon inserisca dati personali.',
       },
     },
-    grosseTasten: 'Tasti grandi (ABC & 123)',
+    grosseTasten: 'Tasti grandi',
     normaleTastatur: 'Tastiera normale',
     abcKurz: 'ABC',
     zahlenKurz: '123',
