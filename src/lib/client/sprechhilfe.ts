@@ -62,6 +62,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const grossBild = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
   const grossKarte = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
   const grossBearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]');
+  const karteBearbeitenLink = root.querySelector<HTMLElement>('[data-sh-gross-karte-bearbeiten]');
   const stimmeStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
   const zeigenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
   const zeigenText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
@@ -213,12 +214,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     von.classList.add('sh-tipp-impuls');
     ausloeser = von;
     if (grossBearbeiten) {
-      // Nur Kacheln lassen sich ändern; Ja, Nein, Weiß nicht und die Karte bleiben fest.
+      // Ja, Nein und Weiß nicht bleiben fest; die Karte hat ihren eigenen Link zum Formular.
       const kennung = von.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
       grossBearbeiten.hidden = !kennung;
       grossBearbeiten.dataset.shKennung = kennung ?? '';
     }
     const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
+    if (karteBearbeitenLink) karteBearbeitenLink.hidden = !alsKarte;
     const karteTexte = seitenTexte().karte;
     if (alsKarte && grossKarte && karteTexte) {
       const inhalt = karteInhalt(karteTexte, eigeneKarte());

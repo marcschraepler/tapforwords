@@ -560,6 +560,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
         expect(aktionen, pfad).toBe('');
         expect(html, pfad).not.toContain('data-sh-gross-bearbeiten');
       }
+      const karteLink = html.match(/<a[^>]*data-sh-gross-karte-bearbeiten[^>]*>/)?.[0];
+      if (pfad === f.pfade.tafel || pfad === f.pfade.karte) {
+        expect(karteLink, pfad).toContain(`href="${f.pfade.karteBearbeiten}"`);
+        expect(karteLink, pfad).toContain('hidden');
+      } else expect(karteLink, pfad).toBeUndefined();
       expect(html, pfad).not.toContain('id="werkzeugzeile"');
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');

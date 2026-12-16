@@ -32,6 +32,18 @@ function kamZurueck(merker: Merker): boolean {
   return merker.zurueck === true || art === 'back_forward';
 }
 
+/** „Zurück“ führt manchmal nicht zum Link, sondern zur vorigen Seite (`zurueckAuch`), etwa vom Kartenformular zur Tafel. */
+function zielVon(zurueck: HTMLAnchorElement): string {
+  try {
+    const auch = JSON.parse(zurueck.dataset.shZurueckAuch ?? '[]') as string[];
+    const vorher = sessionStorage.getItem('sh-seite-vorher');
+    if (vorher && auch.includes(vorher)) return vorher;
+  } catch {
+    /* ohne Sitzungsspeicher gilt der Link */
+  }
+  return zurueck.pathname;
+}
+
 const LINKS = 'a.sh-ordner, a.sh-weg-link';
 
 export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: number; fokus: () => void } {
@@ -88,12 +100,13 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
         merke(angetippt);
         return;
       }
-      // Einstellungen und Schreiben: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
-      if (ziel.closest('a.sh-aktion') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
+      // Einstellungen, Schreiben und Karte bearbeiten: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
+      if (ziel.closest('a.sh-aktion, a.sh-gross-bearbeiten') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
       const zurueck = ziel.closest<HTMLAnchorElement>('[data-sh-zurueck]');
       const stand = lade();
-      if (zurueck && stand[zurueck.pathname]) {
-        stand[zurueck.pathname].zurueck = true;
+      const ort = zurueck && zielVon(zurueck);
+      if (ort && stand[ort]) {
+        stand[ort].zurueck = true;
         speichere(stand);
       }
     },

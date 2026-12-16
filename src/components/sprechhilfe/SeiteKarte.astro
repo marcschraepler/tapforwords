@@ -6,6 +6,7 @@
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import AphasieKarte from './AphasieKarte.astro';
 import Weg from './Weg.astro';
+import { Icon } from 'astro-icon/components';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props {
@@ -43,6 +44,10 @@ const t = f.karteseite;
       <li><Weg href={f.pfade.karteDrucken} label={t.drucken} symbol="ph:printer-bold" /></li>
     </ul>
   </div>
+  <a slot="gross-ecke" href={f.pfade.karteBearbeiten} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
+    <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
+    <span>{f.meineseite.listenBearbeiten}</span>
+  </a>
 </SprechhilfeRahmen>
 
 <style>
