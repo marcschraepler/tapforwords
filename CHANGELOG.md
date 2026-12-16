@@ -9,6 +9,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** “Save” in “Write” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
 - **Improved:** Adding a tile is simpler: a field for what to say, a button to listen to it, and a grid of pictures with “More pictures”. Deleting asks first inside the sheet.
 - **Data:** Your own phrases, photos, aphasia card, changes to built-in tiles and hidden tiles are carried over to the board. Nothing is deleted, hidden tiles stay hidden, and older backups still load.
+- **Fixed:** Tiles also work when an ad blocker blocks the anonymous usage statistics.
 - **Improved:** The pictures of the app on the website and in the install window show the current version.
 - **Fixed:** The description of the app no longer promises a search through all phrases, which the app does not offer.
 - **Improved:** Fewer pages: the separate pages for conversation, asking again, topic, how much and the six places are gone. Their old addresses lead to “Write”. “Print templates”, “Display” and the printable poster page are gone too.
