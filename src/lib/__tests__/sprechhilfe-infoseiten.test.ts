@@ -101,3 +101,20 @@ describe('_redirects', () => {
     expect(platzhalter.slice(platzhalter.indexOf(true)).every(Boolean)).toBe(true);
   });
 });
+
+describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
+  it.each(Object.entries({
+    de: 'Bearbeiten geschieht auf einer eigenen Seite.',
+    en: 'Editing happens on a separate page.',
+    fr: 'La modification se fait sur une page à part.',
+    it: 'La modifica avviene in una pagina separata.',
+    sv: 'Redigering sker på en egen sida.',
+    es: 'La edición se hace en una página aparte.',
+    pt: 'A edição acontece em uma página separada.',
+    nl: 'Bewerken gebeurt op een aparte pagina.',
+    pl: 'Edycja odbywa się na osobnej stronie.',
+  }))('%s: Bearbeiten ohne Ordnen', (sprache, satz) => {
+    const prinzip = hintergrundTexte(sprache as Parameters<typeof hintergrundTexte>[0]).prinzipien.find((p) => p.belege.includes('ireadmore2022'))!;
+    expect(prinzip.text[1]).toBe(satz);
+  });
+});
