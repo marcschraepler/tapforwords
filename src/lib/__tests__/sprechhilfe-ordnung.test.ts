@@ -129,6 +129,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN);
     expect(ZURUECK_EIGENES).toContain(STORAGE_KEYS.SPRECHHILFE_SAETZE);
     expect(ZURUECK_EIGENES).toContain(STORAGE_KEYS.SPRECHHILFE_KARTE);
+    expect(ZURUECK_EIGENES).toContain(STORAGE_KEYS.SPRECHHILFE_KACHELN);
   });
 });
 
@@ -281,6 +282,20 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     vi.setSystemTime(Date.now() + 1000);
     el('[data-sh-reset-loeschen]').click();
     expect(stand()).toEqual([null, ordnung, 'langsam']);
+  });
+
+  it('löscht auch, wenn nur ein mitgelieferter Kacheltext geändert ist', async () => {
+    const el = await lade();
+    localStorage.clear();
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ durst: { w: 'Wasser' } }));
+    document.querySelector('[data-sprechhilfe]')!.dispatchEvent(new CustomEvent('sh-meine-neu'));
+    await vi.waitFor(() => expect(el('[data-sh-reset-bestand]').textContent).toBe(''));
+    expect(el('[data-sh-reset-eigenes]').hidden).toBe(false);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    el('[data-sh-reset-eigenes]').click();
+    vi.setSystemTime(Date.now() + 1000);
+    el('[data-sh-reset-loeschen]').click();
+    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELN)).toBeNull();
   });
 
   it.each([

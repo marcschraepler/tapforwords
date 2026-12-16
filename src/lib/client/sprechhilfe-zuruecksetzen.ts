@@ -1,5 +1,6 @@
 import { ladeOrdnung, PHRASES, START, ZURUECK_EIGENES } from '../sprechhilfe-ordnung';
 import { ladeEigene } from '../sprechhilfe-saetze';
+import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { alleFotos, loescheAlleFotos, type Foto } from './sprechhilfe-fotos';
 import { entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
@@ -32,11 +33,12 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     fotos = await alleFotos().catch(() => []);
     const z = zahlen();
     const karte = lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null;
-    const leer = z.n === 0 && z.m === 0 && !karte;
+    const inhalt = z.n > 0 || z.m > 0 || karte;
+    const leer = !inhalt && Object.keys(ladeStandardAenderungen()).length === 0;
     eigenes.hidden = leer;
     leerText.hidden = !leer;
     eigenes.disabled = leer;
-    bestand.textContent = leer ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
+    bestand.textContent = !inhalt ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
   };
 
   const melde = (text: string) => {
