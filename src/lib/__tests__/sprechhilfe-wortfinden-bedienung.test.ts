@@ -71,7 +71,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     for (const weg of ['[data-sh-bib-liste]', '[data-sh-bib-ansicht]', '.sh-schreiben-einstieg', '[data-sh-karte]', '.sh-saetze-bearbeiten']) expect(root.querySelector(weg), weg).toBeNull();
     expect(root.querySelector('.sh-jn, .sh-jn-knopf, [data-sh-zaehl]')).toBeNull();
-    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
+    expect(root.querySelector('.sh-titel')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
     const zurueckLink = root.querySelector<HTMLAnchorElement>('a.sh-zurueck')!;
     expect(zurueckLink.getAttribute('href')).toBe(f.pfade.tafel);
   });
@@ -84,7 +84,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
     expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(true);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(true);
-    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
+    expect(root.querySelector('.sh-titel')!.textContent).toBe(f.schreibseite.wortFinden.titel);
     expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
 
     await zurueck();
@@ -310,7 +310,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(JSON.stringify(history.state)).not.toContain('hn');
       expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
       expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
-      expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
+      expect(root.querySelector('.sh-titel')!.textContent).toBe(f.schreibseite.wortFinden.titel);
       expect(document.activeElement).toBe(q('[data-sh-wort-ergebnis]'));
       expect(document.activeElement).not.toBeInstanceOf(HTMLTextAreaElement);
       expect(sprich).not.toHaveBeenCalled();

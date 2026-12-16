@@ -113,8 +113,9 @@ describe.skipIf(!existsSync(startSeite))('Leerer Speicher: weitere Schreibwege',
   it('„Ausblenden“ schreibt eine vollständige Ordnung', () => {
     const root = lade(startSeite);
     startseite(root, ab.signal, () => undefined);
-    root.querySelector<HTMLElement>('[data-sh-bearbeiten-knopf]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-id="durst"] .sh-kachel')!.click();
+    const bearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
+    bearbeiten.dataset.shKennung = 'durst';
+    bearbeiten.click();
     root.querySelector<HTMLElement>('[data-sh-kachel-ausblenden], [data-sh-ausblenden]')!.click();
     expect(tafel().r.slice(0, STANDARD_START_IDS.length)).toEqual([...STANDARD_START_IDS]);
     expect(tafel().aus).toEqual(['durst']);

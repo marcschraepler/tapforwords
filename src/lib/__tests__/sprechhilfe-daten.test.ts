@@ -16,9 +16,11 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung],
+      [f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`],
       [f.pfade.info, f.pfade.install],
     ]);
+    // Der Rückweg für ausgeblendete Kacheln erscheint erst, wenn es welche gibt.
+    expect(gruppen[0]!.querySelector('li:last-child')!.hasAttribute('hidden')).toBe(true);
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);

@@ -104,16 +104,16 @@ describe('_redirects', () => {
 
 describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
   it.each(Object.entries({
-    de: 'Bearbeiten geschieht in einem eigenen Modus.',
-    en: 'Editing happens in a separate mode.',
-    fr: 'La modification se fait dans un mode à part.',
-    it: 'La modifica avviene in una modalità separata.',
-    sv: 'Redigering sker i ett eget läge.',
-    es: 'La edición se hace en un modo aparte.',
-    pt: 'A edição acontece em um modo separado.',
-    nl: 'Bewerken gebeurt in een aparte modus.',
-    pl: 'Edycja odbywa się w osobnym trybie.',
-  }))('%s: Bearbeiten ohne Ordnen', (sprache, satz) => {
+    de: 'Jede Kachel lässt sich dort bearbeiten, wo sie groß erscheint.',
+    en: 'Each tile can be edited where it is shown large.',
+    fr: 'Chaque tuile se modifie là où elle s’affiche en grand.',
+    it: 'Ogni riquadro si modifica dove appare in grande.',
+    sv: 'Varje ruta kan redigeras där den visas stort.',
+    es: 'Cada casilla se edita donde aparece en grande.',
+    pt: 'Cada bloco pode ser editado onde aparece em tamanho grande.',
+    nl: 'Elke tegel is te bewerken waar hij groot verschijnt.',
+    pl: 'Każdy kafelek można edytować tam, gdzie wyświetla się w powiększeniu.',
+  }))('%s: Bearbeiten in der Großanzeige', (sprache, satz) => {
     const prinzip = hintergrundTexte(sprache as Parameters<typeof hintergrundTexte>[0]).prinzipien.find((p) => p.belege.includes('ireadmore2022'))!;
     expect(prinzip.text[1]).toBe(satz);
   });

@@ -89,7 +89,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
         return;
       }
       // Einstellungen und Schreiben: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
-      if (ziel.closest('a.sh-einstellungen, a.sh-aktion') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
+      if (ziel.closest('a.sh-aktion') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
       const zurueck = ziel.closest<HTMLAnchorElement>('[data-sh-zurueck]');
       const stand = lade();
       if (zurueck && stand[zurueck.pathname]) {

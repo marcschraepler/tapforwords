@@ -12,6 +12,7 @@ import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { ausgeblendeteWeg } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
@@ -60,6 +61,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const grossText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
   const grossBild = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
   const grossKarte = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
+  const grossBearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]');
   const stimmeStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
   const zeigenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
   const zeigenText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
@@ -210,6 +212,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     void von.offsetWidth;
     von.classList.add('sh-tipp-impuls');
     ausloeser = von;
+    if (grossBearbeiten) {
+      // Nur Kacheln lassen sich ändern; Ja, Nein, Weiß nicht und die Karte bleiben fest.
+      const kennung = von.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
+      grossBearbeiten.hidden = !kennung;
+      grossBearbeiten.dataset.shKennung = kennung ?? '';
+    }
     const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
     const karteTexte = seitenTexte().karte;
     if (alsKarte && grossKarte && karteTexte) {
@@ -371,10 +379,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);
   pfeilWahl(root, signal);
-  const werte = () =>
+  const werte = () => {
     einstellungsWerte(root, () =>
       tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD),
     );
+    ausgeblendeteWeg(root);
+  };
   werte();
   window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });
   startseite(root, signal, zeigeGross);

@@ -60,10 +60,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     sende(satz, wort, bild);
   };
   const kachel = (kennung: string) => root.querySelector<HTMLElement>(`[data-sh-kacheln] > li[data-sh-id="${kennung}"]`)!;
-  const antippen = (kennung: string) => kachel(kennung).querySelector<HTMLElement>('.sh-kachel')!.click();
+  /** „Bearbeiten“ in der Großanzeige; die Kennung trägt dort sonst zeigeGross ein, das hier ersetzt ist. */
+  const bearbeite = (kennung: string) => {
+    const knopf = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
+    knopf.dataset.shKennung = kennung;
+    knopf.click();
+  };
   const alle = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
   const sichtbar = () => alle().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
-  const imModus = () => root.classList.contains('sh-verwaltet');
 
   const starte = (saetze: string[] = [], hash = '') => {
     history.replaceState(null, '', hash || '/');
@@ -96,12 +100,12 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     });
 
     it('überschreibt beim Löschen kein Wort aus einem anderen Tab', async () => {
-      starte(['Brille'], '#bearbeiten');
+      starte(['Brille']);
       fremd();
       tippe('Apfel');
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Brille', 'Handtuch', 'Apfel']));
       speichereNeuenSatz('Seife', gespeichert());
-      antippen(satzKennung('Brille'));
+      bearbeite(satzKennung('Brille'));
       klick('[data-sh-kachel-loeschen]');
       klick('[data-sh-loeschen-ja]');
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Handtuch', 'Apfel', 'Seife']));
@@ -140,54 +144,23 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
   });
 
-  it('schaltet über „Bearbeiten“ und „Fertig“ den Modus mit #bearbeiten und stellt Fokus und Leisten wieder her', () => {
-    starte();
-    const aktionen = root.querySelector<HTMLElement>('[data-sh-aktionen]')!;
-    const fertig = root.querySelector<HTMLElement>('[data-sh-fertig-leiste]')!;
-    expect(imModus()).toBe(false);
-    expect(fertig.hidden).toBe(true);
-    klick('[data-sh-bearbeiten-knopf]');
-    expect(imModus()).toBe(true);
-    expect(location.hash).toBe('#bearbeiten');
-    expect(fertig.hidden).toBe(false);
-    expect(aktionen.closest('.sh-verwaltet')).not.toBeNull();
-    klick('[data-sh-fertig]');
-    expect(imModus()).toBe(false);
-    expect(document.activeElement).toBe(root.querySelector('[data-sh-bearbeiten-knopf]'));
-    expect(fertig.hidden).toBe(true);
-  });
-
-  it('öffnet bei direktem Aufruf von #bearbeiten den Modus und verlässt ihn ohne Zurück-Schritt über die Adresse', () => {
+  it('führt die frühere Adresse #bearbeiten auf die normale Tafel', () => {
     starte([], '#bearbeiten');
-    expect(imModus()).toBe(true);
-    klick('[data-sh-fertig]');
-    expect(imModus()).toBe(false);
     expect(location.hash).toBe('');
-  });
-
-  it('folgt dem Zurück des Browsers aus dem Modus heraus', async () => {
-    starte();
-    klick('[data-sh-bearbeiten-knopf]');
-    history.back();
-    await vi.waitFor(() => expect(imModus()).toBe(false));
+    expect(root.querySelector('dialog[open]')).toBeNull();
+    kachel('durst').querySelector<HTMLElement>('.sh-kachel')!.click();
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(false);
   });
 
   it('öffnet #aussagen-hinzufuegen das Hinzufügen-Blatt und nimmt die Adresse zurück', () => {
     starte([], '#aussagen-hinzufuegen');
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
     expect(location.hash).toBe('');
-    expect(imModus()).toBe(false);
   });
 
-  it('spricht und zählt im Modus nicht: der Tipp öffnet das Blatt mit dem Satz', () => {
-    starte([], '#bearbeiten');
-    const knopf = kachel('durst').querySelector<HTMLElement>('.sh-kachel')!;
-    const sonst = vi.fn();
-    knopf.addEventListener('click', sonst);
-    root.addEventListener('click', sonst);
-    knopf.click();
-    expect(sonst).not.toHaveBeenCalled();
-    expect(gross).not.toHaveBeenCalled();
+  it('öffnet aus der Großanzeige das Blatt mit dem Satz der Kachel', () => {
+    starte();
+    bearbeite('durst');
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
     expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe(f.bibliothek.nachId.get('durst')!.text);
     expect(root.querySelector<HTMLElement>('[data-sh-ausblenden]')!.hidden).toBe(false);
@@ -235,11 +208,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   });
 
   it('löscht erst nach Rückfrage im Blatt und nimmt das Löschen an derselben Stelle zurück, mit Wort und Bild', () => {
-    starte(['Eins.'], '#bearbeiten');
+    starte(['Eins.']);
     tippe('Zwei.', 'Zwo', 'durst');
     tippe('Drei.');
     const reihe = sichtbar();
-    antippen(satzKennung('Zwei.'));
+    bearbeite(satzKennung('Zwei.'));
     klick('[data-sh-kachel-loeschen]');
     expect(root.querySelector<HTMLElement>('[data-sh-loeschen-frage]')!.hidden).toBe(false);
     expect(gespeichert()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
@@ -257,24 +230,23 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(zwei.querySelector('image')!.getAttribute('href')).toContain('durst');
   });
 
-  it('blendet eine mitgelieferte Kachel aus, nimmt es zurück und führt sie unter „Ausgeblendete Kacheln“', () => {
-    starte([], '#bearbeiten');
-    const knopf = root.querySelector<HTMLElement>('[data-sh-ausgeblendete]')!;
-    expect(knopf.hidden).toBe(true);
-    antippen('schmerzen');
+  it('blendet eine mitgelieferte Kachel aus und nimmt es zurück', () => {
+    starte();
+    bearbeite('schmerzen');
     expect(root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.hidden).toBe(true);
     klick('[data-sh-ausblenden]');
     expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(true);
     expect(ordnung().tafel.aus).toContain('schmerzen');
     expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Ausgeblendet');
-    expect(knopf.hidden).toBe(false);
-    expect(knopf.textContent).toContain('(1)');
     klick('[data-sh-rueck-knopf]');
     expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
-    expect(knopf.hidden).toBe(true);
-    antippen('schmerzen');
-    klick('[data-sh-ausblenden]');
-    klick('[data-sh-ausgeblendete]');
+  });
+
+  it('holt ausgeblendete Kacheln über #ausgeblendete-kacheln zurück', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: ['schmerzen'] } }));
+    starte([], '#ausgeblendete-kacheln');
+    expect(location.hash).toBe('');
+    expect(root.querySelector('dialog[data-sh-ausgeblendete-blatt]')!.hasAttribute('open')).toBe(true);
     const einblenden = root.querySelector<HTMLElement>('[data-sh-ausgeblendete-liste] [data-sh-einblenden]')!;
     expect(einblenden.dataset.shEinblenden).toBe('schmerzen');
     einblenden.click();
@@ -282,10 +254,15 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(ordnung().tafel.aus).not.toContain('schmerzen');
   });
 
+  it('öffnet ohne ausgeblendete Kacheln kein leeres Blatt', () => {
+    starte([], '#ausgeblendete-kacheln');
+    expect(root.querySelector('dialog[open]')).toBeNull();
+  });
+
   it('behält beim Speichern einer geänderten Kachel ihre Stelle', () => {
-    starte(['Eins.', 'Zwei.', 'Drei.'], '#bearbeiten');
+    starte(['Eins.', 'Zwei.', 'Drei.']);
     const vorher = sichtbar();
-    antippen(satzKennung('Zwei.'));
+    bearbeite(satzKennung('Zwei.'));
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Zwei geändert.';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
     expect(sichtbar()).toEqual(vorher.map((k) => (k === satzKennung('Zwei.') ? satzKennung('Zwei geändert.') : k)));
@@ -326,7 +303,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`, f.pfade.info, f.pfade.install]);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf der Tafel', () => {

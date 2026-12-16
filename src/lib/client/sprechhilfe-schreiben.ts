@@ -40,7 +40,7 @@ export function schreibseite(
   const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
   const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
   const zurueckLink = root.querySelector<HTMLElement>('a[data-sh-zurueck]');
-  const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
+  const titel = root.querySelector<HTMLElement>('.sh-titel');
   const hauptTitel = titel?.textContent?.trim() ?? '';
   const zurueckText = zurueck?.querySelector('span');
   const zurueckStandard = zurueckText?.textContent ?? '';

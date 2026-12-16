@@ -4,8 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers Write, Add and Edit; Settings sit in the top corner.
-- **New:** “Edit” turns the board into an edit mode: tap a tile to change it, hide it or delete your own. Hidden built-in tiles can be brought back under “Hidden tiles”, and every hide or delete can be undone.
+- **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers Write, Add and Settings.
+- **New:** You edit a tile where you open it: tap the tile, then “Edit” at the top of the large view. There you change its text and picture, hide it or delete your own, and every hide or delete can be undone. Hidden built-in tiles come back under “Hidden tiles” in Settings.
 - **New:** “Save” in “Write” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
 - **Improved:** Adding a tile is simpler: a field for what to say, a button to listen to it, and a grid of pictures with “More pictures”. Deleting asks first inside the sheet.
 - **Data:** Your own phrases, photos, aphasia card, changes to built-in tiles and hidden tiles are carried over to the board. Nothing is deleted, hidden tiles stay hidden, and older backups still load.

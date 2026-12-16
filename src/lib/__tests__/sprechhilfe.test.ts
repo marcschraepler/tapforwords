@@ -553,10 +553,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       const aktionen = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect(html, pfad).not.toContain('class="sh-reiter"');
       if (pfad === f.pfade.tafel) {
-        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben]);
+        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.hilfe]);
         expect(aktionen, pfad).toContain('data-sh-kachel-neu');
-        expect(aktionen, pfad).toContain('data-sh-bearbeiten-knopf');
-      } else expect(aktionen, pfad).toBe('');
+        expect(html, pfad).toMatch(/<button[^>]*data-sh-gross-bearbeiten[^>]*hidden/);
+      } else {
+        expect(aktionen, pfad).toBe('');
+        expect(html, pfad).not.toContain('data-sh-gross-bearbeiten');
+      }
       expect(html, pfad).not.toContain('id="werkzeugzeile"');
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
@@ -641,7 +644,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('führt aus den Einstellungen in genau diese Unterseiten und zurück (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const uebersicht = seite(f.pfade.hilfe);
-    const wege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    const alleWege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    const wege = alleWege.filter((w) => !w.includes('#'));
+    expect(alleWege.filter((w) => w.includes('#'))).toEqual([`${f.pfade.tafel}#ausgeblendete-kacheln`]);
     // Marc, 15.12.2026: sechs Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ und Fachinformationen liegen unter „Über“.
     expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
     for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);

@@ -6,7 +6,7 @@ import { startseite } from '../client/sprechhilfe-startseite';
 import { STORAGE_KEYS } from '../constants';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
 import { satzKennung } from '../sprechhilfe-ordnung';
-import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+import { sprechhilfe } from '../sprechhilfe';
 
 vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
@@ -22,7 +22,12 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const klick = (s: string) => q(s).click();
   const kachel = (k: string) => q(`[data-sh-kacheln] > li[data-sh-id="${k}"]`);
-  const antippen = (k: string) => kachel(k).querySelector<HTMLElement>('.sh-kachel')!.click();
+  const bearbeite = (k: string) => {
+    q('[data-sh-gross-bearbeiten]').dataset.shKennung = k;
+    klick('[data-sh-gross-bearbeiten]');
+  };
+  const blendeAus = (...kennungen: string[]) =>
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: kennungen } }));
   const vor = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   const sende = (satz: string) => {
     q<HTMLTextAreaElement>('#sh-neuer-satz').value = satz;
@@ -77,10 +82,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
 
   describe('Blatt „Ausgeblendete Kacheln“', () => {
     it('zeigt je Zeile Bild, Wort und einen Knopf, und „Schließen“ steht im Kopf', () => {
-      starte('#bearbeiten');
-      antippen('durst');
-      klick('[data-sh-ausblenden]');
-      klick('[data-sh-ausgeblendete]');
+      blendeAus('durst');
+      starte('#ausgeblendete-kacheln');
       const zeile = q('[data-sh-ausgeblendete-liste] li');
       expect(zeile.querySelector('svg.sh-bild, img')).not.toBeNull();
       expect(zeile.querySelector('.sh-ausgeblendet-wort')!.textContent).toBe('Durst');
@@ -97,8 +100,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
 
   describe('Kopf und Fuß des Editorblatts', () => {
     it('hat „Schließen“ als Text im Kopf und nur „Speichern“ im Fuß, in der Reihenfolge des Wireframes', () => {
-      starte('#bearbeiten');
-      antippen('durst');
+      starte();
+      bearbeite('durst');
       const blatt = q('dialog[data-sh-blatt]');
       const zu = blatt.querySelector<HTMLElement>('.sh-blatt-kopf [data-sh-blatt-zu]')!;
       expect(zu.textContent).toBe(f.meineseite.schliessen);
@@ -109,8 +112,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
 
     it('stellt „Kachel löschen“ für Eigenes vor „Speichern“', () => {
-      starte('#bearbeiten', ['Eins.']);
-      antippen(satzKennung('Eins.'));
+      starte('', ['Eins.']);
+      bearbeite(satzKennung('Eins.'));
       expect(vor(q('[data-sh-anhoeren]'), q('[data-sh-kachel-loeschen]'))).toBe(true);
       expect(vor(q('[data-sh-kachel-loeschen]'), q('.sh-blatt-fuss button[type="submit"]'))).toBe(true);
     });
@@ -137,145 +140,66 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Bearbeitungsmodus', () => {
-    it('setzt „Ausgeblendete Kacheln“ unter das Raster direkt über „Fertig“', () => {
-      starte('#bearbeiten');
-      const knopf = q('[data-sh-ausgeblendete]');
-      expect(vor(q('[data-sh-kacheln]'), knopf)).toBe(true);
-      expect(vor(q('[data-sh-blaettern]'), knopf)).toBe(true);
-      expect(vor(knopf, q('[data-sh-fertig-leiste]'))).toBe(true);
-      expect(q('.sh-bearbeiten-kopf').contains(knopf)).toBe(false);
-    });
-
-    it('beschriftet Kacheln im Modus mit „bearbeiten“ und stellt den alten Namen im Normalmodus wieder her', () => {
-      starte();
-      const alt = kachel('hilfe').querySelector('.sh-kachel')!.getAttribute('aria-label');
-      klick('[data-sh-bearbeiten-knopf]');
-      expect(kachel('hilfe').querySelector('.sh-kachel')!.getAttribute('aria-label')).toBe(t.bearbeitenLabel.replace('{wort}', 'Hilfe'));
-      klick('[data-sh-fertig]');
-      expect(kachel('hilfe').querySelector('.sh-kachel')!.getAttribute('aria-label')).toBe(alt);
-    });
-
-    it('behält den Namen einer Foto-Kachel über den Modus hinweg', async () => {
-      starte();
-      const li = document.createElement('li');
-      li.dataset.shId = 'f:test';
-      li.dataset.shEigen = 'foto';
-      const knopf = Object.assign(document.createElement('button'), { className: 'sh-kachel sh-kachel-foto' });
-      knopf.setAttribute('aria-label', 'Foto: Hund');
-      knopf.append(Object.assign(document.createElement('span'), { className: 'sh-fototext', textContent: 'Hund' }));
-      li.append(knopf);
-      q('[data-sh-kacheln]').append(li);
-      klick('[data-sh-bearbeiten-knopf]');
-      expect(knopf.getAttribute('aria-label')).toBe(t.bearbeitenLabel.replace('{wort}', 'Hund'));
-      klick('[data-sh-fertig]');
-      expect(knopf.getAttribute('aria-label')).toBe('Foto: Hund');
-    });
-
-    it('hat eine echte, fokussierbare Überschrift „Bearbeiten“ und fokussiert sie beim Betreten', () => {
-      starte();
-      const titel = q('.sh-verwaltet-titel');
-      expect(titel.getAttribute('aria-hidden')).toBeNull();
-      expect(titel.tagName).toMatch(/^H[1-6]$/);
-      expect(titel.getAttribute('tabindex')).toBe('-1');
-      klick('[data-sh-bearbeiten-knopf]');
-      expect(document.activeElement).toBe(titel);
-    });
-
-    it('betritt den Modus über einen Link, damit der Router der Seite den Eintrag kennt und beim Zurück nicht neu lädt', () => {
-      const meta = Object.assign(document.createElement('meta'), { name: 'astro-view-transitions-enabled', content: 'true' });
-      document.head.append(meta);
-      const links: string[] = [];
-      const hoere = (e: Event) => {
-        const a = (e.target as Element).closest('a');
-        if (a?.href.endsWith('#bearbeiten')) {
-          links.push(a.href);
-          e.preventDefault();
-        }
-      };
-      document.addEventListener('click', hoere);
-      try {
-        const eintraege = history.length;
-        starte();
-        klick('[data-sh-bearbeiten-knopf]');
-        expect(links).toHaveLength(1);
-        expect(history.length).toBe(eintraege);
-        expect(q('[data-sh-fertig-leiste]').hidden).toBe(false);
-      } finally {
-        document.removeEventListener('click', hoere);
-        meta.remove();
-      }
-    });
-
-    it('lässt die Rückgängig-Leiste nach „Fertig“ stehen', () => {
-      starte('#bearbeiten');
-      antippen('durst');
-      klick('[data-sh-ausblenden]');
-      expect(q('[data-sh-rueckgaengig]').hidden).toBe(false);
-      klick('[data-sh-fertig]');
-      expect(q('[data-sh-rueckgaengig]').hidden).toBe(false);
-    });
-  });
-
   describe('Fokus nach Änderungen', () => {
     it('geht nach „Ausblenden“ auf die Kachel am selben Platz', async () => {
-      starte('#bearbeiten');
-      antippen('durst');
+      starte();
+      bearbeite('durst');
       klick('[data-sh-ausblenden]');
       await warte();
       expect(document.activeElement).toBe(kachel('schmerzen').querySelector('.sh-kachel'));
     });
 
     it('geht nach „Ausblenden“ der letzten Kachel auf die davor', async () => {
-      starte('#bearbeiten');
-      antippen('mit-mir-reden');
+      starte();
+      bearbeite('mit-mir-reden');
       klick('[data-sh-ausblenden]');
       await warte();
       expect(document.activeElement).toBe(kachel('mitreden').querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Ausblenden“ der einzigen Kachel auf „Fertig“', async () => {
+    it('geht nach „Ausblenden“ der einzigen Kachel auf „Hinzufügen“', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => k !== 'hilfe') } }));
-      starte('#bearbeiten');
-      antippen('hilfe');
+      starte();
+      bearbeite('hilfe');
       klick('[data-sh-ausblenden]');
       await warte();
-      expect(document.activeElement).toBe(q('[data-sh-fertig]'));
+      expect(document.activeElement).toBe(q('[data-sh-kachel-neu]'));
     });
 
     it('geht nach dem Löschen auf die Kachel am selben Platz', async () => {
-      starte('#bearbeiten', ['Eins.', 'Zwei.']);
+      starte('', ['Eins.', 'Zwei.']);
       const k = satzKennung('Eins.');
-      antippen(k);
+      bearbeite(k);
       klick('[data-sh-kachel-loeschen]');
       klick('[data-sh-loeschen-ja]');
       await warte();
       expect(document.activeElement).toBe(kachel(satzKennung('Zwei.')).querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Einblenden“ auf die nächste Zeile und bei leerer Liste auf „Fertig“', () => {
-      starte('#bearbeiten');
-      for (const k of ['durst', 'schmerzen']) {
-        antippen(k);
-        klick('[data-sh-ausblenden]');
-      }
-      klick('[data-sh-ausgeblendete]');
+    it('geht nach „Einblenden“ auf die nächste Zeile und bei leerer Liste auf die zurückgeholte Kachel', async () => {
+      blendeAus('durst', 'schmerzen');
+      starte('#ausgeblendete-kacheln');
+      const blatt = q<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
       const knoepfe = () => [...root.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
       expect(knoepfe()).toHaveLength(2);
       knoepfe()[0].click();
       expect(document.activeElement).toBe(knoepfe()[0]);
+      const letzte = knoepfe()[0].dataset.shEinblenden!;
       knoepfe()[0].click();
-      expect(document.activeElement).toBe(q('[data-sh-fertig]'));
+      expect(blatt.hasAttribute('open')).toBe(false);
+      blatt.dispatchEvent(new Event('close'));
+      expect(document.activeElement).toBe(kachel(letzte).querySelector('.sh-kachel'));
     });
   });
 
-  describe('Kopf der Tafel', () => {
-    it('bietet die Kurzform der Einstellungen an, die erst bis 374 px greift', () => {
+  describe('Kopf und Leiste der Tafel', () => {
+    it('zeigt oben nur den Namen und führt unten zu den Einstellungen', () => {
       starte();
-      const link = q('.sh-einstellungen');
-      expect(link.querySelector('.sh-einst-lang')!.textContent).toBe(f.reiter.hilfe);
-      expect(link.querySelector('.sh-einst-kurz')!.textContent).toBe(f.rahmen.einstellungenKurz);
-      expect(quelle('src/components/SprechhilfeRahmen.astro')).toMatch(/@media \(max-width: 374px\)\s*\{[\s\S]*?\.sh-einst-kurz\s*\{\s*display:\s*inline/);
+      expect(q('.sh-leiste').querySelectorAll('a, button')).toHaveLength(0);
+      expect(q('.sh-leiste').textContent!.trim()).toBe(f.name);
+      const leiste = [...q('[data-sh-aktionen]').children].map((e) => e.textContent!.trim());
+      expect(leiste).toEqual([f.schreibseite.nachrichtSchreiben, f.meineseite.hinzufuegen, f.reiter.hilfe]);
+      expect(q('[data-sh-aktionen]').lastElementChild!.getAttribute('href')).toBe(f.pfade.hilfe);
     });
   });
 
@@ -284,17 +208,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     it('macht „Speichern“ in Schreiben im deaktivierten Zustand sichtbar', () => {
       expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-speichern-knopf:disabled\s*\{[^}]*opacity/);
     });
-    it('setzt den Stift im Kartenbanner rechtsbündig', () => {
-      expect(rahmen).toMatch(/\.sh-bearbeiten-karte\s+span\s*\{[^}]*flex:\s*1/);
-    });
     it('bricht „Hinzufügen“ in der linken Schiene nicht mitten im Wort', () => {
       expect(rahmen).toMatch(/orientation: landscape[\s\S]*\.sh-aktion\s*\{[^}]*hyphens:\s*none/);
     });
-  });
-});
-
-describe('Kurzform der Einstellungen in allen Sprachen', () => {
-  it.each(SPRACHEN)('%s hat eine Kurzform', (s) => {
-    expect(sprechhilfe(s).rahmen.einstellungenKurz.length).toBeGreaterThan(0);
   });
 });

@@ -127,7 +127,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       <h1 class:list={['sh-titel', { 'sh-titel-lang': zurueckHref && ueberschrift.replace(/\u00ad/g, '').length > 22 }]}>
         {ueberschrift}
       </h1>
-      <h1 class="sh-titel sh-verwaltet-titel" tabindex="-1" data-sh-verwaltet-titel>{f.meineseite.listenBearbeiten}</h1>
       <div class="sh-leiste-rechts">
         <slot name="kopf" />
       </div>
@@ -190,6 +189,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
             <span>{t.zurueck}</span>
           </button>
         </div>
+        <slot name="gross-ecke" />
       </div>
     </dialog>
 
@@ -256,7 +256,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     background: var(--sh-grund);
     border-bottom: 1px solid var(--sh-trenner);
   }
-  .sh-leiste:not(.sh-leiste-unter):not(.sh-verwaltet *) {
+  .sh-leiste:not(.sh-leiste-unter) {
     padding-top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
     padding-bottom: 0.5rem;
     border-bottom-color: transparent;
@@ -278,29 +278,25 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     hyphens: auto;
     overflow-wrap: anywhere;
   }
-  .sh-leiste-unter .sh-titel:not(.sh-verwaltet-titel),
-  .sh-verwaltet .sh-verwaltet-titel {
+  .sh-leiste-unter .sh-titel {
     font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     text-align: center;
   }
-  .sh-leiste-unter,
-  .sh-verwaltet .sh-leiste {
+  .sh-leiste-unter {
     display: grid;
     grid-template-columns: minmax(min(4.5rem, 25%), auto) minmax(0, 1fr) minmax(min(4.5rem, 25%), auto);
     align-items: center;
     gap: 0.25rem;
   }
-  .sh-leiste-unter .sh-zurueck,
-  .sh-verwaltet .sh-leiste .sh-zurueck { justify-self: start; }
-  .sh-leiste-unter .sh-leiste-rechts,
-  .sh-verwaltet .sh-leiste .sh-leiste-rechts { justify-self: end; margin-left: 0; }
+  .sh-leiste-unter .sh-zurueck { justify-self: start; }
+  .sh-leiste-unter .sh-leiste-rechts { justify-self: end; margin-left: 0; }
   /* rem im Container-Query folgt der Schriftgröße: Bei sehr großer Schrift bekommt der Titel eine eigene Zeile. */
   .sh-leiste-unter { container-type: inline-size; }
   @container (max-width: 16rem) {
     .sh-leiste-unter > .sh-zurueck { grid-column: 1 / -1; }
-    .sh-leiste-unter .sh-titel:not(.sh-verwaltet-titel) { grid-column: 1 / -1; order: 2; text-align: left; }
+    .sh-leiste-unter .sh-titel { grid-column: 1 / -1; order: 2; text-align: left; }
   }
   .sh-unterzeile { display: block; font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--sh-leise); }
   @media (max-height: 600px) and (max-width: 599px), (max-height: 480px) {
@@ -331,7 +327,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     cursor: pointer;
   }
   @media (hover: hover) and (pointer: fine) {
-    .sh-kopfknopf:not(.sh-fertig-knopf):hover,
+    .sh-kopfknopf:hover,
     .sh-zurueck:hover { background: var(--sh-blau-hell); }
   }
   .sh-zurueck[hidden],
@@ -692,48 +688,17 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-start { flex: 1; display: flex; flex-direction: column; }
   .sh-start[hidden] { display: none; }
-  .sh-verwaltet :is(.sh-jn, .sh-ausweis-bereich, .sh-zahnrad, .sh-sprache, .sh-unterzeile, .sh-einstellungen, .sh-aktionen:not(.sh-aktionen-fertig)) { display: none; }
-  .sh-aktionen-fertig[hidden] { display: none; }
-  .sh-aktionen-fertig .sh-aktion { grid-column: 1 / -1; background: var(--sh-blau); color: #fff; font-weight: 700; }
-  .sh-einstellungen { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 3rem; padding: 0 0.5rem; border-radius: var(--sh-radius-klein); color: var(--sh-blau-tief); font-size: 1rem; font-weight: 600; text-decoration: none; }
-  .sh-einstellungen svg { width: 1.375rem; height: 1.375rem; flex: none; }
-  .sh-einst-kurz { display: none; }
-  @media (max-width: 374px) {
-    .sh-einst-lang:not(:only-child) { display: none; }
-    .sh-einst-kurz { display: inline; }
-  }
   .sh-kacheln[data-sh-wartet] { visibility: hidden; }
-  /* Bearbeiten: dieselbe Tafel, jede Kachel mit Stift; ein Tipp öffnet das Blatt statt zu sprechen. */
-  .sh-verwaltet .sh-kacheln[data-sh-kacheln] li:not([data-sh-aus]) .sh-kachel { position: relative; border: 2px dashed var(--sh-blau); }
-  .sh-verwaltet .sh-kacheln[data-sh-kacheln] li:not([data-sh-aus]) .sh-kachel::after { content: ''; position: absolute; top: 0.25rem; right: 0.25rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z'/%3E%3C/svg%3E") center / 1rem no-repeat; }
   .sh-kacheln li.sh-neu-da .sh-kachel { border: 3px solid var(--sh-blau); background: var(--sh-blau-hell); }
-  .sh-bearbeiten-kopf { display: none; margin: 0 0 0.5rem; }
-  .sh-verwaltet .sh-bearbeiten-kopf { display: grid; gap: 0.5rem; }
-  .sh-bearbeiten-hinweis { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--sh-tinte); }
-  .sh-bearbeiten-karte { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border: 2px dashed var(--sh-blau); border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; font-weight: 600; text-decoration: none; }
-  .sh-bearbeiten-karte svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--sh-blau); }
-  .sh-bearbeiten-karte span { flex: 1; min-width: 0; }
-  .sh-ausgeblendete-knopf { min-height: 3.25rem; padding: 0 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; font-weight: 600; text-align: left; cursor: pointer; }
-  .sh-ausgeblendete-knopf { display: none; }
-  .sh-verwaltet .sh-ausgeblendete-knopf:not([hidden]) { display: block; width: 100%; margin-top: 0.5rem; }
   .sh-status { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--tfw-success-ink); border-radius: var(--sh-radius-klein); background: var(--tfw-success-bg); color: var(--tfw-success-ink); font-size: 0.9375rem; font-weight: 700; }
   .sh-status[hidden], .sh-status:empty { display: none; }
   .sh:has([data-unter]) :is(.sh-jn, .sh-ausweis-bereich) { display: none; }
-  .sh-verwaltet h1.sh-titel:not(.sh-verwaltet-titel) { display: none; }
-  .sh-verwaltet-titel:focus { outline: none; }
-  .sh-verwaltet-titel { display: none; }
-  .sh-verwaltet .sh-verwaltet-titel { display: block; }
   .sh-zurueck[hidden] { display: none; }
-  .sh-fertig-knopf { background: var(--sh-blau); color: #fff; font-weight: 700; padding-inline: 0.875rem; }
-  .sh-fertig-knopf[hidden] { display: none; }
   @media screen and (max-height: 700px) {
     .sh-kachel-satz { font-size: 1.125rem; }
     .sh-kachel-satz.sh-kachel-kurz { font-size: 1.375rem; }
     .sh-kachel-satz.sh-kachel-lang { font-size: 1rem; }
     .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 3; line-clamp: 3; }
-  }
-  @media print {
-    .sh-verwaltet .sh-nur-druck { display: none !important; }
   }
 
   .sh-voll { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -883,7 +848,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
   [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { filter: brightness(0.9); }
-  [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf:not(.sh-fertig-knopf), .sh-zurueck):active { background: var(--sh-blau-hell); }
+  [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf, .sh-zurueck):active { background: var(--sh-blau-hell); }
   .sh-gross-innen:focus { outline: none; }
   /* Gedrückt ohne Maßänderung, damit im Raster nichts springt. */
   :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-aktion, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal, .sh-blaettern button:not(:disabled)):active {
@@ -1103,6 +1068,16 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-gross-innen.sh-motiv .sh-gross-bild { flex: none; width: 34%; max-height: 100%; }
   }
   .sh-gross-text.sh-gross-lang { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
+  /* Steht im Dokument zuletzt, damit Tastatur und Schaltersteuerung zuerst „Nochmal“ und „Zurück“ erreichen. */
+  .sh-gross-bearbeiten { order: -1; align-self: flex-end; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: 3rem; padding: 0 0.75rem; border: 0; border-radius: var(--sh-radius-klein); background: transparent; color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .sh-gross-bearbeiten[hidden] { display: none; }
+  .sh-gross-bearbeiten svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .sh-gross-innen:has(.sh-gross-bearbeiten:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+  @media screen and (orientation: landscape) and (max-height: 500px) {
+    .sh-gross-innen { position: relative; }
+    .sh-gross-bearbeiten { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); right: max(0.5rem, env(safe-area-inset-right, 0px)); }
+    .sh-gross-innen:has(.sh-gross-bearbeiten:not([hidden])) .sh-gross-buehne { padding-inline: 7.5rem; }
+  }
   .sh-gross-karte { display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
   .sh-gross-karte[hidden] { display: none; }
   .sh-gross-innen:has(.sh-gross-karte:not([hidden])) .sh-gross-buehne { justify-content: flex-start; }
@@ -1227,8 +1202,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-titel {
       font-size: 2rem;
     }
-    .sh-leiste-unter .sh-titel:not(.sh-verwaltet-titel),
-    .sh-verwaltet .sh-verwaltet-titel {
+    .sh-leiste-unter .sh-titel {
       font-size: 1.25rem;
     }
     .sh-jn {
