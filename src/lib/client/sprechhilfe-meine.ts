@@ -77,14 +77,14 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
 }
 
 /**
- * Stimmwahl: auf „Stimme und Tempo“ zwei Kacheln für das Geschlecht, auf „Stimme wählen“ die
+ * Stimmwahl: auf „Stimme“ zwei Zeilen für das Geschlecht, auf „Weitere Stimmen“ die
  * mitgelieferten Stimmen und die des Geräts zum Anhören und Wählen.
  */
 export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void {
   const block = root.querySelector<HTMLElement>('[data-sh-stimmen]');
   if (!block) return () => undefined;
   const wahl = block.querySelector<HTMLElement>('[data-sh-geschlecht-wahl]');
-  const gerade = block.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
+  const gerade = root.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
   const liste = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
   const eigene = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
   const eigeneGruppe = block.querySelector<HTMLElement>('[data-sh-eigene-gruppe]');
@@ -137,10 +137,9 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
     const art = aktivesGeschlecht();
     markiere([...(wahl?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => art === k.dataset.shGeschlecht);
     if (gerade) {
-      const uri = aktiveStimme() ?? '';
-      const name = uri.startsWith('sprechhilfe:') ? gerade.dataset[uri.endsWith('m') ? 'm' : 'w'] : stimmen.find((s) => s.voiceURI === uri)?.name;
+      const name = stimmen.find((s) => s.voiceURI === aktiveStimme())?.name ?? '';
       // „(premium)“ klingt nach Bezahlstimme; in der Liste aller Stimmen bleibt der Zusatz zur Unterscheidung.
-      gerade.textContent = name ? fuelle(gerade.dataset.vorlage ?? '', { name: name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '') }) : '';
+      gerade.textContent = name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '');
     }
     zeigeLaden();
     const mitgeliefert = (['w', 'm'] as const).filter((a) => hatMitgelieferteStimme(a));

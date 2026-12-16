@@ -2,9 +2,9 @@
 /** Muster „Aktion“: spricht den Probesatz auf demselben Weg wie die Kacheln; Meldung darunter, wenn nichts zu hören sein kann. */
 import { Icon } from 'astro-icon/components';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-interface Props { sprache: Sprache; label?: string }
+interface Props { sprache: Sprache; label: string }
 const f = sprechhilfe(Astro.props.sprache);
-const label = Astro.props.label ?? f.hilfeseite.testen;
+const { label } = Astro.props;
 ---
 
 <button type="button" class="sh-knopf-haupt sh-testen" data-sh-stimme-testen data-stopp="false">

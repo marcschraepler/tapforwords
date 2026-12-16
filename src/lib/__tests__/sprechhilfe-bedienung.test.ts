@@ -591,8 +591,10 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     expect([...dok.querySelectorAll('[data-sh-geschlecht]')].map((k) => k.textContent?.trim())).toEqual([f.hilfeseite.maennlich, f.hilfeseite.weiblich]);
     expect(dok.querySelector('[data-sh-geschlecht-wahl]')?.hasAttribute('hidden')).toBe(false);
     expect(dok.getElementById('sh-audio')?.textContent).toContain(`"sprache":"${sprache}"`);
-    // Marc, 08.12.2026: Stimme, Tempo und Probesatz stehen zusammen auf einer Seite.
-    expect(dok.querySelector('[data-sh-stimmen] [data-sh-stimme-testen]')).not.toBeNull();
+    // Ein Tipp auf die Stimme spricht die Probe; ein eigener Knopf dafür entfällt (Marc, 16.12.2026).
+    expect(dok.querySelector('[data-sh-stimme-testen], [data-sh-laden]')).toBeNull();
+    expect(dok.querySelector('[data-sh-stimmen] [data-sh-test-stumm]')).not.toBeNull();
+    expect(lade(f.pfade.stimme).querySelector('[data-sh-eigene-gruppe]')!.firstElementChild!.matches('[data-sh-laden]')).toBe(true);
     expect(dok.querySelector('[data-sh-langsamer][role="switch"]')).not.toBeNull();
     expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
   });
@@ -658,6 +660,24 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
     expect(stimmenStand()).toBe('laedt');
     vi.advanceTimersByTime(200);
     expect(stimmenStand()).toBe('keine');
+  });
+
+  it('wechselt mit einem Tipp die Stimme, spricht die Probe und nennt die Gerätestimme', async () => {
+    const { initStimme } = await import('../client/sprechhilfe-sprechen');
+    const { stimmenWahl } = await import('../client/sprechhilfe-meine');
+    stelle(stimmen);
+    const root = lade(f.pfade.ton);
+    initStimme(abbruch.signal, () => undefined);
+    stimmenWahl(root, abbruch.signal)();
+    const zeile = (art: string) => root.querySelector<HTMLElement>(`[data-sh-geschlecht="${art}"]`)!;
+    const name = () => root.querySelector('[data-sh-aktive-stimme]')!.textContent;
+    expect(zeile('w').getAttribute('aria-checked')).toBe('true');
+    expect(name()).toBe('Anna');
+    zeile('m').click();
+    expect(gesprochen).toEqual(['Microsoft Stefan']);
+    expect(zeile('m').getAttribute('aria-checked')).toBe('true');
+    expect(zeile('w').getAttribute('aria-checked')).toBe('false');
+    expect(name()).toBe('Microsoft Stefan');
   });
 
   it('spielt beim Anhören die Stimme, ohne die Wahl zu ändern', async () => {
