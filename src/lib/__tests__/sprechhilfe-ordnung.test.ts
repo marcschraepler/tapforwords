@@ -7,7 +7,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
+import { fuehreStartZusammen, initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('übersteht kaputte Speicherstände', () => {
@@ -188,6 +188,40 @@ describe('Sprechhilfe: Sicherung laden', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-sh-sicherung-meldung]')!.textContent).toContain('ok'));
     expect(ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))).toEqual({ arzt: { r: ['c'], aus: ['c'] }, amt: { r: [], aus: ['b'] } });
     abbruch.abort();
+  });
+
+  const ladeDatei = async (lokal: object, datei: Parameters<typeof baueSicherung>[2]) => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(lokal));
+    document.body.innerHTML = '<script type="application/json" id="sh-texte">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-sh-sicherung><p data-sh-sicherung-meldung></p><input type="file" data-sh-sicherung-datei></div>';
+    const abbruch = new AbortController();
+    sicherung(document.body, abbruch.signal);
+    const wahl = document.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]')!;
+    Object.defineProperty(wahl, 'files', { value: [{ text: async () => JSON.stringify(baueSicherung([], [], datei)) }] });
+    wahl.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(document.querySelector('[data-sh-sicherung-meldung]')!.textContent).toContain('ok'));
+    abbruch.abort();
+    return ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).start;
+  };
+
+  it('lässt auf Start ausgeblendet, was die Datei nicht kennt', async () => {
+    const start = await ladeDatei(
+      { start: { r: ['durst', 's:neu'], aus: ['s:neu'] } },
+      { start: { r: ['schmerzen', 'durst'], aus: ['schmerzen'] } },
+    );
+    expect(start).toEqual({ r: ['schmerzen', 'durst', 's:neu'], aus: ['schmerzen', 's:neu'] });
+  });
+
+  it('behält lokal Aktiviertes, wenn die Datei kein „ein“ hat', () => {
+    expect(fuehreStartZusammen({ r: [], aus: [], ein: ['warten'] }, { r: ['durst'], aus: [] })).toEqual({ r: ['durst'], aus: [], ein: ['warten'] });
+    expect(fuehreStartZusammen({ r: [], aus: [] }, { r: ['durst'], aus: [], ein: [] })).toEqual({ r: ['durst'], aus: [] });
+  });
+
+  it('nimmt für bekannte Kacheln den Stand der Datei', async () => {
+    const start = await ladeDatei(
+      { start: { r: ['durst', 'warten'], aus: ['durst'], ein: ['warten'] } },
+      { start: { r: ['warten', 'durst'], aus: [] } },
+    );
+    expect(start).toEqual({ r: ['warten', 'durst'], aus: [] });
   });
 });
 

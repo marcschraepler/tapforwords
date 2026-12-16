@@ -260,6 +260,18 @@ export function mischeOrdnung(neu: readonly string[], alt: readonly string[]): s
   return ergebnis;
 }
 
+/** Die Datei gilt nur für Kacheln, die sie kennt; was nur dieses Gerät hat, bleibt wie eingestellt. */
+export function fuehreStartZusammen(lokal: OrdnungEintrag, datei: OrdnungEintrag): OrdnungEintrag {
+  const bekannt = new Set([...datei.r, ...datei.aus, ...(datei.ein ?? [])]);
+  const nurLokal = (liste: readonly string[] = []) => liste.filter((k) => !bekannt.has(k));
+  const ein = [...new Set([...(datei.ein ?? []), ...nurLokal(lokal.ein)])];
+  return {
+    r: [...new Set([...datei.r, ...lokal.r])],
+    aus: [...new Set([...datei.aus, ...nurLokal(lokal.aus)])],
+    ...(ein.length > 0 && { ein }),
+  };
+}
+
 export const ZURUECK_EINSTELLUNGEN: readonly string[] = [
   STORAGE_KEYS.SPRECHHILFE_TEMPO,
   STORAGE_KEYS.SPRECHHILFE_STIMME,

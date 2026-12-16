@@ -3,7 +3,7 @@ import { ladeKarte } from '../sprechhilfe-karte';
 import { eigeneBilder, speichereKarte } from './sprechhilfe-karte';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { FOTO_MAX_ANZAHL } from '../sprechhilfe-fotos';
-import { ladeOrdnung } from '../sprechhilfe-ordnung';
+import { fuehreStartZusammen, ladeOrdnung } from '../sprechhilfe-ordnung';
 import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { baueSicherung, dateiName, leseSicherung, type SicherungFoto, type StandardAenderung } from '../sprechhilfe-sicherung';
 import { alleFotos, speichereFoto } from './sprechhilfe-fotos';
@@ -176,6 +176,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         if (lokal.phrases && inhalt.ordnung.phrases) {
           neu.phrases = { r: [...new Set([...inhalt.ordnung.phrases.r, ...lokal.phrases.r])], aus: [] };
         }
+        if (lokal.start && inhalt.ordnung.start) neu.start = fuehreStartZusammen(lokal.start, inhalt.ordnung.start);
         geordnet = merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, neu);
       }
 

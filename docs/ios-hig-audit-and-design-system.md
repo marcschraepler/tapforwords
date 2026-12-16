@@ -206,5 +206,6 @@ Help (`SeiteAnleitung.astro`, route `how-to`) is a navigation list with exactly 
 
 - **Settings** (`SeiteHilfe.astro`): two white groups without visible headings (the old group names stay as `aria-label` for screen readers). First group: Voice, Language (values stay right-aligned), My aphasia card, My data. Second group: Help, About Tap for Words, For professionals.
 - **My data** (`SeiteSicherung.astro`, route `backup`): one sentence about local storage, one group with *Back up data* and *Restore data* (real buttons, no chevron because they act immediately) and a separate row *Reset*. The note about what restoring does (`sicherung.ladenText`) appears when the row is tapped, before the file picker opens; the result message after saving or restoring is unchanged.
+- **Restoring Home.** The file only decides about the tiles it knows. Tiles that exist only on this device keep their place, and stay hidden or shown as the person left them.
 - **Reset** (`SeiteZuruecksetzen.astro`, route `reset`, back to My data): the existing “delete own data” action with its confirmation (*Keep* is the main button, a short lock against double taps) and the existing result message. Nothing destructive happens on opening the page.
 - Labels: `karteseite.ueberschrift` (My aphasia card) and `sprechhilfe-daten-texte.ts` (nine languages).
