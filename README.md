@@ -5,8 +5,8 @@
 A free, ad-free speech aid for people with aphasia. Tapping shows a sentence in large type and speaks it aloud. No sign-up; your own phrases, photos and settings stay on your device. Available in nine languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish).
 
 <p align="center">
-  <img src="docs/screenshots/start.png" alt="The board: picture tiles, the answers Yes, No and Don't know, and the bar with Write, Add and Settings" width="240">
-  <img src="docs/screenshots/write.png" alt="Write: type a message to show and speak, with Find a word below" width="240">
+  <img src="docs/screenshots/start.png" alt="The board: picture tiles, the answers Yes, No and Don't know, and the bar with Write text, New tile and Settings" width="240">
+  <img src="docs/screenshots/write.png" alt="Write text: type a message to show and speak, with Find a word below" width="240">
   <img src="docs/screenshots/find-a-word.png" alt="Find a word: describe a missing word and look it up" width="240">
 </p>
 

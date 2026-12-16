@@ -385,7 +385,8 @@ export const fr: SprechhilfeTexte = {
     situationenTitel: 'Accès facultatif aux situations',
     satzanfaengeTitel: 'Débuts de phrases',
     gespraechSaetze: 'Aide à la conversation',
-    nachrichtSchreiben: 'Écrire',
+    nachrichtSchreiben: 'Écrire un texte',
+    alsKachelSpeichern: 'Enregistrer comme case',
     wortFinden: {
       titel: 'Trouver un mot',
       label: 'Décrivez ce que vous voulez dire.',
@@ -437,7 +438,7 @@ export const fr: SprechhilfeTexte = {
     sortieren: "Trier",
     editor: "Modifier la phrase",
     bildHinzufuegen: "Ajouter une image",
-    hinzufuegen: "Ajouter",
+    hinzufuegen: 'Nouvelle case',
     hinzugefuegt: "Ajouté.",
     ausSammlung: "Retirer de mes phrases",
     eigeneLoeschen: "Supprimer ma phrase",
@@ -522,7 +523,7 @@ export const fr: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Trouver un mot avec {anbieter}',
       absaetze: [
-        'Quand un mot vous manque, vous pouvez le décrire sous « Écrire ».',
+        'Quand un mot vous manque, vous pouvez le décrire sous « Écrire un texte ».',
         '{anbieter} de {betreiber} vous propose des mots qui conviennent.',
         'Votre description n’est envoyée à {anbieter} que lorsque vous appuyez sur « Trouver avec {anbieter} ». Elle peut apparaître dans l’historique du navigateur.',
         'N’indiquez ni noms, ni adresses, ni données de santé.',
@@ -539,7 +540,7 @@ export const fr: SprechhilfeTexte = {
       intern: {
         titel: 'Trouver un mot',
         absaetze: [
-          'Quand un mot vous manque, vous pouvez le décrire sous « Écrire ».',
+          'Quand un mot vous manque, vous pouvez le décrire sous « Écrire un texte ».',
           'Un service d’IA vous propose jusqu’à trois mots qui conviennent.',
           'Votre description n’est envoyée par Internet au service de {betreiber} que lorsque vous appuyez sur « Trouver le mot ». Tap for Words ne la conserve pas.',
           'N’indiquez ni noms, ni adresses, ni données de santé.',

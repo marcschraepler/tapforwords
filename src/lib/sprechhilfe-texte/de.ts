@@ -394,7 +394,8 @@ export const de = {
     situationenTitel: 'Optionaler Zugang zu Situationen',
     satzanfaengeTitel: 'Satzanfänge',
     gespraechSaetze: 'Gesprächshilfen',
-    nachrichtSchreiben: 'Schreiben',
+    nachrichtSchreiben: 'Text schreiben',
+    alsKachelSpeichern: 'Als Kachel speichern',
     wortFinden: {
       titel: 'Wort finden',
       label: 'Beschreiben Sie, was Sie meinen.',
@@ -446,7 +447,7 @@ export const de = {
     sortieren: "Sortieren",
     editor: "Satz bearbeiten",
     bildHinzufuegen: 'Bild hinzufügen',
-    hinzufuegen: 'Hinzufügen',
+    hinzufuegen: 'Neue Kachel',
     hinzugefuegt: 'Hinzugefügt.',
     ausSammlung: "Aus meiner Sammlung entfernen",
     eigeneLoeschen: "Eigenen Satz löschen",
@@ -531,7 +532,7 @@ export const de = {
     wortFinden: {
       titel: 'Wort finden mit {anbieter}',
       absaetze: [
-        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Schreiben“ beschreiben.',
+        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Text schreiben“ beschreiben.',
         '{anbieter} von {betreiber} schlägt Ihnen passende Wörter vor.',
         'Erst wenn Sie auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an {anbieter} gesendet. Sie kann im Browserverlauf stehen.',
         'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',
@@ -548,7 +549,7 @@ export const de = {
       intern: {
         titel: 'Wort finden',
         absaetze: [
-          'Wenn Ihnen ein Wort fehlt, können Sie es unter „Schreiben“ beschreiben.',
+          'Wenn Ihnen ein Wort fehlt, können Sie es unter „Text schreiben“ beschreiben.',
           'Ein KI-Dienst schlägt Ihnen bis zu drei passende Wörter vor.',
           'Erst wenn Sie auf „Wort finden“ tippen, wird Ihre Beschreibung über das Internet an den Dienst von {betreiber} gesendet. Tap for Words speichert sie nicht.',
           'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',

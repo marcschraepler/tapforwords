@@ -357,7 +357,8 @@ export const sv: SprechhilfeTexte = {
     situationenTitel: 'Valfri ingång till situationer',
     satzanfaengeTitel: 'Meningsstarter',
     gespraechSaetze: 'Samtalsfraser',
-    nachrichtSchreiben: 'Skriv',
+    nachrichtSchreiben: 'Skriv text',
+    alsKachelSpeichern: 'Spara som ruta',
     wortFinden: {
       titel: 'Hitta ett ord',
       label: 'Beskriv vad du menar.',
@@ -409,7 +410,7 @@ export const sv: SprechhilfeTexte = {
     sortieren: "Sortera",
     editor: "Redigera fras",
     bildHinzufuegen: "Lägg till bild",
-    hinzufuegen: "Lägg till",
+    hinzufuegen: 'Ny ruta',
     hinzugefuegt: "Tillagt.",
     ausSammlung: "Ta bort från mina fraser",
     eigeneLoeschen: "Radera egen fras",
@@ -494,7 +495,7 @@ export const sv: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Hitta ett ord med {anbieter}',
       absaetze: [
-        'Om du saknar ett ord kan du beskriva det under ”Skriv”.',
+        'Om du saknar ett ord kan du beskriva det under ”Skriv text”.',
         '{anbieter} från {betreiber} föreslår passande ord.',
         'Din beskrivning skickas först till {anbieter} när du trycker på ”Hitta med {anbieter}”. Den kan synas i webbläsarens historik.',
         'Skriv inte in namn, adresser eller hälsouppgifter.',
@@ -511,7 +512,7 @@ export const sv: SprechhilfeTexte = {
       intern: {
         titel: 'Hitta ett ord',
         absaetze: [
-          'Om du saknar ett ord kan du beskriva det under ”Skriv”.',
+          'Om du saknar ett ord kan du beskriva det under ”Skriv text”.',
           'En AI-tjänst föreslår upp till tre passande ord.',
           'Din beskrivning skickas först via internet till tjänsten från {betreiber} när du trycker på ”Hitta ordet”. Tap for Words sparar den inte.',
           'Skriv inte in namn, adresser eller hälsouppgifter.',

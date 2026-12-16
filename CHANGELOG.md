@@ -4,11 +4,12 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers Write, Add and Settings.
+- **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers “Write text”, “New tile” and “Settings”.
 - **New:** You edit a tile where you open it: tap the tile, then “Edit” at the top of the large view. There you change its text and picture, hide it or delete your own, and every hide or delete can be undone. Hidden built-in tiles come back under “Hidden tiles” in Settings.
 - **New:** The aphasia card works the same way: open it and tap “Edit” at the top to fill it in, without going through Settings.
-- **New:** “Save” in “Write” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
+- **New:** “Save as tile” in “Write text” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
 - **Improved:** Adding a tile is simpler: a field for what to say, a button to listen to it, and a grid of pictures with “More pictures”. Deleting asks first inside the sheet.
+- **Improved:** Clearer names: “Write” is now “Write text” and “Add” is now “New tile”. In Spanish, Portuguese, Dutch and Polish, tiles no longer share their name with the aphasia card.
 - **Improved:** The way out is always in the same place: “Close” now sits at the top left, where “Back” is on the other pages.
 - **Data:** Your own phrases, photos, aphasia card, changes to built-in tiles and hidden tiles are carried over to the board. Nothing is deleted, hidden tiles stay hidden, and older backups still load.
 - **Fixed:** Tiles also work when an ad blocker blocks the anonymous usage statistics.

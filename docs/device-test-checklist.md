@@ -17,7 +17,7 @@ Note a failure as `setup, number, what happened` under Findings.
 
 Before you start: in every setup, save one test sentence and add one photo tile. On iPhone, Safari and the installed app are expected to have separate storage.
 
-1. „Schreiben“ → „Wort finden“: describe a word and hand over with the ChatGPT app installed. ChatGPT opens with the description filled in.
+1. „Text schreiben“ → „Wort finden“: describe a word and hand over with the ChatGPT app installed. ChatGPT opens with the description filled in.
 2. Tap the return link in ChatGPT. Note **where it opens**: installed app, Safari/Chrome, or a browser inside ChatGPT.
 3. In that window, the test sentence and photo are still there.
 4. The returned word is shown large, can be read aloud and saved with „Wort speichern“.
@@ -54,7 +54,7 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 
 ## 6. Accessibility
 
-1. VoiceOver (A, B) and TalkBack (C): swipe through the board (including „Bearbeiten“ in the large view and the sheets), „Schreiben“ and „Einstellungen“. Every control has a meaningful name, the order is logical, open sheets keep the focus.
+1. VoiceOver (A, B) and TalkBack (C): swipe through the board (including „Bearbeiten“ in the large view and the sheets), „Text schreiben“ and „Einstellungen“. Every control has a meaningful name, the order is logical, open sheets keep the focus.
 2. Largest text size: no cut-off or overlapping labels.
 3. „Kontrast erhöhen“ and „Transparenz reduzieren“: the action bar and tiles remain readable.
 4. „Bewegung reduzieren“: nothing moves noticeably.

@@ -60,7 +60,7 @@ Dedicated properties, so that it becomes visible whether the function is needed 
 
 | Event | Trigger | Properties | Purpose | Limits of interpretation |
 | --- | --- | --- | --- | --- |
-| `wort-offen` | „Wort finden“ view opened | `weg`: schreiben (button inside „Schreiben“ (Write)), saetze (former entry under „Worte“ (Words); value kept for comparability), link (address with `#wort-finden`, e.g. as a bookmark); `app` | Is the entry point found, does the help page work | Reloading the page counts as link |
+| `wort-offen` | „Wort finden“ view opened | `weg`: schreiben (button inside „Text schreiben“ (Write text)), saetze (former entry under „Worte“ (Words); value kept for comparability), link (address with `#wort-finden`, e.g. as a bookmark); `app` | Is the entry point found, does the help page work | Reloading the page counts as link |
 | `wort-suche` | Search started (handover to the service triggered) | `anzahl`: 1, 2, 3plus (searches per loaded app); `ziel`: anbieter, intern; `app` | Who uses it, how often per visit | Not counted further from the third search; whether the window actually opened is unknown |
 | `wort-zurueck` | Return with a word from the service | `ergebnis`: gueltig, ungueltig; `app` | Does the detour come back | The return often opens a new tab, on iPhone sometimes in Safari instead of the installed app |
 | `wort-genutzt` | Word found read aloud or saved | `art`: vorgelesen, gespeichert; `app` | Does the result help | Reading aloud without sound does not count |

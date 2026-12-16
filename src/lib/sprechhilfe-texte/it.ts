@@ -359,7 +359,8 @@ export const it: SprechhilfeTexte = {
     situationenTitel: 'Accesso facoltativo alle situazioni',
     satzanfaengeTitel: 'Inizi di frase',
     gespraechSaetze: 'Frasi per la conversazione',
-    nachrichtSchreiben: 'Scrivere',
+    nachrichtSchreiben: 'Scrivere un testo',
+    alsKachelSpeichern: 'Salva come casella',
     wortFinden: {
       titel: 'Trovare una parola',
       label: 'Descriva che cosa intende.',
@@ -411,7 +412,7 @@ export const it: SprechhilfeTexte = {
     sortieren: "Ordina",
     editor: "Modifica frase",
     bildHinzufuegen: "Aggiungi immagine",
-    hinzufuegen: "Aggiungi",
+    hinzufuegen: 'Nuova casella',
     hinzugefuegt: "Aggiunto.",
     ausSammlung: "Rimuovi dalle mie frasi",
     eigeneLoeschen: "Elimina frase personale",
@@ -496,7 +497,7 @@ export const it: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Trovare una parola con {anbieter}',
       absaetze: [
-        'Se le manca una parola, può descriverla in «Scrivere».',
+        'Se le manca una parola, può descriverla in «Scrivere un testo».',
         '{anbieter} di {betreiber} le propone parole adatte.',
         'La sua descrizione viene inviata a {anbieter} solo quando tocca «Trova con {anbieter}». Può comparire nella cronologia del browser.',
         'Non inserisca nomi, indirizzi o dati sulla salute.',
@@ -513,7 +514,7 @@ export const it: SprechhilfeTexte = {
       intern: {
         titel: 'Trovare una parola',
         absaetze: [
-          'Se le manca una parola, può descriverla in «Scrivere».',
+          'Se le manca una parola, può descriverla in «Scrivere un testo».',
           'Un servizio di IA le propone fino a tre parole adatte.',
           'La sua descrizione viene inviata via internet al servizio di {betreiber} solo quando tocca «Trova la parola». Tap for Words non la salva.',
           'Non inserisca nomi, indirizzi o dati sulla salute.',

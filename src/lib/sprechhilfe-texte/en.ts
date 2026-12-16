@@ -359,7 +359,8 @@ export const en: SprechhilfeTexte = {
     situationenTitel: 'Optional access to situations',
     satzanfaengeTitel: 'Sentence starters',
     gespraechSaetze: 'Conversation phrases',
-    nachrichtSchreiben: 'Write',
+    nachrichtSchreiben: 'Write text',
+    alsKachelSpeichern: 'Save as tile',
     wortFinden: {
       titel: 'Find a word',
       label: 'Describe what you mean.',
@@ -411,7 +412,7 @@ export const en: SprechhilfeTexte = {
     sortieren: "Sort",
     editor: "Edit phrase",
     bildHinzufuegen: "Add picture",
-    hinzufuegen: "Add",
+    hinzufuegen: 'New tile',
     hinzugefuegt: "Added.",
     ausSammlung: "Remove from my phrases",
     eigeneLoeschen: "Delete personal phrase",
@@ -496,7 +497,7 @@ export const en: SprechhilfeTexte = {
     wortFinden: {
       titel: 'Find a word with {anbieter}',
       absaetze: [
-        'If a word escapes you, you can describe it under “Write”.',
+        'If a word escapes you, you can describe it under “Write text”.',
         '{anbieter} from {betreiber} suggests matching words.',
         'Your description is only sent to {anbieter} once you tap “Find with {anbieter}”. It may appear in your browser history.',
         'Do not enter names, addresses or health details.',
@@ -513,7 +514,7 @@ export const en: SprechhilfeTexte = {
       intern: {
         titel: 'Find a word',
         absaetze: [
-          'If a word escapes you, you can describe it under “Write”.',
+          'If a word escapes you, you can describe it under “Write text”.',
           'An AI service suggests up to three matching words.',
           'Your description is only sent over the internet to the service from {betreiber} once you tap “Find word”. Tap for Words does not store it.',
           'Do not enter names, addresses or health details.',
