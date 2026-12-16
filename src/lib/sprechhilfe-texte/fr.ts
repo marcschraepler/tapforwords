@@ -320,7 +320,7 @@ export const fr: SprechhilfeTexte = {
     titel: 'Aide gratuite à la communication pour les personnes aphasiques',
     unterzeile: 'Quand les mots manquent.',
     beschreibung: 'Touchez une image. La phrase s’affiche en grand et est lue à voix haute.',
-    merkmale: 'Gratuit · Sans publicité · Sans inscription',
+    merkmale: 'Sans publicité · Sans inscription · Hors ligne',
     ausprobieren: '← Essayez. Touchez « Soif ».',
     qr: 'Utiliser sur téléphone',
     qrHinweis: 'Scannez le code QR ou partagez le lien.',

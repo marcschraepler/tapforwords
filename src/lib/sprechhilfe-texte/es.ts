@@ -340,7 +340,7 @@ export const es: SprechhilfeTexte = {
     titel: 'Ayuda para hablar en afasia',
     unterzeile: 'Cuando faltan las palabras.',
     beschreibung: 'Toque una imagen. La frase aparece en grande y se lee en voz alta.',
-    merkmale: 'Gratuita · Sin anuncios · Sin registro',
+    merkmale: 'Sin anuncios · Sin registro · Funciona offline',
     ausprobieren: '← Pruébelo. Toque «Sed».',
     qr: 'Usar en el móvil',
     qrHinweis: 'Escanee el código QR o comparta el enlace.',

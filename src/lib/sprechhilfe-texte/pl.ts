@@ -340,7 +340,7 @@ export const pl: SprechhilfeTexte = {
     titel: 'Pomoc w mówieniu przy afazji',
     unterzeile: 'Gdy brakuje słów.',
     beschreibung: 'Dotknij obrazka. Zdanie pojawi się w dużym rozmiarze i zostanie odczytane.',
-    merkmale: 'Bezpłatnie · Bez reklam · Bez rejestracji',
+    merkmale: 'Bez reklam · Bez rejestracji · Działa offline',
     ausprobieren: '← Wypróbuj. Dotknij „Pragnienie”.',
     qr: 'Użyj w telefonie',
     qrHinweis: 'Zeskanuj kod QR lub udostępnij link.',

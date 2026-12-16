@@ -294,7 +294,7 @@ export const en: SprechhilfeTexte = {
     titel: 'Free communication aid for aphasia',
     unterzeile: 'When words are missing.',
     beschreibung: 'Tap a picture. The phrase appears in large print and is read aloud.',
-    merkmale: 'Free · Ad-free · No sign-up',
+    merkmale: 'Ad-free · No sign-up · Works offline',
     ausprobieren: '← Try it out. Tap “Thirst”.',
     qr: 'Use on your phone',
     qrHinweis: 'Scan the QR code or share the link.',

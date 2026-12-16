@@ -329,7 +329,7 @@ export const de = {
     titel: 'Kostenlose Sprechhilfe bei Aphasie',
     unterzeile: 'Wenn Worte fehlen.',
     beschreibung: 'Tippen Sie auf ein Bild. Der Satz erscheint groß und wird vorgelesen.',
-    merkmale: 'Kostenlos · Werbefrei · Ohne Anmeldung',
+    merkmale: 'Werbefrei · Ohne Anmeldung · Auch offline',
     ausprobieren: '← Probieren Sie es aus. Tippen Sie auf „Durst“.',
     qr: 'Auf dem Handy nutzen',
     qrHinweis: 'QR-Code scannen oder den Link weitergeben.',

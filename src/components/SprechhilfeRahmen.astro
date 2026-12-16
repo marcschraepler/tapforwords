@@ -1381,6 +1381,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       view-transition-name: sh-geraet;
     }
     html:root .sh :is(.sh-leiste, .sh-inhalt, .sh-aktionen) { view-transition-name: none; }
+    /* Im schmalen Rahmen bräche der längste Reiter um: Spalten nach Wortlänge statt drei gleiche. */
+    html:root .sh .sh-aktionen { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0; padding-inline: 0.5rem; }
+    html:root .sh .sh-aktion { padding-inline: 0.125rem; }
+    html:root .sh .sh-aktion span { max-width: none; white-space: nowrap; }
     /* Dialoge liegen im Top-Layer; sprechhilfe.ts setzt die genaue Position von .sh am Rechner. */
     html:root .sh-gross {
       inset: auto;

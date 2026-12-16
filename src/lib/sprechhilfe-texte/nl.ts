@@ -340,7 +340,7 @@ export const nl: SprechhilfeTexte = {
     titel: 'Praathulp bij afasie',
     unterzeile: 'Als woorden ontbreken.',
     beschreibung: 'Tik op een afbeelding. De zin verschijnt groot en wordt voorgelezen.',
-    merkmale: 'Gratis · Zonder reclame · Zonder registratie',
+    merkmale: 'Zonder reclame · Zonder registratie · Werkt offline',
     ausprobieren: '← Probeer het uit. Tik op ‘Dorst’.',
     qr: 'Op de telefoon gebruiken',
     qrHinweis: 'Scan de QR-code of deel de link.',

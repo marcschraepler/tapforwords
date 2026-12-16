@@ -292,7 +292,7 @@ export const sv: SprechhilfeTexte = {
     titel: 'Samtalsstöd vid afasi',
     unterzeile: 'När orden saknas.',
     beschreibung: 'Tryck på en bild. Meningen visas stort och läses upp.',
-    merkmale: 'Gratis · Utan reklam · Utan konto',
+    merkmale: 'Utan reklam · Utan konto · Fungerar offline',
     ausprobieren: '← Prova direkt. Tryck på ”Törst”.',
     qr: 'Använd på telefonen',
     qrHinweis: 'Skanna QR-koden eller dela länken.',

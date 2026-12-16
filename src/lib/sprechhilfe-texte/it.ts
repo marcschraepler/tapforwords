@@ -294,7 +294,7 @@ export const it: SprechhilfeTexte = {
     titel: 'Ausilio gratuito alla comunicazione per persone con afasia',
     unterzeile: 'Quando mancano le parole.',
     beschreibung: 'Tocchi un’immagine. La frase appare in grande e viene letta ad alta voce.',
-    merkmale: 'Gratis · Senza pubblicità · Senza registrazione',
+    merkmale: 'Senza pubblicità · Senza registrazione · Anche offline',
     ausprobieren: '← Provi subito. Tocchi «Sete».',
     qr: 'Usare sul telefono',
     qrHinweis: 'Inquadri il codice QR o condivida il link.',
