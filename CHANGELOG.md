@@ -4,19 +4,23 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers Write, Add and Edit; Settings sit in the top corner.
+- **New:** “Edit” turns the board into an edit mode: tap a tile to change it, hide it or delete your own. Hidden built-in tiles can be brought back under “Hidden tiles”, and every hide or delete can be undone.
+- **New:** “Save” in “Write” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
+- **Improved:** Adding a tile is simpler: a field for what to say, a button to listen to it, and a grid of pictures with “More pictures”. Deleting asks first inside the sheet.
+- **Data:** Your own phrases, photos, aphasia card, changes to built-in tiles and hidden tiles are carried over to the board. Nothing is deleted, hidden tiles stay hidden, and older backups still load.
 - **Improved:** The pictures of the app on the website and in the install window show the current version.
 - **Fixed:** The description of the app no longer promises a search through all phrases, which the app does not offer.
-- **Improved:** Fewer pages: the separate pages for conversation, asking again, topic, how much and the six places are gone. Their old addresses lead to “Words”. “Print templates”, “Display” and the printable poster page are gone too.
-- **Data:** If you had chosen the list view, the app now starts on “Home” again. Your phrases stay.
+- **Improved:** Fewer pages: the separate pages for conversation, asking again, topic, how much and the six places are gone. Their old addresses lead to “Write”. “Print templates”, “Display” and the printable poster page are gone too.
+- **Data:** If you had chosen the list view, the app now starts on the board again. Your phrases stay.
 - **Data:** Restoring a backup no longer brings phrases you had hidden back onto Home.
-- **Fixed:** Removing a built-in phrase from “My phrases” can now be undone, and the message says it was removed from “Words” instead of “Deleted”.
+- **Fixed:** Hiding a built-in tile can be undone, and the message says “Hidden” instead of “Deleted”.
 - **Data:** “Delete my data” now also removes your changes to built-in tiles.
 - **Data:** “Delete my data” no longer takes built-in phrases you had added off Home.
 - **Fixed:** The design principles no longer mention arranging tiles, which the app does not offer.
-- **Improved:** Home is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
-- **Improved:** “Words” has one clear way to your own phrases: “My phrases” replaces “Add” and “Edit”.
+- **Improved:** The board is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
 - **Improved:** “Find a word” and “Write” show less text around the input field.
-- **Fixed:** With very large text, the aphasia card button on Home no longer breaks its label into fragments.
+- **Fixed:** With very large text, the aphasia card button on the board no longer breaks its label into fragments.
 - **Improved:** Settings are shorter: help now sits where you need it, and information for professionals is under “About”.
 
 ## [1.1.1] - 2026-12-15

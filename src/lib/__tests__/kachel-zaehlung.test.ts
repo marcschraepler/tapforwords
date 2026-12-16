@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../../functions/api/kachel';
 import { KACHELN } from '../kachel-zaehlung';
 import { sprechhilfe } from '../sprechhilfe';
-import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
+import { ALTE_START_IDS } from '../sprechhilfe-tafel';
 
 const rufe = vi.fn(async (..._: unknown[]) => new Response('{}'));
 
@@ -27,7 +27,7 @@ async function sende(body: string, kopf: Record<string, string> = {}) {
 
 describe('Kachelzählung', () => {
   it('kennt genau Ja, Nein, Weiß nicht und die vorgegebenen Startkacheln', () => {
-    expect(KACHELN).toEqual(['ja', 'nein', 'weiss-nicht', ...STANDARD_START_IDS]);
+    expect(KACHELN).toEqual(['ja', 'nein', 'weiss-nicht', ...ALTE_START_IDS]);
     expect(sprechhilfe('de').antworten).toHaveLength(3);
   });
 

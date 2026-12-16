@@ -75,10 +75,10 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     ]);
   });
 
-  it('meldet, ob „Wort finden“ über „Sätze“ oder über einen Link geöffnet wurde', () => {
+  it('meldet, ob „Wort finden“ über „Schreiben“ oder über einen Link geöffnet wurde', () => {
     starte();
     q('[data-sh-modus="wort-finden"]').click();
-    expect(nur('sprechhilfe-wort-offen')).toEqual([{ weg: 'saetze', app: false }]);
+    expect(nur('sprechhilfe-wort-offen')).toEqual([{ weg: 'schreiben', app: false }]);
     beende();
     vi.mocked(trackUmami).mockClear();
     starte('#wort-finden');

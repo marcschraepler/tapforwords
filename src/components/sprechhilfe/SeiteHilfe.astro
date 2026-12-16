@@ -1,9 +1,9 @@
 ---
 /**
- * Einstellungen als eigenständiger Hauptbereich (mit unterer Navigation, ohne Zurück-Button):
+ * Einstellungen, erreichbar über den Link oben auf der Tafel (Zurück führt dorthin):
  * oben vier Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Über und „App hinzufügen“ (nur im Browser).
  * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift (Auftrag 15.12.2026).
- * Eigene Sätze verwaltet „Worte“; die Hilfe zu „Wort finden“ liegt unter „Über“.
+ * Eigene Sätze verwaltet die Tafel („Bearbeiten“); die Hilfe zu „Wort finden“ liegt unter „Über“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
@@ -24,6 +24,7 @@ const t = f.hilfeseite;
   description={t.description}
   ueberschrift={t.ueberschrift}
   jaNein={false}
+  zurueckHref={f.pfade.tafel}
 >
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>

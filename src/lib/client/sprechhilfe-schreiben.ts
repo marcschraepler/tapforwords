@@ -1,26 +1,20 @@
-import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
-import { fotoKennung, initialeAussagen, ladeOrdnung, ordneStart, PHRASES, satzKennung, unveraenderteAussagen } from '../sprechhilfe-ordnung';
-import { bereinigeSatz, bildVon, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
+import { satzKennung } from '../sprechhilfe-ordnung';
+import { bereinigeSatz, ladeEigene } from '../sprechhilfe-saetze';
 import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../sprechhilfe-schreiben';
 import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../sprechhilfe-wortfinden';
 import { trackUmami } from '../umami-track';
 import { alsApp } from './als-app';
 import { haptik } from './haptik';
-import { erstelleBildSvg, ladeMigrierteStartOrdnung, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
 import { erzeugeWortInternSuche, type WortInternSuche } from './sprechhilfe-wort-intern';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
-import { alleFotos, type Foto } from './sprechhilfe-fotos';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, sprich, sprichtGerade, stoppe } from './sprechhilfe-sprechen';
 import { beobachteBestand, lies, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { fuelle } from './sprechhilfe-texte';
+import { fuelle, seitenTexte } from './sprechhilfe-texte';
 import { halteWortgroesse, passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 
 type TastenModus = 'system' | 'abc' | '123';
-
-const SPEAKER_SVG =
-  '<svg class="sh-satz-ton" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M163.51,24.81a12,12,0,0,0-12.42,1.33L79.88,80H36A20,20,0,0,0,16,100v56a20,20,0,0,0,20,20H79.88l71.21,53.86A12,12,0,0,0,168,220V36A12,12,0,0,0,163.51,24.81ZM40,104H72v48H40Zm104,91.85-48-36.3V96.45l48-36.3Zm58.85-103.5a12,12,0,0,1,0,17,36.22,36.22,0,0,1,0,37.3,12,12,0,1,1-17-17,12.16,12.16,0,0,0,0-17,12,12,0,0,1,0-17A12,12,0,0,1,202.85,92.35Zm28.29-28.29a76.19,76.19,0,0,1,0,127.88,12,12,0,1,1-17-17,52.16,52.16,0,0,0,0-93.92,12,12,0,1,1,17-17Z"/></svg>';
 
 /** Suchen seit dem Laden der App, nur für die grobe Stufe in der Statistik; nie gespeichert. */
 let wortSuchen = 0;
@@ -30,9 +24,8 @@ const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
 };
 
 /**
- * „Worte“ (Phrases): unmittelbare vollständige Aussagenliste mit gemeinsamer Personalisierung
- * wie Home (sichtbare Home-Aussagen zuerst in Home-Reihenfolge), optionaler Suche, Kategorie-
- * und Verlaufsfilter sowie direktem Einstieg in „Schreiben“.
+ * „Schreiben“: eine Nachricht tippen, groß zeigen oder vorlesen lassen und als Kachel der Tafel speichern.
+ * Dazu die Ansichten für „Wort finden“ und das gefundene Wort.
  */
 export function schreibseite(
   root: HTMLElement,
@@ -43,17 +36,17 @@ export function schreibseite(
   const feld = bereich?.querySelector<HTMLTextAreaElement>('[data-sh-feld]');
   if (!bereich || !feld) return;
 
-  const bibAnsicht = bereich.querySelector<HTMLElement>('[data-sh-bib-ansicht]');
-  const bibListe = bereich.querySelector<HTMLElement>('[data-sh-bib-liste]');
-
   const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
   const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
   const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
+  const zurueckLink = root.querySelector<HTMLElement>('a[data-sh-zurueck]');
   const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
   const hauptTitel = titel?.textContent?.trim() ?? '';
   const zurueckText = zurueck?.querySelector('span');
   const zurueckStandard = zurueckText?.textContent ?? '';
 
+  const speichernKnopf = bereich.querySelector<HTMLButtonElement>('[data-sh-schreib-speichern]');
+  const speichernStatus = bereich.querySelector<HTMLElement>('[data-sh-schreib-status]');
   const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
   const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
   const leer = bereich.querySelector<HTMLElement>('[data-sh-leer]');
@@ -85,165 +78,12 @@ export function schreibseite(
   const sichernText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
   const ergStatus = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
   let gefunden: string | null = null;
-  /** Eben gespeichertes Wort: in „Worte“ hervorgehoben, bis man die Liste wieder verlässt. */
-  let neuId = '';
-
-  const festeItems = [...(bibListe?.querySelectorAll<HTMLElement>(':scope > [data-sh-bib-item]:not([data-sh-eigen])') ?? [])];
-  const festeIds = festeItems.map((li) => li.dataset.shId!);
-  const standardAusIds = festeItems.filter((li) => li.hasAttribute('data-sh-standard-aus')).map((li) => li.dataset.shId!);
-  const bildNameVonHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
-
-  const originale = new Map<string, { text: string; wort: string; bild: string }>();
-  for (const li of festeItems) {
-    const id = li.dataset.shId!;
-    const btn = li.querySelector<HTMLElement>('.sh-bib-zeile');
-    originale.set(id, {
-      text: btn?.dataset.satz ?? li.querySelector('.sh-bib-satz')?.textContent?.trim() ?? '',
-      wort: li.dataset.shWort ?? '',
-      bild: bildNameVonHref(li.querySelector('.sh-bild image')?.getAttribute('href') ?? ''),
-    });
-  }
-
-  let fotos: Foto[] = [];
-  let fotoUrls: string[] = [];
-
-  const erstelleEigenZeile = (opts: {
-    id: string;
-    art: 'satz' | 'foto';
-    text: string;
-    bild?: string;
-    fotoIndex?: number;
-    wort?: string;
-  }): HTMLLIElement => {
-    const li = document.createElement('li');
-    li.setAttribute('data-sh-bib-item', '');
-    li.dataset.shId = opts.id;
-    li.dataset.shEigen = opts.art;
-    li.toggleAttribute('data-neu', opts.id === neuId);
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sh-bib-zeile';
-    btn.dataset.shBereich = opts.art === 'satz' ? 'eigene' : 'foto';
-    if (opts.art === 'satz') {
-      btn.dataset.satz = opts.text;
-    } else {
-      btn.dataset.shFoto = String(opts.fotoIndex);
-      btn.setAttribute('data-sh-ohne-verlauf', '');
-    }
-
-    const label = opts.text || opts.wort || bereich.dataset.shFotoLabel || 'Foto';
-    const bildRahmen = document.createElement('span');
-    bildRahmen.className = 'sh-bib-bild';
-    bildRahmen.setAttribute('aria-hidden', 'true');
-    if (opts.art === 'foto' && opts.fotoIndex !== undefined) {
-      bildRahmen.append(Object.assign(document.createElement('img'), { src: fotoUrls[opts.fotoIndex], alt: '', loading: 'lazy' }));
-    } else if (opts.bild) {
-      bildRahmen.append(erstelleBildSvg(kachelbild(opts.bild)));
-    } else {
-      bildRahmen.classList.add('sh-bild-monogramm');
-      bildRahmen.textContent = anfangszeichen(label);
-    }
-
-    const satzSpan = document.createElement('span');
-    satzSpan.className = 'sh-bib-satz';
-    satzSpan.textContent = label;
-
-    btn.append(bildRahmen, satzSpan);
-    btn.insertAdjacentHTML('beforeend', SPEAKER_SVG);
-    li.append(btn);
-    return li;
-  };
-
-  /** Die Aussagen von „Worte“ für die gegebenen eigenen Kennungen, wie Start sie für sich bestimmt. */
-  const berechneFolge = (eigeneIds: string[]): string[] => {
-    const aenderungen = ladeStandardAenderungen();
-    const { reihenfolge, aus } = ordneStart(festeIds, eigeneIds, ladeMigrierteStartOrdnung(), standardAusIds);
-    const sichtbarAufHome = reihenfolge.filter((id) => !aus.has(id));
-    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    const gespeichert = ordnung[PHRASES]?.r;
-    const geaendert = gespeichert === undefined || unveraenderteAussagen(gespeichert) ? Object.keys(aenderungen) : [];
-    return initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
-      sichtbarAufHome, [...eigeneIds, ...geaendert, ...(ordnung.start?.ein ?? []).filter((id) => gespeichert === undefined && !aus.has(id))]);
-  };
-
-  const synchronisiereBestand = () => {
-    if (!bibListe) return;
-    const aenderungen = ladeStandardAenderungen();
-    for (const li of festeItems) {
-      const id = li.dataset.shId!;
-      const orig = originale.get(id)!;
-      const ov = aenderungen[id];
-      const satz = ov?.s || orig.text;
-      const bild = ov?.b !== undefined ? ov.b : orig.bild;
-      const btn = li.querySelector<HTMLElement>('.sh-bib-zeile');
-      if (btn) btn.dataset.satz = satz;
-      const satzEl = li.querySelector('.sh-bib-satz');
-      if (satzEl) satzEl.textContent = satz;
-      const bildBox = li.querySelector<HTMLElement>('.sh-bib-bild');
-      const svg = bildBox?.querySelector<SVGSVGElement>('.sh-bild');
-      if (bild && svg) {
-        svg.style.display = '';
-        svg.querySelector('image')?.setAttribute('href', kachelbild(bild));
-      } else if (bild && bildBox && !svg) {
-        bildBox.replaceChildren(erstelleBildSvg(kachelbild(bild)));
-      } else if (svg) {
-        svg.style.display = 'none';
-      }
-    }
-
-    bibListe.querySelectorAll(':scope > [data-sh-eigen]').forEach((el) => el.remove());
-
-    const eigeneSaetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-    const satzBilder = ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER));
-    const eigeneNodes: HTMLLIElement[] = [];
-    const eigeneIds: string[] = [];
-
-    for (const satz of eigeneSaetze) {
-      const id = satzKennung(satz);
-      if (eigeneIds.includes(id)) continue;
-      const extra = bildVon(satzBilder, satz);
-      eigeneIds.push(id);
-      eigeneNodes.push(erstelleEigenZeile({ id, art: 'satz', text: satz, bild: extra?.b, wort: extra?.w }));
-    }
-
-    fotos.forEach((f, i) => {
-      const id = fotoKennung(f.id);
-      if (eigeneIds.includes(id)) return;
-      eigeneIds.push(id);
-      eigeneNodes.push(erstelleEigenZeile({ id, art: 'foto', text: f.text, wort: f.wort, fotoIndex: i }));
-    });
-
-    const nachId = new Map<string, HTMLElement>();
-    for (const li of festeItems) nachId.set(li.dataset.shId!, li);
-    for (const li of eigeneNodes) nachId.set(li.dataset.shId!, li);
-
-    const zielFolge = berechneFolge(eigeneIds);
-    const frag = document.createDocumentFragment();
-    for (const id of zielFolge) {
-      const el = nachId.get(id);
-      if (el) {
-        el.hidden = false;
-        frag.append(el);
-      }
-    }
-    bibListe.replaceChildren(frag);
-  };
-
-  const ladeFotosUndSync = async () => {
-    try {
-      fotos = await alleFotos();
-      fotoUrls.forEach((u) => URL.revokeObjectURL(u));
-      fotoUrls = fotos.map((f) => URL.createObjectURL(f.bild));
-      synchronisiereBestand();
-    } catch {
-      /* Ohne IndexedDB stehen alle übrigen Aussagen unverändert bereit. */
-    }
-  };
 
   type Bereich = '' | 'schreiben' | 'wort-finden' | 'wort-gefunden';
   let offen: Bereich = '';
   let geleert: string | null = null;
+  /** Der gespeicherte Text, bis er sich ändert; solange gilt „Speichern“ als erledigt. */
+  let gespeichertText: string | null = null;
   let wortGeleert: string | null = null;
   const imWort = () => offen === 'wort-finden' && wortFeld !== null;
   const aktivesFeld = (): HTMLTextAreaElement => (imWort() ? wortFeld! : feld);
@@ -289,6 +129,10 @@ export function schreibseite(
     const keinZeichen = feld.value.length === 0;
     zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
     if (leerenKnopf) leerenKnopf.hidden = keinZeichen;
+    if (speichernKnopf) {
+      speichernKnopf.hidden = leerText;
+      speichernKnopf.disabled = !leerText && gespeichertText !== null && bereinigeSatz(feld.value) === gespeichertText;
+    }
   };
 
   const setzeTastenModus = (modus: TastenModus) => {
@@ -319,28 +163,17 @@ export function schreibseite(
     'pageshow',
     () => {
       ladeEntwurf();
-      synchronisiereBestand();
-      void ladeFotosUndSync();
     },
     { signal },
   );
   window.addEventListener('pagehide', () => merkeEntwurf(feld.value), { signal });
-  root.addEventListener(
-    'sh-meine-neu',
-    () => {
-      synchronisiereBestand();
-      void ladeFotosUndSync();
-    },
-    { signal },
-  );
-
   const normalisiereHash = (rawHash: string): { modus: Bereich; autoAbc?: boolean } => {
-    if (rawHash === 'schreiben') return { modus: 'schreiben' };
+    if (rawHash === 'schreiben' || rawHash === '') return { modus: 'schreiben' };
     if (rawHash === 'wort-finden' && wortAktiv) return { modus: 'wort-finden' };
     // Ohne Ergebnis im Speicher (etwa nach dem Neuladen) bleibt nur die Wortsuche.
     if (rawHash === 'wort-gefunden' && wortAktiv) return { modus: gefunden !== null ? 'wort-gefunden' : 'wort-finden' };
     if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
-    return { modus: '' };
+    return { modus: 'schreiben' };
   };
 
   const setzeSichern = (zustand: 'offen' | 'gespeichert' | 'schon') => {
@@ -398,7 +231,7 @@ export function schreibseite(
     const imSchreiben = modus === 'schreiben';
     const imWortModus = modus === 'wort-finden';
     const imErgebnis = modus === 'wort-gefunden';
-    const unten = imSchreiben || imWortModus || imErgebnis;
+    const unten = imWortModus || imErgebnis;
     // Mit der eigenen Wortsuche bleiben Beschreibung und Vorschläge, solange man zwischen Suche und Wortkarte wechselt.
     const bleibtImWort = internSuche !== null && (imWortModus || imErgebnis);
     if ((vorher === 'wort-finden' || (internSuche !== null && vorher === 'wort-gefunden')) && !bleibtImWort && !imWortModus) verwerfeWort();
@@ -413,7 +246,6 @@ export function schreibseite(
     if (wortTafel) wortTafel.hidden = !imWortModus;
     if (ergebnisTafel) ergebnisTafel.hidden = !imErgebnis;
     if (imErgebnis && ergWort) passeWortgroesseAn(ergWort);
-    if (bibAnsicht) bibAnsicht.hidden = unten;
     // Die eine Tastatur wandert in die geöffnete Ansicht, statt dupliziert zu werden.
     if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
       if (imWortModus) wortTastenPlatz.append(tastenSchalter, tastenFeld);
@@ -422,13 +254,8 @@ export function schreibseite(
     bereich.dataset.modus = modus;
     bereich.toggleAttribute('data-unter', unten);
     if (zurueck) zurueck.hidden = !unten;
+    if (zurueckLink) zurueckLink.hidden = unten;
     if (zurueckText) zurueckText.textContent = imErgebnis && !internSuche ? hauptTitel : zurueckStandard;
-    if (neuId && !unten) bibListe?.scrollTo?.(0, 0);
-    if (neuId && vorher === '' && unten) {
-      neuId = '';
-      bibListe?.querySelector('[data-neu]')?.removeAttribute('data-neu');
-    }
-    root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', unten);
     if (titel) {
       const unterTitel = (imErgebnis ? ergebnisTafel : imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
       const neuerTitel = unten ? unterTitel : hauptTitel;
@@ -437,8 +264,7 @@ export function schreibseite(
     }
     window.scrollTo?.(0, 0);
     if (imErgebnis) ergWort?.focus({ preventScroll: true });
-    else if (unten && tastenModus === 'system' && rucklink !== 'ungueltig') aktivesFeld().focus({ preventScroll: true });
-    else if (vorher !== '' && !unten) bereich.querySelector<HTMLElement>(`[data-sh-modus="${vorher === 'wort-gefunden' ? 'wort-finden' : vorher}"]`)?.focus({ preventScroll: true });
+    else if ((unten || imSchreiben) && tastenModus === 'system' && rucklink !== 'ungueltig') aktivesFeld().focus({ preventScroll: true });
     if (rucklink === 'ungueltig') setzeWortStatus(wortTafel?.dataset.shWortUngueltig ?? '');
   };
 
@@ -460,14 +286,10 @@ export function schreibseite(
   }
 
   beobachteBestand(signal, () => {
-    synchronisiereBestand();
-    void ladeFotosUndSync();
     if (offen === 'wort-gefunden' && istGespeichert() !== (sichernKnopf?.dataset.gespeichert === 'true')) setzeSichern(istGespeichert() ? 'schon' : 'offen');
   });
   if (ergWort) halteWortgroesse(ergWort, signal);
 
-  synchronisiereBestand();
-  void ladeFotosUndSync();
   const startHash = location.hash;
   zeigeBereich();
   if (startHash === '#wort-finden' && wortAktiv) trackUmami('sprechhilfe-wort-offen', { weg: 'link', app: alsApp() });
@@ -498,6 +320,7 @@ export function schreibseite(
     'input',
     () => {
       if (leer) leer.hidden = true;
+      if (speichernStatus && gespeichertText !== bereinigeSatz(feld.value)) speichernStatus.textContent = '';
       geleert = null;
       zeigeRueck(false);
       aktualisiereLeer();
@@ -537,22 +360,18 @@ export function schreibseite(
     }
   };
 
-  const liesEigeneKennungen = (): string[] => [
-    ...new Set([...ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung), ...fotos.map((f) => fotoKennung(f.id))]),
-  ];
-  // Erst die ausdrückliche Aktion legt das Wort an, über dieselbe Operation wie das Schnellhinzufügen auf Start.
+  // Erst die ausdrückliche Aktion legt das Wort an, über dieselbe Operation wie „Speichern“ beim Schreiben.
   const sichereWort = () => {
     if (gefunden === null || !ergebnisTafel || sichernKnopf?.dataset.gespeichert === 'true') return;
     const satz = bereinigeSatz(gefunden);
-    const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)), () => berechneFolge(liesEigeneKennungen()));
+    const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)));
     const d = ergebnisTafel.dataset;
     if (ergebnis === 'gespeichert') {
       haptik('leicht');
       setzeErgebnisStatus('');
       setzeSichern('gespeichert');
       trackUmami('sprechhilfe-wort-genutzt', { art: 'gespeichert', app: alsApp() });
-      neuId = satzKennung(satz);
-      synchronisiereBestand();
+      merkeNeueKachel(satzKennung(satz));
     } else if (ergebnis === 'schon-da') {
       setzeErgebnisStatus('');
       setzeSichern('schon');
@@ -560,6 +379,36 @@ export function schreibseite(
       haptik('warnung');
       trackUmami('sprechhilfe-wort-fehler', { grund: ergebnis === 'voll' ? 'voll' : 'gesperrt' });
       setzeErgebnisStatus(ergebnis === 'voll' ? fuelle(d.shTextVoll ?? '', { max: EIGENE_MAX_ANZAHL }) : (d.shTextGesperrt ?? ''));
+    }
+  };
+
+  /** Die Tafel öffnet beim nächsten Besuch die Seite dieser Kachel und hebt sie hervor. */
+  const merkeNeueKachel = (kennung: string) => {
+    try {
+      sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, kennung);
+    } catch {
+      /* ohne Sitzungsspeicher bleibt die Tafel auf Seite 1 */
+    }
+  };
+
+  const speichereText = () => {
+    const satz = bereinigeSatz(feld.value);
+    if (!satz || !speichernKnopf) return;
+    const { t } = seitenTexte();
+    const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)));
+    const meldung = (text: string) => {
+      if (speichernStatus) speichernStatus.textContent = text;
+    };
+    if (ergebnis === 'gespeichert') {
+      haptik('erfolg');
+      trackUmami('sprechhilfe-satz-neu');
+      merkeNeueKachel(satzKennung(satz));
+      gespeichertText = satz;
+      meldung(speichernKnopf.dataset.shTextGespeichert ?? '');
+      aktualisiereLeer();
+    } else {
+      haptik('warnung');
+      meldung(ergebnis === 'schon-da' ? t.schonDa : ergebnis === 'voll' ? fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }) : t.speichernGesperrt);
     }
   };
 
@@ -594,20 +443,9 @@ export function schreibseite(
         verlasseErgebnis();
         return;
       }
-      const fotoKnopf = ziel.closest<HTMLElement>('[data-sh-foto]');
-      if (fotoKnopf && fotoKnopf.closest('[data-sh-bib-liste]')) {
-        const i = Number(fotoKnopf.dataset.shFoto);
-        const foto = fotos[i];
-        if (foto) zeigeGross(foto.text, fotoKnopf, fotoUrls[i]);
-        return;
-      }
       const modus = ziel.closest<HTMLElement>('[data-sh-modus]');
-      if (modus?.dataset.shModus === 'schreiben') {
-        oeffne('schreiben');
-        return;
-      }
       if (modus?.dataset.shModus === 'wort-finden' && wortAktiv) {
-        trackUmami('sprechhilfe-wort-offen', { weg: 'saetze', app: alsApp() });
+        trackUmami('sprechhilfe-wort-offen', { weg: 'schreiben', app: alsApp() });
         oeffne('wort-finden');
         return;
       }
@@ -640,7 +478,7 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
-        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Worte“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
+        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Schreiben“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
         if (offen === 'wort-gefunden' && internSuche) {
           verlasseErgebnis();
           return;
@@ -699,6 +537,10 @@ export function schreibseite(
         merke(ziel2);
         return;
       }
+      if (ziel.closest('[data-sh-schreib-speichern]')) {
+        speichereText();
+        return;
+      }
       if (ziel.closest('[data-sh-leeren]')) {
         haptik('mittel');
         if (feld.value.trim().length > 0) {
@@ -740,7 +582,4 @@ export function schreibseite(
     { signal },
   );
 
-  signal.addEventListener('abort', () => {
-    fotoUrls.forEach((u) => URL.revokeObjectURL(u));
-  });
 }

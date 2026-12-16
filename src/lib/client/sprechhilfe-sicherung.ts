@@ -3,7 +3,9 @@ import { ladeKarte } from '../sprechhilfe-karte';
 import { eigeneBilder, speichereKarte } from './sprechhilfe-karte';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { FOTO_MAX_ANZAHL } from '../sprechhilfe-fotos';
-import { fuehreStartZusammen, ladeOrdnung } from '../sprechhilfe-ordnung';
+import { fotoKennung, fuehreStartZusammen, ladeOrdnung, satzKennung } from '../sprechhilfe-ordnung';
+import { baueTafel, brauchtTafel } from '../sprechhilfe-tafel';
+import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { baueSicherung, dateiName, leseSicherung, type SicherungFoto, type StandardAenderung } from '../sprechhilfe-sicherung';
 import { alleFotos, speichereFoto } from './sprechhilfe-fotos';
@@ -172,11 +174,21 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       let geordnet = Object.keys(inhalt.ordnung).length > 0;
       if (geordnet) {
         const lokal = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-        const neu = { ...lokal, ...inhalt.ordnung };
-        if (lokal.phrases && inhalt.ordnung.phrases) {
-          neu.phrases = { r: [...new Set([...inhalt.ordnung.phrases.r, ...lokal.phrases.r])], aus: [] };
-        }
-        if (lokal.start && inhalt.ordnung.start) neu.start = fuehreStartZusammen(lokal.start, inhalt.ordnung.start);
+        // `start` und `phrases` der Datei fließen nur über die Tafel ein; lokal bleiben sie, wie sie sind.
+        const dateiTafel = inhalt.ordnung.tafel;
+        const andere = Object.fromEntries(Object.entries(inhalt.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
+        const eigene = [...inhalt.saetze.map(satzKennung), ...inhalt.fotos.map((f) => fotoKennung(f.id))];
+        const ausDatei =
+          dateiTafel ??
+          (inhalt.ordnung.start || inhalt.ordnung.phrases
+            ? baueTafel({ ordnung: inhalt.ordnung, eigene, geaendert: Object.keys(inhalt.kacheln ?? {}), listenansicht: false })
+            : undefined);
+        const lokalTafel =
+          lokal.tafel ??
+          (brauchtTafel(lokal, []) ? baueTafel({ ordnung: lokal, eigene: [], geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' }) : undefined);
+        const neu = { ...lokal, ...andere };
+        if (ausDatei) neu.tafel = lokalTafel ? fuehreStartZusammen(lokalTafel, ausDatei) : ausDatei;
+        else if (lokalTafel) neu.tafel = lokalTafel;
         geordnet = merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, neu);
       }
 

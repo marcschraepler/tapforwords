@@ -134,7 +134,6 @@ describe('Sprechhilfe: eigene Sätze und Link', () => {
     const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
     for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
     expect(lies('src/lib/client/sprechhilfe-eigene-kacheln.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
-    expect(lies('src/lib/client/sprechhilfe-schreiben.ts')).toContain("opts.art === 'satz' ? 'eigene' : 'foto'");
   });
 });
 
@@ -295,7 +294,7 @@ describe('Sprechhilfe: weitere Sprachen', () => {
 
   it.each(andere)('hat in jeder Liste so viele Einträge wie die deutsche Fassung (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    for (const k of ['antworten', 'tafel', 'esGehtUm', 'gespraechshilfe', 'skala', 'situationen', 'satzanfaenge', 'reiter'] as const) {
+    for (const k of ['antworten', 'tafel', 'esGehtUm', 'gespraechshilfe', 'skala', 'situationen', 'satzanfaenge'] as const) {
       expect(f[k].length, k).toBe(d[k].length);
     }
     f.situationen.forEach((s, i) => {
@@ -317,7 +316,7 @@ describe('Sprechhilfe: weitere Sprachen', () => {
     const f = sprechhilfe(sprache);
     const { reiter, situationen, ...alle } = f;
     const rest = Object.fromEntries(Object.entries(alle).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
-    const texte = JSON.stringify([rest, situationen, reiter.map((r) => r.label)]);
+    const texte = JSON.stringify([rest, situationen, reiter]);
     expect(texte).not.toMatch(sprache === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
     expect(texte).not.toMatch(/\w[·]\w|\(e\)/);
   });
@@ -332,10 +331,10 @@ describe('Sprechhilfe: weitere Sprachen', () => {
 });
 
 describe('Sprechhilfe: offline', () => {
-  it.each(SPRACHEN)('hält jede Seite mit Reitern offline vor und bleibt im eigenen Bereich (%s)', (sprache) => {
+  it.each(SPRACHEN)('hält jede Seite offline vor und bleibt im eigenen Bereich (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const seiten = offlineSeiten(sprache);
-    for (const pfad of [...Object.values(f.pfade), ...f.reiter.map((r) => r.href)]) {
+    for (const pfad of [...Object.values(f.pfade), f.pfade.tafel]) {
       expect(seiten, pfad).toContain(pfad);
     }
     const m = manifest(sprache);
@@ -421,7 +420,7 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
   it.each(SPRACHEN)('bietet im Manifest Schnellzugriffe innerhalb des eigenen Bereichs, mit Symbol (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const m = manifest(sprache);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([f.reiter[1].label, f.schreibseite.nachrichtSchreiben]);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([f.schreibseite.nachrichtSchreiben]);
     for (const k of m.shortcuts) {
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
       for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
@@ -533,17 +532,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]));
   });
 
-  // Ein längerer Name bricht in der Reiterleiste um, macht sie höher und verschiebt damit auch die Blätterleiste auf Start.
-  it.each(SPRACHEN)('hält den Namen des zweiten Reiters kurz genug für eine Zeile (%s)', (sprache) => {
-    const name = sprechhilfe(sprache).reiter[1].label;
-    expect(name.length).toBeLessThanOrEqual(9);
-    expect(name).not.toMatch(/\s/);
-  });
-
-  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start und nicht auf den Seiten unter Worte, und drei Reiter (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt die drei Antworten nur auf Start (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    expect(f.reiter.map((r) => r.href)).toEqual([f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe]);
-    expect(f.reiter[1].symbol).toBe('ph:list-bullets-bold');
     const tafeln = new Set([f.pfade.tafel]);
     for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(tafeln.has(pfad));
     for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
@@ -556,12 +546,17 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(regeln).toContain('/fr/aide-a-la-communication/* /fr/:splat 301');
   });
 
-  it.each(SPRACHEN)('zeigt die Reiter, aber keine Kopfzeile des Navigators (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt die Fußleiste nur auf der Tafel und keine Kopfzeile des Navigators (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     for (const pfad of pfadeVon(sprache)) {
       const html = seite(pfad);
-      const reiter = html.match(/<nav\b[^>]*class="[^"]*\bsh-reiter\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
-      expect([...reiter.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual(f.reiter.map((r) => r.href));
+      const aktionen = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      expect(html, pfad).not.toContain('class="sh-reiter"');
+      if (pfad === f.pfade.tafel) {
+        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben]);
+        expect(aktionen, pfad).toContain('data-sh-kachel-neu');
+        expect(aktionen, pfad).toContain('data-sh-bearbeiten-knopf');
+      } else expect(aktionen, pfad).toBe('');
       expect(html, pfad).not.toContain('id="werkzeugzeile"');
       expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
@@ -657,8 +652,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
     for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
     expect(seite(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
-    expect(uebersicht).toContain('class="sh-reiter"');
-    expect(uebersicht).not.toContain('class="sh-zurueck"');
+    expect(uebersicht).not.toContain('class="sh-reiter"');
+    expect(uebersicht).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
     for (const pfad of [...wege, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');

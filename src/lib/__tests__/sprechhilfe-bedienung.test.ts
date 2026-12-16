@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { speichereNeuenSatz } from '../client/sprechhilfe-eigene-speichern';
 import { startseite } from '../client/sprechhilfe-startseite';
 import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { kachelRaster } from '../client/sprechhilfe-kacheln';
 import { rueckkehr } from '../client/sprechhilfe-rueckkehr';
 import { STORAGE_KEYS } from '../constants';
-import { satzKennung, STANDARD_PHRASES_IDS } from '../sprechhilfe-ordnung';
+import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
+import { satzKennung } from '../sprechhilfe-ordnung';
 import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
@@ -34,16 +35,19 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-foto', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status', 'data-sh-verlauf', 'data-sh-verlauf-liste', 'data-sh-verlauf-kopf', 'data-sh-verlauf-leeren', 'data-sh-verlauf-rueck', 'data-sh-verlauf-rueck-knopf', 'data-sh-verlauf-leer']);
+    const dynamisch = new Set(['data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status', 'data-sh-verlauf', 'data-sh-verlauf-liste', 'data-sh-verlauf-kopf', 'data-sh-verlauf-leeren', 'data-sh-verlauf-rueck', 'data-sh-verlauf-rueck-knopf', 'data-sh-verlauf-leer']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   let root: HTMLElement;
   let abbruch: AbortController;
+  let gross: Mock<(satz: string, von: HTMLElement, bild?: string) => void>;
+  const f = sprechhilfe('de');
   const liste = () => [...document.querySelectorAll('[data-sh-eigene] li')].map((b) => b.textContent);
   const gespeichert = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]');
+  const ordnung = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}');
   const klick = (selektor: string) => root.querySelector<HTMLElement>(selektor)!.click();
   const sende = (satz: string, wort = '', bild = '') => {
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = satz;
@@ -55,18 +59,21 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     klick('[data-sh-kachel-neu]');
     sende(satz, wort, bild);
   };
-  const zeile = (kennung: string) => `li[data-id="${kennung}"]`;
-  const aufStart = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
+  const kachel = (kennung: string) => root.querySelector<HTMLElement>(`[data-sh-kacheln] > li[data-sh-id="${kennung}"]`)!;
+  const antippen = (kennung: string) => kachel(kennung).querySelector<HTMLElement>('.sh-kachel')!.click();
+  const alle = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
+  const sichtbar = () => alle().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
+  const imModus = () => root.classList.contains('sh-verwaltet');
 
-  const starte = (saetze: string[] = [], hash = '#bearbeiten') => {
+  const starte = (saetze: string[] = [], hash = '') => {
     history.replaceState(null, '', hash || '/');
     if (saetze.length) localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(saetze));
-    const html = readFileSync(seite, 'utf8');
-    const dok = new DOMParser().parseFromString(html, 'text/html');
+    const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
     root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
     abbruch = new AbortController();
-    startseite(root, abbruch.signal, () => {});
+    gross = vi.fn();
+    startseite(root, abbruch.signal, gross);
   };
 
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
@@ -77,31 +84,26 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     history.replaceState(null, '', '/');
   });
 
-  // Marc, 08.12.2026: Eigene Sätze stehen als Kacheln hinter den festen, damit „Hilfe“ seinen Platz behält.
   describe('zwei offene Tabs', () => {
-    const fremd = () => speichereNeuenSatz('Handtuch', gespeichert(), () => []);
-    const schnell = (satz: string) => {
-      root.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]')!.value = satz;
-      root.querySelector<HTMLFormElement>('[data-sh-schnell]')!.requestSubmit();
-    };
+    const fremd = () => speichereNeuenSatz('Handtuch', gespeichert());
 
-    it('überschreibt beim Schnellhinzufügen kein Wort aus einem anderen Tab', () => {
+    it('überschreibt beim Hinzufügen kein Wort aus einem anderen Tab', () => {
       starte(['Brille']);
       fremd();
-      schnell('Apfel');
+      tippe('Apfel');
       expect(gespeichert()).toEqual(['Brille', 'Handtuch', 'Apfel']);
       expect(liste()).toEqual(['Brille', 'Handtuch', 'Apfel']);
     });
 
-    it('überschreibt beim Anlegen und Löschen im Formular kein Wort aus einem anderen Tab', async () => {
-      starte(['Brille']);
+    it('überschreibt beim Löschen kein Wort aus einem anderen Tab', async () => {
+      starte(['Brille'], '#bearbeiten');
       fremd();
       tippe('Apfel');
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Brille', 'Handtuch', 'Apfel']));
-      speichereNeuenSatz('Seife', gespeichert(), () => []);
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-      klick(`${zeile(satzKennung('Brille'))} [data-sh-zeile]`);
+      speichereNeuenSatz('Seife', gespeichert());
+      antippen(satzKennung('Brille'));
       klick('[data-sh-kachel-loeschen]');
+      klick('[data-sh-loeschen-ja]');
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Handtuch', 'Apfel', 'Seife']));
     });
 
@@ -110,116 +112,184 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
       fremd();
       window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.SPRECHHILFE_SAETZE }));
       expect(liste()).toEqual(['Handtuch']);
-      speichereNeuenSatz('Seife', gespeichert(), () => []);
+      speichereNeuenSatz('Seife', gespeichert());
       document.dispatchEvent(new Event('visibilitychange'));
       expect(liste()).toEqual(['Handtuch', 'Seife']);
     });
 
-    it('behält Sätze der Sitzung, wenn der Browser das Speichern verweigert', () => {
+    it('behält Kacheln der Sitzung, wenn der Browser das Speichern verweigert', () => {
       starte();
       const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('voll', 'QuotaExceededError'); });
-      schnell('Apfel');
+      tippe('Apfel');
       setItem.mockRestore();
       fremd();
       document.dispatchEvent(new Event('visibilitychange'));
       expect(liste()).toEqual(['Apfel']);
+      expect(kachel(satzKennung('Apfel'))).not.toBeNull();
     });
   });
 
-  it('zeigt vorhandene eigene Sätze als Kacheln hinter den sichtbaren festen, ohne den Speicher zu ändern', () => {
+  it('zeigt mitgelieferte Kacheln in der Reihenfolge des Plans, eigene Sätze nach der zweiten Seite, ohne Sätze zu ändern', () => {
     starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
-    const sichtbare = aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.firstElementChild as HTMLElement);
-    expect(sichtbare).toHaveLength(14);
-    expect(sichtbare[0].dataset.satz).toBe(sprechhilfe('de').tafel[3].text);
-    expect(sichtbare.slice(-2).map((k) => k.dataset.satz)).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
+    const ids = sichtbar();
+    expect(ids.slice(0, 12)).toEqual(STANDARD_START_IDS.slice(0, 12));
+    expect(ids.slice(12, 14)).toEqual([satzKennung('Ich heiße Anna.'), satzKennung('Ich trinke nur Tee.')]);
+    expect(ids.slice(14)).toEqual(STANDARD_START_IDS.slice(12));
+    expect(alle()[0].querySelector<HTMLElement>('.sh-kachel')!.dataset.satz).toBe(f.bibliothek.nachId.get('hilfe')!.text);
     expect(gespeichert()).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
   });
 
-  it('öffnet über #bearbeiten (Worte) das Anlegen und verlinkt mit „Zurück“ direkt zu Worte', () => {
-    starte([], '');
-    const box = root.querySelector<HTMLElement>('[data-sh-meine]')!;
-    const start = root.querySelector<HTMLElement>('[data-sh-start]')!;
-    const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')!;
-    expect([box.hidden, start.hidden, zurueck.hidden]).toEqual([true, false, true]);
-    history.pushState(null, '', '#bearbeiten');
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect([box.hidden, start.hidden, zurueck.hidden]).toEqual([false, true, false]);
+  it('schaltet über „Bearbeiten“ und „Fertig“ den Modus mit #bearbeiten und stellt Fokus und Leisten wieder her', () => {
+    starte();
+    const aktionen = root.querySelector<HTMLElement>('[data-sh-aktionen]')!;
+    const fertig = root.querySelector<HTMLElement>('[data-sh-fertig-leiste]')!;
+    expect(imModus()).toBe(false);
+    expect(fertig.hidden).toBe(true);
+    klick('[data-sh-bearbeiten-knopf]');
+    expect(imModus()).toBe(true);
     expect(location.hash).toBe('#bearbeiten');
-    expect(zurueck.getAttribute('href')).toBe(sprechhilfe('de').pfade.schreiben);
-    expect(zurueck.hasAttribute('data-sh-zurueck')).toBe(true);
-    tippe('Hallo.');
-    expect(start.querySelector('[data-sh-eigen="satz"]')!.textContent).toBe('Hallo.');
-    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
-    expect(root.querySelector('[data-sh-persoenliche-aussagen]')!.textContent).toContain('Hallo.');
+    expect(fertig.hidden).toBe(false);
+    expect(aktionen.closest('.sh-verwaltet')).not.toBeNull();
+    klick('[data-sh-fertig]');
+    expect(imModus()).toBe(false);
+    expect(document.activeElement).toBe(root.querySelector('[data-sh-bearbeiten-knopf]'));
+    expect(fertig.hidden).toBe(true);
   });
 
-  it('fügt hinzu, speichert und lehnt Doppel ab', () => {
+  it('öffnet bei direktem Aufruf von #bearbeiten den Modus und verlässt ihn ohne Zurück-Schritt über die Adresse', () => {
+    starte([], '#bearbeiten');
+    expect(imModus()).toBe(true);
+    klick('[data-sh-fertig]');
+    expect(imModus()).toBe(false);
+    expect(location.hash).toBe('');
+  });
+
+  it('folgt dem Zurück des Browsers aus dem Modus heraus', async () => {
+    starte();
+    klick('[data-sh-bearbeiten-knopf]');
+    history.back();
+    await vi.waitFor(() => expect(imModus()).toBe(false));
+  });
+
+  it('öffnet #aussagen-hinzufuegen das Hinzufügen-Blatt und nimmt die Adresse zurück', () => {
+    starte([], '#aussagen-hinzufuegen');
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    expect(location.hash).toBe('');
+    expect(imModus()).toBe(false);
+  });
+
+  it('spricht und zählt im Modus nicht: der Tipp öffnet das Blatt mit dem Satz', () => {
+    starte([], '#bearbeiten');
+    const knopf = kachel('durst').querySelector<HTMLElement>('.sh-kachel')!;
+    const sonst = vi.fn();
+    knopf.addEventListener('click', sonst);
+    root.addEventListener('click', sonst);
+    knopf.click();
+    expect(sonst).not.toHaveBeenCalled();
+    expect(gross).not.toHaveBeenCalled();
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe(f.bibliothek.nachId.get('durst')!.text);
+    expect(root.querySelector<HTMLElement>('[data-sh-ausblenden]')!.hidden).toBe(false);
+  });
+
+  it('fügt hinzu, hebt die neue Kachel hervor, meldet es und lehnt Doppel ab', () => {
     starte();
     tippe('Ich trinke nur Tee.');
     expect(liste()).toEqual(['Ich trinke nur Tee.']);
     expect(gespeichert()).toEqual(['Ich trinke nur Tee.']);
+    const id = satzKennung('Ich trinke nur Tee.');
+    expect(kachel(id).classList.contains('sh-neu-da')).toBe(true);
+    expect(document.activeElement).toBe(kachel(id).querySelector('.sh-kachel'));
+    const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]')!;
+    expect(status.textContent).toBe(f.meineseite.hinzugefuegt);
+    expect(status.getAttribute('role')).toBe('status');
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(false);
+    expect(ordnung().tafel.r.at(-1)).toBe(id);
+    root.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    expect(status.textContent).toBe('');
+    expect(kachel(id).classList.contains('sh-neu-da')).toBe(false);
     tippe('Ich trinke nur Tee.');
     expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(false);
     expect(liste()).toHaveLength(1);
   });
 
-  it('löscht im Blatt und nimmt das Löschen an derselben Stelle zurück, mit Wort und Bild', () => {
-    starte(['Eins.']);
+  it('zeigt „Anhören“ immer und meldet bei leerem Feld den Text zum Ausfüllen', () => {
+    starte();
+    klick('[data-sh-kachel-neu]');
+    const anhoeren = root.querySelector<HTMLElement>('[data-sh-anhoeren]')!;
+    expect(anhoeren.hidden).toBe(false);
+    anhoeren.click();
+    expect(root.querySelector('[data-sh-fehler]')!.textContent).toBe(f.client.leerFeld);
+    expect(document.activeElement).toBe(root.querySelector('#sh-neuer-satz'));
+  });
+
+  it('vergibt beim Hinzufügen mit Bild das Wort selbst und zeigt Bildwahl ohne Wortfeld', () => {
+    starte();
+    klick('[data-sh-kachel-neu]');
+    expect(root.querySelector<HTMLElement>('[data-sh-kachelfelder]')!.hidden).toBe(true);
+    sende('Ich habe Durst.', '', 'durst');
+    const li = kachel(satzKennung('Ich habe Durst.'));
+    expect(li.querySelector('image')!.getAttribute('href')).toContain('durst');
+    expect(li.querySelector('.sh-wort')!.textContent).toBeTruthy();
+  });
+
+  it('löscht erst nach Rückfrage im Blatt und nimmt das Löschen an derselben Stelle zurück, mit Wort und Bild', () => {
+    starte(['Eins.'], '#bearbeiten');
     tippe('Zwei.', 'Zwo', 'durst');
     tippe('Drei.');
-    klick(`${zeile(satzKennung('Zwei.'))} [data-sh-zeile]`);
-    const bestaetigen = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const reihe = sichtbar();
+    antippen(satzKennung('Zwei.'));
     klick('[data-sh-kachel-loeschen]');
-    bestaetigen.mockRestore();
+    expect(root.querySelector<HTMLElement>('[data-sh-loeschen-frage]')!.hidden).toBe(false);
+    expect(gespeichert()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
+    klick('[data-sh-loeschen-nein]');
+    expect(root.querySelector<HTMLElement>('[data-sh-loeschen-frage]')!.hidden).toBe(true);
+    klick('[data-sh-kachel-loeschen]');
+    klick('[data-sh-loeschen-ja]');
     expect(liste()).toEqual(['Eins.', 'Drei.']);
     expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Zwei.');
     klick('[data-sh-rueck-knopf]');
     expect(gespeichert()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
-    expect(aufStart().at(-2)!.querySelector('.sh-wort')!.textContent).toBe('Zwo');
-    expect(aufStart().at(-2)!.querySelector('image')!.getAttribute('href')).toContain('durst');
+    expect(sichtbar()).toEqual(reihe);
+    const zwei = kachel(satzKennung('Zwei.'));
+    expect(zwei.querySelector('.sh-wort')!.textContent).toBe('Zwo');
+    expect(zwei.querySelector('image')!.getAttribute('href')).toContain('durst');
   });
 
-  it('nimmt das Entfernen eines mitgelieferten Satzes an derselben Stelle zurück', () => {
-    const vorher = ['durst', 'schmerzen', 'hunger'];
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ phrases: { r: vorher, aus: [] } }));
-    starte();
-    const zeilen = () => [...root.querySelectorAll<HTMLElement>('[data-sh-persoenliche-aussagen] li')].map((li) => li.dataset.id);
-    const auswahl = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!).phrases.r;
-    expect(zeilen()).toEqual(vorher);
-    klick(`[data-sh-persoenliche-aussagen] ${zeile('schmerzen')} [data-sh-zeile]`);
-    klick('[data-sh-kachel-loeschen]');
-    expect(zeilen()).toEqual(['durst', 'hunger']);
-    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(false);
+  it('blendet eine mitgelieferte Kachel aus, nimmt es zurück und führt sie unter „Ausgeblendete Kacheln“', () => {
+    starte([], '#bearbeiten');
+    const knopf = root.querySelector<HTMLElement>('[data-sh-ausgeblendete]')!;
+    expect(knopf.hidden).toBe(true);
+    antippen('schmerzen');
+    expect(root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.hidden).toBe(true);
+    klick('[data-sh-ausblenden]');
+    expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(true);
+    expect(ordnung().tafel.aus).toContain('schmerzen');
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Ausgeblendet');
+    expect(knopf.hidden).toBe(false);
+    expect(knopf.textContent).toContain('(1)');
     klick('[data-sh-rueck-knopf]');
-    expect(zeilen()).toEqual(vorher);
-    expect(auswahl()).toEqual(vorher);
+    expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
+    expect(knopf.hidden).toBe(true);
+    antippen('schmerzen');
+    klick('[data-sh-ausblenden]');
+    klick('[data-sh-ausgeblendete]');
+    const einblenden = root.querySelector<HTMLElement>('[data-sh-ausgeblendete-liste] [data-sh-einblenden]')!;
+    expect(einblenden.dataset.shEinblenden).toBe('schmerzen');
+    einblenden.click();
+    expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
+    expect(ordnung().tafel.aus).not.toContain('schmerzen');
   });
 
-  it('meldet beim geänderten mitgelieferten Satz nur das Entfernen aus „Worte“, die Zeile bleibt', () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ phrases: { r: ['durst', 'schmerzen'], aus: [] } }));
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ durst: { s: 'Ich möchte Wasser.' } }));
-    starte();
-    klick(`[data-sh-persoenliche-aussagen] ${zeile('durst')} [data-sh-zeile]`);
-    klick('[data-sh-kachel-loeschen]');
-    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile('durst')}`)).not.toBeNull();
-    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toBe('Aus „Worte“ entfernt: „Ich möchte Wasser.“');
-  });
-
-  it('fragt vor dem Verwerfen, zeigt das Bildfeld direkt und meldet das Hinzufügen ohne Overlay-Leiste', () => {
-    starte();
-    const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
-    const bildteil = root.querySelector<HTMLElement>('[data-sh-bildteil]')!;
-    klick('[data-sh-kachel-neu]');
-    expect(bildteil.hidden).toBe(false);
-    satz.value = 'Ich möchte eine Pause.';
-    klick('[data-sh-blatt-zu]');
-    expect(root.querySelector<HTMLElement>('[data-sh-verwerfen-frage]')!.hidden).toBe(false);
-    klick('[data-sh-weiter]');
-    expect(satz.value).toBe('Ich möchte eine Pause.');
+  it('behält beim Speichern einer geänderten Kachel ihre Stelle', () => {
+    starte(['Eins.', 'Zwei.', 'Drei.'], '#bearbeiten');
+    const vorher = sichtbar();
+    antippen(satzKennung('Zwei.'));
+    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Zwei geändert.';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
-    expect(root.querySelector('[data-sh-persoenliche-aussagen]')!.textContent).toContain('Ich möchte eine Pause.');
+    expect(sichtbar()).toEqual(vorher.map((k) => (k === satzKennung('Zwei.') ? satzKennung('Zwei geändert.') : k)));
+    expect(gespeichert()).toEqual(['Eins.', 'Zwei geändert.', 'Drei.']);
   });
 
   it('öffnet das Blatt auch, wenn das Kachelraster schon blättert', () => {
@@ -229,48 +299,37 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
   });
 
-  it('erstellt, bearbeitet und löscht eine persönliche Aussage mit optionaler Startseiten-Zuordnung', () => {
+  it('fragt vor dem Verwerfen und behält beim Weiterschreiben den Text', () => {
     starte();
-    // Standardmäßig ist kein Sortiermodus und keine Vorlagenbibliothek vorhanden
-    expect(root.querySelector('[data-sh-edit]')).toBeNull();
-    expect(root.querySelector('[data-sh-weitere-seite]')).toBeNull();
-
-    // Neue Aussage ohne Home-Zuordnung erstellen
+    const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
     klick('[data-sh-kachel-neu]');
-    expect(root.querySelector<HTMLInputElement>('input[name="auf-home"]')!.checked).toBe(false);
-    expect(root.querySelector<HTMLElement>('[data-sh-kachelfelder]')!.hidden).toBe(true);
-    sende('Ich möchte einen Kaffee.');
-    const kaffeeId = satzKennung('Ich möchte einen Kaffee.');
-    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)}`)?.textContent).toContain('Ich möchte einen Kaffee.');
-    expect(aufStart().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).some((li) => li.dataset.shId === kaffeeId)).toBe(false);
+    satz.value = 'Ich möchte eine Pause.';
+    klick('[data-sh-blatt-zu]');
+    expect(root.querySelector<HTMLElement>('[data-sh-verwerfen-frage]')!.hidden).toBe(false);
+    klick('[data-sh-weiter]');
+    expect(satz.value).toBe('Ich möchte eine Pause.');
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(liste()).toEqual(['Ich möchte eine Pause.']);
+  });
 
-    // Bearbeiten und „Auch auf Start anzeigen“ aktivieren
-    klick(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)} [data-sh-zeile]`);
-    const homeSwitch = root.querySelector<HTMLInputElement>('input[name="auf-home"]')!;
-    homeSwitch.click();
-    expect(root.querySelector<HTMLElement>('[data-sh-kachelfelder]')!.hidden).toBe(false);
-    sende('Ich möchte einen Kaffee.', 'Kaffee');
-    expect(aufStart().some((li) => li.dataset.shId === kaffeeId)).toBe(true);
-
-    // Löschen mit Rückgängig
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    klick(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)} [data-sh-zeile]`);
-    klick('[data-sh-kachel-loeschen]');
-    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)}`)).toBeNull();
-    klick('[data-sh-rueck-knopf]');
-    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile(kaffeeId)}`)).not.toBeNull();
+  it('lässt „start“ und „phrases“ im Speicher unverändert und liest nur „tafel“', () => {
+    const alt = { start: { r: ['durst', 'hilfe'], aus: ['toilette'] }, phrases: { r: ['langsamer'], aus: [] } };
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(alt));
+    starte();
+    tippe('Neu.');
+    const o = ordnung();
+    expect(o.start).toEqual(alt.start);
+    expect(o.phrases).toEqual(alt.phrases);
+    expect(o.tafel).toBeDefined();
   });
 
   it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
-    const f = sprechhilfe('de');
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    // Marc, 15.12.2026: Eigene Sätze verwaltet allein „Worte“; die Hilfe zu „Wort finden“ liegt unter „Über“.
     expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
   });
 
-  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf Start', () => {
-    const f = sprechhilfe('de');
+  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf der Tafel', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
     const ausweis = startDok.querySelector('.sh-ausweis-bereich')!;
@@ -321,61 +380,74 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   afterEach(() => {
     abbruch.abort();
     document.body.innerHTML = '';
+    vi.restoreAllMocks();
     history.replaceState(null, '', location.pathname);
   });
 
-  it('zeigt direkt die kurze Aussagenliste ohne vorgeschaltetes Say-more-Menü, filtert per Suche/Kategorie/Verlauf und übernimmt Home-Anpassungen', async () => {
-    const { STANDARD_START_IDS } = await import('../sprechhilfe-bibliothek');
-    const { satzKennung } = await import('../sprechhilfe-ordnung');
+  it('zeigt direkt das Schreiben ohne Liste, Einstiegskacheln und Aphasiekarte', () => {
+    const f = sprechhilfe('de');
+    expect(root.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]')!.hidden).toBe(false);
+    for (const weg of ['[data-sh-einstieg]', '[data-sh-bib-ansicht]', '[data-sh-bib-liste]', '[data-sh-karte]', '.sh-schreiben-einstieg', '.sh-saetze-bearbeiten', '.sh-reiter']) {
+      expect(root.querySelector(weg), weg).toBeNull();
+    }
+    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
+    expect(root.querySelector('a.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.tafel);
+    expect(root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.hidden).toBe(true);
+  });
 
-    expect(root.querySelector('[data-sh-einstieg]')).toBeNull();
-    expect(root.querySelector<HTMLElement>('[data-sh-bib-ansicht]')!.hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]')!.hidden).toBe(true);
+  it('speichert den Text als Kachel der Tafel, meldet es und sperrt „Speichern“ bis zur nächsten Änderung', () => {
+    const f = sprechhilfe('de');
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    const speichern = root.querySelector<HTMLButtonElement>('[data-sh-schreib-speichern]')!;
+    const status = root.querySelector<HTMLElement>('[data-sh-schreib-status]')!;
+    feld.value = 'Ich brauche Wasser.';
+    feld.dispatchEvent(new Event('input'));
+    expect(speichern.hidden).toBe(false);
+    expect(speichern.disabled).toBe(false);
+    speichern.click();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Ich brauche Wasser.']);
+    const o = JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!);
+    expect(o.tafel.r.at(-1)).toBe(satzKennung('Ich brauche Wasser.'));
+    expect(status.textContent).toBe(f.meineseite.hinzugefuegt);
+    expect(status.getAttribute('role')).toBe('status');
+    expect(speichern.disabled).toBe(true);
+    expect(feld.value).toBe('Ich brauche Wasser.');
+    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBe(satzKennung('Ich brauche Wasser.'));
+    feld.value = 'Ich brauche Wasser';
+    feld.dispatchEvent(new Event('input'));
+    expect(speichern.disabled).toBe(false);
+    expect(status.textContent).toBe('');
+    feld.value = '';
+    feld.dispatchEvent(new Event('input'));
+    expect(speichern.hidden).toBe(true);
+  });
 
-    const zeilen = [...root.querySelectorAll<HTMLElement>('[data-sh-bib-liste] > li[data-sh-bib-item]')];
-    expect(zeilen.filter((li) => !li.hidden).map((li) => li.dataset.shId)).toEqual([...STANDARD_PHRASES_IDS]);
+  it('lehnt einen schon gespeicherten Satz ab, ohne etwas zu schreiben', () => {
+    const f = sprechhilfe('de');
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Hallo.']));
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    feld.value = 'Hallo.';
+    feld.dispatchEvent(new Event('input'));
+    root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
+    expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.schonDa);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Hallo.']);
+    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
+  });
 
-    // Jede Zeile zeigt genau das Piktogramm/Kreis links, den vollständigen Satz und ein Lautsprechersymbol (keine Doppelung, keine Pfeile)
-    expect(zeilen[0].querySelector('.sh-bib-bild .sh-bild')).not.toBeNull();
-    expect(zeilen[0].querySelector('.sh-bib-satz')!.textContent).toBe('Bitte langsamer.');
-    expect(zeilen[0].querySelector('.sh-bib-wort')).toBeNull();
-    expect(zeilen[0].querySelector('.sh-satz-ton')).not.toBeNull();
-    expect(zeilen[0].querySelector('.sh-einstieg-pfeil')).toBeNull();
-    expect(root.querySelector('[data-sh-bibliothek-knopf]')).toBeNull();
-    expect(root.querySelector('[data-sh-bib-suche]')).toBeNull();
-    expect(root.querySelector('[data-sh-bib-kategorie]')).toBeNull();
-
-    // Gemeinsame Personalisierung: sichtbare Home-Reihenfolge, bearbeiteter Satz, ausgeblendeter Standardsatz, eigener Satz
-    abbruch.abort();
-    document.body.innerHTML = '';
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Mein eigener Satz.']));
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ hilfe: { s: 'Bitte sofort helfen!' } }));
-    localStorage.setItem(
-      STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
-      JSON.stringify({
-        start: {
-          r: ['durst', 'hilfe', ...STANDARD_START_IDS.slice(3), satzKennung('Mein eigener Satz.')],
-          aus: ['schmerzen'],
-        },
-      }),
-    );
-    const dok2 = new DOMParser().parseFromString(readFileSync(abcSeite, 'utf8'), 'text/html');
-    root = document.importNode(dok2.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
-    document.body.append(root);
-    abbruch = new AbortController();
-    schreibseite(root, abbruch.signal, (satz) => gezeigte.push(satz));
-    const neuZeilen = [...root.querySelectorAll<HTMLElement>('[data-sh-bib-liste] > li[data-sh-bib-item]')].filter((li) => !li.hidden);
-    expect(neuZeilen).toHaveLength(8);
-    expect(neuZeilen[0].dataset.shId).toBe('langsamer');
-    expect(neuZeilen.find((li) => li.dataset.shId === 'hilfe')?.querySelector('.sh-bib-satz')?.textContent).toBe('Bitte sofort helfen!');
-    // Eigener Satz ist sichtbar auf Home und steht vor ausgeblendetem Standardsatz „schmerzen“
-    const eigenIndex = neuZeilen.findIndex((li) => li.dataset.shId === satzKennung('Mein eigener Satz.'));
-    expect(eigenIndex).toBeGreaterThanOrEqual(6);
+  it('meldet bei verweigertem Speichern keinen Erfolg und behält den Text', () => {
+    const f = sprechhilfe('de');
+    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    feld.value = 'Hallo.';
+    feld.dispatchEvent(new Event('input'));
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('voll', 'QuotaExceededError'); });
+    root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
+    expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.speichernGesperrt);
+    expect(feld.value).toBe('Hallo.');
+    expect(root.querySelector<HTMLButtonElement>('[data-sh-schreib-speichern]')!.disabled).toBe(false);
   });
 
   it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
     expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(true);
     expect(root.querySelector<HTMLElement>('[data-sh-leeren]')!.hidden).toBe(true);
 
@@ -414,7 +486,6 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
 
   it('macht ein versehentliches Leeren mit einem Klick rückgängig', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
     feld.value = 'Ich brauche meine Brille.';
     feld.dispatchEvent(new Event('input'));
     root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
@@ -449,7 +520,6 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
   it('schreibt Akzentbuchstaben von der ABC-Tafel', () => {
     const root = lade('write');
     schreibseite(root, abbruch.signal, () => {});
-    root.querySelector<HTMLElement>('[data-sh-modus="schreiben"]')!.click();
     root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
     root.querySelector<HTMLElement>('[data-sh-taste="é"]')!.click();
     expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
@@ -462,8 +532,9 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Bonjour.';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
     expect(root.querySelector('[data-sh-blatt-titel]')!.textContent).not.toBe('Eigener Satz');
-    expect(root.querySelector('[data-sh-persoenliche-aussagen]')!.textContent).toContain('Bonjour.');
+    expect(root.querySelector('[data-sh-eigene]')!.textContent).toContain('Bonjour.');
     expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-hinzugefuegt]')!.textContent).toBe(sprechhilfe('fr').meineseite.hinzugefuegt);
   });
 });
 
@@ -705,48 +776,41 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
   it('merkt die aktuelle Seite beim Verlassen und stellt sie nach „Zurück“ wieder her', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    expect(stand(root)).toBe('2 von 2');
+    expect(stand(root)).toBe('2 von 3');
     window.dispatchEvent(new Event('pagehide'));
     expect(merker().blatt).toBe(1);
 
-    expect(stand(starte())).toBe('1 von 2');
+    expect(stand(starte())).toBe('1 von 3');
 
     const alles = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)!);
     alles[location.pathname].zurueck = true;
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(alles));
     root = starte();
-    expect(stand(root)).toBe('2 von 2');
+    expect(stand(root)).toBe('2 von 3');
     expect(merker().zurueck).toBeUndefined();
   });
 
-  it('stellt die Kachelseite nach dem Wechsel über die Reiterleiste wieder her, nicht bei neuem Aufruf', () => {
+  it('stellt die Kachelseite nach dem Wechsel zu „Schreiben“ über „Zurück“ wieder her, nicht bei neuem Aufruf', () => {
     const root = starte();
-    const reiter = document.createElement('a');
-    reiter.className = 'sh-reiter-link';
-    reiter.href = '/anderer-reiter/';
-    reiter.addEventListener('click', (e) => e.preventDefault());
-    root.append(reiter);
+    const aktion = document.createElement('a');
+    aktion.className = 'sh-aktion';
+    aktion.href = '/anderer-bereich/';
+    aktion.addEventListener('click', (e) => e.preventDefault());
+    root.append(aktion);
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    reiter.click();
+    aktion.click();
     const alles = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)!);
     expect(alles[location.pathname].blatt).toBe(1);
-    expect(alles['/anderer-reiter/']).toBeUndefined();
-    alles[location.pathname].reiter = true;
-    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(alles));
-    expect(stand(starte())).toBe('2 von 2');
-    expect(merker().reiter).toBeUndefined();
-    expect(stand(starte())).toBe('1 von 2');
-  });
-
-  it('merkt sich beim Tipp auf den eigenen Reiter nichts', () => {
-    const root = starte();
-    const reiter = document.createElement('a');
-    reiter.className = 'sh-reiter-link';
-    reiter.href = location.pathname;
-    reiter.addEventListener('click', (e) => e.preventDefault());
-    root.append(reiter);
-    reiter.click();
-    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR)).toBeNull();
+    expect(alles['/anderer-bereich/']).toBeUndefined();
+    const zurueck = document.createElement('a');
+    zurueck.setAttribute('data-sh-zurueck', '');
+    zurueck.href = location.pathname;
+    zurueck.addEventListener('click', (e) => e.preventDefault());
+    root.append(zurueck);
+    zurueck.click();
+    expect(stand(starte())).toBe('2 von 3');
+    expect(merker().zurueck).toBeUndefined();
+    expect(stand(starte())).toBe('1 von 3');
   });
 
   it('hält beim Verlassen die aktuelle Seite fest, nicht die eines früheren Besuchs', () => {
@@ -755,7 +819,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     window.dispatchEvent(new Event('pagehide'));
     expect(merker().blatt).toBe(1);
     root = starte();
-    expect(stand(root)).toBe('1 von 2');
+    expect(stand(root)).toBe('1 von 3');
     window.dispatchEvent(new Event('pagehide'));
     expect(merker()).toEqual({ blatt: 0, ziel: '' });
   });

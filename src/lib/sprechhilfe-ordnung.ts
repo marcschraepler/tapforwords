@@ -17,6 +17,8 @@ const MAX_JE_LISTE = 160;
 const MAX_SEITEN = 20;
 
 export const PHRASES = 'phrases';
+/** Die eine Ordnung der Tafel; sie bleibt auch leer erhalten, sonst liefe die Übertragung aus `start` und `phrases` erneut. */
+export const TAFEL = 'tafel';
 const VORHERIGE_STANDARD_PHRASES_IDS = [
   'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden',
   'mitreden', 'erzaehlen', 'mit-mir-reden', 'familie-anrufen',
@@ -79,7 +81,7 @@ export function pruefeOrdnung(daten: unknown): Ordnung {
         const ein = kennungen(e.ein);
         return [seite, { r: kennungen(e.r), aus: kennungen(e.aus), ...(ein.length > 0 && { ein }) }] as const;
       })
-      .filter(([seite, e]) => seite === PHRASES || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
+      .filter(([seite, e]) => seite === PHRASES || seite === TAFEL || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_SEITEN),
   );
 }

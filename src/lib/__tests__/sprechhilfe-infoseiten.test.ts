@@ -104,15 +104,15 @@ describe('_redirects', () => {
 
 describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
   it.each(Object.entries({
-    de: 'Bearbeiten geschieht auf einer eigenen Seite.',
-    en: 'Editing happens on a separate page.',
-    fr: 'La modification se fait sur une page à part.',
-    it: 'La modifica avviene in una pagina separata.',
-    sv: 'Redigering sker på en egen sida.',
-    es: 'La edición se hace en una página aparte.',
-    pt: 'A edição acontece em uma página separada.',
-    nl: 'Bewerken gebeurt op een aparte pagina.',
-    pl: 'Edycja odbywa się na osobnej stronie.',
+    de: 'Bearbeiten geschieht in einem eigenen Modus.',
+    en: 'Editing happens in a separate mode.',
+    fr: 'La modification se fait dans un mode à part.',
+    it: 'La modifica avviene in una modalità separata.',
+    sv: 'Redigering sker i ett eget läge.',
+    es: 'La edición se hace en un modo aparte.',
+    pt: 'A edição acontece em um modo separado.',
+    nl: 'Bewerken gebeurt in een aparte modus.',
+    pl: 'Edycja odbywa się w osobnym trybie.',
   }))('%s: Bearbeiten ohne Ordnen', (sprache, satz) => {
     const prinzip = hintergrundTexte(sprache as Parameters<typeof hintergrundTexte>[0]).prinzipien.find((p) => p.belege.includes('ireadmore2022'))!;
     expect(prinzip.text[1]).toBe(satz);

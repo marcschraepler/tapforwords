@@ -7,6 +7,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+import { ALTE_START_IDS } from '../sprechhilfe-tafel';
 import { fuehreStartZusammen, initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
@@ -51,7 +52,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
       const datei = resolve(process.cwd(), 'dist', `.${sprechhilfe(s).basis}`, 'index.html');
       if (!existsSync(datei)) return null;
       const dok = new DOMParser().parseFromString(readFileSync(datei, 'utf8'), 'text/html');
-      return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId);
+      return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')].map((li) => li.dataset.shId);
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
     if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(107);
@@ -130,7 +131,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
     document.body.replaceChildren(root);
     return root;
   };
-  const folge = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')].map((li) => li.dataset.shId!);
+  const folge = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')].map((li) => li.dataset.shId!);
   const vorDemPaint = (root: HTMLElement) => {
     const skript = [...root.querySelectorAll('script')].find((s) => s.textContent?.includes('navigator-sprechhilfe-ordnung'))!;
     Object.defineProperty(document, 'currentScript', { value: skript, configurable: true });
@@ -145,9 +146,9 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
 
   it('ordnet vor dem ersten Paint genauso wie ordneStart()', () => {
     const standard = folge(lade());
-    const standardAus = [...lade().querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li[data-sh-standard-aus]')].map((li) => li.dataset.shId!);
+    const standardAus = [...lade().querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li[data-sh-standard-aus]')].map((li) => li.dataset.shId!);
     const eintrag = { r: ['weg', ...standard.slice(0, 12).reverse()], aus: [standard[2], 'weg'], ein: ['warten'] };
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: eintrag }));
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: eintrag }));
     const root = lade();
     vorDemPaint(root);
     const soll = ordneStart(standard, [], eintrag, standardAus);
@@ -191,15 +192,29 @@ describe('Sprechhilfe: Sicherung laden', () => {
     wahl.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(document.querySelector('[data-sh-sicherung-meldung]')!.textContent).toContain('ok'));
     abbruch.abort();
-    return ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).start;
+    return ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).tafel;
   };
 
   it('lässt auf Start ausgeblendet, was die Datei nicht kennt', async () => {
     const start = await ladeDatei(
-      { start: { r: ['durst', 's:neu'], aus: ['s:neu'] } },
-      { start: { r: ['schmerzen', 'durst'], aus: ['schmerzen'] } },
+      { tafel: { r: ['durst', 's:neu'], aus: ['s:neu'] } },
+      { tafel: { r: ['schmerzen', 'durst'], aus: ['schmerzen'] } },
     );
     expect(start).toEqual({ r: ['schmerzen', 'durst', 's:neu'], aus: ['schmerzen', 's:neu'] });
+  });
+
+  it('überträgt eine ältere Sicherung mit Start und Worte auf die Tafel, ohne lokal „start“ oder „phrases“ anzufassen', async () => {
+    const lokal = { start: { r: ['durst'], aus: [] }, phrases: { r: ['langsamer'], aus: [] } };
+    const tafel = await ladeDatei(lokal, { start: { r: [...ALTE_START_IDS], aus: ['toilette'] }, phrases: { r: ['hilfe'], aus: [] } });
+    expect(tafel?.aus).toContain('toilette');
+    const o = ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    expect(o.start).toEqual(lokal.start);
+    expect(o.phrases).toEqual(lokal.phrases);
+  });
+
+  it('legt aus einer Sicherung ohne Ordnung der Tafel nichts an und lässt die lokale Tafel stehen', async () => {
+    const tafel = await ladeDatei({ tafel: { r: ['hilfe', 'durst'], aus: ['durst'] } }, { arzt: { r: ['a'], aus: [] } });
+    expect(tafel).toEqual({ r: ['hilfe', 'durst'], aus: ['durst'] });
   });
 
   it('behält lokal Aktiviertes, wenn die Datei kein „ein“ hat', () => {
@@ -209,8 +224,8 @@ describe('Sprechhilfe: Sicherung laden', () => {
 
   it('nimmt für bekannte Kacheln den Stand der Datei', async () => {
     const start = await ladeDatei(
-      { start: { r: ['durst', 'warten'], aus: ['durst'], ein: ['warten'] } },
-      { start: { r: ['warten', 'durst'], aus: [] } },
+      { tafel: { r: ['durst', 'warten'], aus: ['durst'], ein: ['warten'] } },
+      { tafel: { r: ['warten', 'durst'], aus: [] } },
     );
     expect(start).toEqual({ r: ['warten', 'durst'], aus: [] });
   });

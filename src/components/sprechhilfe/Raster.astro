@@ -6,7 +6,7 @@
 import { Icon } from 'astro-icon/components';
 import Blaettern from './Blaettern.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
-import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { type Sprache } from '../../lib/sprechhilfe';
 import { kennungVon } from '../../lib/sprechhilfe-ordnung';
 
 export interface Kachel {
@@ -43,16 +43,12 @@ interface Props {
   kacheln: Kachel[];
   skala?: boolean;
   /** Seitenschlüssel, unter dem Reihenfolge und Ausblendung gespeichert werden. */
-  ordnen?: string;
-  /** Gespeicherte Ordnung anwenden, ohne Knöpfe je Kachel (Start: bearbeitet wird in „Startseite anpassen“). */
   ordnung?: string;
 }
 
-const { sprache, kacheln, skala = false, ordnen, ordnung } = Astro.props;
-const schluessel = ordnen ?? ordnung;
-const t = sprechhilfe(sprache).client;
-const label = (vorlage: string, wort: string) => vorlage.replace('{wort}', wort);
-const maxKacheln = ordnung === 'start' ? 120 : 36;
+const { sprache, kacheln, skala = false, ordnung } = Astro.props;
+const schluessel = ordnung;
+const maxKacheln = ordnung === 'tafel' ? 120 : 36;
 if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst ${maxKacheln}`);
 ---
 
@@ -71,27 +67,16 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
           {k.stufe !== undefined && <span class="sh-skala-feld" aria-hidden="true"><span class={`sh-skala-kreis sh-skala-kreis-${k.stufe}`}></span></span>}
           <span class="sh-wort">{k.wort}</span>
           <span class="sh-voll">{k.text}</span>
-          {ordnen && <span class="sh-ausgeblendet">{t.ausgeblendet}</span>}
         </button>
-      )}
-      {ordnen && (
-        <span class="sh-ordnen-knoepfe" data-sh-ordnen-knoepfe hidden data-pagefind-ignore>
-          <button type="button" data-sh-schritt="-1" aria-label={label(t.nachObenLabel, k.wort)}><Icon name="ph:arrow-up-bold" aria-hidden="true" /></button>
-          <button type="button" data-sh-schritt="1" aria-label={label(t.nachUntenLabel, k.wort)}><Icon name="ph:arrow-down-bold" aria-hidden="true" /></button>
-          <button type="button" data-sh-auge data-wort={k.wort} aria-label={label(t.ausblendenLabel, k.wort)}>
-            <Icon name="ph:eye-bold" class="sh-auge-an" aria-hidden="true" />
-            <Icon name="ph:eye-slash-bold" class="sh-auge-aus" aria-hidden="true" />
-            <span data-sh-auge-text>{t.ausblenden}</span>
-          </button>
-        </span>
       )}
     </li>
   ))}
 </ul>
 {schluessel && (
   <script is:inline>
-    /* Vor dem ersten Paint, sonst springen die Kacheln nach dem Laden. Wiederholt ordne() aus sprechhilfe-ordnung.ts.
-       Holt „Zurück“ die Seite im alten Stand und hat sich die Ordnung seither geändert, lädt sie neu. */
+    /* Vor dem ersten Paint, sonst springen die Kacheln nach dem Laden. Wiederholt ordneStart() aus sprechhilfe-ordnung.ts;
+       der Test hält beide zusammen. Gibt es noch keine Tafel, aber alte Daten, bleibt das Raster bis ordneKacheln() verborgen
+       (spätestens nach 2 s), damit nicht erst die Standardbelegung aufblitzt. */
     (function () {
       const ul = document.currentScript.previousElementSibling;
       function roh() {
@@ -101,48 +86,12 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
         ul.dataset.shGemerkt = roh();
         const eintrag = JSON.parse(ul.dataset.shGemerkt);
         if (eintrag) {
-          const alteOrdner = ['gespraech', 'zuhause', 'station', 'arzt', 'amt', 'einkauf', 'unterwegs', 'thema', 'wie-sehr'];
-          const vormalsStd = ['langsamer', 'aufschreiben', 'nicht-das'];
-          const sitMap = {
-            zuhause: { danke: 'danke-familie' },
-            arzt: { langsamer: 'arzt-langsamer', aufschreiben: 'arzt-aufschreiben', rezept: 'rezept-neu' },
-            amt: { zeit: 'amt-zeit' },
-            einkauf: { rezept: 'rezept-haben', danke: 'danke-geduld' },
-            unterwegs: { toilette: 'wo-toilette', zuhause: 'nach-hause', danke: 'danke-geduld' },
-          };
           const li = {};
           const standard = Array.prototype.map.call(ul.children, function (el) { li[el.dataset.shId] = el; return el.dataset.shId; });
-          const seiteKey = ul.dataset.shOrdnung;
-          const istStart = seiteKey === 'start';
-          let r = (eintrag.r || []).slice();
-          let aus = (eintrag.aus || []).slice();
-          let ein = (eintrag.ein || []).slice();
-          if (istStart) {
-            const hatAlt = r.some(function (k) { return alteOrdner.indexOf(k) >= 0; }) || aus.some(function (k) { return alteOrdner.indexOf(k) >= 0; });
-            if (hatAlt) {
-              r = r.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
-              aus = aus.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
-              ein = ein.filter(function (k) { return alteOrdner.indexOf(k) < 0; });
-              vormalsStd.forEach(function (k) {
-                if (r.indexOf(k) >= 0 && aus.indexOf(k) < 0 && ein.indexOf(k) < 0) ein.push(k);
-              });
-            }
-          } else if (sitMap[seiteKey]) {
-            const m = sitMap[seiteKey];
-            const zielWerte = Object.keys(m).map(function (k) { return m[k]; });
-            const schonMigriert = r.concat(aus, ein).some(function (k) { return zielWerte.indexOf(k) >= 0; });
-            if (!schonMigriert) {
-              const um = function (liste) {
-                const out = [];
-                liste.forEach(function (k) { const z = m[k] || k; if (out.indexOf(z) < 0) out.push(z); });
-                return out;
-              };
-              r = um(r);
-              aus = um(aus);
-              ein = um(ein);
-            }
-          }
-          const regulaer = istStart ? standard.filter(function (k) { return !li[k].hasAttribute('data-sh-standard-aus'); }) : standard;
+          const r = (eintrag.r || []).slice();
+          const aus = (eintrag.aus || []).slice();
+          const ein = (eintrag.ein || []).slice();
+          const regulaer = standard.filter(function (k) { return !li[k].hasAttribute('data-sh-standard-aus'); });
           const folge = r.filter(function (k) { return standard.indexOf(k) >= 0; });
           regulaer.forEach(function (k, i) {
             if (folge.indexOf(k) >= 0) return;
@@ -157,6 +106,12 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
             if (sollAus) li[k].setAttribute('data-sh-ausgeblendet', '');
             else li[k].removeAttribute('data-sh-ausgeblendet');
           });
+        } else {
+          const alle = JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung')) || {};
+          if (alle.start || alle.phrases) {
+            ul.setAttribute('data-sh-wartet', '');
+            setTimeout(function () { ul.removeAttribute('data-sh-wartet'); }, 2000);
+          }
         }
       } catch (e) {}
       addEventListener('pageshow', function (e) { if (e.persisted && ul.dataset.shGemerkt !== roh()) location.reload(); });

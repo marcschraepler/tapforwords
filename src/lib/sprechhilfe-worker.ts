@@ -24,15 +24,15 @@ export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
 const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v110' },
-  fr: { praefix: 'aide-communication-', version: 'v104' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v98' },
-  en: { praefix: 'communication-aid-', version: 'v97' },
-  sv: { praefix: 'samtalsstod-', version: 'v48' },
-  es: { praefix: 'ayuda-hablar-', version: 'v32' },
-  pt: { praefix: 'ajuda-falar-', version: 'v32' },
-  nl: { praefix: 'praathulp-', version: 'v32' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v32' },
+  de: { praefix: 'sprechhilfe-', version: 'v111' },
+  fr: { praefix: 'aide-communication-', version: 'v105' },
+  it: { praefix: 'aiuto-comunicazione-', version: 'v99' },
+  en: { praefix: 'communication-aid-', version: 'v98' },
+  sv: { praefix: 'samtalsstod-', version: 'v49' },
+  es: { praefix: 'ayuda-hablar-', version: 'v33' },
+  pt: { praefix: 'ajuda-falar-', version: 'v33' },
+  nl: { praefix: 'praathulp-', version: 'v33' },
+  pl: { praefix: 'pomoc-mowieniu-', version: 'v33' },
 };
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -225,20 +225,15 @@ export function manifest(sprache: Sprache) {
       { src: '/sprechhilfe-bilder/app-icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     /** Zeigt Android das große Installationsfenster mit Bildern statt nur Name und Symbol. */
-    screenshots: ([['tafel', f.reiter[0].label], ['gross', f.rahmen.grossLabel], ['schreiben', f.reiter[1].label]] as const).map(([datei, label]) => ({
+    screenshots: ([['tafel', f.name], ['gross', f.rahmen.grossLabel], ['schreiben', f.schreibseite.nachrichtSchreiben]] as const).map(([datei, label]) => ({
       src: `/sprechhilfe-bilder/bildschirme/${sprache}-${datei}.jpg`,
       sizes: '780x1688',
       type: 'image/jpeg',
       form_factor: 'narrow',
       label,
     })),
-    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Worte oder Schreiben. */
+    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Schreiben. */
     shortcuts: [
-      {
-        name: f.reiter[1].label,
-        url: `${f.pfade.schreiben}?von=kurzbefehl`,
-        icons: [{ src: '/sprechhilfe-bilder/kurz-gespraech.png', sizes: '192x192', type: 'image/png' }],
-      },
       {
         name: f.schreibseite.nachrichtSchreiben,
         url: `${f.pfade.schreiben}?von=kurzbefehl#schreiben`,

@@ -4,7 +4,6 @@ interface Merker {
   blatt: number;
   ziel: string;
   zurueck?: boolean;
-  reiter?: boolean;
 }
 
 const MAX_PFADE = 20;
@@ -27,7 +26,7 @@ function speichere(alles: Record<string, Merker>): void {
   }
 }
 
-/** „Zurück“ und der Wechsel über die Reiterleiste führen an die alte Stelle; ein neuer Aufruf beginnt auf Seite 1. */
+/** „Zurück“ führt an die alte Stelle der Tafel; ein neuer Aufruf beginnt auf Seite 1. */
 function kamZurueck(merker: Merker): boolean {
   const art = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   return merker.zurueck === true || art === 'back_forward';
@@ -40,10 +39,8 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
   const alles = lade();
   const merker = alles[pfad];
   const zurueckHier = merker && kamZurueck(merker);
-  const reiterHier = merker?.reiter === true;
-  if (merker?.zurueck || merker?.reiter) {
+  if (merker?.zurueck) {
     delete merker.zurueck;
-    delete merker.reiter;
     speichere(alles);
   }
   /** Was in diesem Besuch angetippt wurde; ein älterer Besuch derselben Seite zählt nicht. */
@@ -91,17 +88,8 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
         merke(angetippt);
         return;
       }
-      const reiter = ziel.closest<HTMLAnchorElement>('a.sh-reiter-link');
-      if (reiter) {
-        if (reiter.pathname === pfad) return;
-        if (root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
-        const reiterStand = lade();
-        if (reiterStand[reiter.pathname]) {
-          reiterStand[reiter.pathname].reiter = true;
-          speichere(reiterStand);
-        }
-        return;
-      }
+      // Einstellungen und Schreiben: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
+      if (ziel.closest('a.sh-einstellungen, a.sh-aktion') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
       const zurueck = ziel.closest<HTMLAnchorElement>('[data-sh-zurueck]');
       const stand = lade();
       if (zurueck && stand[zurueck.pathname]) {
@@ -111,18 +99,17 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     },
     { capture: true, signal },
   );
-  // Beim Verlassen über Reiter oder Browser die aktuelle Seite festhalten, sonst stellte „Zurück“ den Stand eines früheren Besuchs her.
+  // Beim Verlassen über einen Link oder den Browser die aktuelle Seite festhalten, sonst stellte „Zurück“ den Stand eines früheren Besuchs her.
   window.addEventListener('pagehide', () => merke(angetippt), { signal });
   // Aus dem bfcache läuft das Skript nicht neu: den „Zurück“-Vermerk trotzdem verbrauchen,
-  // sonst öffnete auch der nächste Aufruf über „Start“ die alte Seite.
+  // sonst öffnete auch der nächste Aufruf über die Tafel die alte Seite.
   window.addEventListener(
     'pageshow',
     (e) => {
       if (!e.persisted) return;
       const stand = lade();
-      if (stand[pfad]?.zurueck || stand[pfad]?.reiter) {
+      if (stand[pfad]?.zurueck) {
         delete stand[pfad].zurueck;
-        delete stand[pfad].reiter;
         speichere(stand);
       }
       fokus();
@@ -131,5 +118,5 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
   );
 
   if (zurueckHier) return { blatt: merker.blatt, fokus };
-  return { blatt: reiterHier ? merker.blatt : 0, fokus: () => undefined };
+  return { blatt: 0, fokus: () => undefined };
 }

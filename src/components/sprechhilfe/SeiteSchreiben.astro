@@ -1,8 +1,6 @@
 ---
-import { STANDARD_PHRASES_IDS } from '../../lib/sprechhilfe-ordnung';
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { siteOriginFrom } from '../../lib/site';
@@ -13,8 +11,6 @@ interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
-const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
-const bibliothekGeordnet = [...basis, ...f.bibliothek.aussagen.filter((a) => !basis.includes(a))];
 const intern = WORTSUCHE_INTERN.aktiv;
 const chatgpt = WORTANBIETER.aktiv;
 const wortAktiv = chatgpt || intern;
@@ -28,78 +24,19 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   seite="schreiben"
   title={t.title}
   description={t.description}
-  ueberschrift={f.reiter[1].label}
+  ueberschrift={t.nachrichtSchreiben}
+  zurueckHref={f.pfade.tafel}
 >
   <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
   </button>
-  <div slot="vor-jn" class="sh-ausweis-bereich sh-phrases-karte" data-sh-phrases-karte data-sh-bereich="gegenueber" data-sh-nicht-drucken>
-    <button type="button" class="sh-ausweis-banner" data-sh-karte data-sh-ohne-verlauf>
-      <SprechhilfeSymbol name="bild:ausweis" />
-      <span class="sh-ausweis-banner-text">
-        <span class="sh-ausweis-banner-titel">{f.tafelseite.karteTitel}</span>
-      </span>
-      <Icon name="ph:caret-right-bold" class="sh-ausweis-banner-pfeil" aria-hidden="true" />
-    </button>
-  </div>
-
   <div
     class="sh-schreiben"
     data-sh-schreiben
     data-sh-foto-label={f.client.foto}
   >
-    <div class="sh-bib-ansicht" data-sh-bib-ansicht data-sh-nicht-drucken>
-
-      <div class="sh-schreiben-einstieg">
-        <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="schreiben">
-          <span class="sh-einstieg-innen">
-            <Icon name="ph:keyboard-bold" aria-hidden="true" />
-            <span>{t.nachrichtSchreiben}</span>
-          </span>
-        </button>
-        {wortAktiv && (
-          <button type="button" class="sh-einstieg sh-schreiben-knopf" data-sh-modus="wort-finden">
-            <span class="sh-einstieg-innen">
-              <Icon name="wort-finden" aria-hidden="true" />
-              <span>{w.titel}</span>
-            </span>
-          </button>
-        )}
-      </div>
-
-      <div class="sh-saetze-kopf">
-        <h2 class="sh-saetze-titel">{t.saetze}</h2>
-        <a href={`${f.pfade.tafel}#bearbeiten`} class="sh-saetze-bearbeiten">{f.meineseite.bereich}</a>
-      </div>
-
-      <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste tabindex="0" aria-label={f.reiter[1].label}>
-        {bibliothekGeordnet.map((a) => (
-          <li
-            hidden={!basis.includes(a)}
-            data-sh-bib-item
-            data-sh-id={a.id}
-            data-sh-standard-aus={a.standardAufStart ? undefined : ''}
-            data-sh-wort={a.wort}
-          >
-            <button type="button" class="sh-bib-zeile" data-satz={a.text} data-sh-bereich={a.bereich}>
-              <span class="sh-bib-bild" aria-hidden="true">
-                {a.symbol ? (
-                  <SprechhilfeSymbol name={a.symbol} />
-                ) : a.stufe !== undefined ? (
-                  <span class="sh-skala-feld"><span class={`sh-skala-kreis sh-skala-kreis-${a.stufe}`}></span></span>
-                ) : null}
-              </span>
-              <span class="sh-bib-satz">{a.text}</span>
-              <Icon name="ph:speaker-high-bold" class="sh-satz-ton" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
-
-    </div>
-
-    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.nachrichtSchreiben} tabindex="-1" hidden data-sh-nicht-drucken>
+    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.nachrichtSchreiben} tabindex="-1" data-sh-nicht-drucken>
       <div class="sh-nachricht-pult">
         <label class="sh-schreib-label" for="sh-schreibfeld">{t.nachricht}</label>
         <textarea
@@ -117,6 +54,11 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
           <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
           <span data-sh-zeigen-text>{t.grossZeigen}</span>
         </button>
+        <button type="button" class="sh-knopf sh-speichern-knopf" data-sh-schreib-speichern data-sh-text-gespeichert={f.meineseite.hinzugefuegt} hidden>
+          <Icon name="ph:plus-bold" aria-hidden="true" />
+          <span>{f.client.speichern}</span>
+        </button>
+        <p class="sh-hinweis sh-leer-hinweis" data-sh-schreib-status role="status"></p>
         <p class="sh-hinweis sh-leer-hinweis" data-sh-leer role="status" hidden>{t.erstSchreiben}</p>
         <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren hidden>
           <Icon name="ph:trash-bold" aria-hidden="true" />
@@ -127,6 +69,13 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
           <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
         </div>
       </div>
+
+      {wortAktiv && (
+        <button type="button" class="sh-knopf sh-wort-finden-knopf" data-sh-modus="wort-finden">
+          <Icon name="wort-finden" aria-hidden="true" />
+          <span>{w.titel}</span>
+        </button>
+      )}
 
       <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
         <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
@@ -288,146 +237,17 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
 </SprechhilfeRahmen>
 
 <style>
-  :global(html:not([data-sh-liste-migration='1'])) .sh-phrases-karte { display: none; }
-
   .sh-schreiben {
     flex: 1;
     display: flex;
     flex-direction: column;
   }
-  .sh-bib-ansicht {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .sh-bib-ansicht[hidden],
-  .sh-bib-liste[hidden],
+  .sh-speichern-knopf:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
   .sh-leeren-knopf[hidden],
+  .sh-speichern-knopf[hidden],
   .sh-tasten-block[hidden],
   [data-sh-tasten-abc][hidden],
   [data-sh-tasten-123][hidden] { display: none; }
-
-  .sh-bib-liste { margin: 0; }
-  .sh-bib-liste > li[hidden] { display: none; }
-  .sh-bib-liste > :global(li + li::before) { left: 4.25rem; }
-  .sh-bib-liste :global(.sh-bib-zeile) {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    width: 100%;
-    min-height: 4rem;
-    padding: 0.625rem 0.875rem;
-    border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
-    font-family: inherit;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-align: left;
-    cursor: pointer;
-  }
-  .sh-bib-liste :global([data-neu] .sh-bib-zeile) { background: var(--sh-blau-hell); }
-  .sh-bib-liste :global([data-neu] .sh-bild-monogramm) { background: var(--sh-flaeche); }
-  .sh-bib-liste :global(.sh-bib-zeile:focus-visible) { outline-offset: -4px; }
-  .sh-bib-liste :global(.sh-bib-bild) {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    color: var(--sh-leise);
-    font-size: 1.125rem;
-  }
-  .sh-bib-liste :global(.sh-bib-bild.sh-bild-monogramm) {
-    border-radius: 10px;
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau-tief);
-    font-size: 1.1875rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .sh-bib-liste :global(.sh-bib-bild .sh-bild) {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-  .sh-bib-liste :global(.sh-bib-bild img) {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: cover;
-    border-radius: 6px;
-  }
-  .sh-bib-liste :global(.sh-bib-bild .sh-skala-feld) {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-0) { width: 0.75rem; }
-  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-1) { width: 1.375rem; }
-  .sh-bib-liste :global(.sh-bib-bild .sh-skala-kreis-2) { width: 2.125rem; }
-  .sh-bib-liste :global(.sh-bib-satz) {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .sh-bib-liste :global(.sh-satz-ton) {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--sh-blau);
-    opacity: 0.78;
-    flex-shrink: 0;
-  }
-  .sh-saetze-kopf { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.125rem 1rem; }
-  .sh-saetze-titel { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--sh-leise); }
-  .sh-saetze-bearbeiten { display: inline-flex; align-items: center; min-height: var(--tap-min); padding-inline: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--color-brand-blue-dark); text-decoration: none; }
-  /* Zwei gleiche Werkzeugkacheln; die Spalten ergeben sich aus der Breite in rem: Bei großer Schrift oder schmalem Gerät steht jede Kachel allein in einer Zeile, ohne „Wort finden“ füllt „Schreiben“ die Breite. */
-  .sh-schreiben-einstieg { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--sh-luecke); padding-bottom: .75rem; }
-  /* „Schreiben“ und „Wort finden“ stehen fest über der Liste; nur die Liste scrollt.
-     Die Schwelle steht in em: Bei großer Browserschrift scrollt die ganze Seite, statt der Liste 0 px zu lassen. Unter 30em Höhe (Querformat) ebenso (Marc, 15.12.2026). */
-  @media (min-height: 30em) {
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter]))) { height: 100dvh; min-height: 0; }
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > .sh-inhalt),
-    .sh-schreiben, .sh-bib-ansicht { min-height: 0; }
-    :global(.sh:has([data-sh-schreiben]):not(:has([data-unter])) > :is(.sh-leiste, .sh-reiter, .sh-ausweis-bereich)) { flex-shrink: 0; }
-    .sh-bib-liste { overflow-y: auto; overscroll-behavior-y: contain; flex: 1 1 auto; }
-    .sh-bib-liste :global(button) { scroll-margin-block: .25rem; }
-  }
-  /* Im Handyrahmen behält das Gerät seine feste Höhe statt 100dvh. */
-  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    :global(html:root .sh:not(.sh-arbeitsplatz *):has([data-sh-schreiben]):not(:has([data-unter]))) { height: var(--sh-hoehe); }
-  }
-  /* Aussehen wie die Aphasiekarte auf Start: hellblaue Fläche, blauer Rahmen, Symbol über der Beschriftung. */
-  .sh-schreiben-knopf {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    min-height: 4.5rem;
-    padding: 0.5rem 0.625rem;
-    font-size: 1.0625rem;
-    border-color: var(--sh-blau);
-    background: var(--sh-blau-hell);
-    box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-  }
-  .sh-schreiben-knopf .sh-einstieg-innen {
-    flex-direction: column;
-    gap: 0.25rem;
-    overflow-wrap: break-word;
-    hyphens: manual;
-  }
-  .sh-schreiben-knopf .sh-einstieg-innen svg {
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    background: none;
-    color: var(--sh-blau);
-  }
 
   /* Nachricht schreiben */
   .sh-tafel { margin-top: 0; }

@@ -6,6 +6,7 @@ import { speichereNeuenSatz } from '../client/sprechhilfe-eigene-speichern';
 import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
+import { satzKennung } from '../sprechhilfe-ordnung';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
 
@@ -63,46 +64,38 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     vi.unstubAllGlobals();
   });
 
-  it('zeigt beide Einstiege über der Liste in der Reihenfolge Schreiben, Wort finden mit gleicher Gestaltung', () => {
-    const knoepfe = [...root.querySelectorAll<HTMLElement>('.sh-schreiben-einstieg > button')];
-    expect(knoepfe.map((k) => k.dataset.shModus)).toEqual(['schreiben', 'wort-finden']);
-    expect(knoepfe[0].className).toBe(knoepfe[1].className);
-    expect(knoepfe[1].textContent).toContain(f.schreibseite.wortFinden.titel);
-    expect(knoepfe[1].querySelector('svg')).not.toBeNull();
-    const einstieg = q('.sh-schreiben-einstieg');
-    expect(einstieg.compareDocumentPosition(q('[data-sh-bib-liste]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('zeigt auf Worte keine Antwortzeile und Werkzeugkacheln aus Symbol über Beschriftung ohne Pfeil', () => {
+  it('zeigt „Wort finden“ als Knopf unter den Schreib-Aktionen, ohne Bibliotheksliste und Aphasiekarte', () => {
+    const knopf = q('[data-sh-tafel="schreiben"] [data-sh-modus="wort-finden"]');
+    expect(knopf.textContent).toContain(f.schreibseite.wortFinden.titel);
+    expect(knopf.querySelector('svg')).not.toBeNull();
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    for (const weg of ['[data-sh-bib-liste]', '[data-sh-bib-ansicht]', '.sh-schreiben-einstieg', '[data-sh-karte]', '.sh-saetze-bearbeiten']) expect(root.querySelector(weg), weg).toBeNull();
     expect(root.querySelector('.sh-jn, .sh-jn-knopf, [data-sh-zaehl]')).toBeNull();
-    for (const k of root.querySelectorAll<HTMLElement>('.sh-schreiben-einstieg > button')) {
-      expect(k.querySelector('.sh-einstieg-pfeil')).toBeNull();
-      const innen = k.querySelector('.sh-einstieg-innen')!;
-      expect([...innen.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg', 'span']);
-      expect(k.children).toHaveLength(1);
-    }
+    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
+    const zurueckLink = root.querySelector<HTMLAnchorElement>('a.sh-zurueck')!;
+    expect(zurueckLink.getAttribute('href')).toBe(f.pfade.tafel);
   });
 
-  it('öffnet die Unteransicht, blendet Liste, Einstiege und „Meine Sätze“ aus und kehrt zurück', async () => {
+  it('öffnet die Unteransicht, blendet das Schreiben aus und kehrt zurück', async () => {
     oeffneWort();
     expect(location.hash).toBe('#wort-finden');
     expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
-    expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
-    expect(q('.sh-saetze-bearbeiten').closest('[hidden]')).toBe(q('[data-sh-bib-ansicht]'));
     expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(true);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(true);
     expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
     expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
 
     await zurueck();
-    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
-    expect(q('.sh-saetze-bearbeiten').closest('[data-sh-bib-ansicht][hidden]')).toBeNull();
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
-    expect(document.activeElement).toBe(q('[data-sh-modus="wort-finden"]'));
+    expect(q('[data-sh-schreib-zurueck]').hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(false);
   });
 
-  it('führt bei direktem Einstieg über den Hash zurück zur Satzliste und lässt andere Hashes funktionieren', () => {
+  it('führt bei direktem Einstieg über den Hash zurück zum Schreiben und lässt andere Hashes funktionieren', () => {
     abbruch.abort();
     document.body.innerHTML = '';
     history.replaceState(null, '', '#wort-finden');
@@ -110,23 +103,29 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
     q('[data-sh-schreib-zurueck]').click();
     expect(location.hash).toBe('');
-    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
-
-    q('[data-sh-modus="schreiben"]').click();
-    expect(location.hash).toBe('#schreiben');
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
+
+    oeffneWort();
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
     history.replaceState(null, '', '#abc');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     expect(q('[data-sh-tastenfeld]').hidden).toBe(false);
   });
 
+  it('zeigt „Schreiben“ bei leerem Hash und bei #schreiben', () => {
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    history.replaceState(null, '', '#schreiben');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+  });
+
   it('folgt dem Zurück des Browsers', () => {
     oeffneWort();
     history.back();
     return new Promise<void>((fertig) => setTimeout(() => {
-      expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
       fertig();
     }, 50));
   });
@@ -185,7 +184,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(geoeffnet).not.toHaveBeenCalled();
   });
 
-  it('bedient dasselbe Tastenfeld für das aktive Feld und trennt es vom Nachrichtenfeld', () => {
+  it('bedient dasselbe Tastenfeld für das aktive Feld und trennt es vom Nachrichtenfeld', async () => {
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
     window.dispatchEvent(new Event('pageshow'));
     const nachricht = q<HTMLTextAreaElement>('[data-sh-feld]');
@@ -206,8 +205,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF)).toBe('Mein Entwurf');
     expect(q('[data-sh-wort-leeren]').hidden).toBe(false);
 
-    q('[data-sh-schreib-zurueck]').click();
-    q('[data-sh-modus="schreiben"]').click();
+    await zurueck();
     expect(q('[data-sh-tafel="schreiben"]').contains(q('[data-sh-tastenfeld]'))).toBe(true);
     q('[data-sh-taste="x"]').click();
     expect(nachricht.value).toBe('Mein Entwurfx');
@@ -281,13 +279,10 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     history.replaceState(null, '', '#wort-finden');
     starte(true);
     expect(root.querySelector('[data-sh-modus="wort-finden"]')).toBeNull();
-    expect(root.querySelectorAll('.sh-schreiben-einstieg > button')).toHaveLength(1);
-    expect(root.querySelector<HTMLElement>('.sh-schreiben-einstieg > button')!.dataset.shModus).toBe('schreiben');
-    expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
-    q('[data-sh-modus="schreiben"]').click();
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     q('[data-sh-feld]').focus();
+    q('[data-sh-tasten-umschalten]').click();
     q('[data-sh-taste="a"]').click();
     expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('A');
   });
@@ -313,8 +308,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(location.hash).toBe('#wort-gefunden');
       expect(location.href).not.toMatch(/F%C3|Föhn/);
       expect(JSON.stringify(history.state)).not.toContain('hn');
-      expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
-      expect(q('.sh-saetze-bearbeiten').closest('[hidden]')).toBe(q('[data-sh-bib-ansicht]'));
+      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
       expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
       expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
       expect(document.activeElement).toBe(q('[data-sh-wort-ergebnis]'));
@@ -362,12 +356,12 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     });
 
-    it('führt Zurück zu „Sätze“ und „Anderes Wort suchen“ in die Wortsuche, auch im frischen Tab', () => {
+    it('führt Zurück zum Schreiben und „Anderes Wort suchen“ in die Wortsuche, auch im frischen Tab', () => {
       neuStarten('#wort=F%C3%B6hn');
       const knopf = q('[data-sh-schreib-zurueck]');
-      expect(knopf.textContent!.trim()).toBe(f.reiter[1].label);
+      expect(knopf.textContent!.trim()).toBe(f.schreibseite.nachrichtSchreiben);
       knopf.click();
-      expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
+      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
       expect(location.hash).toBe('');
       expect(wort()).toBe('');
       oeffneWort();
@@ -430,12 +424,13 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(knopf.textContent).toContain(f.schreibseite.wortFinden.gespeichert);
       expect(knopf.dataset.gespeichert).toBe('true');
       const o = ordnung();
-      expect(o.start.aus.length).toBe(1);
-      expect(o.phrases.r).toContain(o.start.aus[0]);
+      expect(o.tafel.r.at(-1)).toBe(satzKennung('Föhn'));
+      expect(o.tafel.aus).not.toContain(satzKennung('Föhn'));
+      expect(o.start).toBeUndefined();
+      expect(o.phrases).toBeUndefined();
       expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)).toBe(bilder);
       knopf.click();
       expect(eigene()).toEqual(['Hallo', 'Föhn']);
-      expect(root.querySelectorAll('[data-sh-bib-liste] [data-satz="Föhn"]')).toHaveLength(1);
     });
 
     it('legt kein Duplikat an und ändert Vorhandenes nicht', () => {
@@ -449,16 +444,10 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(JSON.stringify(ordnung())).toBe(vorher);
     });
 
-    it('zeigt das gespeicherte Wort ganz oben in „Sätze“ und hebt es nur beim ersten Mal hervor', () => {
+    it('legt das gespeicherte Wort für die Tafel ab, die die Seite beim nächsten Besuch zeigt und hervorhebt', () => {
       neuStarten('#wort=F%C3%B6hn');
       q('[data-sh-wort-sichern]').click();
-      q('[data-sh-schreib-zurueck]').click();
-      const erste = () => q('[data-sh-bib-liste]').firstElementChild as HTMLElement;
-      expect(erste().querySelector<HTMLElement>('.sh-bib-zeile')!.dataset.satz).toBe('Föhn');
-      expect(erste().hasAttribute('data-neu')).toBe(true);
-      oeffneWort();
-      q('[data-sh-schreib-zurueck]').click();
-      expect(erste().hasAttribute('data-neu')).toBe(false);
+      expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBe(satzKennung('Föhn'));
     });
 
     it('übernimmt Wörter aus einem anderen Tab', () => {
@@ -466,7 +455,6 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       window.dispatchEvent(new StorageEvent('storage', { key: NAME }));
       expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
-      expect(root.querySelectorAll('[data-sh-bib-liste] [data-satz="Föhn"]')).toHaveLength(1);
     });
 
     it('respektiert die Obergrenze der Sammlung und löscht nichts', () => {
@@ -554,17 +542,20 @@ describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
     ordnung: JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}'),
   });
 
-  it('legt Satz, ausgeblendete Startkachel und Aussage in „Sätze“ an', () => {
-    expect(speichereNeuenSatz('Föhn', ['Hallo'], () => ['a', 'b'])).toBe('gespeichert');
+  it('hängt den Satz ans Ende der Tafel und lässt „start“ und „phrases“ unberührt', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: { r: ['durst'], aus: [] }, phrases: { r: ['a'], aus: [] } }));
+    expect(speichereNeuenSatz('Föhn', ['Hallo'])).toBe('gespeichert');
     const { saetze, ordnung } = lesen();
     expect(saetze).toEqual(['Hallo', 'Föhn']);
-    expect(ordnung.start.aus).toHaveLength(1);
-    expect(ordnung.phrases).toEqual({ r: [ordnung.start.aus[0], 'a', 'b'], aus: [] });
+    expect(ordnung.tafel.r.at(-1)).toBe(satzKennung('Föhn'));
+    expect(ordnung.tafel.aus).not.toContain(satzKennung('Föhn'));
+    expect(ordnung.start).toEqual({ r: ['durst'], aus: [] });
+    expect(ordnung.phrases).toEqual({ r: ['a'], aus: [] });
   });
 
   it('erkennt Duplikate und die Obergrenze, ohne etwas zu schreiben', () => {
-    expect(speichereNeuenSatz('Hallo', ['Hallo'], () => [])).toBe('schon-da');
-    expect(speichereNeuenSatz('Neu', Array.from({ length: 20 }, (_, i) => `s${i}`), () => [])).toBe('voll');
+    expect(speichereNeuenSatz('Hallo', ['Hallo'])).toBe('schon-da');
+    expect(speichereNeuenSatz('Neu', Array.from({ length: 20 }, (_, i) => `s${i}`))).toBe('voll');
     expect(localStorage.length).toBe(0);
   });
 
@@ -575,7 +566,7 @@ describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
       if (k === STORAGE_KEYS.SPRECHHILFE_ORDNUNG) throw new DOMException('voll', 'QuotaExceededError');
       return echt.call(this, k, v);
     });
-    expect(speichereNeuenSatz('Föhn', ['Hallo'], () => [])).toBe('nicht-gespeichert');
+    expect(speichereNeuenSatz('Föhn', ['Hallo'])).toBe('nicht-gespeichert');
     expect(lesen().saetze).toEqual(['Hallo']);
     vi.restoreAllMocks();
   });

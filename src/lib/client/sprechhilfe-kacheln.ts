@@ -1,10 +1,12 @@
+import { bildeSeiten, KACHELN_JE_SEITE } from '../sprechhilfe-tafel';
 import { haptik } from './haptik';
 
 /**
  * Sechs Kacheln je Seite (Marc, 05.12.2026). Weitere erreicht man durch Wischen oder über
  * „Vorherige“ und „Weitere“; Wischen allein wäre mit gelähmter Hand zu unsicher.
+ * Wer die Seiten bildet, steht in `bildeSeiten`: Seite 1 bleibt, wie gespeichert, eigene Kacheln folgen vor den übrigen.
  */
-export const KACHELN_JE_SEITE = 6;
+export { KACHELN_JE_SEITE };
 const WISCHWEG = 50;
 
 export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt = 0): void {
@@ -13,37 +15,29 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     if (!leiste) return;
     const knoepfe = [...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')];
     const stand = leiste.querySelector<HTMLElement>('[data-sh-stand]');
-    const modus = raster.closest<HTMLElement>('[data-sh-ordnen-box]');
     // Eigene Fotos kommen erst nach dem ersten Verteilen dazu; die gewünschte Seite bleibt deshalb gemerkt.
     let wunsch = startBlatt;
+    let zeigeKennung: string | undefined;
     let blatt = 0;
     let blaetter = 1;
 
     const verteile = () => {
-      const bearbeiten = modus?.dataset.bearbeiten === 'true';
-      const kacheln = [...raster.querySelectorAll<HTMLElement>('li')].filter((li) => bearbeiten || !li.hasAttribute('data-sh-ausgeblendet'));
-      if (bearbeiten) {
-        blaetter = 1;
-        blatt = 0;
-        kacheln.forEach((li) => li.removeAttribute('data-sh-aus'));
-      } else {
-        const seiten: HTMLElement[][] = [[]];
-        let belegt = 0;
-        for (const li of kacheln) {
-          const gewicht = Number(li.dataset.shQuer) || 1;
-          if (belegt > 0 && belegt + gewicht > KACHELN_JE_SEITE) {
-            seiten.push([]);
-            belegt = 0;
-          }
-          seiten.at(-1)!.push(li);
-          belegt += gewicht;
+      const kacheln = [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
+      const seiten = bildeSeiten(
+        kacheln.map((li) => li.dataset.shId ?? ''),
+        (k) => raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(k)}"]`)?.dataset.shEigen !== undefined,
+      );
+      const nachId = new Map(kacheln.map((li) => [li.dataset.shId ?? '', li]));
+      blaetter = Math.max(1, seiten.length);
+      if (zeigeKennung) {
+        const idx = seiten.findIndex((s) => s.includes(zeigeKennung!));
+        if (idx >= 0) {
+          wunsch = idx;
+          zeigeKennung = undefined;
         }
-        blaetter = Math.max(1, seiten.length);
-        blatt = Math.min(wunsch, blaetter - 1);
-        seiten.forEach((gruppe, idx) =>
-          gruppe.forEach((li) => li.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)),
-        );
       }
+      blatt = Math.min(wunsch, blaetter - 1);
+      seiten.forEach((gruppe, idx) => gruppe.forEach((k) => nachId.get(k)!.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)));
       raster.dataset.shSeitennr = String(blatt);
       leiste.hidden = blaetter === 1;
       leiste.toggleAttribute('data-zwei', blaetter === 2);
@@ -95,8 +89,15 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     );
 
     const waechter = new MutationObserver(verteile);
-    waechter.observe(raster, { childList: true, subtree: true });
-    if (modus) waechter.observe(modus, { attributes: true, attributeFilter: ['data-bearbeiten'] });
+    waechter.observe(raster, { childList: true, attributes: true, attributeFilter: ['data-sh-ausgeblendet'], subtree: true });
+    root.addEventListener(
+      'sh-zeige-kachel',
+      (e) => {
+        zeigeKennung = (e as CustomEvent<string>).detail;
+        verteile();
+      },
+      { signal },
+    );
     signal.addEventListener('abort', () => waechter.disconnect());
     verteile();
   });

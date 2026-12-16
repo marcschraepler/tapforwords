@@ -92,13 +92,6 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     };
   });
 
-  /** Reiter am unteren Rand, auf jeder Hauptseite des Werkzeugs gleich. */
-  const reiter: { href: string; label: string; symbol: string; symbolAktiv: string; art?: 'tafel' | 'hilfe'; auch?: string[] }[] = [
-    { href: pfade.tafel, label: t.reiter.tafel, symbol: 'ph:house-bold', symbolAktiv: 'ph:house-fill', art: 'tafel' },
-    { href: pfade.schreiben, label: t.reiter.schreiben, symbol: 'ph:list-bullets-bold', symbolAktiv: 'ph:list-bullets-fill' },
-    { href: pfade.hilfe, label: t.reiter.hilfe, symbol: 'ph:gear-six-bold', symbolAktiv: 'ph:gear-six-fill', art: 'hilfe', auch: [pfade.sprache, pfade.ton, pfade.stimme, pfade.stimmenNeu, pfade.tonhilfe, pfade.install, pfade.sicherung, pfade.wortFinden, pfade.info, pfade.lizenzen, pfade.rueckmeldung, pfade.forschung, pfade.kontakt, pfade.fachkraefte, pfade.grundlagen, pfade.einsatz, pfade.technik, pfade.entstehung, pfade.zuruecksetzen, pfade.karte, pfade.karteBearbeiten, pfade.karteDrucken, pfade.ausweis] },
-  ];
-
   const bibliothek = baueBibliothek(t, sprache);
 
   return {
@@ -107,7 +100,6 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     basis,
     url: `https://tapforwords.app${basis}`,
     pfade,
-    reiter,
     bibliothek,
     /**
      * Ja, Nein und Weiß nicht stehen oben auf Start (Marc, 08.12.2026). Die dritte Antwort

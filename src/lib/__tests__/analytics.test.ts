@@ -43,6 +43,7 @@ describe('Analytics: Ereignisse', () => {
   it('nimmt die Ereignisse zu „Wort finden“ nur mit festen Werten an', () => {
     for (const [name, daten] of [
       ['sprechhilfe-wort-offen', { weg: 'saetze', app: false }],
+      ['sprechhilfe-wort-offen', { weg: 'schreiben', app: false }],
       ['sprechhilfe-wort-offen', { weg: 'link', app: true }],
       ['sprechhilfe-wort-suche', { anzahl: '1', ziel: 'anbieter', app: false }],
       ['sprechhilfe-wort-suche', { anzahl: '3plus', ziel: 'intern', app: true }],

@@ -47,9 +47,10 @@ export interface AussagenBibliothek {
 }
 
 /**
- * Verbindliche Standardbelegung der Startseite (2×6 Kacheln, nur direkte Aussagen).
+ * Verbindliche Standardbelegung der Tafel (3 × 6 Kacheln, nur direkte Aussagen).
  * Seite 1: Unmittelbare Verständigung & Grundbedürfnisse
  * Seite 2: Bedürfnisse, Zeit & Gefühle/Bewertung
+ * Seite 3: Gesprächssätze
  */
 export const STANDARD_START_IDS: readonly string[] = [
   'hilfe',
@@ -64,6 +65,12 @@ export const STANDARD_START_IDS: readonly string[] = [
   'freude',
   'gefaellt',
   'gefaellt-nicht',
+  'langsamer',
+  'ja-oder-nein',
+  'nicht-das',
+  'entscheiden',
+  'mitreden',
+  'mit-mir-reden',
 ];
 
 type Quelle =
@@ -260,6 +267,9 @@ function leseQuelle(t: SprechhilfeTexte, sprache: Sprache, id: string, q: Quelle
   const liste = q.gruppe === 'felder' ? (ort.felder ?? []) : ort.saetze;
   return liste[q.index];
 }
+
+/** Alle mitgelieferten Kennungen in Bibliotheksreihenfolge, ohne Texte; der Browser braucht nur diese Liste. */
+export const ALLE_AUSSAGEN_IDS: readonly string[] = AUSSAGEN_META.map((m) => m.id);
 
 export function baueBibliothek(t: SprechhilfeTexte, sprache: Sprache): AussagenBibliothek {
   const kategorien: BibliothekKategorie[] = KATEGORIE_IDS.map((id) => ({

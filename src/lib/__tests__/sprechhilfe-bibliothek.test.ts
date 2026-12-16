@@ -99,10 +99,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     document.body.innerHTML = '';
   });
 
-  it.each(SPRACHEN)('zeigt auf Start exakt 12 direkte Standardaussagen ohne Ordner oder Werkzeuge (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt auf der Tafel die 18 direkten Standardaussagen ohne Ordner oder Werkzeuge (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8'), 'text/html');
-    const items = [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="start"] > li')];
+    const items = [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')];
     const sichtbar = items.filter((li) => !li.hasAttribute('data-sh-standard-aus'));
     expect(sichtbar.map((li) => li.dataset.shId)).toEqual([...STANDARD_START_IDS]);
     for (const li of items) {
@@ -128,7 +128,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     localStorage.setItem(
       STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
       JSON.stringify({
-        start: {
+        tafel: {
           r: [...STANDARD_START_IDS],
           aus: STANDARD_START_IDS.slice(6),
         },

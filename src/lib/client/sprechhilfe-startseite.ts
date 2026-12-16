@@ -1,17 +1,15 @@
-import { initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, unveraenderteAussagen } from '../sprechhilfe-ordnung';
 import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
-import { anfangszeichen, kachelbild } from '../sprechhilfe-bilder';
+import { kachelbild } from '../sprechhilfe-bilder';
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../sprechhilfe-fotos';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
-import { fotoKennung, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, satzKennung, START, type OrdnungEintrag } from '../sprechhilfe-ordnung';
+import { fotoKennung, ladeOrdnung, mischeOrdnung, satzKennung, TAFEL, type OrdnungEintrag } from '../sprechhilfe-ordnung';
 import { bereinigeSatz, bereinigeWort, bildVon, ersetzeSatz, ladeEigene, ladeSatzbilder, setzeWiederEin, type Satzbild } from '../sprechhilfe-saetze';
 import { verkleinere } from './bild-verkleinern';
 import { haptik } from './haptik';
-import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, type StandardAenderung } from './sprechhilfe-bestand';
+import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, ladeTafelOderStandard, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
-import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar } from './sprechhilfe-blatt';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
@@ -24,12 +22,10 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 };
 
 const BEARBEITEN = '#bearbeiten';
-const AUSWAHL = '#aussagen-hinzufuegen';
-const verwaltet = () => [BEARBEITEN, AUSWAHL].includes(location.hash);
-const STIFT_SVG =
-  '<svg class="sh-zeile-stift" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></svg>';
-const HAUS_SVG =
-  '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68Z"/></svg>';
+const HINZUFUEGEN = '#aussagen-hinzufuegen';
+/** So viele Bilder zeigt das Blatt zuerst; „Mehr Bilder“ legt je Tipp weitere dazu. */
+const BILDER_ZUERST = 8;
+const BILDER_MEHR = 9;
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
 type Offen =
   | { art: 'neu' }
@@ -37,34 +33,9 @@ type Offen =
   | { art: 'satz'; kennung: string; satz: string }
   | { art: 'foto'; kennung: string; foto: Foto };
 type Zurueck =
-  | { art: 'satz'; satz: string; index: number; bild?: Satzbild; aus: boolean }
-  | { art: 'foto'; foto: Foto; aus: boolean }
-  | { art: 'start'; eintrag: OrdnungEintrag; kacheln?: Record<string, StandardAenderung> }
-  | { art: 'phrases'; r: string[] };
-
-/** Wechselt auf Start zwischen den Kacheln und „Meine Startseite“; der Zurück-Link führt zu den Einstellungen. */
-function verwaltung(root: HTMLElement, signal: AbortSignal): void {
-  const box = root.querySelector<HTMLElement>('[data-sh-meine]');
-  const start = root.querySelector<HTMLElement>('[data-sh-start]');
-  const fertig = root.querySelector<HTMLElement>('[data-sh-bearbeiten-knopf]');
-  const zeigeAn = (an: boolean) => {
-    if (!box || !start || !fertig) return;
-    box.hidden = !an;
-    fertig.hidden = !an;
-    start.hidden = an;
-    root.classList.toggle('sh-verwaltet', an);
-  };
-  const pfad = location.pathname;
-  const aktualisiere = () => {
-    // Beim Zurück-Wechsel auf eine andere Seite (z. B. /help/) ändert sich location.pathname bereits vor dem Seitenwechsel:
-    // ohne diese Prüfung blitzt kurz die Starttafel auf, bevor der ClientRouter die Zielseite einsetzt.
-    if (location.pathname !== pfad) return;
-    zeigeAn(verwaltet());
-  };
-  window.addEventListener('popstate', aktualisiere, { signal });
-  window.addEventListener('hashchange', aktualisiere, { signal });
-  zeigeAn(verwaltet());
-}
+  | { art: 'satz'; satz: string; index: number; bild?: Satzbild; tafel: OrdnungEintrag }
+  | { art: 'foto'; foto: Foto; tafel: OrdnungEintrag }
+  | { art: 'aus'; kennung: string };
 
 function bildElement(href: string): SVGSVGElement {
   return erstelleBildSvg(href);
@@ -96,14 +67,15 @@ function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
 }
 
 /**
- * Die Home-Verwaltung und die Auswahl verwenden die Aussagen aus dem Start-Raster,
- * einschließlich der ausgeblendeten Einträge.
+ * Die Tafel mit ihrem Bearbeitungsmodus: Kacheln ändern, hinzufügen, ausblenden und löschen. `#bearbeiten` in der Adresse
+ * schaltet den Modus; so führt „Zurück“ des Browsers aus ihm heraus.
  */
 export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (satz: string, von: HTMLElement, bild?: string) => void): void {
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
   const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
   const blatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
-  if (!box || !raster || !blatt) return;
+  const versteckt = root.querySelector<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
+  if (!box || !raster || !blatt || !versteckt) return;
   const { t } = seitenTexte();
   const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
@@ -113,6 +85,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const wahl = el<HTMLInputElement>('[data-sh-foto-wahl]');
   const fehler = el('[data-sh-fehler]');
   const leiste = el('[data-sh-rueckgaengig]');
+  const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]');
+  const ausgeblendeteKnopf = root.querySelector<HTMLButtonElement>('[data-sh-ausgeblendete]');
+  const bearbeitenKnopf = root.querySelector<HTMLElement>('[data-sh-bearbeiten-knopf]');
+  const fertigLeiste = root.querySelector<HTMLElement>('[data-sh-fertig-leiste]');
+  const frage = el('[data-sh-loeschen-frage]');
+  const speicherfehler = root.querySelector<HTMLElement>('[data-sh-speicherfehler]');
+  const fertigKnopf = root.querySelector<HTMLElement>('[data-sh-fertig]');
+  const ueberschrift = root.querySelector<HTMLElement>('[data-sh-verwaltet-titel]');
 
   const bildNameVonHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
   const standard = new Map<
@@ -136,10 +116,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     });
   }
   let kachelAenderungen = ladeStandardAenderungen();
-  const rohOrdnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  const erstMigration = migriereStartOrdnung(rohOrdnung, kachelAenderungen);
-  if (erstMigration.geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(erstMigration.ordnung));
-  if (erstMigration.kachelnGeaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify(kachelAenderungen));
 
   const wendeStandardAn = () => {
     for (const [kennung, orig] of standard) {
@@ -175,6 +151,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let zurueck: Zurueck | null = null;
   let fotosGehen = true;
   let zuletztGespeichert = '';
+  let tafelStand: OrdnungEintrag | undefined;
   /** Verweigert der Browser das Speichern, gilt der Stand dieser Sitzung; sonst immer der gespeicherte. */
   const verweigert = new Set<string>();
 
@@ -183,7 +160,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (ok) verweigert.delete(schluessel);
     else verweigert.add(schluessel);
     bestand.uebernimm();
-    el('[data-sh-speicherfehler]').hidden = ok;
+    if (speicherfehler) speicherfehler.hidden = verweigert.size === 0;
     return ok;
   };
   const speichereSaetze = (neu: string[]) => {
@@ -194,118 +171,65 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (ok && neu.length > 0) bleibtGespeichert();
   };
 
-  const eintrag = (): OrdnungEintrag => ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? { r: [], aus: [] };
-  const speichereEintrag = (neu: OrdnungEintrag) => {
-    const alles = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    if (neu.r.length || neu.aus.length || (neu.ein?.length ?? 0) > 0) alles[START] = neu;
-    else delete alles[START];
-    if (merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, alles)) raster.dataset.shGemerkt = JSON.stringify(alles[START] ?? null);
-  };
-  const aussagenAuswahl = (gespeichert?: string[]) => {
-    const alle = kacheln();
-    const altstandard = gespeichert === undefined || unveraenderteAussagen(gespeichert);
-    return initialeAussagen(gespeichert, lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
-      alle.filter((k) => !k.aus).map((k) => k.kennung),
-      alle.filter((k) => k.li.dataset.shEigen || (altstandard && Object.hasOwn(kachelAenderungen, k.kennung)) ||
-        (gespeichert === undefined && !k.aus && eintrag().ein?.includes(k.kennung))).map((k) => k.kennung));
-  };
-  const aendereAussagen = (aendere: (ids: string[]) => string[]) => {
-    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    const ids = aussagenAuswahl(ordnung[PHRASES]?.r);
-    return merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, {
-      ...ordnung, [PHRASES]: { r: [...new Set(aendere(ids))], aus: [] },
-    });
-  };
+  const eigeneKennungen = () => [...saetze.map(satzKennung), ...fotos.map((f) => fotoKennung(f.id))];
   const kennungenImRaster = () => ([...raster.children] as HTMLElement[]).map((li) => li.dataset.shId!);
+  /** `ohne`: eine eben angelegte Kennung, die beim ersten Aufbau der Tafel noch nicht mitzählt, damit sie ans Ende kommt. */
+  const tafel = (ohne?: string): OrdnungEintrag =>
+    (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) && tafelStand) || ladeTafelOderStandard(eigeneKennungen().filter((k) => k !== ohne));
+  /** Schreibt die Tafel und gleicht die Ausblendung der Kacheln sofort ab, auch wenn der Browser das Speichern verweigert. */
+  const speichereTafel = (neu: OrdnungEintrag) => {
+    tafelStand = neu;
+    const alles = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+    if (merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, { ...alles, [TAFEL]: neu })) raster.dataset.shGemerkt = JSON.stringify(neu);
+    for (const li of [...raster.children] as HTMLElement[]) {
+      const k = li.dataset.shId!;
+      if (li.dataset.shEigen) continue;
+      const weitere = li.hasAttribute('data-sh-standard-aus');
+      li.toggleAttribute('data-sh-ausgeblendet', neu.aus.includes(k) || (weitere && !neu.ein?.includes(k)));
+    }
+    zeichneAusgeblendete();
+  };
+  const mitReihenfolge = (e: OrdnungEintrag): OrdnungEintrag => ({ ...e, r: mischeOrdnung(kennungenImRaster(), e.r) });
+  const haengeAn = (kennung: string) => {
+    const e = tafel(kennung);
+    speichereTafel(e.r.includes(kennung) ? e : { ...e, r: [...e.r, kennung] });
+  };
   const ersetzeKennung = (alt: string, neu: string) => {
-    const e = eintrag();
+    const e = tafel();
     const um = (k: string) => (k === alt ? neu : k);
-    aendereAussagen((ids) => ids.map(um));
-    speichereEintrag({ r: e.r.map(um), aus: e.aus.map(um), ...(e.ein && { ein: e.ein.map(um) }) });
+    speichereTafel({ r: e.r.map(um), aus: e.aus.map(um), ...(e.ein && { ein: e.ein.map(um) }) });
+  };
+  const entferneKennung = (kennung: string) => {
+    const e = tafel();
+    const ohne = (liste: string[]) => liste.filter((k) => k !== kennung);
+    speichereTafel({ r: ohne(e.r), aus: ohne(e.aus), ...(e.ein && { ein: ohne(e.ein) }) });
   };
   const stelleAus = (kennung: string, aus: boolean) => {
-    const e = eintrag();
+    const e = mitReihenfolge(tafel());
     const ohne = e.aus.filter((k) => k !== kennung);
-    speichereEintrag({
-      r: mischeOrdnung(kennungenImRaster(), e.r),
-      aus: aus ? [...ohne, kennung] : ohne,
-      ...(e.ein && { ein: e.ein }),
-    });
+    const ein = aus || !raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"][data-sh-standard-aus]`) ? e.ein : [...new Set([...(e.ein ?? []), kennung])];
+    speichereTafel({ r: e.r, aus: aus ? [...ohne, kennung] : ohne, ...(ein && { ein }) });
   };
 
   const kacheln = () =>
     ([...raster.children] as HTMLElement[]).map((li) => {
       const kennung = li.dataset.shId!;
       const knopf = li.querySelector<HTMLElement>('.sh-kachel');
-      const std = standard.get(kennung);
       return {
         li,
         kennung,
-        art: (li.dataset.shArt as KachelArt | undefined) ?? 'aussage',
         wort: li.querySelector('.sh-wort, .sh-satztext, .sh-fototext')?.textContent?.trim() || t.foto,
         satz: fotos.find((foto) => fotoKennung(foto.id) === kennung)?.text ?? knopf?.dataset.satz ?? '',
-        bild: li.querySelector('.sh-bild image')?.getAttribute('href') ?? li.querySelector('img')?.getAttribute('src') ?? '',
-        stufe: std?.stufe,
         aus: li.hasAttribute('data-sh-ausgeblendet'),
-        standardAus: li.hasAttribute('data-sh-standard-aus'),
-        untertitel: std?.untertitel ?? '',
-        href: std?.href,
+        eigen: li.dataset.shEigen !== undefined,
       };
     });
-
-  const zeile = (k: ReturnType<typeof kacheln>[number]): HTMLLIElement => {
-    const { kennung, wort, satz, bild, stufe } = k;
-    const li = document.createElement('li');
-    li.className = 'sh-zeile';
-    li.dataset.id = kennung;
-    const text = satz || wort;
-    const ohneBild = !bild && stufe === undefined;
-    const rahmen = spanne(ohneBild ? 'sh-zeile-bild sh-bild-monogramm' : 'sh-zeile-bild', ohneBild ? anfangszeichen(text) : '');
-    rahmen.setAttribute('aria-hidden', 'true');
-    if (bild) rahmen.append(Object.assign(document.createElement('img'), { src: bild, alt: '', loading: 'lazy', draggable: false }));
-    else if (stufe !== undefined) rahmen.append(erstelleSkalaSpan(stufe));
-    const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-zeile-auf' });
-    knopf.dataset.shZeile = '';
-    knopf.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort: text }));
-    knopf.append(rahmen, spanne('sh-zeile-text', text));
-    if (!k.aus && m.startLabel) {
-      const startBadge = document.createElement('span');
-      startBadge.className = 'sh-zeile-start';
-      startBadge.innerHTML = `${HAUS_SVG}<span></span>`;
-      startBadge.querySelector('span')!.textContent = m.startLabel;
-      knopf.append(startBadge);
-    }
-    knopf.insertAdjacentHTML('beforeend', STIFT_SVG);
-    li.append(knopf);
-    return li;
+  const nenneKachel = (kennung: string) => {
+    const k = kacheln().find((x) => x.kennung === kennung);
+    return k ? k.satz || k.wort : '';
   };
 
-  const persoenlicheListe = el<HTMLUListElement>('[data-sh-persoenliche-aussagen]');
-  const aktuelleAuswahl = () => aussagenAuswahl(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[PHRASES]?.r);
-
-  const zeichneListe = () => {
-    const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    const gespeichert = ordnung[PHRASES]?.r;
-    const ausgewaehlt = new Set(gespeichert && !unveraenderteAussagen(gespeichert)
-      ? gespeichert.filter((id) => !STANDARD_PHRASES_IDS.some((basis) => basis === id))
-      : []);
-    const persoenlich = kacheln().filter((k) =>
-      k.li.hasAttribute('data-sh-eigen') || Object.hasOwn(kachelAenderungen, k.kennung) ||
-      ausgewaehlt.has(k.kennung) || ordnung.start?.ein?.includes(k.kennung));
-    const nachId = new Map(persoenlich.map((k) => [k.kennung, k]));
-    const folge = [...new Set([...(gespeichert ?? []), ...saetze.map(satzKennung),
-      ...[...fotos].sort((a, b) => a.erstellt - b.erstellt).map((foto) => fotoKennung(foto.id)), ...nachId.keys()])];
-    persoenlicheListe.replaceChildren(...folge.flatMap((id) => {
-      const kachel = nachId.get(id);
-      return kachel ? [zeile(kachel)] : [];
-    }));
-    el('[data-sh-persoenliche-leer]').hidden = persoenlicheListe.childElementCount > 0;
-  };
-
-  const alles = () => {
-    ordneKacheln(root);
-    zeichneListe();
-  };
+  const alles = () => ordneKacheln(root);
 
   const zeigeLeiste = (text: string, was: Zurueck | null) => {
     zurueck = was;
@@ -318,10 +242,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     leiste.hidden = true;
   }
 
+  const fokusKachel = (kennung: string) =>
+    raster.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(kennung)}"] .sh-kachel`)?.focus({ preventScroll: false });
+
   const zeichneSaetze = () => {
     setzeEigeneKacheln(root, 'satz', saetze.map((satz) => ({ kennung: satzKennung(satz), kachel: satzKachel(satz, bildVon(bilder, satz)) })));
     el('[data-sh-eigene]').replaceChildren(...saetze.map((satz) => Object.assign(document.createElement('li'), { textContent: satz })));
-    zeichneListe();
   };
 
   const zeichneFotos = () => {
@@ -341,22 +267,86 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return { kennung: fotoKennung(f.id), kachel: knopf };
       }),
     );
-    zeichneListe();
   };
 
   const ladeFotos = async () => {
     try {
       fotos = await alleFotos();
       zeichneFotos();
+      zeigeNeuVomSchreiben();
     } catch {
       fotosGehen = false;
     }
   };
 
+  /* Status und Hervorhebung nach dem Hinzufügen: enden beim nächsten Tipp oder Seitenwechsel, nicht nach einer Zeit. */
+  const beendeNeu = () => {
+    raster.querySelectorAll('.sh-neu-da').forEach((li) => li.classList.remove('sh-neu-da'));
+    zeige(status, '');
+  };
+  const zeigeNeu = (kennung: string) => {
+    beendeNeu();
+    root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: kennung }));
+    raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)?.classList.add('sh-neu-da');
+    if (verweigert.size === 0) zeige(status, m.hinzugefuegt);
+    fokusKachel(kennung);
+  };
+  /** „Schreiben“ legt die Kennung ab; beim nächsten Wechsel zur Tafel öffnet sie die Seite der neuen Kachel. */
+  const zeigeNeuVomSchreiben = () => {
+    let kennung: string | null = null;
+    try {
+      kennung = sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
+    } catch {
+      /* ohne Sitzungsspeicher bleibt es bei Seite 1 */
+    }
+    if (!kennung || !raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)) return;
+    try {
+      sessionStorage.removeItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
+    } catch {
+      /* siehe oben */
+    }
+    zeigeNeu(kennung);
+  };
+  for (const art of ['pointerdown', 'keydown'] as const)
+    root.addEventListener(art, (e) => !(e.target as HTMLElement).closest('[data-sh-blatt]') && beendeNeu(), { capture: true, signal });
+
+  /* Ausgeblendete Kacheln: nur mitgelieferte, die man selbst ausgeblendet hat. */
+  const ausgeblendete = () => {
+    const aus = new Set(tafel().aus);
+    return kacheln().filter((k) => !k.eigen && k.aus && aus.has(k.kennung));
+  };
+  const liste = el<HTMLUListElement>('[data-sh-ausgeblendete-liste]');
+  function zeichneAusgeblendete() {
+    const a = ausgeblendete();
+    if (ausgeblendeteKnopf) {
+      ausgeblendeteKnopf.hidden = a.length === 0;
+      ausgeblendeteKnopf.textContent = `${m.ausgeblendeteKacheln} (${a.length})`;
+    }
+    liste.replaceChildren(
+      ...a.map((k) => {
+        const li = document.createElement('li');
+        const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: t.einblenden });
+        knopf.dataset.shEinblenden = k.kennung;
+        knopf.setAttribute('aria-label', `${t.einblenden}: ${k.satz || k.wort}`);
+        const bild = k.li.querySelector<SVGSVGElement>('svg.sh-bild');
+        const kopie = bild && bild.style.display !== 'none' ? (bild.cloneNode(true) as SVGSVGElement) : null;
+        li.append(...(kopie ? [kopie] : []), spanne('sh-ausgeblendet-wort', k.wort || k.satz), knopf);
+        return li;
+      }),
+    );
+  }
+
   const gewaehlt = () => formular.querySelector<HTMLInputElement>('input[name="sh-bild"]:checked')?.value ?? '';
 
   const bildLeiste = el('[data-sh-bildwahl-leiste]');
   const bildLabels = [...bildLeiste.querySelectorAll<HTMLLabelElement>('label')];
+  const mehrBilder = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
+  let bilderGezeigt = BILDER_ZUERST;
+  const zeigeBilder = () => {
+    const [, ...rest] = bildLabels;
+    rest.forEach((label, i) => (label.hidden = i >= bilderGezeigt && !label.querySelector('input')?.checked));
+    mehrBilder.hidden = bilderGezeigt >= rest.length;
+  };
   const sortiereBilder = (mitGewaehltem = false) => {
     const woerter = `${wortFeld.value} ${satzFeld.value}`
       .toLowerCase()
@@ -376,8 +366,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     };
     const geordnet = [...rest].sort((a, b) => trefferWert(b) - trefferWert(a));
     bildLeiste.replaceChildren(ohne, ...geordnet);
-    bildLeiste.scrollLeft = 0;
+    bildLabels.splice(0, bildLabels.length, ohne, ...geordnet);
+    zeigeBilder();
   };
+  mehrBilder.addEventListener(
+    'click',
+    () => {
+      bilderGezeigt += BILDER_MEHR;
+      zeigeBilder();
+    },
+    { signal },
+  );
 
   let standardBildFallback = '';
 
@@ -440,26 +439,24 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.addEventListener('resize', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { signal });
   window.addEventListener('scroll', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { passive: true, signal });
 
-  const homeFeld = formular.querySelector<HTMLInputElement>('input[name="auf-home"]');
-  const zeigeHomeFelder = () => {
-    el('[data-sh-kachelfelder]').hidden = !homeFeld?.checked;
-    if (homeFeld?.checked && !wortFeld.value.trim()) wortFeld.placeholder = vorschlagKurztext();
-  };
   const vorschlagKurztext = () => {
     const text = satzFeld.value.trim().replace(/[.!?…]+$/u, '');
     const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
     return bereinigeWort(gekuerzt || text);
   };
-  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm(), homeFeld?.checked]);
+  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm()]);
   let originalEntwurf = '';
+  let sheetAusloeser: HTMLElement | null = null;
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
-    if (homeFeld) homeFeld.checked = 'kennung' in was && kacheln().some((k) => k.kennung === was.kennung && !k.aus);
+    sheetAusloeser = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     offen = was;
     neuesBild = null;
     standardBildFallback = '';
+    bilderGezeigt = BILDER_ZUERST;
     wahl.value = '';
     zeige(fehler, '');
     schliesseLeiste();
+    frage.hidden = true;
     el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
     blatt.toggleAttribute('data-neu', was.art === 'neu');
     el('[data-sh-verwerfen-frage]').hidden = true;
@@ -469,6 +466,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const bildPicker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
     const bildAendern = box.querySelector<HTMLElement>('[data-sh-bild-aendern]');
     const anhoeren = box.querySelector<HTMLElement>('[data-sh-anhoeren]');
+    el('[data-sh-kachelfelder]').hidden = was.art === 'neu';
+    el('[data-sh-ausblenden]').hidden = was.art !== 'fest';
     if (was.art === 'fest') {
       const orig = standard.get(was.kennung)!;
       const ov = kachelAenderungen[was.kennung];
@@ -486,8 +485,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (bildAendern) bildAendern.hidden = false;
       if (anhoeren) anhoeren.hidden = !was.hatSatz;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
-      el('[data-sh-kachel-loeschen]').hidden = !aktuelleAuswahl().includes(was.kennung);
-      el('[data-sh-kachel-loeschen]').textContent = m.ausSammlung;
+      el('[data-sh-kachel-loeschen]').hidden = true;
     } else {
       satzFeld.hidden = false;
       if (satzLabel) satzLabel.hidden = false;
@@ -504,26 +502,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       el('[data-sh-foto-neu-text]').textContent = was.art === 'foto' ? t.fotoAnderes : t.fotoEigenes;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
-      el('[data-sh-kachel-loeschen]').textContent = m.loeschen;
     }
-    zeigeHomeFelder();
     aktualisiereBild();
-    aktualisiereAnhoeren();
     originalEntwurf = entwurf();
     sortiereBilder(true);
     oeffneDialog(blatt);
     if (was.art === 'neu') satzFeld.focus();
   };
-  const schliesseBlatt = () => schliesseDialog(blatt);
-
-  const aktualisiereAnhoeren = () => {
-    const anhoeren = formular.querySelector<HTMLElement>('[data-sh-anhoeren]');
-    if (!anhoeren) return;
-    const hatText = Boolean(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
-    anhoeren.hidden = (offen.art === 'fest' && !offen.hatSatz) || !hatText;
+  const schliesseBlatt = () => {
+    schliesseDialog(blatt);
+    frage.hidden = true;
   };
-  satzFeld.addEventListener('input', aktualisiereAnhoeren, { signal });
-  wortFeld.addEventListener('input', aktualisiereAnhoeren, { signal });
 
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = () => {
@@ -540,11 +529,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     { signal },
   );
-
-  const fokusZeile = (id: string) => {
-    (persoenlicheListe.querySelector<HTMLElement>(`li[data-id="${CSS.escape(id)}"] [data-sh-zeile]`) ??
-      el('[data-sh-kachel-neu]')).focus();
-  };
+  macheBlattSchliessbar(versteckt, () => schliesseDialog(versteckt), signal);
+  alleDialoge.push(versteckt);
+  versteckt.addEventListener('close', () => (ausgeblendeteKnopf && !ausgeblendeteKnopf.hidden ? ausgeblendeteKnopf : fertigKnopf)?.focus(), { signal });
+  blatt.addEventListener('close', () => sheetAusloeser?.isConnected && sheetAusloeser.focus(), { signal });
 
   const speichereStandard = (satz: string, wort: string, bild: string): string => {
     if (offen.art !== 'fest') return '';
@@ -577,15 +565,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (!neu) return t.schonDa;
     if (offen.art === 'satz') {
       delete bilder[offen.satz];
+      speichereSaetze(neu);
+      if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
+      merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, bilder);
+      zeichneSaetze();
       ersetzeKennung(offen.kennung, satzKennung(satz));
     } else {
-      stelleAus(satzKennung(satz), true);
-      aendereAussagen((ids) => [satzKennung(satz), ...ids]);
+      if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
+      speichereSaetze(neu);
+      haengeAn(satzKennung(satz));
+      zeichneSaetze();
       trackUmami('sprechhilfe-satz-neu');
     }
-    if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
-    speichereSaetze(neu);
-    zeichneSaetze();
     zuletztGespeichert = satzKennung(satz);
     return '';
   };
@@ -604,31 +595,32 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       return t.fotoNichtGespeichert;
     }
     bleibtGespeichert();
+    if (offen.art === 'neu') haengeAn(fotoKennung(foto.id));
+    zeichneFotos();
     if (offen.art === 'satz') {
       const satz = offen.satz;
-      ersetzeKennung(offen.kennung, fotoKennung(foto.id));
       speichereSaetze(saetze.filter((s) => s !== satz));
       zeichneSaetze();
+      ersetzeKennung(offen.kennung, fotoKennung(foto.id));
     }
-    if (offen.art === 'neu') {
-      stelleAus(fotoKennung(foto.id), true);
-      aendereAussagen((ids) => [fotoKennung(foto.id), ...ids]);
-    }
-    zeichneFotos();
     zuletztGespeichert = fotoKennung(foto.id);
     return '';
   };
 
   const loesche = async () => {
     bestand.pruefe();
+    const vorher = mitReihenfolge(tafel());
     if (offen.art === 'satz') {
       const { satz, kennung } = offen;
-      const was: Zurueck = { art: 'satz', satz, index: saetze.indexOf(satz), bild: bildVon(bilder, satz), aus: eintrag().aus.includes(kennung) };
-      stelleAus(kennung, false);
+      const was: Zurueck = { art: 'satz', satz, index: saetze.indexOf(satz), bild: bildVon(bilder, satz), tafel: vorher };
+      const platz = platzVon(kennung);
+      entferneKennung(kennung);
       speichereSaetze(saetze.filter((s) => s !== satz));
       schliesseBlatt();
       zeichneSaetze();
+      sheetAusloeser = null;
       zeigeLeiste(fuelle(t.geloescht, { satz }), was);
+      fokusAmPlatz(platz);
     } else if (offen.art === 'foto') {
       const { foto, kennung } = offen;
       // Firefox und Safari können ein Bild aus der Datenbank nicht neu speichern, wenn sein Eintrag gelöscht ist.
@@ -637,20 +629,36 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         .arrayBuffer()
         .then((daten) => new Blob([daten], { type: foto.bild.type }))
         .catch(() => foto.bild);
-      const was: Zurueck = { art: 'foto', foto: { ...foto, bild }, aus: eintrag().aus.includes(kennung) };
-      stelleAus(kennung, false);
+      const was: Zurueck = { art: 'foto', foto: { ...foto, bild }, tafel: vorher };
       try {
         await loescheFoto(foto.id);
       } catch {
         zeige(fehler, t.fotoNichtGeloescht);
         return;
       }
+      const platz = platzVon(kennung);
+      entferneKennung(kennung);
       fotos = fotos.filter((f) => f.id !== foto.id);
       schliesseBlatt();
       zeichneFotos();
       const name = foto.wort || foto.text;
+      sheetAusloeser = null;
       zeigeLeiste(name ? fuelle(t.geloescht, { satz: name }) : t.fotoGeloescht, was);
+      fokusAmPlatz(platz);
     }
+  };
+
+  const blendeAus = () => {
+    if (offen.art !== 'fest') return;
+    const { kennung } = offen;
+    const name = nenneKachel(kennung);
+    bestand.pruefe();
+    const platz = platzVon(kennung);
+    stelleAus(kennung, true);
+    sheetAusloeser = null;
+    schliesseBlatt();
+    zeigeLeiste(fuelle(t.ausgeblendetMeldung, { satz: name }), { art: 'aus', kennung });
+    fokusAmPlatz(platz);
   };
 
   const nimmZurueck = async () => {
@@ -658,55 +666,148 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     schliesseLeiste();
     if (!was) return;
     bestand.pruefe();
-    if (was.art === 'start') {
-      speichereEintrag(was.eintrag);
-      if (was.kacheln) {
-        kachelAenderungen = was.kacheln;
-        merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, kachelAenderungen);
-        wendeStandardAn();
-      }
-      alles();
-    } else if (was.art === 'phrases') {
-      aendereAussagen(() => was.r);
-      zeichneListe();
+    if (was.art === 'aus') {
+      stelleAus(was.kennung, false);
+      fokusKachel(was.kennung);
     } else if (was.art === 'satz') {
       if (was.bild) bilder = { ...bilder, [was.satz]: was.bild };
-      if (was.aus) stelleAus(satzKennung(was.satz), true);
       speichereSaetze(setzeWiederEin(saetze, was.satz, was.index));
       zeichneSaetze();
+      speichereTafel(was.tafel);
+      alles();
+      fokusKachel(satzKennung(was.satz));
     } else {
       try {
         await speichereFoto(was.foto);
         fotos = await alleFotos();
-        if (was.aus) stelleAus(fotoKennung(was.foto.id), true);
         zeichneFotos();
+        speichereTafel(was.tafel);
+        alles();
+        fokusKachel(fotoKennung(was.foto.id));
       } catch {
         zeigeLeiste(t.fotoNichtZurueck, null);
       }
     }
   };
 
-  box.addEventListener(
+  /* Bearbeitungsmodus */
+  const modus = () => location.hash === BEARBEITEN;
+  /** Im Modus nennt jede Kachel, was der Tipp tut; danach gilt wieder der alte Name. */
+  const beschrifte = () => {
+    const an = root.classList.contains('sh-verwaltet');
+    for (const knopf of raster.querySelectorAll<HTMLElement>(':scope > li .sh-kachel')) {
+      if (an) {
+        if (knopf.dataset.shNameAlt === undefined) knopf.dataset.shNameAlt = knopf.getAttribute('aria-label') ?? '';
+        const wort = knopf.querySelector('.sh-wort, .sh-fototext, .sh-satztext')?.textContent?.trim() || knopf.dataset.satz || '';
+        knopf.setAttribute('aria-label', fuelle(t.bearbeitenLabel, { wort }));
+      } else if (knopf.dataset.shNameAlt !== undefined) {
+        if (knopf.dataset.shNameAlt) knopf.setAttribute('aria-label', knopf.dataset.shNameAlt);
+        else knopf.removeAttribute('aria-label');
+        delete knopf.dataset.shNameAlt;
+      }
+    }
+  };
+  new MutationObserver(beschrifte).observe(raster, { childList: true });
+  /** Nach dem Ausblenden oder Löschen: die Kachel am selben Platz, sonst die letzte der Seite, sonst „Fertig“. */
+  const seitenKacheln = () => [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus'));
+  const platzVon = (kennung: string) => seitenKacheln().findIndex((li) => li.dataset.shId === kennung);
+  const fokusAmPlatz = (platz: number) =>
+    queueMicrotask(() => {
+      const rest = seitenKacheln();
+      const ziel = rest.length > 0 ? rest[Math.min(Math.max(platz, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : fertigKnopf;
+      (ziel ?? fertigKnopf)?.focus();
+    });
+  const setzeModus = (an: boolean) => {
+    root.classList.toggle('sh-verwaltet', an);
+    if (fertigLeiste) fertigLeiste.hidden = !an;
+    beschrifte();
+  };
+  const pfad = location.pathname;
+  const aktualisiere = () => {
+    // Beim Zurück-Wechsel auf eine andere Seite ändert sich location.pathname bereits vor dem Seitenwechsel.
+    if (location.pathname !== pfad) return;
+    setzeModus(modus());
+  };
+  window.addEventListener('popstate', aktualisiere, { signal });
+  window.addEventListener('hashchange', aktualisiere, { signal });
+  /** Ob dieser Besuch den Eintrag `#bearbeiten` selbst angelegt hat; nur dann führt „Fertig“ mit `history.back()` zurück. */
+  let eintragAngelegt = false;
+  const betrete = () => {
+    if (!modus()) {
+      // Über einen Link, nicht pushState: Der Router der Seite merkt sich seine Adresse nur bei eigenen Wechseln und
+      // würde beim Zurück sonst die ganze Seite neu laden (Leisten und Fokus gingen verloren).
+      const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${BEARBEITEN}`, hidden: true });
+      document.body.append(link);
+      link.click();
+      link.remove();
+      // Ohne Router und ohne eingebaute Adressänderung (Testumgebung) legt der Verlauf den Eintrag selbst an.
+      if (!modus() && !document.querySelector('meta[name="astro-view-transitions-enabled"]')) history.pushState(history.state, '', `${location.pathname}${location.search}${BEARBEITEN}`);
+      eintragAngelegt = true;
+    }
+    setzeModus(true);
+    zeichneAusgeblendete();
+    ueberschrift?.focus();
+  };
+  const verlasse = () => {
+    if (eintragAngelegt) {
+      eintragAngelegt = false;
+      history.back();
+    } else if (modus()) history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    setzeModus(false);
+    bearbeitenKnopf?.focus();
+  };
+
+  /* Im Modus öffnet ein Tipp das Blatt: kein Sprechen, keine Großanzeige, keine Zählung. Die Erfassung läuft vor dem Handler der Seite. */
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (!root.classList.contains('sh-verwaltet')) return;
+      const ziel = e.target as HTMLElement;
+      const kachel = ziel.closest<HTMLElement>('[data-sh-kacheln] li .sh-kachel');
+      if (!kachel && !ziel.closest('[data-sh-karte]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const li = kachel?.closest<HTMLElement>('li');
+      const kennung = li?.dataset.shId;
+      if (!li || !kennung) return;
+      const satz = li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
+      const foto = li.dataset.shEigen === 'foto' ? fotos.find((f) => fotoKennung(f.id) === kennung) : undefined;
+      oeffneBlatt(
+        satz
+          ? { art: 'satz', kennung, satz }
+          : foto
+            ? { art: 'foto', kennung, foto }
+            : { art: 'fest', kennung, hatSatz: standard.get(kennung)?.satz !== undefined },
+      );
+    },
+    { capture: true, signal },
+  );
+
+  root.addEventListener(
     'click',
     (e) => {
       const ziel = e.target as HTMLElement;
       const treffer = (s: string) => ziel.closest<HTMLElement>(s);
-      const kennung = treffer('li[data-id]')?.dataset.id;
-      if (kennung && treffer('[data-sh-zeile]')) {
-        const k = kacheln().find((x) => x.kennung === kennung)!;
-        const satz = k.li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
-        const foto = k.li.dataset.shEigen === 'foto' ? fotos.find((f) => fotoKennung(f.id) === kennung) : undefined;
-        return oeffneBlatt(
-          satz
-            ? { art: 'satz', kennung, satz }
-            : foto
-              ? { art: 'foto', kennung, foto }
-              : { art: 'fest', kennung, hatSatz: standard.get(kennung)?.satz !== undefined },
-        );
+      if (treffer('[data-sh-bearbeiten-knopf]')) return betrete();
+      if (treffer('[data-sh-fertig]')) return verlasse();
+      if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
+      if (treffer('[data-sh-ausgeblendete]')) {
+        zeichneAusgeblendete();
+        return oeffneDialog(versteckt);
       }
-      if (treffer('[data-sh-kachel-neu]')) {
-        return oeffneBlatt({ art: 'neu' });
+      const ein = treffer('[data-sh-einblenden]');
+      if (ein) {
+        const knoepfe = () => [...liste.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
+        const index = knoepfe().indexOf(ein);
+        stelleAus(ein.dataset.shEinblenden!, false);
+        const rest = knoepfe();
+        if (rest.length === 0) {
+          schliesseDialog(versteckt);
+          fertigKnopf?.focus();
+        } else rest[Math.min(index, rest.length - 1)].focus();
+        return;
       }
+      if (treffer('[data-sh-ausgeblendete-zu]')) return schliesseDialog(versteckt);
       if (treffer('[data-sh-bild-aendern]')) {
         const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
         if (picker) {
@@ -718,6 +819,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (treffer('[data-sh-anhoeren]')) {
         const text = bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value);
         if (text) sprich(text);
+        else {
+          zeige(fehler, t.leerFeld);
+          satzFeld.focus();
+        }
         return;
       }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
@@ -727,22 +832,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return satzFeld.focus();
       }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
+      if (treffer('[data-sh-ausblenden]')) return blendeAus();
       if (treffer('[data-sh-kachel-loeschen]')) {
-        if (offen.art === 'fest') {
-          const id = offen.kennung;
-          bestand.pruefe();
-          const was: Zurueck = { art: 'phrases', r: aktuelleAuswahl() };
-          const k = kacheln().find((x) => x.kennung === id)!;
-          if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
-          schliesseBlatt();
-          zeichneListe();
-          zeigeLeiste(fuelle(t.ausWorteEntfernt, { satz: k.satz || k.wort }), was);
-          el('[data-sh-kachel-neu]').focus();
-          return;
-        }
-        if ((offen.art === 'satz' || offen.art === 'foto') && !window.confirm((treffer('[data-sh-kachel-loeschen]')?.textContent ?? '').trim() + '?')) return;
-        return void loesche();
+        frage.hidden = false;
+        el('[data-sh-loeschen-nein]').focus();
+        return;
       }
+      if (treffer('[data-sh-loeschen-nein]')) {
+        frage.hidden = true;
+        return el('[data-sh-kachel-loeschen]').focus();
+      }
+      if (treffer('[data-sh-loeschen-ja]')) return void loesche();
       if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();
       if (treffer('[data-sh-rueck-zu]')) return schliesseLeiste();
     },
@@ -754,9 +854,16 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     (e) => {
       zeige(fehler, '');
       const feldName = (e.target as HTMLInputElement).name;
-      if (feldName === 'auf-home' || e.target === satzFeld) zeigeHomeFelder();
-      if (feldName === 'sh-bild') neuesBild = null;
-      else sortiereBilder(false);
+      if (feldName === 'sh-bild') {
+        neuesBild = null;
+        const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
+        const aendern = box.querySelector<HTMLElement>('[data-sh-bild-aendern]');
+        if (picker) picker.hidden = true;
+        aendern?.setAttribute('aria-expanded', 'false');
+        aktualisiereBild();
+        aendern?.focus();
+        return;
+      } else sortiereBilder(false);
       aktualisiereBild();
     },
     { signal },
@@ -788,8 +895,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (speichert) return;
       speichert = true;
       bestand.pruefe();
+      const art = offen.art;
       const satz = bereinigeSatz(satzFeld.value);
-      const wort = bereinigeWort(wortFeld.value) || (homeFeld?.checked ? vorschlagKurztext() : '');
+      const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || offen.art === 'foto');
+      const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? vorschlagKurztext() : '');
       const meldung =
         offen.art === 'fest'
           ? speichereStandard(satz, wort, aktuellesBildVonForm())
@@ -803,21 +912,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return;
       }
       haptik('erfolg');
-      if (homeFeld && zuletztGespeichert) {
-        const id = zuletztGespeichert;
-        const vorher = eintrag();
-        const sichtbar = kacheln().some((k) => k.kennung === id && !k.aus);
-        if (homeFeld.checked && !sichtbar) {
-          speichereEintrag({ r: [...kennungenImRaster().filter((k) => k !== id), id],
-            aus: vorher.aus.filter((k) => k !== id), ein: [...new Set([...(vorher.ein ?? []), id])] });
-        } else if (!homeFeld.checked && sichtbar) {
-          stelleAus(id, true);
-          zeigeLeiste(m.entfernt, { art: 'start', eintrag: vorher });
-        }
-      }
+      sheetAusloeser = null;
       schliesseBlatt();
       alles();
-      fokusZeile(zuletztGespeichert);
+      if (art === 'neu') {
+        if (modus()) setzeModus(true);
+        zeigeNeu(zuletztGespeichert);
+      } else fokusKachel(zuletztGespeichert);
     },
     { signal },
   );
@@ -845,7 +946,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     kachelAenderungen = ladeStandardAenderungen();
     wendeStandardAn();
     ladeNeu();
-    raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? null);
+    raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] ?? null);
   });
 
   signal.addEventListener('abort', () => {
@@ -853,70 +954,22 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
   });
 
-  const schnellForm = box.querySelector<HTMLFormElement>('[data-sh-schnell]');
-  const schnellEingabe = box.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]');
-  const schnellKnopf = box.querySelector<HTMLButtonElement>('[data-sh-schnell-knopf]');
-  const schnellOk = box.querySelector<HTMLElement>('[data-sh-schnell-ok]');
-  const schnellFehler = box.querySelector<HTMLElement>('[data-sh-schnell-fehler]');
-  let schnellOkTimer: ReturnType<typeof setTimeout> | undefined;
-  const aktualisiereSchnell = () => {
-    if (schnellKnopf && schnellEingabe) schnellKnopf.dataset.bereit = String(Boolean(bereinigeSatz(schnellEingabe.value)));
-  };
-  schnellEingabe?.addEventListener(
-    'input',
-    () => {
-      zeige(schnellFehler, '');
-      if (schnellOk) schnellOk.hidden = true;
-      aktualisiereSchnell();
-    },
-    { signal },
-  );
-  schnellForm?.addEventListener(
-    'submit',
-    (e) => {
-      e.preventDefault();
-      if (!schnellEingabe) return;
-      const satz = bereinigeSatz(schnellEingabe.value);
-      if (!satz) {
-        schnellEingabe.focus();
-        return;
-      }
-      bestand.pruefe();
-      const ergebnis = speichereNeuenSatz(satz, saetze, aussagenAuswahl, kennungenImRaster);
-      if (ergebnis === 'schon-da') return zeige(schnellFehler, t.schonDa);
-      if (ergebnis === 'voll') return zeige(schnellFehler, fuelle(t.voll, { max: EIGENE_MAX_ANZAHL }));
-      zeige(schnellFehler, '');
-      // Die Sitzung behält den Satz auch dann, wenn der Browser das Speichern verweigert (Hinweis unten).
-      saetze = [...saetze, satz];
-      if (ergebnis === 'gespeichert') verweigert.delete(STORAGE_KEYS.SPRECHHILFE_SAETZE);
-      else verweigert.add(STORAGE_KEYS.SPRECHHILFE_SAETZE);
-      bestand.uebernimm();
-      el('[data-sh-speicherfehler]').hidden = ergebnis === 'gespeichert';
-      raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[START] ?? null);
-      const id = satzKennung(satz);
-      trackUmami('sprechhilfe-satz-neu');
-      schnellEingabe.value = '';
-      aktualisiereSchnell();
-      if (schnellOk) {
-        schnellOk.hidden = false;
-        clearTimeout(schnellOkTimer);
-        schnellOkTimer = setTimeout(() => {
-          schnellOk.hidden = true;
-        }, 3000);
-      }
-      zuletztGespeichert = id;
-      zeichneSaetze();
-      alles();
-      schnellEingabe.focus();
-    },
-    { signal },
-  );
-
-  verwaltung(root, signal);
-  window.addEventListener('hashchange', () => {
-    schliesseLeiste();
-    if (verwaltet()) el('[data-sh-meine-titel]').focus();
-  }, { signal });
   zeichneSaetze();
   void ladeFotos();
+  zeichneAusgeblendete();
+  setzeModus(modus());
+  if (location.hash === HINZUFUEGEN) {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    oeffneBlatt({ art: 'neu' });
+  }
+  zeigeNeuVomSchreiben();
+  window.addEventListener(
+    'hashchange',
+    () => {
+      if (location.pathname !== pfad || location.hash !== HINZUFUEGEN) return;
+      history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+      oeffneBlatt({ art: 'neu' });
+    },
+    { signal },
+  );
 }

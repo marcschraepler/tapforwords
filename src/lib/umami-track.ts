@@ -27,7 +27,7 @@ export const EREIGNISSE = {
   'sprechhilfe-app-start': { weg: ['startbildschirm', 'kurzbefehl'] },
   'sprechhilfe-satz-neu': {},
   'sprechhilfe-foto-neu': {},
-  'sprechhilfe-wort-offen': { weg: ['saetze', 'link'], app: JA_NEIN },
+  'sprechhilfe-wort-offen': { weg: ['saetze', 'schreiben', 'link'], app: JA_NEIN },
   'sprechhilfe-wort-suche': { anzahl: ['1', '2', '3plus'], ziel: ['anbieter', 'intern'], app: JA_NEIN },
   'sprechhilfe-wort-zurueck': { ergebnis: ['gueltig', 'ungueltig'], app: JA_NEIN },
   'sprechhilfe-wort-genutzt': { art: ['vorgelesen', 'gespeichert'], app: JA_NEIN },
