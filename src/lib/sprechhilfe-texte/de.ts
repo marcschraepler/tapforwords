@@ -32,7 +32,7 @@ export const de = {
     ogBeschreibung: 'Bild antippen: Das Handy zeigt den Satz groß und liest ihn vor. Kostenlos, ohne Anmeldung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
+  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { tafel: 'Start', schreiben: 'Worte', hilfe: 'Einstellungen' },
   antworten: [
@@ -592,20 +592,10 @@ export const de = {
         title: 'Tap for Words: Zum Startbildschirm hinzufügen',
         description: 'So legen Sie die Sprechhilfe auf den Startbildschirm Ihres Handys: Schritte für iPhone und Android.',
       },
-      vorlagen: {
-        titel: 'Aphasiekarte und Druckvorlagen',
-        title: 'Tap for Words: Aphasiekarte und Druckvorlagen',
-        description: 'Aphasiekarte für den Sperrbildschirm, Kommunikationstafel und Aufsteller zum Ausdrucken.',
-      },
       sicherung: {
         titel: 'Meine Daten sichern',
         title: 'Tap for Words: Meine Daten sichern',
         description: 'Eigene Sätze, Fotos und Reihenfolge der Sprechhilfe sichern und laden, zurücksetzen oder eigene Inhalte löschen.',
-      },
-      anzeige: {
-        titel: 'Kacheln oder Liste',
-        title: 'Tap for Words: Kacheln oder Liste',
-        description: 'Sätze als große Kacheln oder als Liste mit ganzem Satz anzeigen: Ansicht der Sprechhilfe bei Aphasie einstellen.',
       },
       info: {
         titel: 'Über Tap for Words',
@@ -684,13 +674,6 @@ export const de = {
       windows: { name: 'Windows', schritte: ['Öffnen Sie die Einstellungen, dann „Zeit & Sprache“.', 'Öffnen Sie „Sprache & Region“.', 'Fügen Sie Deutsch hinzu und installieren Sie dabei „Text-zu-Sprache“.', 'Steht Deutsch schon in der Liste: Klicken Sie dort auf „Optionen“ und laden Sie „Text-zu-Sprache“ herunter.'] },
     },
     neuOeffnen: 'Öffnen Sie Tap for Words danach neu.',
-    vorlagen: {
-      tafel: 'Kommunikations\u00adtafel',
-      sperr: 'Aphasiekarte für den Sperrbildschirm',
-      aufsteller: 'Aufsteller für Station und Praxis',
-      ohneDrucker: 'Für Ihr Handy',
-      mitDrucker: 'Zum Ausdrucken',
-    },
     sicherung: {
       titel: 'Sicherung',
       erstellen: 'Sicherung erstellen',
@@ -698,7 +681,6 @@ export const de = {
       laden: 'Sicherung laden',
       ladenText: 'Sicherungsdatei öffnen. Eigene Sätze und Fotos bleiben; Karte und Reihenfolge werden übernommen.',
     },
-    anzeige: { kacheln: 'Kacheln', liste: 'Liste' },
     zuruecksetzen: {
       titel: 'Zurücksetzen',
       ordnung: 'Reihenfolge überall zurücksetzen',
@@ -724,16 +706,6 @@ export const de = {
       karte: 'Wenn Sie etwas erklären müssen',
     },
     liegtSchon: 'Tap for Words liegt auf Ihrem Startbildschirm.',
-  },
-  aufstellerseite: {
-    title: 'Aufsteller Sprechhilfe zum Ausdrucken: QR-Code für Station und Praxis',
-    description: 'Ein A4-Blatt mit QR-Code zur Sprechhilfe für Menschen mit Aphasie: für Station, Praxis, Beratung und Selbsthilfegruppe. Kostenlos ausdrucken und auslegen.',
-    ueberschrift: 'Aufsteller für Station und Praxis',
-    hinweis: 'Drucken Sie dieses Blatt aus und legen Sie es auf Station, in der Praxis oder in der Selbsthilfegruppe aus. Der QR-Code öffnet die Sprechhilfe direkt am Handy.',
-    frage: 'Sprechen fällt schwer?',
-    text: 'Die Sprechhilfe zeigt Ihre Sätze groß auf dem Handy und spricht sie vor. Kostenlos, ohne Anmeldung.',
-    fuss: 'Tap for Words · tapforwords.app',
-    drucken: 'Aufsteller ausdrucken',
   },
   /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */
   installieren: {

@@ -267,45 +267,6 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
     // Marc, 15.12.2026: Eigene Sätze verwaltet allein „Worte“; die Hilfe zu „Wort finden“ liegt unter „Über“.
     expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
-
-    const anzeigeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.anzeige}index.html`), 'utf8'), 'text/html');
-    expect(anzeigeDok.querySelector<HTMLAnchorElement>('[data-sh-zurueck]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
-
-    starte();
-    expect(root.querySelector('[data-sh-meine] .sh-meine-anzeige')).toBeNull();
-    expect(root.querySelector('[data-sh-meine] [data-sh-kachel-neu]')).not.toBeNull();
-    expect(root.querySelector('[data-sh-meine] [data-sh-persoenliche-aussagen]')).not.toBeNull();
-    expect(root.querySelector('[data-sh-meine] [href="#aussagen-hinzufuegen"]')).toBeNull();
-
-    // Direkteingabe einzelner Wörter ohne Schublade (Option A: nur in Sätze, nicht auf Start)
-    const schnell = root.querySelector<HTMLInputElement>('[data-sh-schnell-eingabe]')!;
-    const schnellKnopf = root.querySelector<HTMLButtonElement>('[data-sh-schnell-knopf]')!;
-    expect(schnellKnopf.dataset.bereit).toBe('false');
-    schnell.value = 'Brille';
-    schnell.dispatchEvent(new Event('input'));
-    expect(schnellKnopf.dataset.bereit).toBe('true');
-    root.querySelector<HTMLFormElement>('[data-sh-schnell]')!.requestSubmit();
-    expect(gespeichert()).toContain('Brille');
-    expect(schnell.value).toBe('');
-    expect(root.querySelector<HTMLElement>('[data-sh-schnell-ok]')!.hidden).toBe(false);
-    expect(root.querySelector<HTMLDialogElement>('[data-sh-blatt]')!.open).toBe(false);
-    const brilleZeile = root.querySelector('[data-sh-persoenliche-aussagen] li[data-id^="s:"]')!;
-    expect(brilleZeile.querySelector('.sh-zeile-start')).toBeNull();
-
-    // Eintrag auf Start erhält das sichtbare „Start“-Abzeichen
-    klick('[data-sh-kachel-neu]');
-    root.querySelector<HTMLInputElement>('input[name="auf-home"]')!.checked = true;
-    sende('Ich brauche meine Brille.', 'Brille');
-    const satzZeile = [...root.querySelectorAll('[data-sh-persoenliche-aussagen] li')].find((li) => li.textContent?.includes('Ich brauche meine Brille.'))!;
-    expect(satzZeile.querySelector('.sh-zeile-start')?.textContent).toBe(f.reiter[0].label);
-
-    // Aus Worte führt nur „Meine Sätze“ in die Verwaltung, „Zurück“ zu Worte
-    const schreibenHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.schreiben}index.html`), 'utf8');
-    const schreibenDok = new DOMParser().parseFromString(schreibenHtml, 'text/html');
-    expect(schreibenDok.querySelectorAll(`a[href="${f.pfade.tafel}#bearbeiten"]`)).toHaveLength(1);
-    expect(schreibenDok.querySelector('.sh-saetze-bearbeiten')?.textContent).toBe(f.meineseite.bereich);
-    expect(schreibenDok.querySelector<HTMLAnchorElement>('.sh-saetze-bearbeiten')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
-    expect(root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')?.getAttribute('href')).toBe(f.pfade.schreiben);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf Start', () => {
@@ -322,7 +283,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(rahmenCss).not.toContain('.sh-ja { background:');
     expect(rahmenCss).not.toContain('.sh-nein { background:');
 
-    for (const pfad of [f.pfade.hilfe, f.pfade.schreiben, f.pfade.gespraech, f.situationen[2].pfad, f.pfade.thema, f.pfade.staerke, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
+    for (const pfad of [f.pfade.hilfe, f.pfade.schreiben, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
       expect(dok.querySelector('.sh-jn'), pfad).toBeNull();
     }
@@ -410,25 +371,6 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     // Eigener Satz ist sichtbar auf Home und steht vor ausgeblendetem Standardsatz „schmerzen“
     const eigenIndex = neuZeilen.findIndex((li) => li.dataset.shId === satzKennung('Mein eigener Satz.'));
     expect(eigenIndex).toBeGreaterThanOrEqual(6);
-  });
-
-  it('unterstützt kompatible Legacy-URLs direkt als gefilterte Sätze-Ansicht', () => {
-    for (const [pfad] of [
-      ['de/doctor/index.html', 'arzt', undefined],
-      ['de/topic/index.html', '', 'thema'],
-      ['de/how-much/index.html', '', 'skala'],
-      ['de/ask/index.html', 'verstaendigung', undefined],
-      ['de/conversation/index.html', 'verstaendigung', undefined],
-    ] as const) {
-      const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist', pfad), 'utf8'), 'text/html');
-      const r = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
-      document.body.replaceChildren(r);
-      const ac = new AbortController();
-      schreibseite(r, ac.signal, () => {});
-      const sichtbar = [...r.querySelectorAll<HTMLElement>('[data-sh-bib-liste] > li')].filter((li) => !li.hidden);
-      expect(sichtbar.length, pfad).toBeGreaterThan(0);
-      ac.abort();
-    }
   });
 
   it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {

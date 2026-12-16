@@ -57,10 +57,6 @@ describe('Sprechhilfe: Inhalte', () => {
     for (const s of SITUATIONEN.filter((o) => ['arzt', 'amt', 'einkauf', 'unterwegs'].includes(o.art))) expect(s.saetze[0].text, s.slug).toMatch(/^Ich habe eine Aphasie\./);
   });
 
-  it('hält die einheitlichen englischen Adressen der Situationsseiten', () => {
-    expect(SITUATIONEN.map((s) => s.slug)).toEqual(expect.arrayContaining(['doctor', 'office', 'pharmacy']));
-  });
-
   it('schreibt jeden Satz als ganzen Satz, ohne Gedankenstrich und Schrägstrich-Form', () => {
     for (const satz of alleSaetze) {
       expect(satz, satz).toMatch(/[.?!]$/);
@@ -321,7 +317,7 @@ describe('Sprechhilfe: weitere Sprachen', () => {
     const f = sprechhilfe(sprache);
     const { reiter, situationen, ...alle } = f;
     const rest = Object.fromEntries(Object.entries(alle).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
-    const texte = JSON.stringify([rest, situationen.map(({ pfad, ...s }) => (expect(pfad.startsWith(f.basis)).toBe(true), s)), reiter.map((r) => r.label)]);
+    const texte = JSON.stringify([rest, situationen, reiter.map((r) => r.label)]);
     expect(texte).not.toMatch(sprache === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
     expect(texte).not.toMatch(/\w[·]\w|\(e\)/);
   });
@@ -339,7 +335,7 @@ describe('Sprechhilfe: offline', () => {
   it.each(SPRACHEN)('hält jede Seite mit Reitern offline vor und bleibt im eigenen Bereich (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const seiten = offlineSeiten(sprache);
-    for (const pfad of [...Object.values(f.pfade).filter((p) => p !== f.pfade.aufsteller), ...f.situationen.map((s) => s.pfad), ...f.reiter.map((r) => r.href)]) {
+    for (const pfad of [...Object.values(f.pfade), ...f.reiter.map((r) => r.href)]) {
       expect(seiten, pfad).toContain(pfad);
     }
     const m = manifest(sprache);
@@ -362,16 +358,13 @@ describe('Sprechhilfe: offline', () => {
 });
 
 // Eigenes Vorschaubild beim Teilen (Marc, 04.12.2026): Die Sprechhilfe wird per WhatsApp und Mail an Gruppen
-// und Verbände weitergegeben; jede Ortsseite zeigt im Handy einen Satz, der auf ihr wirklich vorkommt.
+// und Verbände weitergegeben; jede Seite zeigt im Handy denselben Satz von der Startseite.
 describe('Vorschaubild der Sprechhilfe', () => {
   it.each(SPRACHEN)('hat für jede Seite ein Bild und einen Satz von der Seite (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    const seiten = [...(['tafel', 'gespraech', 'schreiben', 'hilfe', 'aufsteller', 'ausweis'] as const), ...f.situationen.map((_, i) => i)];
-    for (const seite of seiten) {
-      const { bild, alt } = vorschaubild(sprache, seite);
-      expect(existsSync(resolve(wurzel, 'public', bild.split('?')[0].replace(/^\//, ''))), bild).toBe(true);
-      expect(alt).not.toContain('{satz}');
-    }
+    const { bild, alt } = vorschaubild(sprache);
+    expect(existsSync(resolve(wurzel, 'public', bild.split('?')[0].replace(/^\//, ''))), bild).toBe(true);
+    expect(alt).not.toContain('{satz}');
     for (const s of f.situationen) expect([...s.saetze, ...s.felder].map((x) => x.text), s.slug).toContain(s.bildSatz);
   });
 });
@@ -417,7 +410,7 @@ describe('Sprechhilfe auf dem Startbildschirm', () => {
 
   it.each(SPRACHEN)('zeigt beim Installieren drei eigene Bildschirmfotos in der angegebenen Größe (%s)', async (sprache) => {
     const { screenshots } = manifest(sprache);
-    expect(screenshots).toHaveLength(4);
+    expect(screenshots).toHaveLength(3);
     for (const b of screenshots) {
       expect(b.src).toContain(`/bildschirme/${sprache}-`);
       const { width, height } = await sharp(resolve(wurzel, 'public', b.src.slice(1))).metadata();
@@ -481,7 +474,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
   const pfadeVon = (sprache: Sprache) => {
     const f = sprechhilfe(sprache);
-    return [f.pfade.tafel, f.pfade.gespraech, f.pfade.nachfragen, f.pfade.thema, f.pfade.staerke, ...f.situationen.map((s) => s.pfad)];
+    return [f.pfade.tafel, f.pfade.schreiben];
   };
 
   it.each(SPRACHEN)('verlinkt eindeutig zwischen Website, App-Seiten und Werkzeug (%s)', (sprache) => {
@@ -496,8 +489,6 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(f.pfade.technik)).toContain(`href="${f.pfade.lizenzen}"`);
     expect(info).not.toContain('eSpeak NG');
     expect(seite(f.pfade.lizenzen)).toContain('eSpeak NG');
-    // QR-Aufsteller gehört bewusst nicht auf die Seite „Wissenschaftliche Grundlagen“ (Briefing 10.12.2026).
-    expect(hintergrund).not.toContain(`href="${f.pfade.aufsteller}"`);
     expect(hintergrund).toContain(`href="${f.basis}"`);
   });
 
@@ -510,6 +501,21 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     for (const pfad of [w.pfade.ueber, w.pfade.forschung, w.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('noindex');
       expect(seite(pfad), pfad).toContain('hreflang="x-default"');
+    }
+  });
+
+  it.each(SPRACHEN)('leitet entfernte Seiten um (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const regeln = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
+    const ziele: [string, string][] = [
+      ...['conversation', 'ask', 'topic', 'how-much', ...sprechhilfe('en').situationen.map((o) => o.slug)].map((x): [string, string] => [x, f.pfade.schreiben]),
+      ['help/print', f.pfade.hilfe],
+      ['help/display', f.pfade.hilfe],
+      ['poster', f.basis],
+    ];
+    for (const [alt, nach] of ziele) {
+      expect(regeln, alt).toContain(`${f.basis}${alt}/ ${nach} 301`);
+      expect(existsSync(resolve(dist, `${f.basis}${alt}`.slice(1), 'index.html')), alt).toBe(false);
     }
   });
 
@@ -595,7 +601,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   it('verbindet alle Fassungen wechselseitig per hreflang', () => {
-    const schluessel = ['tafel', 'gespraech', 'nachfragen', 'thema', 'staerke', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'vorlagen', 'sicherung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'aufsteller', 'ausweis', 0, 1, 2] as const;
+    const schluessel = ['tafel', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'sicherung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'ausweis'] as const;
     for (const k of schluessel) {
       const paar = hreflangPaar(k);
       for (const { href } of paar) {
@@ -651,7 +657,6 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
     for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
     expect(seite(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
-    expect(seite(f.pfade.anzeige)).toContain(`href="${f.pfade.tafel}#bearbeiten" class="sh-zurueck"`);
     expect(uebersicht).toContain('class="sh-reiter"');
     expect(uebersicht).not.toContain('class="sh-zurueck"');
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
@@ -663,15 +668,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(seite(f.pfade.install)).toContain('data-sh-install-knopf');
     // Marc, 08.12.2026: Der Sperrbildschirm gehört zur Aphasiekarte, „Zurück“ führt dorthin.
     expect(seite(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
-    for (const pfad of [f.pfade.vorlagen, f.pfade.aufsteller]) {
-      expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
-    }
   });
 
   // 08.12.2026: gleiches Bild und Wort tut überall dasselbe; Ordner tragen einen Pfeil.
   it.each(SPRACHEN)('öffnet die Aphasiekarte auf jeder Seite mit ihrer Kachel und kennzeichnet Ordner (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
-    for (const pfad of [f.pfade.tafel, ...f.situationen.map((s) => s.pfad)]) {
+    for (const pfad of [f.pfade.tafel, f.pfade.schreiben]) {
       const html = seite(pfad);
       const kacheln = [...html.matchAll(/<(?:button|a)[^>]*class="(?:sh-kachel|sh-ausweis-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
       for (const [kachel] of kacheln) expect(kachel, pfad).toContain('data-sh-karte');

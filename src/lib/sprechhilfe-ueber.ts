@@ -417,7 +417,7 @@ export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => {
 const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
     title: 'Über Tap for Words: Alltagshilfe bei Aphasie',
-    description: 'Funktionsumfang, Alltagssituationen, Datenschutz, Offline-Nutzung und Entstehung von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
+    description: 'Funktionsumfang, Datenschutz, Offline-Nutzung und Entstehung von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
     ueberschrift: 'Über Tap for Words',
     einleitung: 'Wenn die Worte fehlen: Tap for Words zeigt fertige Sätze groß an und liest sie vor. Für Gespräche zu Hause, beim Arzt und unterwegs.',
     einleitungKurz: 'Eine Sprechhilfe für Menschen mit Aphasie.',
@@ -443,7 +443,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   en: {
     title: 'About Tap for Words: communication aid for aphasia',
-    description: 'Features, everyday situations, privacy, offline use and background of Tap for Words, the free communication aid for aphasia.',
+    description: 'Features, privacy, offline use and background of Tap for Words, the free communication aid for aphasia.',
     ueberschrift: 'About Tap for Words',
     einleitung: 'When words are hard to find, Tap for Words shows ready-made phrases in large print and reads them aloud. For conversations at home, at the doctor’s and out and about.',
     einleitungKurz: 'A communication aid for people with aphasia.',
@@ -469,7 +469,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   fr: {
     title: 'À propos de Tap for Words : aide à la communication pour l’aphasie',
-    description: 'Fonctions, situations du quotidien, confidentialité, usage hors ligne et genèse de Tap for Words, l’aide à la communication pour l’aphasie.',
+    description: 'Fonctions, confidentialité, usage hors ligne et genèse de Tap for Words, l’aide à la communication pour l’aphasie.',
     ueberschrift: 'À propos de Tap for Words',
     einleitung: 'Quand les mots manquent, Tap for Words affiche des phrases toutes prêtes en grand et les lit à voix haute. Pour échanger à la maison, chez le médecin et en déplacement.',
     einleitungKurz: 'Une aide à la communication pour les personnes aphasiques.',
@@ -495,7 +495,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   it: {
     title: 'Informazioni su Tap for Words: aiuto per l’afasia',
-    description: 'Funzioni, situazioni quotidiane, privacy, uso offline e origine di Tap for Words, l’aiuto alla comunicazione per l’afasia.',
+    description: 'Funzioni, privacy, uso offline e origine di Tap for Words, l’aiuto alla comunicazione per l’afasia.',
     ueberschrift: 'Informazioni su Tap for Words',
     einleitung: 'Quando mancano le parole, Tap for Words mostra frasi pronte in grande e le legge ad alta voce. Per conversare a casa, dal medico e fuori.',
     einleitungKurz: 'Un aiuto alla comunicazione per le persone con afasia.',
@@ -521,7 +521,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   sv: {
     title: 'Om Tap for Words: samtalsstöd vid afasi',
-    description: 'Funktioner, vardagssituationer, integritet, offlineanvändning och bakgrund till Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
+    description: 'Funktioner, integritet, offlineanvändning och bakgrund till Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
     ueberschrift: 'Om Tap for Words',
     einleitung: 'När orden saknas visar Tap for Words färdiga meningar stort och läser upp dem. För samtal hemma, hos läkaren och på språng.',
     einleitungKurz: 'Ett samtalsstöd för personer med afasi.',
@@ -547,7 +547,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   es: {
     title: 'Acerca de Tap for Words: ayuda para hablar en afasia',
-    description: 'Funciones, situaciones cotidianas, privacidad, uso sin conexión y origen de Tap for Words, la ayuda para hablar en afasia.',
+    description: 'Funciones, privacidad, uso sin conexión y origen de Tap for Words, la ayuda para hablar en afasia.',
     ueberschrift: 'Acerca de Tap for Words',
     einleitung: 'Cuando faltan las palabras, Tap for Words muestra frases preparadas en tamaño grande y las lee en voz alta. Para conversar en casa, en el médico y fuera.',
     einleitungKurz: 'Una ayuda para la comunicación de personas con afasia.',
@@ -573,7 +573,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   pt: {
     title: 'Sobre o Tap for Words: ajuda para falar na afasia',
-    description: 'Funções, situações do dia a dia, privacidade, uso offline e origem do Tap for Words, a ajuda para falar na afasia.',
+    description: 'Funções, privacidade, uso offline e origem do Tap for Words, a ajuda para falar na afasia.',
     ueberschrift: 'Sobre o Tap for Words',
     einleitung: 'Quando faltam as palavras, o Tap for Words mostra frases prontas em tamanho grande e as lê em voz alta. Para conversar em casa, no médico e fora.',
     einleitungKurz: 'Um recurso de comunicação para pessoas com afasia.',
@@ -599,7 +599,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   nl: {
     title: 'Over Tap for Words: praathulp bij afasie',
-    description: 'Functies, alledaagse situaties, privacy, offline gebruik en achtergrond van Tap for Words, de gratis praathulp bij afasie.',
+    description: 'Functies, privacy, offline gebruik en achtergrond van Tap for Words, de gratis praathulp bij afasie.',
     ueberschrift: 'Over Tap for Words',
     einleitung: 'Als woorden ontbreken, toont Tap for Words kant-en-klare zinnen groot en leest ze voor. Voor gesprekken thuis, bij de dokter en onderweg.',
     einleitungKurz: 'Een praathulp voor mensen met afasie.',
@@ -625,7 +625,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   pl: {
     title: 'O Tap for Words: pomoc w mówieniu przy afazji',
-    description: 'Funkcje, codzienne sytuacje, prywatność, działanie offline i historia Tap for Words, pomocy w mówieniu przy afazji.',
+    description: 'Funkcje, prywatność, działanie offline i historia Tap for Words, pomocy w mówieniu przy afazji.',
     ueberschrift: 'O Tap for Words',
     einleitung: 'Gdy brakuje słów, Tap for Words pokazuje gotowe zdania w dużym rozmiarze i odczytuje je na głos. Do rozmów w domu, u lekarza i poza domem.',
     einleitungKurz: 'Pomoc w komunikacji dla osób z afazją.',

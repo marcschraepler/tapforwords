@@ -21,7 +21,7 @@ export const en: SprechhilfeTexte = {
     ogBeschreibung: 'Tap a picture: your phone shows the phrase large and reads it aloud. Free, no sign-up.',
     alt: 'Phone showing the communication aid in large text: “{satz}”',
   },
-  slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   reiter: { tafel: 'Home', schreiben: 'Words', hilfe: 'Settings' },
   antworten: [
@@ -557,20 +557,10 @@ export const en: SprechhilfeTexte = {
         title: 'Tap for Words: Add to home screen',
         description: 'How to put the communication aid on your phone’s home screen: steps for iPhone and Android.',
       },
-      vorlagen: {
-        titel: 'Card and printouts',
-        title: 'Tap for Words: Card and printouts',
-        description: 'Aphasia card for the lock screen, communication board and poster to print.',
-      },
       sicherung: {
         titel: 'Back up my data',
         title: 'Tap for Words: Back up my data',
         description: 'Back up and load your phrases, photos and order in the communication aid, reset it or delete your own content.',
-      },
-      anzeige: {
-        titel: 'Tiles or list',
-        title: 'Tap for Words: Tiles or list',
-        description: 'Show phrases as large tiles or as a list with the whole phrase: set the view of the communication aid for aphasia.',
       },
       info: {
         titel: 'About Tap for Words',
@@ -648,13 +638,6 @@ export const en: SprechhilfeTexte = {
       windows: { name: 'Windows', schritte: ['Open the settings, then “Time & language”.', 'Open “Language & region”.', 'Add English and install “Text-to-speech” with it.', 'If English is already listed, click “Options” there and download “Text-to-speech”.'] },
     },
     neuOeffnen: 'Then open the communication aid again.',
-    vorlagen: {
-      tafel: 'Communication board',
-      sperr: 'Aphasia card for the lock screen',
-      aufsteller: 'Poster for hospitals and clinics',
-      ohneDrucker: 'For your phone',
-      mitDrucker: 'To print',
-    },
     sicherung: {
       titel: 'Backup',
       erstellen: 'Create backup',
@@ -662,7 +645,6 @@ export const en: SprechhilfeTexte = {
       laden: 'Restore backup',
       ladenText: 'Import a backup file. Your phrases and photos stay; card and tile order are replaced.',
     },
-    anzeige: { kacheln: 'Tiles', liste: 'List' },
     zuruecksetzen: {
       titel: 'Reset',
       ordnung: 'Reset order everywhere',
@@ -688,16 +670,6 @@ export const en: SprechhilfeTexte = {
       karte: 'When you need to explain',
     },
     liegtSchon: 'The communication aid is on your home screen.',
-  },
-  aufstellerseite: {
-    title: 'Communication aid poster to print: QR code for hospitals and clinics',
-    description: 'A printable sheet with a QR code to the communication aid for people with aphasia: for hospitals, clinics, counseling centers and support groups. Free.',
-    ueberschrift: 'Poster for hospitals and clinics',
-    hinweis: 'Print this sheet and put it up in the hospital, the clinic or the support group. The QR code opens the communication aid on a phone.',
-    frage: 'Is speaking hard?',
-    text: 'The communication aid shows your phrases large on your phone and says them. Free, no account.',
-    fuss: 'Tap for Words · tapforwords.app',
-    drucken: 'Print the poster',
   },
   installieren: {
     knopf: 'Add to home screen',

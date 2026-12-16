@@ -203,3 +203,7 @@ There is no separate help section: it repeated what the screens already show. So
 - **Restoring Home.** The file only decides about the tiles it knows. Tiles that exist only on this device keep their place, and stay hidden or shown as the person left them.
 - **Reset** (`SeiteZuruecksetzen.astro`, route `reset`, back to My data): the existing “delete own data” action with its confirmation (*Keep* is the main button, a short lock against double taps) and the existing result message. Nothing destructive happens on opening the page.
 - Labels: `karteseite.ueberschrift` (My aphasia card) and `sprechhilfe-daten-texte.ts` (nine languages).
+
+## 17. Removed pages (16.12.2026)
+
+Removed: conversation, ask, topic, how-much, the six place pages, print templates, display (tiles/list) and the poster page. None was reachable in the app, or each duplicated “Words”. Their addresses redirect (301) to “Words”, Settings or Home in all nine languages. The place and topic texts stay, because the phrase library and the spoken audio are built from them. A stored list preference no longer jumps from Home to “Words”; “Words” still adopts Home's order once for those users. This section supersedes earlier sections that describe these pages.

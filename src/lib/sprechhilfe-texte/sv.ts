@@ -21,7 +21,7 @@ export const sv: SprechhilfeTexte = {
     ogBeschreibung: 'Tryck på en bild: telefonen visar meningen stort och läser upp den. Gratis, utan konto.',
     alt: 'Telefon som visar samtalsstödet med stor text: ”{satz}”',
   },
-  slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
+  slugs: { schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
   reiter: { tafel: 'Start', schreiben: 'Ord', hilfe: 'Inställningar' },
   antworten: [
@@ -555,20 +555,10 @@ export const sv: SprechhilfeTexte = {
         title: 'Tap for Words: Lägg till på hemskärmen',
         description: 'Så lägger du samtalsstödet på telefonens hemskärm: steg för iPhone och Android.',
       },
-      vorlagen: {
-        titel: 'Kort och utskrifter',
-        title: 'Tap for Words: Kort och utskrifter',
-        description: 'Afasikort till låsskärmen, bildkarta och affisch att skriva ut.',
-      },
       sicherung: {
         titel: 'Säkerhetskopiera mina data',
         title: 'Tap for Words: Säkerhetskopiera mina data',
         description: 'Säkerhetskopiera och läs in dina meningar, foton och ordningen i samtalsstödet, återställ eller radera ditt eget innehåll.',
-      },
-      anzeige: {
-        titel: 'Rutor eller lista',
-        title: 'Tap for Words: Rutor eller lista',
-        description: 'Visa meningar som stora rutor eller som en lista med hela meningen: ställ in hur samtalsstödet vid afasi ser ut.',
       },
       info: {
         titel: 'Om Tap for Words',
@@ -646,13 +636,6 @@ export const sv: SprechhilfeTexte = {
       windows: { name: 'Windows', schritte: ['Öppna inställningarna och sedan ”Tid och språk”.', 'Öppna ”Språk och region”.', 'Lägg till svenska och installera ”Text till tal”.', 'Om svenska redan finns, klicka på ”Alternativ” där och hämta ”Text till tal”.'] },
     },
     neuOeffnen: 'Öppna sedan samtalsstödet igen.',
-    vorlagen: {
-      tafel: 'Bildkarta',
-      sperr: 'Afasikort till låsskärmen',
-      aufsteller: 'Affisch för avdelningar och mottagningar',
-      ohneDrucker: 'Till telefonen',
-      mitDrucker: 'Att skriva ut',
-    },
     sicherung: {
       titel: 'Säkerhetskopia',
       erstellen: 'Skapa kopia',
@@ -660,7 +643,6 @@ export const sv: SprechhilfeTexte = {
       laden: 'Återställ kopia',
       ladenText: 'Öppna en kopia. Egna meningar och foton behålls; kort och ordning ersätts.',
     },
-    anzeige: { kacheln: 'Rutor', liste: 'Lista' },
     zuruecksetzen: {
       titel: 'Återställ',
       ordnung: 'Återställ ordningen överallt',
@@ -686,16 +668,6 @@ export const sv: SprechhilfeTexte = {
       karte: 'När du behöver förklara',
     },
     liegtSchon: 'Samtalsstödet finns på hemskärmen.',
-  },
-  aufstellerseite: {
-    title: 'Affisch om samtalsstödet: QR-kod för vård och mottagning',
-    description: 'Ett A4-blad med QR-kod till samtalsstödet för personer med afasi: för avdelningar, mottagningar, rådgivning och stödgrupper. Gratis.',
-    ueberschrift: 'Affisch för vård och mottagning',
-    hinweis: 'Skriv ut bladet och sätt upp det på avdelningen, mottagningen eller i stödgruppen. QR-koden öppnar samtalsstödet på en telefon.',
-    frage: 'Är det svårt att prata?',
-    text: 'Samtalsstödet visar dina meningar stort på telefonen och läser upp dem. Gratis, utan konto.',
-    fuss: 'Tap for Words · tapforwords.app',
-    drucken: 'Skriv ut affischen',
   },
   installieren: {
     knopf: 'Lägg på hemskärmen',

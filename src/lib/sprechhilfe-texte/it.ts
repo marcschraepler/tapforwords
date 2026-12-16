@@ -21,7 +21,7 @@ export const it: SprechhilfeTexte = {
     ogBeschreibung: 'Tocchi un’immagine: il telefono mostra la frase e la legge. Gratis, senza registrazione.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
+  slugs: { schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   reiter: { tafel: 'Inizio', schreiben: 'Parole', hilfe: 'Impostazioni' },
   antworten: [
@@ -557,20 +557,10 @@ export const it: SprechhilfeTexte = {
         title: 'Tap for Words: Aggiungi alla schermata Home',
         description: 'Come mettere l’aiuto sulla schermata Home del telefono: passi per iPhone e Android.',
       },
-      vorlagen: {
-        titel: 'Scheda afasia e stampe',
-        title: 'Tap for Words: Scheda afasia e stampe',
-        description: 'Scheda afasia per la schermata di blocco, tabella di comunicazione e locandina da stampare.',
-      },
       sicherung: {
         titel: 'Salva i miei dati',
         title: 'Tap for Words: Salva i miei dati',
         description: 'Salvare e ricaricare frasi, foto e ordine dell’aiuto alla comunicazione, ripristinare o cancellare i propri contenuti.',
-      },
-      anzeige: {
-        titel: 'Caselle o elenco',
-        title: 'Tap for Words: Caselle o elenco',
-        description: 'Mostrare le frasi in grandi riquadri o in un elenco con la frase intera: impostare la visualizzazione dell’aiuto alla comunicazione per l’afasia.',
       },
       info: {
         titel: 'Informazioni su Tap for Words',
@@ -648,13 +638,6 @@ export const it: SprechhilfeTexte = {
       windows: { name: 'Windows', schritte: ['Apra le impostazioni, poi «Data/ora e lingua».', 'Apra «Lingua e area geografica».', 'Aggiunga l’italiano installando anche la «Sintesi vocale».', 'Se l’italiano è già nell’elenco: clicchi su «Opzioni» e scarichi la «Sintesi vocale».'] },
     },
     neuOeffnen: 'Poi riapra l’aiuto alla comunicazione.',
-    vorlagen: {
-      tafel: 'Tabella di comunicazione',
-      sperr: 'Scheda afasia per la schermata di blocco',
-      aufsteller: 'Locandina per reparti e studi',
-      ohneDrucker: 'Per il Suo telefono',
-      mitDrucker: 'Da stampare',
-    },
     sicherung: {
       titel: 'Copia di sicurezza',
       erstellen: 'Crea copia',
@@ -662,7 +645,6 @@ export const it: SprechhilfeTexte = {
       laden: 'Ripristina copia',
       ladenText: 'Importa un file di copia. Frasi e foto restano; scheda e ordine vengono sostituiti.',
     },
-    anzeige: { kacheln: 'Riquadri', liste: 'Elenco' },
     zuruecksetzen: {
       titel: 'Ripristina',
       ordnung: 'Ripristina l’ordine ovunque',
@@ -688,16 +670,6 @@ export const it: SprechhilfeTexte = {
       karte: 'Quando deve spiegare',
     },
     liegtSchon: 'L’aiuto è sulla Sua schermata Home.',
-  },
-  aufstellerseite: {
-    title: 'Locandina da stampare: codice QR per reparti e studi',
-    description: 'Un foglio A4 con il codice QR dell’aiuto alla comunicazione per persone con afasia: per reparti, studi, consulenze e gruppi di auto-aiuto. Gratis.',
-    ueberschrift: 'Locandina per reparti e studi',
-    hinweis: 'Stampi questo foglio e lo esponga in reparto, nello studio o nel gruppo di auto-aiuto. Il codice QR apre l’aiuto sul telefono.',
-    frage: 'Parlare è difficile?',
-    text: 'L’aiuto alla comunicazione mostra le frasi in grande sul telefono e le pronuncia. Gratis, senza registrazione.',
-    fuss: 'Tap for Words · tapforwords.app',
-    drucken: 'Stampa la locandina',
   },
   installieren: {
     knopf: 'Aggiungi alla schermata Home',

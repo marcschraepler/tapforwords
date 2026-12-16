@@ -23,7 +23,7 @@ export const fr: SprechhilfeTexte = {
     ogBeschreibung: 'Touchez une image : le téléphone affiche la phrase et la lit. Gratuit, sans inscription.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
+  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   reiter: { tafel: 'Accueil', schreiben: 'Mots', hilfe: 'Réglages' },
   antworten: [
@@ -583,20 +583,10 @@ export const fr: SprechhilfeTexte = {
         title: 'Tap for Words : Ajouter à l’écran d’accueil',
         description: 'Comment mettre l’aide sur l’écran d’accueil de votre téléphone : étapes pour iPhone et Android.',
       },
-      vorlagen: {
-        titel: 'Carte et impressions',
-        title: 'Tap for Words : Carte et impressions',
-        description: 'Carte d’aphasie pour l’écran verrouillé, tableau de communication et affiche à imprimer.',
-      },
       sicherung: {
         titel: 'Sauvegarder mes données',
         title: 'Tap for Words : Sauvegarder mes données',
         description: 'Sauvegarder et recharger vos phrases, photos et l’ordre de l’aide à la communication, réinitialiser ou supprimer vos contenus.',
-      },
-      anzeige: {
-        titel: 'Cases ou liste',
-        title: 'Tap for Words : Cases ou liste',
-        description: 'Afficher les phrases en grandes cases ou en liste avec la phrase entière : régler l’affichage de l’aide à la communication en cas d’aphasie.',
       },
       info: {
         titel: 'À propos de Tap for Words',
@@ -674,13 +664,6 @@ export const fr: SprechhilfeTexte = {
       windows: { name: 'Windows', schritte: ['Ouvrez les Paramètres, puis « Heure et langue ».', 'Ouvrez « Langue et région ».', 'Ajoutez le français et installez en même temps la « Synthèse vocale ».', 'Si le français figure déjà dans la liste : cliquez sur « Options » et téléchargez la « Synthèse vocale ».'] },
     },
     neuOeffnen: 'Rouvrez ensuite l’aide.',
-    vorlagen: {
-      tafel: 'Tableau de communication',
-      sperr: 'Carte d’aphasie pour l’écran verrouillé',
-      aufsteller: 'Affiche pour service et cabinet',
-      ohneDrucker: 'Pour votre téléphone',
-      mitDrucker: 'À imprimer',
-    },
     sicherung: {
       titel: 'Sauvegarde',
       erstellen: 'Créer une sauvegarde',
@@ -688,7 +671,6 @@ export const fr: SprechhilfeTexte = {
       laden: 'Restaurer une sauvegarde',
       ladenText: 'Importer un fichier de sauvegarde. Vos phrases et photos restent ; la carte et l’ordre sont remplacés.',
     },
-    anzeige: { kacheln: 'Cases', liste: 'Liste' },
     zuruecksetzen: {
       titel: 'Réinitialiser',
       ordnung: 'Réinitialiser l’ordre partout',
@@ -714,16 +696,6 @@ export const fr: SprechhilfeTexte = {
       karte: 'Quand il faut expliquer',
     },
     liegtSchon: 'L’aide se trouve sur votre écran d’accueil.',
-  },
-  aufstellerseite: {
-    title: 'Aphasie : affiche à imprimer avec code QR',
-    description: 'Une page A4 avec un code QR vers l’aide à la communication pour les personnes avec une aphasie : pour un service, un cabinet, un centre de conseil ou un groupe d’entraide.',
-    ueberschrift: 'Affiche pour service et cabinet',
-    hinweis: 'Imprimez cette page et posez-la dans le service, au cabinet ou dans le groupe d’entraide. Le code QR ouvre l’aide directement sur le téléphone.',
-    frage: 'Parler est difficile ?',
-    text: 'Vos phrases s’affichent en grand sur le téléphone et sont lues à voix haute. Gratuit, sans inscription.',
-    fuss: 'Tap for Words · tapforwords.app',
-    drucken: 'Imprimer l’affiche',
   },
   installieren: {
     knopf: 'Ajouter à l’écran d’accueil',

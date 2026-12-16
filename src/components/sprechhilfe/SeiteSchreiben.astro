@@ -3,22 +3,14 @@ import { STANDARD_PHRASES_IDS } from '../../lib/sprechhilfe-ordnung';
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
-import { sprechhilfe, type KategorieId, type SeitenSchluessel, type Sprache } from '../../lib/sprechhilfe';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { siteOriginFrom } from '../../lib/site';
 import { fuelleAnbieter, ruecklinkBasis, waehleVorlage } from '../../lib/sprechhilfe-wortfinden';
 
-interface Props {
-  sprache: Sprache;
-  seite?: SeitenSchluessel | number;
-  title?: string;
-  description?: string;
-  ueberschrift?: string;
-  startKategorie?: KategorieId;
-  startFilter?: 'thema' | 'skala';
-}
+interface Props { sprache: Sprache }
 
-const { sprache, seite = 'schreiben', title, description, ueberschrift } = Astro.props;
+const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.schreibseite;
 const basis = STANDARD_PHRASES_IDS.map((id) => f.bibliothek.nachId.get(id)!);
@@ -33,10 +25,10 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
 
 <SprechhilfeRahmen
   sprache={sprache}
-  seite={seite}
-  title={title ?? t.title}
-  description={description ?? t.description}
-  ueberschrift={ueberschrift ?? f.reiter[1].label}
+  seite="schreiben"
+  title={t.title}
+  description={t.description}
+  ueberschrift={f.reiter[1].label}
 >
   <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />

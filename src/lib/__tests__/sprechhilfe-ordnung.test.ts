@@ -7,7 +7,7 @@ import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
 import { baueSicherung } from '../sprechhilfe-sicherung';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
-import { fuehreStartZusammen, initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, sollDirektZuSaetzen, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
+import { fuehreStartZusammen, initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
 describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('übersteht kaputte Speicherstände', () => {
@@ -55,15 +55,6 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     }).filter(Boolean);
     for (const k of kennungen) expect(k).toEqual(kennungen[0]);
     if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(107);
-  });
-
-  it('migriert die frühere Listenpräferenz nur beim Einstieg auf Home, nicht bei #bearbeiten oder bewusstem Wechsel', () => {
-    expect(sollDirektZuSaetzen(null, '', false)).toBe(false);
-    expect(sollDirektZuSaetzen('kacheln', '', false)).toBe(false);
-    expect(sollDirektZuSaetzen('liste', '', false)).toBe(true);
-    expect(sollDirektZuSaetzen('liste', '#bearbeiten', false)).toBe(false);
-    expect(sollDirektZuSaetzen('liste', '#drucken', false)).toBe(false);
-    expect(sollDirektZuSaetzen('liste', '', true)).toBe(false);
   });
 
   it('migriert alte Startseiten-Einstellungen mit Ordnern/Werkzeugen idempotent und erhält direkte Aussagen sowie eigene Inhalte', () => {

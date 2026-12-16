@@ -12,7 +12,6 @@ import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { ansichtWahl } from './sprechhilfe-ansicht';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
@@ -374,13 +373,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     { signal },
   );
 
-  // Der Link „Tafel ausdrucken“ in den Einstellungen öffnet die Tafel mit diesem Anker.
-  if (location.hash === '#drucken') {
-    history.replaceState(null, '', location.pathname + location.search);
-    trackUmami('sprechhilfe-drucken');
-    window.print();
-  }
-
   uebernimmAlteKarte();
   karteAnzeigen(root, signal);
   karteBearbeiten(root, signal);
@@ -391,11 +383,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);
-  ansichtWahl(root, signal);
   pfeilWahl(root, signal);
   const werte = () =>
-    einstellungsWerte(root, (art) =>
-      art === 'tempo' ? tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD) : lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' ? 'liste' : 'kacheln',
+    einstellungsWerte(root, () =>
+      tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD),
     );
   werte();
   window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });

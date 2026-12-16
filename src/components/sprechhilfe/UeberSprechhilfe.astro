@@ -17,7 +17,7 @@ const f = sprechhilfe(sprache);
 const u = ueberWeltTexte(sprache);
 const w = weltTexte(sprache);
 const fremd = sprache !== 'de';
-const og = vorschaubild(sprache, 'tafel');
+const og = vorschaubild(sprache);
 const origin = siteOriginFrom(Astro.site);
 const [vorNavigator = '', navigatorName = '', nachNavigator = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
 const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';

@@ -42,14 +42,6 @@ export function initialeAussagen(
   return [...new Set([...grundlage, ...persoenlich])];
 }
 
-/** Migrated list-preference users open directly into Phrases on first load unless they chose Home or are editing. */
-export function sollDirektZuSaetzen(ansichtWert: string | null, hash: string, startGewaehlt: boolean): boolean {
-  if (ansichtWert !== 'liste') return false;
-  if (startGewaehlt) return false;
-  if (hash === '#bearbeiten' || hash === '#drucken') return false;
-  return true;
-}
-
 /** Alte Ordner- und Werkzeugkennungen auf Start, die in der neuen Architektur entfallen. */
 export const ALTE_START_ORDNER: readonly string[] = [
   'gespraech',

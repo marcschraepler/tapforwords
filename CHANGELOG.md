@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Fewer pages: the separate pages for conversation, asking again, topic, how much and the six places are gone. Their old addresses lead to “Words”. “Print templates”, “Display” and the printable poster page are gone too.
+- **Data:** If you had chosen the list view, the app now starts on “Home” again. Your phrases stay.
 - **Data:** Restoring a backup no longer brings phrases you had hidden back onto Home.
 - **Fixed:** Removing a built-in phrase from “My phrases” can now be undone, and the message says it was removed from “Words” instead of “Deleted”.
 - **Data:** “Delete my data” now also removes your changes to built-in tiles.

@@ -84,16 +84,9 @@ function bild(t, satz, motiv) {
 }
 
 for (const [sprache, t] of SPRACHEN) {
-  const auftraege = [[`sprechhilfe-${sprache}.png`, t.tafel[1].text, 'tafel']];
-  for (const s of t.situationen) {
-    const aufSeite = [...s.saetze.map((x) => x.text), ...(s.felder ?? []).map((f) => f.text)];
-    if (!aufSeite.includes(s.bildSatz)) throw new Error(`${sprache}/${s.slug}: bildSatz steht nicht auf der Seite`);
-    auftraege.push([`sprechhilfe-${sprache}-${s.slug}.png`, s.bildSatz, s.art]);
-  }
-  for (const [datei, satz, art] of auftraege) {
-    await sharp(Buffer.from(bild(t, satz, await kachel(art)))).png({ compressionLevel: 9, palette: true }).toFile(join(ziel, datei));
-    console.log(datei);
-  }
+  const datei = `sprechhilfe-${sprache}.png`;
+  await sharp(Buffer.from(bild(t, t.tafel[1].text, await kachel('tafel')))).png({ compressionLevel: 9, palette: true }).toFile(join(ziel, datei));
+  console.log(datei);
 }
 
 // Sperrbildschirm (iPhone Pro Max, 1290×2796): oben bleibt Platz für Uhrzeit und Datum,
