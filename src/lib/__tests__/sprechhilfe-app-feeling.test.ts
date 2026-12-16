@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { haptik, haptikAktiv } from '../client/haptik';
 import { STORAGE_KEYS } from '../constants';
 import { halteWachSolangeOffen } from '../client/sprechhilfe-wakelock';
-import { walkthrough } from '../client/sprechhilfe-walkthrough';
 
 describe('haptik', () => {
   beforeEach(() => {
@@ -65,67 +64,5 @@ describe('sprechhilfe-wakelock', () => {
     expect(release).toHaveBeenCalled();
 
     controller.abort();
-  });
-});
-
-describe('sprechhilfe-walkthrough', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
-
-  it('blendet den Hinweis beim ersten Antippen aus und merkt das dauerhaft', () => {
-    document.body.innerHTML = `
-      <div data-sprechhilfe>
-        <aside data-sh-walkthrough hidden>
-          <button type="button" data-sh-wt-zu>x</button>
-        </aside>
-        <div data-sh-start>
-          <ul><li data-sh-id="durst"><button class="sh-kachel">Durst</button></li></ul>
-        </div>
-        <dialog data-sh-gross>
-          <p data-sh-wt-gross hidden>Schritt 2</p>
-        </dialog>
-      </div>
-    `;
-    const root = document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
-    const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]')!;
-    const karte = root.querySelector<HTMLElement>('[data-sh-walkthrough]')!;
-    const kachel = root.querySelector<HTMLElement>('.sh-kachel')!;
-    const grossText = root.querySelector<HTMLElement>('[data-sh-wt-gross]')!;
-    const controller = new AbortController();
-
-    const weiter = walkthrough(root, dialog, controller.signal);
-    expect(karte.hidden).toBe(false);
-    expect(kachel.classList.contains('sh-kachel-einladung')).toBe(true);
-
-    weiter();
-    expect(karte.hidden).toBe(true);
-    expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).not.toBeNull();
-    expect(kachel.classList.contains('sh-kachel-einladung')).toBe(false);
-    expect(grossText.hidden).toBe(false);
-
-    dialog.dispatchEvent(new Event('close'));
-    expect(grossText.hidden).toBe(true);
-    expect(localStorage.getItem('navigator-sprechhilfe-erstinfo')).toBe('gesehen');
-
-    controller.abort();
-  });
-
-  it('startet auch in der installierten App', () => {
-    document.body.innerHTML = `<div data-sprechhilfe><aside data-sh-walkthrough hidden></aside></div>`;
-    const root = document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
-    const controller = new AbortController();
-    localStorage.clear();
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(display-mode: standalone)' }));
-    walkthrough(root, null, controller.signal);
-    expect(root.querySelector<HTMLElement>('[data-sh-walkthrough]')!.hidden).toBe(false);
-    controller.abort();
-    vi.unstubAllGlobals();
   });
 });

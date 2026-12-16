@@ -344,18 +344,6 @@ export const de = {
     karteText: 'Erklärt Ihrem Gegenüber, was Aphasie ist und wie es Ihnen im Gespräch helfen kann. Zum Zeigen, Vorlesen oder Ausdrucken.',
     karteHinweis: '← In der Anwendung öffnen: Klicken Sie auf „Meine Aphasiekarte“.',
   },
-  erstinfo: {
-    unterzeile: 'Worte per Fingertipp.',
-    fuer: 'Eine Sprechhilfe für Menschen, die nach einem Schlaganfall schwer sprechen können (Aphasie).',
-    ablauf: 'Antippen, zeigen, vorlesen lassen.',
-    start: 'Tap for Words starten',
-    titel: 'So funktioniert es',
-    verstanden: 'Verstanden',
-    mehr: 'Mehr erfahren',
-    weiter: 'Auf Deutsch weiter',
-    schritt1: 'Tippen Sie auf ein Bild, zum Beispiel „Durst“. Der Satz wird groß gezeigt und vorgelesen.',
-    schritt2: 'So wird jeder Satz groß gezeigt und vorgelesen.',
-  },
   tafelseite: {
     title: 'Tap for Words | Kostenlose Sprechhilfe bei Aphasie',
     description: 'Die Sprechhilfe zeigt Sätze wie „Ich habe Schmerzen“ groß auf dem Handy und spricht sie vor. Für Menschen mit Aphasie nach dem Schlaganfall: kostenlos, ohne Anmeldung, auch ohne Netz.',
@@ -365,7 +353,6 @@ export const de = {
     betriebssystem: 'Alle mit Browser',
     karteKachel: 'Aphasie\u00adkarte',
     karteTitel: 'Meine Aphasiekarte',
-    karteUnter: 'Meine Karte zeigen',
   },
   gespraechseite: {
     kurz: 'Gespräch',

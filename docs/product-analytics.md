@@ -48,8 +48,6 @@ Enabled on 14.12.2026 on Marc's decision, although the first open privacy questi
 
 | Event | Trigger | Properties | Purpose | Limits of interpretation |
 | --- | --- | --- | --- | --- |
-| `onboarding-angezeigt` | Hint appears at first launch | – | Baseline for first use | Also after browser data was deleted |
-| `onboarding-abgeschlossen` | Hint dismissed | `weg`: verstanden, angetippt | Is the hint understood or skipped | Says nothing about whether it was read |
 | `audio-start` | Something is audible in the large display | – | Does speech output happen | Muted devices count too |
 | `audio-wiederholt` | „Nochmal“ (Again) | – | Is hearing it once enough | Reasons unknown |
 | `speicher-fehler` | Saving in the browser fails | `grund`: quota, unknown | Detect data loss | LocalStorage only |
@@ -110,7 +108,7 @@ Look only at shares and trends; no statement about the number of affected people
 | Area | View | Decision it supports |
 | --- | --- | --- |
 | Reach | Pages, referrers, countries, devices | Which languages, channels and screen sizes take priority |
-| First use | `onboarding-abgeschlossen` to `onboarding-angezeigt`; share of visits with `gross` | Whether the entry is understandable enough |
+| First use | Share of visits with `gross` | Whether the entry is understandable enough |
 | Core function | `gross` by `quelle`, `stopp` | Which areas get maintained or simplified |
 | Personalization | `satz-neu`, `foto-neu`, `karte-angepasst` | Whether effort on these functions pays off |
 | Installation | `install-knopf`, `installiert`, `app-start` | Whether the installation help is sufficient |

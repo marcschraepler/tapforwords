@@ -605,7 +605,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     expect(knoepfe.map((k) => k.querySelector('.sh-lang')?.textContent?.replace('·', '').trim())).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
     expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();
     expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-titel')?.textContent).toBe(f.tafelseite.karteTitel);
-    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-unter')?.textContent).toBe(f.tafelseite.karteUnter);
+    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-unter')).toBeNull();
   });
 });
 

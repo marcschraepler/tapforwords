@@ -363,18 +363,6 @@ export const pl: SprechhilfeTexte = {
     karteText: 'Wyjaśnia innym, czym jest afazja i jak mogą pomóc Ci w rozmowie. Do pokazania, odczytania lub wydrukowania.',
     karteHinweis: '← Otwórz w aplikacji: kliknij „Moja karta afazji”.',
   },
-  erstinfo: {
-    unterzeile: 'Twoje słowa. Jedno dotknięcie.',
-    fuer: 'Pomoc w komunikacji dla osób, które po udarze mają trudności z mówieniem (afazja).',
-    ablauf: 'Dotknij, pokaż, odsłuchaj.',
-    start: 'Uruchom pomoc w mówieniu',
-    titel: 'Jak to działa',
-    verstanden: 'Rozumiem',
-    mehr: 'Więcej informacji',
-    weiter: 'Kontynuuj po polsku',
-    schritt1: 'Dotknij obrazka, na przykład „Pragnienie”. Zdanie pojawi się dużymi literami i zostanie przeczytane na głos.',
-    schritt2: 'Tak każde zdanie jest pokazywane dużymi literami i czytane na głos.',
-  },
   tafelseite: {
     title: 'Tap for Words | Pomoc w mówieniu przy afazji',
     description: 'Wyświetla zdania takie jak „Czuję ból” dużymi literami na telefonie i odczytuje je na głos. Dla osób z afazją po udarze: bezpłatnie, bez rejestracji i offline.',
@@ -384,7 +372,6 @@ export const pl: SprechhilfeTexte = {
     betriebssystem: 'Każda przeglądarka',
     karteKachel: 'Karta afazji',
     karteTitel: 'Moja karta afazji',
-    karteUnter: 'Pokaż moją kartę',
   },
   gespraechseite: {
     kurz: 'Rozmowa',

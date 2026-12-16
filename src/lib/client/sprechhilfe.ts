@@ -10,7 +10,6 @@ import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
 import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
-import { walkthrough } from './sprechhilfe-walkthrough';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ansichtWahl } from './sprechhilfe-ansicht';
@@ -187,7 +186,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
   halteWachSolangeOffen(dialog, signal);
-  const schrittWeiter = walkthrough(root, dialog, signal);
 
   const richteDialogAus = () => {
     if (!dialog) return;
@@ -221,7 +219,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
-    if (!von.hasAttribute('data-sh-karte')) schrittWeiter();
     haptik('leicht');
     von.classList.remove('sh-tipp-impuls');
     void von.offsetWidth;

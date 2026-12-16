@@ -736,9 +736,8 @@ describe('Sprechhilfe: Kachelbilder', () => {
 
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: Direktstart ohne blockierendes Erstinfo-Popup', () => {
   it.each(SPRACHEN)('%s: Startseite verzichtet auf den Claim im Header und auf ein Erstinfo-Modal', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const html = readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8');
-    expect(html).not.toContain(f.erstinfo.unterzeile);
+    const html = readFileSync(resolve(dist, `.${sprechhilfe(sprache).basis}index.html`), 'utf8');
+    expect(html).not.toContain('data-sh-walkthrough');
     expect(html).not.toContain('data-sh-erstinfo');
   });
 });

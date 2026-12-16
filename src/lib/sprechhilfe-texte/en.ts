@@ -309,18 +309,6 @@ export const en: SprechhilfeTexte = {
     karteText: 'Explains to others what aphasia is and how they can help you in conversation. To show, read aloud or print.',
     karteHinweis: '← Open it in the app: click “My aphasia card”.',
   },
-  erstinfo: {
-    unterzeile: 'Your words. One tap.',
-    fuer: 'A communication aid for people who find it hard to speak after a stroke (aphasia).',
-    ablauf: 'Tap, show, have it read aloud.',
-    start: 'Start',
-    titel: 'How it works',
-    verstanden: 'Got it',
-    mehr: 'Learn more',
-    weiter: 'Continue in English',
-    schritt1: 'Tap a picture, for example “Thirst”. The phrase is shown large and read aloud.',
-    schritt2: 'Every phrase is shown large and read aloud like this.',
-  },
   tafelseite: {
     title: 'Tap for Words | Free communication aid for aphasia',
     description: 'Shows phrases like “I am in pain” in large text on your phone and says them. For people with aphasia after a stroke: free, no account, works offline.',
@@ -330,7 +318,6 @@ export const en: SprechhilfeTexte = {
     betriebssystem: 'Any with a browser',
     karteKachel: 'Aphasia card',
     karteTitel: 'My aphasia card',
-    karteUnter: 'Show my card',
   },
   gespraechseite: {
     kurz: 'Talk',

@@ -8,6 +8,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** Removing a built-in phrase from “My phrases” can now be undone.
 - **Data:** “Delete my data” now also removes your changes to built-in tiles.
 - **Fixed:** The design principles no longer mention arranging tiles, which the app does not offer.
+- **Improved:** Home is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
 - **Improved:** Simplified app information and introduced a dedicated section for professionals.
 - **Improved:** Simplified help to make everyday questions and common problems easier to resolve.
 - **Improved:** Simplified settings and made personal data management easier to navigate.

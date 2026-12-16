@@ -34,11 +34,10 @@ describe('Analytics: Ereignisse', () => {
     }
   });
 
-  it('nimmt Onboarding, Audio und Fehler nur mit festen Werten an', () => {
+  it('nimmt Audio und Fehler nur mit festen Werten an', () => {
     expect(pruefeEreignis('sprechhilfe-audio-start', undefined)).toEqual({ name: 'sprechhilfe-audio-start' });
     expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'quota' })).not.toBeNull();
     expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'QuotaExceededError: Ich habe Durst.' })).toBeNull();
-    expect(pruefeEreignis('sprechhilfe-onboarding-abgeschlossen', { weg: 'Ich habe Durst.' })).toBeNull();
   });
 
   it('nimmt die Ereignisse zu „Wort finden“ nur mit festen Werten an', () => {

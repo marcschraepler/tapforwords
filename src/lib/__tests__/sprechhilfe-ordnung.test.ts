@@ -125,7 +125,6 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   it('rührt beim Zurücksetzen von Ordnung und Einstellungen nichts Eigenes an', () => {
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_SAETZE);
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
-    expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_ERSTINFO);
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN);
     expect(ZURUECK_EIGENES).toContain(STORAGE_KEYS.SPRECHHILFE_SAETZE);
     expect(ZURUECK_EIGENES).toContain(STORAGE_KEYS.SPRECHHILFE_KARTE);

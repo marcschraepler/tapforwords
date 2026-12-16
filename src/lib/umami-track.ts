@@ -39,8 +39,6 @@ export const EREIGNISSE = {
   'sprechhilfe-kontakt-formular': {},
   // Wird per data-umami-event im Markup ausgelöst.
   'sprechhilfe-navigator': {},
-  'sprechhilfe-onboarding-angezeigt': {},
-  'sprechhilfe-onboarding-abgeschlossen': { weg: ['verstanden', 'angetippt'] },
   'sprechhilfe-audio-start': {},
   'sprechhilfe-audio-wiederholt': {},
   'sprechhilfe-speicher-fehler': { grund: FEHLER_SPEICHER },

@@ -363,18 +363,6 @@ export const nl: SprechhilfeTexte = {
     karteText: 'Legt anderen uit wat afasie is en hoe ze u in een gesprek kunnen helpen. Om te laten zien, voor te lezen of af te drukken.',
     karteHinweis: '← Open hem in de app: klik op ‘Mijn afasiekaart’.',
   },
-  erstinfo: {
-    unterzeile: 'Jouw woorden. Eén tik.',
-    fuer: 'Een praathulp voor mensen die na een beroerte moeilijk kunnen spreken (afasie).',
-    ablauf: 'Aantikken, tonen, laten voorlezen.',
-    start: 'Praathulp starten',
-    titel: 'Zo werkt het',
-    verstanden: 'Begrepen',
-    mehr: 'Meer informatie',
-    weiter: 'Verder in het Nederlands',
-    schritt1: 'Tik op een plaatje, bijvoorbeeld ‘Dorst’. De zin wordt groot getoond en voorgelezen.',
-    schritt2: 'Zo wordt elke zin groot getoond en voorgelezen.',
-  },
   tafelseite: {
     title: 'Tap for Words | Praathulp bij afasie',
     description: 'Toont zinnen zoals ‘Ik heb pijn’ groot op de telefoon en leest ze voor. Voor mensen met afasie na een beroerte: gratis, zonder registratie en offline.',
@@ -384,7 +372,6 @@ export const nl: SprechhilfeTexte = {
     betriebssystem: 'Elke browser',
     karteKachel: 'Afasiekaart',
     karteTitel: 'Mijn afasiekaart',
-    karteUnter: 'Mijn kaart tonen',
   },
   gespraechseite: {
     kurz: 'Gesprek',

@@ -363,18 +363,6 @@ export const es: SprechhilfeTexte = {
     karteText: 'Explica a los demás qué es la afasia y cómo pueden ayudarle en la conversación. Para mostrar, leer en voz alta o imprimir.',
     karteHinweis: '← Ábrala en la aplicación: haga clic en «Mi tarjeta de afasia».',
   },
-  erstinfo: {
-    unterzeile: 'Tus palabras. Un toque.',
-    fuer: 'Una ayuda de comunicación para personas que tienen dificultad para hablar tras un ictus (afasia).',
-    ablauf: 'Tocar, mostrar, escuchar.',
-    start: 'Iniciar ayuda para hablar',
-    titel: 'Cómo funciona',
-    verstanden: 'Entendido',
-    mehr: 'Más información',
-    weiter: 'Continuar en español',
-    schritt1: 'Toque una imagen, por ejemplo «Sed». La frase se muestra en grande y se lee en voz alta.',
-    schritt2: 'Así se muestra en grande y se lee en voz alta cada frase.',
-  },
   tafelseite: {
     title: 'Tap for Words | Ayuda para hablar en afasia',
     description: 'Muestra frases como «Tengo dolor» en grande en el móvil y las lee en voz alta. Para personas con afasia tras un ictus: gratuita, sin registro y sin conexión.',
@@ -384,7 +372,6 @@ export const es: SprechhilfeTexte = {
     betriebssystem: 'Cualquier navegador',
     karteKachel: 'Tarjeta afasia',
     karteTitel: 'Mi tarjeta de afasia',
-    karteUnter: 'Mostrar mi tarjeta',
   },
   gespraechseite: {
     kurz: 'Conversar',

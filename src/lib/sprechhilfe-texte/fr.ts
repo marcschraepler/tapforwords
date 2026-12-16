@@ -335,18 +335,6 @@ export const fr: SprechhilfeTexte = {
     karteText: 'Explique à votre interlocuteur ce qu’est l’aphasie et comment vous aider dans l’échange. À montrer, faire lire ou imprimer.',
     karteHinweis: '← Ouvrez-la dans l’application : cliquez sur « Ma carte d’aphasie ».',
   },
-  erstinfo: {
-    unterzeile: 'Vos mots, d’un geste.',
-    fuer: 'Une aide à la communication pour les personnes qui ont du mal à parler après un AVC (aphasie).',
-    ablauf: 'Toucher, montrer, faire lire à voix haute.',
-    start: 'Commencer',
-    titel: 'Comment ça marche',
-    verstanden: 'J’ai compris',
-    mehr: 'En savoir plus',
-    weiter: 'Continuer en français',
-    schritt1: 'Touchez une image, par exemple « Soif ». La phrase s’affiche en grand et est lue à voix haute.',
-    schritt2: 'Chaque phrase s’affiche en grand et est lue à voix haute.',
-  },
   tafelseite: {
     title: 'Tap for Words | Aide à la communication gratuite pour l’aphasie',
     description: 'Des phrases comme « J’ai mal » s’affichent en grand sur le téléphone et sont lues à voix haute. Pour les personnes avec une aphasie après un AVC : gratuit, sans inscription, même hors ligne.',
@@ -356,7 +344,6 @@ export const fr: SprechhilfeTexte = {
     betriebssystem: 'Tout appareil avec un navigateur',
     karteKachel: 'Carte aphasie',
     karteTitel: 'Ma carte d’aphasie',
-    karteUnter: 'Montrer ma carte',
   },
   gespraechseite: {
     kurz: 'Dialogue',

@@ -307,18 +307,6 @@ export const sv: SprechhilfeTexte = {
     karteText: 'Förklarar för andra vad afasi är och hur de kan hjälpa dig i samtalet. Att visa, läsa upp eller skriva ut.',
     karteHinweis: '← Öppna det i appen: klicka på ”Mitt afasikort”.',
   },
-  erstinfo: {
-    unterzeile: 'Dina ord. Ett tryck.',
-    fuer: 'Ett samtalsstöd för dig som har svårt att prata efter en stroke (afasi).',
-    ablauf: 'Tryck, visa, få det uppläst.',
-    start: 'Börja',
-    titel: 'Så fungerar det',
-    verstanden: 'Jag förstår',
-    mehr: 'Läs mer',
-    weiter: 'Fortsätt på svenska',
-    schritt1: 'Tryck på en bild, till exempel ”Törstig”. Meningen visas stort och läses upp.',
-    schritt2: 'Så här visas varje mening stort och läses upp.',
-  },
   tafelseite: {
     title: 'Tap for Words | Gratis samtalsstöd vid afasi',
     description: 'Visar meningar som ”Jag har ont” stort på telefonen och läser upp dem. För personer med afasi efter stroke: gratis, utan konto, fungerar utan nät.',
@@ -328,7 +316,6 @@ export const sv: SprechhilfeTexte = {
     betriebssystem: 'Alla med webbläsare',
     karteKachel: 'Afasi\u00adkort',
     karteTitel: 'Mitt afasikort',
-    karteUnter: 'Visa mitt kort',
   },
   gespraechseite: {
     kurz: 'Samtal',
