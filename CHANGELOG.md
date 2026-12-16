@@ -5,6 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Data:** Restoring a backup no longer brings phrases you had hidden back onto Home.
+- **Fixed:** Removing a built-in phrase from “My phrases” can now be undone.
 - **Improved:** Simplified app information and introduced a dedicated section for professionals.
 - **Improved:** Simplified help to make everyday questions and common problems easier to resolve.
 - **Improved:** Simplified settings and made personal data management easier to navigate.

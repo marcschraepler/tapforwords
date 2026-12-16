@@ -39,7 +39,8 @@ type Offen =
 type Zurueck =
   | { art: 'satz'; satz: string; index: number; bild?: Satzbild; aus: boolean }
   | { art: 'foto'; foto: Foto; aus: boolean }
-  | { art: 'start'; eintrag: OrdnungEintrag; kacheln?: Record<string, StandardAenderung> };
+  | { art: 'start'; eintrag: OrdnungEintrag; kacheln?: Record<string, StandardAenderung> }
+  | { art: 'phrases'; r: string[] };
 
 /** Wechselt auf Start zwischen den Kacheln und „Meine Startseite“; der Zurück-Link führt zu den Einstellungen. */
 function verwaltung(root: HTMLElement, signal: AbortSignal): void {
@@ -665,6 +666,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         wendeStandardAn();
       }
       alles();
+    } else if (was.art === 'phrases') {
+      aendereAussagen(() => was.r);
+      zeichneListe();
     } else if (was.art === 'satz') {
       if (was.bild) bilder = { ...bilder, [was.satz]: was.bild };
       if (was.aus) stelleAus(satzKennung(was.satz), true);
@@ -727,9 +731,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         if (offen.art === 'fest') {
           const id = offen.kennung;
           bestand.pruefe();
+          const was: Zurueck = { art: 'phrases', r: aktuelleAuswahl() };
+          const k = kacheln().find((x) => x.kennung === id)!;
           if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
           schliesseBlatt();
           zeichneListe();
+          zeigeLeiste(fuelle(t.geloescht, { satz: k.satz || k.wort }), was);
           el('[data-sh-kachel-neu]').focus();
           return;
         }

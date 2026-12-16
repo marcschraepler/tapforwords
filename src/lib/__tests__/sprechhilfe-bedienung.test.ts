@@ -180,6 +180,22 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(aufStart().at(-2)!.querySelector('image')!.getAttribute('href')).toContain('durst');
   });
 
+  it('nimmt das Entfernen eines mitgelieferten Satzes an derselben Stelle zurück', () => {
+    const vorher = ['durst', 'schmerzen', 'hunger'];
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ phrases: { r: vorher, aus: [] } }));
+    starte();
+    const zeilen = () => [...root.querySelectorAll<HTMLElement>('[data-sh-persoenliche-aussagen] li')].map((li) => li.dataset.id);
+    const auswahl = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!).phrases.r;
+    expect(zeilen()).toEqual(vorher);
+    klick(`[data-sh-persoenliche-aussagen] ${zeile('schmerzen')} [data-sh-zeile]`);
+    klick('[data-sh-kachel-loeschen]');
+    expect(zeilen()).toEqual(['durst', 'hunger']);
+    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(false);
+    klick('[data-sh-rueck-knopf]');
+    expect(zeilen()).toEqual(vorher);
+    expect(auswahl()).toEqual(vorher);
+  });
+
   it('fragt vor dem Verwerfen, zeigt das Bildfeld direkt und meldet das Hinzufügen ohne Overlay-Leiste', () => {
     starte();
     const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
