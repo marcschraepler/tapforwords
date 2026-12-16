@@ -9,6 +9,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** The aphasia card works the same way: open it and tap “Edit” at the top to fill it in, without going through Settings.
 - **New:** “Save” in “Write” adds the text as a tile on the board; the board then opens on the page with the new tile and highlights it.
 - **Improved:** Adding a tile is simpler: a field for what to say, a button to listen to it, and a grid of pictures with “More pictures”. Deleting asks first inside the sheet.
+- **Improved:** The way out is always in the same place: “Close” now sits at the top left, where “Back” is on the other pages.
 - **Data:** Your own phrases, photos, aphasia card, changes to built-in tiles and hidden tiles are carried over to the board. Nothing is deleted, hidden tiles stay hidden, and older backups still load.
 - **Fixed:** Tiles also work when an ad blocker blocks the anonymous usage statistics.
 - **Improved:** The pictures of the app on the website and in the install window show the current version.

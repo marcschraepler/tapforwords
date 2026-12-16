@@ -36,8 +36,11 @@ const meineTexte = JSON.stringify({
 
   <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
     <div class="sh-blatt-kopf">
+      <button type="button" class="sh-zurueck" data-sh-blatt-zu>
+        <Icon name="ph:x-bold" aria-hidden="true" />
+        <span>{t.schliessen}</span>
+      </button>
       <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
-      <button type="button" class="sh-blatt-schliessen" data-sh-blatt-zu>{t.schliessen}</button>
     </div>
     <div class="sh-frage" data-sh-verwerfen-frage role="group" aria-labelledby="sh-verwerfen-text" hidden>
       <p id="sh-verwerfen-text">{t.verwerfenFrage}</p>
@@ -93,8 +96,11 @@ const meineTexte = JSON.stringify({
 
   <dialog class="sh-blatt" data-sh-ausgeblendete-blatt aria-labelledby="sh-ausgeblendete-titel">
     <div class="sh-blatt-kopf">
+      <button type="button" class="sh-zurueck" data-sh-ausgeblendete-zu>
+        <Icon name="ph:x-bold" aria-hidden="true" />
+        <span>{t.schliessen}</span>
+      </button>
       <h2 id="sh-ausgeblendete-titel">{t.ausgeblendeteKacheln}</h2>
-      <button type="button" class="sh-blatt-schliessen" data-sh-ausgeblendete-zu>{t.schliessen}</button>
     </div>
     <ul class="sh-ausgeblendete-liste" role="list" data-sh-ausgeblendete-liste></ul>
   </dialog>
@@ -146,9 +152,10 @@ const meineTexte = JSON.stringify({
       }
     }
   }
-  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.5rem 0; background: inherit; }
-  .sh-blatt-kopf h2 { min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
-  .sh-blatt-schliessen { min-height: 3rem; padding: 0 0.5rem; border: 0; background: transparent; color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; background: inherit; }
+  /* Gegengewicht zu „Schließen“: hält den Titel mittig und gibt bei wenig Platz zuerst nach. */
+  .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
+  .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
   .sh-blatt form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .sh-blatt form[hidden] { display: none; }
   .sh-blatt form > label, .sh-kachelfelder > label { font-size: 1.0625rem; font-weight: 700; }
@@ -162,7 +169,7 @@ const meineTexte = JSON.stringify({
   .sh-ausblenden-knopf { width: 100%; min-height: 3.25rem; }
   .sh-knopf-gefahr { color: var(--color-danger); font-weight: 700; }
   .sh-ausgeblendete-liste { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
-  .sh-ausgeblendete-liste :global(li) { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); }
+  .sh-ausgeblendete-liste :global(li) { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); }
   .sh-ausgeblendete-liste :global(svg.sh-bild) { flex: none; width: 3rem; height: 3rem; }
   .sh-ausgeblendete-liste :global(.sh-ausgeblendet-wort) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 600; }
   .sh-ausgeblendete-liste :global(.sh-knopf) { flex: none; min-height: 3rem; padding: 0 0.875rem; }

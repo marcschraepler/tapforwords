@@ -104,7 +104,9 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       bearbeite('durst');
       const blatt = q('dialog[data-sh-blatt]');
       const zu = blatt.querySelector<HTMLElement>('.sh-blatt-kopf [data-sh-blatt-zu]')!;
-      expect(zu.textContent).toBe(f.meineseite.schliessen);
+      expect(zu.textContent!.trim()).toBe(f.meineseite.schliessen);
+      // Der Ausgang steht überall oben links: „Zurück“ auf Seiten, „Schließen“ in Blättern.
+      for (const kopf of root.querySelectorAll('.sh-blatt-kopf')) expect(kopf.firstElementChild!.matches('button.sh-zurueck')).toBe(true);
       const fuss = blatt.querySelector('.sh-blatt-fuss')!;
       expect([...fuss.querySelectorAll('button')].map((b) => b.type)).toEqual(['submit']);
       const folge = ['#sh-neuer-satz', '#sh-wort', '[data-sh-bild-aendern]', '[data-sh-anhoeren]', '[data-sh-ausblenden]', '.sh-blatt-fuss button[type="submit"]'].map((s) => q(s));
