@@ -289,10 +289,11 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     const satzZeile = [...root.querySelectorAll('[data-sh-persoenliche-aussagen] li')].find((li) => li.textContent?.includes('Ich brauche meine Brille.'))!;
     expect(satzZeile.querySelector('.sh-zeile-start')?.textContent).toBe(f.reiter[0].label);
 
-    // Aus Worte: „+ Neu“ und „Bearbeiten“ führen in die Verwaltung, „Zurück“ zu Worte
+    // Aus Worte führt nur „Meine Sätze“ in die Verwaltung, „Zurück“ zu Worte
     const schreibenHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.schreiben}index.html`), 'utf8');
     const schreibenDok = new DOMParser().parseFromString(schreibenHtml, 'text/html');
-    expect(schreibenDok.querySelector<HTMLAnchorElement>('[data-sh-saetze-neu]')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
+    expect(schreibenDok.querySelectorAll(`a[href="${f.pfade.tafel}#bearbeiten"]`)).toHaveLength(1);
+    expect(schreibenDok.querySelector('.sh-saetze-bearbeiten')?.textContent).toBe(f.meineseite.bereich);
     expect(schreibenDok.querySelector<HTMLAnchorElement>('.sh-saetze-bearbeiten')?.getAttribute('href')).toBe(`${f.pfade.tafel}#bearbeiten`);
     expect(root.querySelector<HTMLAnchorElement>('[data-sh-bearbeiten-knopf]')?.getAttribute('href')).toBe(f.pfade.schreiben);
   });

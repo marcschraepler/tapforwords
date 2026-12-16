@@ -42,11 +42,6 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.rahmen.zurueck}</span>
   </button>
-  <a slot="kopf" href={`${f.pfade.tafel}#bearbeiten`} class="sh-kopfknopf" data-sh-saetze-neu>
-    <Icon name="ph:plus-bold" aria-hidden="true" />
-    <span>{f.meineseite.hinzufuegenKurz}</span>
-  </a>
-
   <div slot="vor-jn" class="sh-ausweis-bereich sh-phrases-karte" data-sh-phrases-karte data-sh-bereich="gegenueber" data-sh-nicht-drucken>
     <button type="button" class="sh-ausweis-banner" data-sh-karte data-sh-ohne-verlauf>
       <SprechhilfeSymbol name="bild:ausweis" />
@@ -83,7 +78,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
 
       <div class="sh-saetze-kopf">
         <h2 class="sh-saetze-titel">{t.saetze}</h2>
-        <a href={`${f.pfade.tafel}#bearbeiten`} class="sh-saetze-bearbeiten">{t.bearbeiten}</a>
+        <a href={`${f.pfade.tafel}#bearbeiten`} class="sh-saetze-bearbeiten">{f.meineseite.bereich}</a>
       </div>
 
       <ul class="sh-liste-gruppe sh-bib-liste" role="list" data-sh-bib-liste tabindex="0" aria-label={f.reiter[1].label}>
@@ -395,9 +390,9 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     opacity: 0.78;
     flex-shrink: 0;
   }
-  .sh-saetze-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.125rem 1rem; }
+  .sh-saetze-kopf { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.125rem 1rem; }
   .sh-saetze-titel { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--sh-leise); }
-  .sh-saetze-bearbeiten { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--color-brand-blue-dark); text-decoration: none; }
+  .sh-saetze-bearbeiten { display: inline-flex; align-items: center; min-height: var(--tap-min); padding-inline: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--color-brand-blue-dark); text-decoration: none; }
   /* Zwei gleiche Werkzeugkacheln; die Spalten ergeben sich aus der Breite in rem: Bei großer Schrift oder schmalem Gerät steht jede Kachel allein in einer Zeile, ohne „Wort finden“ füllt „Schreiben“ die Breite. */
   .sh-schreiben-einstieg { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--sh-luecke); padding-bottom: .75rem; }
   /* „Schreiben“ und „Wort finden“ stehen fest über der Liste; nur die Liste scrollt.
@@ -562,7 +557,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
   }
   .sh-rueck[hidden] { display: none; }
   .sh-rueck .sh-klein {
-    min-height: 44px;
+    min-height: var(--tap-min);
     padding: 0 0.75rem;
     border: 1.5px solid var(--sh-linie);
     background: var(--sh-blau-hell);

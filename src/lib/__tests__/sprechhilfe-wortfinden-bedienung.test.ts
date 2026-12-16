@@ -84,13 +84,13 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     }
   });
 
-  it('öffnet die Unteransicht, blendet Liste, Einstiege und Neu aus und kehrt zurück', async () => {
+  it('öffnet die Unteransicht, blendet Liste, Einstiege und „Meine Sätze“ aus und kehrt zurück', async () => {
     oeffneWort();
     expect(location.hash).toBe('#wort-finden');
     expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
     expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
-    expect(q('[data-sh-saetze-neu]').hidden).toBe(true);
+    expect(q('.sh-saetze-bearbeiten').closest('[hidden]')).toBe(q('[data-sh-bib-ansicht]'));
     expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(true);
     expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
@@ -98,7 +98,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
 
     await zurueck();
     expect(q('[data-sh-bib-ansicht]').hidden).toBe(false);
-    expect(q('[data-sh-saetze-neu]').hidden).toBe(false);
+    expect(q('.sh-saetze-bearbeiten').closest('[data-sh-bib-ansicht][hidden]')).toBeNull();
     expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
     expect(document.activeElement).toBe(q('[data-sh-modus="wort-finden"]'));
   });
@@ -315,7 +315,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(location.href).not.toMatch(/F%C3|Föhn/);
       expect(JSON.stringify(history.state)).not.toContain('hn');
       expect(q('[data-sh-bib-ansicht]').hidden).toBe(true);
-      expect(q('[data-sh-saetze-neu]').hidden).toBe(true);
+      expect(q('.sh-saetze-bearbeiten').closest('[hidden]')).toBe(q('[data-sh-bib-ansicht]'));
       expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
       expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.wortFinden.titel);
       expect(document.activeElement).toBe(q('[data-sh-wort-ergebnis]'));

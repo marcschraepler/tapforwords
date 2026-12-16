@@ -49,7 +49,6 @@ export function schreibseite(
   const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
   const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
   const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
-  const saetzeNeu = root.querySelector<HTMLElement>('[data-sh-saetze-neu]');
   const titel = root.querySelector<HTMLElement>('.sh-titel:not(.sh-verwaltet-titel)');
   const hauptTitel = titel?.textContent?.trim() ?? '';
   const zurueckText = zurueck?.querySelector('span');
@@ -429,7 +428,6 @@ export function schreibseite(
       neuId = '';
       bibListe?.querySelector('[data-neu]')?.removeAttribute('data-neu');
     }
-    if (saetzeNeu) saetzeNeu.hidden = unten;
     root.querySelector('.sh-leiste')?.classList.toggle('sh-leiste-unter', unten);
     if (titel) {
       const unterTitel = (imErgebnis ? ergebnisTafel : imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
