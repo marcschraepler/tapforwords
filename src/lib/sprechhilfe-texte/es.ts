@@ -832,6 +832,7 @@ export const es: SprechhilfeTexte = {
     speichernGesperrt: 'El navegador no permite guardar.',
     fertig: 'Listo',
     geloescht: 'Eliminado: «{satz}»',
+    ausWorteEntfernt: 'Quitado de «Palabras»: «{satz}»',
     speichern: 'Guardar',
     leerFeld: 'Escriba primero una frase en el campo.',
     schonDa: 'Ya tiene esta frase.',

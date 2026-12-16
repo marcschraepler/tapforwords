@@ -806,6 +806,7 @@ export const it: SprechhilfeTexte = {
     speichernGesperrt: 'Il browser non permette di salvare.',
     fertig: 'Fatto',
     geloescht: 'Cancellata: «{satz}»',
+    ausWorteEntfernt: 'Rimossa da «Parole»: «{satz}»',
     speichern: 'Salva',
     leerFeld: 'Scriva prima una frase nel campo.',
     schonDa: 'Questa frase c’è già.',

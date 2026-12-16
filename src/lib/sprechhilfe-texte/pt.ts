@@ -832,6 +832,7 @@ export const pt: SprechhilfeTexte = {
     speichernGesperrt: 'O navegador não permite salvar.',
     fertig: 'Pronto',
     geloescht: 'Apagado: «{satz}»',
+    ausWorteEntfernt: 'Retirado de «Palavras»: «{satz}»',
     speichern: 'Salvar',
     leerFeld: 'Escreva primeiro uma frase no campo.',
     schonDa: 'Você já tem esta frase.',

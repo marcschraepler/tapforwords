@@ -806,6 +806,7 @@ export const en: SprechhilfeTexte = {
     speichernGesperrt: 'The browser does not allow saving.',
     fertig: 'Done',
     geloescht: 'Deleted: “{satz}”',
+    ausWorteEntfernt: 'Removed from “Words”: “{satz}”',
     speichern: 'Save',
     leerFeld: 'Write a phrase in the box first.',
     schonDa: 'You already have this phrase.',

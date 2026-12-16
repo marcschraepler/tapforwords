@@ -834,6 +834,7 @@ export const pl: SprechhilfeTexte = {
     speichernGesperrt: 'Przeglądarka nie pozwala na zapis.',
     fertig: 'Gotowe',
     geloescht: 'Usunięto: „{satz}”',
+    ausWorteEntfernt: 'Usunięto z „Słowa”: „{satz}”',
     speichern: 'Zapisz',
     leerFeld: 'Najpierw wpisz zdanie w pole.',
     schonDa: 'To zdanie już istnieje.',

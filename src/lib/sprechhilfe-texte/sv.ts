@@ -804,6 +804,7 @@ export const sv: SprechhilfeTexte = {
     speichernGesperrt: 'Webbläsaren tillåter inte att spara.',
     fertig: 'Klar',
     geloescht: 'Raderad: ”{satz}”',
+    ausWorteEntfernt: 'Borttagen från ”Ord”: ”{satz}”',
     speichern: 'Spara',
     leerFeld: 'Skriv först en mening i rutan.',
     schonDa: 'Du har redan den meningen.',

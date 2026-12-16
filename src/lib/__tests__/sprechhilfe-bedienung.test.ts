@@ -196,6 +196,16 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: eigene Sätze im DOM', () => {
     expect(auswahl()).toEqual(vorher);
   });
 
+  it('meldet beim geänderten mitgelieferten Satz nur das Entfernen aus „Worte“, die Zeile bleibt', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ phrases: { r: ['durst', 'schmerzen'], aus: [] } }));
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ durst: { s: 'Ich möchte Wasser.' } }));
+    starte();
+    klick(`[data-sh-persoenliche-aussagen] ${zeile('durst')} [data-sh-zeile]`);
+    klick('[data-sh-kachel-loeschen]');
+    expect(root.querySelector(`[data-sh-persoenliche-aussagen] ${zeile('durst')}`)).not.toBeNull();
+    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toBe('Aus „Worte“ entfernt: „Ich möchte Wasser.“');
+  });
+
   it('fragt vor dem Verwerfen, zeigt das Bildfeld direkt und meldet das Hinzufügen ohne Overlay-Leiste', () => {
     starte();
     const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;

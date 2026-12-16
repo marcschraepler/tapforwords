@@ -845,6 +845,7 @@ export const de = {
     speichernGesperrt: 'Der Browser lässt das Speichern nicht zu.',
     fertig: 'Fertig',
     geloescht: 'Gelöscht: „{satz}“',
+    ausWorteEntfernt: 'Aus „Worte“ entfernt: „{satz}“',
     speichern: 'Speichern',
     leerFeld: 'Schreiben Sie zuerst einen Satz in das Feld.',
     schonDa: 'Diesen Satz haben Sie schon.',

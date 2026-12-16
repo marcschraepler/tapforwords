@@ -736,7 +736,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
           if (!aendereAussagen((ids) => ids.filter((kennung) => kennung !== id))) return;
           schliesseBlatt();
           zeichneListe();
-          zeigeLeiste(fuelle(t.geloescht, { satz: k.satz || k.wort }), was);
+          zeigeLeiste(fuelle(t.ausWorteEntfernt, { satz: k.satz || k.wort }), was);
           el('[data-sh-kachel-neu]').focus();
           return;
         }

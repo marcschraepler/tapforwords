@@ -832,6 +832,7 @@ export const nl: SprechhilfeTexte = {
     speichernGesperrt: 'De browser staat opslaan niet toe.',
     fertig: 'Klaar',
     geloescht: 'Verwijderd: ‘{satz}’',
+    ausWorteEntfernt: 'Uit ‘Woorden’ verwijderd: ‘{satz}’',
     speichern: 'Opslaan',
     leerFeld: 'Schrijf eerst een zin in het veld.',
     schonDa: 'Deze zin heeft u al.',

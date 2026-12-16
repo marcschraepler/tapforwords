@@ -832,6 +832,7 @@ export const fr: SprechhilfeTexte = {
     speichernGesperrt: 'Le navigateur n’autorise pas l’enregistrement.',
     fertig: 'Terminé',
     geloescht: 'Effacé : « {satz} »',
+    ausWorteEntfernt: 'Retiré de « Mots » : « {satz} »',
     speichern: 'Enregistrer',
     leerFeld: 'Écrivez d’abord une phrase dans le champ.',
     schonDa: 'Vous avez déjà cette phrase.',
