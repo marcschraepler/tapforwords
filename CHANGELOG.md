@@ -11,6 +11,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** Home is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
 - **Improved:** “Words” has one clear way to your own phrases: “My phrases” replaces “Add” and “Edit”.
 - **Improved:** “Find a word” and “Write” show less text around the input field.
+- **Fixed:** With very large text, the aphasia card button on Home no longer breaks its label into fragments.
 - **Improved:** Settings are shorter: help now sits where you need it, and information for professionals is under “About”.
 
 ## [1.1.1] - 2026-12-15

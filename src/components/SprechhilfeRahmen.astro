@@ -694,6 +694,13 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-ausweis-banner-titel { font-size: 1.125rem; }
   }
   .sh-ausweis-banner-pfeil { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--sh-blau-tief); }
+  /* rem folgt der Textgröße: Bei großem Text bleibt neben Bild und Pfeil keine Wortbreite übrig. */
+  .sh-ausweis-bereich { container-type: inline-size; }
+  @container (max-width: 15rem) {
+    .sh-ausweis-banner { flex-direction: column; text-align: center; }
+    .sh-ausweis-banner-text { flex: none; width: 100%; }
+    .sh-ausweis-banner-pfeil { display: none; }
+  }
   .sh-kacheln li.sh-kachel-quer-li { grid-column: 1 / -1; container-type: normal; }
   .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer {
     flex-direction: row;
