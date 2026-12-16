@@ -417,7 +417,6 @@ export const nl: SprechhilfeTexte = {
     satzanfaengeTitel: 'Zinsbeginnen',
     gespraechSaetze: 'Gesprekshulp',
     nachrichtSchreiben: 'Schrijven',
-    nachrichtSchreibenUnter: 'Toetsenbord of grote ABC- & 123-toetsen',
     wortFinden: {
       titel: 'Woord zoeken',
       label: 'Beschrijf wat u bedoelt.',

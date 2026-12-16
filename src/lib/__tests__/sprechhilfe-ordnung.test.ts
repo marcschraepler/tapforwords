@@ -283,6 +283,16 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     expect(stand()).toEqual([null, ordnung, 'langsam']);
   });
 
+  it('behält beim Löschen die hinzugenommenen mitgelieferten Kacheln', async () => {
+    const el = await lade();
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: { r: ['durst'], aus: [], ein: ['ruhe', 's:abc'] } }));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    el('[data-sh-reset-eigenes]').click();
+    vi.setSystemTime(Date.now() + 1000);
+    el('[data-sh-reset-loeschen]').click();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!).start.ein).toEqual(['ruhe']);
+  });
+
   it('löscht auch, wenn nur ein mitgelieferter Kacheltext geändert ist', async () => {
     const el = await lade();
     localStorage.clear();

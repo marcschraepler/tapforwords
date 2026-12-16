@@ -389,7 +389,6 @@ export const fr: SprechhilfeTexte = {
     satzanfaengeTitel: 'Débuts de phrases',
     gespraechSaetze: 'Aide à la conversation',
     nachrichtSchreiben: 'Écrire',
-    nachrichtSchreibenUnter: 'Clavier ou grandes touches ABC & 123',
     wortFinden: {
       titel: 'Trouver un mot',
       label: 'Décrivez ce que vous voulez dire.',

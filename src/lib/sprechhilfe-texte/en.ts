@@ -363,7 +363,6 @@ export const en: SprechhilfeTexte = {
     satzanfaengeTitel: 'Sentence starters',
     gespraechSaetze: 'Conversation phrases',
     nachrichtSchreiben: 'Write',
-    nachrichtSchreibenUnter: 'Keyboard or large ABC & 123 keys',
     wortFinden: {
       titel: 'Find a word',
       label: 'Describe what you mean.',

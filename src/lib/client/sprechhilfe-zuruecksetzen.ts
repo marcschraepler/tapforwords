@@ -93,7 +93,9 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
       let geaendert = false;
       for (const seite of [START, PHRASES]) {
         if (!ordnung[seite]) continue;
-        ordnung[seite] = { r: ordnung[seite].r.filter((k) => !eigen(k)), aus: ordnung[seite].aus.filter((k) => !eigen(k)) };
+        const { r, aus, ein } = ordnung[seite];
+        const ohne = (liste: string[]) => liste.filter((k) => !eigen(k));
+        ordnung[seite] = { r: ohne(r), aus: ohne(aus), ...(ein && { ein: ohne(ein) }) };
         geaendert = true;
       }
       if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));

@@ -398,7 +398,6 @@ export const de = {
     satzanfaengeTitel: 'Satzanfänge',
     gespraechSaetze: 'Gesprächshilfen',
     nachrichtSchreiben: 'Schreiben',
-    nachrichtSchreibenUnter: 'Tastatur oder große ABC- & 123-Tasten',
     wortFinden: {
       titel: 'Wort finden',
       label: 'Beschreiben Sie, was Sie meinen.',

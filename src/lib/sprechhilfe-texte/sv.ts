@@ -361,7 +361,6 @@ export const sv: SprechhilfeTexte = {
     satzanfaengeTitel: 'Meningsstarter',
     gespraechSaetze: 'Samtalsfraser',
     nachrichtSchreiben: 'Skriv',
-    nachrichtSchreibenUnter: 'Tangentbord eller stora ABC- & 123-knappar',
     wortFinden: {
       titel: 'Hitta ett ord',
       label: 'Beskriv vad du menar.',

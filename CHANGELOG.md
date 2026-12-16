@@ -7,6 +7,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Data:** Restoring a backup no longer brings phrases you had hidden back onto Home.
 - **Fixed:** Removing a built-in phrase from “My phrases” can now be undone, and the message says it was removed from “Words” instead of “Deleted”.
 - **Data:** “Delete my data” now also removes your changes to built-in tiles.
+- **Data:** “Delete my data” no longer takes built-in phrases you had added off Home.
 - **Fixed:** The design principles no longer mention arranging tiles, which the app does not offer.
 - **Improved:** Home is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
 - **Improved:** “Words” has one clear way to your own phrases: “My phrases” replaces “Add” and “Edit”.

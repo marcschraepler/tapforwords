@@ -417,7 +417,6 @@ export const es: SprechhilfeTexte = {
     satzanfaengeTitel: 'Inicios de frase',
     gespraechSaetze: 'Frases de conversación',
     nachrichtSchreiben: 'Escribir',
-    nachrichtSchreibenUnter: 'Teclado o teclas grandes ABC y 123',
     wortFinden: {
       titel: 'Encontrar una palabra',
       label: 'Describa lo que quiere decir.',

@@ -363,7 +363,6 @@ export const it: SprechhilfeTexte = {
     satzanfaengeTitel: 'Inizi di frase',
     gespraechSaetze: 'Frasi per la conversazione',
     nachrichtSchreiben: 'Scrivere',
-    nachrichtSchreibenUnter: 'Tastiera o tasti grandi ABC & 123',
     wortFinden: {
       titel: 'Trovare una parola',
       label: 'Descriva che cosa intende.',
