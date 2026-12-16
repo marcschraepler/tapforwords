@@ -1,12 +1,9 @@
-/** Texte rund um „Wort finden“ für Hilfeseite, Anleitung, Desktop-Spalte, „Über“ und „Forschung“. Der Anbieter steht nur als Platzhalter. */
+/** Texte rund um „Wort finden“ für Hilfeseite, Desktop-Spalte, „Über“ und „Forschung“. Der Anbieter steht nur als Platzhalter. */
 import type { Sprache } from './sprechhilfe-basen';
 
 export interface WortSeitenTexte {
   einstieg: string;
   schritte: { beschreiben: string; antippen: string; zeigen: string };
-  beispielWort: string;
-  gutZuWissen: string;
-  oeffnen: string;
   anleitung: string;
   hilfe: string;
   desktop: { titel: string; text: string; hinweis: string };
@@ -18,9 +15,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   de: {
     einstieg: 'Sie wissen, was Sie meinen, aber das Wort fehlt?',
     schritte: { beschreiben: 'Beschreiben', antippen: 'Wort antippen', zeigen: 'Zeigen und vorlesen' },
-    beispielWort: 'Föhn',
-    gutZuWissen: 'Gut zu wissen',
-    oeffnen: 'Wort finden öffnen',
     anleitung: 'Ein Wort fehlt? Unter „Worte“ beschreiben.',
     hilfe: 'Hilfe zu „Wort finden“',
     desktop: {
@@ -46,9 +40,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   en: {
     einstieg: 'You know what you mean, but the word is missing?',
     schritte: { beschreiben: 'Describe it', antippen: 'Tap the word', zeigen: 'Show it and hear it' },
-    beispielWort: 'Hairdryer',
-    gutZuWissen: 'Good to know',
-    oeffnen: 'Open Find a word',
     anleitung: 'Missing a word? Describe it under “Words”.',
     hilfe: 'Help with “Find a word”',
     desktop: {
@@ -74,9 +65,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   fr: {
     einstieg: 'Vous savez ce que vous voulez dire, mais le mot vous manque ?',
     schritte: { beschreiben: 'Décrire', antippen: 'Toucher le mot', zeigen: 'Montrer et écouter' },
-    beispielWort: 'Sèche-cheveux',
-    gutZuWissen: 'Bon à savoir',
-    oeffnen: 'Ouvrir Trouver un mot',
     anleitung: 'Un mot manque ? Décrivez-le sous « Mots ».',
     hilfe: 'Aide pour « Trouver un mot »',
     desktop: {
@@ -102,9 +90,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   it: {
     einstieg: 'Sa che cosa intende, ma le manca la parola?',
     schritte: { beschreiben: 'Descrivere', antippen: 'Toccare la parola', zeigen: 'Mostrare e ascoltare' },
-    beispielWort: 'Asciugacapelli',
-    gutZuWissen: 'Buono a sapersi',
-    oeffnen: 'Apri Trovare una parola',
     anleitung: 'Manca una parola? La descriva in «Parole».',
     hilfe: 'Guida a «Trovare una parola»',
     desktop: {
@@ -130,9 +115,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   es: {
     einstieg: '¿Sabe lo que quiere decir, pero le falta la palabra?',
     schritte: { beschreiben: 'Describir', antippen: 'Tocar la palabra', zeigen: 'Mostrar y escuchar' },
-    beispielWort: 'Secador',
-    gutZuWissen: 'Conviene saber',
-    oeffnen: 'Abrir Encontrar una palabra',
     anleitung: '¿Falta una palabra? Descríbala en «Palabras».',
     hilfe: 'Ayuda para «Encontrar una palabra»',
     desktop: {
@@ -158,9 +140,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   pt: {
     einstieg: 'Sabe o que quer dizer, mas falta a palavra?',
     schritte: { beschreiben: 'Descrever', antippen: 'Tocar na palavra', zeigen: 'Mostrar e ouvir' },
-    beispielWort: 'Secador',
-    gutZuWissen: 'Bom saber',
-    oeffnen: 'Abrir Encontrar uma palavra',
     anleitung: 'Falta uma palavra? Descreva-a em “Palavras”.',
     hilfe: 'Ajuda para “Encontrar uma palavra”',
     desktop: {
@@ -186,9 +165,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   nl: {
     einstieg: 'U weet wat u bedoelt, maar het woord ontbreekt?',
     schritte: { beschreiben: 'Beschrijven', antippen: 'Op het woord tikken', zeigen: 'Laten zien en voorlezen' },
-    beispielWort: 'Föhn',
-    gutZuWissen: 'Goed om te weten',
-    oeffnen: 'Woord zoeken openen',
     anleitung: 'Een woord kwijt? Beschrijf het onder “Woorden”.',
     hilfe: 'Hulp bij ‘Woord zoeken’',
     desktop: {
@@ -214,9 +190,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   pl: {
     einstieg: 'Wiesz, co masz na myśli, ale brakuje Ci słowa?',
     schritte: { beschreiben: 'Opisz', antippen: 'Dotknij słowa', zeigen: 'Pokaż i odtwórz' },
-    beispielWort: 'Suszarka',
-    gutZuWissen: 'Warto wiedzieć',
-    oeffnen: 'Otwórz Znajdź słowo',
     anleitung: 'Brakuje słowa? Opisz je w zakładce „Słowa”.',
     hilfe: 'Pomoc: „Znajdź słowo”',
     desktop: {
@@ -242,9 +215,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   sv: {
     einstieg: 'Vet du vad du menar, men ordet saknas?',
     schritte: { beschreiben: 'Beskriv', antippen: 'Tryck på ordet', zeigen: 'Visa och lyssna' },
-    beispielWort: 'Hårtork',
-    gutZuWissen: 'Bra att veta',
-    oeffnen: 'Öppna Hitta ett ord',
     anleitung: 'Saknas ett ord? Beskriv det under ”Ord”.',
     hilfe: 'Hjälp med ”Hitta ett ord”',
     desktop: {

@@ -52,14 +52,15 @@ const t = f.hilfeseite;
 
     <StimmeTesten sprache={sprache} />
 
-    <p class="sh-kein-ton">
-      <a href={f.pfade.tonhilfe}>
-        <span>{t.keinTon}</span>
-        <Icon name="ph:caret-right-bold" aria-hidden="true" />
-      </a>
-    </p>
     <StimmeLaden sprache={sprache} />
   </div>
+  {/* Außerhalb von data-sh-stimmen: ohne verfügbare Stimme wird die Hilfe am dringendsten gebraucht. */}
+  <p class="sh-kein-ton">
+    <a href={f.pfade.tonhilfe}>
+      <span>{t.keinTon}</span>
+      <Icon name="ph:caret-right-bold" aria-hidden="true" />
+    </a>
+  </p>
 </SprechhilfeRahmen>
 
 <style>

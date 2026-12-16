@@ -8,7 +8,6 @@ import SeiteTonhilfe from '../components/sprechhilfe/SeiteTonhilfe.astro';
 import SeiteInstall from '../components/sprechhilfe/SeiteInstall.astro';
 import SeiteVorlagen from '../components/sprechhilfe/SeiteVorlagen.astro';
 import SeiteSicherung from '../components/sprechhilfe/SeiteSicherung.astro';
-import SeiteAnleitung from '../components/sprechhilfe/SeiteAnleitung.astro';
 import SeiteAufsteller from '../components/sprechhilfe/SeiteAufsteller.astro';
 import SeiteAusweis from '../components/sprechhilfe/SeiteAusweis.astro';
 import SeiteKarte from '../components/sprechhilfe/SeiteKarte.astro';
@@ -27,7 +26,6 @@ import SeiteGrundlagen from '../components/sprechhilfe/SeiteGrundlagen.astro';
 import SeiteEinsatz from '../components/sprechhilfe/SeiteEinsatz.astro';
 import SeiteTechnik from '../components/sprechhilfe/SeiteTechnik.astro';
 import SeiteEntstehung from '../components/sprechhilfe/SeiteEntstehung.astro';
-import SeiteFunktion from '../components/sprechhilfe/SeiteFunktion.astro';
 import SeiteZuruecksetzen from '../components/sprechhilfe/SeiteZuruecksetzen.astro';
 import SeiteKontakt from '../components/sprechhilfe/SeiteKontakt.astro';
 import SeiteSprache from '../components/sprechhilfe/SeiteSprache.astro';
@@ -48,7 +46,6 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   einsatz: SeiteEinsatz,
   technik: SeiteTechnik,
   entstehung: SeiteEntstehung,
-  funktion: SeiteFunktion,
   zuruecksetzen: SeiteZuruecksetzen,
   kontakt: SeiteKontakt,
   sprache: SeiteSprache,
@@ -60,7 +57,6 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   install: SeiteInstall,
   vorlagen: SeiteVorlagen,
   sicherung: SeiteSicherung,
-  anleitung: SeiteAnleitung,
   wortFinden: SeiteWortfinden,
   info: SeiteInfo,
   lizenzen: SeiteLizenzen,

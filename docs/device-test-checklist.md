@@ -27,7 +27,7 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 
 ## 2. Install, offline, persistence
 
-1. Adding the app: the steps shown under „Hilfe“ match what the device really offers.
+1. Adding the app: the steps shown under „Einstellungen“ match what the device really offers.
 2. Open once online, then switch to airplane mode: the app starts, tiles speak, photos show.
 3. In airplane mode, „Wort finden“ gives an understandable message.
 4. Restart the device: sentences, photos and „Meine Aphasiekarte“ are still there.

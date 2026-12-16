@@ -35,7 +35,7 @@ export const pt: SprechhilfeTexte = {
     install: 'instalar-app',
     vorlagen: 'modelos',
     sicherung: 'backup',
-    anleitung: 'guia', wortFinden: 'encontrar-palavra',
+    wortFinden: 'encontrar-palavra',
     info: 'sobre', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'retorno',
     stimme: 'escolher-voz', stimmenNeu: 'adicionar-vozes',
@@ -45,7 +45,7 @@ export const pt: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset',
+    entstehung: 'origin', zuruecksetzen: 'reset',
   },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ',
   reiter: { tafel: 'Início', schreiben: 'Palavras', hilfe: 'Definições' },
@@ -554,7 +554,6 @@ export const pt: SprechhilfeTexte = {
     ueberschrift: 'Ajustes',
     gruppen: { anpassen: 'Personalizar', hilfe: 'Ajuda e informações' },
     karteBearbeiten: 'Editar cartão de afasia',
-    hilfe: 'Ajuda',
     wortFinden: {
       titel: 'Encontrar uma palavra com {anbieter}',
       absaetze: [
@@ -603,7 +602,6 @@ export const pt: SprechhilfeTexte = {
       install: { titel: 'Adicionar à tela inicial', title: 'Tap for Words: Adicionar à tela inicial', description: 'Passos para adicionar a ajuda para falar à tela inicial do celular.' },
       vorlagen: { titel: 'Cartão e modelos', title: 'Tap for Words: Cartão e modelos', description: 'Cartão de afasia para tela de bloqueio, painel e cartaz para imprimir.' },
       sicherung: { titel: 'Fazer backup dos meus dados', title: 'Tap for Words: Fazer backup dos meus dados', description: 'Salvar e restaurar frases próprias, fotos e ordem, ou apagar dados locais.' },
-      anleitung: { titel: 'Como usar', title: 'Tap for Words: Como usar', description: 'Como usar: dizer uma frase, encontrar mais, escrever e adicionar fotos.' },
       anzeige: { titel: 'Cartões ou lista', title: 'Tap for Words: Cartões ou lista', description: 'Exibir frases como cartões grandes ou como lista com frases completas.' },
       info: { titel: 'Sobre o Tap for Words', title: 'Sobre o Tap for Words', description: 'Para que serve esta ajuda e como protege seus dados.' },
     },

@@ -32,7 +32,7 @@ export const de = {
     ogBeschreibung: 'Bild antippen: Das Handy zeigt den Satz groß und liest ihn vor. Kostenlos, ohne Anmeldung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', anleitung: 'anleitung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset' },
+  slugs: { nachfragen: 'nachfragen', thema: 'thema', staerke: 'wie-stark', gespraech: 'gespraech', schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', aufsteller: 'aufsteller', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', vorlagen: 'vorlagen', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', anzeige: 'anzeige', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { tafel: 'Start', schreiben: 'Worte', hilfe: 'Einstellungen' },
   antworten: [
@@ -535,7 +535,6 @@ export const de = {
     ueberschrift: 'Einstellungen',
     gruppen: { anpassen: 'Anpassen', hilfe: 'Hilfe und Informationen' },
     karteBearbeiten: 'Aphasiekarte bearbeiten',
-    hilfe: 'Hilfe',
     wortFinden: {
       titel: 'Wort finden mit {anbieter}',
       absaetze: [
@@ -603,11 +602,6 @@ export const de = {
         titel: 'Meine Daten sichern',
         title: 'Tap for Words: Meine Daten sichern',
         description: 'Eigene Sätze, Fotos und Reihenfolge der Sprechhilfe sichern und laden, zurücksetzen oder eigene Inhalte löschen.',
-      },
-      anleitung: {
-        titel: 'Hilfe zur Bedienung',
-        title: 'Tap for Words: Hilfe zur Bedienung',
-        description: 'Die Sprechhilfe in Bildern: Satz sagen, weitere Sätze finden, schreiben und eigene Fotos hinzufügen.',
       },
       anzeige: {
         titel: 'Kacheln oder Liste',

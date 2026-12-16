@@ -11,19 +11,20 @@ const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad),
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
-  it.each(SPRACHEN)('zeigt zwei Gruppen mit vier und drei Zeilen und keine sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt zwei Gruppen mit vier und zwei Zeilen und keine sichtbare Überschrift (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
       [f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung],
-      [f.pfade.anleitung, f.pfade.info, f.pfade.fachkraefte],
+      [f.pfade.info, f.pfade.install],
     ]);
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const namen = gruppen[0]!.querySelectorAll('a');
-    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
+    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.bearbeiten);
+    expect(gruppen[1]!.querySelector('li:last-child')!.hasAttribute('data-sh-nur-browser')).toBe(true);
     expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
     expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
     expect(namen[1]!.querySelector('.sh-weg-wert')).not.toBeNull();
@@ -32,8 +33,7 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
   it('nennt die Einträge auf Deutsch und Englisch wie im Auftrag', () => {
     expect(DATEN_TEXTE.de.titel).toBe('Meine Daten');
     expect(DATEN_TEXTE.en.titel).toBe('My data');
-    expect(sprechhilfe('de').karteseite.ueberschrift).toBe('Meine Aphasiekarte');
-    expect(sprechhilfe('en').karteseite.ueberschrift).toBe('My aphasia card');
+    expect(sprechhilfe('de').karteseite.bearbeiten).toBe('Meine Karte bearbeiten');
     expect(DATEN_TEXTE.de.info).toBe('Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.');
     expect(DATEN_TEXTE.en.info).toBe('Your personal phrases and photos stay on your device.');
   });
@@ -82,5 +82,13 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
       for (const text of Object.values(DATEN_TEXTE[sprache])) expect(text).not.toMatch(/[{}]/);
     }
     expect(new Set(SPRACHEN.map((s) => DATEN_TEXTE[s].wiederherstellen)).size).toBe(SPRACHEN.length);
+  });
+});
+
+describe('Sprechhilfe: Weg zur Tonhilfe', () => {
+  // Ohne verfügbare Stimme bleibt der Stimmblock ausgeblendet: Der Weg zur Tonhilfe muss außerhalb stehen.
+  it.each(SPRACHEN)('steht außerhalb des ausblendbaren Stimmblocks (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    expect(hauptteil(f.pfade.ton).querySelector(`a[href="${f.pfade.tonhilfe}"]`)!.closest('[hidden]')).toBeNull();
   });
 });

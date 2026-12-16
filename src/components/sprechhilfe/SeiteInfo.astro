@@ -1,11 +1,13 @@
 ---
-/** „Über Tap for Words“ in der App: zwei Zeilen Text, drei Einträge und die Version. Alles Vertiefende steht unter „Für Fachkräfte“. */
+/** „Über Tap for Words“ in der App: zwei Zeilen Text, die Einträge und die Version. Alles Vertiefende steht unter „Für Fachkräfte“. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
 import { rechtlichePfade } from '../../lib/rechtliches';
 import { versionsText } from '../../lib/version';
+import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
+import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -32,6 +34,8 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis:
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
       <li><Weg href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
+      <li><Weg href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
+      {WORT_FINDEN_AKTIV && <li><Weg href={f.pfade.wortFinden} label={WORT_SEITEN[sprache].hilfe} symbol="wort-finden" /></li>}
       <li><Weg href={recht.datenschutz} label={t.links.datenschutz} symbol="ph:shield-check-bold" {...extern} /></li>
       <li><Weg href={recht.impressum} label={t.links.impressum} symbol="ph:file-text-bold" {...extern} /></li>
     </ul>

@@ -21,7 +21,7 @@ export const it: SprechhilfeTexte = {
     ogBeschreibung: 'Tocchi un’immagine: il telefono mostra la frase e la legge. Gratis, senza registrazione.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', anleitung: 'guida', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset' },
+  slugs: { nachfragen: 'chiedere', thema: 'argomento', staerke: 'intensita', gespraech: 'conversazione', schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', aufsteller: 'locandina', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', vorlagen: 'stampare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', anzeige: 'visualizzazione', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   reiter: { tafel: 'Inizio', schreiben: 'Parole', hilfe: 'Impostazioni' },
   antworten: [
@@ -500,7 +500,6 @@ export const it: SprechhilfeTexte = {
     ueberschrift: 'Impostazioni',
     gruppen: { anpassen: 'Adattare', hilfe: 'Aiuto e informazioni' },
     karteBearbeiten: 'Modifica la scheda afasia',
-    hilfe: 'Aiuto',
     wortFinden: {
       titel: 'Trovare una parola con {anbieter}',
       absaetze: [
@@ -568,11 +567,6 @@ export const it: SprechhilfeTexte = {
         titel: 'Salva i miei dati',
         title: 'Tap for Words: Salva i miei dati',
         description: 'Salvare e ricaricare frasi, foto e ordine dell’aiuto alla comunicazione, ripristinare o cancellare i propri contenuti.',
-      },
-      anleitung: {
-        titel: 'Come si usa',
-        title: 'Tap for Words: Come si usa',
-        description: 'L’aiuto alla comunicazione in immagini: dire una frase, trovarne altre, scrivere e aggiungere foto proprie.',
       },
       anzeige: {
         titel: 'Caselle o elenco',

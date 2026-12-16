@@ -35,7 +35,7 @@ export const pl: SprechhilfeTexte = {
     install: 'zainstaluj',
     vorlagen: 'wzory',
     sicherung: 'kopia',
-    anleitung: 'instrukcja', wortFinden: 'znajdz-slowo',
+    wortFinden: 'znajdz-slowo',
     info: 'o-pomocy', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'opinia',
     stimme: 'wybierz-glos', stimmenNeu: 'dodaj-glosy',
@@ -45,7 +45,7 @@ export const pl: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset',
+    entstehung: 'origin', zuruecksetzen: 'reset',
   },
   buchstaben: 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ',
   reiter: { tafel: 'Start', schreiben: 'Słowa', hilfe: 'Ustawienia' },
@@ -554,7 +554,6 @@ export const pl: SprechhilfeTexte = {
     ueberschrift: 'Ustawienia',
     gruppen: { anpassen: 'Dostosuj', hilfe: 'Pomoc i informacje' },
     karteBearbeiten: 'Edytuj kartę afazji',
-    hilfe: 'Pomoc',
     wortFinden: {
       titel: 'Znajdź słowo z {anbieter}',
       absaetze: [
@@ -603,7 +602,6 @@ export const pl: SprechhilfeTexte = {
       install: { titel: 'Dodaj do ekranu głównego', title: 'Tap for Words: Dodaj do ekranu głównego', description: 'Instrukcja dodania pomocy w mówieniu do ekranu głównego telefonu.' },
       vorlagen: { titel: 'Karta i wzory do druku', title: 'Tap for Words: Karta i wzory do druku', description: 'Karta afazji na ekran blokady, tablica komunikacyjna i plakat do druku.' },
       sicherung: { titel: 'Kopia moich danych', title: 'Tap for Words: Kopia moich danych', description: 'Zapisywanie i przywracanie własnych zdań, zdjęć i kolejności lub usunięcie danych.' },
-      anleitung: { titel: 'Jak korzystać', title: 'Tap for Words: Jak korzystać', description: 'Obsługa w krokach: mówienie zdania, szukanie innych, pisanie i zdjęcia.' },
       anzeige: { titel: 'Karty lub lista', title: 'Tap for Words: Karty lub lista', description: 'Wyświetlanie zdań jako dużych kart albo jako listy pełnych zdań.' },
       info: { titel: 'O Tap for Words', title: 'O Tap for Words', description: 'Do czego służy to narzędzie i jak chroni Twoje dane.' },
     },

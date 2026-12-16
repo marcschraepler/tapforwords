@@ -88,7 +88,7 @@ The existing event `sprechhilfe-gross` (`{ seite, quelle, app }`) already allows
 - **Start (personal communication board):** Shows only the aphasia card, *Ja / Nein / Weiß nicht* and direct communication statements (by default 2×6 tiles from `STANDARD_START_IDS`). No folder, topic or tool tiles and no navigation arrows on Start.
 - **Central statement library (`src/lib/sprechhilfe-bibliothek.ts`):** All 65 regular statements have stable, language-independent IDs and are assigned to 10 filter categories. *Kacheln anpassen → Weitere Aussagen auswählen* (Customize tiles → Choose more statements), *Mehr sagen → Weitere Aussagen* (Say more → More statements) and the 6 everyday situations all draw on the same inventory.
 - **Mehr sagen (Say more) (`SeiteSchreiben.astro`):** Bundles *Weitere Aussagen* (library + sentence starters), *Selbst schreiben* (Write yourself), *Kommunikationshilfen* (Communication aids: *Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* (Recently used) and the optional, flat access to the 6 everyday situations.
-- **Configuration and communication separated:** Active communication pages (*Start*, *Situationen*, *Gesprächshilfen*) no longer contain *Ordnen* (Arrange) buttons; your own phrases are created and managed only under *Worte* (via *Meine Sätze* next to *Sätze*); *Back* returns to *Worte*. *Einstellungen* has six entries: Voice, Language, Edit aphasia card, Back up my data, Help, About.
+- **Configuration and communication separated:** Active communication pages (*Start*, *Situationen*, *Gesprächshilfen*) no longer contain *Ordnen* (Arrange) buttons; your own phrases are created and managed only under *Worte* (via *Meine Sätze* next to *Sätze*); *Back* returns to *Worte*. *Einstellungen* has six entries: Voice, Language, Edit my card, My data, About Tap for Words, and (browser only) Add app.
 
 ---
 
@@ -142,7 +142,7 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 **Switching providers:** change `name`, `betreiber`, `datenschutz` and `urlErstellen()`. **Switching off:** `aktiv: false`; entry point, sub-view, help page, settings entry, all mentions (desktop column, guide, About, Research) and the privacy section are dropped, `#wort-finden` shows the sentence list. Both take effect only after a new build and release (no remote switch).
 
-**Help page and mentions:** The help page `/help/find-word/` (`SeiteWortfinden.astro`) is a subpage like the other settings, not an expander. All new texts (page, guide, desktop column, About, Research) are in `src/lib/sprechhilfe-wort-seiten.ts` in nine languages with the placeholder `{anbieter}`; the switch `WORT_FINDEN_AKTIV` in `sprechhilfe-wortanbieter.ts` controls them together. Statistics: five events `sprechhilfe-wort-*`, see `docs/product-analytics.md`.
+**Help page and mentions:** The help page `/help/find-word/` (`SeiteWortfinden.astro`) is a subpage under *About Tap for Words* (title “Help with ‘Find a word’”: hints and the provider’s privacy link), not an expander. All new texts (page, guide, desktop column, About, Research) are in `src/lib/sprechhilfe-wort-seiten.ts` in nine languages with the placeholder `{anbieter}`; the switch `WORT_FINDEN_AKTIV` in `sprechhilfe-wortanbieter.ts` controls them together. Statistics: five events `sprechhilfe-wort-*`, see `docs/product-analytics.md`.
 
 **Backlinks (`ruecklinks`):** The prompt `promptMitRuecklinks` asks the provider to output each word as a Markdown link to `{Origin}{pfade.schreiben}#wort=<Wort>` (origin from `Astro.site`, never localhost). The fragment stays invisible to our own server when called. `leseWortRuecklink()` (pure, in `sprechhilfe-wortfinden.ts`) decodes exactly once, normalizes to NFC and allows only letters, spaces, hyphen and apostrophe up to `WORT_MAX_LAENGE`; everything else (HTML, URLs, control characters, double encoding, excess length) yields `null` and the word search with a notice. A valid word is removed from the address immediately via `replaceState` (`#wort-gefunden`), lives only in a variable and is never read aloud or saved automatically. Saving uses `speichereNeuenSatz()` like the quick add; new entries appear at the top of „Worte“. Because the backlink often opens a second tab, every change first re-reads the stored inventory (`beobachteBestand()`). „Zurück“ (Back) leads from the word card to „Worte“. `passeWortgroesseAn()` shrinks long words down to 1.5 rem, only below that is hyphenation applied. The provider does not necessarily follow the instruction; the word search also works without links.
 
@@ -182,29 +182,22 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 ## 14. Information Architecture: About vs. For Professionals (15.12.2026)
 
-People with aphasia and professionals use the same app with separate information paths. Settings → *Help and information* lists Help, *About Tap for Words* and *For professionals* (regular row, no badge, no mode).
+People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About Tap for Words* (regular row, no badge, no mode).
 
-- **About** (`SeiteInfo.astro`): two short paragraphs, one group with Feedback, Privacy, Legal notice, and the version (`versionsText`). No accordions.
+- **About** (`SeiteInfo.astro`): two short paragraphs, one group with Feedback, For professionals, Help with “Find a word”, Privacy, Legal notice, and the version (`versionsText`). No accordions.
 - **For professionals** (`SeiteFachkraefte.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
 - Text pages share `FachSeite.astro` (plain left-aligned text, no cards, no accordions). Content comes from `sprechhilfe-ueber.ts` and is not duplicated; app-specific labels live in `UeberAppTexte.nav`.
-- Back navigation: detail page → *For professionals* → Settings; Licences → Technology and privacy; Feedback → About.
+- Back navigation: detail page → *For professionals* → *About* → Settings; Licences → Technology and privacy; Feedback → About.
 - The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
 
 
-## 15. Help in Settings (15.12.2026)
+## 15. Help where it is needed (16.12.2026)
 
-Help (`SeiteAnleitung.astro`, route `how-to`) is a navigation list with exactly four rows and no other content. Every row opens its own page; back always returns to Help.
-
-- **Three element types stay distinct:** navigation (white row with chevron), action (blue main button or tile that really does something), information (plain left-aligned text). Nothing on these pages imitates a control.
-- **How the app works** (`SeiteFunktion.astro`, route `how-it-works`): one real thirst tile (speaks, leaves no history via `data-sh-ohne-verlauf`) and three text hints. Labels come from the UI (`rahmen.mehr`, the Words tab, `karteKachel`).
-- **I am missing a word** (`SeiteWortfinden.astro`): example as text, example word as typography only, one row to the real feature. The data-transfer notes stay below under “Good to know”; the provider name comes from `WORTANBIETER`.
-- **I hear no sound** (`SeiteTonhilfe.astro`): two hints, the voice test (`StimmeTesten.astro`, only one blue action) and one row to the voice list. *Add voices* is reached from the voice list, not from here.
-- **Add app** (`SeiteInstall.astro`): intro, the existing per-device install path (`installieren.ts`, one way per device, in-app browsers get the open-in-browser hint) and “Also works without installing”, hidden once the app is installed.
-- Short texts of these pages live in `sprechhilfe-hilfe-texte.ts` (nine languages).
+There is no separate help section: it repeated what the screens already show. Sound help is reached from *Voice* (“No sound?”, outside the voice block so it stays visible without an installed voice; back returns to *Voice*), help with “Find a word” sits under *About*, and adding the app to the Home Screen is a Settings row that is hidden in the installed app. The former routes `how-to` and `how-it-works` redirect to Settings and to the start page.
 
 ## 16. Settings and My data (15.12.2026)
 
-- **Settings** (`SeiteHilfe.astro`): two white groups without visible headings (the old group names stay as `aria-label` for screen readers). First group: Voice, Language (values stay right-aligned), My aphasia card, My data. Second group: Help, About Tap for Words, For professionals.
+- **Settings** (`SeiteHilfe.astro`): two white groups without visible headings (the old group names stay as `aria-label` for screen readers). First group: Voice, Language (values stay right-aligned), My aphasia card, My data. Second group: About Tap for Words and Add app (`data-sh-nur-browser`, hidden when running as an installed app).
 - **My data** (`SeiteSicherung.astro`, route `backup`): one sentence about local storage, one group with *Back up data* and *Restore data* (real buttons, no chevron because they act immediately) and a separate row *Reset*. The note about what restoring does (`sicherung.ladenText`) appears when the row is tapped, before the file picker opens; the result message after saving or restoring is unchanged.
 - **Deleting my data** also removes changes to built-in tiles; they show their original text again.
 - **Restoring Home.** The file only decides about the tiles it knows. Tiles that exist only on this device keep their place, and stay hidden or shown as the person left them.

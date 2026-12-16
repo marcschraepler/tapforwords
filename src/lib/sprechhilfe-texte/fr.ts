@@ -23,7 +23,7 @@ export const fr: SprechhilfeTexte = {
     ogBeschreibung: 'Touchez une image : le téléphone affiche la phrase et la lit. Gratuit, sans inscription.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', anleitung: 'mode-emploi', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset' },
+  slugs: { nachfragen: 'demander', thema: 'sujet', staerke: 'intensite', gespraech: 'conversation', schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', aufsteller: 'chevalet', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', vorlagen: 'imprimer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', anzeige: 'affichage', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   reiter: { tafel: 'Accueil', schreiben: 'Mots', hilfe: 'Réglages' },
   antworten: [
@@ -526,7 +526,6 @@ export const fr: SprechhilfeTexte = {
     ueberschrift: 'Réglages',
     gruppen: { anpassen: 'Adapter', hilfe: 'Aide et informations' },
     karteBearbeiten: 'Modifier la carte d’aphasie',
-    hilfe: 'Aide',
     wortFinden: {
       titel: 'Trouver un mot avec {anbieter}',
       absaetze: [
@@ -594,11 +593,6 @@ export const fr: SprechhilfeTexte = {
         titel: 'Sauvegarder mes données',
         title: 'Tap for Words : Sauvegarder mes données',
         description: 'Sauvegarder et recharger vos phrases, photos et l’ordre de l’aide à la communication, réinitialiser ou supprimer vos contenus.',
-      },
-      anleitung: {
-        titel: 'Comment utiliser l’application',
-        title: 'Tap for Words : Comment utiliser l’application',
-        description: 'L’aide à la communication en images : dire une phrase, en trouver d’autres, écrire et ajouter vos photos.',
       },
       anzeige: {
         titel: 'Cases ou liste',

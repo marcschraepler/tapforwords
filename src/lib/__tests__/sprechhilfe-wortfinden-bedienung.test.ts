@@ -8,7 +8,6 @@ import { sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
-import { HILFE_TEXTE } from '../sprechhilfe-hilfe-texte';
 
 vi.mock('../client/sprechhilfe-sprechen', () => ({
   SPRECHEN_EREIGNIS: 'sprechhilfe-sprechen',
@@ -510,24 +509,19 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
 describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
 
-  it('führt den Eintrag aus der Hilfe in die Unterseite und nicht mehr aus den Einstellungen', () => {
+  it('führt den Eintrag aus „Über“ in die Unterseite und nicht aus den Einstellungen', () => {
     const einstellungen = lade(seiteHilfe);
     expect([...einstellungen.querySelectorAll('a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
-    const hilfe = lade(dist(`${f.pfade.anleitung.slice(1)}index.html`));
-    const wege = [...hilfe.querySelectorAll<HTMLAnchorElement>('.sh-wege a')];
-    expect(wege[1].getAttribute('href')).toBe(f.pfade.wortFinden);
-    expect(wege[1].textContent).toContain(HILFE_TEXTE.de.nav.wort);
+    const ueber = lade(dist(`${f.pfade.info.slice(1)}index.html`));
+    const eintrag = ueber.querySelector<HTMLAnchorElement>(`.sh-wege a[href="${f.pfade.wortFinden}"]`)!;
+    expect(eintrag.textContent).toContain(WORT_SEITEN.de.hilfe);
   });
 
-  it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink und Weg in die Funktion', () => {
+  it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink', () => {
     const dok = lade(dist(`${f.pfade.wortFinden.slice(1)}index.html`));
     const text = dok.querySelector('main')!.textContent!;
-    expect(dok.title).toContain('Mir fehlt ein Wort');
-    expect(dok.querySelector('h1')!.textContent).toContain('Mir fehlt ein Wort');
-    expect(text).toContain('Beschreiben Sie, was Sie meinen.');
-    expect(text).toContain('Damit macht man Haare trocken.');
-    expect(text).toContain('ChatGPT schlägt passende Wörter vor.');
-    expect(text).toContain(WORT_SEITEN.de.beispielWort);
+    expect(dok.title).toContain(WORT_SEITEN.de.hilfe);
+    expect(dok.querySelector('h1')!.textContent).toContain(WORT_SEITEN.de.hilfe);
     expect(text).toContain('Sie kann im Browserverlauf stehen.');
     expect(text).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
     expect(text).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
@@ -536,9 +530,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     const link = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.href.startsWith('https://openai.com/'))!;
     expect(link.href).toBe('https://openai.com/policies/eu-privacy-policy/');
     expect(link.textContent).toContain('Datenschutz bei OpenAI');
-    const knopf = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.textContent!.includes('Wort finden öffnen'))!;
-    expect(knopf.getAttribute('href')).toBe(`${f.pfade.schreiben}#wort-finden`);
-    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.anleitung);
+    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.info);
   });
 
   it('ergänzt die Datenschutzseiten und lädt vorab nichts vom Anbieter', () => {

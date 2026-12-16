@@ -21,7 +21,7 @@ export const en: SprechhilfeTexte = {
     ogBeschreibung: 'Tap a picture: your phone shows the phrase large and reads it aloud. Free, no sign-up.',
     alt: 'Phone showing the communication aid in large text: “{satz}”',
   },
-  slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', anleitung: 'how-to', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset' },
+  slugs: { nachfragen: 'ask', thema: 'topic', staerke: 'how-much', gespraech: 'conversation', schreiben: 'write', hilfe: 'help', sprache: 'language', aufsteller: 'poster', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', vorlagen: 'print', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', anzeige: 'display', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   reiter: { tafel: 'Home', schreiben: 'Words', hilfe: 'Settings' },
   antworten: [
@@ -500,7 +500,6 @@ export const en: SprechhilfeTexte = {
     ueberschrift: 'Settings',
     gruppen: { anpassen: 'Adjust', hilfe: 'Help and information' },
     karteBearbeiten: 'Edit aphasia card',
-    hilfe: 'Help',
     wortFinden: {
       titel: 'Find a word with {anbieter}',
       absaetze: [
@@ -568,11 +567,6 @@ export const en: SprechhilfeTexte = {
         titel: 'Back up my data',
         title: 'Tap for Words: Back up my data',
         description: 'Back up and load your phrases, photos and order in the communication aid, reset it or delete your own content.',
-      },
-      anleitung: {
-        titel: 'How to use',
-        title: 'Tap for Words: How to use',
-        description: 'The communication aid in pictures: say a phrase, find more phrases, write and add your own photos.',
       },
       anzeige: {
         titel: 'Tiles or list',

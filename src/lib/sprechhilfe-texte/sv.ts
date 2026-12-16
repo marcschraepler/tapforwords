@@ -21,7 +21,7 @@ export const sv: SprechhilfeTexte = {
     ogBeschreibung: 'Tryck på en bild: telefonen visar meningen stort och läser upp den. Gratis, utan konto.',
     alt: 'Telefon som visar samtalsstödet med stor text: ”{satz}”',
   },
-  slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', anleitung: 'sa-gor-du', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset' },
+  slugs: { nachfragen: 'fraga-igen', thema: 'amne', staerke: 'hur-mycket', gespraech: 'samtal', schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', aufsteller: 'affisch', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', vorlagen: 'skriv-ut', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', anzeige: 'visning', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
   reiter: { tafel: 'Start', schreiben: 'Ord', hilfe: 'Inställningar' },
   antworten: [
@@ -498,7 +498,6 @@ export const sv: SprechhilfeTexte = {
     ueberschrift: 'Inställningar',
     gruppen: { anpassen: 'Anpassa', hilfe: 'Hjälp och information' },
     karteBearbeiten: 'Ändra afasikortet',
-    hilfe: 'Hjälp',
     wortFinden: {
       titel: 'Hitta ett ord med {anbieter}',
       absaetze: [
@@ -566,11 +565,6 @@ export const sv: SprechhilfeTexte = {
         titel: 'Säkerhetskopiera mina data',
         title: 'Tap for Words: Säkerhetskopiera mina data',
         description: 'Säkerhetskopiera och läs in dina meningar, foton och ordningen i samtalsstödet, återställ eller radera ditt eget innehåll.',
-      },
-      anleitung: {
-        titel: 'Så fungerar det',
-        title: 'Tap for Words: Så fungerar det',
-        description: 'Samtalsstödet i bilder: säg en mening, hitta fler meningar, skriv och lägg till egna foton.',
       },
       anzeige: {
         titel: 'Rutor eller lista',

@@ -35,7 +35,7 @@ export const nl: SprechhilfeTexte = {
     install: 'app-installeren',
     vorlagen: 'sjablonen',
     sicherung: 'backup',
-    anleitung: 'uitleg', wortFinden: 'woord-zoeken',
+    wortFinden: 'woord-zoeken',
     info: 'over', forschung: 'research', kontakt: 'contact',
     rueckmeldung: 'feedback',
     stimme: 'stem-kiezen', stimmenNeu: 'stemmen-toevoegen',
@@ -45,7 +45,7 @@ export const nl: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', funktion: 'how-it-works', zuruecksetzen: 'reset',
+    entstehung: 'origin', zuruecksetzen: 'reset',
   },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉËÏÓ',
   reiter: { tafel: 'Start', schreiben: 'Woorden', hilfe: 'Instellingen' },
@@ -554,7 +554,6 @@ export const nl: SprechhilfeTexte = {
     ueberschrift: 'Instellingen',
     gruppen: { anpassen: 'Aanpassen', hilfe: 'Hulp en informatie' },
     karteBearbeiten: 'Afasiekaart bewerken',
-    hilfe: 'Hulp',
     wortFinden: {
       titel: 'Woord zoeken met {anbieter}',
       absaetze: [
@@ -603,7 +602,6 @@ export const nl: SprechhilfeTexte = {
       install: { titel: 'Toevoegen aan beginscherm', title: 'Tap for Words: Toevoegen aan beginscherm', description: 'Stappen om de praathulp op het beginscherm van uw telefoon te plaatsen.' },
       vorlagen: { titel: 'Kaart en printbladen', title: 'Tap for Words: Kaart en printbladen', description: 'Afasiekaart voor toegangsscherm, communicatiebord en poster om te printen.' },
       sicherung: { titel: 'Mijn gegevens opslaan', title: 'Tap for Words: Mijn gegevens opslaan', description: 'Eigen zinnen, foto’s en volgorde opslaan en herstellen, of gegevens wissen.' },
-      anleitung: { titel: 'Hoe het werkt', title: 'Tap for Words: Hoe het werkt', description: 'De praathulp in stappen: zin zeggen, meer zinnen vinden, schrijven en eigen foto’s.' },
       anzeige: { titel: 'Kaarten of lijst', title: 'Tap for Words: Kaarten of lijst', description: 'Zinnen als grote kaarten of als lijst met volledige zinnen weergeven.' },
       info: { titel: 'Over Tap for Words', title: 'Over Tap for Words', description: 'Waar de praathulp voor is en wat er met uw gegevens gebeurt.' },
     },

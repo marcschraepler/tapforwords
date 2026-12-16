@@ -346,7 +346,7 @@ describe('Wort finden: Texte für Hilfeseite, Desktop, Über und Forschung', () 
     const f = sprechhilfe(s);
     expect(w.hilfe, s).toContain(f.schreibseite.wortFinden.titel.replace(/\u00ad/g, ''));
     for (const text of [w.anleitung, w.desktop.hinweis, ...f.hilfeseite.wortFinden.absaetze.slice(0, 1), ...f.hilfeseite.wortFinden.intern.absaetze.slice(0, 1)]) expect(text, s).toContain(f.reiter[1].label);
-    for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, beispielWort: w.beispielWort, gutZuWissen: w.gutZuWissen, oeffnen: w.oeffnen, anleitung: w.anleitung, hilfe: w.hilfe, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
+    for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, anleitung: w.anleitung, hilfe: w.hilfe, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
       expect(v, `${s}.${k}`).toBeTruthy();
     }
   });
