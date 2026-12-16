@@ -1350,14 +1350,14 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     html:root .sh-buehne {
       flex: 1;
       display: grid;
-      grid-template-columns: var(--sh-breite) minmax(24rem, 34rem);
+      grid-template-columns: var(--sh-breite) minmax(24rem, 1fr);
       gap: 0 clamp(3rem, 5vw, 5rem);
       justify-content: center;
       align-content: center;
-      align-items: center;
+      align-items: start;
       box-sizing: border-box;
       width: 100%;
-      max-width: 72rem;
+      max-width: var(--sh-welt-breite);
       margin: 0 auto;
       padding: 2rem;
     }
@@ -1405,6 +1405,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       gap: 3rem;
       align-items: start;
       min-height: 0;
+      max-width: 72rem;
       padding: 1.5rem 1rem 3rem;
     }
     html:root .sh-arbeitsplatz .sh {

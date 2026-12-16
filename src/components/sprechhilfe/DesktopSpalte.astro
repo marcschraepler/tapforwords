@@ -30,12 +30,12 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
 
 <aside class="sh-spalte" data-pagefind-ignore>
   <h2 class="sh-spalte-titel">{d.titel}</h2>
-  <p class="sh-spalte-beschreibung">{f.desktop.beschreibung}</p>
-  <p class="sh-spalte-zielgruppe">{d.zielgruppe}</p>
-  <p class="sh-spalte-ausprobieren">{f.desktop.ausprobieren}</p>
-  <p class="sh-spalte-merkmale">{f.desktop.merkmale}</p>
-  <p class="sh-spalte-sprachen">{d.lokal} · {d.sprachen} · {d.forschung}</p>
-  <p class="sh-spalte-quellcode"><a href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{d.quellcode}</a></p>
+  <p class="sh-spalte-unterzeile">{d.unterzeile}</p>
+  <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
+  <p class="sh-spalte-ausprobieren">{d.ausprobieren}</p>
+  <ul class="sh-spalte-merkmale" role="list">
+    {d.merkmale.split(' · ').map((merkmal) => <li>{merkmal}</li>)}
+  </ul>
 
   <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
     <span class="sh-spalte-code" role="img" aria-label={`QR-Code: ${adresse}`} set:html={qrSvg} />
@@ -62,13 +62,13 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <section class="sh-spalte-karte" aria-labelledby="sh-spalte-karte-titel">
     <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.karteTitel}</h3>
     <p class="sh-spalte-karte-text">{d.karteText}</p>
-    <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{d.karteHinweis}</p>
+    <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.karte}>{d.karteHinweis}</a></p>
   </section>
   {WORT_FINDEN_AKTIV && (
     <section class="sh-spalte-karte" aria-labelledby="sh-spalte-wort-titel">
       <h3 id="sh-spalte-wort-titel" class="sh-spalte-karte-titel">{wort.titel}</h3>
       <p class="sh-spalte-karte-text">{fuelleAnbieter(wort.text)}</p>
-      <p class="sh-spalte-ausprobieren sh-spalte-karte-hinweis">{wort.hinweis}</p>
+      <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.wortFinden}>{wort.hinweis}</a></p>
     </section>
   )}
 </aside>
@@ -81,82 +81,37 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       display: block;
       box-sizing: border-box;
       width: 100%;
-      color: #0f1419;
-      font-size: 1.0625rem;
-      line-height: 1.5;
+      color: var(--tfw-ink);
+      font-size: 1rem;
+      line-height: 1.6;
     }
 
     .sh-spalte-titel {
-      margin: 0 0 1rem;
-      font-size: clamp(2.125rem, 2.8vw, 2.75rem);
+      margin: 0 0 0.75rem;
+      font-size: 2.5rem;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.15;
       letter-spacing: -0.015em;
-      color: #0f1419;
     }
-    .sh-spalte-beschreibung {
-      margin: 0 0 0.5rem;
-      font-size: 1.1875rem;
-      line-height: 1.5;
-      color: #364152;
-      max-width: 34ch;
-    }
-    .sh-spalte-zielgruppe {
-      margin: 0;
-      font-size: 1rem;
-      line-height: 1.5;
-      color: #46536a;
-      max-width: 48ch;
-    }
-    .sh-spalte-merkmale {
-      margin: 0 0 0.25rem;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      color: #0f1419;
-    }
-    .sh-spalte-sprachen {
-      margin: 0;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      color: #0f1419;
-    }
-    .sh-spalte-quellcode {
-      margin: 0;
-      font-size: 0.875rem;
-    }
-    .sh-spalte-quellcode a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: #46536a;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .sh-spalte-quellcode a:focus-visible {
-      outline: 3px solid var(--tfw-primary-active, #063c70);
-      outline-offset: 2px;
-      border-radius: 2px;
-    }
+    .sh-spalte-unterzeile { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
+    .sh-spalte-beschreibung { margin: 0; font-size: 1.125rem; max-width: 34ch; }
     .sh-spalte-ausprobieren {
-      margin: 0;
-      font-size: 1.0625rem;
-      font-weight: 500;
-      color: var(--color-brand-blue-dark, #004a94);
-    }
-
-    .sh-spalte-ausprobieren:not(.sh-spalte-karte-hinweis) {
-      margin: 1.5rem 0;
-      font-size: 1.1875rem;
+      margin: 1rem 0;
+      font-size: 1.25rem;
       font-weight: 700;
+      color: var(--color-brand-blue-dark);
     }
+    .sh-spalte-merkmale { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
+    .sh-spalte-merkmale li + li::before { content: "·"; margin-inline: 0.5rem; }
+    .sh-spalte-weiter { margin: 0.25rem 0 0; }
     .sh-spalte-qr {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       gap: 1rem 1.5rem;
       align-items: center;
-      margin-top: 2rem;
-      padding-top: 1.75rem;
-      border-top: 1px solid #d9dfe6;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--tfw-divider);
     }
     .sh-spalte-code {
       flex: none;
@@ -175,9 +130,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     }
     .sh-spalte-qr-hinweis {
       margin: 0 0 0.875rem;
-      font-size: 0.9375rem;
-      line-height: 1.45;
-      color: #46536a;
+      color: var(--tfw-muted);
     }
     .sh-spalte-qr-aktion {
       margin-bottom: 0.5rem;
@@ -192,7 +145,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       background: #fff;
       color: var(--color-brand-blue-dark, #004a94);
       font-family: inherit;
-      font-size: 0.9375rem;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -213,7 +166,6 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     /* Silbentrennung und overflow-wrap aus global.css zerschnitten die Adresse („navi-gator“); getrennt wird nur vor dem Pfad. */
     .sh-spalte-adresse {
       margin: 0;
-      font-size: 0.875rem;
       color: var(--color-brand-blue-dark, #004a94);
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -222,30 +174,12 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     }
     .sh-spalte-adresse span { white-space: nowrap; }
 
-    .sh-spalte-unter { margin: 1.25rem 0 0.375rem; font-size: 1rem; font-weight: 700; }
-    .sh-spalte-liste { margin: 0; padding-left: 1.25rem; list-style: disc; font-size: 0.9375rem; }
-    .sh-spalte-liste li { margin: 0.25rem 0; }
     .sh-spalte-karte {
-      margin-top: 1.75rem;
+      margin-top: 1.5rem;
       padding-top: 1.5rem;
-      border-top: 1px solid #d9dfe6;
+      border-top: 1px solid var(--tfw-divider);
     }
-    .sh-spalte-karte-titel {
-      margin: 0 0 0.375rem;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.3;
-      color: #0f1419;
-    }
-    .sh-spalte-karte-text {
-      margin: 0;
-      font-size: 0.9375rem;
-      line-height: 1.5;
-      color: #46536a;
-      max-width: 44ch;
-    }
-    .sh-spalte-karte-hinweis {
-      margin-top: 0.75rem;
-    }
+    .sh-spalte-karte-titel { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+    .sh-spalte-karte-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
   }
 </style>

@@ -499,7 +499,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
 
   it('führt den Eintrag aus „Über“ in die Unterseite und nicht aus den Einstellungen', () => {
     const einstellungen = lade(seiteHilfe);
-    expect([...einstellungen.querySelectorAll('a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
+    expect([...einstellungen.querySelectorAll('.sh a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
     const ueber = lade(dist(`${f.pfade.info.slice(1)}index.html`));
     const eintrag = ueber.querySelector<HTMLAnchorElement>(`.sh-wege a[href="${f.pfade.wortFinden}"]`)!;
     expect(eintrag.textContent).toContain(WORT_SEITEN.de.hilfe);

@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved** The website pages on the computer are simpler: a clearer start page with direct links to the aphasia card and the word search, an easier “About the app” page and a shorter “Research & design” page, in all nine languages.
+
 - **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers “Write text”, “New tile” and “Settings”.
 - **New:** You edit a tile where you open it: tap the tile, then “Edit” at the top of the large view. There you change its text and picture, hide it or delete your own, and every hide or delete can be undone. Hidden built-in tiles come back under “Hidden tiles” in Settings.
 - **New:** The aphasia card works the same way: open it and tap “Edit” at the top to fill it in, without going through Settings.

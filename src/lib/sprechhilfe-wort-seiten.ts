@@ -17,8 +17,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Hilfe zu „Wort finden“',
     desktop: {
       titel: 'Wenn ein Wort fehlt',
-      text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor, Tap for Words zeigt sie groß und liest sie vor.',
-      hinweis: '← In der Anwendung: „Text schreiben“, dann „Wort finden“.',
+      text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor.',
+      hinweis: '← Wort finden ausprobieren',
     },
     ueber: {
       titel: 'Fehlendes Wort finden',
@@ -28,7 +28,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Wortfindung',
-      titel: 'Umschreiben, wenn das Wort fehlt',
+      titel: 'Hilfe, wenn ein Wort fehlt',
       text: [
         'Wer ein Wort nicht findet, kann beschreiben, was gemeint ist. Das Umschreiben wird auch in der Aphasietherapie als Strategie genutzt.',
         '„Wort finden“ übergibt die Beschreibung an {anbieter} und bekommt bis zu drei Vorschläge zurück. Die Auswahl trifft die Person selbst. Zum Einsatz von KI-Sprachmodellen bei Aphasie gibt es erste Studien.',
@@ -41,8 +41,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Help with “Find a word”',
     desktop: {
       titel: 'When a word is missing',
-      text: 'Describe what you mean. {anbieter} suggests matching words, Tap for Words shows them large and reads them aloud.',
-      hinweis: '← In the app: “Write text”, then “Find a word”.',
+      text: 'Describe what you mean. {anbieter} suggests matching words.',
+      hinweis: '← Try “Find a word”',
     },
     ueber: {
       titel: 'Find a missing word',
@@ -52,7 +52,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Word finding',
-      titel: 'Describing when the word is missing',
+      titel: 'Help when a word is missing',
       text: [
         'People who cannot find a word can describe what they mean. Describing is also used as a strategy in aphasia therapy.',
         '“Find a word” passes the description to {anbieter} and gets up to three suggestions back. The person makes the choice. First studies exist on the use of AI language models in aphasia.',
@@ -65,8 +65,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Aide pour « Trouver un mot »',
     desktop: {
       titel: 'Quand un mot manque',
-      text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots, Tap for Words les affiche en grand et les lit à voix haute.',
-      hinweis: '← Dans l’application : « Écrire un texte », puis « Trouver un mot ».',
+      text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots.',
+      hinweis: '← Essayer « Trouver un mot »',
     },
     ueber: {
       titel: 'Trouver un mot manquant',
@@ -76,7 +76,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Recherche du mot',
-      titel: 'Décrire quand le mot manque',
+      titel: 'De l’aide quand un mot manque',
       text: [
         'Une personne qui ne trouve pas un mot peut décrire ce qu’elle veut dire. Cette stratégie est aussi utilisée dans la thérapie de l’aphasie.',
         '« Trouver un mot » transmet la description à {anbieter} et reçoit jusqu’à trois propositions. C’est la personne qui choisit. Il existe de premières études sur l’usage des modèles de langage d’IA dans l’aphasie.',
@@ -89,8 +89,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Guida a «Trovare una parola»',
     desktop: {
       titel: 'Quando manca una parola',
-      text: 'Descriva che cosa intende. {anbieter} propone parole adatte, Tap for Words le mostra in grande e le legge ad alta voce.',
-      hinweis: '← Nell’app: «Scrivere un testo», poi «Trovare una parola».',
+      text: 'Descriva cosa intende. {anbieter} propone parole adatte.',
+      hinweis: '← Provare «Trova una parola»',
     },
     ueber: {
       titel: 'Trovare una parola che manca',
@@ -100,7 +100,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Ricerca della parola',
-      titel: 'Descrivere quando manca la parola',
+      titel: 'Aiuto quando manca una parola',
       text: [
         'Chi non trova una parola può descrivere che cosa intende. Questa strategia è usata anche nella terapia dell’afasia.',
         '«Trovare una parola» passa la descrizione a {anbieter} e riceve fino a tre proposte. È la persona a scegliere. Esistono primi studi sull’uso dei modelli linguistici di IA nell’afasia.',
@@ -113,8 +113,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Ayuda para «Encontrar una palabra»',
     desktop: {
       titel: 'Cuando falta una palabra',
-      text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas, Tap for Words las muestra en grande y las lee en voz alta.',
-      hinweis: '← En la aplicación: «Escribir texto» y luego «Encontrar una palabra».',
+      text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas.',
+      hinweis: '← Probar la búsqueda de palabras',
     },
     ueber: {
       titel: 'Encontrar la palabra que falta',
@@ -124,7 +124,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Búsqueda de palabras',
-      titel: 'Describir cuando falta la palabra',
+      titel: 'Ayuda cuando falta una palabra',
       text: [
         'Quien no encuentra una palabra puede describir lo que quiere decir. Esta estrategia también se utiliza en la terapia de la afasia.',
         '«Encontrar una palabra» pasa la descripción a {anbieter} y recibe hasta tres propuestas. La persona elige. Existen primeros estudios sobre el uso de modelos de lenguaje de IA en la afasia.',
@@ -137,8 +137,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Ajuda para “Encontrar uma palavra”',
     desktop: {
       titel: 'Quando falta uma palavra',
-      text: 'Descreva o que quer dizer. {anbieter} sugere palavras adequadas, o Tap for Words mostra-as em tamanho grande e lê-as em voz alta.',
-      hinweis: '← No aplicativo: “Escrever texto” e depois “Encontrar uma palavra”.',
+      text: 'Descreva o que você quer dizer. {anbieter} sugere palavras adequadas.',
+      hinweis: '← Experimentar a busca de palavras',
     },
     ueber: {
       titel: 'Encontrar a palavra que falta',
@@ -148,7 +148,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Procura de palavras',
-      titel: 'Descrever quando falta a palavra',
+      titel: 'Ajuda quando falta uma palavra',
       text: [
         'Quem não encontra uma palavra pode descrever o que quer dizer. Essa estratégia também é usada na terapia da afasia.',
         '“Encontrar uma palavra” passa a descrição para {anbieter} e recebe até três sugestões. A escolha é da própria pessoa. Existem primeiros estudos sobre o uso de modelos de linguagem de IA na afasia.',
@@ -161,8 +161,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Hulp bij ‘Woord zoeken’',
     desktop: {
       titel: 'Als een woord ontbreekt',
-      text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor, Tap for Words toont ze groot en leest ze voor.',
-      hinweis: '← In de app: ‘Tekst schrijven’, daarna ‘Woord zoeken’.',
+      text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor.',
+      hinweis: '← Woord zoeken uitproberen',
     },
     ueber: {
       titel: 'Een ontbrekend woord vinden',
@@ -172,7 +172,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Woordvinding',
-      titel: 'Omschrijven als het woord ontbreekt',
+      titel: 'Hulp als een woord ontbreekt',
       text: [
         'Wie een woord niet kan vinden, kan beschrijven wat hij of zij bedoelt. Omschrijven wordt ook in de afasietherapie als strategie gebruikt.',
         '“Woord zoeken” geeft de beschrijving door aan {anbieter} en krijgt maximaal drie suggesties terug. De persoon kiest zelf. Er zijn eerste studies naar het gebruik van AI-taalmodellen bij afasie.',
@@ -185,8 +185,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Pomoc: „Znajdź słowo”',
     desktop: {
       titel: 'Gdy brakuje słowa',
-      text: 'Opisz, co masz na myśli. {anbieter} podpowie pasujące słowa, a Tap for Words pokaże je w dużym rozmiarze i odczyta na głos.',
-      hinweis: '← W aplikacji: „Napisz tekst”, potem „Znajdź słowo”.',
+      text: 'Opisz, co masz na myśli. {anbieter} zaproponuje pasujące słowa.',
+      hinweis: '← Wypróbuj szukanie słowa',
     },
     ueber: {
       titel: 'Znajdowanie brakującego słowa',
@@ -196,7 +196,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Znajdowanie słów',
-      titel: 'Opisywanie, gdy brakuje słowa',
+      titel: 'Pomoc, gdy brakuje słowa',
       text: [
         'Osoba, która nie może znaleźć słowa, może opisać, co ma na myśli. Opisywanie jest też stosowane jako strategia w terapii afazji.',
         '„Znajdź słowo” przekazuje opis do {anbieter} i otrzymuje do trzech propozycji. Wyboru dokonuje sama osoba. Istnieją pierwsze badania nad użyciem modeli językowych AI w afazji.',
@@ -209,8 +209,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     hilfe: 'Hjälp med ”Hitta ett ord”',
     desktop: {
       titel: 'När ett ord saknas',
-      text: 'Beskriv vad du menar. {anbieter} föreslår passande ord, Tap for Words visar dem stort och läser upp dem.',
-      hinweis: '← I appen: ”Skriv text”, sedan ”Hitta ett ord”.',
+      text: 'Beskriv vad du menar. {anbieter} föreslår passande ord.',
+      hinweis: '← Prova att hitta ett ord',
     },
     ueber: {
       titel: 'Hitta ett ord som saknas',
@@ -220,7 +220,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     forschung: {
       bereich: 'Ordfinnande',
-      titel: 'Beskriva när ordet saknas',
+      titel: 'Hjälp när ett ord saknas',
       text: [
         'Den som inte hittar ett ord kan beskriva vad som menas. Att beskriva används också som strategi i afasiterapi.',
         '”Hitta ett ord” skickar beskrivningen till {anbieter} och får upp till tre förslag tillbaka. Personen väljer själv. Det finns första studier om användningen av AI-språkmodeller vid afasi.',

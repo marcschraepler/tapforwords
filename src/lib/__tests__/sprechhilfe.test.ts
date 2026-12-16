@@ -639,7 +639,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   it.each(SPRACHEN)('nennt in der Begleitspalte Zweck, Merkmale und QR-Code (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const spalte = seite(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
-    for (const text of [f.desktop.titel, f.desktop.merkmale]) expect(spalte).toContain(text);
+    for (const text of [f.desktop.titel, ...f.desktop.merkmale.split(' · ')]) expect(spalte).toContain(text);
     expect(spalte).toContain(f.desktop.beschreibung);
     expect(spalte).toContain('data-sh-kopieren');
   });
