@@ -1,9 +1,10 @@
 /**
- * Manuelles Aktualisieren der installierten App, versteckt hinter siebenmaligem Tippen auf die Version.
+ * Manuelles Aktualisieren der installierten App, versteckt hinter langem Drücken auf die Version.
  * Das Laden selbst übernimmt der Offline-Worker (`sprechhilfe-worker.ts`); Eigenes bleibt unberührt.
  */
-const TIPPS = 7;
-const TIPP_ABSTAND = 1500;
+const DRUCKDAUER = 600;
+/** So weit darf der Finger beim Halten wandern, ohne dass es als Wischen gilt. */
+const SPIELRAUM = 10;
 
 type Stand = 'neu' | 'aktuell';
 
@@ -68,25 +69,31 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
   const meldung = dialog.querySelector<HTMLElement>('[data-sh-update-meldung]');
   if (!version || !laden || !meldung) return;
   const { build = '', basis = '/', laeuft = '', aktuell = '', offline = '', fehler = '' } = dialog.dataset;
-  let tipps = 0;
-  let zuletzt = 0;
   let arbeitet = false;
   // Jedes Öffnen zählt neu: Nach „Abbrechen“ lädt auch ein noch laufender Vorgang nicht neu.
   let durchgang = 0;
 
+  let uhr: ReturnType<typeof setTimeout> | undefined;
+  let start = { x: 0, y: 0 };
+  const abbrechen = () => clearTimeout(uhr);
   version.addEventListener(
-    'click',
-    () => {
-      const jetzt = Date.now();
-      tipps = jetzt - zuletzt > TIPP_ABSTAND ? 1 : tipps + 1;
-      zuletzt = jetzt;
-      if (tipps < TIPPS) return;
-      tipps = 0;
-      meldung.textContent = arbeitet ? laeuft : '';
-      dialog.showModal();
+    'pointerdown',
+    (e) => {
+      abbrechen();
+      if (!e.isPrimary || e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY };
+      uhr = setTimeout(() => {
+        meldung.textContent = arbeitet ? laeuft : '';
+        dialog.showModal();
+      }, DRUCKDAUER);
     },
     { signal },
   );
+  version.addEventListener('pointermove', (e) => Math.hypot(e.clientX - start.x, e.clientY - start.y) > SPIELRAUM && abbrechen(), { signal });
+  for (const art of ['pointerup', 'pointercancel', 'pointerleave']) version.addEventListener(art, abbrechen, { signal });
+  window.addEventListener('scroll', abbrechen, { capture: true, passive: true, signal });
+  version.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+  signal.addEventListener('abort', abbrechen);
   dialog.querySelector('[data-sh-update-zu]')?.addEventListener('click', () => dialog.close(), { signal });
   dialog.addEventListener('close', () => durchgang++, { signal });
 
