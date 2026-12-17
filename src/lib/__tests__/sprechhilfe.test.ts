@@ -614,6 +614,29 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     }
   });
 
+  it('benennt Start, Über und Forschung in jeder Sprache mit UK/AAC, eindeutig und indexierbar', () => {
+    const KUERZEL: Record<Sprache, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC' };
+    const titel: string[] = [];
+    const beschreibungen: string[] = [];
+    for (const sprache of SPRACHEN) {
+      const basis = sprechhilfe(sprache).pfade.tafel;
+      for (const pfad of [basis, `${basis}about/`, `${basis}background/`]) {
+        const html = seite(pfad);
+        const t = html.match(/<title>([^<]*)<\/title>/)![1]!;
+        const d = html.match(/<meta name="description" content="([^"]*)"/)![1]!;
+        expect(`${t} ${d}`, pfad).toMatch(new RegExp(KUERZEL[sprache]));
+        expect(t, pfad).toContain('Tap for Words');
+        expect(d, pfad).not.toContain('…');
+        expect(html, pfad).toContain(`<link rel="canonical" href="https://tapforwords.app${pfad}"`);
+        expect(html, pfad).not.toContain('noindex');
+        titel.push(t);
+        beschreibungen.push(d);
+      }
+    }
+    expect(new Set(titel).size).toBe(titel.length);
+    expect(new Set(beschreibungen).size).toBe(beschreibungen.length);
+  });
+
   it('verweist in den französischen Einstellungen auf keine deutschen Inhalte, nur auf Rechtliches mit Hinweis', () => {
     const f = sprechhilfe('fr');
     // Die Begleitspalte am Rechner verlinkt bewusst die anderen Sprachen; sie hat einen eigenen Test.
@@ -641,6 +664,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const spalte = seite(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
     for (const text of [f.desktop.titel, ...f.desktop.merkmale.split(' · ')]) expect(spalte).toContain(text);
     expect(spalte).toContain(f.desktop.beschreibung);
+    expect(spalte.indexOf(f.desktop.aac)).toBeGreaterThan(spalte.indexOf(f.desktop.beschreibung));
+    expect(spalte.indexOf(f.desktop.aac)).toBeLessThan(spalte.indexOf('sh-spalte-ausprobieren'));
     expect(spalte).toContain('data-sh-kopieren');
   });
 

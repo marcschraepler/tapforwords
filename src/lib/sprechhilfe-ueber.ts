@@ -78,6 +78,7 @@ export const STUDIEN: Literatur[] = [
   { id: 'altamimi2026', kurz: 'R-SPEAK, Al-Tamimi et al. 2026', zitat: 'Al-Tamimi et al. (2026). R-SPEAK, an AI-based smartphone app to enhance communication in people with expressive aphasia: qualitative acceptability and usability study.', quelle: 'J Med Internet Res', kennung: 'DOI', href: DOI('10.2196/93518') },
   { id: 'allen2025', kurz: 'Allen et al. 2025', zitat: 'Allen A. K. et al. (2025). Harnessing AI for aphasia: a case report on ChatGPT’s role in supporting written expression.', quelle: 'Front Rehabil Sci', kennung: 'DOI', href: DOI('10.3389/fresc.2025.1600145') },
   { id: 'brown2019', kurz: 'Brown et al. 2019', zitat: 'Brown J. A. et al. (2019). Comprehension of single versus combined modality information by people with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('30054630') },
+  { id: 'dietz2020', kurz: 'Dietz et al. 2020', zitat: 'Dietz A., Wallace S. E., Weissling K. (2020). Revisiting the role of augmentative and alternative communication in aphasia rehabilitation.', quelle: 'Am J Speech Lang Pathol', kennung: 'DOI', href: DOI('10.1044/2019_AJSLP-19-00041') },
   { id: 'gomez2023', kurz: 'Gomez-Hernandez et al. 2023', zitat: 'Gomez-Hernandez M. et al. (2023). Design guidelines of mobile apps for older adults: systematic review and thematic analysis.', quelle: 'JMIR Mhealth Uhealth', kennung: 'DOI', href: DOI('10.2196/43186') },
   { id: 'hux2020', kurz: 'Hux et al. 2020', zitat: 'Hux K. et al. (2020). Effect of text-to-speech rate on reading comprehension by adults with aphasia.', quelle: 'Am J Speech Lang Pathol', kennung: 'PubMed', href: PUBMED('31689376') },
   { id: 'ireadmore2022', kurz: 'Langford et al. 2022', zitat: 'Langford T. et al. (2022). Design innovation for engaging and accessible digital aphasia therapies: framework analysis of the iReadMore app co-design process.', quelle: 'JMIR Neurotech', kennung: 'DOI', href: DOI('10.2196/39855') },
@@ -110,8 +111,8 @@ export const PRAXIS: Literatur[] = [
 
 const de: HintergrundTexte = {
   pfad: '/de/background/',
-  title: 'Tap for Words: Wissenschaftliche Grundlagen der Gestaltung',
-  description: 'Welche Forschung in die Gestaltung von Tap for Words eingeflossen ist: Aphasie-Forschung, unterstützte Kommunikation und Bedienbarkeit digitaler Anwendungen, mit Quellen.',
+  title: 'UK und Aphasie: die Forschung hinter Tap for Words',
+  description: 'Forschung zu Aphasie, Unterstützter Kommunikation (UK) und digitaler Barrierefreiheit, an der sich Tap for Words orientiert. Mit Quellen.',
   ueberschrift: 'Wissenschaftliche Grundlagen',
   einleitung: 'Tap for Words wurde für Menschen mit Aphasie entwickelt. Erkenntnisse aus der Aphasie-Forschung, der unterstützten Kommunikation und der Forschung zur Bedienbarkeit digitaler Anwendungen sind in die Gestaltung eingeflossen.',
   einleitungKurz: 'Erkenntnisse aus Aphasie-Forschung, unterstützter Kommunikation und Bedienbarkeitsforschung sind in die Gestaltung eingeflossen.',
@@ -143,8 +144,8 @@ const de: HintergrundTexte = {
 
 const fr: HintergrundTexte = {
   pfad: '/fr/background/',
-  title: 'Tap for Words : fondements scientifiques de la conception',
-  description: 'Les recherches qui ont guidé la conception de Tap for Words : aphasie, communication alternative et améliorée et ergonomie des applications numériques, avec sources.',
+  title: 'CAA et aphasie : la recherche derrière Tap for Words',
+  description: 'Recherches sur l’aphasie, la communication alternative et améliorée (CAA) et l’accessibilité numérique sur lesquelles s’appuie Tap for Words.',
   ueberschrift: 'Fondements scientifiques',
   einleitung: 'Tap for Words a été conçu pour les personnes aphasiques. Des connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée et de la recherche sur l’ergonomie des applications numériques ont guidé sa conception.',
   einleitungKurz: 'La conception s’appuie sur des recherches sur l’aphasie, la communication alternative et améliorée et l’ergonomie.',
@@ -176,8 +177,8 @@ const fr: HintergrundTexte = {
 
 const en: HintergrundTexte = {
   pfad: '/background/',
-  title: 'Tap for Words: the scientific background of the design',
-  description: 'The research that shaped the design of Tap for Words: aphasia research, augmentative and alternative communication and the usability of digital applications, with sources.',
+  title: 'AAC and aphasia: the research behind Tap for Words',
+  description: 'Research on aphasia, augmentative and alternative communication (AAC) and digital accessibility that Tap for Words draws on, with sources.',
   ueberschrift: 'Scientific background',
   einleitung: 'Tap for Words was developed for people with aphasia. Findings from aphasia research, augmentative and alternative communication and research on the usability of digital applications have shaped its design.',
   einleitungKurz: 'Informed by research on aphasia, augmentative and alternative communication and usability.',
@@ -213,8 +214,8 @@ type UrspruenglicheSprache = 'de' | 'fr' | 'en';
 const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, HintergrundTexte> = {
   it: {
     pfad: '/it/background/',
-    title: "Tap for Words: i fondamenti scientifici del design",
-    description: "Le ricerche che hanno guidato il design di Tap for Words: afasia, comunicazione aumentativa e alternativa e usabilità delle applicazioni digitali, con fonti.",
+    title: 'CAA e afasia: la ricerca dietro Tap for Words',
+    description: 'Ricerche su afasia, Comunicazione Aumentativa Alternativa (CAA) e accessibilità digitale a cui si ispira Tap for Words, con fonti.',
     ueberschrift: "Fondamenti scientifici",
     einleitung: "Tap for Words è stato sviluppato per le persone con afasia. Il design si basa su conoscenze tratte dalla ricerca sull’afasia, dalla comunicazione aumentativa e alternativa e dalla ricerca sull’usabilità delle applicazioni digitali.",
     einleitungKurz: 'Il design si ispira alla ricerca su afasia, comunicazione aumentativa e alternativa e usabilità.',
@@ -245,8 +246,8 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
   },
   sv: {
     pfad: '/sv/background/',
-    title: "Tap for Words: den vetenskapliga grunden för utformningen",
-    description: "Forskningen bakom utformningen av Tap for Words: afasiforskning, alternativ och kompletterande kommunikation och digitala tjänsters användbarhet, med källor.",
+    title: 'AKK och afasi: forskningen bakom Tap for Words',
+    description: 'Forskning om afasi, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet som Tap for Words bygger på, med källor.',
     ueberschrift: "Vetenskaplig grund",
     einleitung: "Tap for Words har utvecklats för personer med afasi. Utformningen bygger på kunskap från afasiforskning, alternativ och kompletterande kommunikation och forskning om digitala tjänsters användbarhet.",
     einleitungKurz: 'Utformningen bygger på forskning om afasi, alternativ och kompletterande kommunikation och användbarhet.',
@@ -277,8 +278,8 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
   },
   es: {
     pfad: '/es/background/',
-    title: "Tap for Words: fundamentos científicos del diseño",
-    description: "La investigación que ha guiado el diseño de Tap for Words: afasia, comunicación aumentativa y alternativa y usabilidad de las aplicaciones digitales, con fuentes.",
+    title: 'CAA y afasia: la investigación detrás de Tap for Words',
+    description: 'Investigación sobre afasia, comunicación aumentativa y alternativa (CAA) y accesibilidad digital en la que se basa Tap for Words, con fuentes.',
     ueberschrift: "Fundamentos científicos",
     einleitung: "Tap for Words se ha desarrollado para personas con afasia. Su diseño se basa en conocimientos de la investigación sobre la afasia, de la comunicación aumentativa y alternativa y de la investigación sobre la usabilidad de las aplicaciones digitales.",
     einleitungKurz: 'El diseño se basa en la investigación sobre afasia, comunicación aumentativa y alternativa y usabilidad.',
@@ -309,8 +310,8 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
   },
   pt: {
     pfad: '/pt/background/',
-    title: "Tap for Words: fundamentos científicos do design",
-    description: "A pesquisa que orientou o design do Tap for Words: afasia, comunicação aumentativa e alternativa e usabilidade de aplicativos digitais, com fontes.",
+    title: 'CAA e afasia: a pesquisa por trás do Tap for Words',
+    description: 'Pesquisas sobre afasia, comunicação aumentativa e alternativa (CAA) e acessibilidade digital que embasam o design do Tap for Words, com fontes.',
     ueberschrift: "Fundamentos científicos",
     einleitung: "O Tap for Words foi desenvolvido para pessoas com afasia. O design se baseia em conhecimentos da pesquisa sobre afasia, da comunicação aumentativa e alternativa e da pesquisa sobre a usabilidade de aplicativos digitais.",
     einleitungKurz: 'O design baseia-se em pesquisas sobre afasia, comunicação aumentativa e alternativa e usabilidade.',
@@ -341,8 +342,8 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
   },
   nl: {
     pfad: '/nl/background/',
-    title: "Tap for Words: de wetenschappelijke basis van het ontwerp",
-    description: "Het onderzoek achter het ontwerp van Tap for Words: afasieonderzoek, ondersteunde communicatie en de bruikbaarheid van digitale toepassingen, met bronnen.",
+    title: 'OC en afasie: het onderzoek achter Tap for Words',
+    description: 'Onderzoek naar afasie, ondersteunde communicatie (OC) en digitale toegankelijkheid waarop Tap for Words voortbouwt, met bronnen.',
     ueberschrift: "Wetenschappelijke basis",
     einleitung: "Tap for Words is ontwikkeld voor mensen met afasie. Het ontwerp bouwt voort op inzichten uit afasieonderzoek, ondersteunde communicatie en onderzoek naar de bruikbaarheid van digitale toepassingen.",
     einleitungKurz: 'Het ontwerp is gebaseerd op onderzoek naar afasie, ondersteunde communicatie en bruikbaarheid.',
@@ -373,8 +374,8 @@ const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, Hinte
   },
   pl: {
     pfad: '/pl/background/',
-    title: "Tap for Words: naukowe podstawy projektu",
-    description: "Badania, na których opiera się projekt Tap for Words: afazja, komunikacja wspomagająca i alternatywna oraz użyteczność aplikacji cyfrowych, ze źródłami.",
+    title: 'AAC i afazja: badania stojące za Tap for Words',
+    description: 'Badania nad afazją, komunikacją wspomagającą i alternatywną (AAC) oraz dostępnością cyfrową, z których czerpie Tap for Words. Ze źródłami.',
     ueberschrift: "Podstawy naukowe",
     einleitung: "Aplikacja Tap for Words powstała dla osób z afazją. Jej projekt opiera się na wiedzy z badań nad afazją, komunikacji wspomagającej i alternatywnej oraz badań nad użytecznością aplikacji cyfrowych.",
     einleitungKurz: 'Projekt opiera się na badaniach nad afazją, komunikacją wspomagającą i alternatywną oraz użytecznością.',
@@ -416,8 +417,8 @@ export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => {
 
 const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
-    title: 'Über Tap for Words: Alltagshilfe bei Aphasie',
-    description: 'Funktionsumfang, Datenschutz und Offline-Nutzung von Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
+    title: 'Über Tap for Words: UK-App bei Aphasie',
+    description: 'Was die kostenlose App zur Unterstützten Kommunikation bei Aphasie kann: Funktionen, Datenschutz und Nutzung ohne Internet.',
     ueberschrift: 'Über Tap for Words',
     einleitung: 'Wenn die Worte fehlen: Tap for Words zeigt fertige Sätze groß an und liest sie vor. Für Gespräche zu Hause, beim Arzt und unterwegs.',
     einleitungKurz: 'Eine Sprechhilfe für Menschen mit Aphasie.',
@@ -442,8 +443,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Technik und Rechtliches',
   },
   en: {
-    title: 'About Tap for Words: communication aid for aphasia',
-    description: 'Features, privacy and offline use of Tap for Words, the free communication aid for aphasia.',
+    title: 'About Tap for Words: an AAC app for aphasia',
+    description: 'What the free AAC app for adults with aphasia can do: features, privacy and offline use.',
     ueberschrift: 'About Tap for Words',
     einleitung: 'When words are hard to find, Tap for Words shows ready-made phrases in large print and reads them aloud. For conversations at home, at the doctor’s and out and about.',
     einleitungKurz: 'A communication aid for people with aphasia.',
@@ -468,8 +469,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Technical and legal',
   },
   fr: {
-    title: 'À propos de Tap for Words : aide à la communication pour l’aphasie',
-    description: 'Fonctions, confidentialité et usage hors ligne de Tap for Words, l’aide à la communication pour l’aphasie.',
+    title: 'À propos de Tap for Words : application de CAA pour l’aphasie',
+    description: 'Ce que permet l’application de CAA gratuite pour les adultes aphasiques : fonctions, confidentialité et usage hors ligne.',
     ueberschrift: 'À propos de Tap for Words',
     einleitung: 'Quand les mots manquent, Tap for Words affiche des phrases toutes prêtes en grand et les lit à voix haute. Pour échanger à la maison, chez le médecin et en déplacement.',
     einleitungKurz: 'Une aide à la communication pour les personnes aphasiques.',
@@ -494,8 +495,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Technique et mentions légales',
   },
   it: {
-    title: 'Informazioni su Tap for Words: aiuto per l’afasia',
-    description: 'Funzioni, privacy e uso offline di Tap for Words, l’aiuto alla comunicazione per l’afasia.',
+    title: 'Informazioni su Tap for Words: app di CAA per l’afasia',
+    description: 'Che cosa offre l’app di CAA gratuita per adulti con afasia: funzioni, privacy e uso senza Internet.',
     ueberschrift: 'Informazioni su Tap for Words',
     einleitung: 'Quando mancano le parole, Tap for Words mostra frasi pronte in grande e le legge ad alta voce. Per conversare a casa, dal medico e fuori.',
     einleitungKurz: 'Un aiuto alla comunicazione per le persone con afasia.',
@@ -520,8 +521,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Tecnica e note legali',
   },
   sv: {
-    title: 'Om Tap for Words: samtalsstöd vid afasi',
-    description: 'Funktioner, integritet och offlineanvändning för Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
+    title: 'Om Tap for Words: AKK-app vid afasi',
+    description: 'Det här kan den kostnadsfria AKK-appen för vuxna med afasi: funktioner, integritet och användning utan internet.',
     ueberschrift: 'Om Tap for Words',
     einleitung: 'När orden saknas visar Tap for Words färdiga meningar stort och läser upp dem. För samtal hemma, hos läkaren och på språng.',
     einleitungKurz: 'Ett samtalsstöd för personer med afasi.',
@@ -546,8 +547,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Teknik och juridik',
   },
   es: {
-    title: 'Acerca de Tap for Words: ayuda para hablar en afasia',
-    description: 'Funciones, privacidad y uso sin conexión de Tap for Words, la ayuda para hablar en afasia.',
+    title: 'Acerca de Tap for Words: app de CAA para la afasia',
+    description: 'Qué ofrece la app de CAA gratuita para adultos con afasia: funciones, privacidad y uso sin conexión.',
     ueberschrift: 'Acerca de Tap for Words',
     einleitung: 'Cuando faltan las palabras, Tap for Words muestra frases preparadas en tamaño grande y las lee en voz alta. Para conversar en casa, en el médico y fuera.',
     einleitungKurz: 'Una ayuda para la comunicación de personas con afasia.',
@@ -572,8 +573,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Información técnica y legal',
   },
   pt: {
-    title: 'Sobre o Tap for Words: ajuda para falar na afasia',
-    description: 'Funções, privacidade e uso offline do Tap for Words, a ajuda para falar na afasia.',
+    title: 'Sobre o Tap for Words: app de CAA para afasia',
+    description: 'O que o app de CAA gratuito para adultos com afasia oferece: funções, privacidade e uso offline.',
     ueberschrift: 'Sobre o Tap for Words',
     einleitung: 'Quando faltam as palavras, o Tap for Words mostra frases prontas em tamanho grande e as lê em voz alta. Para conversar em casa, no médico e fora.',
     einleitungKurz: 'Um recurso de comunicação para pessoas com afasia.',
@@ -598,8 +599,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Informações técnicas e legais',
   },
   nl: {
-    title: 'Over Tap for Words: praathulp bij afasie',
-    description: 'Functies, privacy en offline gebruik van Tap for Words, de gratis praathulp bij afasie.',
+    title: 'Over Tap for Words: OC-app bij afasie',
+    description: 'Wat de gratis OC-app voor volwassenen met afasie kan: functies, privacy en gebruik zonder internet.',
     ueberschrift: 'Over Tap for Words',
     einleitung: 'Als woorden ontbreken, toont Tap for Words kant-en-klare zinnen groot en leest ze voor. Voor gesprekken thuis, bij de dokter en onderweg.',
     einleitungKurz: 'Een praathulp voor mensen met afasie.',
@@ -624,8 +625,8 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
     technikTitel: 'Techniek en juridisch',
   },
   pl: {
-    title: 'O Tap for Words: pomoc w mówieniu przy afazji',
-    description: 'Funkcje, prywatność i działanie offline Tap for Words, pomocy w mówieniu przy afazji.',
+    title: 'O Tap for Words: aplikacja AAC przy afazji',
+    description: 'Co potrafi darmowa aplikacja AAC dla dorosłych z afazją: funkcje, prywatność i działanie bez internetu.',
     ueberschrift: 'O Tap for Words',
     einleitung: 'Gdy brakuje słów, Tap for Words pokazuje gotowe zdania w dużym rozmiarze i odczytuje je na głos. Do rozmów w domu, u lekarza i poza domem.',
     einleitungKurz: 'Pomoc w komunikacji dla osób z afazją.',

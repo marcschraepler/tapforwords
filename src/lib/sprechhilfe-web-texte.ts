@@ -34,7 +34,7 @@ export interface WebTexte {
 export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   de: {
     ueber: {
-      einleitung: 'Tap for Words hilft Menschen mit Aphasie, sich im Alltag zu verständigen. Zu Hause, beim Arzt und unterwegs.',
+      einleitung: 'Tap for Words ist eine kostenlose App zur Unterstützten Kommunikation (UK, international AAC). Sie hilft Erwachsenen mit Aphasie, sich im Alltag zu verständigen. Zu Hause, beim Arzt und unterwegs.',
       machenTitel: 'Was kann ich damit machen?',
       eintraege: [
         ['Sätze vorlesen lassen', 'Ein Bild antippen. Der Satz wird angezeigt und vorgelesen.'],
@@ -54,7 +54,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Forschung und Gestaltung',
-      einleitung: 'Tap for Words orientiert sich an Erkenntnissen aus der Aphasie-Forschung, der unterstützten Kommunikation und der digitalen Barrierefreiheit.',
+      einleitung: 'Tap for Words ist eine App zur Unterstützten Kommunikation (UK, international AAC) für Erwachsene mit Aphasie. Die Gestaltung orientiert sich an Forschung zu Aphasie, UK und digitaler Barrierefreiheit.',
       quellen: 'Quellen',
       kurz: [
         ['Wenige große Bildkacheln pro Ansicht. Weitere Sätze sind durch Blättern erreichbar.'],
@@ -67,7 +67,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   en: {
     ueber: {
-      einleitung: 'Tap for Words helps people with aphasia make themselves understood in everyday life. At home, at the doctor’s and out and about.',
+      einleitung: 'Tap for Words is a free app for augmentative and alternative communication (AAC). It helps adults with aphasia communicate in everyday life. At home, at the doctor’s and out and about.',
       machenTitel: 'What can I do with it?',
       eintraege: [
         ['Have phrases read aloud', 'Tap a picture. The phrase is shown and read aloud.'],
@@ -87,7 +87,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Research and design',
-      einleitung: 'Tap for Words draws on findings from aphasia research, augmentative and alternative communication and digital accessibility.',
+      einleitung: 'Tap for Words is an augmentative and alternative communication (AAC) app designed for adults with aphasia. Its design draws on research into aphasia, AAC and digital accessibility.',
       quellen: 'Sources',
       kurz: [
         ['A few large picture tiles per view. You reach more phrases page by page.'],
@@ -100,7 +100,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   fr: {
     ueber: {
-      einleitung: 'Tap for Words aide les personnes aphasiques à se faire comprendre au quotidien. À la maison, chez le médecin et dehors.',
+      einleitung: 'Tap for Words est une application gratuite de communication alternative et améliorée (CAA). Elle aide les adultes aphasiques à se faire comprendre au quotidien. À la maison, chez le médecin et dehors.',
       machenTitel: 'Que puis-je faire avec ?',
       eintraege: [
         ['Faire lire des phrases', 'Touchez une image. La phrase s’affiche et est lue à voix haute.'],
@@ -120,7 +120,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Recherche et conception',
-      einleitung: 'Tap for Words s’appuie sur les connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée et de l’accessibilité numérique.',
+      einleitung: 'Tap for Words est une application de communication alternative et améliorée (CAA) conçue pour les adultes aphasiques. Sa conception s’appuie sur la recherche sur l’aphasie, la CAA et l’accessibilité numérique.',
       quellen: 'Sources ',
       kurz: [
         ['Quelques grandes tuiles illustrées par écran. Les autres phrases s’atteignent page par page.'],
@@ -133,7 +133,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   it: {
     ueber: {
-      einleitung: 'Tap for Words aiuta le persone con afasia a farsi capire nella vita di tutti i giorni. A casa, dal medico e fuori.',
+      einleitung: 'Tap for Words è un’app gratuita di Comunicazione Aumentativa Alternativa (CAA). Aiuta gli adulti con afasia a farsi capire nella vita di tutti i giorni. A casa, dal medico e fuori.',
       machenTitel: 'Che cosa posso fare?',
       eintraege: [
         ['Far leggere delle frasi', 'Tocchi un’immagine. La frase viene mostrata e letta ad alta voce.'],
@@ -153,7 +153,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Ricerca e design',
-      einleitung: 'Tap for Words si basa su conoscenze della ricerca sull’afasia, della comunicazione aumentativa e alternativa e dell’accessibilità digitale.',
+      einleitung: 'Tap for Words è un’app di Comunicazione Aumentativa Alternativa (CAA) pensata per adulti con afasia. Il design si basa sulla ricerca su afasia, CAA e accessibilità digitale.',
       quellen: 'Fonti',
       kurz: [
         ['Pochi grandi riquadri con immagini per schermata. Le altre frasi si raggiungono pagina per pagina.'],
@@ -166,7 +166,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   sv: {
     ueber: {
-      einleitung: 'Tap for Words hjälper personer med afasi att göra sig förstådda i vardagen. Hemma, hos läkaren och ute.',
+      einleitung: 'Tap for Words är en gratis app för alternativ och kompletterande kommunikation (AKK). Den hjälper vuxna med afasi att göra sig förstådda i vardagen. Hemma, hos läkaren och ute.',
       machenTitel: 'Vad kan jag göra med appen?',
       eintraege: [
         ['Få meningar upplästa', 'Tryck på en bild. Meningen visas och läses upp.'],
@@ -186,7 +186,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Forskning och design',
-      einleitung: 'Tap for Words bygger på kunskap från afasiforskning, alternativ och kompletterande kommunikation och digital tillgänglighet.',
+      einleitung: 'Tap for Words är en app för alternativ och kompletterande kommunikation (AKK), utformad för vuxna med afasi. Utformningen bygger på forskning om afasi, AKK och digital tillgänglighet.',
       quellen: 'Källor',
       kurz: [
         ['Några få stora bildrutor per vy. Fler meningar når du genom att bläddra.'],
@@ -199,7 +199,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   es: {
     ueber: {
-      einleitung: 'Tap for Words ayuda a las personas con afasia a hacerse entender en el día a día. En casa, en el médico y fuera.',
+      einleitung: 'Tap for Words es una aplicación gratuita de comunicación aumentativa y alternativa (CAA). Ayuda a los adultos con afasia a hacerse entender en el día a día. En casa, en el médico y fuera.',
       machenTitel: '¿Qué puedo hacer con ella?',
       eintraege: [
         ['Hacer que se lean frases', 'Toque una imagen. La frase se muestra y se lee en voz alta.'],
@@ -219,7 +219,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Investigación y diseño',
-      einleitung: 'Tap for Words se basa en conocimientos de la investigación sobre la afasia, la comunicación aumentativa y alternativa y la accesibilidad digital.',
+      einleitung: 'Tap for Words es una aplicación de comunicación aumentativa y alternativa (CAA) diseñada para adultos con afasia. Su diseño se basa en la investigación sobre la afasia, la CAA y la accesibilidad digital.',
       quellen: 'Fuentes',
       kurz: [
         ['Pocas casillas grandes con imágenes en cada vista. Las demás frases se alcanzan pasando página.'],
@@ -232,7 +232,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   pt: {
     ueber: {
-      einleitung: 'O Tap for Words ajuda pessoas com afasia a se fazerem entender no dia a dia. Em casa, no médico e na rua.',
+      einleitung: 'O Tap for Words é um aplicativo gratuito de comunicação aumentativa e alternativa (CAA). Ele ajuda adultos com afasia a se fazerem entender no dia a dia. Em casa, no médico e na rua.',
       machenTitel: 'O que posso fazer com ele?',
       eintraege: [
         ['Fazer frases serem lidas', 'Toque em uma imagem. A frase aparece e é lida em voz alta.'],
@@ -252,7 +252,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Pesquisa e design',
-      einleitung: 'O Tap for Words se baseia em conhecimentos da pesquisa sobre afasia, da comunicação aumentativa e alternativa e da acessibilidade digital.',
+      einleitung: 'O Tap for Words é um aplicativo de comunicação aumentativa e alternativa (CAA) criado para adultos com afasia. Seu design se baseia em pesquisas sobre afasia, CAA e acessibilidade digital.',
       quellen: 'Fontes',
       kurz: [
         ['Poucos blocos grandes com imagens em cada tela. Outras frases aparecem ao virar a página.'],
@@ -265,7 +265,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   nl: {
     ueber: {
-      einleitung: 'Tap for Words helpt mensen met afasie zich in het dagelijks leven verstaanbaar te maken. Thuis, bij de dokter en onderweg.',
+      einleitung: 'Tap for Words is een gratis app voor ondersteunde communicatie (OC). De app helpt volwassenen met afasie zich in het dagelijks leven verstaanbaar te maken. Thuis, bij de dokter en onderweg.',
       machenTitel: 'Wat kan ik ermee doen?',
       eintraege: [
         ['Zinnen laten voorlezen', 'Tik op een afbeelding. De zin wordt getoond en voorgelezen.'],
@@ -285,7 +285,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Onderzoek en ontwerp',
-      einleitung: 'Tap for Words sluit aan bij inzichten uit afasieonderzoek, ondersteunde communicatie en digitale toegankelijkheid.',
+      einleitung: 'Tap for Words is een app voor ondersteunde communicatie (OC), ontworpen voor volwassenen met afasie. Het ontwerp sluit aan bij onderzoek naar afasie, OC en digitale toegankelijkheid.',
       quellen: 'Bronnen',
       kurz: [
         ['Een paar grote tegels met afbeeldingen per scherm. Meer zinnen bereikt u door te bladeren.'],
@@ -298,7 +298,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
   },
   pl: {
     ueber: {
-      einleitung: 'Tap for Words pomaga osobom z afazją porozumiewać się na co dzień. W domu, u lekarza i poza domem.',
+      einleitung: 'Tap for Words to bezpłatna aplikacja do komunikacji wspomagającej i alternatywnej (AAC). Pomaga dorosłym z afazją porozumiewać się na co dzień. W domu, u lekarza i poza domem.',
       machenTitel: 'Co mogę z tym zrobić?',
       eintraege: [
         ['Odczytywać zdania', 'Dotknij obrazka. Zdanie zostanie pokazane i odczytane.'],
@@ -318,7 +318,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Badania i projekt',
-      einleitung: 'Tap for Words czerpie z wiedzy z badań nad afazją, komunikacji wspomagającej i alternatywnej oraz dostępności cyfrowej.',
+      einleitung: 'Tap for Words to aplikacja do komunikacji wspomagającej i alternatywnej (AAC) dla dorosłych z afazją. Jej projekt opiera się na badaniach nad afazją, AAC i dostępnością cyfrową.',
       quellen: 'Źródła',
       kurz: [
         ['Kilka dużych kafelków z obrazkami na ekranie. Kolejne zdania są na następnych stronach.'],

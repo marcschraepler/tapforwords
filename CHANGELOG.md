@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The website now says that Tap for Words is an app for augmentative and alternative communication (AAC) for adults with aphasia, in all nine languages, so that it is easier to find. The research sources list one more publication on AAC in aphasia.
 - **Improved** The website pages on the computer are simpler: a clearer start page with direct links to the aphasia card and the word search, an easier “About the app” page and a shorter “Research & design” page, in all nine languages.
 
 - **Improved:** One board instead of three places: Home, “Words” and “My phrases” are now a single board of tiles with 18 built-in tiles on three pages. A bar at the bottom offers “Write text”, “New tile” and “Settings”.

@@ -32,6 +32,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <h2 class="sh-spalte-titel">{d.titel}</h2>
   <p class="sh-spalte-unterzeile">{d.unterzeile}</p>
   <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
+  <p class="sh-spalte-aac">{d.aac}</p>
   <p class="sh-spalte-ausprobieren">{d.ausprobieren}</p>
   <ul class="sh-spalte-merkmale" role="list">
     {d.merkmale.split(' · ').map((merkmal) => <li>{merkmal}</li>)}
@@ -95,6 +96,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     }
     .sh-spalte-unterzeile { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
     .sh-spalte-beschreibung { margin: 0; font-size: 1.125rem; max-width: 34ch; }
+    .sh-spalte-aac { margin: 0.25rem 0 0; color: var(--tfw-muted); max-width: 40ch; }
     .sh-spalte-ausprobieren {
       margin: 1rem 0;
       font-size: 1.25rem;
