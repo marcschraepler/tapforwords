@@ -245,4 +245,4 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 
 ## Text size and zoom in the native apps
 
-Pinch zoom is enabled. On iOS the factor of the system body style scales all `rem` values (100 to 200 %); from 150 % `<html>` carries `sh-grosse-schrift`, and the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type.
+Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `sh-grosse-schrift`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

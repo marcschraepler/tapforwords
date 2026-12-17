@@ -3,6 +3,7 @@ package app.tapforwords;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -26,6 +27,9 @@ public class MainActivity extends BridgeActivity {
         if (bridge == null) return;
         if (savedInstanceState == null) Dateiauswahl.leere(this);
         bridge.getWebView().setWebChromeClient(new Dateiauswahl(bridge));
+        // Die Seite skaliert selbst (`native/web/schriftgroesse.ts`), sonst bräche die Schrift aus ihren Flächen.
+        bridge.getWebView().getSettings().setTextZoom(100);
+        bridge.getWebView().addJavascriptInterface(new Schrift(), "TfwSchrift");
         bridge.setWebViewClient(
             new BridgeWebViewClient(bridge) {
                 @Override
@@ -34,6 +38,14 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         );
+    }
+
+    private class Schrift {
+
+        @JavascriptInterface
+        public float faktor() {
+            return getResources().getConfiguration().fontScale;
+        }
     }
 
     /** Capacitor liefert für jeden Pfad ohne Dateiendung die Startseite; Astro hat je Seite eine eigene index.html. */

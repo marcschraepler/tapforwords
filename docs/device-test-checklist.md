@@ -169,3 +169,11 @@ Purpose: find obstacles in the app. No statement about therapy or benefit. Three
 
 ## Findings
 
+Emulator (Android 17) and iOS Simulator (iOS 27), 17.12.2026, debug builds of `4a27697`:
+
+- Both, A2 area: cancelling the photo chooser in „Neue Kachel“ with a sentence typed asks „Satz verwerfen?“. The `cancel` event of the file input bubbles to the dialog's `cancel` handler in `sprechhilfe-startseite.ts`. Likely also affects the web app (not tested there).
+- Android, A2: at 200 % system font size words break mid-word on the start board, in the bottom bar and in page titles; pictograms shrink or disappear and „Verstehe nicht“ is cut off. At 150 % only „Einstellungen“ breaks. The iOS rule `sh-grosse-schrift` does not apply on Android.
+- Both findings above are fixed in the working tree and rechecked: photo cancel on emulator and simulator, 200 % text on the emulator (one column, no mid-word breaks).
+- Passed on the emulator: card, settings and start page in landscape, photo from Files, backup and restore with the buttons, no personal text in the recovery copy after deleting, start and speech of a tile without internet, message for an own sentence without an offline voice, no outside request from the pages visited.
+- Passed on the simulator: card, settings and start page in landscape.
+

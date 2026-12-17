@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** Closing the photo picker without choosing a picture no longer asks whether to discard the sentence you typed.
 - **New:** The aphasia card can be shown in any of the nine languages: open it and pick the language at the top. The app keeps its language, and texts you wrote yourself are not translated.
 - **New:** A short note about your aphasia, with up to three requests, can be copied into your phone’s emergency information from the lock screen page.
 - **Improved:** The lock screen picture never shrinks text below a readable size. If your card is too full, you choose what appears on it.

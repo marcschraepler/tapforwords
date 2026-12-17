@@ -23,7 +23,7 @@ Differences from the PWA:
 - Assets are bundled. No remote loading, service worker, manifest, install hints or analytics.
 - Downloadable Piper voices are left out: they would add about 435 MB and ship eSpeak NG (GPL-3.0). Bundled recordings and device voices remain.
 - Built with `PUBLIC_TFW_NATIV=1` (`src/lib/nativ.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/nativ-lizenzen.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
-- Zoom is enabled. iOS follows the system text size up to 200 %; Android does so natively.
+- Zoom is enabled. Both follow the system text size up to 200 % by scaling the root font size (`schriftgroesse.ts`; on Android the WebView's own text zoom is off). From 150 % the tab labels stay at 17 px, the page buttons of the board stop being sticky and narrow screens show one tile per row.
 - Website pages (about, background, contact, privacy, legal notice, feedback) open in the browser.
 - Printing uses the system print dialog. Files go to the share sheet on iOS and to the system save dialog on Android.
 - In the app, backup and lock screen image use the share path; a failure is shown and never reported as success.

@@ -513,6 +513,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   blatt.addEventListener(
     'cancel',
     (e) => {
+      // Auch eine abgebrochene Dateiauswahl meldet `cancel`, das bis hierher aufsteigt.
+      if (e.target !== blatt) return;
       e.preventDefault();
       verlasseBlatt();
     },

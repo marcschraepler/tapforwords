@@ -19,6 +19,16 @@ for (const [breite, hoehe] of [[333, 187], [667, 375], [844, 390]] as const) {
   });
 }
 
+test('abgebrochene Fotoauswahl fragt nicht nach dem Verwerfen', async ({ page }) => {
+  await page.goto('/de/');
+  await page.locator('[data-sh-kachel-neu]').click();
+  await page.locator('dialog[open] textarea').fill('Brille');
+  await page.locator('[data-sh-foto-wahl]').dispatchEvent('cancel', { bubbles: true });
+  await expect(page.locator('[data-sh-verwerfen-frage]')).toBeHidden();
+  await page.locator('dialog[open]').dispatchEvent('cancel');
+  await expect(page.locator('[data-sh-verwerfen-frage]')).toBeVisible();
+});
+
 test('9 nur Tastatur: blättern, schreiben, speichern, leeren', async ({ page }) => {
   const imLeeren = () => page.evaluate(() => document.activeElement === document.body || document.activeElement === null);
   const druecke = async (auswahl: string) => {

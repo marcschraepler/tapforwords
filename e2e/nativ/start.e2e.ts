@@ -20,3 +20,10 @@ test('gespeicherte Sprache führt beim Start dorthin', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/fr\/$/);
 });
+
+test('Android: die Schriftgröße des Systems skaliert die ganze Seite', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { TfwSchrift: { faktor: () => 2 } }));
+  await page.goto('/de/');
+  await expect(page.locator('html')).toHaveClass(/sh-grosse-schrift/);
+  expect(await page.locator('html').evaluate((e) => e.style.fontSize)).toBe('200%');
+});

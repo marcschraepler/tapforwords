@@ -9,7 +9,7 @@ import { Share } from '@capacitor/share';
 import { alleFotos, speichereFoto } from '../../src/lib/client/sprechhilfe-fotos';
 import { erzeugeKopie, gehoertZurKopie, OFFEN, ZAEHLER, type Ablage } from './kopie';
 import { rueckZiel } from './ruecklink';
-import { folgeSchriftgroesse } from './schriftgroesse';
+import { androidSchriftPx, folgeSchriftgroesse, iosSchriftPx } from './schriftgroesse';
 import { WEBSITE, istWebseite } from './seiten';
 import { sprachausgabe, type SprachPlugin } from './sprache';
 import { text } from './texte';
@@ -138,7 +138,7 @@ function sichereDaten(): void {
 
 function start(): void {
   sichereDaten();
-  if (Capacitor.getPlatform() === 'ios') folgeSchriftgroesse();
+  folgeSchriftgroesse(Capacitor.getPlatform() === 'ios' ? iosSchriftPx : androidSchriftPx);
   // Capacitor liefert auch die Adresse eines Kaltstarts über dieses Ereignis.
   void App.addListener('appUrlOpen', ({ url }) => {
     const ziel = rueckZiel(url);
