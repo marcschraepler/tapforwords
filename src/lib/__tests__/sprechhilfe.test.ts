@@ -637,6 +637,18 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(new Set(beschreibungen).size).toBe(beschreibungen.length);
   });
 
+  it('hält App-Ansichten aus Suche und Sitemap heraus, die Landingpages nicht', () => {
+    const sitemap = readFileSync(resolve(dist, 'sitemap-0.xml'), 'utf8');
+    for (const sprache of SPRACHEN) {
+      const basis = sprechhilfe(sprache).pfade.tafel;
+      for (const [ansicht, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
+        const pfad = `${basis}${ansicht}`;
+        expect(seite(pfad).includes('content="noindex'), pfad).toBe(!indexiert);
+        expect(sitemap.includes(`<loc>https://tapforwords.app${pfad}</loc>`), pfad).toBe(indexiert);
+      }
+    }
+  });
+
   it('verweist in den französischen Einstellungen auf keine deutschen Inhalte, nur auf Rechtliches mit Hinweis', () => {
     const f = sprechhilfe('fr');
     // Die Begleitspalte am Rechner verlinkt bewusst die anderen Sprachen; sie hat einen eigenen Test.
