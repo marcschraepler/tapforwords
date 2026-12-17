@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../../functions/api/kontakt';
 
@@ -38,3 +39,30 @@ describe('Bot-Pruefung im Kontaktformular', () => {
     expect(holen).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('Fehlendes Turnstile-Secret', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ohne = { ...env, TURNSTILE_SECRET: undefined };
+
+  it('sperrt das Formular auf der Live-Domain und sendet nichts', async () => {
+    const holen = antworten({});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect((await onRequestPost({ request: anfrage(), env: ohne })).status).toBe(503);
+    expect(holen).not.toHaveBeenCalled();
+  });
+
+  it('lässt es lokal nutzbar', async () => {
+    antworten({});
+    const lokal = new Request('http://localhost/api/kontakt', anfrage());
+    expect((await onRequestPost({ request: lokal, env: ohne })).status).toBe(200);
+  });
+});
+
+describe('Functions-Routen', () => {
+  it('lassen Seiten und API durch die Middleware laufen', () => {
+    const { include, exclude } = JSON.parse(readFileSync('public/_routes.json', 'utf8')) as { include: string[]; exclude: string[] };
+    expect(include).toEqual(['/*']);
+    for (const pfad of ['/', '/api/kontakt', '/api/kachel']) expect(exclude.some((m) => pfad.startsWith(m.replace('*', '')))).toBe(false);
+  });
+});
+

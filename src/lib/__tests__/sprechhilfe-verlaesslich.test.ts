@@ -307,6 +307,13 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('aktualisiereLaufzeit behält die alte Laufzeit, wenn das Laden scheitert', async () => {
+    const store = mockCaches({ 'sh-stimmen-laufzeit': ['/assets/veraltet.wasm'] });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    await expect(aktualisiereLaufzeit()).rejects.toThrow();
+    expect(store.get('sh-stimmen-laufzeit')!.has('https://tapforwords.app/assets/veraltet.wasm')).toBe(true);
+  });
+
   it('entferne löscht sh-stimmen-laufzeit erst, wenn keine Stimme anderer Sprachen mehr geladen ist', async () => {
     const store = mockCaches({
       'sh-stimmen-de': ['/sprechhilfe-stimmen/de-w/fertig', '/sprechhilfe-stimmen/de-w/teil-0.bin'],

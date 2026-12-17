@@ -1,3 +1,4 @@
+import { sageAn } from './sprechhilfe-ansage';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { satzKennung } from '../sprechhilfe-ordnung';
 import { bereinigeSatz, ladeEigene } from '../sprechhilfe-saetze';
@@ -95,13 +96,16 @@ export function schreibseite(
   };
   let tastenModus: TastenModus = 'system';
 
-  const zeigeRueck = (sichtbar: boolean) => {
-    if (rueck) rueck.hidden = !sichtbar;
+  const zeigeUndSage = (balken: HTMLElement | null | undefined, sichtbar: boolean) => {
+    if (!balken) return;
+    if (sichtbar && balken.hidden) sageAn(balken.querySelector('span')?.textContent ?? '');
+    balken.hidden = !sichtbar;
   };
+  const zeigeRueck = (sichtbar: boolean) => zeigeUndSage(rueck, sichtbar);
 
-  const zeigeWortRueck = (sichtbar: boolean) => {
-    if (wortRueck) wortRueck.hidden = !sichtbar;
-  };
+  const zeigeWortRueck = (sichtbar: boolean) => zeigeUndSage(wortRueck, sichtbar);
+  /** Mit den großen Tasten bliebe das Textfeld ohne Nutzen: auf den nächsten sichtbaren Knopf. */
+  const fokusNach = (...ziele: (HTMLElement | null | undefined)[]) => ziele.find((z) => z && !z.closest('[hidden]'))?.focus();
 
   const aktualisiereWortLeer = () => {
     if (!wortFeld) return;
@@ -131,7 +135,7 @@ export function schreibseite(
     if (leerenKnopf) leerenKnopf.hidden = keinZeichen;
     if (speichernKnopf) {
       speichernKnopf.hidden = leerText;
-      speichernKnopf.disabled = !leerText && gespeichertText !== null && bereinigeSatz(feld.value) === gespeichertText;
+      speichernKnopf.setAttribute('aria-disabled', String(!leerText && gespeichertText !== null && bereinigeSatz(feld.value) === gespeichertText));
     }
   };
 
@@ -467,6 +471,7 @@ export function schreibseite(
         setzeWortStatus('');
         aktualisiereWortLeer();
         if (tastenModus === 'system') wortFeld.focus();
+        else fokusNach(wortRueck?.querySelector<HTMLElement>('[data-sh-wort-rueck-knopf]'), wortKnopf);
         return;
       }
       if (wortFeld && ziel.closest('[data-sh-wort-rueck-knopf]') && wortGeleert !== null) {
@@ -475,6 +480,7 @@ export function schreibseite(
         zeigeWortRueck(false);
         aktualisiereWortLeer();
         if (tastenModus === 'system') wortFeld.focus();
+        else fokusNach(wortLeeren, wortKnopf);
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
@@ -538,7 +544,7 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-speichern]')) {
-        speichereText();
+        if (speichernKnopf?.getAttribute('aria-disabled') !== 'true') speichereText();
         return;
       }
       if (ziel.closest('[data-sh-leeren]')) {
@@ -551,6 +557,7 @@ export function schreibseite(
         aktualisiereLeer();
         merkeEntwurf('');
         if (tastenModus === 'system') feld.focus();
+        else fokusNach(rueck?.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]'), zeigenKnopf);
         return;
       }
       if (ziel.closest('[data-sh-schreib-rueck-knopf]') && geleert !== null) {
@@ -560,6 +567,7 @@ export function schreibseite(
         geleert = null;
         zeigeRueck(false);
         if (tastenModus === 'system') feld.focus();
+        else fokusNach(leerenKnopf, zeigenKnopf);
         return;
       }
       const zeigen = ziel.closest<HTMLElement>('[data-sh-zeigen]');
@@ -567,7 +575,10 @@ export function schreibseite(
         const text = bereiteZumZeigen(feld.value);
         if (!text) {
           haptik('warnung');
-          if (leer) leer.hidden = false;
+          if (leer) {
+            if (leer.hidden) sageAn(leer.textContent ?? '');
+            leer.hidden = false;
+          }
           if (tastenModus === 'system') feld.focus();
           return;
         }

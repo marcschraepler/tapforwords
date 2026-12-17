@@ -73,6 +73,10 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
   // Jedes Öffnen zählt neu: Nach „Abbrechen“ lädt auch ein noch laufender Vorgang nicht neu.
   let durchgang = 0;
 
+  const oeffne = () => {
+    meldung.textContent = arbeitet ? laeuft : '';
+    dialog.showModal();
+  };
   let uhr: ReturnType<typeof setTimeout> | undefined;
   let start = { x: 0, y: 0 };
   const abbrechen = () => clearTimeout(uhr);
@@ -82,10 +86,7 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
       abbrechen();
       if (!e.isPrimary || e.button !== 0) return;
       start = { x: e.clientX, y: e.clientY };
-      uhr = setTimeout(() => {
-        meldung.textContent = arbeitet ? laeuft : '';
-        dialog.showModal();
-      }, DRUCKDAUER);
+      uhr = setTimeout(oeffne, DRUCKDAUER);
     },
     { signal },
   );
@@ -93,6 +94,8 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
   for (const art of ['pointerup', 'pointercancel', 'pointerleave']) version.addEventListener(art, abbrechen, { signal });
   window.addEventListener('scroll', abbrechen, { capture: true, passive: true, signal });
   version.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+  // Tastatur und Screenreader (detail 0) kennen kein langes Drücken; ein kurzer Tipp mit dem Finger bleibt ohne Wirkung.
+  version.addEventListener('click', (e) => e.detail === 0 && !dialog.open && oeffne(), { signal });
   signal.addEventListener('abort', abbrechen);
   dialog.querySelector('[data-sh-update-zu]')?.addEventListener('click', () => dialog.close(), { signal });
   dialog.addEventListener('close', () => durchgang++, { signal });

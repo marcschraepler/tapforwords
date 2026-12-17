@@ -142,7 +142,7 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
     ueber: {
       titel: 'Encontrar a palavra que falta',
-      text: 'Descreva o que quer dizer: {anbieter} sugere até três palavras. Mostre a palavra certa, ouça-a em voz alta e guarde-a.',
+      text: 'Descreva o que você quer dizer: {anbieter} sugere até três palavras. Mostre a palavra certa, ouça em voz alta e salve.',
       kurz: 'Descrever e receber palavras adequadas.',
       zugang: '“Encontrar uma palavra” precisa de internet e envia a sua descrição para {anbieter}.',
     },

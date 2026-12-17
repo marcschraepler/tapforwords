@@ -123,7 +123,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       einleitung: 'Tap for Words est une application de communication alternative et améliorée (CAA) conçue pour les adultes aphasiques. Sa conception s’appuie sur la recherche sur l’aphasie, la CAA et l’accessibilité numérique.',
       quellen: 'Sources ',
       kurz: [
-        ['Quelques grandes tuiles illustrées par écran. Les autres phrases s’atteignent page par page.'],
+        ['Quelques grandes cases illustrées par écran. Les autres phrases s’atteignent page par page.'],
         ['De grands boutons. Aucun geste de balayage nécessaire.'],
         ['Image, texte et voix se complètent.'],
         ['Vos contenus complètent les phrases préparées.'],
@@ -156,7 +156,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       einleitung: 'Tap for Words è un’app di Comunicazione Aumentativa Alternativa (CAA) pensata per adulti con afasia. Il design si basa sulla ricerca su afasia, CAA e accessibilità digitale.',
       quellen: 'Fonti',
       kurz: [
-        ['Pochi grandi riquadri con immagini per schermata. Le altre frasi si raggiungono pagina per pagina.'],
+        ['Poche grandi caselle con immagini per schermata. Le altre frasi si raggiungono pagina per pagina.'],
         ['Pulsanti grandi. Non serve alcun gesto di scorrimento.'],
         ['Immagine, testo e voce si completano.'],
         ['I contenuti personali completano le frasi già pronte.'],

@@ -6,12 +6,12 @@ import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
 import { startseite } from './sprechhilfe-startseite';
 import { schreibseite } from './sprechhilfe-schreiben';
-import { merkeImVerlauf, verlaufAnzeige } from './sprechhilfe-verlauf';
 import { haptik } from './haptik';
 import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
-import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
+import { sageAn } from './sprechhilfe-ansage';
+import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ausgeblendeteWeg } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
@@ -97,6 +97,15 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   };
 
   const geschlechtWert = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
+  /** Vor dem Ende der Stimmensuche angetippt: Sobald eine Stimme da ist, wird er gesprochen. */
+  let wartend: { satz: string; sprache: Sprache | undefined } | null = null;
+  const kannWiederholen = () => stimmenStand() === 'bereit' && Boolean(grossText?.textContent);
+  /** Sichtbar machen und, nur beim Erscheinen, ansagen. */
+  const zeigeKeineStimme = (sichtbar: boolean) => {
+    if (!keineStimme) return;
+    if (sichtbar && keineStimme.hidden) sageAn(keineStimme.textContent ?? '');
+    keineStimme.hidden = !sichtbar;
+  };
   const stimmeGeaendert = () => {
     pruefeStimmeFehlt();
     zeigeStimmen();
@@ -111,9 +120,14 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       stimmeStatus.dataset.stand = bereit ? 'bereit' : keine ? 'keine' : 'prueft';
       stimmeStatus.textContent = bereit ? '' : keine ? t.stimmeKeine : t.stimmePrueft;
     }
-    if (nochmal) nochmal.hidden = !bereit;
-    if (keineStimme) keineStimme.hidden = !keine;
+    if (nochmal) nochmal.hidden = !kannWiederholen();
+    zeigeKeineStimme(keine);
     zeigeTon();
+    if (wartend && stand !== 'laedt') {
+      const { satz, sprache } = wartend;
+      wartend = null;
+      if (dialog?.open) meldeStill(sprich(satz, sprache));
+    }
   };
   if (root.querySelector('[data-sh-einstellungen]')) schreibe(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN, 'gesehen');
   initStimme(signal, stimmeGeaendert);
@@ -135,6 +149,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (keineStimme && dialog?.open) {
         keineStimme.textContent = t.tonFehler;
         keineStimme.hidden = false;
+        sageAn(t.tonFehler);
       }
       const probe = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
       if (probe) probe.textContent = t.tonFehler;
@@ -169,8 +184,6 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     { signal },
   );
 
-  let aktualisiereVerlauf: () => void = () => undefined;
-
   const fotoAlt = grossBild?.alt ?? '';
 
   const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
@@ -201,13 +214,19 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (nochmal) nochmal.hidden = false;
       return;
     }
-    if (stimmenStand() !== 'bereit') return;
     if (nochmal) nochmal.hidden = true;
-    if (keineStimme) keineStimme.hidden = false;
+    if (stimmenStand() !== 'bereit') return;
+    zeigeKeineStimme(true);
+  };
+  const sage = (satz: string, sprache?: Sprache) => {
+    const spricht = sprich(satz, sprache);
+    wartend = !spricht && stimmenStand() === 'laedt' ? { satz, sprache } : null;
+    meldeStill(spricht);
   };
 
   const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
     if (!dialog || !grossText) return;
+    wartend = null;
     haptik('leicht');
     von.classList.remove('sh-tipp-impuls');
     void von.offsetWidth;
@@ -238,15 +257,9 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-mit-bild', Boolean(bildUrl) && !motiv);
       grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-motiv', motiv);
     }
-    const ausVerlauf = quelleVon(von) === 'verlauf';
-    satzSprache = ausVerlauf ? (von.dataset.shSatzSprache as Sprache | undefined) : undefined;
-    if (satzSprache) grossText.lang = satzSprache;
-    else grossText.removeAttribute('lang');
+    satzSprache = undefined;
+    grossText.removeAttribute('lang');
     zeigeStimmeFuer(satzSprache);
-    if (!von.hasAttribute('data-sh-ohne-verlauf')) {
-      merkeImVerlauf(satz, ausVerlauf ? satzSprache : seitenTexte().sprache);
-      aktualisiereVerlauf();
-    }
     grossText.classList.toggle('sh-gross-lang', satz.length > 70);
     if (!dialog.open) {
       richteDialogAus();
@@ -254,8 +267,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       geoeffnet();
     }
     if (!alsKarte) passeWortgroesseAn(grossText);
-    if (satz && !alsKarte) meldeStill(sprich(satz, satzSprache));
-    else if (nochmal) nochmal.hidden = stimmenStand() !== 'bereit';
+    if (satz && !alsKarte) sage(satz, satzSprache);
+    else if (nochmal) nochmal.hidden = !kannWiederholen();
     trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });
     zaehleKachel(von.dataset.shZaehl ?? von.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
   };
@@ -265,7 +278,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (!keineStimme) return;
     const fehlt = sprache !== undefined && sprache !== seitenTexte().sprache && !hatStimme(sprache);
     keineStimme.textContent = fehlt ? t.stimmeFehltSatz : keineStimmeText;
-    keineStimme.hidden = !(fehlt || stimmenStand() === 'keine');
+    zeigeKeineStimme(fehlt || stimmenStand() === 'keine');
   };
 
   kartenWahl?.addEventListener(
@@ -276,7 +289,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       satzSprache = kartenWahl.value as Sprache;
       grossText.textContent = karteInSprache(grossKarte, satzSprache);
       grossText.lang = satzSprache;
-      if (nochmal) nochmal.hidden = stimmenStand() !== 'bereit';
+      wartend = null;
+      if (nochmal) nochmal.hidden = !kannWiederholen();
       zeigeStimmeFuer(satzSprache);
     },
     { signal },
@@ -303,7 +317,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
         } else {
           haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
-          meldeStill(sprich(grossText.textContent, satzSprache));
+          sage(grossText.textContent, satzSprache);
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
@@ -319,6 +333,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     'close',
     () => {
       stoppe();
+      wartend = null;
       if (grossBild) {
         grossBild.hidden = true;
         grossBild.removeAttribute('src');
@@ -387,11 +402,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   );
 
   uebernimmAlteKarte();
+  /* Bis 1.1.1 gespeichert, ohne dass man es sehen konnte. */
+  entferne(STORAGE_KEYS.SPRECHHILFE_VERLAUF);
   karteAnzeigen(root, signal);
   karteBearbeiten(root, signal);
   karteAusgeben(root, signal);
   karteDrucken(root, signal);
-  aktualisiereVerlauf = verlaufAnzeige(root, signal);
   schreibseite(root, signal, zeigeGross);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);

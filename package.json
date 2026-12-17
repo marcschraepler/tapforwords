@@ -26,7 +26,8 @@
     "release:notes": "node scripts/release-notes.mjs",
     "icons": "node scripts/generate-brand-icons.mjs",
     "sprechhilfe:stimmen": "node scripts/sprechhilfe-stimmen-laden.mjs",
-    "sprechhilfe:audio": "node scripts/sprechhilfe-audio.mjs"
+    "sprechhilfe:audio": "node scripts/sprechhilfe-audio.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",
@@ -37,7 +38,6 @@
     "espeak-ng": "1.0.2",
     "onnxruntime-web": "1.31.1",
     "qrcode": "1.5.4",
-    "sortablejs": "^1.15.7",
     "tailwindcss": "^4.3.2"
   },
   "devDependencies": {
@@ -45,9 +45,9 @@
     "@astrojs/sitemap": "^3.7.3",
     "@emnapi/runtime": "1.11.3",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/qrcode": "^1.5.6",
-    "@types/sortablejs": "^1.15.9",
     "eslint": "^10.8.1",
     "eslint-plugin-astro": "^3.1.0",
     "globals": "^17.11.0",

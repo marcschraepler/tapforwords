@@ -25,3 +25,15 @@ describe('Sprachweiche auf dem Server', () => {
     expect(sprachweicheZiel(u('/'), 'POST', 'de', null)).toBeNull();
   });
 });
+
+describe('Sprachweiche: eigene Wahl', () => {
+  const frage = (cookie: string, pfad = '/', referer: string | null = null) => sprachweicheZiel(new URL(pfad, 'https://tapforwords.app'), 'GET', 'de', cookie, referer);
+  it('geht vor der Gerätesprache, aber nicht vor Startbildschirm und Wechsel innerhalb der Seite', () => {
+    expect(frage('sh_lang=fr')).toBe('/fr/');
+    expect(frage('a=1; sh_lang=fr', '/?x=1')).toBe('/fr/?x=1');
+    expect(frage('sh_lang=en')).toBeNull();
+    expect(frage('sh_lang=xx')).toBeNull();
+    expect(frage('sh_lang=fr', '/?von=startbildschirm')).toBeNull();
+    expect(frage('sh_lang=fr', '/', 'https://tapforwords.app/write/')).toBeNull();
+  });
+});

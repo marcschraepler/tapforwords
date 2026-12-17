@@ -45,7 +45,7 @@ const ANGEHALTEN = 10;
  * Ein <audio> meldet nicht immer sein Ende: Ein hängender Abruf bleibt ohne Fehler, ein Anruf hält an, ohne
  * „ended“. Ohne diesen Blick bliebe „Stoppen“ stehen.
  */
-function bewache(a: HTMLAudioElement, fertig: () => void, fehler: () => void): void {
+function bewache(a: HTMLAudioElement, fertig: () => void, fehler: () => void, ohneBeginn: number): void {
   let begonnen = false;
   let warten = 0;
   waechter = setInterval(() => {
@@ -56,7 +56,7 @@ function bewache(a: HTMLAudioElement, fertig: () => void, fehler: () => void): v
       warten = 0;
       return;
     }
-    if (++warten >= (begonnen ? ANGEHALTEN : OHNE_BEGINN)) beende(begonnen ? fertig : fehler);
+    if (++warten >= (begonnen ? ANGEHALTEN : ohneBeginn)) beende(begonnen ? fertig : fehler);
   }, WAECHTER_TAKT);
 }
 
@@ -65,7 +65,7 @@ function beende(weiter: () => void): void {
   weiter();
 }
 
-export function spieleAudio(quelle: string, tempo: number, fertig: () => void, fehler: () => void, begonnen?: () => void): void {
+export function spieleAudio(quelle: string, tempo: number, fertig: () => void, fehler: () => void, begonnen?: () => void, ohneBeginn = OHNE_BEGINN): void {
   element ??= new Audio();
   const a = element;
   clearInterval(waechter);
@@ -78,7 +78,7 @@ export function spieleAudio(quelle: string, tempo: number, fertig: () => void, f
   a.defaultPlaybackRate = tempo;
   a.playbackRate = tempo;
   const nr = ++wiedergabe;
-  bewache(a, fertig, fehler);
+  bewache(a, fertig, fehler, ohneBeginn);
   void a.play().catch((e: unknown) => {
     if (nr === wiedergabe && (e as DOMException)?.name !== 'AbortError') beende(fehler);
   });

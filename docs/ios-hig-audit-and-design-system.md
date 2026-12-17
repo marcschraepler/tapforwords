@@ -231,3 +231,15 @@ Already there before: language-independent card identifiers, full-screen card wi
 | „Trusted person“; fr „Proche à contacter“, nl „Contactpersoon“, sv „Närstående“ | The literal translations mean a legal or workplace role | Literal translation |
 
 Limits: the app cannot set the wallpaper or write into emergency information; iPhone widgets and Android notifications may cover parts of the picture; many Android phones have no free text field. A card language without a device voice cannot be read aloud (the app says so). Free text is read with the card language's voice. Wallet: see `docs/wallet-evaluation.md`.
+
+## 19. Failure cases (17.12.2026)
+
+| Decision | Reason | Rejected |
+|---|---|---|
+| The offline cache version comes from the build ID, no longer raised by hand | A forgotten version left installed apps on old files | Manual version table |
+| A worker install needs every page and `/_astro/` file; pictures are optional; a failed install keeps the previous version | An interrupted update must never break offline use | Installing whatever could be loaded |
+| A stored page wins over a server error | The person needs the board, not an error page | Showing every server answer |
+| The list of sentences shown last is removed and deleted on devices | It was stored without any view to see or delete it | Building the view now |
+| Controls that would hide or disable themselves pass focus on; the save button uses `aria-disabled` | Keyboard and switch users lost their place | Removing the disabled look |
+| Messages are announced through one permanent hidden region per page and per open dialog | Screen readers miss regions that appear together with their text | `role="status"` on the appearing element |
+

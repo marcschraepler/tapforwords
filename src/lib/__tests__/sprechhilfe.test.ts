@@ -24,7 +24,7 @@ import {
 } from '../sprechhilfe-saetze';
 import { TEMPO, lokaleStimmen, tempoName, waehleStimme } from '../sprechhilfe-stimme';
 import { FOTO_MAX_ANZAHL, FOTO_MAX_KANTE, bereinigeFotoText, skaliere } from '../sprechhilfe-fotos';
-import { anhaengen, bereiteZumZeigen, FELD_MAX_LAENGE, ladeVerlauf, loescheLetztes, merkeVerlauf, VERLAUF_MAX_ANZAHL } from '../sprechhilfe-schreiben';
+import { anhaengen, bereiteZumZeigen, FELD_MAX_LAENGE, loescheLetztes } from '../sprechhilfe-schreiben';
 
 /**
  * Sprechhilfe (/sprechhilfe/, 02.12.2026): Werkzeug im Vollbild für Menschen
@@ -191,23 +191,6 @@ describe('Sprechhilfe: Schreiben', () => {
     expect(bereiteZumZeigen('ich möchte Tee')).toBe('Ich möchte Tee');
     expect(bereiteZumZeigen('   ')).toBe('');
     expect(bereiteZumZeigen('112')).toBe('112');
-  });
-
-  it('führt „Zuletzt gezeigt“: neueste zuerst, ohne Doppel, ohne Einzelwörter, höchstens zehn', () => {
-    const saetze = (...s: string[]) => s.map((satz) => ({ satz }));
-    expect(merkeVerlauf(saetze('A satz.'), 'Ja.')).toEqual(saetze('A satz.'));
-    expect(merkeVerlauf(saetze('Eins hier.', 'Zwei hier.'), 'Eins hier.')).toEqual(saetze('Eins hier.', 'Zwei hier.'));
-    const viele = Array.from({ length: VERLAUF_MAX_ANZAHL }, (_, i) => ({ satz: `Satz Nummer ${i}.` }));
-    const neu = merkeVerlauf(viele, 'Ganz neu hier.');
-    expect(neu).toHaveLength(VERLAUF_MAX_ANZAHL);
-    expect(neu[0]).toEqual({ satz: 'Ganz neu hier.' });
-    expect(ladeVerlauf('kaputt')).toEqual([]);
-    expect(ladeVerlauf(null)).toEqual([]);
-    expect(ladeVerlauf('["Alter Satz.",{"satz":"J’ai soif.","sprache":"fr"},{"satz":"Fremdes Feld.","sprache":"xx"},null]')).toEqual([
-      { satz: 'Alter Satz.' },
-      { satz: 'J’ai soif.', sprache: 'fr' },
-      { satz: 'Fremdes Feld.' },
-    ]);
   });
 
   it('bietet Satzanfänge, deren Ergänzungen je einen ganzen Satz ergeben', () => {
@@ -931,5 +914,12 @@ describe('Stimmen nach Region des Geräts', () => {
     setzeGeraeteSprachen(['en-GB', 'en']);
     expect(lokal(stimmen, 'en')[0].voiceURI).toBe('daniel');
     setzeGeraeteSprachen([]);
+  });
+});
+
+describe('Sprechhilfe: brasilianisches Portugiesisch', () => {
+  it('enthält keine europäischen Formen', () => {
+    const ohnePrompts = JSON.stringify(sprechhilfe('pt'), (k, v) => (k.startsWith('prompt') ? undefined : v));
+    expect(ohnePrompts).not.toMatch(/ecrã|telemóvel|[Dd]efinições|[Gg]uard(ar|ada|e)\b|ligações|moradas/);
   });
 });

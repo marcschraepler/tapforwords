@@ -80,6 +80,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   // Ohne Secret (Preview, lokal) bleibt das Formular nutzbar.
   const secret = context.env.TURNSTILE_SECRET;
+  // Live darf ein fehlendes Secret den Botschutz nicht stillschweigend abschalten.
+  if (!secret && new URL(context.request.url).hostname === HOSTNAME) {
+    console.error('TURNSTILE_SECRET missing.');
+    return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 503);
+  }
   if (secret && !(await istMensch(secret, daten.get(TURNSTILE_FELD), context.request.headers.get('CF-Connecting-IP')))) {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Verification failed.' }] }, 403);
   }

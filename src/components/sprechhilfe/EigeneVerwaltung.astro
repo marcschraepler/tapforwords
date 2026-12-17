@@ -24,7 +24,7 @@ const meineTexte = JSON.stringify({
 <div class="sh-meine" data-sh-meine data-sh-meine-texte={meineTexte} data-pagefind-ignore>
   <ul class="sh-druck-eigene" data-sh-eigene></ul>
 
-  <div class="sh-leiste" data-sh-rueckgaengig role="status" hidden data-sh-nicht-drucken>
+  <div class="sh-leiste" data-sh-rueckgaengig hidden data-sh-nicht-drucken>
     <span data-sh-rueck-text></span>
     <div class="sh-leiste-knoepfe">
       <button type="button" data-sh-rueck-knopf>{t.rueckgaengig}</button>
@@ -130,6 +130,8 @@ const meineTexte = JSON.stringify({
   .sh-leiste span { min-width: 0; overflow-wrap: anywhere; }
   .sh-leiste-knoepfe { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
   .sh-leiste-knoepfe button { flex-shrink: 0; min-height: var(--tap-min); padding: 0 0.75rem; border: 0; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--tfw-ink); font-size: 1rem; font-weight: 700; cursor: pointer; }
+  /* Der übliche blaue Ring hat auf der dunklen Leiste zu wenig Kontrast. */
+  .sh-leiste-knoepfe button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: none; }
   .sh-leiste-knoepfe .sh-leiste-zu { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); padding: 0; background: rgb(255 255 255 / 0.16); color: var(--sh-flaeche); }
   .sh-leiste button[hidden] { display: none; }
 
@@ -154,6 +156,7 @@ const meineTexte = JSON.stringify({
   .sh-bildwahl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .sh-bildwahl img { position: absolute; inset: 0.25rem; width: calc(100% - 0.5rem); height: calc(100% - 0.5rem); object-fit: contain; pointer-events: none; }
   .sh-bildwahl label:has(input:checked) { box-shadow: inset 0 0 0 2.5px var(--sh-blau); background: var(--sh-blau-hell); }
+  @media (forced-colors: active) { .sh-bildwahl label:has(input:checked) { outline: 3px solid Highlight; } }
   .sh-bildwahl label:has(input:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
   .sh-loeschen-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
   .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund); }

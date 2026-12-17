@@ -4,6 +4,6 @@
     "noEmit": true,
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/__tests__/**/*.ts", "src/**/*.test.ts", "scripts/lib/*.mjs"],
+  "include": ["src/env.d.ts", "src/**/__tests__/**/*.ts", "src/**/*.test.ts", "scripts/lib/*.mjs", "e2e/**/*.ts", "playwright.config.ts"],
   "exclude": ["dist", "node_modules"]
 }

@@ -31,6 +31,7 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 2. Open once online, then switch to airplane mode: the app starts, tiles speak, photos show.
 3. In airplane mode, „Wort finden“ gives an understandable message.
 4. Restart the device: sentences, photos and „Meine Aphasiekarte“ are still there.
+5. Update the installed app, then airplane mode: every page opens with its design.
 
 ## 3. Speech and sound
 
@@ -38,6 +39,7 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 2. iPhone silent switch on: note whether you hear sound.
 3. Change the voice in „Einstellungen“ and test it.
 4. Lock and unlock the screen, or take a call: sound still works afterwards.
+5. Fresh start, immediately tap an own sentence: it is spoken, or a message appears.
 
 ## 4. Layout and input
 
@@ -45,6 +47,8 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 2. With the keyboard open in „Nachricht schreiben“, text field and buttons stay reachable.
 3. Sheets and the large display close reliably, with no accidental second tap.
 4. Portrait and landscape: no horizontal scrolling.
+5. Landscape with large zoom: the large text has room, „Schließen“ does not cover it.
+6. Pinch zoom on the board works, and swiping between pages still works.
 
 ## 5. Backup
 
@@ -58,6 +62,7 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 2. Largest text size: no cut-off or overlapping labels.
 3. „Kontrast erhöhen“ and „Transparenz reduzieren“: the action bar and tiles remain readable.
 4. „Bewegung reduzieren“: nothing moves noticeably.
+5. VoiceOver/TalkBack: hide a tile, clear the text, tap a sentence without a voice. Each message is read once.
 
 ## 7. Aphasia card
 

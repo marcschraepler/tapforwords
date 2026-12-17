@@ -35,7 +35,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status', 'data-sh-verlauf', 'data-sh-verlauf-liste', 'data-sh-verlauf-kopf', 'data-sh-verlauf-leeren', 'data-sh-verlauf-rueck', 'data-sh-verlauf-rueck-knopf', 'data-sh-verlauf-leer']);
+    const dynamisch = new Set(['data-sh-ansage', 'data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -380,19 +380,19 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     feld.value = 'Ich brauche Wasser.';
     feld.dispatchEvent(new Event('input'));
     expect(speichern.hidden).toBe(false);
-    expect(speichern.disabled).toBe(false);
+    expect(speichern.getAttribute('aria-disabled')).toBe('false');
     speichern.click();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Ich brauche Wasser.']);
     const o = JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!);
     expect(o.tafel.r.at(-1)).toBe(satzKennung('Ich brauche Wasser.'));
     expect(status.textContent).toBe(f.meineseite.hinzugefuegt);
     expect(status.getAttribute('role')).toBe('status');
-    expect(speichern.disabled).toBe(true);
+    expect(speichern.getAttribute('aria-disabled')).toBe('true');
     expect(feld.value).toBe('Ich brauche Wasser.');
     expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBe(satzKennung('Ich brauche Wasser.'));
     feld.value = 'Ich brauche Wasser';
     feld.dispatchEvent(new Event('input'));
-    expect(speichern.disabled).toBe(false);
+    expect(speichern.getAttribute('aria-disabled')).toBe('false');
     expect(status.textContent).toBe('');
     feld.value = '';
     feld.dispatchEvent(new Event('input'));
@@ -420,7 +420,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
     expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.speichernGesperrt);
     expect(feld.value).toBe('Hallo.');
-    expect(root.querySelector<HTMLButtonElement>('[data-sh-schreib-speichern]')!.disabled).toBe(false);
+    expect(root.querySelector('[data-sh-schreib-speichern]')!.getAttribute('aria-disabled')).toBe('false');
   });
 
   it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {

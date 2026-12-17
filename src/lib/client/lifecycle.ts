@@ -41,29 +41,3 @@ export function onPage<T extends Element = HTMLElement>(selector: string, init: 
   document.addEventListener('astro:page-load', lauf);
   if (document.readyState !== 'loading') lauf();
 }
-
-export type LandChangedHandler = (land: string) => void;
-
-/** Landwechsel über die Kopfzeilen-Pille (`setGlobalLand()`), bis zum Seitenwechsel. */
-export function onLandChanged(signal: AbortSignal, handler: LandChangedHandler): void {
-  window.addEventListener(
-    'land-changed',
-    (e) => handler((e as CustomEvent<{ land: string }>).detail.land),
-    { signal },
-  );
-}
-
-/**
- * Liest einen eingebetteten `<script type="application/json">`-Block. Der
- * Inhalt entsteht im Build aus den validierten Daten (src/lib/schemas/),
- * deshalb hier kein zweites Schema: Zod gehört nicht ins Client-Bundle.
- */
-export function leseJson<T>(id: string, ersatz: T): T {
-  const el = document.getElementById(id);
-  if (!el?.textContent) return ersatz;
-  try {
-    return JSON.parse(el.textContent) as T;
-  } catch {
-    return ersatz;
-  }
-}

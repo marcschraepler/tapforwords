@@ -512,7 +512,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(dok.querySelector('h1')!.textContent).toContain(WORT_SEITEN.de.hilfe);
     expect(text).toContain('Sie kann im Browserverlauf stehen.');
     expect(text).toContain('Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.');
-    expect(text).toContain('Sie können es vorlesen lassen oder als eigene Wortkarte speichern.');
+    expect(text).toContain('Sie können es vorlesen lassen oder als Kachel speichern.');
     expect(text).not.toContain('temporären Chat');
     expect(dok.querySelectorAll('details')).toHaveLength(0);
     const link = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.href.startsWith('https://openai.com/'))!;

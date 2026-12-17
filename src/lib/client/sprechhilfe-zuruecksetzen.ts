@@ -21,6 +21,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   const leerText = el('[data-sh-reset-leer]');
   const { t, sprache } = seitenTexte();
   let fotos: Foto[] = [];
+  let fotosUnklar = false;
   let gefragtUm = 0;
 
   const zahlen = () => {
@@ -29,16 +30,30 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     return { n, m, ...mengen(t, n, m, sprache) };
   };
 
+  /** Reste ohne eigene Anzeige: ein begonnener Text oder die Karte einer früheren Fassung. */
+  const hatRest = (k: string) => {
+    try {
+      return Boolean(lies(k) || sessionStorage.getItem(k));
+    } catch {
+      return false;
+    }
+  };
+
   const zeigeBestand = async () => {
-    fotos = await alleFotos().catch(() => []);
+    fotosUnklar = false;
+    fotos = await alleFotos().catch(() => {
+      fotosUnklar = typeof indexedDB !== 'undefined';
+      return [];
+    });
     const z = zahlen();
     const karte = lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null;
     const inhalt = z.n > 0 || z.m > 0 || karte;
-    const leer = !inhalt && Object.keys(ladeStandardAenderungen()).length === 0;
+    const rest = [STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.KOMMUNIKATIONSKARTE].some(hatRest);
+    const leer = !inhalt && !rest && !fotosUnklar && Object.keys(ladeStandardAenderungen()).length === 0;
     eigenes.hidden = leer;
     leerText.hidden = !leer;
     eigenes.disabled = leer;
-    bestand.textContent = !inhalt ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
+    bestand.textContent = !inhalt || fotosUnklar ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
   };
 
   const melde = (text: string) => {
@@ -57,7 +72,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     () => {
       const z = zahlen();
       el('[data-sh-reset-saetze]').textContent = String(z.n);
-      el('[data-sh-reset-fotos]').textContent = String(z.m);
+      el('[data-sh-reset-fotos]').textContent = fotosUnklar ? '?' : String(z.m);
       meldung.hidden = true;
       wahl.hidden = true;
       frage.hidden = false;
@@ -100,7 +115,8 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
       }
       if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
       let text = t.eigenesWeg;
-      if (fotos.length > 0) await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
+      // Auch bei unlesbarem Speicher löschen: Die Anzahl 0 heißt dann nicht, dass nichts da ist.
+      if (fotos.length > 0 || typeof indexedDB !== 'undefined') await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
       zurWahl();
       await zeigeBestand();
       melde(text);

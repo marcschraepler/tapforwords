@@ -262,6 +262,7 @@ export function sprich(text: string, sprache?: Sprache): boolean {
 function beginne(text: string): { mein: number; beendet: () => void; gescheitert: () => void } {
   const mein = ++auftrag;
   gesprochen = text;
+  rechnet = false;
   melde();
   const beendet = () => {
     if (mein !== auftrag) return;
@@ -292,6 +293,8 @@ function spiele(text: string, quelle: string, ersatz: SpeechSynthesisVoice | nul
       else gescheitert();
     },
     meldeTonstart,
+    // Mit Gerätestimme als Ersatz lohnt das lange Warten nicht: dieselbe Geduld wie der Offline-Worker.
+    ersatz ? 6 : undefined,
   );
   return true;
 }

@@ -14,7 +14,7 @@ type Werte = readonly (string | boolean)[];
 const FEHLER_SPEICHER = ['quota', 'unknown'] as const;
 const JA_NEIN = [true, false] as const;
 
-export const BEREICHE = ['kacheln', 'gespraech', 'satzanfang', 'geschrieben', 'orte', 'eigene', 'verlauf', 'karte', 'sonst'] as const;
+export const BEREICHE = ['kacheln', 'gespraech', 'satzanfang', 'geschrieben', 'orte', 'eigene', 'karte', 'sonst'] as const;
 
 export const EREIGNISSE = {
   'sprechhilfe-gross': { quelle: BEREICHE, app: JA_NEIN },
@@ -37,7 +37,7 @@ export const EREIGNISSE = {
   'sprechhilfe-stimme': { art: ['sprechhilfe', 'geraet'] },
   'sprechhilfe-rueckmeldung': { art: ['gefaellt', 'problem', 'idee', 'ohne'] },
   'sprechhilfe-kontakt-formular': {},
-  // Wird per data-umami-event im Markup ausgelöst.
+  // Für data-umami-event im Markup vorgesehen; derzeit löst nichts es aus.
   'sprechhilfe-navigator': {},
   'sprechhilfe-audio-start': {},
   'sprechhilfe-audio-wiederholt': {},
@@ -90,7 +90,6 @@ export function bereichsGruppe(bereich: string | undefined): (typeof BEREICHE)[n
       return 'eigene';
     case 'satzanfang':
     case 'geschrieben':
-    case 'verlauf':
     case 'karte':
       return bereich;
     default:
@@ -240,6 +239,9 @@ export function starteAnalytics(): void {
   skript.src = SKRIPT;
   skript.dataset.websiteId = WEBSITE_ID;
   skript.dataset.beforeSend = 'tfwBeforeSend';
+  // Zweites Netz, falls die Filterfunktion fehlt.
+  skript.dataset.excludeHash = 'true';
+  skript.dataset.doNotTrack = 'true';
   skript.onload = () => {
     const offen = wartend;
     wartend = [];

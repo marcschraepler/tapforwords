@@ -61,6 +61,9 @@ const wortNr = wortAktiv ? 1 : 0;
       Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen.
     </p>
     <p>
+      Wenn Sie eine Sprache wählen, merkt sich ein Cookie (<code>sh_lang</code>) diese Wahl ein Jahr lang. Es wird beim Aufruf der Website an unseren Server bei Cloudflare übertragen und nur für die Anzeige in Ihrer Sprache genutzt. Ein begonnener Text und die zuletzt geöffnete Seite bleiben nur gespeichert, bis Sie die App schließen. „Zurücksetzen“ löscht Ihre Sätze, Fotos und Ihre Aphasiekarte; Einstellungen wie Stimme und Tempo bleiben.
+    </p>
+    <p>
       <strong>Hinweis für iOS/Safari:</strong> Browser können lokale Website-Daten nach sieben Tagen ohne Nutzung automatisch löschen, sofern die App nicht auf dem Startbildschirm abgelegt wurde. Sie können Ihre Daten in den Einstellungen der App lokal sichern und wiederherstellen.
     </p>
     <p>
@@ -74,7 +77,7 @@ const wortNr = wortAktiv ? 1 : 0;
       Um die Anwendung zu verbessern, nutzen wir die Webanalyse Umami (unter <code>stats.msvg.eu</code>). Umami setzt <strong>keine Cookies</strong> und verfolgt Sie nicht über andere Websites hinweg.
     </p>
     <p>
-      Übermittelt werden: die aufgerufene Seite der App, die Domain der Seite, von der Sie kommen, gegebenenfalls eine feste Kennzeichnung des Zugangswegs (z. B. QR-Code), Bildschirmgröße und Browsersprache sowie einzelne Ereignisse dazu, welche Funktionen benutzt wurden oder technisch nicht funktioniert haben (z. B. dass ein Satz groß angezeigt wurde, aus welchem groben Bereich, ob der Hinweis beim ersten Start abgeschlossen wurde, {wortAktiv && 'ob „Wort finden“ geöffnet oder benutzt wurde und ob es die erste, zweite oder eine weitere Suche war, '}oder dass keine Stimme verfügbar war oder das Speichern scheiterte). Jedes gleiche Ereignis wird je geöffneter App höchstens einmal gesendet.
+      Übermittelt werden: die aufgerufene Seite der App, die Domain der Seite, von der Sie kommen, gegebenenfalls eine feste Kennzeichnung des Zugangswegs (z. B. QR-Code), Bildschirmgröße und Browsersprache sowie einzelne Ereignisse dazu, welche Funktionen benutzt wurden oder technisch nicht funktioniert haben (z. B. dass ein Satz groß angezeigt wurde, aus welchem groben Bereich, {wortAktiv && 'ob „Wort finden“ geöffnet oder benutzt wurde und ob es die erste, zweite oder eine weitere Suche war, '}oder dass keine Stimme verfügbar war oder das Speichern scheiterte). Jedes gleiche Ereignis wird je geöffneter App höchstens einmal gesendet.
     </p>
     <p>
       <strong>Nicht übermittelt</strong> werden Ihre Sätze oder Nachrichten, Fotos, Angaben auf der Aphasiekarte oder Eingaben in Formularen. {wortAktiv && 'Auch Ihre Beschreibung und das gefundene Wort bei „Wort finden“ gehören nicht zur Statistik.'} Welche Kachel oder Antwort Sie antippen, gehört nicht zu dieser Statistik; dafür gilt allein die folgende Zählung.

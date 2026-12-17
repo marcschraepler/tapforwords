@@ -1,3 +1,5 @@
+Superseded; kept for history.
+
 # Work Order: Personal Statements in Tap for Words
 
 Implement the six work packages below in the existing project and hand the tested state to Marc **for local acceptance**. This order contains the approved product decisions and the expected results. **No push, release or deployment before Marc's separate approval.**

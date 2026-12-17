@@ -1,3 +1,4 @@
+import { sageAn } from './sprechhilfe-ansage';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { SPERR_IDS, ausAlterKarte, bereinigeKarte, istStandard, karteInhalt, ladeKarte, notfallText, sperrInhalt, sperrPosten, sperrVorschlag, type Karte, type KarteInhalt, type SperrId } from '../sprechhilfe-karte';
@@ -250,6 +251,7 @@ export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
     // Solange das eigene Bild entsteht, darf weder das Standardbild erscheinen noch gespeichert werden.
     if (angepasst && !adresse) {
       laedt.hidden = false;
+      sageAn(laedt.textContent ?? '');
       bild.removeAttribute('src');
       link.removeAttribute('href');
     }
@@ -287,6 +289,7 @@ export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
       if (passt && !passt(angaben(neu, neu.sperrWahl!))) {
         feld.checked = false;
         voll.hidden = false;
+        sageAn(voll.textContent ?? '');
         return;
       }
       voll.hidden = true;
@@ -401,7 +404,10 @@ export function karteDrucken(root: HTMLElement, signal: AbortSignal): void {
     void (document.fonts?.ready ?? Promise.resolve()).then(() => {
       if (signal.aborted) return;
       const zuVoll = passtNichtInsPortemonnaie(box);
-      if (hinweis) hinweis.hidden = !zuVoll;
+      if (hinweis) {
+        if (zuVoll && hinweis.hidden) sageAn(hinweis.textContent ?? '');
+        hinweis.hidden = !zuVoll;
+      }
       formate.forEach((f) => (f.disabled = zuVoll && f.value === 'klein'));
       if (zuVoll) stelleFormat(true);
     });

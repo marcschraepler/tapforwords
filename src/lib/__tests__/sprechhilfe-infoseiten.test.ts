@@ -106,8 +106,8 @@ describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
   it.each(Object.entries({
     de: 'Jede Kachel lässt sich dort bearbeiten, wo sie groß erscheint.',
     en: 'Each tile can be edited where it is shown large.',
-    fr: 'Chaque tuile se modifie là où elle s’affiche en grand.',
-    it: 'Ogni riquadro si modifica dove appare in grande.',
+    fr: 'Chaque case se modifie là où elle s’affiche en grand.',
+    it: 'Ogni casella si modifica dove appare in grande.',
     sv: 'Varje ruta kan redigeras där den visas stort.',
     es: 'Cada casilla se edita donde aparece en grande.',
     pt: 'Cada bloco pode ser editado onde aparece em tamanho grande.',

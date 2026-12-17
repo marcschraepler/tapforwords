@@ -38,9 +38,9 @@ All names begin with `sprechhilfe-`. Each number means "in this many app loads t
 | `app-start` | Launch from home screen or shortcut | `weg`: startbildschirm, kurzbefehl | Use of the installed app, also on iOS | A window that was merely reopened does not count |
 | `rueckmeldung` | Feedback submitted | `art`: gefaellt, problem, idee, ohne | Sentiment overview | Content is in the email, not in Umami |
 | `kontakt-formular` | Contact form submitted | – | Interest from professionals | – |
-| `navigator` | Link to the Schlaganfall-Navigator | – | Is the reference used | – |
+| `navigator` | Nothing at present: allowed by the filter, but no element triggers it | – | – | – |
 
-The `navigator` row is triggered via `data-umami-event` in the markup and is not subject to the once-only rule.
+The `navigator` event is reserved for a `data-umami-event` attribute in the markup; no page sets it at the moment.
 
 ### First use, audio and errors
 

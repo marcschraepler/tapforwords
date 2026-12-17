@@ -59,12 +59,12 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
           <span>{t.alsKachelSpeichern}</span>
         </button>
         <p class="sh-hinweis sh-leer-hinweis" data-sh-schreib-status role="status"></p>
-        <p class="sh-hinweis sh-leer-hinweis" data-sh-leer role="status" hidden>{t.erstSchreiben}</p>
+        <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.erstSchreiben}</p>
         <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren hidden>
           <Icon name="ph:trash-bold" aria-hidden="true" />
           <span>{t.leeren}</span>
         </button>
-        <div class="sh-rueck" data-sh-schreib-rueck hidden role="status">
+        <div class="sh-rueck" data-sh-schreib-rueck hidden>
           <span>{t.geleert}</span>
           <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
         </div>
@@ -190,7 +190,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
           <Icon name="ph:trash-bold" aria-hidden="true" />
           <span>{t.leeren}</span>
         </button>
-        <div class="sh-rueck" data-sh-wort-rueck hidden role="status">
+        <div class="sh-rueck" data-sh-wort-rueck hidden>
           <span>{t.geleert}</span>
           <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.rueckgaengig}</button>
         </div>
@@ -242,7 +242,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben)
     display: flex;
     flex-direction: column;
   }
-  .sh-speichern-knopf:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+  .sh-speichern-knopf[aria-disabled='true'] { opacity: 0.45; cursor: default; box-shadow: none; }
   .sh-leeren-knopf[hidden],
   .sh-speichern-knopf[hidden],
   .sh-tasten-block[hidden],

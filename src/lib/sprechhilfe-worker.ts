@@ -3,7 +3,8 @@
  * Der übrige Navigator bleibt ohne Worker (public/sw.js meldet alte ab).
  * Seiten: erst Netz, dann Zwischenspeicher, damit Korrekturen sofort ankommen; hängt das Netz, nach 3 s der Speicher.
  * /_astro/: Dateinamen tragen einen Hash, deshalb erst Zwischenspeicher.
- * Seiten ändern sich: VERSION erhöhen.
+ * Der Cache-Name trägt den Build-Stand: Jedes Deployment legt einen neuen Speicher an und entfernt den alten erst,
+ * wenn der neue vollständig ist.
  *
  * Beim Installieren wird alles vorgeladen, was eine Seite offline braucht:
  * ihre Skripte und Stile, deren Importe (Chunks) und die Schriften, die in den
@@ -23,17 +24,21 @@ export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbas
 export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
 /** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
-const CACHE: Record<Sprache, { praefix: string; version: string }> = {
-  de: { praefix: 'sprechhilfe-', version: 'v118' },
-  fr: { praefix: 'aide-communication-', version: 'v112' },
-  it: { praefix: 'aiuto-comunicazione-', version: 'v106' },
-  en: { praefix: 'communication-aid-', version: 'v105' },
-  sv: { praefix: 'samtalsstod-', version: 'v56' },
-  es: { praefix: 'ayuda-hablar-', version: 'v40' },
-  pt: { praefix: 'ajuda-falar-', version: 'v40' },
-  nl: { praefix: 'praathulp-', version: 'v40' },
-  pl: { praefix: 'pomoc-mowieniu-', version: 'v40' },
+const PRAEFIXE: Record<Sprache, string> = {
+  de: 'sprechhilfe-',
+  fr: 'aide-communication-',
+  it: 'aiuto-comunicazione-',
+  en: 'communication-aid-',
+  sv: 'samtalsstod-',
+  es: 'ayuda-hablar-',
+  pt: 'ajuda-falar-',
+  nl: 'praathulp-',
+  pl: 'pomoc-mowieniu-',
 };
+
+/* global __BUILD_ID__ */
+/** Vitest kennt den Wert aus astro.config.mjs nicht. */
+const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
@@ -69,11 +74,13 @@ function verweise(text, pfad) {
     .filter((p) => p.startsWith('/_astro/') && !p.endsWith('.woff'));
 }
 
-/** streng (manuelles Aktualisieren): am HTTP-Speicher vorbei, und eine fehlende Seite oder Datei bricht ab. */
+/** Ein kurzer Aussetzer im Netz soll nicht die ganze Installation kosten. */
+const hole = (cache, anfrage) => cache.add(anfrage).catch(() => cache.add(anfrage));
+
+/** Seiten und /_astro/ sind Pflicht, Bilder nicht. streng (manuelles Aktualisieren): am HTTP-Speicher vorbei. */
 async function ladeAlles(cache, streng) {
   const frisch = (pfad) => (streng ? new Request(pfad, { cache: 'reload' }) : pfad);
-  await cache.addAll(SEITEN.map(frisch));
-  await Promise.all(BILDER.map((pfad) => cache.add(frisch(pfad)).catch(() => {})));
+  await Promise.all(SEITEN.map((pfad) => hole(cache, frisch(pfad))));
   const gesehen = new Set();
   let offen = SEITEN;
   while (offen.length > 0) {
@@ -82,29 +89,37 @@ async function ladeAlles(cache, streng) {
       offen.map(async (pfad) => {
         if (gesehen.has(pfad)) return;
         gesehen.add(pfad);
-        try {
-          if (pfad.startsWith('/_astro/')) await cache.add(pfad);
-          const antwort = await cache.match(pfad);
-          if (!antwort || /\.(woff2?|ttf|png|svg|webp)$/.test(pfad)) return;
-          naechste.push(...verweise(await antwort.text(), pfad));
-        } catch (fehler) {
-          if (streng) throw fehler;
-          /* eine fehlende Datei darf die Installation nicht kippen */
+        if (pfad.startsWith('/_astro/')) {
+          // Der Hash im Namen macht eine schon gespeicherte Datei gültig; das spart Daten bei jedem Update.
+          const vorhanden = streng ? undefined : await caches.match(pfad, { ignoreVary: true });
+          if (vorhanden) await cache.put(pfad, vorhanden);
+          else await hole(cache, pfad);
         }
+        if (/\.(woff2?|ttf|png|svg|webp)$/.test(pfad)) return;
+        const antwort = await cache.match(pfad);
+        naechste.push(...verweise(await antwort.text(), pfad));
       }),
     );
     offen = naechste.filter((p) => !gesehen.has(p));
   }
+  await Promise.all(BILDER.map((pfad) => cache.add(frisch(pfad)).catch(() => {})));
 }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(VERSION)
-      .then((cache) => ladeAlles(cache).then(() => cache.add(BUILD).catch(() => {})))
-      .then(() => self.skipWaiting()),
-  );
-});
+/** Scheitert die Installation, bleiben Worker und Speicher von vorher; der Browser versucht es später erneut. */
+async function installiere() {
+  const gabEsSchon = await caches.has(VERSION);
+  try {
+    const cache = await caches.open(VERSION);
+    await ladeAlles(cache, false);
+    await cache.add(BUILD).catch(() => {});
+  } catch (fehler) {
+    if (!gabEsSchon) await caches.delete(VERSION);
+    throw fehler;
+  }
+  await self.skipWaiting();
+}
+
+self.addEventListener('install', (event) => event.waitUntil(installiere()));
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -135,7 +150,13 @@ async function auffrischen(erzwingen) {
     await ladeAlles(neu, true);
     // Kam währenddessen ein weiteres Deployment, wären die Seiten gemischt.
     if ((await holeBuild()) !== build) throw new Error('Build gewechselt');
-    for (const anfrage of await neu.keys()) await cache.put(anfrage, await neu.match(anfrage));
+    // Dateien zuerst, Seiten zuletzt: Ein Abbruch lässt so nie eine Seite ohne ihre Dateien zurück.
+    const rang = (anfrage) => {
+      const { pathname } = new URL(anfrage.url);
+      return pathname.startsWith('/_astro/') ? 0 : SEITEN_SET.has(pathname) ? 2 : 1;
+    };
+    const anfragen = [...(await neu.keys())].sort((a, b) => rang(a) - rang(b));
+    for (const anfrage of anfragen) await cache.put(anfrage, await neu.match(anfrage));
     await cache.put(BUILD, new Response(JSON.stringify({ build }), { headers: { 'Content-Type': 'application/json' } }));
     return 'neu';
   } finally {
@@ -156,6 +177,9 @@ self.addEventListener('message', (event) => {
   );
 });
 
+/** Ein gestörter Speicher darf den Weg ins Netz nicht versperren. */
+const ausSpeicher = (pfad) => caches.open(VERSION).then((cache) => cache.match(pfad)).catch(() => undefined);
+
 self.addEventListener('fetch', (event) => {
   const anfrage = event.request;
   if (anfrage.method !== 'GET') return;
@@ -168,19 +192,25 @@ self.addEventListener('fetch', (event) => {
     const netz = fetch(anfrage).then((antwort) => {
       if (antwort.ok) {
         const kopie = antwort.clone();
-        return caches.open(VERSION).then((cache) => cache.put(url.pathname, kopie)).then(() => antwort);
+        // Ein voller Speicher darf die geladene Seite nicht verhindern.
+        event.waitUntil(caches.open(VERSION).then((cache) => cache.put(url.pathname, kopie)).catch(() => {}));
       }
       return antwort;
     });
     event.waitUntil(netz.catch(() => {}));
     event.respondWith(
-      caches.open(VERSION).then((cache) =>
-        cache.match(url.pathname).then((gespeichert) => {
-          if (!gespeichert) return netz.catch(() => cache.match(BASIS));
-          const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
-          return Promise.race([netz.catch(() => gespeichert), frist]);
-        }),
-      ),
+      ausSpeicher(url.pathname).then((gespeichert) => {
+        if (!gespeichert)
+          return netz.catch(async (fehler) => {
+            const start = await ausSpeicher(BASIS);
+            if (start) return start;
+            throw fehler;
+          });
+        // Weiterleitungen (Sprachweiche, www) kommen hier als opaqueredirect mit ok === false an.
+        const brauchbar = netz.then((a) => (a.ok || a.type === 'opaqueredirect' ? a : gespeichert), () => gespeichert);
+        const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
+        return Promise.race([brauchbar, frist]);
+      }),
     );
     return;
   }
@@ -189,7 +219,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/sprechhilfe-audio/') || url.pathname.startsWith('/sprechhilfe-stimmen/')) {
     const bereich = /bytes=(\d+)-(\d*)/.exec(anfrage.headers.get('range') || '');
     event.respondWith(
-      caches.match(url.pathname).then(async (treffer) => {
+      caches.match(url.pathname).catch(() => undefined).then(async (treffer) => {
         if (!treffer) return fetch(anfrage);
         if (!bereich) return treffer;
         const daten = await treffer.arrayBuffer();
@@ -213,13 +243,13 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith(BILDORDNER)) {
     event.respondWith(
-      caches.match(anfrage, { ignoreVary: true }).then(
+      caches.match(anfrage, { ignoreVary: true }).catch(() => undefined).then(
         (treffer) =>
           treffer ||
           fetch(anfrage).then((antwort) => {
             if (antwort.ok && !url.pathname.endsWith('.wasm')) {
               const kopie = antwort.clone();
-              caches.open(VERSION).then((cache) => cache.put(anfrage, kopie));
+              caches.open(VERSION).then((cache) => cache.put(anfrage, kopie)).catch(() => {});
             }
             return antwort;
           }),
@@ -246,8 +276,7 @@ export function baueWorker(w: { basis: string; praefix: string; version: string;
 }
 
 export function workerQuelle(sprache: Sprache): string {
-  const { praefix, version } = CACHE[sprache];
-  return baueWorker({ basis: sprechhilfe(sprache).basis, praefix, version, seiten: offlineSeiten(sprache), bilder: offlineBilder(sprache), bildordner: BILDORDNER });
+  return baueWorker({ basis: sprechhilfe(sprache).basis, praefix: PRAEFIXE[sprache], version: BUILD_ID, seiten: offlineSeiten(sprache), bilder: offlineBilder(sprache), bildordner: BILDORDNER });
 }
 
 export function manifest(sprache: Sprache) {

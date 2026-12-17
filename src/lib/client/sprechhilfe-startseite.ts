@@ -1,3 +1,4 @@
+import { sageAn } from './sprechhilfe-ansage';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../sprechhilfe-fotos';
@@ -231,6 +232,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     el('[data-sh-rueck-text]').textContent = text;
     el('[data-sh-rueck-knopf]').hidden = !was;
     leiste.hidden = false;
+    sageAn(text);
   };
   function schliesseLeiste() {
     zurueck = null;
@@ -254,8 +256,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       fotos.map((f, i) => {
         const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-kachel sh-kachel-foto' });
         knopf.dataset.shFoto = String(i);
-        knopf.setAttribute('data-sh-ohne-verlauf', '');
-        const name = f.text || f.wort;
+        const name = f.wort || f.text;
         knopf.setAttribute('aria-label', name ? fuelle(t.fotoZeigenLabel, { text: name }) : t.fotoZeigen);
         knopf.append(Object.assign(document.createElement('img'), { src: urls[i], alt: '' }));
         if (f.wort || f.text) knopf.append(spanne('sh-fototext', f.wort || f.text));
@@ -426,7 +427,15 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm()]);
   let originalEntwurf = '';
   let sheetAusloeser: HTMLElement | null = null;
+  /** Läuft noch eine Verkleinerung, wartet „Speichern“ darauf; ein Ergebnis für ein früheres Blatt verfällt. */
+  let verkleinert: Promise<boolean> | null = null;
+  let wahlNr = 0;
+  const verwirfWahl = () => {
+    wahlNr++;
+    verkleinert = null;
+  };
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
+    verwirfWahl();
     sheetAusloeser = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     offen = was;
     neuesBild = null;
@@ -489,13 +498,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (was.art === 'neu') satzFeld.focus();
   };
   const schliesseBlatt = () => {
+    verwirfWahl();
     schliesseDialog(blatt);
     frage.hidden = true;
   };
 
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = () => {
-    if (!neuesBild && entwurf() === originalEntwurf) return schliesseBlatt();
+    if (!neuesBild && !verkleinert && entwurf() === originalEntwurf) return schliesseBlatt();
     el('[data-sh-verwerfen-frage]').hidden = false;
     el('[data-sh-weiter]').focus();
   };
@@ -767,6 +777,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       zeige(fehler, '');
       const feldName = (e.target as HTMLInputElement).name;
       if (feldName === 'sh-bild') {
+        verwirfWahl();
         neuesBild = null;
         const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
         const aendern = box.querySelector<HTMLElement>('[data-sh-bild-aendern]');
@@ -783,17 +794,27 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   wahl.addEventListener(
     'change',
-    async () => {
+    () => {
       const datei = wahl.files?.[0];
       if (!datei) return;
-      try {
-        neuesBild = await verkleinere(datei);
-        formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = false));
-        zeige(fehler, '');
-        aktualisiereBild();
-      } catch {
-        zeige(fehler, t.fotoKaputt);
-      }
+      verwirfWahl();
+      const nr = wahlNr;
+      verkleinert = (async () => {
+        try {
+          const bild = await verkleinere(datei);
+          if (nr !== wahlNr) return false;
+          neuesBild = bild;
+          formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = false));
+          zeige(fehler, '');
+          aktualisiereBild();
+          return true;
+        } catch {
+          if (nr === wahlNr) zeige(fehler, t.fotoKaputt);
+          return false;
+        } finally {
+          if (nr === wahlNr) verkleinert = null;
+        }
+      })();
     },
     { signal },
   );
@@ -806,29 +827,37 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       // Ein Foto zu speichern dauert; ein zweiter Tipp legte es doppelt an.
       if (speichert) return;
       speichert = true;
-      bestand.pruefe();
-      const art = offen.art;
-      const satz = bereinigeSatz(satzFeld.value);
-      const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || offen.art === 'foto');
-      const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? vorschlagKurztext() : '');
-      const meldung =
-        offen.art === 'fest'
-          ? speichereStandard(satz, wort, aktuellesBildVonForm())
-          : neuesBild || offen.art === 'foto'
-            ? await speichereAlsFoto(satz, wort)
-            : speichereSatz(satz, wort, aktuellesBildVonForm());
-      speichert = false;
-      zeige(fehler, meldung);
-      if (meldung) {
+      try {
+        // Scheitert das Foto, steht die Meldung schon da; ohne Foto zu speichern wäre nicht, was der Mensch wollte.
+        if (verkleinert && !(await verkleinert)) return;
+        bestand.pruefe();
+        const art = offen.art;
+        const satz = bereinigeSatz(satzFeld.value);
+        const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || offen.art === 'foto');
+        const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? vorschlagKurztext() : '');
+        const meldung =
+          offen.art === 'fest'
+            ? speichereStandard(satz, wort, aktuellesBildVonForm())
+            : neuesBild || offen.art === 'foto'
+              ? await speichereAlsFoto(satz, wort)
+              : speichereSatz(satz, wort, aktuellesBildVonForm());
+        zeige(fehler, meldung);
+        if (meldung) {
+          haptik('warnung');
+          return;
+        }
+        haptik('erfolg');
+        sheetAusloeser = null;
+        schliesseBlatt();
+        alles();
+        if (art === 'neu') zeigeNeu(zuletztGespeichert);
+        else fokusKachel(zuletztGespeichert);
+      } catch {
+        zeige(fehler, t.speichernGesperrt);
         haptik('warnung');
-        return;
+      } finally {
+        speichert = false;
       }
-      haptik('erfolg');
-      sheetAusloeser = null;
-      schliesseBlatt();
-      alles();
-      if (art === 'neu') zeigeNeu(zuletztGespeichert);
-      else fokusKachel(zuletztGespeichert);
     },
     { signal },
   );
@@ -839,7 +868,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const knopf = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-foto]');
       if (!knopf) return;
       const i = Number(knopf.dataset.shFoto);
-      zeigeGross(fotos[i].text, knopf, urls[i]);
+      zeigeGross(fotos[i].text || fotos[i].wort || '', knopf, urls[i]);
     },
     { signal },
   );

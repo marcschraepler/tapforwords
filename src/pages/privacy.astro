@@ -65,6 +65,9 @@ const wortNr = wortAktiv ? 1 : 0;
       All content you create or customize in Tap for Words — custom phrases, added photos, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers.
     </p>
     <p>
+      If you choose a language, a cookie (<code>sh_lang</code>) remembers this choice for one year. It is sent to our server at Cloudflare when you open the website and is only used to show your language. A text you have started and the page you opened last are only kept until you close the app. “Reset” deletes your phrases, photos and aphasia card; settings such as voice and speed remain.
+    </p>
+    <p>
       <strong>Note for iOS/Safari:</strong> Browsers may automatically delete local website data after seven days without use unless the app has been added to your home screen. You can back up and restore your data locally in the app settings.
     </p>
     <p>
@@ -78,7 +81,7 @@ const wortNr = wortAktiv ? 1 : 0;
       To improve the application, we use the analytics tool Umami (at <code>stats.msvg.eu</code>). Umami uses <strong>no cookies</strong> and does not track you across other websites.
     </p>
     <p>
-      What is sent: the app page you open, the domain of the site you came from, where applicable a fixed label for how you reached the app (e.g. a QR code), screen size and browser language, and individual events about which functions were used or did not work technically (for example that a phrase was shown large, from which broad area, whether the first-run hint was completed, {wortAktiv && 'whether “Find a word” was opened or used and whether it was the first, second or a later search, '}or that no voice was available or saving failed). Each identical event is sent at most once each time the app is opened.
+      What is sent: the app page you open, the domain of the site you came from, where applicable a fixed label for how you reached the app (e.g. a QR code), screen size and browser language, and individual events about which functions were used or did not work technically (for example that a phrase was shown large, from which broad area, {wortAktiv && 'whether “Find a word” was opened or used and whether it was the first, second or a later search, '}or that no voice was available or saving failed). Each identical event is sent at most once each time the app is opened.
     </p>
     <p>
       <strong>Not sent</strong> are your phrases or messages, photos, details on your aphasia card, or anything you type into forms. {wortAktiv && 'Your description and the word found in “Find a word” are not part of these analytics either.'} Which tile or answer you tap is not part of these analytics; only the count described below applies to it.

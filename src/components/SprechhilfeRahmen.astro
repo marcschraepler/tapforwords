@@ -89,11 +89,16 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     (function () {
       if (!autoSpracheAktiv || navigator.webdriver) return;
       if (location.pathname !== '/') return;
-      if (/(?:^|;\s*)sh_lang=[a-z]{2}\b/.test(document.cookie)) return;
       if (document.referrer.indexOf(location.origin + '/') === 0) return;
       try {
         if (matchMedia('(display-mode: standalone)').matches) return;
       } catch (e) {}
+      const gewaehlt = /(?:^|;\s*)sh_lang=([a-z]{2})\b/.exec(document.cookie);
+      if (gewaehlt) {
+        const wahl = gewaehlt[1];
+        if (wahl !== 'en' && Object.prototype.hasOwnProperty.call(autoBasen, wahl)) location.replace(autoBasen[wahl] + location.search + location.hash);
+        return;
+      }
       const liste = navigator.languages && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []);
       if (!liste.length) return;
       let ziel = 'en';
@@ -116,6 +121,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   />
   <div class:list={["sh-buehne", eigen && "sh-arbeitsplatz"]}>
   <div class="sh" data-sprechhilfe>
+    <p class="sr-only" role="status" data-sh-ansage></p>
     <script type="application/json" id="sh-texte" is:inline set:html={clientTexte} />
     {mitKarte && <script type="application/json" id="sh-karten" is:inline set:html={kartenTexte} />}
     <script type="application/json" id="sh-audio" is:inline set:html={audioVerzeichnis(sprache)} />
@@ -141,7 +147,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     {jaNein && (
       <div class="sh-jn" data-pagefind-ignore data-sh-bereich="antwort">
         {f.antworten.map((s, i) => (
-          <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-zaehl={['ja', 'nein', 'weiss-nicht'][i]} data-sh-ohne-verlauf>
+          <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-zaehl={['ja', 'nein', 'weiss-nicht'][i]}>
             <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-bold'][i]} aria-hidden="true" />
             <span>{s.wort}</span>
           </button>
@@ -167,6 +173,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     <dialog class="sh-gross" data-sh-gross aria-label={t.grossLabel}>
       {/* Fokus auf die Fläche statt auf „Zurück“: kein Rahmen um den Rückweg, nichts löst versehentlich per Enter aus. */}
       <div class="sh-gross-innen" tabindex="-1" autofocus>
+        <p class="sr-only" role="status" data-sh-ansage></p>
         <div class="sh-gross-buehne" data-sh-gross-buehne>
           <img class="sh-gross-bild" data-sh-gross-bild alt={t.fotoAlt} hidden />
           <p class="sh-gross-text" data-sh-gross-text></p>
@@ -544,6 +551,13 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-jn-knopf { min-height: 3.5rem; }
   }
 
+  @media (forced-colors: active) {
+    .sh-switch-spur { border: 2px solid ButtonText; }
+    .sh-switch-daumen { background: ButtonText; }
+    [role='switch'][aria-checked='true'] .sh-switch-spur { forced-color-adjust: none; background: Highlight; }
+    [role='switch'][aria-checked='true'] .sh-switch-daumen { background: HighlightText; }
+  }
+
   .sh-zwischen {
     margin: 2rem 0 0.75rem;
     font-size: 1.25rem;
@@ -574,7 +588,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(var(--sh-zeilen), minmax(6rem, 1fr));
     grid-auto-rows: minmax(6rem, 1fr);
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
     gap: var(--sh-luecke);
     list-style: none;
     margin: 0;
@@ -1128,11 +1142,11 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-gross-innen:has(.sh-gross-bearbeiten:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   /* Quer ist die Höhe knapp: Kopfzeile neben dem Inhalt statt darüber, Knöpfe nebeneinander. */
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    .sh-gross-innen { position: relative; }
+    .sh-gross-innen { position: relative; overflow-y: auto; }
     .sh-gross-innen:has(.sh-gross-karte:not([hidden])) { max-width: 52rem; }
     .sh-gross-kopf { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); pointer-events: none; }
     .sh-gross-kopf > * { pointer-events: auto; }
-    .sh-gross-innen:has(.sh-gross-kopf > :not([hidden])) .sh-gross-buehne { padding-inline: 11rem; }
+    .sh-gross-innen:has(.sh-gross-kopf > :not([hidden])) .sh-gross-buehne { padding-top: 3.5rem; }
     .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   }
   .sh-gross-karte { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }

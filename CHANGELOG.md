@@ -44,6 +44,18 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** “Find a word” and “Write” show less text around the input field.
 - **Fixed:** With very large text, the aphasia card button on the board no longer breaks its label into fragments.
 - **Improved:** Settings are shorter: help now sits where you need it, and information for professionals is under “About”.
+- **Fixed:** An interrupted update no longer damages the app offline, and a server problem no longer hides a page that is saved on your device.
+- **Fixed:** Saving a photo, backing up and deleting your data now tell you when something did not work.
+- **Data:** Your sentences, photos and older backups stay as they are.
+- **Fixed:** A new photo is no longer lost when you tap “Save” right away.
+- **Fixed:** Your own sentences are spoken even if you tap them right after opening the app.
+- **Improved:** Photo tiles that only have a label now speak it.
+- **Data:** The app no longer keeps a list of the sentences you showed last. An existing list is deleted from your device.
+- **Fixed:** With a keyboard or switch control, the selection no longer jumps away when turning pages, saving or clearing text.
+- **Fixed:** The large view uses the full width in landscape, and the board can be enlarged with two fingers.
+- **Improved:** Screen readers announce messages such as “Cleared” more reliably.
+- **Fixed:** Opening tapforwords.app now respects the language you chose before.
+- **Improved:** Clearer and more consistent wording, especially in Portuguese, French and Italian.
 
 ## [1.1.1] - 2026-12-15
 

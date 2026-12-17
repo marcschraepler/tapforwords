@@ -65,6 +65,9 @@ const wortNr = wortAktiv ? 1 : 0;
       Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs.
     </p>
     <p>
+      Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Réinitialiser » supprime vos phrases, vos photos et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.
+    </p>
+    <p>
       <strong>Remarque pour iOS/Safari :</strong> le navigateur peut supprimer automatiquement les données locales d’un site après sept jours sans utilisation, sauf si l’application a été ajoutée à l’écran d’accueil. Vous pouvez sauvegarder et restaurer vos données localement dans les réglages de l’application.
     </p>
     <p>
@@ -78,7 +81,7 @@ const wortNr = wortAktiv ? 1 : 0;
       Pour améliorer l’application, nous utilisons l’outil de mesure Umami (sur <code>stats.msvg.eu</code>). Umami n’utilise <strong>aucun cookie</strong> et ne vous suit pas sur d’autres sites.
     </p>
     <p>
-      Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, si l’indication du premier lancement a été terminée, {wortAktiv && 'si « Trouver un mot » a été ouvert ou utilisé et s’il s’agissait de la première, de la deuxième ou d’une autre recherche, '}ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
+      Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, {wortAktiv && 'si « Trouver un mot » a été ouvert ou utilisé et s’il s’agissait de la première, de la deuxième ou d’une autre recherche, '}ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
     </p>
     <p>
       <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. {wortAktiv && 'Votre description et le mot trouvé dans « Trouver un mot » ne font pas non plus partie de cette mesure.'} La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.

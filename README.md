@@ -27,17 +27,25 @@ npm run build
 npm run test
 ```
 
+Browser tests for the essential journeys (offline, updates, photos, backup, landscape, keyboard) run against the built site. Install the browser once with `npx playwright install chromium`, build, then run:
+
+```sh
+npm run test:e2e
+```
+
 Pull requests run these four checks automatically (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Deployment
 
-A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand, after `npm run build` has succeeded:
+A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand. Fetch the voice models first, then build; continue only if the build succeeded:
 
 ```sh
+npm run sprechhilfe:stimmen
+npm run build
 npx wrangler pages deploy dist --project-name tapforwords --branch main
 ```
 
-Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
+Every build renews the offline caches, so there is no version to raise by hand. Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
 
 ## Security
 

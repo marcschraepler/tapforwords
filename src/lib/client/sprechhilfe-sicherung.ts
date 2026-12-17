@@ -74,10 +74,18 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
     async () => {
       const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
       const fotos: SicherungFoto[] = [];
-      try {
-        for (const f of await alleFotos()) fotos.push({ id: f.id, text: f.text, erstellt: f.erstellt, bild: await alsDataUrl(f.bild), ...(f.wort && { wort: f.wort }) });
-      } catch {
-        /* ohne Fotospeicher werden nur die Sätze gesichert */
+      let fotosFehlen = false;
+      // Ohne IndexedDB kann es keine Fotos geben; jeder andere Fehler heißt: Es fehlen welche.
+      const vorhandene = await alleFotos().catch(() => {
+        fotosFehlen = typeof indexedDB !== 'undefined';
+        return [];
+      });
+      for (const f of vorhandene) {
+        try {
+          fotos.push({ id: f.id, text: f.text, erstellt: f.erstellt, bild: await alsDataUrl(f.bild), ...(f.wort && { wort: f.wort }) });
+        } catch {
+          fotosFehlen = true;
+        }
       }
       const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
       const geordnet = Object.keys(ordnung).length > 0;
@@ -90,16 +98,16 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       } catch {
         kacheln = {};
       }
-      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(t.sicherungLeer);
+      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(fotosFehlen ? t.sicherungOhneFotos : t.sicherungLeer, fotosFehlen);
       const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln))], dateiName(t.sicherungDatei), { type: 'application/json' });
       try {
         if (!(await teileOderLade(datei))) return;
-      } catch (e) {
+      } catch {
         trackUmami('sprechhilfe-sicherung-fehler', { grund: 'unknown' });
-        throw e;
+        return melde(t.sicherungUnvollstaendig, true);
       }
       const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length, sprache));
-      melde([gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '));
+      melde([fotosFehlen ? t.sicherungOhneFotos : '', gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '), fotosFehlen);
     },
     { signal },
   );
@@ -144,6 +152,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, { ...ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), ...inhalt.satzbilder });
 
       let fotosNeu = 0;
+      let fotosBeschaedigt = false;
       let ohnePlatz = b.keinPlatz;
       try {
         const bestand = await alleFotos();
@@ -160,6 +169,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
             bild = alsBlob(f.bild);
           } catch {
             // Beschädigtes Foto in der Datei überspringen, statt es als „kein Platz“ zu melden.
+            fotosBeschaedigt = true;
             continue;
           }
           await speichereFoto({ id: f.id, text: f.text, erstellt: f.erstellt, bild, ...(f.wort && { wort: f.wort }) });
@@ -168,7 +178,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         }
       } catch (e) {
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
-        ohnePlatz += inhalt.fotos.length - fotosNeu;
+        vollstaendig = false;
       }
 
       let geordnet = Object.keys(inhalt.ordnung).length > 0;
@@ -210,8 +220,9 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));
       if (geordnet) bericht.push(t.sicherungOrdnungGeladen);
       if (karteNeu) bericht.push(t.sicherungKarteGeladen);
+      if (fotosBeschaedigt) bericht.push(t.sicherungOhneFotos);
       if (!vollstaendig) bericht.unshift(t.sicherungUnvollstaendig);
-      melde(bericht.join(' '), !vollstaendig);
+      melde(bericht.join(' '), !vollstaendig || fotosBeschaedigt);
       root.dispatchEvent(new CustomEvent('sh-meine-neu'));
       bleibtGespeichert();
     },

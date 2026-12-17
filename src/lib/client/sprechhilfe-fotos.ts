@@ -29,9 +29,11 @@ async function mitStore<T>(modus: IDBTransactionMode, arbeit: (s: IDBObjectStore
   const db = await oeffne();
   try {
     return await new Promise<T>((ok, fehler) => {
-      const anfrage = arbeit(db.transaction(STORE, modus).objectStore(STORE));
-      anfrage.onsuccess = () => ok(anfrage.result);
-      anfrage.onerror = () => fehler(anfrage.error);
+      const tx = db.transaction(STORE, modus);
+      const anfrage = arbeit(tx.objectStore(STORE));
+      // Erst mit dem Abschluss liegt das Foto sicher auf dem Gerät; voller Speicher bricht oft erst hier ab.
+      tx.oncomplete = () => ok(anfrage.result);
+      tx.onabort = () => fehler(tx.error ?? anfrage.error ?? new DOMException('abgebrochen', 'AbortError'));
     });
   } finally {
     db.close();

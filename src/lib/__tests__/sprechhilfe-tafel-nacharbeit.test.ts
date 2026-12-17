@@ -209,7 +209,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   describe('Gestaltung (Quelltext der Stile)', () => {
     const rahmen = quelle('src/components/SprechhilfeRahmen.astro');
     it('macht „Speichern“ in Schreiben im deaktivierten Zustand sichtbar', () => {
-      expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-speichern-knopf:disabled\s*\{[^}]*opacity/);
+      expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-speichern-knopf\[aria-disabled='true'\]\s*\{[^}]*opacity/);
     });
     it('bricht „Hinzufügen“ in der linken Schiene nicht mitten im Wort', () => {
       expect(rahmen).toMatch(/orientation: landscape[\s\S]*\.sh-aktion\s*\{[^}]*hyphens:\s*none/);

@@ -26,9 +26,6 @@ export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
   const lauf = (async () => {
     const cache = await caches.open(LAUFZEIT_CACHE);
     const aktuell = new Set(LAUFZEIT.map((p) => new URL(p, location.href).pathname));
-    for (const anfrage of await cache.keys()) {
-      if (!aktuell.has(new URL(anfrage.url).pathname)) await cache.delete(anfrage);
-    }
     for (const pfad of LAUFZEIT) {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       if (await cache.match(pfad)) continue;
@@ -37,6 +34,10 @@ export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
         if (!antwort.ok) throw new Error(`${pfad}: ${antwort.status}`);
         await cache.put(pfad, antwort);
       });
+    }
+    // Erst jetzt: Ein abgebrochener Download lässt die alte Laufzeit nutzbar.
+    for (const anfrage of await cache.keys()) {
+      if (!aktuell.has(new URL(anfrage.url).pathname)) await cache.delete(anfrage);
     }
   })();
   if (!signal) {
