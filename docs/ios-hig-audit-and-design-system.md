@@ -243,3 +243,6 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 | Controls that would hide or disable themselves pass focus on; the save button uses `aria-disabled` | Keyboard and switch users lost their place | Removing the disabled look |
 | Messages are announced through one permanent hidden region per page and per open dialog | Screen readers miss regions that appear together with their text | `role="status"` on the appearing element |
 
+## Text size and zoom in the native apps
+
+Pinch zoom is enabled. On iOS the factor of the system body style scales all `rem` values (100 to 200 %); from 150 % `<html>` carries `sh-grosse-schrift`, and the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type.

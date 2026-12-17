@@ -41,9 +41,16 @@ async function mitStore<T>(modus: IDBTransactionMode, arbeit: (s: IDBObjectStore
 }
 
 export const alleFotos = async () => (await mitStore<Foto[]>('readonly', (s) => s.getAll())).sort((a, b) => b.erstellt - a.erstellt);
-export const speichereFoto = (foto: Foto) => mitStore('readwrite', (s) => s.put(foto));
-export const loescheFoto = (id: string) => mitStore('readwrite', (s) => s.delete(id));
-export const loescheAlleFotos = () => mitStore('readwrite', (s) => s.clear());
+/** Die native App führt danach ihre Wiederherstellungskopie nach (native/web/bruecke.ts). */
+async function aendere<T>(arbeit: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const ergebnis = await mitStore('readwrite', arbeit);
+  globalThis.window?.dispatchEvent(new Event('sh-fotos-neu'));
+  return ergebnis;
+}
+
+export const speichereFoto = (foto: Foto) => aendere((s) => s.put(foto));
+export const loescheFoto = (id: string) => aendere((s) => s.delete(id));
+export const loescheAlleFotos = () => aendere((s) => s.clear());
 
 /** Neues Foto speichern; an die Statistik geht nur, dass eines dazukam. */
 export async function neuesFoto(foto: Foto): Promise<void> {

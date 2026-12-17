@@ -6,6 +6,7 @@ import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
 import { rechtlichePfade } from '../../lib/rechtliches';
 import { versionsText } from '../../lib/version';
+import { NATIV } from '../../lib/nativ';
 import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
 import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
 interface Props { sprache: Sprache }
@@ -42,14 +43,21 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis:
     </ul>
   </div>
 
-  <button type="button" class="sh-info-fuss" data-sh-version aria-haspopup="dialog">{versionsText(sprache)}</button>
+  {/* In den Store-Apps gäbe es nichts zu laden, und versteckte Funktionen sind dort nicht erlaubt. */}
+  {NATIV ? (
+    <p class="sh-info-fuss">{versionsText(sprache)}</p>
+  ) : (
+    <>
+      <button type="button" class="sh-info-fuss" data-sh-version aria-haspopup="dialog">{versionsText(sprache)}</button>
 
-  <dialog class="sh-update" data-sh-update aria-labelledby="sh-update-version" data-build={__BUILD_ID__} data-basis={f.basis} data-laeuft={a.laeuft} data-aktuell={a.aktuell} data-offline={a.offline} data-fehler={a.fehler}>
-    <p class="sh-update-version" id="sh-update-version">{versionsText(sprache)} ({__BUILD_ID__})</p>
-    <p class="sh-update-meldung" data-sh-update-meldung role="status"></p>
-    <button type="button" class="sh-knopf sh-knopf-blau" data-sh-update-laden>{a.laden}</button>
-    <button type="button" class="sh-knopf" data-sh-update-zu>{t.zuruecksetzen.abbrechen}</button>
-  </dialog>
+      <dialog class="sh-update" data-sh-update aria-labelledby="sh-update-version" data-build={__BUILD_ID__} data-basis={f.basis} data-laeuft={a.laeuft} data-aktuell={a.aktuell} data-offline={a.offline} data-fehler={a.fehler}>
+        <p class="sh-update-version" id="sh-update-version">{versionsText(sprache)} ({__BUILD_ID__})</p>
+        <p class="sh-update-meldung" data-sh-update-meldung role="status"></p>
+        <button type="button" class="sh-knopf sh-knopf-blau" data-sh-update-laden>{a.laden}</button>
+        <button type="button" class="sh-knopf" data-sh-update-zu>{t.zuruecksetzen.abbrechen}</button>
+      </dialog>
+    </>
+  )}
 </SprechhilfeRahmen>
 
 <script>

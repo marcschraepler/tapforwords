@@ -1,4 +1,5 @@
 import { bildeSeiten, KACHELN_JE_SEITE } from '../sprechhilfe-tafel';
+import { NATIV } from '../nativ';
 import { haptik } from './haptik';
 
 /**
@@ -74,6 +75,8 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       (e) => {
         if (!start || blaetter === 1) return;
         const x = e.clientX - start.x;
+        // In der App ist Zoomen erlaubt; vergrößert verschiebt der Finger den Ausschnitt statt zu blättern.
+        if (NATIV && (window.visualViewport?.scale ?? 1) > 1) return;
         gewischt = Math.abs(x) > WISCHWEG && Math.abs(x) > Math.abs(e.clientY - start.y);
         if (gewischt) blaettere(x < 0 ? 1 : -1);
         start = null;

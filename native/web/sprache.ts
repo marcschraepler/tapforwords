@@ -1,10 +1,17 @@
 /**
  * Die Android-WebView hat kein `speechSynthesis`. Dieser Ersatz bietet den Teil der Web-Schnittstelle,
- * den die Sprechhilfe nutzt, auf der Sprachausgabe des Geräts.
+ * den die Sprechhilfe nutzt, auf der Sprachausgabe des Geräts (`SprachausgabePlugin`).
  */
-import type { TextToSpeechPlugin } from '@capacitor-community/text-to-speech';
+export interface SprachPlugin {
+  stimmen(): Promise<{ bereit: boolean; stimmen: { id: string; sprache: string; qualitaet: number }[] }>;
+  sprechen(auftrag: { id: string; text: string; stimme?: string; sprache: string; tempo: number }): Promise<void>;
+  stoppen(): Promise<void>;
+  addListener(name: 'sprache' | 'bereit', f: (daten: { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' }) => void): unknown;
+}
 
-type Plugin = Pick<TextToSpeechPlugin, 'speak' | 'stop' | 'getSupportedVoices'>;
+/** Manche Dienste melden nichts: ohne diese Grenzen bliebe „Stoppen“ stehen. */
+const BEGINN_FRIST = 8_000;
+const endeFrist = (text: string, tempo: number) => Math.max(15_000, (text.length * 250) / tempo);
 
 class Aeusserung {
   lang = '';
@@ -16,9 +23,20 @@ class Aeusserung {
   constructor(public text: string) {}
 }
 
-export function sprachausgabe(plugin: Plugin, ziel: Window = window): void {
+export function sprachausgabe(plugin: SprachPlugin, ziel: Window = window): void {
   let stimmen: SpeechSynthesisVoice[] = [];
-  let auftrag = 0;
+  let laufend: { id: string; a: Aeusserung } | null = null;
+  let frist: ReturnType<typeof setTimeout> | undefined;
+  let nummer = 0;
+  const vorsatz = Math.random().toString(36).slice(2, 8);
+  const stoppen = () => void plugin.stoppen().catch(() => {});
+
+  const beende = () => {
+    clearTimeout(frist);
+    laufend = null;
+    synth.speaking = false;
+    synth.pending = false;
+  };
 
   const synth = Object.assign(new EventTarget(), {
     speaking: false,
@@ -27,43 +45,65 @@ export function sprachausgabe(plugin: Plugin, ziel: Window = window): void {
     getVoices: () => stimmen,
     resume: () => {},
     cancel: () => {
-      auftrag++;
-      synth.speaking = false;
-      void plugin.stop().catch(() => {});
+      beende();
+      stoppen();
     },
     speak: (a: Aeusserung) => {
-      const mein = ++auftrag;
-      synth.speaking = true;
-      // Das Plugin meldet keinen Beginn.
-      setTimeout(() => mein === auftrag && a.onstart?.(), 0);
-      const nummer = a.voice ? stimmen.findIndex((s) => s.voiceURI === a.voice!.voiceURI) : -1;
-      plugin
-        .speak({ text: a.text, lang: a.voice?.lang ?? a.lang, rate: a.rate, ...(nummer >= 0 && { voice: nummer }), queueStrategy: 0 })
-        .then(
-          () => {
-            if (mein !== auftrag) return;
-            synth.speaking = false;
-            a.onend?.();
-          },
-          () => {
-            if (mein !== auftrag) return;
-            synth.speaking = false;
-            a.onerror?.({ error: 'synthesis-failed' });
-          },
-        );
+      beende();
+      const id = `${vorsatz}-${++nummer}`;
+      laufend = { id, a };
+      synth.pending = true;
+      const scheitere = () => {
+        if (laufend?.id !== id) return;
+        beende();
+        a.onerror?.({ error: 'synthesis-failed' });
+      };
+      frist = setTimeout(() => {
+        stoppen();
+        scheitere();
+      }, BEGINN_FRIST);
+      plugin.sprechen({ id, text: a.text, sprache: a.voice?.lang ?? a.lang, tempo: a.rate, ...(a.voice && { stimme: a.voice.voiceURI }) }).catch(scheitere);
     },
   });
 
-  // Die Stimmen sind erst da, wenn der Dienst des Geräts gestartet ist.
-  const lade = (versuch = 0) =>
-    void plugin.getSupportedVoices().then(
-      ({ voices }) => {
-        if (voices.length === 0 && versuch < 10) return void setTimeout(() => lade(versuch + 1), 300);
-        stimmen = voices;
+  plugin.addListener('sprache', ({ id, art }) => {
+    if (laufend?.id !== id) return;
+    const { a } = laufend;
+    if (art === 'beginn') {
+      clearTimeout(frist);
+      synth.pending = false;
+      synth.speaking = true;
+      frist = setTimeout(() => {
+        beende();
+        stoppen();
+        a.onend?.();
+      }, endeFrist(a.text, a.rate));
+      a.onstart?.();
+      return;
+    }
+    beende();
+    if (art === 'ende') a.onend?.();
+    else a.onerror?.({ error: art === 'fehler' ? 'synthesis-failed' : 'interrupted' });
+  });
+
+  const lade = () =>
+    void plugin.stimmen().then(
+      ({ stimmen: roh }) => {
+        const seite = ziel.document.documentElement?.lang || 'de';
+        const sprachname = (code: string) => new Intl.DisplayNames([seite], { type: 'language' }).of(code.split('-')[0]!) ?? code;
+        const anzahl = new Map<string, number>();
+        for (const s of roh) anzahl.set(sprachname(s.sprache), (anzahl.get(sprachname(s.sprache)) ?? 0) + 1);
+        const bisher = new Map<string, number>();
+        stimmen = roh.map((s) => {
+          const name = sprachname(s.sprache);
+          bisher.set(name, (bisher.get(name) ?? 0) + 1);
+          return { voiceURI: s.id, lang: s.sprache, localService: true, default: false, name: anzahl.get(name)! > 1 ? `${name} ${bisher.get(name)}` : name };
+        });
         synth.dispatchEvent(new Event('voiceschanged'));
       },
-      () => versuch < 10 && setTimeout(() => lade(versuch + 1), 300),
+      () => {},
     );
+  plugin.addListener('bereit', lade);
   lade();
   ziel.document.addEventListener('visibilitychange', () => ziel.document.visibilityState === 'visible' && lade());
 

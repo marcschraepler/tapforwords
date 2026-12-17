@@ -1,4 +1,6 @@
 ---
+import { NATIV } from '../../lib/nativ';
+import { SPEICHERFEHLER_APP } from '../../lib/nativ-texte';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import EigeneVerwaltung from './EigeneVerwaltung.astro';
@@ -78,7 +80,7 @@ const appLd = {
     </button>
   </div>
   <div class="sh-start" data-sh-start>
-    <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{f.meineseite.speicherfehler}</p>
+    <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{NATIV ? SPEICHERFEHLER_APP[sprache] : f.meineseite.speicherfehler}</p>
     <p class="sh-status" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="tafel" />
   </div>

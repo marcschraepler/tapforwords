@@ -4,16 +4,27 @@
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { TextToSpeech } from '@capacitor-community/text-to-speech';
+import { alleFotos, speichereFoto } from '../../src/lib/client/sprechhilfe-fotos';
+import { erzeugeKopie, gehoertZurKopie, OFFEN, ZAEHLER, type Ablage } from './kopie';
+import { rueckZiel } from './ruecklink';
+import { folgeSchriftgroesse } from './schriftgroesse';
 import { WEBSITE, istWebseite } from './seiten';
-import { sprachausgabe } from './sprache';
+import { sprachausgabe, type SprachPlugin } from './sprache';
+import { text } from './texte';
 
 const setze = (ziel: object, name: string, wert: unknown) => Object.defineProperty(ziel, name, { configurable: true, get: () => wert });
 
 const Drucken = registerPlugin<{ drucken(): Promise<void> }>('Drucken');
 const Speichern = registerPlugin<{ speichern(d: { name: string; typ: string; quelle: string }): Promise<void> }>('Speichern');
+
+const Sprachausgabe = registerPlugin<SprachPlugin>('Sprachausgabe');
+
+const AUSGABE = 'ausgabe';
+
+/** Exporte enthalten Persönliches und bleiben nicht im Zwischenspeicher liegen. */
+const raeumeAuf = () => Filesystem.rmdir({ path: AUSGABE, directory: Directory.Cache, recursive: true }).catch(() => {});
 
 /** Gibt eine Datei nach außen: auf iOS über das Teilen-Menü, auf Android über den Speicherdialog. */
 async function gibAus(name: string, inhalt: Blob): Promise<void> {
@@ -23,16 +34,116 @@ async function gibAus(name: string, inhalt: Blob): Promise<void> {
     leser.onerror = () => fehler(leser.error);
     leser.readAsDataURL(inhalt);
   });
-  const { uri } = await Filesystem.writeFile({ path: name, data: daten, directory: Directory.Cache });
+  const dateiname = name.replace(/[^\p{L}\p{N} ._-]/gu, '') || 'tap-for-words';
+  await raeumeAuf();
+  const { uri } = await Filesystem.writeFile({ path: `${AUSGABE}/${dateiname}`, data: daten, directory: Directory.Cache, recursive: true });
+  const android = Capacitor.getPlatform() === 'android';
   try {
-    if (Capacitor.getPlatform() === 'android') await Speichern.speichern({ name, typ: inhalt.type, quelle: uri });
+    if (android) await Speichern.speichern({ name: dateiname, typ: inhalt.type, quelle: uri });
     else await Share.share({ files: [uri] });
   } catch (fehler) {
     throw /cancel/i.test(String(fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
+  } finally {
+    // Auf iOS liest die empfangende App die Datei womöglich noch; dort räumt erst der nächste Export oder Start auf.
+    if (android) await raeumeAuf();
   }
 }
 
+function meldeDateiFehler(fehler?: unknown): void {
+  if ((fehler as DOMException | undefined)?.name !== 'AbortError') alert(text('dateiFehler'));
+}
+
+const ORDNER = 'tfw-daten';
+const inOrdner = (name: string) => ({ path: `${ORDNER}/${name}`, directory: Directory.Library });
+const ablage: Ablage = {
+  liste: async () => {
+    await Filesystem.mkdir({ path: ORDNER, directory: Directory.Library, recursive: true }).catch(() => {});
+    return (await Filesystem.readdir({ path: ORDNER, directory: Directory.Library })).files.map((f) => f.name);
+  },
+  lies: async (name) => String((await Filesystem.readFile({ ...inOrdner(name), encoding: Encoding.UTF8 })).data),
+  liesBase64: async (name) => String((await Filesystem.readFile(inOrdner(name))).data),
+  schreibe: async (name, data, art) => void (await Filesystem.writeFile({ ...inOrdner(name), data, ...(art === 'text' && { encoding: Encoding.UTF8 }) })),
+  loesche: async (name) => void (await Filesystem.deleteFile(inOrdner(name))),
+  leere: () => Filesystem.rmdir({ path: ORDNER, directory: Directory.Library, recursive: true }),
+};
+
+function sichereDaten(): void {
+  let holtFotos = false;
+  const kopie = erzeugeKopie({
+    ablage,
+    speicher: localStorage,
+    fotos: {
+      alle: alleFotos,
+      speichere: async (foto) => {
+        holtFotos = true;
+        try {
+          await speichereFoto(foto);
+        } finally {
+          holtFotos = false;
+        }
+      },
+    },
+  });
+  const warne = (fehler: unknown) => console.warn('Kopie', fehler);
+  let spaeter: ReturnType<typeof setTimeout> | undefined;
+  const sichere = () => {
+    clearTimeout(spaeter);
+    if (localStorage.getItem(OFFEN)) void kopie.sichere().catch(warne);
+  };
+  const geaendert = (stufe: 1 | 2) => {
+    kopie.merke(stufe);
+    clearTimeout(spaeter);
+    spaeter = setTimeout(sichere, 300);
+  };
+
+  const { setItem, removeItem, clear } = Storage.prototype;
+  Storage.prototype.setItem = function (k, v) {
+    setItem.call(this, k, v);
+    if (this === localStorage && gehoertZurKopie(k)) geaendert(1);
+  };
+  Storage.prototype.removeItem = function (k) {
+    removeItem.call(this, k);
+    if (this === localStorage && gehoertZurKopie(k)) geaendert(1);
+  };
+  Storage.prototype.clear = function () {
+    clear.call(this);
+    if (this === localStorage) geaendert(1);
+  };
+  window.addEventListener('sh-fotos-neu', () => !holtFotos && geaendert(2));
+  window.addEventListener('sh-alles-geloescht', () => void kopie.allesGeloescht().catch(warne));
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && sichere());
+
+  const zeige = () => (document.documentElement.style.visibility = '');
+  if (localStorage.getItem(ZAEHLER) === null) {
+    document.documentElement.style.visibility = 'hidden';
+    // Antwortet die Ablage nicht, bleibt die App trotzdem benutzbar.
+    setTimeout(zeige, 5000);
+  }
+  const fotosPruefen = !sessionStorage.getItem('tfw-fotos-geprueft');
+  sessionStorage.setItem('tfw-fotos-geprueft', '1');
+  void kopie.start(fotosPruefen).then(
+    (ergebnis) => {
+      if (ergebnis === 'daten') {
+        const sprache = localStorage.getItem('sh_lang') ?? '';
+        location.replace(/^(de|fr|it|sv|es|pt|nl|pl)$/.test(sprache) ? `/${sprache}/` : '/');
+      } else if (ergebnis === 'fotos') location.reload();
+      else zeige();
+    },
+    (fehler) => {
+      zeige();
+      warne(fehler);
+    },
+  );
+}
+
 function start(): void {
+  sichereDaten();
+  if (Capacitor.getPlatform() === 'ios') folgeSchriftgroesse();
+  // Capacitor liefert auch die Adresse eines Kaltstarts über dieses Ereignis.
+  void App.addListener('appUrlOpen', ({ url }) => {
+    const ziel = rueckZiel(url);
+    if (ziel) location.assign(ziel);
+  });
   // Die App ist installiert: keine Installationshinweise; und ohne Statistik, damit die Store-Angabe „keine Daten“ stimmt.
   setze(navigator, 'standalone', true);
   setze(navigator, 'globalPrivacyControl', true);
@@ -42,10 +153,15 @@ function start(): void {
   // Unter capacitor:// speichert WKWebView keine Cookies; die Sprachwahl muss den Neustart überstehen.
   setzeCookieErsatz();
 
-  window.print = () => void Drucken.drucken();
+  window.print = () => void Drucken.drucken().catch(() => alert(text('druckFehler')));
+  document.addEventListener('sh-ausgabe-fehler', () => meldeDateiFehler());
+  if (!sessionStorage.getItem('tfw-aufgeraeumt')) {
+    sessionStorage.setItem('tfw-aufgeraeumt', '1');
+    void raeumeAuf();
+  }
 
   if (Capacitor.getPlatform() === 'android') {
-    sprachausgabe(TextToSpeech);
+    sprachausgabe(Sprachausgabe);
     // Die Android-WebView kennt kein Teilen; Sicherung und Sperrbild nutzen damit denselben Weg wie auf dem iPhone.
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d?: ShareData) => Boolean(d?.files?.length) });
     Object.defineProperty(navigator, 'share', { configurable: true, value: (d: ShareData) => gibAus(d.files![0].name, d.files![0]) });
@@ -63,13 +179,15 @@ function start(): void {
     (e) => {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
       if (!link) return;
+      // Das Sperrbild teilt die Seite selbst (`bildSpeichern`); sonst öffneten sich zwei Menüs.
+      if (link.hasAttribute('data-sh-bild-speichern')) return;
       if (link.hasAttribute('download')) {
         e.preventDefault();
         const { href, download } = link;
         void fetch(href)
           .then((a) => a.blob())
           .then((b) => gibAus(download || 'tap-for-words', b))
-          .catch(() => {});
+          .catch(meldeDateiFehler);
         return;
       }
       if (link.origin !== location.origin) return;

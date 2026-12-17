@@ -3,6 +3,8 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { stimmenDer } from '../../lib/sprechhilfe-stimmen-daten';
+import { NATIV } from '../../lib/nativ';
+import software from '../../data/nativ-lizenzen.json';
 
 interface Props {
   sprache: Sprache;
@@ -37,21 +39,40 @@ const stimmen = stimmenDer(sprache);
           </li>
         ))}
       </ul>
-      <h2 class="sh-feldtitel">{t.lizenzAussprache}</h2>
-      <p class="sh-lizenz-espeak">
-        {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternerHinweis text={f.rahmen.neuesFenster} /></a>{' '}
-        (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternerHinweis text={f.rahmen.neuesFenster} /></a>,{' '}
-        <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>).
-      </p>
+      {/* Die Apps enthalten nur Aufnahmen, eSpeak NG ist nicht im Paket. */}
+      {!NATIV && (
+        <>
+          <h2 class="sh-feldtitel">{t.lizenzAussprache}</h2>
+          <p class="sh-lizenz-espeak">
+            {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternerHinweis text={f.rahmen.neuesFenster} /></a>{' '}
+            (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternerHinweis text={f.rahmen.neuesFenster} /></a>,{' '}
+            <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}<ExternerHinweis text={f.rahmen.neuesFenster} /></a>).
+          </p>
+        </>
+      )}
     </>
   ) : (
     <p class="sh-lizenz-geraet">{t.lizenzenGeraet}</p>
   )}
   <h2 class="sh-feldtitel">{t.lizenzBilder}</h2>
   <p class="sh-lizenz-geraet">{t.bilder}</p>
+  {NATIV && (
+    <>
+      <h2 class="sh-feldtitel">Software</h2>
+      {software.map((s) => (
+        <details class="sh-lizenz-software">
+          <summary>{s.name} ({s.lizenz})</summary>
+          <pre lang="en">{s.text}</pre>
+        </details>
+      ))}
+    </>
+  )}
 </SprechhilfeRahmen>
 
 <style>
+  .sh-lizenz-software { margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; }
+  .sh-lizenz-software summary { min-height: var(--tap-min); display: flex; align-items: center; overflow-wrap: anywhere; cursor: pointer; }
+  .sh-lizenz-software pre { margin: 0; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .sh-lizenz-espeak, .sh-lizenz-geraet { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
   .sh-lizenz-espeak a, .sh-info-stimmen a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand-blue-dark); }
   .sh-info-stimmen { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }

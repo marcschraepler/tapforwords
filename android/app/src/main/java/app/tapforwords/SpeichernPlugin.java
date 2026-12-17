@@ -3,20 +3,26 @@ package app.tapforwords;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Das Teilen-Menü von Android bietet kein Ablegen auf dem Gerät; dafür braucht es den Speicherdialog. */
 @CapacitorPlugin(name = "Speichern")
 public class SpeichernPlugin extends Plugin {
+
+    private final ExecutorService kopierer = Executors.newSingleThreadExecutor();
 
     @PluginMethod
     public void speichern(PluginCall call) {
@@ -36,16 +42,36 @@ public class SpeichernPlugin extends Plugin {
             return;
         }
         String quelle = Uri.parse(call.getString("quelle", "")).getPath();
-        try (
-            InputStream ein = new FileInputStream(quelle);
-            OutputStream aus = getContext().getContentResolver().openOutputStream(daten.getData(), "wt")
-        ) {
+        Uri ziel = daten.getData();
+        kopierer.execute(() -> {
+            try {
+                kopiere(quelle, ziel);
+            } catch (IOException | RuntimeException fehler) {
+                loesche(ziel);
+                call.reject("write failed", fehler);
+                return;
+            }
+            call.resolve();
+        });
+    }
+
+    private void kopiere(String quelle, Uri ziel) throws IOException {
+        File datei = new File(quelle == null ? "" : quelle).getCanonicalFile();
+        File erlaubt = new File(getContext().getCacheDir(), "ausgabe").getCanonicalFile();
+        if (!erlaubt.equals(datei.getParentFile())) throw new IOException("source outside export folder");
+        try (InputStream ein = new FileInputStream(datei); OutputStream aus = getContext().getContentResolver().openOutputStream(ziel, "wt")) {
+            if (aus == null) throw new IOException("no output stream");
             byte[] puffer = new byte[64 * 1024];
             for (int n; (n = ein.read(puffer)) != -1; ) aus.write(puffer, 0, n);
-        } catch (IOException | RuntimeException fehler) {
-            call.reject("write failed", fehler instanceof Exception ? (Exception) fehler : null);
-            return;
         }
-        call.resolve();
+    }
+
+    /** Ein halbes Dokument sähe wie eine gelungene Sicherung aus. */
+    private void loesche(Uri ziel) {
+        try {
+            DocumentsContract.deleteDocument(getContext().getContentResolver(), ziel);
+        } catch (Exception ignoriert) {
+            // Nicht jeder Speicherort erlaubt das Löschen; gemeldet wird der Schreibfehler.
+        }
     }
 }

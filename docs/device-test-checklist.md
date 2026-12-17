@@ -78,5 +78,94 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 8. Print: „Karte drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
 9. Update from the previous version with a saved card: the card and backups are unchanged.
 
+## Native apps
+
+Setups E to H add to those above. S = simulator or emulator is enough for a first result, D = real device, X = signed app.
+
+### C1. Setups
+
+| Setup | Why |
+|---|---|
+| E: iPhone, iOS 16.4 to 18 | Oldest supported range. No such simulator is installed here |
+| F: iPad, current iOS | Print, share, split view |
+| G: Android phone, version 10 to 13, Google speech | Typical older device, old backup rules |
+| H: Android tablet or foldable, current | Large-screen rules from April 2027 |
+
+Also once: a Samsung phone with Samsung speech, and a small iPhone.
+
+### C2. Smoke test (every build, one phone per platform)
+
+1. Fresh install, start in flight mode: board in the device language.
+2. Tap three tiles: spoken each time, close works.
+3. Write a sentence, have it spoken, save it, close the app completely, reopen: still there.
+4. Photo tile with the camera and from the gallery.
+5. Open the card, print preview, cancel.
+6. Save a backup, find the file, reset, restore.
+7. Back gesture or button from the large view, write, settings, start page.
+8. Install the new build over the old one: data still there.
+
+### C3. Release verification
+
+S = simulator or emulator is enough for a first result, D = real device, X = signed app.
+
+| ID | Check | Pass | Where |
+|---|---|---|---|
+| S1 | Tile, own sentence, card, in nine languages | Audible, or the message appears | D |
+| S2 | Remove the speech data for one language | Recording for tiles, message for own sentences | S, D |
+| S3 | Disable the speech service | Same; "Stoppen" disappears within 10 s | S, D |
+| S4 | Silent switch on (iPhone), media volume 0 (Android) | iPhone audible. Android silent, as the system intends; note it | D |
+| S5 | Incoming call while speaking | Stops, works again afterwards | D |
+| S6 | Music playing | Music gets quieter or pauses, then returns | D |
+| S7 | Bluetooth headset, hearing aid | Audible there | D |
+| S8 | Switch engine, install a voice, return to the app | New list without restart | D |
+| P1 | Clear only the web storage (emulator: delete `app_webview`) | Everything is back after start | S |
+| P2 | Kill the app right after saving | Sentence is there | S, D |
+| P3 | Storage almost full | Message, nothing lost | D |
+| P4 | New phone: iCloud backup, also within the first 24 hours | Data present | D |
+| P5 | New phone: Google backup with and without screen lock; direct transfer | With lock and transfer present; without lock not in the cloud | D |
+| P6 | Delete own data, then look at the copy folder | No personal text or photo left | S |
+| P7 | Move between web app and app with the backup file | Phrases, photos, order and card taken over; no duplicates | S, D |
+| L1 | Return link, app closed | App opens with the word | X |
+| L2 | App open in the background, text half written | Word shown, text kept | X |
+| L3 | With and without the ChatGPT app | Note where it opens | X |
+| L4 | App not installed | Website shows the word | D |
+| L5 | Reopen from the app list | Word does not appear again | S |
+| L6 | Tapping the link twice | One word, no error | X |
+| A1 | Pinch on board, large view, card | Works, also back | S, D |
+| A2 | Largest text size, all main pages | Readable, nothing covered | S, D |
+| A3 | VoiceOver, TalkBack: smoke test without sight | Complete | D |
+| A4 | Switch Control, Voice Control, Android Switch Access | Every tile reachable | D |
+| A5 | Guided Access, screen pinning | App usable, print and share fail with a message at most | D |
+| T1 | iPad split view, Android split screen, folding, rotating with open sheet and half-written text | No restart, text kept, no black bars | S, D |
+| T2 | External keyboard | Tab, Enter, Escape work, focus visible | S, D |
+| D1 | AirPrint or Android print: card 86 × 54 mm | Measured size correct | D |
+| D2 | Lock screen picture: save, set | Correct picture | D |
+| U1 | Update over an older version with data | Everything present | S, D |
+| N1 | Record network traffic for five minutes of use | No connection except links the person taps | S |
+
+### C4. Trying it with people with aphasia
+
+Purpose: find obstacles in the app. No statement about therapy or benefit. Three to five adults with different severity; each uses a device they know. Participation is voluntary and can stop at any time; no recording without written consent; invented content; about 20 minutes with breaks.
+
+**Before:** a relative or speech and language therapist says how the person best shows yes and no. Agree on a stop sign.
+
+**Tasks.** Say one short sentence, show the picture card, wait at least 10 seconds.
+
+| Task | Success, observed |
+|---|---|
+| "You are thirsty. Say it with the app." | Right tile within two attempts, sentence heard |
+| "Say it again." | Uses the button in the large view |
+| "Go back." | Returns to the board without help |
+| "Make it louder / repeat with no sound" (volume at 0) | Shows the screen to the other person or notices the volume |
+| "Make a picture of this cup." | Tile with photo exists |
+| "Show your card." | Card open |
+| "Close the app. Open it again." | Finds the app and the tile |
+
+**Record:** without help, with a hint, with a helping hand, not possible; where the finger hesitated; wrong taps; signs of stress. Ask at most one question with pictures: good, so-so, bad.
+
+**Role of helpers:** may repeat the task, calm, stop. May not point, lead the hand, or comment. If the person asks for help, note it, then help.
+
+**Evaluation:** a step that two people cannot do without help is a finding. Problems with speech, data loss or no way back are fixed before production.
+
 ## Findings
 

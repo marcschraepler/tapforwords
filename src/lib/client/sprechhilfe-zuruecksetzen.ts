@@ -117,6 +117,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
       let text = t.eigenesWeg;
       // Auch bei unlesbarem Speicher löschen: Die Anzahl 0 heißt dann nicht, dass nichts da ist.
       if (fotos.length > 0 || typeof indexedDB !== 'undefined') await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
+      window.dispatchEvent(new Event('sh-alles-geloescht'));
       zurWahl();
       await zeigeBestand();
       melde(text);

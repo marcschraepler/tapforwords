@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur die Wiederherstellungskopie; in die Cloud nur Ende-zu-Ende-verschlüsselt. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="file" path="tfw-daten/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="tfw-daten/" />
+    </device-transfer>
+</data-extraction-rules>

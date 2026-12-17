@@ -1,4 +1,5 @@
 import { sageAn } from './sprechhilfe-ansage';
+import { NATIV } from '../nativ';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { satzKennung } from '../sprechhilfe-ordnung';
 import { bereinigeSatz, ladeEigene } from '../sprechhilfe-saetze';
@@ -277,7 +278,7 @@ export function schreibseite(
     zeigeBereich();
   };
 
-  if (wortAktiv && wortTafel?.hasAttribute('data-sh-wort-intern')) {
+  if (!NATIV && wortAktiv && wortTafel?.hasAttribute('data-sh-wort-intern')) {
     internSuche = erzeugeWortInternSuche({
       tafel: wortTafel,
       setzeStatus: setzeWortStatus,

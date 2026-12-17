@@ -4,6 +4,9 @@
   "webDir": "dist-native",
   "loggingBehavior": "debug",
   "backgroundColor": "#F2F2F7",
+  "zoomEnabled": true,
+  "android": { "minWebViewVersion": 111 },
+  "server": { "errorPath": "webview-alt.html" },
   "plugins": {
     "SystemBars": { "style": "LIGHT" }
   }

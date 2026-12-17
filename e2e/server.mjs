@@ -34,4 +34,4 @@ createServer((anfrage, antwort) => {
     return void antwort.end(readFileSync(datei, 'utf8').replace(/(const VERSION = ['"][^'"]+)/, `$1-${stoerung.worker}`));
   }
   createReadStream(datei).pipe(antwort);
-}).listen(4173, '127.0.0.1');
+}).listen(Number(process.env.E2E_PORT ?? 4173), '127.0.0.1');

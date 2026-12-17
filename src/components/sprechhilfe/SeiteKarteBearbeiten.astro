@@ -3,6 +3,8 @@
  * Persönliche Karte bearbeiten: ruhige Einstellungsansicht mit drei Bereichen
  * (What helps me, My communication, About me), ohne Drag-and-drop und ohne Auswahlbeschränkung.
  */
+import { NATIV } from '../../lib/nativ';
+import { SPEICHERFEHLER_APP } from '../../lib/nativ-texte';
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
@@ -140,7 +142,7 @@ const person = [
       </div>
     </section>
 
-    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{t.speicherfehler}</p>
+    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{NATIV ? SPEICHERFEHLER_APP[sprache] : t.speicherfehler}</p>
 
     <div class="skb-abschluss">
       <a class="sh-knopf-haupt skb-fertig" href={f.pfade.karte}>

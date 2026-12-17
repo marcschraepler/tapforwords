@@ -1,4 +1,5 @@
 import { onPage } from './lifecycle';
+import { NATIV } from '../nativ';
 import { alsApp } from './als-app';
 import { bereichsGruppe, trackUmami, zaehleKachel } from '../umami-track';
 import { merkeSprachwahl } from './sprechhilfe-sprache';
@@ -36,7 +37,7 @@ import type { Sprache } from '../sprechhilfe-basen';
 const quelleVon = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
 
 function registriereOffline(): void {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (NATIV || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const basis = seitenTexte().basis;
   navigator.serviceWorker.register(`${basis}sw.js`, { scope: basis }).catch(() => {
     /* ohne Worker geht alles, nur nicht ohne Netz */

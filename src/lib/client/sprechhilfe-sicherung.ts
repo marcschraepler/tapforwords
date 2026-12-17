@@ -27,6 +27,8 @@ async function teileOderLade(datei: File): Promise<boolean> {
       return true;
     } catch (e) {
       if ((e as DOMException).name === 'AbortError') return false;
+      // In der App führt der Download-Link auf denselben Weg und würde einen Erfolg vortäuschen.
+      if (inApp()) throw e;
     }
   }
   const url = URL.createObjectURL(datei);
@@ -245,7 +247,8 @@ export function bildSpeichern(root: HTMLElement, signal: AbortSignal): void {
         const blob = eigeneBilder.get(link) ?? (await (await fetch(link.href)).blob());
         await teileOderLade(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
       } catch {
-        location.href = link.href;
+        if (inApp()) document.dispatchEvent(new CustomEvent('sh-ausgabe-fehler'));
+        else location.href = link.href;
       }
     },
     { signal },

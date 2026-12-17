@@ -1,5 +1,6 @@
 package app.tapforwords;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
@@ -15,7 +16,16 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DruckenPlugin.class);
         registerPlugin(SpeichernPlugin.class);
+        registerPlugin(SprachausgabePlugin.class);
+        // Nach Neustart oder aus der App-Liste liegt der alte Rücklink noch im Intent; das Wort erschiene erneut.
+        Intent start = getIntent();
+        boolean alterLink = savedInstanceState != null || (start.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (Intent.ACTION_VIEW.equals(start.getAction()) && alterLink) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
+        // Ohne WebView zeigt Capacitor nur seinen Hinweis.
+        if (bridge == null) return;
+        if (savedInstanceState == null) Dateiauswahl.leere(this);
+        bridge.getWebView().setWebChromeClient(new Dateiauswahl(bridge));
         bridge.setWebViewClient(
             new BridgeWebViewClient(bridge) {
                 @Override

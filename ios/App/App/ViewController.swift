@@ -9,6 +9,8 @@ class ViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(DruckenPlugin())
+        // Wie in der installierten Web-App: Wischen vom Rand geht zurück.
+        bridge?.webView?.allowsBackForwardNavigationGestures = true
     }
 }
 
@@ -33,15 +35,18 @@ class DruckenPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func drucken(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard let webView = self.bridge?.webView else { return call.reject("no web view") }
+            guard UIPrintInteractionController.isPrintingAvailable, let webView = self.bridge?.webView else { return call.reject("unavailable") }
             let druck = UIPrintInteractionController.shared
             let info = UIPrintInfo(dictionary: nil)
             info.outputType = .general
             info.jobName = "Tap for Words"
             druck.printInfo = info
             druck.printFormatter = webView.viewPrintFormatter()
-            druck.present(animated: true, completionHandler: nil)
-            call.resolve()
+            // Abbrechen gilt als erledigt. Ohne Anzeige ruft das System den Abschluss nicht auf.
+            let offen = druck.present(animated: true) { _, _, fehler in
+                if let fehler { call.reject("print failed", nil, fehler) } else { call.resolve() }
+            }
+            if !offen { call.reject("not presented") }
         }
     }
 }

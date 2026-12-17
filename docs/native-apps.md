@@ -10,19 +10,41 @@ Capacitor 8 wraps the static Astro build. The PWA stays the single code base and
 | --- | --- |
 | Web build for the apps | `scripts/native.mjs` → `dist-native/` |
 | Bridge, loaded first on every page, inactive in browsers | `native/web/bruecke.ts` |
-| Android speech (the WebView has no `speechSynthesis`) | `native/web/sprache.ts` |
-| iOS project (SPM, iOS 15+, iPhone and iPad) | `ios/App/` |
-| Android project (minSdk 24, targetSdk 36) | `android/` |
+| Android speech (the WebView has no `speechSynthesis`) | `native/web/sprache.ts` with the own plugin `SprachausgabePlugin.java` |
+| Recovery copy of personal data | `native/web/kopie.ts` |
+| Return link from ChatGPT | `native/web/ruecklink.ts` |
+| System text size (iOS) | `native/web/schriftgroesse.ts` |
+| Build check, fails the build on missing or forbidden content | `scripts/lib/nativ-pruefung.mjs` |
+| iOS project (SPM, iOS 16.4+, iPhone and iPad) | `ios/App/` |
+| Android project (minSdk 24, targetSdk 36, WebView 111+) | `android/` |
 
 Differences from the PWA:
 
 - Assets are bundled. No remote loading, service worker, manifest, install hints or analytics.
-- Downloadable Piper voices are left out: they would add about 435 MB and ship eSpeak NG (GPL-3.0). Bundled recordings and device voices remain. The licences page still lists the downloadable voices and eSpeak NG.
+- Downloadable Piper voices are left out: they would add about 435 MB and ship eSpeak NG (GPL-3.0). Bundled recordings and device voices remain.
+- Built with `PUBLIC_TFW_NATIV=1` (`src/lib/nativ.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/nativ-lizenzen.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
+- Zoom is enabled. iOS follows the system text size up to 200 %; Android does so natively.
 - Website pages (about, background, contact, privacy, legal notice, feedback) open in the browser.
 - Printing uses the system print dialog. Files go to the share sheet on iOS and to the system save dialog on Android.
-- The one change in the PWA source (`sprechhilfe-sicherung.ts`) lets the app use the share path for backup and lock screen image.
+- In the app, backup and lock screen image use the share path; a failure is shown and never reported as success.
 
-Capacitor 8 rather than 9: `.npmrc` sets `min-release-age=7`, and the speech plugin for 9 was younger than that on 17.12.2026.
+Capacitor 8 rather than 9: 9 needs iOS 16 and Android 8 and solves nothing here.
+
+## Personal data
+
+The WebView storage is the source of truth. A recovery copy lives in `Library/tfw-daten` (Android `files/tfw-daten`): two state files written in turn plus one file per photo. It is read only when the web storage is missing; nothing is merged. Deleting data removes it from both state files. iOS includes the folder in the device backup. Android includes only this folder, in the cloud only with client-side encryption, and in device-to-device transfer; Android 7 to 8.1 back up nothing.
+
+## Speech
+
+iOS uses the WebView's `speechSynthesis`. Android uses the plugin `Sprachausgabe`, which reports "started" only when the speech service does. Errors and silence (8 s without a start) lead to the bundled recording, otherwise to the message.
+
+## Return links
+
+Native builds put `https://tapforwords.app/app/…/write/#wort=…` into the prompt; `public/_redirects` sends it to the website if the app is absent. **Do not hand out a build before this redirect is deployed.** To activate app links later:
+
+1. Deploy, then check `curl -sI https://tapforwords.app/app/de/write/` returns 302.
+2. Fill in `native/vorlagen/` (Team ID, three SHA-256 values from Play signing), copy to `public/.well-known/`, serve as `application/json`, deploy.
+3. Set `CODE_SIGN_ENTITLEMENTS = App/App.entitlements`, enable Associated Domains, build signed.
 
 ## Application identifier
 
@@ -50,86 +72,32 @@ Never change the WebView origin (scheme or hostname) after release: all user dat
 
 ## Releases
 
-`package.json` stays the only source of the version; `npm run release` is unchanged. Android reads it at build time, `native:sync` writes it into the Xcode project (commit that change with the release). The build number is derived from the version (1.1.1 → 10101); for a second upload of the same version set `TFW_BUILD_NUMBER` to a higher number on every build from then on, staying above all earlier uploads.
+`package.json` stays the only source of the version; `npm run release` is unchanged. Android reads it at build time, `native:sync` writes it into the Xcode project (commit that change with the release). Build number: `major * 1000000 + minor * 10000 + patch * 100 + TFW_BUILD` (1.1.1 → 1010100). For another upload of the same version set `TFW_BUILD` (1 to 99).
 
-Store builds are not set up yet: no Apple team, no provisioning, no Android upload key. Keys and profiles must not be committed (`.gitignore` covers the usual extensions).
+| Command | Needs |
+| --- | --- |
+| `npm run native:release:android` | `TFW_KEYSTORE`, `TFW_KEYSTORE_PASSWORD`, `TFW_KEY_ALIAS`, `TFW_KEY_PASSWORD` |
+| `npm run native:release:ios` | `TFW_APPLE_TEAM`, Xcode signed in |
+
+Both require a clean working tree and the live redirect, and neither uploads. No team, profile or upload key exists yet. Keys must not be committed.
+
+## Tests
+
+`npm run test:e2e:nativ` runs the built app in a browser with a fake native side; it needs `npm run build` and `npm run native:web` first. CI runs `native:web`, which includes the build check.
 
 ## Verification (17.12.2026)
 
-### Verified
+| Check | Result |
+| --- | --- |
+| iOS Simulator (iPhone, iOS 27): start in German, tile, written text, text size "accessibility extra large" | passed |
+| iPad simulator: start board, portrait | passed |
+| Android emulator (Android 17): start, write and save as tile, recovery after deleting web storage | passed |
+| Android emulator: return link, no repeat when reopened from the app list | passed |
+| Android emulator: backup with local transport, uninstall, reinstall | passed (files and tiles back) |
+| Android emulator at 2560 × 1600: start board | passed |
 
-| Check | iOS Simulator (iPhone 17) | Android emulator (Android 17) |
-| --- | --- | --- |
-| Starts in the communication tool | yes | yes |
-| Navigation, safe areas | yes | yes, including system Back |
-| Speech call without error | yes | yes (TTS plugin) |
-| Text entry | yes | yes |
-| Data and language survive a restart | yes | tile yes |
-| Backup export and restore | yes | yes |
-| Print preview | yes | yes |
-| Lock screen image export | not run | share sheet seen, save dialog not re-run |
-| External link opens in the browser | not run | yes |
-
-Both debug builds compile; Java path tests pass.
-
-### Not yet verified
-
-- Restoring a backup created by the PWA (same format and code, not tried across devices)
-- Restoring a backup with photos, camera and photo picker
-- All nine languages inside the apps
-- iPad and tablet layouts, large system text, VoiceOver and TalkBack
-- Offline behaviour in flight mode (all assets are in the package)
-- Update over an installed version keeping data
-- "Find a word" hand-over to ChatGPT
-
-### Requires a physical device
-
-- Audible speech, silent switch, device voices per language, missing-voice case
-- Real printer, camera, Guided Access and screen pinning
-- Low-storage behaviour: the system may clear WebView storage. There is no native copy of the data; the backup file is the safeguard.
-
-### Blocked by account activation
-
-- Signing, TestFlight, Play internal testing
-- Universal Links / App Links. Until then the return link from ChatGPT opens the web app, whose data is separate from the native app. This needs `apple-app-site-association` and `assetlinks.json` on the website (Team ID, signing fingerprint) and handling in the app.
+Not checked: anything on a physical device (audible speech, silent switch, camera, printer, real iCloud or Google backup), settings and card screens and landscape on simulators, VoiceOver and TalkBack, iOS below 27, Android below 17, pinch zoom by hand, signed builds. See `device-test-checklist.md`.
 
 ## Store readiness
 
-Based on the official pages as fetched on 17.12.2026. This is not a legal or regulatory assessment; no claim is made about whether Tap for Words is or is not a medical device.
-
-### Apple
-
-| Requirement | State |
-| --- | --- |
-| [Guideline 4.2](https://developer.apple.com/app-store/review/guidelines/) minimum functionality (more than a repackaged website) | Arguments: bundled and offline, communication tool instead of website, speech, photos, card, print. Outcome is the reviewer's judgement. |
-| 5.1.1(ix): healthcare apps from a legal entity, not an individual | Open with Apple Support. Enrolment type and seller name matter. |
-| 5.1.1(i): privacy policy in App Store Connect and inside the app | Link exists. The policy describes the website and needs a section for the apps. |
-| 1.4.1: remind users to check with a doctor (medical apps) | Whether it applies is undecided; no such notice was added. |
-| [Upload minimum](https://developer.apple.com/news/upcoming-requirements/): iOS 26 SDK | Met with current Xcode. |
-| [Privacy manifest](https://developer.apple.com/support/third-party-SDK-requirements/) | Present for the app (no tracking, no collected data, file timestamp reason) and for Capacitor. Re-check with the Xcode privacy report on the archive. |
-| [App privacy](https://developer.apple.com/app-store/app-privacy-details/) | On-device data is not "collected". The app sends nothing; "Data Not Collected" appears accurate. |
-| EU Digital Services Act trader status | Required for EU distribution; declare in App Store Connect. |
-| Permissions | Camera and photo library add, English text only. Localised `InfoPlist.strings` are missing. |
-
-### Google Play
-
-| Requirement | State |
-| --- | --- |
-| [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | Mandatory for every app. Category needs a decision. |
-| [Health content policy](https://support.google.com/googleplay/android-developer/answer/12261419) | If declared as health app: privacy policy, and for non-devices a disclaimer that it is not a medical device. Needs a decision. |
-| [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Mandatory; on-device processing is not disclosed. Privacy policy link required. |
-| [Target API](https://support.google.com/googleplay/android-developer/answer/11926878) 36 | Met. |
-| [16 KB page size](https://developer.android.com/guide/practices/page-sizes) | No native libraries in the debug APK. |
-| Permissions | Internet (Capacitor default), vibrate. |
-| Android auto backup | `allowBackup` is on, so app data including photos and the aphasia card may go to the user's Google backup. Decide, and describe it in the privacy policy. |
-
-### Licences
-
-- Capacitor and its plugins: MIT. Inter: OFL-1.1. Phosphor icons: MIT. A complete third-party notice inside the apps is still missing.
-- Bundled recordings come from voice data under CC0, CC BY, CC BY-SA 4.0 (French male voice) and Apache 2.0; attribution is on the in-app licences page. Whether share-alike applies to generated recordings is not clarified.
-- The project itself has no licence yet (see `release-management.md`).
-- `npm audit` reports one high finding in `tar`, used by the Capacitor CLI at development time only.
-
-### Accessibility
-
-The apps use the same interface as the PWA. Nothing was audited natively; do not fill in store accessibility labels before testing with VoiceOver, TalkBack and large text.
+See `store-readiness.md`.

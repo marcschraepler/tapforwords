@@ -4,6 +4,7 @@ import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { siteOriginFrom } from '../../lib/site';
+import { NATIV } from '../../lib/nativ';
 import { fuelleAnbieter, ruecklinkBasis, waehleVorlage } from '../../lib/sprechhilfe-wortfinden';
 
 interface Props { sprache: Sprache }
@@ -16,7 +17,8 @@ const chatgpt = WORTANBIETER.aktiv;
 const wortAktiv = chatgpt || intern;
 const w = t.wortFinden;
 const ruecklinks = chatgpt && WORTANBIETER.ruecklinks && !intern;
-const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), f.pfade.schreiben);
+// Die Apps beanspruchen nur /app/…, damit Nutzende der Web-App im Browser bleiben.
+const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.pfade.schreiben}` : f.pfade.schreiben);
 ---
 
 <SprechhilfeRahmen

@@ -3,6 +3,11 @@ apply plugin: 'com.android.application'
 // Die Version kommt aus package.json und damit aus dem Release-Ablauf.
 def tfwVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
 def (tfwHaupt, tfwNeben, tfwFehler) = tfwVersion.split('-')[0].tokenize('.').collect { it.toInteger() }
+// Gleiche Formel wie versionsNummer() in scripts/lib/nativ.mjs.
+def tfwBuild = System.getenv("TFW_BUILD") ?: "0"
+if (!(tfwBuild ==~ /\d{1,2}/)) throw new GradleException("TFW_BUILD muss zwischen 0 und 99 liegen.")
+// Der Upload-Schlüssel liegt außerhalb des Repos; ohne alle vier Angaben bleibt das Paket unsigniert.
+def tfwSchluessel = ["TFW_KEYSTORE", "TFW_KEYSTORE_PASSWORD", "TFW_KEY_ALIAS", "TFW_KEY_PASSWORD"].collect { System.getenv(it) }
 
 android {
     namespace = "app.tapforwords"
@@ -11,7 +16,7 @@ android {
         applicationId "app.tapforwords"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode((System.getenv("TFW_BUILD_NUMBER") ?: "${tfwHaupt * 10000 + tfwNeben * 100 + tfwFehler}").toInteger())
+        versionCode(tfwHaupt * 1000000 + tfwNeben * 10000 + tfwFehler * 100 + tfwBuild.toInteger())
         versionName tfwVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -20,8 +25,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (tfwSchluessel.every()) {
+            release {
+                storeFile file(tfwSchluessel[0])
+                storePassword tfwSchluessel[1]
+                keyAlias tfwSchluessel[2]
+                keyPassword tfwSchluessel[3]
+            }
+        }
+    }
     buildTypes {
         release {
+            if (tfwSchluessel.every()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -27,7 +27,7 @@
 		<string>pl</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo for a tile or your aphasia card. Photos stay on your device.</string>
+	<string>Take a photo for a tile. Photos stay on your device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your lock screen picture to Photos.</string>
 	<key>UIUserInterfaceStyle</key>
@@ -67,7 +67,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

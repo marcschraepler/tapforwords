@@ -1026,6 +1026,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   @media screen and (max-width: 17em) {
     .sh-leiste, .sh-aktionen, .sh-blaettern { position: static; }
   }
+  /* Nur in der iPhone-App gesetzt. Wie bei iOS-Tab-Leisten wächst die Beschriftung unten nicht mit. */
+  html.sh-grosse-schrift .sh .sh-aktion { font-size: 17px; }
+  html.sh-grosse-schrift .sh .sh-aktion svg { width: 28px; height: 28px; }
   .sh-aktion {
     appearance: none;
     border: 0;

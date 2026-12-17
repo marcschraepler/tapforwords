@@ -31,4 +31,5 @@ jobs:
       - run: npm run check
       - run: npm run lint
       - run: npm run build
+      - run: npm run native:web
       - run: npm run test
