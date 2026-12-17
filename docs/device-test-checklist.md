@@ -177,3 +177,11 @@ Emulator (Android 17) and iOS Simulator (iOS 27), 17.12.2026, debug builds of `4
 - Passed on the emulator: card, settings and start page in landscape, photo from Files, backup and restore with the buttons, no personal text in the recovery copy after deleting, start and speech of a tile without internet, message for an own sentence without an offline voice, no outside request from the pages visited.
 - Passed on the simulator: card, settings and start page in landscape.
 
+Pixel 9 Pro XL (Android 17), 17.12.2026, debug build of `44cd377`:
+
+- Own sentences are spoken by a female voice although „männlich“ is selected. Android names no gender, so the app fell back to the default voice.
+- A photo taken for a new tile is not visibly selected until text is typed.
+- „Neue Kachel“ has no cancel button (it was labelled „Schließen“).
+- At 200 % the title, the card button and the answer row fill most of the start screen. Scrolling to the tiles did not work on the phone; not reproduced on the emulator.
+- Fixed and rechecked on the phone: male voice, scrolling at maximum text size, the photo appearing at once. Changes: voice gender from the measured Google voices (German, English, French; no offline voices installed for the other six languages), larger photo preview with the picker closing, „Abbrechen“ on the new tile sheet, compact start page header at large text (header checked on the emulator only).
+- Photo preview took 10 to 15 seconds: `canvas.toBlob` encodes during idle periods and needed 4.1 s for a small test image in the app; `toDataURL` needed 0.15 s. Changed for the tile photo and the lock screen picture.

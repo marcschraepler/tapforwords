@@ -1,5 +1,5 @@
 import type { Sprache } from './sprechhilfe-basen';
-import { APPLE_NACH_KENNUNG, APPLE_NACH_NAME, MICROSOFT_NACH_NAME, type Geschlecht } from './sprechhilfe-stimmen-tabelle';
+import { ANDROID_NACH_KENNUNG, APPLE_NACH_KENNUNG, APPLE_NACH_NAME, MICROSOFT_NACH_NAME, type Geschlecht } from './sprechhilfe-stimmen-tabelle';
 
 /**
  * Stimme und Tempo der Sprechhilfe. Ohne DOM, damit Tests die Auswahl prüfen.
@@ -69,7 +69,7 @@ export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewue
 
 export type { Geschlecht };
 
-/** Nur was Hersteller oder Stimmname ausdrücklich sagen; sonst `null` (etwa Android: „Deutsch Deutschland“). */
+/** Nur was Stimmname oder die Tabellen sicher sagen; sonst `null`. */
 export function geschlecht(s: StimmeInfo): Geschlecht | null {
   const name = (s.name ?? '').toLowerCase();
   const voll = `${name} ${(s.voiceURI ?? '').toLowerCase()}`;
@@ -78,6 +78,7 @@ export function geschlecht(s: StimmeInfo): Geschlecht | null {
   const microsoft = /^microsoft (\p{L}+)/u.exec(name)?.[1];
   return (
     APPLE_NACH_KENNUNG[s.voiceURI ?? ''] ??
+    ANDROID_NACH_KENNUNG[s.voiceURI ?? ''] ??
     (microsoft ? MICROSOFT_NACH_NAME[microsoft] : APPLE_NACH_NAME[`${sprache(s.lang).split('-u-')[0]}|${name.replace(/ \(.*$/, '').normalize('NFD').replace(/\p{M}/gu, '')}`]) ??
     null
   );

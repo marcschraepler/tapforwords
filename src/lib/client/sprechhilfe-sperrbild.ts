@@ -1,3 +1,4 @@
+import { alsBlob } from './bild-verkleinern';
 import type { KarteInhalt } from '../sprechhilfe-karte';
 
 /** Dieselbe Gestaltung wie die festen Bilder aus scripts/generate-sprechhilfe-og.mjs, hier aus der eigenen Karte. */
@@ -157,5 +158,9 @@ export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob 
   ctx.font = `700 46px ${SCHRIFT}`;
   ctx.fillText(angaben.kurzadresse, B / 2, unten + 150, 1130);
 
-  return new Promise((fertig) => flaeche.toBlob(fertig, 'image/png'));
+  try {
+    return alsBlob(flaeche, 'image/png');
+  } catch {
+    return null;
+  }
 }

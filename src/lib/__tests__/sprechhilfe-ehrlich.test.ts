@@ -123,9 +123,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
   beforeEach(() => {
     vi.stubGlobal('createImageBitmap', () => new Promise((ok, fehler) => (fertig = (gut = true) => (gut ? ok({ width: 10, height: 10, close: () => undefined }) : fehler(new Error('kaputt'))))));
     HTMLCanvasElement.prototype.getContext = (() => ({ drawImage: () => undefined, fillRect: () => undefined })) as never;
-    HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback) {
-      cb(new Blob([new Uint8Array([1])], { type: 'image/jpeg' }));
-    };
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,AQ==';
     const gespeichert: Foto[] = [];
     vi.mocked(neuesFoto).mockImplementation(async (f) => void gespeichert.push(f));
     vi.mocked(alleFotos).mockImplementation(async () => [...gespeichert]);

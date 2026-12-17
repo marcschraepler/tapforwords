@@ -1029,6 +1029,13 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   /* Nur in den Apps gesetzt. Wie bei iOS-Tab-Leisten wächst die Beschriftung unten nicht mit. */
   html.sh-grosse-schrift .sh .sh-aktion { font-size: 17px; }
   html.sh-grosse-schrift .sh .sh-aktion svg { width: 28px; height: 28px; }
+  /* Titel, Karte und Antworten geben Höhe ab, damit schon beim Start eine Kachel zu sehen ist. */
+  html.sh-grosse-schrift .sh .sh-leiste:not(.sh-leiste-unter) .sh-titel { font-size: 30px; }
+  html.sh-grosse-schrift .sh .sh-ausweis-banner { flex-direction: row; min-height: 0; padding: 8px 12px; text-align: left; }
+  html.sh-grosse-schrift .sh .sh-ausweis-banner .sh-bild { width: 48px; height: 48px; }
+  html.sh-grosse-schrift .sh .sh-ausweis-banner-text { flex: 1; width: auto; }
+  html.sh-grosse-schrift .sh .sh-jn-knopf { min-height: 0; padding-block: 8px; gap: 4px; }
+  html.sh-grosse-schrift .sh .sh-jn-knopf svg { width: 32px; height: 32px; }
   html.sh-grosse-schrift .sh .sh-blaettern { position: static; }
   @media (max-width: 599px) {
     html.sh-grosse-schrift .sh .sh-kacheln { grid-template-columns: minmax(0, 1fr); }

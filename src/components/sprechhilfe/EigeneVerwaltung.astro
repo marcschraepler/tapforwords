@@ -38,7 +38,7 @@ const meineTexte = JSON.stringify({
     <div class="sh-blatt-kopf">
       <button type="button" class="sh-zurueck" data-sh-blatt-zu>
         <Icon name="ph:x-bold" aria-hidden="true" />
-        <span>{t.schliessen}</span>
+        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.schliessen}>{t.schliessen}</span>
       </button>
       <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
     </div>
@@ -113,6 +113,8 @@ const meineTexte = JSON.stringify({
   .sh-aktuelles-bild { display: grid; flex: none; place-items: center; min-width: 2.25rem; }
   .sh-aktuelles-bild :global(span:not(.sh-skala-feld, .sh-skala-kreis)) { display: none; }
   .sh-aktuelles-bild :global(img), .sh-aktuelles-bild :global(svg) { width: 2.25rem; height: 2.25rem; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
+  /* Ein eigenes Foto muss man wiedererkennen; in Symbolgröße geht das nicht. */
+  .sh-aktuelles-bild.sh-mit-foto :global(img) { width: 6rem; height: 6rem; object-fit: cover; }
   .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
   .sh-anhoeren-knopf { margin-top: 0.375rem; }
   .sh-bild-picker { display: grid; gap: 0.5rem; margin-top: 0.25rem; }

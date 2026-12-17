@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** A photo you just took for a new tile now shows within a moment, in a larger preview. It could take many seconds on Android.
+- **Improved:** While creating a new tile, the button at the top now says "Cancel".
 - **Fixed:** Closing the photo picker without choosing a picture no longer asks whether to discard the sentence you typed.
 - **New:** The aphasia card can be shown in any of the nine languages: open it and pick the language at the top. The app keeps its language, and texts you wrote yourself are not translated.
 - **New:** A short note about your aphasia, with up to three requests, can be copied into your phone’s emergency information from the lock screen page.

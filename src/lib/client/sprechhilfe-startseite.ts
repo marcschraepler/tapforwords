@@ -392,6 +392,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     bildBox.replaceChildren(...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })]
       : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []));
     bildBox.hidden = !bildBox.childElementCount;
+    bildBox.classList.toggle('sh-mit-foto', Boolean(foto));
     el('[data-sh-bild-aktion]').textContent = bildBox.hidden ? m.bildHinzufuegen : m.bildAendern;
   };
 
@@ -447,6 +448,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     frage.hidden = true;
     el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
     blatt.toggleAttribute('data-neu', was.art === 'neu');
+    const zuText = el('[data-sh-zu-text]');
+    zuText.textContent = (was.art === 'neu' ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
     el('[data-sh-verwerfen-frage]').hidden = true;
     folgeSichtfeld();
     formular.hidden = false;
@@ -809,6 +812,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
           formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = false));
           zeige(fehler, '');
           aktualisiereBild();
+          // Wie nach der Wahl eines Symbols: Die Auswahl schließt sich, das Foto steht sichtbar da.
+          const aendern = el('[data-sh-bild-aendern]');
+          el('[data-sh-bild-picker]').hidden = true;
+          aendern.setAttribute('aria-expanded', 'false');
+          aendern.focus();
           return true;
         } catch {
           if (nr === wahlNr) zeige(fehler, t.fotoKaputt);

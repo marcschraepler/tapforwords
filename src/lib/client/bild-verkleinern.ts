@@ -14,5 +14,16 @@ export async function verkleinere(datei: Blob): Promise<Blob> {
     stift.drawImage(bild, 0, 0, breite, hoehe);
   }
   bild.close?.();
-  return new Promise((ok, fehler) => leinwand.toBlob((b) => (b ? ok(b) : fehler(new Error('toBlob'))), 'image/jpeg', 0.82));
+  return alsBlob(leinwand, 'image/jpeg', 0.82);
+}
+
+/**
+ * Ohne `toBlob`: Es kodiert in Leerlaufphasen, die in der Android-WebView ausbleiben. Gemessen auf
+ * einem Pixel 9 Pro XL: über 4 Sekunden selbst für ein kleines Bild, so 0,15 Sekunden.
+ */
+export function alsBlob(leinwand: HTMLCanvasElement, typ: 'image/jpeg' | 'image/png', qualitaet?: number): Blob {
+  const [kopf, daten] = leinwand.toDataURL(typ, qualitaet).split(',');
+  // Eine leere Leinwand oder zu wenig Speicher ergeben nur „data:,“.
+  if (!kopf!.includes(typ) || !daten) throw new Error('toDataURL');
+  return new Blob([Uint8Array.from(atob(daten), (z) => z.charCodeAt(0))], { type: typ });
 }

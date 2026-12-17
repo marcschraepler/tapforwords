@@ -62,3 +62,13 @@ export const MICROSOFT_NACH_NAME = aus(
   `michael, stefan, karsten, claude, paul, guillaume, cosimo, james, richard, george, ravi, sean, david, mark, guy, ryan, prabhat, henri, conrad, bengt, pablo, raul, alvaro, jorge, daniel, antonio, duarte,
    frank, maarten, adam, marek`,
 );
+
+/**
+ * Stimmen von „Speech Services by Google“: Android nennt kein Geschlecht. Gemessen an der Tonhöhe
+ * auf einem Pixel 9 Pro XL (17.12.2026; männlich bis 143 Hz, weiblich ab 160 Hz). Für die übrigen
+ * Sprachen waren dort keine Stimmen installiert.
+ */
+export const ANDROID_NACH_KENNUNG: Readonly<Record<string, Geschlecht>> = Object.fromEntries([
+  ...'de-DE-language de-de-x-dea-local de-de-x-nfh-local de-de-x-star02-local de-de-x-star08-local de-de-x-star12-local de-de-x-star16-local en-GB-language en-US-language en-gb-x-gba-local en-gb-x-gbc-local en-gb-x-gbg-local en-us-x-iob-local en-us-x-iog-local en-us-x-msm00013-local en-us-x-sfg-local en-us-x-star02-local en-us-x-star08-local en-us-x-star12-local en-us-x-star16-local en-us-x-tpc-local en-us-x-tpf-local fr-CA-language fr-FR-language fr-ca-x-caa-local fr-ca-x-cac-local fr-fr-x-fra-local fr-fr-x-frc-local fr-fr-x-vlf-local'.split(' ').map((k) => [k, 'w'] as const),
+  ...'de-de-x-deb-local de-de-x-deg-local de-de-x-star04-local de-de-x-star05-local de-de-x-star11-local de-de-x-star13-local en-gb-x-gbb-local en-gb-x-gbd-local en-gb-x-rjs-local en-us-x-iol-local en-us-x-iom-local en-us-x-star04-local en-us-x-star05-local en-us-x-star11-local en-us-x-star13-local en-us-x-tpd-local fr-ca-x-cab-local fr-ca-x-cad-local fr-fr-x-frb-local fr-fr-x-frd-local'.split(' ').map((k) => [k, 'm'] as const),
+]);
