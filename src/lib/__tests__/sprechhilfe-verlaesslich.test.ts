@@ -6,6 +6,7 @@ import { TONFEHLER_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '.
 import { haltOffline, spieleAudio, stoppeAudio } from '../client/sprechhilfe-audio';
 import { aktualisiereLaufzeit, bereinigeWaisen, entferne } from '../client/sprechhilfe-laden';
 import { sperreNachOeffnen } from '../client/sprechhilfe-sperre';
+import { STORAGE_KEYS } from '../constants';
 
 type Aeusserung = { onend: () => void; onerror: (e?: { error: string }) => void; onstart?: () => void };
 
@@ -34,7 +35,7 @@ function resetAudio() {
 
 describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
   let gesprochen: Aeusserung[];
-  let synth: { speaking: boolean; pending: boolean };
+  let synth: { speaking: boolean; pending: boolean; getVoices: () => unknown[] };
   let fehler: ReturnType<typeof vi.fn<(e: Event) => void>>;
   let ab: AbortController;
 
@@ -135,6 +136,37 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     sprich('Hilfe');
     expect(gesprochen).toHaveLength(1);
     expect(audio.play).toHaveBeenCalledTimes(2);
+    document.body.innerHTML = '';
+  });
+
+  const eigeneStimmeMitAufnahme = () => {
+    resetAudio();
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_STIMME, 'sprechhilfe:w');
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"sprache":"de"}</script><script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
+  };
+
+  it('spricht mit der Gerätestimme, wenn die Aufnahme nach 3 s noch nicht beginnt', () => {
+    eigeneStimmeMitAufnahme();
+    sprich('Hilfe');
+    expect(audio.src).toBe('/sprechhilfe-audio/de/w/hilfe123.m4a');
+    vi.advanceTimersByTime(2500);
+    expect(gesprochen).toHaveLength(0);
+    vi.advanceTimersByTime(500);
+    expect(gesprochen).toHaveLength(1);
+    expect(fehler).not.toHaveBeenCalled();
+    localStorage.clear();
+    document.body.innerHTML = '';
+  });
+
+  it('wartet ohne Gerätestimme 8 s auf die Aufnahme, bevor sie den Fehler meldet', () => {
+    eigeneStimmeMitAufnahme();
+    synth.getVoices = () => [];
+    sprich('Hilfe');
+    vi.advanceTimersByTime(7500);
+    expect(fehler).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(500);
+    expect(fehler).toHaveBeenCalledTimes(1);
+    localStorage.clear();
     document.body.innerHTML = '';
   });
 

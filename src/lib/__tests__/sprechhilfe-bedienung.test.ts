@@ -821,3 +821,23 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     expect(merker()).toEqual({ blatt: 0, ziel: '' });
   });
 });
+
+describe('Sprechhilfe: Wischen lässt den Fokus, wo er ist', () => {
+  it('blättert, ohne den Fokus zu versetzen', () => {
+    const abbruch = new AbortController();
+    const kacheln = Array.from({ length: 13 }, (_, i) => `<li data-sh-id="k${i}"><button class="sh-kachel">${i}</button></li>`).join('');
+    document.body.innerHTML = `<div id="w"><button id="anderswo">x</button><div><ul data-sh-kacheln>${kacheln}</ul>
+      <div data-sh-blaettern><button data-sh-seite="-1">‹</button><button data-sh-seite="1">›</button></div></div></div>`;
+    const wurzel = document.getElementById('w')!;
+    kachelRaster(wurzel, abbruch.signal);
+    const raster = wurzel.querySelector<HTMLElement>('[data-sh-kacheln]')!;
+    const anderswo = document.getElementById('anderswo')!;
+    anderswo.focus();
+    raster.dispatchEvent(new MouseEvent('pointerdown', { clientX: 300, clientY: 0 }));
+    raster.dispatchEvent(new MouseEvent('pointerup', { clientX: 100, clientY: 0 }));
+    expect(raster.dataset.shSeitennr).toBe('1');
+    expect(document.activeElement).toBe(anderswo);
+    abbruch.abort();
+    document.body.innerHTML = '';
+  });
+});

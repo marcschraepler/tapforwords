@@ -166,6 +166,19 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(root.querySelector('[data-sh-aktuelles-bild] img')).toBeNull();
   });
 
+  it('behält ein Symbol, das während der Verarbeitung gewählt wurde', async () => {
+    waehle('Mein Hund');
+    const symbol = el<HTMLInputElement>('[data-sh-neu] input[name="sh-bild"]:not([value=""])');
+    symbol.checked = true;
+    symbol.dispatchEvent(new Event('input', { bubbles: true }));
+    fertig();
+    await tick();
+    expect(symbol.checked).toBe(true);
+    sende();
+    await vi.waitFor(() => expect(eigene('satz')).toBe(1));
+    expect(eigene('foto')).toBe(0);
+  });
+
   it('speichert nichts, wenn das Foto unbrauchbar ist, und erlaubt danach einen neuen Versuch', async () => {
     waehle('Mein Hund');
     sende();
