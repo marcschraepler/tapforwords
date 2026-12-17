@@ -62,7 +62,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Bild, Text und Sprachausgabe ergänzen sich.'],
         ['Persönliche Inhalte ergänzen die vorbereiteten Sätze.'],
       ],
-      austausch: ['Arbeiten Sie mit Menschen mit Aphasie?', 'Wir freuen uns über Ihre Erfahrungen, Anregungen und Rückmeldungen zu Tap for Words.'],
+      austausch: ['Arbeiten Sie mit Erwachsenen mit Aphasie?', 'Wir freuen uns über Ihre Erfahrungen, Anregungen und Rückmeldungen zu Tap for Words als Kommunikationshilfe im Alltag.'],
     },
   },
   en: {
@@ -95,7 +95,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Picture, text and speech support each other.'],
         ['Personal content adds to the prepared phrases.'],
       ],
-      austausch: ['Do you work with people with aphasia?', 'We welcome your experiences, ideas and feedback on Tap for Words.'],
+      austausch: ['Do you work with adults with aphasia?', 'We welcome your experiences, suggestions and feedback on Tap for Words as an everyday communication aid.'],
     },
   },
   fr: {
@@ -128,7 +128,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Image, texte et voix se complètent.'],
         ['Vos contenus complètent les phrases préparées.'],
       ],
-      austausch: ['Travaillez-vous avec des personnes aphasiques ?', 'Vos expériences, idées et avis sur Tap for Words sont les bienvenus.'],
+      austausch: ['Travaillez-vous avec des adultes aphasiques ?', 'Vos expériences, idées et avis sur Tap for Words comme aide à la communication au quotidien sont les bienvenus.'],
     },
   },
   it: {
@@ -161,7 +161,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Immagine, testo e voce si completano.'],
         ['I contenuti personali completano le frasi già pronte.'],
       ],
-      austausch: ['Lavora con persone con afasia?', 'Accogliamo volentieri esperienze, suggerimenti e commenti su Tap for Words.'],
+      austausch: ['Lavora con adulti con afasia?', 'Accogliamo volentieri esperienze, suggerimenti e commenti su Tap for Words come ausilio per la comunicazione di tutti i giorni.'],
     },
   },
   sv: {
@@ -194,7 +194,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Bild, text och tal stöder varandra.'],
         ['Eget innehåll kompletterar de färdiga meningarna.'],
       ],
-      austausch: ['Arbetar du med personer med afasi?', 'Vi tar gärna emot dina erfarenheter, förslag och synpunkter om Tap for Words.'],
+      austausch: ['Arbetar du med vuxna med afasi?', 'Vi tar gärna emot dina erfarenheter, förslag och synpunkter om Tap for Words som kommunikationsstöd i vardagen.'],
     },
   },
   es: {
@@ -227,7 +227,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Imagen, texto y voz se complementan.'],
         ['El contenido personal completa las frases preparadas.'],
       ],
-      austausch: ['¿Trabaja con personas con afasia?', 'Agradecemos sus experiencias, ideas y comentarios sobre Tap for Words.'],
+      austausch: ['¿Trabaja con adultos con afasia?', 'Agradecemos sus experiencias, sugerencias y comentarios sobre Tap for Words como ayuda para comunicarse en el día a día.'],
     },
   },
   pt: {
@@ -260,7 +260,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Imagem, texto e voz se complementam.'],
         ['O conteúdo pessoal complementa as frases prontas.'],
       ],
-      austausch: ['Você trabalha com pessoas com afasia?', 'Agradecemos suas experiências, sugestões e comentários sobre o Tap for Words.'],
+      austausch: ['Você trabalha com adultos com afasia?', 'Agradecemos suas experiências, sugestões e comentários sobre o Tap for Words como recurso de comunicação no dia a dia.'],
     },
   },
   nl: {
@@ -293,7 +293,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Beeld, tekst en spraak vullen elkaar aan.'],
         ['Persoonlijke inhoud vult de kant-en-klare zinnen aan.'],
       ],
-      austausch: ['Werkt u met mensen met afasie?', 'Wij horen graag uw ervaringen, ideeën en reacties over Tap for Words.'],
+      austausch: ['Werkt u met volwassenen met afasie?', 'Wij horen graag uw ervaringen, suggesties en reacties over Tap for Words als communicatiehulp in het dagelijks leven.'],
     },
   },
   pl: {
@@ -326,7 +326,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
         ['Obraz, tekst i mowa się uzupełniają.'],
         ['Własne treści uzupełniają gotowe zdania.'],
       ],
-      austausch: ['Pracujesz z osobami z afazją?', 'Chętnie poznamy Twoje doświadczenia, pomysły i opinie o Tap for Words.'],
+      austausch: ['Pracujesz z dorosłymi z afazją?', 'Chętnie poznamy Twoje doświadczenia, pomysły i opinie o Tap for Words jako pomocy w codziennej komunikacji.'],
     },
   },
 };

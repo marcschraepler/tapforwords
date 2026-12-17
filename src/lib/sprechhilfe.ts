@@ -190,14 +190,14 @@ export function hreflangPaar(seite: SeitenSchluessel) {
 }
 
 /** Nach jedem Lauf von scripts/generate-sprechhilfe-og.mjs hochzählen: Messenger halten Vorschaubilder wochenlang. */
-export const SPRECHHILFE_OG_VERSION = '2026-12-14';
+export const SPRECHHILFE_OG_VERSION = '2026-12-17';
 
 /** Vorschaubild beim Teilen. */
 export function vorschaubild(sprache: Sprache) {
   const f = sprechhilfe(sprache);
   return {
     bild: `/og/sprechhilfe-${sprache}.png?v=${SPRECHHILFE_OG_VERSION}`,
-    alt: f.vorschaubild.alt.replace('{satz}', f.tafel[1].text),
+    alt: `${f.vorschaubild.fuss}. ${f.vorschaubild.alt.replace('{satz}', f.tafel[1].text)}`,
   };
 }
 

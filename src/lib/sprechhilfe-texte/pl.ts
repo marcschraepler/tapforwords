@@ -10,11 +10,11 @@ export const pl: SprechhilfeTexte = {
     marke: 'Pomoc w mówieniu przy afazji',
     titel: 'Pomoc w mówieniu',
     unter: 'po udarze',
-    fuss: 'Dotknij, aby pokazać i odsłuchać',
+    fuss: 'Pomoc AAC przy afazji',
     frei: 'Bezpłatnie i bez reklam',
     zitat: '„{satz}”',
-    ogTitel: 'Pomoc w mówieniu: gdy po udarze brakuje słów',
-    ogBeschreibung: 'Dotknij obrazka: telefon wyświetli zdanie dużymi literami i przeczyta je na głos. Bezpłatnie, bez rejestracji.',
+    ogTitel: 'Darmowa aplikacja AAC przy afazji | Tap for Words',
+    ogBeschreibung: 'Dotknij obrazka, aby pokazać i odczytać codzienne zdania. Bezpłatna pomoc w komunikacji dla dorosłych z afazją. Bez rejestracji i reklam.',
     alt: 'Telefon z pomocą w mówieniu, duży napis: „{satz}”',
   },
   slugs: {
@@ -354,6 +354,7 @@ export const pl: SprechhilfeTexte = {
   tafelseite: {
     title: 'Darmowa aplikacja AAC przy afazji | Tap for Words',
     description: 'Darmowa aplikacja AAC dla dorosłych z afazją. Dotykaj obrazków, by pokazać i odczytać codzienne zdania. Bez rejestracji i reklam, w przeglądarce.',
+    untertitel: 'Pomoc AAC przy afazji',
     ueberschrift: 'Co chcesz powiedzieć?',
     woSind: 'Gdzie jesteś?',
     appBeschreibung: 'Aplikacja do komunikacji wspomagającej i alternatywnej (AAC) dla dorosłych z afazją: dotknięcie wyświetla zdanie dużymi literami i je odczytuje.',

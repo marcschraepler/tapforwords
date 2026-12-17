@@ -10,11 +10,11 @@ export const es: SprechhilfeTexte = {
     marke: 'Ayuda para hablar en afasia',
     titel: 'Ayuda para hablar',
     unter: 'después de un ictus',
-    fuss: 'Toque para mostrar y escuchar',
+    fuss: 'Ayuda de CAA para la afasia',
     frei: 'Gratuita y sin anuncios',
     zitat: '«{satz}»',
-    ogTitel: 'Ayuda para hablar: cuando faltan las palabras tras un ictus',
-    ogBeschreibung: 'Toque una imagen: el móvil muestra la frase en grande y la lee en voz alta. Gratuita, sin registro.',
+    ogTitel: 'Ayuda CAA gratuita para la afasia | Tap for Words',
+    ogBeschreibung: 'Toque una imagen para mostrar y escuchar frases del día a día. Ayuda de comunicación gratuita para adultos con afasia. Sin registro ni anuncios.',
     alt: 'Móvil con la ayuda para hablar, en grande: «{satz}»',
   },
   slugs: {
@@ -354,6 +354,7 @@ export const es: SprechhilfeTexte = {
   tafelseite: {
     title: 'App de CAA gratuita para la afasia | Tap for Words',
     description: 'App de CAA gratuita para adultos con afasia. Toque imágenes para mostrar y escuchar frases cotidianas. Sin registro ni anuncios, en el navegador.',
+    untertitel: 'Ayuda de CAA para la afasia',
     ueberschrift: '¿Qué desea decir?',
     woSind: '¿Dónde está?',
     appBeschreibung: 'Aplicación de comunicación aumentativa y alternativa (CAA) para adultos con afasia: un toque muestra la frase en grande y la lee en voz alta.',

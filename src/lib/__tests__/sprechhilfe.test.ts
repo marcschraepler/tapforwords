@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hintergrundTexte } from '../sprechhilfe-ueber';
 import { weltTexte } from '../sprechhilfe-welt';
+import { WEB_TEXTE } from '../sprechhilfe-web-texte';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -359,6 +360,20 @@ describe('Sprechhilfe: offline', () => {
 // Eigenes Vorschaubild beim Teilen (Marc, 04.12.2026): Die Sprechhilfe wird per WhatsApp und Mail an Gruppen
 // und Verbände weitergegeben; jede Seite zeigt im Handy denselben Satz von der Startseite.
 describe('Vorschaubild der Sprechhilfe', () => {
+  it.each(SPRACHEN)('liefert beim Teilen Texte und Bild der eigenen Sprache (%s)', async (sprache) => {
+    const f = sprechhilfe(sprache);
+    const { bild } = vorschaubild(sprache);
+    const html = readFileSync(resolve(wurzel, 'dist', f.pfade.tafel.slice(1), 'index.html'), 'utf8');
+    const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+    expect(meta('og:title')).toBe(f.vorschaubild.ogTitel);
+    expect(meta('og:description')).toBe(f.vorschaubild.ogBeschreibung);
+    expect(meta('og:image')).toBe(`https://tapforwords.app${bild}`);
+    expect(meta('twitter:image')).toBe(meta('og:image'));
+    expect(meta('og:image:alt')).toContain(f.vorschaubild.fuss);
+    const { width, height } = await sharp(resolve(wurzel, 'public', bild.split('?')[0].slice(1))).metadata();
+    expect([width, height]).toEqual([1200, 630]);
+  });
+
   it.each(SPRACHEN)('hat für jede Seite ein Bild und einen Satz von der Seite (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const { bild, alt } = vorschaubild(sprache);
@@ -647,6 +662,28 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
         expect(sitemap.includes(`<loc>https://tapforwords.app${pfad}</loc>`), pfad).toBe(indexiert);
       }
     }
+  });
+
+  it.each(SPRACHEN)('zeigt die UK/AAC-Unterzeile nur auf dem Kommunikationsbildschirm (%s)', (sprache) => {
+    const f = sprechhilfe(sprache);
+    const zeile = `class="sh-unterzeile"`;
+    const start = seite(f.pfade.tafel);
+    expect(start).toMatch(new RegExp(`</h1>[\\s\\S]*?</header>\\s*<p class="sh-unterzeile"[^>]*>`));
+    expect(start).toContain(`>${f.tafelseite.untertitel}</p>`);
+    expect(start.split(zeile)).toHaveLength(2);
+    expect(start.split('<h1')).toHaveLength(2);
+    for (const pfad of [f.pfade.schreiben, f.pfade.hilfe, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.ausweis, f.pfade.info]) expect(seite(pfad), pfad).not.toContain(zeile);
+  });
+
+  it.each(SPRACHEN)('lädt auf „Forschung & Gestaltung“ Logopädie und UK-Fachkräfte ein (%s)', (sprache) => {
+    const html = seite(`${sprechhilfe(sprache).pfade.tafel}background/`);
+    const abschnitt = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
+    for (const text of [hintergrundTexte(sprache).austauschTitel, ...WEB_TEXTE[sprache].forschung.austausch, hintergrundTexte(sprache).kontaktLink]) expect(abschnitt).toContain(text);
+    expect(abschnitt).toContain(`href="${weltTexte(sprache).pfade.kontakt}"`);
+  });
+
+  it('behält den englischen Startseitentitel', () => {
+    expect(seite('/')).toContain('<title>Free AAC App for Aphasia | Tap for Words</title>');
   });
 
   it('verweist in den französischen Einstellungen auf keine deutschen Inhalte, nur auf Rechtliches mit Hinweis', () => {

@@ -10,11 +10,11 @@ export const nl: SprechhilfeTexte = {
     marke: 'Praathulp bij afasie',
     titel: 'Praathulp',
     unter: 'na een beroerte',
-    fuss: 'Tik om te tonen en voor te lezen',
+    fuss: 'Ondersteunde communicatie bij afasie',
     frei: 'Gratis en zonder reclame',
     zitat: '‘{satz}’',
-    ogTitel: 'Praathulp: als na een beroerte woorden ontbreken',
-    ogBeschreibung: 'Tik op een afbeelding: de telefoon toont de zin groot en leest deze voor. Gratis, zonder registratie.',
+    ogTitel: 'Gratis praathulp bij afasie | Tap for Words',
+    ogBeschreibung: 'Tik op een afbeelding om alledaagse zinnen te tonen en te laten voorlezen. Gratis communicatiehulp voor volwassenen met afasie. Zonder registratie of reclame.',
     alt: 'Telefoon met de praathulp, groot weergegeven: ‘{satz}’',
   },
   slugs: {
@@ -354,6 +354,7 @@ export const nl: SprechhilfeTexte = {
   tafelseite: {
     title: 'Gratis OC-app bij afasie | Tap for Words',
     description: 'Gratis app voor ondersteunde communicatie (OC) bij afasie. Tik op plaatjes om alledaagse zinnen te tonen en te laten voorlezen. Zonder registratie.',
+    untertitel: 'Ondersteunde communicatie bij afasie',
     ueberschrift: 'Wat wilt u zeggen?',
     woSind: 'Waar bent u?',
     appBeschreibung: 'App voor ondersteunde communicatie (OC) voor volwassenen met afasie: aantikken toont de zin groot en leest deze voor.',

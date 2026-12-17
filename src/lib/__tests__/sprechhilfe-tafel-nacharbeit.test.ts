@@ -195,10 +195,11 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   });
 
   describe('Kopf und Leiste der Tafel', () => {
-    it('zeigt oben nur den Namen und führt unten zu den Einstellungen', () => {
+    it('zeigt oben nur Name und Unterzeile und führt unten zu den Einstellungen', () => {
       starte();
       expect(q('.sh-leiste').querySelectorAll('a, button')).toHaveLength(0);
       expect(q('.sh-leiste').textContent!.trim()).toBe(f.name);
+      expect(q('.sh-leiste + .sh-unterzeile').textContent).toBe(f.tafelseite.untertitel);
       const leiste = [...q('[data-sh-aktionen]').children].map((e) => e.textContent!.trim());
       expect(leiste).toEqual([f.schreibseite.nachrichtSchreiben, f.meineseite.hinzufuegen, f.reiter.hilfe]);
       expect(q('[data-sh-aktionen]').lastElementChild!.getAttribute('href')).toBe(f.pfade.hilfe);
