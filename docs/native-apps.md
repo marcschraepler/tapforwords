@@ -42,7 +42,7 @@ iOS uses the WebView's `speechSynthesis`. Android uses the plugin `Sprachausgabe
 
 Native builds put `https://tapforwords.app/app/…/write/#wort=…` into the prompt; `public/_redirects` sends it to the website if the app is absent. **Do not hand out a build before this redirect is deployed.** To activate app links later:
 
-1. Deploy, then check `curl -sI https://tapforwords.app/app/de/write/` returns 302.
+1. Redirect deployed 17.12.2026; check `curl -sI https://tapforwords.app/app/de/write/` returns 302.
 2. Fill in `native/vorlagen/` (Team ID, three SHA-256 values from Play signing), copy to `public/.well-known/`, serve as `application/json`, deploy.
 3. Set `CODE_SIGN_ENTITLEMENTS = App/App.entitlements`, enable Associated Domains, build signed.
 

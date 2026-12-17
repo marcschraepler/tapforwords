@@ -10,7 +10,7 @@ Official pages read on 2026-12-17. No legal or regulatory assessment. Status: Do
 | [5.1.1(ix)](https://developer.apple.com/app-store/review/guidelines/) healthcare apps from a legal entity | unclear; Apple's [health page](https://developer.apple.com/health-fitness/) limits it to collecting sensitive data | External | Question 1 | Marc / no / yes |
 | 4.2 more than a repackaged website | yes | Arguments: bundled, offline, speech, camera, print, card | Review notes (D4) | Marc / yes / no |
 | 2.5.19 no hidden features | yes | Done | – | – |
-| 5.1.1(i) privacy policy in the app and in App Store Connect | yes | Link exists; app section approved by Marc on 17.12.2026, not published | Publish | Marc / yes / yes |
+| 5.1.1(i) privacy policy in the app and in App Store Connect | yes | Link exists; app section approved by Marc and published on 17.12.2026 | Enter the address in App Store Connect | Marc / yes / yes |
 | 5.1.1(ii) purpose texts, localised | yes | Done | – | – |
 | 5.1.2(i) tell people before sending data to third-party AI | treat as yes | The page names ChatGPT and OpenAI and sends only after a tap | Question 2 | Marc / no / no |
 | 5.1.3 no personal health data in iCloud | unclear for device backups | Copy is in the device backup (Marc's decision) | Question 3 | Marc |
@@ -37,7 +37,7 @@ Official pages read on 2026-12-17. No legal or regulatory assessment. Status: Do
 | [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | every app | No category for AAC. Closest: "Physical Therapy and Rehabilitation"; alternative: no health features | Questions 4 and 5 | Marc / yes / yes |
 | [Health policy](https://support.google.com/googleplay/android-developer/answer/16679511): "not a medical device" sentence | if declared as health app | Not added | Decide wording | Marc / no / yes |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | yes | Recommendation: nothing collected, nothing shared; proof C3 N1. Auto Backup is not mentioned there | Question 6 | Marc / yes / yes |
-| [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) in app and console | yes | Section approved, not published | Publish | Marc / yes / yes |
+| [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) in app and console | yes | Published 17.12.2026 | – | Marc / yes / yes |
 | [Target API 36](https://developer.android.com/google/play/requirements/target-sdk); API 37 from August 2027 | yes | Done | Plan for 2027 | – |
 | [App bundle and Play signing](https://support.google.com/googleplay/android-developer/answer/9842756) | yes | Release command ready | Upload key | Marc / yes / no |
 | [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | yes | Done: no `.so` in the debug APK | Recheck in the AAB | – |
