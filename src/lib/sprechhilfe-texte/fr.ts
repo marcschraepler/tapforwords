@@ -677,6 +677,13 @@ export const fr: SprechhilfeTexte = {
       rueckgaengig: 'Annuler',
       abbrechen: 'Annuler',
     },
+    aktualisieren: {
+      laden: 'Charger la dernière version',
+      laeuft: 'Chargement …',
+      aktuell: 'Vous avez déjà la dernière version.',
+      offline: 'Pas de connexion Internet. Réessayez plus tard.',
+      fehler: 'Cela n’a pas fonctionné. Veuillez réessayer.',
+    },
     schritte: {
       tippen: 'Touchez l’image.',
       ordner: 'La flèche ouvre d’autres phrases',

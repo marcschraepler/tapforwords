@@ -677,6 +677,13 @@ export const pl: SprechhilfeTexte = {
       rueckgaengig: 'Cofnij',
       abbrechen: 'Anuluj',
     },
+    aktualisieren: {
+      laden: 'Wczytaj najnowszą wersję',
+      laeuft: 'Wczytywanie …',
+      aktuell: 'Masz już najnowszą wersję.',
+      offline: 'Brak połączenia z internetem. Spróbuj później.',
+      fehler: 'Nie udało się. Spróbuj jeszcze raz.',
+    },
     schritte: {
       tippen: 'Dotknij obrazka.',
       ordner: 'Strzałka otwiera więcej zdań',

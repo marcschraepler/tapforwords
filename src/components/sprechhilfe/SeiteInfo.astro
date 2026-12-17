@@ -13,6 +13,8 @@ const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const u = ueberAppTexte(sprache);
+const a = t.aktualisieren;
+/* global __BUILD_ID__ */
 const recht = rechtlichePfade(sprache);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis: f.rahmen.neuesFenster, hreflang: recht.fremd } as const;
 ---
@@ -40,8 +42,22 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis:
     </ul>
   </div>
 
-  <p class="sh-info-fuss">{versionsText(sprache)}</p>
+  <p class="sh-info-fuss" data-sh-version>{versionsText(sprache)}</p>
+
+  <dialog class="sh-update" data-sh-update aria-labelledby="sh-update-version" data-build={__BUILD_ID__} data-basis={f.basis} data-laeuft={a.laeuft} data-aktuell={a.aktuell} data-offline={a.offline} data-fehler={a.fehler}>
+    <p class="sh-update-version" id="sh-update-version">{versionsText(sprache)} ({__BUILD_ID__})</p>
+    <p class="sh-update-meldung" data-sh-update-meldung role="status"></p>
+    <button type="button" class="sh-knopf sh-knopf-blau" data-sh-update-laden>{a.laden}</button>
+    <button type="button" class="sh-knopf" data-sh-update-zu>{t.zuruecksetzen.abbrechen}</button>
+  </dialog>
 </SprechhilfeRahmen>
+
+<script>
+  import { onPage } from '../../lib/client/lifecycle';
+  import { versteckteAktualisierung } from '../../lib/client/sprechhilfe-aktualisieren';
+
+  onPage<HTMLDialogElement>('[data-sh-update]', versteckteAktualisierung);
+</script>
 
 <style>
   .sh-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
@@ -49,5 +65,11 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis:
   .sh-wege { margin: 1.5rem 0 0; }
   .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
-  .sh-info-fuss { margin: 1rem 0 0; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--sh-leise); }
+  .sh-info-fuss { margin: 1rem 0 0; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--sh-leise); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .sh-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--sh-radius-gruppe); background: var(--sh-grund); color: var(--sh-tinte); text-align: center; }
+  .sh-update[open] { display: grid; gap: 0.5rem; }
+  .sh-update::backdrop { background: rgb(15 20 25 / 0.62); }
+  .sh-update-version { margin: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+  .sh-update-meldung { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-update-meldung:empty { position: absolute; }
 </style>

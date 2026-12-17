@@ -651,6 +651,13 @@ export const it: SprechhilfeTexte = {
       rueckgaengig: 'Annulla',
       abbrechen: 'Annulla',
     },
+    aktualisieren: {
+      laden: 'Carica l’ultima versione',
+      laeuft: 'Caricamento …',
+      aktuell: 'Ha già l’ultima versione.',
+      offline: 'Nessuna connessione a Internet. Riprovi più tardi.',
+      fehler: 'Non ha funzionato. Riprovi.',
+    },
     schritte: {
       tippen: 'Tocchi l’immagine.',
       ordner: 'La freccia apre altre frasi',

@@ -649,6 +649,13 @@ export const sv: SprechhilfeTexte = {
       rueckgaengig: 'Ångra',
       abbrechen: 'Avbryt',
     },
+    aktualisieren: {
+      laden: 'Hämta senaste versionen',
+      laeuft: 'Hämtar …',
+      aktuell: 'Du har redan den senaste versionen.',
+      offline: 'Ingen internetanslutning. Försök igen senare.',
+      fehler: 'Det gick inte. Försök igen.',
+    },
     schritte: {
       tippen: 'Tryck på bilden.',
       ordner: 'Pilen öppnar fler meningar',

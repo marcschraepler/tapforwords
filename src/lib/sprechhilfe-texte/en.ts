@@ -651,6 +651,13 @@ export const en: SprechhilfeTexte = {
       rueckgaengig: 'Undo',
       abbrechen: 'Cancel',
     },
+    aktualisieren: {
+      laden: 'Load latest version',
+      laeuft: 'Loading …',
+      aktuell: 'You already have the latest version.',
+      offline: 'No internet connection. Please try again later.',
+      fehler: 'That did not work. Please try again.',
+    },
     schritte: {
       tippen: 'Tap the picture.',
       ordner: 'The arrow opens more phrases',

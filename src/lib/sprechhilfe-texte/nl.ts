@@ -677,6 +677,13 @@ export const nl: SprechhilfeTexte = {
       rueckgaengig: 'Ongedaan maken',
       abbrechen: 'Annuleren',
     },
+    aktualisieren: {
+      laden: 'Nieuwste versie laden',
+      laeuft: 'Bezig met laden …',
+      aktuell: 'U hebt al de nieuwste versie.',
+      offline: 'Geen internetverbinding. Probeer het later opnieuw.',
+      fehler: 'Dat is niet gelukt. Probeer het opnieuw.',
+    },
     schritte: {
       tippen: 'Tik op de afbeelding.',
       ordner: 'De pijl opent meer zinnen',

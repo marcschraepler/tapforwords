@@ -69,9 +69,11 @@ function verweise(text, pfad) {
     .filter((p) => p.startsWith('/_astro/') && !p.endsWith('.woff'));
 }
 
-async function ladeAlles(cache) {
-  await cache.addAll(SEITEN);
-  await Promise.all(BILDER.map((pfad) => cache.add(pfad).catch(() => {})));
+/** streng (manuelles Aktualisieren): am HTTP-Speicher vorbei, und eine fehlende Seite oder Datei bricht ab. */
+async function ladeAlles(cache, streng) {
+  const frisch = (pfad) => (streng ? new Request(pfad, { cache: 'reload' }) : pfad);
+  await cache.addAll(SEITEN.map(frisch));
+  await Promise.all(BILDER.map((pfad) => cache.add(frisch(pfad)).catch(() => {})));
   const gesehen = new Set();
   let offen = SEITEN;
   while (offen.length > 0) {
@@ -85,7 +87,8 @@ async function ladeAlles(cache) {
           const antwort = await cache.match(pfad);
           if (!antwort || /\.(woff2?|ttf|png|svg|webp)$/.test(pfad)) return;
           naechste.push(...verweise(await antwort.text(), pfad));
-        } catch {
+        } catch (fehler) {
+          if (streng) throw fehler;
           /* eine fehlende Datei darf die Installation nicht kippen */
         }
       }),
@@ -98,7 +101,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(VERSION)
-      .then(ladeAlles)
+      .then((cache) => ladeAlles(cache).then(() => cache.add(BUILD).catch(() => {})))
       .then(() => self.skipWaiting()),
   );
 });
@@ -109,6 +112,47 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((namen) => Promise.all(namen.filter((n) => n.startsWith(PRAEFIX) && n !== VERSION).map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
+  );
+});
+
+async function holeBuild() {
+  const antwort = await fetch(BUILD, { cache: 'no-store' });
+  if (!antwort.ok) throw new Error(String(antwort.status));
+  return (await antwort.json()).build;
+}
+
+/** Erst vollständig in einen Zwischenstand laden, dann übernehmen: ein Abbruch lässt den bisherigen Stand unberührt. */
+async function auffrischen(erzwingen) {
+  const build = await holeBuild();
+  const cache = await caches.open(VERSION);
+  const gespeichert = await cache.match(BUILD);
+  if (!erzwingen && gespeichert && (await gespeichert.json()).build === build) return 'aktuell';
+
+  const zwischen = VERSION + '-neu';
+  await caches.delete(zwischen);
+  try {
+    const neu = await caches.open(zwischen);
+    await ladeAlles(neu, true);
+    // Kam währenddessen ein weiteres Deployment, wären die Seiten gemischt.
+    if ((await holeBuild()) !== build) throw new Error('Build gewechselt');
+    for (const anfrage of await neu.keys()) await cache.put(anfrage, await neu.match(anfrage));
+    await cache.put(BUILD, new Response(JSON.stringify({ build }), { headers: { 'Content-Type': 'application/json' } }));
+    return 'neu';
+  } finally {
+    await caches.delete(zwischen);
+  }
+}
+
+let auffrischung = null;
+
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.typ !== 'auffrischen') return;
+  auffrischung = auffrischung || auffrischen(event.data.erzwingen).finally(() => (auffrischung = null));
+  event.waitUntil(
+    auffrischung.then(
+      (stand) => event.ports[0].postMessage({ stand }),
+      () => event.ports[0].postMessage({ stand: 'fehler' }),
+    ),
   );
 });
 
@@ -196,6 +240,7 @@ export function baueWorker(w: { basis: string; praefix: string; version: string;
     `const BILDER = ${JSON.stringify(w.bilder)};`,
     `const BILDORDNER = ${JSON.stringify(w.bildordner)};`,
     'const WARTEZEIT = 3000;',
+    "const BUILD = '/build.json';",
   ];
   return `${kopf.join('\n')}\n\n${RUMPF}`;
 }

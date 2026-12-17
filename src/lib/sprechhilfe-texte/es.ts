@@ -677,6 +677,13 @@ export const es: SprechhilfeTexte = {
       rueckgaengig: 'Deshacer',
       abbrechen: 'Cancelar',
     },
+    aktualisieren: {
+      laden: 'Cargar la última versión',
+      laeuft: 'Cargando …',
+      aktuell: 'Ya tiene la última versión.',
+      offline: 'Sin conexión a Internet. Inténtelo más tarde.',
+      fehler: 'No ha funcionado. Inténtelo de nuevo.',
+    },
     schritte: {
       tippen: 'Toque la imagen.',
       ordner: 'La flecha abre más frases',

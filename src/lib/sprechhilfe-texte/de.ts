@@ -687,6 +687,13 @@ export const de = {
       rueckgaengig: 'Rückgängig',
       abbrechen: 'Abbrechen',
     },
+    aktualisieren: {
+      laden: 'Neueste Version laden',
+      laeuft: 'Wird geladen …',
+      aktuell: 'Sie haben bereits die neueste Version.',
+      offline: 'Keine Internetverbindung. Bitte später noch einmal versuchen.',
+      fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
+    },
     schritte: {
       tippen: 'Tippen Sie auf das Bild.',
       ordner: 'Der Pfeil öffnet weitere Sätze',

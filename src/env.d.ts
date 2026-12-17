@@ -2,6 +2,8 @@
 
 declare module 'espeak-ng';
 
+declare const __BUILD_ID__: string;
+
 interface Window {
   __ohneAnalytics?: boolean;
 }

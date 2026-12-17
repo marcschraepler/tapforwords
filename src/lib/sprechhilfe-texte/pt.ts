@@ -677,6 +677,13 @@ export const pt: SprechhilfeTexte = {
       rueckgaengig: 'Desfazer',
       abbrechen: 'Cancelar',
     },
+    aktualisieren: {
+      laden: 'Carregar a versão mais recente',
+      laeuft: 'Carregando …',
+      aktuell: 'Você já tem a versão mais recente.',
+      offline: 'Sem conexão com a internet. Tente mais tarde.',
+      fehler: 'Não deu certo. Tente novamente.',
+    },
     schritte: {
       tippen: 'Toque na imagem.',
       ordner: 'A seta abre mais frases',
