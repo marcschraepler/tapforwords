@@ -1,3 +1,5 @@
+import { DESKTOP } from '../sprechhilfe-desktop';
+
 /**
  * Macht `<dialog>`-Bottom-Sheets per Tipp auf den Backdrop oder Wischen nach unten (> 110 px) schließbar.
  * Die hohe Schwelle und der Start erst bei `scrollTop <= 0` verhindern versehentliches Schließen bei Tremor;
@@ -53,4 +55,22 @@ export function macheBlattSchliessbar(dialog: HTMLDialogElement | null, schliess
     },
     { passive: true, signal },
   );
+}
+
+/** Am Rechner liegt das Sheet im Handyrahmen; Dialoge im Top-Layer brauchen dafür feste Maße. */
+export function richteBlattAus(dialog: HTMLDialogElement, root: HTMLElement): void {
+  const alsApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
+  if (window.matchMedia?.(DESKTOP).matches !== true || alsApp || root.closest('.sh-arbeitsplatz')) {
+    dialog.style.left = '';
+    dialog.style.bottom = '';
+    dialog.style.width = '';
+    dialog.style.maxHeight = '';
+    return;
+  }
+  const r = root.getBoundingClientRect();
+  const rand = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
+  dialog.style.left = `${r.left + rand}px`;
+  dialog.style.bottom = `${Math.max(0, window.innerHeight - (r.bottom - rand))}px`;
+  dialog.style.width = `${Math.max(0, r.width - 2 * rand)}px`;
+  dialog.style.maxHeight = `${Math.max(0, (r.height - 2 * rand) * 0.92)}px`;
 }

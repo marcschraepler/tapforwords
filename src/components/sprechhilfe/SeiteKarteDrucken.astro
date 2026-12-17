@@ -30,7 +30,15 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
   jaNein={false}
 >
   <div class="skd-wrap" data-sh-karte-druck data-gross="false" data-zweiseitig="false">
-    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken>{t.druckenHinweis}</p>
+    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-info>{t.druckenHinweis}</p>
+
+    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-zu-voll role="status" hidden>{t.druckZuVoll}</p>
+
+    <fieldset class="skd-format" data-sh-nicht-drucken>
+      <legend>{t.format}</legend>
+      <label><input type="radio" name="format" value="klein" checked /><span>{t.druckenKlein}</span></label>
+      <label><input type="radio" name="format" value="gross" /><span>{t.druckenGross}</span></label>
+    </fieldset>
 
     <div class="skd-blatt">
       <article class="skd-karte skd-vorne" aria-label={k.ausweisTitel}>
@@ -56,12 +64,12 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
           <p class="skd-dank" data-sk="dank" hidden>{k.dank}</p>
           <div class="skd-fuss" data-sk-fuss-wrap hidden>
             <div data-sk-name-wrap hidden>
-              <span class="skd-klein" data-sk="name-label">{k.nameLabel}: </span>
+              <span class="skd-klein"><span data-sk="name-label">{k.nameLabel}</span>: </span>
               <strong data-sk="name"></strong>
             </div>
             <div data-sk-kontakt-wrap hidden>
-              <span class="skd-klein" data-sk="kontakt-label">{k.kontaktLabel}: </span>
-              <span data-sk="kontakt-name"></span>
+              <span class="skd-klein"><span data-sk="kontakt-label">{k.kontaktLabel}</span>: </span>
+              <span data-sk="kontakt-name"></span>{' '}
               <span data-sk="kontakt-telefon"></span>
             </div>
           </div>
@@ -75,16 +83,6 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
         <span>{t.druckenKnopf}</span>
       </button>
 
-      <button
-        type="button"
-        class="sh-knopf skd-knopf"
-        aria-pressed="false"
-        data-sh-druck-format
-        data-gross={t.druckenGross}
-        data-klein={t.druckenKlein}
-      >
-        <span data-sh-druck-format-text>{t.druckenGross}</span>
-      </button>
 
       <p class="sh-hinweis skd-moment">{t.momentaufnahme}</p>
     </div>
@@ -188,6 +186,13 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
   .skd-klein {
     color: #52606d;
   }
+  .skd-format { display: grid; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .skd-format legend { margin-bottom: 0.375rem; padding: 0; font-size: 1.0625rem; font-weight: 700; }
+  .skd-format label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .skd-format label:has(:checked) { border-color: var(--sh-blau); background: var(--sh-blau-hell); }
+  .skd-format label:has(:disabled) { color: var(--sh-leise); cursor: default; }
+  .skd-format input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
+  .skd-hinweis[hidden] { display: none; }
   .skd-aktionen {
     display: grid;
     gap: 0.625rem;
@@ -216,45 +221,46 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     font-size: 1rem;
   }
 
+  /* Standard: Kreditkartenformat 86 × 54 mm (Vorder- und Rückseite zum Falten/Ausschneiden) */
+  .skd-wrap[data-gross='false'] .skd-karte {
+    width: 86mm;
+    min-height: 54mm;
+    max-width: 100%;
+    border: 0.6pt solid #14283d;
+    border-radius: 2.5mm;
+    break-inside: avoid;
+  }
+  .skd-wrap[data-gross='false'] .skd-kopf {
+    padding: 2.5mm 3.5mm;
+  }
+  .skd-wrap[data-gross='false'] .skd-marke {
+    font-size: 6.5pt;
+  }
+  .skd-wrap[data-gross='false'] .skd-titel {
+    font-size: 10.5pt;
+  }
+  .skd-wrap[data-gross='false'] .skd-kurz {
+    font-size: 7pt;
+  }
+  .skd-wrap[data-gross='false'] .skd-koerper {
+    gap: 1.5mm;
+    padding: 2.5mm 3.5mm;
+  }
+  .skd-wrap[data-gross='false'] .skd-label,
+  .skd-wrap[data-gross='false'] .skd-liste,
+  .skd-wrap[data-gross='false'] .skd-schwer-text,
+  .skd-wrap[data-gross='false'] .skd-dank,
+  .skd-wrap[data-gross='false'] .skd-fuss {
+    font-size: 7.5pt;
+    line-height: 1.25;
+  }
+
   @media print {
     .skd-blatt {
       padding: 0;
       border: 0;
       justify-items: start;
       gap: 4mm;
-    }
-    /* Standard: Kreditkartenformat 86 × 54 mm (Vorder- und Rückseite zum Falten/Ausschneiden) */
-    .skd-wrap[data-gross='false'] .skd-karte {
-      width: 86mm;
-      min-height: 54mm;
-      max-width: none;
-      border: 0.6pt solid #14283d;
-      border-radius: 2.5mm;
-      break-inside: avoid;
-    }
-    .skd-wrap[data-gross='false'] .skd-kopf {
-      padding: 2.5mm 3.5mm;
-    }
-    .skd-wrap[data-gross='false'] .skd-marke {
-      font-size: 6.5pt;
-    }
-    .skd-wrap[data-gross='false'] .skd-titel {
-      font-size: 10.5pt;
-    }
-    .skd-wrap[data-gross='false'] .skd-kurz {
-      font-size: 7pt;
-    }
-    .skd-wrap[data-gross='false'] .skd-koerper {
-      gap: 1.5mm;
-      padding: 2.5mm 3.5mm;
-    }
-    .skd-wrap[data-gross='false'] .skd-label,
-    .skd-wrap[data-gross='false'] .skd-liste,
-    .skd-wrap[data-gross='false'] .skd-schwer-text,
-    .skd-wrap[data-gross='false'] .skd-dank,
-    .skd-wrap[data-gross='false'] .skd-fuss {
-      font-size: 7.5pt;
-      line-height: 1.25;
     }
     /* Ohne Hintergrunddruck bleibt die Karte trotzdem lesbar und kontrastreich */
     .skd-kopf {

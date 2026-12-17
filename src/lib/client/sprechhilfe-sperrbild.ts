@@ -5,7 +5,11 @@ const B = 1290;
 const H = 2796;
 const INNEN = 970;
 const OBEN = 880;
-const KASTEN_MAX = 1660;
+/** Kasten und Fußzeilen enden bei 2500 px: darunter liegen Taschenlampe, Kamera und Gestenleiste. */
+const KASTEN_MAX = 1450;
+/** 48 px im 1290 px breiten Bild sind 16 pt auf dem iPhone; kleiner wird nie gesetzt. */
+export const SCHRIFT_MIN = 48;
+const SKALA_MIN = SCHRIFT_MIN / 58;
 const SCHRIFT = 'Inter, "Inter Variable", system-ui, sans-serif';
 
 type Zeile = { z: string; g: number; gewicht: number; x: number; kopf?: boolean } | { abstand: number; linie?: boolean };
@@ -22,10 +26,16 @@ export function umbrechen(text: string, passt: (zeile: string) => boolean): stri
   let zeile = '';
   for (const wort of text.split(' ')) {
     const mit = zeile ? `${zeile} ${wort}` : wort;
-    if (!zeile || passt(mit)) zeile = mit;
+    if (passt(mit)) zeile = mit;
     else {
-      zeilen.push(zeile);
+      if (zeile) zeilen.push(zeile);
       zeile = wort;
+      while (zeile.length > 1 && !passt(zeile)) {
+        let n = zeile.length - 1;
+        while (n > 1 && !passt(zeile.slice(0, n))) n--;
+        zeilen.push(zeile.slice(0, n));
+        zeile = zeile.slice(n);
+      }
     }
   }
   if (zeile) zeilen.push(zeile);
@@ -34,6 +44,7 @@ export function umbrechen(text: string, passt: (zeile: string) => boolean): stri
 
 function setze(ctx: CanvasRenderingContext2D, { inhalt: k, mitPerson }: SperrbildAngaben, skala: number): { zeilen: Zeile[]; kopfHoehe: number; hoehe: number } {
   const g = (n: number) => Math.round(n * skala);
+  const s = (n: number) => Math.max(SCHRIFT_MIN, g(n));
   const block = (text: string, groesse: number, gewicht: number, punkt = false, kopf = false): Zeile[] => {
     const einzug = punkt ? g(44) : 0;
     ctx.font = `${gewicht} ${groesse}px ${SCHRIFT}`;
@@ -46,31 +57,41 @@ function setze(ctx: CanvasRenderingContext2D, { inhalt: k, mitPerson }: Sperrbil
     }));
   };
   const kopfZeilen: Zeile[] = [
-    ...block(k.ausweisTitel, g(44), 600, false, true),
+    ...block(k.ausweisTitel, s(44), 600, false, true),
     { abstand: g(12) },
-    ...block(k.titel, g(92), 800, false, true),
+    ...block(k.titel, s(92), 800, false, true),
   ];
-  if (k.kurz) kopfZeilen.push({ abstand: g(20) }, ...block(k.kurz, g(50), 500, false, true));
+  if (k.kurz) kopfZeilen.push({ abstand: g(20) }, ...block(k.kurz, s(50), 500, false, true));
   const kopfHoehe = kopfZeilen.reduce((summe, z) => summe + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(104);
 
   const koerperZeilen: Zeile[] = [];
   if (k.bitten.length) {
-    koerperZeilen.push(...block(k.bitte, g(60), 700));
-    for (const b of k.bitten) koerperZeilen.push({ abstand: g(16) }, ...block(b.text, g(58), 500, true));
+    koerperZeilen.push(...block(k.bitte, s(60), 700));
+    for (const b of k.bitten) koerperZeilen.push({ abstand: g(16) }, ...block(b.text, s(58), 500, true));
   }
   if (k.schwer.length) {
     if (koerperZeilen.length) koerperZeilen.push({ abstand: g(52), linie: true });
-    koerperZeilen.push(...block(k.schwerTitel, g(54), 700), ...block(k.schwer.join(' · '), g(52), 400));
+    koerperZeilen.push(...block(k.schwerTitel, s(54), 700), ...block(k.schwer.join(' · '), s(52), 400));
   }
-  if (k.dank) koerperZeilen.push({ abstand: g(36) }, ...block(k.dank, g(52), 600));
+  if (k.dank) koerperZeilen.push({ abstand: g(36) }, ...block(k.dank, s(52), 600));
   if (mitPerson && (k.name || k.anrufen)) {
     koerperZeilen.push({ abstand: g(52), linie: true });
-    if (k.name) koerperZeilen.push(...block(`${k.nameLabel}: ${k.name}`, g(56), 700));
-    if (k.anrufen) koerperZeilen.push(...block(k.anrufen, g(54), 600));
+    if (k.name) koerperZeilen.push(...block(`${k.nameLabel}: ${k.name}`, s(56), 700));
+    if (k.anrufen) koerperZeilen.push(...block(k.anrufen, s(54), 600));
   }
   const koerperHoehe = koerperZeilen.reduce((summe, z) => summe + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(116);
   return { zeilen: [...kopfZeilen, { abstand: g(64) }, ...koerperZeilen], kopfHoehe, hoehe: kopfHoehe + koerperHoehe };
 }
+
+/** Liefert die Prüfung, ob eine Auswahl in lesbarer Größe auf das Bild passt. */
+export async function sperrbildMass(): Promise<((angaben: SperrbildAngaben) => boolean) | null> {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return null;
+  await ladeSchrift();
+  return (angaben) => setze(ctx, angaben, SKALA_MIN).hoehe <= KASTEN_MAX;
+}
+
+const ladeSchrift = () => Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts?.load(`${w} 60px Inter`))).catch(() => undefined);
 
 export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob | null> {
   const flaeche = document.createElement('canvas');
@@ -78,14 +99,15 @@ export async function zeichneSperrbild(angaben: SperrbildAngaben): Promise<Blob 
   flaeche.height = H;
   const ctx = flaeche.getContext('2d');
   if (!ctx) return null;
-  await Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts?.load(`${w} 60px Inter`))).catch(() => undefined);
+  await ladeSchrift();
 
   let skala = 1;
   let satz = setze(ctx, angaben, skala);
-  while (satz.hoehe > KASTEN_MAX && skala > 0.5) {
-    skala -= 0.03;
+  while (satz.hoehe > KASTEN_MAX && skala > SKALA_MIN) {
+    skala = Math.max(SKALA_MIN, skala - 0.03);
     satz = setze(ctx, angaben, skala);
   }
+  if (satz.hoehe > KASTEN_MAX) return null;
 
   ctx.fillStyle = '#07549A';
   ctx.fillRect(0, 0, B, H);

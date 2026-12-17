@@ -39,6 +39,9 @@ export const BITTE_BILD: Record<BitteId, string> = {
 export const EIGENE_BITTE_BILD = 'mit-mir-reden';
 export const KARTE_MAX = { eigen: 160, eigeneBitte: 160, name: 60, kontaktName: 60, kontaktTelefon: 30 } as const;
 
+export const SPERR_IDS = ['kurz', ...BITTE_IDS, 'eigen', 'schwer', 'dank'] as const;
+export type SperrId = (typeof SPERR_IDS)[number];
+
 export interface Karte {
   kopf: KopfId;
   eigen: string;
@@ -50,6 +53,8 @@ export interface Karte {
   kontaktName: string;
   kontaktTelefon: string;
   aufSperrbild: boolean;
+  /** Nur gesetzt, wenn nicht alles lesbar aufs Sperrbild passt: was dort stehen soll. */
+  sperrWahl?: string[];
 }
 
 export const STANDARD_KARTE: Readonly<Karte> = {
@@ -83,6 +88,7 @@ export function bereinigeKarte(roh: unknown): Karte | null {
     kontaktName: text(r.kontaktName, KARTE_MAX.kontaktName),
     kontaktTelefon: text(r.kontaktTelefon, KARTE_MAX.kontaktTelefon),
     aufSperrbild: r.aufSperrbild === true,
+    ...(Array.isArray(r.sperrWahl) ? { sperrWahl: auswahl(r.sperrWahl, SPERR_IDS) } : {}),
   };
 }
 
@@ -184,4 +190,47 @@ export function karteInhalt(t: SprechhilfeTexte['karte'], karte: Karte): KarteIn
     tel: /\d/.test(karte.kontaktTelefon) ? karte.kontaktTelefon.replace(/[^\d+]/g, '') : '',
     gesprochen,
   };
+}
+
+/** Wählbare Angaben des Sperrbilds in Kartenreihenfolge; die Überschrift steht immer darauf. */
+export function sperrPosten(karte: Karte, k: KarteInhalt): { id: SperrId; text: string }[] {
+  const posten: { id: SperrId; text: string }[] = [
+    { id: 'kurz', text: k.kurz },
+    ...karte.bitten.map((id, i) => ({ id, text: k.bitten[i].text })),
+    { id: 'eigen', text: karte.eigeneBitte },
+    { id: 'schwer', text: k.schwer.length ? `${k.schwerTitel} ${k.schwer.join(', ')}` : '' },
+    { id: 'dank', text: k.dank },
+  ];
+  return posten.filter((p) => p.text);
+}
+
+/** Erste Auswahl: Erklärung und drei Bitten, die selbst geschriebene zuerst. Sichtbar abwählbar. */
+export function sperrVorschlag(karte: Karte): SperrId[] {
+  const bitten: SperrId[] = [...(karte.eigeneBitte ? ['eigen' as const] : []), ...karte.bitten];
+  return ['kurz', ...bitten.slice(0, 3)];
+}
+
+export function sperrInhalt(k: KarteInhalt, karte: Karte, wahl: readonly string[]): KarteInhalt {
+  const bitten = k.bitten.filter((_, i) => wahl.includes(karte.bitten[i] ?? 'eigen'));
+  return {
+    ...k,
+    kurz: wahl.includes('kurz') ? k.kurz : '',
+    bitten,
+    schwer: wahl.includes('schwer') ? k.schwer : [],
+    dank: wahl.includes('dank') ? k.dank : '',
+  };
+}
+
+/** Höchstens drei Bitten: die für das Sperrbild gewählten, sonst der Vorschlag. */
+export function notfallBitten(karte: Karte): SperrId[] {
+  const vorhanden = (id: SperrId) => (id === 'eigen' ? karte.eigeneBitte !== '' : (karte.bitten as string[]).includes(id));
+  const gewaehlt = ((karte.sperrWahl ?? []) as SperrId[]).filter(vorhanden);
+  const bitten = gewaehlt.length ? gewaehlt : sperrVorschlag(karte).filter(vorhanden);
+  return [...bitten].sort((a, b) => Number(b === 'eigen') - Number(a === 'eigen')).slice(0, 3);
+}
+
+/** Kurztext für die Notfallinformationen des Handys: ohne Namen und Telefonnummern. */
+export function notfallText(t: SprechhilfeTexte['karte'], karte: Karte): string {
+  const saetze = notfallBitten(karte).map((id) => (id === 'eigen' ? karte.eigeneBitte : t.gesprochen[id as BitteId]));
+  return [karteInhalt(t, karte).titel, ...saetze].join('\n');
 }

@@ -122,7 +122,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
 
     it('macht Titel und beide Labels gleich kräftig', () => {
       const css = quelle('src/components/sprechhilfe/EigeneVerwaltung.astro');
-      expect(css).toMatch(/\.sh-blatt-kopf h2\s*\{[^}]*font-weight:\s*700/);
+      expect(quelle('src/components/SprechhilfeRahmen.astro')).toMatch(/\.sh-blatt-kopf h2\s*\{[^}]*font-weight:\s*700/);
       expect(css).toMatch(/\.sh-blatt form > label, \.sh-kachelfelder > label\s*\{[^}]*font-weight:\s*700/);
     });
   });

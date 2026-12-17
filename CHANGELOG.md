@@ -4,6 +4,15 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** The aphasia card can be shown in any of the nine languages: open it and pick the language at the top. The app keeps its language, and texts you wrote yourself are not translated.
+- **New:** A short note about your aphasia, with up to three requests, can be copied into your phone’s emergency information from the lock screen page.
+- **Improved:** The lock screen picture never shrinks text below a readable size. If your card is too full, you choose what appears on it.
+- **Improved:** “Emergency contact” on the aphasia card is now called “Trusted person” (in the other languages accordingly).
+- **Improved:** If your card is too full for the wallet size, printing now says so and selects the large version.
+- **Fixed:** A long aphasia card can now be scrolled to the end; before, the bottom part was cut off.
+- **Improved:** The lock screen page is simpler: the picture comes first, and adjusting it, instructions and emergency information open only when you tap them.
+- **Improved:** When printing, you see at once which format is selected.
+- **Data:** Your card and older backups stay as they are. Your choice for the lock screen is saved with the card.
 - **Improved:** Link previews shared by message or social media now name Tap for Words as a communication aid for aphasia, with updated titles, descriptions and pictures.
 - **Improved:** The main screen now says under the name what Tap for Words is: a communication aid for aphasia (AAC), in all nine languages.
 - **Improved:** The page about research and design now invites speech and language therapists and AAC professionals to share feedback.

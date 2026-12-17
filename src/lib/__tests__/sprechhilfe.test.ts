@@ -911,7 +911,7 @@ describe.skipIf(!existsSync(dist))('Stimme auf dem Gerät', () => {
       expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(pointer: fine\)/);
       expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(hover: hover\)/);
     }
-    const startseiteTs = lies('src/lib/client/sprechhilfe-startseite.ts');
+    const startseiteTs = lies('src/lib/client/sprechhilfe-blatt.ts');
     expect(startseiteTs).toContain("from '../sprechhilfe-desktop'");
     expect(startseiteTs).not.toContain('const DESKTOP =');
     const rahmen = lies('src/components/SprechhilfeRahmen.astro');

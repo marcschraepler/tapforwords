@@ -133,29 +133,6 @@ const meineTexte = JSON.stringify({
   .sh-leiste-knoepfe .sh-leiste-zu { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); padding: 0; background: rgb(255 255 255 / 0.16); color: var(--sh-flaeche); }
   .sh-leiste button[hidden] { display: none; }
 
-  .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-  .sh-blatt::backdrop { background: rgb(15 20 25 / 0.62); }
-  @media (prefers-reduced-motion: no-preference) {
-    .sh-blatt {
-      transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
-      transform: translateY(100%);
-      opacity: 0;
-    }
-    .sh-blatt[open] {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    @starting-style {
-      .sh-blatt[open] {
-        transform: translateY(100%);
-        opacity: 0;
-      }
-    }
-  }
-  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; background: inherit; }
-  /* Gegengewicht zu „Schließen“: hält den Titel mittig und gibt bei wenig Platz zuerst nach. */
-  .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
-  .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
   .sh-blatt form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .sh-blatt form[hidden] { display: none; }
   .sh-blatt form > label, .sh-kachelfelder > label { font-size: 1.0625rem; font-weight: 700; }
@@ -186,9 +163,6 @@ const meineTexte = JSON.stringify({
   .sh-blatt textarea { padding: .75rem; resize: vertical; }
   .sh-blatt [hidden] { display: none !important; }
   .sh-kachelfelder { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  @media (max-width: 599px) {
-    .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding-top: env(safe-area-inset-top, 0px); border-radius: 0; }
-  }
 
   .sh-fehler { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
   @media print {

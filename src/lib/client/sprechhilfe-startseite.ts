@@ -1,4 +1,3 @@
-import { DESKTOP } from '../sprechhilfe-desktop';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../sprechhilfe-fotos';
@@ -11,7 +10,7 @@ import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, ladeTafelO
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { macheBlattSchliessbar } from './sprechhilfe-blatt';
+import { macheBlattSchliessbar, richteBlattAus as richteBlattAmRahmenAus } from './sprechhilfe-blatt';
 import { sprich, stoppe } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 
@@ -405,22 +404,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.visualViewport?.addEventListener('scroll', folgeSichtfeld, { signal });
 
   const alleDialoge = [blatt];
-  const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => {
-    const alsApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
-    if (window.matchMedia?.(DESKTOP).matches !== true || alsApp || root.closest('.sh-arbeitsplatz')) {
-      zielDialog.style.left = '';
-      zielDialog.style.bottom = '';
-      zielDialog.style.width = '';
-      zielDialog.style.maxHeight = '';
-      return;
-    }
-    const r = root.getBoundingClientRect();
-    const rand = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
-    zielDialog.style.left = `${r.left + rand}px`;
-    zielDialog.style.bottom = `${Math.max(0, window.innerHeight - (r.bottom - rand))}px`;
-    zielDialog.style.width = `${Math.max(0, r.width - 2 * rand)}px`;
-    zielDialog.style.maxHeight = `${Math.max(0, (r.height - 2 * rand) * 0.92)}px`;
-  };
+  const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => richteBlattAmRahmenAus(zielDialog, root);
   const oeffneDialog = (d: HTMLDialogElement) => {
     richteBlattAus(d);
     if (d.showModal) d.showModal();

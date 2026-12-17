@@ -210,3 +210,24 @@ There is no separate help section: it repeated what the screens already show. So
 ## 17. Removed pages (16.12.2026)
 
 Removed: conversation, ask, topic, how-much, the six place pages, print templates, display (tiles/list) and the poster page. None was reachable in the app, or each duplicated “Words”. Their addresses redirect (301) to “Words”, Settings or Home in all nine languages. The place and topic texts stay, because the phrase library and the spoken audio are built from them. A stored list preference no longer jumps from Home to “Words”; “Words” still adopts Home's order once for those users. This section supersedes earlier sections that describe these pages.
+
+## 18. Aphasia card for everyday use and travel (17.12.2026)
+
+Already there before: language-independent card identifiers, full-screen card with read-aloud, canvas lock screen picture, wallet and large print formats, call link, local storage and backup.
+
+| Decision | Reason | Rejected |
+|---|---|---|
+| Card language is a native `select` in the full-screen card; not stored | Contextual, familiar, accessible; no second language setting | Entry in Settings; own menu component |
+| Print and lock screen keep the app language | Passing the card language on would need a second language state across pages | Query parameter from the full-screen card |
+| Free texts are never translated; a note appears | Personal wording must not change silently | Machine translation (third party) |
+| Long card scrolls as one piece (fixes clipping) | Simpler than expanding; the existing order already puts explanation and requests first | „Show more“ collapse; priority editor; drag and drop |
+| Lock screen: minimum 48 px of 1290 px (16 pt), box ends at 2500 px | Readable at arm's length; clear of the bottom controls | Unlimited scaling down to 50 % |
+| Lock screen page: preview, *Adjust picture*, *Save picture*, then two rows that open sheets (setup, emergency information) | One clear main action; everything else on demand | One long page; accordions |
+| Full view: card language and *Edit* share one header row outside the only scroll area; landscape places them beside the card | More room for the card, one scrollbar | Separate rows; priority or collapse logic |
+| Print format is a choice between two radio options; the credit card option is disabled with a reason if the card is too full | The selected format is visible | Toggle button |
+| Choice appears only if the card does not fit; preselected: explanation, own request, then the first requests (three in all); visible and changeable | Nothing is dropped unnoticed; no extra step for normal cards | Separate lock screen card |
+| Emergency note: heading and at most three request sentences (own request first), labelled as short version | Emergency fields are read at a glance; neither Apple nor Google publishes a length limit; no names or numbers leave the app unasked | All requests; silent truncation |
+| Wallet format too full: large format preselected with a note | Never shrink or cut | Smaller type |
+| „Trusted person“; fr „Proche à contacter“, nl „Contactpersoon“, sv „Närstående“ | The literal translations mean a legal or workplace role | Literal translation |
+
+Limits: the app cannot set the wallpaper or write into emergency information; iPhone widgets and Android notifications may cover parts of the picture; many Android phones have no free text field. A card language without a device voice cannot be read aloud (the app says so). Free text is read with the card language's voice. Wallet: see `docs/wallet-evaluation.md`.

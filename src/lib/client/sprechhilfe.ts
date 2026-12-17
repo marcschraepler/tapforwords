@@ -22,8 +22,7 @@ import { sperreNachOeffnen } from './sprechhilfe-sperre';
 import { installHilfe } from './sprechhilfe-installieren';
 import { stimmenGeraet } from '../sprechhilfe-installieren';
 import { seitenTexte } from './sprechhilfe-texte';
-import { eigeneKarte, fuelleKarte, karteAnzeigen, karteAusgeben, karteBearbeiten, karteDrucken, uebernimmAlteKarte } from './sprechhilfe-karte';
-import { karteInhalt } from '../sprechhilfe-karte';
+import { karteInSprache, karteAnzeigen, karteAusgeben, karteBearbeiten, karteDrucken, uebernimmAlteKarte } from './sprechhilfe-karte';
 import type { Sprache } from '../sprechhilfe-basen';
 
 /**
@@ -74,6 +73,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   let stimmeFehltGemeldet = false;
   let ausloeser: HTMLElement | null = null;
   let satzSprache: Sprache | undefined;
+  const kartenWahl = root.querySelector<HTMLSelectElement>('[data-sh-kartensprache]');
   const keineStimmeText = keineStimme?.textContent ?? '';
 
   const zeigeTon = () => {
@@ -221,11 +221,11 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     }
     const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
     if (karteBearbeitenLink) karteBearbeitenLink.hidden = !alsKarte;
-    const karteTexte = seitenTexte().karte;
-    if (alsKarte && grossKarte && karteTexte) {
-      const inhalt = karteInhalt(karteTexte, eigeneKarte());
-      fuelleKarte(grossKarte, inhalt);
-      satz = inhalt.gesprochen;
+    const sprachFeld = root.querySelector<HTMLElement>('[data-sh-kartensprache-feld]');
+    if (sprachFeld) sprachFeld.hidden = !alsKarte;
+    if (alsKarte && grossKarte) {
+      if (kartenWahl) kartenWahl.value = seitenTexte().sprache;
+      satz = karteInSprache(grossKarte, seitenTexte().sprache);
     }
     grossText.textContent = satz;
     if (grossKarte) grossKarte.hidden = !alsKarte;
@@ -240,14 +240,9 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     }
     const ausVerlauf = quelleVon(von) === 'verlauf';
     satzSprache = ausVerlauf ? (von.dataset.shSatzSprache as Sprache | undefined) : undefined;
-    const fremd = satzSprache !== undefined && satzSprache !== seitenTexte().sprache;
     if (satzSprache) grossText.lang = satzSprache;
     else grossText.removeAttribute('lang');
-    if (keineStimme) {
-      const fehlt = fremd && !hatStimme(satzSprache);
-      keineStimme.textContent = fehlt ? t.stimmeFehltSatz : keineStimmeText;
-      keineStimme.hidden = !(fehlt || stimmenStand() === 'keine');
-    }
+    zeigeStimmeFuer(satzSprache);
     if (!von.hasAttribute('data-sh-ohne-verlauf')) {
       merkeImVerlauf(satz, ausVerlauf ? satzSprache : seitenTexte().sprache);
       aktualisiereVerlauf();
@@ -265,6 +260,27 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     zaehleKachel(von.dataset.shZaehl ?? von.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
   };
 
+
+  const zeigeStimmeFuer = (sprache: Sprache | undefined) => {
+    if (!keineStimme) return;
+    const fehlt = sprache !== undefined && sprache !== seitenTexte().sprache && !hatStimme(sprache);
+    keineStimme.textContent = fehlt ? t.stimmeFehltSatz : keineStimmeText;
+    keineStimme.hidden = !(fehlt || stimmenStand() === 'keine');
+  };
+
+  kartenWahl?.addEventListener(
+    'change',
+    () => {
+      if (!grossKarte || !grossText) return;
+      stoppe();
+      satzSprache = kartenWahl.value as Sprache;
+      grossText.textContent = karteInSprache(grossKarte, satzSprache);
+      grossText.lang = satzSprache;
+      if (nochmal) nochmal.hidden = stimmenStand() !== 'bereit';
+      zeigeStimmeFuer(satzSprache);
+    },
+    { signal },
+  );
 
   root.addEventListener(
     'click',
