@@ -15,6 +15,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'dist-native/**',
+      'ios/**',
+      'android/**',
       'dist-stimme/**',
       'node_modules/**',
       '.astro/**',

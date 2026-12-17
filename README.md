@@ -51,6 +51,10 @@ Every build renews the offline caches, so there is no version to raise by hand. 
 
 Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
+## Native apps
+
+iOS and Android builds of the same code base (not yet in the stores): see [docs/native-apps.md](docs/native-apps.md).
+
 ## License
 
 No license has been chosen yet; until a license file is added, all rights are reserved. Third-party components and image sources are credited in the app under *Licenses*.

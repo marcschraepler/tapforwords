@@ -1,0 +1,10 @@
+{
+  "appId": "app.tapforwords",
+  "appName": "Tap for Words",
+  "webDir": "dist-native",
+  "loggingBehavior": "debug",
+  "backgroundColor": "#F2F2F7",
+  "plugins": {
+    "SystemBars": { "style": "LIGHT" }
+  }
+}

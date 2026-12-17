@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tap for Words</string>
+    <string name="title_activity_main">Tap for Words</string>
+    <string name="package_name">app.tapforwords</string>
+    <string name="custom_url_scheme">app.tapforwords</string>
+</resources>

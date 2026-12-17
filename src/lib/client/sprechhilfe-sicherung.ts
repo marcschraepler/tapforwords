@@ -16,9 +16,12 @@ import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
 const iphone = (): boolean =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+/** Native App (Android): dort teilt native/web/bruecke.ts. */
+const inApp = (): boolean => 'Capacitor' in globalThis;
+
 /** `false`, wenn die Person das Teilen-Menü abgebrochen hat: dann nichts als gesichert melden. */
 async function teileOderLade(datei: File): Promise<boolean> {
-  if (iphone() && navigator.canShare?.({ files: [datei] })) {
+  if ((iphone() || inApp()) && navigator.canShare?.({ files: [datei] })) {
     try {
       await navigator.share({ files: [datei] });
       return true;
@@ -235,7 +238,7 @@ export function bildSpeichern(root: HTMLElement, signal: AbortSignal): void {
   root.querySelector<HTMLAnchorElement>('[data-sh-bild-speichern]')?.addEventListener(
     'click',
     async (e) => {
-      if (!iphone() || !navigator.canShare) return;
+      if (!(iphone() || inApp()) || !navigator.canShare) return;
       const link = e.currentTarget as HTMLAnchorElement;
       e.preventDefault();
       try {

@@ -27,9 +27,21 @@
     "icons": "node scripts/generate-brand-icons.mjs",
     "sprechhilfe:stimmen": "node scripts/sprechhilfe-stimmen-laden.mjs",
     "sprechhilfe:audio": "node scripts/sprechhilfe-audio.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "native:web": "node scripts/native.mjs web",
+    "native:sync": "node scripts/native.mjs sync",
+    "native:ios": "cap open ios",
+    "native:android": "cap open android",
+    "native:build:ios": "node scripts/native.mjs ios",
+    "native:build:android": "node scripts/native.mjs android",
+    "native:icons": "node scripts/native-icons.mjs"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@fontsource/inter": "^5.2.8",
     "@iconify-json/ph": "^1.2.2",
     "@tailwindcss/vite": "^4.3.2",
@@ -43,6 +55,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@astrojs/sitemap": "^3.7.3",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@emnapi/runtime": "1.11.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",

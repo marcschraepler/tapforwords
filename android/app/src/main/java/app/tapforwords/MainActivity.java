@@ -1,0 +1,67 @@
+package app.tapforwords;
+
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
+import java.util.Map;
+
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DruckenPlugin.class);
+        registerPlugin(SpeichernPlugin.class);
+        super.onCreate(savedInstanceState);
+        bridge.setWebViewClient(
+            new BridgeWebViewClient(bridge) {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    return super.shouldInterceptRequest(view, mitIndex(request));
+                }
+            }
+        );
+    }
+
+    /** Capacitor liefert für jeden Pfad ohne Dateiendung die Startseite; Astro hat je Seite eine eigene index.html. */
+    private WebResourceRequest mitIndex(WebResourceRequest request) {
+        Uri url = request.getUrl();
+        String pfad = Seiten.datei(url.getPath());
+        if (!Uri.parse(bridge.getLocalUrl()).getHost().equals(url.getHost()) || pfad.equals(url.getPath())) return request;
+        Uri neu = url.buildUpon().path(pfad).build();
+        return new WebResourceRequest() {
+            @Override
+            public Uri getUrl() {
+                return neu;
+            }
+
+            @Override
+            public boolean isForMainFrame() {
+                return request.isForMainFrame();
+            }
+
+            @Override
+            public boolean isRedirect() {
+                return request.isRedirect();
+            }
+
+            @Override
+            public boolean hasGesture() {
+                return request.hasGesture();
+            }
+
+            @Override
+            public String getMethod() {
+                return request.getMethod();
+            }
+
+            @Override
+            public Map<String, String> getRequestHeaders() {
+                return request.getRequestHeaders();
+            }
+        };
+    }
+}
