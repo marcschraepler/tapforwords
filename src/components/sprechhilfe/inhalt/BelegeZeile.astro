@@ -19,4 +19,7 @@ const { label, belege, neuesFenster } = Astro.props;
   a { display: inline-block; padding-block: 0.125rem; color: #46536a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   a:hover { color: var(--color-brand-blue-dark, #004a94); }
   a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  /* Der Baustein steht auch auf der immer hellen Website; nur in der App gibt es die dunkle Darstellung. */
+  :global(.dark) :is(.uh-prinzip-belege, .uh-belege-label, a) { color: var(--sh-leise); }
+  :global(.dark) a:hover { color: var(--sh-blau-tief); }
 </style>

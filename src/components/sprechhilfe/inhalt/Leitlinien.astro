@@ -12,4 +12,6 @@ const { teile, neuesFenster } = Astro.props;
   .uh-leitlinien { max-width: 44rem; margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #46536a; }
   a { font-weight: 500; color: #46536a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  /* Der Baustein steht auch auf der immer hellen Website; nur in der App gibt es die dunkle Darstellung. */
+  :global(.dark) :is(.uh-leitlinien, a) { color: var(--sh-leise); }
 </style>

@@ -12,6 +12,7 @@ import AphasieKarte from './sprechhilfe/AphasieKarte.astro';
 import SprechhilfeKopf from './sprechhilfe/SprechhilfeKopf.astro';
 import SprechhilfeFuss from './sprechhilfe/SprechhilfeFuss.astro';
 import { SPRACHEN, SPRECHHILFE_NAMEN, SPRECHHILFE_BASEN } from '../lib/sprechhilfe-basen';
+import { DARSTELLUNG_SKRIPT } from '../lib/sprechhilfe-darstellung';
 import { SPRECHHILFE_LEISTE } from '../lib/sprechhilfe-worker';
 import { hreflangPaar, seitenPfad, sprechhilfe, vorschaubild, type SeitenSchluessel, type Sprache } from '../lib/sprechhilfe';
 import { audioVerzeichnis } from '../lib/sprechhilfe-stimmen-daten';
@@ -82,6 +83,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   nurEigeneStatistik
   jsonLd={jsonLd}
 >
+  <script is:inline slot="head" data-sh-darstellung-skript set:html={DARSTELLUNG_SKRIPT} />
   {/* Vor jedem Modul: sonst zeigt Chrome beim ersten Aufruf seine eigene Installationsleiste. */}
   <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
@@ -448,7 +450,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     width: var(--tfw-switch-daumen);
     height: var(--tfw-switch-daumen);
     border-radius: 50%;
-    background: var(--sh-flaeche);
+    background: var(--tfw-switch-thumb);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.12);
     transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
   }
@@ -460,7 +462,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     height: 0.75rem;
     border: 0;
     border-radius: 1px;
-    background: var(--sh-flaeche);
+    background: var(--tfw-switch-thumb);
   }
   [role='switch'][aria-checked='true'] .sh-switch-daumen { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
 
@@ -653,9 +655,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-kachel .sh-bild { width: 3.5rem; height: 3.5rem; object-fit: contain; mix-blend-mode: multiply; flex-shrink: 0; }
   /* Ordner öffnen ein weiteres Raster: Pfeil statt der kaum erkennbaren Eckfalz; die Fläche bleibt weiß,
      damit die Aphasiekarte die einzige farbige Kachel auf Start ist. */
-  .sh-ordnerzeichen { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau); color: #fff; }
+  .sh-ordnerzeichen { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); }
   .sh-kachel .sh-ordnerzeichen svg,
-  .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg { width: 1.125rem; height: 1.125rem; margin: 0; color: #fff; }
+  .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg { width: 1.125rem; height: 1.125rem; margin: 0; color: var(--sh-flaeche); }
   /* Eigene Sätze sind oft lang: die Kachel kürzt sichtbar, gezeigt und gesprochen wird der ganze Satz. */
   .sh-kachel-satz { font-size: 1.25rem; font-weight: 700; line-height: 1.25; padding-inline: 0.75rem; }
   .sh-kachel-satz.sh-kachel-kurz { font-size: 1.625rem; line-height: 1.15; }
@@ -953,12 +955,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-knopf-blau,
   .sh-knopf-haupt {
-    background: var(--tfw-primary);
-    border-color: var(--tfw-primary);
-    color: #ffffff;
+    background: var(--tfw-fill);
+    border-color: var(--tfw-fill);
+    color: var(--tfw-on-fill);
   }
   .sh-knopf-blau:hover,
-  .sh-knopf-haupt:hover { background: var(--tfw-primary-active); border-color: var(--tfw-primary-active); }
+  .sh-knopf-haupt:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
   .sh-knopf svg,
   .sh-knopf-haupt svg,
   .sh-druckknopf svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
@@ -1201,8 +1203,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     font-weight: 700;
     cursor: pointer;
   }
-  .sh-gross-nochmal { min-height: 4rem; background: var(--tfw-primary); border-color: var(--tfw-primary); color: #ffffff; font-size: 1.25rem; }
-  .sh-gross-nochmal:hover { background: var(--tfw-primary-active); border-color: var(--tfw-primary-active); }
+  .sh-gross-nochmal { min-height: 4rem; background: var(--tfw-fill); border-color: var(--tfw-fill); color: var(--tfw-on-fill); font-size: 1.25rem; }
+  .sh-gross-nochmal:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
   .sh-gross-nochmal[hidden] { display: none; }
   .sh-gross-nochmal[aria-disabled='true'] { opacity: 0.6; cursor: default; }
   .sh-gross-nochmal[data-stopp='false'] .sh-n-stopp,

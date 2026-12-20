@@ -6,6 +6,8 @@ export type Aufruf = { plugin: string; methode: string; optionen: Record<string,
 const PLUGINS: Record<string, string[]> = {
   App: ['minimizeApp'],
   Drucken: ['drucken'],
+  Darstellung: ['setze'],
+  SystemBars: ['setStyle'],
   Speichern: ['speichern'],
   Share: ['share'],
   Filesystem: ['writeFile', 'readFile', 'deleteFile', 'mkdir', 'rmdir', 'readdir'],

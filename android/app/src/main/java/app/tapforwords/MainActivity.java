@@ -15,6 +15,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        DarstellungPlugin.wende(this);
+        registerPlugin(DarstellungPlugin.class);
         registerPlugin(DruckenPlugin.class);
         registerPlugin(SpeichernPlugin.class);
         registerPlugin(SprachausgabePlugin.class);

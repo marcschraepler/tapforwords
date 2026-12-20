@@ -21,7 +21,7 @@ export const en: SprechhilfeTexte = {
     ogBeschreibung: 'Tap a picture to show and speak everyday phrases. A free communication aid for adults with aphasia. No sign-up or ads.',
     alt: 'Phone showing the communication aid in large text: “{satz}”',
   },
-  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset', tafelDrucken: 'print-board' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   reiter: { hilfe: 'Settings' },
   antworten: [

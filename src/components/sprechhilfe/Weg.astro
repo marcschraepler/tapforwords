@@ -8,8 +8,8 @@ interface Props {
   unter?: string;
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
-  /** Aktueller Wert rechts in der Zeile; bei „ansicht“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
-  wert?: { art: 'ansicht'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme' } | { art: 'geschlecht'; m: string; w: string };
+  /** Aktueller Wert rechts in der Zeile; bei „darstellung“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
+  wert?: { art: 'darstellung'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme' } | { art: 'geschlecht'; m: string; w: string };
   hreflang?: string;
   target?: string;
   /** Führt aus der App hinaus: Zeichen dafür statt Pfeil nach rechts. */

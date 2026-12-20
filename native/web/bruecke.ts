@@ -2,7 +2,7 @@
  * Läuft nur im nativen Build, als klassisches Skript vor allen Modulen der App. Es gleicht aus, was
  * WKWebView und Android-WebView anders machen als der Browser, damit der Code der PWA unverändert bleibt.
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -19,6 +19,7 @@ const setze = (ziel: object, name: string, wert: unknown) => Object.defineProper
 const Drucken = registerPlugin<{ drucken(): Promise<void> }>('Drucken');
 const Speichern = registerPlugin<{ speichern(d: { name: string; typ: string; quelle: string }): Promise<void> }>('Speichern');
 
+const Darstellung = registerPlugin<{ setze(d: { wahl: string }): Promise<void> }>('Darstellung');
 const Sprachausgabe = registerPlugin<SprachPlugin>('Sprachausgabe');
 
 const AUSGABE = 'ausgabe';
@@ -136,8 +137,22 @@ function sichereDaten(): void {
   );
 }
 
+/** Statusleiste, Dialoge und Tastatur folgen der Darstellung der Seite. */
+function folgeDarstellung(): void {
+  let zuletzt = '';
+  document.addEventListener('sh-darstellung', (e) => {
+    const { wahl, dunkel } = (e as CustomEvent<{ wahl: string; dunkel: boolean }>).detail;
+    if (zuletzt === `${wahl} ${dunkel}`) return;
+    zuletzt = `${wahl} ${dunkel}`;
+    void Darstellung.setze({ wahl })
+      .then(() => SystemBars.setStyle({ style: dunkel ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
+      .catch((fehler) => console.warn('Darstellung', fehler));
+  });
+}
+
 function start(): void {
   sichereDaten();
+  folgeDarstellung();
   folgeSchriftgroesse(Capacitor.getPlatform() === 'ios' ? iosSchriftPx : androidSchriftPx);
   // Capacitor liefert auch die Adresse eines Kaltstarts über dieses Ereignis.
   void App.addListener('appUrlOpen', ({ url }) => {

@@ -260,6 +260,48 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 - **Writing page.** All buttons keep their place. Unavailable ones use `aria-disabled`, and messages have a reserved area (4.25 rem, measured: 3.5 rem was 10 px too low in one language).
 - **Sharing.** Only the cleaned text is passed on, without title or link. Without system sharing the button becomes “Copy text”. No text and no length is tracked.
 
+## 21. Light and dark appearance (1.4.0)
+
+A voluntary display option, not a redesign and not a therapeutic claim. Light stays the default for new and existing users: two lab studies found better legibility with dark text on a light background for younger and older adults (Piepenbrock et al. 2013, PMID 23654206) and more mental effort with light text on dark for older adults in bright surroundings (Sethi & Ziat 2023, PMID 36533999). Neither study included people with aphasia, so they support keeping Light as the default, not any statement about the dark appearance.
+
+**Options and storage.** Settings has one row, “Appearance”, with its own page (`help/appearance/`): Light, Dark, System. A tap applies at once and the page stays open. The value is stored as plain text under `navigator-sprechhilfe-darstellung` (`dunkel` or `system`; Light removes the entry), for all languages. Missing, invalid or unreadable values mean Light. If the browser refuses to store, the choice lasts until the page reloads. The backup carries it as the optional field `darstellung` (still version 1). “Delete my data” keeps it, like tile size and voice.
+
+**Architecture.** `DARSTELLUNG_SKRIPT` (`src/lib/sprechhilfe-darstellung.ts`) runs inline in the head of every app page before the first paint. It sets `.dark` on `<html>`, `theme-color` and `color-scheme`, and follows the device setting, other tabs, the back/forward cache and Astro page changes. It is the only place that decides. Website pages do not carry the script and therefore stay light.
+
+**Scope.** Dark values apply only inside `.sh`. On the computer the app in the phone frame turns dark; header, side column, footer and all editorial pages stay light. There is no switch for the website.
+
+**Tokens** (`src/styles/global.css`). The existing `--tfw-*` tokens get a second set of values; components keep using the same names. The aliases (`--color-*`) are declared again on `.dark .sh`, because a custom property is resolved where it is declared.
+
+| Token | Light | Dark |
+|---|---|---|
+| `--tfw-canvas` | #F2F2F7 | #121820 |
+| `--tfw-surface` | #FFFFFF | #24303C |
+| `--tfw-surface-secondary` | #E9E9EF | #1B2530 |
+| `--tfw-ink` / `--tfw-muted` | #14283D / #52606D | #F1F5F9 / #B8C4D0 |
+| `--tfw-primary` / `--tfw-primary-active` | #07549A / #063C70 | #60A5FA / #B3D6FD |
+| `--tfw-soft-blue` (selection) | #E8F2FC | #1D3B5C |
+| `--tfw-fill` / `--tfw-fill-active` (new, white text) | #07549A / #063C70 | #2F73BA / #245C97 |
+| `--tfw-card-header` (new) | #063C70 | #1F5288 |
+| `--tfw-control-border` / `-strong` | #C5CCD4 / #8E9BA8 | #718297 / #8E9EB0 |
+| `--tfw-switch-on` / `-off` | #1E7E34 / #C5CCD4 | #30994B / #718297 |
+| `--tfw-success-ink` / `-bg` | #17663C / #E5F3EA | #8ADDAA / #17382A |
+| `--tfw-danger-ink` / `-bg` | #A32932 / #FBE9EB | #FFA3A3 / #47232A |
+| `--tfw-focus` / `--tfw-focus-gap` (new) | #063C70 / #FFFFFF | #B3D6FD / #121820 |
+
+Blue text and filled buttons need separate tokens: a blue light enough to read on a dark surface is too light to carry white text. The border from the first draft (#526174) reached only 2.1:1 on tiles and was replaced.
+
+**Pictures and photos.** No inversion, no filter, no dimming. The pictograms have a white background that `multiply` hides in Light. In Dark that background stays as a square light area with rounded corners, the same for every pictogram, because the dark blue outlines would disappear on the dark tile. Size and position of pictures and words are identical in both appearances. Press and hover feedback uses a flat overlay instead of `filter`, which would also tint photos.
+
+**Large view** follows the appearance, with the pictogram on its light area. No reason for a light exception was found.
+
+**Always light:** printed board, printed card, PDF, the lock screen picture and its preview, and QR codes (black on white). All dark rules sit in `@media screen`.
+
+**Native apps.** The small `Darstellung` plugin passes the choice on to iOS (window style) and Android (night mode), so keyboard, dialogs and `prefers-color-scheme` follow it; `SystemBars` sets the status bar. The choice is kept natively as well, because the window appears before the page. The launch screen stays light.
+
+**Checks.** Contrast of all token pairs is tested automatically for both appearances (text 4.5:1, focus ring 3:1, dark borders and switches 3:1). A one-time measurement of the rendered text in 35 views per appearance found no value below WCAG 2.2 AA. Views were compared by eye in both appearances; Light was compared pixel by pixel with the previous build in 40 views and differs only by the new settings row. Also checked: forced colors, 200 % text, 320 px width, landscape, tablet, offline, PDF output, the iOS simulator and the Android emulator.
+
+**Open:** real iPhones, iPads and Android phones (including outdoor light and OLED), VoiceOver and TalkBack on the new page, real printers, native speakers for the labels outside German and English, and whether people with aphasia find the setting and cope with the dark appearance.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `sh-grosse-schrift`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

@@ -58,4 +58,9 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
   .sh-install-zusatz { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
   .sh-install-adresse { margin: 0.75rem 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
   .sh-install [data-sh-install-meldung] { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
+  :global(.dark) .sh-install-schritte { color: var(--sh-tinte); }
+  :global(.dark) .sh-install-zusatz { color: var(--sh-leise); }
+  :global(.dark) .sh-install [data-sh-install-meldung] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
+  /* Der Code hat keinen eigenen Rand; ohne hellen Streifen darum erkennt ihn die Kamera auf dunklem Grund nicht. */
+  :global(.dark) .sh-install-qr :global(svg) { box-sizing: border-box; padding: 0.75rem; border-radius: 0.5rem; background: #ffffff; }
 </style>

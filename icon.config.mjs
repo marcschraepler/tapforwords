@@ -155,6 +155,7 @@ export const ICON_PH = [
   'plus-bold',
   'arrow-left-bold',
   'check-bold',
+  'circle-half-bold',
   'eye',
   'qr-code',
   'arrow-left',

@@ -26,9 +26,9 @@ export function pfeilWahl(root: HTMLElement, signal: AbortSignal): void {
 }
 
 /** Die Einstellungen zeigen rechts, was gerade gilt; das statische HTML kennt den Speicher nicht. */
-export function einstellungsWerte(root: HTMLElement, gespeichert: (art: string) => string): void {
+export function einstellungsWerte(root: HTMLElement, gespeichert: () => string): void {
   root.querySelectorAll<HTMLElement>('[data-sh-wert]').forEach((el) => {
     const werte = JSON.parse(el.dataset.werte ?? '{}') as Record<string, string>;
-    el.textContent = werte[gespeichert(el.dataset.shWert!)] ?? '';
+    el.textContent = werte[gespeichert()] ?? '';
   });
 }

@@ -1,0 +1,59 @@
+---
+/** Einstellungen → Darstellung: hell, dunkel oder wie das Gerät. Ein Tipp wirkt sofort; die Seite bleibt offen. */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { DARSTELLUNGEN } from '../../lib/sprechhilfe-darstellung';
+import { DARSTELLUNG_TEXTE } from '../../lib/sprechhilfe-darstellung-texte';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = DARSTELLUNG_TEXTE[sprache];
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="darstellung"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+>
+  <ul class="sh-liste-gruppe" role="radiogroup" aria-label={t.titel} data-sh-darstellung-wahl>
+    {DARSTELLUNGEN.map((d) => (
+      <li role="none">
+        <button type="button" class="sh-darstellung-zeile" data-sh-darstellung={d} role="radio" aria-checked="false">
+          <span>{t[d]}</span>
+          <Icon name="ph:check-bold" aria-hidden="true" />
+        </button>
+      </li>
+    ))}
+  </ul>
+</SprechhilfeRahmen>
+
+<style>
+  /* Gleiche Zeile wie auf den Seiten „Sprache“ und „Stimme“. */
+  .sh-darstellung-zeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.625rem 1rem;
+    border: 0;
+    background: var(--sh-flaeche);
+    color: var(--sh-tinte);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sh-darstellung-zeile > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-darstellung-zeile > svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sh-blau); visibility: hidden; }
+  .sh-darstellung-zeile[aria-checked='true'] { background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-weight: 700; }
+  .sh-darstellung-zeile[aria-checked='true'] > svg { visibility: visible; }
+  .sh-darstellung-zeile:focus-visible { outline-offset: -4px; }
+</style>

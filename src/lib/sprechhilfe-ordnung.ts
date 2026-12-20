@@ -290,6 +290,7 @@ export const ZURUECK_EINSTELLUNGEN: readonly string[] = [
   STORAGE_KEYS.SPRECHHILFE_GESCHLECHT,
   STORAGE_KEYS.SPRECHHILFE_ANSICHT,
   STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE,
+  STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG,
 ];
 
 /** Entwurf, Zeichnung und ein Satz auf dem Weg nach Start liegen im Sitzungsspeicher, die anderen im localStorage. */

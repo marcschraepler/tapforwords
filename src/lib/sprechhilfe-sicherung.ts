@@ -8,6 +8,7 @@ import { bereinigeSatz, bereinigeWort, pruefeSatzbilder, type Satzbilder } from 
 import { EIGENE_MAX_ANZAHL } from './sprechhilfe-grenzen';
 import { migriereStartOrdnung, pruefeOrdnung, type Ordnung } from './sprechhilfe-ordnung';
 import { bereinigeKarte, type Karte } from './sprechhilfe-karte';
+import { pruefeDarstellung, type Darstellung } from './sprechhilfe-darstellung';
 import { pruefeGroesse, type Kachelgroesse } from './sprechhilfe-kachelgroesse';
 
 export const SICHERUNG_ART = 'sprechhilfe-sicherung';
@@ -40,6 +41,8 @@ export interface Sicherung {
   kacheln?: Record<string, StandardAenderung>;
   /** Nur gesetzt, wenn nicht „standard“; ältere Dateien kennen sie nicht. */
   groesse?: Exclude<Kachelgroesse, 'standard'>;
+  /** Nur gesetzt, wenn nicht „hell“. */
+  darstellung?: Exclude<Darstellung, 'hell'>;
 }
 
 /** Ein verkleinertes Foto (1200 px, JPEG) hat rund 300 KB; das Zehnfache fängt fremde Dateien ab. */
@@ -76,6 +79,7 @@ export function baueSicherung(
   satzbilder: Satzbilder = {},
   kacheln?: Record<string, StandardAenderung>,
   groesse: Kachelgroesse = 'standard',
+  darstellung: Darstellung = 'hell',
 ): Sicherung {
   return {
     art: SICHERUNG_ART,
@@ -88,11 +92,12 @@ export function baueSicherung(
     ...(karte && { karte }),
     ...(kacheln && Object.keys(kacheln).length > 0 && { kacheln }),
     ...(groesse !== 'standard' && { groesse }),
+    ...(darstellung !== 'hell' && { darstellung }),
   };
 }
 
 /** `null`, wenn die Datei keine Sicherung ist; sonst nur, was die Sprechhilfe selbst anlegen könnte. */
-export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung>; groesse?: Exclude<Kachelgroesse, 'standard'> } | null {
+export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung>; groesse?: Exclude<Kachelgroesse, 'standard'>; darstellung?: Exclude<Darstellung, 'hell'> } | null {
   let roh: unknown;
   try {
     roh = JSON.parse(text);
@@ -134,7 +139,8 @@ export function leseSicherung(text: string): { saetze: string[]; fotos: Sicherun
   const migriert = migriereStartOrdnung(pruefeOrdnung(s.ordnung), kacheln);
   const bereinigteKacheln = kacheln && Object.keys(kacheln).length > 0 ? kacheln : undefined;
   const groesse = pruefeGroesse(s.groesse);
-  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }), ...(groesse !== 'standard' && { groesse }) };
+  const darstellung = pruefeDarstellung(s.darstellung);
+  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }), ...(groesse !== 'standard' && { groesse }), ...(darstellung !== 'hell' && { darstellung }) };
 }
 
 export function dateiName(praefix: string, jetzt = new Date()): string {

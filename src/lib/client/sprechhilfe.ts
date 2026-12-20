@@ -16,7 +16,7 @@ import { sageAn } from './sprechhilfe-ansage';
 import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ausgeblendeteWeg, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
-import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
+import { darstellungWahl, leseDarstellung } from './sprechhilfe-darstellung';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
 import { tafelDrucken } from './sprechhilfe-tafel-drucken';
 import { kachelRaster } from './sprechhilfe-kacheln';
@@ -405,11 +405,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);
   pfeilWahl(root, signal);
+  darstellungWahl(root, signal);
   const werte = () => {
-    einstellungsWerte(root, () => tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD));
+    einstellungsWerte(root, leseDarstellung);
     ausgeblendeteWeg(root);
   };
   werte();
+  document.addEventListener('sh-darstellung', werte, { signal });
   window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });
   startseite(root, signal, zeigeGross);
   const hinweis = document.querySelector<HTMLElement>('[data-sh-ausprobieren]');

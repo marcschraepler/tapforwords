@@ -7,6 +7,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** “Adjust” below the tiles replaces “Arrange”. Choose 6, 4 or 2 tiles per page there, see the new pages at once and change the order in the same place.
 - **New:** You can cancel while adjusting tiles. “Cancel” at the top, or going back, brings back the size and order from before.
 - **Improved:** Settings are simpler. “Print communication board” is now a direct entry, and the extra “Communication board” page is gone.
+- **New:** Choose Light, Dark or System appearance in Settings. Light stays the standard.
+- **Improved:** Pictures and personal photos keep their original colors in both light and dark appearance. Printouts and the lock screen picture always stay light.
+- **Data:** Your appearance choice stays on your device and is included in your backup. Existing communication boards and older backups remain compatible.
 - **Data:** A new tile size or order is saved only when you tap “Done”. Your existing size and order stay as they are.
 
 ## [1.3.0] - 2026-12-20

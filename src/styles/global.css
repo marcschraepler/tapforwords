@@ -73,6 +73,30 @@
     --tfw-danger-ink: #A32932;
     --tfw-danger-bg: #FBE9EB;
 
+    /* Gefüllte Flächen brauchen eigene Werte: Im Dunkeln ist das Vordergrundblau für weiße Schrift zu hell. */
+    --tfw-fill: #07549A;
+    --tfw-fill-active: #063C70;
+    --tfw-on-fill: #FFFFFF;
+    --tfw-card-header: #063C70;
+    --tfw-switch-thumb: #FFFFFF;
+    --tfw-focus: #063C70;
+    --tfw-focus-gap: #FFFFFF;
+    /* Tap-Ziele: 44px ist das Limit, nicht das Ziel */
+    --tap-min:     48px;
+    --tap-primary: 56px;
+    --measure:     66ch;
+    /* Gemeinsame Inhaltsbreite der Website (Kopf, Inhalt, Fuß). */
+    --sh-welt-breite: 64rem;
+    --abstand-3: 0.5rem;
+    --abstand-4: 1rem;
+    --abstand-5: 1.5rem;
+    --abstand-7: 2.5rem;
+    --abstand-9: 3.5rem;
+  }
+
+  /* Auf `.dark .sh` noch einmal, weil ein Alias dort aufgelöst wird, wo er steht. */
+  :root,
+  .dark .sh {
     --color-primary: var(--tfw-primary);
     --color-bg: var(--tfw-canvas);
 
@@ -88,8 +112,8 @@
     --color-bg-subtle:      var(--tfw-canvas);
     --color-bg-badge:       var(--tfw-soft-blue);
 
-    --color-focus:          #FFFFFF;
-    --color-focus-outer:    var(--tfw-primary-active);
+    --color-focus:          var(--tfw-focus-gap);
+    --color-focus-outer:    var(--tfw-focus);
 
     --color-info:            var(--tfw-primary);
     --color-info-bg:         var(--tfw-soft-blue);
@@ -103,17 +127,6 @@
     --color-danger:          var(--tfw-danger-ink);
     --color-danger-bg:       var(--tfw-danger-bg);
     --color-danger-text:     var(--tfw-danger-ink);
-    /* Tap-Ziele: 44px ist das Limit, nicht das Ziel */
-    --tap-min:     48px;
-    --tap-primary: 56px;
-    --measure:     66ch;
-    /* Gemeinsame Inhaltsbreite der Website (Kopf, Inhalt, Fuß). */
-    --sh-welt-breite: 64rem;
-    --abstand-3: 0.5rem;
-    --abstand-4: 1rem;
-    --abstand-5: 1.5rem;
-    --abstand-7: 2.5rem;
-    --abstand-9: 3.5rem;
   }
 
   /* App-Feeling: Overscroll-Bounce unterdrücken (iOS + Android) */
@@ -209,24 +222,87 @@
 
 /* Kontrastreicher zweifarbiger Fokusring (weiße Trennung + dunkelblauer Außenring) auf allen Hintergründen */
 :is(a, button, summary, [role="button"], [role="option"]):not([data-sprechhilfe] *):focus-visible {
-  outline: 3px solid var(--tfw-primary-active);
+  outline: 3px solid var(--tfw-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #FFFFFF;
+  box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
 :is(input, select, textarea):focus {
-  outline: 3px solid var(--tfw-primary-active);
+  outline: 3px solid var(--tfw-focus);
   outline-offset: 1px;
-  box-shadow: 0 0 0 2px #FFFFFF;
+  box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
 [data-sprechhilfe] :is(a, button, summary, [role="button"], [role="option"]):focus-visible {
-  outline: 3px solid var(--tfw-primary-active);
+  outline: 3px solid var(--tfw-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #FFFFFF;
+  box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
 [data-sprechhilfe] :is(input, select, textarea):focus {
-  outline: 3px solid var(--tfw-primary-active);
+  outline: 3px solid var(--tfw-focus);
   outline-offset: 1px;
-  box-shadow: 0 0 0 2px #FFFFFF;
+  box-shadow: 0 0 0 2px var(--tfw-focus-gap);
+}
+
+/*
+ * Dunkle Darstellung. `.dark` auf <html> setzt nur die App (`sprechhilfe-darstellung.ts`); die Werte gelten allein im Teilbaum `.sh`,
+ * damit Produktkopf, Begleitspalte und Fuß am Rechner hell bleiben. Gedruckt wird immer hell, deshalb nur für `screen`.
+ */
+@media screen {
+  html.dark { color-scheme: dark; }
+  html.dark body { background: #121820; }
+  html.dark .sh {
+    color-scheme: dark;
+    --tfw-primary: #60A5FA;
+    --tfw-primary-active: #B3D6FD;
+    --tfw-ink: #F1F5F9;
+    --tfw-soft-blue: #1D3B5C;
+    --tfw-canvas: #121820;
+    --tfw-surface: #24303C;
+    --tfw-surface-secondary: #1B2530;
+    --tfw-muted: #B8C4D0;
+    --tfw-divider: rgba(184, 196, 208, 0.24);
+    --tfw-control-border: #718297;
+    --tfw-control-border-strong: #8E9EB0;
+    --tfw-switch-on: #30994B;
+    --tfw-switch-off: #718297;
+    --tfw-chevron: #93A1B0;
+    --tfw-success-ink: #8ADDAA;
+    --tfw-success-bg: #17382A;
+    --tfw-danger-ink: #FFA3A3;
+    --tfw-danger-bg: #47232A;
+    --tfw-fill: #2F73BA;
+    --tfw-fill-active: #245C97;
+    --tfw-card-header: #1F5288;
+    --tfw-focus: #B3D6FD;
+    --tfw-focus-gap: #121820;
+    --color-brand-blue: var(--tfw-primary);
+    --color-brand-blue-dark: var(--tfw-primary-active);
+    --sh-schatten-karte: none;
+    --sh-schatten-taste: none;
+  }
+
+  /* Die Piktogramme haben einen weißen Grund, den im Hellen `multiply` verschwinden lässt; im Dunkeln bleibt er als Bildfläche stehen. */
+  html.dark .sh .sh-bild,
+  html.dark .sh .sh-motiv .sh-gross-bild { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }
+  /* Quadratisch statt kachelbreit, sonst zöge sich die helle Fläche als Balken durch große Kacheln. Höhe und Schrift bleiben, wo sie sind. */
+  html.dark .sh .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: auto; aspect-ratio: 1; }
+  html.dark .sh ::placeholder { color: var(--tfw-muted); opacity: 1; }
+
+  /* Rückmeldung über die Fläche statt über `filter`, der auch Bilder und Fotos verfärbt. */
+  html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):is(:hover, :active) { filter: none; }
+  html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { background-image: linear-gradient(rgb(255 255 255 / 0.12) 0 0); }
+  @media (hover: hover) and (pointer: fine) {
+    html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
+  }
+}
+/* Am Rechner steht die App im Handyrahmen; die Website darum herum bleibt hell. Gleiche Bedingung wie `.sh-buehne`. */
+@media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
+  html.dark:root { color-scheme: only light; }
+  html.dark:root body { background: var(--tfw-canvas); }
+}
+
+/* Mit „Hintergrund drucken“ käme sonst das Grau der App unter das Blatt. */
+@media print {
+  html:root body { background: #FFFFFF; }
 }
 
 @media (forced-colors: active) {
