@@ -25,6 +25,10 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   const getauschte = (a: string, b: string) => STANDARD_START_IDS.map((k) => (k === a ? b : k === b ? a : k));
   const gespeichert = () => ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL];
   const modus = () => root.dataset.shModus;
+  const stufe = (g: string) => q(`[data-sh-groesse-wahl="${g}"]`);
+  const gewaehlteStufe = () => [...root.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl][aria-checked="true"]')].map((k) => k.dataset.shGroesseWahl);
+  const seitenzahl = () => root.querySelectorAll('.sh-uebersicht ul').length;
+  const gemerkteGroesse = () => localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE);
   const starte = (hash = '', groesse = '') => {
     history.replaceState(null, '', hash || '/');
     const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
@@ -52,7 +56,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
 
   it('startet über den Anker mit Titel, Hinweis und allen Kacheln nach Seiten', async () => {
     await starteImModus();
-    expect(q('.sh-titel').textContent).toBe(w.kachelnAnordnen);
+    expect(q('.sh-titel').textContent).toBe(w.kachelnAnpassen);
     expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
     expect(q('[data-sh-anordnen]').hidden).toBe(false);
     expect(q('[data-sh-uebersicht]').hidden).toBe(false);
@@ -61,7 +65,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(root.querySelectorAll('.sh-anordnen-kachel > .sh-anordnen-griff[aria-hidden="true"]')).toHaveLength(18);
   });
 
-  it('bietet „Anordnen“ auch bei nur einer Seite an, ohne Knöpfe zum Blättern', () => {
+  it('bietet „Anpassen“ auch bei nur einer Seite an, ohne Knöpfe zum Blättern', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.slice(3) } }));
     starte();
     kachelRaster(root, ab.signal);
@@ -214,14 +218,142 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-sh-anordnen-zurueck]').getAttribute('aria-disabled')).toBe('false');
     q('[data-sh-anordnen-abbrechen]').click();
     expect(modus()).toBeUndefined();
+    expect(q('[data-sh-speicherfehler]').hidden).toBe(true);
   });
 
-  it('startet nicht, wenn weniger als zwei Kacheln sichtbar sind, und entfernt den Anker', async () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => k !== 'hilfe') } }));
+  const nurDiese = (ids: string[]) => localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => !ids.includes(k)) } }));
+
+  it('startet nicht, wenn keine Kachel sichtbar ist, und entfernt den Anker', async () => {
+    nurDiese([]);
     starte('#kacheln-anordnen');
     await vi.waitFor(() => expect(location.hash).toBe(''));
     expect(modus()).toBeUndefined();
     expect(q('[data-sh-anordnen-start]').hidden).toBe(true);
+  });
+
+  it('lässt auch bei einer einzigen Kachel die Größe wählen, ohne zum Tauschen aufzufordern', async () => {
+    nurDiese(['hilfe']);
+    await starteImModus();
+    expect(q('[data-sh-anordnen-text]').textContent).toBe('');
+    stufe('gross').click();
+    q('[data-sh-anordnen-fertig]').click();
+    expect(gemerkteGroesse()).toBe('gross');
+  });
+
+  describe('Größe und Reihenfolge zusammen', () => {
+    it('gruppiert sofort neu, behält die Reihenfolge und speichert erst mit „Fertig“', async () => {
+      await starteImModus();
+      expect(gewaehlteStufe()).toEqual(['standard']);
+      for (const [g, n] of [['gross', 5], ['sehr-gross', 9], ['standard', 3], ['gross', 5]] as const) {
+        stufe(g).click();
+        expect(gewaehlteStufe()).toEqual([g]);
+        expect(seitenzahl()).toBe(n);
+        expect(folge()).toEqual([...STANDARD_START_IDS]);
+      }
+      expect(gemerkteGroesse()).toBeNull();
+      expect(q('[data-sh-kacheln]').dataset.shGroesse).toBeUndefined();
+      q('[data-sh-anordnen-fertig]').click();
+      expect(modus()).toBeUndefined();
+      expect(gemerkteGroesse()).toBe('gross');
+      expect(q('[data-sh-kacheln]').dataset.shGroesse).toBe('gross');
+      expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
+    });
+
+    it('lässt die Größe unberührt, wenn nur getauscht wurde', async () => {
+      localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'gross');
+      starte('#kacheln-anordnen', 'gross');
+      await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+      antippen('hilfe');
+      antippen('durst');
+      q('[data-sh-anordnen-fertig]').click();
+      expect(gemerkteGroesse()).toBe('gross');
+      expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(getauschte('hilfe', 'durst'));
+    });
+
+    it('speichert Tausch, Größe und Tausch zusammen; eigene Kacheln und Lücken bleiben', async () => {
+      localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
+      await starteImModus();
+      const eigene = folge()[6]!;
+      antippen('hilfe');
+      antippen(eigene);
+      stufe('gross').click();
+      antippen('durst');
+      antippen('hunger');
+      const gezeigt = folge();
+      expect(gezeigt).toHaveLength(20);
+      expect(seitenzahl()).toBe(5);
+      q('[data-sh-anordnen-fertig]').click();
+      ab.abort();
+      document.body.innerHTML = '';
+      starte('#kacheln-anordnen', gemerkteGroesse()!);
+      await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+      expect(folge()).toEqual(gezeigt);
+      expect(seitenzahl()).toBe(5);
+      stufe('standard').click();
+      expect(folge()).toEqual(gezeigt);
+      expect([...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length)).toEqual([6, 2, 6, 6]);
+    });
+
+    it('nimmt Größenwechsel und Tausche in umgekehrter Folge zurück; dieselbe Stufe ist kein Schritt', async () => {
+      await starteImModus();
+      const zurueck = q('[data-sh-anordnen-zurueck]');
+      stufe('standard').click();
+      expect(zurueck.getAttribute('aria-disabled')).toBe('true');
+      stufe('gross').click();
+      antippen('hilfe');
+      antippen('durst');
+      stufe('sehr-gross').click();
+      zurueck.click();
+      expect([gewaehlteStufe(), seitenzahl(), folge()]).toEqual([['gross'], 5, getauschte('hilfe', 'durst')]);
+      zurueck.click();
+      expect([gewaehlteStufe(), folge()]).toEqual([['gross'], [...STANDARD_START_IDS]]);
+      zurueck.click();
+      expect([gewaehlteStufe(), seitenzahl()]).toEqual([['standard'], 3]);
+      expect(zurueck.getAttribute('aria-disabled')).toBe('true');
+      q('[data-sh-anordnen-fertig]').click();
+      expect(gemerkteGroesse()).toBeNull();
+      expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
+    });
+
+    it('verwirft mit „Abbrechen“ beides', async () => {
+      localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
+      starte('#kacheln-anordnen', 'sehr-gross');
+      await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+      stufe('standard').click();
+      antippen('hilfe');
+      antippen('durst');
+      q('[data-sh-anordnen-abbrechen]').click();
+      expect(q('[data-sh-anpassen-groesse]').hidden).toBe(true);
+      expect(gemerkteGroesse()).toBe('sehr-gross');
+      expect(q('[data-sh-kacheln]').dataset.shGroesse).toBe('sehr-gross');
+      expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
+    });
+
+    it.each([
+      ['Größe', STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE],
+      ['Reihenfolge', STORAGE_KEYS.SPRECHHILFE_ORDNUNG],
+    ])('speichert nichts, wenn nur die %s nicht gespeichert werden kann, und ein zweites „Fertig“ gelingt', async (_, gesperrt) => {
+      await starteImModus();
+      stufe('gross').click();
+      antippen('hilfe');
+      antippen('durst');
+      const setze = Storage.prototype.setItem;
+      const sperre = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
+        if (k === gesperrt) throw new DOMException('voll', 'QuotaExceededError');
+        setze.call(this, k, v);
+      });
+      q('[data-sh-anordnen-fertig]').click();
+      expect(modus()).toBe('anordnen');
+      expect(q('[data-sh-speicherfehler]').hidden).toBe(false);
+      expect([gemerkteGroesse(), localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)]).toEqual([null, null]);
+      expect([gewaehlteStufe(), folge()]).toEqual([['gross'], getauschte('hilfe', 'durst')]);
+      sperre.mockRestore();
+      q('[data-sh-anordnen-fertig]').click();
+      expect(modus()).toBeUndefined();
+      expect(q('[data-sh-speicherfehler]').hidden).toBe(true);
+      expect(gemerkteGroesse()).toBe('gross');
+      expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(getauschte('hilfe', 'durst'));
+    });
   });
 
   it('beendet den Modus mit „Fertig“', async () => {

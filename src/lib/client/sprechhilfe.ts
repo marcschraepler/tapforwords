@@ -16,7 +16,6 @@ import { sageAn } from './sprechhilfe-ansage';
 import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ausgeblendeteWeg, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
-import { kachelgroesseWahl, leseGroesse } from './sprechhilfe-kachelgroesse';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
 import { tafelDrucken } from './sprechhilfe-tafel-drucken';
@@ -405,10 +404,9 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);
-  kachelgroesseWahl(root, signal);
   pfeilWahl(root, signal);
   const werte = () => {
-    einstellungsWerte(root, (art) => (art === 'groesse' ? leseGroesse() : tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD)));
+    einstellungsWerte(root, () => tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD));
     ausgeblendeteWeg(root);
   };
   werte();

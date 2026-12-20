@@ -4,8 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **New:** You can cancel while arranging tiles. “Cancel” at the top, or going back, brings back the order from before.
-- **Data:** A new tile order is saved only when you tap “Done”, no longer after every swap.
+- **New:** “Adjust” below the tiles replaces “Arrange”. Choose 6, 4 or 2 tiles per page there, see the new pages at once and change the order in the same place.
+- **New:** You can cancel while adjusting tiles. “Cancel” at the top, or going back, brings back the size and order from before.
+- **Improved:** Settings are simpler. “Print communication board” is now a direct entry, and the extra “Communication board” page is gone.
+- **Data:** A new tile size or order is saved only when you tap “Done”. Your existing size and order stay as they are.
 
 ## [1.3.0] - 2026-12-20
 

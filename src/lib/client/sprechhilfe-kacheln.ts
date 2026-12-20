@@ -18,17 +18,21 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     const leiste = raster.parentElement?.querySelector<HTMLElement>(':scope > [data-sh-blaettern]');
     if (!leiste) return;
     const knoepfe = [...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')];
-    const je = raster.dataset.shOrdnung === TAFEL ? jeSeite(raster.dataset.shGroesse) : KACHELN_JE_SEITE;
+    const jetzigeDichte = () => (raster.dataset.shOrdnung === TAFEL ? jeSeite(raster.dataset.shGroesse) : KACHELN_JE_SEITE);
+    let je = jetzigeDichte();
     const anfang = leiste.querySelector<HTMLButtonElement>('[data-sh-anfang]');
-    if (anfang) anfang.hidden = je === KACHELN_JE_SEITE;
     const stand = leiste.querySelector<HTMLElement>('[data-sh-stand]');
     // Eigene Fotos kommen erst nach dem ersten Verteilen dazu; die gewünschte Seite bleibt deshalb gemerkt.
     let wunsch = startBlatt;
     let zeigeKennung: string | undefined;
     let blatt = 0;
     let blaetter = 1;
+    let davor = 0;
 
     const verteile = () => {
+      const andereDichte = je !== jetzigeDichte();
+      je = jetzigeDichte();
+      if (anfang) anfang.hidden = je === KACHELN_JE_SEITE;
       const kacheln = [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
       const seiten = bildeSeiten(
         kacheln.map((li) => li.dataset.shId ?? ''),
@@ -38,6 +42,11 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       );
       const nachId = new Map(kacheln.map((li) => [li.dataset.shId ?? '', li]));
       blaetter = Math.max(1, seiten.length);
+      // Nach einem Größenwechsel zählt der Platz: Die Seite, auf der die erste gezeigte Kachel nun liegt.
+      if (andereDichte) {
+        let bis = 0;
+        wunsch = Math.max(0, seiten.findIndex((s) => (bis += s.length) > davor));
+      }
       if (zeigeKennung) {
         const idx = seiten.findIndex((s) => s.includes(zeigeKennung!));
         if (idx >= 0) {
@@ -47,10 +56,11 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       }
       blatt = Math.min(wunsch, blaetter - 1);
       seiten.forEach((gruppe, idx) => gruppe.forEach((k) => nachId.get(k)!.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)));
+      davor = seiten.slice(0, blatt).flat().length;
       raster.dataset.shSeitennr = String(blatt);
       anfang?.setAttribute('aria-disabled', String(blatt === 0));
       const eine = blaetter === 1;
-      // „Anordnen“ steht in dieser Leiste und bleibt auch ohne zweite Seite erreichbar.
+      // „Anpassen“ steht in dieser Leiste und bleibt auch ohne zweite Seite erreichbar.
       leiste.hidden = eine && !leiste.querySelector('[data-sh-anordnen-start]');
       leiste.toggleAttribute('data-eine', eine);
       leiste.toggleAttribute('data-zwei', blaetter === 2);
@@ -124,6 +134,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
 
     const waechter = new MutationObserver(verteile);
     waechter.observe(raster, { childList: true, attributes: true, attributeFilter: ['data-sh-ausgeblendet'], subtree: true });
+    root.addEventListener('sh-groesse', verteile, { signal });
     root.addEventListener(
       'sh-zeige-kachel',
       (e) => {

@@ -1,3 +1,4 @@
+import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../sprechhilfe-kachelgroesse';
 import { haptik } from './haptik';
 import { sageAn } from './sprechhilfe-ansage';
 import { fuelle } from './sprechhilfe-texte';
@@ -12,20 +13,24 @@ interface Sichtbare {
   li: HTMLElement;
 }
 
+type Schritt = { paar: [string, string] } | { groesse: Kachelgroesse };
+
 interface Dienste {
   raster: HTMLElement;
   /** Ohne geladene Fotos wären Reihenfolge und Lücke falsch. */
   bereit: () => Promise<void>;
-  /** Sichtbare Kacheln, aufgeteilt wie auf der Tafel. */
-  seiten: () => Sichtbare[][];
-  /** Übernimmt alle Tausche in einem Schritt; `false`, wenn der Browser das Speichern verweigert. */
-  speichere: (paare: [string, string][]) => boolean;
+  /** Größe, die die Tafel gerade zeigt. */
+  groesse: () => Kachelgroesse;
+  /** Sichtbare Kacheln, aufgeteilt wie auf der Tafel in dieser Größe. */
+  seiten: (groesse: Kachelgroesse) => Sichtbare[][];
+  /** Übernimmt alles oder nichts; `false`, wenn der Browser das Speichern verweigert. Ohne `groesse` bleibt sie unberührt. */
+  speichere: (paare: [string, string][], groesse?: Kachelgroesse) => boolean;
   getauscht: string;
   hebeHervor: (kennung: string) => void;
   schliesseLeiste: () => void;
 }
 
-/** Alle Kacheln auf einen Blick: ziehen oder zwei antippen tauscht. Gespeichert wird erst mit „Fertig“, jeder andere Weg hinaus verwirft. */
+/** „Anpassen“: Größe wählen und alle Kacheln auf einen Blick; ziehen oder zwei antippen tauscht. Gespeichert wird erst mit „Fertig“, jeder andere Weg hinaus verwirft. */
 export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
   const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
   const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
@@ -35,6 +40,8 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
   const hinweis = text.parentElement!;
   const abbrechen = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
+  const wahl = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
+  const stufen = [...wahl.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
   const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
   const haken = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
   const griff = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
@@ -47,7 +54,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   let eigenerSchritt = false;
   let ausBlatt: string | undefined;
   let gewaehlt: string | undefined;
-  let getauscht: [string, string][] = [];
+  let schritte: Schritt[] = [];
   let gezeichnet = '';
 
   const kachelVon = (k: string) => uebersicht.querySelector<HTMLElement>(`${KACHEL}[data-kennung="${CSS.escape(k)}"]`);
@@ -63,9 +70,13 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     return punkt;
   };
 
+  const paare = () => schritte.flatMap((s) => ('paar' in s ? [s.paar] : []));
+  const neueGroesse = () => schritte.flatMap((s) => ('groesse' in s ? [s.groesse] : [])).at(-1);
+  const groesse = () => neueGroesse() ?? d.groesse();
+
   const entwurf = (): Sichtbare[][] => {
-    const seiten = d.seiten().map((s) => [...s]);
-    for (const paar of getauscht) {
+    const seiten = d.seiten(groesse()).map((s) => [...s]);
+    for (const paar of paare()) {
       const [a, b] = paar.map((k) => {
         const seite = seiten.find((s) => s.some((x) => x.kennung === k));
         return seite && { seite, i: seite.findIndex((x) => x.kennung === k) };
@@ -77,7 +88,8 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
 
   const zeichne = (neu = false) => {
     const seiten = entwurf();
-    knopf.hidden = seiten.flat().length < 2;
+    const anzahl = seiten.flat().length;
+    knopf.hidden = anzahl === 0;
     if (!aktiv) return;
     const stand = JSON.stringify(seiten.map((s) => s.map((k) => [k.kennung, k.wort])));
     if (neu || stand !== gezeichnet) {
@@ -105,12 +117,19 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
       if (an && !alt) el.append(haken.cloneNode(true));
       if (!an) alt?.remove();
     }
-    text.textContent = (gewaehlt ? hinweis.dataset.zweite : hinweis.dataset.hinweis) ?? '';
-    zurueck.setAttribute('aria-disabled', String(getauscht.length === 0));
+    for (const el of stufen) el.setAttribute('aria-checked', String(el.dataset.shGroesseWahl === groesse()));
+    text.textContent = (anzahl < 2 ? '' : gewaehlt ? hinweis.dataset.zweite : hinweis.dataset.hinweis) ?? '';
+    zurueck.setAttribute('aria-disabled', String(schritte.length === 0));
   };
 
   const richteSpalten = () => {
-    if (aktiv) uebersicht.style.setProperty('--sh-spalten', String(getComputedStyle(d.raster).gridTemplateColumns.split(' ').length));
+    if (!aktiv) return;
+    // Gemessen wird immer die Standardgröße: Sonst änderte sich mit der Stufe auch die Breite der Kacheln hier.
+    const gezeigt = d.raster.dataset.shGroesse;
+    delete d.raster.dataset.shGroesse;
+    const spalten = getComputedStyle(d.raster).gridTemplateColumns.split(' ').length;
+    if (gezeigt) d.raster.dataset.shGroesse = gezeigt;
+    uebersicht.style.setProperty('--sh-spalten', String(groesse() === 'standard' ? spalten : Math.min(2, spalten)));
   };
 
   const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -122,10 +141,10 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   };
 
   /** `von`: Wo die losgelassene Kachel gerade schwebt. */
-  const setzeTausche = (neu: [string, string][], [a, b]: [string, string], von = kachelVon(a)?.getBoundingClientRect()) => {
+  const setzeTausch = (neu: Schritt[], [a, b]: [string, string], von = kachelVon(a)?.getBoundingClientRect()) => {
     const andere = kachelVon(b)?.getBoundingClientRect();
     gewaehlt = undefined;
-    getauscht = neu;
+    schritte = neu;
     zeichne();
     gleite(a, von);
     gleite(b, andere);
@@ -134,8 +153,18 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     sageAn(fuelle(d.getauscht, { a: wort(a), b: wort(b) }));
   };
   const tauscheNeu = (a: string, b: string, von?: DOMRect) => {
-    setzeTausche([...getauscht, [a, b]], [a, b], von);
+    setzeTausch([...schritte, { paar: [a, b] }], [a, b], von);
     kachelVon(a)?.focus({ preventScroll: true });
+  };
+  const setzeGroesse = (neu: Schritt[]) => {
+    schritte = neu;
+    richteSpalten();
+    zeichne();
+    haptik('leicht');
+  };
+  const nachOben = () => {
+    root.scrollTop = 0;
+    window.scrollTo(0, 0);
   };
 
   const tippe = (el: HTMLElement) => {
@@ -167,24 +196,23 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     await d.bereit();
     startet = false;
     if (signal.aborted || aktiv || location.pathname !== pfad || location.hash !== ANORDNEN) return;
-    if (d.seiten().flat().length < 2) {
+    if (d.seiten(d.groesse()).flat().length === 0) {
       eigenerSchritt = false;
       return ohneAnker();
     }
     aktiv = true;
     gewaehlt = ausBlatt = vorgabe;
     vorgabe = undefined;
-    getauscht = [];
+    schritte = [];
     gezeichnet = '';
     root.dataset.shModus = 'anordnen';
-    feld.hidden = hinweis.hidden = abbrechen.hidden = uebersicht.hidden = false;
+    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = false;
     titel.textContent = feld.dataset.titel ?? '';
     titel.tabIndex = -1;
     d.schliesseLeiste();
     richteSpalten();
     zeichne();
-    root.scrollTop = 0;
-    window.scrollTo(0, 0);
+    nachOben();
     titel.focus({ preventScroll: true });
     if (gewaehlt) kachelVon(gewaehlt)?.scrollIntoView?.({ block: 'center' });
     sageAn(text.textContent ?? '');
@@ -196,13 +224,12 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     const ziel = ausBlatt;
     aktiv = eigenerSchritt = false;
     gewaehlt = ausBlatt = undefined;
-    getauscht = [];
+    schritte = [];
     delete root.dataset.shModus;
-    feld.hidden = hinweis.hidden = abbrechen.hidden = uebersicht.hidden = true;
+    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = true;
     uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
-    root.scrollTop = 0;
-    window.scrollTo(0, 0);
+    nachOben();
     if (ziel) d.hebeHervor(ziel);
     else knopf.focus({ preventScroll: true });
     root.dispatchEvent(new Event('sh-modus'));
@@ -234,27 +261,43 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   zurueck.addEventListener(
     'click',
     () => {
-      const paar = getauscht.at(-1);
-      if (!paar) return;
-      setzeTausche(getauscht.slice(0, -1), paar);
-      kachelVon(paar[0])?.scrollIntoView?.({ block: 'nearest' });
+      const letzter = schritte.at(-1);
+      if (!letzter) return;
+      const rest = schritte.slice(0, -1);
+      if ('paar' in letzter) {
+        setzeTausch(rest, letzter.paar);
+        kachelVon(letzter.paar[0])?.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
+      setzeGroesse(rest);
+      nachOben();
+      sageAn(`${wahl.dataset.titel}: ${jeSeite(groesse())}`);
     },
     { signal },
   );
   feld.querySelector('[data-sh-anordnen-fertig]')!.addEventListener(
     'click',
     () => {
-      if (!d.speichere(getauscht)) {
+      if (!d.speichere(paare(), neueGroesse())) {
         root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
         return;
       }
-      getauscht = [];
+      schritte = [];
       zeichne();
       verlasse();
     },
     { signal },
   );
   abbrechen.addEventListener('click', verlasse, { signal });
+  for (const el of stufen)
+    el.addEventListener(
+      'click',
+      () => {
+        const neu = pruefeGroesse(el.dataset.shGroesseWahl);
+        if (neu !== groesse()) setzeGroesse([...schritte, { groesse: neu }]);
+      },
+      { signal },
+    );
   window.addEventListener(
     'keydown',
     (e) => {

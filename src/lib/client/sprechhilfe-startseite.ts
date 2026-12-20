@@ -1,6 +1,7 @@
 import { sageAn } from './sprechhilfe-ansage';
 import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
-import { jeSeite } from '../sprechhilfe-kachelgroesse';
+import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../sprechhilfe-kachelgroesse';
+import { leseGroesse, speichereGroesse } from './sprechhilfe-kachelgroesse';
 import { anordnen } from './sprechhilfe-anordnen';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
@@ -296,14 +297,33 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const gueltig = paare.filter((p) => p.every((k) => da.some((x) => x.kennung === k)));
     if (!gueltig.length) return true;
     const vorher = mitReihenfolge(tafel());
+    const schonVerweigert = verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
     speichereTafel(gueltig.reduce((o, [a, b]) => tausche(o, a, b), friereEin(vorher, da.map((k) => k.kennung), istEigeneKennung)));
     if (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)) {
       tafelStand = vorher;
+      if (!schonVerweigert) verweigert.delete(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
       return false;
     }
     alles();
     return true;
   };
+  /** Größe und Reihenfolge gelten nur zusammen: Bliebe eine Hälfte stehen, tauschte ein zweites „Fertig“ die Kacheln zurück. */
+  const speichereAnpassung = (paare: [string, string][], groesse?: Kachelgroesse): boolean => {
+    const vorher = leseGroesse();
+    if ((groesse && !speichereGroesse(groesse)) || !speichereTausche(paare)) {
+      if (groesse) speichereGroesse(vorher);
+      if (speicherfehler) speicherfehler.hidden = false;
+      return false;
+    }
+    if (groesse) {
+      if (groesse === 'standard') delete raster.dataset.shGroesse;
+      else raster.dataset.shGroesse = groesse;
+      root.dispatchEvent(new Event('sh-groesse'));
+    }
+    return true;
+  };
+  // Nach „Abbrechen“ ist nichts mehr ungespeichert, die Meldung wäre falsch.
+  root.addEventListener('sh-modus', () => speicherfehler && (speicherfehler.hidden = verweigert.size === 0), { signal });
   const zeigeNeu = (kennung: string) => {
     hebeHervor(kennung);
     if (verweigert.size === 0) zeige(status, m.hinzugefuegt);
@@ -426,11 +446,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const ordnen = anordnen(root, signal, {
     raster,
     bereit: () => fotosBereit,
-    seiten: () => {
+    groesse: () => pruefeGroesse(raster.dataset.shGroesse),
+    seiten: (groesse) => {
       const da = new Map(kacheln().filter((k) => !k.aus).map((k) => [k.kennung, { kennung: k.kennung, wort: kurz(k.wort), li: k.li }]));
-      return bildeSeiten([...da.keys()], istEigeneKennung, jeSeite(raster.dataset.shGroesse), tafel()).map((s) => s.map((k) => da.get(k)!));
+      return bildeSeiten([...da.keys()], istEigeneKennung, jeSeite(groesse), tafel()).map((s) => s.map((k) => da.get(k)!));
     },
-    speichere: speichereTausche,
+    speichere: speichereAnpassung,
     getauscht: t.getauscht,
     hebeHervor: (k) => hebeHervor(k),
     schliesseLeiste,

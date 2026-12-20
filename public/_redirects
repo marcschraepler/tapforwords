@@ -189,6 +189,43 @@
 /pl/help/how-it-works /pl/ 301
 /pl/help/how-to/ /pl/help/ 301
 /pl/help/how-it-works/ /pl/ 301
+# „Kommunikationstafel“ und „Kachelgröße“ entfallen in den Einstellungen; die Größe wählt man auf der Tafel (20.12.2026)
+/help/board /help/ 301
+/help/tile-size / 301
+/help/board/ /help/ 301
+/help/tile-size/ / 301
+/de/help/board /de/help/ 301
+/de/help/tile-size /de/ 301
+/de/help/board/ /de/help/ 301
+/de/help/tile-size/ /de/ 301
+/fr/help/board /fr/help/ 301
+/fr/help/tile-size /fr/ 301
+/fr/help/board/ /fr/help/ 301
+/fr/help/tile-size/ /fr/ 301
+/it/help/board /it/help/ 301
+/it/help/tile-size /it/ 301
+/it/help/board/ /it/help/ 301
+/it/help/tile-size/ /it/ 301
+/sv/help/board /sv/help/ 301
+/sv/help/tile-size /sv/ 301
+/sv/help/board/ /sv/help/ 301
+/sv/help/tile-size/ /sv/ 301
+/es/help/board /es/help/ 301
+/es/help/tile-size /es/ 301
+/es/help/board/ /es/help/ 301
+/es/help/tile-size/ /es/ 301
+/pt/help/board /pt/help/ 301
+/pt/help/tile-size /pt/ 301
+/pt/help/board/ /pt/help/ 301
+/pt/help/tile-size/ /pt/ 301
+/nl/help/board /nl/help/ 301
+/nl/help/tile-size /nl/ 301
+/nl/help/board/ /nl/help/ 301
+/nl/help/tile-size/ /nl/ 301
+/pl/help/board /pl/help/ 301
+/pl/help/tile-size /pl/ 301
+/pl/help/board/ /pl/help/ 301
+/pl/help/tile-size/ /pl/ 301
 
 # Platzhalter-Regeln stehen zuletzt: Nach der ersten wertet Cloudflare nur noch 100 Regeln aus.
 /de/conversation /de/write/ 301

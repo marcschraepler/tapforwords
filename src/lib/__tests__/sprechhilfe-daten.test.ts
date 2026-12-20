@@ -11,13 +11,13 @@ const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad),
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
-  it.each(SPRACHEN)('zeigt zwei Gruppen mit vier und zwei Zeilen und keine sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt zwei Gruppen mit vier und drei Zeilen und keine sichtbare Überschrift (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.ton, f.pfade.sprache, f.pfade.tafelEinstellungen, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`],
-      [f.pfade.info, f.pfade.install],
+      [f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`],
+      [f.pfade.tafelDrucken, f.pfade.info, f.pfade.install],
     ]);
     // Der Rückweg für ausgeblendete Kacheln erscheint erst, wenn es welche gibt.
     expect(gruppen[0]!.querySelector('li:last-child')!.hasAttribute('hidden')).toBe(true);
@@ -25,10 +25,10 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const namen = gruppen[0]!.querySelectorAll('a');
-    expect(namen[2]!.textContent!.trim()).toBe(f.tafelwerkzeuge.titel);
-    expect(namen[3]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
+    expect(gruppen[1]!.querySelector('a')!.textContent!.trim()).toBe(f.tafelwerkzeuge.tafelDrucken);
+    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
     expect(gruppen[1]!.querySelector('li:last-child')!.hasAttribute('data-sh-nur-browser')).toBe(true);
-    expect(namen[4]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
+    expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
     expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
     expect(namen[1]!.querySelector('.sh-weg-wert')).not.toBeNull();
   });

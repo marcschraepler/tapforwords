@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
   });
 
-  it('blendet die Knöpfe zum Blättern aus, wenn höchstens 6 Kacheln sichtbar sind; „Anordnen“ bleibt', () => {
+  it('blendet die Knöpfe zum Blättern aus, wenn höchstens 6 Kacheln sichtbar sind; „Anpassen“ bleibt', () => {
     localStorage.setItem(
       STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
       JSON.stringify({

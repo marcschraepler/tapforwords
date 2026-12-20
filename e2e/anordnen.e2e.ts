@@ -19,7 +19,7 @@ async function mitte(page: Page, id: string) {
 
 async function oeffne(page: Page) {
   await page.goto('/de/');
-  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
 }
 
@@ -206,7 +206,7 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: „Anordnen“ steht auf jeder Seite am selben Platz, nichts überlappt`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: „Anpassen“ steht auf jeder Seite am selben Platz, nichts überlappt`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       const knopf = page.locator('[data-sh-blaettern] [data-sh-anordnen-start]');
@@ -234,13 +234,13 @@ for (const breite of [320, 360, 375, 430])
       }
     });
 
-test('Nur eine Seite: „Anordnen“ bleibt erreichbar, Blättern fehlt', async ({ page }) => {
+test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async ({ page }) => {
   await page.goto('/de/');
   const alle = await reihenfolge(page);
   await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), alle);
   await page.reload();
   await expect(page.locator('[data-sh-start] [data-sh-seite="1"]')).toBeHidden();
-  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
 });
@@ -314,7 +314,7 @@ for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
     const stand = page.locator('[data-sh-start] [data-sh-stand]');
     await expect(stand).toHaveText('2 von 3');
     const vorher = await reihenfolge(page);
-    await page.getByRole('button', { name: 'Anordnen' }).click();
+    await page.getByRole('button', { name: 'Anpassen' }).click();
     await kachel(page, 'hilfe').click();
     await kachel(page, vorher[15]).click();
     if (ausgang === 'zurueck-taste') await page.goBack();
@@ -344,5 +344,93 @@ for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 84
       expect(await page.locator('.sh-titel').evaluate((e) => e.scrollWidth - e.clientWidth), pfad).toBeLessThanOrEqual(0);
       await page.locator('.sh-anordnen-kachel').last().scrollIntoViewIfNeeded();
       await expect(knopf, pfad).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+const groesse = (page: Page, wert: string) => page.locator(`[data-sh-groesse-wahl="${wert}"]`);
+const sichtbar = (page: Page) => page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
+
+test('Größe und Reihenfolge: gemeinsam gespeichert, auch nach dem Neuladen; alle Kacheln bleiben', async ({ page }) => {
+  await oeffne(page);
+  const vorher = await reihenfolge(page);
+  await groesse(page, 'gross').click();
+  await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
+  await kachel(page, 'hilfe').click();
+  await kachel(page, 'durst').click();
+  await fertig(page);
+  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  for (let i = 0; i < 2; i++) {
+    await expect(sichtbar(page)).toHaveCount(4);
+    await expect(page.locator('[data-sh-stand]')).toHaveText('1 von 5');
+    await expect(page.locator('[data-sh-anfang]')).toBeVisible();
+    expect(await reihenfolge(page)).toEqual(getauscht(vorher, 'hilfe', 'durst'));
+    await page.reload();
+  }
+});
+
+for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
+  test(`${weg} verwirft Größe und Reihenfolge`, async ({ page }) => {
+    await oeffne(page);
+    const vorher = await reihenfolge(page);
+    await groesse(page, 'sehr-gross').click();
+    await kachel(page, 'hilfe').click();
+    await kachel(page, 'durst').click();
+    if (weg === 'Abbrechen') await page.getByRole('button', { name: weg }).click();
+    else if (weg === 'Zurück') await page.goBack();
+    else await page.keyboard.press('Escape');
+    await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+    await expect(sichtbar(page)).toHaveCount(6);
+    expect(await reihenfolge(page)).toEqual(vorher);
+    expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-kachelgroesse'))).toBeNull();
+  });
+
+test('Größe mit den Pfeiltasten wählen; Screenreader hören Gruppe, Zahl und Name', async ({ page }) => {
+  await oeffne(page);
+  const gruppe = page.getByRole('radiogroup', { name: 'Kacheln pro Seite' });
+  await gruppe.getByRole('radio', { name: '6 Standard' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(gruppe.getByRole('radio', { name: '4 Groß' })).toBeChecked();
+  await expect(gruppe.getByRole('radio', { name: '4 Groß' })).toBeFocused();
+  await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
+});
+
+test('Die Kacheln der Übersicht behalten bei jeder Größe ihre Maße', async ({ page }) => {
+  for (const [breite, hoehe] of [[375, 812], [768, 1024]]) {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    await oeffne(page);
+    const masse = async () => {
+      const r = (await kachel(page, 'hilfe').boundingBox())!;
+      return [Math.round(r.width), Math.round(r.height)];
+    };
+    const vorher = await masse();
+    for (const g of ['gross', 'sehr-gross']) {
+      await groesse(page, g).click();
+      expect(await masse(), g).toEqual(vorher);
+    }
+  }
+});
+
+for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
+  test(`${breite}×${hoehe}, Schrift ${schrift}: Die Größenauswahl bleibt in allen Sprachen kompakt und lesbar`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
+    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(`${pfad}#kacheln-anordnen`);
+      await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+      await page.evaluate(() => document.fonts.ready);
+      const knoepfe = await page.locator('[data-sh-groesse-wahl]').evaluateAll((alle) => alle.map((k) => {
+        const r = k.getBoundingClientRect();
+        const name = k.querySelector('.sh-groesse-name')!;
+        const bruch = [...name.textContent!.matchAll(/\S+/g)].some((wort) => {
+          const b = document.createRange();
+          b.setStart(name.firstChild!, wort.index);
+          b.setEnd(name.firstChild!, wort.index + wort[0].length);
+          return new Set([...b.getClientRects()].map((x) => Math.round(x.top))).size > 1;
+        });
+        return { oben: Math.round(r.top), klein: Math.min(r.width, r.height) < 44, hoehe: r.height, ueber: k.scrollWidth > k.clientWidth + 1 || r.right > innerWidth, bruch };
+      }));
+      expect(new Set(knoepfe.map((k) => k.oben)).size, pfad).toBe(1);
+      expect(knoepfe.some((k) => k.klein || k.ueber || k.bruch), `${pfad} ${JSON.stringify(knoepfe)}`).toBe(false);
+      expect(Math.max(...knoepfe.map((k) => k.hoehe)), pfad).toBeLessThan(schrift * 6);
     }
   });

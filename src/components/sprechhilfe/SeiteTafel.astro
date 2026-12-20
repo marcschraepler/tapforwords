@@ -6,12 +6,15 @@ import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
 import EigeneVerwaltung from './EigeneVerwaltung.astro';
 import { Icon } from 'astro-icon/components';
 import Raster, { type Kachel } from './Raster.astro';
+import { KACHELGROESSEN } from '../../lib/sprechhilfe-kachelgroesse';
 import { sprechhilfe, STANDARD_START_IDS, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.tafelseite;
 const w = f.tafelwerkzeuge;
+
+const groessenNamen = { standard: w.groesseStandard, gross: w.groesseGross, 'sehr-gross': w.groesseSehrGross };
 
 const standardAussagen = STANDARD_START_IDS.map((id) => f.bibliothek.nachId.get(id)!);
 const weitereAussagen = f.bibliothek.aussagen.filter((a) => !a.standardAufStart);
@@ -87,6 +90,20 @@ const appLd = {
     <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{NATIV ? SPEICHERFEHLER_APP[sprache] : f.meineseite.speicherfehler}</p>
     <p class="sh-status" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="tafel" />
+    <div class="sh-groesse" data-sh-anpassen-groesse data-titel={w.jeSeite} hidden data-pagefind-ignore data-sh-nicht-drucken>
+      <h2 id="sh-groesse-titel">{w.jeSeite}</h2>
+      <div class="sh-groesse-stufen" role="radiogroup" aria-labelledby="sh-groesse-titel">
+        {KACHELGROESSEN.map((g) => (
+          <button type="button" role="radio" aria-checked={g.wert === 'standard' ? 'true' : 'false'} data-sh-groesse-wahl={g.wert}>
+            <span class="sh-groesse-zahl">
+              <span class:list={['sh-mini', `sh-mini-${g.wert}`]} aria-hidden="true">{Array.from({ length: g.je }, () => <i></i>)}</span>
+              {g.je}
+            </span>
+            <span class="sh-groesse-name">{groessenNamen[g.wert]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
     <div class="sh-uebersicht" data-sh-uebersicht data-seite={w.seite} data-startseite={w.startseite} hidden data-pagefind-ignore data-sh-nicht-drucken></div>
   </div>
   <script type="application/json" id="sh-bibliothek" is:inline set:html={bibliothekJson} />
@@ -106,7 +123,7 @@ const appLd = {
         <span>{f.reiter.hilfe}</span>
       </a>
     </nav>
-    <div class="sh-anordnen" data-sh-anordnen data-titel={w.kachelnAnordnen} hidden data-pagefind-ignore data-sh-nicht-drucken>
+    <div class="sh-anordnen" data-sh-anordnen data-titel={w.kachelnAnpassen} hidden data-pagefind-ignore data-sh-nicht-drucken>
       <div class="sh-anordnen-knoepfe">
         <button type="button" class="sh-knopf" data-sh-anordnen-zurueck aria-disabled="true">{f.meineseite.rueckgaengig}</button>
         <button type="button" class="sh-knopf-haupt" data-sh-anordnen-fertig>{f.client.fertig}</button>

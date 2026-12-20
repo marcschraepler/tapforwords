@@ -1,9 +1,9 @@
 ---
 /**
  * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin):
- * oben vier Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Über und „App hinzufügen“ (nur im Browser).
+ * oben vier Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Tafel drucken, Über und „App hinzufügen“ (nur im Browser).
  * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift (Auftrag 15.12.2026).
- * Kacheln ändert man auf der Tafel in der Großanzeige; nur der Rückweg für ausgeblendete steht hier, sobald es welche gibt. Die Hilfe zu „Wort finden“ liegt unter „Über“.
+ * Kacheln ändert man auf der Tafel in der Großanzeige, Größe und Reihenfolge dort unter „Anpassen“; nur der Rückweg für ausgeblendete steht hier, sobald es welche gibt. Die Hilfe zu „Wort finden“ liegt unter „Über“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
@@ -31,12 +31,12 @@ const mitgelieferte = JSON.stringify(f.bibliothek.aussagen.map((a) => a.id));
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.maennlich, w: t.weiblich }} /></li>
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
-      <li><Weg href={f.pfade.tafelEinstellungen} label={f.tafelwerkzeuge.titel} symbol="ph:squares-four-bold" /></li>
       <li><Weg href={f.pfade.karte} label={f.karteseite.ueberschrift} symbol="ph:identification-card-bold" /></li>
       <li><Weg href={f.pfade.sicherung} label={DATEN_TEXTE[sprache].titel} symbol="ph:floppy-disk-bold" /></li>
       <li hidden data-sh-ausgeblendete-weg={mitgelieferte}><Weg href={`${f.pfade.tafel}#ausgeblendete-kacheln`} label={f.meineseite.ausgeblendeteKacheln} symbol="ph:eye-slash-bold" wert={{ art: 'fest', text: '' }} /></li>
     </ul>
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.hilfe}>
+      <li><Weg href={f.pfade.tafelDrucken} label={f.tafelwerkzeuge.tafelDrucken} symbol="ph:printer-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
       <li data-sh-nur-browser><Weg href={f.pfade.install} label={HILFE_TEXTE[sprache].nav.install} symbol="ph:device-mobile-bold" /></li>
     </ul>

@@ -36,11 +36,20 @@ test('„Anfang“ führt bei sehr großen Kacheln von der letzten Seite zurück
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet]) .sh-wort').first()).toHaveText('Hilfe');
 });
 
-test('Auswahl in den Einstellungen gilt sofort auf der Tafel, auch nach dem Neuladen', async ({ page }) => {
-  await page.goto('/de/help/tile-size/');
-  await page.getByRole('radio', { name: /Groß/ }).first().click();
+test('Auswahl unter „Anpassen“ gilt nach „Fertig“ auf der Tafel, auch nach dem Neuladen', async ({ page }) => {
   await page.goto('/de/');
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await page.getByRole('radio', { name: '4 Groß' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
+});
+
+test('Einstellungen: „Kommunikationstafel drucken“ ist ein direkter Eintrag und führt zurück', async ({ page }) => {
+  await page.goto('/de/help/');
+  await page.getByRole('link', { name: 'Kommunikationstafel drucken' }).click();
+  await expect(page).toHaveURL(/\/de\/help\/print-board\/$/);
+  await page.locator('a.sh-zurueck').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
 });

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { kachelRaster } from '../client/sprechhilfe-kacheln';
-import { kachelgroesseWahl, leseGroesse } from '../client/sprechhilfe-kachelgroesse';
+import { leseGroesse, speichereGroesse } from '../client/sprechhilfe-kachelgroesse';
 import { STORAGE_KEYS } from '../constants';
 import { sprechhilfe } from '../sprechhilfe';
 import { jeSeite, pruefeGroesse } from '../sprechhilfe-kachelgroesse';
@@ -52,58 +52,26 @@ describe('Kachelgröße: Sicherung', () => {
   });
 });
 
-describe.skipIf(!existsSync(seite(f.pfade.kachelgroesse)))('Kachelgröße: Auswahlseite', () => {
-  let root: HTMLElement;
-  let ab: AbortController;
-  const wahl = (w: string) => root.querySelector<HTMLElement>(`[data-sh-groesse-wahl="${w}"]`)!;
-  const gewaehlt = () => [...root.querySelectorAll('[data-sh-groesse-wahl]')].filter((k) => k.getAttribute('aria-checked') === 'true').map((k) => (k as HTMLElement).dataset.shGroesseWahl);
-
-  beforeEach(() => {
+describe('Kachelgröße: Speichern', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
     localStorage.clear();
   });
-  afterEach(() => {
-    ab?.abort();
-    document.body.innerHTML = '';
-    vi.restoreAllMocks();
-  });
-  const starte = () => {
-    root = lade(f.pfade.kachelgroesse);
-    document.body.append(root);
-    ab = new AbortController();
-    kachelgroesseWahl(root, ab.signal);
-  };
 
-  it('markiert Standard, speichert die Wahl und entfernt den Schlüssel bei Standard', () => {
-    starte();
-    expect(gewaehlt()).toEqual(['standard']);
-    wahl('gross').click();
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBe('gross');
-    expect(gewaehlt()).toEqual(['gross']);
-    wahl('standard').click();
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBeNull();
+  it('speichert die Wahl und entfernt den Schlüssel bei Standard', () => {
     expect(leseGroesse()).toBe('standard');
+    expect(speichereGroesse('gross')).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBe('gross');
+    expect(speichereGroesse('standard')).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBeNull();
   });
 
-  it('zeigt den gespeicherten Wert beim Öffnen', () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
-    starte();
-    expect(gewaehlt()).toEqual(['sehr-gross']);
-  });
-
-  it('lässt die alte Stufe markiert und meldet es, wenn das Speichern scheitert', () => {
-    starte();
+  it('meldet, wenn das Speichern scheitert, und lässt die alte Stufe stehen', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('voll', 'QuotaExceededError');
     });
-    wahl('gross').click();
-    expect(gewaehlt()).toEqual(['standard']);
-    expect(root.querySelector('[data-sh-groesse-fehler]')!.textContent).toBe(f.client.speichernGesperrt);
-  });
-
-  it('beschreibt jede Stufe mit der Zahl der Kacheln je Seite', () => {
-    starte();
-    const texte = [...root.querySelectorAll('.sh-groesse-je')].map((e) => e.textContent);
-    expect(texte).toEqual([f.tafelwerkzeuge.jeSeite.replace('{n}', '6'), f.tafelwerkzeuge.jeSeite.replace('{n}', '4'), f.tafelwerkzeuge.jeSeite.replace('{n}', '2')]);
+    expect(speichereGroesse('gross')).toBe(false);
+    expect(leseGroesse()).toBe('standard');
   });
 });
 
@@ -142,6 +110,25 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
     const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
     expect(anfang.hidden).toBe(ohneAnfang === 'true');
     if (groesse !== 'standard') expect(anfang.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it.each([
+    [1, 'gross', '1'],
+    [1, 'sehr-gross', '3'],
+    [2, 'sehr-gross', '6'],
+    [0, 'gross', '0'],
+  ])('zeigt nach dem Größenwechsel von Seite %i auf %s dieselbe Stelle der Tafel', (weiter, groesse, erwartet) => {
+    const raster = starte();
+    for (let i = 0; i < weiter; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    raster.dataset.shGroesse = groesse;
+    root.dispatchEvent(new Event('sh-groesse'));
+    expect(sichtbar(raster)).toBe(jeSeite(groesse));
+    expect(raster.dataset.shSeitennr).toBe(erwartet);
+    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
+    delete raster.dataset.shGroesse;
+    root.dispatchEvent(new Event('sh-groesse'));
+    expect(sichtbar(raster)).toBe(6);
+    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(true);
   });
 
   it('„Anfang“ führt von einer späteren Seite auf Seite 1 zurück', () => {
@@ -183,13 +170,12 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Inline-Skript
 });
 
 describe('Kachelgröße: Registrierung der Seiten', () => {
-  it('nimmt die Seiten in den Offline-Cache und in die Seitenstatistik auf', () => {
+  it('nimmt die Druckseite in den Offline-Cache und in die Seitenstatistik auf', () => {
     for (const sprache of ['de', 'en'] as const) {
       const pfade = sprechhilfe(sprache).pfade;
-      expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([pfade.tafelEinstellungen, pfade.kachelgroesse]));
+      expect(offlineSeiten(sprache)).toContain(pfade.tafelDrucken);
     }
-    expect(saubererPfad('/help/board/')).toBe('/help/board/');
-    expect(saubererPfad('/de/help/tile-size/')).toBe('/de/help/tile-size/');
+    expect(saubererPfad('/de/help/print-board/')).toBe('/de/help/print-board/');
     expect(saubererPfad('/help/unbekannt/')).toBeNull();
   });
 });

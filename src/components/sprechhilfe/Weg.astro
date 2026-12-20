@@ -9,7 +9,7 @@ interface Props {
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
   /** Aktueller Wert rechts in der Zeile; bei „ansicht“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
-  wert?: { art: 'ansicht' | 'groesse'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme' } | { art: 'geschlecht'; m: string; w: string };
+  wert?: { art: 'ansicht'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme' } | { art: 'geschlecht'; m: string; w: string };
   hreflang?: string;
   target?: string;
   /** Führt aus der App hinaus: Zeichen dafür statt Pfeil nach rechts. */
