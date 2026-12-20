@@ -18,12 +18,14 @@ interface Dienste {
   bereit: () => Promise<void>;
   /** Sichtbare Kacheln, aufgeteilt wie auf der Tafel. */
   seiten: () => Sichtbare[][];
-  tausche: (a: string, b: string) => boolean;
+  /** Übernimmt alle Tausche in einem Schritt; `false`, wenn der Browser das Speichern verweigert. */
+  speichere: (paare: [string, string][]) => boolean;
+  getauscht: string;
   hebeHervor: (kennung: string) => void;
   schliesseLeiste: () => void;
 }
 
-/** Alle Kacheln auf einen Blick: ziehen oder zwei antippen tauscht sofort. */
+/** Alle Kacheln auf einen Blick: ziehen oder zwei antippen tauscht. Gespeichert wird erst mit „Fertig“, jeder andere Weg hinaus verwirft. */
 export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
   const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
   const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
@@ -32,6 +34,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   if (!feld || !uebersicht || !knopf || !titel) return { starte: () => undefined, zeichne: () => undefined };
   const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
   const hinweis = text.parentElement!;
+  const abbrechen = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
   const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
   const haken = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
   const griff = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
@@ -40,7 +43,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   let aktiv = false;
   let startet = false;
   let vorgabe: string | undefined;
-  /** Nur ein Einstieg aus der App hat einen eigenen Schritt im Verlauf, den „Fertig“ zurückgehen darf. */
+  /** Nur ein Einstieg aus der App hat einen eigenen Schritt im Verlauf, den das Verlassen zurückgehen darf. */
   let eigenerSchritt = false;
   let ausBlatt: string | undefined;
   let gewaehlt: string | undefined;
@@ -60,8 +63,20 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     return punkt;
   };
 
+  const entwurf = (): Sichtbare[][] => {
+    const seiten = d.seiten().map((s) => [...s]);
+    for (const paar of getauscht) {
+      const [a, b] = paar.map((k) => {
+        const seite = seiten.find((s) => s.some((x) => x.kennung === k));
+        return seite && { seite, i: seite.findIndex((x) => x.kennung === k) };
+      });
+      if (a && b) [a.seite[a.i], b.seite[b.i]] = [b.seite[b.i], a.seite[a.i]];
+    }
+    return seiten;
+  };
+
   const zeichne = (neu = false) => {
-    const seiten = d.seiten();
+    const seiten = entwurf();
     knopf.hidden = seiten.flat().length < 2;
     if (!aktiv) return;
     const stand = JSON.stringify(seiten.map((s) => s.map((k) => [k.kennung, k.wort])));
@@ -107,23 +122,19 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   };
 
   /** `von`: Wo die losgelassene Kachel gerade schwebt. */
-  const tausche = (a: string, b: string, von = kachelVon(a)?.getBoundingClientRect()): boolean => {
+  const setzeTausche = (neu: [string, string][], [a, b]: [string, string], von = kachelVon(a)?.getBoundingClientRect()) => {
     const andere = kachelVon(b)?.getBoundingClientRect();
     gewaehlt = undefined;
-    const ok = d.tausche(a, b);
+    getauscht = neu;
     zeichne();
-    if (!ok) {
-      root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
-      return false;
-    }
     gleite(a, von);
     gleite(b, andere);
-    return true;
+    haptik('erfolg');
+    const wort = (k: string) => kachelVon(k)?.querySelector('.sh-anordnen-wort')?.textContent ?? '';
+    sageAn(fuelle(d.getauscht, { a: wort(a), b: wort(b) }));
   };
   const tauscheNeu = (a: string, b: string, von?: DOMRect) => {
-    if (!tausche(a, b, von)) return;
-    getauscht.push([a, b]);
-    zeichne();
+    setzeTausche([...getauscht, [a, b]], [a, b], von);
     kachelVon(a)?.focus({ preventScroll: true });
   };
 
@@ -166,7 +177,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     getauscht = [];
     gezeichnet = '';
     root.dataset.shModus = 'anordnen';
-    feld.hidden = hinweis.hidden = uebersicht.hidden = false;
+    feld.hidden = hinweis.hidden = abbrechen.hidden = uebersicht.hidden = false;
     titel.textContent = feld.dataset.titel ?? '';
     titel.tabIndex = -1;
     d.schliesseLeiste();
@@ -187,7 +198,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     gewaehlt = ausBlatt = undefined;
     getauscht = [];
     delete root.dataset.shModus;
-    feld.hidden = hinweis.hidden = uebersicht.hidden = true;
+    feld.hidden = hinweis.hidden = abbrechen.hidden = uebersicht.hidden = true;
     uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
     root.scrollTop = 0;
@@ -223,14 +234,27 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   zurueck.addEventListener(
     'click',
     () => {
-      const paar = getauscht.pop();
+      const paar = getauscht.at(-1);
       if (!paar) return;
-      tausche(...paar);
+      setzeTausche(getauscht.slice(0, -1), paar);
       kachelVon(paar[0])?.scrollIntoView?.({ block: 'nearest' });
     },
     { signal },
   );
-  feld.querySelector('[data-sh-anordnen-fertig]')!.addEventListener('click', verlasse, { signal });
+  feld.querySelector('[data-sh-anordnen-fertig]')!.addEventListener(
+    'click',
+    () => {
+      if (!d.speichere(getauscht)) {
+        root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
+        return;
+      }
+      getauscht = [];
+      zeichne();
+      verlasse();
+    },
+    { signal },
+  );
+  abbrechen.addEventListener('click', verlasse, { signal });
   window.addEventListener(
     'keydown',
     (e) => {

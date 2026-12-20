@@ -290,20 +290,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)?.classList.add('sh-neu-da');
     fokusKachel(kennung);
   };
-  const tauschePlaetze = (a: string, b: string): boolean => {
+  const speichereTausche = (paare: [string, string][]): boolean => {
     bestand.pruefe();
     const da = kacheln().filter((k) => !k.aus);
-    const [ka, kb] = [a, b].map((k) => da.find((x) => x.kennung === k));
-    if (!ka || !kb) return false;
+    const gueltig = paare.filter((p) => p.every((k) => da.some((x) => x.kennung === k)));
+    if (!gueltig.length) return true;
     const vorher = mitReihenfolge(tafel());
-    speichereTafel(tausche(friereEin(vorher, da.map((k) => k.kennung), istEigeneKennung), a, b));
+    speichereTafel(gueltig.reduce((o, [a, b]) => tausche(o, a, b), friereEin(vorher, da.map((k) => k.kennung), istEigeneKennung)));
     if (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)) {
       tafelStand = vorher;
       return false;
     }
     alles();
-    haptik('erfolg');
-    sageAn(fuelle(t.getauscht, { a: kurz(ka.wort), b: kurz(kb.wort) }));
     return true;
   };
   const zeigeNeu = (kennung: string) => {
@@ -432,7 +430,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const da = new Map(kacheln().filter((k) => !k.aus).map((k) => [k.kennung, { kennung: k.kennung, wort: kurz(k.wort), li: k.li }]));
       return bildeSeiten([...da.keys()], istEigeneKennung, jeSeite(raster.dataset.shGroesse), tafel()).map((s) => s.map((k) => da.get(k)!));
     },
-    tausche: tauschePlaetze,
+    speichere: speichereTausche,
+    getauscht: t.getauscht,
     hebeHervor: (k) => hebeHervor(k),
     schliesseLeiste,
   });

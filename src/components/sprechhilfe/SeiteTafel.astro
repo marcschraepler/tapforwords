@@ -71,6 +71,8 @@ const appLd = {
   jaNein
   jsonLd={appLd}
 >
+  {/* Französisch und Italienisch haben für „Abbrechen“ und „Rückgängig“ dasselbe Wort. */}
+  <button slot="kopf" type="button" class="sh-kopfknopf" data-sh-anordnen-abbrechen hidden data-pagefind-ignore data-sh-nicht-drucken>{f.meineseite.abbrechen === f.meineseite.rueckgaengig ? f.meineseite.verwerfen : f.meineseite.abbrechen}</button>
   <p slot="kopf" class="sh-anordnen-text" data-hinweis={w.anordnenHinweis} data-zweite={w.waehleZweite} hidden data-pagefind-ignore data-sh-nicht-drucken><span data-sh-anordnen-text></span></p>
   <div slot="vor-jn" class="sh-ausweis-bereich" data-sh-bereich="gegenueber" data-sh-nicht-drucken>
     <button type="button" class="sh-ausweis-banner" data-sh-karte>

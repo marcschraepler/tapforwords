@@ -5,6 +5,9 @@ const reihenfolge = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]:not([data-sh-ausgeblendet])')].map((li) => li.dataset.shId ?? ''));
 const getauscht = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b : k === b ? a : k));
 
+/** Vorläufige Reihenfolge in der Übersicht; die Tafel selbst ändert sich erst mit „Fertig“. */
+const entwurf = (page: Page) => page.locator('.sh-anordnen-kachel').evaluateAll((alle) => alle.map((k) => (k as HTMLElement).dataset.kennung ?? ''));
+
 const kachel = (page: Page, id: string) => page.locator(`.sh-anordnen-kachel[data-kennung="${id}"]`);
 const sh = (page: Page) => page.locator('[data-sprechhilfe]');
 const fertig = (page: Page) => page.locator('[data-sh-anordnen-fertig]').click();
@@ -44,7 +47,7 @@ async function oeffneBlatt(page: Page, id: string) {
   await expect(page.locator('dialog.sh-blatt[open]')).toBeVisible();
 }
 
-test('Maus: Ziehen tauscht nur zwei Plätze und bleibt nach dem Neuladen', async ({ page }) => {
+test('Maus: Ziehen tauscht nur zwei Plätze, nach „Fertig“ bleibt es auch nach dem Neuladen', async ({ page }) => {
   await oeffne(page);
   const vorher = await reihenfolge(page);
   expect(vorher).toHaveLength(18);
@@ -56,8 +59,12 @@ test('Maus: Ziehen tauscht nur zwei Plätze und bleibt nach dem Neuladen', async
   await expect(kachel(page, b)).toHaveAttribute('data-sh-ziel', '');
   await page.mouse.up();
   const erwartet = getauscht(vorher, a, b);
-  expect(await reihenfolge(page)).toEqual(erwartet);
+  expect(await entwurf(page)).toEqual(erwartet);
+  expect(await reihenfolge(page)).toEqual(vorher);
   await expect(kachel(page, a)).toHaveAttribute('aria-pressed', 'false');
+  await fertig(page);
+  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  expect(await reihenfolge(page)).toEqual(erwartet);
   await page.reload();
   expect(await reihenfolge(page)).toEqual(erwartet);
 });
@@ -78,7 +85,7 @@ test('Finger: halten, von Seite 3 nach Seite 1 ziehen, die Ansicht scrollt am Ra
   await f.nach(oben, await mitte(page, b));
   await expect(kachel(page, b)).toHaveAttribute('data-sh-ziel', '');
   await f.auf();
-  expect(await reihenfolge(page)).toEqual(getauscht(vorher, a, b));
+  expect(await entwurf(page)).toEqual(getauscht(vorher, a, b));
 });
 
 test('Finger: zügiges Wischen scrollt und verschiebt nichts, langsames Tippen wählt', async ({ page }) => {
@@ -91,7 +98,7 @@ test('Finger: zügiges Wischen scrollt und verschiebt nichts, langsames Tippen w
   await f.nach(von, { x: von.x, y: von.y - 200 });
   await f.auf();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
-  expect(await reihenfolge(page)).toEqual(vorher);
+  expect(await entwurf(page)).toEqual(vorher);
   await page.waitForTimeout(500);
   await f.ab(await mitte(page, vorher[9]));
   await page.waitForTimeout(900);
@@ -105,25 +112,30 @@ test('Antippen: zwei Kacheln tauschen sofort, „Rückgängig“ nimmt jeden Sch
   await kachel(page, 'hilfe').click();
   await kachel(page, vorher[12]).click();
   const einmal = getauscht(vorher, 'hilfe', vorher[12]);
-  expect(await reihenfolge(page)).toEqual(einmal);
+  expect(await entwurf(page)).toEqual(einmal);
   await kachel(page, 'durst').click();
   await kachel(page, 'toilette').click();
   await page.locator('[data-sh-anordnen-zurueck]').click();
-  expect(await reihenfolge(page)).toEqual(einmal);
+  expect(await entwurf(page)).toEqual(einmal);
   await page.locator('[data-sh-anordnen-zurueck]').click();
-  expect(await reihenfolge(page)).toEqual(vorher);
+  expect(await entwurf(page)).toEqual(vorher);
   await fertig(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
   await expect(page.locator('[data-sh-anordnen-start]')).toBeFocused();
 });
 
-test('Zurück im Anordnen-Modus lädt die Tafel nicht neu', async ({ page }) => {
+test('Zurück im Anordnen-Modus verwirft die Änderungen und lädt die Tafel nicht neu', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
   await page.locator('[data-sh-anordnen-start]').click();
   await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+  const vorher = await reihenfolge(page);
+  await kachel(page, 'hilfe').click();
+  await kachel(page, 'durst').click();
+  expect(await entwurf(page)).not.toEqual(vorher);
   await page.goBack();
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  expect(await reihenfolge(page)).toEqual(vorher);
   expect(await page.evaluate(() => (window as unknown as { __marke?: number }).__marke)).toBe(1);
 });
 
@@ -140,16 +152,17 @@ test('Aus dem Blatt: Kachel ist vorgewählt, nach „Fertig“ zeigt die Tafel s
   await expect(page.locator('[data-sh-kacheln] > li[data-sh-id="hilfe"] .sh-kachel')).toBeFocused();
 });
 
-test('Nur mit der Tastatur: wählen, tauschen, Escape', async ({ page }) => {
+test('Nur mit der Tastatur: wählen, tauschen, Escape verwirft', async ({ page }) => {
   await oeffne(page);
   await kachel(page, 'hilfe').focus();
   await page.keyboard.press('Enter');
   await kachel(page, 'durst').focus();
   await page.keyboard.press('Enter');
-  expect((await reihenfolge(page)).indexOf('durst')).toBe(0);
+  expect((await entwurf(page)).indexOf('durst')).toBe(0);
   await expect(kachel(page, 'hilfe')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  expect((await reihenfolge(page)).indexOf('hilfe')).toBe(0);
 });
 
 for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], [1440, 900]] as const)
@@ -293,3 +306,43 @@ test('Große Schrift und große Kacheln: Die Seitennavigation ragt in keiner Spr
     expect(zuBreit, pfad).toBe(0);
   }
 });
+
+for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
+  test(`Ausgang „${ausgang}“ führt auf die vorher gezeigte Kachelseite`, async ({ page }) => {
+    await page.goto('/de/');
+    await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+    const stand = page.locator('[data-sh-start] [data-sh-stand]');
+    await expect(stand).toHaveText('2 von 3');
+    const vorher = await reihenfolge(page);
+    await page.getByRole('button', { name: 'Anordnen' }).click();
+    await kachel(page, 'hilfe').click();
+    await kachel(page, vorher[15]).click();
+    if (ausgang === 'zurueck-taste') await page.goBack();
+    else await page.locator(`[data-sh-anordnen-${ausgang}]`).click();
+    await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+    await expect(stand).toHaveText('2 von 3');
+    await expect(page.locator('[data-sh-anordnen-start]')).toBeFocused();
+    const erwartet = ausgang === 'fertig' ? getauscht(vorher, 'hilfe', vorher[15]) : vorher;
+    expect(await reihenfolge(page)).toEqual(erwartet);
+    await page.reload();
+    expect(await reihenfolge(page)).toEqual(erwartet);
+  });
+
+for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
+  test(`${breite}×${hoehe}, Schrift ${schrift}: „Abbrechen“ steht rechts neben der Überschrift und bleibt beim Scrollen sichtbar`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
+    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(`${pfad}#kacheln-anordnen`);
+      await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+      const knopf = page.locator('[data-sh-anordnen-abbrechen]');
+      const [k, u] = [(await knopf.boundingBox())!, (await page.locator('.sh-titel').boundingBox())!];
+      expect(Math.min(k.width, k.height), pfad).toBeGreaterThanOrEqual(44);
+      expect(k.x, pfad).toBeGreaterThanOrEqual(u.x + u.width - 1);
+      expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), pfad).toBeLessThan(4);
+      expect(k.x + k.width, pfad).toBeLessThanOrEqual(breite);
+      expect(await page.locator('.sh-titel').evaluate((e) => e.scrollWidth - e.clientWidth), pfad).toBeLessThanOrEqual(0);
+      await page.locator('.sh-anordnen-kachel').last().scrollIntoViewIfNeeded();
+      await expect(knopf, pfad).toBeInViewport({ ratio: 1 });
+    }
+  });

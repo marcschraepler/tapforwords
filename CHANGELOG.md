@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** You can cancel while arranging tiles. “Cancel” at the top, or going back, brings back the order from before.
+- **Data:** A new tile order is saved only when you tap “Done”, no longer after every swap.
+
 ## [1.3.0] - 2026-12-20
 
 - **Improved:** Arranging tiles is easier. Tap “Arrange” below the tiles, see all pages at once, then tap two tiles to swap them, or drag one onto another. You can undo every step.
