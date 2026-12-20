@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 - **Fixed:** A photo you just took for a new tile now shows within a moment, in a larger preview. It could take many seconds on Android.
 - **Improved:** While creating a new tile, the button at the top now says "Cancel".
 - **Fixed:** Closing the photo picker without choosing a picture no longer asks whether to discard the sentence you typed.
@@ -146,7 +148,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/marcschraepler/tapforwords/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/marcschraepler/tapforwords/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/marcschraepler/tapforwords/releases/tag/v1.0.0
