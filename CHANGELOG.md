@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
 - **Improved:** Arranging tiles is easier. Tap “Arrange” below the tiles, see all pages at once, then tap two tiles to swap them, or drag one onto another. You can undo every step.
 - **Fixed:** The buttons below the tiles stay exactly in place when you change pages, and with very large text they no longer run off the screen.
 
@@ -151,7 +153,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/marcschraepler/tapforwords/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/marcschraepler/tapforwords/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/marcschraepler/tapforwords/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/marcschraepler/tapforwords/compare/v1.0.0...v1.1.0
