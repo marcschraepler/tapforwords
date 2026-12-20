@@ -78,6 +78,18 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 8. Print: „Karte drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
 9. Update from the previous version with a saved card: the card and backups are unchanged.
 
+## 8. Arranging, size, suggestions, sharing, printing (1.2.0)
+
+1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.
+2. Settings → “Communication board” → “Arrange tiles”: swap twice, then “Done”. “Undo” restores the last swap.
+3. Tile size “Large” and “Extra large”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
+4. “New tile” → “Phrase suggestions”: pick one, change it, save. Replacing typed text offers “Undo”.
+5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted.
+6. “Share message”: send to another app, cancel, and (browser without sharing) copy.
+7. “Print communication board” with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable.
+8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.
+9. Backup and restore keep order and tile size; an older backup leaves both untouched.
+
 ## Native apps
 
 Setups E to H add to those above. S = simulator or emulator is enough for a first result, D = real device, X = signed app.

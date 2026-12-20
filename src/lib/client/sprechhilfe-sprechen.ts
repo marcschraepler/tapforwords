@@ -23,6 +23,8 @@ let stand: StimmenStand = 'laedt';
 let auftrag = 0;
 let gesprochen: string | null = null;
 let rechnet = false;
+/** Es ist wirklich etwas zu hören; solange nur angefordert wurde, bleibt „Stopp“ weg. */
+let tonDa = false;
 let abgebrochenUm = 0;
 /** Gerätestimmen, die in dieser Sitzung ohne Ton abbrachen (z. B. in In-App-Browsern / WebViews). */
 const stummeStimmen = new Set<string>();
@@ -34,11 +36,19 @@ const melde = () => document.dispatchEvent(new CustomEvent(SPRECHEN_EREIGNIS));
 export const TONFEHLER_EREIGNIS = 'sprechhilfe-tonfehler';
 /** Es ist wirklich etwas zu hören (nicht nur angefordert). */
 export const TONSTART_EREIGNIS = 'sprechhilfe-tonstart';
-const meldeTonstart = () => document.dispatchEvent(new CustomEvent(TONSTART_EREIGNIS));
+const meldeTonstart = () => {
+  document.dispatchEvent(new CustomEvent(TONSTART_EREIGNIS));
+  // Ein verspäteter Start nach `stoppe()` darf nicht wieder „Stopp“ zeigen.
+  if (gesprochen !== null) {
+    tonDa = true;
+    melde();
+  }
+};
 
 /** Ohne `text`: spricht irgendetwas; mit `text`: genau dieser Satz. */
 export const sprichtGerade = (text?: string): boolean => gesprochen !== null && (text === undefined || text === gesprochen);
 export const rechnetGerade = (): boolean => rechnet;
+export const tonLaeuft = (): boolean => tonDa;
 
 export function kannSprechen(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -263,10 +273,12 @@ function beginne(text: string): { mein: number; beendet: () => void; gescheitert
   const mein = ++auftrag;
   gesprochen = text;
   rechnet = false;
+  tonDa = false;
   melde();
   const beendet = () => {
     if (mein !== auftrag) return;
     gesprochen = null;
+    tonDa = false;
     melde();
   };
   return {
@@ -441,6 +453,7 @@ export function stoppe(): void {
   if (gesprochen !== null || rechnet) {
     gesprochen = null;
     rechnet = false;
+    tonDa = false;
     melde();
   }
 }

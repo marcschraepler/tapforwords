@@ -80,6 +80,10 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
       function roh() {
         try { return JSON.stringify(JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung'))[ul.dataset.shOrdnung] || null); } catch (e) { return 'null'; }
       }
+      function groesse() {
+        try { const g = localStorage.getItem('navigator-sprechhilfe-kachelgroesse'); return g === 'gross' || g === 'sehr-gross' ? g : ''; } catch (e) { return ''; }
+      }
+      if (ul.dataset.shOrdnung === 'tafel' && groesse()) ul.dataset.shGroesse = groesse();
       try {
         ul.dataset.shGemerkt = roh();
         const eintrag = JSON.parse(ul.dataset.shGemerkt);
@@ -112,7 +116,7 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
           }
         }
       } catch (e) {}
-      addEventListener('pageshow', function (e) { if (e.persisted && ul.dataset.shGemerkt !== roh()) location.reload(); });
+      addEventListener('pageshow', function (e) { if (e.persisted && (ul.dataset.shGemerkt !== roh() || (ul.dataset.shGroesse || '') !== groesse())) location.reload(); });
     })();
   </script>
 )}

@@ -163,8 +163,19 @@ function start(): void {
   if (Capacitor.getPlatform() === 'android') {
     sprachausgabe(Sprachausgabe);
     // Die Android-WebView kennt kein Teilen; Sicherung und Sperrbild nutzen damit denselben Weg wie auf dem iPhone.
-    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d?: ShareData) => Boolean(d?.files?.length) });
-    Object.defineProperty(navigator, 'share', { configurable: true, value: (d: ShareData) => gibAus(d.files![0].name, d.files![0]) });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d?: ShareData) => Boolean(d?.files?.length || d?.text) });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (d: ShareData) => {
+        if (d.files?.length) return gibAus(d.files[0].name, d.files[0]);
+        try {
+          await Share.share({ text: d.text });
+        } catch (fehler) {
+          // Das Plugin meldet den Abbruch nur als Text; die Seite unterscheidet ihn wie im Browser am Namen.
+          throw /cancel/i.test(String((fehler as Error)?.message ?? fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
+        }
+      },
+    });
     void App.addListener('backButton', ({ canGoBack }) => {
       const dialog = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].pop();
       if (dialog) {

@@ -8,15 +8,18 @@ import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
 import { startseite } from './sprechhilfe-startseite';
 import { schreibseite } from './sprechhilfe-schreiben';
 import { haptik } from './haptik';
+import { kopiereText } from './sprechhilfe-teilen';
 import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe, tonLaeuft } from './sprechhilfe-sprechen';
 import { sageAn } from './sprechhilfe-ansage';
 import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { ausgeblendeteWeg } from './sprechhilfe-bestand';
+import { ausgeblendeteWeg, ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
+import { kachelgroesseWahl, leseGroesse } from './sprechhilfe-kachelgroesse';
 import { TEMPO_STANDARD, tempoName } from '../sprechhilfe-stimme';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
+import { tafelDrucken } from './sprechhilfe-tafel-drucken';
 import { kachelRaster } from './sprechhilfe-kacheln';
 import { rueckkehr } from './sprechhilfe-rueckkehr';
 import { sperreNachOeffnen } from './sprechhilfe-sperre';
@@ -122,6 +125,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       stimmeStatus.textContent = bereit ? '' : keine ? t.stimmeKeine : t.stimmePrueft;
     }
     if (nochmal) nochmal.hidden = !kannWiederholen();
+    if (keine && keineStimme) keineStimme.textContent = keineStimmeText;
     zeigeKeineStimme(keine);
     zeigeTon();
     if (wartend && stand !== 'laedt') {
@@ -137,9 +141,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   // Im Vollbild wird „Nochmal sagen“ während der Ansage zu „Stopp“ (und zurück).
   const zeigeStopp = () => {
     if (!nochmal) return;
-    const stopp = sprichtGerade();
-    nochmal.dataset.stopp = String(stopp);
+    const laut = tonLaeuft();
+    nochmal.dataset.stopp = String(laut);
     nochmal.dataset.rechnet = String(rechnetGerade());
+    nochmal.setAttribute('aria-disabled', String(sprichtGerade() && !laut));
   };
   document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
   document.addEventListener(TONSTART_EREIGNIS, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });
@@ -217,6 +222,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     }
     if (nochmal) nochmal.hidden = true;
     if (stimmenStand() !== 'bereit') return;
+    if (keineStimme) keineStimme.textContent = t.stimmeFehltSatz;
     zeigeKeineStimme(true);
   };
   const sage = (satz: string, sprache?: Sprache) => {
@@ -311,10 +317,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       }
       if (ziel.closest('[data-sh-schliessen]')) dialog?.close();
       if (ziel.closest('[data-sh-nochmal]') && grossText?.textContent) {
-        if (sprichtGerade()) {
+        if (tonLaeuft()) {
           haptik('mittel');
           stoppe();
           trackUmami('sprechhilfe-stopp', { quelle: 'gross' });
+        } else if (sprichtGerade()) {
+          // Angefordert, noch kein Ton: ein zweiter Tipp würde die Ansage doppeln.
         } else {
           haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
@@ -322,7 +330,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
-      if (ziel.closest('[data-sh-drucken]')) {
+      const druck = ziel.closest('[data-sh-drucken]');
+      if (druck && druck.getAttribute('aria-disabled') !== 'true') {
         trackUmami('sprechhilfe-drucken');
         window.print();
       }
@@ -366,25 +375,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     async () => {
       const ziel = kopierKnopf.dataset.shKopieren;
       if (!ziel) return;
-      let ok: boolean;
-      try {
-        await navigator.clipboard.writeText(ziel);
-        ok = true;
-      } catch {
-        const feld = document.createElement('textarea');
-        feld.value = ziel;
-        feld.setAttribute('readonly', '');
-        feld.style.position = 'fixed';
-        feld.style.opacity = '0';
-        document.body.appendChild(feld);
-        feld.select();
-        try {
-          ok = document.execCommand('copy');
-        } catch {
-          ok = false;
-        }
-        feld.remove();
-      }
+      const ok = await kopiereText(ziel);
       if (!ok) return;
       const bestaetigt = kopierKnopf.dataset.shKopiert ?? '';
       const standard = kopierKnopf.dataset.shKopierenLabel ?? '';
@@ -409,20 +400,30 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   karteBearbeiten(root, signal);
   karteAusgeben(root, signal);
   karteDrucken(root, signal);
+  tafelDrucken(root, signal);
   schreibseite(root, signal, zeigeGross);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);
+  kachelgroesseWahl(root, signal);
   pfeilWahl(root, signal);
   const werte = () => {
-    einstellungsWerte(root, () =>
-      tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD),
-    );
+    einstellungsWerte(root, (art) => (art === 'groesse' ? leseGroesse() : tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD)));
     ausgeblendeteWeg(root);
   };
   werte();
   window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });
   startseite(root, signal, zeigeGross);
+  const hinweis = document.querySelector<HTMLElement>('[data-sh-ausprobieren]');
+  const zeigeHinweis = () => {
+    if (!hinweis) return;
+    const durst = root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-id="durst"]');
+    const da = durst && !durst.hasAttribute('data-sh-ausgeblendet') && !durst.hasAttribute('data-sh-aus') && !ladeStandardAenderungen().durst;
+    hinweis.textContent = (da ? hinweis.dataset.durst : hinweis.dataset.allgemein) ?? '';
+    hinweis.toggleAttribute('data-leer', root.dataset.shModus === 'anordnen');
+  };
+  for (const art of ['sh-seite-gezeigt', 'sh-modus']) root.addEventListener(art, zeigeHinweis, { signal });
+  zeigeHinweis();
   wieder.fokus();
   if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
     void import('./sprechhilfe-sicherung').then(

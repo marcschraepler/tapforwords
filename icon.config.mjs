@@ -48,6 +48,9 @@ export const ICON_PH = [
   'trash',
   'arrow-up',
   'arrow-down',
+  // Anordnen, Tafeldruck (1.2.0)
+  'arrows-left-right-bold',
+  'arrow-line-left-bold',
   // Sprechhilfe (/sprechhilfe/, 02.12.2026 & UX-Redesign 03.12.2026)
   'arrow-counter-clockwise-bold',
   'arrow-fat-up-bold',

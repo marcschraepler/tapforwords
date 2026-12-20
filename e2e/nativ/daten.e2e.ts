@@ -62,5 +62,5 @@ test('ohne Stimme und Aufnahme erscheint eine Meldung', async ({ page }) => {
   await page.goto('/de/');
   await blaettereBis(page, 'li[data-sh-eigen="satz"] .sh-kachel');
   await page.locator('li[data-sh-eigen="satz"] .sh-kachel').click();
-  await expect(page.getByRole('dialog').getByRole('paragraph').filter({ hasText: 'Der Satz konnte nicht vorgelesen werden.' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('paragraph').filter({ hasText: 'Vorlesen ist gerade nicht möglich. Bitte lesen Sie den Text.' })).toBeVisible();
 });

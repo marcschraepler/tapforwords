@@ -8,6 +8,7 @@ import { bereinigeSatz, bereinigeWort, pruefeSatzbilder, type Satzbilder } from 
 import { EIGENE_MAX_ANZAHL } from './sprechhilfe-grenzen';
 import { migriereStartOrdnung, pruefeOrdnung, type Ordnung } from './sprechhilfe-ordnung';
 import { bereinigeKarte, type Karte } from './sprechhilfe-karte';
+import { pruefeGroesse, type Kachelgroesse } from './sprechhilfe-kachelgroesse';
 
 export const SICHERUNG_ART = 'sprechhilfe-sicherung';
 
@@ -37,6 +38,8 @@ export interface Sicherung {
   karte?: Karte;
   satzbilder?: Satzbilder;
   kacheln?: Record<string, StandardAenderung>;
+  /** Nur gesetzt, wenn nicht „standard“; ältere Dateien kennen sie nicht. */
+  groesse?: Exclude<Kachelgroesse, 'standard'>;
 }
 
 /** Ein verkleinertes Foto (1200 px, JPEG) hat rund 300 KB; das Zehnfache fängt fremde Dateien ab. */
@@ -72,6 +75,7 @@ export function baueSicherung(
   karte?: Karte,
   satzbilder: Satzbilder = {},
   kacheln?: Record<string, StandardAenderung>,
+  groesse: Kachelgroesse = 'standard',
 ): Sicherung {
   return {
     art: SICHERUNG_ART,
@@ -83,11 +87,12 @@ export function baueSicherung(
     ...(Object.keys(satzbilder).length > 0 && { satzbilder }),
     ...(karte && { karte }),
     ...(kacheln && Object.keys(kacheln).length > 0 && { kacheln }),
+    ...(groesse !== 'standard' && { groesse }),
   };
 }
 
 /** `null`, wenn die Datei keine Sicherung ist; sonst nur, was die Sprechhilfe selbst anlegen könnte. */
-export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung> } | null {
+export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung>; groesse?: Exclude<Kachelgroesse, 'standard'> } | null {
   let roh: unknown;
   try {
     roh = JSON.parse(text);
@@ -128,7 +133,8 @@ export function leseSicherung(text: string): { saetze: string[]; fotos: Sicherun
   const kacheln = pruefeKacheln(s.kacheln);
   const migriert = migriereStartOrdnung(pruefeOrdnung(s.ordnung), kacheln);
   const bereinigteKacheln = kacheln && Object.keys(kacheln).length > 0 ? kacheln : undefined;
-  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }) };
+  const groesse = pruefeGroesse(s.groesse);
+  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }), ...(groesse !== 'standard' && { groesse }) };
 }
 
 export function dateiName(praefix: string, jetzt = new Date()): string {

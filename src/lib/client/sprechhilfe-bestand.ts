@@ -1,6 +1,6 @@
 import { ladeOrdnung, TAFEL, type OrdnungEintrag } from '../sprechhilfe-ordnung';
 import { ladeEigene } from '../sprechhilfe-saetze';
-import { baueTafel, brauchtTafel } from '../sprechhilfe-tafel';
+import { baueTafel, brauchtTafel, fuegeEin, sichtbareKennungen } from '../sprechhilfe-tafel';
 import { satzKennung } from '../sprechhilfe-ordnung';
 import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 
@@ -86,5 +86,5 @@ export function haengeAnTafel(kennung: string, eigene?: readonly string[]): bool
   const tafel = ladeTafelOderStandard(eigene);
   if (tafel.r.includes(kennung)) return true;
   const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  return schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: { ...tafel, r: [...tafel.r, kennung], aus: tafel.aus.filter((k) => k !== kennung) } }));
+  return schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: { ...fuegeEin(tafel, kennung, sichtbareKennungen(tafel)), aus: tafel.aus.filter((k) => k !== kennung) } }));
 }

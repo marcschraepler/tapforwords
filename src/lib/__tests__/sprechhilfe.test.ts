@@ -710,7 +710,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const wege = alleWege.filter((w) => !w.includes('#'));
     expect(alleWege.filter((w) => w.includes('#'))).toEqual([`${f.pfade.tafel}#ausgeblendete-kacheln`]);
     // Marc, 15.12.2026: sechs Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ und Fachinformationen liegen unter „Über“.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.tafelEinstellungen, f.pfade.karte, f.pfade.sicherung, f.pfade.info, f.pfade.install]);
     for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(infoWege.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden]);

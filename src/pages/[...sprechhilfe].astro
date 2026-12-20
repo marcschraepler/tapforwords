@@ -1,5 +1,8 @@
 ---
 /** Eine Vorlage für alle Sprachen: Eine neue Sprache braucht nur Texte und Bilder. */
+import SeiteTafelEinstellungen from '../components/sprechhilfe/SeiteTafelEinstellungen.astro';
+import SeiteTafelDrucken from '../components/sprechhilfe/SeiteTafelDrucken.astro';
+import SeiteKachelgroesse from '../components/sprechhilfe/SeiteKachelgroesse.astro';
 import SeiteTon from '../components/sprechhilfe/SeiteTon.astro';
 import SeiteStimme from '../components/sprechhilfe/SeiteStimme.astro';
 import SeiteStimmenNeu from '../components/sprechhilfe/SeiteStimmenNeu.astro';
@@ -48,6 +51,9 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   tonhilfe: SeiteTonhilfe,
   install: SeiteInstall,
   sicherung: SeiteSicherung,
+  tafelEinstellungen: SeiteTafelEinstellungen,
+  kachelgroesse: SeiteKachelgroesse,
+  tafelDrucken: SeiteTafelDrucken,
   wortFinden: SeiteWortfinden,
   info: SeiteInfo,
   lizenzen: SeiteLizenzen,

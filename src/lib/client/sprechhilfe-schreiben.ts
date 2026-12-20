@@ -8,6 +8,7 @@ import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../s
 import { trackUmami } from '../umami-track';
 import { alsApp } from './als-app';
 import { haptik } from './haptik';
+import { kannTextTeilen, kopiereText, teileText } from './sprechhilfe-teilen';
 import { speichereNeuenSatz } from './sprechhilfe-eigene-speichern';
 import { erzeugeWortInternSuche, type WortInternSuche } from './sprechhilfe-wort-intern';
 import { holeEntwurf, merkeEntwurf } from './sprechhilfe-entwurf';
@@ -51,6 +52,8 @@ export function schreibseite(
   const speichernStatus = bereich.querySelector<HTMLElement>('[data-sh-schreib-status]');
   const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
   const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
+  const teilenKnopf = bereich.querySelector<HTMLElement>('[data-sh-schreib-teilen]');
+  const aktionen = bereich.querySelector<HTMLElement>('.sh-schreib-aktionen');
   const leer = bereich.querySelector<HTMLElement>('[data-sh-leer]');
   const tastenSchalter = bereich.querySelector<HTMLElement>('[data-sh-tasten-umschalten]');
   const tastenText = bereich.querySelector<HTMLElement>('[data-sh-tasten-text]');
@@ -103,6 +106,29 @@ export function schreibseite(
     balken.hidden = !sichtbar;
   };
   const zeigeRueck = (sichtbar: boolean) => zeigeUndSage(rueck, sichtbar);
+  /** Eine einzige Stelle für alle Meldungen unter den Knöpfen: es steht immer höchstens eine da. */
+  const zeigeMeldung = (art: 'leer' | 'rueck' | 'status' | null, text = '') => {
+    if (speichernStatus) speichernStatus.textContent = art === 'status' ? text : '';
+    if (leer) {
+      if (art === 'leer' && leer.hidden) sageAn(leer.textContent ?? '');
+      leer.hidden = art !== 'leer';
+    }
+    zeigeRueck(art === 'rueck');
+  };
+  const meldeLeer = () => {
+    haptik('warnung');
+    zeigeMeldung('leer');
+    if (tastenModus === 'system') feld.focus();
+  };
+  /** Nach jeder Änderung am Text verschwindet die Meldung; „Hinzugefügt“ bleibt, solange der gespeicherte Satz derselbe ist. */
+  const textGeaendert = () => {
+    geleert = null;
+    if (gespeichertText === null || gespeichertText !== bereinigeSatz(feld.value)) zeigeMeldung(null);
+    else {
+      if (leer) leer.hidden = true;
+      zeigeRueck(false);
+    }
+  };
 
   const zeigeWortRueck = (sichtbar: boolean) => zeigeUndSage(wortRueck, sichtbar);
   /** Mit den großen Tasten bliebe das Textfeld ohne Nutzen: auf den nächsten sichtbaren Knopf. */
@@ -133,11 +159,9 @@ export function schreibseite(
     const leerText = feld.value.trim().length === 0;
     const keinZeichen = feld.value.length === 0;
     zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
-    if (leerenKnopf) leerenKnopf.hidden = keinZeichen;
-    if (speichernKnopf) {
-      speichernKnopf.hidden = leerText;
-      speichernKnopf.setAttribute('aria-disabled', String(!leerText && gespeichertText !== null && bereinigeSatz(feld.value) === gespeichertText));
-    }
+    teilenKnopf?.setAttribute('aria-disabled', String(leerText));
+    leerenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
+    speichernKnopf?.setAttribute('aria-disabled', String(leerText || (gespeichertText !== null && bereinigeSatz(feld.value) === gespeichertText)));
   };
 
   const setzeTastenModus = (modus: TastenModus) => {
@@ -164,6 +188,10 @@ export function schreibseite(
     aktualisiereLeer();
   };
   ladeEntwurf();
+  const teilbar = kannTextTeilen();
+  if (aktionen) aktionen.dataset.kopieren = String(!teilbar);
+  const teilenText = bereich.querySelector<HTMLElement>('[data-sh-teilen-text]');
+  if (!teilbar && teilenText) teilenText.textContent = seitenTexte().t.textKopieren;
   window.addEventListener(
     'pageshow',
     () => {
@@ -324,10 +352,7 @@ export function schreibseite(
   feld.addEventListener(
     'input',
     () => {
-      if (leer) leer.hidden = true;
-      if (speichernStatus && gespeichertText !== bereinigeSatz(feld.value)) speichernStatus.textContent = '';
-      geleert = null;
-      zeigeRueck(false);
+      textGeaendert();
       aktualisiereLeer();
       merkeEntwurf(feld.value);
     },
@@ -401,9 +426,7 @@ export function schreibseite(
     if (!satz || !speichernKnopf) return;
     const { t } = seitenTexte();
     const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)));
-    const meldung = (text: string) => {
-      if (speichernStatus) speichernStatus.textContent = text;
-    };
+    const meldung = (text: string) => zeigeMeldung('status', text);
     if (ergebnis === 'gespeichert') {
       haptik('erfolg');
       trackUmami('sprechhilfe-satz-neu');
@@ -514,15 +537,13 @@ export function schreibseite(
       if (taste) {
         haptik('leicht');
         const ziel2 = aktivesFeld();
-        if (ziel2 === feld) {
-          geleert = null;
-          zeigeRueck(false);
-        } else {
+        ziel2.value = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
+        if (ziel2 === feld) textGeaendert();
+        else {
           wortGeleert = null;
           zeigeWortRueck(false);
           setzeWortStatus('');
         }
-        ziel2.value = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
         aktualisiereLeer();
         merke(ziel2);
         ziel2.scrollTop = ziel2.scrollHeight;
@@ -531,30 +552,47 @@ export function schreibseite(
       if (ziel.closest('[data-sh-zeichen-zurueck]')) {
         haptik('leicht');
         const ziel2 = aktivesFeld();
-        if (ziel2 === feld) {
-          geleert = null;
-          zeigeRueck(false);
-        } else {
+        ziel2.value = loescheLetztes(ziel2.value);
+        if (ziel2 === feld) textGeaendert();
+        else {
           wortGeleert = null;
           zeigeWortRueck(false);
           setzeWortStatus('');
         }
-        ziel2.value = loescheLetztes(ziel2.value);
         aktualisiereLeer();
         merke(ziel2);
         return;
       }
+      if (ziel.closest('[data-sh-schreib-teilen]')) {
+        const text = bereinigeSatz(feld.value);
+        if (!text) return meldeLeer();
+        zeigeMeldung(null);
+        const { t } = seitenTexte();
+        void (teilbar
+          ? teileText(text).then((e) => e === 'fehler' && zeigeMeldung('status', t.teilenFehler))
+          : kopiereText(text).then((ok) => {
+              zeigeMeldung('status', ok ? t.textKopiert : t.teilenFehler);
+              teilenKnopf?.focus();
+            }));
+        return;
+      }
       if (ziel.closest('[data-sh-schreib-speichern]')) {
+        if (bereinigeSatz(feld.value).length === 0) return meldeLeer();
         if (speichernKnopf?.getAttribute('aria-disabled') !== 'true') speichereText();
         return;
       }
       if (ziel.closest('[data-sh-leeren]')) {
-        haptik('mittel');
-        if (feld.value.trim().length > 0) {
-          geleert = feld.value;
-          zeigeRueck(true);
+        if (feld.value.trim().length === 0) {
+          const hatteZeichen = feld.value.length > 0;
+          feld.value = '';
+          if (hatteZeichen) merkeEntwurf('');
+          aktualisiereLeer();
+          return meldeLeer();
         }
+        haptik('mittel');
+        geleert = feld.value;
         feld.value = '';
+        zeigeMeldung('rueck');
         aktualisiereLeer();
         merkeEntwurf('');
         if (tastenModus === 'system') feld.focus();
@@ -566,7 +604,7 @@ export function schreibseite(
         aktualisiereLeer();
         merkeEntwurf(feld.value);
         geleert = null;
-        zeigeRueck(false);
+        zeigeMeldung(null);
         if (tastenModus === 'system') feld.focus();
         else fokusNach(leerenKnopf, zeigenKnopf);
         return;
@@ -574,18 +612,9 @@ export function schreibseite(
       const zeigen = ziel.closest<HTMLElement>('[data-sh-zeigen]');
       if (zeigen) {
         const text = bereiteZumZeigen(feld.value);
-        if (!text) {
-          haptik('warnung');
-          if (leer) {
-            if (leer.hidden) sageAn(leer.textContent ?? '');
-            leer.hidden = false;
-          }
-          if (tastenModus === 'system') feld.focus();
-          return;
-        }
+        if (!text) return meldeLeer();
         geleert = null;
-        zeigeRueck(false);
-        if (leer) leer.hidden = true;
+        zeigeMeldung(null);
         feld.value = text;
         aktualisiereLeer();
         zeigeGross(text, zeigen);

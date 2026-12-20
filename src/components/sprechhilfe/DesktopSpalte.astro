@@ -14,8 +14,10 @@ interface Props {
   sprache: Sprache;
   /** Ziel des QR-Codes; aus den Einstellungen holt niemand die Einstellungsseite aufs Handy. */
   qrPfad?: string;
+  /** Auf der Tafel hängt der Hinweis an der sichtbaren Kachel „Durst“; überall sonst entfällt er. */
+  hinweis?: 'tafel' | 'fest' | 'keiner';
 }
-const { sprache, qrPfad = Astro.url.pathname } = Astro.props;
+const { sprache, qrPfad = Astro.url.pathname, hinweis = 'fest' } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
 const wort = WORT_SEITEN[sprache].desktop;
@@ -33,7 +35,9 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <p class="sh-spalte-unterzeile">{d.unterzeile}</p>
   <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
   <p class="sh-spalte-aac">{d.aac}</p>
-  <p class="sh-spalte-ausprobieren">{d.ausprobieren}</p>
+  {hinweis !== 'keiner' && (
+    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={hinweis === 'tafel' ? '' : undefined} data-durst={d.ausprobieren} data-allgemein={d.ausprobierenAllgemein}>{d.ausprobieren}</p>
+  )}
   <ul class="sh-spalte-merkmale" role="list">
     {d.merkmale.split(' · ').map((merkmal) => <li>{merkmal}</li>)}
   </ul>
@@ -102,7 +106,9 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--color-brand-blue-dark);
+      min-height: 3.75rem;
     }
+    .sh-spalte-ausprobieren[data-leer] { visibility: hidden; }
     .sh-spalte-merkmale { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
     .sh-spalte-merkmale li + li::before { content: "·"; margin-inline: 0.5rem; }
     .sh-spalte-weiter { margin: 0.25rem 0 0; }
@@ -183,5 +189,13 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     }
     .sh-spalte-karte-titel { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
     .sh-spalte-karte-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
+  }
+
+  /* Auf niedrigen Bildschirmen (1280 × 720) soll der QR-Code auch bei den längsten Texten ohne Scrollen sichtbar bleiben. */
+  @media screen and (max-height: 50rem) {
+    .sh-spalte-titel { margin-bottom: 0.5rem; font-size: 2rem; }
+    .sh-spalte-ausprobieren { margin: 0.5rem 0; min-height: 3.25rem; }
+    .sh-spalte-qr { margin-top: 1rem; padding-top: 1rem; }
+    .sh-spalte-code { width: 6.5rem; height: 6.5rem; }
   }
 </style>

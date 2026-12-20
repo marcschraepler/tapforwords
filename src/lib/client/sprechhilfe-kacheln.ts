@@ -1,4 +1,7 @@
+import { ladeOrdnung, TAFEL } from '../sprechhilfe-ordnung';
 import { bildeSeiten, KACHELN_JE_SEITE } from '../sprechhilfe-tafel';
+import { jeSeite } from '../sprechhilfe-kachelgroesse';
+import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { NATIV } from '../nativ';
 import { haptik } from './haptik';
 
@@ -15,6 +18,9 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     const leiste = raster.parentElement?.querySelector<HTMLElement>(':scope > [data-sh-blaettern]');
     if (!leiste) return;
     const knoepfe = [...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')];
+    const je = raster.dataset.shOrdnung === TAFEL ? jeSeite(raster.dataset.shGroesse) : KACHELN_JE_SEITE;
+    const anfang = leiste.querySelector<HTMLButtonElement>('[data-sh-anfang]');
+    if (anfang) anfang.hidden = je === KACHELN_JE_SEITE;
     const stand = leiste.querySelector<HTMLElement>('[data-sh-stand]');
     // Eigene Fotos kommen erst nach dem ersten Verteilen dazu; die gewünschte Seite bleibt deshalb gemerkt.
     let wunsch = startBlatt;
@@ -27,6 +33,8 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       const seiten = bildeSeiten(
         kacheln.map((li) => li.dataset.shId ?? ''),
         (k) => raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(k)}"]`)?.dataset.shEigen !== undefined,
+        je,
+        raster.dataset.shOrdnung === TAFEL ? ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] : undefined,
       );
       const nachId = new Map(kacheln.map((li) => [li.dataset.shId ?? '', li]));
       blaetter = Math.max(1, seiten.length);
@@ -40,6 +48,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       blatt = Math.min(wunsch, blaetter - 1);
       seiten.forEach((gruppe, idx) => gruppe.forEach((k) => nachId.get(k)!.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)));
       raster.dataset.shSeitennr = String(blatt);
+      anfang?.setAttribute('aria-disabled', String(blatt === 0));
       leiste.hidden = blaetter === 1;
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       const hatte = knoepfe.find((k) => k === document.activeElement);
@@ -50,6 +59,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       const text = (stand?.dataset.vorlage ?? '{n} / {max}').replace('{n}', String(blatt + 1)).replace('{max}', String(blaetter));
       if (stand) stand.textContent = text;
       leiste.querySelectorAll('[data-sh-stand-knopf]').forEach((s) => (s.textContent = text));
+      root.dispatchEvent(new Event('sh-seite-gezeigt'));
     };
     const blaettere = (schritt: number) => {
       const naechstes = Math.max(0, Math.min(blaetter - 1, blatt + schritt));
@@ -59,6 +69,16 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     };
 
     knoepfe.forEach((k) => k.addEventListener('click', () => blaettere(Number(k.dataset.shSeite)), { signal }));
+    anfang?.addEventListener(
+      'click',
+      () => {
+        if (anfang.getAttribute('aria-disabled') === 'true') return;
+        haptik('leicht');
+        wunsch = 0;
+        verteile();
+      },
+      { signal },
+    );
 
     let start: { x: number; y: number } | null = null;
     let gewischt = false;

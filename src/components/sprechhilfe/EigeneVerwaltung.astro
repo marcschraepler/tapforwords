@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import { bildwahl, EIGENE_MAX_LAENGE, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORT_MAX_LAENGE } from '../../lib/sprechhilfe-grenzen';
 import { kachelbild } from '../../lib/sprechhilfe-bilder';
+import { VORSCHLAG_THEMEN } from '../../lib/sprechhilfe-vorschlaege';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -18,6 +19,7 @@ const meineTexte = JSON.stringify({
   ausgeblendeteKacheln: t.ausgeblendeteKacheln,
   bildHinzufuegen: t.bildHinzufuegen,
   bildAendern: t.bildAendern,
+  satzvorschlaege: t.satzvorschlaege,
 });
 ---
 
@@ -37,8 +39,9 @@ const meineTexte = JSON.stringify({
   <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
     <div class="sh-blatt-kopf">
       <button type="button" class="sh-zurueck" data-sh-blatt-zu>
-        <Icon name="ph:x-bold" aria-hidden="true" />
-        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.schliessen}>{t.schliessen}</span>
+        <Icon name="ph:x-bold" class="sh-zu-kreuz" aria-hidden="true" />
+        <Icon name="ph:caret-left-bold" class="sh-zu-zurueck" aria-hidden="true" />
+        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.schliessen} data-zurueck={f.rahmen.zurueck}>{t.schliessen}</span>
       </button>
       <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
     </div>
@@ -50,6 +53,15 @@ const meineTexte = JSON.stringify({
     <form data-sh-neu novalidate>
       <label for="sh-neuer-satz">{t.wasSagen}</label>
       <textarea id="sh-neuer-satz" rows="3" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" placeholder={t.satzPlatzhalter}></textarea>
+      <div class="sh-ersetzt" data-sh-ersetzt hidden>
+        <p role="status" data-sh-ersetzt-text></p>
+        <button type="button" class="sh-knopf" data-sh-ersetzt-zurueck>{t.rueckgaengig}</button>
+      </div>
+      <button type="button" class="sh-knopf sh-bild-aendern" data-sh-vorschlaege hidden>
+        <Icon name="ph:chat-circle-bold" aria-hidden="true" />
+        <span>{t.satzvorschlaege}</span>
+        <Icon name="ph:caret-right-bold" aria-hidden="true" />
+      </button>
       <div class="sh-kachelfelder" data-sh-kachelfelder hidden>
         <label for="sh-wort">{t.wortFeld}</label>
         <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
@@ -75,6 +87,11 @@ const meineTexte = JSON.stringify({
           </fieldset>
         </div>
       </div>
+      <button type="button" class="sh-knopf sh-bild-aendern" data-sh-position hidden>
+        <Icon name="ph:arrows-left-right-bold" aria-hidden="true" />
+        <span>{t.positionAendern}</span>
+        <Icon name="ph:caret-right-bold" aria-hidden="true" />
+      </button>
       <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren>
         <Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{t.anhoeren}</span>
       </button>
@@ -92,6 +109,14 @@ const meineTexte = JSON.stringify({
         </div>
       </div>
     </form>
+    <ul class="sh-vorschlag-liste" role="list" data-sh-themen hidden>
+      {VORSCHLAG_THEMEN.map((th) => (
+        <li><button type="button" class="sh-knopf sh-bild-aendern" data-sh-thema={th.id} data-aussagen={th.aussagen.join(' ')}>
+          <span></span><span>{f.tafelwerkzeuge.themen[th.id]}</span><Icon name="ph:caret-right-bold" aria-hidden="true" />
+        </button></li>
+      ))}
+    </ul>
+    <ul class="sh-vorschlag-liste" role="list" data-sh-saetze hidden></ul>
   </dialog>
 
   <dialog class="sh-blatt" data-sh-ausgeblendete-blatt aria-labelledby="sh-ausgeblendete-titel">
@@ -116,6 +141,15 @@ const meineTexte = JSON.stringify({
   /* Ein eigenes Foto muss man wiedererkennen; in Symbolgröße geht das nicht. */
   .sh-aktuelles-bild.sh-mit-foto :global(img) { width: 6rem; height: 6rem; object-fit: cover; }
   .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
+  .sh-bild-aendern[hidden] { display: none; }
+  .sh-vorschlag-liste[hidden], .sh-ersetzt[hidden] { display: none; }
+  .sh-vorschlag-liste { display: grid; gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
+  .sh-vorschlag-liste :global(button) { width: 100%; min-height: 3.75rem; overflow-wrap: anywhere; }
+  .sh-vorschlag-liste :global(.sh-vorschlag-bild) { width: 3rem; height: 3rem; flex: none; object-fit: contain; }
+  .sh-ersetzt { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .sh-ersetzt p { margin: 0; font-weight: 600; }
+  .sh-blatt:not([data-ansicht='themen'], [data-ansicht='saetze']) :global(.sh-zu-zurueck),
+  .sh-blatt:is([data-ansicht='themen'], [data-ansicht='saetze']) :global(.sh-zu-kreuz) { display: none; }
   .sh-anhoeren-knopf { margin-top: 0.375rem; }
   .sh-bild-picker { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
   .sh-bild-picker[hidden] { display: none; }

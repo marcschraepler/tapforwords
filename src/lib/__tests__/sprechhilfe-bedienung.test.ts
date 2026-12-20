@@ -35,7 +35,7 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
     // dynamisch im Skript erzeugt
-    const dynamisch = new Set(['data-sh-ansage', 'data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status']);
+    const dynamisch = new Set(['data-sh-ansage', 'data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag', 'data-sh-vorschlag','data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
@@ -303,7 +303,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`, f.pfade.info, f.pfade.install]);
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.tafelEinstellungen, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`, f.pfade.info, f.pfade.install]);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf der Tafel', () => {
@@ -369,7 +369,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     }
     expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
     expect(root.querySelector('a.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.tafel);
-    expect(root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-schreib-speichern]')!.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('speichert den Text als Kachel der Tafel, meldet es und sperrt „Speichern“ bis zur nächsten Änderung', () => {
@@ -379,7 +379,6 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     const status = root.querySelector<HTMLElement>('[data-sh-schreib-status]')!;
     feld.value = 'Ich brauche Wasser.';
     feld.dispatchEvent(new Event('input'));
-    expect(speichern.hidden).toBe(false);
     expect(speichern.getAttribute('aria-disabled')).toBe('false');
     speichern.click();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Ich brauche Wasser.']);
@@ -396,7 +395,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect(status.textContent).toBe('');
     feld.value = '';
     feld.dispatchEvent(new Event('input'));
-    expect(speichern.hidden).toBe(true);
+    expect(speichern.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('lehnt einen schon gespeicherten Satz ab, ohne etwas zu schreiben', () => {
@@ -426,11 +425,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
     expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('[data-sh-leeren]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-sh-leeren]')!.getAttribute('aria-disabled')).toBe('true');
 
     feld.value = 'Hallo ';
     feld.dispatchEvent(new Event('input'));
-    expect(root.querySelector<HTMLElement>('[data-sh-leeren]')!.hidden).toBe(false);
+    expect(root.querySelector('[data-sh-leeren]')!.getAttribute('aria-disabled')).toBe('false');
 
     root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
     expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(false);
@@ -471,6 +470,69 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     root.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]')!.click();
     expect(feld.value).toBe('Ich brauche meine Brille.');
     expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
+  });
+
+  describe('feste Knöpfe und eine Meldung', () => {
+    const f = sprechhilfe('de');
+    const meldungen = () =>
+      ['[data-sh-leer]', '[data-sh-schreib-rueck]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length +
+      (root.querySelector('[data-sh-schreib-status]')!.textContent ? 1 : 0);
+    const schreibe = (text: string) => {
+      const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+      feld.value = text;
+      feld.dispatchEvent(new Event('input'));
+    };
+
+    it.each(['[data-sh-zeigen]', '[data-sh-schreib-teilen]', '[data-sh-schreib-speichern]', '[data-sh-leeren]'])('zeigt bei leerem Feld über %s „Bitte zuerst etwas schreiben.“ und sonst nichts', (knopf) => {
+      const el = root.querySelector<HTMLElement>(knopf)!;
+      expect(el.hidden).toBe(false);
+      expect(el.getAttribute('aria-disabled')).toBe('true');
+      el.click();
+      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(false);
+      expect(root.querySelector('[data-sh-leer]')!.textContent).toBe(f.schreibseite.erstSchreiben);
+      expect(meldungen()).toBe(1);
+    });
+
+    it('kopiert ohne Systemteilen den bereinigten Text und meldet es', async () => {
+      const kopiert: string[] = [];
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void kopiert.push(t) } });
+      expect(root.querySelector('.sh-schreib-aktionen')!.getAttribute('data-kopieren')).toBe('true');
+      expect(root.querySelector('[data-sh-teilen-text]')!.textContent).toBe(f.client.textKopieren);
+      schreibe('  Ich   brauche Hilfe. ');
+      root.querySelector<HTMLElement>('[data-sh-schreib-teilen]')!.click();
+      await vi.waitFor(() => expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.textKopiert));
+      expect(kopiert).toEqual(['Ich brauche Hilfe.']);
+      expect(meldungen()).toBe(1);
+    });
+
+    it('meldet einen Fehler beim Kopieren und behält den Text', async () => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('nein'); } } });
+      (document as unknown as { execCommand: () => boolean }).execCommand = () => false;
+      schreibe('Hallo.');
+      root.querySelector<HTMLElement>('[data-sh-schreib-teilen]')!.click();
+      await vi.waitFor(() => expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.teilenFehler));
+      expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('Hallo.');
+    });
+
+    it('leert ein Feld mit nur Leerzeichen und meldet, dass nichts da ist', () => {
+      schreibe('   ');
+      root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
+      expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('');
+      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(false);
+      expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
+    });
+
+    it('zeigt immer nur eine Meldung: nach Löschen verschwindet der Hinweis, nach Tippen die Rückgängig-Zeile', () => {
+      schreibe('Ich brauche Hilfe.');
+      root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
+      expect(meldungen()).toBe(1);
+      root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
+      expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe('');
+      expect(meldungen()).toBe(1);
+      root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
+      root.querySelector<HTMLElement>('[data-sh-taste="a"]')!.click();
+      expect(meldungen()).toBe(0);
+    });
   });
 });
 
@@ -603,7 +665,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
   it.each(SPRACHEN)('%s: die Starttafel hat Zurück- und Weiter-Knopf, kurz und ausgeschrieben', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = lade(f.pfade.tafel);
-    const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button')];
+    const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button[data-sh-seite]')];
     expect(knoepfe.map((k) => k.querySelector('.sh-kurz')?.textContent)).toEqual([f.rahmen.davor, f.rahmen.mehr]);
     expect(knoepfe.map((k) => k.querySelector('.sh-lang')?.textContent?.replace('·', '').trim())).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
     expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();

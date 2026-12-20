@@ -16,7 +16,7 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.ton, f.pfade.sprache, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`],
+      [f.pfade.ton, f.pfade.sprache, f.pfade.tafelEinstellungen, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`],
       [f.pfade.info, f.pfade.install],
     ]);
     // Der Rückweg für ausgeblendete Kacheln erscheint erst, wenn es welche gibt.
@@ -25,9 +25,10 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const namen = gruppen[0]!.querySelectorAll('a');
-    expect(namen[2]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
+    expect(namen[2]!.textContent!.trim()).toBe(f.tafelwerkzeuge.titel);
+    expect(namen[3]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
     expect(gruppen[1]!.querySelector('li:last-child')!.hasAttribute('data-sh-nur-browser')).toBe(true);
-    expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
+    expect(namen[4]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
     expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
     expect(namen[1]!.querySelector('.sh-weg-wert')).not.toBeNull();
   });

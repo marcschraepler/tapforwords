@@ -1,4 +1,5 @@
 import { ladeOrdnung, PHRASES, START, TAFEL, ZURUECK_EIGENES } from '../sprechhilfe-ordnung';
+import { entferneAus } from '../sprechhilfe-tafel';
 import { ladeEigene } from '../sprechhilfe-saetze';
 import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { alleFotos, loescheAlleFotos, type Foto } from './sprechhilfe-fotos';
@@ -108,9 +109,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
       let geaendert = false;
       for (const seite of [START, PHRASES, TAFEL]) {
         if (!ordnung[seite]) continue;
-        const { r, aus, ein } = ordnung[seite];
-        const ohne = (liste: string[]) => liste.filter((k) => !eigen(k));
-        ordnung[seite] = { r: ohne(r), aus: ohne(aus), ...(ein && { ein: ohne(ein) }) };
+        ordnung[seite] = entferneAus(ordnung[seite], eigen);
         geaendert = true;
       }
       if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));

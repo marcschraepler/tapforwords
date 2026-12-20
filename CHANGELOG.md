@@ -42,7 +42,6 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** Hiding a built-in tile can be undone, and the message says “Hidden” instead of “Deleted”.
 - **Data:** “Delete my data” now also removes your changes to built-in tiles.
 - **Data:** “Delete my data” no longer takes built-in phrases you had added off Home.
-- **Fixed:** The design principles no longer mention arranging tiles, which the app does not offer.
 - **Improved:** The board is calmer: no introductory hint, a shorter aphasia card button, and “Back” appears only when there is a previous page.
 - **Improved:** “Find a word” and “Write” show less text around the input field.
 - **Fixed:** With very large text, the aphasia card button on the board no longer breaks its label into fragments.
@@ -59,6 +58,17 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** Screen readers announce messages such as “Cleared” more reliably.
 - **Fixed:** Opening tapforwords.app now respects the language you chose before.
 - **Improved:** Clearer and more consistent wording, especially in Portuguese, French and Italian.
+- **New:** You can swap the places of two tiles, across all pages. Open “Edit phrase” and choose “Change position”, or go to Settings, “Communication board”, “Arrange tiles”.
+- **New:** “Share message” on the writing page passes your text to another app. Where sharing is not available, you can copy the text.
+- **New:** Phrase suggestions for seven everyday topics when you create a tile. You can change everything before you save.
+- **New:** Choose the tile size: 6, 4 or 2 tiles per page. With larger tiles, “Start” takes you back to the first page.
+- **New:** Print your own communication board on A4, with your phrases, photos and order.
+- **Improved:** The large keyboard stays in place while you write.
+- **Improved:** Messages about speech are clearer and no longer mention a phone when you use a computer.
+- **Fixed:** “Stop” appears only while something is being spoken.
+- **Fixed:** On a computer, the hint next to the app now matches what you see.
+- **Improved:** Research & design now includes additional aphasia-specific references and updated explanations of the app’s design principles.
+- **Data:** Your tile order and tile size stay on your device and are part of your backup. Existing boards and older backups stay as they are.
 
 ## [1.1.1] - 2026-12-15
 

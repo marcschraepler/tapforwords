@@ -64,6 +64,11 @@ Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywor
 
 **Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
 
+## D4a. Short texts for 1.2.0
+
+- en: “Arrange your tiles, choose larger tiles, share written messages, start from phrase suggestions and print your own board.”
+- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, Satzvorschläge nutzen und die eigene Tafel drucken.“
+
 ## D5. Questions for outside
 
 1. Apple: does a local-only AAC app fall under 5.1.1(ix), or may an individual submit it? (Apple offers appointments with App Review.)

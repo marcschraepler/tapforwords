@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SPRECHEN_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe } from '../client/sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe, tonLaeuft } from '../client/sprechhilfe-sprechen';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
 /**
@@ -97,6 +97,21 @@ describe('Sprechhilfe: Ansage und Stopp', () => {
     expect(sprichtGerade('Neuer Satz')).toBe(true);
   });
 
+  it('„Stopp“ gilt erst, wenn der Ton wirklich läuft, und nie nach Stopp oder Ende', () => {
+    sprich('Hilfe');
+    expect(sprichtGerade()).toBe(true);
+    expect(tonLaeuft()).toBe(false);
+    (gesprochen[0] as Aeusserung & { onstart: () => void }).onstart();
+    expect(tonLaeuft()).toBe(true);
+    gesprochen[0].onend();
+    expect(tonLaeuft()).toBe(false);
+    sprich('Noch einmal');
+    stoppe();
+    (gesprochen[1] as Aeusserung & { onstart: () => void }).onstart();
+    expect(tonLaeuft()).toBe(false);
+    expect(sprichtGerade()).toBe(false);
+  });
+
   it('ein Fehler der Stimme gibt den Knopf wieder frei', () => {
     sprich('Hilfe');
     gesprochen[0].onerror();
@@ -108,7 +123,7 @@ describe('Sprechhilfe: Stopp im Skript verdrahtet', () => {
   const lies = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
   it('das Vollbild stoppt statt neu zu starten, Seitenwechsel und Schließen stoppen', () => {
     const skript = lies('src/lib/client/sprechhilfe.ts');
-    expect(skript).toMatch(/sprichtGerade\(\)\) \{[^}]*stoppe\(\);/);
+    expect(skript).toMatch(/tonLaeuft\(\)\) \{[^}]*stoppe\(\);/);
     expect(skript).toContain("'astro:before-swap', stoppe");
     expect(skript).toContain("'pagehide', stoppe");
     expect(skript).toMatch(/'close',\s*\(\) => \{\s*stoppe\(\);/);

@@ -10,6 +10,10 @@ export interface OrdnungEintrag {
   aus: string[];
   /** Standardmäßig ausgeblendete mitgelieferte Kacheln, die ausdrücklich aktiviert wurden. */
   ein?: string[];
+  /** Plätze frei belegt: `r` gilt auf allen Seiten, nicht nur auf Seite 1. */
+  fest?: true;
+  /** Vor dieser Kachel beginnt bei sechs je Seite eine neue Seite, auch wenn die vorige Lücken hat. */
+  umbruch?: string;
 }
 export type Ordnung = Record<string, OrdnungEintrag>;
 
@@ -72,6 +76,10 @@ const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
 const kennungen = (wert: unknown): string[] =>
   Array.isArray(wert) ? [...new Set(wert.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_JE_LISTE) : [];
 
+/** Nur die Tafel kennt feste Plätze; ein Umbruch ohne Platz in `r` ist wertlos. */
+const plaetze = (e: Record<string, unknown>, r: readonly string[]): Pick<OrdnungEintrag, 'fest' | 'umbruch'> =>
+  e.fest === true ? { fest: true, ...(typeof e.umbruch === 'string' && r.includes(e.umbruch) && { umbruch: e.umbruch }) } : {};
+
 export function pruefeOrdnung(daten: unknown): Ordnung {
   if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return {};
   return Object.fromEntries(
@@ -79,7 +87,8 @@ export function pruefeOrdnung(daten: unknown): Ordnung {
       .filter((paar): paar is [string, Record<string, unknown>] => Boolean(paar[1]) && typeof paar[1] === 'object' && !Array.isArray(paar[1]))
       .map(([seite, e]) => {
         const ein = kennungen(e.ein);
-        return [seite, { r: kennungen(e.r), aus: kennungen(e.aus), ...(ein.length > 0 && { ein }) }] as const;
+        const r = kennungen(e.r);
+        return [seite, { r, aus: kennungen(e.aus), ...(ein.length > 0 && { ein }), ...(seite === TAFEL && plaetze(e, r)) }] as const;
       })
       .filter(([seite, e]) => seite === PHRASES || seite === TAFEL || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_SEITEN),
@@ -119,7 +128,7 @@ export function verschiebe(reihenfolge: readonly string[], kennung: string, schr
 
 export function schalteAus(eintrag: OrdnungEintrag, kennung: string): OrdnungEintrag {
   const aus = eintrag.aus.includes(kennung) ? eintrag.aus.filter((k) => k !== kennung) : [...eintrag.aus, kennung];
-  return { r: [...eintrag.r], aus };
+  return { ...eintrag, r: [...eintrag.r], aus };
 }
 
 /** Seitenschlüssel der Startseite: feste Kacheln (Name des Bilds), eigene Sätze und Fotos. */
@@ -263,6 +272,7 @@ export function fuehreStartZusammen(lokal: OrdnungEintrag, datei: OrdnungEintrag
     r: [...new Set([...datei.r, ...lokal.r])],
     aus: [...new Set([...datei.aus, ...nurLokal(lokal.aus)])],
     ...(ein.length > 0 && { ein }),
+    ...(datei.fest && { fest: true as const, ...(datei.umbruch && { umbruch: datei.umbruch }) }),
   };
 }
 
@@ -279,6 +289,7 @@ export const ZURUECK_EINSTELLUNGEN: readonly string[] = [
   STORAGE_KEYS.SPRECHHILFE_STIMME_PL,
   STORAGE_KEYS.SPRECHHILFE_GESCHLECHT,
   STORAGE_KEYS.SPRECHHILFE_ANSICHT,
+  STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE,
 ];
 
 /** Entwurf, Zeichnung und ein Satz auf dem Weg nach Start liegen im Sitzungsspeicher, die anderen im localStorage. */

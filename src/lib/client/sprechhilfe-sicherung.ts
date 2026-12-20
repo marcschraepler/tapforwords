@@ -7,6 +7,7 @@ import { fotoKennung, fuehreStartZusammen, ladeOrdnung, satzKennung } from '../s
 import { baueTafel, brauchtTafel } from '../sprechhilfe-tafel';
 import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
+import { leseGroesse } from './sprechhilfe-kachelgroesse';
 import { baueSicherung, dateiName, leseSicherung, type SicherungFoto, type StandardAenderung } from '../sprechhilfe-sicherung';
 import { alleFotos, speichereFoto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
@@ -103,8 +104,9 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       } catch {
         kacheln = {};
       }
-      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0) return melde(fotosFehlen ? t.sicherungOhneFotos : t.sicherungLeer, fotosFehlen);
-      const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln))], dateiName(t.sicherungDatei), { type: 'application/json' });
+      const groesse = leseGroesse();
+      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0 && groesse === 'standard') return melde(fotosFehlen ? t.sicherungOhneFotos : t.sicherungLeer, fotosFehlen);
+      const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln, groesse))], dateiName(t.sicherungDatei), { type: 'application/json' });
       try {
         if (!(await teileOderLade(datei))) return;
       } catch {
@@ -220,6 +222,8 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         }
         merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, { ...vorhanden, ...inhalt.kacheln });
       }
+
+      if (inhalt.groesse && !schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, inhalt.groesse)) vollstaendig = false;
 
       const bericht = [fuelle(t.sicherungGeladen, mengen(t, saetzeNeu, fotosNeu, sprache))];
       if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));

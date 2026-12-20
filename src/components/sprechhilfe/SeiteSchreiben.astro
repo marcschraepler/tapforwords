@@ -56,28 +56,36 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
           <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
           <span data-sh-zeigen-text>{t.grossZeigen}</span>
         </button>
-        <button type="button" class="sh-knopf sh-speichern-knopf" data-sh-schreib-speichern data-sh-text-gespeichert={f.meineseite.hinzugefuegt} hidden>
-          <Icon name="ph:plus-bold" aria-hidden="true" />
-          <span>{t.alsKachelSpeichern}</span>
-        </button>
-        <p class="sh-hinweis sh-leer-hinweis" data-sh-schreib-status role="status"></p>
-        <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.erstSchreiben}</p>
-        <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren hidden>
-          <Icon name="ph:trash-bold" aria-hidden="true" />
-          <span>{t.leeren}</span>
-        </button>
-        <div class="sh-rueck" data-sh-schreib-rueck hidden>
-          <span>{t.geleert}</span>
-          <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
+        <div class="sh-schreib-aktionen">
+          <button type="button" class="sh-knopf" data-sh-schreib-teilen aria-disabled="true">
+            <Icon name="ph:share-network-bold" data-sh-teilen-symbol aria-hidden="true" />
+            <Icon name="ph:copy-bold" data-sh-kopieren-symbol aria-hidden="true" />
+            <span data-sh-teilen-text>{t.nachrichtTeilen}</span>
+          </button>
+          <button type="button" class="sh-knopf sh-speichern-knopf" data-sh-schreib-speichern data-sh-text-gespeichert={f.meineseite.hinzugefuegt} aria-disabled="true">
+            <Icon name="ph:plus-bold" aria-hidden="true" />
+            <span>{t.alsKachelSpeichern}</span>
+          </button>
+          <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren aria-disabled="true">
+            <Icon name="ph:trash-bold" aria-hidden="true" />
+            <span>{t.leeren}</span>
+          </button>
+          {wortAktiv && (
+            <button type="button" class="sh-knopf sh-wort-finden-knopf" data-sh-modus="wort-finden">
+              <Icon name="wort-finden" aria-hidden="true" />
+              <span>{w.titel}</span>
+            </button>
+          )}
+        </div>
+        <div class="sh-schreib-meldung">
+          <p class="sh-hinweis sh-leer-hinweis" data-sh-schreib-status role="status"></p>
+          <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.erstSchreiben}</p>
+          <div class="sh-rueck" data-sh-schreib-rueck hidden>
+            <span>{t.geleert}</span>
+            <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
+          </div>
         </div>
       </div>
-
-      {wortAktiv && (
-        <button type="button" class="sh-knopf sh-wort-finden-knopf" data-sh-modus="wort-finden">
-          <Icon name="wort-finden" aria-hidden="true" />
-          <span>{w.titel}</span>
-        </button>
-      )}
 
       <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
         <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
@@ -90,6 +98,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
           <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcKurz}</button>
           <button type="button" data-sh-tasten-art="123" aria-pressed="false">{t.zahlenKurz}</button>
         </div>
+        <div class="sh-tasten-felder">
         <div data-sh-tasten-abc>
           <ul class="sh-raster" role="list" aria-label={t.buchstabenLabel}>
             {f.buchstaben.map((b) => (
@@ -116,6 +125,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
               </button>
             </li>
           </ul>
+        </div>
         </div>
       </div>
     </div>
@@ -244,12 +254,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
     display: flex;
     flex-direction: column;
   }
-  .sh-speichern-knopf[aria-disabled='true'] { opacity: 0.45; cursor: default; box-shadow: none; }
-  .sh-leeren-knopf[hidden],
-  .sh-speichern-knopf[hidden],
-  .sh-tasten-block[hidden],
-  [data-sh-tasten-abc][hidden],
-  [data-sh-tasten-123][hidden] { display: none; }
+  .sh-tasten-block[hidden] { display: none; }
 
   /* Nachricht schreiben */
   .sh-tafel { margin-top: 0; }
@@ -274,7 +279,9 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
   .sh-schreibfeld {
     display: block;
     width: 100%;
-    min-height: 6.5rem;
+    height: 6.5rem;
+    min-height: 0;
+    overflow-y: auto;
     padding: 0.75rem 0.875rem;
     border: 1.5px solid var(--sh-linie);
     border-radius: var(--sh-radius-gruppe);
@@ -289,7 +296,8 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
   .sh-schreibfeld::placeholder { color: var(--sh-leise); font-weight: 500; }
   .sh-schreiben[data-tasten='abc'] .sh-schreibfeld,
   .sh-schreiben[data-tasten='123'] .sh-schreibfeld {
-    min-height: 3.75rem;
+    height: 3.75rem;
+    min-height: 0;
     font-size: 1.125rem;
   }
   .sh-schreiben[data-tasten='abc'] .sh-nachricht-pult:not(.sh-wort-pult) .sh-schreib-label,
@@ -351,8 +359,20 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
   .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
   .sh-zeigen-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
   .sh-leer-hinweis { margin: 0; font-weight: 700; color: var(--sh-tinte); }
-  .sh-leeren-knopf,
   .sh-tasten-schalter { width: 100%; }
+  .sh-schreib-aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .sh-schreib-aktionen > button { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 0.625rem; line-height: 1.2; text-align: start; justify-content: flex-start; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-schreib-aktionen > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sh-schreib-aktionen > button[aria-disabled='true'] { opacity: 0.42; cursor: default; box-shadow: none; }
+  .sh-schreib-aktionen[data-kopieren='false'] [data-sh-kopieren-symbol],
+  .sh-schreib-aktionen:not([data-kopieren]) [data-sh-kopieren-symbol],
+  .sh-schreib-aktionen[data-kopieren='true'] [data-sh-teilen-symbol] { display: none; }
+  .sh-schreib-meldung { display: flex; flex-direction: column; justify-content: center; min-height: 4.25rem; }
+  .sh-tasten-felder { display: grid; }
+  .sh-tasten-felder > * { grid-area: 1 / 1; }
+  .sh-tasten-felder > [hidden] { display: block; visibility: hidden; }
+  .sh-nachricht-pult { container-type: inline-size; }
+  @container (max-width: 17rem) { .sh-schreib-aktionen { grid-template-columns: minmax(0, 1fr); } }
   .sh-tasten-schalter[aria-expanded='false'] .sh-tasten-icon-zu,
   .sh-tasten-schalter[aria-expanded='true'] .sh-tasten-icon-auf { display: none; }
 

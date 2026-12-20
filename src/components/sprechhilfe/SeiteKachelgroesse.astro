@@ -1,0 +1,69 @@
+---
+/** Einstellungen → Kommunikationstafel → Kachelgröße: ändert nur die Dichte, nie Reihenfolge oder Bestand. */
+import { Icon } from 'astro-icon/components';
+import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
+import { KACHELGROESSEN } from '../../lib/sprechhilfe-kachelgroesse';
+import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const w = f.tafelwerkzeuge;
+const namen = { standard: w.groesseStandard, gross: w.groesseGross, 'sehr-gross': w.groesseSehrGross };
+const stufen = KACHELGROESSEN.map((g) => ({ ...g, name: namen[g.wert], beschreibung: w.jeSeite.replace('{n}', String(g.je)) }));
+---
+
+<SprechhilfeRahmen
+  sprache={sprache}
+  seite="kachelgroesse"
+  title={`${w.kachelgroesse} – ${f.name}`}
+  description={w.kachelgroesse}
+  ueberschrift={w.kachelgroesse}
+  zurueckHref={f.pfade.tafelEinstellungen}
+  jaNein={false}
+  zahnrad={false}
+>
+  <ul class="sh-ton-gruppe sh-liste-gruppe" role="radiogroup" aria-label={w.kachelgroesse}>
+    {stufen.map((s) => (
+      <li role="none">
+        <button type="button" class="sh-wahl-zeile" role="radio" aria-checked={s.wert === 'standard' ? 'true' : 'false'} data-sh-groesse-wahl={s.wert}>
+          <span class:list={['sh-mini', `sh-mini-${s.wert}`]} aria-hidden="true">{Array.from({ length: s.je }, () => <i></i>)}</span>
+          <span class="sh-groesse-text"><span>{s.name}</span><span class="sh-groesse-je">{s.beschreibung}</span></span>
+          <Icon name="ph:check-bold" aria-hidden="true" />
+        </button>
+      </li>
+    ))}
+  </ul>
+  <p class="sh-fehler" role="alert" data-sh-groesse-fehler></p>
+</SprechhilfeRahmen>
+
+<style>
+  .sh-ton-gruppe { margin-top: 0.75rem; }
+  .sh-wahl-zeile:focus-visible { outline-offset: -4px; }
+  .sh-wahl-zeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 6.5rem;
+    padding: 0.625rem 1rem;
+    border: 0;
+    background: var(--sh-flaeche);
+    color: var(--sh-tinte);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sh-wahl-zeile > span { min-width: 0; overflow-wrap: anywhere; }
+  .sh-wahl-zeile :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sh-blau); visibility: hidden; }
+  .sh-wahl-zeile[aria-checked='true'] { background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-weight: 700; }
+  .sh-wahl-zeile[aria-checked='true'] :global(svg) { visibility: visible; }
+  .sh-groesse-text { display: grid; flex: 1; gap: 0.125rem; }
+  .sh-groesse-je { color: var(--sh-leise); font-size: 1rem; font-weight: 500; }
+  .sh-mini { display: grid; flex: none; gap: 0.25rem; width: 4rem; height: 5rem; grid-template-columns: repeat(2, 1fr); }
+  .sh-mini-sehr-gross { grid-template-columns: 1fr; }
+  .sh-mini i { border: 1.5px solid var(--sh-blau); border-radius: 0.25rem; background: var(--sh-flaeche); }
+  .sh-fehler { margin: 0.5rem 0 0; font-weight: 700; }
+  .sh-fehler:empty { display: none; }
+</style>

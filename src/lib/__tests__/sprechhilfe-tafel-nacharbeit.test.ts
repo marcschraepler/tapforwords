@@ -197,8 +197,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   describe('Kopf und Leiste der Tafel', () => {
     it('zeigt oben nur Name und Unterzeile und führt unten zu den Einstellungen', () => {
       starte();
-      expect(q('.sh-leiste').querySelectorAll('a, button')).toHaveLength(0);
-      expect(q('.sh-leiste').textContent!.trim()).toBe(f.name);
+      expect(q('.sh-leiste').querySelectorAll('a, button:not([hidden])')).toHaveLength(0);
+      expect(q('.sh-leiste .sh-titel').textContent!.trim()).toBe(f.name);
       expect(q('.sh-leiste + .sh-unterzeile').textContent).toBe(f.tafelseite.untertitel);
       const leiste = [...q('[data-sh-aktionen]').children].map((e) => e.textContent!.trim());
       expect(leiste).toEqual([f.schreibseite.nachrichtSchreiben, f.meineseite.hinzufuegen, f.reiter.hilfe]);
@@ -209,7 +209,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   describe('Gestaltung (Quelltext der Stile)', () => {
     const rahmen = quelle('src/components/SprechhilfeRahmen.astro');
     it('macht „Speichern“ in Schreiben im deaktivierten Zustand sichtbar', () => {
-      expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-speichern-knopf\[aria-disabled='true'\]\s*\{[^}]*opacity/);
+      expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-schreib-aktionen > button\[aria-disabled='true'\]\s*\{[^}]*opacity/);
     });
     it('bricht „Hinzufügen“ in der linken Schiene nicht mitten im Wort', () => {
       expect(rahmen).toMatch(/orientation: landscape[\s\S]*\.sh-aktion\s*\{[^}]*hyphens:\s*none/);
