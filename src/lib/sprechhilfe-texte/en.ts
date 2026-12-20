@@ -370,7 +370,7 @@ export const en: SprechhilfeTexte = {
     zeichenLoeschen: 'Delete letter',
     leeren: 'Clear',
     grossZeigen: 'Show large',
-    geleert: 'Message cleared.',
+    geleert: 'Text cleared',
     erstSchreiben: 'Please write something first.',
     rueckgaengig: 'Undo',
     satzFinden: 'Find a phrase',

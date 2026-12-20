@@ -1,4 +1,4 @@
-import { test, expect } from './hilfen';
+import { offlineBereit, test, expect } from './hilfen';
 
 const GROESSEN = [[320, 568], [375, 667], [390, 844]] as const;
 
@@ -51,3 +51,35 @@ test('Schreiben: leere Knöpfe bleiben sichtbar und melden, dass zuerst etwas ge
   await page.locator('[data-sh-schreib-teilen]').click({ force: true });
   await expect(page.locator('[data-sh-leer]')).toBeVisible();
 });
+
+for (const dunkel of [false, true]) {
+  test(`Schreiben ${dunkel ? 'dunkel' : 'hell'}, offline: gelöschten Text wiederherstellen, auch nach doppeltem Tippen`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    if (dunkel) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
+    await page.goto('/de/write/');
+    await offlineBereit(page);
+    await context.setOffline(true);
+    const text = 'Liebe Zoë,\n\nich komme später – 10 € 👋🏽';
+    const feld = page.locator('[data-sh-feld]');
+    const knoepfe = () =>
+      page.evaluate(() => [...document.querySelectorAll('.sh-nachricht-pult button:not([data-sh-schreib-rueck-knopf], .sh-wort-pult *), [data-sh-tasten-umschalten]')].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)));
+    await feld.fill(text);
+    const vorher = await knoepfe();
+
+    await page.locator('[data-sh-leeren]').dblclick();
+    await expect(feld).toHaveValue('');
+    await expect(page.locator('[data-sh-ansage]').first()).toHaveText('Text gelöscht');
+    expect(await knoepfe()).toEqual(vorher);
+
+    const rueck = page.getByRole('button', { name: 'Rückgängig' });
+    const kasten = await rueck.boundingBox();
+    expect(kasten!.height).toBeGreaterThanOrEqual(44);
+    expect(kasten!.width).toBeGreaterThanOrEqual(44);
+    await page.waitForTimeout(3000);
+    await rueck.focus();
+    await page.keyboard.press('Enter');
+    await expect(feld).toHaveValue(text);
+    await expect(feld).toBeFocused();
+    await expect(rueck).toBeHidden();
+  });
+}

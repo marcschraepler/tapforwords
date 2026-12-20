@@ -370,7 +370,7 @@ export const it: SprechhilfeTexte = {
     zeichenLoeschen: 'Cancella lettera',
     leeren: 'Cancella',
     grossZeigen: 'Mostra in grande',
-    geleert: 'Messaggio cancellato.',
+    geleert: 'Testo cancellato',
     erstSchreiben: 'Prima scriva qualcosa.',
     rueckgaengig: 'Annulla',
     satzFinden: 'Trova una frase',

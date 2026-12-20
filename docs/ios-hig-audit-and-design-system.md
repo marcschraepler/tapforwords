@@ -258,6 +258,7 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 - **Suggestions are existing library phrases.** 48 phrases in 7 topics. Choosing one fills the form and saves nothing.
 - **Printing covers the personal board only.** The removed templates and posters stay removed (see section 17). The aphasia card and its data are never printed here. The page builds the sheet in the browser from the person's own data; nothing is uploaded or cached.
 - **Writing page.** All buttons keep their place. Unavailable ones use `aria-disabled`, and messages have a reserved area (4.25 rem, measured: 3.5 rem was 10 px too low in one language).
+- **Undoing “Clear”.** The cleared text is held in a variable of the open page only, never stored or tracked. “Undo” has no time limit: it stays until the person writes something new, and further taps on “Clear”, the other buttons or an ineffective key do not remove it. There is no confirmation before clearing. The line uses the reserved message area, so nothing moves.
 - **Sharing.** Only the cleaned text is passed on, without title or link. Without system sharing the button becomes “Copy text”. No text and no length is tracked.
 
 ## 21. Light and dark appearance (1.4.0)

@@ -396,7 +396,7 @@ export const fr: SprechhilfeTexte = {
     zeichenLoeschen: 'Effacer une lettre',
     leeren: 'Effacer',
     grossZeigen: 'Montrer',
-    geleert: 'Message effacé.',
+    geleert: 'Texte effacé',
     erstSchreiben: 'Écrivez d’abord quelque chose.',
     rueckgaengig: 'Annuler',
     satzFinden: 'Trouver une phrase',

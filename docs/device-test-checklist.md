@@ -85,7 +85,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
    Without help, ask a person with aphasia or a relative: “Bring ‘Hunger’ to the first place.”
 3. Tile size 4 and 2 under “Adjust”: the groups change at once and the order stays; change the size, swap two tiles, “Undo” takes both back in reverse order; “Cancel” and system back keep the old size. VoiceOver and TalkBack read “Tiles per page”, number, name and the selected state. After “Done”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
 4. “New tile” → “Phrase suggestions”: pick one, change it, save. Replacing typed text offers “Undo”.
-5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted.
+5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted. Clear a text with a double tap: “Undo” stays, is read by VoiceOver and TalkBack, and restores all lines; after writing something new it is gone.
 6. “Share message”: send to another app, cancel, and (browser without sharing) copy.
 7. “Print communication board” with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable.
 8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.

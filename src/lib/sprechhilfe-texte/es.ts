@@ -416,7 +416,7 @@ export const es: SprechhilfeTexte = {
     zeichenLoeschen: 'Borrar carácter',
     leeren: 'Borrar',
     grossZeigen: 'Mostrar en grande',
-    geleert: 'Mensaje borrado.',
+    geleert: 'Texto borrado',
     erstSchreiben: 'Escriba primero algo.',
     rueckgaengig: 'Deshacer',
     satzFinden: 'Buscar una frase',

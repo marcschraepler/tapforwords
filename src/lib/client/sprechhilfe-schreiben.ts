@@ -108,6 +108,8 @@ export function schreibseite(
   const zeigeRueck = (sichtbar: boolean) => zeigeUndSage(rueck, sichtbar);
   /** Eine einzige Stelle für alle Meldungen unter den Knöpfen: es steht immer höchstens eine da. */
   const zeigeMeldung = (art: 'leer' | 'rueck' | 'status' | null, text = '') => {
+    // Ein zweiter, versehentlicher Tipp darf den Weg zum gelöschten Text nicht verdecken.
+    if (geleert !== null) art = 'rueck';
     if (speichernStatus) speichernStatus.textContent = art === 'status' ? text : '';
     if (leer) {
       if (art === 'leer' && leer.hidden) sageAn(leer.textContent ?? '');
@@ -117,6 +119,7 @@ export function schreibseite(
   };
   const meldeLeer = () => {
     haptik('warnung');
+    if (geleert !== null) sageAn(rueck?.querySelector('span')?.textContent ?? '');
     zeigeMeldung('leer');
     if (tastenModus === 'system') feld.focus();
   };
@@ -537,7 +540,9 @@ export function schreibseite(
       if (taste) {
         haptik('leicht');
         const ziel2 = aktivesFeld();
-        ziel2.value = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
+        const neu = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
+        if (neu === ziel2.value) return;
+        ziel2.value = neu;
         if (ziel2 === feld) textGeaendert();
         else {
           wortGeleert = null;
@@ -552,6 +557,7 @@ export function schreibseite(
       if (ziel.closest('[data-sh-zeichen-zurueck]')) {
         haptik('leicht');
         const ziel2 = aktivesFeld();
+        if (ziel2.value === '') return;
         ziel2.value = loescheLetztes(ziel2.value);
         if (ziel2 === feld) textGeaendert();
         else {
@@ -601,9 +607,9 @@ export function schreibseite(
       }
       if (ziel.closest('[data-sh-schreib-rueck-knopf]') && geleert !== null) {
         feld.value = geleert;
+        geleert = null;
         aktualisiereLeer();
         merkeEntwurf(feld.value);
-        geleert = null;
         zeigeMeldung(null);
         if (tastenModus === 'system') feld.focus();
         else fokusNach(leerenKnopf, zeigenKnopf);

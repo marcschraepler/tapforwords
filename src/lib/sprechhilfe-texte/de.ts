@@ -405,7 +405,7 @@ export const de = {
     zeichenLoeschen: 'Zeichen löschen',
     leeren: 'Löschen',
     grossZeigen: 'Groß zeigen',
-    geleert: 'Nachricht gelöscht.',
+    geleert: 'Text gelöscht',
     erstSchreiben: 'Bitte zuerst etwas schreiben.',
     rueckgaengig: 'Rückgängig',
     satzFinden: 'Einen Satz finden',

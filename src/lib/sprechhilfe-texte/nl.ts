@@ -416,7 +416,7 @@ export const nl: SprechhilfeTexte = {
     zeichenLoeschen: 'Teken wissen',
     leeren: 'Wissen',
     grossZeigen: 'Groot tonen',
-    geleert: 'Bericht gewist.',
+    geleert: 'Tekst gewist',
     erstSchreiben: 'Schrijf eerst iets.',
     rueckgaengig: 'Ongedaan maken',
     satzFinden: 'Een zin vinden',

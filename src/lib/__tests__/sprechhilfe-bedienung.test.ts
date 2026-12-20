@@ -472,6 +472,76 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
   });
 
+  describe('gelöschten Text wiederherstellen', () => {
+    const TEXT = '  Liebe Zoë,\n\n„Çedille“ & <b>ß</b> – 3 €?\n👋🏽 ';
+    const el = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const feld = () => el<HTMLTextAreaElement>('[data-sh-feld]');
+    const rueck = () => el('[data-sh-schreib-rueck]');
+    const loesche = (text = TEXT) => {
+      feld().value = text;
+      feld().dispatchEvent(new Event('input'));
+      el('[data-sh-leeren]').click();
+    };
+
+    it('stellt Zeilen, Leerzeichen und Sonderzeichen unverändert wieder her, auch als Entwurf', () => {
+      loesche();
+      expect(feld().value).toBe('');
+      el('[data-sh-schreib-rueck-knopf]').click();
+      expect(feld().value).toBe(TEXT);
+      expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF)).toBe(TEXT);
+      expect(rueck().hidden).toBe(true);
+      expect(el('[data-sh-zeigen]').getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it.each(['[data-sh-leeren]', '[data-sh-zeigen]', '[data-sh-schreib-teilen]', '[data-sh-schreib-speichern]', '[data-sh-zeichen-zurueck]', '[data-sh-taste=" "]'])(
+      'behält „Rückgängig“ bei einem weiteren Tipp auf %s',
+      (knopf) => {
+        loesche();
+        el(knopf).click();
+        expect(rueck().hidden).toBe(false);
+        expect(el('[data-sh-leer]').hidden).toBe(true);
+        el('[data-sh-schreib-rueck-knopf]').click();
+        expect(feld().value).toBe(TEXT);
+      },
+    );
+
+    it('überschreibt neu geschriebenen Text nie', () => {
+      loesche();
+      feld().value = 'Neu';
+      feld().dispatchEvent(new Event('input'));
+      expect(rueck().hidden).toBe(true);
+      el('[data-sh-schreib-rueck-knopf]').click();
+      expect(feld().value).toBe('Neu');
+
+      loesche();
+      el('[data-sh-taste="a"]').click();
+      expect(rueck().hidden).toBe(true);
+      el('[data-sh-schreib-rueck-knopf]').click();
+      expect(feld().value).toBe('A');
+    });
+
+    it('stellt nach zweimaligem Löschen den zuletzt gelöschten Text wieder her', () => {
+      loesche('Eins');
+      loesche('Zwei');
+      el('[data-sh-schreib-rueck-knopf]').click();
+      expect(feld().value).toBe('Zwei');
+    });
+
+    it('speichert den gelöschten Text nirgends', () => {
+      loesche('Geheimer Satz');
+      window.dispatchEvent(new Event('pagehide'));
+      for (const ort of [localStorage, sessionStorage]) expect(JSON.stringify({ ...ort })).not.toContain('Geheimer');
+      expect(location.href + JSON.stringify(history.state)).not.toContain('Geheimer');
+    });
+
+    it('nennt Meldung und Knopf in allen neun Sprachen', () => {
+      const texte = SPRACHEN.map((s) => sprechhilfe(s).schreibseite);
+      expect(texte.map((t) => t.geleert)).toEqual(expect.arrayContaining(['Text gelöscht', 'Text cleared']));
+      expect(new Set(texte.map((t) => t.geleert)).size).toBe(9);
+      for (const t of texte) expect(t.rueckgaengig).toBeTruthy();
+    });
+  });
+
   describe('feste Knöpfe und eine Meldung', () => {
     const f = sprechhilfe('de');
     const meldungen = () =>

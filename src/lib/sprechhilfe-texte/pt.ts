@@ -416,7 +416,7 @@ export const pt: SprechhilfeTexte = {
     zeichenLoeschen: 'Apagar caractere',
     leeren: 'Apagar',
     grossZeigen: 'Mostrar grande',
-    geleert: 'Mensagem apagada.',
+    geleert: 'Texto apagado',
     erstSchreiben: 'Escreva algo primeiro.',
     rueckgaengig: 'Desfazer',
     satzFinden: 'Encontrar uma frase',

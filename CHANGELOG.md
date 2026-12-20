@@ -9,6 +9,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** Settings are simpler. “Print communication board” is now a direct entry, and the extra “Communication board” page is gone.
 - **New:** Choose Light, Dark or System appearance in Settings. Light stays the standard.
 - **Improved:** Pictures and personal photos keep their original colors in both light and dark appearance. Printouts and the lock screen picture always stay light.
+- **Improved:** If you accidentally clear a written message, you can undo it and restore your text.
 - **Data:** Your appearance choice stays on your device and is included in your backup. Existing communication boards and older backups remain compatible.
 - **Data:** A new tile size or order is saved only when you tap “Done”. Your existing size and order stay as they are.
 

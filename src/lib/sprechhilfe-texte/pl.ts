@@ -416,7 +416,7 @@ export const pl: SprechhilfeTexte = {
     zeichenLoeschen: 'Usuń znak',
     leeren: 'Wyczyść',
     grossZeigen: 'Pokaż dużymi',
-    geleert: 'Wiadomość usunięta.',
+    geleert: 'Tekst usunięty',
     erstSchreiben: 'Wpisz najpierw tekst.',
     rueckgaengig: 'Cofnij',
     satzFinden: 'Znajdź zdanie',

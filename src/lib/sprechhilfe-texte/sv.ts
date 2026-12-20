@@ -368,7 +368,7 @@ export const sv: SprechhilfeTexte = {
     zeichenLoeschen: 'Radera bokstav',
     leeren: 'Radera',
     grossZeigen: 'Visa stort',
-    geleert: 'Meddelandet raderat.',
+    geleert: 'Texten raderad',
     erstSchreiben: 'Skriv något först.',
     rueckgaengig: 'Ångra',
     satzFinden: 'Hitta en mening',
