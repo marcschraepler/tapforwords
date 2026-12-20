@@ -25,7 +25,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-fr-resume">
     <h2 id="ds-fr-resume">En bref</h2>
     <ul>
-      <li>Vos phrases, photos, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil.</li>
+      <li>Vos phrases, photos, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil. Ils ne le quittent que si vous partagez, sauvegardez ou imprimez vous-même quelque chose.</li>
       <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
       <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
       {intern && <li>Votre description n’est envoyée à un service d’IA chez Cloudflare que si vous appuyez expressément sur « Trouver le mot » dans « Trouver un mot ».</li>}
@@ -62,7 +62,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-fr-local">
     <h2 id="ds-fr-local">3. Stockage local et utilisation hors ligne</h2>
     <p>
-      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs.
+      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs. Elles ne quittent votre appareil que si vous transmettez vous-même un texte à une autre application avec « Partager le message » ou si vous imprimez le tableau de communication avec « Imprimer ». Le partage et l’impression sont gérés par votre appareil ; nous ne recevons rien.
     </p>
     <p>
       Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Réinitialiser » supprime vos phrases, vos photos et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.

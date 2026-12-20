@@ -21,7 +21,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-kurz">
     <h2 id="ds-kurz">Auf einen Blick</h2>
     <ul>
-      <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser.</li>
+      <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.</li>
       <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
       <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
       {intern && <li>Nur wenn Sie in „Wort finden“ ausdrücklich auf „Wort finden“ tippen, wird Ihre Beschreibung an einen KI-Dienst bei Cloudflare gesendet.</li>}
@@ -58,7 +58,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-lokal">
     <h2 id="ds-lokal">3. Lokale Speicherung im Browser und Offline-Nutzung</h2>
     <p>
-      Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen.
+      Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen. Sie verlassen Ihr Gerät nur, wenn Sie selbst einen Text über „Nachricht teilen“ an eine andere App weitergeben oder die Kommunikationstafel über „Drucken“ ausgeben. Das Teilen und Drucken übernimmt Ihr Gerät; wir erhalten dabei nichts.
     </p>
     <p>
       Wenn Sie eine Sprache wählen, merkt sich ein Cookie (<code>sh_lang</code>) diese Wahl ein Jahr lang. Es wird beim Aufruf der Website an unseren Server bei Cloudflare übertragen und nur für die Anzeige in Ihrer Sprache genutzt. Ein begonnener Text und die zuletzt geöffnete Seite bleiben nur gespeichert, bis Sie die App schließen. „Zurücksetzen“ löscht Ihre Sätze, Fotos und Ihre Aphasiekarte; Einstellungen wie Stimme und Tempo bleiben.

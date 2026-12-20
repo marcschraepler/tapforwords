@@ -25,7 +25,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-en-summary">
     <h2 id="ds-en-summary">At a glance</h2>
     <ul>
-      <li>Your custom phrases, photos, aphasia card, and settings stay exclusively local in the browser on your device.</li>
+      <li>Your custom phrases, photos, aphasia card, and settings stay exclusively local in the browser on your device. They leave it only when you yourself share, back up or print something.</li>
       <li>No user accounts are created and no advertising or tracking cookies are set.</li>
       <li>Speech output runs directly on your device; after the initial load, the app also works offline.</li>
       {intern && <li>Only if you expressly tap “Find word” in “Find a word” is your description sent to an AI service at Cloudflare.</li>}
@@ -62,7 +62,7 @@ const wortNr = wortAktiv ? 1 : 0;
   <section aria-labelledby="ds-en-local">
     <h2 id="ds-en-local">3. Local browser storage and offline use</h2>
     <p>
-      All content you create or customize in Tap for Words — custom phrases, added photos, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers.
+      All content you create or customize in Tap for Words — custom phrases, added photos, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers. It leaves your device only when you yourself pass a text to another app with “Share message” or output the communication board with “Print”. Your device handles sharing and printing; we receive nothing.
     </p>
     <p>
       If you choose a language, a cookie (<code>sh_lang</code>) remembers this choice for one year. It is sent to our server at Cloudflare when you open the website and is only used to show your language. A text you have started and the page you opened last are only kept until you close the app. “Reset” deletes your phrases, photos and aphasia card; settings such as voice and speed remain.
