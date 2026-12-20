@@ -1,5 +1,5 @@
 ---
-/** Einstellungen → Kommunikationstafel: Kachelgröße, Kacheln anordnen und die Tafel drucken. */
+/** Einstellungen → Kommunikationstafel: Kachelgröße und die Tafel drucken. Angeordnet wird auf der Tafel selbst. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
@@ -21,7 +21,6 @@ const w = f.tafelwerkzeuge;
 >
   <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={w.titel}>
     <li><Weg href={f.pfade.kachelgroesse} label={w.kachelgroesse} symbol="ph:squares-four-bold" wert={{ art: 'groesse', werte: { standard: w.groesseStandard, gross: w.groesseGross, 'sehr-gross': w.groesseSehrGross } }} /></li>
-    <li><Weg href={`${f.pfade.tafel}#kacheln-anordnen`} label={w.kachelnAnordnen} symbol="ph:arrows-left-right-bold" /></li>
     <li><Weg href={f.pfade.tafelDrucken} label={w.tafelDrucken} symbol="ph:printer-bold" /></li>
   </ul>
 </SprechhilfeRahmen>

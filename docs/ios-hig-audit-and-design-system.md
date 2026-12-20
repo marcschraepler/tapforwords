@@ -245,7 +245,12 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 
 ## 20. Arranging tiles, tile size, suggestions and printing (1.2.0)
 
-- **Arranging is swapping.** People pick two tiles and confirm. Nothing else moves. There is no drag and drop, no long press and no permanent edit mode. The mode opens only from “Edit phrase” or Settings. This supersedes the earlier statements that the app offers no arranging.
+- **Arranging is swapping.** Two tiles trade places, nothing else moves, so learned places stay. Reworked after 1.2.0, where it took a hidden entry, paging and a confirmation:
+  - **Entry on the board.** A visible “Arrange” button sits at the top right, where iOS puts “Edit”. “Change position” in “Edit phrase” opens the same mode with the tile already selected. There is no entry in Settings, and no long press on the normal board: people who press slowly must get speech, not a mode.
+  - **All tiles at once.** The mode lists every visible tile by page, in the same columns as the board, instead of one page at a time.
+  - **Drag or tap.** Drag with a finger after holding for 200 ms, with a mouse at once. Tapping two tiles does the same and is a full alternative (WCAG 2.2, 2.5.7), for example with hemiparesis or tremor. A slow press without movement counts as a tap.
+  - **No confirmation.** A swap applies at once. “Undo” is always visible and goes back step by step to the state at opening.
+  - No study was found that compares dragging and tapping after a stroke. Whether people understand the mode needs a test with them and their families.
 - **Fixed places.** The first swap stores `fest: true` in the `tafel` entry. `umbruch` names the tile that starts a new page after a page with gaps. Both fields are optional; without `fest` the board behaves as before 1.2.0.
 - **Tile size changes density only.** 6, 4 or 2 tiles per page share one order. “Start” appears for 4 and 2, because 18 tiles then need 5 or 9 pages. The choice is stored as plain text under `navigator-sprechhilfe-kachelgroesse` and is part of the backup (version 1, optional field).
 - **Suggestions are existing library phrases.** 48 phrases in 7 topics. Choosing one fills the form and saves nothing.

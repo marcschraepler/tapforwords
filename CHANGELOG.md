@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Arranging tiles is easier. Tap “Arrange” on the board, see all tiles at once, then drag a tile or tap two tiles to swap them. You can undo every step.
+
 ## [1.2.0] - 2026-12-20
 
 - **Fixed:** A photo you just took for a new tile now shows within a moment, in a larger preview. It could take many seconds on Android.

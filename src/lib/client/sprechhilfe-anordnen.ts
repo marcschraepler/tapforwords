@@ -1,66 +1,151 @@
+import { haptik } from './haptik';
 import { sageAn } from './sprechhilfe-ansage';
 import { fuelle } from './sprechhilfe-texte';
+import { ziehen } from './sprechhilfe-ziehen';
 
 export const ANORDNEN = '#kacheln-anordnen';
+const KACHEL = '.sh-anordnen-kachel';
+
+interface Sichtbare {
+  kennung: string;
+  wort: string;
+  li: HTMLElement;
+}
 
 interface Dienste {
   raster: HTMLElement;
   /** Ohne geladene Fotos wären Reihenfolge und Lücke falsch. */
   bereit: () => Promise<void>;
-  sichtbare: () => { kennung: string; wort: string }[];
+  /** Sichtbare Kacheln, aufgeteilt wie auf der Tafel. */
+  seiten: () => Sichtbare[][];
   tausche: (a: string, b: string) => boolean;
-  zeigeSeite: (kennung: string) => void;
   hebeHervor: (kennung: string) => void;
   schliesseLeiste: () => void;
 }
 
-export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung: string) => void; zeichne: () => void } {
+/** Alle Kacheln auf einen Blick: ziehen oder zwei antippen tauscht sofort. */
+export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
   const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
-  const fertig = root.querySelector<HTMLElement>('[data-sh-anordnen-fertig]');
+  const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
+  const knopf = root.querySelector<HTMLElement>('[data-sh-anordnen-start]');
   const titel = root.querySelector<HTMLElement>('.sh-titel');
-  if (!feld || !fertig || !titel) return { starte: () => undefined, zeichne: () => undefined };
+  if (!feld || !uebersicht || !knopf || !titel) return { starte: () => undefined, zeichne: () => undefined };
   const text = feld.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
-  const knoepfe = feld.querySelector<HTMLElement>('[data-sh-anordnen-knoepfe]')!;
-  const ja = feld.querySelector<HTMLElement>('[data-sh-anordnen-tauschen]')!;
+  const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
   const haken = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
   const hauptTitel = titel.textContent ?? '';
   const pfad = location.pathname;
   let aktiv = false;
   let startet = false;
   let vorgabe: string | undefined;
-  let ausBlatt = false;
-  let erste: string | undefined;
-  let zweite: string | undefined;
-  let danach: string | undefined;
+  /** Nur ein Einstieg aus der App hat einen eigenen Schritt im Verlauf, den „Fertig“ zurückgehen darf. */
+  let eigenerSchritt = false;
+  let ausBlatt: string | undefined;
+  let gewaehlt: string | undefined;
+  let getauscht: [string, string][] = [];
+  let gezeichnet = '';
 
-  const knopfVon = (k: string) => d.raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(k)}"] .sh-kachel`);
+  const kachelVon = (k: string) => uebersicht.querySelector<HTMLElement>(`${KACHEL}[data-kennung="${CSS.escape(k)}"]`);
 
-  const zeichne = () => {
-    if (aktiv) {
-      const da = new Set(d.sichtbare().map((k) => k.kennung));
-      if (erste && !da.has(erste)) erste = zweite = undefined;
-      if (zweite && !da.has(zweite)) zweite = undefined;
-    }
-    for (const li of [...d.raster.children] as HTMLElement[]) {
-      const an = aktiv && (li.dataset.shId === erste || li.dataset.shId === zweite);
-      li.toggleAttribute('data-sh-gewaehlt', an);
-      const alt = li.querySelector('.sh-anordnen-haken');
-      if (an && !alt) li.append(haken.cloneNode(true));
-      if (!an) alt?.remove();
-      const knopf = li.querySelector('.sh-kachel');
-      if (aktiv) knopf?.setAttribute('aria-pressed', String(an));
-      else knopf?.removeAttribute('aria-pressed');
-    }
-    if (!aktiv) return;
-    const wort = (k?: string) => d.sichtbare().find((x) => x.kennung === k)?.wort ?? '';
-    const vorlage = (zweite ? feld.dataset.frage : erste ? feld.dataset.zweite : feld.dataset.erste) ?? '';
-    const neu = fuelle(vorlage, { wort: wort(erste), a: wort(erste), b: wort(zweite) });
-    knoepfe.hidden = !zweite;
-    if (text.textContent !== neu) {
-      text.textContent = neu;
-      sageAn(neu);
-    }
+  const baueKachel = ({ kennung, wort, li }: Sichtbare) => {
+    const el = Object.assign(document.createElement('button'), { type: 'button', className: KACHEL.slice(1) });
+    el.dataset.kennung = kennung;
+    const bild = [...li.querySelectorAll<HTMLElement | SVGElement>('.sh-bild, .sh-skala-feld, img')].find((b) => b.style.display !== 'none');
+    if (bild) el.append(bild.cloneNode(true));
+    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: wort }));
+    const punkt = document.createElement('li');
+    punkt.append(el);
+    return punkt;
   };
+
+  const zeichne = (neu = false) => {
+    const seiten = d.seiten();
+    knopf.hidden = seiten.flat().length < 2;
+    if (!aktiv) return;
+    const stand = JSON.stringify(seiten.map((s) => s.map((k) => [k.kennung, k.wort])));
+    if (neu || stand !== gezeichnet) {
+      gezeichnet = stand;
+      geste.abbrechen();
+      const fokus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(KACHEL)?.dataset.kennung;
+      uebersicht.replaceChildren(
+        ...seiten.flatMap((s, i) => {
+          const kopf = Object.assign(document.createElement('h2'), { textContent: fuelle(uebersicht.dataset.seite ?? '', { n: String(i + 1) }) });
+          const liste = document.createElement('ul');
+          liste.setAttribute('role', 'list');
+          liste.append(...s.map(baueKachel));
+          return [kopf, liste];
+        }),
+      );
+      if (fokus) kachelVon(fokus)?.focus({ preventScroll: true });
+    }
+    if (gewaehlt && !kachelVon(gewaehlt)) gewaehlt = undefined;
+    for (const el of uebersicht.querySelectorAll<HTMLElement>(KACHEL)) {
+      const an = el.dataset.kennung === gewaehlt;
+      el.setAttribute('aria-pressed', String(an));
+      const alt = el.querySelector('.sh-anordnen-haken');
+      if (an && !alt) el.append(haken.cloneNode(true));
+      if (!an) alt?.remove();
+    }
+    text.textContent = gewaehlt
+      ? fuelle(feld.dataset.zweite ?? '', { wort: seiten.flat().find((k) => k.kennung === gewaehlt)?.wort ?? '' })
+      : (feld.dataset.hinweis ?? '');
+    zurueck.setAttribute('aria-disabled', String(getauscht.length === 0));
+  };
+
+  const richteSpalten = () => {
+    if (aktiv) uebersicht.style.setProperty('--sh-spalten', String(getComputedStyle(d.raster).gridTemplateColumns.split(' ').length));
+  };
+
+  const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const gleite = (k: string, von?: DOMRect) => {
+    const el = kachelVon(k);
+    if (!el || !von || ruhig()) return;
+    const r = el.getBoundingClientRect();
+    el.animate?.([{ transform: `translate(${von.left - r.left}px, ${von.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
+  };
+
+  /** `von`: Wo die losgelassene Kachel gerade schwebt. */
+  const tausche = (a: string, b: string, von = kachelVon(a)?.getBoundingClientRect()): boolean => {
+    const andere = kachelVon(b)?.getBoundingClientRect();
+    gewaehlt = undefined;
+    const ok = d.tausche(a, b);
+    zeichne();
+    if (!ok) {
+      root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
+      return false;
+    }
+    gleite(a, von);
+    gleite(b, andere);
+    return true;
+  };
+  const tauscheNeu = (a: string, b: string, von?: DOMRect) => {
+    if (!tausche(a, b, von)) return;
+    getauscht.push([a, b]);
+    zeichne();
+    kachelVon(a)?.focus({ preventScroll: true });
+  };
+
+  const tippe = (el: HTMLElement) => {
+    const k = el.dataset.kennung!;
+    if (gewaehlt && gewaehlt !== k) return tauscheNeu(gewaehlt, k);
+    gewaehlt = gewaehlt === k ? undefined : k;
+    haptik('leicht');
+    zeichne();
+    sageAn(text.textContent ?? '');
+  };
+
+  const geste = ziehen({
+    signal,
+    behaelter: uebersicht,
+    auswahl: KACHEL,
+    streifen: () => {
+      const kopf = titel.closest('header')?.getBoundingClientRect();
+      const rahmen = root.getBoundingClientRect();
+      return { oben: Math.max(0, rahmen.top, kopf?.bottom ?? 0), unten: Math.min(window.innerHeight, rahmen.bottom, feld.getBoundingClientRect().top) };
+    },
+    beiAblage: (von, auf, rect) => tauscheNeu(von.dataset.kennung!, auf.dataset.kennung!, rect),
+    beiTipp: tippe,
+  });
 
   const ohneAnker = () => history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 
@@ -69,36 +154,44 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     await d.bereit();
     startet = false;
     if (signal.aborted || aktiv || location.pathname !== pfad || location.hash !== ANORDNEN) return;
-    if (d.sichtbare().length < 2) return ohneAnker();
+    if (d.seiten().flat().length < 2) {
+      eigenerSchritt = false;
+      return ohneAnker();
+    }
     aktiv = true;
-    erste = vorgabe;
-    ausBlatt = vorgabe !== undefined;
+    gewaehlt = ausBlatt = vorgabe;
     vorgabe = undefined;
-    zweite = danach = undefined;
+    getauscht = [];
+    gezeichnet = '';
     root.dataset.shModus = 'anordnen';
-    feld.hidden = false;
-    fertig.hidden = false;
+    feld.hidden = uebersicht.hidden = false;
     titel.textContent = feld.dataset.titel ?? '';
     titel.tabIndex = -1;
     d.schliesseLeiste();
-    if (erste) d.zeigeSeite(erste);
-    titel.focus({ preventScroll: true });
+    richteSpalten();
     zeichne();
+    root.scrollTop = 0;
+    window.scrollTo(0, 0);
+    titel.focus({ preventScroll: true });
+    if (gewaehlt) kachelVon(gewaehlt)?.scrollIntoView?.({ block: 'center' });
+    sageAn(text.textContent ?? '');
     root.dispatchEvent(new Event('sh-modus'));
   };
 
   const beende = () => {
-    const ziel = danach ?? (ausBlatt ? erste : undefined);
-    aktiv = false;
-    erste = zweite = danach = undefined;
+    geste.abbrechen();
+    const ziel = ausBlatt;
+    aktiv = eigenerSchritt = false;
+    gewaehlt = ausBlatt = undefined;
+    getauscht = [];
     delete root.dataset.shModus;
-    feld.hidden = true;
-    fertig.hidden = true;
-    text.textContent = '';
+    feld.hidden = uebersicht.hidden = true;
+    uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
-    zeichne();
+    root.scrollTop = 0;
+    window.scrollTo(0, 0);
     if (ziel) d.hebeHervor(ziel);
-    else titel.focus({ preventScroll: true });
+    else knopf.focus({ preventScroll: true });
     root.dispatchEvent(new Event('sh-modus'));
   };
 
@@ -110,65 +203,51 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   };
 
   const verlasse = () => {
-    if (ausBlatt) history.back();
+    if (eigenerSchritt) history.back();
     else {
       ohneAnker();
       beende();
     }
   };
 
-  d.raster.addEventListener(
+  uebersicht.addEventListener(
     'click',
     (e) => {
-      // Der Wischschutz am selben Element hat schon entschieden; stopPropagation hält gleichrangige Listener nicht auf.
-      if (!aktiv || e.defaultPrevented) return;
-      const kennung = (e.target as HTMLElement).closest<HTMLElement>('li')?.dataset.shId;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!kennung) return;
-      if (kennung === erste) erste = zweite = undefined;
-      else if (!erste) erste = kennung;
-      else zweite = kennung === zweite ? undefined : kennung;
-      zeichne();
-      if (zweite) ja.focus();
-    },
-    { capture: true, signal },
-  );
-  feld.addEventListener(
-    'click',
-    (e) => {
-      const ziel = e.target as HTMLElement;
-      if (ziel.closest('[data-sh-anordnen-andere]') && zweite) {
-        const k = zweite;
-        zweite = undefined;
-        d.zeigeSeite(k);
-        zeichne();
-        knopfVon(k)?.focus();
-      } else if (ziel.closest('[data-sh-anordnen-tauschen]') && erste && zweite) {
-        const [a, b] = [erste, zweite];
-        if (!d.tausche(a, b)) return zeichne();
-        erste = zweite = undefined;
-        if (ausBlatt) {
-          danach = a;
-          return verlasse();
-        }
-        zeichne();
-        d.zeigeSeite(a);
-        knopfVon(a)?.focus();
-      }
+      const el = (e.target as HTMLElement).closest<HTMLElement>(KACHEL);
+      if (el) tippe(el);
     },
     { signal },
   );
-  fertig.addEventListener('click', verlasse, { signal });
-  root.addEventListener('keydown', (e) => e.key === 'Escape' && aktiv && !root.querySelector('dialog[open]') && verlasse(), { signal });
+  zurueck.addEventListener(
+    'click',
+    () => {
+      const paar = getauscht.pop();
+      if (!paar) return;
+      tausche(...paar);
+      kachelVon(paar[0])?.scrollIntoView?.({ block: 'nearest' });
+    },
+    { signal },
+  );
+  feld.querySelector('[data-sh-anordnen-fertig]')!.addEventListener('click', verlasse, { signal });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || !aktiv || root.querySelector('dialog[open]') || geste.abbrechen()) return;
+      verlasse();
+    },
+    { signal },
+  );
   window.addEventListener('hashchange', folge, { signal });
   window.addEventListener('popstate', folge, { signal });
+  window.addEventListener('resize', richteSpalten, { signal });
+  root.addEventListener('sh-seite-gezeigt', () => zeichne(), { signal });
   setTimeout(() => !signal.aborted && folge(), 0);
 
   return {
     zeichne,
     starte: (kennung) => {
       vorgabe = kennung;
+      eigenerSchritt = true;
       // Nur über einen echten Link kennt Astros Router den Anker; sonst lädt Zurück die Tafel neu.
       const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${ANORDNEN}` });
       document.body.append(link);

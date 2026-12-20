@@ -1,5 +1,6 @@
 import { sageAn } from './sprechhilfe-ansage';
-import { entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
+import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
+import { jeSeite } from '../sprechhilfe-kachelgroesse';
 import { anordnen } from './sprechhilfe-anordnen';
 import { trackUmami } from '../umami-track';
 import { kachelbild } from '../sprechhilfe-bilder';
@@ -39,8 +40,7 @@ type Offen =
 type Zurueck =
   | { art: 'satz'; satz: string; index: number; bild?: Satzbild; tafel: OrdnungEintrag }
   | { art: 'foto'; foto: Foto; tafel: OrdnungEintrag }
-  | { art: 'aus'; kennung: string }
-  | { art: 'tausch'; kennung: string; tafel: OrdnungEintrag };
+  | { art: 'aus'; kennung: string };
 
 function bildElement(href: string): SVGSVGElement {
   return erstelleBildSvg(href);
@@ -272,7 +272,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     try {
       fotos = await alleFotos();
       zeichneFotos();
-      ordnen.zeichne();
+      ordnen.zeichne(true);
       zeigeNeuVomSchreiben();
     } catch {
       fotosGehen = false;
@@ -303,7 +303,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
     alles();
     haptik('erfolg');
-    zeigeLeiste(fuelle(t.getauscht, { a: kurz(ka.wort), b: kurz(kb.wort) }), { art: 'tausch', kennung: a, tafel: vorher });
+    sageAn(fuelle(t.getauscht, { a: kurz(ka.wort), b: kurz(kb.wort) }));
     return true;
   };
   const zeigeNeu = (kennung: string) => {
@@ -428,9 +428,11 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const ordnen = anordnen(root, signal, {
     raster,
     bereit: () => fotosBereit,
-    sichtbare: () => kacheln().filter((k) => !k.aus).map((k) => ({ kennung: k.kennung, wort: kurz(k.wort) })),
+    seiten: () => {
+      const da = new Map(kacheln().filter((k) => !k.aus).map((k) => [k.kennung, { kennung: k.kennung, wort: kurz(k.wort), li: k.li }]));
+      return bildeSeiten([...da.keys()], istEigeneKennung, jeSeite(raster.dataset.shGroesse), tafel()).map((s) => s.map((k) => da.get(k)!));
+    },
     tausche: tauschePlaetze,
-    zeigeSeite: (k) => void root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: k })),
     hebeHervor: (k) => hebeHervor(k),
     schliesseLeiste,
   });
@@ -777,11 +779,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (was.art === 'aus') {
       stelleAus(was.kennung, false);
       fokusKachel(was.kennung);
-    } else if (was.art === 'tausch') {
-      speichereTafel(was.tafel);
-      alles();
-      root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: was.kennung }));
-      fokusKachel(was.kennung);
     } else if (was.art === 'satz') {
       if (was.bild) bilder = { ...bilder, [was.satz]: was.bild };
       speichereSaetze(setzeWiederEin(saetze, was.satz, was.index));
@@ -833,6 +830,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const bearbeiten = treffer('[data-sh-gross-bearbeiten]');
       if (bearbeiten) return bearbeite(bearbeiten.dataset.shKennung ?? '');
       if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
+      if (treffer('[data-sh-anordnen-start]')) return ordnen.starte();
       const ein = treffer('[data-sh-einblenden]');
       if (ein) {
         const knoepfe = () => [...liste.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
@@ -1033,6 +1031,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   });
 
   zeichneSaetze();
+  ordnen.zeichne();
   fotosBereit = ladeFotos();
   zeichneAusgeblendete();
   const pfad = location.pathname;

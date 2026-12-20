@@ -18,15 +18,18 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   const f = sprechhilfe('de');
   const w = f.tafelwerkzeuge;
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const kachel = (k: string) => q(`[data-sh-kacheln] > li[data-sh-id="${k}"]`);
-  const wort = (k: string) => kachel(k).querySelector('.sh-wort')!.textContent!.trim();
-  const antippen = (k: string) => kachel(k).querySelector<HTMLElement>('.sh-kachel')!.click();
+  const kachel = (k: string) => q(`.sh-anordnen-kachel[data-kennung="${k}"]`);
+  const wort = (k: string) => kachel(k).querySelector('.sh-anordnen-wort')!.textContent!;
+  const antippen = (k: string) => kachel(k).click();
+  const folge = () => [...root.querySelectorAll<HTMLElement>('.sh-anordnen-kachel')].map((el) => el.dataset.kennung);
+  const getauschte = (a: string, b: string) => STANDARD_START_IDS.map((k) => (k === a ? b : k === b ? a : k));
   const gespeichert = () => ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL];
   const modus = () => root.dataset.shModus;
-  const starte = (hash = '') => {
+  const starte = (hash = '', groesse = '') => {
     history.replaceState(null, '', hash || '/');
     const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
     root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    if (groesse) q('[data-sh-kacheln]').dataset.shGroesse = groesse;
     document.body.append(root);
     ab = new AbortController();
     startseite(root, ab.signal, () => undefined);
@@ -47,69 +50,101 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     history.replaceState(null, '', '/');
   });
 
-  it('startet über den Anker mit Titel und erster Anweisung', async () => {
+  it('startet über den Anker mit Titel, Hinweis und allen Kacheln nach Seiten', async () => {
     await starteImModus();
     expect(q('.sh-titel').textContent).toBe(w.kachelnAnordnen);
-    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.waehleErste);
+    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
     expect(q('[data-sh-anordnen]').hidden).toBe(false);
-    expect(q('[data-sh-anordnen-fertig]').hidden).toBe(false);
+    expect(q('[data-sh-uebersicht]').hidden).toBe(false);
+    expect([...root.querySelectorAll('.sh-uebersicht h2')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2', 'Seite 3']);
+    expect(folge()).toEqual([...STANDARD_START_IDS]);
   });
 
-  it('markiert die Kachel, ohne sie zu öffnen, und hebt die Wahl beim erneuten Tippen auf', async () => {
+  it('startet über den Knopf auf der Tafel', async () => {
+    starte();
+    q('[data-sh-anordnen-start]').click();
+    await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+  });
+
+  it.each([
+    ['gross', 5],
+    ['sehr-gross', 9],
+  ])('teilt die Übersicht bei „%s“ wie die Tafel', async (groesse, seiten) => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, groesse);
+    starte('#kacheln-anordnen', groesse);
+    await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+    expect(root.querySelectorAll('.sh-uebersicht ul')).toHaveLength(seiten);
+    expect(folge()).toEqual([...STANDARD_START_IDS]);
+  });
+
+  it('zeigt eigene Kacheln an ihrem Platz und lässt die Lücke ihrer Seite beim Tausch stehen', async () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
     await starteImModus();
-    let geklickt = false;
-    root.addEventListener('click', () => (geklickt = true));
+    const groessen = () => [...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length);
+    expect(groessen()).toEqual([6, 2, 6, 6]);
+    const eigene = folge()[6]!;
     antippen('hilfe');
-    expect(geklickt).toBe(false);
-    expect(kachel('hilfe').querySelector('.sh-kachel')!.getAttribute('aria-pressed')).toBe('true');
+    antippen(eigene);
+    expect(groessen()).toEqual([6, 2, 6, 6]);
+    expect(folge()[0]).toBe(eigene);
+    expect(folge()[6]).toBe('hilfe');
+  });
+
+  it('markiert die Kachel, ohne zu sprechen, und hebt die Wahl beim erneuten Tippen auf', async () => {
+    await starteImModus();
+    antippen('hilfe');
+    expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('true');
     expect(kachel('hilfe').querySelectorAll('.sh-anordnen-haken')).toHaveLength(1);
-    expect(q('[data-sh-anordnen-text]').textContent).toContain(wort('hilfe'));
+    expect(kachel('hilfe').closest('[data-satz]')).toBeNull();
+    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.waehleZweite.replace('{wort}', wort('hilfe')));
     antippen('hilfe');
-    expect(kachel('hilfe').querySelector('.sh-kachel')!.getAttribute('aria-pressed')).toBe('false');
-    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.waehleErste);
+    expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('false');
+    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
   });
 
-  it('fragt nach der zweiten Kachel, kennt „Andere Kachel“ und tauscht dann nur die zwei Plätze', async () => {
+  it('tauscht beim zweiten Tipp sofort nur die zwei Plätze und bleibt im Modus', async () => {
     await starteImModus();
     antippen('hilfe');
     antippen('durst');
-    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.tauschFrage.replace('{a}', wort('hilfe')).replace('{b}', wort('durst')));
-    expect(document.activeElement).toBe(q('[data-sh-anordnen-tauschen]'));
-    q('[data-sh-anordnen-andere]').click();
-    expect(q('[data-sh-anordnen-knoepfe]').hidden).toBe(true);
-    expect(kachel('hilfe').hasAttribute('data-sh-gewaehlt')).toBe(true);
-    antippen('durst');
-    const vorher = [...STANDARD_START_IDS];
-    q('[data-sh-anordnen-tauschen]').click();
-    const nachher = gespeichert()!;
-    expect(nachher.fest).toBe(true);
-    const erwartet = [...vorher];
-    const [i, j] = [vorher.indexOf('hilfe'), vorher.indexOf('durst')];
-    [erwartet[i], erwartet[j]] = [vorher[j]!, vorher[i]!];
-    expect(nachher.r.filter((k) => vorher.includes(k))).toEqual(erwartet);
-    expect(q('[data-sh-rueckgaengig]').hidden).toBe(false);
+    expect(gespeichert()!.fest).toBe(true);
+    const erwartet = getauschte('hilfe', 'durst');
+    expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(erwartet);
+    expect(folge()).toEqual(erwartet);
+    expect(modus()).toBe('anordnen');
+    expect(document.activeElement).toBe(kachel('hilfe'));
+    expect(q('[data-sh-rueckgaengig]').hidden).toBe(true);
   });
 
-  it('stellt mit „Rückgängig“ den früheren Eintrag wieder her', async () => {
+  it('nimmt mit „Rückgängig“ jeden Tausch einzeln zurück', async () => {
     await starteImModus();
+    const zurueck = q('[data-sh-anordnen-zurueck]');
+    expect(zurueck.getAttribute('aria-disabled')).toBe('true');
     antippen('hilfe');
     antippen('durst');
-    q('[data-sh-anordnen-tauschen]').click();
-    q('[data-sh-rueck-knopf]').click();
-    await vi.waitFor(() => expect(gespeichert()!.fest).toBeUndefined());
-    expect(gespeichert()!.r.slice(0, STANDARD_START_IDS.length)).toEqual([...STANDARD_START_IDS]);
+    const nachEinem = folge();
+    antippen('toilette');
+    antippen('hunger');
+    zurueck.click();
+    expect(folge()).toEqual(nachEinem);
+    expect(zurueck.getAttribute('aria-disabled')).toBe('false');
+    zurueck.click();
+    expect(folge()).toEqual([...STANDARD_START_IDS]);
+    expect(zurueck.getAttribute('aria-disabled')).toBe('true');
+    zurueck.click();
+    expect(folge()).toEqual([...STANDARD_START_IDS]);
   });
 
   it('lässt die Reihenfolge unverändert und zeigt den Speicherfehler, wenn der Browser das Speichern verweigert', async () => {
     await starteImModus();
     antippen('hilfe');
-    antippen('durst');
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('voll', 'QuotaExceededError');
     });
-    q('[data-sh-anordnen-tauschen]').click();
+    antippen('durst');
     expect(q('[data-sh-speicherfehler]').hidden).toBe(false);
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
+    expect(folge()).toEqual([...STANDARD_START_IDS]);
+    expect(q('[data-sh-anordnen-zurueck]').getAttribute('aria-disabled')).toBe('true');
   });
 
   it('startet nicht, wenn weniger als zwei Kacheln sichtbar sind, und entfernt den Anker', async () => {
@@ -117,6 +152,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     starte('#kacheln-anordnen');
     await vi.waitFor(() => expect(location.hash).toBe(''));
     expect(modus()).toBeUndefined();
+    expect(q('[data-sh-anordnen-start]').hidden).toBe(true);
   });
 
   it('beendet den Modus mit „Fertig“', async () => {
@@ -142,7 +178,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(q('[data-sh-position]').hidden).toBe(false);
       q('[data-sh-position]').click();
       await vi.waitFor(() => expect(modus()).toBe('anordnen'));
-      expect(kachel('hilfe').hasAttribute('data-sh-gewaehlt')).toBe(true);
+      expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('true');
     });
 
     it('fragt bei ungespeicherten Änderungen erst nach: „Weiter bearbeiten“ bleibt, „Verwerfen“ startet den Modus', async () => {

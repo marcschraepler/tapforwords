@@ -81,7 +81,8 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 ## 8. Arranging, size, suggestions, sharing, printing (1.2.0)
 
 1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.
-2. Settings → “Communication board” → “Arrange tiles”: swap twice, then “Done”. “Undo” restores the last swap.
+2. “Arrange” at the top of the board: hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge), then swap two tiles by tapping. Quick swiping only scrolls. “Undo” twice restores both, “Done” returns to the board. Repeat with VoiceOver and TalkBack by tapping.
+   Without help, ask a person with aphasia or a relative: “Bring ‘Hunger’ to the first place.”
 3. Tile size “Large” and “Extra large”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
 4. “New tile” → “Phrase suggestions”: pick one, change it, save. Replacing typed text offers “Undo”.
 5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted.
