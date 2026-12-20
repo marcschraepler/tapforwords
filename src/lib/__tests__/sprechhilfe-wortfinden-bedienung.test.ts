@@ -37,10 +37,13 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     abbruch = new AbortController();
     schreibseite(root, abbruch.signal, () => {});
   };
-  const zurueck = async () => {
-    q('[data-sh-schreib-zurueck]').click();
-    await new Promise((r) => setTimeout(r, 50));
+  /** `history.back()` wirkt erst später; unter Last reicht eine feste Wartezeit nicht. */
+  const nachWechsel = async (ausloesen: () => void) => {
+    const gewechselt = new Promise((r) => window.addEventListener('hashchange', r, { once: true }));
+    ausloesen();
+    await gewechselt;
   };
+  const zurueck = () => nachWechsel(() => q('[data-sh-schreib-zurueck]').click());
   const oeffneWort = () => q('[data-sh-modus="wort-finden"]').click();
   const schreibe = (text: string) => {
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
@@ -120,14 +123,11 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
   });
 
-  it('folgt dem Zurück des Browsers', () => {
+  it('folgt dem Zurück des Browsers', async () => {
     oeffneWort();
-    history.back();
-    return new Promise<void>((fertig) => setTimeout(() => {
-      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
-      fertig();
-    }, 50));
+    await nachWechsel(() => history.back());
+    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
   });
 
   it('übergibt nichts bei leerer Eingabe, zeigt den Hinweis und fokussiert das Feld', () => {
