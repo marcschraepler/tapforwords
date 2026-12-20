@@ -330,9 +330,10 @@ export const en: SprechhilfeTexte = {
     jeSeite: '{n} tiles per page',
     anfang: 'Start',
     anordnen: 'Arrange',
-    anordnenHinweis: 'Hold and drag a tile. Or tap two tiles.',
+    anordnenHinweis: 'Tap two tiles to swap them.',
+    startseite: 'Start page',
     seite: 'Page {n}',
-    waehleZweite: 'Tap the tile that should swap places with “{wort}”.',
+    waehleZweite: 'Tap the second tile.',
     themen: {
       alltag: 'Everyday needs',
       familie: 'Family and friends',

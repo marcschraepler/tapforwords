@@ -376,9 +376,10 @@ export const es: SprechhilfeTexte = {
     jeSeite: '{n} casillas por página',
     anfang: 'Inicio',
     anordnen: 'Ordenar',
-    anordnenHinweis: 'Mantenga pulsada una casilla y arrástrela. O toque dos casillas.',
+    anordnenHinweis: 'Toque dos casillas para intercambiarlas.',
+    startseite: 'Página de inicio',
     seite: 'Página {n}',
-    waehleZweite: 'Toque la casilla que debe cambiar de lugar con «{wort}».',
+    waehleZweite: 'Toque la segunda casilla.',
     themen: {
       alltag: 'Día a día y necesidades',
       familie: 'Familia y amigos',

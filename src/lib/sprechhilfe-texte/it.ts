@@ -330,9 +330,10 @@ export const it: SprechhilfeTexte = {
     jeSeite: '{n} caselle per pagina',
     anfang: 'Inizio',
     anordnen: 'Disponi',
-    anordnenHinweis: 'Tenga premuta una casella e la trascini. Oppure tocchi due caselle.',
+    anordnenHinweis: 'Tocchi due caselle per scambiarle.',
+    startseite: 'Pagina iniziale',
     seite: 'Pagina {n}',
-    waehleZweite: 'Tocchi la casella da scambiare con «{wort}».',
+    waehleZweite: 'Tocchi la seconda casella.',
     themen: {
       alltag: 'Vita quotidiana e bisogni',
       familie: 'Famiglia e amici',

@@ -157,7 +157,8 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
     test(`${breite}×${hoehe} ${pfad}: nichts ragt seitlich heraus, Knöpfe stehen im Bild`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.goto(pfad);
-      await expect(page.locator('[data-sh-anordnen-start]')).toBeInViewport({ ratio: 1 });
+      // Im Querformat steht die Zeile zum Blättern unter den Kacheln und scrollt mit.
+      if (hoehe > 400) await expect(page.locator('[data-sh-anordnen-start]')).toBeInViewport({ ratio: 1 });
       await page.locator('[data-sh-anordnen-start]').click();
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
       const zuBreit = await page.evaluate(() =>
@@ -166,3 +167,78 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
       expect(zuBreit).toBe(0);
       await expect(page.locator('[data-sh-anordnen-fertig]')).toBeInViewport({ ratio: 1 });
     });
+
+for (const breite of [320, 360, 375])
+  test(`${breite} px: kein Wort bricht mittendrin um, in keiner Sprache`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: 812 });
+    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(pfad);
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('[data-sh-anordnen-start]').click();
+      await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
+      const gebrochen = await page.locator('.sh-anordnen-wort').evaluateAll((alle) =>
+        alle.flatMap((el) => {
+          const text = el.firstChild as Text;
+          return [...text.data.matchAll(/\S+/g)].filter((wort) => {
+            const bereich = document.createRange();
+            bereich.setStart(text, wort.index);
+            bereich.setEnd(text, wort.index + wort[0].length);
+            return new Set([...bereich.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+          }).map((wort) => wort[0]);
+        }),
+      );
+      expect(gebrochen, pfad).toEqual([]);
+    }
+  });
+
+for (const breite of [320, 360, 375, 430])
+  for (const groesse of ['standard', 'gross'])
+    test(`${breite} px, ${groesse}: „Anordnen“ steht auf jeder Seite am selben Platz, nichts überlappt`, async ({ page }) => {
+      await page.setViewportSize({ width: breite, height: 812 });
+      await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
+      const knopf = page.locator('[data-sh-blaettern] [data-sh-anordnen-start]');
+      for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+        await page.goto(pfad);
+        await page.evaluate(() => document.fonts.ready);
+        const vorher = (await knopf.boundingBox())!;
+        expect(Math.min(vorher.width, vorher.height), pfad).toBeGreaterThanOrEqual(44);
+        await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+        const nachher = (await knopf.boundingBox())!;
+        expect([nachher.x, nachher.width], pfad).toEqual([vorher.x, vorher.width]);
+        const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
+          const alle = [...leiste.children].filter((e) => (e as HTMLElement).offsetWidth);
+          const rand = leiste.getBoundingClientRect().right + 1;
+          return alle.flatMap((e, i) => {
+            const r = e.getBoundingClientRect();
+            const stoesst = alle.slice(i + 1).some((f) => {
+              const q = f.getBoundingClientRect();
+              return r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1;
+            });
+            return stoesst || r.right > rand || e.scrollWidth > e.clientWidth + 1 ? [e.textContent!.trim()] : [];
+          });
+        });
+        expect(probleme, pfad).toEqual([]);
+      }
+    });
+
+test('Nur eine Seite: „Anordnen“ bleibt erreichbar, Blättern fehlt', async ({ page }) => {
+  await page.goto('/de/');
+  const alle = await reihenfolge(page);
+  await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), alle);
+  await page.reload();
+  await expect(page.locator('[data-sh-start] [data-sh-seite="1"]')).toBeHidden();
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
+  await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
+});
+
+test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await oeffne(page);
+  const hinweis = page.locator('[data-sh-anordnen-text]');
+  await expect(hinweis).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
+  const vorher = await mitte(page, 'durst');
+  await kachel(page, 'hilfe').click();
+  await expect(hinweis).toHaveText('Zweite Kachel antippen.');
+  expect(await mitte(page, 'durst')).toEqual(vorher);
+});

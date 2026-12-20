@@ -365,9 +365,10 @@ export const de = {
     jeSeite: '{n} Kacheln je Seite',
     anfang: 'Anfang',
     anordnen: 'Anordnen',
-    anordnenHinweis: 'Kachel halten und ziehen. Oder zwei Kacheln antippen.',
+    anordnenHinweis: 'Zwei Kacheln antippen, um sie zu tauschen.',
+    startseite: 'Startseite',
     seite: 'Seite {n}',
-    waehleZweite: 'Tippen Sie auf die Kachel, mit der „{wort}“ den Platz tauschen soll.',
+    waehleZweite: 'Zweite Kachel antippen.',
     themen: {
       alltag: 'Alltag und Bedürfnisse',
       familie: 'Familie und Freunde',

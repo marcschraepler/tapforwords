@@ -376,9 +376,10 @@ export const nl: SprechhilfeTexte = {
     jeSeite: '{n} tegels per pagina',
     anfang: 'Begin',
     anordnen: 'Ordenen',
-    anordnenHinweis: 'Houd een tegel vast en sleep. Of tik op twee tegels.',
+    anordnenHinweis: 'Tik op twee tegels om ze te wisselen.',
+    startseite: 'Startpagina',
     seite: 'Pagina {n}',
-    waehleZweite: 'Tik op de tegel die van plaats wisselt met ‘{wort}’.',
+    waehleZweite: 'Tik op de tweede tegel.',
     themen: {
       alltag: 'Dagelijks leven en behoeften',
       familie: 'Familie en vrienden',

@@ -49,13 +49,16 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       seiten.forEach((gruppe, idx) => gruppe.forEach((k) => nachId.get(k)!.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)));
       raster.dataset.shSeitennr = String(blatt);
       anfang?.setAttribute('aria-disabled', String(blatt === 0));
-      leiste.hidden = blaetter === 1;
+      const eine = blaetter === 1;
+      // „Anordnen“ steht in dieser Leiste und bleibt auch ohne zweite Seite erreichbar.
+      leiste.hidden = eine && !leiste.querySelector('[data-sh-anordnen-start]');
+      leiste.toggleAttribute('data-eine', eine);
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       const hatte = knoepfe.find((k) => k === document.activeElement);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));
       // Ein Knopf, der sich selbst ausblendet, nähme den Fokus mit.
-      if (hatte?.disabled || (hatte && leiste.hidden))
-        (leiste.hidden ? raster.querySelector<HTMLElement>(':scope > li:not([data-sh-aus]) .sh-kachel') : knoepfe.find((k) => !k.disabled))?.focus();
+      if (hatte?.disabled || (hatte && eine))
+        (eine ? raster.querySelector<HTMLElement>(':scope > li:not([data-sh-aus]) .sh-kachel') : knoepfe.find((k) => !k.disabled))?.focus();
       const text = (stand?.dataset.vorlage ?? '{n} / {max}').replace('{n}', String(blatt + 1)).replace('{max}', String(blaetter));
       if (stand) stand.textContent = text;
       leiste.querySelectorAll('[data-sh-stand-knopf]').forEach((s) => (s.textContent = text));

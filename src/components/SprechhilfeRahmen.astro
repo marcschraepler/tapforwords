@@ -1526,40 +1526,50 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     html:root .sh-arbeitsplatz > .sh-spalte { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .sh[data-sh-modus='anordnen'] :is(.sh-jn, .sh-ausweis-bereich, .sh-aktionen, .sh-unterzeile, .sh-blaettern, [data-sh-anordnen-start]) { display: none; }
+  .sh[data-sh-modus='anordnen'] :is(.sh-jn, .sh-ausweis-bereich, .sh-aktionen, .sh-unterzeile) { display: none; }
+  .sh[data-sh-modus='anordnen'] .sh-blaettern { display: none !important; }
   /* Unsichtbar statt entfernt: Die Übersicht liest hier ab, wie viele Spalten die Tafel gerade hat. */
   .sh[data-sh-modus='anordnen'] [data-sh-start] .sh-kacheln { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
-  .sh-uebersicht h2 { margin: 0.75rem 0 0.375rem; padding-inline: 0.25rem; color: var(--sh-leise); font-size: 1rem; font-weight: 600; line-height: 1.2; }
-  .sh-uebersicht h2:first-child { margin-top: 0; }
+  .sh-uebersicht { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
+  .sh-uebersicht section { min-width: 0; padding: 0.375rem; border-radius: var(--sh-radius); background: var(--sh-flaeche-sekundaer); }
+  .sh-uebersicht h2 { margin: 0 0 0.25rem; padding-inline: 0.25rem; color: var(--sh-leise); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
   .sh-uebersicht ul { display: grid; grid-template-columns: repeat(var(--sh-spalten, 2), minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
   .sh-uebersicht li { display: flex; min-width: 0; }
-  .sh-anordnen-kachel { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 0.375rem; width: 100%; min-width: 0; min-height: 4rem; padding: 0.375rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; hyphens: auto; overflow-wrap: anywhere; cursor: grab; }
+  .sh-anordnen-kachel { position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 0.125rem 0.375rem; width: 100%; min-width: 0; min-height: 4rem; padding: 0.375rem 1.125rem 0.375rem 0.375rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; hyphens: manual; overflow-wrap: break-word; cursor: grab; }
   .sh-anordnen-kachel > :is(svg, img, .sh-skala-feld) { flex: none; width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); pointer-events: none; }
   .sh-anordnen-kachel > img { border-radius: 0.375rem; object-fit: cover; }
   .sh-anordnen-kachel > .sh-bild { mix-blend-mode: multiply; }
   .sh-anordnen-kachel > .sh-skala-feld { display: grid; place-items: center; }
-  .sh-anordnen-wort { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+  /* Passt das längste Wort nicht neben das Bild, rückt der Text darunter, statt mitten im Wort zu brechen. */
+  .sh-anordnen-wort { display: -webkit-box; flex: 1 1 min-content; min-width: 0; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
   /* Neben dem Bild bliebe auf schmalen Geräten kein Platz für „Schmerzen“ in einem Stück. */
   @media screen and (max-width: 359px) {
-    .sh-anordnen-kachel { flex-direction: column; justify-content: center; gap: 0.125rem; text-align: center; }
+    .sh-anordnen-kachel { padding-inline: 0.375rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
     .sh-anordnen-wort { flex: none; max-width: 100%; }
   }
   .sh-anordnen-kachel:is([aria-pressed='true'], [data-sh-ziel]) { outline: 4px solid var(--sh-blau); outline-offset: -3px; background: var(--sh-blau-hell); }
   .sh-anordnen-kachel[aria-pressed='true']:focus-visible { box-shadow: 0 0 0 3px var(--sh-flaeche), 0 0 0 6px var(--sh-tinte); }
   .sh-anordnen-kachel[data-sh-gezogen] { opacity: 0.35; }
   .sh-anordnen-schatten { position: fixed; z-index: 60; margin: 0; cursor: grabbing; pointer-events: none; transform: scale(1.06); border-color: var(--sh-blau); box-shadow: 0 0.75rem 1.5rem rgba(15, 20, 25, 0.3); }
-  .sh-anordnen { position: sticky; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; min-height: calc(7.5rem + env(safe-area-inset-bottom, 0px)); margin-top: auto; padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--sh-trenner); background: var(--sh-flaeche); }
+  .sh-anordnen { position: sticky; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; margin-top: auto; padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--sh-trenner); background: var(--sh-flaeche); }
   .sh-anordnen[hidden], .sh-uebersicht[hidden] { display: none; }
-  /* Zwei Zeilen fest: Sonst rutschen die Knöpfe, wenn der Hinweis wechselt. */
-  .sh-anordnen p { display: flex; align-items: center; min-height: 2.7em; margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .sh[data-sh-modus='anordnen'] .sh-leiste { position: sticky; }
+  .sh[data-sh-modus='anordnen'] .sh-leiste-rechts { flex: 1 0 100%; margin: 0; }
+  /* Der längere Hinweis hält den Platz frei, sonst rutschen die Kacheln zwischen erstem und zweitem Tipp. */
+  .sh-anordnen-text::after { content: attr(data-hinweis); visibility: hidden; }
+  .sh-anordnen-text > span, .sh-anordnen-text::after { grid-area: 1 / 1; }
+  .sh-anordnen-text { display: grid; flex: 1; text-align: left; box-sizing: border-box; margin: 0; padding-inline: 0.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .sh-anordnen-text[hidden] { display: none; }
   .sh-anordnen-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   .sh-anordnen-knoepfe button { min-height: 3.25rem; }
   .sh-anordnen-knoepfe button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
+  .sh-anordnen-griff { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 1.125rem; color: var(--sh-leise); pointer-events: none; }
+  .sh-anordnen-griff svg { width: 1.125rem; height: 1.125rem; }
   .sh-anordnen-haken { position: absolute; top: 0.25rem; left: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); pointer-events: none; }
   .sh-anordnen-haken svg { width: 1rem; height: 1rem; }
   /* Wie die Reiter wächst die Leiste nicht mit: „Fertig“ muss erreichbar bleiben, ohne an allen Kacheln vorbei zu scrollen. */
   html.sh-grosse-schrift .sh .sh-anordnen { gap: 8px; min-height: 0; padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
-  html.sh-grosse-schrift .sh .sh-anordnen :is(p, button) { font-size: 18px; }
+  html.sh-grosse-schrift .sh :is(.sh-anordnen-text, .sh-anordnen button) { font-size: 18px; }
   html.sh-grosse-schrift .sh .sh-anordnen-knoepfe { gap: 8px; }
   html.sh-grosse-schrift .sh .sh-anordnen-knoepfe button { min-height: 52px; padding: 4px 8px; }
   @media screen {
@@ -1580,11 +1590,41 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-blaettern .sh-anfang[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
   .sh-blaettern .sh-anfang svg { width: 1.25rem; height: 1.25rem; }
   @media (max-width: 359px) { .sh-blaettern:has(.sh-anfang:not([hidden])) [data-sh-seite] svg { display: none; } }
+  /* „Anordnen“ hat links einen eigenen Platz: Läge es dort, wo ab Seite 2 „Zurück“ steht, öffnete ein Tipp zu viel den Modus. */
+  .sh-start { container: sh-start / inline-size; }
+  .sh-blaettern:has(.sh-anordnen-start):not([hidden]) { display: grid; grid-template: 'anordnen davor stand weiter' / auto minmax(min-content, 1fr) auto minmax(min-content, 1fr); column-gap: 0.375rem; }
+  .sh-blaettern:has(.sh-anordnen-start):has(.sh-anfang:not([hidden])) { grid-template: 'anordnen anfang davor stand weiter' / auto auto minmax(min-content, 1fr) auto minmax(min-content, 1fr); }
+  .sh-blaettern .sh-anordnen-start { grid-area: anordnen; flex-direction: column; gap: 0; min-width: 2.75rem; padding: 0 0.125rem; border: 0; background: transparent; box-shadow: none; color: var(--sh-leise); font-size: 0.875rem; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+  .sh-blaettern .sh-anordnen-start svg { width: 1.25rem; height: 1.25rem; }
+  .sh-blaettern .sh-anordnen-start[hidden], .sh-blaettern[data-eine]:has(.sh-anordnen-start[hidden]):not([hidden]), .sh-blaettern[data-eine] :is([data-sh-seite], .sh-stand, .sh-anfang) { display: none; }
+  .sh-start .sh-anfang { grid-area: anfang; }
+  .sh-start [data-sh-seite='-1'] { grid-area: davor; }
+  .sh-start [data-sh-seite='1'] { grid-area: weiter; }
+  .sh-start .sh-stand { grid-area: stand; min-width: 0; margin: 0; }
+  .sh-start [data-sh-seite] svg { flex: none; }
+  @container sh-start (max-width: 25rem) {
+    .sh-blaettern:has(.sh-anordnen-start) { column-gap: 0.25rem; }
+    .sh-start [data-sh-seite] { gap: 0.1875rem; padding-inline: 0.125rem; font-size: 1rem; }
+    .sh-start [data-sh-seite] svg { width: 1.125rem; height: 1.125rem; }
+    .sh-start .sh-stand { font-size: 1rem; }
+  }
+  /* Zu schmal für eine Zeile. `rem` zählt hier die Systemschrift der Apps mit, anders als in @media. */
+  @container sh-start (max-width: 20.5rem) {
+    .sh-blaettern:has(.sh-anordnen-start):not([hidden]) { grid-template: 'anordnen stand' 'davor weiter' / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0; }
+    .sh-blaettern .sh-anordnen-start { justify-self: start; flex-direction: row; gap: 0.375rem; min-height: 2.75rem; font-size: 1rem; }
+    .sh-start .sh-stand { justify-self: end; padding-inline: 0.25rem; }
+  }
+  @container sh-start (max-width: 34rem) {
+    .sh-blaettern:has(.sh-anordnen-start):has(.sh-anfang:not([hidden])) { grid-template: 'anordnen anordnen stand' 'anfang davor weiter' / auto minmax(min-content, 1fr) minmax(min-content, 1fr); row-gap: 0; }
+    .sh-blaettern:has(.sh-anfang:not([hidden])) .sh-anordnen-start { justify-self: start; flex-direction: row; gap: 0.375rem; min-height: 2.75rem; font-size: 1rem; }
+    .sh-blaettern:has(.sh-anfang:not([hidden])) .sh-stand { justify-self: end; padding-inline: 0.25rem; }
+  }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .sh[data-sh-modus='anordnen'] { padding-left: 0; }
     .sh-anordnen { flex-direction: row; align-items: center; justify-content: space-between; min-height: 4rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
-    .sh-anordnen p { flex: 1; min-height: 0; }
-    .sh-anordnen-knoepfe { flex: 0 0 18rem; }
+    .sh[data-sh-modus='anordnen'] .sh-titel { flex: none; }
+    .sh[data-sh-modus='anordnen'] .sh-leiste-rechts { flex: 1 1 0; }
+    .sh-anordnen-knoepfe { flex: 0 0 18rem; margin-left: auto; }
   }
 
   @media print {

@@ -376,9 +376,10 @@ export const pt: SprechhilfeTexte = {
     jeSeite: '{n} blocos por página',
     anfang: 'Início',
     anordnen: 'Organizar',
-    anordnenHinweis: 'Segure um bloco e arraste. Ou toque em dois blocos.',
+    anordnenHinweis: 'Toque em dois blocos para trocar os lugares.',
+    startseite: 'Página inicial',
     seite: 'Página {n}',
-    waehleZweite: 'Toque no bloco que deve trocar de lugar com «{wort}».',
+    waehleZweite: 'Toque no segundo bloco.',
     themen: {
       alltag: 'Dia a dia e necessidades',
       familie: 'Família e amigos',

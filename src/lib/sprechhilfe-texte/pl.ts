@@ -376,9 +376,10 @@ export const pl: SprechhilfeTexte = {
     jeSeite: 'Kafelki na stronie: {n}',
     anfang: 'Początek',
     anordnen: 'Ułóż',
-    anordnenHinweis: 'Przytrzymaj i przeciągnij kafelek. Albo dotknij dwóch kafelków.',
+    anordnenHinweis: 'Dotknij dwóch kafelków, aby zamienić je miejscami.',
+    startseite: 'Strona startowa',
     seite: 'Strona {n}',
-    waehleZweite: 'Dotknij kafelka, który ma zamienić się miejscem z „{wort}”.',
+    waehleZweite: 'Dotknij drugiego kafelka.',
     themen: {
       alltag: 'Codzienność i potrzeby',
       familie: 'Rodzina i przyjaciele',

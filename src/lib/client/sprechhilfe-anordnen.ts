@@ -30,9 +30,11 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   const knopf = root.querySelector<HTMLElement>('[data-sh-anordnen-start]');
   const titel = root.querySelector<HTMLElement>('.sh-titel');
   if (!feld || !uebersicht || !knopf || !titel) return { starte: () => undefined, zeichne: () => undefined };
-  const text = feld.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
+  const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
+  const hinweis = text.parentElement!;
   const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
   const haken = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
+  const griff = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
   const hauptTitel = titel.textContent ?? '';
   const pfad = location.pathname;
   let aktiv = false;
@@ -52,7 +54,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     el.dataset.kennung = kennung;
     const bild = [...li.querySelectorAll<HTMLElement | SVGElement>('.sh-bild, .sh-skala-feld, img')].find((b) => b.style.display !== 'none');
     if (bild) el.append(bild.cloneNode(true));
-    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: wort }));
+    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: wort }), griff.cloneNode(true));
     const punkt = document.createElement('li');
     punkt.append(el);
     return punkt;
@@ -68,12 +70,14 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
       geste.abbrechen();
       const fokus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(KACHEL)?.dataset.kennung;
       uebersicht.replaceChildren(
-        ...seiten.flatMap((s, i) => {
-          const kopf = Object.assign(document.createElement('h2'), { textContent: fuelle(uebersicht.dataset.seite ?? '', { n: String(i + 1) }) });
+        ...seiten.map((s, i) => {
+          const kopf = Object.assign(document.createElement('h2'), { textContent: i === 0 ? uebersicht.dataset.startseite : fuelle(uebersicht.dataset.seite ?? '', { n: String(i + 1) }) });
           const liste = document.createElement('ul');
           liste.setAttribute('role', 'list');
           liste.append(...s.map(baueKachel));
-          return [kopf, liste];
+          const gruppe = document.createElement('section');
+          gruppe.append(kopf, liste);
+          return gruppe;
         }),
       );
       if (fokus) kachelVon(fokus)?.focus({ preventScroll: true });
@@ -86,9 +90,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
       if (an && !alt) el.append(haken.cloneNode(true));
       if (!an) alt?.remove();
     }
-    text.textContent = gewaehlt
-      ? fuelle(feld.dataset.zweite ?? '', { wort: seiten.flat().find((k) => k.kennung === gewaehlt)?.wort ?? '' })
-      : (feld.dataset.hinweis ?? '');
+    text.textContent = (gewaehlt ? hinweis.dataset.zweite : hinweis.dataset.hinweis) ?? '';
     zurueck.setAttribute('aria-disabled', String(getauscht.length === 0));
   };
 
@@ -164,7 +166,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     getauscht = [];
     gezeichnet = '';
     root.dataset.shModus = 'anordnen';
-    feld.hidden = uebersicht.hidden = false;
+    feld.hidden = hinweis.hidden = uebersicht.hidden = false;
     titel.textContent = feld.dataset.titel ?? '';
     titel.tabIndex = -1;
     d.schliesseLeiste();
@@ -185,7 +187,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     gewaehlt = ausBlatt = undefined;
     getauscht = [];
     delete root.dataset.shModus;
-    feld.hidden = uebersicht.hidden = true;
+    feld.hidden = hinweis.hidden = uebersicht.hidden = true;
     uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
     root.scrollTop = 0;

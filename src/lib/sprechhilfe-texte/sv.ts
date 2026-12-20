@@ -328,9 +328,10 @@ export const sv: SprechhilfeTexte = {
     jeSeite: '{n} rutor per sida',
     anfang: 'Början',
     anordnen: 'Ordna',
-    anordnenHinweis: 'Håll och dra en ruta. Eller tryck på två rutor.',
+    anordnenHinweis: 'Tryck på två rutor för att byta plats på dem.',
+    startseite: 'Startsida',
     seite: 'Sida {n}',
-    waehleZweite: 'Tryck på rutan som ska byta plats med ”{wort}”.',
+    waehleZweite: 'Tryck på den andra rutan.',
     themen: {
       alltag: 'Vardag och behov',
       familie: 'Familj och vänner',

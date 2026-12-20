@@ -356,9 +356,10 @@ export const fr: SprechhilfeTexte = {
     jeSeite: '{n} cases par page',
     anfang: 'Début',
     anordnen: 'Organiser',
-    anordnenHinweis: 'Maintenez une case et faites-la glisser. Ou touchez deux cases.',
+    anordnenHinweis: 'Touchez deux cases pour les échanger.',
+    startseite: 'Page d’accueil',
     seite: 'Page {n}',
-    waehleZweite: 'Touchez la case qui doit changer de place avec « {wort} ».',
+    waehleZweite: 'Touchez la deuxième case.',
     themen: {
       alltag: 'Quotidien et besoins',
       familie: 'Famille et amis',

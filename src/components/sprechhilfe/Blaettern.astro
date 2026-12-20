@@ -1,13 +1,20 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-interface Props { sprache: Sprache }
+interface Props { sprache: Sprache; anordnen?: boolean }
+const { anordnen = false } = Astro.props;
 const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
 {/* Zurück und weiter stehen nebeneinander; ohne Ziel bleibt der Platz leer, damit der andere Knopf nicht wandert. */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
+  {anordnen && (
+    <button type="button" class="sh-anordnen-start" data-sh-anordnen-start>
+      <Icon name="ph:arrows-left-right-bold" aria-hidden="true" />
+      <span>{f.tafelwerkzeuge.anordnen}</span>
+    </button>
+  )}
   <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" hidden>
     <Icon name="ph:arrow-line-left-bold" aria-hidden="true" />
     <span>{f.tafelwerkzeuge.anfang}</span>

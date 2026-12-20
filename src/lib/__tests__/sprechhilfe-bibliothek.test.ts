@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
   });
 
-  it('blendet die Blätternavigation aus, wenn höchstens 6 Kacheln sichtbar sind', () => {
+  it('blendet die Knöpfe zum Blättern aus, wenn höchstens 6 Kacheln sichtbar sind; „Anordnen“ bleibt', () => {
     localStorage.setItem(
       STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
       JSON.stringify({
@@ -141,6 +141,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     startseite(root, abbruch.signal, () => {});
     kachelRaster(root, abbruch.signal);
     const leiste = root.querySelector<HTMLElement>('[data-sh-blaettern]')!;
-    expect(leiste.hidden).toBe(true);
+    expect(leiste.hasAttribute('data-eine')).toBe(true);
+    expect([...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')].every((k) => k.disabled)).toBe(true);
+    expect(leiste.querySelector<HTMLElement>('[data-sh-anordnen-start]')!.hidden).toBe(false);
   });
 });

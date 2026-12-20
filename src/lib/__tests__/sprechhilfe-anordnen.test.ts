@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { kachelRaster } from '../client/sprechhilfe-kacheln';
 import { startseite } from '../client/sprechhilfe-startseite';
 import { STORAGE_KEYS } from '../constants';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
@@ -19,7 +20,6 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   const w = f.tafelwerkzeuge;
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const kachel = (k: string) => q(`.sh-anordnen-kachel[data-kennung="${k}"]`);
-  const wort = (k: string) => kachel(k).querySelector('.sh-anordnen-wort')!.textContent!;
   const antippen = (k: string) => kachel(k).click();
   const folge = () => [...root.querySelectorAll<HTMLElement>('.sh-anordnen-kachel')].map((el) => el.dataset.kennung);
   const getauschte = (a: string, b: string) => STANDARD_START_IDS.map((k) => (k === a ? b : k === b ? a : k));
@@ -56,8 +56,19 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
     expect(q('[data-sh-anordnen]').hidden).toBe(false);
     expect(q('[data-sh-uebersicht]').hidden).toBe(false);
-    expect([...root.querySelectorAll('.sh-uebersicht h2')].map((h) => h.textContent)).toEqual(['Seite 1', 'Seite 2', 'Seite 3']);
+    expect([...root.querySelectorAll('.sh-uebersicht h2')].map((h) => h.textContent)).toEqual(['Startseite', 'Seite 2', 'Seite 3']);
     expect(folge()).toEqual([...STANDARD_START_IDS]);
+    expect(root.querySelectorAll('.sh-anordnen-kachel > .sh-anordnen-griff[aria-hidden="true"]')).toHaveLength(18);
+  });
+
+  it('bietet „Anordnen“ auch bei nur einer Seite an, ohne Knöpfe zum Blättern', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.slice(3) } }));
+    starte();
+    kachelRaster(root, ab.signal);
+    const leiste = q('[data-sh-blaettern]');
+    expect(leiste.hidden).toBe(false);
+    expect(leiste.hasAttribute('data-eine')).toBe(true);
+    expect(q('[data-sh-anordnen-start]').hidden).toBe(false);
   });
 
   it('startet über den Knopf auf der Tafel', async () => {
@@ -96,7 +107,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('true');
     expect(kachel('hilfe').querySelectorAll('.sh-anordnen-haken')).toHaveLength(1);
     expect(kachel('hilfe').closest('[data-satz]')).toBeNull();
-    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.waehleZweite.replace('{wort}', wort('hilfe')));
+    expect(q('[data-sh-anordnen-text]').textContent).toBe(w.waehleZweite);
     antippen('hilfe');
     expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('false');
     expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
