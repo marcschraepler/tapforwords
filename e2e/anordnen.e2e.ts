@@ -242,3 +242,54 @@ test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', as
   await expect(hinweis).toHaveText('Zweite Kachel antippen.');
   expect(await mitte(page, 'durst')).toEqual(vorher);
 });
+
+for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
+  for (const groesse of ['standard', 'sehr-gross'])
+    test(`${breite}×${hoehe}, ${groesse}: Beim Blättern bleibt jedes Element der Seitennavigation stehen`, async ({ page }) => {
+      await page.setViewportSize({ width: breite, height: hoehe });
+      await page.addInitScript((g) => {
+        localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
+        localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(Array.from({ length: 6 }, (_, i) => `Eigener Satz ${i}`)));
+      }, groesse);
+      for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+        await page.goto(pfad);
+        await page.evaluate(() => document.fonts.ready);
+        const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
+          const wahl = ['.sh-anordnen-start', '.sh-anfang', '[data-sh-seite="-1"]', '.sh-stand', '[data-sh-seite="1"]'];
+          const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
+          const lagen: Record<string, number[]>[] = [];
+          for (;;) {
+            const links = leiste.getBoundingClientRect();
+            lagen.push(Object.fromEntries(wahl.map((w) => {
+              const r = leiste.querySelector(w)!.getBoundingClientRect();
+              return [w, [r.left - links.left, r.top - links.top, r.width, r.height]];
+            })));
+            if (weiter.disabled) break;
+            weiter.click();
+          }
+          return {
+            seiten: lagen.length,
+            abweichung: wahl.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
+            zuKlein: wahl.filter((w) => w !== '.sh-stand' && lagen[0][w][2] && Math.min(lagen[0][w][2], lagen[0][w][3]) < 44),
+          };
+        });
+        expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);
+        expect(abweichung, pfad).toEqual([]);
+        expect(zuKlein, pfad).toEqual([]);
+      }
+    });
+
+test('Große Schrift und große Kacheln: Die Seitennavigation ragt in keiner Sprache heraus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'gross');
+    addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '24px'));
+  });
+  for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+    await page.goto(pfad);
+    await page.evaluate(() => document.fonts.ready);
+    const zuBreit = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) =>
+      [leiste, ...leiste.children].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    expect(zuBreit, pfad).toBe(0);
+  }
+});
