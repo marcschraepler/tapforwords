@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-21
+
 - **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
 - **New:** In “Add picture” you can take a photo with the camera, choose one of your photos or pick a symbol.
 - **New:** A tile can be just a photo, without any text. It is shown large when tapped and stays silent.
@@ -195,7 +197,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/marcschraepler/tapforwords/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/marcschraepler/tapforwords/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/marcschraepler/tapforwords/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/marcschraepler/tapforwords/compare/v1.1.1...v1.2.0
