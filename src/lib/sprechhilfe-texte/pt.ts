@@ -373,7 +373,6 @@ export const pt: SprechhilfeTexte = {
     groesseSehrGross: 'Muito grande',
     jeSeite: 'Blocos por página',
     anfang: 'Início',
-    anpassen: 'Adaptar',
     anordnenHinweis: 'Toque em dois blocos para trocar os lugares.',
     startseite: 'Página inicial',
     seite: 'Página {n}',

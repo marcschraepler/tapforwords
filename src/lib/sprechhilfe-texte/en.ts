@@ -327,7 +327,6 @@ export const en: SprechhilfeTexte = {
     groesseSehrGross: 'Extra large',
     jeSeite: 'Tiles per page',
     anfang: 'Start',
-    anpassen: 'Adjust',
     anordnenHinweis: 'Tap two tiles to swap them.',
     startseite: 'Start page',
     seite: 'Page {n}',

@@ -303,7 +303,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#ausgeblendete-kacheln`, f.pfade.tafelDrucken, f.pfade.info, f.pfade.install]);
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#kacheln-anordnen`, `${f.pfade.tafel}#ausgeblendete-kacheln`, f.pfade.tafelDrucken, f.pfade.info, f.pfade.install]);
   });
 
   it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf der Tafel', () => {

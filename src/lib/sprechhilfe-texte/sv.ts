@@ -325,7 +325,6 @@ export const sv: SprechhilfeTexte = {
     groesseSehrGross: 'Mycket stor',
     jeSeite: 'Rutor per sida',
     anfang: 'Början',
-    anpassen: 'Anpassa',
     anordnenHinweis: 'Tryck på två rutor för att byta plats på dem.',
     startseite: 'Startsida',
     seite: 'Sida {n}',

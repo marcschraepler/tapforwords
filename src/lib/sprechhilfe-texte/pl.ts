@@ -373,7 +373,6 @@ export const pl: SprechhilfeTexte = {
     groesseSehrGross: 'Bardzo duży',
     jeSeite: 'Kafelki na stronie',
     anfang: 'Początek',
-    anpassen: 'Dostosuj',
     anordnenHinweis: 'Dotknij dwóch kafelków, aby zamienić je miejscami.',
     startseite: 'Strona startowa',
     seite: 'Strona {n}',

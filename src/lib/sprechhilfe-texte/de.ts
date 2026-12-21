@@ -362,7 +362,6 @@ export const de = {
     groesseSehrGross: 'Sehr groß',
     jeSeite: 'Kacheln pro Seite',
     anfang: 'Anfang',
-    anpassen: 'Anpassen',
     anordnenHinweis: 'Zwei Kacheln antippen, um sie zu tauschen.',
     startseite: 'Startseite',
     seite: 'Seite {n}',

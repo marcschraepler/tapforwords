@@ -373,7 +373,6 @@ export const es: SprechhilfeTexte = {
     groesseSehrGross: 'Muy grande',
     jeSeite: 'Casillas por página',
     anfang: 'Inicio',
-    anpassen: 'Adaptar',
     anordnenHinweis: 'Toque dos casillas para intercambiarlas.',
     startseite: 'Página de inicio',
     seite: 'Página {n}',

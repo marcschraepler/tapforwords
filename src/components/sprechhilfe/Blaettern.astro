@@ -10,9 +10,8 @@ const t = f.rahmen;
 {/* Zurück und weiter stehen nebeneinander; ohne Ziel bleibt der Platz leer, damit der andere Knopf nicht wandert. */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
   {anordnen && (
-    <button type="button" class="sh-anordnen-start" data-sh-anordnen-start>
+    <button type="button" class="sh-anordnen-start" data-sh-anordnen-start aria-label={f.tafelwerkzeuge.kachelnAnpassen}>
       <Icon name="ph:sliders-bold" aria-hidden="true" />
-      <span>{f.tafelwerkzeuge.anpassen}</span>
     </button>
   )}
   <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" hidden>

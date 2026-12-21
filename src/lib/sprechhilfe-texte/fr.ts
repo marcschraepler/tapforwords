@@ -353,7 +353,6 @@ export const fr: SprechhilfeTexte = {
     groesseSehrGross: 'Très grande',
     jeSeite: 'Cases par page',
     anfang: 'Début',
-    anpassen: 'Adapter',
     anordnenHinweis: 'Touchez deux cases pour les échanger.',
     startseite: 'Page d’accueil',
     seite: 'Page {n}',

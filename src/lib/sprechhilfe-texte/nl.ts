@@ -373,7 +373,6 @@ export const nl: SprechhilfeTexte = {
     groesseSehrGross: 'Zeer groot',
     jeSeite: 'Tegels per pagina',
     anfang: 'Begin',
-    anpassen: 'Aanpassen',
     anordnenHinweis: 'Tik op twee tegels om ze te wisselen.',
     startseite: 'Startpagina',
     seite: 'Pagina {n}',

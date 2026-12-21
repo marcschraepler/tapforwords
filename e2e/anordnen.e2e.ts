@@ -214,7 +214,10 @@ for (const breite of [320, 360, 375, 430])
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const vorher = (await knopf.boundingBox())!;
-        expect(Math.min(vorher.width, vorher.height), pfad).toBeGreaterThanOrEqual(44);
+        expect(Math.min(vorher.width, vorher.height), pfad).toBeGreaterThanOrEqual(48);
+        const stand = (await page.locator('[data-sh-start] [data-sh-stand]').boundingBox())!;
+        const zeile = (await page.locator('[data-sh-start] [data-sh-blaettern]').boundingBox())!;
+        expect(Math.abs(stand.x + stand.width / 2 - (zeile.x + zeile.width / 2)), pfad).toBeLessThanOrEqual(1);
         await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
         const nachher = (await knopf.boundingBox())!;
         expect([nachher.x, nachher.width], pfad).toEqual([vorher.x, vorher.width]);
@@ -243,6 +246,14 @@ test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async 
   await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
+});
+
+test('Aus den Einstellungen geöffnet: „Kacheln anpassen“ startet den Modus auf der Tafel', async ({ page }) => {
+  await page.goto('/de/help/');
+  await page.getByRole('link', { name: 'Kacheln anpassen' }).click();
+  await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+  await page.locator('[data-sh-anordnen-abbrechen]').click();
+  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
 });
 
 test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', async ({ page }) => {

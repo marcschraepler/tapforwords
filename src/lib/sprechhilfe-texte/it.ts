@@ -327,7 +327,6 @@ export const it: SprechhilfeTexte = {
     groesseSehrGross: 'Molto grande',
     jeSeite: 'Caselle per pagina',
     anfang: 'Inizio',
-    anpassen: 'Adatta',
     anordnenHinweis: 'Tocchi due caselle per scambiarle.',
     startseite: 'Pagina iniziale',
     seite: 'Pagina {n}',
