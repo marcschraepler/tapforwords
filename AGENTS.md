@@ -54,4 +54,4 @@ Tap for Words is published like a store app. Full rules: `docs/release-managemen
 
 ## Find a word: in-app word search (status 15.12.2026)
 
-Built, but **switched off and not live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/word-provider.ts` stays `false`; online, the hand-over to ChatGPT is what runs. Marc has deliberately put this on hold until device tests and feedback show that the detour via ChatGPT is a problem. Switch it on and deploy only on Marc's explicit word. Status, model test, limits and the switch-on checklist: `docs/ios-hig-audit-and-design-system.md`, section 13.
+Built, but **switched off and not live**: `WORD_SEARCH_INTERN.aktiv` in `src/lib/word-provider.ts` stays `false`; online, the hand-over to ChatGPT is what runs. Marc has deliberately put this on hold until device tests and feedback show that the detour via ChatGPT is a problem. Switch it on and deploy only on Marc's explicit word. Status, model test, limits and the switch-on checklist: `docs/ios-hig-audit-and-design-system.md`, section 13.

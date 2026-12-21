@@ -30,7 +30,7 @@ Entry points: `src/lib/library.ts`, `src/lib/order.ts`, `src/lib/client/inventor
 
 Initial layout on a fresh setup, in this order: `langsamer`, `ja-oder-nein`, `nicht-das`, `entscheiden`, `mitreden`, `erzaehlen`, `mit-mir-reden`, `familie-anrufen`. All eight must resolve in all nine languages. Home keeps its twelve default IDs. Do not place a copy of Home in front of the eight sentences.
 
-Store the order of the short list as an explicitly present ID list. A missing field means "not yet initialized". An existing empty array means "deliberately empty". When using another ordering entry, preserve its empty value specifically in `pruefeOrdnung`. Treat other empty ordering entries as before. For Phrases, do not use a helper that automatically re-inserts removed default IDs.
+Store the order of the short list as an explicitly present ID list. A missing field means "not yet initialized". An existing empty array means "deliberately empty". When using another ordering entry, preserve its empty value specifically in `checkOrder`. Treat other empty ordering entries as before. For Phrases, do not use a helper that automatically re-inserts removed default IDs.
 
 **Example test.** Given Home = [hilfe, toilette] and Phrases = [langsamer]. Saving aufschreiben twice yields Phrases = [langsamer, aufschreiben]. Home stays [hilfe, toilette]. After adding aufschreiben to Home and then removing it, both lists are back in exactly this state. After removing both templates from Phrases, Phrases stays empty even after reload.
 
@@ -46,11 +46,11 @@ Keep reading backup version 1. Include the new selection in export, validation, 
 
 ## 3. Encapsulate shared changes to statements
 
-Entry points: `src/lib/client/home.ts` with `oeffneBlatt`, `speichereSatz`, `speichereStandard` and `speichereAlsFoto`; also `src/lib/sentences.ts`, `src/lib/photos.ts` and `src/lib/limits.ts`. Reuse the existing editor and validation. Update both lists using the same ID. Do not create a second copy of the content.
+Entry points: `src/lib/client/home.ts` with `openSheet`, `saveSentence`, `saveDefault` and `saveAsPhoto`; also `src/lib/sentences.ts`, `src/lib/photos.ts` and `src/lib/limits.ts`. Reuse the existing editor and validation. Update both lists using the same ID. Do not create a second copy of the content.
 
 | Action | Expected state |
 |---|---|
-| Own sentence is saved | One entry at the end of Phrases. Home unchanged. New own IDs are implicitly visible in `ordneStart` today. Handle this case explicitly on creation. |
+| Own sentence is saved | One entry at the end of Phrases. Home unchanged. New own IDs are implicitly visible in `orderStart` today. Handle this case explicitly on creation. |
 | Statement is added to Home | One entry at the end of Home. An existing position in Phrases is preserved. |
 | Own sentence is renamed or receives a personal photo | The text hash or type of the ID may change. Replace the old ID in both orders and in the associated visibility data. Position, photo and other statements are preserved. |
 | Tile is removed from Home | Change only the Home membership. The same sentence and its image remain accessible. Undo restores the old position. |
