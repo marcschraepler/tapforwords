@@ -1,0 +1,24 @@
+---
+/** „Wissenschaftliche Grundlagen“: introduction, note on the missing evaluation, studies as well as practice and guidelines; the same data as the website. */
+import ProfessionalPage from './ProfessionalPage.astro';
+import Guidelines from './content/Guidelines.astro';
+import SourceList from './content/SourceList.astro';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+import { hintergrundTexte, ueberAppTexte } from '../../lib/about';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const h = hintergrundTexte(sprache);
+const n = ueberAppTexte(sprache).nav;
+---
+
+<ProfessionalPage sprache={sprache} seite="grundlagen" title={`Tap for Words: ${n.grundlagen}`} description={h.description} ueberschrift={n.grundlagen}>
+  <p>{h.einleitungKurz}</p>
+  <p class="sh-fach-fett">{h.evaluierungHinweis}</p>
+  <h2>{h.quellenStudien}</h2>
+  <p>{h.studienHinweis}</p>
+  <SourceList h={h} neuesFenster={f.rahmen.neuesFenster} offen nur="studien" />
+  <h2>{h.quellenPraxis}</h2>
+  <Guidelines teile={h.leitlinien} neuesFenster={f.rahmen.neuesFenster} />
+  <SourceList h={h} neuesFenster={f.rahmen.neuesFenster} offen nur="praxis" />
+</ProfessionalPage>

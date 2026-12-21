@@ -73,7 +73,7 @@ Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywor
 
 1. Apple: does a local-only AAC app fall under 5.1.1(ix), or may an individual submit it? (Apple offers appointments with App Review.)
 2. Apple: is the notice before opening ChatGPT enough for 5.1.2(i)?
-3. Apple: does a device backup of the aphasia card conflict with 5.1.3(ii)? If yes: one constant in `native/web/bruecke.ts`.
+3. Apple: does a device backup of the aphasia card conflict with 5.1.3(ii)? If yes: one constant in `native/web/bridge.ts`.
 4. Google: does this app need an organisation account?
 5. Google: which health declaration is right, and is the disclaimer needed without one?
 6. Google: does Android backup count as collection?

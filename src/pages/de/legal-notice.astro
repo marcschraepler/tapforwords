@@ -1,10 +1,10 @@
 ---
-import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
-import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
+import LegalLayout from '../../components/app/LegalLayout.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/legal';
 import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 ---
 
-<RechtlichesRahmen
+<LegalLayout
   sprache="de"
   title="Impressum"
   description="Impressum und rechtliche Pflichtangaben für die Sprechhilfe-App Tap for Words."
@@ -47,4 +47,4 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   </section>
 
   <p class="sh-recht-stand">Stand: Dezember 2026</p>
-</RechtlichesRahmen>
+</LegalLayout>

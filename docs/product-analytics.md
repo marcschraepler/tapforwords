@@ -95,7 +95,7 @@ Built in on 14.12.2026 on Marc's decision, to see whether the start tiles and �
 
 - **Path:** app → `POST /api/kachel` (name only) → `functions/api/kachel.ts` → separate Umami website "Tap for Words – Kacheln" (`ad0e735d-ba08-46fa-b75e-579624bc11a7`).
 - **Anonymous:** The function forwards neither IP nor browser identifier nor headers, but sets fixed values. In Umami everything comes from one collective entry; "visitors", "visits", device and browser are meaningless there.
-- **Scope:** only the identifiers in `src/lib/kachel-zaehlung.ts`; never custom sentences and photos. At most once per tile per loaded app; nothing with Global Privacy Control or Do Not Track, nothing outside `tapforwords.app`.
+- **Scope:** only the identifiers in `src/lib/tile-count.ts`; never custom sentences and photos. At most once per tile per loaded app; nothing with Global Privacy Control or Do Not Track, nothing outside `tapforwords.app`.
 - **Reading:** website "Tap for Words – Kacheln" → Events. The number means "tapped in this many app loads".
 - **Limits:** No proof of benefit. Anyone who knows the address could generate reports. With very few users, the time of day could suggest a link to a visit in the page statistics.
 

@@ -6,7 +6,7 @@ Status: checked 2026-12-20 against PubMed abstracts (full text only for Light 20
 
 1. Four layers stay separate in every text: the research (what a study examined and found), the design decision we derive from it, the feature that exists, and the pending evaluation (Tap for Words itself has not been scientifically evaluated).
 2. No text claims effectiveness, clinical validation, certification or superiority, and none names an institution, seal or testimonial.
-3. Sources are cited only through `STUDIEN`, `PRAXIS` and `quelleNachId` in `src/lib/sprechhilfe-ueber.ts`.
+3. Sources are cited only through `STUDIEN`, `PRAXIS` and `quelleNachId` in `src/lib/about.ts`.
 4. Research questions for professionals stay in this file and in the internal fact sheet, never on the website.
 5. A feature sentence is removed from every text if its feature is cut from a release.
 

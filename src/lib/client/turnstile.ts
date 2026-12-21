@@ -1,4 +1,4 @@
-import { TURNSTILE_AKTION, TURNSTILE_FELD, TURNSTILE_SITEKEY } from '../kontakt';
+import { TURNSTILE_AKTION, TURNSTILE_FELD, TURNSTILE_SITEKEY } from '../contact';
 
 interface Turnstile {
   render: (ziel: HTMLElement, optionen: Record<string, unknown>) => string;

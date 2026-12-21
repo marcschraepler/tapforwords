@@ -1,5 +1,5 @@
-import { basisPfade, workerQuelle } from '../../lib/sprechhilfe-worker';
-import type { Sprache } from '../../lib/sprechhilfe';
+import { basisPfade, workerQuelle } from '../../lib/worker';
+import type { Sprache } from '../../lib/app';
 
 export const getStaticPaths = basisPfade;
 

@@ -1,0 +1,58 @@
+---
+/** A help topic: short sentences, if needed a numbered guide or subheadings. No disclosures, no onward paths. */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+import { hilfeTexte, type Thema } from '../../lib/help-texts';
+
+
+interface Props { sprache: Sprache; thema: Thema }
+const { sprache, thema } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = hilfeTexte(sprache);
+
+interface Abschnitt { titel?: string; schritte?: string[]; saetze?: string[] }
+const seiten: Record<Thema, { titel: string; abschnitte: Abschnitt[] }> = {
+  hilfeKacheln: { titel: t.nav.kacheln, abschnitte: [{ saetze: t.kacheln }] },
+  hilfeEigene: { titel: t.nav.eigene, abschnitte: [{ schritte: t.eigene.schritte, saetze: t.eigene.danach }] },
+  hilfeAnordnen: { titel: t.nav.anordnen, abschnitte: [{ saetze: t.anordnen }] },
+  hilfeSchreiben: { titel: t.nav.schreiben, abschnitte: [{ saetze: t.schreiben }] },
+  hilfeZeichnen: { titel: t.nav.zeichnen, abschnitte: [{ saetze: t.zeichnen }] },
+  hilfeKarte: { titel: t.nav.karte, abschnitte: [{ saetze: t.karte }] },
+  angehoerige: { titel: t.nav.angehoerige, abschnitte: t.angehoerige.map((a) => ({ titel: a.titel, saetze: a.absaetze })) },
+};
+const { titel, abschnitte } = seiten[thema];
+const erster = abschnitte[0];
+/** The symbol on the board has no visible label: it stands next to its name. */
+const mitZeichen = (satz: string) => thema === 'hilfeAnordnen' && satz === t.anordnen[1];
+---
+
+<AppLayout
+  sprache={sprache}
+  seite={thema}
+  title={`Tap for Words: ${titel}`}
+  description={(erster.schritte ?? erster.saetze!).slice(0, 2).join(' ')}
+  ueberschrift={titel}
+  zurueckHref={f.pfade.anleitung}
+  jaNein={false}
+  zahnrad={false}
+>
+  <div class="sh-thema">
+    {abschnitte.map((a) => (
+      <>
+        {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
+        {a.schritte && <ol>{a.schritte.map((s) => <li>{s}</li>)}</ol>}
+        {a.saetze?.map((satz) => (
+          <p>{satz}{mitZeichen(satz) && <Icon name="ph:gear-six-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
+        ))}
+      </>
+    ))}
+  </div>
+</AppLayout>
+
+<style>
+  .sh-thema { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-thema p { margin: 0.75rem 0 0; }
+  .sh-thema ol { margin: 0.75rem 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; }
+  .sh-thema :global(.sh-thema-zeichen) { display: inline-block; width: 1.25rem; height: 1.25rem; margin-left: 0.375rem; vertical-align: -0.2em; color: var(--sh-blau); }
+</style>

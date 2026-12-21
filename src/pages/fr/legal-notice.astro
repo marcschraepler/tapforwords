@@ -1,10 +1,10 @@
 ---
-import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
-import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/rechtliches';
+import LegalLayout from '../../components/app/LegalLayout.astro';
+import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/legal';
 import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 ---
 
-<RechtlichesRahmen
+<LegalLayout
   sprache="fr"
   title="Mentions légales"
   description="Mentions légales et informations obligatoires sur l’éditeur de l’aide à la communication Tap for Words."
@@ -51,4 +51,4 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   </section>
 
   <p class="sh-recht-stand">Dernière mise à jour : décembre 2026</p>
-</RechtlichesRahmen>
+</LegalLayout>

@@ -1,7 +1,7 @@
-import { SPRACHEN, type Sprache } from '../../src/lib/sprechhilfe-basen';
-import { WORTSUCHE_INTERN } from '../../src/lib/sprechhilfe-wortanbieter';
-import { erstellePrompt, leseWortliste, normalisiereBeschreibung } from '../../src/lib/sprechhilfe-wortfinden';
-import { WORT_SERVERPROMPT, WORT_SYSTEM } from '../../src/lib/sprechhilfe-wortprompt';
+import { SPRACHEN, type Sprache } from '../../src/lib/bases';
+import { WORTSUCHE_INTERN } from '../../src/lib/word-provider';
+import { erstellePrompt, leseWortliste, normalisiereBeschreibung } from '../../src/lib/find-word';
+import { WORT_SERVERPROMPT, WORT_SYSTEM } from '../../src/lib/word-prompt';
 
 interface Env {
   AI?: { run(modell: string, eingabe: unknown): Promise<unknown> };

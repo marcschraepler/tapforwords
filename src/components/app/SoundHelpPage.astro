@@ -1,0 +1,43 @@
+---
+import Weg from './Route.astro';
+import VoiceTest from './VoiceTest.astro';
+import AppLayout from '../AppLayout.astro';
+import { hilfeTexte } from '../../lib/help-texts';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const h = hilfeTexte(sprache);
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="tonhilfe"
+  title={`Tap for Words: ${h.nav.ton}`}
+  description={t.bereiche.tonhilfe.description}
+  ueberschrift={h.nav.ton}
+  zurueckHref={f.pfade.ton}
+  zurueckAuch={[f.pfade.stimme, f.pfade.anleitung]}
+  jaNein={false}
+  zahnrad={false}
+>
+  <div class="sh-hinweise">
+    {h.ton.hinweise.map((satz) => <p>{satz}</p>)}
+    <p data-sh-stimmen-geraet="iphone">{t.tonCheckIphone}</p>
+  </div>
+  <VoiceTest sprache={sprache} label={h.ton.testen} />
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} symbol="ph:speaker-high-bold" /></li>
+    </ul>
+  </div>
+</AppLayout>
+
+<style>
+  .sh-hinweise { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.45; }
+  .sh-hinweise p { margin: 0 0 0.75rem; }
+  .sh-wege { margin: 1.25rem 0 0; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+</style>

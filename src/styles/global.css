@@ -243,7 +243,7 @@
 }
 
 /*
- * Dark appearance. Only the app sets `.dark` on <html> (`sprechhilfe-darstellung.ts`); the values apply only within the `.sh` subtree,
+ * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); the values apply only within the `.sh` subtree,
  * so that product header, side column and footer stay light on desktop. Printing is always light, hence only for `screen`.
  */
 @media screen {

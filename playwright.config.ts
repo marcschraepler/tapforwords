@@ -12,8 +12,8 @@ export default defineConfig({
   workers: 1,
   use: { viewport: { width: 390, height: 844 } },
   projects: [
-    { name: 'web', testIgnore: '**/nativ/**', use: { baseURL: 'http://localhost:4173' } },
-    { name: 'nativ', testDir: 'e2e/nativ', use: { baseURL: 'http://localhost:4174', serviceWorkers: 'block' } },
+    { name: 'web', testIgnore: '**/native/**', use: { baseURL: 'http://localhost:4173' } },
+    { name: 'nativ', testDir: 'e2e/native', use: { baseURL: 'http://localhost:4174', serviceWorkers: 'block' } },
   ],
   webServer: [
     { command: 'node e2e/server.mjs', port: 4173 },

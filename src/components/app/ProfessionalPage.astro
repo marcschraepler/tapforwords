@@ -1,0 +1,50 @@
+---
+/** Frame of the text pages in the “Für Fachkräfte” area: subpage without tabs, normal left-aligned text, no cards. */
+import AppLayout from '../AppLayout.astro';
+import { sprechhilfe, type SeitenSchluessel, type Sprache } from '../../lib/app';
+interface Props {
+  sprache: Sprache;
+  seite: SeitenSchluessel;
+  title: string;
+  description: string;
+  ueberschrift: string;
+  zurueckHref?: string;
+  zurueckAuch?: string[];
+}
+const { sprache, seite, title, description, ueberschrift, zurueckHref, zurueckAuch } = Astro.props;
+const f = sprechhilfe(sprache);
+---
+
+<AppLayout
+  sprache={sprache}
+  seite={seite}
+  title={title}
+  description={description}
+  ueberschrift={ueberschrift}
+  zurueckHref={zurueckHref ?? f.pfade.fachkraefte}
+  zurueckAuch={zurueckAuch}
+  jaNein={false}
+  zahnrad={false}
+>
+  <div class="sh-fach-text"><slot /></div>
+</AppLayout>
+
+<style>
+  .sh-fach-text { padding-bottom: 1rem; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-fach-text :global(h2) { margin: 1.5rem 0 0.5rem; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+  .sh-fach-text :global(h3) { margin: 1.25rem 0 0.5rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+  .sh-fach-text :global(h2:first-child) { margin-top: 0.75rem; }
+  .sh-fach-text :global(p) { margin: 0 0 0.875rem; }
+  .sh-fach-text :global(a:not(.sh-weg-link)) { color: var(--color-brand-blue-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .sh-fach-text :global(a:not(.sh-weg-link):focus-visible) { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  .sh-fach-text :global(.sh-fach-fett) { font-weight: 700; }
+  .sh-fach-text :global(.sh-fach-prinzip) { scroll-margin-top: 1rem; }
+  .sh-fach-text :global(.sh-fach-prinzip + .sh-fach-prinzip) { margin-top: 1.75rem; }
+  .sh-fach-text :global(.sh-fach-prinzip h2) { margin-top: 0; }
+  .sh-fach-text :global(.uh-literatur), .sh-fach-text :global(.uh-quellen-gruppe), .sh-fach-text :global(.uh-grau), .sh-fach-text :global(.uh-leitlinien), .sh-fach-text :global(.uh-prinzip-belege) { font-size: 1rem; overflow-wrap: anywhere; }
+  .sh-fach-text :global(.uh-literatur a) { white-space: normal; overflow-wrap: anywhere; }
+  .sh-fach-text :global(.uh-details-inhalt) { padding: 0; }
+  .sh-fach-text :global(.sh-wege) { margin: 1rem 0 0; }
+  .sh-fach-text :global(.sh-wege .sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-fach-text :global(.sh-wege .sh-weg-link:focus-visible) { outline-offset: -4px; }
+</style>

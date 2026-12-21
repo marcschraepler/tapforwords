@@ -1,0 +1,88 @@
+---
+/**
+ * Language choice under Settings → Language:
+ * all available languages with their native names, current language marked, direct switch with one tap.
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import { SPRECHHILFE_NAMEN } from '../../lib/bases';
+import { WELT_SPRACHEN_SORTIERT } from '../../lib/site-shell';
+import { seitenPfad, sprechhilfe, type Sprache } from '../../lib/app';
+
+interface Props {
+  sprache: Sprache;
+}
+
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite.bereiche.sprache;
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="sprache"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+>
+  <ul class="sh-sprachen-liste sh-liste-gruppe" role="list" aria-label={t.titel}>
+    {WELT_SPRACHEN_SORTIERT.map((s) => (
+      <li>
+        <a
+          href={seitenPfad(s, 'hilfe')}
+          class="sh-sprache-zeile"
+          lang={s}
+          hreflang={s}
+          aria-current={s === sprache ? 'page' : undefined}
+          data-sh-sprache={s}
+        >
+          <span>{SPRECHHILFE_NAMEN[s]}</span>
+          {s === sprache && <Icon name="ph:check-bold" class="sh-sprache-haken" aria-hidden="true" />}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="sh-hinweis" data-sh-sprache-offline hidden>{f.rahmen.spracheOffline}</p>
+</AppLayout>
+
+<style>
+  .sh-sprache-zeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 1rem;
+    color: var(--sh-tinte);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sh-sprache-zeile[aria-current='page'] {
+    background: var(--sh-blau-hell);
+    font-weight: 700;
+    color: var(--sh-blau-tief);
+  }
+  .sh-sprache-zeile:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sh-sprache-zeile:not([aria-current='page']):hover {
+      background: color-mix(in srgb, var(--sh-blau) 5%, transparent);
+    }
+  }
+  .sh-sprache-zeile > span { min-width: 0; overflow-wrap: anywhere; }
+  .sh-sprache-haken {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sh-blau);
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  const hinweis = document.querySelector<HTMLElement>('[data-sh-sprache-offline]');
+  if (hinweis) hinweis.hidden = navigator.onLine;
+</script>

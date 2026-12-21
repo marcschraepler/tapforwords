@@ -1,0 +1,144 @@
+---
+/**
+ * Editorial product page „Über die Sprechhilfe“ within the standalone Sprechhilfe product world.
+ * Uniform header and footer, flat layout without Navigator navigation.
+ */
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppHeader from './AppHeader.astro';
+import AppFooter from './AppFooter.astro';
+import { sprechhilfe, vorschaubild, type Sprache } from '../../lib/app';
+import { ueberWeltTexte } from '../../lib/about';
+import { weltTexte } from '../../lib/site-shell';
+import { siteOriginFrom } from '../../lib/site';
+import { WEB_TEXTE } from '../../lib/web-texts';
+import { WORT_FINDEN_AKTIV } from '../../lib/word-provider';
+import { fuelleAnbieter } from '../../lib/find-word';
+
+interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
+const { sprache, alternates } = Astro.props;
+const f = sprechhilfe(sprache);
+const u = ueberWeltTexte(sprache);
+const w = weltTexte(sprache);
+const fremd = sprache !== 'de';
+const og = vorschaubild(sprache);
+const origin = siteOriginFrom(Astro.site);
+const x = WEB_TEXTE[sprache].ueber;
+const NAME = 'Marc Schraepler von Gerlach';
+const [vorName, nachName] = x.hinter[1].split(NAME);
+const eintraege = x.eintraege
+  .map(([titel, text], i) => ({ titel, text: fuelleAnbieter(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
+  .filter((_, i) => i !== 3 || WORT_FINDEN_AKTIV);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: f.vorschaubild.marke,
+  url: `${origin}${f.basis}`,
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'iOS, Android, Web',
+  inLanguage: sprache,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: u.description,
+  publisher: { '@type': 'Organization', name: 'Tap for Words', url: 'https://tapforwords.app/' },
+};
+---
+
+<BaseLayout
+  vollbild
+  suche="keine"
+  title={u.title}
+  description={u.description}
+  ogTitle={f.vorschaubild.ogTitel}
+  ogDescription={f.vorschaubild.ogBeschreibung}
+  sprache={sprache}
+  ogImage={og.bild}
+  ogImageAlt={og.alt}
+  jsonLd={jsonLd}
+  hreflangAlternates={alternates}
+  pagefindIgnore={fremd}
+  nurEigeneStatistik
+>
+  <div class="sh-welt-seite" data-sprechhilfe-welt>
+    <AppHeader sprache={sprache} bereich="ueber" />
+    <div class="sh-welt-main">
+      <article>
+        <header class="us-welt-kopf">
+          <h1 class="sh-welt-h1">{u.ueberschrift}</h1>
+          <p class="sh-welt-lede">{x.einleitung}</p>
+        </header>
+
+        <div class="us-welt-raster">
+          <section aria-labelledby="us-funktionen">
+            <h2 class="sh-welt-h2" id="us-funktionen">{x.machenTitel}</h2>
+            <ul class="us-welt-liste" role="list">
+              {eintraege.map((e) => (
+                <li>
+                  <Icon name={e.icon} aria-hidden="true" />
+                  <div>
+                    <h3>{e.titel}</h3>
+                    <p>{e.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div class="us-welt-details">
+            <section aria-labelledby="us-brauchen">
+              <h2 class="sh-welt-h2" id="us-brauchen">{x.brauchen[0]}</h2>
+              <p>{x.brauchen[1]}</p>
+              <p>{x.sprachenOffline}</p>
+            </section>
+            <section aria-labelledby="us-daten">
+              <h2 class="sh-welt-h2" id="us-daten">{x.daten[0]}</h2>
+              <p>{x.daten[1]}</p>
+              {WORT_FINDEN_AKTIV && <p>{fuelleAnbieter(x.datenWort)}</p>}
+            </section>
+            <section aria-labelledby="us-therapie">
+              <h2 class="sh-welt-h2" id="us-therapie">{x.therapie[0]}</h2>
+              <p>{x.therapie[1]}</p>
+            </section>
+          </div>
+        </div>
+
+        <section class="us-welt-hinter" aria-labelledby="us-hinter">
+          <h2 class="sh-welt-h2" id="us-hinter">{x.hinter[0]}</h2>
+          <p>{vorName}<a class="sh-welt-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{nachName}</p>
+          <p>{x.hinter[2]}</p>
+        </section>
+
+        <div class="us-welt-abschluss">
+          <a class="sh-welt-knopf" href={w.pfade.anwendung}>{x.ausprobieren}</a>
+          <p class="us-welt-links">
+            <a class="sh-welt-link" href={w.pfade.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined}>{x.forschungLink}</a>
+            <a class="sh-welt-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.quellcode}</a>
+          </p>
+        </div>
+      </article>
+    </div>
+    <AppFooter sprache={sprache} />
+  </div>
+</BaseLayout>
+
+<style>
+  .us-welt-kopf { max-width: 44rem; margin-bottom: 2.5rem; }
+  .us-welt-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  @media (min-width: 54rem) {
+    .us-welt-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: start; }
+  }
+  .us-welt-liste { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .us-welt-liste li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.875rem; }
+  .us-welt-liste svg { width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; color: var(--color-brand-blue-dark); }
+  .us-welt-liste h3 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
+  .us-welt-liste p, .us-welt-details p { margin: 0; }
+  .us-welt-details p + p { margin-top: 0.75rem; }
+  .us-welt-details section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-hinter { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-hinter p { max-width: 44rem; margin: 0; }
+  .us-welt-hinter a { display: inline; min-height: 0; }
+  .us-welt-hinter p + p { margin-top: 0.75rem; }
+  .us-welt-abschluss { display: grid; justify-items: start; gap: 0.5rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
+  .us-welt-links .us-welt-quellcode { color: var(--tfw-muted); font-weight: 400; }
+</style>

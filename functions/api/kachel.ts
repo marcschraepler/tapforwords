@@ -1,4 +1,4 @@
-import { istKachel } from '../../src/lib/kachel-zaehlung';
+import { istKachel } from '../../src/lib/tile-count';
 
 const UMAMI = 'https://stats.msvg.eu/api/send';
 // Separate list „Tap for Words – Kacheln“, apart from the page statistics.

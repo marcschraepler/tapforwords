@@ -1,4 +1,4 @@
-import { sprachweicheZiel } from '../src/lib/sprechhilfe-sprachweiche';
+import { sprachweicheZiel } from '../src/lib/language-redirect';
 
 interface MiddlewareContext {
   request: Request;

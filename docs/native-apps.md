@@ -9,13 +9,13 @@ Capacitor 8 wraps the static Astro build. The PWA stays the single code base and
 | Part | Where |
 | --- | --- |
 | Web build for the apps | `scripts/native.mjs` → `dist-native/` |
-| Bridge, loaded first on every page, inactive in browsers | `native/web/bruecke.ts` |
-| Android speech (the WebView has no `speechSynthesis`) | `native/web/sprache.ts` with the own plugin `SprachausgabePlugin.java` |
-| Light and dark for keyboard, dialogs and status bar | `folgeDarstellung` in `native/web/bruecke.ts` with the own plugin `Darstellung` on iOS and Android |
-| Recovery copy of personal data | `native/web/kopie.ts` |
-| Return link from ChatGPT | `native/web/ruecklink.ts` |
-| System text size (iOS) | `native/web/schriftgroesse.ts` |
-| Build check, fails the build on missing or forbidden content | `scripts/lib/nativ-pruefung.mjs` |
+| Bridge, loaded first on every page, inactive in browsers | `native/web/bridge.ts` |
+| Android speech (the WebView has no `speechSynthesis`) | `native/web/speech.ts` with the own plugin `SpeechPlugin.java` |
+| Light and dark for keyboard, dialogs and status bar | `folgeDarstellung` in `native/web/bridge.ts` with the own plugin `Darstellung` on iOS and Android |
+| Recovery copy of personal data | `native/web/copy.ts` |
+| Return link from ChatGPT | `native/web/return-link.ts` |
+| System text size (iOS) | `native/web/font-size.ts` |
+| Build check, fails the build on missing or forbidden content | `scripts/lib/native-validation.mjs` |
 | iOS project (SPM, iOS 16.4+, iPhone and iPad) | `ios/App/` |
 | Android project (minSdk 24, targetSdk 36, WebView 111+) | `android/` |
 
@@ -23,8 +23,8 @@ Differences from the PWA:
 
 - Assets are bundled. No remote loading, service worker, manifest, install hints or analytics.
 - Downloadable Piper voices are left out: they would add about 435 MB and ship eSpeak NG (GPL-3.0). Bundled recordings and device voices remain.
-- Built with `PUBLIC_TFW_NATIV=1` (`src/lib/nativ.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/nativ-lizenzen.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
-- Zoom is enabled. Both follow the system text size up to 200 % by scaling the root font size (`schriftgroesse.ts`; on Android the WebView's own text zoom is off). From 150 % the tab labels stay at 17 px, the page buttons of the board stop being sticky and narrow screens show one tile per row.
+- Built with `PUBLIC_TFW_NATIV=1` (`src/lib/native.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/native-licences.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
+- Zoom is enabled. Both follow the system text size up to 200 % by scaling the root font size (`font-size.ts`; on Android the WebView's own text zoom is off). From 150 % the tab labels stay at 17 px, the page buttons of the board stop being sticky and narrow screens show one tile per row.
 - Website pages (about, background, contact, privacy, legal notice, feedback) open in the browser.
 - Printing uses the system print dialog. Files go to the share sheet on iOS and to the system save dialog on Android.
 - In the app, backup and lock screen image use the share path; a failure is shown and never reported as success.
@@ -44,7 +44,7 @@ iOS uses the WebView's `speechSynthesis`. Android uses the plugin `Sprachausgabe
 Native builds put `https://tapforwords.app/app/…/write/#wort=…` into the prompt; `public/_redirects` sends it to the website if the app is absent. **Do not hand out a build before this redirect is deployed.** To activate app links later:
 
 1. Redirect deployed 17.12.2026; check `curl -sI https://tapforwords.app/app/de/write/` returns 302.
-2. Fill in `native/vorlagen/` (Team ID, three SHA-256 values from Play signing), copy to `public/.well-known/`, serve as `application/json`, deploy.
+2. Fill in `native/templates/` (Team ID, three SHA-256 values from Play signing), copy to `public/.well-known/`, serve as `application/json`, deploy.
 3. Set `CODE_SIGN_ENTITLEMENTS = App/App.entitlements`, enable Associated Domains, build signed.
 
 ## Application identifier

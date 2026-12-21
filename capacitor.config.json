@@ -6,7 +6,7 @@
   "backgroundColor": "#F2F2F7",
   "zoomEnabled": true,
   "android": { "minWebViewVersion": 111 },
-  "server": { "errorPath": "webview-alt.html" },
+  "server": { "errorPath": "webview-outdated.html" },
   "plugins": {
     "SystemBars": { "style": "LIGHT" }
   }

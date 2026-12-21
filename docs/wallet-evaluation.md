@@ -1,6 +1,6 @@
 # Wallet evaluation (discovery, 17.12.2026)
 
-Status: discovery only. Nothing is integrated into the app. Prototype with fictitious data: `experiments/wallet/prototyp.mjs` (unsigned payloads; no accounts, keys or services).
+Status: discovery only. Nothing is integrated into the app. Prototype with fictitious data: `experiments/wallet/prototype.mjs` (unsigned payloads; no accounts, keys or services).
 
 ## Findings
 

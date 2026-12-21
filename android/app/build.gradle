@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 // The version comes from package.json and thus from the release process.
 def tfwVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
 def (tfwHaupt, tfwNeben, tfwFehler) = tfwVersion.split('-')[0].tokenize('.').collect { it.toInteger() }
-// Same formula as versionsNummer() in scripts/lib/nativ.mjs.
+// Same formula as versionsNummer() in scripts/lib/native.mjs.
 def tfwBuild = System.getenv("TFW_BUILD") ?: "0"
 if (!(tfwBuild ==~ /\d{1,2}/)) throw new GradleException("TFW_BUILD must be between 0 and 99.")
 // The upload key is outside the repo; without all four values the package stays unsigned.

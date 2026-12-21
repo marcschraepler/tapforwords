@@ -1,6 +1,6 @@
 # Changelog
 
-All user-relevant changes to Tap for Words, written in English. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Development details of the first project days: [docs/entwicklungsprotokoll.md](docs/entwicklungsprotokoll.md).
+All user-relevant changes to Tap for Words, written in English. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/). Development details of the first project days: [docs/development-log.md](docs/development-log.md).
 
 ## [Unreleased]
 

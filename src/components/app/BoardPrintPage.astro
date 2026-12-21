@@ -1,0 +1,93 @@
+---
+/**
+ * Printing of the personal communication board: all visible tiles in the order of the board.
+ * The content is created in the browser from the own data; none of it leaves the device.
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const w = f.tafelwerkzeuge;
+const daten = JSON.stringify(
+  Object.fromEntries(
+    f.bibliothek.aussagen.map((a) => [
+      a.id,
+      { wort: a.wort, text: a.text, ...(a.symbol?.startsWith('bild:') && { bild: a.symbol.slice(5) }), ...(a.stufe !== undefined && { stufe: a.stufe }) },
+    ]),
+  ),
+).replace(/</g, '\\u003c');
+const antwortSymbole = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="tafelDrucken"
+  title={`${w.tafelDrucken} – ${f.name}`}
+  description={w.tafelDrucken}
+  ueberschrift={w.tafelDrucken}
+  zurueckHref={f.pfade.sicherung}
+  jaNein={false}
+  zahnrad={false}
+>
+  <div class="std" data-sh-tafel-druck>
+    <p class="sh-hinweis" data-sh-nicht-drucken data-std-persoenlich hidden>{w.druckHinweis}</p>
+    <p class="sh-hinweis" role="alert" data-sh-nicht-drucken data-std-fotos hidden></p>
+    <button type="button" class="sh-knopf-haupt std-knopf" data-sh-nicht-drucken data-sh-drucken aria-disabled="true">
+      <Icon name="ph:printer-bold" aria-hidden="true" />
+      <span>{w.drucken}</span>
+    </button>
+    <div class="std-blatt">
+      <div class="std-antworten">
+        {f.antworten.map((a, i) => (
+          <div><Icon name={antwortSymbole[i]} aria-hidden="true" /><span>{a.wort ?? a.text}</span></div>
+        ))}
+      </div>
+      <div class="std-kacheln" data-std-kacheln></div>
+      <p class="std-herkunft">{f.name} · {f.kurzadresse}</p>
+    </div>
+  </div>
+  <script type="application/json" id="sh-druck-daten" is:inline set:html={daten} />
+</AppLayout>
+
+<style>
+  .std { display: grid; gap: 0.75rem; }
+  .std-knopf { width: 100%; }
+  .std-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
+  .std-blatt { padding: 0.75rem; border: 1px solid var(--sh-linie); border-radius: var(--sh-radius-gruppe); background: #fff; color: #0f1419; }
+  .std-antworten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
+  .std-antworten > div { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; border: 1.5px solid #0f1419; border-radius: 0.5rem; font-weight: 700; }
+  .std-antworten svg { width: 1.25rem; height: 1.25rem; }
+  .std-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .std-kacheln :global(.std-reihe) { display: contents; }
+  .std-kacheln :global(.std-feld) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; padding: 0.5rem; border: 1.5px solid #0f1419; border-radius: 0.5rem; text-align: center; overflow-wrap: anywhere; }
+  .std-kacheln :global(.std-feld img) { width: 100%; height: 4rem; object-fit: contain; }
+  .std-kacheln :global(.std-feld strong) { font-size: 1rem; line-height: 1.2; }
+  .std-kacheln :global(.std-feld > span) { font-size: 1rem; line-height: 1.3; }
+  .std-kacheln :global(.sh-skala-feld) { display: grid; place-items: center; width: 100%; height: 4rem; }
+  .std-kacheln :global(.sh-skala-kreis) { background: #0f1419; print-color-adjust: exact; }
+  .std-herkunft { margin: 0.5rem 0 0; font-size: 0.875rem; }
+  @media screen and (max-width: 30rem) { .std-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media print {
+    .std-blatt { padding: 0; border: 0; }
+    .std-antworten { gap: 3mm; margin-bottom: 4mm; break-inside: avoid; }
+    .std-antworten > div { min-height: 18mm; border-width: 0.5mm; font-size: 18pt; }
+    .std-antworten svg { width: 8mm; height: 8mm; }
+    .std-kacheln { display: block; }
+    .std-kacheln :global(.std-reihe) { display: flex; gap: 3mm; margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; }
+    .std-kacheln :global(.std-feld) { flex: 0 0 calc((100% - 6mm) / 3); box-sizing: border-box; min-height: 52mm; padding: 2mm; border-width: 0.5mm; }
+    .std-kacheln :global(.std-feld img) { height: 26mm; }
+    .std-kacheln :global(.sh-skala-feld) { height: 26mm; }
+    .std-kacheln :global(.std-feld strong) { font-size: 14pt; }
+    .std-kacheln :global(.std-feld > span) { font-size: 10.5pt; }
+    .std-kacheln :global(.sh-skala-kreis-0) { width: 5mm; }
+    .std-kacheln :global(.sh-skala-kreis-1) { width: 10mm; }
+    .std-kacheln :global(.sh-skala-kreis-2) { width: 18mm; }
+    .std-herkunft { font-size: 8pt; }
+  }
+</style>
+
+<style is:global>
+  @media print { .sh:has(.std) :is(.sh-leiste, .sh-druckfuss) { display: none !important; } }
+</style>

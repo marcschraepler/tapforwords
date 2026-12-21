@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { alsInstalliert, fuerApp, RICHTLINIE, versionsNummer } from '../../../scripts/lib/nativ.mjs';
-import { istWebseite } from '../../../native/web/seiten';
-import { sprachausgabe, type SprachPlugin } from '../../../native/web/sprache';
+import { alsInstalliert, fuerApp, RICHTLINIE, versionsNummer } from '../../../scripts/lib/native.mjs';
+import { istWebseite } from '../../../native/web/pages';
+import { sprachausgabe, type SprachPlugin } from '../../../native/web/speech';
 
 describe('Post-processing for the native app', () => {
   const html =
@@ -11,7 +11,7 @@ describe('Post-processing for the native app', () => {
 
   it('puts the bridge first and removes statistics, manifest and voices for later download', () => {
     const app = fuerApp(html);
-    expect(app.startsWith(`<head>${RICHTLINIE}<script src="/bruecke.js"></script>`)).toBe(true);
+    expect(app.startsWith(`<head>${RICHTLINIE}<script src="/bridge.js"></script>`)).toBe(true);
     expect(app).not.toContain('stats.msvg.eu');
     expect(app).not.toContain('manifest');
     expect(app).toContain('"laden":{}}');

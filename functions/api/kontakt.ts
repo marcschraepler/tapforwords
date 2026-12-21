@@ -1,4 +1,4 @@
-import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/kontakt';
+import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/contact';
 
 interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;

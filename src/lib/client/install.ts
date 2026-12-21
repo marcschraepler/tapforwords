@@ -1,0 +1,102 @@
+import { trackUmami } from '../umami-track';
+import { installWeg } from '../install';
+import { seitenTexte } from './texts';
+
+interface InstallAngebot extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+/**
+ * Chrome offers installation once, often before this module loads. The script in the frame's head catches it
+ * beforehand, so that no bar pops up on the first visit (Marc, 05.12.2026); it is offered only via the button.
+ */
+let angebot: InstallAngebot | null = (window as Window & { shInstallAngebot?: InstallAngebot }).shInstallAngebot ?? null;
+let installiert = false;
+const beobachter = new Set<() => void>();
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  angebot = e as InstallAngebot;
+  beobachter.forEach((f) => f());
+});
+window.addEventListener('appinstalled', () => {
+  trackUmami('sprechhilfe-installiert');
+  angebot = null;
+  installiert = true;
+  beobachter.forEach((f) => f());
+});
+
+async function installiere(): Promise<boolean> {
+  const jetzt = angebot;
+  if (!jetzt) return false;
+  angebot = null;
+  beobachter.forEach((f) => f());
+  try {
+    await jetzt.prompt();
+    const wahl = await jetzt.userChoice.catch(() => undefined);
+    trackUmami('sprechhilfe-install-knopf', { ergebnis: wahl?.outcome ?? 'unbekannt' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () => boolean): void {
+  const kaesten = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
+  const nurBrowser = [...root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]')];
+  if (kaesten.length === 0 && nurBrowser.length === 0) return;
+  // Settings: on the computer both ways are there as text, in the app only the sentence that it is already installed.
+  const ersatz = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
+  const fertig = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
+  const { t } = seitenTexte();
+
+  const zeige = () => {
+    const weg = installiert
+      ? null
+      : installWeg(navigator.userAgent, {
+          alsApp: alsApp(),
+          angebot: angebot !== null,
+          touchMac: navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1,
+        });
+    const liegtSchon = installiert || alsApp();
+    if (ersatz) ersatz.hidden = weg !== null || liegtSchon;
+    if (fertig) fertig.hidden = !liegtSchon;
+    for (const el of nurBrowser) el.hidden = liegtSchon;
+    for (const kasten of kaesten) {
+      kasten.hidden = weg === null;
+      kasten.querySelectorAll<HTMLElement>('[data-sh-install-weg]').forEach((el) => (el.hidden = el.dataset.shInstallWeg !== weg));
+    }
+  };
+  beobachter.add(zeige);
+  signal.addEventListener('abort', () => beobachter.delete(zeige));
+  zeige();
+  for (const kasten of kaesten) {
+    kasten.addEventListener(
+      'click',
+      async (e) => {
+        const ziel = e.target as HTMLElement;
+        if (ziel.closest('[data-sh-install-knopf]') && angebot) {
+          await installiere();
+          zeige();
+          return;
+        }
+        if (ziel.closest('[data-sh-install-kopieren]')) {
+          const meldung = kasten.querySelector<HTMLElement>('[data-sh-install-meldung]');
+          const adresse = kasten.querySelector<HTMLElement>('[data-sh-install-adresse]')?.dataset.shInstallAdresse ?? location.href;
+          try {
+            await navigator.clipboard.writeText(adresse);
+            if (meldung) {
+              meldung.textContent = t.adresseKopiert;
+              meldung.hidden = false;
+            }
+          } catch {
+            kasten.querySelector<HTMLElement>('[data-sh-install-adresse]')?.focus();
+          }
+          return;
+        }
+      },
+      { signal },
+    );
+  }
+}
+

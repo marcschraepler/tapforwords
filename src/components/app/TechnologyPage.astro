@@ -1,0 +1,27 @@
+---
+/** “Technik und Datenschutz”: existing information on access, storage and speech output, below it source code, licences and privacy policy. */
+import ProfessionalPage from './ProfessionalPage.astro';
+import Weg from './Route.astro';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+import { ueberAppTexte, ueberWeltTexte } from '../../lib/about';
+import { rechtlichePfade } from '../../lib/legal';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const u = ueberWeltTexte(sprache);
+const n = ueberAppTexte(sprache).nav;
+const recht = rechtlichePfade(sprache);
+const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis: f.rahmen.neuesFenster } as const;
+---
+
+<ProfessionalPage sprache={sprache} seite="technik" title={`Tap for Words: ${n.technik}`} description={u.zugangText} ueberschrift={n.technik}>
+  <p>{u.zugangKurz}</p>
+  <p>{u.stimmeHinweis}</p>
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href="https://github.com/marcschraepler/tapforwords" label={f.hilfeseite.quelltext} symbol="ph:github-logo-bold" {...extern} /></li>
+      <li><Weg href={f.pfade.lizenzen} label={f.hilfeseite.bereiche.lizenzen.titel} symbol="ph:file-text-bold" /></li>
+      <li><Weg href={recht.datenschutz} label={n.datenschutzerklaerung} symbol="ph:shield-check-bold" hreflang={recht.fremd} {...extern} /></li>
+    </ul>
+  </div>
+</ProfessionalPage>

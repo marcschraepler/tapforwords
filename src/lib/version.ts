@@ -1,5 +1,5 @@
 import pkg from '../../package.json';
-import type { Sprache } from './sprechhilfe-basen';
+import type { Sprache } from './bases';
 
 /** Published app version from package.json (source of truth: scripts/release.mjs). */
 export const APP_VERSION: string = pkg.version;

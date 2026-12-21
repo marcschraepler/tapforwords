@@ -1,0 +1,84 @@
+---
+/** „Über Tap for Words“ in the app: two lines of text, the entries in two groups and the version. Everything in depth is under „Für Fachkräfte“. */
+import AppLayout from '../AppLayout.astro';
+import Weg from './Route.astro';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+import { ueberAppTexte } from '../../lib/about';
+import { rechtlichePfade } from '../../lib/legal';
+import { versionsText } from '../../lib/version';
+import { NATIV } from '../../lib/native';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const u = ueberAppTexte(sprache);
+const a = t.aktualisieren;
+/* global __BUILD_ID__ */
+const recht = rechtlichePfade(sprache);
+const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis: f.rahmen.neuesFenster, hreflang: recht.fremd } as const;
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="info"
+  title={t.bereiche.info.title}
+  description={t.bereiche.info.description}
+  ueberschrift={t.bereiche.info.titel}
+  zurueckHref={f.pfade.hilfe}
+  jaNein={false}
+  zahnrad={false}
+>
+  <p class="sh-info-text">{u.absatz1}</p>
+  <p class="sh-info-text">{u.absatz2}</p>
+
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
+      <li><Weg href={f.pfade.geschichte} label={u.nav.geschichte} symbol="ph:user-bold" /></li>
+    </ul>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+      <li><Weg href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
+      <li><Weg href={recht.datenschutz} label={t.links.datenschutz} symbol="ph:shield-check-bold" {...extern} /></li>
+      <li><Weg href={recht.impressum} label={t.links.impressum} symbol="ph:file-text-bold" {...extern} /></li>
+    </ul>
+  </div>
+
+  {/* In the store apps there would be nothing to load, and hidden features are not allowed there. */}
+  {NATIV ? (
+    <p class="sh-info-fuss">{versionsText(sprache)}</p>
+  ) : (
+    <>
+      <button type="button" class="sh-info-fuss" data-sh-version aria-haspopup="dialog">{versionsText(sprache)}</button>
+
+      <dialog class="sh-update" data-sh-update aria-labelledby="sh-update-version" data-build={__BUILD_ID__} data-basis={f.basis} data-laeuft={a.laeuft} data-aktuell={a.aktuell} data-offline={a.offline} data-fehler={a.fehler}>
+        <p class="sh-update-version" id="sh-update-version">{versionsText(sprache)} ({__BUILD_ID__})</p>
+        <p class="sh-update-meldung" data-sh-update-meldung role="status"></p>
+        <button type="button" class="sh-knopf sh-knopf-blau" data-sh-update-laden>{a.laden}</button>
+        <button type="button" class="sh-knopf" data-sh-update-zu>{t.zuruecksetzen.abbrechen}</button>
+      </dialog>
+    </>
+  )}
+</AppLayout>
+
+<script>
+  import { onPage } from '../../lib/client/lifecycle';
+  import { versteckteAktualisierung } from '../../lib/client/update';
+
+  onPage<HTMLDialogElement>('[data-sh-update]', versteckteAktualisierung);
+</script>
+
+<style>
+  .sh-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+  .sh-info-text + .sh-info-text { margin-top: 0.5rem; }
+  .sh-wege { margin: 1.5rem 0 0; }
+  .sh-wege + .sh-wege { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  .sh-info-fuss { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--sh-leise); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .sh-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--sh-radius-gruppe); background: var(--sh-grund); color: var(--sh-tinte); text-align: center; }
+  .sh-update[open] { display: grid; gap: 0.5rem; }
+  .sh-update::backdrop { background: rgb(15 20 25 / 0.62); }
+  .sh-update-version { margin: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+  .sh-update-meldung { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+  .sh-update-meldung:empty { position: absolute; }
+</style>

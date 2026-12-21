@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SprechhilfeKopf from '../components/sprechhilfe/SprechhilfeKopf.astro';
-import SprechhilfeFuss from '../components/sprechhilfe/SprechhilfeFuss.astro';
-import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhilfe-basen';
+import AppHeader from '../components/app/AppHeader.astro';
+import AppFooter from '../components/app/AppFooter.astro';
+import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/bases';
 ---
 
 <BaseLayout
@@ -15,7 +15,7 @@ import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhil
   nurEigeneStatistik
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <SprechhilfeKopf sprache="en" bereich="anwendung" />
+    <AppHeader sprache="en" bereich="anwendung" />
     <div class="sh-welt-main">
       <article class="sh-404">
         <p class="sh-404-code">404</p>
@@ -32,7 +32,7 @@ import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/sprechhil
         </ul>
       </article>
     </div>
-    <SprechhilfeFuss sprache="en" />
+    <AppFooter sprache="en" />
   </div>
 </BaseLayout>
 

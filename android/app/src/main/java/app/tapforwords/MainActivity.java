@@ -16,11 +16,11 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        DarstellungPlugin.wende(this);
-        registerPlugin(DarstellungPlugin.class);
-        registerPlugin(DruckenPlugin.class);
-        registerPlugin(SpeichernPlugin.class);
-        registerPlugin(SprachausgabePlugin.class);
+        AppearancePlugin.wende(this);
+        registerPlugin(AppearancePlugin.class);
+        registerPlugin(PrintPlugin.class);
+        registerPlugin(SavePlugin.class);
+        registerPlugin(SpeechPlugin.class);
         // After a restart or from the app list the old return link is still in the intent; the word would appear again.
         Intent start = getIntent();
         boolean alterLink = savedInstanceState != null || (start.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
@@ -28,9 +28,9 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         // Without a WebView, Capacitor only shows its notice.
         if (bridge == null) return;
-        if (savedInstanceState == null) Dateiauswahl.leere(this);
-        bridge.getWebView().setWebChromeClient(new Dateiauswahl(bridge));
-        // The page scales itself (`native/web/schriftgroesse.ts`), otherwise the text would burst out of its boxes.
+        if (savedInstanceState == null) FilePicker.leere(this);
+        bridge.getWebView().setWebChromeClient(new FilePicker(bridge));
+        // The page scales itself (`native/web/font-size.ts`), otherwise the text would burst out of its boxes.
         bridge.getWebView().getSettings().setTextZoom(100);
         bridge.getWebView().addJavascriptInterface(new Schrift(), "TfwSchrift");
         bridge.setWebViewClient(
@@ -61,7 +61,7 @@ public class MainActivity extends BridgeActivity {
     /** Capacitor serves the start page for every path without a file extension; Astro has its own index.html per page. */
     private WebResourceRequest mitIndex(WebResourceRequest request) {
         Uri url = request.getUrl();
-        String pfad = Seiten.datei(url.getPath());
+        String pfad = Pages.datei(url.getPath());
         if (!Uri.parse(bridge.getLocalUrl()).getHost().equals(url.getHost()) || pfad.equals(url.getPath())) return request;
         Uri neu = url.buildUpon().path(pfad).build();
         return new WebResourceRequest() {

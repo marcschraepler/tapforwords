@@ -1,15 +1,15 @@
 ---
-import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
-import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
-import RechtlichesRahmen from '../../components/sprechhilfe/RechtlichesRahmen.astro';
-import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/rechtliches';
+import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/word-provider';
+import { fuelleAnbieter } from '../../lib/find-word';
+import LegalLayout from '../../components/app/LegalLayout.astro';
+import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/legal';
 import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
 const intern = WORTSUCHE_INTERN.aktiv;
 const wortAktiv = WORTANBIETER.aktiv || intern;
 const wortNr = wortAktiv ? 1 : 0;
 ---
 
-<RechtlichesRahmen
+<LegalLayout
   sprache="de"
   title="Datenschutz"
   description="Datenschutzerklärung für Tap for Words: lokale Speicherung im Browser, Offline-Nutzung und datenschutzfreundliche Webanalyse."
@@ -147,4 +147,4 @@ const wortNr = wortAktiv ? 1 : 0;
   </section>
 
   <p class="sh-recht-stand">Stand: Dezember 2026</p>
-</RechtlichesRahmen>
+</LegalLayout>

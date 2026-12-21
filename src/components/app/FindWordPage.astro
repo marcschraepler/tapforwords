@@ -1,0 +1,55 @@
+---
+/** “Ein Wort finden” in the help area: the steps, then data and limits. */
+import AppLayout from '../AppLayout.astro';
+import ExternalNotice from './content/ExternalNotice.astro';
+import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/word-provider';
+import { fuelleAnbieter } from '../../lib/find-word';
+import { hilfeTexte } from '../../lib/help-texts';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const h = f.hilfeseite.wortFinden;
+const t = hilfeTexte(sprache);
+const intern = WORTSUCHE_INTERN.aktiv;
+const dienst = intern ? { name: WORTANBIETER.name, betreiber: WORTSUCHE_INTERN.betreiber } : WORTANBIETER;
+const abschnitte = intern
+  ? [{ titel: '', saetze: [...h.intern.absaetze.map((a) => fuelleAnbieter(a, dienst)), ...(WORTANBIETER.aktiv ? [fuelleAnbieter(h.intern.ausweich)] : [])] }]
+  : [
+      { titel: t.wort.so, saetze: [...t.wort.schritte, ...(WORTANBIETER.ruecklinks ? t.wort.ruecklinks : [])] },
+      { titel: t.wort.wichtig, saetze: [...t.wort.hinweise, ...(WORTANBIETER.temporaererChat ? [fuelleAnbieter(h.temporaer)] : [])] },
+    ];
+const datenschutz = [
+  ...(intern ? [{ href: WORTSUCHE_INTERN.datenschutz, text: fuelleAnbieter(h.link, dienst) }] : []),
+  ...(WORTANBIETER.aktiv ? [{ href: WORTANBIETER.datenschutz, text: fuelleAnbieter(h.link) }] : []),
+];
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="wortFinden"
+  title={`Tap for Words: ${t.nav.wort}`}
+  description={abschnitte[0].saetze.slice(0, 2).join(' ')}
+  ueberschrift={t.nav.wort}
+  zurueckHref={f.pfade.anleitung}
+  jaNein={false}
+  zahnrad={false}
+>
+  {abschnitte.map((a) => (
+    <>
+      {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
+      <div class="sh-wf-text">{a.saetze.map((satz) => <p>{satz}</p>)}</div>
+    </>
+  ))}
+  {datenschutz.map((d) => (
+    <p class="sh-wf-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternalNotice text={f.rahmen.neuesFenster} /></a></p>
+  ))}
+</AppLayout>
+
+<style>
+  p { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .sh-wf-text { font-size: 1.0625rem; line-height: 1.45; }
+  .sh-wf-text p + p { margin-top: 0.75rem; }
+  .sh-wf-link { margin-top: 0.75rem; }
+  .sh-wf-link a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; }
+</style>

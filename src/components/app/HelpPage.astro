@@ -1,0 +1,63 @@
+---
+/**
+ * Settings, reached via the gear at the top of the board (back leads there): seven entries in four groups.
+ * The groups carry only an invisible name for screen readers, no visible heading.
+ * The gear is the only way to configuration (Marc, 21.12.2026): “Meine Kacheln” therefore stands alone at the very top
+ * and opens tile management, where new tiles are also created.
+ * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, print board under “Meine Daten”, “App installieren” under “Hilfe”.
+ */
+import AppLayout from '../AppLayout.astro';
+import Weg from './Route.astro';
+import { SPRECHHILFE_NAMEN } from '../../lib/bases';
+import { sprechhilfe, type Sprache } from '../../lib/app';
+import { DARSTELLUNG_TEXTE } from '../../lib/appearance-texts';
+import { DATEN_TEXTE } from '../../lib/data-texts';
+import { hilfeTexte } from '../../lib/help-texts';
+import { ZEICHNEN_TEXTE } from '../../lib/draw-texts';
+interface Props { sprache: Sprache }
+const { sprache } = Astro.props;
+const f = sprechhilfe(sprache);
+const t = f.hilfeseite;
+const { hell, dunkel, system, titel: darstellung } = DARSTELLUNG_TEXTE[sprache];
+---
+
+<AppLayout
+  sprache={sprache}
+  seite="hilfe"
+  title={t.title}
+  description={t.description}
+  ueberschrift={t.ueberschrift}
+  jaNein={false}
+  zurueckHref={f.pfade.tafel}
+>
+  <div data-sh-einstellungen>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={ZEICHNEN_TEXTE[sprache].meineKacheln}>
+      <li><Weg href={`${f.pfade.tafel}#kacheln-anordnen`} label={ZEICHNEN_TEXTE[sprache].meineKacheln} symbol="ph:squares-four-bold" /></li>
+    </ul>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>
+      <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.maennlich, w: t.weiblich }} /></li>
+      <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
+      <li><Weg href={f.pfade.darstellung} label={darstellung} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', werte: { hell, dunkel, system } }} /></li>
+    </ul>
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={DATEN_TEXTE[sprache].titel}>
+      <li><Weg href={f.pfade.sicherung} label={DATEN_TEXTE[sprache].titel} symbol="ph:floppy-disk-bold" /></li>
+    </ul>
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.hilfe}>
+      <li><Weg href={f.pfade.anleitung} label={hilfeTexte(sprache).nav.hilfe} symbol="ph:question-bold" /></li>
+      <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
+    </ul>
+  </div>
+</AppLayout>
+
+<style>
+  .sh-wege { margin-top: 0.75rem; }
+  .sh-wege + .sh-wege { margin-top: 1.25rem; }
+  .sh-wege :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; }
+  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  @media (max-height: 700px) {
+    .sh-wege-leise { margin-top: 0.75rem; }
+    .sh-wege :global(.sh-weg-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
+    .sh-wege-leise :global(.sh-weg-link) { min-height: 3rem; }
+  }
+</style>

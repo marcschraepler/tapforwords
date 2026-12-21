@@ -1,4 +1,4 @@
-import { test, expect, gesprochen, schliesse, blaettereBis, neueKachel, fertig, PNG } from './hilfen';
+import { test, expect, gesprochen, schliesse, blaettereBis, neueKachel, fertig, PNG } from './helpers';
 import type { Page } from '@playwright/test';
 
 const blatt = (page: Page) => page.locator('dialog[data-sh-blatt][open]');

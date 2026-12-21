@@ -16,7 +16,7 @@ For every further development, adjustment or redesign of the user interface of *
 
 1. Comprehensibility and accessibility for people with aphasia (incl. WCAG 2.2 AA).
 2. Familiar, predictable iOS standard patterns (modelled on Apple *Settings*, *Notes*, *Messages*, *Contacts*, *Reminders*).
-3. Consistency across the application through the central design system (`src/styles/global.css`, `src/components/SprechhilfeRahmen.astro`, `docs/ios-hig-audit-and-design-system.md`).
+3. Consistency across the application through the central design system (`src/styles/global.css`, `src/components/AppLayout.astro`, `docs/ios-hig-audit-and-design-system.md`).
 4. Visual quality and a calm hierarchy.
 5. No unnecessary design originality.
 
@@ -54,4 +54,4 @@ Tap for Words is published like a store app. Full rules: `docs/release-managemen
 
 ## Find a word: in-app word search (status 15.12.2026)
 
-Built, but **switched off and not live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/sprechhilfe-wortanbieter.ts` stays `false`; online, the hand-over to ChatGPT is what runs. Marc has deliberately put this on hold until device tests and feedback show that the detour via ChatGPT is a problem. Switch it on and deploy only on Marc's explicit word. Status, model test, limits and the switch-on checklist: `docs/ios-hig-audit-and-design-system.md`, section 13.
+Built, but **switched off and not live**: `WORTSUCHE_INTERN.aktiv` in `src/lib/word-provider.ts` stays `false`; online, the hand-over to ChatGPT is what runs. Marc has deliberately put this on hold until device tests and feedback show that the detour via ChatGPT is a problem. Switch it on and deploy only on Marc's explicit word. Status, model test, limits and the switch-on checklist: `docs/ios-hig-audit-and-design-system.md`, section 13.

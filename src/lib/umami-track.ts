@@ -2,8 +2,8 @@
  * The only interface to the Umami analytics. Everything that leaves the device passes through `filtere()`:
  * only events and values from EREIGNISSE, only known addresses. Rules: docs/product-analytics.md.
  */
-import { KACHEL_PFAD, istKachel } from './kachel-zaehlung';
-import { SPRACHEN } from './sprechhilfe-basen';
+import { KACHEL_PFAD, istKachel } from './tile-count';
+import { SPRACHEN } from './bases';
 
 const SKRIPT = 'https://stats.msvg.eu/script.js';
 export const WEBSITE_ID = '7f570603-0aea-41f4-a076-038df0698b0e';

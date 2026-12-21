@@ -4,9 +4,9 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileS
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 import { build } from 'vite';
-import { istWebseite } from '../native/web/seiten.ts';
-import { alsInstalliert, fuerApp, versionsNummer } from './lib/nativ.mjs';
-import { pruefeNativ } from './lib/nativ-pruefung.mjs';
+import { istWebseite } from '../native/web/pages.ts';
+import { alsInstalliert, fuerApp, versionsNummer } from './lib/native.mjs';
+import { pruefeNativ } from './lib/native-validation.mjs';
 
 const ZIEL = 'dist-native';
 const lauf = (befehl, args, optionen = {}) => execFileSync(befehl, args, { stdio: 'inherit', ...optionen });
@@ -31,10 +31,10 @@ async function web() {
     configFile: false,
     logLevel: 'warn',
     publicDir: false,
-    build: { outDir: ZIEL, emptyOutDir: false, lib: { entry: 'native/web/bruecke.ts', formats: ['iife'], name: 'bruecke', fileName: () => 'bruecke.js' } },
+    build: { outDir: ZIEL, emptyOutDir: false, lib: { entry: 'native/web/bridge.ts', formats: ['iife'], name: 'bruecke', fileName: () => 'bridge.js' } },
   });
 
-  copyFileSync('native/web/webview-alt.html', join(ZIEL, 'webview-alt.html'));
+  copyFileSync('native/web/webview-outdated.html', join(ZIEL, 'webview-outdated.html'));
 
   const probleme = pruefeNativ(ZIEL);
   if (probleme.length) throw new Error(`${ZIEL} is incomplete:\n${probleme.join('\n')}`);

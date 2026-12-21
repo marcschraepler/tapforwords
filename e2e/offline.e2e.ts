@@ -1,4 +1,4 @@
-import { test, expect, offlineBereit, gestaltet, durst, schliesse } from './hilfen';
+import { test, expect, offlineBereit, gestaltet, durst, schliesse } from './helpers';
 
 test('1 tap a tile: large, spoken once, focus returns', async ({ page }) => {
   await page.goto('/de/');
