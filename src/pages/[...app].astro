@@ -73,7 +73,7 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
 export function getStaticPaths() {
   return LANGUAGES.flatMap((language) =>
     PAGE_KEYS.filter((k) => k !== 'wortFinden' || WORD_FIND_ACTIVE).map((page) => ({
-      params: { sprechhilfe: pagePath(language, page).slice(1, -1) || undefined },
+      params: { app: pagePath(language, page).slice(1, -1) || undefined },
       props: { language, seite: page },
     })),
   );

@@ -18,7 +18,7 @@ import { tileImage } from './images';
 /** The worker serves everything below this from the cache, including the lock screen image outside the tiles. */
 const IMAGE_FOLDER = '/sprechhilfe-bilder/';
 
-export const basePaths = () => LANGUAGES.map((language) => ({ params: { appBase: appContent(language).basis.slice(1, -1) || undefined }, props: { sprache: language } }));
+export const basePaths = () => LANGUAGES.map((language) => ({ params: { appBase: appContent(language).basis.slice(1, -1) || undefined }, props: { language } }));
 
 /** Status bar of the installed app in the header colour (--tfw-canvas), so that both form one surface. */
 export const BAR = '#F2F2F7';
