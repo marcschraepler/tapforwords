@@ -1,9 +1,9 @@
 ---
 /**
- * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin):
- * oben sechs Einstiege mit Symbol und ggf. aktuellem Wert, darunter nachgeordnet Tafel drucken, Über und „App hinzufügen“ (nur im Browser).
- * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift (Auftrag 15.12.2026).
- * Kacheln ändert man auf der Tafel in der Großanzeige, Größe und Reihenfolge in „Kacheln anpassen“ (Regler-Symbol auf der Tafel oder hier); nur der Rückweg für ausgeblendete steht hier, sobald es welche gibt. Die Hilfe zu „Wort finden“ liegt unter „Über“.
+ * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin): fünf Einträge in zwei Gruppen.
+ * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift.
+ * Nichts, was schon woanders erreichbar ist: Aphasiekarte und „Kacheln anpassen“ (samt ausgeblendeten Kacheln) liegen auf der Tafel,
+ * Tafel drucken unter „Meine Daten“, „App hinzufügen“ unter „Über“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
@@ -11,14 +11,11 @@ import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { DARSTELLUNG_TEXTE } from '../../lib/sprechhilfe-darstellung-texte';
 import { DATEN_TEXTE } from '../../lib/sprechhilfe-daten-texte';
-import { HILFE_TEXTE } from '../../lib/sprechhilfe-hilfe-texte';
-import { ANORDNEN } from '../../lib/client/sprechhilfe-anordnen';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
 const { hell, dunkel, system, titel: darstellung } = DARSTELLUNG_TEXTE[sprache];
-const mitgelieferte = JSON.stringify(f.bibliothek.aussagen.map((a) => a.id));
 ---
 
 <SprechhilfeRahmen
@@ -35,26 +32,17 @@ const mitgelieferte = JSON.stringify(f.bibliothek.aussagen.map((a) => a.id));
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.maennlich, w: t.weiblich }} /></li>
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
       <li><Weg href={f.pfade.darstellung} label={darstellung} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', werte: { hell, dunkel, system } }} /></li>
-      <li><Weg href={f.pfade.karte} label={f.karteseite.ueberschrift} symbol="ph:identification-card-bold" /></li>
-      <li><Weg href={f.pfade.sicherung} label={DATEN_TEXTE[sprache].titel} symbol="ph:floppy-disk-bold" /></li>
-      <li><Weg href={`${f.pfade.tafel}${ANORDNEN}`} label={f.tafelwerkzeuge.kachelnAnpassen} symbol="ph:sliders-bold" /></li>
-      <li hidden data-sh-ausgeblendete-weg={mitgelieferte}><Weg href={`${f.pfade.tafel}#ausgeblendete-kacheln`} label={f.meineseite.ausgeblendeteKacheln} symbol="ph:eye-slash-bold" wert={{ art: 'fest', text: '' }} /></li>
     </ul>
     <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.hilfe}>
-      <li><Weg href={f.pfade.tafelDrucken} label={f.tafelwerkzeuge.tafelDrucken} symbol="ph:printer-bold" /></li>
+      <li><Weg href={f.pfade.sicherung} label={DATEN_TEXTE[sprache].titel} symbol="ph:floppy-disk-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
-      <li data-sh-nur-browser><Weg href={f.pfade.install} label={HILFE_TEXTE[sprache].nav.install} symbol="ph:device-mobile-bold" /></li>
     </ul>
   </div>
 </SprechhilfeRahmen>
 
 <style>
   .sh-wege { margin-top: 0.75rem; }
-  .sh-wege li[hidden] { display: none; }
   .sh-wege + .sh-wege { margin-top: 1.25rem; }
-  @media (display-mode: standalone) {
-    [data-sh-nur-browser] { display: none; }
-  }
   .sh-wege :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
   .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }

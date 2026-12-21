@@ -13,7 +13,7 @@ const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad),
 const wegeVon = (pfad: string) => [...hauptteil(pfad).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
 
 describe('Sprechhilfe: Informationsseiten in der App', () => {
-  it.each(SPRACHEN)('zeigt unter „Über“ nur zwei Absätze, fünf Einträge und die Version (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt unter „Über“ nur zwei Absätze, zwei Gruppen und die Version (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const u = ueberAppTexte(sprache);
     const recht = rechtlichePfade(sprache);
@@ -21,8 +21,10 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect([...info.querySelectorAll('p.sh-info-text')].map((p) => p.textContent)).toEqual([u.absatz1, u.absatz2]);
     expect(info.textContent).toContain(versionsText(sprache));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
-    expect(info.querySelectorAll('.sh-wege')).toHaveLength(1);
-    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.geschichte, recht.datenschutz, recht.impressum]);
+    expect(info.querySelectorAll('.sh-wege')).toHaveLength(2);
+    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.wortFinden, recht.datenschutz, recht.impressum, f.pfade.install]);
+    // Installieren ist der einzige Eintrag, der in der installierten App verschwindet.
+    expect([...info.querySelectorAll('[data-sh-nur-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
     expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 1)).toEqual([u.nav.rueckmeldung]);
   });
 

@@ -26,6 +26,8 @@ interface Dienste {
   /** Übernimmt alles oder nichts; `false`, wenn der Browser das Speichern verweigert. Ohne `groesse` bleibt sie unberührt. */
   speichere: (paare: [string, string][], groesse?: Kachelgroesse) => boolean;
   getauscht: string;
+  /** Zahl der zurückholbaren Kacheln. */
+  ausgeblendet: () => number;
   hebeHervor: (kennung: string) => void;
   schliesseLeiste: () => void;
 }
@@ -39,6 +41,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   if (!feld || !uebersicht || !knopf || !titel) return { starte: () => undefined, zeichne: () => undefined };
   const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
   const hinweis = text.parentElement!;
+  const ausgeblendete = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
   const abbrechen = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
   const wahl = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
   const stufen = [...wahl.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
@@ -89,8 +92,11 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   const zeichne = (neu = false) => {
     const seiten = entwurf();
     const anzahl = seiten.flat().length;
-    knopf.hidden = anzahl === 0;
+    const versteckt = d.ausgeblendet();
+    knopf.hidden = anzahl === 0 && versteckt === 0;
     if (!aktiv) return;
+    ausgeblendete.hidden = versteckt === 0;
+    ausgeblendete.querySelector('[data-sh-zahl]')!.textContent = `(${versteckt})`;
     const stand = JSON.stringify(seiten.map((s) => s.map((k) => [k.kennung, k.wort])));
     if (neu || stand !== gezeichnet) {
       gezeichnet = stand;
@@ -196,7 +202,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     await d.bereit();
     startet = false;
     if (signal.aborted || aktiv || location.pathname !== pfad || location.hash !== ANORDNEN) return;
-    if (d.seiten(d.groesse()).flat().length === 0) {
+    if (d.seiten(d.groesse()).flat().length === 0 && d.ausgeblendet() === 0) {
       eigenerSchritt = false;
       return ohneAnker();
     }
@@ -226,7 +232,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     gewaehlt = ausBlatt = undefined;
     schritte = [];
     delete root.dataset.shModus;
-    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = true;
+    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = ausgeblendete.hidden = true;
     uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
     nachOben();

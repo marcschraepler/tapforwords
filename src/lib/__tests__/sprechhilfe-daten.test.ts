@@ -5,30 +5,25 @@ import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { DATEN_TEXTE } from '../sprechhilfe-daten-texte';
 
-/** Einstellungen und „Meine Daten“ (Auftrag 15.12.2026): zwei Gruppen ohne sichtbare Überschrift, Daten und Zurücksetzen getrennt. */
+/** Einstellungen und „Meine Daten“: fünf Einträge in zwei Gruppen ohne sichtbare Überschrift; Daten, Tafeldruck und Zurücksetzen getrennt. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
 const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
-  it.each(SPRACHEN)('zeigt zwei Gruppen mit sechs und drei Zeilen und keine sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt fünf Einträge in zwei Gruppen und keine sichtbare Überschrift (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.karte, f.pfade.sicherung, `${f.pfade.tafel}#kacheln-anordnen`, `${f.pfade.tafel}#ausgeblendete-kacheln`],
-      [f.pfade.tafelDrucken, f.pfade.info, f.pfade.install],
+      [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
+      [f.pfade.sicherung, f.pfade.info],
     ]);
-    // Der Rückweg für ausgeblendete Kacheln erscheint erst, wenn es welche gibt.
-    expect(gruppen[0]!.querySelector('li:last-child')!.hasAttribute('hidden')).toBe(true);
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
-    const namen = gruppen[0]!.querySelectorAll('a');
-    expect(gruppen[1]!.querySelector('a')!.textContent!.trim()).toBe(f.tafelwerkzeuge.tafelDrucken);
-    expect(namen[3]!.textContent!.trim()).toBe(f.karteseite.ueberschrift);
-    expect(gruppen[1]!.querySelector('li:last-child')!.hasAttribute('data-sh-nur-browser')).toBe(true);
-    expect(namen[4]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
+    const namen = dok.querySelectorAll('.sh-wege a');
+    expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
     expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
     expect(namen[1]!.querySelector('.sh-weg-wert')).not.toBeNull();
   });
@@ -41,19 +36,20 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     expect(DATEN_TEXTE.en.info).toBe('Your personal phrases and photos stay on your device.');
   });
 
-  it.each(SPRACHEN)('zeigt unter „Meine Daten“ Satz, zwei Aktionen ohne Pfeil und eine Zeile zum Zurücksetzen (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt unter „Meine Daten“ Satz, zwei Aktionen ohne Pfeil, Tafeldruck und Zurücksetzen (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const d = DATEN_TEXTE[sprache];
     const dok = hauptteil(f.pfade.sicherung);
     expect(dok.querySelector('.sh-daten-info')!.textContent).toBe(d.info);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
-    expect(gruppen).toHaveLength(2);
+    expect(gruppen).toHaveLength(3);
     const aktionen = [...gruppen[0]!.querySelectorAll('button')];
     expect(aktionen.map((b) => b.textContent!.trim())).toEqual([d.sichern, d.wiederherstellen]);
     expect(aktionen.map((b) => b.hasAttribute('data-sh-sicherung-speichern') || b.hasAttribute('data-sh-sicherung-laden'))).toEqual([true, true]);
     expect(gruppen[0]!.querySelectorAll('.sh-einstieg-pfeil, a')).toHaveLength(0);
-    expect([...gruppen[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
-    expect(gruppen[1]!.textContent).toContain(f.hilfeseite.zuruecksetzen.titel);
+    expect([...gruppen[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.tafelDrucken]);
+    expect([...gruppen[2]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
+    expect(gruppen[2]!.textContent).toContain(f.hilfeseite.zuruecksetzen.titel);
     // Keine zweite Löschfunktion und keine blauen Hauptbuttons auf der Einstiegsseite.
     expect(dok.querySelectorAll('[data-sh-reset], .sh-knopf-blau, .sh-knopf-haupt, details, h2')).toHaveLength(0);
     // Der Hinweis zum Laden steht bereit und erscheint erst beim Tippen.

@@ -104,6 +104,11 @@ const appLd = {
         ))}
       </div>
     </div>
+    <button type="button" class="sh-knopf sh-anordnen-ausgeblendete" data-sh-anordnen-ausgeblendete aria-haspopup="dialog" hidden data-pagefind-ignore data-sh-nicht-drucken>
+      <Icon name="ph:eye-slash-bold" aria-hidden="true" />
+      <span>{f.meineseite.ausgeblendeteKacheln}</span>
+      <span data-sh-zahl></span>
+    </button>
     <div class="sh-uebersicht" data-sh-uebersicht data-seite={w.seite} data-startseite={w.startseite} hidden data-pagefind-ignore data-sh-nicht-drucken></div>
   </div>
   <script type="application/json" id="sh-bibliothek" is:inline set:html={bibliothekJson} />
@@ -132,7 +137,7 @@ const appLd = {
       <template data-sh-anordnen-griff><span class="sh-anordnen-griff" aria-hidden="true"><Icon name="ph:dots-six-vertical-bold" is:inline /></span></template>
     </div>
   </Fragment>
-  <a slot="gross-ecke" href={f.pfade.karteBearbeiten} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
+  <a slot="gross-ecke" href={f.pfade.karte} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{f.meineseite.listenBearbeiten}</span>
   </a>

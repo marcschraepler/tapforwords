@@ -1,6 +1,6 @@
 ---
 /**
- * „Meine Daten“: ein Satz, eine Gruppe mit zwei Aktionen (lösen sofort aus, daher ohne Pfeil) und eine eigene Zeile zum Zurücksetzen.
+ * „Meine Daten“: ein Satz, eine Gruppe mit zwei Aktionen (lösen sofort aus, daher ohne Pfeil), dann je eine eigene Zeile zum Drucken der Tafel und zum Zurücksetzen.
  * Was beim Laden passiert, steht erst beim Tippen da, nicht vorab (Auftrag 15.12.2026).
  */
 import { Icon } from 'astro-icon/components';
@@ -43,7 +43,10 @@ const d = DATEN_TEXTE[sprache];
     <p class="sh-hinweis" data-sh-sicherung-hinweis role="status" data-text={t.sicherung.ladenText} hidden></p>
     <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
   </div>
-  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-zuruecksetzen" role="list">
+  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
+    <li><Weg href={f.pfade.tafelDrucken} label={f.tafelwerkzeuge.tafelDrucken} symbol="ph:printer-bold" /></li>
+  </ul>
+  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
     <li><Weg href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
   </ul>
 </SprechhilfeRahmen>
@@ -51,7 +54,7 @@ const d = DATEN_TEXTE[sprache];
 <style>
   .sh-daten-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
   .sh-wege { margin: 0; }
-  .sh-zuruecksetzen { margin-top: 1.25rem; }
+  .sh-abgesetzt { margin-top: 1.25rem; }
   .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
   .sh-wege :global(.sh-einstieg-innen svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }

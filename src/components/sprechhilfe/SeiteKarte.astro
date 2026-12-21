@@ -1,6 +1,6 @@
 ---
 /**
- * Aphasiekarte in den Einstellungen: zeigt direkt die persönliche Karte,
+ * Aphasiekarte: zeigt direkt die persönliche Karte,
  * darunter „Meine Karte zeigen“ sowie die klaren Aktionen Bearbeiten, Sperrbildschirm und Drucken.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
@@ -24,8 +24,7 @@ const t = f.karteseite;
   title={t.title}
   description={t.description}
   ueberschrift={t.ueberschrift}
-  zurueckHref={f.pfade.hilfe}
-  zurueckAuch={[f.pfade.tafel]}
+  zurueckHref={f.pfade.tafel}
   zahnrad={false}
   jaNein={false}
 >

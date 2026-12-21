@@ -46,10 +46,10 @@ test('Auswahl unter „Anpassen“ gilt nach „Fertig“ auf der Tafel, auch na
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
 });
 
-test('Einstellungen: „Kommunikationstafel drucken“ ist ein direkter Eintrag und führt zurück', async ({ page }) => {
-  await page.goto('/de/help/');
+test('Meine Daten: „Kommunikationstafel drucken“ öffnet die Druckseite und führt zurück', async ({ page }) => {
+  await page.goto('/de/help/backup/');
   await page.getByRole('link', { name: 'Kommunikationstafel drucken' }).click();
   await expect(page).toHaveURL(/\/de\/help\/print-board\/$/);
   await page.locator('a.sh-zurueck').click();
-  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await expect(page).toHaveURL(/\/de\/help\/backup\/$/);
 });

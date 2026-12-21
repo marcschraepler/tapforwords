@@ -253,12 +253,21 @@ test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async 
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
 });
 
-test('Aus den Einstellungen geöffnet: „Kacheln anpassen“ startet den Modus auf der Tafel', async ({ page }) => {
-  await page.goto('/de/help/');
-  await page.getByRole('link', { name: 'Kacheln anpassen' }).click();
-  await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+test('Ausgeblendete Kacheln holt „Kacheln anpassen“ zurück, auch wenn alle ausgeblendet sind', async ({ page }) => {
+  await oeffne(page);
   await page.locator('[data-sh-anordnen-abbrechen]').click();
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await page.evaluate(() => {
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]')].map((li) => li.dataset.shId);
+    localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ids, aus: ids } }));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Kacheln anpassen' }).click();
+  const zurueckholen = page.locator('[data-sh-anordnen-ausgeblendete]');
+  await zurueckholen.click();
+  await page.locator('[data-sh-einblenden]').first().click();
+  await page.locator('[data-sh-ausgeblendete-zu]').click();
+  await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(1);
+  await expect(zurueckholen).toBeVisible();
 });
 
 test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', async ({ page }) => {

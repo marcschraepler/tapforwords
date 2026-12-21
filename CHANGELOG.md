@@ -4,6 +4,14 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Settings now show only five entries: Voice, Language, Appearance, My data and About Tap for Words.
+
+- **Improved:** Hidden tiles can be brought back right where you adjust tiles, with the slider symbol on the start screen.
+
+- **Improved:** “Print communication board” is now under “My data”. In the browser, adding the app to the Home Screen is under “About Tap for Words”.
+
+- **Improved:** When you show your aphasia card from the start screen, “Edit” opens the card page with editing, lock screen picture and printing.
+
 - **New:** The story behind Tap for Words can now be read inside the app, under “About Tap for Words”.
 
 - **Fixed:** The German research page now writes out “Unterstützte Kommunikation” where the short form could be misread.
@@ -12,7 +20,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** The About page is easier to read in all nine languages and now says that “Find a word” opens ChatGPT and that the website counts which features are used, without your texts.
 
-- **Improved:** The button for adjusting tiles on the start screen is now a small slider symbol, and the page number stays in the middle. You can also adjust tiles from Settings.
+- **Improved:** The button for adjusting tiles on the start screen is now a small slider symbol, and the page number stays in the middle.
 
 - **New:** The About page now says who is behind Tap for Words and why it was made.
 

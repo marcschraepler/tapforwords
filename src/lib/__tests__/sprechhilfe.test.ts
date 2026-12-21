@@ -561,7 +561,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       }
       const karteLink = html.match(/<a[^>]*data-sh-gross-karte-bearbeiten[^>]*>/)?.[0];
       if (pfad === f.pfade.tafel || pfad === f.pfade.karte) {
-        expect(karteLink, pfad).toContain(`href="${f.pfade.karteBearbeiten}"`);
+        // Von der Tafel zur Kartenseite (Bearbeiten, Sperrbildschirm, Drucken), von der Kartenseite direkt ins Formular.
+        expect(karteLink, pfad).toContain(`href="${pfad === f.pfade.tafel ? f.pfade.karte : f.pfade.karteBearbeiten}"`);
         expect(karteLink, pfad).toContain('hidden');
       } else expect(karteLink, pfad).toBeUndefined();
       expect(html, pfad).not.toContain('id="werkzeugzeile"');
@@ -708,14 +709,15 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const f = sprechhilfe(sprache);
     const uebersicht = seite(f.pfade.hilfe);
     const alleWege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    const wege = alleWege.filter((w) => !w.includes('#'));
-    expect(alleWege.filter((w) => w.includes('#'))).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, `${f.pfade.tafel}#ausgeblendete-kacheln`]);
-    // Marc, 15.12.2026: sechs Einträge; eigene Sätze verwaltet „Worte“, „Wort finden“ und Fachinformationen liegen unter „Über“.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.karte, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.info, f.pfade.install]);
+    const wege = alleWege;
+    // Fünf Einträge; Karte und „Kacheln anpassen“ liegen auf der Tafel, Tafeldruck unter „Meine Daten“, Installieren unter „Über“.
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.info]);
     for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoWege.slice(0, 4)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.geschichte]);
-    for (const pfad of infoWege.slice(0, 4)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    expect(infoWege.slice(0, 4)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.wortFinden]);
+    for (const pfad of [...infoWege.slice(0, 4), f.pfade.install]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    expect(seite(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
+    expect(seite(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
     const fachWege = [...seite(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
     for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
@@ -723,7 +725,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(uebersicht).not.toContain('class="sh-reiter"');
     expect(uebersicht).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
-    for (const pfad of [...wege, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const pfad of [...wege, f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }

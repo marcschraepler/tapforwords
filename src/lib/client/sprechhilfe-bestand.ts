@@ -70,17 +70,6 @@ export function ladeTafelOderStandard(eigene?: readonly string[]): OrdnungEintra
   );
 }
 
-/** Der Eintrag „Ausgeblendete Kacheln“ in den Einstellungen: nur sichtbar, wenn es welche gibt, mit ihrer Zahl. */
-export function ausgeblendeteWeg(root: HTMLElement): void {
-  const weg = root.querySelector<HTMLElement>('[data-sh-ausgeblendete-weg]');
-  if (!weg) return;
-  const mitgelieferte = new Set(JSON.parse(weg.dataset.shAusgeblendeteWeg ?? '[]') as string[]);
-  const zahl = ladeTafelOderStandard().aus.filter((k) => mitgelieferte.has(k)).length;
-  weg.hidden = zahl === 0;
-  const wert = weg.querySelector('.sh-weg-wert');
-  if (wert) wert.textContent = String(zahl);
-}
-
 /** Hängt eine neue eigene Kennung an das Ende der Tafel, ohne etwas auszublenden. */
 export function haengeAnTafel(kennung: string, eigene?: readonly string[]): boolean {
   const tafel = ladeTafelOderStandard(eigene);

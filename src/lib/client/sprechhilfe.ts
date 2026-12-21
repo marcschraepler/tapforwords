@@ -14,7 +14,7 @@ import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
 import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe, tonLaeuft } from './sprechhilfe-sprechen';
 import { sageAn } from './sprechhilfe-ansage';
 import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
-import { ausgeblendeteWeg, ladeStandardAenderungen } from './sprechhilfe-bestand';
+import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { einstellungsWerte, pfeilWahl } from './sprechhilfe-wahl';
 import { darstellungWahl, leseDarstellung } from './sprechhilfe-darstellung';
 import { zuruecksetzen } from './sprechhilfe-zuruecksetzen';
@@ -406,10 +406,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   tempoWahl(root, signal);
   pfeilWahl(root, signal);
   darstellungWahl(root, signal);
-  const werte = () => {
-    einstellungsWerte(root, leseDarstellung);
-    ausgeblendeteWeg(root);
-  };
+  const werte = () => einstellungsWerte(root, leseDarstellung);
   werte();
   document.addEventListener('sh-darstellung', werte, { signal });
   window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });

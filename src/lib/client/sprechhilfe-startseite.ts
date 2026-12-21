@@ -453,6 +453,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     speichere: speichereAnpassung,
     getauscht: t.getauscht,
+    ausgeblendet: () => ausgeblendete().length,
     hebeHervor: (k) => hebeHervor(k),
     schliesseLeiste,
   });
@@ -851,14 +852,20 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (bearbeiten) return bearbeite(bearbeiten.dataset.shKennung ?? '');
       if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
       if (treffer('[data-sh-anordnen-start]')) return ordnen.starte();
+      if (treffer('[data-sh-anordnen-ausgeblendete]')) return oeffneDialog(versteckt);
       const ein = treffer('[data-sh-einblenden]');
       if (ein) {
         const knoepfe = () => [...liste.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
         const index = knoepfe().indexOf(ein);
         eingeblendet = ein.dataset.shEinblenden!;
         stelleAus(eingeblendet, false);
+        ordnen.zeichne();
         const rest = knoepfe();
-        if (rest.length === 0) schliesseDialog(versteckt);
+        if (rest.length === 0) {
+          schliesseDialog(versteckt);
+          // Im Anordnen-Modus verschwindet mit dem letzten Eintrag auch der Knopf, der das Blatt geöffnet hat.
+          if (root.dataset.shModus === 'anordnen') root.querySelector<HTMLElement>('.sh-titel')?.focus({ preventScroll: true });
+        }
         else rest[Math.min(index, rest.length - 1)].focus();
         return;
       }

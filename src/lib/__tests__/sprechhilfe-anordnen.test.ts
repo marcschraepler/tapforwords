@@ -223,12 +223,24 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
 
   const nurDiese = (ids: string[]) => localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => !ids.includes(k)) } }));
 
-  it('startet nicht, wenn keine Kachel sichtbar ist, und entfernt den Anker', async () => {
+  it('startet auch ohne sichtbare Kachel, damit man ausgeblendete zurückholen kann', async () => {
     nurDiese([]);
-    starte('#kacheln-anordnen');
-    await vi.waitFor(() => expect(location.hash).toBe(''));
-    expect(modus()).toBeUndefined();
-    expect(q('[data-sh-anordnen-start]').hidden).toBe(true);
+    await starteImModus();
+    expect(q('[data-sh-anordnen-start]').hidden).toBe(false);
+    const zurueckholen = q('[data-sh-anordnen-ausgeblendete]');
+    expect(zurueckholen.hidden).toBe(false);
+    expect(zurueckholen.querySelector('[data-sh-zahl]')!.textContent).toBe(`(${STANDARD_START_IDS.length})`);
+    zurueckholen.click();
+    expect(q('dialog[data-sh-ausgeblendete-blatt]').hasAttribute('open')).toBe(true);
+    q('[data-sh-einblenden]').click();
+    expect(folge()).toHaveLength(1);
+    q('[data-sh-anordnen-abbrechen]').click();
+    expect(zurueckholen.hidden).toBe(true);
+  });
+
+  it('zeigt ohne ausgeblendete Kacheln keinen Rückholknopf', async () => {
+    await starteImModus();
+    expect(q('[data-sh-anordnen-ausgeblendete]').hidden).toBe(true);
   });
 
   it('lässt auch bei einer einzigen Kachel die Größe wählen, ohne zum Tauschen aufzufordern', async () => {
