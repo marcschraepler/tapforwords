@@ -43,8 +43,10 @@
 
 /** Icons from @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
-  // Drawing surface: clear (21.12.2026)
+  // Write: clear (21.12.2026)
   'eraser-bold',
+  // Drawing surface: start over (21.12.2026)
+  'file-plus-bold',
   // Actions of the saved list (07.12.2026)
   'arrows-down-up',
   'trash',

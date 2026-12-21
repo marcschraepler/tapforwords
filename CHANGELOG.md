@@ -4,8 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **Fixed:** In French and Italian, the button that takes back the last step now says “Défaire” and “Disfa” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
-- **Improved:** In “Draw”, “Clear” is now on the left and “Undo” on the right.
+- **Fixed:** In French and Italian, the button that takes back the last step now says “En arrière” and “Passo indietro” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
+- **Improved:** In “Draw”, “Clear” is now “Start over”, with a new-page symbol, on the left; “Undo” is on the right.
+- **Fixed:** French: the tile about the weather now says “De la météo” instead of “Du temps”, which could be read as “time”.
 
 ## [1.5.0] - 2026-12-21
 

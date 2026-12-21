@@ -1,6 +1,6 @@
 ---
 /**
- * Drawing: a sheet usable immediately. No tools, no explanation; below the surface only „Leeren“ and „Rückgängig“.
+ * Drawing: a sheet usable immediately. No tools, no explanation; below the surface only „Neu beginnen“ and „Rückgängig“.
  * The surface itself is shown to the other person, so there is no separate „Zeigen“ button.
  */
 import { Icon } from 'astro-icon/components';
@@ -28,8 +28,8 @@ const z = DRAW_TEXTS[language];
     </div>
     <div class="app-sign-buttons">
       <button type="button" class="app-button" data-app-draw-clear data-app-emptied={z.cleared} aria-disabled="true">
-        <Icon name="ph:eraser-bold" aria-hidden="true" />
-        <span>{z.leeren}</span>
+        <Icon name="ph:file-plus-bold" aria-hidden="true" />
+        <span>{z.restart}</span>
       </button>
       <button type="button" class="app-button" data-app-draw-back data-app-again={z.retrieved} aria-disabled="true">
         <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
