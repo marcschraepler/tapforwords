@@ -448,6 +448,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     bildBox.replaceChildren(...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })]
       : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []));
     const da = bildBox.childElementCount > 0;
+    const muster = [...raster.querySelectorAll<HTMLElement>('.sh-kachel')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
+    if (muster) {
+      const s = getComputedStyle(muster);
+      const breite = muster.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      const hoehe = muster.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+      if (breite > 0 && hoehe > 0) bildBox.style.setProperty('--sh-kachel-format', String(breite / hoehe));
+    }
     el('[data-sh-bild-vorschau]').hidden = !da;
     el('[data-sh-bild-hinzu]').hidden = da;
     el('[data-sh-bild-entfernen]').hidden = !(foto || bild);

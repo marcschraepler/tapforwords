@@ -195,7 +195,8 @@ const meineTexte = JSON.stringify({
   .sh-aktuelles-bild { display: grid; place-items: center; height: 11rem; overflow: hidden; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); }
   .sh-aktuelles-bild :global(span:not(.sh-skala-feld, .sh-skala-kreis)) { display: none; }
   .sh-aktuelles-bild :global(svg) { width: 8rem; height: 8rem; }
-  /* Ein eigenes Foto muss man wiedererkennen: es füllt die Fläche, ein Symbol bleibt ganz sichtbar. */
+  /* Ein eigenes Foto zeigt schon vor dem Speichern genau den Ausschnitt, den die Kachel zeigen wird. */
+  .sh-aktuelles-bild:has(> img) { justify-self: center; width: auto; max-width: 100%; aspect-ratio: var(--sh-kachel-format, 1); }
   .sh-aktuelles-bild :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .sh-vorschau-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
   .sh-bild-laedt { margin: 0; font-size: 1rem; font-weight: 600; }

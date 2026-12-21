@@ -71,12 +71,13 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   });
 
   describe('Live-Region „Hinzugefügt.“', () => {
-    it('bleibt im DOM, ist leer ohne Platz und ohne Rahmen', () => {
+    // Sichtbar zeigt die hervorgehobene Kachel das Neue; eine sichtbare Zeile über dem Raster machte alle Kacheln niedriger.
+    it('bleibt im DOM, wird nur vorgelesen und nimmt dem Raster keinen Platz', () => {
       starte();
       const status = q('[data-sh-hinzugefuegt]');
       expect(status.getAttribute('role')).toBe('status');
       expect(status.textContent).toBe('');
-      expect(quelle('src/components/SprechhilfeRahmen.astro')).toMatch(/\.sh-status:empty\s*\{\s*display:\s*none/);
+      expect(status.classList.contains('sr-only')).toBe(true);
     });
   });
 

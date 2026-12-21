@@ -88,7 +88,7 @@ const appLd = {
   </div>
   <div class="sh-start" data-sh-start>
     <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{NATIV ? SPEICHERFEHLER_APP[sprache] : f.meineseite.speicherfehler}</p>
-    <p class="sh-status" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
+    <p class="sr-only" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
     <Raster sprache={sprache} kacheln={kacheln} ordnung="tafel" />
     <div class="sh-groesse" data-sh-anpassen-groesse data-titel={w.jeSeite} hidden data-pagefind-ignore data-sh-nicht-drucken>
       <h2 id="sh-groesse-titel">{w.jeSeite}</h2>

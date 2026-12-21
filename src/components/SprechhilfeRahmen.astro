@@ -732,8 +732,6 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-start[hidden] { display: none; }
   .sh-kacheln[data-sh-wartet] { visibility: hidden; }
   .sh-kacheln li.sh-neu-da .sh-kachel { border: 3px solid var(--sh-blau); background: var(--sh-blau-hell); }
-  .sh-status { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--tfw-success-ink); border-radius: var(--sh-radius-klein); background: var(--tfw-success-bg); color: var(--tfw-success-ink); font-size: 0.9375rem; font-weight: 700; }
-  .sh-status[hidden], .sh-status:empty { display: none; }
   .sh:has([data-unter]) :is(.sh-jn, .sh-ausweis-bereich) { display: none; }
   .sh-zurueck[hidden] { display: none; }
   @media screen and (max-height: 700px) {

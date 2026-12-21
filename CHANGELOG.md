@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** When you add your own photo, the preview now shows exactly the part of the photo that the tile will show, before you save.
+
+- **Fixed:** After you add a tile, the tiles no longer shrink. The new tile stays at the end and is highlighted until your next tap, and "Added." is only read aloud.
+
 - **Improved:** Creating a tile is calmer: the editor first shows only the text, “Listen”, “Phrase suggestions” and “Add picture”. Pictures are chosen in their own step, and the chosen picture appears large right away, with “Change picture” and “Remove”.
 
 - **New:** In “Add picture” you can take a photo with the camera, choose one of your photos or pick a symbol.
