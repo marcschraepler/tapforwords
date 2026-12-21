@@ -38,7 +38,7 @@ export const pt: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ',
   reiter: { hilfe: 'Ajustes' },
   antworten: [

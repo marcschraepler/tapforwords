@@ -603,7 +603,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
   });
 
   it('verbindet alle Fassungen wechselseitig per hreflang', () => {
-    const schluessel = ['tafel', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'sicherung', 'wortFinden', 'info', 'lizenzen', 'rueckmeldung', 'ausweis'] as const;
+    const schluessel = ['tafel', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'sicherung', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'ausweis'] as const;
     for (const k of schluessel) {
       const paar = hreflangPaar(k);
       for (const { href } of paar) {
@@ -714,8 +714,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.karte, f.pfade.sicherung, f.pfade.tafelDrucken, f.pfade.info, f.pfade.install]);
     for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoWege.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden]);
-    for (const pfad of infoWege.slice(0, 3)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    expect(infoWege.slice(0, 4)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.geschichte]);
+    for (const pfad of infoWege.slice(0, 4)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
     const fachWege = [...seite(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
     for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);

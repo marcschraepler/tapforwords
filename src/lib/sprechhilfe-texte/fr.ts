@@ -23,7 +23,7 @@ export const fr: SprechhilfeTexte = {
     ogBeschreibung: 'Touchez une image pour afficher et faire lire des phrases du quotidien. Aide à la communication gratuite pour adultes aphasiques. Sans inscription ni publicité.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   reiter: { hilfe: 'Réglages' },
   antworten: [

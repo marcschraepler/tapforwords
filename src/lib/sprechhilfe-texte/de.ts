@@ -32,7 +32,7 @@ export const de = {
     ogBeschreibung: 'Bilder antippen und Alltagssätze vorlesen lassen. Eine kostenlose App zur Unterstützten Kommunikation (UK). Ohne Anmeldung und Werbung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { hilfe: 'Einstellungen' },
   antworten: [

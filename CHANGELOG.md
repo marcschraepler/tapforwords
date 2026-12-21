@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** The story behind Tap for Words can now be read inside the app, under “About Tap for Words”.
+
 - **Fixed:** The German research page now writes out “Unterstützte Kommunikation” where the short form could be misread.
 
 - **Improved:** The slider symbol for adjusting tiles now appears on the first page only. “Back” and “Next” have the same size and stay in place.

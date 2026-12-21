@@ -15,6 +15,7 @@ import SeiteRueckmeldung from '../components/sprechhilfe/SeiteRueckmeldung.astro
 import SeiteWortfinden from '../components/sprechhilfe/SeiteWortfinden.astro';
 import { WORT_FINDEN_AKTIV } from '../lib/sprechhilfe-wortanbieter';
 import SeiteInfo from '../components/sprechhilfe/SeiteInfo.astro';
+import SeiteGeschichte from '../components/sprechhilfe/SeiteGeschichte.astro';
 import SeiteHilfe from '../components/sprechhilfe/SeiteHilfe.astro';
 import SeiteForschung from '../components/sprechhilfe/SeiteForschung.astro';
 import SeiteFachkraefte from '../components/sprechhilfe/SeiteFachkraefte.astro';
@@ -54,6 +55,7 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   tafelDrucken: SeiteTafelDrucken,
   wortFinden: SeiteWortfinden,
   info: SeiteInfo,
+  geschichte: SeiteGeschichte,
   lizenzen: SeiteLizenzen,
   rueckmeldung: SeiteRueckmeldung,
   ausweis: SeiteAusweis,

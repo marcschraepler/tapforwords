@@ -22,7 +22,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect(info.textContent).toContain(versionsText(sprache));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.sh-wege')).toHaveLength(1);
-    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden, recht.datenschutz, recht.impressum]);
+    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.geschichte, recht.datenschutz, recht.impressum]);
     expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 1)).toEqual([u.nav.rueckmeldung]);
   });
 
