@@ -56,7 +56,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
     },
     forschung: {
       ueberschrift: 'Forschung und Gestaltung',
-      einleitung: 'Tap for Words ist eine App zur Unterstützten Kommunikation (UK, international AAC) für Erwachsene mit Aphasie. Die Gestaltung orientiert sich an Forschung zu Aphasie, UK und digitaler Barrierefreiheit.',
+      einleitung: 'Tap for Words ist eine App zur Unterstützten Kommunikation (UK, international AAC) für Erwachsene mit Aphasie. Die Gestaltung orientiert sich an Forschung zu Aphasie, Unterstützter Kommunikation und digitaler Barrierefreiheit.',
       quellen: 'Quellen',
       kurz: [
         ['Wenige große Bildkacheln pro Ansicht. Die Anzahl und Größe der Kacheln lassen sich individuell einstellen. Weitere Sätze sind durch Blättern erreichbar.'],

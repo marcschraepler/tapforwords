@@ -206,7 +206,7 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: „Anpassen“ steht auf jeder Seite am selben Platz, nichts überlappt`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: Regler nur auf Seite 1, „Zurück“ und „Weiter“ gleich breit und ohne Sprung`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       const knopf = page.locator('[data-sh-blaettern] [data-sh-anordnen-start]');
@@ -218,11 +218,16 @@ for (const breite of [320, 360, 375, 430])
         const stand = (await page.locator('[data-sh-start] [data-sh-stand]').boundingBox())!;
         const zeile = (await page.locator('[data-sh-start] [data-sh-blaettern]').boundingBox())!;
         expect(Math.abs(stand.x + stand.width / 2 - (zeile.x + zeile.width / 2)), pfad).toBeLessThanOrEqual(1);
+        const lage = (s: string) => page.locator(`[data-sh-start] [data-sh-seite="${s}"]`).evaluate((e) => [e.getBoundingClientRect().x, e.getBoundingClientRect().width]);
+        const [zurueck, weiter] = [await lage('-1'), await lage('1')];
+        expect(zurueck[1], pfad).toBeCloseTo(weiter[1]!, 0);
+        // Ein zweiter Tipp auf die Mitte von „Zurück“ darf auf Seite 1 nicht den Regler treffen.
+        expect(zurueck[0]! + zurueck[1]! / 2, pfad).toBeGreaterThan(vorher.x + vorher.width);
         await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-        const nachher = (await knopf.boundingBox())!;
-        expect([nachher.x, nachher.width], pfad).toEqual([vorher.x, vorher.width]);
+        await expect(knopf).toBeHidden();
+        expect([await lage('-1'), await lage('1')], pfad).toEqual([zurueck, weiter]);
         const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const alle = [...leiste.children].filter((e) => (e as HTMLElement).offsetWidth);
+          const alle = [...leiste.children].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const rand = leiste.getBoundingClientRect().right + 1;
           return alle.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
@@ -325,14 +330,16 @@ for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
     const stand = page.locator('[data-sh-start] [data-sh-stand]');
     await expect(stand).toHaveText('2 von 3');
     const vorher = await reihenfolge(page);
-    await page.getByRole('button', { name: 'Anpassen' }).click();
+    // Ab Seite 2 fehlt der Regler-Button; der Modus ist dort nur noch über seine Adresse erreichbar.
+    await page.evaluate(() => (location.hash = 'kacheln-anordnen'));
     await kachel(page, 'hilfe').click();
     await kachel(page, vorher[15]).click();
     if (ausgang === 'zurueck-taste') await page.goBack();
     else await page.locator(`[data-sh-anordnen-${ausgang}]`).click();
     await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
     await expect(stand).toHaveText('2 von 3');
-    await expect(page.locator('[data-sh-anordnen-start]')).toBeFocused();
+    await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]')).toBeFocused();
+    await expect(page.locator('[data-sh-anordnen-start]')).toBeHidden();
     const erwartet = ausgang === 'fertig' ? getauscht(vorher, 'hilfe', vorher[15]) : vorher;
     expect(await reihenfolge(page)).toEqual(erwartet);
     await page.reload();

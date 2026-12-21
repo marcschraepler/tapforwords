@@ -231,7 +231,8 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     titel.textContent = hauptTitel;
     nachOben();
     if (ziel) d.hebeHervor(ziel);
-    else knopf.focus({ preventScroll: true });
+    // Ab Seite 2 ist der Regler-Button unsichtbar und nimmt keinen Fokus an.
+    else (knopf.closest('[data-spaeter]')?.querySelector<HTMLElement>('[data-sh-seite="-1"]') ?? knopf).focus({ preventScroll: true });
     root.dispatchEvent(new Event('sh-modus'));
   };
 

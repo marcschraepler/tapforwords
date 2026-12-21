@@ -63,6 +63,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       // „Anpassen“ steht in dieser Leiste und bleibt auch ohne zweite Seite erreichbar.
       leiste.hidden = eine && !leiste.querySelector('[data-sh-anordnen-start]');
       leiste.toggleAttribute('data-eine', eine);
+      leiste.toggleAttribute('data-spaeter', blatt > 0);
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       const hatte = knoepfe.find((k) => k === document.activeElement);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));

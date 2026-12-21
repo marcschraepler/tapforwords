@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** The German research page now writes out “Unterstützte Kommunikation” where the short form could be misread.
+
+- **Improved:** The slider symbol for adjusting tiles now appears on the first page only. “Back” and “Next” have the same size and stay in place.
+
 - **Improved:** The About page is easier to read in all nine languages and now says that “Find a word” opens ChatGPT and that the website counts which features are used, without your texts.
 
 - **Improved:** The button for adjusting tiles on the start screen is now a small slider symbol, and the page number stays in the middle. You can also adjust tiles from Settings.
