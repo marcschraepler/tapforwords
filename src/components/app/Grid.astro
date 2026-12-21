@@ -42,8 +42,8 @@ interface Props {
   skala?: boolean;
   /** Page key under which order and hiding are stored. */
   ordnung?: string;
-  /** First-visit instruction, directly above the tiles; shown and ended by the layout. */
-  firstUse?: { tap: string; result: string };
+  /** First-visit guidance floating above the tiles; shown and ended by the layout. */
+  firstUse?: { tap: string; result: string; close: string };
 }
 
 const { language, kacheln: tiles, skala: scale = false, ordnung: order, firstUse } = Astro.props;
@@ -54,10 +54,11 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
 
 {!scale && <Paging language={language} />}
 {firstUse && (
-  <p class="app-firstuse app-firstuse-grid" data-app-firstuse data-pagefind-ignore data-app-not-print>
-    <Icon name="ph:hand-tap-bold" aria-hidden="true" />
-    <span><strong>{firstUse.tap}</strong> <span class="app-firstuse-result">{firstUse.result}</span></span>
-  </p>
+  <div class="app-firstuse" data-app-firstuse data-pagefind-ignore data-app-not-print>
+    <span class="app-firstuse-hand" aria-hidden="true"><Icon name="ph:hand-tap-bold" /></span>
+    <p class="app-firstuse-text"><strong>{firstUse.tap}</strong> <span class="app-firstuse-result">{firstUse.result}</span></p>
+    <button type="button" class="app-firstuse-close" data-app-firstuse-close aria-label={firstUse.close} title={firstUse.close}><Icon name="ph:x-bold" aria-hidden="true" /></button>
+  </div>
 )}
 <ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key}>
   {tiles.map((k, i) => (

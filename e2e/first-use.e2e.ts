@@ -5,28 +5,31 @@ const FIRST_USE = 'navigator-sprechhilfe-erstinfo';
 const LANGUAGES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
 const line = (page: Page) => page.locator('[data-app-firstuse]:visible');
 const tiles = (page: Page) => page.locator('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile');
-const thirst = (page: Page) => page.locator("[data-app-start] li[data-app-id='durst'] .app-tile");
-const halo = (page: Page) => thirst(page).evaluate((t) => ({ animation: getComputedStyle(t).animationName, shadow: getComputedStyle(t).boxShadow }));
+const ring = (page: Page, pseudo: '::before' | '::after') =>
+  page.locator('[data-app-start] [data-app-tiles]').evaluate((u, p) => ({ content: getComputedStyle(u, p).content, animation: getComputedStyle(u, p).animationName }), pseudo);
+const tileBoxes = (page: Page) => page.evaluate(() => [...document.querySelectorAll('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile')].slice(0, 6).map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }));
 
-test('first visit: the line is there, nothing is spoken, the first tap works as usual and ends it for good', async ({ page }) => {
+test('first visit: the guidance floats above the tiles, nothing is spoken, the first tap works as usual and ends it for good', async ({ page }) => {
   await page.goto('/de/');
   await expect(line(page)).toHaveCount(1);
   await expect(line(page)).toContainText('Tippen Sie auf ein Bild. Die App spricht für Sie.');
-  // Directly above the tiles it refers to.
+  // It floats: just above the tiles, without covering them.
   const note = (await line(page).boundingBox())!;
   const first = (await tiles(page).first().boundingBox())!;
-  expect(first.y - (note.y + note.height)).toBeGreaterThanOrEqual(0);
-  expect(first.y - (note.y + note.height)).toBeLessThanOrEqual(20);
+  expect(first.y - (note.y + note.height)).toBeGreaterThanOrEqual(8);
+  expect(first.y - (note.y + note.height)).toBeLessThanOrEqual(30);
+  expect((await ring(page, '::before')).content).not.toBe('none');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([]);
 
-  // Not a particular tile: the fourth one.
+  // Not a particular tile: the fourth one, through the dimming and the outline.
   await tiles(page).nth(3).click();
   await expect(page.locator('[data-app-large]')).toHaveJSProperty('open', true);
   await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.length)).toBe(1);
   expect(await page.evaluate((k) => localStorage.getItem(k), FIRST_USE)).not.toBeNull();
   await close(page);
   await expect(line(page)).toHaveCount(0);
+  expect((await ring(page, '::before')).content).toBe('none');
 
   await page.reload();
   await expect(line(page)).toHaveCount(0);
@@ -34,31 +37,41 @@ test('first visit: the line is there, nothing is spoken, the first tap works as 
   await expect(line(page)).toHaveCount(0);
 });
 
-test('the halo around “Thirst” runs twice, stops at the first touch and does not take the tap', async ({ page }) => {
+test('the close button ends it without a tile, has a 48 px target and hands focus to the tiles', async ({ page }) => {
   await page.goto('/de/');
-  expect((await halo(page)).animation).toBe('app-demo');
-  const run = await thirst(page).evaluate((t) => t.getAnimations().map((a) => ({ n: (a.effect?.getTiming().iterations), d: Number(a.effect?.getTiming().duration) + Number(a.effect?.getTiming().delay) })));
-  expect(run).toEqual([{ n: 2, d: 2300 }]);
-  // A touch elsewhere stops the demonstration; the instruction stays until the first large view.
-  await page.locator('.app-subline').click();
-  expect((await halo(page)).animation).toBe('none');
-  await expect(line(page)).toHaveCount(1);
-  // The highlighted tile works like any other: its own sentence, no extra step.
-  await thirst(page).click();
-  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich habe Durst.');
-  await close(page);
-  expect((await halo(page)).shadow).not.toMatch(/0px 0px 0px 6px/);
+  const button = page.getByRole('button', { name: 'Schließen' });
+  const box = (await button.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(48);
+  expect(box.height).toBeGreaterThanOrEqual(48);
+  await button.click();
+  await expect(line(page)).toHaveCount(0);
+  await expect(tiles(page).first()).toBeFocused();
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([]);
+  await page.reload();
+  await expect(line(page)).toHaveCount(0);
 });
 
-test('with reduced motion the halo stands still', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('Escape ends it as well', async ({ page }) => {
   await page.goto('/de/');
-  const h = await halo(page);
-  expect(h.animation).toBe('none');
-  expect(h.shadow).toMatch(/0px 0px 0px 6px/);
-  await tiles(page).first().click();
-  await close(page);
-  expect((await halo(page)).shadow).not.toMatch(/0px 0px 0px 6px/);
+  await page.keyboard.press('Escape');
+  await expect(line(page)).toHaveCount(0);
+});
+
+test('the outline pulses twice with the tapping hand, stops at the first touch; with reduced motion all stands still', async ({ page }) => {
+  await page.goto('/de/');
+  expect((await ring(page, '::after')).animation).toBe('app-firstuse-pulse');
+  const run = await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith('app-firstuse')).map((a) => ({ name: (a as CSSAnimation).animationName, n: a.effect?.getTiming().iterations, d: Number(a.effect?.getTiming().duration) * 2 + Number(a.effect?.getTiming().delay) })));
+  expect(run).toEqual(expect.arrayContaining([{ name: 'app-firstuse-pulse', n: 2, d: 3200 }, { name: 'app-firstuse-tap', n: 2, d: 3200 }]));
+  await page.locator('.app-subline').click({ force: true });
+  expect((await ring(page, '::after')).animation).toBe('none');
+  await expect(line(page)).toHaveCount(1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  expect((await ring(page, '::after')).animation).toBe('none');
+  expect((await ring(page, '::before')).content).not.toBe('none');
+  await expect(line(page)).toHaveCount(1);
 });
 
 test('“Yes” ends it as well', async ({ page }) => {
@@ -86,18 +99,10 @@ test('without local storage the board still works', async ({ page }) => {
   await expect(page.locator('[data-app-large]')).toHaveJSProperty('open', true);
 });
 
-const lastTileGap = (page: Page) =>
-  page.evaluate(() => {
-    const t = [...document.querySelectorAll('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile')].slice(0, 6);
-    const bar = document.querySelector('[data-app-actions]')!.getBoundingClientRect().top;
-    return Math.max(...t.map((x) => x.getBoundingClientRect().bottom)) - Math.min(bar, innerHeight);
-  });
-
-// More visible than a line of text, so it costs some tile height on the first visit only. It must not push a tile
-// out of view that someone who knows the app sees, and the tiles keep at least 80 % of their height.
-// The two widest sizes are the phone frame on the computer page.
+// The guidance takes no space: every tile sits exactly where a returning visitor has it, before and after closing,
+// and the panel never covers a tile. The two widest sizes are the phone frame on the computer page.
 for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390], [820, 1180], [1280, 800], [1440, 900]] as const)
-  test(`${w}×${h}: in all nine languages the tiles of page 1 stay in view`, async ({ page }) => {
+  test(`${w}×${h}: in all nine languages the tiles do not move and stay uncovered`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     for (const path of LANGUAGES) {
       await page.goto(path);
@@ -106,16 +111,17 @@ for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390]
         localStorage.setItem(k, 'gesehen');
       }, FIRST_USE);
       await page.reload();
-      const known = await lastTileGap(page);
-      const knownHeight = (await tiles(page).first().boundingBox())!.height;
+      const known = await tileBoxes(page);
       await page.evaluate(() => localStorage.clear());
       await page.reload();
       await expect(line(page)).toHaveCount(1);
-      expect((await line(page).boundingBox())!.height, path).toBeLessThanOrEqual(h <= 480 ? 36 : 80);
-      expect((await tiles(page).first().boundingBox())!.height, path).toBeGreaterThanOrEqual(knownHeight * 0.8);
-      // Landscape scrolled before; there the instruction sits in the header row.
-      if (h <= 480) continue;
-      // Where the tiles already reach below the bar for everyone, the first visit may add at most a few pixels.
-      expect(await lastTileGap(page), path).toBeLessThanOrEqual(known <= 0 ? 0 : known + 12);
+      expect(await tileBoxes(page), path).toEqual(known);
+      const note = (await line(page).boundingBox())!;
+      const first = (await tiles(page).first().boundingBox())!;
+      expect(note.y + note.height, path).toBeLessThanOrEqual(first.y);
+      expect(note.y, path).toBeGreaterThanOrEqual(0);
+      await page.keyboard.press('Escape');
+      await expect(line(page)).toHaveCount(0);
+      expect(await tileBoxes(page), path).toEqual(known);
     }
   });

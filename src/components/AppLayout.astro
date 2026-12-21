@@ -137,23 +137,16 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <h1 class:list={['app-title', { 'app-title-long': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
         {heading}
       </h1>
-      {page === 'tafel' && !own && (
-        <p class="app-firstuse app-firstuse-bar" data-app-firstuse data-pagefind-ignore data-app-not-print>
-          <Icon name="ph:hand-tap-bold" aria-hidden="true" />
-          <strong>{f.boardPage.firstUseTap}</strong>
-        </p>
-      )}
       <div class="app-bar-right">
         <slot name="kopf" />
       </div>
     </header>
     {page === 'tafel' && !own && <p class="app-subline" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
     {page === 'tafel' && !own && (
-      /* Before the first paint: if the instruction only came with the module script, the tiles would move under the finger.
-         The mark sits on the root because the instruction itself comes later, directly above the tiles. */
+      /* Before the first paint, so the guidance and the dimming do not flash in after the board is already visible. */
       <script is:inline define:vars={{ known: FIRST_USE_KNOWN }}>
         try {
-          if (known.every((k) => localStorage.getItem(k) === null)) document.querySelector('[data-app-root]').setAttribute('data-app-new', '');
+          if (known.every((k) => localStorage.getItem(k) === null)) document.querySelector('[data-app-root]').setAttribute('data-app-firstvisit', '');
         } catch (e) {}
       </script>
     )}
@@ -350,47 +343,66 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media screen and (max-height: 480px) {
     .app-subline { display: none; }
   }
-  /* First visit only. A tinted area with a bar on the leading edge reads as a note: every control in the app is a box with
-     a border all round, and light blue with a blue border means “selected”. It sits directly above the tiles it refers to. */
+  /* First visit only: guidance that floats above the board and takes no space of its own, so nothing moves when it
+     appears or goes. The tiles sit in a lit, outlined area, the rest is dimmed; everything stays tappable (the dimming
+     and the outline ignore pointers) and the first tap does what it always does. The panel covers only the page buttons,
+     which a first-time visitor does not need before the first tap; first-use.ts places it above the tiles. */
   .app-firstuse { display: none; }
-  .app[data-app-new] .app-firstuse-grid { display: flex; flex-shrink: 0; align-items: center; gap: 0.75rem; margin: 0 0 var(--app-gap); padding: 0.625rem 0.875rem 0.625rem 0.75rem; border-left: 0.3125rem solid var(--app-blue); border-radius: 0.375rem; background: var(--app-blue-light); font-size: 1.0625rem; line-height: 1.3; color: var(--app-ink); }
-  .app-firstuse svg { flex: none; width: 2rem; height: 2rem; color: var(--app-blue); }
-  .app-firstuse strong { display: block; font-size: 1.1875rem; font-weight: 700; }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-start { position: relative; }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-firstuse { position: absolute; z-index: 22; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; visibility: hidden; padding: 0.625rem 0.375rem 0.625rem 0.75rem; border-radius: 1rem; background: var(--app-surface); box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.35), 0 0 0 1px rgba(15, 20, 25, 0.08); color: var(--app-ink); }
+  .app[data-app-firstvisit] .app-firstuse[data-app-placed] { visibility: visible; }
+  /* The pointer joins the panel to the tiles below it. */
+  .app-firstuse::after { content: ''; position: absolute; top: 100%; left: 50%; width: 0; height: 0; border: 0.75rem solid transparent; border-top-color: var(--app-surface); border-bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 0.25rem 0.25rem rgba(15, 20, 25, 0.2)); }
+  .app-firstuse-hand { display: flex; flex: none; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--app-blue); color: #fff; }
+  .app-firstuse-hand svg { width: 2.125rem; height: 2.125rem; }
+  .app-firstuse-text { flex: 1; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.3; }
+  .app-firstuse-text strong { display: block; font-size: 1.25rem; font-weight: 700; }
   .app-firstuse-result { display: block; }
-  /* Shows where and how, for about three seconds: a soft halo around “Thirst”, twice, without moving or resizing anything.
-     The first touch or key press anywhere stops it. With reduced motion the halo simply stays until the first large view. */
-  @keyframes app-demo {
-    0%, 100% { box-shadow: 0 0 0 0.375rem transparent; }
-    50% { box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--app-blue) 55%, transparent); }
+  .app-firstuse-close { display: inline-flex; flex: none; align-items: center; justify-content: center; align-self: flex-start; width: 3rem; height: 3rem; margin: -0.5rem -0.25rem -0.5rem -0.625rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--app-quiet); cursor: pointer; }
+  .app-firstuse-close svg { width: 1.375rem; height: 1.375rem; }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles { position: relative; }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before,
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::after { content: ''; position: absolute; z-index: 21; inset: -0.4375rem; border-radius: 1.125rem; pointer-events: none; }
+  /* 0.24 keeps dimmed grey text well above 4.5:1 on white and the controls readable. */
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before { border: 0.25rem solid var(--app-blue); box-shadow: 0 0 0 100vmax rgba(15, 20, 25, 0.24); }
+  html.dark .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35); }
+  /* The sticky header sits above the dimming (the tile area is its own stacking context as a size container), so it is
+     dimmed by the same amount directly. */
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-bar { filter: brightness(0.76); }
+  html.dark .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-bar { filter: brightness(0.65); }
+  /* About three seconds: the outline pulses twice while the hand taps twice; then everything stands still. The first touch
+     or key press anywhere stops it. With reduced motion the same guidance is simply static. */
+  @keyframes app-firstuse-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    45% { box-shadow: 0 0 0 0.625rem color-mix(in srgb, var(--app-blue) 45%, transparent); }
+  }
+  @keyframes app-firstuse-tap {
+    0%, 100% { transform: none; }
+    40% { transform: translateY(0.1875rem) scale(0.88); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .app[data-app-new]:not([data-app-calm]) [data-app-start] li[data-app-id='durst'] .app-tile { animation: app-demo 1.5s ease-in-out 0.8s 2 both; }
+    .app[data-app-firstvisit]:not([data-app-calm]) [data-app-start] .app-tiles::after { animation: app-firstuse-pulse 1.4s ease-in-out 0.4s 2 both; }
+    .app[data-app-firstvisit]:not([data-app-calm]) .app-firstuse-hand svg { animation: app-firstuse-tap 1.4s ease-in-out 0.4s 2 both; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .app[data-app-new] [data-app-start] li[data-app-id='durst'] .app-tile { box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--app-blue) 55%, transparent); }
+  @container app-start (max-width: 22rem) {
+    .app[data-app-firstvisit] .app-firstuse { gap: 0.625rem; padding-left: 0.625rem; }
+    .app-firstuse-hand { width: 2.75rem; height: 2.75rem; }
+    .app-firstuse-hand svg { width: 1.75rem; height: 1.75rem; }
+    .app-firstuse-text strong { font-size: 1.125rem; }
   }
-  /* Landscape has width but no height to spare: the action moves into the header row, beside the name. Only one of the
-     two is ever displayed, so screen readers find it once. */
-  @media screen and (max-height: 480px) {
-    .app[data-app-new] .app-firstuse-grid { display: none; }
-    .app[data-app-new] .app-firstuse-bar { display: flex; flex: 0 1 auto; align-items: center; gap: 0.375rem; margin: 0 0 0 auto; padding: 0.125rem 0.625rem 0.125rem 0.5rem; border-left: 0.25rem solid var(--app-blue); border-radius: 0.375rem; background: var(--app-blue-light); line-height: 1.25; color: var(--app-ink); }
-    .app-firstuse-bar svg { width: 1.25rem; height: 1.25rem; }
+  @container app-start (max-width: 19rem) {
+    .app[data-app-firstvisit] .app-firstuse { gap: 0.5rem; padding: 0.375rem 0.25rem 0.375rem 0.5rem; }
+    .app-firstuse-hand { width: 2.25rem; height: 2.25rem; }
+    .app-firstuse-hand svg { width: 1.5rem; height: 1.5rem; }
+    .app-firstuse-text strong { font-size: 1.0625rem; }
+    .app-firstuse-result { font-size: 0.9375rem; }
   }
-  /* Smaller phones and the phone frame on the computer have no height to spare: only the action, and the subtitle makes room
-     for it, so the tiles keep nearly their size. What happens after the tap is then learned by tapping. */
+  .app-firstuse[data-app-over-card]::after { display: none; }
   @media screen and (max-height: 760px), screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .app[data-app-new] .app-subline { display: none; }
-    .app[data-app-new] .app-bar:has(+ .app-subline) { padding-bottom: 0.375rem; }
-    .app[data-app-new] .app-firstuse-grid { padding-block: 0.5rem; }
-    /* Page 1 of 3 is still told by the greyed “Previous” and the active “Next”; the number returns after the first tap. */
-    .app[data-app-new] .app-start .app-state { display: none; }
-    .app-firstuse svg { width: 1.75rem; height: 1.75rem; }
-    .app-firstuse-result { display: none; }
-  }
-  @media screen and (max-height: 600px) {
-    .app[data-app-new] .app-firstuse-grid { gap: 0.5rem; margin-bottom: 0.375rem; padding-block: 0.3125rem; }
-    .app-firstuse svg { width: 1.5rem; height: 1.5rem; }
-    .app-firstuse strong { font-size: 1.125rem; }
+    .app-firstuse-text { font-size: 1rem; }
+    .app-firstuse-hand { width: 2.75rem; height: 2.75rem; }
+    .app-firstuse-hand svg { width: 1.75rem; height: 1.75rem; }
+    .app[data-app-firstvisit] .app-firstuse { padding-block: 0.5rem; }
   }
   .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
   /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
@@ -1398,9 +1410,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-title {
       font-size: 2rem;
     }
-    .app-firstuse-grid {
-      font-size: 1.125rem;
-    }
     .app-subline {
       padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
       font-size: 1rem;
@@ -1638,7 +1647,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     html:root .app-workplace > .app-column { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline, .app-firstuse) { display: none; }
+  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline) { display: none; }
   .app[data-app-mode='anordnen'] .app-paging { display: none !important; }
   /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
   .app[data-app-mode='anordnen'] [data-app-start] .app-tiles { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }

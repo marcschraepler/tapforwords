@@ -94,7 +94,7 @@ const appLd = {
   <div class="app-start" data-app-start>
     <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
     <p class="sr-only" role="status" data-app-added data-app-not-print></p>
-    <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={{ tap: t.firstUseTap, result: t.firstUseResult }} />
+    <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={{ tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close }} />
     <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>

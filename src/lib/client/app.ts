@@ -22,7 +22,7 @@ import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
 import { comeBack } from './return';
 import { lockAfterOpen } from './lock';
-import { calmFirstUse, endFirstUse } from './first-use';
+import { showFirstUse, endFirstUse } from './first-use';
 import { installHelp } from './install';
 import { voicesDevice } from '../install';
 import { pageTexts } from './texts';
@@ -60,7 +60,7 @@ function rememberPreviousPage(): string | null {
 }
 
 onPage<HTMLElement>('[data-app-root]', (root, signal) => {
-  calmFirstUse(root, signal);
+  showFirstUse(root, signal);
   const dialog = root.querySelector<HTMLDialogElement>('[data-app-large]');
   const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
   const largeImage = root.querySelector<HTMLImageElement>('[data-app-large-image]');
