@@ -33,7 +33,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Sie können Ihre Kacheln von jeder Seite aus anpassen.', 'Tippen Sie oben rechts auf das Zahnrad „{settings}“.', 'Tippen Sie dann ganz oben auf „{mineTiles}“.', 'Sie können Kacheln verschieben und wählen, wie groß sie sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'],
     schreiben: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.', '„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.', '„{leeren}“ macht das Feld leer. Haben Sie aus Versehen geleert, tippen Sie auf „{undo}“.'],
-    zeichnen: ['Tippen Sie unten auf „{zeichnen}“.', 'Zeichnen oder schreiben Sie mit dem Finger auf die Fläche.', 'Zeigen Sie die Zeichnung Ihrem Gegenüber.', '„{undo}“ entfernt den letzten Strich.', '„{restart}“ gibt Ihnen eine leere Fläche. War das ein Versehen, tippen Sie auf „{undo}“.', 'Die Zeichnung wird nur auf diesem Gerät gespeichert.'],
+    zeichnen: ['Tippen Sie unten auf „{zeichnen}“.', 'Zeichnen oder schreiben Sie mit dem Finger auf die Fläche.', 'Zeigen Sie die Zeichnung Ihrem Gegenüber.', '„{undo}“ entfernt den letzten Strich.', '„{restart}“ gibt Ihnen eine leere Fläche. War das ein Versehen, tippen Sie auf „{undo}“.', 'Die Zeichnung bleibt, auch wenn Sie die Seite verlassen.', 'Die Zeichnung wird nur auf diesem Gerät gespeichert.'],
     karte: ['Die Aphasiekarte erklärt anderen Menschen, dass Sie Aphasie haben.', 'Sie können die Karte auf Ihrem Bildschirm zeigen.', 'Mit „{bearbeiten}“ können Sie Ihre persönlichen Angaben ergänzen.', 'Sie können die Karte auch ausdrucken („{drucken}“) oder als Bild speichern („{lockScreen}“).', 'Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'],
     wort: {
       so: 'So geht es',
@@ -65,7 +65,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['You can adjust your tiles from any page.', 'Tap the gear “{settings}” at the top right.', 'Then tap “{mineTiles}” at the very top.', 'You can move tiles and choose how large they are.', 'Put the tiles you use often where they are easy to reach.', 'Tap “{fertig}” to save your changes.'],
     schreiben: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.', '“{largeKeys}” shows large letters instead of the standard keyboard.', '“{leeren}” empties the field. If you cleared it by mistake, tap “{undo}”.'],
-    zeichnen: ['Tap “{zeichnen}” at the bottom.', 'Draw or write with your finger on the area.', 'Show the drawing to the other person.', '“{undo}” removes the last line.', '“{restart}” gives you an empty area. If you did this by mistake, tap “{undo}”.', 'The drawing is saved only on this device.'],
+    zeichnen: ['Tap “{zeichnen}” at the bottom.', 'Draw or write with your finger on the area.', 'Show the drawing to the other person.', '“{undo}” removes the last line.', '“{restart}” gives you an empty area. If you did this by mistake, tap “{undo}”.', 'The drawing stays, even when you leave the page.', 'The drawing is saved only on this device.'],
     karte: ['The aphasia card tells other people that you have aphasia.', 'You can show the card on your screen.', 'With “{bearbeiten}” you can add your personal details.', 'You can also print the card (“{drucken}”) or save it as a picture (“{lockScreen}”).', 'Only enter information that you want other people to see.'],
     wort: {
       so: 'How it works',
@@ -97,7 +97,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Vous pouvez adapter vos cases depuis chaque page.', 'Touchez la roue dentée « {settings} » en haut à droite.', 'Touchez ensuite « {mineTiles} » tout en haut.', 'Vous pouvez déplacer les cases et choisir leur taille.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Touchez « {fertig} » pour enregistrer vos changements.'],
     schreiben: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.', '« {largeKeys} » affiche de grandes lettres à la place du clavier normal.', '« {leeren} » vide le champ. Si vous l’avez vidé par erreur, touchez « {undo} ».'],
-    zeichnen: ['Touchez « {zeichnen} » en bas.', 'Dessinez ou écrivez avec le doigt sur la zone.', 'Montrez le dessin à votre interlocuteur.', '« {undo} » enlève le dernier trait.', '« {restart} » vous donne une zone vide. Si c’était une erreur, touchez « {undo} ».', 'Le dessin est enregistré seulement sur cet appareil.'],
+    zeichnen: ['Touchez « {zeichnen} » en bas.', 'Dessinez ou écrivez avec le doigt sur la zone.', 'Montrez le dessin à votre interlocuteur.', '« {undo} » enlève le dernier trait.', '« {restart} » vous donne une zone vide. Si c’était une erreur, touchez « {undo} ».', 'Le dessin reste, même si vous quittez la page.', 'Le dessin est enregistré seulement sur cet appareil.'],
     karte: ['La carte d’aphasie explique aux autres que vous êtes aphasique.', 'Vous pouvez montrer la carte sur votre écran.', 'Avec « {bearbeiten} », vous pouvez ajouter vos informations.', 'Vous pouvez aussi imprimer la carte (« {drucken} ») ou l’enregistrer en image (« {lockScreen} »).', 'Indiquez seulement les informations que vous voulez montrer.'],
     wort: {
       so: 'Comment faire',
@@ -129,7 +129,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Può adattare le caselle da ogni pagina.', 'Tocchi in alto a destra l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}» in alto.', 'Può spostare le caselle e scegliere quanto sono grandi.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Tocchi «{fertig}» per salvare le modifiche.'],
     schreiben: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.', '«{largeKeys}» mostra lettere grandi al posto della tastiera normale.', '«{leeren}» svuota il campo. Se l’ha svuotato per errore, tocchi «{undo}».'],
-    zeichnen: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.', '«{undo}» toglie l’ultimo tratto.', '«{restart}» Le dà un’area vuota. Se è stato un errore, tocchi «{undo}».', 'Il disegno è salvato solo su questo dispositivo.'],
+    zeichnen: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.', '«{undo}» toglie l’ultimo tratto.', '«{restart}» Le dà un’area vuota. Se è stato un errore, tocchi «{undo}».', 'Il disegno resta, anche se esce dalla pagina.', 'Il disegno è salvato solo su questo dispositivo.'],
     karte: ['La scheda spiega agli altri che Lei ha l’afasia.', 'Può mostrare la scheda sullo schermo.', 'Con «{bearbeiten}» può aggiungere i Suoi dati personali.', 'Può anche stampare la scheda («{drucken}») o salvarla come immagine («{lockScreen}»).', 'Inserisca solo informazioni che vuole mostrare agli altri.'],
     wort: {
       so: 'Come si fa',
@@ -161,7 +161,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Puede adaptar sus casillas desde cualquier página.', 'Toque arriba a la derecha la rueda dentada «{settings}».', 'Luego toque «{mineTiles}», arriba del todo.', 'Puede mover las casillas y elegir su tamaño.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Toque «{fertig}» para guardar los cambios.'],
     schreiben: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.', '«{largeKeys}» muestra letras grandes en lugar del teclado normal.', '«{leeren}» vacía el campo. Si lo vació por error, toque «{undo}».'],
-    zeichnen: ['Toque «{zeichnen}» abajo.', 'Dibuje o escriba con el dedo en la zona.', 'Enseñe el dibujo a la otra persona.', '«{undo}» quita el último trazo.', '«{restart}» le da una zona vacía. Si fue un error, toque «{undo}».', 'El dibujo se guarda solo en este dispositivo.'],
+    zeichnen: ['Toque «{zeichnen}» abajo.', 'Dibuje o escriba con el dedo en la zona.', 'Enseñe el dibujo a la otra persona.', '«{undo}» quita el último trazo.', '«{restart}» le da una zona vacía. Si fue un error, toque «{undo}».', 'El dibujo se queda, aunque salga de la página.', 'El dibujo se guarda solo en este dispositivo.'],
     karte: ['La tarjeta explica a otras personas que usted tiene afasia.', 'Puede enseñar la tarjeta en la pantalla.', 'Con «{bearbeiten}» puede añadir sus datos personales.', 'También puede imprimir la tarjeta («{drucken}») o guardarla como imagen («{lockScreen}»).', 'Escriba solo información que quiera mostrar a otras personas.'],
     wort: {
       so: 'Cómo se hace',
@@ -193,7 +193,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Você pode adaptar os blocos a partir de qualquer página.', 'Toque na engrenagem «{settings}» no alto à direita.', 'Depois toque em «{mineTiles}», bem no alto.', 'Você pode mover os blocos e escolher o tamanho.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Toque em «{fertig}» para salvar as mudanças.'],
     schreiben: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.', '«{largeKeys}» mostra letras grandes no lugar do teclado normal.', '«{leeren}» limpa o campo. Se limpou por engano, toque em «{undo}».'],
-    zeichnen: ['Toque em «{zeichnen}» embaixo.', 'Desenhe ou escreva com o dedo na área.', 'Mostre o desenho à outra pessoa.', '«{undo}» tira o último traço.', '«{restart}» dá uma área vazia. Se foi sem querer, toque em «{undo}».', 'O desenho fica salvo só neste dispositivo.'],
+    zeichnen: ['Toque em «{zeichnen}» embaixo.', 'Desenhe ou escreva com o dedo na área.', 'Mostre o desenho à outra pessoa.', '«{undo}» tira o último traço.', '«{restart}» dá uma área vazia. Se foi sem querer, toque em «{undo}».', 'O desenho fica, mesmo se sair da página.', 'O desenho fica salvo só neste dispositivo.'],
     karte: ['O cartão explica a outras pessoas que você tem afasia.', 'Você pode mostrar o cartão na tela.', 'Com «{bearbeiten}» você pode acrescentar seus dados pessoais.', 'Você também pode imprimir o cartão («{drucken}») ou salvá-lo como imagem («{lockScreen}»).', 'Escreva só informações que você quer mostrar a outras pessoas.'],
     wort: {
       so: 'Como fazer',
@@ -225,7 +225,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['U kunt uw tegels vanaf elke pagina aanpassen.', 'Tik rechtsboven op het tandwiel ‘{settings}’.', 'Tik dan helemaal bovenaan op ‘{mineTiles}’.', 'U kunt tegels verplaatsen en kiezen hoe groot ze zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'],
     schreiben: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.', '‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.', '‘{leeren}’ maakt het veld leeg. Per ongeluk leeggemaakt? Tik dan op ‘{undo}’.'],
-    zeichnen: ['Tik onderaan op ‘{zeichnen}’.', 'Teken of schrijf met uw vinger op het vlak.', 'Laat de tekening aan de ander zien.', '‘{undo}’ haalt de laatste lijn weg.', '‘{restart}’ geeft u een leeg vlak. Per ongeluk? Tik dan op ‘{undo}’.', 'De tekening wordt alleen op dit apparaat opgeslagen.'],
+    zeichnen: ['Tik onderaan op ‘{zeichnen}’.', 'Teken of schrijf met uw vinger op het vlak.', 'Laat de tekening aan de ander zien.', '‘{undo}’ haalt de laatste lijn weg.', '‘{restart}’ geeft u een leeg vlak. Per ongeluk? Tik dan op ‘{undo}’.', 'De tekening blijft staan, ook als u de pagina verlaat.', 'De tekening wordt alleen op dit apparaat opgeslagen.'],
     karte: ['De afasiekaart legt anderen uit dat u afasie hebt.', 'U kunt de kaart op uw scherm laten zien.', 'Met ‘{bearbeiten}’ kunt u uw persoonlijke gegevens invullen.', 'U kunt de kaart ook printen (‘{drucken}’) of als afbeelding opslaan (‘{lockScreen}’).', 'Vul alleen gegevens in die anderen mogen zien.'],
     wort: {
       so: 'Zo werkt het',
@@ -257,7 +257,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Du kan anpassa dina rutor från varje sida.', 'Tryck på kugghjulet ”{settings}” högst upp till höger.', 'Tryck sedan på ”{mineTiles}” högst upp.', 'Du kan flytta rutor och välja hur stora de är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Tryck på ”{fertig}” för att spara ändringarna.'],
     schreiben: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.', '”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.', '”{leeren}” tömmer fältet. Har du tömt det av misstag, tryck på ”{undo}”.'],
-    zeichnen: ['Tryck på ”{zeichnen}” längst ner.', 'Rita eller skriv med fingret på ytan.', 'Visa teckningen för den andra personen.', '”{undo}” tar bort det senaste strecket.', '”{restart}” ger dig en tom yta. Var det ett misstag, tryck på ”{undo}”.', 'Teckningen sparas bara på den här enheten.'],
+    zeichnen: ['Tryck på ”{zeichnen}” längst ner.', 'Rita eller skriv med fingret på ytan.', 'Visa teckningen för den andra personen.', '”{undo}” tar bort det senaste strecket.', '”{restart}” ger dig en tom yta. Var det ett misstag, tryck på ”{undo}”.', 'Teckningen finns kvar, även om du lämnar sidan.', 'Teckningen sparas bara på den här enheten.'],
     karte: ['Afasikortet förklarar för andra att du har afasi.', 'Du kan visa kortet på skärmen.', 'Med ”{bearbeiten}” kan du lägga till dina uppgifter.', 'Du kan också skriva ut kortet (”{drucken}”) eller spara det som bild (”{lockScreen}”).', 'Skriv bara uppgifter som du vill visa för andra.'],
     wort: {
       so: 'Så gör du',
@@ -289,7 +289,7 @@ const RAW: Record<Language, HelpTexts> = {
     },
     anordnen: ['Kafelki możesz dostosować z każdej strony.', 'Dotknij w prawym górnym rogu koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}” na samej górze.', 'Możesz przesuwać kafelki i wybrać ich wielkość.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', 'Dotknij „{fertig}”, aby zapisać zmiany.'],
     schreiben: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.', '„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{undo}”.'],
-    zeichnen: ['Dotknij „{zeichnen}” na dole.', 'Rysuj lub pisz palcem na polu.', 'Pokaż rysunek rozmówcy.', '„{undo}” usuwa ostatnią linię.', '„{restart}” daje puste pole. Jeśli to pomyłka, dotknij „{undo}”.', 'Rysunek jest zapisywany tylko na tym urządzeniu.'],
+    zeichnen: ['Dotknij „{zeichnen}” na dole.', 'Rysuj lub pisz palcem na polu.', 'Pokaż rysunek rozmówcy.', '„{undo}” usuwa ostatnią linię.', '„{restart}” daje puste pole. Jeśli to pomyłka, dotknij „{undo}”.', 'Rysunek zostaje, nawet gdy wyjdziesz ze strony.', 'Rysunek jest zapisywany tylko na tym urządzeniu.'],
     karte: ['Karta afazji wyjaśnia innym, że masz afazję.', 'Możesz pokazać kartę na ekranie.', 'Przyciskiem „{bearbeiten}” możesz dodać swoje dane.', 'Możesz też wydrukować kartę („{drucken}”) lub zapisać ją jako obraz („{lockScreen}”).', 'Wpisuj tylko informacje, które chcesz pokazać innym.'],
     wort: {
       so: 'Jak to działa',
