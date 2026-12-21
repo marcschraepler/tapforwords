@@ -55,6 +55,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       leiste.toggleAttribute('data-eine', eine);
       leiste.toggleAttribute('data-spaeter', blatt > 0);
       leiste.toggleAttribute('data-zwei', blaetter === 2);
+      leiste.toggleAttribute('data-viele', blaetter > 9);
       const hatte = knoepfe.find((k) => k === document.activeElement);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));
       // A button that disables or hides itself would take the focus with it.
