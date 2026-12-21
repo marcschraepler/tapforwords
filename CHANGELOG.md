@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** A calmer home screen: the page controls sit above the tiles as two arrows with the house button and page number between them, Settings moved to a gear next to the app name, and Write and Draw now share the bottom bar equally.
 - **New:** Tapping the title above the tiles goes back to the first page, just like the house button.
 - **Improved:** The website, the computer view and the help now describe tiles, writing and drawing consistently, with updated research references.
 

@@ -137,10 +137,10 @@ test('Blättern: Seite 1 ohne „Zurück“, ab Seite 2 mit; Seitenzahl, „Weit
   const leiste = page.locator('.sh-aktionen');
   const lage = async () => [(await weiter.boundingBox())!, (await leiste.boundingBox())!, (await page.locator('[data-sh-stand]').boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);
   await expect(page.locator('[data-sh-anordnen-start]')).toHaveCount(0);
-  await expect(page.locator('[data-sh-seite="-1"]')).toBeHidden();
+  await expect(page.locator('[data-sh-seite="-1"]')).toBeDisabled();
   const eins = await lage();
   await weiter.click();
-  await expect(page.locator('[data-sh-seite="-1"]')).toBeVisible();
+  await expect(page.locator('[data-sh-seite="-1"]')).toBeEnabled();
   expect(await lage()).toEqual(eins);
   // Je Größe 2, 4 oder 6 Kacheln auf einem Blatt: Leiste und „Weiter“ springen nicht.
   for (const groesse of ['2', '4', '6']) {

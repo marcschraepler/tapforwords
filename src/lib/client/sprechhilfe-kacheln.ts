@@ -65,7 +65,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       const hatte = knoepfe.find((k) => k === document.activeElement);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));
-      // Ein Knopf, der sich selbst ausblendet, nähme den Fokus mit.
+      // Ein Knopf, der sich selbst sperrt oder ausblendet, nähme den Fokus mit.
       if (hatte?.disabled || (hatte && eine))
         (eine ? raster.querySelector<HTMLElement>(':scope > li:not([data-sh-aus]) .sh-kachel') : knoepfe.find((k) => !k.disabled))?.focus();
       const standText = (n: number) => (stand?.dataset.vorlage ?? '{n} / {max}').replace('{n}', String(n)).replace('{max}', String(blaetter));
@@ -74,7 +74,6 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
         stand.textContent = text;
         stand.dataset.breitester = standText(blaetter);
       }
-      leiste.querySelectorAll('[data-sh-stand-knopf]').forEach((s) => (s.textContent = text));
       root.dispatchEvent(new Event('sh-seite-gezeigt'));
     };
     const blaettere = (schritt: number) => {

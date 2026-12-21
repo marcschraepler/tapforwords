@@ -50,6 +50,7 @@ const maxKacheln = ordnung === 'tafel' ? 120 : 36;
 if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst ${maxKacheln}`);
 ---
 
+{!skala && <Blaettern sprache={sprache} />}
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': skala }]} role="list" data-sh-kacheln={skala ? undefined : ''} data-sh-ordnung={schluessel}>
   {kacheln.map((k, i) => (
     <li class:list={[{ 'sh-kachel-quer-li': k.quer }]} data-sh-quer={k.quer ? '2' : undefined} data-sh-bereich={k.bereich} data-sh-art={k.art} data-sh-stufe={k.stufe !== undefined ? String(k.stufe) : undefined} data-sh-standard-aus={k.standardAus ? '' : undefined} data-sh-ausgeblendet={k.standardAus ? '' : undefined} data-sh-untertitel={k.untertitel} data-sh-id={k.id ?? (k.href && !ordnung ? undefined : kennungVon(k.symbol, i))} data-sh-nr={schluessel ? i : undefined} data-sh-nicht-drucken={k.karte && !k.mitDruck ? '' : undefined}>
@@ -120,4 +121,3 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
     })();
   </script>
 )}
-{!skala && <Blaettern sprache={sprache} />}

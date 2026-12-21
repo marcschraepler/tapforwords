@@ -552,7 +552,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       const aktionen = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect(html, pfad).not.toContain('class="sh-reiter"');
       if (pfad === f.pfade.tafel) {
-        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe]);
+        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.zeichnen]);
+        expect(html, pfad).toMatch(new RegExp(`<header[^>]*sh-leiste[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-sh-einstellungen-link[\\s\\S]*?</header>`));
         // „Neue Kachel“ steht seit 21.12.2026 in der Kachelverwaltung, nicht mehr in der Leiste.
         expect(aktionen, pfad).not.toContain('data-sh-kachel-neu');
         expect(html, pfad).toMatch(/<button[^>]*sh-anordnen-neu[^>]*data-sh-kachel-neu[^>]*hidden/);

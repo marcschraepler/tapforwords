@@ -6,13 +6,11 @@ const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
-{/* Zurück, Haus mit Seitenzahl, Weiter auf jeder Seite gleich; ohne Ziel bleibt der Platz leer, damit nichts wandert.
+{/* Über den Kacheln: Zurück, Haus mit Seitenzahl, Weiter stehen auf jeder Seite gleich; ohne Ziel bleibt der Knopf ausgegraut.
     Einstellungen und Kachelverwaltung erreicht man nur über das Zahnrad (Marc, 21.12.2026). */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
-  <button type="button" data-sh-seite="-1">
-    <Icon name="ph:arrow-left-bold" aria-hidden="true" />
-    <span class="sh-kurz">{t.davor}</span>
-    <span class="sh-lang">{t.davorLang} · <span data-sh-stand-knopf></span></span>
+  <button type="button" data-sh-seite="-1" aria-label={t.davorLang} title={t.davorLang}>
+    <Icon name="ph:caret-left-bold" aria-hidden="true" />
   </button>
   {/* Haus und Seitenzahl stehen nebeneinander, aber getrennt: Nur das Haus ist ein Knopf (Marc, 21.12.2026). */}
   <div class="sh-mitte">
@@ -21,9 +19,7 @@ const t = f.rahmen;
     </button>
     <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
   </div>
-  <button type="button" data-sh-seite="1">
-    <span class="sh-kurz">{t.mehr}</span>
-    <span class="sh-lang">{t.mehrLang} · <span data-sh-stand-knopf></span></span>
-    <Icon name="ph:arrow-right-bold" aria-hidden="true" />
+  <button type="button" data-sh-seite="1" aria-label={t.mehrLang} title={t.mehrLang}>
+    <Icon name="ph:caret-right-bold" aria-hidden="true" />
   </button>
 </div>

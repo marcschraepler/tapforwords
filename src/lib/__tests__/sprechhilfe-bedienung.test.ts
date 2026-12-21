@@ -640,7 +640,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Sprachwahl in den Einstellunge
   it.each(SPRACHEN)('bietet die Sprachwahl ausschließlich unter Einstellungen → Sprache (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(lade(f.pfade.tafel).querySelector('.sh-leiste [popovertarget="sh-sprachwahl"]')).toBeNull();
-    expect(lade(f.pfade.tafel).querySelector('.sh-leiste .sh-zahnrad')).toBeNull();
+    expect(lade(f.pfade.tafel).querySelector('.sh-leiste .sh-zahnrad')!.getAttribute('href')).toBe(f.pfade.hilfe);
     const dok = lade(f.pfade.sprache);
     expect(dok.querySelector(`.sh-sprachen-liste a[data-sh-sprache="${sprache}"]`)!.getAttribute('aria-current')).toBe('page');
     for (const andere of SPRACHEN.filter((x) => x !== sprache)) {
@@ -718,13 +718,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
   });
 
-  /** Blätterknöpfe haben ihren festen Platz am unteren Rand (Marc, 07.12.2026). */
-  it.each(SPRACHEN)('%s: die Starttafel hat Zurück- und Weiter-Knopf, kurz und ausgeschrieben', (sprache) => {
+  /** Die Blätterknöpfe stehen über den Kacheln und zeigen nur Pfeile; ihren Namen tragen sie für Vorlesen. */
+  it.each(SPRACHEN)('%s: die Starttafel hat über den Kacheln Zurück- und Weiter-Pfeile mit Namen', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = lade(f.pfade.tafel);
     const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button[data-sh-seite]')];
-    expect(knoepfe.map((k) => k.querySelector('.sh-kurz')?.textContent)).toEqual([f.rahmen.davor, f.rahmen.mehr]);
-    expect(knoepfe.map((k) => k.querySelector('.sh-lang')?.textContent?.replace('·', '').trim())).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
+    expect(knoepfe.map((k) => k.getAttribute('aria-label'))).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
+    expect(knoepfe.map((k) => k.textContent?.trim())).toEqual(['', '']);
+    expect(dok.querySelector('[data-sh-start] [data-sh-blaettern] + [data-sh-kacheln]')).not.toBeNull();
     expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();
     expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-titel')?.textContent).toBe(f.tafelseite.karteTitel);
     expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-unter')).toBeNull();

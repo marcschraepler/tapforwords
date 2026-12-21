@@ -206,17 +206,17 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: Seitenzahl in der Mitte, Seite 1 ohne „Zurück“ und ohne Regler; nichts springt`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: Seitenzahl in der Mitte, Seite 1 mit gesperrtem „Zurück“ und ohne Regler; nichts springt`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const leiste = page.locator('[data-sh-start] [data-sh-blaettern]');
-        expect(await leiste.locator('button:visible').count(), pfad).toBe(2);
+        expect(await leiste.locator('button:visible').count(), pfad).toBe(3);
         await expect(leiste.locator('[data-sh-anfang]'), pfad).toHaveAttribute('aria-disabled', 'true');
         await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), pfad).toHaveCount(0);
-        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeHidden();
+        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeDisabled();
         const lage = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
         const mitte = async () => page.locator('[data-sh-start] .sh-mitte').evaluate((e) => {
           const r = e.getBoundingClientRect();
@@ -476,5 +476,18 @@ for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 84
       expect(new Set(knoepfe.map((k) => k.oben)).size, pfad).toBe(1);
       expect(knoepfe.some((k) => k.klein || k.ueber || k.bruch), `${pfad} ${JSON.stringify(knoepfe)}`).toBe(false);
       expect(Math.max(...knoepfe.map((k) => k.hoehe)), pfad).toBeLessThan(schrift * 6);
+    }
+  });
+
+for (const [breite, hoehe] of [[320, 568], [390, 844], [768, 1024]])
+  test(`${breite}×${hoehe}: Schreiben und Zeichnen fluchten mit den Kachelspalten, das Zahnrad steht oben`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    for (const pfad of ['/de/', '/', '/fr/', '/pl/']) {
+      await page.goto(pfad);
+      const kanten = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
+      expect(await kanten('.sh-aktion'), pfad).toEqual(await kanten('[data-sh-start] .sh-kachel'));
+      const zahnrad = (await page.locator('.sh-leiste [data-sh-einstellungen-link]').boundingBox())!;
+      expect(Math.min(zahnrad.width, zahnrad.height), pfad).toBeGreaterThanOrEqual(44);
+      expect(zahnrad.x + zahnrad.width, pfad).toBeLessThanOrEqual(breite);
     }
   });

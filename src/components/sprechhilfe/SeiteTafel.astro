@@ -79,6 +79,9 @@ const appLd = {
   {/* Französisch und Italienisch haben für „Abbrechen“ und „Rückgängig“ dasselbe Wort. */}
   <button slot="kopf" type="button" class="sh-kopfknopf" data-sh-anordnen-abbrechen hidden data-pagefind-ignore data-sh-nicht-drucken>{f.meineseite.abbrechen === f.meineseite.rueckgaengig ? f.meineseite.verwerfen : f.meineseite.abbrechen}</button>
   <p slot="kopf" class="sh-anordnen-text" data-hinweis={w.anordnenHinweis} data-zweite={w.waehleZweite} hidden data-pagefind-ignore data-sh-nicht-drucken><span data-sh-anordnen-text></span></p>
+  <a slot="kopf" href={f.pfade.hilfe} class="sh-zahnrad" data-sh-einstellungen-link data-pagefind-ignore data-sh-nicht-drucken aria-label={f.reiter.hilfe} title={f.reiter.hilfe}>
+    <Icon name="ph:gear-six-bold" aria-hidden="true" />
+  </a>
   <div slot="vor-jn" class="sh-ausweis-bereich" data-sh-bereich="gegenueber" data-sh-nicht-drucken>
     <button type="button" class="sh-ausweis-banner" data-sh-karte>
       <SprechhilfeSymbol name="bild:ausweis" />
@@ -120,7 +123,7 @@ const appLd = {
   <script type="application/json" id="sh-bibliothek" is:inline set:html={bibliothekJson} />
   <EigeneVerwaltung sprache={sprache} />
   <Fragment slot="fuss">
-    {/* Feste zweite Leiste statt schwebender Knöpfe (Marc, 21.12.2026): Schreiben und Zeichnen gleich gewichtet, Einstellungen leiser. */}
+    {/* Feste zweite Leiste statt schwebender Knöpfe (Marc, 21.12.2026): nur Verständigung; die Einstellungen stehen oben neben dem Namen. */}
     <nav class="sh-aktionen" aria-label={f.rahmen.bereiche} data-sh-aktionen data-pagefind-ignore>
       <a href={f.pfade.schreiben} class="sh-aktion" data-sh-schreiben-link>
         <Icon name="ph:keyboard-bold" aria-hidden="true" />
@@ -129,9 +132,6 @@ const appLd = {
       <a href={f.pfade.zeichnen} class="sh-aktion" data-sh-zeichnen-link>
         <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
         <span>{z.zeichnen}</span>
-      </a>
-      <a href={f.pfade.hilfe} class="sh-aktion sh-aktion-einstellungen" data-sh-einstellungen-link aria-label={f.reiter.hilfe} title={f.reiter.hilfe}>
-        <Icon name="ph:gear-six-bold" aria-hidden="true" />
       </a>
     </nav>
     <div class="sh-anordnen" data-sh-anordnen data-titel={w.kachelnAnpassen} hidden data-pagefind-ignore data-sh-nicht-drucken>
