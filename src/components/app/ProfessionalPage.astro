@@ -3,7 +3,7 @@
 import AppLayout from '../AppLayout.astro';
 import { appContent, type PageKey, type Language } from '../../lib/app';
 interface Props {
-  sprache: Language;
+  language: Language;
   seite: PageKey;
   title: string;
   description: string;
@@ -11,12 +11,12 @@ interface Props {
   backHref?: string;
   zurueckAuch?: string[];
 }
-const { sprache: language, seite: page, title, description, heading, backHref, zurueckAuch: backToo } = Astro.props;
+const { language, seite: page, title, description, heading, backHref, zurueckAuch: backToo } = Astro.props;
 const f = appContent(language);
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite={page}
   title={title}
   description={description}

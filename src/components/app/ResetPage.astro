@@ -6,15 +6,15 @@
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const z = t.zuruecksetzen;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="zuruecksetzen"
   title={`Tap for Words: ${z.titel}`}
   description={t.areas.sicherung.description}

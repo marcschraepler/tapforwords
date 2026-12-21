@@ -57,7 +57,7 @@ describe('Sprechhilfe: „rechnet“ ends with the next announcement', () => {
   it('does not get stuck', () => {
     voices = [voice];
     fakeSynth();
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"sprache":"de"}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"language":"de"}</script>`;
     initVoice(new AbortController().signal, () => undefined);
     speak('Hallo');
     expect(computesCurrent()).toBe(false);

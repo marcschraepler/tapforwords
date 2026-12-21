@@ -95,7 +95,7 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
   const moreList = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
   /** “Weitere Stimmen zeigen” does not collapse again: once opened, the whole list stays. */
   let allOpen = false;
-  const regionen = new Intl.DisplayNames([pageTexts().sprache], { type: 'region' });
+  const regionen = new Intl.DisplayNames([pageTexts().language], { type: 'region' });
   const regionName = (code?: string): string => {
     if (!code || !/^[A-Z]{2}$|^\d{3}$/.test(code)) return '';
     try {

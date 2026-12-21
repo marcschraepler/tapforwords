@@ -58,7 +58,7 @@ describe('Card language', () => {
 
   it('changes only the card, leaves own texts as they are and points this out', () => {
     const fr = appContent('fr').karte;
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', karte: t })}</script>
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', karte: t })}</script>
       <script type="application/json" id="sh-karten">${JSON.stringify({ fr })}</script>
       <div id="box"><p data-sh-freitext-hinweis hidden></p><article><p data-sk="titel"></p><ul data-sk="bitten"></ul></article></div>`;
     const box = document.getElementById('box')!;

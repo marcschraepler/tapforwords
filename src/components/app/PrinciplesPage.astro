@@ -5,14 +5,14 @@ import Guidelines from './content/Guidelines.astro';
 import SourceList from './content/SourceList.astro';
 import { appContent, type Language } from '../../lib/app';
 import { backgroundTexts, aboutAppTexts } from '../../lib/about';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const h = backgroundTexts(language);
 const n = aboutAppTexts(language).nav;
 ---
 
-<ProfessionalPage sprache={language} seite="grundlagen" title={`Tap for Words: ${n.grundlagen}`} description={h.description} heading={n.grundlagen}>
+<ProfessionalPage language={language} seite="grundlagen" title={`Tap for Words: ${n.grundlagen}`} description={h.description} heading={n.grundlagen}>
   <p>{h.introShort}</p>
   <p class="sh-fach-fett">{h.evaluationNotice}</p>
   <h2>{h.sourcesStudies}</h2>

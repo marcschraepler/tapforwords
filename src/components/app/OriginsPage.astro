@@ -4,8 +4,8 @@ import ProfessionalPage from './ProfessionalPage.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
@@ -13,6 +13,6 @@ const [before = '', name = '', after = ''] = u.originsText.split(/(Schlaganfall 
 const navigatorForeignLanguage = language !== 'de' && language !== 'en' && language !== 'fr';
 ---
 
-<ProfessionalPage sprache={language} seite="entstehung" title={`Tap for Words: ${n.entstehung}`} description={u.originsText} heading={n.entstehung}>
+<ProfessionalPage language={language} seite="entstehung" title={`Tap for Words: ${n.entstehung}`} description={u.originsText} heading={n.entstehung}>
   <p>{before}<a href={u.navigatorPath} target="_blank" rel="noopener" hreflang={navigatorForeignLanguage ? 'en' : undefined}>{name}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
 </ProfessionalPage>

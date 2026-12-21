@@ -60,7 +60,7 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
-const voicesKey = (language: Language = pageTexts().sprache) =>
+const voicesKey = (language: Language = pageTexts().language) =>
   ({
     de: STORAGE_KEYS.VOICE,
     fr: STORAGE_KEYS.VOICE_FR,
@@ -155,7 +155,7 @@ export const voicesState = (): VoicesState => state;
 
 const devicesVoices = (): SpeechSynthesisVoice[] => (canSpeak() ? window.speechSynthesis.getVoices() : []);
 
-export const availableVoices = (): SpeechSynthesisVoice[] => localVoices(devicesVoices(), pageTexts().sprache);
+export const availableVoices = (): SpeechSynthesisVoice[] => localVoices(devicesVoices(), pageTexts().language);
 
 /** Only after the waiting time in `initVoice` has passed is an empty voice list considered final. */
 let awaited = false;
@@ -167,7 +167,7 @@ function recordingsStattSilence(language: Language): Decision<SpeechSynthesisVoi
   return kind ? { typ: 'sprechhilfe', art: kind } : null;
 }
 
-function decision(language: Language = pageTexts().sprache): Decision<SpeechSynthesisVoice> | null {
+function decision(language: Language = pageTexts().language): Decision<SpeechSynthesisVoice> | null {
   const e = decideVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
   // Languages without recordings (es, pt, nl, pl): there is no bundled voice there, so the device voice speaks and counts.
   if (e?.typ === 'sprechhilfe' && !hasBundledVoice(e.art, language)) {
@@ -178,7 +178,7 @@ function decision(language: Language = pageTexts().sprache): Decision<SpeechSynt
 }
 
 /** The device voice that steps in where the bundled voice has no finished sentence. */
-const replacementVoice = (language: Language = pageTexts().sprache): SpeechSynthesisVoice | null =>
+const replacementVoice = (language: Language = pageTexts().language): SpeechSynthesisVoice | null =>
   chooseVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
 
 function canOutput(language?: Language): boolean {
@@ -218,7 +218,7 @@ function remember(key: string, value: string | null): void {
 /** A voice chosen by name also determines the gender for the other languages. */
 export function setVoice(voiceURI: string): void {
   const kind = (['w', 'm'] as const).find((a) => voiceURI === customUid(a));
-  const chosen = kind ? null : chooseVoice(availableVoices(), pageTexts().sprache, voiceURI);
+  const chosen = kind ? null : chooseVoice(availableVoices(), pageTexts().language, voiceURI);
   remember(voicesKey(), voiceURI);
   remember(STORAGE_KEYS.GENDER, kind ?? (chosen ? gender(chosen) : null));
   if (kind) void keepOffline(kind);
@@ -228,7 +228,7 @@ export function setGender(kind: Gender): void {
   remember(STORAGE_KEYS.GENDER, kind);
   const previous = read(voicesKey());
   if (previous !== customUid(kind)) {
-    const matching = chooseVoice(availableVoices(), pageTexts().sprache, previous, kind);
+    const matching = chooseVoice(availableVoices(), pageTexts().language, previous, kind);
     if (matching && gender(matching) === kind) remember(voicesKey(), matching.voiceURI);
     else if (previous?.startsWith('sprechhilfe:')) remember(voicesKey(), null);
   }

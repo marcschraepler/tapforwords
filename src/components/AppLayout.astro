@@ -18,7 +18,7 @@ import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type La
 import { audioDirectory } from '../lib/voice-data';
 
 interface Props {
-  sprache: Language;
+  language: Language;
   /** For the hreflang pair: page key or number of the situation. */
   seite: PageKey;
   title: string;
@@ -47,11 +47,11 @@ interface Props {
   };
 }
 
-const { sprache: language, seite: page, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch: backToo, jsonLd, noindex = false, eigen: own } = Astro.props;
+const { language, seite: page, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch: backToo, jsonLd, noindex = false, eigen: own } = Astro.props;
 const f = appContent(language);
 const t = f.frame;
 const base = own?.basis ?? f.basis;
-const clientTexts = JSON.stringify({ sprache: language, basis: base, t: own ? {} : f.client, karte: own ? undefined : f.karte }).replace(/</g, '\\u003c');
+const clientTexts = JSON.stringify({ language, basis: base, t: own ? {} : f.client, karte: own ? undefined : f.karte }).replace(/</g, '\\u003c');
 const withCard = !own && (page === 'tafel' || page === 'schreiben' || page === 'karte');
 const cardsTexts = withCard ? JSON.stringify(Object.fromEntries(LANGUAGES.map((s) => [s, appContent(s).karte]))).replace(/</g, '\\u003c') : '';
 const languages = Object.keys(own?.pfade ?? APP_BASES) as Language[];
@@ -73,7 +73,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ogDescription={shared[1]}
   ogImage={og?.bild}
   ogImageAlt={og?.alt}
-  sprache={language}
+  language={language}
   hreflangAlternates={own?.hreflang ?? hreflangPair(page)}
   pagefindIgnore={language !== 'de'}
   manifest={`${base}manifest.webmanifest`}
@@ -115,7 +115,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   </script>
   <div class="sh-welt-schale" data-sprechhilfe-welt>
   <AppHeader
-    sprache={language}
+    language={language}
     area="anwendung"
     onlyDesktop
     languagePaths={headLanguagePaths}
@@ -182,7 +182,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
           {(page === 'tafel' || page === 'schreiben' || page === 'karte') && (
             <div class="sh-gross-karte" data-sh-gross-karte hidden>
               <p class="sh-gross-hinweis sh-freitext-hinweis" data-sh-freitext-hinweis hidden>{f.cardPage.freeTextNotice}</p>
-              <AphasiaCard sprache={language} groesse="voll" withCallLink />
+              <AphasiaCard language={language} groesse="voll" withCallLink />
             </div>
           )}
         </div>
@@ -225,9 +225,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <p>{t.printFooter}<br /><strong>{own?.shortAddress ?? f.shortAddress}</strong></p>
     </div>
   </div>
-  <DesktopColumn sprache={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' ? page : 'keiner'} />
+  <DesktopColumn language={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' ? page : 'keiner'} />
   </div>
-  {!own && <AppFooter sprache={language} onlyDesktop />}
+  {!own && <AppFooter language={language} onlyDesktop />}
   </div>
 </BaseLayout>
 

@@ -28,7 +28,7 @@ afterEach(() => {
 describe('Sprechhilfe: device without its own voice', () => {
   let played: string[];
   const placePage = (language: (typeof LANGUAGES)[number]) => {
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: language })}</script><script type="application/json" id="sh-audio">${audioDirectory(language)}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language })}</script><script type="application/json" id="sh-audio">${audioDirectory(language)}</script>`;
   };
   beforeEach(() => {
     played = [];
@@ -98,7 +98,7 @@ describe('Sprechhilfe: device without its own voice', () => {
 describe('Sprechhilfe: loading a backup with full storage', () => {
   const load = async () => {
     const t = appContent('de').client;
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t })}</script>
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', t })}</script>
       <div id="root"><div data-sh-sicherung><input type="file" data-sh-sicherung-datei><p data-sh-sicherung-meldung hidden></p></div></div>`;
     const root = document.getElementById('root')!;
     backup(root, from.signal);

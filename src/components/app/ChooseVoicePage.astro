@@ -3,14 +3,14 @@ import VoiceDownload from './VoiceDownload.astro';
 import Route from './Route.astro';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="stimme"
   title={t.areas.stimme.title}
   description={t.areas.stimme.description}
@@ -23,7 +23,7 @@ const t = f.helpPage;
   <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.voiceChecks}</p>
   <div data-sh-stimmen role="radiogroup" aria-label={t.voiceLabel} hidden>
     <div data-sh-eigene-gruppe>
-      <VoiceDownload sprache={language} />
+      <VoiceDownload language={language} />
       <h2 class="sh-feldtitel">{t.groupCustom}</h2>
       <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.male} data-w={t.weiblich} data-anhoeren={t.listen} data-anhoeren-label={t.listenLabel}></ul>
     </div>

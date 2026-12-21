@@ -3,13 +3,13 @@
 import ProfessionalPage from './ProfessionalPage.astro';
 import type { Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
 const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
 ---
 
-<ProfessionalPage sprache={language} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
+<ProfessionalPage language={language} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
   {paragraphs.map((a) => <p>{a}</p>)}
 </ProfessionalPage>

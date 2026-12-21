@@ -16,8 +16,8 @@ import { siteTexts } from '../../lib/site-shell';
 import { appContent } from '../../lib/app';
 import { WEB_TEXTS } from '../../lib/web-texts';
 
-interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
-const { sprache: language, alternates } = Astro.props;
+interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
+const { language, alternates } = Astro.props;
 const h = backgroundTexts(language);
 const w = siteTexts(language);
 const foreign = language !== 'de';
@@ -31,13 +31,13 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
   suche="keine"
   title={h.title}
   description={h.description}
-  sprache={language}
+  language={language}
   hreflangAlternates={alternates}
   pagefindIgnore={foreign}
   ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={language} area="forschung" />
+    <AppHeader language={language} area="forschung" />
     <div class="sh-welt-main">
       <article class="uh-welt">
         <header class="uh-oben">
@@ -73,7 +73,7 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
         <SourceList h={h} newWindow={newWindow} />
       </article>
     </div>
-    <AppFooter sprache={language} />
+    <AppFooter language={language} />
   </div>
 </BaseLayout>
 

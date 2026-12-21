@@ -43,7 +43,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true });
     document.documentElement.lang = 'de';
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de' })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de' })}</script>`;
     initVoice(new AbortController().signal, () => undefined);
   });
 
@@ -97,7 +97,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     });
     document.documentElement.lang = 'es';
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'es', t: { voiceTest: 'Hola' } })}</script>
+      <script type="application/json" id="sh-texte">${JSON.stringify({ language: 'es', t: { voiceTest: 'Hola' } })}</script>
       <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'es', w: {}, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-sh-stimmen>
@@ -134,7 +134,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       configurable: true,
     });
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t: { voiceTest: 'Hallo' } })}</script>
+      <script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', t: { voiceTest: 'Hallo' } })}</script>
       <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hallo: 'abc' }, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-sh-stimmen>

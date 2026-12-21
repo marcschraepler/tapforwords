@@ -31,7 +31,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const texts = () => `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t })}</script>`;
+const texts = () => `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', t })}</script>`;
 const image = (ok = true) => (ok ? new Blob([new Uint8Array([1])], { type: 'image/jpeg' }) : (null as unknown as Blob));
 
 describe('Sprechhilfe: backup with unreadable photos', () => {

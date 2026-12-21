@@ -10,16 +10,16 @@ import { SITE_LANGUAGES_SORTED } from '../../lib/site-shell';
 import { pagePath, appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Language;
+  language: Language;
 }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage.areas.sprache;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="sprache"
   title={t.title}
   description={t.description}

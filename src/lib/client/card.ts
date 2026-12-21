@@ -88,7 +88,7 @@ export function fillCard(box: ParentNode, k: CardContent): void {
 
 /** Full-screen card in the chosen card language; returns the read-aloud text. The app language stays. */
 export function cardInLanguage(box: HTMLElement, language: Language): string {
-  const { sprache: page, karte: customTexts } = pageTexts();
+  const { language: page, karte: customTexts } = pageTexts();
   const all = JSON.parse(document.getElementById('sh-karten')?.textContent ?? '{}') as Partial<Record<Language, AppTexts['karte']>>;
   const texts = language === page ? customTexts : all[language];
   if (!texts) return '';

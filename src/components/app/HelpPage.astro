@@ -14,15 +14,15 @@ import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { DATA_TEXTS } from '../../lib/data-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXTS[language];
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="hilfe"
   title={t.title}
   description={t.description}

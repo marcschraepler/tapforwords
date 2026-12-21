@@ -63,7 +63,7 @@ function asBlob(dataUrl: string): Blob {
 export function backup(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-sicherung]');
   if (!box) return;
-  const { t, sprache: language } = pageTexts();
+  const { t, language } = pageTexts();
   const message = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
   const choice = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
   const notice = box.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]');

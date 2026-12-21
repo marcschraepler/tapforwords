@@ -27,7 +27,7 @@ interface Props {
   appTitle?: string;
   appSymbol?: string;
   topicColour?: string;
-  sprache?: Language;
+  language?: Language;
 }
 
 const {
@@ -48,7 +48,7 @@ const {
   appTitle = 'Tap for Words',
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
   topicColour = '#F4F5F7',
-  sprache: language = 'en',
+  language = 'en',
 } = Astro.props;
 
 // App screens are not search results; astro.config.mjs filters the sitemap with the same list.

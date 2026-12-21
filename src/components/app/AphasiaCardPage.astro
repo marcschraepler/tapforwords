@@ -6,8 +6,8 @@
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { aphasiaCardImage, appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.aphasiaCardPage;
 const close = f.myPage.close;
@@ -20,7 +20,7 @@ const sheets = [
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="ausweis"
   title={t.title}
   description={t.description}

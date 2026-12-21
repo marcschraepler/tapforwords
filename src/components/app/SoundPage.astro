@@ -4,14 +4,14 @@ import Route from './Route.astro';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
 import { helpTexts } from '../../lib/help-texts';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="ton"
   title={t.areas.ton.title}
   description={t.areas.ton.description}

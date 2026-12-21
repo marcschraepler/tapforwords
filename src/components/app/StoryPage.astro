@@ -5,8 +5,8 @@ import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
 import { WEB_TEXTS } from '../../lib/web-texts';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const [, who, why] = WEB_TEXTS[language].ueber.behind;
 const title = aboutAppTexts(language).nav.geschichte;
@@ -14,7 +14,7 @@ const NAME = 'Marc Schraepler von Gerlach';
 const [before, after] = who.split(NAME);
 ---
 
-<ProfessionalPage sprache={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
+<ProfessionalPage language={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
   <p>{before}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
   <p>{why}</p>
 </ProfessionalPage>

@@ -1,8 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const f = appContent(Astro.props.sprache);
+interface Props { language: Language }
+const f = appContent(Astro.props.language);
 const t = f.frame;
 ---
 

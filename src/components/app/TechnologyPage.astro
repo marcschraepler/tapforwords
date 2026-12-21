@@ -5,8 +5,8 @@ import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
 import { legalPaths } from '../../lib/legal';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
@@ -14,7 +14,7 @@ const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
-<ProfessionalPage sprache={language} seite="technik" title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
+<ProfessionalPage language={language} seite="technik" title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
   <p>{u.accessShort}</p>
   <p>{u.voiceNotice}</p>
   <div data-sh-einstellungen>

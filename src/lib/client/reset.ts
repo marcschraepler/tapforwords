@@ -20,7 +20,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
   const own = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
   const inventory = el('[data-sh-reset-bestand]');
   const emptyText = el('[data-sh-reset-leer]');
-  const { t, sprache: language } = pageTexts();
+  const { t, language } = pageTexts();
   let photos: Photo[] = [];
   let photosUnclear = false;
   let askedAt = 0;

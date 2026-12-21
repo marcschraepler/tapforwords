@@ -4,8 +4,8 @@ import Install from './InstallSteps.astro';
 import AppLayout from '../AppLayout.astro';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const h = helpTexts(language);
@@ -13,7 +13,7 @@ const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] a
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="install"
   title={`Tap for Words: ${h.nav.install}`}
   description={t.areas.install.description}
@@ -28,7 +28,7 @@ const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] a
     ) : (
       <>
         <div data-sh-nur-browser>{h.install.intro.map((sentence) => <p>{sentence}</p>)}</div>
-        <Install sprache={language} />
+        <Install language={language} />
         <div data-sh-install-ersatz>
           {devices.map(([name, steps]) => (
             <h2 class="sh-feldtitel">{name}</h2>

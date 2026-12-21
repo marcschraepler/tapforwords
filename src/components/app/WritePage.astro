@@ -7,9 +7,9 @@ import { siteOriginFrom } from '../../lib/site';
 import { NATIVE } from '../../lib/native';
 import { fillProvider, returnLinkBase, chooseTemplate } from '../../lib/find-word';
 
-interface Props { sprache: Language }
+interface Props { language: Language }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.writePage;
 const intern = WORD_SEARCH_INTERN.active;
@@ -22,7 +22,7 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="schreiben"
   title={t.title}
   description={t.description}

@@ -3,7 +3,7 @@ import type { AppTexts } from '../texts/de';
 
 /** The frame only emits the messages of the page language as JSON: one script for both versions. */
 export interface PageTexts {
-  sprache: Language;
+  language: Language;
   basis: string;
   t: AppTexts['client'];
   karte?: AppTexts['karte'];

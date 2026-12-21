@@ -5,15 +5,15 @@ import ContactForm from './content/ContactForm.astro';
 import { appContent, type Language } from '../../lib/app';
 import { siteTexts } from '../../lib/site-shell';
 import { aboutAppTexts } from '../../lib/about';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const k = siteTexts(language).contactPage;
 const n = aboutAppTexts(language).nav;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="kontakt"
   title={k.title}
   description={k.description}
@@ -23,7 +23,7 @@ const n = aboutAppTexts(language).nav;
   gear={false}
 >
   <p class="sh-ko-text">{k.professionalText}</p>
-  <ContactForm sprache={language} seite={f.pfade.kontakt} app />
+  <ContactForm language={language} seite={f.pfade.kontakt} app />
 </AppLayout>
 
 <style>

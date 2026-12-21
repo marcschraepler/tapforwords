@@ -4,8 +4,8 @@ import { siteTexts } from '../../../lib/site-shell';
 import { legalPaths } from '../../../lib/legal';
 import { TRAP, CONTACT_ENDPOINT, MAX_SHORT, MAX_MESSAGE } from '../../../lib/contact';
 import type { Language } from '../../../lib/bases';
-interface Props { sprache: Language; seite: string; app?: boolean }
-const { sprache: language, seite: page, app = false } = Astro.props;
+interface Props { language: Language; seite: string; app?: boolean }
+const { language, seite: page, app = false } = Astro.props;
 const w = siteTexts(language);
 const fm = w.contactPage.form;
 const legal = legalPaths(language);

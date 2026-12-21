@@ -9,8 +9,8 @@ import Grid, { type Tile } from './Grid.astro';
 import { TILE_SIZES } from '../../lib/tile-size';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.boardPage;
 const w = f.boardTools;
@@ -68,7 +68,7 @@ const appLd = {
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="tafel"
   title={t.title}
   description={t.description}
@@ -94,7 +94,7 @@ const appLd = {
   <div class="sh-start" data-sh-start>
     <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
     <p class="sr-only" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
-    <Grid sprache={language} kacheln={tiles} ordnung="tafel" />
+    <Grid language={language} kacheln={tiles} ordnung="tafel" />
     <button type="button" class="sh-knopf sh-anordnen-neu" data-sh-kachel-neu hidden data-pagefind-ignore data-sh-nicht-drucken>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>
@@ -121,7 +121,7 @@ const appLd = {
     <div class="sh-uebersicht" data-sh-uebersicht data-seite={w.seite} data-startseite={w.homePage} hidden data-pagefind-ignore data-sh-nicht-drucken></div>
   </div>
   <script type="application/json" id="sh-bibliothek" is:inline set:html={libraryJson} />
-  <CustomTileManager sprache={language} />
+  <CustomTileManager language={language} />
   <Fragment slot="fuss">
     {/* Fixed second bar instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
     <nav class="sh-aktionen" aria-label={f.frame.areas} data-sh-aktionen data-pagefind-ignore>

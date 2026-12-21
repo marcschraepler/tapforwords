@@ -7,8 +7,8 @@ import { aboutAppTexts } from '../../lib/about';
 import { legalPaths } from '../../lib/legal';
 import { versionsText } from '../../lib/version';
 import { NATIVE } from '../../lib/native';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const u = aboutAppTexts(language);
@@ -19,7 +19,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="info"
   title={t.areas.info.title}
   description={t.areas.info.description}

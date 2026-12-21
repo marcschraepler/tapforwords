@@ -1,7 +1,7 @@
 ---
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const t = appContent(Astro.props.sprache).helpPage;
+interface Props { language: Language }
+const t = appContent(Astro.props.language).helpPage;
 const texts = { fest: t.ownNotice, offen: t.loadNotice, knopf: t.loadButton, running: t.loadRunning, abbrechen: t.loadCancel, fertig: t.loadDone, remove: t.loadRemove, fehler: t.loadError };
 ---
 

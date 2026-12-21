@@ -15,8 +15,8 @@ import { WEB_TEXTS } from '../../lib/web-texts';
 import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
 import { fillProvider } from '../../lib/find-word';
 
-interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
-const { sprache: language, alternates } = Astro.props;
+interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
+const { language, alternates } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const w = siteTexts(language);
@@ -51,7 +51,7 @@ const jsonLd = {
   description={u.description}
   ogTitle={f.previewImage.ogTitle}
   ogDescription={f.previewImage.ogDescription}
-  sprache={language}
+  language={language}
   ogImage={og.bild}
   ogImageAlt={og.alt}
   jsonLd={jsonLd}
@@ -60,7 +60,7 @@ const jsonLd = {
   ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={language} area="ueber" />
+    <AppHeader language={language} area="ueber" />
     <div class="sh-welt-main">
       <article>
         <header class="us-welt-kopf">
@@ -117,7 +117,7 @@ const jsonLd = {
         </div>
       </article>
     </div>
-    <AppFooter sprache={language} />
+    <AppFooter language={language} />
   </div>
 </BaseLayout>
 

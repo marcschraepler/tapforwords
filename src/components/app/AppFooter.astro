@@ -8,12 +8,12 @@ import { siteTexts } from '../../lib/site-shell';
 import { legalPaths } from '../../lib/legal';
 
 interface Props {
-  sprache: Language;
+  language: Language;
   /** On application pages show only on desktop, so that the mobile app stays unchanged. */
   onlyDesktop?: boolean;
 }
 
-const { sprache: language, onlyDesktop = false } = Astro.props;
+const { language, onlyDesktop = false } = Astro.props;
 const w = siteTexts(language);
 const legal = legalPaths(language);
 ---

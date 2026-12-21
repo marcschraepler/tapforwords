@@ -7,8 +7,8 @@ import { Icon } from 'astro-icon/components';
 import { imageChoice, CUSTOM_MAX_LENGTH, appContent, type Language } from '../../lib/app';
 import { WORD_MAX_LENGTH } from '../../lib/limits';
 import { tileImage } from '../../lib/images';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.myPage;
 const mineTexts = JSON.stringify({

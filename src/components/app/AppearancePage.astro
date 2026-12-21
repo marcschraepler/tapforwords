@@ -6,14 +6,14 @@ import { APPEARANCES } from '../../lib/appearance';
 import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { appContent, type Language } from '../../lib/app';
 
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = APPEARANCE_TEXTS[language];
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="darstellung"
   title={t.title}
   description={t.description}

@@ -11,13 +11,13 @@ import { WORD_PAGES } from '../../lib/word-pages';
 import { appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Language;
+  language: Language;
   /** Target of the QR code; nobody gets the settings page onto the phone from the settings. */
   qrPath?: string;
   /** On the board the hint hangs on the visible tile “Durst”, writing and drawing have their own; otherwise it is omitted. */
   hinweis?: 'tafel' | 'fest' | 'schreiben' | 'zeichnen' | 'keiner';
 }
-const { sprache: language, qrPath = Astro.url.pathname, hinweis: notice = 'fest' } = Astro.props;
+const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest' } = Astro.props;
 const f = appContent(language);
 const d = f.desktop;
 const noticeText = notice === 'schreiben' ? d.tryOutWrite : notice === 'zeichnen' ? d.tryOutDraw : d.tryOut;

@@ -2,8 +2,8 @@
 /** "Action" pattern: speaks the sample sentence the same way as the tiles; message below when nothing may be audible. */
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language; label: string }
-const f = appContent(Astro.props.sprache);
+interface Props { language: Language; label: string }
+const f = appContent(Astro.props.language);
 const { label } = Astro.props;
 ---
 

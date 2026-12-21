@@ -248,8 +248,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     const languageField = root.querySelector<HTMLElement>('[data-sh-kartensprache-feld]');
     if (languageField) languageField.hidden = !asCard;
     if (asCard && largeCard) {
-      if (cardsChoice) cardsChoice.value = pageTexts().sprache;
-      sentence = cardInLanguage(largeCard, pageTexts().sprache);
+      if (cardsChoice) cardsChoice.value = pageTexts().language;
+      sentence = cardInLanguage(largeCard, pageTexts().language);
     }
     largeText.textContent = sentence;
     if (largeCard) largeCard.hidden = !asCard;
@@ -281,7 +281,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
 
   const showVoiceFor = (language: Language | undefined) => {
     if (!noVoice) return;
-    const missing = language !== undefined && language !== pageTexts().sprache && !hasVoice(language);
+    const missing = language !== undefined && language !== pageTexts().language && !hasVoice(language);
     noVoice.textContent = missing ? t.voiceMissingSentence : noVoiceText;
     showNoVoice(missing || voicesState() === 'keine');
   };

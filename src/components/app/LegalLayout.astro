@@ -10,7 +10,7 @@ import type { Language } from '../../lib/bases';
 import { siteTexts } from '../../lib/site-shell';
 
 interface Props {
-  sprache: 'de' | 'en' | 'fr';
+  language: 'de' | 'en' | 'fr';
   title: string;
   description: string;
   heading: string;
@@ -20,7 +20,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { sprache: language, title, description, heading, intro, languagePaths, alternates, noindex = false } = Astro.props;
+const { language, title, description, heading, intro, languagePaths, alternates, noindex = false } = Astro.props;
 const w = siteTexts(language);
 ---
 
@@ -29,14 +29,14 @@ const w = siteTexts(language);
   suche="keine"
   title={title}
   description={description}
-  sprache={language}
+  language={language}
   hreflangAlternates={alternates}
   pagefindIgnore={language !== 'de'}
   noindex={noindex}
   ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={language} languagePaths={languagePaths} />
+    <AppHeader language={language} languagePaths={languagePaths} />
     <div class="sh-welt-main">
       <article class="sh-recht">
         <p class="sh-recht-dach">{w.productName}</p>
@@ -50,7 +50,7 @@ const w = siteTexts(language);
         </p>
       </article>
     </div>
-    <AppFooter sprache={language} />
+    <AppFooter language={language} />
   </div>
 </BaseLayout>
 

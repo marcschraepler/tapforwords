@@ -142,7 +142,7 @@ describe('Sprechhilfe: announcement that never happens', () => {
   const customVoiceWithRecording = () => {
     resetAudio();
     localStorage.setItem(STORAGE_KEYS.VOICE, 'sprechhilfe:w');
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"sprache":"de"}</script><script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"language":"de"}</script><script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
   };
 
   it('speaks with the device voice when the recording has not started after 3 s', () => {

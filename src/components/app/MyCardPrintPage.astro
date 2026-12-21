@@ -10,17 +10,17 @@ import { appContent, type Language } from '../../lib/app';
 import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
-  sprache: Language;
+  language: Language;
 }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.cardPage;
 const k = cardContent(f.karte, DEFAULT_CARD);
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="karteDrucken"
   title={`${t.printTitle} – ${f.name}`}
   description={t.printDescription}

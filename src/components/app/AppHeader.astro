@@ -9,7 +9,7 @@ import { APP_NAMES, type Language } from '../../lib/bases';
 import { SITE_LANGUAGES_SORTED, sitePath, siteTexts, type ProductArea } from '../../lib/site-shell';
 
 interface Props {
-  sprache: Language;
+  language: Language;
   area?: ProductArea;
   /** Show on application pages only on desktop, so that the mobile app stays unchanged. */
   onlyDesktop?: boolean;
@@ -19,7 +19,7 @@ interface Props {
   ownName?: string;
 }
 
-const { sprache: language, area, onlyDesktop = false, languagePaths, ownName } = Astro.props;
+const { language, area, onlyDesktop = false, languagePaths, ownName } = Astro.props;
 const w = siteTexts(language);
 const languages = languagePaths
   ? (Object.keys(languagePaths) as Language[]).sort((a, b) => APP_NAMES[a].localeCompare(APP_NAMES[b]))

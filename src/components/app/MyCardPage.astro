@@ -10,16 +10,16 @@ import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Language;
+  language: Language;
 }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.cardPage;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="karte"
   title={t.title}
   description={t.description}
@@ -30,7 +30,7 @@ const t = f.cardPage;
 >
   <div class="sk-uebersicht" data-sh-karte-ansicht>
     <div data-sh-karte-vorschau>
-      <AphasiaCard sprache={language} groesse="kompakt" />
+      <AphasiaCard language={language} groesse="kompakt" />
     </div>
 
     <button type="button" class="sh-knopf-haupt sk-zeigen" data-sh-karte>

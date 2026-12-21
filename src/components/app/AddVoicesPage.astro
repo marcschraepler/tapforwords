@@ -1,14 +1,14 @@
 ---
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="stimmenNeu"
   title={t.areas.stimmenNeu.title}
   description={t.areas.stimmenNeu.description}

@@ -7,15 +7,15 @@ import ProfessionalPage from './ProfessionalPage.astro';
 import EvidenceLine from './content/EvidenceLine.astro';
 import { appContent, type Language } from '../../lib/app';
 import { backgroundTexts, aboutAppTexts } from '../../lib/about';
-interface Props { sprache: Language }
-const { sprache: language } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const h = backgroundTexts(language);
 const n = aboutAppTexts(language).nav;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 ---
 
-<ProfessionalPage sprache={language} seite="forschung" title={h.title} description={h.description} heading={n.prinzipien}>
+<ProfessionalPage language={language} seite="forschung" title={h.title} description={h.description} heading={n.prinzipien}>
   {h.prinzipien.map((p) => (
     <section class="sh-fach-prinzip" id={p.id} aria-labelledby={p.id ? `${p.id}-h` : undefined}>
       <h2 id={p.id ? `${p.id}-h` : undefined}>{p.area}</h2>

@@ -10,12 +10,12 @@ import { appContent, type Language } from '../../lib/app';
 import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
-  sprache: Language;
+  language: Language;
   groesse?: 'voll' | 'kompakt';
   withCallLink?: boolean;
 }
 
-const { sprache: language, groesse: size = 'voll', withCallLink = false } = Astro.props;
+const { language, groesse: size = 'voll', withCallLink = false } = Astro.props;
 const f = appContent(language);
 const k = cardContent(f.karte, DEFAULT_CARD);
 ---

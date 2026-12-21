@@ -9,8 +9,8 @@ import { type Language } from '../../lib/app';
 import { siteTexts } from '../../lib/site-shell';
 import ContactForm from './content/ContactForm.astro';
 
-interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
-const { sprache: language, alternates } = Astro.props;
+interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
+const { language, alternates } = Astro.props;
 const w = siteTexts(language);
 const k = w.contactPage;
 const fm = k.form;
@@ -21,13 +21,13 @@ const fm = k.form;
   suche="keine"
   title={k.title}
   description={k.description}
-  sprache={language}
+  language={language}
   hreflangAlternates={alternates}
   pagefindIgnore={language !== 'de'}
   ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={language} area="kontakt" />
+    <AppHeader language={language} area="kontakt" />
     <div class="sh-welt-main">
       <article class="sh-kontakt">
         <p class="sh-kontakt-dach">{w.productName}</p>
@@ -36,7 +36,7 @@ const fm = k.form;
 
         <section class="sh-kontakt-formular-box" aria-labelledby="sh-kontakt-formular-h">
           <h2 id="sh-kontakt-formular-h">{fm.titel}</h2>
-          <ContactForm sprache={language} seite={w.pfade.kontakt} />
+          <ContactForm language={language} seite={w.pfade.kontakt} />
         </section>
 
         <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">
@@ -45,7 +45,7 @@ const fm = k.form;
         </section>
       </article>
     </div>
-    <AppFooter sprache={language} />
+    <AppFooter language={language} />
   </div>
 </BaseLayout>
 

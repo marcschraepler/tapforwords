@@ -7,17 +7,17 @@ import { NATIVE } from '../../lib/native';
 import software from '../../data/native-licences.json';
 
 interface Props {
-  sprache: Language;
+  language: Language;
 }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const voices = voicesOf(language);
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="lizenzen"
   title={t.areas.lizenzen.title}
   description={t.areas.lizenzen.description}

@@ -12,10 +12,10 @@ import { appContent, type Language } from '../../lib/app';
 import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
 
 interface Props {
-  sprache: Language;
+  language: Language;
 }
 
-const { sprache: language } = Astro.props;
+const { language } = Astro.props;
 const f = appContent(language);
 const t = f.cardPage;
 
@@ -38,7 +38,7 @@ const person = [
 ---
 
 <AppLayout
-  sprache={language}
+  language={language}
   seite="karteBearbeiten"
   title={`${t.editTitle} – ${f.name}`}
   description={t.editDescription}

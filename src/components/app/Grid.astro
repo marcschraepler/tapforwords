@@ -37,20 +37,20 @@ export interface Tile {
 }
 
 interface Props {
-  sprache: Language;
+  language: Language;
   kacheln: Tile[];
   skala?: boolean;
   /** Page key under which order and hiding are stored. */
   ordnung?: string;
 }
 
-const { sprache: language, kacheln: tiles, skala: scale = false, ordnung: order } = Astro.props;
+const { language, kacheln: tiles, skala: scale = false, ordnung: order } = Astro.props;
 const key = order;
 const maxTiles = order === 'tafel' ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
 ---
 
-{!scale && <Paging sprache={language} />}
+{!scale && <Paging language={language} />}
 <ul class:list={['sh-kacheln', { 'sh-kacheln-skala': scale }]} role="list" data-sh-kacheln={scale ? undefined : ''} data-sh-ordnung={key}>
   {tiles.map((k, i) => (
     <li class:list={[{ 'sh-kachel-quer-li': k.landscape }]} data-sh-quer={k.landscape ? '2' : undefined} data-sh-bereich={k.area} data-sh-art={k.art} data-sh-stufe={k.level !== undefined ? String(k.level) : undefined} data-sh-standard-aus={k.defaultOff ? '' : undefined} data-sh-ausgeblendet={k.defaultOff ? '' : undefined} data-sh-untertitel={k.subtitle} data-sh-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-sh-nr={key ? i : undefined} data-sh-nicht-drucken={k.karte && !k.withPrint ? '' : undefined}>
