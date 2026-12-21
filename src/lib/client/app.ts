@@ -23,6 +23,7 @@ import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
 import { comeBack } from './return';
 import { lockAfterOpen } from './lock';
+import { endFirstUse } from './first-use';
 import { installHelp } from './install';
 import { voicesDevice } from '../install';
 import { pageTexts } from './texts';
@@ -270,6 +271,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       alignDialog();
       dialog.showModal();
       opened();
+      endFirstUse(root);
     }
     if (!asCard) adjustWordSize(largeText);
     if (sentence && !asCard) say(sentence, sentenceLanguage);

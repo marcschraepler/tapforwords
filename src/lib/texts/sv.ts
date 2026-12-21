@@ -310,6 +310,8 @@ export const sv: AppTexts = {
     title: 'Gratis AKK-app vid afasi | Tap for Words',
     description: 'Gratis AKK-app för vuxna med afasi. Tryck på bilder för att visa och få vardagsmeningar upplästa. Utan konto och reklam, direkt i webbläsaren.',
     subtitle: 'AKK-stöd vid afasi',
+    firstUseTap: 'Tryck på en bild.',
+    firstUseResult: 'Appen visar meningen stort och läser upp den.',
     heading: 'Vad vill du säga?',
     whereAre: 'Var är du?',
     appDescription: 'App för alternativ och kompletterande kommunikation (AKK) för vuxna med afasi: tryck för att visa en mening stort och få den uppläst.',

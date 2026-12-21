@@ -133,7 +133,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
   };
   const follow = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li')].map((li) => li.dataset.appId!);
   const beforeThePaint = (root: HTMLElement) => {
-    const script = [...root.querySelectorAll('script')].find((s) => s.textContent?.includes('navigator-sprechhilfe-ordnung'))!;
+    const script = [...root.querySelectorAll('script')].find((s) => s.textContent?.includes('ul.dataset.appOrder'))!;
     Object.defineProperty(document, 'currentScript', { value: script, configurable: true });
     new Function(script.textContent!)();
   };

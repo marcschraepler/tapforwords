@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** On your first visit, one line above the tiles says what to do: “Tap a picture. The app shows the sentence large and reads it aloud.” It disappears after your first tap and does not come back. On small phones only “Tap a picture.” is shown.
+- **Improved:** The research page and the design principles in the app explain how the first visit was designed and that this has not yet been tested with people with aphasia.
 - **Improved:** Dark mode now also applies to all website pages (About, Research & design, contact, privacy, legal notice).
 - **Improved:** On a computer, dark mode now also darkens the page around the app (header, side text, footer) instead of showing a dark phone on a light page.
 - **Fixed:** In French and Italian, the button that takes back the last step now says “En arrière” and “Passo indietro” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.

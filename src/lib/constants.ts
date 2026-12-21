@@ -26,4 +26,6 @@ export const STORAGE_KEYS = {
   HAPTICS: 'navigator-sprechhilfe-haptik',
   TILE_SIZE: 'navigator-sprechhilfe-kachelgroesse',
   APPEARANCE: 'navigator-sprechhilfe-darstellung',
+  // Same key as the first-start hint removed on 16.12.2026: whoever saw that one is not shown this one.
+  FIRST_USE: 'navigator-sprechhilfe-erstinfo',
 } as const;

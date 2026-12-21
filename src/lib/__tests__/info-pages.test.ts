@@ -53,7 +53,7 @@ describe('Tap for Words: information pages in the app', () => {
     const f = appContent(language);
     const h = backgroundTexts(language);
     const page = mainPart(f.pfade.forschung);
-    expect(h.prinzipien).toHaveLength(7);
+    expect(h.prinzipien).toHaveLength(8);
     expect(aboutSiteTexts(language).functions).toHaveLength(5);
     expect(page.querySelectorAll('details, .app-disclosure')).toHaveLength(0);
     expect(page.querySelectorAll('section')).toHaveLength(h.prinzipien.length);

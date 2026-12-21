@@ -358,6 +358,8 @@ export const pl: AppTexts = {
     title: 'Darmowa aplikacja AAC przy afazji | Tap for Words',
     description: 'Darmowa aplikacja AAC dla dorosłych z afazją. Dotykaj obrazków, by pokazać i odczytać codzienne zdania. Bez rejestracji i reklam, w przeglądarce.',
     subtitle: 'Pomoc AAC przy afazji',
+    firstUseTap: 'Dotknij obrazka.',
+    firstUseResult: 'Aplikacja pokaże zdanie dużymi literami i je przeczyta.',
     heading: 'Co chcesz powiedzieć?',
     whereAre: 'Gdzie jesteś?',
     appDescription: 'Aplikacja do komunikacji wspomagającej i alternatywnej (AAC) dla dorosłych z afazją: dotknięcie wyświetla zdanie dużymi literami i je odczytuje.',

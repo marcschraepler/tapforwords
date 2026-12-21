@@ -338,6 +338,8 @@ export const fr: AppTexts = {
     title: 'Application CAA gratuite pour l’aphasie | Tap for Words',
     description: 'Application CAA gratuite pour adultes aphasiques. Touchez des images pour afficher et faire lire vos phrases. Sans inscription ni publicité.',
     subtitle: 'Communication alternative et améliorée (CAA)',
+    firstUseTap: 'Touchez une image.',
+    firstUseResult: 'L’application affiche la phrase en grand et la lit.',
     heading: 'Que voulez-vous dire ?',
     whereAre: 'Où êtes-vous ?',
     appDescription: 'Application de communication alternative et améliorée (CAA) pour les adultes aphasiques : un toucher affiche la phrase en grand et la lit.',

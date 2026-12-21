@@ -347,6 +347,9 @@ export const de = {
     title: 'Kostenlose App für Unterstützte Kommunikation bei Aphasie | Tap for Words',
     description: 'Kostenlose AAC-App zur Unterstützten Kommunikation bei Aphasie. Alltagssätze mit Bildern zeigen und vorlesen lassen. Ohne Anmeldung und Werbung.',
     subtitle: 'Unterstützte Kommunikation bei Aphasie',
+    /** First visit only, below the subtitle; gone after the first large view. */
+    firstUseTap: 'Tippen Sie auf ein Bild.',
+    firstUseResult: 'Die App zeigt den Satz groß und liest ihn vor.',
     heading: 'Was möchten Sie sagen?',
     whereAre: 'Wo sind Sie?',
     appDescription: 'App zur Unterstützten Kommunikation (UK) für Erwachsene mit Aphasie: Tippen zeigt den Satz groß und spricht ihn vor.',

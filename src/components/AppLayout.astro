@@ -15,6 +15,7 @@ import { LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
 import { audioDirectory } from '../lib/voice-data';
+import { FIRST_USE_KNOWN } from '../lib/first-use';
 
 interface Props {
   language: Language;
@@ -136,11 +137,29 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <h1 class:list={['app-title', { 'app-title-long': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
         {heading}
       </h1>
+      {page === 'tafel' && !own && (
+        <p class="app-firstuse app-firstuse-bar" data-app-firstuse hidden data-pagefind-ignore data-app-not-print>
+          <Icon name="ph:hand-tap-bold" aria-hidden="true" />
+          <strong>{f.boardPage.firstUseTap}</strong>
+        </p>
+      )}
       <div class="app-bar-right">
         <slot name="kopf" />
       </div>
     </header>
     {page === 'tafel' && !own && <p class="app-subline" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
+    {page === 'tafel' && !own && (<>
+      <p class="app-firstuse" data-app-firstuse hidden data-pagefind-ignore data-app-not-print>
+        <Icon name="ph:hand-tap-bold" aria-hidden="true" />
+        <span><strong>{f.boardPage.firstUseTap}</strong><span class="app-firstuse-result"> {f.boardPage.firstUseResult}</span></span>
+      </p>
+      {/* Before the first paint: if the line only came with the module script, the tiles would move under the finger. */}
+      <script is:inline define:vars={{ known: FIRST_USE_KNOWN }}>
+        try {
+          if (known.every((k) => localStorage.getItem(k) === null)) document.querySelectorAll('[data-app-firstuse]').forEach((p) => { p.hidden = false; });
+        } catch (e) {}
+      </script>
+    </>)}
 
     <slot name="vor-jn" />
 
@@ -333,6 +352,30 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   }
   @media screen and (max-height: 480px) {
     .app-subline { display: none; }
+  }
+  /* No box, no button, no highlight: the instruction reads like part of the header and needs nothing to dismiss it. */
+  .app-firstuse { display: flex; flex-shrink: 0; align-items: flex-start; gap: 0.5rem; margin: 0; padding: 0.125rem max(1rem, env(safe-area-inset-right, 0px)) 0.5rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 1rem; line-height: 1.35; color: var(--app-ink); }
+  .app-firstuse[hidden] { display: none; }
+  .app-firstuse svg { flex: none; width: 1.5rem; height: 1.5rem; margin-top: -0.0625rem; color: var(--app-blue); }
+  .app-firstuse strong { font-weight: 700; }
+  /* Landscape has width but no height to spare: the action moves into the header row, beside the name. Only one of the
+     two lines is ever displayed, so screen readers find it once. */
+  .app-firstuse.app-firstuse-bar { display: none; }
+  @media screen and (max-height: 480px) {
+    .app-firstuse:not(.app-firstuse-bar) { display: none; }
+    .app-firstuse.app-firstuse-bar:not([hidden]) { display: flex; flex: 0 1 auto; align-items: center; margin-left: auto; padding: 0 0.5rem; }
+  }
+  /* On the computer the column beside the phone already invites the first tap. */
+  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
+    .app-firstuse:not([hidden]) { display: none; }
+  }
+  /* Short phones have no height to spare: only the action, in the subtitle's place, so the tiles keep their size.
+     What happens after the tap is then learned by tapping. */
+  @media screen and (max-height: 700px) {
+    .app-subline:has(+ .app-firstuse:not([hidden])) { display: none; }
+    .app-firstuse { align-items: center; padding-block: 0 0.25rem; font-size: 0.9375rem; line-height: 1.25; }
+    .app-firstuse svg { width: 1.125rem; height: 1.125rem; margin-top: 0; }
+    .app-firstuse-result { display: none; }
   }
   .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
   /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
@@ -1340,6 +1383,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-title {
       font-size: 2rem;
     }
+    .app-firstuse {
+      padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
+      font-size: 1.0625rem;
+    }
     .app-subline {
       padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
       font-size: 1rem;
@@ -1577,7 +1624,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     html:root .app-workplace > .app-column { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline) { display: none; }
+  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline, .app-firstuse) { display: none; }
   .app[data-app-mode='anordnen'] .app-paging { display: none !important; }
   /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
   .app[data-app-mode='anordnen'] [data-app-start] .app-tiles { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }

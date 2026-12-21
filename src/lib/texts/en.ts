@@ -312,6 +312,8 @@ export const en: AppTexts = {
     title: 'Free AAC App for Aphasia | Tap for Words',
     description: 'Free AAC app for adults with aphasia. Tap pictures to show and speak everyday phrases. No sign-up, no ads. Use it directly in your browser.',
     subtitle: 'AAC communication aid for aphasia',
+    firstUseTap: 'Tap a picture.',
+    firstUseResult: 'The app shows the sentence large and reads it aloud.',
     heading: 'What would you like to say?',
     whereAre: 'Where are you?',
     appDescription: 'Augmentative and alternative communication (AAC) app for adults with aphasia: tap to show a phrase large and have it spoken.',

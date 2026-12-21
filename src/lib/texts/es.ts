@@ -358,6 +358,8 @@ export const es: AppTexts = {
     title: 'App de CAA gratuita para la afasia | Tap for Words',
     description: 'App de CAA gratuita para adultos con afasia. Toque imágenes para mostrar y escuchar frases cotidianas. Sin registro ni anuncios, en el navegador.',
     subtitle: 'Ayuda de CAA para la afasia',
+    firstUseTap: 'Toque una imagen.',
+    firstUseResult: 'La app muestra la frase en grande y la lee en voz alta.',
     heading: '¿Qué desea decir?',
     whereAre: '¿Dónde está?',
     appDescription: 'Aplicación de comunicación aumentativa y alternativa (CAA) para adultos con afasia: un toque muestra la frase en grande y la lee en voz alta.',

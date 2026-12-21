@@ -358,6 +358,8 @@ export const nl: AppTexts = {
     title: 'Gratis OC-app bij afasie | Tap for Words',
     description: 'Gratis app voor ondersteunde communicatie (OC) bij afasie. Tik op plaatjes om alledaagse zinnen te tonen en te laten voorlezen. Zonder registratie.',
     subtitle: 'Ondersteunde communicatie bij afasie',
+    firstUseTap: 'Tik op een afbeelding.',
+    firstUseResult: 'De app toont de zin groot en leest hem voor.',
     heading: 'Wat wilt u zeggen?',
     whereAre: 'Waar bent u?',
     appDescription: 'App voor ondersteunde communicatie (OC) voor volwassenen met afasie: aantikken toont de zin groot en leest deze voor.',
