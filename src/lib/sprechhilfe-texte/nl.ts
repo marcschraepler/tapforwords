@@ -38,7 +38,7 @@ export const nl: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉËÏÓ',
   reiter: { hilfe: 'Instellingen' },
   antworten: [
@@ -567,20 +567,6 @@ export const nl: SprechhilfeTexte = {
     gruppen: { anpassen: 'Aanpassen', hilfe: 'Meer' },
     karteBearbeiten: 'Afasiekaart bewerken',
     wortFinden: {
-      titel: 'Woord zoeken met {anbieter}',
-      absaetze: [
-        'Als u een woord kwijt bent, kunt u het beschrijven onder “Tekst schrijven”.',
-        '{anbieter} van {betreiber} stelt passende woorden voor.',
-        'Uw beschrijving wordt pas naar {anbieter} gestuurd als u op “Zoeken met {anbieter}” tikt. Ze kan in de browsergeschiedenis terechtkomen.',
-        'Voer geen namen, adressen of gezondheidsgegevens in.',
-        'Hiervoor hebt u internet nodig. De aanbieder kan om cookies of een aanmelding vragen.',
-        'De suggesties kunnen onjuist zijn.',
-        'Alle andere functies van Tap for Words kunt u zonder deze AI-dienst blijven gebruiken.',
-      ],
-      ruecklinks: [
-        'Als de woorden als links verschijnen, kunt u op een woord tikken. Tap for Words opent dan met dat woord.',
-        'U kunt het laten voorlezen of als eigen tegel opslaan.',
-      ],
       temporaer: 'Tap for Words probeert een tijdelijke chat te openen. Of dat lukt, hangt af van {anbieter}.',
       link: 'Privacy bij {betreiber}',
       intern: {
@@ -671,7 +657,6 @@ export const nl: SprechhilfeTexte = {
     tempoStandard: 'Terug naar normaal',
     weitereStimmen: 'Meer stemmen',
     installEinleitung: 'Zo staat Tap for Words als eigen icoon op uw beginscherm. U kunt het ook altijd zonder installatie gebruiken.',
-    keinTon: 'Geen geluid?',
     geraetHinweis: 'Deze stemmen horen bij uw apparaat. Een telefoon heeft vaak andere dan een computer.',
     andereStimmen: 'Meer stemmen tonen ({anzahl})',
     stimmenNeuHinweis: 'Nieuwe stemmen voegt u toe in de instellingen van uw apparaat. Daarna kunt u ze hier kiezen.',
@@ -721,14 +706,10 @@ export const nl: SprechhilfeTexte = {
       schreiben: 'Zin vinden of schrijven',
       karte: 'Als u iets moet uitleggen',
     },
-    liegtSchon: 'De praathulp staat al op uw beginscherm.',
   },
   installieren: {
     knopf: 'Zet op beginscherm',
     knopfHinweis: 'Tik op de knop hieronder. Uw browser vraagt daarna om Tap for Words toe te voegen.',
-    iphone: ['Tik onderaan op het deel-icoon (op nieuwere iPhones eerst op de drie puntjes).', 'Kies ‘Zet op beginscherm’.'],
-    iphoneSafari: 'Staat het er niet bij, open de pagina dan eerst in Safari.',
-    android: ['Tik rechtsboven op de drie puntjes.', 'Kies ‘Toevoegen aan startscherm’ of ‘App installeren’.'],
     andereApp: 'Deze pagina is geopend in een andere app. Open hem in Safari of Chrome, of kopieer het adres.',
     kopieren: 'Adres kopiëren',
   },

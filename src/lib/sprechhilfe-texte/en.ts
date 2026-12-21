@@ -21,7 +21,7 @@ export const en: SprechhilfeTexte = {
     ogBeschreibung: 'Tap a picture to show and speak everyday phrases. A free communication aid for adults with aphasia. No sign-up or ads.',
     alt: 'Phone showing the communication aid in large text: “{satz}”',
   },
-  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'write', hilfe: 'help', sprache: 'language', ausweis: 'aphasia-card', karte: 'my-card', karteBearbeiten: 'edit', karteDrucken: 'print', ton: 'sound', install: 'install', sicherung: 'backup', wortFinden: 'find-word', info: 'about', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'feedback', stimme: 'choose-voice', stimmenNeu: 'add-voices', tonhilfe: 'sound-help', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   reiter: { hilfe: 'Settings' },
   antworten: [
@@ -521,20 +521,6 @@ export const en: SprechhilfeTexte = {
     gruppen: { anpassen: 'Adjust', hilfe: 'More' },
     karteBearbeiten: 'Edit aphasia card',
     wortFinden: {
-      titel: 'Find a word with {anbieter}',
-      absaetze: [
-        'If a word escapes you, you can describe it under “Write text”.',
-        '{anbieter} from {betreiber} suggests matching words.',
-        'Your description is only sent to {anbieter} once you tap “Find with {anbieter}”. It may appear in your browser history.',
-        'Do not enter names, addresses or health details.',
-        'You need the internet for this. The provider may ask about cookies or a sign-in.',
-        'The suggestions can be wrong.',
-        'You can still use every other feature of Tap for Words without this AI service.',
-      ],
-      ruecklinks: [
-        'If the words appear as links, you can tap a word. Tap for Words then opens with that word.',
-        'You can have it read aloud or save it as a tile.',
-      ],
       temporaer: 'Tap for Words tries to open a temporary chat. Whether that works depends on {anbieter}.',
       link: 'Privacy at {betreiber}',
       intern: {
@@ -645,7 +631,6 @@ export const en: SprechhilfeTexte = {
     tempoStandard: 'Reset to standard',
     weitereStimmen: 'More voices',
     installEinleitung: 'This puts Tap for Words on your home screen like an app. You can also use it at any time without installing.',
-    keinTon: 'No sound?',
     geraetHinweis: 'These voices come with your device. A phone often has different ones than a computer.',
     andereStimmen: 'Show more voices ({anzahl})',
     stimmenNeuHinweis: 'You add new voices in your device settings. After that, you can choose them here.',
@@ -695,14 +680,10 @@ export const en: SprechhilfeTexte = {
       schreiben: 'Find a phrase or write',
       karte: 'When you need to explain',
     },
-    liegtSchon: 'The communication aid is on your home screen.',
   },
   installieren: {
     knopf: 'Add to home screen',
     knopfHinweis: 'Tap the button below. Your browser will ask you to confirm adding Tap for Words.',
-    iphone: ['Tap the share symbol at the bottom. On newer iPhones tap the three dots first.', 'Choose “Add to Home Screen”, you may need to scroll down.'],
-    iphoneSafari: 'If the entry is missing, open the page in Safari first.',
-    android: ['Tap the three dots at the top right.', 'Choose “Add to Home screen” or “Install app”.'],
     andereApp: 'This page is open inside another app. Open it in your browser: choose “Open in browser” in the menu at the top right, or copy the address and paste it into the browser.',
     kopieren: 'Copy address',
   },

@@ -323,6 +323,18 @@ Goal: create a personal tile with fewer decisions and without having to write. T
 
 **Open on real devices.** Camera directly via `capture` on iPhone (Safari, Home Screen app, native app) and Android (Chrome, native app); denied camera permission; VoiceOver/TalkBack reading of dimmed buttons and of the picture preview; very large system text in the sub-views.
 
+## 23. Help Area and Consolidated Settings (21.12.2026)
+
+Replaces the settings list and the placement of installation and word-finding help in sections 12, 14, 15 and 16.
+
+- **Settings:** three groups without visible headings: Voice, Language, Appearance | My data | Help, About Tap for Words.
+- **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Arrange tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
+- **About:** Feedback, story, For professionals | Privacy, Legal notice, version.
+- **Texts:** all topic texts for the nine languages are in `src/lib/sprechhilfe-hilfe-texte.ts`; button names are filled in from the app’s own labels, so they cannot drift.
+- **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
+- **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
+- **Focus:** after returning by touch or mouse, focus is restored without a visible ring; the ring comes back with the first key press.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `sh-grosse-schrift`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

@@ -5,6 +5,7 @@ import { WORT_MAX_LAENGE } from '../sprechhilfe-grenzen';
 import { erstelleWortUebergabe, erstellePrompt, fuelleAnbieter, leseWortliste, leseWortRuecklink, normalisiereBeschreibung, pruefeWort, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
 import { WORT_SERVERPROMPT } from '../sprechhilfe-wortprompt';
 import { filtere, WEBSITE_ID } from '../umami-track';
+import { hilfeTexte } from '../sprechhilfe-hilfe-texte';
 import { WORT_SEITEN } from '../sprechhilfe-wort-seiten';
 import { hintergrundTexte, ueberWeltTexte } from '../sprechhilfe-ueber';
 
@@ -101,10 +102,9 @@ describe('Wort finden: Anbieter', () => {
       const h = f.hilfeseite.wortFinden;
       expect(fuelleAnbieter(w.knopf, anderer), s).toContain('Beispiel-KI');
       expect(fuelleAnbieter(w.hinweis, anderer), s).toContain('Beispiel-KI');
-      expect(fuelleAnbieter(h.titel, anderer), s).toContain('Beispiel-KI');
-      expect(fuelleAnbieter(h.absaetze.join(' '), anderer), s).toContain('Beispiel AG');
       expect(fuelleAnbieter(h.link, anderer), s).toContain('Beispiel AG');
-      const alle = fuelleAnbieter([w.knopf, w.hinweis, h.titel, h.link, ...h.absaetze].join(' '), anderer);
+      expect(fuelleAnbieter(h.intern.absaetze.join(' '), anderer), s).toContain('Beispiel AG');
+      const alle = fuelleAnbieter([w.knopf, w.hinweis, h.link, h.temporaer, ...h.intern.absaetze].join(' '), anderer);
       expect(alle, s).not.toMatch(/ChatGPT|OpenAI|\{anbieter\}|\{betreiber\}/);
     }
   });
@@ -344,9 +344,10 @@ describe('Wort finden: Texte für Hilfeseite, Desktop, Über und Forschung', () 
     for (const text of [w.desktop.text, w.ueber.text, w.ueber.zugang, w.forschung.text[1]]) expect(text, s).toContain('{anbieter}');
     expect(JSON.stringify([ueberWeltTexte(s), hintergrundTexte(s)])).not.toContain('{anbieter}');
     const f = sprechhilfe(s);
-    expect(w.hilfe, s).toContain(f.schreibseite.wortFinden.titel.replace(/\u00ad/g, ''));
-    for (const text of [...f.hilfeseite.wortFinden.absaetze.slice(0, 1), ...f.hilfeseite.wortFinden.intern.absaetze.slice(0, 1)]) expect(text, s).toContain(f.schreibseite.nachrichtSchreiben);
-    for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, hilfe: w.hilfe, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
+    const schritte = hilfeTexte(s).wort.schritte[0]!;
+    expect(schritte, s).toContain(f.schreibseite.wortFinden.titel);
+    for (const text of [schritte, ...f.hilfeseite.wortFinden.intern.absaetze.slice(0, 1)]) expect(text, s).toContain(f.schreibseite.nachrichtSchreiben);
+    for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
       expect(v, `${s}.${k}`).toBeTruthy();
     }
   });

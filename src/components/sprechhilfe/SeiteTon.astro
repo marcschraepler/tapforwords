@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import Weg from './Weg.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -49,7 +50,7 @@ const t = f.hilfeseite;
   {/* Außerhalb von data-sh-stimmen: ohne verfügbare Stimme werden diese Wege am dringendsten gebraucht. */}
   <ul class="sh-ton-gruppe sh-liste-gruppe" role="list">
     <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} art="zeile" wert={{ art: 'stimme' }} /></li>
-    <li><Weg href={f.pfade.tonhilfe} label={t.keinTon} art="zeile" /></li>
+    <li><Weg href={f.pfade.tonhilfe} label={hilfeTexte(sprache).nav.ton} art="zeile" /></li>
   </ul>
 </SprechhilfeRahmen>
 

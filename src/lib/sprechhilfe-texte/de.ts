@@ -32,7 +32,7 @@ export const de = {
     ogBeschreibung: 'Bilder antippen und Alltagssätze vorlesen lassen. Eine kostenlose App zur Unterstützten Kommunikation (UK). Ohne Anmeldung und Werbung.',
     alt: 'Handy mit der Sprechhilfe, groß angezeigt: „{satz}“',
   },
-  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'abc', hilfe: 'hilfe', sprache: 'sprache', ausweis: 'ausweis', karte: 'meine-karte', karteBearbeiten: 'bearbeiten', karteDrucken: 'drucken', ton: 'ton', install: 'app-installieren', sicherung: 'sicherung', wortFinden: 'wort-finden', info: 'ueber', forschung: 'research', kontakt: 'contact', lizenzen: 'lizenzen', rueckmeldung: 'rueckmeldung', stimme: 'stimme-waehlen', stimmenNeu: 'stimmen-hinzufuegen', tonhilfe: 'ton-hilfe', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ',
   reiter: { hilfe: 'Einstellungen' },
   antworten: [
@@ -556,20 +556,6 @@ export const de = {
     gruppen: { anpassen: 'Anpassen', hilfe: 'Weiteres' },
     karteBearbeiten: 'Aphasiekarte bearbeiten',
     wortFinden: {
-      titel: 'Wort finden mit {anbieter}',
-      absaetze: [
-        'Wenn Ihnen ein Wort fehlt, können Sie es unter „Text schreiben“ beschreiben.',
-        '{anbieter} von {betreiber} schlägt Ihnen passende Wörter vor.',
-        'Erst wenn Sie auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an {anbieter} gesendet. Sie kann im Browserverlauf stehen.',
-        'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.',
-        'Sie brauchen dafür Internet. Der Anbieter kann nach Cookies oder einer Anmeldung fragen.',
-        'Die Vorschläge können falsch sein.',
-        'Alle anderen Funktionen von Tap for Words können Sie weiterhin ohne diesen KI-Dienst nutzen.',
-      ],
-      ruecklinks: [
-        'Wenn die Wörter als Links erscheinen, können Sie auf ein Wort tippen. Tap for Words öffnet sich dann mit diesem Wort.',
-        'Sie können es vorlesen lassen oder als Kachel speichern.',
-      ],
       temporaer: 'Tap for Words versucht, einen temporären Chat zu öffnen. Ob das gelingt, hängt von {anbieter} ab.',
       link: 'Datenschutz bei {betreiber}',
       intern: {
@@ -680,7 +666,6 @@ export const de = {
     tempoStandard: 'Auf Standard zurücksetzen',
     weitereStimmen: 'Weitere Stimmen',
     installEinleitung: 'So liegt Tap for Words als eigenes Symbol auf Ihrem Startbildschirm. Sie können es auch jederzeit ohne Installation nutzen.',
-    keinTon: 'Kein Ton zu hören?',
     geraetHinweis: 'Diese Stimmen bringt Ihr Gerät mit. Am Handy sind es oft andere als am Computer.',
     andereStimmen: 'Weitere Stimmen zeigen ({anzahl})',
     stimmenNeuHinweis: 'Neue Stimmen holen Sie in den Einstellungen Ihres Geräts. Danach können Sie sie hier wählen.',
@@ -731,15 +716,11 @@ export const de = {
       schreiben: 'Satz finden oder schreiben',
       karte: 'Wenn Sie etwas erklären müssen',
     },
-    liegtSchon: 'Tap for Words liegt auf Ihrem Startbildschirm.',
   },
   /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */
   installieren: {
     knopf: 'Zum Startbildschirm hinzufügen',
     knopfHinweis: 'Tippen Sie auf den Knopf. Ihr Browser fragt dann kurz nach, ob Tap for Words hinzugefügt werden soll.',
-    iphone: ['Unten auf das Teilen-Symbol tippen. Bei neueren iPhones zuerst auf die drei Punkte.', '„Zum Home-Bildschirm“ wählen, eventuell weiter unten in der Liste.'],
-    iphoneSafari: 'Fehlt der Eintrag, öffnen Sie die Seite zuerst in Safari.',
-    android: ['Oben rechts auf die drei Punkte tippen.', '„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.'],
     andereApp: 'Diese Seite ist in einer anderen App geöffnet. Öffnen Sie sie im Browser: oben rechts im Menü „Im Browser öffnen“ wählen, oder die Adresse kopieren und im Browser einfügen.',
     kopieren: 'Adresse kopieren',
   },

@@ -4,7 +4,6 @@ import type { Sprache } from './sprechhilfe-basen';
 export interface WortSeitenTexte {
   einstieg: string;
   schritte: { beschreiben: string; antippen: string; zeigen: string };
-  hilfe: string;
   desktop: { titel: string; text: string; hinweis: string };
   ueber: { titel: string; text: string; kurz: string; zugang: string };
   forschung: { bereich: string; titel: string; text: [string, string] };
@@ -14,7 +13,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   de: {
     einstieg: 'Sie wissen, was Sie meinen, aber das Wort fehlt?',
     schritte: { beschreiben: 'Beschreiben', antippen: 'Wort antippen', zeigen: 'Zeigen und vorlesen' },
-    hilfe: 'Hilfe zu „Wort finden“',
     desktop: {
       titel: 'Wenn ein Wort fehlt',
       text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor.',
@@ -38,7 +36,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   en: {
     einstieg: 'You know what you mean, but the word is missing?',
     schritte: { beschreiben: 'Describe it', antippen: 'Tap the word', zeigen: 'Show it and hear it' },
-    hilfe: 'Help with “Find a word”',
     desktop: {
       titel: 'When a word is missing',
       text: 'Describe what you mean. {anbieter} suggests matching words.',
@@ -62,7 +59,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   fr: {
     einstieg: 'Vous savez ce que vous voulez dire, mais le mot vous manque ?',
     schritte: { beschreiben: 'Décrire', antippen: 'Toucher le mot', zeigen: 'Montrer et écouter' },
-    hilfe: 'Aide pour « Trouver un mot »',
     desktop: {
       titel: 'Quand un mot manque',
       text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots.',
@@ -86,7 +82,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   it: {
     einstieg: 'Sa che cosa intende, ma le manca la parola?',
     schritte: { beschreiben: 'Descrivere', antippen: 'Toccare la parola', zeigen: 'Mostrare e ascoltare' },
-    hilfe: 'Guida a «Trovare una parola»',
     desktop: {
       titel: 'Quando manca una parola',
       text: 'Descriva cosa intende. {anbieter} propone parole adatte.',
@@ -110,7 +105,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   es: {
     einstieg: '¿Sabe lo que quiere decir, pero le falta la palabra?',
     schritte: { beschreiben: 'Describir', antippen: 'Tocar la palabra', zeigen: 'Mostrar y escuchar' },
-    hilfe: 'Ayuda para «Encontrar una palabra»',
     desktop: {
       titel: 'Cuando falta una palabra',
       text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas.',
@@ -134,7 +128,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   pt: {
     einstieg: 'Sabe o que quer dizer, mas falta a palavra?',
     schritte: { beschreiben: 'Descrever', antippen: 'Tocar na palavra', zeigen: 'Mostrar e ouvir' },
-    hilfe: 'Ajuda para “Encontrar uma palavra”',
     desktop: {
       titel: 'Quando falta uma palavra',
       text: 'Descreva o que você quer dizer. {anbieter} sugere palavras adequadas.',
@@ -158,7 +151,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   nl: {
     einstieg: 'U weet wat u bedoelt, maar het woord ontbreekt?',
     schritte: { beschreiben: 'Beschrijven', antippen: 'Op het woord tikken', zeigen: 'Laten zien en voorlezen' },
-    hilfe: 'Hulp bij ‘Woord zoeken’',
     desktop: {
       titel: 'Als een woord ontbreekt',
       text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor.',
@@ -182,7 +174,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   pl: {
     einstieg: 'Wiesz, co masz na myśli, ale brakuje Ci słowa?',
     schritte: { beschreiben: 'Opisz', antippen: 'Dotknij słowa', zeigen: 'Pokaż i odtwórz' },
-    hilfe: 'Pomoc: „Znajdź słowo”',
     desktop: {
       titel: 'Gdy brakuje słowa',
       text: 'Opisz, co masz na myśli. {anbieter} zaproponuje pasujące słowa.',
@@ -206,7 +197,6 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
   sv: {
     einstieg: 'Vet du vad du menar, men ordet saknas?',
     schritte: { beschreiben: 'Beskriv', antippen: 'Tryck på ordet', zeigen: 'Visa och lyssna' },
-    hilfe: 'Hjälp med ”Hitta ett ord”',
     desktop: {
       titel: 'När ett ord saknas',
       text: 'Beskriv vad du menar. {anbieter} föreslår passande ord.',

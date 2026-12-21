@@ -371,6 +371,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-punkt { position: absolute; top: 0.25rem; right: 0.25rem; width: 0.75rem; height: 0.75rem; border: 2px solid var(--sh-flaeche); border-radius: 50%; background: var(--tfw-primary); }
   .sh-punkt[hidden] { display: none; }
 
+  [data-sh-fokus-still]:focus-visible { outline: none !important; }
+
   /* Gemeinsame iOS Inset Grouped List & Switch Primitives */
   .sh-liste-gruppe {
     list-style: none;
@@ -783,6 +785,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   @media screen and (max-width: 374px) {
     .sh-titel { font-size: 1.125rem; line-height: 1.1; padding: 0; }
     .sh-leiste, .sh-leiste-rechts { gap: 0.25rem; }
+    /* Sonst reicht die Mitte nicht für „Einstellungen“, und das Wort bricht mitten durch. */
+    .sh-leiste-unter { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, auto); }
     .sh-jn-knopf { font-size: 1rem; line-height: 1.05; }
   }
   /* Neben Zurück und Aktionen bleiben auf schmalen Bildschirmen sonst nur wenige Zeichen Platz. */

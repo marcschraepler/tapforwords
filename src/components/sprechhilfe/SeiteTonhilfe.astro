@@ -2,13 +2,13 @@
 import Weg from './Weg.astro';
 import StimmeTesten from './StimmeTesten.astro';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
-import { HILFE_TEXTE } from '../../lib/sprechhilfe-hilfe-texte';
+import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.hilfeseite;
-const h = HILFE_TEXTE[sprache];
+const h = hilfeTexte(sprache);
 ---
 
 <SprechhilfeRahmen
@@ -18,7 +18,7 @@ const h = HILFE_TEXTE[sprache];
   description={t.bereiche.tonhilfe.description}
   ueberschrift={h.nav.ton}
   zurueckHref={f.pfade.ton}
-  zurueckAuch={[f.pfade.stimme]}
+  zurueckAuch={[f.pfade.stimme, f.pfade.anleitung]}
   jaNein={false}
   zahnrad={false}
 >

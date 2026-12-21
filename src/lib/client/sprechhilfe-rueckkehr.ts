@@ -4,6 +4,8 @@ interface Merker {
   blatt: number;
   ziel: string;
   zurueck?: boolean;
+  /** Mit dem Finger oder der Maus geöffnet: Der wiederhergestellte Fokus bleibt ohne Rahmen. */
+  still?: boolean;
 }
 
 const MAX_PFADE = 20;
@@ -57,20 +59,28 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
   }
   /** Was in diesem Besuch angetippt wurde; ein älterer Besuch derselben Seite zählt nicht. */
   let angetippt = '';
+  let still = false;
   const merke = (ziel: string) => {
     const stand = lade();
     const raster = root.querySelector<HTMLElement>('[data-sh-kacheln][data-sh-seitennr]');
     delete stand[pfad];
-    stand[pfad] = { blatt: Number(raster?.dataset.shSeitennr ?? 0), ziel };
+    stand[pfad] = { blatt: Number(raster?.dataset.shSeitennr ?? 0), ziel, ...(still && { still }) };
     speichere(stand);
   };
 
   const fokus = () => {
-    const ziel = lade()[pfad]?.ziel;
+    const { ziel, still: ohneRahmen } = lade()[pfad] ?? {};
     if (!ziel) return;
     const versuche = () => {
       const link = [...root.querySelectorAll<HTMLAnchorElement>(LINKS)].find((a) => a.getAttribute('href') === ziel);
       if (!link || link.closest('[data-sh-aus], [hidden]')) return false;
+      if (ohneRahmen) {
+        // Nur der Rahmen dieses einen Fokus: Sobald eine Taste fällt, ist er wieder da.
+        link.setAttribute('data-sh-fokus-still', '');
+        const zeige = () => link.removeAttribute('data-sh-fokus-still');
+        link.addEventListener('blur', zeige, { once: true, signal });
+        root.ownerDocument.addEventListener('keydown', zeige, { once: true, capture: true, signal });
+      }
       link.focus();
       link.scrollIntoView?.({ block: 'nearest' });
       return true;
@@ -97,6 +107,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
       const link = ziel.closest<HTMLAnchorElement>(LINKS);
       if (link) {
         angetippt = link.getAttribute('href')!;
+        still = e.detail > 0;
         merke(angetippt);
         return;
       }

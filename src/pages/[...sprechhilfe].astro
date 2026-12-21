@@ -1,5 +1,8 @@
 ---
 /** Eine Vorlage für alle Sprachen: Eine neue Sprache braucht nur Texte und Bilder. */
+import SeiteAnleitung from '../components/sprechhilfe/SeiteAnleitung.astro';
+import SeiteThema from '../components/sprechhilfe/SeiteThema.astro';
+import { THEMEN, type Thema } from '../lib/sprechhilfe-hilfe-texte';
 import SeiteTafelDrucken from '../components/sprechhilfe/SeiteTafelDrucken.astro';
 import SeiteTon from '../components/sprechhilfe/SeiteTon.astro';
 import SeiteStimme from '../components/sprechhilfe/SeiteStimme.astro';
@@ -36,6 +39,7 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   tafel: SeiteTafel,
   schreiben: SeiteSchreiben,
   hilfe: SeiteHilfe,
+  anleitung: SeiteAnleitung,
   forschung: SeiteForschung,
   fachkraefte: SeiteFachkraefte,
   grundlagen: SeiteGrundlagen,
@@ -74,7 +78,8 @@ export function getStaticPaths() {
 }
 
 const { sprache, seite } = Astro.props as { sprache: Sprache; seite: SeitenSchluessel };
+const thema = (THEMEN as readonly string[]).includes(seite) ? (seite as Thema) : null;
 const Seite = SEITEN[seite]!;
 ---
 
-<Seite sprache={sprache} />
+{thema ? <SeiteThema sprache={sprache} thema={thema} /> : <Seite sprache={sprache} />}

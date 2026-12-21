@@ -38,7 +38,7 @@ export const es: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚ',
   reiter: { hilfe: 'Ajustes' },
   antworten: [
@@ -567,20 +567,6 @@ export const es: SprechhilfeTexte = {
     gruppen: { anpassen: 'Personalizar', hilfe: 'Más' },
     karteBearbeiten: 'Editar tarjeta de afasia',
     wortFinden: {
-      titel: 'Encontrar una palabra con {anbieter}',
-      absaetze: [
-        'Si le falta una palabra, puede describirla en «Escribir texto».',
-        '{anbieter}, de {betreiber}, le propone palabras adecuadas.',
-        'Su descripción solo se envía a {anbieter} cuando pulsa «Encontrar con {anbieter}». Puede quedar en el historial del navegador.',
-        'No escriba nombres, direcciones ni datos de salud.',
-        'Para ello necesita internet. El proveedor puede preguntar por las cookies o por un inicio de sesión.',
-        'Las propuestas pueden ser incorrectas.',
-        'Todas las demás funciones de Tap for Words se pueden seguir usando sin este servicio de IA.',
-      ],
-      ruecklinks: [
-        'Si las palabras aparecen como enlaces, puede tocar una palabra. Tap for Words se abre entonces con esa palabra.',
-        'Puede hacer que se lea en voz alta o guardarla como su propia casilla.',
-      ],
       temporaer: 'Tap for Words intenta abrir un chat temporal. Que lo consiga depende de {anbieter}.',
       link: 'Privacidad en {betreiber}',
       intern: {
@@ -671,7 +657,6 @@ export const es: SprechhilfeTexte = {
     tempoStandard: 'Restablecer a normal',
     weitereStimmen: 'Más voces',
     installEinleitung: 'Así tendrá Tap for Words como icono en su pantalla de inicio. También puede usarlo en cualquier momento sin instalarlo.',
-    keinTon: '¿Sin sonido?',
     geraetHinweis: 'Estas voces vienen con su dispositivo. El móvil suele tener otras distintas que el ordenador.',
     andereStimmen: 'Mostrar más voces ({anzahl})',
     stimmenNeuHinweis: 'Las voces nuevas se añaden en los ajustes de su dispositivo. Después puede elegirlas aquí.',
@@ -721,14 +706,10 @@ export const es: SprechhilfeTexte = {
       schreiben: 'Buscar una frase o escribir',
       karte: 'Si necesita explicar su situación',
     },
-    liegtSchon: 'La ayuda para hablar ya está en su pantalla de inicio.',
   },
   installieren: {
     knopf: 'Añadir a la pantalla de inicio',
     knopfHinweis: 'Toque el botón de abajo. Su navegador le pedirá confirmar que desea añadir Tap for Words.',
-    iphone: ['Toque el icono Compartir abajo (en iPhone recientes, primero los tres puntos).', 'Elija «Añadir a pantalla de inicio».'],
-    iphoneSafari: 'Si no aparece, abra primero la página en Safari.',
-    android: ['Toque los tres puntos arriba a la derecha.', 'Elija «Añadir a pantalla de inicio» o «Instalar aplicación».'],
     andereApp: 'Esta página está abierta dentro de otra aplicación. Ábrala en su navegador o copie la dirección y péguela en el navegador.',
     kopieren: 'Copiar dirección',
   },

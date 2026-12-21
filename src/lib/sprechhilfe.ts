@@ -65,7 +65,7 @@ const ORTE: Record<SituationText['art'], { symbol: string; felder?: string[]; sa
 export type Satzanfang = SprechhilfeTexte['satzanfaenge'][number];
 export const satzVon = (a: Satzanfang, ergaenzung: string) => `${a.anfang} ${ergaenzung}${a.ende}`;
 
-export const SEITEN_SCHLUESSEL = ['tafel', 'schreiben', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
+export const SEITEN_SCHLUESSEL = ['tafel', 'schreiben', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
 export type SeitenSchluessel = (typeof SEITEN_SCHLUESSEL)[number];
 
 function baue(sprache: Sprache, t: SprechhilfeTexte) {
@@ -75,7 +75,7 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     tafel: basis,
     schreiben: `${basis}${slugs.schreiben}/`,
     hilfe: `${basis}${slugs.hilfe}/`,
-    ...(Object.fromEntries((['sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'forschung', 'kontakt', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'sprache' | 'darstellung' | 'ton' | 'stimme' | 'stimmenNeu' | 'tonhilfe' | 'install' | 'sicherung' | 'tafelDrucken' | 'wortFinden' | 'info' | 'geschichte' | 'lizenzen' | 'rueckmeldung' | 'forschung' | 'kontakt' | 'fachkraefte' | 'grundlagen' | 'einsatz' | 'technik' | 'entstehung' | 'zuruecksetzen', string>),
+    ...(Object.fromEntries((['sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'forschung', 'kontakt', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeKarte', 'angehoerige'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'sprache' | 'darstellung' | 'ton' | 'stimme' | 'stimmenNeu' | 'tonhilfe' | 'install' | 'sicherung' | 'tafelDrucken' | 'wortFinden' | 'info' | 'geschichte' | 'lizenzen' | 'rueckmeldung' | 'forschung' | 'kontakt' | 'fachkraefte' | 'grundlagen' | 'einsatz' | 'technik' | 'entstehung' | 'zuruecksetzen' | 'anleitung' | 'hilfeKacheln' | 'hilfeEigene' | 'hilfeAnordnen' | 'hilfeSchreiben' | 'hilfeKarte' | 'angehoerige', string>),
     ausweis: `${basis}${slugs.ausweis}/`,
     karte: `${basis}${slugs.karte}/`,
     karteBearbeiten: `${basis}${slugs.karte}/${slugs.karteBearbeiten}/`,

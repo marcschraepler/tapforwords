@@ -3,11 +3,13 @@
 import FachSeite from './FachSeite.astro';
 import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { ueberAppTexte } from '../../lib/sprechhilfe-ueber';
 import { WEB_TEXTE } from '../../lib/sprechhilfe-web-texte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
-const [titel, wer, warum] = WEB_TEXTE[sprache].ueber.hinter;
+const [, wer, warum] = WEB_TEXTE[sprache].ueber.hinter;
+const titel = ueberAppTexte(sprache).nav.geschichte;
 const NAME = 'Marc Schraepler von Gerlach';
 const [vor, nach] = wer.split(NAME);
 ---

@@ -1,9 +1,9 @@
 ---
 /**
- * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin): fünf Einträge in zwei Gruppen.
+ * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin): sechs Einträge in drei Gruppen.
  * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift.
  * Nichts, was schon woanders erreichbar ist: Aphasiekarte und „Kacheln anpassen“ (samt ausgeblendeten Kacheln) liegen auf der Tafel,
- * Tafel drucken unter „Meine Daten“, „App hinzufügen“ unter „Über“.
+ * Tafel drucken unter „Meine Daten“, „App installieren“ unter „Hilfe“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
@@ -11,6 +11,7 @@ import { SPRECHHILFE_NAMEN } from '../../lib/sprechhilfe-basen';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { DARSTELLUNG_TEXTE } from '../../lib/sprechhilfe-darstellung-texte';
 import { DATEN_TEXTE } from '../../lib/sprechhilfe-daten-texte';
+import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -33,8 +34,11 @@ const { hell, dunkel, system, titel: darstellung } = DARSTELLUNG_TEXTE[sprache];
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
       <li><Weg href={f.pfade.darstellung} label={darstellung} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', werte: { hell, dunkel, system } }} /></li>
     </ul>
-    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.hilfe}>
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={DATEN_TEXTE[sprache].titel}>
       <li><Weg href={f.pfade.sicherung} label={DATEN_TEXTE[sprache].titel} symbol="ph:floppy-disk-bold" /></li>
+    </ul>
+    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.hilfe}>
+      <li><Weg href={f.pfade.anleitung} label={hilfeTexte(sprache).nav.hilfe} symbol="ph:question-bold" /></li>
       <li><Weg href={f.pfade.info} label={t.bereiche.info.titel} symbol="ph:info-bold" /></li>
     </ul>
   </div>

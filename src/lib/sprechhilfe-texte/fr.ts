@@ -23,7 +23,7 @@ export const fr: SprechhilfeTexte = {
     ogBeschreibung: 'Touchez une image pour afficher et faire lire des phrases du quotidien. Aide à la communication gratuite pour adultes aphasiques. Sans inscription ni publicité.',
     alt: 'Téléphone avec l’aide à la communication, en grand : « {satz} »',
   },
-  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'ecrire', hilfe: 'aide', sprache: 'langue', ausweis: 'carte', karte: 'ma-carte', karteBearbeiten: 'modifier', karteDrucken: 'imprimer', ton: 'son', install: 'installer', sicherung: 'sauvegarde', wortFinden: 'trouver-mot', info: 'a-propos', forschung: 'research', kontakt: 'contact', lizenzen: 'licences', rueckmeldung: 'avis', stimme: 'choisir-la-voix', stimmenNeu: 'ajouter-des-voix', tonhilfe: 'aide-son', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÀÇ',
   reiter: { hilfe: 'Réglages' },
   antworten: [
@@ -547,20 +547,6 @@ export const fr: SprechhilfeTexte = {
     gruppen: { anpassen: 'Adapter', hilfe: 'Autres' },
     karteBearbeiten: 'Modifier la carte d’aphasie',
     wortFinden: {
-      titel: 'Trouver un mot avec {anbieter}',
-      absaetze: [
-        'Quand un mot vous manque, vous pouvez le décrire sous « Écrire un texte ».',
-        '{anbieter} de {betreiber} vous propose des mots qui conviennent.',
-        'Votre description n’est envoyée à {anbieter} que lorsque vous appuyez sur « Trouver avec {anbieter} ». Elle peut apparaître dans l’historique du navigateur.',
-        'N’indiquez ni noms, ni adresses, ni données de santé.',
-        'Il faut pour cela une connexion Internet. Le fournisseur peut demander d’accepter des cookies ou de se connecter.',
-        'Les propositions peuvent être fausses.',
-        'Vous pouvez continuer à utiliser toutes les autres fonctions de Tap for Words sans ce service d’IA.',
-      ],
-      ruecklinks: [
-        'Si les mots apparaissent sous forme de liens, vous pouvez toucher un mot. Tap for Words s’ouvre alors avec ce mot.',
-        'Vous pouvez le faire lire à voix haute ou l’enregistrer comme case.',
-      ],
       temporaer: 'Tap for Words essaie d’ouvrir une conversation temporaire. Le résultat dépend de {anbieter}.',
       link: 'Confidentialité chez {betreiber}',
       intern: {
@@ -671,7 +657,6 @@ export const fr: SprechhilfeTexte = {
     tempoStandard: 'Revenir à la vitesse normale',
     weitereStimmen: 'Autres voix',
     installEinleitung: 'Tap for Words apparaît ainsi comme une icône sur votre écran d’accueil. Vous pouvez aussi l’utiliser sans l’installer.',
-    keinTon: 'Pas de son ?',
     geraetHinweis: 'Ces voix viennent de votre appareil. Un téléphone en a souvent d’autres qu’un ordinateur.',
     andereStimmen: 'Afficher plus de voix ({anzahl})',
     stimmenNeuHinweis: 'Les nouvelles voix s’ajoutent dans les réglages de votre appareil. Ensuite, vous pouvez les choisir ici.',
@@ -721,14 +706,10 @@ export const fr: SprechhilfeTexte = {
       schreiben: 'Trouver une phrase ou écrire',
       karte: 'Quand il faut expliquer',
     },
-    liegtSchon: 'L’aide se trouve sur votre écran d’accueil.',
   },
   installieren: {
     knopf: 'Ajouter à l’écran d’accueil',
     knopfHinweis: 'Touchez le bouton ci-dessous. Votre navigateur vous demandera ensuite de confirmer l’ajout de Tap for Words.',
-    iphone: ['Touchez le symbole de partage en bas. Sur les iPhone récents, touchez d’abord les trois points.', 'Choisissez « Sur l’écran d’accueil », parfois plus bas dans la liste.'],
-    iphoneSafari: 'Si cette option manque, ouvrez d’abord la page dans Safari.',
-    android: ['Touchez les trois points en haut à droite.', 'Choisissez « Ajouter à l’écran d’accueil » ou « Installer l’application ».'],
     andereApp: 'Cette page est ouverte dans une autre application. Ouvrez-la dans le navigateur : choisissez « Ouvrir dans le navigateur » dans le menu en haut à droite, ou copiez l’adresse et collez-la dans le navigateur.',
     kopieren: 'Copier l’adresse',
   },

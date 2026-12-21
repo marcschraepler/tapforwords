@@ -43,7 +43,8 @@ async function installiere(): Promise<boolean> {
 
 export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () => boolean): void {
   const kaesten = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
-  if (kaesten.length === 0) return;
+  const nurBrowser = [...root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]')];
+  if (kaesten.length === 0 && nurBrowser.length === 0) return;
   // Einstellungen: am Computer stehen beide Wege als Text da, in der App nur der Satz, dass sie schon liegt.
   const ersatz = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
   const fertig = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
@@ -60,6 +61,7 @@ export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () 
     const liegtSchon = installiert || alsApp();
     if (ersatz) ersatz.hidden = weg !== null || liegtSchon;
     if (fertig) fertig.hidden = !liegtSchon;
+    for (const el of nurBrowser) el.hidden = liegtSchon;
     for (const kasten of kaesten) {
       kasten.hidden = weg === null;
       kasten.querySelectorAll<HTMLElement>('[data-sh-install-weg]').forEach((el) => (el.hidden = el.dataset.shInstallWeg !== weg));

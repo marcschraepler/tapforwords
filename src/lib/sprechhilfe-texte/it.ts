@@ -21,7 +21,7 @@ export const it: SprechhilfeTexte = {
     ogBeschreibung: 'Tocchi un’immagine per mostrare e far leggere frasi di ogni giorno. Ausilio gratuito per adulti con afasia. Senza registrazione né pubblicità.',
     alt: 'Telefono con l’aiuto alla comunicazione, in grande: «{satz}»',
   },
-  slugs: { schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'scrivere', hilfe: 'aiuto', sprache: 'lingua', ausweis: 'tessera', karte: 'la-mia-tessera', karteBearbeiten: 'modifica', karteDrucken: 'stampa', ton: 'audio', install: 'installare', sicherung: 'copia', wortFinden: 'trovare-parola', info: 'informazioni', forschung: 'research', kontakt: 'contact', lizenzen: 'licenze', rueckmeldung: 'parere', stimme: 'scegliere-la-voce', stimmenNeu: 'aggiungere-voci', tonhilfe: 'aiuto-audio', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ',
   reiter: { hilfe: 'Impostazioni' },
   antworten: [
@@ -521,20 +521,6 @@ export const it: SprechhilfeTexte = {
     gruppen: { anpassen: 'Adattare', hilfe: 'Altro' },
     karteBearbeiten: 'Modifica la scheda afasia',
     wortFinden: {
-      titel: 'Trovare una parola con {anbieter}',
-      absaetze: [
-        'Se le manca una parola, può descriverla in «Scrivere un testo».',
-        '{anbieter} di {betreiber} le propone parole adatte.',
-        'La sua descrizione viene inviata a {anbieter} solo quando tocca «Trova con {anbieter}». Può comparire nella cronologia del browser.',
-        'Non inserisca nomi, indirizzi o dati sulla salute.',
-        'Serve internet. Il fornitore può chiedere dei cookie o un accesso.',
-        'I suggerimenti possono essere sbagliati.',
-        'Tutte le altre funzioni di Tap for Words restano utilizzabili senza questo servizio di IA.',
-      ],
-      ruecklinks: [
-        'Se le parole compaiono come link, può toccare una parola. Tap for Words si apre allora con quella parola.',
-        'Può farla leggere ad alta voce o salvarla come casella.',
-      ],
       temporaer: 'Tap for Words prova ad aprire una chat temporanea. Se ci riesce dipende da {anbieter}.',
       link: 'Privacy presso {betreiber}',
       intern: {
@@ -645,7 +631,6 @@ export const it: SprechhilfeTexte = {
     tempoStandard: 'Ripristina velocità normale',
     weitereStimmen: 'Altre voci',
     installEinleitung: 'Così Tap for Words appare come un’icona sulla schermata Home. Può usarlo in qualsiasi momento anche senza installarlo.',
-    keinTon: 'Nessun audio?',
     geraetHinweis: 'Queste voci sono del Suo dispositivo. Il telefono ne ha spesso altre rispetto al computer.',
     andereStimmen: 'Mostra altre voci ({anzahl})',
     stimmenNeuHinweis: 'Le nuove voci si aggiungono nelle impostazioni del dispositivo. Dopo può sceglierle qui.',
@@ -695,14 +680,10 @@ export const it: SprechhilfeTexte = {
       schreiben: 'Trova una frase o scrivi',
       karte: 'Quando deve spiegare',
     },
-    liegtSchon: 'L’aiuto è sulla Sua schermata Home.',
   },
   installieren: {
     knopf: 'Aggiungi alla schermata Home',
     knopfHinweis: 'Tocchi il pulsante qui sotto. Il browser chiederà poi di confermare l’aggiunta di Tap for Words.',
-    iphone: ['Tocchi in basso il simbolo di condivisione. Sugli iPhone più recenti prima i tre puntini.', 'Scelga «Aggiungi alla schermata Home», eventualmente più in basso nell’elenco.'],
-    iphoneSafari: 'Se la voce manca, apra prima la pagina in Safari.',
-    android: ['Tocchi i tre puntini in alto a destra.', 'Scelga «Aggiungi a schermata Home» o «Installa app».'],
     andereApp: 'Questa pagina è aperta dentro un’altra app. La apra nel browser: nel menu in alto a destra «Apri nel browser», oppure copi l’indirizzo e lo incolli nel browser.',
     kopieren: 'Copia l’indirizzo',
   },

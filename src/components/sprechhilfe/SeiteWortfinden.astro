@@ -1,25 +1,23 @@
 ---
-/** Hilfe zu „Wort finden“ unter „Über“: das Wichtigste zu Daten und Grenzen. */
+/** „Ein Wort finden“ im Hilfebereich: die Schritte, dann Daten und Grenzen. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import ExternerHinweis from './inhalt/ExternerHinweis.astro';
 import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/sprechhilfe-wortanbieter';
 import { fuelleAnbieter } from '../../lib/sprechhilfe-wortfinden';
-import { WORT_SEITEN } from '../../lib/sprechhilfe-wort-seiten';
+import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const h = f.hilfeseite.wortFinden;
-const t = WORT_SEITEN[sprache];
+const t = hilfeTexte(sprache);
 const intern = WORTSUCHE_INTERN.aktiv;
 const dienst = intern ? { name: WORTANBIETER.name, betreiber: WORTSUCHE_INTERN.betreiber } : WORTANBIETER;
-const absaetze = (intern ? h.intern.absaetze : h.absaetze).map((a) => fuelleAnbieter(a, dienst));
-const hinweise = intern
-  ? [...absaetze.slice(2), ...(WORTANBIETER.aktiv ? [fuelleAnbieter(h.intern.ausweich)] : [])]
+const abschnitte = intern
+  ? [{ titel: '', saetze: [...h.intern.absaetze.map((a) => fuelleAnbieter(a, dienst)), ...(WORTANBIETER.aktiv ? [fuelleAnbieter(h.intern.ausweich)] : [])] }]
   : [
-      ...(WORTANBIETER.ruecklinks ? h.ruecklinks : []),
-      ...absaetze.slice(2),
-      ...(WORTANBIETER.temporaererChat ? [fuelleAnbieter(h.temporaer)] : []),
+      { titel: t.wort.so, saetze: [...t.wort.schritte, ...(WORTANBIETER.ruecklinks ? t.wort.ruecklinks : [])] },
+      { titel: t.wort.wichtig, saetze: [...t.wort.hinweise, ...(WORTANBIETER.temporaererChat ? [fuelleAnbieter(h.temporaer)] : [])] },
     ];
 const datenschutz = [
   ...(intern ? [{ href: WORTSUCHE_INTERN.datenschutz, text: fuelleAnbieter(h.link, dienst) }] : []),
@@ -30,16 +28,19 @@ const datenschutz = [
 <SprechhilfeRahmen
   sprache={sprache}
   seite="wortFinden"
-  title={`Tap for Words: ${t.hilfe}`}
-  description={`${absaetze[0]} ${absaetze[1]}`}
-  ueberschrift={t.hilfe}
-  zurueckHref={f.pfade.info}
+  title={`Tap for Words: ${t.nav.wort}`}
+  description={abschnitte[0].saetze.slice(0, 2).join(' ')}
+  ueberschrift={t.nav.wort}
+  zurueckHref={f.pfade.anleitung}
   jaNein={false}
   zahnrad={false}
 >
-  <ul class="sh-wf-hinweise">
-    {hinweise.map((a) => <li>{a}</li>)}
-  </ul>
+  {abschnitte.map((a) => (
+    <>
+      {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
+      <div class="sh-wf-text">{a.saetze.map((satz) => <p>{satz}</p>)}</div>
+    </>
+  ))}
   {datenschutz.map((d) => (
     <p class="sh-wf-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternerHinweis text={f.rahmen.neuesFenster} /></a></p>
   ))}
@@ -47,8 +48,8 @@ const datenschutz = [
 
 <style>
   p { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-wf-hinweise { margin: 0.25rem 0 0; padding-left: 1.25rem; list-style: disc; font-size: 1.0625rem; line-height: 1.45; }
-  .sh-wf-hinweise li + li { margin-top: 0.5rem; }
+  .sh-wf-text { font-size: 1.0625rem; line-height: 1.45; }
+  .sh-wf-text p + p { margin-top: 0.75rem; }
   .sh-wf-link { margin-top: 0.75rem; }
   .sh-wf-link a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; }
 </style>

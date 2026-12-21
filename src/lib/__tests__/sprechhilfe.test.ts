@@ -710,12 +710,19 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const uebersicht = seite(f.pfade.hilfe);
     const alleWege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     const wege = alleWege;
-    // Fünf Einträge; Karte und „Kacheln anpassen“ liegen auf der Tafel, Tafeldruck unter „Meine Daten“, Installieren unter „Über“.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.info]);
+    // Sechs Einträge; Karte und „Kacheln anpassen“ liegen auf der Tafel, Tafeldruck unter „Meine Daten“, Installieren unter „Hilfe“.
+    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
     for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoWege.slice(0, 4)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.wortFinden]);
-    for (const pfad of [...infoWege.slice(0, 4), f.pfade.install]) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    expect(infoWege.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
+    for (const pfad of infoWege.slice(0, 3)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    const hilfeWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(hilfeWege).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
+    for (const pfad of hilfeWege.filter((w) => w !== f.pfade.tonhilfe)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
+    // „Kein Ton?“ hat drei Herkünfte: ohne Verlauf zur Ton-Seite, sonst dorthin zurück, woher man kam.
+    const tonZurueck = seite(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="sh-zurueck"[^>]*data-sh-zurueck-auch="([^"]*)"/)!;
+    expect(tonZurueck[1]).toBe(f.pfade.ton);
+    expect(JSON.parse(tonZurueck[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
     expect(seite(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
     expect(seite(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
     const fachWege = [...seite(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);

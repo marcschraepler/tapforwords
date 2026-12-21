@@ -21,7 +21,7 @@ export const sv: SprechhilfeTexte = {
     ogBeschreibung: 'Tryck på en bild för att visa och läsa upp vardagsmeningar. Ett gratis samtalsstöd för vuxna med afasi. Utan konto och reklam.',
     alt: 'Telefon som visar samtalsstödet med stor text: ”{satz}”',
   },
-  slugs: { schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', tafelDrucken: 'print-board', darstellung: 'appearance' },
+  slugs: { schreiben: 'skriv', hilfe: 'hjalp', sprache: 'sprak', ausweis: 'afasikort', karte: 'mitt-kort', karteBearbeiten: 'andra', karteDrucken: 'skriv-ut', ton: 'ljud', install: 'installera', sicherung: 'sakerhetskopia', wortFinden: 'hitta-ord', info: 'om', forschung: 'research', kontakt: 'contact', lizenzen: 'licenser', rueckmeldung: 'synpunkter', stimme: 'valj-rost', stimmenNeu: 'lagg-till-roster', tonhilfe: 'ljudhjalp', fachkraefte: 'professionals', grundlagen: 'science', einsatz: 'scope', technik: 'technology', entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',
   reiter: { hilfe: 'Inställningar' },
   antworten: [
@@ -519,20 +519,6 @@ export const sv: SprechhilfeTexte = {
     gruppen: { anpassen: 'Anpassa', hilfe: 'Mer' },
     karteBearbeiten: 'Ändra afasikortet',
     wortFinden: {
-      titel: 'Hitta ett ord med {anbieter}',
-      absaetze: [
-        'Om du saknar ett ord kan du beskriva det under ”Skriv text”.',
-        '{anbieter} från {betreiber} föreslår passande ord.',
-        'Din beskrivning skickas först till {anbieter} när du trycker på ”Hitta med {anbieter}”. Den kan synas i webbläsarens historik.',
-        'Skriv inte in namn, adresser eller hälsouppgifter.',
-        'Du behöver internet för detta. Leverantören kan fråga om cookies eller inloggning.',
-        'Förslagen kan vara fel.',
-        'Alla andra funktioner i Tap for Words kan du fortsätta använda utan den här AI-tjänsten.',
-      ],
-      ruecklinks: [
-        'Om orden visas som länkar kan du trycka på ett ord. Tap for Words öppnas då med det ordet.',
-        'Du kan låta läsa upp det eller spara det som en ruta.',
-      ],
       temporaer: 'Tap for Words försöker öppna en tillfällig chatt. Om det lyckas beror på {anbieter}.',
       link: 'Integritet hos {betreiber}',
       intern: {
@@ -643,7 +629,6 @@ export const sv: SprechhilfeTexte = {
     tempoStandard: 'Återställ till normal',
     weitereStimmen: 'Fler röster',
     installEinleitung: 'Då ligger Tap for Words som en egen ikon på hemskärmen. Du kan också använda det när som helst utan att installera.',
-    keinTon: 'Inget ljud?',
     geraetHinweis: 'De här rösterna följer med din enhet. En telefon har ofta andra än en dator.',
     andereStimmen: 'Visa fler röster ({anzahl})',
     stimmenNeuHinweis: 'Nya röster lägger du till i enhetens inställningar. Sedan kan du välja dem här.',
@@ -693,14 +678,10 @@ export const sv: SprechhilfeTexte = {
       schreiben: 'Hitta en mening eller skriv',
       karte: 'När du behöver förklara',
     },
-    liegtSchon: 'Samtalsstödet finns på hemskärmen.',
   },
   installieren: {
     knopf: 'Lägg på hemskärmen',
     knopfHinweis: 'Tryck på knappen nedan. Webbläsaren frågar sedan om du vill lägga till Tap for Words.',
-    iphone: ['Tryck på delningssymbolen längst ner. På nyare iPhone trycker du först på de tre prickarna.', 'Välj ”Lägg till på hemskärmen”. Du kan behöva bläddra neråt.'],
-    iphoneSafari: 'Om valet saknas, öppna sidan i Safari först.',
-    android: ['Tryck på de tre prickarna uppe till höger.', 'Välj ”Lägg till på startskärmen” eller ”Installera appen”.'],
     andereApp: 'Sidan är öppen inne i en annan app. Öppna den i webbläsaren: välj ”Öppna i webbläsaren” i menyn uppe till höger, eller kopiera adressen och klistra in den i webbläsaren.',
     kopieren: 'Kopiera adressen',
   },

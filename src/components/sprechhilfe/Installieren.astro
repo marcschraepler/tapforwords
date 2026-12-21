@@ -1,15 +1,17 @@
 ---
 /**
  * Weg auf den Startbildschirm, je Gerät genau einer (sprechhilfe-installieren.ts).
- * Steht auf der Seite hinter dem Eintrag unter „Über“; startet verborgen: Ohne Skript und in der App erscheint nichts.
+ * Steht auf der Seite „App installieren“ im Hilfebereich; startet verborgen: Ohne Skript und in der App erscheint nichts.
  */
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
+import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
 const t = f.installieren;
+const h = hilfeTexte(sprache).install;
 const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margin: 0 });
 ---
 
@@ -26,11 +28,10 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
     <div class="sh-install-qr sh-ohne-spalte" role="img" aria-label={f.kurzadresse} set:html={qrSvg} />
   </div>
   <div data-sh-install-weg="iphone" hidden>
-    <ol class="sh-install-schritte">{t.iphone.map((s) => <li>{s}</li>)}</ol>
-    <p class="sh-install-zusatz">{t.iphoneSafari}</p>
+    <ol class="sh-install-schritte">{h.iphone.map((s) => <li>{s}</li>)}</ol>
   </div>
   <div data-sh-install-weg="android" hidden>
-    <ol class="sh-install-schritte">{t.android.map((s) => <li>{s}</li>)}</ol>
+    <ol class="sh-install-schritte">{h.android.map((s) => <li>{s}</li>)}</ol>
   </div>
   <div data-sh-install-weg="app" hidden>
     <p class="sh-install-zusatz">{t.andereApp}</p>

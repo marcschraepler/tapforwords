@@ -24,11 +24,17 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Fixed:** With very large text, long labels in the tile editor are split with a hyphen instead of in the middle of a word, and the text no longer scrolls under the status bar.
 
-- **Improved:** Settings now show only five entries: Voice, Language, Appearance, My data and About Tap for Words.
+- **New:** Settings have a “Help” area with a short page for each topic: speaking with tiles, creating and arranging tiles, writing text, finding a word, your aphasia card, “No sound?”, installing the app and tips for family and friends. It works in all nine languages, also without internet.
+
+- **Improved:** Settings are shorter and grouped: Voice, Language and Appearance; My data; Help and About Tap for Words.
 
 - **Improved:** Hidden tiles can be brought back right where you adjust tiles, with the slider symbol on the start screen.
 
-- **Improved:** “Print communication board” is now under “My data”. In the browser, adding the app to the Home Screen is under “About Tap for Words”.
+- **Improved:** “Print communication board” is now under “My data”. Help with installing the app and with “Find a word” has moved from “About Tap for Words” to “Help”.
+
+- **Fixed:** When you go back with your finger, the entry you came from no longer gets a blue frame. With a keyboard the frame stays.
+
+- **Fixed:** On very small screens, the “Settings” title is no longer split in the middle of the word.
 
 - **Improved:** When you show your aphasia card from the start screen, “Edit” opens the card page with editing, lock screen picture and printing.
 

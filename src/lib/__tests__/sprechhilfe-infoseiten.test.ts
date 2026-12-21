@@ -7,7 +7,7 @@ import { rechtlichePfade } from '../rechtliches';
 import { versionsText } from '../version';
 import { hintergrundTexte, ueberAppTexte, ueberWeltTexte, STUDIEN, PRAXIS, quelleNachId } from '../sprechhilfe-ueber';
 
-/** Informationsseiten in der App (Auftrag 15.12.2026): Über Tap for Words ist kurz, die Fachinformationen liegen unter „Für Fachkräfte“. */
+/** Informationsseiten in der App (Auftrag 15.12.2026): Über Tap for Words ist kurz, die Fachinformationen liegen unter „Für Fachpersonen“. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
 const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
 const wegeVon = (pfad: string) => [...hauptteil(pfad).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
@@ -22,13 +22,11 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect(info.textContent).toContain(versionsText(sprache));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.sh-wege')).toHaveLength(2);
-    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.wortFinden, recht.datenschutz, recht.impressum, f.pfade.install]);
-    // Installieren ist der einzige Eintrag, der in der installierten App verschwindet.
-    expect([...info.querySelectorAll('[data-sh-nur-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
-    expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 1)).toEqual([u.nav.rueckmeldung]);
+    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, recht.datenschutz, recht.impressum]);
+    expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
   });
 
-  it.each(SPRACHEN)('zeigt unter „Für Fachkräfte“ genau sechs Zeilen ohne weiteren Text (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt unter „Für Fachpersonen“ genau sechs Zeilen ohne weiteren Text (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const n = ueberAppTexte(sprache).nav;
     const fach = hauptteil(f.pfade.fachkraefte);
@@ -84,7 +82,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect([...entstehung.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPfad);
   });
 
-  it.each(SPRACHEN)('legt den fachlichen Austausch hinter „Für Fachkräfte“ und lässt ihn aus der Rückmeldung (%s)', (sprache) => {
+  it.each(SPRACHEN)('legt den fachlichen Austausch hinter „Für Fachpersonen“ und lässt ihn aus der Rückmeldung (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
     expect(hauptteil(f.pfade.kontakt).querySelector('form')).not.toBeNull();
