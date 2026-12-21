@@ -7,6 +7,7 @@ import { DESKTOP } from '../sprechhilfe-desktop';
 import { stimmenWahl, tempoWahl } from './sprechhilfe-meine';
 import { startseite } from './sprechhilfe-startseite';
 import { schreibseite } from './sprechhilfe-schreiben';
+import { zeichenflaeche } from './sprechhilfe-zeichnen';
 import { haptik } from './haptik';
 import { kopiereText } from './sprechhilfe-teilen';
 import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
@@ -401,6 +402,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   karteDrucken(root, signal);
   tafelDrucken(root, signal);
   schreibseite(root, signal, zeigeGross);
+  zeichenflaeche(root, signal);
   const wieder = rueckkehr(root, signal);
   kachelRaster(root, signal, wieder.blatt);
   tempoWahl(root, signal);

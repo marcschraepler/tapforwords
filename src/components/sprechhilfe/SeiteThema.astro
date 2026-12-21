@@ -17,6 +17,7 @@ const seiten: Record<Thema, { titel: string; abschnitte: Abschnitt[] }> = {
   hilfeEigene: { titel: t.nav.eigene, abschnitte: [{ schritte: t.eigene.schritte, saetze: t.eigene.danach }] },
   hilfeAnordnen: { titel: t.nav.anordnen, abschnitte: [{ saetze: t.anordnen }] },
   hilfeSchreiben: { titel: t.nav.schreiben, abschnitte: [{ saetze: t.schreiben }] },
+  hilfeZeichnen: { titel: t.nav.zeichnen, abschnitte: [{ saetze: t.zeichnen }] },
   hilfeKarte: { titel: t.nav.karte, abschnitte: [{ saetze: t.karte }] },
   angehoerige: { titel: t.nav.angehoerige, abschnitte: t.angehoerige.map((a) => ({ titel: a.titel, saetze: a.absaetze })) },
 };

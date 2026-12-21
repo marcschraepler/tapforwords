@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
+import { ZEICHNEN_TEXTE } from '../sprechhilfe-zeichnen-texte';
 import { WORTANBIETER, WORTSUCHE_INTERN, type Wortanbieter } from '../sprechhilfe-wortanbieter';
 import { WORT_MAX_LAENGE } from '../sprechhilfe-grenzen';
 import { erstelleWortUebergabe, erstellePrompt, fuelleAnbieter, leseWortliste, leseWortRuecklink, normalisiereBeschreibung, pruefeWort, ruecklinkBasis, waehleVorlage, WORT_BESCHREIBUNG_MAX } from '../sprechhilfe-wortfinden';
@@ -346,7 +347,9 @@ describe('Wort finden: Texte für Hilfeseite, Desktop, Über und Forschung', () 
     const f = sprechhilfe(s);
     const schritte = hilfeTexte(s).wort.schritte[0]!;
     expect(schritte, s).toContain(f.schreibseite.wortFinden.titel);
-    for (const text of [schritte, ...f.hilfeseite.wortFinden.intern.absaetze.slice(0, 1)]) expect(text, s).toContain(f.schreibseite.nachrichtSchreiben);
+    // Die Schritte nennen den Knopf der Leiste, der Text der Suche die Überschrift der Schreibseite.
+    expect(schritte, s).toContain(ZEICHNEN_TEXTE[s].schreiben);
+    expect(f.hilfeseite.wortFinden.intern.absaetze[0], s).toContain(f.schreibseite.nachrichtSchreiben);
     for (const [k, v] of Object.entries({ ...w.schritte, ...w.desktop, ...w.ueber, einstieg: w.einstieg, bereich: w.forschung.bereich, titel: w.forschung.titel })) {
       expect(v, `${s}.${k}`).toBeTruthy();
     }

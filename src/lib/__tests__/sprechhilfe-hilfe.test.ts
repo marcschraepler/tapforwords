@@ -18,10 +18,10 @@ const alleTexte = (wert: unknown): string[] => (typeof wert === 'string' ? [wert
 const form = (wert: unknown): unknown => (typeof wert === 'string' ? 'text' : Array.isArray(wert) ? wert.map(form) : Object.fromEntries(Object.entries(wert as object).map(([k, w]) => [k, form(w)])));
 
 describe('Sprechhilfe: Hilfe', () => {
-  it.each(SPRACHEN)('führt in den Einstellungen sechs Einträge, „Hilfe“ vor „Über“ (%s)', (sprache) => {
+  it.each(SPRACHEN)('führt in den Einstellungen sieben Einträge, „Hilfe“ vor „Über“ (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const gruppen = [...hauptteil(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(gruppen).toEqual([[f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(gruppen).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(SPRACHEN)('listet unter „Hilfe“ alle Themen in drei Gruppen ohne sichtbare Überschrift (%s)', (sprache) => {
@@ -30,7 +30,7 @@ describe('Sprechhilfe: Hilfe', () => {
     const dok = hauptteil(f.pfade.anleitung);
     expect(dok.querySelectorAll('h2, p:not(.einschub), details, input')).toHaveLength(0);
     expect([...dok.querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
-      [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
+      [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
       [[f.pfade.tonhilfe, n.ton], [f.pfade.install, n.install]],
       [[f.pfade.angehoerige, n.angehoerige]],
     ]);
@@ -48,6 +48,7 @@ describe('Sprechhilfe: Hilfe', () => {
       [f.pfade.hilfeEigene, t.nav.eigene, [...t.eigene.schritte, ...t.eigene.danach]],
       [f.pfade.hilfeAnordnen, t.nav.anordnen, t.anordnen],
       [f.pfade.hilfeSchreiben, t.nav.schreiben, t.schreiben],
+      [f.pfade.hilfeZeichnen, t.nav.zeichnen, t.zeichnen],
       [f.pfade.hilfeKarte, t.nav.karte, t.karte],
       [f.pfade.angehoerige, t.nav.angehoerige, t.angehoerige.flatMap((a) => a.absaetze)],
     ] as const;
@@ -103,7 +104,7 @@ describe('Sprechhilfe: Hilfe', () => {
 
   it.each(SPRACHEN)('hält alle Hilfeseiten offline vor (%s)', (sprache) => {
     const p = sprechhilfe(sprache).pfade;
-    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
+    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
   });
 
   it('übersetzt jeden Text in derselben Gliederung, ohne offene Platzhalter oder Gedankenstriche', () => {
@@ -114,9 +115,9 @@ describe('Sprechhilfe: Hilfe', () => {
         expect(text.trim(), sprache).not.toBe('');
         expect(text, sprache).not.toMatch(/[{}–—]/);
       }
-      if (sprache !== 'en') for (const satz of [...t.kacheln, ...t.anordnen, ...t.schreiben, ...t.karte]) expect(hilfeTexte('en').kacheln.concat(hilfeTexte('en').anordnen, hilfeTexte('en').schreiben, hilfeTexte('en').karte)).not.toContain(satz);
+      if (sprache !== 'en') for (const satz of [...t.kacheln, ...t.anordnen, ...t.schreiben, ...t.zeichnen, ...t.karte]) expect(hilfeTexte('en').kacheln.concat(hilfeTexte('en').anordnen, hilfeTexte('en').schreiben, hilfeTexte('en').zeichnen, hilfeTexte('en').karte)).not.toContain(satz);
     }
-    expect(Object.values(hilfeTexte('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire un texte', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
-    expect(Object.values(hilfeTexte('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Text schreiben', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
+    expect(Object.values(hilfeTexte('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire un texte', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
+    expect(Object.values(hilfeTexte('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Text schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
   });
 });

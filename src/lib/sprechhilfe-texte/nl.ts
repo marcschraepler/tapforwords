@@ -38,7 +38,7 @@ export const nl: SprechhilfeTexte = {
     grundlagen: 'science',
     einsatz: 'scope',
     technik: 'technology',
-    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
+    entstehung: 'origin', geschichte: 'story', zuruecksetzen: 'reset', anleitung: 'guide', hilfeKacheln: 'guide-tiles', hilfeEigene: 'guide-own-tiles', hilfeAnordnen: 'guide-arrange', hilfeSchreiben: 'guide-write', hilfeZeichnen: 'guide-draw', zeichnen: 'draw', hilfeKarte: 'guide-card', angehoerige: 'family', tafelDrucken: 'print-board', darstellung: 'appearance' },
   buchstaben: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉËÏÓ',
   reiter: { hilfe: 'Instellingen' },
   antworten: [

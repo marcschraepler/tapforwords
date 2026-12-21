@@ -1,4 +1,4 @@
-import { test, expect, durst } from './hilfen';
+import { test, expect, durst, neueKachel } from './hilfen';
 
 for (const [breite, hoehe] of [[333, 187], [667, 375], [844, 390]] as const) {
   test(`8 Querformat ${breite}×${hoehe}: der große Text hat Platz`, async ({ page }) => {
@@ -21,7 +21,7 @@ for (const [breite, hoehe] of [[333, 187], [667, 375], [844, 390]] as const) {
 
 test('abgebrochene Fotoauswahl fragt nicht nach dem Verwerfen', async ({ page }) => {
   await page.goto('/de/');
-  await page.locator('[data-sh-kachel-neu]').click();
+  await neueKachel(page);
   await page.locator('dialog[open] textarea').fill('Brille');
   await page.locator('[data-sh-foto-wahl]').dispatchEvent('cancel', { bubbles: true });
   await expect(page.locator('[data-sh-verwerfen-frage]')).toBeHidden();

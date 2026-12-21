@@ -87,6 +87,7 @@ test('Bilder und Fotos behalten ihre Farben', async ({ page }) => {
   await page.goto('/de/');
   const bild = page.locator('.sh-kachel .sh-bild:visible').first();
   expect(await bild.evaluate((e) => { const s = getComputedStyle(e); return [s.filter, s.mixBlendMode, s.opacity, s.backgroundColor]; })).toEqual(['none', 'normal', '1', 'rgb(255, 255, 255)']);
+  await page.getByRole('button', { name: 'Kacheln anpassen' }).click();
   await page.getByRole('button', { name: 'Neue Kachel' }).click();
   await page.locator('#sh-neuer-satz').fill('Mein Garten');
   await page.locator('input[type=file]').first().setInputFiles(PNG);

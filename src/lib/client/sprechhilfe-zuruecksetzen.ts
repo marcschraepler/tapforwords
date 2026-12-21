@@ -49,7 +49,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     const z = zahlen();
     const karte = lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null;
     const inhalt = z.n > 0 || z.m > 0 || karte;
-    const rest = [STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.KOMMUNIKATIONSKARTE].some(hatRest);
+    const rest = [STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.KOMMUNIKATIONSKARTE].some(hatRest);
     const leer = !inhalt && !rest && !fotosUnklar && Object.keys(ladeStandardAenderungen()).length === 0;
     eigenes.hidden = leer;
     leerText.hidden = !leer;

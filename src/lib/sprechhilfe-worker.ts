@@ -42,7 +42,7 @@ const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 
 export function offlineSeiten(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
 export function offlineBilder(sprache: Sprache): string[] {

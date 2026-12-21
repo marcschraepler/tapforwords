@@ -4,6 +4,16 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
+
+- **Improved:** The bar at the bottom of the board now has “Write”, “Draw” and a gear for the settings.
+
+- **Improved:** “New tile” is now in tile settings. Open them with the slider symbol on the first page or with “My tiles” in the settings.
+
+- **Improved:** On the first page, the slider symbol and the page number form one group. From the second page on, “Back” appears there, and “Next” always stays in the same place.
+
+- **Data:** A drawing stays only on this device until you clear it. It is not part of backups and is deleted by “Reset”.
+
 - **Fixed:** When you add your own photo, the preview now shows exactly the part of the photo that the tile will show, before you save.
 
 - **Fixed:** After you add a tile, the tiles no longer shrink. The new tile stays at the end and is highlighted until your next tap, and "Added." is only read aloud.

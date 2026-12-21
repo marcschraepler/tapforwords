@@ -1,3 +1,4 @@
+import { SPERRE_NACH_OEFFNEN_MS } from './sprechhilfe-sperre';
 import { sageAn } from './sprechhilfe-ansage';
 import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
 import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../sprechhilfe-kachelgroesse';
@@ -247,8 +248,18 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     leiste.hidden = true;
   }
 
-  const fokusKachel = (kennung: string) =>
+  const fokusKachel = (kennung: string) => {
+    // In der Kachelverwaltung ist die Tafel verborgen: Dort zählt die Kachel der Übersicht, die erst nach dem Neuzeichnen da ist.
+    if (root.dataset.shModus === 'anordnen')
+      return requestAnimationFrame(() => {
+        const el = root.querySelector<HTMLElement>(`.sh-anordnen-kachel[data-kennung="${CSS.escape(kennung)}"]`);
+        el?.focus({ preventScroll: true });
+        el?.scrollIntoView?.({ block: 'center' });
+      });
     raster.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(kennung)}"] .sh-kachel`)?.focus({ preventScroll: false });
+  };
+  /** „Neue Kachel“ liegt in der Kachelverwaltung; außerhalb übernimmt der Regler auf Seite 1 den Fokus. */
+  const ersatzFokus = () => (neuKnopf && !neuKnopf.hidden ? neuKnopf : root.querySelector<HTMLElement>('[data-sh-anordnen-start]'));
 
   const zeichneSaetze = () => {
     setzeEigeneKacheln(root, 'satz', saetze.map((satz) => ({ kennung: satzKennung(satz), kachel: satzKachel(satz, bildVon(bilder, satz)) })));
@@ -702,7 +713,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     'close',
     () => {
       if (eingeblendet) hebeHervor(eingeblendet);
-      else neuKnopf?.focus();
+      else ersatzFokus()?.focus();
       eingeblendet = '';
     },
     { signal },
@@ -891,8 +902,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const fokusAmPlatz = (platz: number) =>
     queueMicrotask(() => {
       const rest = seitenKacheln();
-      const ziel = rest.length > 0 ? rest[Math.min(Math.max(platz, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : neuKnopf;
-      (ziel ?? neuKnopf)?.focus();
+      const ziel = rest.length > 0 ? rest[Math.min(Math.max(platz, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : ersatzFokus();
+      (ziel ?? ersatzFokus())?.focus();
     });
   /** „Bearbeiten“ in der Großanzeige: schließt sie und öffnet das Blatt der gezeigten Kachel. */
   const bearbeite = (kennung: string) => {
@@ -907,6 +918,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     else if (standard.has(kennung)) oeffneBlatt({ art: 'fest', kennung, hatSatz: standard.get(kennung)!.satz !== undefined });
   };
 
+  // Auf Seite 1 liegt der Regler, wo ab Seite 2 „Zurück“ steht: Ein schneller zweiter Tipp nach dem Zurückblättern
+  // öffnete sonst die Kachelverwaltung. Tastatur und Schaltersteuerung (`detail` 0) bleiben frei.
+  let geblaettertUm = -Infinity;
+  root.addEventListener('click', (e) => (e.target as HTMLElement).closest('[data-sh-seite], .sh-anfang') && (geblaettertUm = performance.now()), { capture: true, signal });
   root.addEventListener(
     'click',
     (e) => {
@@ -915,7 +930,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const bearbeiten = treffer('[data-sh-gross-bearbeiten]');
       if (bearbeiten) return bearbeite(bearbeiten.dataset.shKennung ?? '');
       if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
-      if (treffer('[data-sh-anordnen-start]')) return ordnen.starte();
+      if (treffer('[data-sh-anordnen-start]')) return e.detail !== 0 && performance.now() - geblaettertUm < SPERRE_NACH_OEFFNEN_MS ? undefined : ordnen.starte();
       if (treffer('[data-sh-anordnen-ausgeblendete]')) return oeffneDialog(versteckt);
       const ein = treffer('[data-sh-einblenden]');
       if (ein) {

@@ -100,9 +100,9 @@ export function bereichsGruppe(bereich: string | undefined): (typeof BEREICHE)[n
 const ORTSSEITEN = ['care', 'doctor', 'home', 'office', 'out-and-about', 'pharmacy'];
 const GESPRAECHSSEITEN = ['ask', 'conversation', 'how-much', 'topic'];
 const SEITEN = new Set([
-  '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write',
+  '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write', 'draw',
   'my-card', 'my-card/edit', 'my-card/print', 'help',
-  ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-tiles', 'guide-write', 'install', 'language', 'licences', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
+  ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-tiles', 'guide-write', 'guide-draw', 'install', 'language', 'licences', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
 ]);
 
 /** Nur Adressen der App; alles andere (Tippfehler, eingefügter Text) ist `null`. */

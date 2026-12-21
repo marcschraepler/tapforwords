@@ -552,8 +552,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
       const aktionen = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect(html, pfad).not.toContain('class="sh-reiter"');
       if (pfad === f.pfade.tafel) {
-        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.hilfe]);
-        expect(aktionen, pfad).toContain('data-sh-kachel-neu');
+        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe]);
+        // „Neue Kachel“ steht seit 21.12.2026 in der Kachelverwaltung, nicht mehr in der Leiste.
+        expect(aktionen, pfad).not.toContain('data-sh-kachel-neu');
+        expect(html, pfad).toMatch(/<button[^>]*sh-anordnen-neu[^>]*data-sh-kachel-neu[^>]*hidden/);
         expect(html, pfad).toMatch(/<button[^>]*data-sh-gross-bearbeiten[^>]*hidden/);
       } else {
         expect(aktionen, pfad).toBe('');
@@ -710,14 +712,14 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     const uebersicht = seite(f.pfade.hilfe);
     const alleWege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     const wege = alleWege;
-    // Sechs Einträge; Karte und „Kacheln anpassen“ liegen auf der Tafel, Tafeldruck unter „Meine Daten“, Installieren unter „Hilfe“.
-    expect(wege).toEqual([f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
-    for (const pfad of wege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
+    // Sieben Einträge; „Meine Kacheln“ öffnet die Kachelverwaltung der Tafel, Karte liegt auf der Tafel, Tafeldruck unter „Meine Daten“, Installieren unter „Hilfe“.
+    expect(wege).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    for (const pfad of wege.slice(1)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
     const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
     expect(infoWege.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
     for (const pfad of infoWege.slice(0, 3)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
     const hilfeWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(hilfeWege).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
+    expect(hilfeWege).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
     for (const pfad of hilfeWege.filter((w) => w !== f.pfade.tonhilfe)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
     // „Kein Ton?“ hat drei Herkünfte: ohne Verlauf zur Ton-Seite, sonst dorthin zurück, woher man kam.
     const tonZurueck = seite(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="sh-zurueck"[^>]*data-sh-zurueck-auch="([^"]*)"/)!;
@@ -732,7 +734,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe im Build'
     expect(uebersicht).not.toContain('class="sh-reiter"');
     expect(uebersicht).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
     expect(uebersicht).not.toContain('class="sh-zahnrad"');
-    for (const pfad of [...wege, f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const pfad of [...wege.slice(1), f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
       expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
     }

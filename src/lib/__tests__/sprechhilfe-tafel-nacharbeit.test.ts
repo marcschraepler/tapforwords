@@ -7,6 +7,7 @@ import { STORAGE_KEYS } from '../constants';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
 import { satzKennung } from '../sprechhilfe-ordnung';
 import { sprechhilfe } from '../sprechhilfe';
+import { ZEICHNEN_TEXTE } from '../sprechhilfe-zeichnen-texte';
 
 vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
@@ -185,13 +186,15 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(kachel('mitreden').querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Ausblenden“ der einzigen Kachel auf „Hinzufügen“', async () => {
+    it('geht nach „Ausblenden“ der einzigen Kachel auf den Regler der Kachelverwaltung', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => k !== 'hilfe') } }));
       starte();
+      // Das Blättern zeigt sonst erst die Verteilung der Kacheln, die hier nicht läuft.
+      q('.sh-blaettern').hidden = false;
       bearbeite('hilfe');
       klick('[data-sh-ausblenden]');
       await warte();
-      expect(document.activeElement).toBe(q('[data-sh-kachel-neu]'));
+      expect(document.activeElement).toBe(q('[data-sh-anordnen-start]'));
     });
 
     it('geht nach dem Löschen auf die Kachel am selben Platz', async () => {
@@ -221,14 +224,16 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   });
 
   describe('Kopf und Leiste der Tafel', () => {
-    it('zeigt oben nur Name und Unterzeile und führt unten zu den Einstellungen', () => {
+    it('zeigt oben nur Name und Unterzeile und unten Schreiben, Zeichnen und Einstellungen', () => {
       starte();
       expect(q('.sh-leiste').querySelectorAll('a, button:not([hidden])')).toHaveLength(0);
       expect(q('.sh-leiste .sh-titel').textContent!.trim()).toBe(f.name);
       expect(q('.sh-leiste + .sh-unterzeile').textContent).toBe(f.tafelseite.untertitel);
       const leiste = [...q('[data-sh-aktionen]').children].map((e) => e.textContent!.trim());
-      expect(leiste).toEqual([f.schreibseite.nachrichtSchreiben, f.meineseite.hinzufuegen, f.reiter.hilfe]);
-      expect(q('[data-sh-aktionen]').lastElementChild!.getAttribute('href')).toBe(f.pfade.hilfe);
+      expect(leiste).toEqual([ZEICHNEN_TEXTE.de.schreiben, ZEICHNEN_TEXTE.de.zeichnen, '']);
+      const zahnrad = q('[data-sh-aktionen]').lastElementChild!;
+      expect(zahnrad.getAttribute('href')).toBe(f.pfade.hilfe);
+      expect(zahnrad.getAttribute('aria-label')).toBe(f.reiter.hilfe);
     });
   });
 
@@ -237,7 +242,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     it('macht „Speichern“ in Schreiben im deaktivierten Zustand sichtbar', () => {
       expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-schreib-aktionen > button\[aria-disabled='true'\]\s*\{[^}]*opacity/);
     });
-    it('bricht „Hinzufügen“ in der linken Schiene nicht mitten im Wort', () => {
+    it('bricht „Schreiben“ und „Zeichnen“ in der linken Schiene nicht mitten im Wort', () => {
       expect(rahmen).toMatch(/orientation: landscape[\s\S]*\.sh-aktion\s*\{[^}]*hyphens:\s*none/);
     });
   });

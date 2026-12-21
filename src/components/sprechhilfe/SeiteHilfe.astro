@@ -1,9 +1,9 @@
 ---
 /**
- * Einstellungen, erreichbar über die Leiste unten auf der Tafel (Zurück führt dorthin): sechs Einträge in drei Gruppen.
+ * Einstellungen, erreichbar über das Zahnrad unten auf der Tafel (Zurück führt dorthin): sieben Einträge in drei Gruppen.
  * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift.
- * Nichts, was schon woanders erreichbar ist: Aphasiekarte und „Kacheln anpassen“ (samt ausgeblendeten Kacheln) liegen auf der Tafel,
- * Tafel drucken unter „Meine Daten“, „App installieren“ unter „Hilfe“.
+ * „Meine Kacheln“ öffnet dieselbe Kachelverwaltung wie der Regler auf Seite 1 der Tafel (Marc, 21.12.2026): Dort entstehen auch neue Kacheln.
+ * Sonst nichts, was schon woanders erreichbar ist: Aphasiekarte auf der Tafel, Tafel drucken unter „Meine Daten“, „App installieren“ unter „Hilfe“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
@@ -12,6 +12,7 @@ import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { DARSTELLUNG_TEXTE } from '../../lib/sprechhilfe-darstellung-texte';
 import { DATEN_TEXTE } from '../../lib/sprechhilfe-daten-texte';
 import { hilfeTexte } from '../../lib/sprechhilfe-hilfe-texte';
+import { ZEICHNEN_TEXTE } from '../../lib/sprechhilfe-zeichnen-texte';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -30,6 +31,7 @@ const { hell, dunkel, system, titel: darstellung } = DARSTELLUNG_TEXTE[sprache];
 >
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>
+      <li><Weg href={`${f.pfade.tafel}#kacheln-anordnen`} label={ZEICHNEN_TEXTE[sprache].meineKacheln} symbol="ph:squares-four-bold" /></li>
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.maennlich, w: t.weiblich }} /></li>
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
       <li><Weg href={f.pfade.darstellung} label={darstellung} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', werte: { hell, dunkel, system } }} /></li>

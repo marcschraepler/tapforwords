@@ -7,13 +7,9 @@ const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
-{/* Zurück und weiter stehen nebeneinander; ohne Ziel bleibt der Platz leer, damit der andere Knopf nicht wandert. */}
+{/* Zurück und weiter stehen nebeneinander; ohne Ziel bleibt der Platz leer, damit der andere Knopf nicht wandert.
+    Auf Seite 1 steht an Stelle von „Zurück“ die Gruppe aus Regler und Seitenzahl. */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
-  {anordnen && (
-    <button type="button" class="sh-anordnen-start" data-sh-anordnen-start aria-label={f.tafelwerkzeuge.kachelnAnpassen}>
-      <Icon name="ph:sliders-bold" aria-hidden="true" />
-    </button>
-  )}
   <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" hidden>
     <Icon name="ph:arrow-line-left-bold" aria-hidden="true" />
     <span>{f.tafelwerkzeuge.anfang}</span>
@@ -23,7 +19,18 @@ const t = f.rahmen;
     <span class="sh-kurz">{t.davor}</span>
     <span class="sh-lang">{t.davorLang} · <span data-sh-stand-knopf></span></span>
   </button>
-  <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
+  {anordnen ? (
+    /* Variante A (Marc, 21.12.2026): Regler und Seitenzahl bilden auf Seite 1 eine Einheit; nur der Regler ist bedienbar. */
+    <div class="sh-seitengruppe">
+      <button type="button" class="sh-anordnen-start" data-sh-anordnen-start aria-label={f.tafelwerkzeuge.kachelnAnpassen}>
+        <Icon name="ph:sliders-bold" aria-hidden="true" />
+      </button>
+      <span class="sh-seitengruppe-trenner" aria-hidden="true"></span>
+      <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
+    </div>
+  ) : (
+    <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
+  )}
   <button type="button" data-sh-seite="1">
     <span class="sh-kurz">{t.mehr}</span>
     <span class="sh-lang">{t.mehrLang} · <span data-sh-stand-knopf></span></span>

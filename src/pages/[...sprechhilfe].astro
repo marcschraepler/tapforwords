@@ -32,12 +32,14 @@ import SeiteDarstellung from '../components/sprechhilfe/SeiteDarstellung.astro';
 import SeiteSprache from '../components/sprechhilfe/SeiteSprache.astro';
 import SeiteLizenzen from '../components/sprechhilfe/SeiteLizenzen.astro';
 import SeiteSchreiben from '../components/sprechhilfe/SeiteSchreiben.astro';
+import SeiteZeichnen from '../components/sprechhilfe/SeiteZeichnen.astro';
 import SeiteTafel from '../components/sprechhilfe/SeiteTafel.astro';
 import { seitenPfad, SEITEN_SCHLUESSEL, SPRACHEN, type SeitenSchluessel, type Sprache } from '../lib/sprechhilfe';
 
 const SEITEN: Partial<Record<SeitenSchluessel, typeof SeiteTafel>> = {
   tafel: SeiteTafel,
   schreiben: SeiteSchreiben,
+  zeichnen: SeiteZeichnen,
   hilfe: SeiteHilfe,
   anleitung: SeiteAnleitung,
   forschung: SeiteForschung,

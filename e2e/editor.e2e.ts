@@ -1,4 +1,4 @@
-import { test, expect, gesprochen, schliesse, blaettereBis, PNG } from './hilfen';
+import { test, expect, gesprochen, schliesse, blaettereBis, neueKachel, fertig, PNG } from './hilfen';
 import type { Page } from '@playwright/test';
 
 const blatt = (page: Page) => page.locator('dialog[data-sh-blatt][open]');
@@ -13,7 +13,7 @@ async function waehleFoto(page: Page): Promise<void> {
 
 test('Neue Kachel öffnet ohne Tastatur; Anhören und Speichern sind ohne Text gesperrt, ohne Meldung', async ({ page }) => {
   await page.goto('/de/');
-  await page.locator('[data-sh-kachel-neu]').click();
+  await neueKachel(page);
   await expect(blatt(page)).toBeVisible();
   expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('sh-neuer-satz');
   await expect(page.locator('[data-sh-symbol]:visible')).toHaveCount(0);
@@ -34,13 +34,14 @@ test('Neue Kachel öffnet ohne Tastatur; Anhören und Speichern sind ohne Text g
 
 test('Kachel nur mit Foto: ohne Text gespeichert, nach Neuladen da, groß gezeigt und stumm', async ({ page }) => {
   await page.goto('/de/');
-  await page.locator('[data-sh-kachel-neu]').click();
+  await neueKachel(page);
   await waehleFoto(page);
   await expect(page.locator('[data-sh-bild-hinzu]')).toBeHidden();
   await expect(page.locator('[data-sh-anhoeren]')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('[data-sh-speichern]')).toHaveAttribute('aria-disabled', 'false');
   await page.locator('[data-sh-speichern]').click();
   await expect(fotos(page)).toHaveCount(1);
+  await fertig(page);
   await page.reload();
   await blaettereBis(page, '[data-sh-kacheln] > li[data-sh-eigen="foto"] .sh-kachel');
   const kachel = fotos(page).locator('.sh-kachel');
@@ -59,7 +60,7 @@ for (const sprache of ['de', 'pl'] as const) {
       await page.emulateMedia({ colorScheme: farbe });
       await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(`/${sprache}/`);
-      await page.locator('[data-sh-kachel-neu]').click();
+      await neueKachel(page);
       const pruefe = async () => {
         expect(await blatt(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
       };

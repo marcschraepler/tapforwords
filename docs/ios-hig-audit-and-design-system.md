@@ -335,6 +335,26 @@ Replaces the settings list and the placement of installation and word-finding he
 - **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
 - **Focus:** after returning by touch or mouse, focus is restored without a visible ring; the ring comes back with the first key press.
 
+## 24. Drawing, communication bar and tile management (21.12.2026)
+
+Replaces the bottom bar of section 23 and the "New tile" entry on the board. All earlier proposals for floating action buttons (FAB, extended FAB, FAB menu) are dropped (Marc, 21.12.2026).
+
+- **Communication bar:** fixed at the bottom of every board page, part of the layout, no floating position, no animation. Order: **Write** (keyboard), **Draw** (pencil), gear (icon only, accessible name "Settings"). Write and Draw are equal neutral buttons (white surface, 1.5 px border, dark text, icon left of the label); the gear is a square in the quiet colour. When width or text size is tight, the icon moves above the label instead of truncating the word.
+- **Pagination, variant A:** page 1 shows one group [tile settings slider | "1 of N"] plus "Next". Only the slider is a button. From page 2: "Back", "n of N", "Next". Three equal columns on every page, so "Next" and the bar never move. A quick second tap where "Back" was, right after paging back to page 1, does not open tile management (same 500 ms guard as the large view).
+- **Tile management** (arrange mode) is the only place to create tiles: "New tile" sits above the tile size. It is reached from the slider on page 1 and from "My tiles" in Settings (`#kacheln-anordnen`). A tile saved in the editor stays even if tile management is cancelled; cancel only undoes moving and size changes.
+- **Draw page** (`draw/`): one canvas that fills the page between header and the two buttons "Undo" and "Clear". No tools, colours, gallery, export or recognition. Unavailable buttons stay visible and greyed out (`aria-disabled`).
+  - Undo removes the last whole stroke. Clear asks nothing; Undo brings a cleared drawing back.
+  - One pointer at a time; a second finger neither draws nor zooms. `touch-action: none` only on the canvas.
+  - The drawing is kept as coordinates on a fixed sheet. After rotation or resizing it is fitted whole and undistorted, never enlarged.
+  - Draft in `localStorage` until Clear (survives closing the app); not part of backups, never sent anywhere, no analytics on content; removed by "Reset".
+  - Dark mode: dark surface, light ink, redrawn when the appearance changes.
+- **Drawing technology:** native Pointer Events and Canvas 2D (no dependency). Compared with identical synthetic strokes (dots, short dashes, slow wobbly line, "7", "i"):
+  - Native: line 9 px, i-dot 39 px², 0.10 ms per frame; shape stays as drawn, 0 kB.
+  - Perfect Freehand 1.2.3: legible, but smooths the wobble and makes dots larger (111 px²); 2.0 kB gzip.
+  - Signature Pad 5.1.9: speed-based width thins fast strokes, thickens slow ones (20 px) and distorted the "7"; 4.9 kB gzip.
+  - Decision: native. Dots and short strokes stay faithful, nothing to update, and the stroke model is independent of the renderer if that changes later.
+- **Later "save drawing as tile":** the model can render a PNG (`canvas.toBlob`) into the existing photo tile pipeline; not built.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `sh-grosse-schrift`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

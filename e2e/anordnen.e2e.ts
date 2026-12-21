@@ -206,7 +206,7 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: Regler nur auf Seite 1, „Zurück“ und „Weiter“ gleich breit und ohne Sprung`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: Seite 1 Regler mit Seitenzahl, ab Seite 2 „Zurück“; „Weiter“ ohne Sprung`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       const knopf = page.locator('[data-sh-blaettern] [data-sh-anordnen-start]');
@@ -215,19 +215,26 @@ for (const breite of [320, 360, 375, 430])
         await page.evaluate(() => document.fonts.ready);
         const vorher = (await knopf.boundingBox())!;
         expect(Math.min(vorher.width, vorher.height), pfad).toBeGreaterThanOrEqual(48);
-        const stand = (await page.locator('[data-sh-start] [data-sh-stand]').boundingBox())!;
-        const zeile = (await page.locator('[data-sh-start] [data-sh-blaettern]').boundingBox())!;
-        expect(Math.abs(stand.x + stand.width / 2 - (zeile.x + zeile.width / 2)), pfad).toBeLessThanOrEqual(1);
-        const lage = (s: string) => page.locator(`[data-sh-start] [data-sh-seite="${s}"]`).evaluate((e) => [e.getBoundingClientRect().x, e.getBoundingClientRect().width]);
-        const [zurueck, weiter] = [await lage('-1'), await lage('1')];
-        expect(zurueck[1], pfad).toBeCloseTo(weiter[1]!, 0);
-        // Ein zweiter Tipp auf die Mitte von „Zurück“ darf auf Seite 1 nicht den Regler treffen.
-        expect(zurueck[0]! + zurueck[1]! / 2, pfad).toBeGreaterThan(vorher.x + vorher.width);
+        // Regler und Seitenzahl bilden eine Gruppe; nur der Regler ist ein Knopf.
+        const gruppe = page.locator('[data-sh-start] .sh-seitengruppe');
+        expect(await gruppe.locator('button').count(), pfad).toBe(1);
+        await expect(gruppe.locator('[data-sh-stand]'), pfad).toBeVisible();
+        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeHidden();
+        const lage = (s: string) => page.locator(`[data-sh-start] [data-sh-seite="${s}"]`).evaluate((e) => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.getBoundingClientRect().width]);
+        const weiter = await lage('1');
         await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
         await expect(knopf).toBeHidden();
-        expect([await lage('-1'), await lage('1')], pfad).toEqual([zurueck, weiter]);
+        expect(await lage('1'), pfad).toEqual(weiter);
+        const zurueck = await lage('-1');
+        expect(zurueck[2], pfad).toBeCloseTo(weiter[2]!, 0);
+        // Ein schneller zweiter Tipp nach „Zurück“ landet auf dem Regler, öffnet aber nichts.
+        const r = (await page.locator('[data-sh-start] [data-sh-seite="-1"]').boundingBox())!;
+        await page.mouse.click(r.x + 8, r.y + r.height / 2);
+        await expect(knopf).toBeVisible();
+        await page.mouse.click(vorher.x + vorher.width / 2, vorher.y + vorher.height / 2);
+        await expect(page.locator('[data-sprechhilfe]'), pfad).not.toHaveAttribute('data-sh-modus', 'anordnen');
         const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const alle = [...leiste.children].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+          const alle = [...leiste.querySelectorAll(':scope > *, .sh-seitengruppe > *')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('sh-seitengruppe'));
           const rand = leiste.getBoundingClientRect().right + 1;
           return alle.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
@@ -283,7 +290,7 @@ test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', as
 
 for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
   for (const groesse of ['standard', 'sehr-gross'])
-    test(`${breite}×${hoehe}, ${groesse}: Beim Blättern bleibt jedes Element der Seitennavigation stehen`, async ({ page }) => {
+    test(`${breite}×${hoehe}, ${groesse}: Beim Blättern bleiben „Weiter“ und ab Seite 2 „Zurück“ und Seitenzahl stehen`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.addInitScript((g) => {
         localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
@@ -293,22 +300,29 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const wahl = ['.sh-anordnen-start', '.sh-anfang', '[data-sh-seite="-1"]', '.sh-stand', '[data-sh-seite="1"]'];
+          const immer = ['.sh-anfang', '[data-sh-seite="1"]'];
+          const spaeter = ['[data-sh-seite="-1"]', '.sh-stand'];
           const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
           const lagen: Record<string, number[]>[] = [];
-          for (;;) {
+          const miss = (w: string) => {
             const links = leiste.getBoundingClientRect();
-            lagen.push(Object.fromEntries(wahl.map((w) => {
-              const r = leiste.querySelector(w)!.getBoundingClientRect();
-              return [w, [r.left - links.left, r.top - links.top, r.width, r.height]];
-            })));
+            const r = leiste.querySelector(w)!.getBoundingClientRect();
+            return [r.left - links.left, r.top - links.top, r.width, r.height];
+          };
+          const erste = Object.fromEntries(['.sh-anordnen-start', ...immer].map((w) => [w, miss(w)]));
+          for (;;) {
+            lagen.push(Object.fromEntries([...immer, ...spaeter].map((w) => [w, miss(w)])));
             if (weiter.disabled) break;
             weiter.click();
           }
+          const ab2 = lagen.slice(1);
           return {
             seiten: lagen.length,
-            abweichung: wahl.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
-            zuKlein: wahl.filter((w) => w !== '.sh-stand' && lagen[0][w][2] && Math.min(lagen[0][w][2], lagen[0][w][3]) < 44),
+            abweichung: [
+              ...immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
+              ...spaeter.filter((w) => ab2.some((l) => l[w].some((v, i) => Math.abs(v - ab2[0][w][i]) > 0.5))),
+            ],
+            zuKlein: ['.sh-anordnen-start', ...immer].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
           };
         });
         expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);

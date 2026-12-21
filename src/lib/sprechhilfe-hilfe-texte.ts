@@ -5,14 +5,16 @@
 import type { Sprache } from './sprechhilfe-basen';
 import { sprechhilfe } from './sprechhilfe';
 import { fuelleAnbieter } from './sprechhilfe-wortfinden';
+import { ZEICHNEN_TEXTE } from './sprechhilfe-zeichnen-texte';
 
 export interface HilfeTexte {
-  nav: Record<'hilfe' | 'kacheln' | 'eigene' | 'anordnen' | 'schreiben' | 'wort' | 'karte' | 'ton' | 'install' | 'angehoerige', string>;
+  nav: Record<'hilfe' | 'kacheln' | 'eigene' | 'anordnen' | 'schreiben' | 'zeichnen' | 'wort' | 'karte' | 'ton' | 'install' | 'angehoerige', string>;
   beschreibung: string;
   kacheln: string[];
   eigene: { schritte: string[]; danach: string[] };
   anordnen: string[];
   schreiben: string[];
+  zeichnen: string[];
   karte: string[];
   wort: { so: string; schritte: string[]; ruecklinks: string[]; wichtig: string; hinweise: string[] };
   ton: { hinweise: string[]; testen: string };
@@ -22,15 +24,16 @@ export interface HilfeTexte {
 
 const ROH: Record<Sprache, HilfeTexte> = {
   de: {
-    nav: { hilfe: 'Hilfe', kacheln: 'Mit Kacheln sprechen', eigene: 'Eigene Kacheln erstellen', anordnen: 'Kacheln anordnen', schreiben: 'Text schreiben', wort: 'Ein Wort finden', karte: 'Meine Aphasiekarte', ton: 'Kein Ton?', install: 'App installieren', angehoerige: 'Für Angehörige' },
+    nav: { hilfe: 'Hilfe', kacheln: 'Mit Kacheln sprechen', eigene: 'Eigene Kacheln erstellen', anordnen: 'Kacheln anordnen', schreiben: 'Text schreiben', zeichnen: 'Zeichnen', wort: 'Ein Wort finden', karte: 'Meine Aphasiekarte', ton: 'Kein Ton?', install: 'App installieren', angehoerige: 'Für Angehörige' },
     beschreibung: 'Hilfe zu Tap for Words: Kacheln, Text schreiben, Wörter finden, Aphasiekarte und Ton.',
     kacheln: ['Tippen Sie auf eine Kachel.', 'Die App zeigt den Inhalt groß an und liest den Text vor.', 'Sie können den Text noch einmal vorlesen lassen.', 'Sie können den Bildschirm auch jemandem zeigen.', 'Mit „{davor}“ und „{weiter}“ wechseln Sie zwischen den Seiten Ihrer Kacheln.'],
     eigene: {
-      schritte: ['Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'],
+      schritte: ['Tippen Sie auf der ersten Seite auf das Zeichen „{anpassen}“ oder in den Einstellungen auf „{meineKacheln}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'],
       danach: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Die „{vorschlaege}“ helfen Ihnen, passende Texte zu finden.'],
     },
-    anordnen: ['Auf der ersten Seite können Sie Ihre Kacheln anpassen.', 'Tippen Sie dort auf das Zeichen „{anpassen}“.', 'Sie können Kacheln verschieben und wählen, wie groß sie sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'],
-    schreiben: ['Tippen Sie auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.', 'Wenn Sie den Text öfter brauchen, können Sie ihn als Kachel speichern.', 'Sie können den Text auch kopieren oder mit anderen Apps teilen.'],
+    anordnen: ['Auf der ersten Seite können Sie Ihre Kacheln anpassen.', 'Tippen Sie dort auf das Zeichen „{anpassen}“.', 'Dasselbe finden Sie in den Einstellungen unter „{meineKacheln}“.', 'Sie können Kacheln verschieben und wählen, wie groß sie sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'],
+    schreiben: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.', 'Wenn Sie den Text öfter brauchen, können Sie ihn als Kachel speichern.', 'Sie können den Text auch kopieren oder mit anderen Apps teilen.'],
+    zeichnen: ['Tippen Sie unten auf „{zeichnen}“.', 'Zeichnen oder schreiben Sie mit dem Finger auf die Fläche.', 'Zeigen Sie die Zeichnung Ihrem Gegenüber.', '„{rueckgaengig}“ entfernt den letzten Strich.', '„{leeren}“ macht die Fläche leer. Haben Sie aus Versehen geleert, tippen Sie auf „{rueckgaengig}“.', 'Die Zeichnung bleibt nur auf diesem Gerät, bis Sie die Fläche leeren.'],
     karte: ['Die Aphasiekarte erklärt anderen Menschen, dass Sie Aphasie haben.', 'Sie können die Karte auf Ihrem Bildschirm zeigen.', 'Mit „{bearbeiten}“ können Sie Ihre persönlichen Angaben ergänzen.', 'Sie können die Karte auch ausdrucken („{drucken}“) oder als Bild speichern („{sperrbild}“).', 'Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'],
     wort: {
       so: 'So geht es',
@@ -53,15 +56,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   en: {
-    nav: { hilfe: 'Help', kacheln: 'Communicate with tiles', eigene: 'Create your own tiles', anordnen: 'Arrange tiles', schreiben: 'Write text', wort: 'Find a word', karte: 'My aphasia card', ton: 'No sound?', install: 'Install the app', angehoerige: 'For family and friends' },
+    nav: { hilfe: 'Help', kacheln: 'Communicate with tiles', eigene: 'Create your own tiles', anordnen: 'Arrange tiles', schreiben: 'Write text', zeichnen: 'Draw', wort: 'Find a word', karte: 'My aphasia card', ton: 'No sound?', install: 'Install the app', angehoerige: 'For family and friends' },
     beschreibung: 'Help for Tap for Words: tiles, writing text, finding words, aphasia card and sound.',
     kacheln: ['Tap a tile.', 'The app shows it large and reads the text aloud.', 'You can have the text read again.', 'You can also show the screen to someone.', 'Use “{davor}” and “{weiter}” to move between your pages of tiles.'],
     eigene: {
-      schritte: ['Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'],
+      schritte: ['On the first page, tap the symbol “{anpassen}”, or in Settings tap “{meineKacheln}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'],
       danach: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', '“{vorschlaege}” help you find the right words.'],
     },
-    anordnen: ['You can adjust your tiles on the first page.', 'Tap the symbol “{anpassen}” there.', 'You can move tiles and choose how large they are.', 'Put the tiles you use often where they are easy to reach.', 'Tap “{fertig}” to save your changes.'],
-    schreiben: ['Tap “{schreiben}”.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.', 'If you need the text often, you can save it as a tile.', 'You can also copy the text or share it with other apps.'],
+    anordnen: ['You can adjust your tiles on the first page.', 'Tap the symbol “{anpassen}” there.', 'You can find the same in Settings under “{meineKacheln}”.', 'You can move tiles and choose how large they are.', 'Put the tiles you use often where they are easy to reach.', 'Tap “{fertig}” to save your changes.'],
+    schreiben: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.', 'If you need the text often, you can save it as a tile.', 'You can also copy the text or share it with other apps.'],
+    zeichnen: ['Tap “{zeichnen}” at the bottom.', 'Draw or write with your finger on the area.', 'Show the drawing to the other person.', '“{rueckgaengig}” removes the last line.', '“{leeren}” empties the area. If you cleared it by mistake, tap “{rueckgaengig}”.', 'The drawing stays only on this device until you clear the area.'],
     karte: ['The aphasia card tells other people that you have aphasia.', 'You can show the card on your screen.', 'With “{bearbeiten}” you can add your personal details.', 'You can also print the card (“{drucken}”) or save it as a picture (“{sperrbild}”).', 'Only enter information that you want other people to see.'],
     wort: {
       so: 'How it works',
@@ -84,15 +88,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   fr: {
-    nav: { hilfe: 'Aide', kacheln: 'Communiquer avec les cases', eigene: 'Créer ses propres cases', anordnen: 'Organiser les cases', schreiben: 'Écrire un texte', wort: 'Trouver un mot', karte: 'Ma carte d’aphasie', ton: 'Pas de son ?', install: 'Installer l’app', angehoerige: 'Pour les proches' },
+    nav: { hilfe: 'Aide', kacheln: 'Communiquer avec les cases', eigene: 'Créer ses propres cases', anordnen: 'Organiser les cases', schreiben: 'Écrire un texte', zeichnen: 'Dessiner', wort: 'Trouver un mot', karte: 'Ma carte d’aphasie', ton: 'Pas de son ?', install: 'Installer l’app', angehoerige: 'Pour les proches' },
     beschreibung: 'Aide pour Tap for Words : les cases, écrire un texte, trouver un mot, la carte d’aphasie et le son.',
     kacheln: ['Touchez une case.', 'L’application l’affiche en grand et lit le texte.', 'Vous pouvez faire relire le texte.', 'Vous pouvez aussi montrer l’écran à quelqu’un.', 'Avec « {davor} » et « {weiter} », vous changez de page de cases.'],
     eigene: {
-      schritte: ['Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'],
+      schritte: ['Sur la première page, touchez le symbole « {anpassen} », ou dans les réglages touchez « {meineKacheln} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'],
       danach: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Les « {vorschlaege} » vous aident à trouver le bon texte.'],
     },
-    anordnen: ['Sur la première page, vous pouvez adapter vos cases.', 'Touchez le symbole « {anpassen} ».', 'Vous pouvez déplacer les cases et choisir leur taille.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Touchez « {fertig} » pour enregistrer vos changements.'],
-    schreiben: ['Touchez « {schreiben} ».', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.', 'Si vous avez souvent besoin du texte, enregistrez-le comme case.', 'Vous pouvez aussi copier le texte ou le partager avec d’autres applications.'],
+    anordnen: ['Sur la première page, vous pouvez adapter vos cases.', 'Touchez le symbole « {anpassen} ».', 'Vous trouvez la même chose dans les réglages, sous « {meineKacheln} ».', 'Vous pouvez déplacer les cases et choisir leur taille.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Touchez « {fertig} » pour enregistrer vos changements.'],
+    schreiben: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.', 'Si vous avez souvent besoin du texte, enregistrez-le comme case.', 'Vous pouvez aussi copier le texte ou le partager avec d’autres applications.'],
+    zeichnen: ['Touchez « {zeichnen} » en bas.', 'Dessinez ou écrivez avec le doigt sur la zone.', 'Montrez le dessin à votre interlocuteur.', '« {rueckgaengig} » enlève le dernier trait.', '« {leeren} » vide la zone. Si vous l’avez vidée par erreur, touchez « {rueckgaengig} ».', 'Le dessin reste seulement sur cet appareil, jusqu’à ce que vous vidiez la zone.'],
     karte: ['La carte d’aphasie explique aux autres que vous êtes aphasique.', 'Vous pouvez montrer la carte sur votre écran.', 'Avec « {bearbeiten} », vous pouvez ajouter vos informations.', 'Vous pouvez aussi imprimer la carte (« {drucken} ») ou l’enregistrer en image (« {sperrbild} »).', 'Indiquez seulement les informations que vous voulez montrer.'],
     wort: {
       so: 'Comment faire',
@@ -115,15 +120,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   it: {
-    nav: { hilfe: 'Aiuto', kacheln: 'Comunicare con le caselle', eigene: 'Creare caselle proprie', anordnen: 'Ordinare le caselle', schreiben: 'Scrivere un testo', wort: 'Trovare una parola', karte: 'La mia scheda afasia', ton: 'Nessun audio?', install: 'Installare l’app', angehoerige: 'Per i familiari' },
+    nav: { hilfe: 'Aiuto', kacheln: 'Comunicare con le caselle', eigene: 'Creare caselle proprie', anordnen: 'Ordinare le caselle', schreiben: 'Scrivere un testo', zeichnen: 'Disegnare', wort: 'Trovare una parola', karte: 'La mia scheda afasia', ton: 'Nessun audio?', install: 'Installare l’app', angehoerige: 'Per i familiari' },
     beschreibung: 'Aiuto per Tap for Words: caselle, scrivere un testo, trovare parole, scheda afasia e audio.',
     kacheln: ['Tocchi una casella.', 'L’app la mostra in grande e legge il testo.', 'Può far leggere di nuovo il testo.', 'Può anche mostrare lo schermo a qualcuno.', 'Con «{davor}» e «{weiter}» cambia pagina di caselle.'],
     eigene: {
-      schritte: ['Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'],
+      schritte: ['Nella prima pagina tocchi il simbolo «{anpassen}», oppure nelle impostazioni tocchi «{meineKacheln}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'],
       danach: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'I «{vorschlaege}» La aiutano a trovare il testo giusto.'],
     },
-    anordnen: ['Nella prima pagina può adattare le caselle.', 'Tocchi il simbolo «{anpassen}».', 'Può spostare le caselle e scegliere quanto sono grandi.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Tocchi «{fertig}» per salvare le modifiche.'],
-    schreiben: ['Tocchi «{schreiben}».', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.', 'Se il testo Le serve spesso, può salvarlo come casella.', 'Può anche copiare il testo o condividerlo con altre app.'],
+    anordnen: ['Nella prima pagina può adattare le caselle.', 'Tocchi il simbolo «{anpassen}».', 'Trova la stessa cosa nelle impostazioni, sotto «{meineKacheln}».', 'Può spostare le caselle e scegliere quanto sono grandi.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Tocchi «{fertig}» per salvare le modifiche.'],
+    schreiben: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.', 'Se il testo Le serve spesso, può salvarlo come casella.', 'Può anche copiare il testo o condividerlo con altre app.'],
+    zeichnen: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.', '«{rueckgaengig}» toglie l’ultimo tratto.', '«{leeren}» svuota l’area. Se l’ha svuotata per errore, tocchi «{rueckgaengig}».', 'Il disegno resta solo su questo dispositivo, finché non svuota l’area.'],
     karte: ['La scheda spiega agli altri che Lei ha l’afasia.', 'Può mostrare la scheda sullo schermo.', 'Con «{bearbeiten}» può aggiungere i Suoi dati personali.', 'Può anche stampare la scheda («{drucken}») o salvarla come immagine («{sperrbild}»).', 'Inserisca solo informazioni che vuole mostrare agli altri.'],
     wort: {
       so: 'Come si fa',
@@ -146,15 +152,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   es: {
-    nav: { hilfe: 'Ayuda', kacheln: 'Comunicarse con las casillas', eigene: 'Crear sus propias casillas', anordnen: 'Ordenar las casillas', schreiben: 'Escribir texto', wort: 'Encontrar una palabra', karte: 'Mi tarjeta de afasia', ton: '¿Sin sonido?', install: 'Instalar la app', angehoerige: 'Para familiares' },
+    nav: { hilfe: 'Ayuda', kacheln: 'Comunicarse con las casillas', eigene: 'Crear sus propias casillas', anordnen: 'Ordenar las casillas', schreiben: 'Escribir texto', zeichnen: 'Dibujar', wort: 'Encontrar una palabra', karte: 'Mi tarjeta de afasia', ton: '¿Sin sonido?', install: 'Instalar la app', angehoerige: 'Para familiares' },
     beschreibung: 'Ayuda de Tap for Words: casillas, escribir texto, encontrar palabras, tarjeta de afasia y sonido.',
     kacheln: ['Toque una casilla.', 'La app la muestra en grande y lee el texto en voz alta.', 'Puede pedir que lea el texto otra vez.', 'También puede enseñar la pantalla a alguien.', 'Con «{davor}» y «{weiter}» cambia de página de casillas.'],
     eigene: {
-      schritte: ['Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'],
+      schritte: ['En la primera página, toque el símbolo «{anpassen}», o en Ajustes toque «{meineKacheln}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'],
       danach: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'Las «{vorschlaege}» le ayudan a encontrar el texto.'],
     },
-    anordnen: ['En la primera página puede adaptar sus casillas.', 'Toque allí el símbolo «{anpassen}».', 'Puede mover las casillas y elegir su tamaño.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Toque «{fertig}» para guardar los cambios.'],
-    schreiben: ['Toque «{schreiben}».', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.', 'Si necesita el texto a menudo, puede guardarlo como casilla.', 'También puede copiar el texto o compartirlo con otras apps.'],
+    anordnen: ['En la primera página puede adaptar sus casillas.', 'Toque allí el símbolo «{anpassen}».', 'Encontrará lo mismo en Ajustes, en «{meineKacheln}».', 'Puede mover las casillas y elegir su tamaño.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Toque «{fertig}» para guardar los cambios.'],
+    schreiben: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.', 'Si necesita el texto a menudo, puede guardarlo como casilla.', 'También puede copiar el texto o compartirlo con otras apps.'],
+    zeichnen: ['Toque «{zeichnen}» abajo.', 'Dibuje o escriba con el dedo en la zona.', 'Enseñe el dibujo a la otra persona.', '«{rueckgaengig}» quita el último trazo.', '«{leeren}» vacía la zona. Si la vació por error, toque «{rueckgaengig}».', 'El dibujo se queda solo en este dispositivo hasta que vacíe la zona.'],
     karte: ['La tarjeta explica a otras personas que usted tiene afasia.', 'Puede enseñar la tarjeta en la pantalla.', 'Con «{bearbeiten}» puede añadir sus datos personales.', 'También puede imprimir la tarjeta («{drucken}») o guardarla como imagen («{sperrbild}»).', 'Escriba solo información que quiera mostrar a otras personas.'],
     wort: {
       so: 'Cómo se hace',
@@ -177,15 +184,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   pt: {
-    nav: { hilfe: 'Ajuda', kacheln: 'Comunicar com os blocos', eigene: 'Criar seus próprios blocos', anordnen: 'Organizar os blocos', schreiben: 'Escrever texto', wort: 'Encontrar uma palavra', karte: 'Meu cartão de afasia', ton: 'Sem som?', install: 'Instalar o app', angehoerige: 'Para familiares' },
+    nav: { hilfe: 'Ajuda', kacheln: 'Comunicar com os blocos', eigene: 'Criar seus próprios blocos', anordnen: 'Organizar os blocos', schreiben: 'Escrever texto', zeichnen: 'Desenhar', wort: 'Encontrar uma palavra', karte: 'Meu cartão de afasia', ton: 'Sem som?', install: 'Instalar o app', angehoerige: 'Para familiares' },
     beschreibung: 'Ajuda do Tap for Words: blocos, escrever texto, encontrar palavras, cartão de afasia e som.',
     kacheln: ['Toque em um bloco.', 'O app mostra o conteúdo grande e lê o texto.', 'Você pode pedir para ler o texto de novo.', 'Você também pode mostrar a tela a alguém.', 'Com «{davor}» e «{weiter}» você muda a página de blocos.'],
     eigene: {
-      schritte: ['Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'],
+      schritte: ['Na primeira página, toque no símbolo «{anpassen}», ou nos Ajustes toque em «{meineKacheln}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'],
       danach: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'As «{vorschlaege}» ajudam a encontrar o texto.'],
     },
-    anordnen: ['Na primeira página você pode adaptar os blocos.', 'Toque no símbolo «{anpassen}».', 'Você pode mover os blocos e escolher o tamanho.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Toque em «{fertig}» para salvar as mudanças.'],
-    schreiben: ['Toque em «{schreiben}».', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.', 'Se precisar do texto muitas vezes, salve-o como bloco.', 'Você também pode copiar o texto ou compartilhar com outros apps.'],
+    anordnen: ['Na primeira página você pode adaptar os blocos.', 'Toque no símbolo «{anpassen}».', 'Você encontra o mesmo nos Ajustes, em «{meineKacheln}».', 'Você pode mover os blocos e escolher o tamanho.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Toque em «{fertig}» para salvar as mudanças.'],
+    schreiben: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.', 'Se precisar do texto muitas vezes, salve-o como bloco.', 'Você também pode copiar o texto ou compartilhar com outros apps.'],
+    zeichnen: ['Toque em «{zeichnen}» embaixo.', 'Desenhe ou escreva com o dedo na área.', 'Mostre o desenho à outra pessoa.', '«{rueckgaengig}» tira o último traço.', '«{leeren}» limpa a área. Se limpou sem querer, toque em «{rueckgaengig}».', 'O desenho fica só neste dispositivo até você limpar a área.'],
     karte: ['O cartão explica a outras pessoas que você tem afasia.', 'Você pode mostrar o cartão na tela.', 'Com «{bearbeiten}» você pode acrescentar seus dados pessoais.', 'Você também pode imprimir o cartão («{drucken}») ou salvá-lo como imagem («{sperrbild}»).', 'Escreva só informações que você quer mostrar a outras pessoas.'],
     wort: {
       so: 'Como fazer',
@@ -208,15 +216,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   nl: {
-    nav: { hilfe: 'Hulp', kacheln: 'Praten met tegels', eigene: 'Eigen tegels maken', anordnen: 'Tegels ordenen', schreiben: 'Tekst schrijven', wort: 'Een woord zoeken', karte: 'Mijn afasiekaart', ton: 'Geen geluid?', install: 'App installeren', angehoerige: 'Voor naasten' },
+    nav: { hilfe: 'Hulp', kacheln: 'Praten met tegels', eigene: 'Eigen tegels maken', anordnen: 'Tegels ordenen', schreiben: 'Tekst schrijven', zeichnen: 'Tekenen', wort: 'Een woord zoeken', karte: 'Mijn afasiekaart', ton: 'Geen geluid?', install: 'App installeren', angehoerige: 'Voor naasten' },
     beschreibung: 'Hulp bij Tap for Words: tegels, tekst schrijven, woorden zoeken, afasiekaart en geluid.',
     kacheln: ['Tik op een tegel.', 'De app toont de inhoud groot en leest de tekst voor.', 'U kunt de tekst nog eens laten voorlezen.', 'U kunt het scherm ook aan iemand laten zien.', 'Met ‘{davor}’ en ‘{weiter}’ gaat u naar andere pagina’s met tegels.'],
     eigene: {
-      schritte: ['Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'],
+      schritte: ['Tik op de eerste pagina op het teken ‘{anpassen}’, of in de instellingen op ‘{meineKacheln}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'],
       danach: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'De ‘{vorschlaege}’ helpen u een passende tekst te vinden.'],
     },
-    anordnen: ['Op de eerste pagina kunt u uw tegels aanpassen.', 'Tik daar op het teken ‘{anpassen}’.', 'U kunt tegels verplaatsen en kiezen hoe groot ze zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'],
-    schreiben: ['Tik op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.', 'Hebt u de tekst vaker nodig? Sla hem dan op als tegel.', 'U kunt de tekst ook kopiëren of delen met andere apps.'],
+    anordnen: ['Op de eerste pagina kunt u uw tegels aanpassen.', 'Tik daar op het teken ‘{anpassen}’.', 'Hetzelfde vindt u in de instellingen onder ‘{meineKacheln}’.', 'U kunt tegels verplaatsen en kiezen hoe groot ze zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'],
+    schreiben: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.', 'Hebt u de tekst vaker nodig? Sla hem dan op als tegel.', 'U kunt de tekst ook kopiëren of delen met andere apps.'],
+    zeichnen: ['Tik onderaan op ‘{zeichnen}’.', 'Teken of schrijf met uw vinger op het vlak.', 'Laat de tekening aan de ander zien.', '‘{rueckgaengig}’ haalt de laatste lijn weg.', '‘{leeren}’ maakt het vlak leeg. Per ongeluk leeggemaakt? Tik dan op ‘{rueckgaengig}’.', 'De tekening blijft alleen op dit apparaat, tot u het vlak leegmaakt.'],
     karte: ['De afasiekaart legt anderen uit dat u afasie hebt.', 'U kunt de kaart op uw scherm laten zien.', 'Met ‘{bearbeiten}’ kunt u uw persoonlijke gegevens invullen.', 'U kunt de kaart ook printen (‘{drucken}’) of als afbeelding opslaan (‘{sperrbild}’).', 'Vul alleen gegevens in die anderen mogen zien.'],
     wort: {
       so: 'Zo werkt het',
@@ -239,15 +248,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   sv: {
-    nav: { hilfe: 'Hjälp', kacheln: 'Prata med rutor', eigene: 'Skapa egna rutor', anordnen: 'Ordna rutorna', schreiben: 'Skriv text', wort: 'Hitta ett ord', karte: 'Mitt afasikort', ton: 'Inget ljud?', install: 'Installera appen', angehoerige: 'För anhöriga' },
+    nav: { hilfe: 'Hjälp', kacheln: 'Prata med rutor', eigene: 'Skapa egna rutor', anordnen: 'Ordna rutorna', schreiben: 'Skriv text', zeichnen: 'Rita', wort: 'Hitta ett ord', karte: 'Mitt afasikort', ton: 'Inget ljud?', install: 'Installera appen', angehoerige: 'För anhöriga' },
     beschreibung: 'Hjälp för Tap for Words: rutor, skriva text, hitta ord, afasikort och ljud.',
     kacheln: ['Tryck på en ruta.', 'Appen visar innehållet stort och läser upp texten.', 'Du kan få texten uppläst igen.', 'Du kan också visa skärmen för någon.', 'Med ”{davor}” och ”{weiter}” byter du sida med rutor.'],
     eigene: {
-      schritte: ['Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'],
+      schritte: ['Tryck på symbolen ”{anpassen}” på första sidan, eller på ”{meineKacheln}” i inställningarna.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'],
       danach: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', '”{vorschlaege}” hjälper dig att hitta rätt text.'],
     },
-    anordnen: ['På första sidan kan du anpassa dina rutor.', 'Tryck på symbolen ”{anpassen}” där.', 'Du kan flytta rutor och välja hur stora de är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Tryck på ”{fertig}” för att spara ändringarna.'],
-    schreiben: ['Tryck på ”{schreiben}”.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.', 'Behöver du texten ofta kan du spara den som ruta.', 'Du kan också kopiera texten eller dela den med andra appar.'],
+    anordnen: ['På första sidan kan du anpassa dina rutor.', 'Tryck på symbolen ”{anpassen}” där.', 'Samma sak hittar du i inställningarna under ”{meineKacheln}”.', 'Du kan flytta rutor och välja hur stora de är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Tryck på ”{fertig}” för att spara ändringarna.'],
+    schreiben: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.', 'Behöver du texten ofta kan du spara den som ruta.', 'Du kan också kopiera texten eller dela den med andra appar.'],
+    zeichnen: ['Tryck på ”{zeichnen}” längst ner.', 'Rita eller skriv med fingret på ytan.', 'Visa teckningen för den andra personen.', '”{rueckgaengig}” tar bort det senaste strecket.', '”{leeren}” tömmer ytan. Har du tömt den av misstag, tryck på ”{rueckgaengig}”.', 'Teckningen finns bara kvar på den här enheten tills du tömmer ytan.'],
     karte: ['Afasikortet förklarar för andra att du har afasi.', 'Du kan visa kortet på skärmen.', 'Med ”{bearbeiten}” kan du lägga till dina uppgifter.', 'Du kan också skriva ut kortet (”{drucken}”) eller spara det som bild (”{sperrbild}”).', 'Skriv bara uppgifter som du vill visa för andra.'],
     wort: {
       so: 'Så gör du',
@@ -270,15 +280,16 @@ const ROH: Record<Sprache, HilfeTexte> = {
     ],
   },
   pl: {
-    nav: { hilfe: 'Pomoc', kacheln: 'Rozmowa za pomocą kafelków', eigene: 'Tworzenie własnych kafelków', anordnen: 'Układanie kafelków', schreiben: 'Napisz tekst', wort: 'Znajdź słowo', karte: 'Moja karta afazji', ton: 'Brak dźwięku?', install: 'Zainstaluj aplikację', angehoerige: 'Dla bliskich' },
+    nav: { hilfe: 'Pomoc', kacheln: 'Rozmowa za pomocą kafelków', eigene: 'Tworzenie własnych kafelków', anordnen: 'Układanie kafelków', schreiben: 'Napisz tekst', zeichnen: 'Rysowanie', wort: 'Znajdź słowo', karte: 'Moja karta afazji', ton: 'Brak dźwięku?', install: 'Zainstaluj aplikację', angehoerige: 'Dla bliskich' },
     beschreibung: 'Pomoc do Tap for Words: kafelki, pisanie tekstu, szukanie słów, karta afazji i dźwięk.',
     kacheln: ['Dotknij kafelka.', 'Aplikacja pokazuje go dużym drukiem i czyta tekst.', 'Możesz odsłuchać tekst jeszcze raz.', 'Możesz też pokazać ekran innej osobie.', 'Przyciskami „{davor}” i „{weiter}” zmieniasz strony z kafelkami.'],
     eigene: {
-      schritte: ['Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'],
+      schritte: ['Na pierwszej stronie dotknij znaku „{anpassen}” albo w ustawieniach dotknij „{meineKacheln}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'],
       danach: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', '„{vorschlaege}” pomagają znaleźć odpowiedni tekst.'],
     },
-    anordnen: ['Na pierwszej stronie możesz dostosować kafelki.', 'Dotknij tam znaku „{anpassen}”.', 'Możesz przesuwać kafelki i wybrać ich wielkość.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', 'Dotknij „{fertig}”, aby zapisać zmiany.'],
-    schreiben: ['Dotknij „{schreiben}”.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.', 'Jeśli często potrzebujesz tego tekstu, zapisz go jako kafelek.', 'Możesz też skopiować tekst lub udostępnić go w innych aplikacjach.'],
+    anordnen: ['Na pierwszej stronie możesz dostosować kafelki.', 'Dotknij tam znaku „{anpassen}”.', 'To samo znajdziesz w ustawieniach, w „{meineKacheln}”.', 'Możesz przesuwać kafelki i wybrać ich wielkość.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', 'Dotknij „{fertig}”, aby zapisać zmiany.'],
+    schreiben: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.', 'Jeśli często potrzebujesz tego tekstu, zapisz go jako kafelek.', 'Możesz też skopiować tekst lub udostępnić go w innych aplikacjach.'],
+    zeichnen: ['Dotknij „{zeichnen}” na dole.', 'Rysuj lub pisz palcem na polu.', 'Pokaż rysunek rozmówcy.', '„{rueckgaengig}” usuwa ostatnią linię.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{rueckgaengig}”.', 'Rysunek zostaje tylko na tym urządzeniu, dopóki nie wyczyścisz pola.'],
     karte: ['Karta afazji wyjaśnia innym, że masz afazję.', 'Możesz pokazać kartę na ekranie.', 'Przyciskiem „{bearbeiten}” możesz dodać swoje dane.', 'Możesz też wydrukować kartę („{drucken}”) lub zapisać ją jako obraz („{sperrbild}”).', 'Wpisuj tylko informacje, które chcesz pokazać innym.'],
     wort: {
       so: 'Jak to działa',
@@ -310,6 +321,7 @@ function fuelle<T>(wert: T, werte: Record<string, string>): T {
 
 export function hilfeTexte(sprache: Sprache): HilfeTexte {
   const f = sprechhilfe(sprache);
+  const z = ZEICHNEN_TEXTE[sprache];
   return fuelle(ROH[sprache], {
     davor: f.rahmen.davor,
     weiter: f.rahmen.mehr,
@@ -318,7 +330,11 @@ export function hilfeTexte(sprache: Sprache): HilfeTexte {
     vorschlaege: f.meineseite.satzvorschlaege,
     anpassen: f.tafelwerkzeuge.kachelnAnpassen,
     fertig: f.client.fertig,
-    schreiben: f.schreibseite.nachrichtSchreiben,
+    schreiben: z.schreiben,
+    zeichnen: z.zeichnen,
+    leeren: z.leeren,
+    rueckgaengig: f.meineseite.rueckgaengig,
+    meineKacheln: z.meineKacheln,
     wort: f.schreibseite.wortFinden.titel,
     wortKnopf: fuelleAnbieter(f.schreibseite.wortFinden.knopf),
     bearbeiten: f.karteseite.bearbeiten,
@@ -328,5 +344,5 @@ export function hilfeTexte(sprache: Sprache): HilfeTexte {
   });
 }
 
-export const THEMEN = ['hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeKarte', 'angehoerige'] as const;
+export const THEMEN = ['hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige'] as const;
 export type Thema = (typeof THEMEN)[number];

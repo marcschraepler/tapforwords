@@ -43,6 +43,8 @@
 
 /** Icons aus @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
+  // Zeichenfläche: Leeren (21.12.2026)
+  'eraser-bold',
   // Aktionen der Merkliste (07.12.2026)
   'arrows-down-up',
   'trash',

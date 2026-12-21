@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
-import { blaettereBis, PNG } from '../hilfen';
+import { blaettereBis, neueKachel, PNG } from '../hilfen';
 import { expect, test } from './hilfen';
 
 const fotos = (page: Page) => page.locator('[data-sh-kacheln] > li[data-sh-eigen="foto"]');
 
 async function neueFotoKachel(page: Page, satz: string): Promise<void> {
-  await page.locator('[data-sh-kachel-neu]').click();
+  await neueKachel(page);
   await page.locator('#sh-neuer-satz').fill(satz);
   await page.locator('[data-sh-foto-wahl]').setInputFiles(PNG);
   await page.locator('[data-sh-neu] [type="submit"]').click();

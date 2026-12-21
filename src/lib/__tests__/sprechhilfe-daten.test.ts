@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { DATEN_TEXTE } from '../sprechhilfe-daten-texte';
+import { ZEICHNEN_TEXTE } from '../sprechhilfe-zeichnen-texte';
 
 /** Einstellungen und „Meine Daten“: fünf Einträge in zwei Gruppen ohne sichtbare Überschrift; Daten, Tafeldruck und Zurücksetzen getrennt. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
@@ -11,12 +12,12 @@ const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad),
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
-  it.each(SPRACHEN)('zeigt sechs Einträge in drei Gruppen und keine sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt sieben Einträge in drei Gruppen und keine sichtbare Überschrift (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
+      [`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
       [f.pfade.sicherung],
       [f.pfade.anleitung, f.pfade.info],
     ]);
@@ -24,9 +25,10 @@ describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
     // Der Name der Gruppen bleibt für Screenreader erhalten.
     expect(gruppen.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const namen = dok.querySelectorAll('.sh-wege a');
-    expect(namen[3]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
-    expect(namen[0]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
-    expect(namen[1]!.querySelector('.sh-weg-wert')).not.toBeNull();
+    expect(namen[0]!.textContent!.trim()).toBe(ZEICHNEN_TEXTE[sprache].meineKacheln);
+    expect(namen[4]!.textContent!.trim()).toBe(DATEN_TEXTE[sprache].titel);
+    expect(namen[1]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
+    expect(namen[2]!.querySelector('.sh-weg-wert')).not.toBeNull();
   });
 
   it('nennt die Einträge auf Deutsch und Englisch wie im Auftrag', () => {

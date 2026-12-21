@@ -86,3 +86,15 @@ export async function blaettereBis(page: Page, auswahl: string): Promise<void> {
   await expect(ziel).toBeAttached();
   for (let i = 0; i < 30 && !(await ziel.isVisible()); i++) await page.locator('[data-sh-seite="1"]').click();
 }
+
+/** „Neue Kachel“ liegt in der Kachelverwaltung: Regler auf Seite 1, dann der Knopf über der Größenwahl. */
+export async function neueKachel(page: Page): Promise<void> {
+  await page.locator('[data-sh-anordnen-start]').click();
+  await page.locator('[data-sh-kachel-neu]').click();
+}
+
+/** Verlässt die Kachelverwaltung mit „Fertig“, zurück auf die Tafel. */
+export async function fertig(page: Page): Promise<void> {
+  await page.locator('[data-sh-anordnen-fertig]').click();
+  await expect(page.locator('[data-sprechhilfe]')).not.toHaveAttribute('data-sh-modus', 'anordnen');
+}

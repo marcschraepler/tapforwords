@@ -43,6 +43,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   const hinweis = text.parentElement!;
   const ausgeblendete = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
   const abbrechen = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
+  const neu = root.querySelector<HTMLElement>('.sh-anordnen-neu[data-sh-kachel-neu]');
   const wahl = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
   const stufen = [...wahl.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
   const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
@@ -93,7 +94,8 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     const seiten = entwurf();
     const anzahl = seiten.flat().length;
     const versteckt = d.ausgeblendet();
-    knopf.hidden = anzahl === 0 && versteckt === 0;
+    // Auch ohne Kacheln bleibt der Regler: Nur über ihn entsteht eine neue Kachel.
+    knopf.hidden = false;
     if (!aktiv) return;
     ausgeblendete.hidden = versteckt === 0;
     ausgeblendete.querySelector('[data-sh-zahl]')!.textContent = `(${versteckt})`;
@@ -202,10 +204,6 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     await d.bereit();
     startet = false;
     if (signal.aborted || aktiv || location.pathname !== pfad || location.hash !== ANORDNEN) return;
-    if (d.seiten(d.groesse()).flat().length === 0 && d.ausgeblendet() === 0) {
-      eigenerSchritt = false;
-      return ohneAnker();
-    }
     aktiv = true;
     gewaehlt = ausBlatt = vorgabe;
     vorgabe = undefined;
@@ -213,6 +211,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     gezeichnet = '';
     root.dataset.shModus = 'anordnen';
     feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = false;
+    if (neu) neu.hidden = false;
     titel.textContent = feld.dataset.titel ?? '';
     titel.tabIndex = -1;
     d.schliesseLeiste();
@@ -233,6 +232,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     schritte = [];
     delete root.dataset.shModus;
     feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = ausgeblendete.hidden = true;
+    if (neu) neu.hidden = true;
     uebersicht.replaceChildren();
     titel.textContent = hauptTitel;
     nachOben();
