@@ -269,7 +269,7 @@ A voluntary display option, not a redesign and not a therapeutic claim. Light st
 
 **Architecture.** `APPEARANCE_SCRIPT` (`src/lib/appearance.ts`) runs inline in the head of every app page before the first paint. It sets `.dark` on `<html>`, `theme-color` and `color-scheme`, and follows the device setting, other tabs, the back/forward cache and Astro page changes. It is the only place that decides. Website pages do not carry the script and therefore stay light.
 
-**Scope.** Dark values apply only inside `.sh`. On the computer the app in the phone frame turns dark; header, side column, footer and all editorial pages stay light. There is no switch for the website.
+**Scope.** Dark values apply on app pages only. On the computer the page around the phone frame (header, side column, footer) turns dark with it; editorial pages (About, Research & design, legal pages) stay light. There is no switch for the website.
 
 **Tokens** (`src/styles/global.css`). The existing `--tfw-*` tokens get a second set of values; components keep using the same names. The aliases (`--color-*`) are declared again on `.dark .sh`, because a custom property is resolved where it is declared.
 

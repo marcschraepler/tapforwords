@@ -77,12 +77,12 @@ describe('Appearance: values and default', () => {
     expect(css).toContain(`--tfw-canvas: ${BAR_DARK};`);
   });
 
-  it('keeps the website around the phone frame light on a computer', () => {
+  it('also darkens the website around the phone frame on a computer', () => {
     medien.rechner = true;
     localStorage.setItem(KEY, 'dunkel');
     start();
     expect(dark()).toBe(true);
-    expect([meta('theme-color'), meta('color-scheme')]).toEqual(['#F2F2F7', 'only light']);
+    expect([meta('theme-color'), meta('color-scheme')]).toEqual([BAR_DARK, 'dark']);
   });
 
   it('stays light without readable storage', () => {
@@ -220,7 +220,7 @@ const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05)
 
 describe.each([
   ['hell', css.slice(css.indexOf(':root {'), css.indexOf('.dark .app {'))],
-  ['dunkel', css.slice(css.indexOf('html.dark .app {'))],
+  ['dunkel', css.slice(css.indexOf('html.dark {'))],
 ])('Darstellung: Kontrast %s', (mode, block) => {
   const w = (name: string) => block.match(new RegExp(`--tfw-${name}:\\s*(#[0-9A-Fa-f]{6})`))![1]!;
   const text: [string, string][] = [

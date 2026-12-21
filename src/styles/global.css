@@ -245,13 +245,12 @@
 }
 
 /*
- * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); the values apply only within the `.app` subtree,
- * so that product header, side column and footer stay light on desktop. Printing is always light, hence only for `screen`.
+ * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); on desktop product header, side column and footer
+ * follow it, a light page around a dark phone frame looked broken. Printing is always light, hence only for `screen`.
  */
 @media screen {
-  html.dark { color-scheme: dark; }
   html.dark body { background: #121820; }
-  html.dark .app {
+  html.dark {
     color-scheme: dark;
     --tfw-primary: #60A5FA;
     --tfw-primary-active: #B3D6FD;
@@ -296,11 +295,18 @@
   @media (hover: hover) and (pointer: fine) {
     html.dark [data-app-root] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
   }
-}
-/* On desktop the app sits in a phone frame; the website around it stays light. Same condition as `.app-stage`. */
-@media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-  html.dark:root { color-scheme: only light; }
-  html.dark:root body { background: var(--tfw-canvas); }
+
+  /* Desktop page around the phone frame (AppHeader, DesktopColumn, AppFooter): their fixed light greys, mapped to the tokens. */
+  html.dark :is(.app-site-header, .app-site-footer) { border-color: var(--tfw-divider); }
+  html.dark :is(.app-site-nav a, .app-site-language-button svg, .app-site-footer, .app-site-footer a) { color: var(--tfw-muted); }
+  html.dark :is(.app-site-language-button, .app-site-language-link, .app-column-qr-title) { color: var(--tfw-ink); }
+  html.dark :is(.app-site-nav a, .app-site-footer a):hover,
+  html.dark .app-site-nav a[aria-current='page'] { color: var(--color-brand-blue-dark); }
+  html.dark .app-site-language-button:hover { background: var(--tfw-surface); }
+  html.dark :is(.app-site-language-menu, .app-column-copy) { background: var(--tfw-surface); border-color: var(--tfw-control-border-button); }
+  html.dark :is(.app-site-language-link:hover, .app-site-language-link[aria-current='page'], .app-column-copy:hover) { background: var(--tfw-soft-blue); }
+  html.dark .app-column-copy[data-copied='true'] { background: var(--tfw-fill); border-color: var(--tfw-fill); color: var(--tfw-on-fill); }
+  html.dark :is(.app-site-header :is(a, button), .app-site-language-link, .app-site-footer a, .app-column-copy):focus-visible { box-shadow: 0 0 0 2px var(--tfw-focus-gap); }
 }
 
 /* With "print backgrounds" the app’s grey would otherwise end up under the sheet. */

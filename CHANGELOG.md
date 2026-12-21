@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** On a computer, dark mode now also darkens the page around the app (header, side text, footer) instead of showing a dark phone on a light page.
 - **Fixed:** In French and Italian, the button that takes back the last step now says “En arrière” and “Passo indietro” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
 - **Improved:** In “Draw”, “Clear” is now “Start over”, with a new-page symbol, on the left; “Undo” is on the right.
 - **Improved:** The page number above the tiles now stands on its own line, with “Previous” and “Next” below it, lined up exactly with the tiles and with “Write” and “Draw”. In light mode all buttons, tiles, keys and input fields have a clearer outline (3:1 contrast).
