@@ -206,7 +206,7 @@ for (const width of [320, 360, 375])
 
 for (const width of [320, 360, 375, 430])
   for (const size of ['standard', 'gross'])
-    test(`${width} px, ${size}: page number in the middle, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
+    test(`${width} px, ${size}: page number centred above, buttons on the tile grid, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: width, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), size);
       for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
@@ -230,8 +230,16 @@ for (const width of [320, 360, 375, 430])
         expect(await position('[data-app-state]'), path).toEqual(state);
         const back = await position('[data-app-page="-1"]');
         expect(back[2], path).toBeCloseTo(next[2]!, 0);
-        expect(back[0]! + back[2]!, path).toBeLessThanOrEqual(state[0]!);
-        expect(state[0]! + state[2]!, path).toBeLessThanOrEqual(next[0]!);
+        const stateBottom = await page.locator('[data-app-start] [data-app-state]').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+        expect(stateBottom, path).toBeLessThanOrEqual(back[1]!);
+        expect(back[1], path).toBe(next[1]);
+        // Outer edges and middle gap are those of the first tile row.
+        const columns = await page.locator('[data-app-start] .app-tiles > li:not([data-app-off])').evaluateAll((li) => {
+          const r = li.map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+          return r.filter((q) => Math.abs(q.top - r[0]!.top) < 1).map((q) => [Math.round(q.left), Math.round(q.right)]);
+        });
+        const buttons = await page.locator('[data-app-start] [data-app-paging] button').evaluateAll((b) => b.map((e) => [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().right)]));
+        if (columns.length === 2) expect(buttons, path).toEqual(columns);
         const probleme = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
           const all = [...bar.querySelectorAll('button, .app-state')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const edge = bar.getBoundingClientRect().right + 1;

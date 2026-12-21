@@ -364,14 +364,14 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
 
 Replaces the pagination of section 24 and the earlier variants with a house symbol and a first-page symbol: both were abstract or looked arbitrary, three controls meant more decisions, and without borders the buttons were hard to recognise.
 
-- **Order:** `[ < Previous ]   n of N   [ Next > ]`. Arrow and word together; the visible word is the accessible name.
+- **Order:** `n of N` centred on its own line, below it `[ < Previous ] [ Next > ]` (since 21.12.2026, before in one row with the number between the buttons). Arrow and word together; the visible word is the accessible name. The page number comes first in the reading order too.
 - **No jump to the first page** in the bar, by product decision: fewer decisions count for more than fewer taps on long boards. Swiping and the pointer shortcut on the app title remain.
-- **Layout:** grid `1fr auto 1fr`, so both buttons are equally wide and the page number stays in the middle of the board. Plain status text in the quiet colour, not interactive.
+- **Layout:** the buttons sit on the tile grid: two equal columns with the tile gap (`--app-gap`), so their outer edges and the middle gap line up with the tiles and with “Write” / “Draw” at the bottom. Where the board has three tile columns (phone landscape, tablet landscape) the row stays one line on those three columns, with the page number in the middle column, so it costs no height. Plain status text in the quiet colour, not interactive.
 - **Buttons:** thin neutral border on the surface colour, no shadow; at least 48 px high (56 px on tablets, 44 px on screens up to 600 px high).
-- **Spacing:** 8 px above the row; 8 px below from 701 px screen height, otherwise 4 px.
+- **Spacing:** 8 px above the row; 2 px between page number and buttons; 8 px below from 701 px screen height, otherwise 4 px. On screens up to 600 px high the number line is tighter (no gap, line height 1.05). The extra line costs the tiles about 8 px each on portrait phones.
 - **Disabled:** "Previous" on page 1, "Next" on the last page: stronger dashed border, no surface, lighter text. Both stay in place; `disabled` hands the focus to the other button.
-- **Narrow phones:** below 20rem board width the spacing and label size (1rem) shrink slightly so that "Précédent" fits; with ten or more pages the page number takes its own line.
-- **Very large text:** below 17rem the page number takes its own line; below 13rem the buttons stack. Labels are never cut off or replaced by icons.
+- **Narrow phones:** below 20rem board width the inner padding of the buttons shrinks so that "Précédent" fits; the gap stays that of the tiles and the text size stays.
+- **Very large text:** below 13rem the buttons stack. Labels are never cut off or replaced by icons.
 - **One page:** the row is hidden.
 - **Open:** not yet tried with people with aphasia.
 
