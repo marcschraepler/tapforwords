@@ -152,6 +152,38 @@ export function checkContact(occasion: Occasion, read: (field: string) => unknow
   return { values, fehler: error };
 }
 
+/** Subject prefix for messages that read like a sales pitch; a mail filter can sort them out. */
+export const SPAM_MARK = '[Spam?]';
+
+// Sales pitches pass Turnstile because people (or solver services) type them.
+// One hit alone is not enough: people with aphasia may write unusual texts, and a
+// real message must never be lost, so suspicious mail is only marked, not dropped.
+const PITCH_PATTERNS: readonly RegExp[] = [
+  /\bSEO\b/,
+  /search engine|suchmaschine/i,
+  /\brank(ing|ings)?\b/i,
+  /backlinks?|guest post/i,
+  /web ?design|web ?development|website (re)?design|web ?solutions?/i,
+  /digital marketing|marketing (services|agency)|online marketing/i,
+  /\b(leads|traffic)\b/i,
+  /your (web)?site|ihre web(site|seite)/i,
+  /phone number|whatsapp number|a time that works|schedule a (quick )?call|call you/i,
+  /first page of google|google (first page|page one)/i,
+];
+
+const PITCH_SENDER = /seo|marketing|web|solution|digital|agency|growth|leads/i;
+const LINK = /https?:\/\/|www\./gi;
+
+/** True if the message reads like an unsolicited sales offer (at least two signs). */
+export function looksLikePitch(values: Values): boolean {
+  const text = [values.nachricht, values.name].filter(Boolean).join('\n');
+  let hits = PITCH_PATTERNS.filter((pattern) => pattern.test(text)).length;
+  const local = (values.email ?? '').split('@')[0] ?? '';
+  if (PITCH_SENDER.test(local)) hits += 1;
+  if ((text.match(LINK) ?? []).length >= 2) hits += 1;
+  return hits >= 2;
+}
+
 /** Text of the thank-you message; names the address the reply goes to. */
 export function thanksText(occasion: Occasion, email: string): string {
   return `${CONCERN[occasion].danke}${email ? ` Wir antworten Ihnen an ${email}.` : ''}`;

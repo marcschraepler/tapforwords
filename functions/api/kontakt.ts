@@ -1,4 +1,4 @@
-import { CONCERN, TRAP, TURNSTILE_ACTION, TURNSTILE_FIELD, allFields, thanksText, checkContact, type Occasion } from '../../src/lib/contact';
+import { CONCERN, TRAP, TURNSTILE_ACTION, TURNSTILE_FIELD, allFields, thanksText, SPAM_MARK, checkContact, looksLikePitch, type Occasion } from '../../src/lib/contact';
 
 interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
@@ -97,7 +97,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 
-  const subject = CONCERN[occasion].subject(values);
+  const subject = `${looksLikePitch(values) ? `${SPAM_MARK} ` : ''}${CONCERN[occasion].subject(values)}`;
   const text = buildText(occasion, values);
 
   try {

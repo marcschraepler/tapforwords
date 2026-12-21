@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../../functions/api/kontakt';
+import { SPAM_MARK, looksLikePitch } from '../contact';
 
 const env = { CLOUDFLARE_ACCOUNT_ID: 'a', CLOUDFLARE_EMAIL_TOKEN: 't', TURNSTILE_SECRET: 's', CONTACT_RECIPIENT: 'name@example.com' };
 
@@ -13,7 +14,7 @@ function request(token?: string): Request {
 }
 
 function answers(check: object) {
-  const retrieve = vi.fn(async (url: string) => Response.json(url.includes('siteverify') ? check : {}));
+  const retrieve = vi.fn(async (url: string, _init?: RequestInit) => Response.json(url.includes('siteverify') ? check : {}));
   vi.stubGlobal('fetch', retrieve);
   return retrieve;
 }
@@ -66,3 +67,40 @@ describe('Functions routes', () => {
   });
 });
 
+
+describe('sales pitch marking', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const pitch =
+    'Once your website went live, we ran a check on the back end and found several errors, mainly around SEO (search engine optimization). ' +
+    'Just reply with your phone number and a time that works for you, and I’ll call to go over what we found.';
+
+  it('recognises a typical SEO offer', () => {
+    expect(looksLikePitch({ nachricht: pitch, name: 'Daniel Edwards', email: 'daniel.websolutions05@gmail.com' })).toBe(true);
+  });
+
+  it('leaves ordinary feedback alone, even with one matching word', () => {
+    expect(looksLikePitch({ nachricht: 'Ihre Webseite gefällt mir sehr. Mein Mann nutzt die App jeden Tag.' })).toBe(false);
+    expect(looksLikePitch({ nachricht: 'Ich habe die App über die Google Suchmaschine gefunden.' })).toBe(false);
+    expect(looksLikePitch({ nachricht: 'kein ton  bitte hilfe', email: 'oma.web@example.com' })).toBe(false);
+  });
+
+  it('still sends the mail, with a marked subject', async () => {
+    const retrieve = answers({ success: true, action: 'kontakt', hostname: 'tapforwords.app' });
+    const data = new FormData();
+    data.set('anlass', 'allgemein');
+    data.set('nachricht', pitch);
+    data.set('cf-turnstile-response', 'x');
+    const response = await onRequestPost({ request: new Request('https://tapforwords.app/api/kontakt', { method: 'POST', body: data }), env });
+    expect(response.status).toBe(200);
+    const mail = JSON.parse(retrieve.mock.calls[1]?.[1]?.body as string) as { subject: string };
+    expect(mail.subject.startsWith(`${SPAM_MARK} [Kontakt]`)).toBe(true);
+  });
+
+  it('leaves the subject of ordinary messages unchanged', async () => {
+    const retrieve = answers({ success: true, action: 'kontakt', hostname: 'tapforwords.app' });
+    await onRequestPost({ request: request('x'), env });
+    const mail = JSON.parse(retrieve.mock.calls[1]?.[1]?.body as string) as { subject: string };
+    expect(mail.subject).toBe('[Kontakt] Hallo');
+  });
+});
