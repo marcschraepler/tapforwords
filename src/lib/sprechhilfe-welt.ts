@@ -170,7 +170,7 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   it: {
     produktName: 'Tap for Words',
     navLabel: 'Sezioni di Tap for Words',
-    nav: { anwendung: 'Provare', ueber: 'Sull’app', forschung: 'Ricerca e design' },
+    nav: { anwendung: 'Prova', ueber: 'Sull’app', forschung: 'Ricerca e design' },
     spracheLabel: 'Scegli la lingua',
     pfade: {
       anwendung: SPRECHHILFE_BASEN.it,

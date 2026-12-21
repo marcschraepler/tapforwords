@@ -422,7 +422,7 @@ export const hintergrundTexte = (sprache: Sprache): HintergrundTexte => {
 const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   de: {
     title: 'Über Tap for Words: UK-App bei Aphasie',
-    description: 'Was die kostenlose App zur Unterstützten Kommunikation bei Aphasie kann: Funktionen, Datenschutz und Nutzung ohne Internet.',
+    description: 'Kostenlose und werbefreie Kommunikationshilfe für Erwachsene mit Aphasie: Funktionen, Datenschutz und Nutzung ohne Internet.',
     ueberschrift: 'Über Tap for Words',
     einleitung: 'Wenn die Worte fehlen: Tap for Words zeigt fertige Sätze groß an und liest sie vor. Für Gespräche zu Hause, beim Arzt und unterwegs.',
     einleitungKurz: 'Eine Sprechhilfe für Menschen mit Aphasie.',
@@ -448,7 +448,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   en: {
     title: 'About Tap for Words: an AAC app for aphasia',
-    description: 'What the free AAC app for adults with aphasia can do: features, privacy and offline use.',
+    description: 'A free, ad-free communication aid for adults with aphasia: features, privacy and offline use.',
     ueberschrift: 'About Tap for Words',
     einleitung: 'When words are hard to find, Tap for Words shows ready-made phrases in large print and reads them aloud. For conversations at home, at the doctor’s and out and about.',
     einleitungKurz: 'A communication aid for people with aphasia.',
@@ -474,7 +474,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   fr: {
     title: 'À propos de Tap for Words : application de CAA pour l’aphasie',
-    description: 'Ce que permet l’application de CAA gratuite pour les adultes aphasiques : fonctions, confidentialité et usage hors ligne.',
+    description: 'Aide à la communication gratuite et sans publicité pour les adultes avec aphasie : fonctions, données et usage hors ligne.',
     ueberschrift: 'À propos de Tap for Words',
     einleitung: 'Quand les mots manquent, Tap for Words affiche des phrases toutes prêtes en grand et les lit à voix haute. Pour échanger à la maison, chez le médecin et en déplacement.',
     einleitungKurz: 'Une aide à la communication pour les personnes aphasiques.',
@@ -500,7 +500,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   it: {
     title: 'Informazioni su Tap for Words: app di CAA per l’afasia',
-    description: 'Che cosa offre l’app di CAA gratuita per adulti con afasia: funzioni, privacy e uso senza Internet.',
+    description: 'Aiuto per comunicare gratuito e senza pubblicità per adulti con afasia: funzioni, privacy e uso senza Internet.',
     ueberschrift: 'Informazioni su Tap for Words',
     einleitung: 'Quando mancano le parole, Tap for Words mostra frasi pronte in grande e le legge ad alta voce. Per conversare a casa, dal medico e fuori.',
     einleitungKurz: 'Un aiuto alla comunicazione per le persone con afasia.',
@@ -526,7 +526,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   sv: {
     title: 'Om Tap for Words: AKK-app vid afasi',
-    description: 'Det här kan den kostnadsfria AKK-appen för vuxna med afasi: funktioner, integritet och användning utan internet.',
+    description: 'Gratis och reklamfritt kommunikationsstöd för vuxna med afasi: funktioner, integritet och användning utan internet.',
     ueberschrift: 'Om Tap for Words',
     einleitung: 'När orden saknas visar Tap for Words färdiga meningar stort och läser upp dem. För samtal hemma, hos läkaren och på språng.',
     einleitungKurz: 'Ett samtalsstöd för personer med afasi.',
@@ -552,7 +552,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   es: {
     title: 'Acerca de Tap for Words: app de CAA para la afasia',
-    description: 'Qué ofrece la app de CAA gratuita para adultos con afasia: funciones, privacidad y uso sin conexión.',
+    description: 'Ayuda para comunicarse, gratuita y sin publicidad, para adultos con afasia: funciones, privacidad y uso sin conexión.',
     ueberschrift: 'Acerca de Tap for Words',
     einleitung: 'Cuando faltan las palabras, Tap for Words muestra frases preparadas en tamaño grande y las lee en voz alta. Para conversar en casa, en el médico y fuera.',
     einleitungKurz: 'Una ayuda para la comunicación de personas con afasia.',
@@ -578,7 +578,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   pt: {
     title: 'Sobre o Tap for Words: app de CAA para afasia',
-    description: 'O que o app de CAA gratuito para adultos com afasia oferece: funções, privacidade e uso offline.',
+    description: 'Recurso de comunicação gratuito e sem anúncios para adultos com afasia: funções, privacidade e uso sem internet.',
     ueberschrift: 'Sobre o Tap for Words',
     einleitung: 'Quando faltam as palavras, o Tap for Words mostra frases prontas em tamanho grande e as lê em voz alta. Para conversar em casa, no médico e fora.',
     einleitungKurz: 'Um recurso de comunicação para pessoas com afasia.',
@@ -604,7 +604,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   nl: {
     title: 'Over Tap for Words: OC-app bij afasie',
-    description: 'Wat de gratis OC-app voor volwassenen met afasie kan: functies, privacy en gebruik zonder internet.',
+    description: 'Gratis communicatiehulp zonder reclame voor volwassenen met afasie: functies, privacy en gebruik zonder internet.',
     ueberschrift: 'Over Tap for Words',
     einleitung: 'Als woorden ontbreken, toont Tap for Words kant-en-klare zinnen groot en leest ze voor. Voor gesprekken thuis, bij de dokter en onderweg.',
     einleitungKurz: 'Een praathulp voor mensen met afasie.',
@@ -630,7 +630,7 @@ const UEBER_SEITE: Record<Sprache, UeberSeiteTexte> = {
   },
   pl: {
     title: 'O Tap for Words: aplikacja AAC przy afazji',
-    description: 'Co potrafi darmowa aplikacja AAC dla dorosłych z afazją: funkcje, prywatność i działanie bez internetu.',
+    description: 'Bezpłatna pomoc w komunikacji bez reklam dla dorosłych z afazją: funkcje, prywatność i działanie bez internetu.',
     ueberschrift: 'O Tap for Words',
     einleitung: 'Gdy brakuje słów, Tap for Words pokazuje gotowe zdania w dużym rozmiarze i odczytuje je na głos. Do rozmów w domu, u lekarza i poza domem.',
     einleitungKurz: 'Pomoc w komunikacji dla osób z afazją.',

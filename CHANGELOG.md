@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The About page is easier to read in all nine languages and now says that “Find a word” opens ChatGPT and that the website counts which features are used, without your texts.
+
 - **Improved:** The button for adjusting tiles on the start screen is now a small slider symbol, and the page number stays in the middle. You can also adjust tiles from Settings.
 
 - **New:** The About page now says who is behind Tap for Words and why it was made.
