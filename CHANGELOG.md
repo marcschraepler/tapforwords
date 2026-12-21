@@ -4,75 +4,36 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
-- **Improved:** Paging is easier: just two large buttons with an arrow and a word, “Previous” and “Next”, with the page number between them. The separate button that jumped to the first page has been removed.
-- **Improved:** Questions before discarding or deleting a tile now appear as a clear window in front of the darkened screen, with buttons that say what happens. You are only asked when something would really be lost.
-- **Fixed:** With very large text, window titles such as “New tile” now get their own line instead of breaking into pieces, and the “Add picture” button stays on screen.
-- **Improved:** Creating your own tiles is simpler. Add your text and picture, listen to the result, and save. The phrase suggestions were removed; tiles you made with them stay as they are.
-- **Fixed:** New tiles are now added at the end, without half-empty pages in between. Your own tiles and the built-in ones share one order, and every page is filled.
-- **Data:** An existing arrangement with your own tiles on a separate page is converted once: all tiles keep their order, only the gap closes, so tiles after it move forward. Phrases, photos and backups are unchanged, and older backups can still be loaded.
-- **Improved:** A calmer home screen: the page controls sit above the tiles with the page number in the middle, Settings moved to a gear next to the app name, and Write and Draw now share the bottom bar equally.
-- **New:** Tapping the title above the tiles goes back to the first page.
-- **Improved:** The website, the computer view and the help now describe tiles, writing and drawing consistently, with updated research references.
-
 - **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
-
-- **Improved:** The bar at the bottom of the board now has “Write”, “Draw” and a gear for the settings.
-
-- **Improved:** All settings are now behind the gear. “My tiles” is first in the settings and opens tile settings, where you also create new tiles. The slider symbol on the first page is gone. When you leave tile settings, you return to the page you were on.
-
-- **Improved:** “Write” is simpler: a much larger writing field, then “Show and speak”, “Find a word”, “Clear” and “Large keys” directly below it. “Share message” and “Save as tile” are gone from this view; new tiles are created under “My tiles”. If you clear text by accident, “Undo” still brings it back.
-
-- **Data:** A drawing stays only on this device until you clear it. It is not part of backups and is deleted by “Reset”.
-
-- **Fixed:** When you add your own photo, the preview now shows exactly the part of the photo that the tile will show, before you save.
-
-- **Fixed:** After you add a tile, the tiles no longer shrink. The new tile stays at the end and is highlighted until your next tap, and "Added." is only read aloud.
-
-- **Improved:** Creating a tile is calmer: the editor first shows only the text, “Listen”, “Phrase suggestions” and “Add picture”. Pictures are chosen in their own step, and the chosen picture appears large right away, with “Change picture” and “Remove”.
-
 - **New:** In “Add picture” you can take a photo with the camera, choose one of your photos or pick a symbol.
-
 - **New:** A tile can be just a photo, without any text. It is shown large when tapped and stays silent.
-
 - **New:** Choosing a symbol with an empty text field puts the symbol's word into the field, ready to listen to or change.
-
-- **Fixed:** “Listen” without text no longer shows an error, jumps or opens the keyboard. It stays in place and is greyed out until there is text. “Save” is greyed out while the tile is empty.
-
-- **Improved:** The keyboard no longer opens by itself when you add a new tile, so the picture options stay visible.
-
-- **Improved:** On a computer, the tile editor and the other panels in the phone preview now fill the whole preview and slide in within it, as they do on a phone.
-
-- **Improved:** In the Android app, “Choose photo” now opens your photos directly, without a detour through files.
-
-- **Fixed:** In the Android app, changing the system text size no longer discards a tile you are writing, and the new size applies right away.
-
-- **Fixed:** With very large text, long labels in the tile editor are split with a hyphen instead of in the middle of a word, and the text no longer scrolls under the status bar.
-
 - **New:** Settings have a “Help” area with a short page for each topic: speaking with tiles, creating and arranging tiles, writing text, finding a word, your aphasia card, “No sound?”, installing the app and tips for family and friends. It works in all nine languages, also without internet.
-
-- **Improved:** Settings are shorter and grouped: Voice, Language and Appearance; My data; Help and About Tap for Words.
-
-- **Improved:** Hidden tiles can be brought back right where you adjust tiles, with the slider symbol on the start screen.
-
+- **New:** Tapping the title above the tiles goes back to the first page.
+- **New:** “About Tap for Words” now tells who is behind the app, why it was made and how it came about, and you can read it inside the app.
+- **Improved:** A calmer home screen. Paging uses two large buttons with an arrow and a word, “Previous” and “Next”, with the page number between them, above the tiles. Settings sit behind a gear next to the app name, and “Write” and “Draw” share the bar at the bottom.
+- **Improved:** All settings are behind the gear and shorter, in three groups: Voice, Language and Appearance; My data; Help and About Tap for Words. “My tiles” comes first and opens tile settings, where you create new tiles and bring back hidden ones. When you leave tile settings, you return to the page you were on.
 - **Improved:** “Print communication board” is now under “My data”. Help with installing the app and with “Find a word” has moved from “About Tap for Words” to “Help”.
-
-- **Fixed:** When you go back with your finger, the entry you came from no longer gets a blue frame. With a keyboard the frame stays.
-
-- **Fixed:** On very small screens, the “Settings” title is no longer split in the middle of the word.
-
+- **Improved:** “Write” is simpler: a much larger writing field, then “Show and speak”, “Find a word”, “Clear” and “Large keys” directly below it. “Share message” and “Save as tile” are gone from this view; new tiles are created under “My tiles”. If you clear text by accident, “Undo” still brings it back.
+- **Improved:** Creating your own tiles is simpler and calmer. Add your text, listen to it, add a picture in its own step and save. The chosen picture appears large right away, with “Change picture” and “Remove”. The phrase suggestions were removed; tiles you made with them stay as they are.
+- **Improved:** The keyboard no longer opens by itself when you add a new tile, so the picture options stay visible.
+- **Improved:** Questions before discarding or deleting a tile now appear as a clear window in front of the darkened screen, with buttons that say what happens. You are only asked when something would really be lost.
 - **Improved:** When you show your aphasia card from the start screen, “Edit” opens the card page with editing, lock screen picture and printing.
-
-- **New:** The story behind Tap for Words can now be read inside the app, under “About Tap for Words”.
-
-- **Fixed:** The German research page now writes out “Unterstützte Kommunikation” where the short form could be misread.
-
-- **Improved:** The slider symbol for adjusting tiles now appears on the first page only. “Back” and “Next” have the same size and stay in place.
-
+- **Improved:** On a computer, the tile editor and the other panels in the phone preview now fill the whole preview and slide in within it, as they do on a phone.
+- **Improved:** In the Android app, “Choose photo” now opens your photos directly, without a detour through files.
+- **Improved:** The website, the computer view and the help now describe tiles, writing and drawing consistently, with updated research references.
 - **Improved:** The About page is easier to read in all nine languages and now says that “Find a word” opens ChatGPT and that the website counts which features are used, without your texts.
-
-- **Improved:** The button for adjusting tiles on the start screen is now a small slider symbol, and the page number stays in the middle.
-
-- **New:** The About page now says who is behind Tap for Words and why it was made.
+- **Fixed:** New tiles are now added at the end, without half-empty pages in between. Your own tiles and the built-in ones share one order, and every page is filled.
+- **Fixed:** After you add a tile, the tiles no longer shrink. The new tile stays at the end and is highlighted until your next tap, and “Added.” is only read aloud.
+- **Fixed:** When you add your own photo, the preview now shows exactly the part of the photo that the tile will show, before you save.
+- **Fixed:** “Listen” without text no longer shows an error, jumps or opens the keyboard. It stays in place and is greyed out until there is text. “Save” is greyed out while the tile is empty.
+- **Fixed:** With very large text, window titles such as “New tile” get their own line instead of breaking into pieces, long labels in the tile editor are split with a hyphen instead of in the middle of a word, and the “Add picture” button stays on screen.
+- **Fixed:** In the Android app, changing the system text size no longer discards a tile you are writing, and the new size applies right away. The tile editor no longer scrolls under the status bar.
+- **Fixed:** When you go back with your finger, the entry you came from no longer gets a blue frame. With a keyboard the frame stays.
+- **Fixed:** On very small screens, the “Settings” title is no longer split in the middle of the word.
+- **Fixed:** The German research page now writes out “Unterstützte Kommunikation” where the short form could be misread.
+- **Data:** An existing arrangement with your own tiles on a separate page is converted once: all tiles keep their order, only the gap closes, so tiles after it move forward. Phrases, photos and backups are unchanged, and older backups can still be loaded.
+- **Data:** A drawing stays only on this device until you clear it. It is not part of backups and is deleted by “Reset”.
 
 ## [1.4.0] - 2026-12-20
 
