@@ -12,12 +12,13 @@ const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad),
 const titel = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: Einstellungen und Meine Daten', () => {
-  it.each(SPRACHEN)('zeigt sieben Einträge in drei Gruppen und keine sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('zeigt sieben Einträge in vier Gruppen, „Meine Kacheln“ allein zuerst, und keine sichtbare Überschrift (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = hauptteil(f.pfade.hilfe);
     const gruppen = [...dok.querySelectorAll('.sh-wege')];
     expect(gruppen.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
+      [`${f.pfade.tafel}#kacheln-anordnen`],
+      [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
       [f.pfade.sicherung],
       [f.pfade.anleitung, f.pfade.info],
     ]);

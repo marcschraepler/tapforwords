@@ -47,6 +47,8 @@ function zielVon(zurueck: HTMLAnchorElement): string {
 }
 
 const LINKS = 'a.sh-ordner, a.sh-weg-link';
+/** „Meine Kacheln“ in den Einstellungen öffnet die Tafel wie „Zurück“: auf der Seite, die vorher offen war. */
+const ZUR_TAFEL = 'a[href$="#kacheln-anordnen"]';
 
 export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: number; fokus: () => void } {
   const pfad = location.pathname;
@@ -105,7 +107,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     (e) => {
       const ziel = e.target as HTMLElement;
       const link = ziel.closest<HTMLAnchorElement>(LINKS);
-      if (link) {
+      if (link && !link.matches(ZUR_TAFEL)) {
         angetippt = link.getAttribute('href')!;
         still = e.detail > 0;
         merke(angetippt);
@@ -113,7 +115,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
       }
       // Einstellungen, Schreiben und Karte bearbeiten: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
       if (ziel.closest('a.sh-aktion, a.sh-gross-bearbeiten') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
-      const zurueck = ziel.closest<HTMLAnchorElement>('[data-sh-zurueck]');
+      const zurueck = ziel.closest<HTMLAnchorElement>(`[data-sh-zurueck], ${ZUR_TAFEL}`);
       const stand = lade();
       const ort = zurueck && zielVon(zurueck);
       if (ort && stand[ort]) {

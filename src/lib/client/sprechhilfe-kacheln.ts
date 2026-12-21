@@ -32,7 +32,6 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     const verteile = () => {
       const andereDichte = je !== jetzigeDichte();
       je = jetzigeDichte();
-      if (anfang) anfang.hidden = je === KACHELN_JE_SEITE;
       const kacheln = [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
       const seiten = bildeSeiten(
         kacheln.map((li) => li.dataset.shId ?? ''),
@@ -60,8 +59,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       raster.dataset.shSeitennr = String(blatt);
       anfang?.setAttribute('aria-disabled', String(blatt === 0));
       const eine = blaetter === 1;
-      // „Anpassen“ steht in dieser Leiste und bleibt auch ohne zweite Seite erreichbar.
-      leiste.hidden = eine && !leiste.querySelector('[data-sh-anordnen-start]');
+      leiste.hidden = eine;
       leiste.toggleAttribute('data-eine', eine);
       leiste.toggleAttribute('data-spaeter', blatt > 0);
       leiste.toggleAttribute('data-zwei', blaetter === 2);

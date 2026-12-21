@@ -46,8 +46,6 @@ test('9 nur Tastatur: blättern, schreiben, speichern, leeren', async ({ page })
   await page.goto('/de/write/');
   await druecke('[data-sh-tasten-umschalten]');
   await druecke('[data-sh-taste]:visible');
-  await druecke('[data-sh-schreib-speichern]');
-  expect(await imLeeren()).toBe(false);
   await druecke('[data-sh-leeren]');
   expect(await imLeeren()).toBe(false);
   await page.keyboard.press('Enter');

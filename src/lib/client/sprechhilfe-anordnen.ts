@@ -36,9 +36,8 @@ interface Dienste {
 export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
   const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
   const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
-  const knopf = root.querySelector<HTMLElement>('[data-sh-anordnen-start]');
   const titel = root.querySelector<HTMLElement>('.sh-titel');
-  if (!feld || !uebersicht || !knopf || !titel) return { starte: () => undefined, zeichne: () => undefined };
+  if (!feld || !uebersicht || !titel) return { starte: () => undefined, zeichne: () => undefined };
   const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
   const hinweis = text.parentElement!;
   const ausgeblendete = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
@@ -94,8 +93,6 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     const seiten = entwurf();
     const anzahl = seiten.flat().length;
     const versteckt = d.ausgeblendet();
-    // Auch ohne Kacheln bleibt der Regler: Nur über ihn entsteht eine neue Kachel.
-    knopf.hidden = false;
     if (!aktiv) return;
     ausgeblendete.hidden = versteckt === 0;
     ausgeblendete.querySelector('[data-sh-zahl]')!.textContent = `(${versteckt})`;
@@ -237,8 +234,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     titel.textContent = hauptTitel;
     nachOben();
     if (ziel) d.hebeHervor(ziel);
-    // Ab Seite 2 ist der Regler-Button unsichtbar und nimmt keinen Fokus an.
-    else (knopf.closest('[data-spaeter]')?.querySelector<HTMLElement>('[data-sh-seite="-1"]') ?? knopf).focus({ preventScroll: true });
+    else root.querySelector<HTMLElement>('[data-sh-einstellungen-link]')?.focus({ preventScroll: true });
     root.dispatchEvent(new Event('sh-modus'));
   };
 

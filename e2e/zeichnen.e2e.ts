@@ -130,17 +130,16 @@ for (const [breite, hoehe] of [[320, 568], [390, 844], [844, 390]] as const) {
   }
 }
 
-test('Blättern: Regler und Seitenzahl auf Seite 1, ab Seite 2 Zurück; „Weiter“ und Leiste bleiben an ihrem Platz', async ({ page }) => {
+test('Blättern: Seite 1 ohne „Zurück“, ab Seite 2 mit; Seitenzahl, „Weiter“ und Leiste bleiben an ihrem Platz', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
   const weiter = page.locator('[data-sh-seite="1"]');
   const leiste = page.locator('.sh-aktionen');
-  const lage = async () => [(await weiter.boundingBox())!, (await leiste.boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);
-  await expect(page.locator('.sh-seitengruppe [data-sh-anordnen-start]')).toBeVisible();
+  const lage = async () => [(await weiter.boundingBox())!, (await leiste.boundingBox())!, (await page.locator('[data-sh-stand]').boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);
+  await expect(page.locator('[data-sh-anordnen-start]')).toHaveCount(0);
   await expect(page.locator('[data-sh-seite="-1"]')).toBeHidden();
   const eins = await lage();
   await weiter.click();
-  await expect(page.locator('[data-sh-anordnen-start]')).toBeHidden();
   await expect(page.locator('[data-sh-seite="-1"]')).toBeVisible();
   expect(await lage()).toEqual(eins);
   // Je Größe 2, 4 oder 6 Kacheln auf einem Blatt: Leiste und „Weiter“ springen nicht.
@@ -166,3 +165,27 @@ test('Neue Kachel in der Kachelverwaltung, erreichbar auch über „Meine Kachel
   await expect(neu).toBeHidden();
   await expect(page.locator('.sh-aktionen [data-sh-kachel-neu]')).toHaveCount(0);
 });
+
+for (const [breite, hoehe, dunkel] of [[320, 568, false], [390, 844, true]] as const)
+  test(`Haus ${breite} px${dunkel ? ', dunkel' : ''}: führt von jeder Seite direkt zu Seite 1 und steht immer am selben Platz`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    if (dunkel) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
+    await page.goto('/de/');
+    const haus = page.getByRole('button', { name: 'Zur ersten Seite' });
+    const stand = page.locator('[data-sh-start] [data-sh-stand]');
+    await expect(haus).toBeVisible();
+    await expect(haus).toHaveAttribute('aria-disabled', 'true');
+    const kasten = (await haus.boundingBox())!;
+    expect(Math.min(kasten.width, kasten.height)).toBeGreaterThanOrEqual(44);
+    await haus.click({ force: true });
+    await expect(stand).toHaveText(/^1 von/);
+    const gesamt = Number((await stand.textContent())!.split(' ').at(-1));
+    for (let ziel = 2; ziel <= gesamt; ziel++) {
+      for (let i = 1; i < ziel; i++) await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+      await expect(stand).toHaveText(`${ziel} von ${gesamt}`);
+      expect(await haus.boundingBox()).toEqual(kasten);
+      await expect(haus).toHaveAttribute('aria-disabled', 'false');
+      await haus.click();
+      await expect(stand).toHaveText(`1 von ${gesamt}`);
+    }
+  });

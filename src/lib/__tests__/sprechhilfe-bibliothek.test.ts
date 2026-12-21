@@ -143,6 +143,6 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     const leiste = root.querySelector<HTMLElement>('[data-sh-blaettern]')!;
     expect(leiste.hasAttribute('data-eine')).toBe(true);
     expect([...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')].every((k) => k.disabled)).toBe(true);
-    expect(leiste.querySelector<HTMLElement>('[data-sh-anordnen-start]')!.hidden).toBe(false);
+    expect(leiste.hidden).toBe(true);
   });
 });

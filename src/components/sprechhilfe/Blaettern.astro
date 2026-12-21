@@ -1,36 +1,26 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
-interface Props { sprache: Sprache; anordnen?: boolean }
-const { anordnen = false } = Astro.props;
+interface Props { sprache: Sprache }
 const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
-{/* Zurück und weiter stehen nebeneinander; ohne Ziel bleibt der Platz leer, damit der andere Knopf nicht wandert.
-    Auf Seite 1 steht an Stelle von „Zurück“ die Gruppe aus Regler und Seitenzahl. */}
+{/* Zurück, Haus mit Seitenzahl, Weiter auf jeder Seite gleich; ohne Ziel bleibt der Platz leer, damit nichts wandert.
+    Einstellungen und Kachelverwaltung erreicht man nur über das Zahnrad (Marc, 21.12.2026). */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
-  <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" hidden>
-    <Icon name="ph:arrow-line-left-bold" aria-hidden="true" />
-    <span>{f.tafelwerkzeuge.anfang}</span>
-  </button>
   <button type="button" data-sh-seite="-1">
     <Icon name="ph:arrow-left-bold" aria-hidden="true" />
     <span class="sh-kurz">{t.davor}</span>
     <span class="sh-lang">{t.davorLang} · <span data-sh-stand-knopf></span></span>
   </button>
-  {anordnen ? (
-    /* Variante A (Marc, 21.12.2026): Regler und Seitenzahl bilden auf Seite 1 eine Einheit; nur der Regler ist bedienbar. */
-    <div class="sh-seitengruppe">
-      <button type="button" class="sh-anordnen-start" data-sh-anordnen-start aria-label={f.tafelwerkzeuge.kachelnAnpassen}>
-        <Icon name="ph:sliders-bold" aria-hidden="true" />
-      </button>
-      <span class="sh-seitengruppe-trenner" aria-hidden="true"></span>
-      <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
-    </div>
-  ) : (
+  {/* Haus und Seitenzahl stehen nebeneinander, aber getrennt: Nur das Haus ist ein Knopf (Marc, 21.12.2026). */}
+  <div class="sh-mitte">
+    <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" aria-label={f.tafelwerkzeuge.anfang} title={f.tafelwerkzeuge.anfang}>
+      <Icon name="ph:house-bold" aria-hidden="true" />
+    </button>
     <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
-  )}
+  </div>
   <button type="button" data-sh-seite="1">
     <span class="sh-kurz">{t.mehr}</span>
     <span class="sh-lang">{t.mehrLang} · <span data-sh-stand-knopf></span></span>

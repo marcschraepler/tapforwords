@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './hilfen';
+import { test, expect, kachelverwaltung } from './hilfen';
 
 const reihenfolge = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]:not([data-sh-ausgeblendet])')].map((li) => li.dataset.shId ?? ''));
@@ -19,7 +19,7 @@ async function mitte(page: Page, id: string) {
 
 async function oeffne(page: Page) {
   await page.goto('/de/');
-  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await kachelverwaltung(page);
   await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
 }
 
@@ -121,16 +121,16 @@ test('Antippen: zwei Kacheln tauschen sofort, „Rückgängig“ nimmt jeden Sch
   expect(await entwurf(page)).toEqual(vorher);
   await fertig(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  await expect(page.locator('[data-sh-anordnen-start]')).toBeFocused();
+  await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
 });
 
 test('Zurück im Anordnen-Modus verwirft die Änderungen und lädt die Tafel nicht neu', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
-  await page.locator('[data-sh-anordnen-start]').click();
-  await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
   const vorher = await reihenfolge(page);
-  await kachel(page, 'hilfe').click();
+  await oeffneBlatt(page, 'hilfe');
+  await page.locator('[data-sh-position]').click();
+  await expect(kachel(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
   await kachel(page, 'durst').click();
   expect(await entwurf(page)).not.toEqual(vorher);
   await page.goBack();
@@ -171,8 +171,8 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.goto(pfad);
       // Im Querformat steht die Zeile zum Blättern unter den Kacheln und scrollt mit.
-      if (hoehe > 400) await expect(page.locator('[data-sh-anordnen-start]')).toBeInViewport({ ratio: 1 });
-      await page.locator('[data-sh-anordnen-start]').click();
+      if (hoehe > 400) await expect(page.locator('[data-sh-einstellungen-link]')).toBeInViewport({ ratio: 1 });
+      await kachelverwaltung(page);
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
       const zuBreit = await page.evaluate(() =>
         [...document.querySelectorAll('.sh-anordnen-kachel, .sh-anordnen, .sh-anordnen button, .sh-anordnen-wort')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
@@ -187,7 +187,7 @@ for (const breite of [320, 360, 375])
     for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
       await page.goto(pfad);
       await page.evaluate(() => document.fonts.ready);
-      await page.locator('[data-sh-anordnen-start]').click();
+      await kachelverwaltung(page);
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
       const gebrochen = await page.locator('.sh-anordnen-wort').evaluateAll((alle) =>
         alle.flatMap((el) => {
@@ -206,35 +206,33 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: Seite 1 Regler mit Seitenzahl, ab Seite 2 „Zurück“; „Weiter“ ohne Sprung`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: Seitenzahl in der Mitte, Seite 1 ohne „Zurück“ und ohne Regler; nichts springt`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
-      const knopf = page.locator('[data-sh-blaettern] [data-sh-anordnen-start]');
       for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
-        const vorher = (await knopf.boundingBox())!;
-        expect(Math.min(vorher.width, vorher.height), pfad).toBeGreaterThanOrEqual(48);
-        // Regler und Seitenzahl bilden eine Gruppe; nur der Regler ist ein Knopf.
-        const gruppe = page.locator('[data-sh-start] .sh-seitengruppe');
-        expect(await gruppe.locator('button').count(), pfad).toBe(1);
-        await expect(gruppe.locator('[data-sh-stand]'), pfad).toBeVisible();
+        const leiste = page.locator('[data-sh-start] [data-sh-blaettern]');
+        expect(await leiste.locator('button:visible').count(), pfad).toBe(2);
+        await expect(leiste.locator('[data-sh-anfang]'), pfad).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), pfad).toHaveCount(0);
         await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeHidden();
-        const lage = (s: string) => page.locator(`[data-sh-start] [data-sh-seite="${s}"]`).evaluate((e) => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.getBoundingClientRect().width]);
-        const weiter = await lage('1');
+        const lage = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
+        const mitte = async () => page.locator('[data-sh-start] .sh-mitte').evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          const l = e.parentElement!.getBoundingClientRect();
+          return Math.round(r.left + r.width / 2 - (l.left + l.width / 2));
+        });
+        expect(Math.abs(await mitte()), pfad).toBeLessThanOrEqual(1);
+        const weiter = await lage('[data-sh-seite="1"]');
+        const stand = await lage('[data-sh-stand]');
         await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-        await expect(knopf).toBeHidden();
-        expect(await lage('1'), pfad).toEqual(weiter);
-        const zurueck = await lage('-1');
+        expect(await lage('[data-sh-seite="1"]'), pfad).toEqual(weiter);
+        expect(await lage('[data-sh-stand]'), pfad).toEqual(stand);
+        const zurueck = await lage('[data-sh-seite="-1"]');
         expect(zurueck[2], pfad).toBeCloseTo(weiter[2]!, 0);
-        // Ein schneller zweiter Tipp nach „Zurück“ landet auf dem Regler, öffnet aber nichts.
-        const r = (await page.locator('[data-sh-start] [data-sh-seite="-1"]').boundingBox())!;
-        await page.mouse.click(r.x + 8, r.y + r.height / 2);
-        await expect(knopf).toBeVisible();
-        await page.mouse.click(vorher.x + vorher.width / 2, vorher.y + vorher.height / 2);
-        await expect(page.locator('[data-sprechhilfe]'), pfad).not.toHaveAttribute('data-sh-modus', 'anordnen');
         const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const alle = [...leiste.querySelectorAll(':scope > *, .sh-seitengruppe > *')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('sh-seitengruppe'));
+          const alle = [...leiste.querySelectorAll(':scope > *')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const rand = leiste.getBoundingClientRect().right + 1;
           return alle.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
@@ -255,7 +253,7 @@ test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async 
   await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), alle);
   await page.reload();
   await expect(page.locator('[data-sh-start] [data-sh-seite="1"]')).toBeHidden();
-  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await kachelverwaltung(page);
   await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
 });
@@ -268,7 +266,7 @@ test('Ausgeblendete Kacheln holt „Kacheln anpassen“ zurück, auch wenn alle 
     localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ids, aus: ids } }));
   });
   await page.reload();
-  await page.getByRole('button', { name: 'Kacheln anpassen' }).click();
+  await kachelverwaltung(page);
   const zurueckholen = page.locator('[data-sh-anordnen-ausgeblendete]');
   await zurueckholen.click();
   await page.locator('[data-sh-einblenden]').first().click();
@@ -300,8 +298,8 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const immer = ['.sh-anfang', '[data-sh-seite="1"]'];
-          const spaeter = ['[data-sh-seite="-1"]', '.sh-stand'];
+          const immer = ['.sh-anfang', '[data-sh-seite="1"]', '.sh-stand'];
+          const spaeter = ['[data-sh-seite="-1"]'];
           const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
           const lagen: Record<string, number[]>[] = [];
           const miss = (w: string) => {
@@ -309,7 +307,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
             const r = leiste.querySelector(w)!.getBoundingClientRect();
             return [r.left - links.left, r.top - links.top, r.width, r.height];
           };
-          const erste = Object.fromEntries(['.sh-anordnen-start', ...immer].map((w) => [w, miss(w)]));
+          const erste = Object.fromEntries(immer.map((w) => [w, miss(w)]));
           for (;;) {
             lagen.push(Object.fromEntries([...immer, ...spaeter].map((w) => [w, miss(w)])));
             if (weiter.disabled) break;
@@ -322,7 +320,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
               ...immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
               ...spaeter.filter((w) => ab2.some((l) => l[w].some((v, i) => Math.abs(v - ab2[0][w][i]) > 0.5))),
             ],
-            zuKlein: ['.sh-anordnen-start', ...immer].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
+            zuKlein: ['.sh-anfang', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
           };
         });
         expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);
@@ -353,16 +351,18 @@ for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
     const stand = page.locator('[data-sh-start] [data-sh-stand]');
     await expect(stand).toHaveText('2 von 3');
     const vorher = await reihenfolge(page);
-    // Ab Seite 2 fehlt der Regler-Button; der Modus ist dort nur noch über seine Adresse erreichbar.
-    await page.evaluate(() => (location.hash = 'kacheln-anordnen'));
+    await kachelverwaltung(page);
     await kachel(page, 'hilfe').click();
     await kachel(page, vorher[15]).click();
-    if (ausgang === 'zurueck-taste') await page.goBack();
-    else await page.locator(`[data-sh-anordnen-${ausgang}]`).click();
+    // Die Zurück-Taste führt erst in die Einstellungen, deren „Zurück“ dann auf die Tafel.
+    if (ausgang === 'zurueck-taste') {
+      await page.goBack();
+      await expect(page).toHaveURL(/\/de\/help\/$/);
+      await page.locator('[data-sh-zurueck]').click();
+    } else await page.locator(`[data-sh-anordnen-${ausgang}]`).click();
     await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
     await expect(stand).toHaveText('2 von 3');
-    await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]')).toBeFocused();
-    await expect(page.locator('[data-sh-anordnen-start]')).toBeHidden();
+    if (ausgang !== 'zurueck-taste') await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
     const erwartet = ausgang === 'fertig' ? getauscht(vorher, 'hilfe', vorher[15]) : vorher;
     expect(await reihenfolge(page)).toEqual(erwartet);
     await page.reload();
@@ -417,8 +417,11 @@ for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
     await kachel(page, 'hilfe').click();
     await kachel(page, 'durst').click();
     if (weg === 'Abbrechen') await page.getByRole('button', { name: weg }).click();
-    else if (weg === 'Zurück') await page.goBack();
-    else await page.keyboard.press('Escape');
+    else if (weg === 'Zurück') {
+      // Zurück führt in die Einstellungen, aus denen die Kachelverwaltung geöffnet wurde; deren „Zurück“ auf die Tafel.
+      await page.goBack();
+      await page.locator('[data-sh-zurueck]').click();
+    } else await page.keyboard.press('Escape');
     await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
     await expect(sichtbar(page)).toHaveCount(6);
     expect(await reihenfolge(page)).toEqual(vorher);

@@ -103,13 +103,14 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
     ['standard', 6, 'true'],
     ['gross', 4, 'false'],
     ['sehr-gross', 2, 'false'],
-  ])('%s zeigt %i Kacheln je Seite; „Anfang“ nur bei den größeren Stufen', (groesse, je, ohneAnfang) => {
+  ])('%s zeigt %i Kacheln je Seite; das Haus zur ersten Seite steht in jeder Stufe', (groesse, je) => {
     if (groesse !== 'standard') localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, groesse);
     const raster = starte();
     expect(sichtbar(raster)).toBe(je);
     const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
-    expect(anfang.hidden).toBe(ohneAnfang === 'true');
-    if (groesse !== 'standard') expect(anfang.getAttribute('aria-disabled')).toBe('true');
+    expect(anfang.hidden).toBe(false);
+    expect(anfang.getAttribute('aria-disabled')).toBe('true');
+    expect(anfang.getAttribute('aria-label')).toBe(sprechhilfe('de').tafelwerkzeuge.anfang);
   });
 
   it.each([
@@ -128,10 +129,10 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
     delete raster.dataset.shGroesse;
     root.dispatchEvent(new Event('sh-groesse'));
     expect(sichtbar(raster)).toBe(6);
-    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
   });
 
-  it('„Anfang“ führt von einer späteren Seite auf Seite 1 zurück', () => {
+  it('Das Haus führt von einer späteren Seite auf Seite 1 zurück', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
     const raster = starte();
     const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;

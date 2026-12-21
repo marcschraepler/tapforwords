@@ -424,57 +424,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     }
     expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.schreibseite.nachrichtSchreiben);
     expect(root.querySelector('a.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.tafel);
-    expect(root.querySelector('[data-sh-schreib-speichern]')!.getAttribute('aria-disabled')).toBe('true');
-  });
-
-  it('speichert den Text als Kachel der Tafel, meldet es und sperrt „Speichern“ bis zur nächsten Änderung', () => {
-    const f = sprechhilfe('de');
-    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    const speichern = root.querySelector<HTMLButtonElement>('[data-sh-schreib-speichern]')!;
-    const status = root.querySelector<HTMLElement>('[data-sh-schreib-status]')!;
-    feld.value = 'Ich brauche Wasser.';
-    feld.dispatchEvent(new Event('input'));
-    expect(speichern.getAttribute('aria-disabled')).toBe('false');
-    speichern.click();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Ich brauche Wasser.']);
-    const o = JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!);
-    expect(o.tafel.r.at(-1)).toBe(satzKennung('Ich brauche Wasser.'));
-    expect(status.textContent).toBe(f.meineseite.hinzugefuegt);
-    expect(status.getAttribute('role')).toBe('status');
-    expect(speichern.getAttribute('aria-disabled')).toBe('true');
-    expect(feld.value).toBe('Ich brauche Wasser.');
-    expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBe(satzKennung('Ich brauche Wasser.'));
-    feld.value = 'Ich brauche Wasser';
-    feld.dispatchEvent(new Event('input'));
-    expect(speichern.getAttribute('aria-disabled')).toBe('false');
-    expect(status.textContent).toBe('');
-    feld.value = '';
-    feld.dispatchEvent(new Event('input'));
-    expect(speichern.getAttribute('aria-disabled')).toBe('true');
-  });
-
-  it('lehnt einen schon gespeicherten Satz ab, ohne etwas zu schreiben', () => {
-    const f = sprechhilfe('de');
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Hallo.']));
-    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    feld.value = 'Hallo.';
-    feld.dispatchEvent(new Event('input'));
-    root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
-    expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.schonDa);
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Hallo.']);
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
-  });
-
-  it('meldet bei verweigertem Speichern keinen Erfolg und behält den Text', () => {
-    const f = sprechhilfe('de');
-    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    feld.value = 'Hallo.';
-    feld.dispatchEvent(new Event('input'));
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('voll', 'QuotaExceededError'); });
-    root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
-    expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.speichernGesperrt);
-    expect(feld.value).toBe('Hallo.');
-    expect(root.querySelector('[data-sh-schreib-speichern]')!.getAttribute('aria-disabled')).toBe('false');
+    for (const weg of ['[data-sh-schreib-speichern]', '[data-sh-schreib-teilen]']) expect(root.querySelector(weg), weg).toBeNull();
+    const label = root.querySelector<HTMLLabelElement>('label[for="sh-schreibfeld"]')!;
+    expect(label.textContent).toBe(f.schreibseite.nachricht);
+    expect(label.classList.contains('sr-only')).toBe(true);
+    expect([...root.querySelectorAll('.sh-schreib-aktionen > button')].map((b) => b.textContent!.trim())).toEqual([f.schreibseite.wortFinden.titel, f.schreibseite.leeren]);
   });
 
   it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {
@@ -548,7 +502,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(el('[data-sh-zeigen]').getAttribute('aria-disabled')).toBe('false');
     });
 
-    it.each(['[data-sh-leeren]', '[data-sh-zeigen]', '[data-sh-schreib-teilen]', '[data-sh-schreib-speichern]', '[data-sh-zeichen-zurueck]', '[data-sh-taste=" "]'])(
+    it.each(['[data-sh-leeren]', '[data-sh-zeigen]', '[data-sh-zeichen-zurueck]', '[data-sh-taste=" "]'])(
       'behält „Rückgängig“ bei einem weiteren Tipp auf %s',
       (knopf) => {
         loesche();
@@ -600,15 +554,14 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   describe('feste Knöpfe und eine Meldung', () => {
     const f = sprechhilfe('de');
     const meldungen = () =>
-      ['[data-sh-leer]', '[data-sh-schreib-rueck]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length +
-      (root.querySelector('[data-sh-schreib-status]')!.textContent ? 1 : 0);
+      ['[data-sh-leer]', '[data-sh-schreib-rueck]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length;
     const schreibe = (text: string) => {
       const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
       feld.value = text;
       feld.dispatchEvent(new Event('input'));
     };
 
-    it.each(['[data-sh-zeigen]', '[data-sh-schreib-teilen]', '[data-sh-schreib-speichern]', '[data-sh-leeren]'])('zeigt bei leerem Feld über %s „Bitte zuerst etwas schreiben.“ und sonst nichts', (knopf) => {
+    it.each(['[data-sh-zeigen]', '[data-sh-leeren]'])('zeigt bei leerem Feld über %s „Bitte zuerst etwas schreiben.“ und sonst nichts', (knopf) => {
       const el = root.querySelector<HTMLElement>(knopf)!;
       expect(el.hidden).toBe(false);
       expect(el.getAttribute('aria-disabled')).toBe('true');
@@ -616,27 +569,6 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(false);
       expect(root.querySelector('[data-sh-leer]')!.textContent).toBe(f.schreibseite.erstSchreiben);
       expect(meldungen()).toBe(1);
-    });
-
-    it('kopiert ohne Systemteilen den bereinigten Text und meldet es', async () => {
-      const kopiert: string[] = [];
-      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void kopiert.push(t) } });
-      expect(root.querySelector('.sh-schreib-aktionen')!.getAttribute('data-kopieren')).toBe('true');
-      expect(root.querySelector('[data-sh-teilen-text]')!.textContent).toBe(f.client.textKopieren);
-      schreibe('  Ich   brauche Hilfe. ');
-      root.querySelector<HTMLElement>('[data-sh-schreib-teilen]')!.click();
-      await vi.waitFor(() => expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.textKopiert));
-      expect(kopiert).toEqual(['Ich brauche Hilfe.']);
-      expect(meldungen()).toBe(1);
-    });
-
-    it('meldet einen Fehler beim Kopieren und behält den Text', async () => {
-      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('nein'); } } });
-      (document as unknown as { execCommand: () => boolean }).execCommand = () => false;
-      schreibe('Hallo.');
-      root.querySelector<HTMLElement>('[data-sh-schreib-teilen]')!.click();
-      await vi.waitFor(() => expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe(f.client.teilenFehler));
-      expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('Hallo.');
     });
 
     it('leert ein Feld mit nur Leerzeichen und meldet, dass nichts da ist', () => {
@@ -648,11 +580,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     });
 
     it('zeigt immer nur eine Meldung: nach Löschen verschwindet der Hinweis, nach Tippen die Rückgängig-Zeile', () => {
-      schreibe('Ich brauche Hilfe.');
-      root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
+      root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
       expect(meldungen()).toBe(1);
+      schreibe('Ich brauche Hilfe.');
       root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
-      expect(root.querySelector('[data-sh-schreib-status]')!.textContent).toBe('');
+      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(true);
       expect(meldungen()).toBe(1);
       root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
       root.querySelector<HTMLElement>('[data-sh-taste="a"]')!.click();

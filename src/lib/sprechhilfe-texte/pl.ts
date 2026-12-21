@@ -372,7 +372,7 @@ export const pl: SprechhilfeTexte = {
     groesseGross: 'Duży',
     groesseSehrGross: 'Bardzo duży',
     jeSeite: 'Kafelki na stronie',
-    anfang: 'Początek',
+    anfang: 'Do pierwszej strony',
     anordnenHinweis: 'Dotknij dwóch kafelków, aby zamienić je miejscami.',
     startseite: 'Strona startowa',
     seite: 'Strona {n}',
@@ -404,9 +404,8 @@ export const pl: SprechhilfeTexte = {
     zumAusweis: 'Karta afazji na ekran blokady',
   },
   schreibseite: {
-    nachrichtTeilen: 'Udostępnij wiadomość',
     title: 'Pisanie przy afazji: pokaż dużymi i odsłuchaj',
-    description: 'Napisz wiadomość, pokaż ją dużymi literami lub odsłuchaj i zapisz jako kafelek. Bezpłatnie.',
+    description: 'Napisz wiadomość, pokaż ją dużymi literami lub odsłuchaj. Bezpłatnie.',
     alleSaetze: 'Wszystkie zdania',
     suchePlatzhalter: 'Szukaj zdań',
     nachricht: 'Twoja wiadomość',
@@ -429,8 +428,7 @@ export const pl: SprechhilfeTexte = {
     situationenTitel: 'Opcjonalny dostęp do sytuacji',
     satzanfaengeTitel: 'Początki zdań',
     gespraechSaetze: 'Zwroty do rozmowy',
-    nachrichtSchreiben: 'Napisz tekst',
-    alsKachelSpeichern: 'Zapisz jako kafelek',
+    nachrichtSchreiben: 'Pisz',
     wortFinden: {
       titel: 'Znajdź słowo',
       label: 'Opisz, co masz na myśli.',
@@ -572,7 +570,7 @@ export const pl: SprechhilfeTexte = {
       intern: {
         titel: 'Znajdź słowo',
         absaetze: [
-          'Gdy brakuje Ci słowa, możesz je opisać w sekcji „Napisz tekst”.',
+          'Gdy brakuje Ci słowa, możesz je opisać w sekcji „Pisz”.',
           'Usługa AI podpowie do trzech pasujących słów.',
           'Twój opis zostanie wysłany przez internet do usługi firmy {betreiber} dopiero po dotknięciu „Szukaj słowa”. Tap for Words go nie zapisuje.',
           'Nie wpisuj imion, nazwisk, adresów ani danych o zdrowiu.',

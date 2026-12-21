@@ -1,4 +1,3 @@
-import { SPERRE_NACH_OEFFNEN_MS } from './sprechhilfe-sperre';
 import { sageAn } from './sprechhilfe-ansage';
 import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
 import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../sprechhilfe-kachelgroesse';
@@ -258,8 +257,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       });
     raster.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(kennung)}"] .sh-kachel`)?.focus({ preventScroll: false });
   };
-  /** „Neue Kachel“ liegt in der Kachelverwaltung; außerhalb übernimmt der Regler auf Seite 1 den Fokus. */
-  const ersatzFokus = () => (neuKnopf && !neuKnopf.hidden ? neuKnopf : root.querySelector<HTMLElement>('[data-sh-anordnen-start]'));
+  /** „Neue Kachel“ liegt in der Kachelverwaltung; außerhalb übernimmt das Zahnrad den Fokus. */
+  const ersatzFokus = () => (neuKnopf && !neuKnopf.hidden ? neuKnopf : root.querySelector<HTMLElement>('[data-sh-einstellungen-link]'));
 
   const zeichneSaetze = () => {
     setzeEigeneKacheln(root, 'satz', saetze.map((satz) => ({ kennung: satzKennung(satz), kachel: satzKachel(satz, bildVon(bilder, satz)) })));
@@ -918,10 +917,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     else if (standard.has(kennung)) oeffneBlatt({ art: 'fest', kennung, hatSatz: standard.get(kennung)!.satz !== undefined });
   };
 
-  // Auf Seite 1 liegt der Regler, wo ab Seite 2 „Zurück“ steht: Ein schneller zweiter Tipp nach dem Zurückblättern
-  // öffnete sonst die Kachelverwaltung. Tastatur und Schaltersteuerung (`detail` 0) bleiben frei.
-  let geblaettertUm = -Infinity;
-  root.addEventListener('click', (e) => (e.target as HTMLElement).closest('[data-sh-seite], .sh-anfang') && (geblaettertUm = performance.now()), { capture: true, signal });
   root.addEventListener(
     'click',
     (e) => {
@@ -930,7 +925,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const bearbeiten = treffer('[data-sh-gross-bearbeiten]');
       if (bearbeiten) return bearbeite(bearbeiten.dataset.shKennung ?? '');
       if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
-      if (treffer('[data-sh-anordnen-start]')) return e.detail !== 0 && performance.now() - geblaettertUm < SPERRE_NACH_OEFFNEN_MS ? undefined : ordnen.starte();
       if (treffer('[data-sh-anordnen-ausgeblendete]')) return oeffneDialog(versteckt);
       const ein = treffer('[data-sh-einblenden]');
       if (ein) {

@@ -1,4 +1,4 @@
-import { test, expect } from './hilfen';
+import { test, expect, kachelverwaltung } from './hilfen';
 
 const GROESSEN = [[320, 568], [375, 667], [390, 844], [667, 375], [768, 1024]] as const;
 const STUFEN = [
@@ -38,7 +38,7 @@ test('„Anfang“ führt bei sehr großen Kacheln von der letzten Seite zurück
 
 test('Auswahl unter „Anpassen“ gilt nach „Fertig“ auf der Tafel, auch nach dem Neuladen', async ({ page }) => {
   await page.goto('/de/');
-  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await kachelverwaltung(page);
   await page.getByRole('radio', { name: '4 Groß' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);

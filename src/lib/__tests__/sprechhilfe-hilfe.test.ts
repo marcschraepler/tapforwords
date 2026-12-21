@@ -21,7 +21,7 @@ describe('Sprechhilfe: Hilfe', () => {
   it.each(SPRACHEN)('führt in den Einstellungen sieben Einträge, „Hilfe“ vor „Über“ (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const gruppen = [...hauptteil(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(gruppen).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(gruppen).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(SPRACHEN)('listet unter „Hilfe“ alle Themen in drei Gruppen ohne sichtbare Überschrift (%s)', (sprache) => {
@@ -117,7 +117,7 @@ describe('Sprechhilfe: Hilfe', () => {
       }
       if (sprache !== 'en') for (const satz of [...t.kacheln, ...t.anordnen, ...t.schreiben, ...t.zeichnen, ...t.karte]) expect(hilfeTexte('en').kacheln.concat(hilfeTexte('en').anordnen, hilfeTexte('en').schreiben, hilfeTexte('en').zeichnen, hilfeTexte('en').karte)).not.toContain(satz);
     }
-    expect(Object.values(hilfeTexte('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire un texte', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
-    expect(Object.values(hilfeTexte('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Text schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
+    expect(Object.values(hilfeTexte('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
+    expect(Object.values(hilfeTexte('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
   });
 });

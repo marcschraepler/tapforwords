@@ -186,7 +186,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(kachel('mitreden').querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Ausblenden“ der einzigen Kachel auf den Regler der Kachelverwaltung', async () => {
+    it('geht nach „Ausblenden“ der einzigen Kachel auf das Zahnrad', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => k !== 'hilfe') } }));
       starte();
       // Das Blättern zeigt sonst erst die Verteilung der Kacheln, die hier nicht läuft.
@@ -194,7 +194,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       bearbeite('hilfe');
       klick('[data-sh-ausblenden]');
       await warte();
-      expect(document.activeElement).toBe(q('[data-sh-anordnen-start]'));
+      expect(document.activeElement).toBe(q('[data-sh-einstellungen-link]'));
     });
 
     it('geht nach dem Löschen auf die Kachel am selben Platz', async () => {

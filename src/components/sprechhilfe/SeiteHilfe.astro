@@ -1,8 +1,9 @@
 ---
 /**
- * Einstellungen, erreichbar über das Zahnrad unten auf der Tafel (Zurück führt dorthin): sieben Einträge in drei Gruppen.
+ * Einstellungen, erreichbar über das Zahnrad unten auf der Tafel (Zurück führt dorthin): sieben Einträge in vier Gruppen.
  * Die Gruppen tragen nur einen unsichtbaren Namen für Screenreader, keine sichtbare Überschrift.
- * „Meine Kacheln“ öffnet dieselbe Kachelverwaltung wie der Regler auf Seite 1 der Tafel (Marc, 21.12.2026): Dort entstehen auch neue Kacheln.
+ * Das Zahnrad ist der einzige Weg zur Konfiguration (Marc, 21.12.2026): „Meine Kacheln“ steht deshalb allein ganz oben
+ * und öffnet die Kachelverwaltung, in der auch neue Kacheln entstehen.
  * Sonst nichts, was schon woanders erreichbar ist: Aphasiekarte auf der Tafel, Tafel drucken unter „Meine Daten“, „App installieren“ unter „Hilfe“.
  */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
@@ -30,8 +31,10 @@ const { hell, dunkel, system, titel: darstellung } = DARSTELLUNG_TEXTE[sprache];
   zurueckHref={f.pfade.tafel}
 >
   <div data-sh-einstellungen>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={ZEICHNEN_TEXTE[sprache].meineKacheln}>
       <li><Weg href={`${f.pfade.tafel}#kacheln-anordnen`} label={ZEICHNEN_TEXTE[sprache].meineKacheln} symbol="ph:squares-four-bold" /></li>
+    </ul>
+    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.gruppen.anpassen}>
       <li><Weg href={f.pfade.ton} label={t.bereiche.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.maennlich, w: t.weiblich }} /></li>
       <li><Weg href={f.pfade.sprache} label={t.bereiche.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: SPRECHHILFE_NAMEN[sprache] }} /></li>
       <li><Weg href={f.pfade.darstellung} label={darstellung} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', werte: { hell, dunkel, system } }} /></li>

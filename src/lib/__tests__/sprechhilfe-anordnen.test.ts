@@ -65,20 +65,15 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(root.querySelectorAll('.sh-anordnen-kachel > .sh-anordnen-griff[aria-hidden="true"]')).toHaveLength(18);
   });
 
-  it('bietet „Anpassen“ auch bei nur einer Seite an, ohne Knöpfe zum Blättern', () => {
+  it('blendet das Blättern bei nur einer Seite aus; die Tafel hat keinen eigenen Zugang zur Kachelverwaltung', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.slice(3) } }));
     starte();
     kachelRaster(root, ab.signal);
     const leiste = q('[data-sh-blaettern]');
-    expect(leiste.hidden).toBe(false);
+    expect(leiste.hidden).toBe(true);
     expect(leiste.hasAttribute('data-eine')).toBe(true);
-    expect(q('[data-sh-anordnen-start]').hidden).toBe(false);
-  });
-
-  it('startet über den Knopf auf der Tafel', async () => {
-    starte();
-    q('[data-sh-anordnen-start]').click();
-    await vi.waitFor(() => expect(modus()).toBe('anordnen'));
+    expect(root.querySelector('[data-sh-anordnen-start], .sh-seitengruppe')).toBeNull();
+    expect(q('[data-sh-einstellungen-link]').getAttribute('href')).toBe(sprechhilfe('de').pfade.hilfe);
   });
 
   it.each([
@@ -170,7 +165,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(modus()).toBeUndefined();
     expect(q('[data-sh-anordnen-abbrechen]').hidden).toBe(true);
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBe(stand);
-    q('[data-sh-anordnen-start]').click();
+    history.replaceState(null, '', '#kacheln-anordnen');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
     await vi.waitFor(() => expect(modus()).toBe('anordnen'));
     expect(folge()).toEqual(vorher);
     expect(q('[data-sh-anordnen-zurueck]').getAttribute('aria-disabled')).toBe('true');
@@ -226,7 +222,6 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   it('startet auch ohne sichtbare Kachel, damit man ausgeblendete zurückholen kann', async () => {
     nurDiese([]);
     await starteImModus();
-    expect(q('[data-sh-anordnen-start]').hidden).toBe(false);
     const zurueckholen = q('[data-sh-anordnen-ausgeblendete]');
     expect(zurueckholen.hidden).toBe(false);
     expect(zurueckholen.querySelector('[data-sh-zahl]')!.textContent).toBe(`(${STANDARD_START_IDS.length})`);

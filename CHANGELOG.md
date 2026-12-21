@@ -8,9 +8,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** The bar at the bottom of the board now has “Write”, “Draw” and a gear for the settings.
 
-- **Improved:** “New tile” is now in tile settings. Open them with the slider symbol on the first page or with “My tiles” in the settings.
+- **Improved:** All settings are now behind the gear. “My tiles” is first in the settings and opens tile settings, where you also create new tiles. The slider symbol on the first page is gone. When you leave tile settings, you return to the page you were on.
 
-- **Improved:** On the first page, the slider symbol and the page number form one group. From the second page on, “Back” appears there, and “Next” always stays in the same place.
+- **New:** A house next to the page number takes you back to the first page with one tap. On the first page it is greyed out. “Back”, the page number and “Next” always stay in the same place.
+
+- **Improved:** “Write” is simpler: a much larger writing field, then “Show and speak”, “Find a word”, “Clear” and “Large keys” directly below it. “Share message” and “Save as tile” are gone from this view; new tiles are created under “My tiles”. If you clear text by accident, “Undo” still brings it back.
 
 - **Data:** A drawing stays only on this device until you clear it. It is not part of backups and is deleted by “Reset”.
 

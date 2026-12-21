@@ -4,7 +4,6 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { speichereNeuenSatz } from '../client/sprechhilfe-eigene-speichern';
 import { startseite } from '../client/sprechhilfe-startseite';
-import { schreibseite } from '../client/sprechhilfe-schreiben';
 import { alleFotos, neuesFoto, type Foto } from '../client/sprechhilfe-fotos';
 import { STORAGE_KEYS } from '../constants';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
@@ -21,7 +20,6 @@ vi.mock('../client/sprechhilfe-fotos', () => ({
 
 /** Frisches Gerät: Der erste eigene Eintrag darf Seite 1 nie berühren, er steht auf Seite 2. */
 const startSeite = resolve(process.cwd(), 'dist/de/index.html');
-const schreibSeite = resolve(process.cwd(), 'dist/de/write/index.html');
 const tafel = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}').tafel as { r: string[]; aus: string[] };
 const erwarteStandardVorn = () => {
   expect(tafel().r.slice(0, STANDARD_START_IDS.length)).toEqual([...STANDARD_START_IDS]);
@@ -93,19 +91,6 @@ describe.skipIf(!existsSync(startSeite))('Leerer Speicher: Hinzufügen auf der T
     erwarteStandardVorn();
     expect(tafel().r.at(-1)).toMatch(/^f:/);
     expect(seite1(root)).toEqual(STANDARD_START_IDS.slice(0, 6));
-  });
-});
-
-describe.skipIf(!existsSync(schreibSeite))('Leerer Speicher: „Speichern“ in Schreiben', () => {
-  it('lässt die Standardordnung vorn', () => {
-    const root = lade(schreibSeite);
-    schreibseite(root, ab.signal, () => undefined);
-    const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    feld.value = 'Ich brauche Wasser.';
-    feld.dispatchEvent(new Event('input'));
-    root.querySelector<HTMLElement>('[data-sh-schreib-speichern]')!.click();
-    erwarteStandardVorn();
-    expect(tafel().r.at(-1)).toBe(satzKennung('Ich brauche Wasser.'));
   });
 });
 

@@ -87,9 +87,18 @@ export async function blaettereBis(page: Page, auswahl: string): Promise<void> {
   for (let i = 0; i < 30 && !(await ziel.isVisible()); i++) await page.locator('[data-sh-seite="1"]').click();
 }
 
-/** „Neue Kachel“ liegt in der Kachelverwaltung: Regler auf Seite 1, dann der Knopf über der Größenwahl. */
+/** Die Kachelverwaltung liegt nur hinter dem Zahnrad: Einstellungen, dann „Meine Kacheln“ ganz oben. */
+export async function kachelverwaltung(page: Page): Promise<void> {
+  await page.locator('[data-sh-einstellungen-link]').click();
+  await page.locator('[data-sh-einstellungen] a[href$="#kacheln-anordnen"]').click();
+  await expect(page.locator('[data-sprechhilfe]')).toHaveAttribute('data-sh-modus', 'anordnen');
+  // Der Seitenwechsel blendet noch über; Messungen und Gesten erst danach.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+}
+
+/** „Neue Kachel“ steht in der Kachelverwaltung über der Größenwahl. */
 export async function neueKachel(page: Page): Promise<void> {
-  await page.locator('[data-sh-anordnen-start]').click();
+  await kachelverwaltung(page);
   await page.locator('[data-sh-kachel-neu]').click();
 }
 

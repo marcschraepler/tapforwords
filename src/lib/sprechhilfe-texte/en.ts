@@ -326,7 +326,7 @@ export const en: SprechhilfeTexte = {
     groesseGross: 'Large',
     groesseSehrGross: 'Extra large',
     jeSeite: 'Tiles per page',
-    anfang: 'Start',
+    anfang: 'To the first page',
     anordnenHinweis: 'Tap two tiles to swap them.',
     startseite: 'Start page',
     seite: 'Page {n}',
@@ -358,9 +358,8 @@ export const en: SprechhilfeTexte = {
     zumAusweis: 'Card for your lock screen',
   },
   schreibseite: {
-    nachrichtTeilen: 'Share message',
     title: 'Writing with aphasia: show large and read aloud',
-    description: 'Write a message, show it large or have it read aloud, and save it as a tile. Free.',
+    description: 'Write a message, show it large or have it read aloud. Free.',
     alleSaetze: 'All phrases',
     suchePlatzhalter: 'Search phrases',
     nachricht: 'Your message',
@@ -383,8 +382,7 @@ export const en: SprechhilfeTexte = {
     situationenTitel: 'Optional access to situations',
     satzanfaengeTitel: 'Sentence starters',
     gespraechSaetze: 'Conversation phrases',
-    nachrichtSchreiben: 'Write text',
-    alsKachelSpeichern: 'Save as tile',
+    nachrichtSchreiben: 'Write',
     wortFinden: {
       titel: 'Find a word',
       label: 'Describe what you mean.',
@@ -526,7 +524,7 @@ export const en: SprechhilfeTexte = {
       intern: {
         titel: 'Find a word',
         absaetze: [
-          'If a word escapes you, you can describe it under “Write text”.',
+          'If a word escapes you, you can describe it under “Write”.',
           'An AI service suggests up to three matching words.',
           'Your description is only sent over the internet to the service from {betreiber} once you tap “Find word”. Tap for Words does not store it.',
           'Do not enter names, addresses or health details.',

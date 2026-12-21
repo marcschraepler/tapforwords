@@ -43,7 +43,7 @@ const mitZeichen = (satz: string) => thema === 'hilfeAnordnen' && satz === t.ano
         {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
         {a.schritte && <ol>{a.schritte.map((s) => <li>{s}</li>)}</ol>}
         {a.saetze?.map((satz) => (
-          <p>{satz}{mitZeichen(satz) && <Icon name="ph:sliders-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
+          <p>{satz}{mitZeichen(satz) && <Icon name="ph:gear-six-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
         ))}
       </>
     ))}

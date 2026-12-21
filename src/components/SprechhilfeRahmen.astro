@@ -1633,70 +1633,38 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-kacheln[data-sh-groesse='gross']:not(.sh-kacheln-skala) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
     .sh-kacheln[data-sh-groesse='sehr-gross']:not(.sh-kacheln-skala) { --sh-zeilen: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
-  .sh-blaettern .sh-anfang { flex: 0 1 auto; flex-direction: column; gap: 0; min-width: 4.25rem; padding-inline: 0.375rem; font-size: 0.9375rem; line-height: 1.1; }
-  .sh-blaettern .sh-anfang[hidden] { display: none; }
-  .sh-blaettern .sh-anfang[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
-  .sh-blaettern .sh-anfang svg { width: 1.25rem; height: 1.25rem; }
-  @media (max-width: 359px) { .sh-blaettern:has(.sh-anfang:not([hidden])) [data-sh-seite] svg { display: none; } }
-  /* Blättern auf der Tafel: drei Spalten, „Weiter“ steht auf jeder Seite an derselben Stelle.
-     Seite 1: Regler und Seitenzahl als eine Gruppe an Stelle von „Zurück“ (Variante A). Ab Seite 2: Zurück, Seitenzahl, Weiter.
-     Der Regler liegt nie dort, wo ab Seite 2 „Zurück“ steht, ohne dass die Seite gewechselt hat: Ein Tipp zu viel öffnet so nichts. */
+  .sh-mitte { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; }
+  /* Eigener, schlichter Knopf ohne Rahmen; auf Seite 1 sichtbar, aber ohne Wirkung. */
+  .sh-blaettern .sh-anfang { flex: none; width: 2.75rem; min-height: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--sh-radius-klein); background: transparent; box-shadow: none; color: var(--sh-tinte); }
+  .sh-blaettern .sh-anfang[aria-disabled='true'] { color: var(--sh-leise); opacity: 0.45; cursor: default; }
+  .sh-blaettern .sh-anfang svg { width: 1.5rem; height: 1.5rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .sh-blaettern .sh-anfang:not([aria-disabled='true']):hover { background: var(--sh-blau-hell); }
+  }
+  /* Blättern auf der Tafel: drei gleiche Spalten auf jeder Seite, die Seitenzahl in der Mitte.
+     So stehen „Zurück“, Seitenzahl und „Weiter“ immer am selben Platz; auf Seite 1 bleibt die Spalte für „Zurück“ leer. */
   .sh-start { container: sh-start / inline-size; }
-  /* Drei gleiche Spalten auf jeder Seite: So steht „Weiter“ auf Seite 1 und ab Seite 2 gleich breit am selben Platz. */
-  .sh-start .sh-blaettern:not([hidden]) { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sh-luecke); align-items: stretch; }
-  .sh-start .sh-blaettern:has(.sh-anfang:not([hidden])) { grid-template: 'anfang davor stand weiter' auto / auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
-  .sh-start .sh-anfang { grid-area: anfang; }
+  .sh-start .sh-blaettern:not([hidden]) { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--sh-luecke); align-items: stretch; }
+  .sh-start .sh-mitte { grid-area: stand; }
   .sh-start [data-sh-seite='-1'] { grid-area: davor; }
   .sh-start [data-sh-seite='1'] { grid-area: weiter; }
+  .sh-start .sh-blaettern .sh-stand { min-width: 0; margin-inline: 0; font-variant-numeric: tabular-nums; }
   .sh-start [data-sh-seite] svg { flex: none; }
-  .sh-seitengruppe { grid-area: stand; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 3.25rem; }
-  .sh-blaettern:not([data-spaeter]) .sh-seitengruppe {
-    grid-column: davor-start / stand-end;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-  }
-  .sh-blaettern:not([data-spaeter]) [data-sh-seite='-1'] { display: none; }
-  .sh-blaettern[data-spaeter] :is(.sh-anordnen-start, .sh-seitengruppe-trenner) { display: none; }
-  .sh-blaettern .sh-anordnen-start { flex: none; width: 3.25rem; align-self: stretch; min-height: 0; padding: 0; border: 0; border-radius: var(--sh-radius-klein); background: transparent; box-shadow: none; color: var(--sh-tinte); }
-  .sh-blaettern .sh-anordnen-start svg { width: 1.625rem; height: 1.625rem; }
-  @media (hover: hover) and (pointer: fine) {
-    .sh-blaettern .sh-anordnen-start:hover { background: var(--sh-blau-hell); }
-  }
-  .sh-seitengruppe-trenner { flex: none; width: 1px; align-self: stretch; margin-block: 0.625rem; background: var(--sh-trenner); }
-  .sh-start .sh-seitengruppe .sh-stand { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: 0.5rem; color: var(--sh-tinte); font-variant-numeric: tabular-nums; }
-  .sh-start .sh-blaettern[data-spaeter] .sh-stand { padding-inline: 0.25rem; color: var(--sh-leise); }
   /* Hält den Platz der höchsten Seitenzahl frei, sonst rücken „Zurück“ und „Weiter“ beim Blättern. */
   .sh-start .sh-stand::after { content: attr(data-breitester); display: block; height: 0; overflow: hidden; visibility: hidden; }
-  /* Nur eine Seite: der Regler allein, ohne Seitenzahl und Trenner; „Weiter“ behält seinen leeren Platz. */
-  .sh-blaettern[data-eine] :is(.sh-stand, .sh-seitengruppe-trenner, .sh-anfang) { display: none; }
-  .sh-blaettern[data-eine] .sh-seitengruppe { justify-content: flex-start; }
-  .sh-blaettern .sh-anordnen-start[hidden] { display: none; }
   @container sh-start (max-width: 25rem) {
     .sh-start .sh-blaettern:not([hidden]) { column-gap: 0.375rem; }
     .sh-start [data-sh-seite] { gap: 0.1875rem; padding-inline: 0.125rem; font-size: 1rem; }
     .sh-start [data-sh-seite] svg { width: 1.125rem; height: 1.125rem; }
     .sh-start .sh-stand { font-size: 1rem; }
-    .sh-start .sh-seitengruppe .sh-stand { padding-inline: 0.375rem; }
   }
   /* Ohne Pfeile passen auch lange Wörter in eine Zeile. `rem` zählt hier die Systemschrift der Apps mit, anders als in @media. */
   @container sh-start (max-width: 20.5rem) {
     .sh-start [data-sh-seite] svg { display: none; }
   }
-  /* Mit „Anfang“ wird es eng: Seitenzahl (Seite 1: die Gruppe) in eine eigene Zeile darüber. */
-  @container sh-start (max-width: 30rem) {
-    .sh-start .sh-blaettern:has(.sh-anfang:not([hidden])) { grid-template: 'stand stand stand' auto 'anfang davor weiter' auto / auto minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
-    /* Seite 1: die Gruppe oben, wo ab Seite 2 die Seitenzahl steht; so bleiben „Anfang“ und „Weiter“ unten am selben Platz. */
-    .sh-blaettern:not([data-spaeter]):has(.sh-anfang:not([hidden])) .sh-seitengruppe { grid-column: 1 / -1; grid-row: 1; }
-  }
-  /* Nur bei stark vergrößerter Schrift: Gruppe bzw. Seitenzahl bekommt eine eigene Zeile. */
+  /* Nur bei stark vergrößerter Schrift: Haus und Seitenzahl bekommen eine eigene Zeile. */
   @container sh-start (max-width: 17rem) {
     .sh-start .sh-blaettern:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
-    .sh-start .sh-blaettern:has(.sh-anfang:not([hidden])) { grid-template: 'stand stand' auto 'anfang anfang' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); }
-    .sh-blaettern:not([data-spaeter]) .sh-seitengruppe,
-    .sh-blaettern:not([data-spaeter]):has(.sh-anfang:not([hidden])) .sh-seitengruppe { grid-column: 1 / -1; grid-row: 1; }
-    .sh-start .sh-anfang { flex-direction: row; gap: 0.375rem; }
   }
   @container sh-start (max-width: 14rem) {
     .sh-start .sh-blaettern [data-sh-seite] { padding-inline: 0; font-size: 0.9375rem; }

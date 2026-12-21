@@ -25,12 +25,6 @@ for (const sprache of ['de', 'pl']) {
       });
       messungen.lang = await oben();
 
-      await page.locator('[data-sh-schreib-speichern]').click();
-      messungen.gespeichert = await oben();
-
-      await page.locator('[data-sh-schreib-teilen]').click();
-      messungen.geteilt = await oben();
-
       await page.locator('[data-sh-leeren]').click();
       messungen.geleert = await oben();
 
@@ -44,11 +38,11 @@ for (const sprache of ['de', 'pl']) {
 
 test('Schreiben: leere Knöpfe bleiben sichtbar und melden, dass zuerst etwas geschrieben werden muss', async ({ page }) => {
   await page.goto('/de/write/');
-  for (const sel of ['[data-sh-zeigen]', '[data-sh-schreib-teilen]', '[data-sh-schreib-speichern]', '[data-sh-leeren]']) {
+  for (const sel of ['[data-sh-zeigen]', '[data-sh-leeren]']) {
     await expect(page.locator(sel)).toBeVisible();
     await expect(page.locator(sel)).toHaveAttribute('aria-disabled', 'true');
   }
-  await page.locator('[data-sh-schreib-teilen]').click({ force: true });
+  await page.locator('[data-sh-zeigen]').click({ force: true });
   await expect(page.locator('[data-sh-leer]')).toBeVisible();
 });
 
