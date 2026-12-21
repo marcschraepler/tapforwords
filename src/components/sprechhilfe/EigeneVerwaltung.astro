@@ -155,7 +155,8 @@ const meineTexte = JSON.stringify({
   /* Der Titel bekommt beim Öffnen den Fokus nur als Startpunkt für Screenreader und Tab; ein Ring dort sähe aus wie eine Auswahl. */
   .sh-blatt-kopf h2:focus { outline: none; }
   .sh-bild-aendern { display: flex; gap: .75rem; text-align: start; }
-  .sh-bild-aendern > span:nth-child(2) { flex: 1; min-width: 0; }
+  /* Bei sehr großer Schrift passen auch kurze Wörter („Satzvorschläge“) nicht; lieber mit Strich trennen als mitten im Wort brechen. */
+  .sh-bild-aendern > span:nth-child(2) { flex: 1; min-width: 0; hyphenate-limit-chars: 6 3 3; }
   .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
   .sh-anhoeren-knopf { justify-self: stretch; }
   .sh-bild-aendern[hidden] { display: none; }

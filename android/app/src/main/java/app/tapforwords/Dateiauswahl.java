@@ -12,6 +12,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.Bridge;
@@ -57,7 +58,8 @@ public class Dateiauswahl extends BridgeWebChromeClient {
 
     private Intent absicht(Dateiart art, FileChooserParams params) throws IOException {
         if (art == Dateiart.SICHERUNG) return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-        if (art == Dateiart.FOTO) return Intent.createChooser(params.createIntent(), null);
+        // „Foto auswählen“ zeigt direkt die Fotos des Systems, ohne Umweg über Dateien und ohne Berechtigung.
+        if (!(art == Dateiart.FOTO_MIT_KAMERA && params.isCaptureEnabled())) return fotoauswahl();
         leere(activity);
         File ordner = new File(activity.getCacheDir(), "aufnahmen");
         ordner.mkdirs();
@@ -67,9 +69,14 @@ public class Dateiauswahl extends BridgeWebChromeClient {
             .putExtra(MediaStore.EXTRA_OUTPUT, ziel)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         kamera.setClipData(ClipData.newRawUri("", ziel));
-        // „Foto aufnehmen“ (capture) öffnet direkt die Kamera, „Foto auswählen“ die Auswahl mit Kamera als Zusatz.
-        if (params.isCaptureEnabled()) return kamera;
-        return Intent.createChooser(params.createIntent(), null).putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { kamera });
+        return kamera;
+    }
+
+    private Intent fotoauswahl() {
+        PickVisualMediaRequest nurBilder = new PickVisualMediaRequest.Builder()
+            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+            .build();
+        return new ActivityResultContracts.PickVisualMedia().createIntent(activity, nurBilder);
     }
 
     private void fertig(ActivityResult ergebnis) {

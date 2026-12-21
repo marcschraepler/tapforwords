@@ -916,7 +916,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
   .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
   @media (max-width: 599px) {
-    .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding-top: env(safe-area-inset-top, 0px); border-radius: 0; }
+    .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
+    /* Der Abstand zur Statusleiste gehört in den haftenden Kopf: als Polster des Blatts liefe der Inhalt beim Scrollen sichtbar darüber. */
+    .sh-blatt-kopf { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   }
 
   /* Gedrückt ohne Maßänderung, damit im Raster nichts springt. */
