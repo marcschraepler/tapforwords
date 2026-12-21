@@ -6,19 +6,18 @@ const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
-{/* Über den Kacheln: Zurück, Haus mit Seitenzahl, Weiter stehen auf jeder Seite gleich; ohne Ziel bleibt der Knopf ausgegraut.
+{/* Über den Kacheln: links Erste Seite und Zurück, Seitenzahl in der Mitte, rechts Weiter; ohne Ziel bleibt der Knopf ausgegraut.
     Einstellungen und Kachelverwaltung erreicht man nur über das Zahnrad (Marc, 21.12.2026). */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
-  <button type="button" data-sh-seite="-1" aria-label={t.davorLang} title={t.davorLang}>
-    <Icon name="ph:caret-left-bold" aria-hidden="true" />
-  </button>
-  {/* Haus und Seitenzahl stehen nebeneinander, aber getrennt: Nur das Haus ist ein Knopf (Marc, 21.12.2026). */}
-  <div class="sh-mitte">
-    <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" aria-label={f.tafelwerkzeuge.anfang} title={f.tafelwerkzeuge.anfang}>
-      <Icon name="ph:house-bold" aria-hidden="true" />
+  <div class="sh-davorgruppe">
+    <button type="button" data-sh-anfang aria-disabled="true" aria-label={f.tafelwerkzeuge.anfang} title={f.tafelwerkzeuge.anfang}>
+      <Icon name="ph:caret-line-left-bold" aria-hidden="true" />
     </button>
-    <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
+    <button type="button" data-sh-seite="-1" aria-label={t.davorLang} title={t.davorLang}>
+      <Icon name="ph:caret-left-bold" aria-hidden="true" />
+    </button>
   </div>
+  <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
   <button type="button" data-sh-seite="1" aria-label={t.mehrLang} title={t.mehrLang}>
     <Icon name="ph:caret-right-bold" aria-hidden="true" />
   </button>

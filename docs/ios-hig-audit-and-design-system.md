@@ -343,7 +343,7 @@ Replaces the settings list and the placement of installation and word-finding he
 Replaces the bottom bar of section 23 and the "New tile" entry on the board. All earlier proposals for floating action buttons (FAB, extended FAB, FAB menu) are dropped (Marc, 21.12.2026).
 
 - **Communication bar:** fixed at the bottom of every board page, part of the layout, no floating position, no animation. Order: **Write** (keyboard), **Draw** (pencil), gear (icon only, accessible name "Settings"). Write and Draw are equal neutral buttons (white surface, 1.5 px border, dark text, icon left of the label); the gear is a square in the quiet colour. When width or text size is tight, the icon moves above the label instead of truncating the word.
-- **Pagination (revised 21.12.2026, replaces variant A):** three areas on every page: left "Back", centre a house button plus "n of N", right "Next" (grid `1fr auto 1fr`). The house is its own borderless 44 × 44 px button (accessible name "To the first page"), greyed out (`aria-disabled`) on page 1; the page number stays plain status text. The width of the largest page number is reserved, so nothing moves when paging. On page 1 the "Back" area and on the last page the "Next" area stay empty. With only one page the row is hidden. The former slider on page 1 and the large-size-only "Start" button are removed.
+- **Pagination:** replaced by section 25.
 - **One configuration entry:** the gear in the bottom bar is the only way to settings on communication pages. Settings has four groups: [My tiles] · [Voice, Language, Appearance] · [My data] · [Help, About]. "My tiles" carries no extra colour; position and its own group are enough.
 - **Tile management** (arrange mode) is the only place to create tiles: "New tile" sits above the tile size. It is reached from "My tiles" in Settings (`#kacheln-anordnen`); that link restores the board page that was open before (same return marker as "Back"), and Done/Cancel then show that page. A tile saved in the editor stays even if tile management is cancelled; cancel only undoes moving and size changes.
 - **Write view (21.12.2026):** title "Write", visible field label removed (kept for screen readers), the text field takes all free height. Below it: "Show and speak" (primary), then [Find a word | Clear] (eraser icon), then "Large keys" full width. "Share message" and "Save as tile" were removed from this view; the empty hint and the undo row after "Clear" sit inside the field, so nothing below moves. On iOS the field shrinks with `visualViewport` while the system keyboard is open so "Show and speak" stays visible; Android resizes the page itself.
@@ -359,6 +359,18 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
   - Signature Pad 5.1.9: speed-based width thins fast strokes, thickens slow ones (20 px) and distorted the "7"; 4.9 kB gzip.
   - Decision: native. Dots and short strokes stay faithful, nothing to update, and the stroke model is independent of the renderer if that changes later.
 - **Later "save drawing as tile":** the model can render a PNG (`canvas.toBlob`) into the existing photo tile pipeline; not built.
+
+## 25. Page navigation below Yes / No (21.12.2026)
+
+Replaces the pagination of section 24: the house button looked too dominant and arbitrarily placed, and the outlined buttons competed with the tiles.
+
+- **Order:** `|<  <   n of N   >`. "To the first page" (`ph:caret-line-left-bold`) and "Back" form one group on the left, "Next" sits on the right. The asymmetry is intentional: both backward functions belong together.
+- **Centre:** grid `1fr auto 1fr`, so the page number stays in the middle of the board whatever the buttons measure. Plain status text in the quiet colour, regular weight.
+- **Quiet buttons:** no border, no surface; 44 × 44 px targets (56 px on tablets), 8 px between the two left ones. Hover, pressed and focus states remain.
+- **Disabled:** "First" and "Back" on page 1, "Next" on the last page. All stay visible and in place, much lighter (contrast difference, not hue). "First" uses `aria-disabled` and keeps the focus; "Back" and "Next" use `disabled` and hand the focus to the other button.
+- **Very large text:** below 17rem board width the page number takes its own line above the buttons.
+- **One page:** the row is hidden.
+- **Open:** that people with aphasia understand the first-page symbol is not yet confirmed by user tests.
 
 ## Text size and zoom in the native apps
 

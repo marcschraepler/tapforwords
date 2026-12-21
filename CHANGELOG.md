@@ -9,8 +9,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** Creating your own tiles is simpler. Add your text and picture, listen to the result, and save. The phrase suggestions were removed; tiles you made with them stay as they are.
 - **Fixed:** New tiles are now added at the end, without half-empty pages in between. Your own tiles and the built-in ones share one order, and every page is filled.
 - **Data:** An existing arrangement with your own tiles on a separate page is converted once: all tiles keep their order, only the gap closes, so tiles after it move forward. Phrases, photos and backups are unchanged, and older backups can still be loaded.
-- **Improved:** A calmer home screen: the page controls sit above the tiles as two arrows with the house button and page number between them, Settings moved to a gear next to the app name, and Write and Draw now share the bottom bar equally.
-- **New:** Tapping the title above the tiles goes back to the first page, just like the house button.
+- **Improved:** A calmer home screen: the page controls sit above the tiles as quiet arrows with the page number in the middle, Settings moved to a gear next to the app name, and Write and Draw now share the bottom bar equally.
+- **New:** Tapping the title above the tiles goes back to the first page.
 - **Improved:** The website, the computer view and the help now describe tiles, writing and drawing consistently, with updated research references.
 
 - **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
@@ -19,7 +19,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** All settings are now behind the gear. “My tiles” is first in the settings and opens tile settings, where you also create new tiles. The slider symbol on the first page is gone. When you leave tile settings, you return to the page you were on.
 
-- **New:** A house next to the page number takes you back to the first page with one tap. On the first page it is greyed out. “Back”, the page number and “Next” always stay in the same place.
+- **New:** An arrow with a line, next to “Back”, takes you to the first page with one tap. On the first page it is greyed out. All page controls always stay in the same place.
 
 - **Improved:** “Write” is simpler: a much larger writing field, then “Show and speak”, “Find a word”, “Clear” and “Large keys” directly below it. “Share message” and “Save as tile” are gone from this view; new tiles are created under “My tiles”. If you clear text by accident, “Undo” still brings it back.
 

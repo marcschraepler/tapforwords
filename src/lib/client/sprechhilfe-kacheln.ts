@@ -85,7 +85,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       verteile();
     };
     anfang?.addEventListener('click', zumAnfang, { signal });
-    // Zusätzliche Abkürzung für Zeiger; Tastatur und Vorlesen nutzen das Haus, deshalb bleibt der Titel eine Überschrift.
+    // Zusätzliche Abkürzung für Zeiger; Tastatur und Vorlesen nutzen „Erste Seite“, deshalb bleibt der Titel eine Überschrift.
     if (raster.dataset.shOrdnung === TAFEL)
       root.querySelector('.sh-titel')?.addEventListener('click', () => root.dataset.shModus !== 'anordnen' && zumAnfang(), { signal });
 
