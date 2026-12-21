@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** In French and Italian, the button that takes back the last step now says “Défaire” and “Disfa” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
+
 ## [1.5.0] - 2026-12-21
 
 - **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
