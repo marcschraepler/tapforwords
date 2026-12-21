@@ -1,6 +1,7 @@
 package app.tapforwords;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -40,6 +41,13 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         );
+    }
+
+    /** Die Activity bleibt bei neuer Schriftgröße bestehen (Manifest); die Seite erfährt es nur hierüber. */
+    @Override
+    public void onConfigurationChanged(Configuration neu) {
+        super.onConfigurationChanged(neu);
+        if (bridge != null) bridge.getWebView().evaluateJavascript("document.dispatchEvent(new Event('tfw:schrift'))", null);
     }
 
     private class Schrift {

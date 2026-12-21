@@ -18,6 +18,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** In the Android app, “Choose photo” now opens your photos directly, without a detour through files.
 
+- **Fixed:** In the Android app, changing the system text size no longer discards a tile you are writing, and the new size applies right away.
+
 - **Fixed:** With very large text, long labels in the tile editor are split with a hyphen instead of in the middle of a word, and the text no longer scrolls under the status bar.
 
 - **Improved:** Settings now show only five entries: Voice, Language, Appearance, My data and About Tap for Words.

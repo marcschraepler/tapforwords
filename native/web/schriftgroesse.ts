@@ -26,6 +26,8 @@ export function folgeSchriftgroesse(liesPx: () => number): void {
   };
   stelle();
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && stelle());
+  // Android meldet eine neue Schriftgröße aus `MainActivity`, ohne die Seite neu zu laden.
+  document.addEventListener('tfw:schrift', stelle);
   // Beim Seitenwechsel ersetzt Astro die Attribute von <html>.
   document.addEventListener('astro:after-swap', stelle);
 }
