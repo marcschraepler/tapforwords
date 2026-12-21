@@ -1,4 +1,4 @@
-import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/kontakt';
+import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, WERBUNG_MARKE, alleFelder, dankeText, pruefeKontakt, wirktWieWerbung, type Anlass } from '../../src/lib/kontakt';
 
 interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
@@ -97,7 +97,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 
-  const betreff = ANLIEGEN[anlass].betreff(werte);
+  const betreff = `${wirktWieWerbung(werte) ? `${WERBUNG_MARKE} ` : ''}${ANLIEGEN[anlass].betreff(werte)}`;
   const text = baueText(anlass, werte);
 
   try {
