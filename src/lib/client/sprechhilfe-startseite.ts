@@ -646,8 +646,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     aktualisiereBild();
     originalEntwurf = entwurf();
     zeigeAnsicht('blatt');
-    // Kein Fokus ins Textfeld: Die Tastatur verdeckte sonst „Bild hinzufügen“, und Text ist kein Muss.
     oeffneDialog(blatt);
+    // Nicht ins Textfeld (die Tastatur verdeckte „Bild hinzufügen“) und nicht auf „Abbrechen“ (WebKit zeigt dort einen Ring).
+    el('[data-sh-blatt-titel]').focus();
   };
   const schliesseBlatt = () => {
     verwirfWahl();

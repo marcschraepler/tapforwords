@@ -44,7 +44,7 @@ const meineTexte = JSON.stringify({
         <Icon name="ph:caret-left-bold" class="sh-zu-zurueck" aria-hidden="true" />
         <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.schliessen} data-zurueck={f.rahmen.zurueck}>{t.schliessen}</span>
       </button>
-      <h2 id="sh-blatt-titel" data-sh-blatt-titel></h2>
+      <h2 id="sh-blatt-titel" data-sh-blatt-titel tabindex="-1"></h2>
     </div>
     <div class="sh-frage" data-sh-verwerfen-frage role="group" aria-labelledby="sh-verwerfen-text" hidden>
       <p id="sh-verwerfen-text">{t.verwerfenFrage}</p>
@@ -152,6 +152,8 @@ const meineTexte = JSON.stringify({
 </div>
 
 <style>
+  /* Der Titel bekommt beim Öffnen den Fokus nur als Startpunkt für Screenreader und Tab; ein Ring dort sähe aus wie eine Auswahl. */
+  .sh-blatt-kopf h2:focus { outline: none; }
   .sh-bild-aendern { display: flex; gap: .75rem; text-align: start; }
   .sh-bild-aendern > span:nth-child(2) { flex: 1; min-width: 0; }
   .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }

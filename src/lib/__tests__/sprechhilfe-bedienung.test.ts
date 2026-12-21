@@ -197,7 +197,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(anhoeren.hidden).toBe(false);
     expect(anhoeren.getAttribute('aria-disabled')).toBe('true');
     // Kein Autofokus: Die Tastatur verdeckte sonst die Bildwahl.
-    expect(document.activeElement).not.toBe(feld);
+    expect(document.activeElement).toBe(root.querySelector('[data-sh-blatt-titel]'));
     const vorher = document.activeElement;
     anhoeren.click();
     expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(true);
