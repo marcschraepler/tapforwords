@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** The About page now says who is behind Tap for Words and why it was made.
+
 ## [1.4.0] - 2026-12-20
 
 - **New:** “Adjust” below the tiles replaces “Arrange”. Choose 6, 4 or 2 tiles per page there, see the new pages at once and change the order in the same place.

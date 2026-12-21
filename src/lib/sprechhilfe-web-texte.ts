@@ -17,6 +17,7 @@ export interface WebTexte {
     daten: Eintrag;
     datenWort: string;
     therapie: Eintrag;
+    hinter: [titel: string, wer: string, warum: string];
     ausprobieren: string;
     forschungLink: string;
     quellcode: string;
@@ -48,6 +49,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Was passiert mit meinen Daten?', 'Ihre eigenen Sätze, Fotos und Ihre Aphasiekarte bleiben auf Ihrem Gerät. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.'],
       datenWort: '„Wort finden“ braucht Internet. Ihre Beschreibung wird an {anbieter} ({betreiber}) übermittelt.',
       therapie: ['Ist Tap for Words eine Therapie?', 'Nein. Tap for Words ist eine Hilfe für Gespräche im Alltag, keine Therapie und keine Diagnostik.'],
+      hinter: ['Wer hinter Tap for Words steht', 'Marc Schraepler von Gerlach hat Tap for Words entwickelt. Er ist Digital Architect, lebt in Österreich und hatte selbst einen Schlaganfall.', 'Durch diese Erfahrung ist die Idee zu einer einfachen, barrierefreien Kommunikationshilfe für Menschen mit Aphasie entstanden. Tap for Words ist ein unabhängiges, nicht kommerzielles Projekt.'],
       ausprobieren: 'Tap for Words ausprobieren',
       forschungLink: 'Forschung und wissenschaftliche Grundlagen',
       quellcode: 'Quellcode ansehen',
@@ -81,6 +83,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['What happens to my data?', 'Your own phrases, photos and your aphasia card stay on your device. They leave it only when you share, back up or print something yourself.'],
       datenWort: '“Find a word” needs the internet. Your description is sent to {anbieter} ({betreiber}).',
       therapie: ['Is Tap for Words a therapy?', 'No. Tap for Words helps with everyday conversations. It is not therapy and not diagnosis.'],
+      hinter: ['Behind Tap for Words', 'Tap for Words was created by Marc Schraepler von Gerlach, a stroke survivor and digital architect based in Austria.', 'His own experience inspired him to develop a simple, accessible communication aid for people with aphasia. Tap for Words is an independent, non-commercial project.'],
       ausprobieren: 'Try Tap for Words',
       forschungLink: 'Research and scientific background',
       quellcode: 'View source code',
@@ -114,6 +117,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Que deviennent mes données ?', 'Vos phrases, vos photos et votre carte d’aphasie restent sur votre appareil. Elles ne le quittent que si vous partagez, sauvegardez ou imprimez quelque chose vous-même.'],
       datenWort: '« Trouver un mot » nécessite Internet. Votre description est envoyée à {anbieter} ({betreiber}).',
       therapie: ['Tap for Words est-il une thérapie ?', 'Non. Tap for Words aide à converser au quotidien. Ce n’est ni une thérapie ni un diagnostic.'],
+      hinter: ['Derrière Tap for Words', 'Tap for Words a été créé par Marc Schraepler von Gerlach, architecte numérique établi en Autriche, qui a lui-même survécu à un AVC.', 'Son expérience l’a amené à développer une aide à la communication simple et accessible pour les personnes aphasiques. Tap for Words est un projet indépendant et non commercial.'],
       ausprobieren: 'Essayer Tap for Words',
       forschungLink: 'Recherche et fondements scientifiques',
       quellcode: 'Voir le code source',
@@ -147,6 +151,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Che cosa succede ai miei dati?', 'Le sue frasi, le foto e la scheda afasia restano sul suo dispositivo. Lo lasciano solo quando condivide, salva o stampa qualcosa di sua iniziativa.'],
       datenWort: '«Trova una parola» richiede Internet. La sua descrizione viene inviata a {anbieter} ({betreiber}).',
       therapie: ['Tap for Words è una terapia?', 'No. Tap for Words aiuta nelle conversazioni di tutti i giorni. Non è una terapia né una diagnosi.'],
+      hinter: ['Chi c’è dietro Tap for Words', 'Tap for Words è stato creato da Marc Schraepler von Gerlach, architetto digitale che vive in Austria e che ha avuto un ictus.', 'La sua esperienza personale lo ha portato a sviluppare un ausilio alla comunicazione semplice e accessibile per le persone con afasia. Tap for Words è un progetto indipendente e non commerciale.'],
       ausprobieren: 'Provare Tap for Words',
       forschungLink: 'Ricerca e basi scientifiche',
       quellcode: 'Vedi il codice sorgente',
@@ -180,6 +185,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Vad händer med mina uppgifter?', 'Dina egna meningar, foton och ditt afasikort stannar på din enhet. De lämnar den bara när du själv delar, säkerhetskopierar eller skriver ut något.'],
       datenWort: 'Att hitta ord kräver internet. Din beskrivning skickas till {anbieter} ({betreiber}).',
       therapie: ['Är Tap for Words en behandling?', 'Nej. Tap for Words är en hjälp i vardagliga samtal, inte terapi och inte diagnostik.'],
+      hinter: ['Bakom Tap for Words', 'Tap for Words har skapats av Marc Schraepler von Gerlach, digital arkitekt i Österrike som själv har haft en stroke.', 'Hans egen erfarenhet fick honom att utveckla ett enkelt och tillgängligt kommunikationshjälpmedel för personer med afasi. Tap for Words är ett oberoende, icke-kommersiellt projekt.'],
       ausprobieren: 'Prova Tap for Words',
       forschungLink: 'Forskning och vetenskaplig grund',
       quellcode: 'Visa källkoden',
@@ -213,6 +219,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['¿Qué pasa con mis datos?', 'Sus frases, fotos y su tarjeta de afasia permanecen en su dispositivo. Solo salen de él cuando usted comparte, guarda una copia o imprime algo por su cuenta.'],
       datenWort: 'La búsqueda de palabras necesita Internet. Su descripción se envía a {anbieter} ({betreiber}).',
       therapie: ['¿Es Tap for Words una terapia?', 'No. Tap for Words ayuda en las conversaciones diarias. No es terapia ni diagnóstico.'],
+      hinter: ['Quién está detrás de Tap for Words', 'Marc Schraepler von Gerlach, arquitecto digital afincado en Austria y superviviente de un ictus, creó Tap for Words.', 'Su propia experiencia le llevó a desarrollar una ayuda de comunicación sencilla y accesible para personas con afasia. Tap for Words es un proyecto independiente y sin fines comerciales.'],
       ausprobieren: 'Probar Tap for Words',
       forschungLink: 'Investigación y bases científicas',
       quellcode: 'Ver el código fuente',
@@ -246,6 +253,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['O que acontece com meus dados?', 'Suas frases, fotos e seu cartão de afasia ficam no seu dispositivo. Eles só saem dele quando você compartilha, faz uma cópia de segurança ou imprime algo por conta própria.'],
       datenWort: 'A busca de palavras precisa de internet. Sua descrição é enviada ao {anbieter} ({betreiber}).',
       therapie: ['O Tap for Words é uma terapia?', 'Não. O Tap for Words ajuda nas conversas do dia a dia. Não é terapia nem diagnóstico.'],
+      hinter: ['Quem está por trás do Tap for Words', 'O Tap for Words foi criado por Marc Schraepler von Gerlach, arquiteto digital que vive na Áustria e sobreviveu a um AVC.', 'A sua própria experiência levou-o a desenvolver uma ajuda à comunicação simples e acessível para pessoas com afasia. O Tap for Words é um projeto independente e não comercial.'],
       ausprobieren: 'Experimentar o Tap for Words',
       forschungLink: 'Pesquisa e bases científicas',
       quellcode: 'Ver o código-fonte',
@@ -279,6 +287,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Wat gebeurt er met mijn gegevens?', 'Uw eigen zinnen, foto’s en uw afasiekaart blijven op uw apparaat. Ze verlaten het alleen als u zelf iets deelt, een back-up maakt of print.'],
       datenWort: 'Een woord zoeken vraagt internet. Uw beschrijving wordt naar {anbieter} ({betreiber}) gestuurd.',
       therapie: ['Is Tap for Words een therapie?', 'Nee. Tap for Words helpt bij alledaagse gesprekken. Het is geen therapie en geen diagnostiek.'],
+      hinter: ['Wie er achter Tap for Words zit', 'Tap for Words is gemaakt door Marc Schraepler von Gerlach, digital architect in Oostenrijk, die zelf een beroerte heeft gehad.', 'Door zijn eigen ervaring ontwikkelde hij een eenvoudig, toegankelijk communicatiehulpmiddel voor mensen met afasie. Tap for Words is een onafhankelijk, niet-commercieel project.'],
       ausprobieren: 'Tap for Words uitproberen',
       forschungLink: 'Onderzoek en wetenschappelijke grondslagen',
       quellcode: 'Broncode bekijken',
@@ -312,6 +321,7 @@ export const WEB_TEXTE: Record<Sprache, WebTexte> = {
       daten: ['Co dzieje się z moimi danymi?', 'Twoje zdania, zdjęcia i karta afazji zostają na urządzeniu. Opuszczają je tylko wtedy, gdy coś udostępnisz, zapiszesz w kopii zapasowej lub wydrukujesz.'],
       datenWort: 'Szukanie słowa wymaga internetu. Twój opis jest wysyłany do {anbieter} ({betreiber}).',
       therapie: ['Czy Tap for Words to terapia?', 'Nie. Tap for Words pomaga w codziennych rozmowach. To nie terapia ani diagnostyka.'],
+      hinter: ['Kto stoi za Tap for Words', 'Autorem Tap for Words jest Marc Schraepler von Gerlach, architekt cyfrowy mieszkający w Austrii, który sam przeszedł udar.', 'Własne doświadczenie skłoniło go do stworzenia prostej i dostępnej pomocy w komunikacji dla osób z afazją. Tap for Words to niezależny, niekomercyjny projekt.'],
       ausprobieren: 'Wypróbuj Tap for Words',
       forschungLink: 'Badania i podstawy naukowe',
       quellcode: 'Zobacz kod źródłowy',

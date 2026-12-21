@@ -100,6 +100,12 @@ const jsonLd = {
           </div>
         </div>
 
+        <section class="us-welt-hinter" aria-labelledby="us-hinter">
+          <h2 class="sh-welt-h2" id="us-hinter">{x.hinter[0]}</h2>
+          <p>{x.hinter[1]}</p>
+          <p>{x.hinter[2]}</p>
+        </section>
+
         <div class="us-welt-abschluss">
           <a class="sh-welt-knopf" href={w.pfade.anwendung}>{x.ausprobieren}</a>
           <p class="us-welt-links">
@@ -126,6 +132,9 @@ const jsonLd = {
   .us-welt-liste p, .us-welt-details p { margin: 0; }
   .us-welt-details p + p { margin-top: 0.75rem; }
   .us-welt-details section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-hinter { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
+  .us-welt-hinter p { max-width: 44rem; margin: 0; }
+  .us-welt-hinter p + p { margin-top: 0.75rem; }
   .us-welt-abschluss { display: grid; justify-items: start; gap: 0.5rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--tfw-divider); }
   .us-welt-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
   .us-welt-links .us-welt-quellcode { color: var(--tfw-muted); font-weight: 400; }
