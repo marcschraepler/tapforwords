@@ -1,6 +1,6 @@
 ---
 /**
- * Drawing: a sheet usable immediately. No tools, no explanation; below the surface only „Rückgängig“ and „Leeren“.
+ * Drawing: a sheet usable immediately. No tools, no explanation; below the surface only „Leeren“ and „Rückgängig“.
  * The surface itself is shown to the other person, so there is no separate „Zeigen“ button.
  */
 import { Icon } from 'astro-icon/components';
@@ -27,13 +27,13 @@ const z = DRAW_TEXTS[language];
       <canvas class="app-canvas" data-app-canvas role="img" aria-label={z.surface}></canvas>
     </div>
     <div class="app-sign-buttons">
-      <button type="button" class="app-button" data-app-draw-back data-app-again={z.retrieved} aria-disabled="true">
-        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-        <span>{f.myPage.undo}</span>
-      </button>
       <button type="button" class="app-button" data-app-draw-clear data-app-emptied={z.cleared} aria-disabled="true">
         <Icon name="ph:eraser-bold" aria-hidden="true" />
         <span>{z.leeren}</span>
+      </button>
+      <button type="button" class="app-button" data-app-draw-back data-app-again={z.retrieved} aria-disabled="true">
+        <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
+        <span>{f.myPage.undo}</span>
       </button>
     </div>
   </div>
