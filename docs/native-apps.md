@@ -23,7 +23,7 @@ Differences from the PWA:
 
 - Assets are bundled. No remote loading, service worker, manifest, install hints or analytics.
 - Downloadable Piper voices are left out: they would add about 435 MB and ship eSpeak NG (GPL-3.0). Bundled recordings and device voices remain.
-- Built with `PUBLIC_TFW_NATIV=1` (`src/lib/native.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/native-licences.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
+- Built with `PUBLIC_TFW_NATIVE=1` (`src/lib/native.ts`): no update dialog, no internal word search, app wording for storage errors, software licences on the licences page (rerun `node scripts/native-licences.mjs` after changing dependencies), and a Content Security Policy that blocks outside requests.
 - Zoom is enabled. Both follow the system text size up to 200 % by scaling the root font size (`font-size.ts`; on Android the WebView's own text zoom is off). From 150 % the tab labels stay at 17 px, the page buttons of the board stop being sticky and narrow screens show one tile per row.
 - Website pages (about, background, contact, privacy, legal notice, feedback) open in the browser.
 - Printing uses the system print dialog. Files go to the share sheet on iOS and to the system save dialog on Android.
@@ -37,7 +37,7 @@ The WebView storage is the source of truth. A recovery copy lives in `Library/tf
 
 ## Speech
 
-iOS uses the WebView's `speechSynthesis`. Android uses the plugin `Sprachausgabe`, which reports "started" only when the speech service does. Errors and silence (8 s without a start) lead to the bundled recording, otherwise to the message.
+iOS uses the WebView's `speechSynthesis`. Android uses the plugin `SpeechOutput`, which reports "started" only when the speech service does. Errors and silence (8 s without a start) lead to the bundled recording, otherwise to the message.
 
 ## Return links
 
@@ -84,7 +84,7 @@ Both require a clean working tree and the live redirect, and neither uploads. No
 
 ## Tests
 
-`npm run test:e2e:nativ` runs the built app in a browser with a fake native side; it needs `npm run build` and `npm run native:web` first. CI runs `native:web`, which includes the build check.
+`npm run test:e2e:native` runs the built app in a browser with a fake native side; it needs `npm run build` and `npm run native:web` first. CI runs `native:web`, which includes the build check.
 
 ## Verification (17.12.2026)
 

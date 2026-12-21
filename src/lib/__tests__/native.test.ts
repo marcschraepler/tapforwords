@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asInstalled, forApp, POLICY, versionsNumber } from '../../../scripts/lib/native.mjs';
 import { isWebsite } from '../../../native/web/pages';
-import { speechOutput, type LanguagePlugin } from '../../../native/web/speech';
+import { speechOutput, type SpeechPlugin } from '../../../native/web/speech';
 
 describe('Post-processing for the native app', () => {
   const html =
@@ -38,18 +38,18 @@ describe('Post-processing for the native app', () => {
 });
 
 describe('Speech output replacement for Android', () => {
-  type Message = { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' };
+  type Message = { id: string; kind: 'begin' | 'end' | 'error' | 'stopped' };
   const start = async (speak: () => Promise<void> = async () => {}) => {
     const listener: Record<string, (d: Message) => void> = {};
     let voices = [
-      { id: 'a', sprache: 'de-DE', quality: 400 },
-      { id: 'b', sprache: 'de-DE', quality: 300 },
+      { id: 'a', language: 'de-DE', quality: 400 },
+      { id: 'b', language: 'de-DE', quality: 300 },
     ];
     const target = { document: { addEventListener: () => {}, visibilityState: 'visible', documentElement: { lang: 'de' } } } as unknown as Window;
     const plugin = {
-      sprechen: vi.fn<LanguagePlugin['sprechen']>(speak),
-      stoppen: vi.fn(async () => {}),
-      stimmen: async () => ({ bereit: true, stimmen: voices }),
+      speak: vi.fn<SpeechPlugin['speak']>(speak),
+      stop: vi.fn(async () => {}),
+      voices: async () => ({ ready: true, voices: voices }),
       addListener: (name: string, f: (d: Message) => void) => (listener[name] = f),
     };
     speechOutput(plugin, target);
@@ -62,10 +62,10 @@ describe('Speech output replacement for Android', () => {
       synth.speak(a);
       return a;
     };
-    const report = (kind: Message['art'], nr = -1) => listener.sprache!({ id: plugin.sprechen.mock.calls.at(nr)![0].id, art: kind });
+    const report = (kind: Message['kind'], nr = -1) => listener.speech!({ id: plugin.speak.mock.calls.at(nr)![0].id, kind });
     const newVoices = (list: typeof voices) => {
       voices = list;
-      listener.bereit!({} as Message);
+      listener.ready!({} as Message);
     };
     return { plugin, synth, announcement, report, newVoices };
   };
@@ -79,13 +79,13 @@ describe('Speech output replacement for Android', () => {
     await vi.advanceTimersByTimeAsync(100);
     expect([synth.pending, synth.speaking]).toEqual([true, false]);
     expect(a.onstart).not.toHaveBeenCalled();
-    report('beginn');
+    report('begin');
     expect([synth.pending, synth.speaking]).toEqual([false, true]);
     expect(a.onstart).toHaveBeenCalledOnce();
-    report('ende');
+    report('end');
     expect(synth.speaking).toBe(false);
     expect(a.onend).toHaveBeenCalledOnce();
-    expect(plugin.stoppen).not.toHaveBeenCalled();
+    expect(plugin.stop).not.toHaveBeenCalled();
   });
 
   it('reports an error when the service refuses', async () => {
@@ -101,13 +101,13 @@ describe('Speech output replacement for Android', () => {
     const a = announcement();
     await vi.advanceTimersByTimeAsync(8000);
     expect(a.onerror).toHaveBeenCalledOnce();
-    expect(plugin.stoppen).toHaveBeenCalledOnce();
+    expect(plugin.stop).toHaveBeenCalledOnce();
   });
 
   it('ends an announcement without a reported end', async () => {
     const { synth, announcement, report } = await start();
     const a = announcement();
-    report('beginn');
+    report('begin');
     await vi.advanceTimersByTimeAsync(15_000);
     expect(a.onend).toHaveBeenCalledOnce();
     expect(synth.speaking).toBe(false);
@@ -117,13 +117,13 @@ describe('Speech output replacement for Android', () => {
     const { synth, announcement, report } = await start();
     const a = announcement();
     synth.cancel();
-    report('ende');
+    report('end');
     expect(a.onend).not.toHaveBeenCalled();
     const b = announcement('zwei');
     const c = announcement('drei');
-    report('ende', 1);
+    report('end', 1);
     expect(b.onend).not.toHaveBeenCalled();
-    report('gestoppt');
+    report('stopped');
     expect(c.onerror).toHaveBeenCalledWith({ error: 'interrupted' });
   });
 
@@ -133,10 +133,10 @@ describe('Speech output replacement for Android', () => {
       ['a', 'Deutsch 1'],
       ['b', 'Deutsch 2'],
     ]);
-    newVoices([{ id: 'c', sprache: 'fr-FR', quality: 400 }]);
+    newVoices([{ id: 'c', language: 'fr-FR', quality: 400 }]);
     await vi.advanceTimersByTimeAsync(0);
     const u = { text: 'x', rate: 0.8, voice: synth.getVoices()[0] } as SpeechSynthesisUtterance;
     synth.speak(u);
-    expect(plugin.sprechen).toHaveBeenLastCalledWith(expect.objectContaining({ stimme: 'c', sprache: 'fr-FR', tempo: 0.8 }));
+    expect(plugin.speak).toHaveBeenLastCalledWith(expect.objectContaining({ voice: 'c', language: 'fr-FR', tempo: 0.8 }));
   });
 });

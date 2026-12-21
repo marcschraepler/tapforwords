@@ -5,13 +5,13 @@ export type Call = { plugin: string; method: string; optionen: Record<string, un
 
 const PLUGINS: Record<string, string[]> = {
   App: ['minimizeApp'],
-  Drucken: ['drucken'],
-  Darstellung: ['setze'],
+  Print: ['print'],
+  Appearance: ['set'],
   SystemBars: ['setStyle'],
-  Speichern: ['speichern'],
+  Save: ['save'],
   Share: ['share'],
   Filesystem: ['writeFile', 'readFile', 'deleteFile', 'mkdir', 'rmdir', 'readdir'],
-  Sprachausgabe: ['stimmen', 'sprechen', 'stoppen'],
+  SpeechOutput: ['voices', 'speak', 'stop'],
 };
 
 function plattform({ name, plugins }: { name: string; plugins: Record<string, string[]> }): void {
@@ -20,7 +20,7 @@ function plattform({ name, plugins }: { name: string; plugins: Record<string, st
   const calls: Call[] = [];
   const fail: Record<string, string> = {};
   const listener: Record<string, ((data: unknown) => void)[]> = {};
-  const voices = [{ id: 'de-de-x-a-local', sprache: 'de-DE', quality: 400 }];
+  const voices = [{ id: 'de-de-x-a-local', language: 'de-DE', quality: 400 }];
 
   const send = (plugin: string, event: string, data: unknown) => (listener[`${plugin}.${event}`] ?? []).forEach((f) => f(data));
   const missing = (path: string) => Promise.reject(new Error(`File does not exist: ${path}`));
@@ -46,7 +46,7 @@ function plattform({ name, plugins }: { name: string; plugins: Record<string, st
   }
 
   w.CapacitorCustomPlatform = { name };
-  w.nativ = { calls, fail, send };
+  w.native = { calls, fail, send };
   w.Capacitor = {
     PluginHeaders: Object.entries(plugins).map(([plugin, methods]) => ({
       name: plugin,
@@ -57,11 +57,11 @@ function plattform({ name, plugins }: { name: string; plugins: Record<string, st
       const reason = fail[`${plugin}.${method}`];
       if (reason) throw new Error(reason);
       if (plugin === 'Filesystem') return fileSystem(method, optionen);
-      if (plugin === 'Sprachausgabe') {
-        if (method === 'stimmen') return { bereit: true, stimmen: voices };
-        if (method === 'sprechen') {
-          setTimeout(() => send(plugin, 'sprache', { id: optionen.id, art: 'beginn' }), 0);
-          setTimeout(() => send(plugin, 'sprache', { id: optionen.id, art: 'ende' }), 50);
+      if (plugin === 'SpeechOutput') {
+        if (method === 'voices') return { ready: true, voices };
+        if (method === 'speak') {
+          setTimeout(() => send(plugin, 'speech', { id: optionen.id, kind: 'begin' }), 0);
+          setTimeout(() => send(plugin, 'speech', { id: optionen.id, kind: 'end' }), 50);
         }
       }
       return {};
@@ -104,10 +104,10 @@ export const test = base.extend<{ plattformName: 'android' | 'ios'; dateien: Rec
 export { expect };
 
 export const calls = (page: Page, plugin?: string) =>
-  page.evaluate((p) => (window as unknown as { nativ: { calls: Call[] } }).nativ.calls.filter((a) => !p || a.plugin === p), plugin);
+  page.evaluate((p) => (window as unknown as { native: { calls: Call[] } }).native.calls.filter((a) => !p || a.plugin === p), plugin);
 
 export const fail = (page: Page, method: string, reason = 'kaputt') =>
-  page.evaluate(([m, g]) => void ((window as unknown as { nativ: { fail: Record<string, string> } }).nativ.fail[m!] = g!), [method, reason]);
+  page.evaluate(([m, g]) => void ((window as unknown as { native: { fail: Record<string, string> } }).native.fail[m!] = g!), [method, reason]);
 
 export const send = (page: Page, plugin: string, event: string, data: unknown) =>
-  page.evaluate(([p, e, d]) => (window as unknown as { nativ: { send: (p: string, e: string, d: unknown) => void } }).nativ.send(p as string, e as string, d), [plugin, event, data] as const);
+  page.evaluate(([p, e, d]) => (window as unknown as { native: { send: (p: string, e: string, d: unknown) => void } }).native.send(p as string, e as string, d), [plugin, event, data] as const);

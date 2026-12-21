@@ -27,7 +27,7 @@ export function followFontSize(readPx: () => number): void {
   place();
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && place());
   // Android reports a new text size from `MainActivity` without reloading the page.
-  document.addEventListener('tfw:schrift', place);
+  document.addEventListener('tfw:font', place);
   // On page changes Astro replaces the attributes of <html>.
   document.addEventListener('astro:after-swap', place);
 }

@@ -11,16 +11,16 @@ import { createCopy, belongsToCopy, OPEN, COUNTER, type Store } from './copy';
 import { backTarget } from './return-link';
 import { androidFontPx, followFontSize, iosFontPx } from './font-size';
 import { WEBSITE, isWebsite } from './pages';
-import { speechOutput, type LanguagePlugin } from './speech';
+import { speechOutput, type SpeechPlugin } from './speech';
 import { text } from './texts';
 
 const set = (target: object, name: string, value: unknown) => Object.defineProperty(target, name, { configurable: true, get: () => value });
 
-const Print = registerPlugin<{ drucken(): Promise<void> }>('Drucken');
-const Save = registerPlugin<{ speichern(d: { name: string; typ: string; quelle: string }): Promise<void> }>('Speichern');
+const Print = registerPlugin<{ print(): Promise<void> }>('Print');
+const Save = registerPlugin<{ save(d: { name: string; type: string; source: string }): Promise<void> }>('Save');
 
-const Appearance = registerPlugin<{ setze(d: { wahl: string }): Promise<void> }>('Darstellung');
-const SpeechOutput = registerPlugin<LanguagePlugin>('Sprachausgabe');
+const Appearance = registerPlugin<{ set(d: { choice: string }): Promise<void> }>('Appearance');
+const SpeechOutput = registerPlugin<SpeechPlugin>('SpeechOutput');
 
 const OUTPUT = 'ausgabe';
 
@@ -40,7 +40,7 @@ async function handOut(name: string, content: Blob): Promise<void> {
   const { uri } = await Filesystem.writeFile({ path: `${OUTPUT}/${fileName}`, data: data, directory: Directory.Cache, recursive: true });
   const android = Capacitor.getPlatform() === 'android';
   try {
-    if (android) await Save.speichern({ name: fileName, typ: content.type, quelle: uri });
+    if (android) await Save.save({ name: fileName, type: content.type, source: uri });
     else await Share.share({ files: [uri] });
   } catch (error) {
     throw /cancel/i.test(String(error)) ? new DOMException('cancelled', 'AbortError') : error;
@@ -144,7 +144,7 @@ function followAppearance(): void {
     const { wahl: choice, dunkel: dark } = (e as CustomEvent<{ wahl: string; dunkel: boolean }>).detail;
     if (last === `${choice} ${dark}`) return;
     last = `${choice} ${dark}`;
-    void Appearance.setze({ wahl: choice })
+    void Appearance.set({ choice })
       .then(() => SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
       .catch((error) => console.warn('Appearance', error));
   });
@@ -168,7 +168,7 @@ function start(): void {
   // Under capacitor:// WKWebView stores no cookies; the language choice must survive a restart.
   setCookieReplacement();
 
-  window.print = () => void Print.drucken().catch(() => alert(text('druckFehler')));
+  window.print = () => void Print.print().catch(() => alert(text('druckFehler')));
   document.addEventListener('sh-ausgabe-fehler', () => reportFileError());
   if (!sessionStorage.getItem('tfw-aufgeraeumt')) {
     sessionStorage.setItem('tfw-aufgeraeumt', '1');

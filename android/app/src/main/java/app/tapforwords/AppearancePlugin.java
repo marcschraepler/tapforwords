@@ -9,30 +9,30 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /** Dialogs, keyboard and `prefers-color-scheme` follow the choice in the app. It is also stored here because the window exists before the page. */
-@CapacitorPlugin(name = "Darstellung")
+@CapacitorPlugin(name = "Appearance")
 public class AppearancePlugin extends Plugin {
 
-    private static final String SCHLUESSEL = "darstellung";
+    private static final String KEY = "darstellung";
 
-    private static SharedPreferences ablage(Context context) {
-        return context.getSharedPreferences(SCHLUESSEL, Context.MODE_PRIVATE);
+    private static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences(KEY, Context.MODE_PRIVATE);
     }
 
-    static void wende(Context context) {
-        AppCompatDelegate.setDefaultNightMode(modus(ablage(context).getString(SCHLUESSEL, "hell")));
+    static void applySaved(Context context) {
+        AppCompatDelegate.setDefaultNightMode(nightMode(preferences(context).getString(KEY, "hell")));
     }
 
-    static int modus(String wahl) {
-        if ("dunkel".equals(wahl)) return AppCompatDelegate.MODE_NIGHT_YES;
-        if ("system".equals(wahl)) return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+    static int nightMode(String choice) {
+        if ("dunkel".equals(choice)) return AppCompatDelegate.MODE_NIGHT_YES;
+        if ("system".equals(choice)) return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
         return AppCompatDelegate.MODE_NIGHT_NO;
     }
 
     @PluginMethod
-    public void setze(PluginCall call) {
-        ablage(getContext()).edit().putString(SCHLUESSEL, call.getString("wahl", "hell")).apply();
+    public void set(PluginCall call) {
+        preferences(getContext()).edit().putString(KEY, call.getString("choice", "hell")).apply();
         getActivity().runOnUiThread(() -> {
-            wende(getContext());
+            applySaved(getContext());
             call.resolve();
         });
     }

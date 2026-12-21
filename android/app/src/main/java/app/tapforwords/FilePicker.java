@@ -25,76 +25,76 @@ public class FilePicker extends BridgeWebChromeClient {
 
     private final Activity activity;
     private final ActivityResultLauncher<Intent> start;
-    private ValueCallback<Uri[]> offen;
-    private File aufnahme;
+    private ValueCallback<Uri[]> pending;
+    private File capture;
 
     public FilePicker(Bridge bridge) {
         super(bridge);
         activity = bridge.getActivity();
-        start = bridge.getActivity().registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::fertig);
+        start = bridge.getActivity().registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::finished);
     }
 
-    static void leere(Context context) {
-        File[] alte = new File(context.getCacheDir(), "aufnahmen").listFiles();
-        if (alte != null) for (File datei : alte) datei.delete();
+    static void clear(Context context) {
+        File[] old = new File(context.getCacheDir(), "aufnahmen").listFiles();
+        if (old != null) for (File file : old) file.delete();
     }
 
     @Override
-    public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> antwort, FileChooserParams params) {
-        boolean kamera = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
-        FileType art = FileType.aus(params.getAcceptTypes(), kamera);
-        if (art == FileType.STANDARD) return super.onShowFileChooser(view, antwort, params);
+    public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+        boolean camera = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
+        FileType type = FileType.of(params.getAcceptTypes(), camera);
+        if (type == FileType.STANDARD) return super.onShowFileChooser(view, callback, params);
         // An unanswered request blocks every further one.
-        beantworte(null);
-        offen = antwort;
-        aufnahme = null;
+        answer(null);
+        pending = callback;
+        capture = null;
         try {
-            start.launch(absicht(art, params));
-        } catch (ActivityNotFoundException | IOException fehler) {
-            beantworte(null);
+            start.launch(intentFor(type, params));
+        } catch (ActivityNotFoundException | IOException error) {
+            answer(null);
         }
         return true;
     }
 
-    private Intent absicht(FileType art, FileChooserParams params) throws IOException {
-        if (art == FileType.SICHERUNG) return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+    private Intent intentFor(FileType type, FileChooserParams params) throws IOException {
+        if (type == FileType.BACKUP) return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
         // „Foto auswählen“ shows the system photos directly, without a detour via files and without a permission.
-        if (!(art == FileType.FOTO_MIT_KAMERA && params.isCaptureEnabled())) return fotoauswahl();
-        leere(activity);
-        File ordner = new File(activity.getCacheDir(), "aufnahmen");
-        ordner.mkdirs();
-        aufnahme = File.createTempFile("foto-", ".jpg", ordner);
-        Uri ziel = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", aufnahme);
-        Intent kamera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            .putExtra(MediaStore.EXTRA_OUTPUT, ziel)
+        if (!(type == FileType.PHOTO_WITH_CAMERA && params.isCaptureEnabled())) return photoPicker();
+        clear(activity);
+        File folder = new File(activity.getCacheDir(), "aufnahmen");
+        folder.mkdirs();
+        capture = File.createTempFile("foto-", ".jpg", folder);
+        Uri target = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", capture);
+        Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            .putExtra(MediaStore.EXTRA_OUTPUT, target)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        kamera.setClipData(ClipData.newRawUri("", ziel));
-        return kamera;
+        camera.setClipData(ClipData.newRawUri("", target));
+        return camera;
     }
 
-    private Intent fotoauswahl() {
-        PickVisualMediaRequest nurBilder = new PickVisualMediaRequest.Builder()
+    private Intent photoPicker() {
+        PickVisualMediaRequest imagesOnly = new PickVisualMediaRequest.Builder()
             .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
             .build();
-        return new ActivityResultContracts.PickVisualMedia().createIntent(activity, nurBilder);
+        return new ActivityResultContracts.PickVisualMedia().createIntent(activity, imagesOnly);
     }
 
-    private void fertig(ActivityResult ergebnis) {
-        Uri[] dateien = null;
-        if (ergebnis.getResultCode() == Activity.RESULT_OK) {
-            dateien = FileChooserParams.parseResult(ergebnis.getResultCode(), ergebnis.getData());
+    private void finished(ActivityResult result) {
+        Uri[] files = null;
+        if (result.getResultCode() == Activity.RESULT_OK) {
+            files = FileChooserParams.parseResult(result.getResultCode(), result.getData());
             // The camera returns no address; the photo is in the prepared file.
-            if (dateien == null && aufnahme != null && aufnahme.length() > 0) {
-                dateien = new Uri[] { FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", aufnahme) };
+            if (files == null && capture != null && capture.length() > 0) {
+                files = new Uri[] { FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", capture) };
             }
         }
-        beantworte(dateien);
+        answer(files);
     }
 
-    private void beantworte(Uri[] dateien) {
-        if (offen == null) return;
-        ValueCallback<Uri[]> antwort = offen;
-        offen = null;
-        antwort.onReceiveValue(dateien);
+    private void answer(Uri[] files) {
+        if (pending == null) return;
+        ValueCallback<Uri[]> callback = pending;
+        pending = null;
+        callback.onReceiveValue(files);
     }
 }

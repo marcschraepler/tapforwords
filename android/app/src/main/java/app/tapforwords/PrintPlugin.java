@@ -8,22 +8,22 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-@CapacitorPlugin(name = "Drucken")
+@CapacitorPlugin(name = "Print")
 public class PrintPlugin extends Plugin {
 
     @PluginMethod
-    public void drucken(PluginCall call) {
+    public void print(PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            PrintManager druck = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+            PrintManager manager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
             // Done means: the print dialog is open; Android does not report what happens afterwards.
-            if (druck == null) {
+            if (manager == null) {
                 call.reject("unavailable");
                 return;
             }
             try {
-                druck.print("Tap for Words", getBridge().getWebView().createPrintDocumentAdapter("Tap for Words"), new PrintAttributes.Builder().build());
-            } catch (RuntimeException fehler) {
-                call.reject("print failed", fehler);
+                manager.print("Tap for Words", getBridge().getWebView().createPrintDocumentAdapter("Tap for Words"), new PrintAttributes.Builder().build());
+            } catch (RuntimeException error) {
+                call.reject("print failed", error);
                 return;
             }
             call.resolve();

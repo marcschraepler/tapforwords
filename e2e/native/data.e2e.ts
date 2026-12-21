@@ -56,8 +56,8 @@ test('a backup from the web app can be loaded', async ({ page, browser }) => {
 test('without voice and recording a message appears', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('navigator-sprechhilfe-saetze', '["Mein ganz eigener Satz"]');
-    const w = window as unknown as { nativ: { fail: Record<string, string> } };
-    w.nativ.fail['Sprachausgabe.sprechen'] = 'no voice';
+    const w = window as unknown as { native: { fail: Record<string, string> } };
+    w.native.fail['SpeechOutput.speak'] = 'no voice';
   });
   await page.goto('/de/');
   await pageUntil(page, 'li[data-sh-eigen="satz"] .sh-kachel');

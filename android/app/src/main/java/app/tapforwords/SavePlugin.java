@@ -19,58 +19,58 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Android's share sheet offers no saving to the device; the save dialog is needed for that. */
-@CapacitorPlugin(name = "Speichern")
+@CapacitorPlugin(name = "Save")
 public class SavePlugin extends Plugin {
 
-    private final ExecutorService kopierer = Executors.newSingleThreadExecutor();
+    private final ExecutorService copier = Executors.newSingleThreadExecutor();
 
     @PluginMethod
-    public void speichern(PluginCall call) {
-        Intent wahl = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+    public void save(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(call.getString("typ", "application/octet-stream"))
+            .setType(call.getString("type", "application/octet-stream"))
             .putExtra(Intent.EXTRA_TITLE, call.getString("name", "tap-for-words"));
-        startActivityForResult(call, wahl, "gewaehlt");
+        startActivityForResult(call, intent, "chosen");
     }
 
     @ActivityCallback
-    private void gewaehlt(PluginCall call, ActivityResult ergebnis) {
+    private void chosen(PluginCall call, ActivityResult result) {
         if (call == null) return;
-        Intent daten = ergebnis.getData();
-        if (ergebnis.getResultCode() != Activity.RESULT_OK || daten == null || daten.getData() == null) {
+        Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null || data.getData() == null) {
             call.reject("cancelled");
             return;
         }
-        String quelle = Uri.parse(call.getString("quelle", "")).getPath();
-        Uri ziel = daten.getData();
-        kopierer.execute(() -> {
+        String source = Uri.parse(call.getString("source", "")).getPath();
+        Uri target = data.getData();
+        copier.execute(() -> {
             try {
-                kopiere(quelle, ziel);
-            } catch (IOException | RuntimeException fehler) {
-                loesche(ziel);
-                call.reject("write failed", fehler);
+                copy(source, target);
+            } catch (IOException | RuntimeException error) {
+                deleteTarget(target);
+                call.reject("write failed", error);
                 return;
             }
             call.resolve();
         });
     }
 
-    private void kopiere(String quelle, Uri ziel) throws IOException {
-        File datei = new File(quelle == null ? "" : quelle).getCanonicalFile();
-        File erlaubt = new File(getContext().getCacheDir(), "ausgabe").getCanonicalFile();
-        if (!erlaubt.equals(datei.getParentFile())) throw new IOException("source outside export folder");
-        try (InputStream ein = new FileInputStream(datei); OutputStream aus = getContext().getContentResolver().openOutputStream(ziel, "wt")) {
-            if (aus == null) throw new IOException("no output stream");
-            byte[] puffer = new byte[64 * 1024];
-            for (int n; (n = ein.read(puffer)) != -1; ) aus.write(puffer, 0, n);
+    private void copy(String source, Uri target) throws IOException {
+        File file = new File(source == null ? "" : source).getCanonicalFile();
+        File allowed = new File(getContext().getCacheDir(), "ausgabe").getCanonicalFile();
+        if (!allowed.equals(file.getParentFile())) throw new IOException("source outside export folder");
+        try (InputStream input = new FileInputStream(file); OutputStream output = getContext().getContentResolver().openOutputStream(target, "wt")) {
+            if (output == null) throw new IOException("no output stream");
+            byte[] buffer = new byte[64 * 1024];
+            for (int n; (n = input.read(buffer)) != -1; ) output.write(buffer, 0, n);
         }
     }
 
     /** Half a document would look like a successful backup. */
-    private void loesche(Uri ziel) {
+    private void deleteTarget(Uri target) {
         try {
-            DocumentsContract.deleteDocument(getContext().getContentResolver(), ziel);
-        } catch (Exception ignoriert) {
+            DocumentsContract.deleteDocument(getContext().getContentResolver(), target);
+        } catch (Exception ignored) {
             // Not every storage location allows deleting; the write error is what gets reported.
         }
     }

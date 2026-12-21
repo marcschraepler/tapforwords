@@ -8,11 +8,11 @@ public class FileTypeTest {
 
     @Test
     public void waehltDenDialogNachDemDateifeld() {
-        assertEquals(FileType.FOTO_MIT_KAMERA, FileType.aus(new String[] { "image/*" }, true));
-        assertEquals(FileType.FOTO, FileType.aus(new String[] { "image/*" }, false));
-        assertEquals(FileType.SICHERUNG, FileType.aus(new String[] { "application/json", ".json" }, true));
-        assertEquals(FileType.SICHERUNG, FileType.aus(new String[] { "application/json,.json" }, true));
-        assertEquals(FileType.STANDARD, FileType.aus(new String[] { "" }, true));
-        assertEquals(FileType.STANDARD, FileType.aus(null, true));
+        assertEquals(FileType.PHOTO_WITH_CAMERA, FileType.of(new String[] { "image/*" }, true));
+        assertEquals(FileType.PHOTO, FileType.of(new String[] { "image/*" }, false));
+        assertEquals(FileType.BACKUP, FileType.of(new String[] { "application/json", ".json" }, true));
+        assertEquals(FileType.BACKUP, FileType.of(new String[] { "application/json,.json" }, true));
+        assertEquals(FileType.STANDARD, FileType.of(new String[] { "" }, true));
+        assertEquals(FileType.STANDARD, FileType.of(null, true));
     }
 }

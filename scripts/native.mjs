@@ -31,7 +31,7 @@ async function web() {
     configFile: false,
     logLevel: 'warn',
     publicDir: false,
-    build: { outDir: TARGET, emptyOutDir: false, lib: { entry: 'native/web/bridge.ts', formats: ['iife'], name: 'bruecke', fileName: () => 'bridge.js' } },
+    build: { outDir: TARGET, emptyOutDir: false, lib: { entry: 'native/web/bridge.ts', formats: ['iife'], name: 'bridge', fileName: () => 'bridge.js' } },
   });
 
   copyFileSync('native/web/webview-outdated.html', join(TARGET, 'webview-outdated.html'));

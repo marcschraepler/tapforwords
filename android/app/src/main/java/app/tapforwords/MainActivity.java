@@ -16,28 +16,28 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        AppearancePlugin.wende(this);
+        AppearancePlugin.applySaved(this);
         registerPlugin(AppearancePlugin.class);
         registerPlugin(PrintPlugin.class);
         registerPlugin(SavePlugin.class);
         registerPlugin(SpeechPlugin.class);
         // After a restart or from the app list the old return link is still in the intent; the word would appear again.
         Intent start = getIntent();
-        boolean alterLink = savedInstanceState != null || (start.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (Intent.ACTION_VIEW.equals(start.getAction()) && alterLink) setIntent(new Intent(Intent.ACTION_MAIN));
+        boolean staleLink = savedInstanceState != null || (start.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (Intent.ACTION_VIEW.equals(start.getAction()) && staleLink) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         // Without a WebView, Capacitor only shows its notice.
         if (bridge == null) return;
-        if (savedInstanceState == null) FilePicker.leere(this);
+        if (savedInstanceState == null) FilePicker.clear(this);
         bridge.getWebView().setWebChromeClient(new FilePicker(bridge));
         // The page scales itself (`native/web/font-size.ts`), otherwise the text would burst out of its boxes.
         bridge.getWebView().getSettings().setTextZoom(100);
-        bridge.getWebView().addJavascriptInterface(new Schrift(), "TfwSchrift");
+        bridge.getWebView().addJavascriptInterface(new FontScale(), "TfwFont");
         bridge.setWebViewClient(
             new BridgeWebViewClient(bridge) {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                    return super.shouldInterceptRequest(view, mitIndex(request));
+                    return super.shouldInterceptRequest(view, withIndex(request));
                 }
             }
         );
@@ -45,29 +45,29 @@ public class MainActivity extends BridgeActivity {
 
     /** The activity persists on a new font size (manifest); the page learns of it only through this. */
     @Override
-    public void onConfigurationChanged(Configuration neu) {
-        super.onConfigurationChanged(neu);
-        if (bridge != null) bridge.getWebView().evaluateJavascript("document.dispatchEvent(new Event('tfw:schrift'))", null);
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        if (bridge != null) bridge.getWebView().evaluateJavascript("document.dispatchEvent(new Event('tfw:font'))", null);
     }
 
-    private class Schrift {
+    private class FontScale {
 
         @JavascriptInterface
-        public float faktor() {
+        public float factor() {
             return getResources().getConfiguration().fontScale;
         }
     }
 
     /** Capacitor serves the start page for every path without a file extension; Astro has its own index.html per page. */
-    private WebResourceRequest mitIndex(WebResourceRequest request) {
+    private WebResourceRequest withIndex(WebResourceRequest request) {
         Uri url = request.getUrl();
-        String pfad = Pages.datei(url.getPath());
-        if (!Uri.parse(bridge.getLocalUrl()).getHost().equals(url.getHost()) || pfad.equals(url.getPath())) return request;
-        Uri neu = url.buildUpon().path(pfad).build();
+        String path = Pages.file(url.getPath());
+        if (!Uri.parse(bridge.getLocalUrl()).getHost().equals(url.getHost()) || path.equals(url.getPath())) return request;
+        Uri rewritten = url.buildUpon().path(path).build();
         return new WebResourceRequest() {
             @Override
             public Uri getUrl() {
-                return neu;
+                return rewritten;
             }
 
             @Override

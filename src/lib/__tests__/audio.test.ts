@@ -5,7 +5,7 @@ import { LANGUAGES, appContent } from '../app';
 import { fixedTexts } from '../audio-texts';
 
 const FOLDER = 'public/sprechhilfe-audio';
-const NOTICE = 'Text changed? Please run `npm run sprechhilfe:audio`.';
+const NOTICE = 'Text changed? Please run `npm run voices:audio`.';
 const KINDS = ['w', 'm'] as const;
 const read = (): Record<string, Record<string, Record<string, string>>> => JSON.parse(readFileSync('src/data/audio.json', 'utf8'));
 

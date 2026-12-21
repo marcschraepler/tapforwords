@@ -11,9 +11,9 @@ public class VoiceChoiceTest {
 
     @Test
     public void nurInstallierteStimmenOhneNetz() {
-        assertTrue(VoiceChoice.nutzbar(false, Collections.emptySet()));
-        assertTrue(VoiceChoice.nutzbar(false, null));
-        assertFalse(VoiceChoice.nutzbar(true, Collections.emptySet()));
-        assertFalse(VoiceChoice.nutzbar(false, Collections.singleton(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)));
+        assertTrue(VoiceChoice.usable(false, Collections.emptySet()));
+        assertTrue(VoiceChoice.usable(false, null));
+        assertFalse(VoiceChoice.usable(true, Collections.emptySet()));
+        assertFalse(VoiceChoice.usable(false, Collections.singleton(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)));
     }
 }

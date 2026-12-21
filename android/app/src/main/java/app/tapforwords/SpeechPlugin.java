@@ -22,120 +22,120 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Replaces the speech output missing in Android WebView. Reports only what the service really does. */
-@CapacitorPlugin(name = "Sprachausgabe")
+@CapacitorPlugin(name = "SpeechOutput")
 public class SpeechPlugin extends Plugin {
 
-    private final Handler haupt = new Handler(Looper.getMainLooper());
-    private final AudioManager.OnAudioFocusChangeListener fokusWechsel = aenderung -> {
-        if (aenderung == AudioManager.AUDIOFOCUS_LOSS || aenderung == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) haupt.post(this::brich);
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final AudioManager.OnAudioFocusChangeListener focusChange = change -> {
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) main.post(this::interrupt);
     };
-    private final AudioAttributes attribute = new AudioAttributes.Builder()
+    private final AudioAttributes attributes = new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build();
 
     private TextToSpeech tts;
-    private String dienst;
-    private int lauf;
-    private boolean fertig;
-    private boolean nutzbar;
-    private String laufend;
-    private AudioFocusRequest fokus;
+    private String engine;
+    private int generation;
+    private boolean initialised;
+    private boolean usable;
+    private String current;
+    private AudioFocusRequest focus;
 
     @Override
     public void load() {
-        haupt.post(this::starte);
+        main.post(this::start);
     }
 
-    private void starte() {
+    private void start() {
         if (tts != null) tts.shutdown();
-        fertig = false;
-        nutzbar = false;
-        final int meiner = ++lauf;
+        initialised = false;
+        usable = false;
+        final int mine = ++generation;
         // If the service fails, Android calls the listener while still in the constructor; `tts` is set only afterwards.
-        tts = new TextToSpeech(getContext(), status -> haupt.post(() -> {
-            if (meiner != lauf) return;
-            fertig = true;
-            nutzbar = status == TextToSpeech.SUCCESS;
-            if (nutzbar) richteEin();
-            notifyListeners("bereit", new JSObject());
+        tts = new TextToSpeech(getContext(), status -> main.post(() -> {
+            if (mine != generation) return;
+            initialised = true;
+            usable = status == TextToSpeech.SUCCESS;
+            if (usable) configure();
+            notifyListeners("ready", new JSObject());
         }));
-        dienst = tts.getDefaultEngine();
+        engine = tts.getDefaultEngine();
     }
 
-    private void richteEin() {
-        tts.setAudioAttributes(attribute);
+    private void configure() {
+        tts.setAudioAttributes(attributes);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String id) {
-                melde(id, "beginn");
+                report(id, "begin");
             }
 
             @Override
             public void onDone(String id) {
-                melde(id, "ende");
+                report(id, "end");
             }
 
             @Override
             public void onError(String id) {
-                melde(id, "fehler");
+                report(id, "error");
             }
 
             @Override
-            public void onStop(String id, boolean unterbrochen) {
-                melde(id, "gestoppt");
+            public void onStop(String id, boolean interrupted) {
+                report(id, "stopped");
             }
         });
     }
 
-    private void melde(String id, String art) {
-        haupt.post(() -> {
-            if (!art.equals("beginn") && id.equals(laufend)) {
-                laufend = null;
-                gibFokusFrei();
+    private void report(String id, String kind) {
+        main.post(() -> {
+            if (!kind.equals("begin") && id.equals(current)) {
+                current = null;
+                releaseFocus();
             }
-            notifyListeners("sprache", new JSObject().put("id", id).put("art", art));
+            notifyListeners("speech", new JSObject().put("id", id).put("kind", kind));
         });
     }
 
-    private void brich() {
-        if (nutzbar) tts.stop();
+    private void interrupt() {
+        if (usable) tts.stop();
     }
 
     @PluginMethod
-    public void stimmen(PluginCall call) {
-        haupt.post(() -> {
-            JSArray liste = new JSArray();
-            for (Voice v : nutzbareStimmen()) {
-                liste.put(new JSObject().put("id", v.getName()).put("sprache", v.getLocale().toLanguageTag()).put("qualitaet", v.getQuality()));
+    public void voices(PluginCall call) {
+        main.post(() -> {
+            JSArray list = new JSArray();
+            for (Voice v : usableVoices()) {
+                list.put(new JSObject().put("id", v.getName()).put("language", v.getLocale().toLanguageTag()).put("quality", v.getQuality()));
             }
-            call.resolve(new JSObject().put("bereit", fertig).put("stimmen", liste));
+            call.resolve(new JSObject().put("ready", initialised).put("voices", list));
         });
     }
 
     @PluginMethod
-    public void sprechen(PluginCall call) {
-        haupt.post(() -> sprich(call));
+    public void speak(PluginCall call) {
+        main.post(() -> speakNow(call));
     }
 
     @PluginMethod
-    public void stoppen(PluginCall call) {
-        haupt.post(() -> {
-            laufend = null;
-            brich();
-            gibFokusFrei();
+    public void stop(PluginCall call) {
+        main.post(() -> {
+            current = null;
+            interrupt();
+            releaseFocus();
             call.resolve();
         });
     }
 
-    private void sprich(PluginCall call) {
+    private void speakNow(PluginCall call) {
         String id = call.getString("id");
         String text = call.getString("text");
         if (id == null || text == null) {
             call.reject("invalid");
             return;
         }
-        if (!nutzbar) {
+        if (!usable) {
             call.reject("not ready");
             return;
         }
@@ -143,69 +143,69 @@ public class SpeechPlugin extends Plugin {
             call.reject("too long");
             return;
         }
-        if (!waehle(call.getString("stimme"), call.getString("sprache", "de-DE"))) {
+        if (!select(call.getString("voice"), call.getString("language", "de-DE"))) {
             call.reject("no voice");
             return;
         }
         tts.setSpeechRate(call.getFloat("tempo", 1f));
-        laufend = id;
-        holeFokus();
+        current = id;
+        requestFocus();
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
-            laufend = null;
-            gibFokusFrei();
+            current = null;
+            releaseFocus();
             call.reject("rejected");
             return;
         }
         call.resolve();
     }
 
-    private boolean waehle(String name, String sprache) {
-        for (Voice v : nutzbareStimmen()) {
+    private boolean select(String name, String sprache) {
+        for (Voice v : usableVoices()) {
             if (v.getName().equals(name) && tts.setVoice(v) != TextToSpeech.ERROR) return true;
         }
         return tts.setLanguage(Locale.forLanguageTag(sprache)) >= TextToSpeech.LANG_AVAILABLE;
     }
 
-    private List<Voice> nutzbareStimmen() {
-        List<Voice> liste = new ArrayList<>();
-        if (!nutzbar) return liste;
-        Set<Voice> alle;
+    private List<Voice> usableVoices() {
+        List<Voice> list = new ArrayList<>();
+        if (!usable) return list;
+        Set<Voice> all;
         try {
             // Some services throw here or return null.
-            alle = tts.getVoices();
+            all = tts.getVoices();
         } catch (RuntimeException fehler) {
-            return liste;
+            return list;
         }
-        if (alle == null) return liste;
-        for (Voice v : alle) {
-            if (VoiceChoice.nutzbar(v.isNetworkConnectionRequired(), v.getFeatures())) liste.add(v);
+        if (all == null) return list;
+        for (Voice v : all) {
+            if (VoiceChoice.usable(v.isNetworkConnectionRequired(), v.getFeatures())) list.add(v);
         }
-        liste.sort((a, b) -> a.getQuality() != b.getQuality() ? b.getQuality() - a.getQuality() : a.getName().compareTo(b.getName()));
-        return liste;
+        list.sort((a, b) -> a.getQuality() != b.getQuality() ? b.getQuality() - a.getQuality() : a.getName().compareTo(b.getName()));
+        return list;
     }
 
     @SuppressWarnings("deprecation")
-    private void holeFokus() {
-        AudioManager ton = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+    private void requestFocus() {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            fokus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(attribute)
-                .setOnAudioFocusChangeListener(fokusWechsel)
+            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(attributes)
+                .setOnAudioFocusChangeListener(focusChange)
                 .build();
-            ton.requestAudioFocus(fokus);
+            audio.requestAudioFocus(focus);
         } else {
-            ton.requestAudioFocus(fokusWechsel, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+            audio.requestAudioFocus(focusChange, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
         }
     }
 
     @SuppressWarnings("deprecation")
-    private void gibFokusFrei() {
-        AudioManager ton = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+    private void releaseFocus() {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (fokus != null) ton.abandonAudioFocusRequest(fokus);
-            fokus = null;
+            if (focus != null) audio.abandonAudioFocusRequest(focus);
+            focus = null;
         } else {
-            ton.abandonAudioFocus(fokusWechsel);
+            audio.abandonAudioFocus(focusChange);
         }
     }
 
@@ -213,23 +213,23 @@ public class SpeechPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
-        haupt.post(() -> {
+        main.post(() -> {
             if (tts == null) return;
-            if (fertig && (!nutzbar || !java.util.Objects.equals(tts.getDefaultEngine(), dienst))) starte();
-            else if (fertig) notifyListeners("bereit", new JSObject());
+            if (initialised && (!usable || !java.util.Objects.equals(tts.getDefaultEngine(), engine))) start();
+            else if (initialised) notifyListeners("ready", new JSObject());
         });
     }
 
     @Override
     protected void handleOnDestroy() {
-        lauf++;
-        haupt.post(() -> {
+        generation++;
+        main.post(() -> {
             if (tts == null) return;
             tts.stop();
             tts.shutdown();
-            gibFokusFrei();
+            releaseFocus();
             tts = null;
-            nutzbar = false;
+            usable = false;
         });
         super.handleOnDestroy();
     }

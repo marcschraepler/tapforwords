@@ -41,7 +41,7 @@ Pull requests run these four checks automatically (`.github/workflows/ci.yml`). 
 A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand. Fetch the voice models first, then build; continue only if the build succeeded:
 
 ```sh
-npm run sprechhilfe:stimmen
+npm run voices:fetch
 npm run build
 npx wrangler pages deploy dist --project-name tapforwords --branch main
 ```

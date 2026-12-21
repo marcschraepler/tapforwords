@@ -43,7 +43,7 @@ pnpm-debug.log*
 pnpm-lock.yaml
 pnpm-workspace.yaml
 
-# Downloaded offline TTS voices (fetched via npm run sprechhilfe:stimmen)
+# Downloaded offline TTS voices (fetched via npm run voices:fetch)
 public/sprechhilfe-stimmen/
 
 # Temporary files
