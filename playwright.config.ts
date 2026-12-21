@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
-const nativ = process.argv.some((a) => a === '--project=nativ');
-if (nativ && !existsSync('dist-native/index.html')) throw new Error('dist-native is missing: run `npm run native:web` first.');
+const native = process.argv.some((a) => a === '--project=nativ');
+if (native && !existsSync('dist-native/index.html')) throw new Error('dist-native is missing: run `npm run native:web` first.');
 // The move from the web app needs both builds.
-if (nativ && !existsSync('dist/index.html')) throw new Error('dist is missing: run `npm run build` first.');
+if (native && !existsSync('dist/index.html')) throw new Error('dist is missing: run `npm run build` first.');
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,6 +17,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'node e2e/server.mjs', port: 4173 },
-    ...(nativ ? [{ command: 'node e2e/server.mjs', port: 4174, env: { E2E_DIST: 'dist-native', E2E_PORT: '4174' } }] : []),
+    ...(native ? [{ command: 'node e2e/server.mjs', port: 4174, env: { E2E_DIST: 'dist-native', E2E_PORT: '4174' } }] : []),
   ],
 });

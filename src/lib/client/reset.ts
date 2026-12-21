@@ -1,83 +1,83 @@
-import { ladeOrdnung, PHRASES, START, TAFEL, ZURUECK_EIGENES } from '../order';
-import { entferneAus } from '../board';
-import { ladeEigene } from '../sentences';
-import { ladeStandardAenderungen } from './inventory';
-import { alleFotos, loescheAlleFotos, type Foto } from './photos';
-import { entferne, lies, schreibe, STORAGE_KEYS } from './storage';
-import { fuelle, mengen, seitenTexte } from './texts';
+import { loadOrder, PHRASES, START, BOARD, BACK_OWN } from '../order';
+import { removeOff } from '../board';
+import { loadCustom } from '../sentences';
+import { loadDefaultChanges } from './inventory';
+import { allPhotos, deleteAllPhotos, type Photo } from './photos';
+import { remove, read, write, STORAGE_KEYS } from './storage';
+import { fill, quantities, pageTexts } from './texts';
 
 /** A shaky double tap on the red entry point must not delete right away. */
-const SPERRE_MS = 800;
+const LOCK_MS = 800;
 
 /** “Zurücksetzen”: delete the user's own content only after confirmation, only visible if there is something to delete. */
-export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
+export function reset(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-reset]');
   if (!box) return;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const wahl = el('[data-sh-reset-wahl]');
-  const frage = el('[data-sh-reset-bestaetigen]');
-  const meldung = el('[data-sh-reset-meldung]');
-  const eigenes = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
-  const bestand = el('[data-sh-reset-bestand]');
-  const leerText = el('[data-sh-reset-leer]');
-  const { t, sprache } = seitenTexte();
-  let fotos: Foto[] = [];
-  let fotosUnklar = false;
-  let gefragtUm = 0;
+  const choice = el('[data-sh-reset-wahl]');
+  const question = el('[data-sh-reset-bestaetigen]');
+  const message = el('[data-sh-reset-meldung]');
+  const own = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
+  const inventory = el('[data-sh-reset-bestand]');
+  const emptyText = el('[data-sh-reset-leer]');
+  const { t, sprache: language } = pageTexts();
+  let photos: Photo[] = [];
+  let photosUnclear = false;
+  let askedAt = 0;
 
-  const zahlen = () => {
-    const n = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).length;
-    const m = fotos.length;
-    return { n, m, ...mengen(t, n, m, sprache) };
+  const numbers = () => {
+    const n = loadCustom(read(STORAGE_KEYS.SENTENCES)).length;
+    const m = photos.length;
+    return { n, m, ...quantities(t, n, m, language) };
   };
 
   /** Leftovers without their own display: a text in progress or the card of an earlier version. */
-  const hatRest = (k: string) => {
+  const hasRest = (k: string) => {
     try {
-      return Boolean(lies(k) || sessionStorage.getItem(k));
+      return Boolean(read(k) || sessionStorage.getItem(k));
     } catch {
       return false;
     }
   };
 
-  const zeigeBestand = async () => {
-    fotosUnklar = false;
-    fotos = await alleFotos().catch(() => {
-      fotosUnklar = typeof indexedDB !== 'undefined';
+  const showInventory = async () => {
+    photosUnclear = false;
+    photos = await allPhotos().catch(() => {
+      photosUnclear = typeof indexedDB !== 'undefined';
       return [];
     });
-    const z = zahlen();
-    const karte = lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null;
-    const inhalt = z.n > 0 || z.m > 0 || karte;
-    const rest = [STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.KOMMUNIKATIONSKARTE].some(hatRest);
-    const leer = !inhalt && !rest && !fotosUnklar && Object.keys(ladeStandardAenderungen()).length === 0;
-    eigenes.hidden = leer;
-    leerText.hidden = !leer;
-    eigenes.disabled = leer;
-    bestand.textContent = !inhalt || fotosUnklar ? '' : [fuelle(t.bestand, z), karte ? t.bestandKarte : ''].filter(Boolean).join(' ');
+    const z = numbers();
+    const card = read(STORAGE_KEYS.APP_CARD) !== null;
+    const content = z.n > 0 || z.m > 0 || card;
+    const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest);
+    const empty = !content && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
+    own.hidden = empty;
+    emptyText.hidden = !empty;
+    own.disabled = empty;
+    inventory.textContent = !content || photosUnclear ? '' : [fill(t.inventory, z), card ? t.inventoryCard : ''].filter(Boolean).join(' ');
   };
 
-  const melde = (text: string) => {
+  const report = (text: string) => {
     el('[data-sh-reset-text]').textContent = text;
-    meldung.hidden = false;
-    meldung.scrollIntoView?.({ block: 'nearest' });
+    message.hidden = false;
+    message.scrollIntoView?.({ block: 'nearest' });
   };
 
-  const zurWahl = () => {
-    frage.hidden = true;
-    wahl.hidden = false;
+  const toChoice = () => {
+    question.hidden = true;
+    choice.hidden = false;
   };
 
-  eigenes.addEventListener(
+  own.addEventListener(
     'click',
     () => {
-      const z = zahlen();
+      const z = numbers();
       el('[data-sh-reset-saetze]').textContent = String(z.n);
-      el('[data-sh-reset-fotos]').textContent = fotosUnklar ? '?' : String(z.m);
-      meldung.hidden = true;
-      wahl.hidden = true;
-      frage.hidden = false;
-      gefragtUm = Date.now();
+      el('[data-sh-reset-fotos]').textContent = photosUnclear ? '?' : String(z.m);
+      message.hidden = true;
+      choice.hidden = true;
+      question.hidden = false;
+      askedAt = Date.now();
       el('[data-sh-reset-titel]').focus();
     },
     { signal },
@@ -86,8 +86,8 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   el('[data-sh-reset-behalten]').addEventListener(
     'click',
     () => {
-      zurWahl();
-      eigenes.focus();
+      toChoice();
+      own.focus();
     },
     { signal },
   );
@@ -95,37 +95,37 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   el('[data-sh-reset-loeschen]').addEventListener(
     'click',
     async () => {
-      if (Date.now() - gefragtUm < SPERRE_MS) return;
-      ZURUECK_EIGENES.forEach((k) => {
-        entferne(k);
+      if (Date.now() - askedAt < LOCK_MS) return;
+      BACK_OWN.forEach((k) => {
+        remove(k);
         try {
           sessionStorage.removeItem(k);
         } catch {
           /* without session storage there is no draft */
         }
       });
-      const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-      const eigen = (k: string) => /^[sf]:/.test(k);
-      let geaendert = false;
-      for (const seite of [START, PHRASES, TAFEL]) {
-        if (!ordnung[seite]) continue;
-        ordnung[seite] = entferneAus(ordnung[seite], eigen);
-        geaendert = true;
+      const order = loadOrder(read(STORAGE_KEYS.ORDER));
+      const own = (k: string) => /^[sf]:/.test(k);
+      let changed = false;
+      for (const page of [START, PHRASES, BOARD]) {
+        if (!order[page]) continue;
+        order[page] = removeOff(order[page], own);
+        changed = true;
       }
-      if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
-      let text = t.eigenesWeg;
+      if (changed) write(STORAGE_KEYS.ORDER, JSON.stringify(order));
+      let text = t.ownRoute;
       // Delete even with unreadable storage: the count 0 then does not mean that there is nothing.
-      if (fotos.length > 0 || typeof indexedDB !== 'undefined') await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
+      if (photos.length > 0 || typeof indexedDB !== 'undefined') await deleteAllPhotos().catch(() => (text = t.ownError));
       window.dispatchEvent(new Event('sh-alles-geloescht'));
-      zurWahl();
-      await zeigeBestand();
-      melde(text);
-      meldung.focus();
+      toChoice();
+      await showInventory();
+      report(text);
+      message.focus();
     },
     { signal },
   );
 
-  window.addEventListener('pageshow', (e) => e.persisted && void zeigeBestand(), { signal });
-  root.addEventListener('sh-meine-neu', () => void zeigeBestand(), { signal });
-  void zeigeBestand();
+  window.addEventListener('pageshow', (e) => e.persisted && void showInventory(), { signal });
+  root.addEventListener('sh-meine-neu', () => void showInventory(), { signal });
+  void showInventory();
 }

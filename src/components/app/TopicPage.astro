@@ -2,48 +2,48 @@
 /** A help topic: short sentences, if needed a numbered guide or subheadings. No disclosures, no onward paths. */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { hilfeTexte, type Thema } from '../../lib/help-texts';
+import { appContent, type Language } from '../../lib/app';
+import { helpTexts, type Topic } from '../../lib/help-texts';
 
 
-interface Props { sprache: Sprache; thema: Thema }
-const { sprache, thema } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = hilfeTexte(sprache);
+interface Props { sprache: Language; thema: Topic }
+const { sprache: language, thema: topic } = Astro.props;
+const f = appContent(language);
+const t = helpTexts(language);
 
-interface Abschnitt { titel?: string; schritte?: string[]; saetze?: string[] }
-const seiten: Record<Thema, { titel: string; abschnitte: Abschnitt[] }> = {
-  hilfeKacheln: { titel: t.nav.kacheln, abschnitte: [{ saetze: t.kacheln }] },
-  hilfeEigene: { titel: t.nav.eigene, abschnitte: [{ schritte: t.eigene.schritte, saetze: t.eigene.danach }] },
-  hilfeAnordnen: { titel: t.nav.anordnen, abschnitte: [{ saetze: t.anordnen }] },
-  hilfeSchreiben: { titel: t.nav.schreiben, abschnitte: [{ saetze: t.schreiben }] },
-  hilfeZeichnen: { titel: t.nav.zeichnen, abschnitte: [{ saetze: t.zeichnen }] },
-  hilfeKarte: { titel: t.nav.karte, abschnitte: [{ saetze: t.karte }] },
-  angehoerige: { titel: t.nav.angehoerige, abschnitte: t.angehoerige.map((a) => ({ titel: a.titel, saetze: a.absaetze })) },
+interface Section { titel?: string; steps?: string[]; saetze?: string[] }
+const pages: Record<Topic, { titel: string; sections: Section[] }> = {
+  hilfeKacheln: { titel: t.nav.kacheln, sections: [{ saetze: t.kacheln }] },
+  hilfeEigene: { titel: t.nav.eigene, sections: [{ steps: t.eigene.steps, saetze: t.eigene.after }] },
+  hilfeAnordnen: { titel: t.nav.anordnen, sections: [{ saetze: t.anordnen }] },
+  hilfeSchreiben: { titel: t.nav.schreiben, sections: [{ saetze: t.schreiben }] },
+  hilfeZeichnen: { titel: t.nav.zeichnen, sections: [{ saetze: t.zeichnen }] },
+  hilfeKarte: { titel: t.nav.karte, sections: [{ saetze: t.karte }] },
+  angehoerige: { titel: t.nav.angehoerige, sections: t.angehoerige.map((a) => ({ titel: a.titel, saetze: a.paragraphs })) },
 };
-const { titel, abschnitte } = seiten[thema];
-const erster = abschnitte[0];
+const { titel: title, sections } = pages[topic];
+const first = sections[0];
 /** The symbol on the board has no visible label: it stands next to its name. */
-const mitZeichen = (satz: string) => thema === 'hilfeAnordnen' && satz === t.anordnen[1];
+const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === t.anordnen[1];
 ---
 
 <AppLayout
-  sprache={sprache}
-  seite={thema}
-  title={`Tap for Words: ${titel}`}
-  description={(erster.schritte ?? erster.saetze!).slice(0, 2).join(' ')}
-  ueberschrift={titel}
-  zurueckHref={f.pfade.anleitung}
+  sprache={language}
+  seite={topic}
+  title={`Tap for Words: ${title}`}
+  description={(first.steps ?? first.saetze!).slice(0, 2).join(' ')}
+  heading={title}
+  backHref={f.pfade.anleitung}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div class="sh-thema">
-    {abschnitte.map((a) => (
+    {sections.map((a) => (
       <>
         {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
-        {a.schritte && <ol>{a.schritte.map((s) => <li>{s}</li>)}</ol>}
-        {a.saetze?.map((satz) => (
-          <p>{satz}{mitZeichen(satz) && <Icon name="ph:gear-six-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
+        {a.steps && <ol>{a.steps.map((s) => <li>{s}</li>)}</ol>}
+        {a.saetze?.map((sentence) => (
+          <p>{sentence}{withSign(sentence) && <Icon name="ph:gear-six-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
         ))}
       </>
     ))}

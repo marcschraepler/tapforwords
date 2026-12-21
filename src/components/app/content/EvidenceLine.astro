@@ -1,15 +1,15 @@
 ---
-import { quelleNachId } from '../../../lib/about';
+import { sourceById } from '../../../lib/about';
 import ExternalNotice from './ExternalNotice.astro';
-interface Props { label: string; belege: string[]; neuesFenster: string }
-const { label, belege, neuesFenster } = Astro.props;
+interface Props { label: string; evidence: string[]; newWindow: string }
+const { label, evidence, newWindow } = Astro.props;
 ---
 
 <p class="uh-prinzip-belege">
   <span class="uh-belege-label">{label}: </span>
-  {belege.map((id, i) => {
-    const q = quelleNachId(id);
-    return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}<ExternalNotice text={neuesFenster} /></a></> : null;
+  {evidence.map((id, i) => {
+    const q = sourceById(id);
+    return q ? <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={q.href} target="_blank" rel="noopener">{q.kurz}<ExternalNotice text={newWindow} /></a></> : null;
   })}
 </p>
 

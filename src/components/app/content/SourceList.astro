@@ -1,34 +1,34 @@
 ---
-import { STUDIEN, PRAXIS, type HintergrundTexte } from '../../../lib/about';
+import { STUDIES, PRACTICE, type BackgroundTexts } from '../../../lib/about';
 import ExternalNotice from './ExternalNotice.astro';
 /** `offen`: without its own <details>, for pages that expand and collapse themselves. */
 /** `nur`: only one of the two groups (studies, or practice and guidelines). */
-interface Props { h: HintergrundTexte; neuesFenster: string; offen?: boolean; nur?: 'studien' | 'praxis' }
-const { h, neuesFenster, offen = false, nur } = Astro.props;
-const Huelle = offen ? 'div' : 'details';
+interface Props { h: BackgroundTexts; newWindow: string; offen?: boolean; nur?: 'studien' | 'praxis' }
+const { h, newWindow, offen: open = false, nur: only } = Astro.props;
+const Wrapper = open ? 'div' : 'details';
 ---
 
-<Huelle id={nur === 'praxis' ? 'uh-quellen-praxis' : 'uh-quellen'} class:list={[!offen && 'uh-quellen']}>
-  {!offen && <summary>{h.quellenTitel}</summary>}
+<Wrapper id={only === 'praxis' ? 'uh-quellen-praxis' : 'uh-quellen'} class:list={[!open && 'uh-quellen']}>
+  {!open && <summary>{h.sourcesTitle}</summary>}
   <div class="uh-details-inhalt">
     {[
-      { art: 'studien', titel: h.quellenStudien, liste: STUDIEN },
-      { art: 'praxis', titel: h.quellenPraxis, liste: PRAXIS },
-    ].filter((g) => !nur || g.art === nur).map((gruppe) => (
+      { art: 'studien', titel: h.sourcesStudies, liste: STUDIES },
+      { art: 'praxis', titel: h.sourcesPractice, liste: PRACTICE },
+    ].filter((g) => !only || g.art === only).map((group) => (
       <>
-        <h3 class="uh-quellen-gruppe">{gruppe.titel}</h3>
+        <h3 class="uh-quellen-gruppe">{group.titel}</h3>
         <ul class="uh-literatur" role="list">
-          {gruppe.liste.map((q) => (
+          {group.liste.map((q) => (
             <li lang="en">
-              {q.zitat}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.kennung}<ExternalNotice text={neuesFenster} /></a>
+              {q.quote}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.uid}<ExternalNotice text={newWindow} /></a>
             </li>
           ))}
         </ul>
       </>
     ))}
-    {nur !== 'studien' && <p class="uh-grau">{h.stand}</p>}
+    {only !== 'studien' && <p class="uh-grau">{h.stand}</p>}
   </div>
-</Huelle>
+</Wrapper>
 
 <style>
   .uh-quellen { border-top: 1px solid #d9dfe6; border-bottom: 1px solid #d9dfe6; }

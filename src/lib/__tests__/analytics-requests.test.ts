@@ -3,28 +3,28 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { starteAnalytics, trackUmami } from '../umami-track';
+import { startAnalytics, trackUmami } from '../umami-track';
 
 /** The tracker from stats.msvg.eu (MIT, as of 14.12.2026); fetch again after an Umami update. */
 const TRACKER = readFileSync(resolve(__dirname, 'fixtures/umami-tracker.txt'), 'utf8');
 
 describe('Analytics: requests actually sent', () => {
   it('contain no titles, parameters, fragments or free values', async () => {
-    const anfragen: string[] = [];
+    const requests: string[] = [];
     vi.stubGlobal('fetch', async (url: string, init: { body: string }) => {
       expect(url).toBe('https://stats.msvg.eu/api/send');
-      anfragen.push(init.body);
+      requests.push(init.body);
       return { json: async () => ({}) };
     });
     const pause = () => new Promise((ok) => setTimeout(ok, 400));
     document.title = 'Karte von Erika';
 
-    starteAnalytics();
+    startAnalytics();
     trackUmami('sprechhilfe-app-start', { weg: 'startbildschirm' });
-    const skript = document.head.querySelector<HTMLScriptElement>('script[data-before-send]')!;
-    Object.defineProperty(document, 'currentScript', { configurable: true, value: skript });
+    const script = document.head.querySelector<HTMLScriptElement>('script[data-before-send]')!;
+    Object.defineProperty(document, 'currentScript', { configurable: true, value: script });
     new Function(TRACKER)();
-    skript.onload!(new Event('load'));
+    script.onload!(new Event('load'));
     await pause();
     history.pushState({}, '', '/de/write/#schreiben');
     history.pushState({}, '', '/de/pharmacy/?name=Erika');
@@ -34,15 +34,15 @@ describe('Analytics: requests actually sent', () => {
     await u.track('sprechhilfe-gross', { quelle: 'kacheln', app: true, satz: 'Erika' });
     await u.identify({ name: 'Erika' });
 
-    expect(anfragen.join()).not.toMatch(/Erika|geheim|fbclid|pharmacy|Durst|satz/);
-    const gesendet = anfragen.map((a) => JSON.parse(a).payload);
-    expect(gesendet.map((p) => [p.name, p.url, p.referrer])).toEqual(
+    expect(requests.join()).not.toMatch(/Erika|geheim|fbclid|pharmacy|Durst|satz/);
+    const sent = requests.map((a) => JSON.parse(a).payload);
+    expect(sent.map((p) => [p.name, p.url, p.referrer])).toEqual(
       expect.arrayContaining([
         ['sprechhilfe-app-start', '/de/write/?von=startbildschirm', 'https://suche.example/'],
         [undefined, '/de/write/?von=startbildschirm', 'https://suche.example/'],
         [undefined, '/de/situation/', '/de/write/'],
       ]),
     );
-    expect(gesendet).toHaveLength(3);
+    expect(sent).toHaveLength(3);
   });
 });

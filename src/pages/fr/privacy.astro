@@ -1,22 +1,22 @@
 ---
-import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/word-provider';
-import { fuelleAnbieter } from '../../lib/find-word';
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
+import { fillProvider } from '../../lib/find-word';
 import LegalLayout from '../../components/app/LegalLayout.astro';
-import { DATENSCHUTZ_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/legal';
-import { DATENSCHUTZ_HREFLANG } from '../../lib/seo';
-const intern = WORTSUCHE_INTERN.aktiv;
-const wortAktiv = WORTANBIETER.aktiv || intern;
-const wortNr = wortAktiv ? 1 : 0;
+import { PRIVACY_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../lib/legal';
+import { PRIVACY_HREFLANG } from '../../lib/seo';
+const intern = WORD_SEARCH_INTERN.active;
+const wordActive = WORD_PROVIDER.active || intern;
+const wordNr = wordActive ? 1 : 0;
 ---
 
 <LegalLayout
   sprache="fr"
   title="Politique de confidentialité"
   description="Politique de confidentialité de Tap for Words : stockage local dans le navigateur, utilisation hors ligne et mesure d’audience respectueuse de la vie privée."
-  ueberschrift="Politique de confidentialité"
-  einleitung="Informations sur le traitement des données personnelles lors de l’utilisation de Tap for Words (conformément à l’art. 13 du RGPD)."
-  sprachPfade={DATENSCHUTZ_SPRACHPFADE}
-  alternates={DATENSCHUTZ_HREFLANG}
+  heading="Politique de confidentialité"
+  intro="Informations sur le traitement des données personnelles lors de l’utilisation de Tap for Words (conformément à l’art. 13 du RGPD)."
+  languagePaths={PRIVACY_LANGUAGE_PATHS}
+  alternates={PRIVACY_HREFLANG}
 >
   <p>
     <em>Cette traduction française est fournie à titre informatif. Seule la <a href="/de/privacy/" hreflang="de">version allemande</a> fait foi.</em>
@@ -29,20 +29,20 @@ const wortNr = wortAktiv ? 1 : 0;
       <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
       <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
       {intern && <li>Votre description n’est envoyée à un service d’IA chez Cloudflare que si vous appuyez expressément sur « Trouver le mot » dans « Trouver un mot ».</li>}
-      {WORTANBIETER.aktiv && <li>{fuelleAnbieter('Votre description n’est transmise au service externe {anbieter} que si vous appuyez expressément sur « Trouver avec {anbieter} » dans « Trouver un mot ».')}</li>}
+      {WORD_PROVIDER.active && <li>{fillProvider('Votre description n’est transmise au service externe {anbieter} que si vous appuyez expressément sur « Trouver avec {anbieter} » dans « Trouver un mot ».')}</li>}
     </ul>
   </section>
 
   <section aria-labelledby="ds-fr-responsable">
     <h2 id="ds-fr-responsable">1. Responsable du traitement</h2>
     <address>
-      {RECHTLICHES_ANBIETER.name}<br />
-      {RECHTLICHES_ANBIETER.strasse}<br />
-      {RECHTLICHES_ANBIETER.ort}<br />
-      {RECHTLICHES_LAND.fr}
+      {LEGAL_PROVIDER.name}<br />
+      {LEGAL_PROVIDER.street}<br />
+      {LEGAL_PROVIDER.ort}<br />
+      {LEGAL_COUNTRY.fr}
     </address>
     <p>
-      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${LEGAL_PROVIDER.email}`}>{LEGAL_PROVIDER.email}</a><Fragment set:html="<!--/email_off-->" />
     </p>
   </section>
 
@@ -81,10 +81,10 @@ const wortNr = wortAktiv ? 1 : 0;
       Pour améliorer l’application, nous utilisons l’outil de mesure Umami (sur <code>stats.msvg.eu</code>). Umami n’utilise <strong>aucun cookie</strong> et ne vous suit pas sur d’autres sites.
     </p>
     <p>
-      Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, {wortAktiv && 'si « Trouver un mot » a été ouvert ou utilisé et s’il s’agissait de la première, de la deuxième ou d’une autre recherche, '}ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
+      Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, {wordActive && 'si « Trouver un mot » a été ouvert ou utilisé et s’il s’agissait de la première, de la deuxième ou d’une autre recherche, '}ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
     </p>
     <p>
-      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. {wortAktiv && 'Votre description et le mot trouvé dans « Trouver un mot » ne font pas non plus partie de cette mesure.'} La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.
+      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. {wordActive && 'Votre description et le mot trouvé dans « Trouver un mot » ne font pas non plus partie de cette mesure.'} La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.
     </p>
     <p>
       <strong>Comptage anonyme des cases de l’accueil :</strong> pour savoir lesquelles des cases intégrées de l’accueil sont utiles (Oui, Non, Je ne sais pas et les douze cases prédéfinies comme « Aide » ou « Soif »), l’application signale le nom de la case à notre serveur chez Cloudflare, au plus une fois par case à chaque ouverture de l’application. Seul ce nom est transmis à Umami, sans votre adresse IP, identification du navigateur, lieu ni identifiant de session ; Umami l’enregistre avec l’heure. Vos propres phrases et photos ne sont pas comptées.
@@ -97,41 +97,41 @@ const wortNr = wortAktiv ? 1 : 0;
     </p>
   </section>
 
-  {wortAktiv && (
+  {wordActive && (
     <section aria-labelledby="ds-fr-mots">
-      <h2 id="ds-fr-mots">5. {intern ? 'Recherche de mot facultative' : fuelleAnbieter('Recherche de mot facultative avec {anbieter}')}</h2>
+      <h2 id="ds-fr-mots">5. {intern ? 'Recherche de mot facultative' : fillProvider('Recherche de mot facultative avec {anbieter}')}</h2>
       {intern && (
         <>
           <p>Si vous appuyez sur « Trouver le mot » dans « Trouver un mot », votre description est envoyée à une fonction de Tap for Words chez Cloudflare. Celle-ci la transmet à un service d’IA de Cloudflare (Workers AI), qui propose jusqu’à trois mots.</p>
           <p>Tap for Words n’enregistre ni la description ni les propositions et ne les écrit ni dans des journaux ni dans les statistiques d’utilisation. Selon Cloudflare, le contenu n’est pas conservé et n’est pas utilisé pour entraîner des modèles d’IA. Cloudflare peut traiter des données techniques de connexion, par exemple l’adresse IP.</p>
           <p>N’indiquez pas de données personnelles ni de données de santé. Les propositions peuvent être fausses.</p>
-          <p><a href={WORTSUCHE_INTERN.datenschutz} target="_blank" rel="noopener noreferrer">Confidentialité chez Cloudflare</a></p>
+          <p><a href={WORD_SEARCH_INTERN.privacy} target="_blank" rel="noopener noreferrer">Confidentialité chez Cloudflare</a></p>
         </>
       )}
-      {WORTANBIETER.aktiv && (
+      {WORD_PROVIDER.active && (
         <>
-        <p>{fuelleAnbieter('Si vous utilisez la fonction « Trouver un mot » et appuyez sur « Trouver avec {anbieter} », le service externe {anbieter} de {betreiber} s’ouvre.')}</p>
-        <p>{fuelleAnbieter('Votre description est transmise au fournisseur avec une requête préparée, via l’adresse web. Cette adresse peut être enregistrée dans l’historique du navigateur.')}</p>
-        <p>{fuelleAnbieter('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
-        <p>{fuelleAnbieter('N’indiquez pas de données personnelles ni de données de santé.')}</p>
-        <p>{fuelleAnbieter('Le traitement chez le fournisseur externe est soumis à sa propre politique de confidentialité.')}</p>
-        {WORTANBIETER.temporaererChat && <p>{fuelleAnbieter('Tap for Words demande à {anbieter} une conversation temporaire. Tap for Words ne peut pas vérifier si {anbieter} utilise réellement ce mode.')}</p>}
-        {WORTANBIETER.ruecklinks && <p>{fuelleAnbieter('Si vous ouvrez un mot proposé sous forme de lien, il est transmis à l’affichage du mot de Tap for Words par l’adresse web. L’adresse peut apparaître dans l’historique de votre navigateur. Tap for Words n’enregistre le mot de façon durable que si vous touchez explicitement « Enregistrer le mot ».')}</p>}
-        <p><a href={WORTANBIETER.datenschutz} target="_blank" rel="noopener noreferrer">{fuelleAnbieter('Confidentialité chez {betreiber}')}</a></p>
+        <p>{fillProvider('Si vous utilisez la fonction « Trouver un mot » et appuyez sur « Trouver avec {anbieter} », le service externe {anbieter} de {betreiber} s’ouvre.')}</p>
+        <p>{fillProvider('Votre description est transmise au fournisseur avec une requête préparée, via l’adresse web. Cette adresse peut être enregistrée dans l’historique du navigateur.')}</p>
+        <p>{fillProvider('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
+        <p>{fillProvider('N’indiquez pas de données personnelles ni de données de santé.')}</p>
+        <p>{fillProvider('Le traitement chez le fournisseur externe est soumis à sa propre politique de confidentialité.')}</p>
+        {WORD_PROVIDER.temporaryChat && <p>{fillProvider('Tap for Words demande à {anbieter} une conversation temporaire. Tap for Words ne peut pas vérifier si {anbieter} utilise réellement ce mode.')}</p>}
+        {WORD_PROVIDER.ruecklinks && <p>{fillProvider('Si vous ouvrez un mot proposé sous forme de lien, il est transmis à l’affichage du mot de Tap for Words par l’adresse web. L’adresse peut apparaître dans l’historique de votre navigateur. Tap for Words n’enregistre le mot de façon durable que si vous touchez explicitement « Enregistrer le mot ».')}</p>}
+        <p><a href={WORD_PROVIDER.privacy} target="_blank" rel="noopener noreferrer">{fillProvider('Confidentialité chez {betreiber}')}</a></p>
         </>
       )}
     </section>
   )}
 
   <section aria-labelledby="ds-fr-applications">
-    <h2 id="ds-fr-applications">{5 + wortNr}. Applications pour iPhone, iPad et Android</h2>
+    <h2 id="ds-fr-applications">{5 + wordNr}. Applications pour iPhone, iPad et Android</h2>
     <p>Les applications contiennent tous les contenus et fonctionnent sans Internet. Elles n’envoient aucune statistique d’utilisation.</p>
     <p>Vos phrases, photos, votre carte d’aphasie et vos réglages sont enregistrés sur l’appareil, avec en plus une copie de récupération dans la zone protégée de l’application. Si vous utilisez la sauvegarde de votre système, cette copie peut en faire partie : sur iPhone et iPad dans la sauvegarde de l’appareil, sur Android dans la sauvegarde Google uniquement avec un chiffrement de bout en bout, ainsi que lors d’un transfert direct vers un nouvel appareil. Nous n’y avons pas accès.</p>
     <p>L’application n’utilise l’appareil photo et les photos que lorsque vous prenez ou choisissez une image. « Trouver un mot » ouvre ChatGPT dans le navigateur ou dans l’application ChatGPT, seulement après que vous avez touché le bouton. « Supprimer mes données » et la suppression de l’application effacent les données de l’appareil ; les copies dans les sauvegardes dépendent des réglages de votre système.</p>
   </section>
 
   <section aria-labelledby="ds-fr-contact">
-    <h2 id="ds-fr-contact">{6 + wortNr}. Contact et formulaire de retour</h2>
+    <h2 id="ds-fr-contact">{6 + wordNr}. Contact et formulaire de retour</h2>
     <p>
       Lorsque vous nous contactez par le <a href="/fr/help/feedback/">formulaire de retour</a> ou par courriel, nous traitons les informations fournies (type de retour, message, nom et adresse électronique facultatifs, dernière page de l’application consultée) uniquement pour traiter votre demande et y donner suite. Les messages envoyés par le formulaire sont transmis à l’exploitant par le service d’envoi de courriels de Cloudflare. Pour bloquer le spam automatisé, Cloudflare Turnstile vérifie que l’envoi provient d’une personne. Un script de Cloudflare n’est chargé que lorsque vous utilisez le formulaire ; il traite des données techniques telles que l’adresse IP et les caractéristiques du navigateur (art. 6, par. 1, point f, du RGPD).
     </p>
@@ -141,7 +141,7 @@ const wortNr = wortAktiv ? 1 : 0;
   </section>
 
   <section aria-labelledby="ds-fr-droits">
-    <h2 id="ds-fr-droits">{7 + wortNr}. Vos droits</h2>
+    <h2 id="ds-fr-droits">{7 + wordNr}. Vos droits</h2>
     <p>
       En vertu du RGPD, vous disposez d’un droit d’accès (art. 15), de rectification (art. 16), d’effacement (art. 17), de limitation du traitement (art. 18), de portabilité (art. 20) et d’opposition (art. 21).
     </p>

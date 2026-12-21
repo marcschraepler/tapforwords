@@ -2,21 +2,21 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WEBSITE_ID, bereichsGruppe, filtere, pruefeEreignis, saubererPfad } from '../umami-track';
+import { WEBSITE_ID, areaGroup, filtere, checkEvent, cleanPath } from '../umami-track';
 
-const BASIS = 'https://tapforwords.app';
-const payload = (mehr: Record<string, unknown> = {}) => ({ website: WEBSITE_ID, hostname: 'tapforwords.app', screen: '390x844', language: 'de-AT', title: 'Meine Karte – Erika Muster', url: '/de/write/', referrer: '', ...mehr });
-const sende = (mehr: Record<string, unknown> = {}) => filtere('event', payload(mehr), BASIS);
+const BASE = 'https://tapforwords.app';
+const payload = (more: Record<string, unknown> = {}) => ({ website: WEBSITE_ID, hostname: 'tapforwords.app', screen: '390x844', language: 'de-AT', title: 'Meine Karte – Erika Muster', url: '/de/write/', referrer: '', ...more });
+const send = (more: Record<string, unknown> = {}) => filtere('event', payload(more), BASE);
 
 describe('Analytics: events', () => {
   it('lets allowed events with exactly the allowed values through', () => {
-    expect(pruefeEreignis('sprechhilfe-gross', { quelle: 'kacheln', app: false })).toEqual({ name: 'sprechhilfe-gross', data: { quelle: 'kacheln', app: false } });
-    expect(pruefeEreignis('sprechhilfe-satz-neu', undefined)).toEqual({ name: 'sprechhilfe-satz-neu' });
-    expect(pruefeEreignis('sprechhilfe-navigator', {})).toEqual({ name: 'sprechhilfe-navigator' });
+    expect(checkEvent('sprechhilfe-gross', { quelle: 'kacheln', app: false })).toEqual({ name: 'sprechhilfe-gross', data: { quelle: 'kacheln', app: false } });
+    expect(checkEvent('sprechhilfe-satz-neu', undefined)).toEqual({ name: 'sprechhilfe-satz-neu' });
+    expect(checkEvent('sprechhilfe-navigator', {})).toEqual({ name: 'sprechhilfe-navigator' });
   });
 
   it('discards unknown names, keys and values', () => {
-    for (const [name, daten] of [
+    for (const [name, data] of [
       ['sprechhilfe-karte-anruf', { app: true }],
       ['Ich habe Durst.', undefined],
       ['toString', undefined],
@@ -30,18 +30,18 @@ describe('Analytics: events', () => {
       ['sprechhilfe-stimme-fehlt', { grund: new Error('boom') }],
       ['sprechhilfe-rueckmeldung', { art: 'problem', problem: 'bedienung' }],
     ] as const) {
-      expect(pruefeEreignis(name, daten), `${name} ${String(daten)}`).toBeNull();
+      expect(checkEvent(name, data), `${name} ${String(data)}`).toBeNull();
     }
   });
 
   it('accepts audio and errors only with fixed values', () => {
-    expect(pruefeEreignis('sprechhilfe-audio-start', undefined)).toEqual({ name: 'sprechhilfe-audio-start' });
-    expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'quota' })).not.toBeNull();
-    expect(pruefeEreignis('sprechhilfe-speicher-fehler', { grund: 'QuotaExceededError: Ich habe Durst.' })).toBeNull();
+    expect(checkEvent('sprechhilfe-audio-start', undefined)).toEqual({ name: 'sprechhilfe-audio-start' });
+    expect(checkEvent('sprechhilfe-speicher-fehler', { grund: 'quota' })).not.toBeNull();
+    expect(checkEvent('sprechhilfe-speicher-fehler', { grund: 'QuotaExceededError: Ich habe Durst.' })).toBeNull();
   });
 
   it('accepts the “Wort finden” events only with fixed values', () => {
-    for (const [name, daten] of [
+    for (const [name, data] of [
       ['sprechhilfe-wort-offen', { weg: 'saetze', app: false }],
       ['sprechhilfe-wort-offen', { weg: 'schreiben', app: false }],
       ['sprechhilfe-wort-offen', { weg: 'link', app: true }],
@@ -50,28 +50,28 @@ describe('Analytics: events', () => {
       ['sprechhilfe-wort-zurueck', { ergebnis: 'gueltig', app: false }],
       ['sprechhilfe-wort-genutzt', { art: 'gespeichert', app: false }],
       ['sprechhilfe-wort-fehler', { grund: 'fenster' }],
-    ] as const) expect(pruefeEreignis(name, daten), name).toEqual({ name, data: daten });
-    for (const [name, daten] of [
+    ] as const) expect(checkEvent(name, data), name).toEqual({ name, data: data });
+    for (const [name, data] of [
       ['sprechhilfe-wort-suche', { anzahl: '1', ziel: 'anbieter', app: false, wort: 'Föhn' }],
       ['sprechhilfe-wort-suche', { anzahl: '4', ziel: 'anbieter', app: false }],
       ['sprechhilfe-wort-suche', { anzahl: 1, ziel: 'anbieter', app: false }],
       ['sprechhilfe-wort-genutzt', { art: 'Föhn', app: false }],
       ['sprechhilfe-wort-fehler', { grund: 'Damit macht man Haare trocken.' }],
       ['sprechhilfe-wort-zurueck', { ergebnis: 'Föhn', app: false }],
-    ] as const) expect(pruefeEreignis(name, daten), name).toBeNull();
-    expect(saubererPfad('/de/help/find-word/')).toBe('/de/help/find-word/');
+    ] as const) expect(checkEvent(name, data), name).toBeNull();
+    expect(cleanPath('/de/help/find-word/')).toBe('/de/help/find-word/');
   });
 
   it('merges places and answers into coarse groups', () => {
-    expect(['arzt', 'einkauf', 'zuhause'].map(bereichsGruppe)).toEqual(['orte', 'orte', 'orte']);
-    expect(['antwort', 'skala', 'gegenueber'].map(bereichsGruppe)).toEqual(['gespraech', 'gespraech', 'gespraech']);
-    expect(bereichsGruppe('Ich habe Durst.')).toBe('sonst');
+    expect(['arzt', 'einkauf', 'zuhause'].map(areaGroup)).toEqual(['orte', 'orte', 'orte']);
+    expect(['antwort', 'skala', 'gegenueber'].map(areaGroup)).toEqual(['gespraech', 'gespraech', 'gespraech']);
+    expect(areaGroup('Ich habe Durst.')).toBe('sonst');
   });
 });
 
 describe('Analytics: payload filter', () => {
   it('rebuilds the payload: no title, no foreign fields', () => {
-    expect(sende({ id: 'nutzer-42', tag: 'x', satz: 'Ich habe Durst.' })).toEqual({
+    expect(send({ id: 'nutzer-42', tag: 'x', satz: 'Ich habe Durst.' })).toEqual({
       website: WEBSITE_ID,
       hostname: 'tapforwords.app',
       screen: '390x844',
@@ -84,51 +84,51 @@ describe('Analytics: payload filter', () => {
 
   it('removes fragments and disallowed parameters', () => {
     const url = 'https://tapforwords.app/de/?von=startbildschirm&fbclid=abc&name=Erika&utm_source=Erika#SWNoIGhlacOfZSBFcmlrYQ';
-    expect(sende({ url })?.url).toBe('/de/?von=startbildschirm');
+    expect(send({ url })?.url).toBe('/de/?von=startbildschirm');
   });
 
   it('only knows addresses of the app and coarsens places and conversation aids', () => {
-    expect(saubererPfad('/de/pharmacy/')).toBe('/de/situation/');
-    expect(saubererPfad('/how-much/')).toBe('/conversation/');
-    expect(saubererPfad('/fr/my-card/edit/')).toBe('/fr/my-card/edit/');
-    expect(saubererPfad('/de/ich-habe-schmerzen/')).toBeNull();
-    expect(sende({ url: '/Erika%20Muster' })).toBeNull();
+    expect(cleanPath('/de/pharmacy/')).toBe('/de/situation/');
+    expect(cleanPath('/how-much/')).toBe('/conversation/');
+    expect(cleanPath('/fr/my-card/edit/')).toBe('/fr/my-card/edit/');
+    expect(cleanPath('/de/ich-habe-schmerzen/')).toBeNull();
+    expect(send({ url: '/Erika%20Muster' })).toBeNull();
   });
 
   it('knows every built page (requires `npm run build`)', () => {
     const dist = resolve(process.cwd(), 'dist');
     if (!existsSync(dist)) return;
-    const seiten = readdirSync(dist, { recursive: true, encoding: 'utf8' })
+    const pages = readdirSync(dist, { recursive: true, encoding: 'utf8' })
       .filter((d) => d.endsWith('index.html') && !readFileSync(resolve(dist, d), 'utf8').includes('http-equiv="refresh"'))
       .map((d) => `/${d.replace(/index\.html$/, '')}`);
-    expect(seiten.length).toBeGreaterThan(100);
-    expect(seiten.filter((s) => saubererPfad(s) === null)).toEqual([]);
+    expect(pages.length).toBeGreaterThan(100);
+    expect(pages.filter((s) => cleanPath(s) === null)).toEqual([]);
   });
 
   it('shortens external referrers to the domain and cleans the internal one', () => {
-    expect(sende({ referrer: 'https://www.google.com/search?q=aphasie+erika#x' })?.referrer).toBe('https://www.google.com/');
-    expect(sende({ referrer: '/de/doctor/?x=1#abc' })?.referrer).toBe('/de/situation/');
-    expect(sende({ referrer: '/unbekannt' })?.referrer).toBe('');
-    expect(sende({ referrer: 'android-app://com.example.klinik/' })?.referrer).toBe('');
+    expect(send({ referrer: 'https://www.google.com/search?q=aphasie+erika#x' })?.referrer).toBe('https://www.google.com/');
+    expect(send({ referrer: '/de/doctor/?x=1#abc' })?.referrer).toBe('/de/situation/');
+    expect(send({ referrer: '/unbekannt' })?.referrer).toBe('');
+    expect(send({ referrer: 'android-app://com.example.klinik/' })?.referrer).toBe('');
   });
 
   it('sends nothing when in doubt', () => {
-    expect(filtere('identify', payload(), BASIS)).toBeNull();
-    expect(filtere('performance', payload(), BASIS)).toBeNull();
-    expect(filtere('event', null, BASIS)).toBeNull();
+    expect(filtere('identify', payload(), BASE)).toBeNull();
+    expect(filtere('performance', payload(), BASE)).toBeNull();
+    expect(filtere('event', null, BASE)).toBeNull();
     expect(filtere('event', payload(), 'keine adresse')).toBeNull();
-    expect(sende({ website: 'fremd' })).toBeNull();
-    expect(sende({ hostname: 'localhost' })).toBeNull();
-    expect(sende({ name: 'unbekannt' })).toBeNull();
-    expect(sende({ data: { satz: 'x' } })).toBeNull();
+    expect(send({ website: 'fremd' })).toBeNull();
+    expect(send({ hostname: 'localhost' })).toBeNull();
+    expect(send({ name: 'unbekannt' })).toBeNull();
+    expect(send({ data: { satz: 'x' } })).toBeNull();
   });
 });
 
 describe('Analytics: loading and sending', () => {
   type W = typeof window & { umami?: { track: ReturnType<typeof vi.fn> }; tfwBeforeSend?: (a: string, p: unknown) => unknown };
   const w = window as W;
-  const skript = () => document.head.querySelector<HTMLScriptElement>('script[data-before-send]');
-  const frisch = async () => {
+  const script = () => document.head.querySelector<HTMLScriptElement>('script[data-before-send]');
+  const fresh = async () => {
     vi.resetModules();
     return import('../umami-track');
   };
@@ -141,21 +141,21 @@ describe('Analytics: loading and sending', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('sets the filter before the tracker is loaded, and only once', async () => {
-    const m = await frisch();
-    m.starteAnalytics();
-    m.starteAnalytics();
+    const m = await fresh();
+    m.startAnalytics();
+    m.startAnalytics();
     expect(typeof w.tfwBeforeSend).toBe('function');
     expect(document.head.querySelectorAll('script')).toHaveLength(1);
-    expect(skript()?.dataset.websiteId).toBe(WEBSITE_ID);
+    expect(script()?.dataset.websiteId).toBe(WEBSITE_ID);
   });
 
   it('holds back early events and reports each only once', async () => {
-    const m = await frisch();
-    m.starteAnalytics();
+    const m = await fresh();
+    m.startAnalytics();
     m.trackUmami('sprechhilfe-app-start', { weg: 'startbildschirm' });
     const track = vi.fn();
     w.umami = { track };
-    skript()?.onload?.(new Event('load'));
+    script()?.onload?.(new Event('load'));
     m.trackUmami('sprechhilfe-app-start', { weg: 'startbildschirm' });
     m.trackUmami('sprechhilfe-satz-neu');
     m.trackUmami('sprechhilfe-satz-neu');
@@ -163,10 +163,10 @@ describe('Analytics: loading and sending', () => {
   });
 
   it('survives a blocked or broken tracker', async () => {
-    const m = await frisch();
-    m.starteAnalytics();
+    const m = await fresh();
+    m.startAnalytics();
     expect(() => m.trackUmami('sprechhilfe-drucken')).not.toThrow();
-    skript()?.onerror?.(new Event('error'));
+    script()?.onerror?.(new Event('error'));
     w.umami = {
       track: vi.fn(() => {
         throw new Error('kaputt');
@@ -176,20 +176,20 @@ describe('Analytics: loading and sending', () => {
   });
 
   it('does not count changes after `#` as a new page view, but page changes do', async () => {
-    const m = await frisch();
-    m.starteAnalytics();
-    vi.stubGlobal('location', new URL(`${BASIS}/de/write/`));
-    const rufe = (url: string) => w.tfwBeforeSend!('event', payload({ url }));
-    expect(rufe('/de/write/')).not.toBeNull();
-    expect(rufe('/de/write/#schreiben')).toBeNull();
-    expect(rufe('/de/doctor/')).not.toBeNull();
-    expect(rufe('/de/pharmacy/')).not.toBeNull();
+    const m = await fresh();
+    m.startAnalytics();
+    vi.stubGlobal('location', new URL(`${BASE}/de/write/`));
+    const call = (url: string) => w.tfwBeforeSend!('event', payload({ url }));
+    expect(call('/de/write/')).not.toBeNull();
+    expect(call('/de/write/#schreiben')).toBeNull();
+    expect(call('/de/doctor/')).not.toBeNull();
+    expect(call('/de/pharmacy/')).not.toBeNull();
   });
 
   it('does not load at all with “Do Not Track” or Global Privacy Control', async () => {
-    const m = await frisch();
+    const m = await fresh();
     vi.stubGlobal('navigator', { globalPrivacyControl: true });
-    m.starteAnalytics();
-    expect(skript()).toBeNull();
+    m.startAnalytics();
+    expect(script()).toBeNull();
   });
 });

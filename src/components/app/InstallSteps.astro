@@ -5,13 +5,13 @@
  */
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { hilfeTexte } from '../../lib/help-texts';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.installieren;
-const h = hilfeTexte(sprache).install;
+import { appContent, type Language } from '../../lib/app';
+import { helpTexts } from '../../lib/help-texts';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.install;
+const h = helpTexts(language).install;
 const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margin: 0 });
 ---
 
@@ -23,9 +23,9 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
     </button>
   </div>
   <div data-sh-install-weg="computer" hidden>
-    <p class="sh-install-zusatz sh-ohne-spalte">{f.hilfeseite.computer}</p>
-    <p class="sh-install-zusatz sh-mit-spalte">{f.hilfeseite.computerSpalte}</p>
-    <div class="sh-install-qr sh-ohne-spalte" role="img" aria-label={f.kurzadresse} set:html={qrSvg} />
+    <p class="sh-install-zusatz sh-ohne-spalte">{f.helpPage.computer}</p>
+    <p class="sh-install-zusatz sh-mit-spalte">{f.helpPage.computerColumn}</p>
+    <div class="sh-install-qr sh-ohne-spalte" role="img" aria-label={f.shortAddress} set:html={qrSvg} />
   </div>
   <div data-sh-install-weg="iphone" hidden>
     <ol class="sh-install-schritte">{h.iphone.map((s) => <li>{s}</li>)}</ol>
@@ -34,11 +34,11 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
     <ol class="sh-install-schritte">{h.android.map((s) => <li>{s}</li>)}</ol>
   </div>
   <div data-sh-install-weg="app" hidden>
-    <p class="sh-install-zusatz">{t.andereApp}</p>
+    <p class="sh-install-zusatz">{t.otherApp}</p>
     <p class="sh-install-adresse" data-sh-install-adresse={f.url} tabindex="-1">{f.url.replace('https://', '')}</p>
     <button type="button" class="sh-knopf" data-sh-install-kopieren>
       <Icon name="ph:copy-bold" aria-hidden="true" />
-      <span>{t.kopieren}</span>
+      <span>{t.copy}</span>
     </button>
     <p class="sh-meldung" data-sh-install-meldung role="status" hidden></p>
   </div>

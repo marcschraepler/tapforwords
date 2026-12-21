@@ -1,17 +1,17 @@
 import { STORAGE_KEYS } from '../constants';
 
 // sessionStorage: the bottom bar loads new pages; the draft expires on closing.
-export function holeEntwurf(): string | null {
+export function retrieveDraft(): string | null {
   try {
-    return sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF);
+    return sessionStorage.getItem(STORAGE_KEYS.DRAFT);
   } catch {
     return null;
   }
 }
 
-export function merkeEntwurf(wert: string): void {
+export function rememberDraft(value: string): void {
   try {
-    sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, wert);
+    sessionStorage.setItem(STORAGE_KEYS.DRAFT, value);
   } catch {
     /* private mode or full */
   }

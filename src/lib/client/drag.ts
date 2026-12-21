@@ -1,22 +1,22 @@
-import { haptik } from './haptics';
+import { haptics } from './haptics';
 
-const HALTEN_MS = 200;
+const HOLD_MS = 200;
 /** This far a finger may tremble while holding; more counts as scrolling. */
-const RUHE = 10;
-const MAUSWEG = 6;
+const REST = 10;
+const MOUSE_PATH = 6;
 /** Released beside the tile still counts as the next one. */
-const FANG = 24;
-const RAND = 56;
+const CATCH = 24;
+const EDGE = 56;
 
-interface Wirkung {
+interface Effect {
   signal: AbortSignal;
-  behaelter: HTMLElement;
-  auswahl: string;
+  container: HTMLElement;
+  selection: string;
   /** Visible strip between the fixed bars; at its edges the view scrolls along. */
-  streifen: () => { oben: number; unten: number };
-  beiAblage: (von: HTMLElement, auf: HTMLElement, rect: DOMRect) => void;
+  strip: () => { top: number; bottom: number };
+  atStore: (from: HTMLElement, on: HTMLElement, rect: DOMRect) => void;
   /** Long hold without movement: Android then reports no click, slow tapping should still count. */
-  beiTipp: (el: HTMLElement) => void;
+  atTip: (el: HTMLElement) => void;
 }
 
 function scroller(el: HTMLElement): Element {
@@ -26,152 +26,152 @@ function scroller(el: HTMLElement): Element {
 }
 
 /** Dragging with finger, pen or mouse. Knows only elements, no tiles. */
-export function ziehen(w: Wirkung): { abbrechen: () => boolean } {
-  const { signal, behaelter } = w;
-  let von: HTMLElement | null = null;
-  let zeiger = -1;
-  let maus = false;
+export function drag(w: Effect): { abbrechen: () => boolean } {
+  const { signal, container } = w;
+  let from: HTMLElement | null = null;
+  let pointer = -1;
+  let mouse = false;
   let start = { x: 0, y: 0 };
-  let jetzt = { x: 0, y: 0 };
-  let uhr: ReturnType<typeof setTimeout> | undefined;
-  let schatten: HTMLElement | null = null;
-  let griff = { x: 0, y: 0 };
-  let bewegt = false;
-  let ziel: HTMLElement | null = null;
-  let bild = 0;
-  let schluckeKlick = false;
+  let now = { x: 0, y: 0 };
+  let clock: ReturnType<typeof setTimeout> | undefined;
+  let shadow: HTMLElement | null = null;
+  let handle = { x: 0, y: 0 };
+  let moved = false;
+  let target: HTMLElement | null = null;
+  let image = 0;
+  let swallowClick = false;
 
-  const findeZiel = (): HTMLElement | null => {
-    const { oben, unten } = w.streifen();
-    if (jetzt.y < oben || jetzt.y > unten) return null;
-    let nah: HTMLElement | null = null;
-    let weite = FANG;
-    for (const el of behaelter.querySelectorAll<HTMLElement>(w.auswahl)) {
+  const findTarget = (): HTMLElement | null => {
+    const { top, bottom } = w.strip();
+    if (now.y < top || now.y > bottom) return null;
+    let near: HTMLElement | null = null;
+    let width = CATCH;
+    for (const el of container.querySelectorAll<HTMLElement>(w.selection)) {
       const r = el.getBoundingClientRect();
-      const d = Math.hypot(Math.max(r.left - jetzt.x, 0, jetzt.x - r.right), Math.max(r.top - jetzt.y, 0, jetzt.y - r.bottom));
-      if (d === 0) return el === von ? null : el;
-      if (d < weite && el !== von) [nah, weite] = [el, d];
+      const d = Math.hypot(Math.max(r.left - now.x, 0, now.x - r.right), Math.max(r.top - now.y, 0, now.y - r.bottom));
+      if (d === 0) return el === from ? null : el;
+      if (d < width && el !== from) [near, width] = [el, d];
     }
-    return nah;
+    return near;
   };
-  const setzeZiel = (neu: HTMLElement | null) => {
-    if (neu === ziel) return;
-    ziel?.removeAttribute('data-sh-ziel');
-    neu?.setAttribute('data-sh-ziel', '');
-    if (neu) haptik('leicht');
-    ziel = neu;
+  const setTarget = (updated: HTMLElement | null) => {
+    if (updated === target) return;
+    target?.removeAttribute('data-sh-ziel');
+    updated?.setAttribute('data-sh-ziel', '');
+    if (updated) haptics('leicht');
+    target = updated;
   };
-  const folge = () => {
-    if (!schatten) return;
-    schatten.style.left = `${jetzt.x - griff.x}px`;
-    schatten.style.top = `${jetzt.y - griff.y}px`;
-    if (bewegt) setzeZiel(findeZiel());
+  const follow = () => {
+    if (!shadow) return;
+    shadow.style.left = `${now.x - handle.x}px`;
+    shadow.style.top = `${now.y - handle.y}px`;
+    if (moved) setTarget(findTarget());
   };
-  const scrolle = () => {
-    if (!schatten) return;
-    const { oben, unten } = w.streifen();
-    const tiefe = jetzt.y < oben + RAND ? jetzt.y - oben - RAND : jetzt.y > unten - RAND ? jetzt.y - unten + RAND : 0;
-    if (tiefe && bewegt) {
-      const s = scroller(behaelter);
-      const vorher = s.scrollTop;
-      s.scrollTop += Math.max(-10, Math.min(10, tiefe / 5));
-      if (s.scrollTop !== vorher) folge();
+  const scroll = () => {
+    if (!shadow) return;
+    const { top, bottom } = w.strip();
+    const depth = now.y < top + EDGE ? now.y - top - EDGE : now.y > bottom - EDGE ? now.y - bottom + EDGE : 0;
+    if (depth && moved) {
+      const s = scroller(container);
+      const before = s.scrollTop;
+      s.scrollTop += Math.max(-10, Math.min(10, depth / 5));
+      if (s.scrollTop !== before) follow();
     }
-    bild = requestAnimationFrame(scrolle);
+    image = requestAnimationFrame(scroll);
   };
 
-  const hebeAn = () => {
-    if (!von) return;
-    const r = von.getBoundingClientRect();
-    griff = { x: start.x - r.left, y: start.y - r.top };
-    schatten = von.cloneNode(true) as HTMLElement;
-    schatten.classList.add('sh-anordnen-schatten');
-    schatten.setAttribute('aria-hidden', 'true');
-    schatten.tabIndex = -1;
-    schatten.style.width = `${r.width}px`;
-    schatten.style.height = `${r.height}px`;
-    von.setAttribute('data-sh-gezogen', '');
-    (behaelter.closest('[data-sprechhilfe]') ?? document.body).append(schatten);
-    haptik('mittel');
-    folge();
-    bild = requestAnimationFrame(scrolle);
+  const raise = () => {
+    if (!from) return;
+    const r = from.getBoundingClientRect();
+    handle = { x: start.x - r.left, y: start.y - r.top };
+    shadow = from.cloneNode(true) as HTMLElement;
+    shadow.classList.add('sh-anordnen-schatten');
+    shadow.setAttribute('aria-hidden', 'true');
+    shadow.tabIndex = -1;
+    shadow.style.width = `${r.width}px`;
+    shadow.style.height = `${r.height}px`;
+    from.setAttribute('data-sh-gezogen', '');
+    (container.closest('[data-sprechhilfe]') ?? document.body).append(shadow);
+    haptics('mittel');
+    follow();
+    image = requestAnimationFrame(scroll);
   };
-  const raeumeAuf = () => {
-    clearTimeout(uhr);
-    cancelAnimationFrame(bild);
-    setzeZiel(null);
-    von?.removeAttribute('data-sh-gezogen');
-    schatten?.remove();
-    schatten = von = null;
-    zeiger = -1;
-    bewegt = false;
+  const cleanUp = () => {
+    clearTimeout(clock);
+    cancelAnimationFrame(image);
+    setTarget(null);
+    from?.removeAttribute('data-sh-gezogen');
+    shadow?.remove();
+    shadow = from = null;
+    pointer = -1;
+    moved = false;
   };
-  const abbrechen = () => {
-    const lief = schatten !== null;
-    if (lief) schluckeKlick = true;
-    raeumeAuf();
-    return lief;
+  const cancel = () => {
+    const ran = shadow !== null;
+    if (ran) swallowClick = true;
+    cleanUp();
+    return ran;
   };
 
-  behaelter.addEventListener(
+  container.addEventListener(
     'pointerdown',
     (e) => {
-      if (zeiger !== -1) return void abbrechen();
-      schluckeKlick = false;
-      const el = (e.target as HTMLElement).closest<HTMLElement>(w.auswahl);
+      if (pointer !== -1) return void cancel();
+      swallowClick = false;
+      const el = (e.target as HTMLElement).closest<HTMLElement>(w.selection);
       if (!el || e.button !== 0) return;
-      von = el;
-      zeiger = e.pointerId;
-      maus = e.pointerType === 'mouse';
-      start = jetzt = { x: e.clientX, y: e.clientY };
-      if (!maus) uhr = setTimeout(hebeAn, HALTEN_MS);
+      from = el;
+      pointer = e.pointerId;
+      mouse = e.pointerType === 'mouse';
+      start = now = { x: e.clientX, y: e.clientY };
+      if (!mouse) clock = setTimeout(raise, HOLD_MS);
     },
     { signal },
   );
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerId !== zeiger) return;
-      jetzt = { x: e.clientX, y: e.clientY };
-      const weg = Math.hypot(jetzt.x - start.x, jetzt.y - start.y);
-      if (!schatten) {
-        if (maus && weg > MAUSWEG) hebeAn();
-        else if (!maus && weg > RUHE) return raeumeAuf();
+      if (e.pointerId !== pointer) return;
+      now = { x: e.clientX, y: e.clientY };
+      const route = Math.hypot(now.x - start.x, now.y - start.y);
+      if (!shadow) {
+        if (mouse && route > MOUSE_PATH) raise();
+        else if (!mouse && route > REST) return cleanUp();
       }
-      if (weg > (maus ? MAUSWEG : RUHE)) bewegt = true;
-      folge();
+      if (route > (mouse ? MOUSE_PATH : REST)) moved = true;
+      follow();
     },
     { signal },
   );
   window.addEventListener(
     'pointerup',
     (e) => {
-      if (e.pointerId !== zeiger) return;
-      if (!schatten || !von) return raeumeAuf();
-      const [quelle, ablage, rect, gezogen] = [von, ziel, schatten.getBoundingClientRect(), bewegt];
-      schluckeKlick = true;
-      raeumeAuf();
-      if (!gezogen) w.beiTipp(quelle);
-      else if (ablage) w.beiAblage(quelle, ablage, rect);
+      if (e.pointerId !== pointer) return;
+      if (!shadow || !from) return cleanUp();
+      const [source, store, rect, dragged] = [from, target, shadow.getBoundingClientRect(), moved];
+      swallowClick = true;
+      cleanUp();
+      if (!dragged) w.atTip(source);
+      else if (store) w.atStore(source, store, rect);
     },
     { signal },
   );
-  window.addEventListener('pointercancel', (e) => e.pointerId === zeiger && abbrechen(), { signal });
-  window.addEventListener('blur', () => abbrechen(), { signal });
+  window.addEventListener('pointercancel', (e) => e.pointerId === pointer && cancel(), { signal });
+  window.addEventListener('blur', () => cancel(), { signal });
   // Not passive and in place before the touch: only this way can scrolling still be stopped after holding.
-  behaelter.addEventListener('touchmove', (e) => schatten && e.cancelable && e.preventDefault(), { passive: false, signal });
-  behaelter.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
-  behaelter.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
-  behaelter.addEventListener(
+  container.addEventListener('touchmove', (e) => shadow && e.cancelable && e.preventDefault(), { passive: false, signal });
+  container.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+  container.addEventListener('dragstart', (e) => e.preventDefault(), { signal });
+  container.addEventListener(
     'click',
     (e) => {
-      if (!schluckeKlick) return;
-      schluckeKlick = false;
+      if (!swallowClick) return;
+      swallowClick = false;
       e.preventDefault();
       e.stopPropagation();
     },
     { capture: true, signal },
   );
-  signal.addEventListener('abort', raeumeAuf);
-  return { abbrechen };
+  signal.addEventListener('abort', cleanUp);
+  return { abbrechen: cancel };
 }

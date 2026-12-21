@@ -7,71 +7,71 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { abschnitt, hatEintraege, istVorabversion, letzteVeroeffentlichung, naechsteVersion, schneideRelease } from './lib/changelog.mjs';
+import { section, hasEntries, isPrerelease, lastPublication, nextVersion, cutRelease } from './lib/changelog.mjs';
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
-const art = args.find((a) => !a.startsWith('--'));
-if (!art) {
+const kind = args.find((a) => !a.startsWith('--'));
+if (!kind) {
   console.error('Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]');
   process.exit(2);
 }
-const trocken = flags.has('--dry-run');
+const dry = flags.has('--dry-run');
 
-const wurzel = new URL('../', import.meta.url);
-const pfad = (p) => new URL(p, wurzel);
-const sh = (cmd, a, opt = {}) => (execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }) ?? '').trim();
-const abbruch = (text) => {
+const root = new URL('../', import.meta.url);
+const path = (p) => new URL(p, root);
+const sh = (cmd, a, opt = {}) => (execFileSync(cmd, a, { cwd: root, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }) ?? '').trim();
+const abort = (text) => {
   console.error(`Aborted: ${text}`);
   process.exit(1);
 };
 
-const pkg = JSON.parse(readFileSync(pfad('package.json'), 'utf8'));
-const version = naechsteVersion(pkg.version, art);
-const vorabversion = istVorabversion(version);
+const pkg = JSON.parse(readFileSync(path('package.json'), 'utf8'));
+const version = nextVersion(pkg.version, kind);
+const prerelease = isPrerelease(version);
 const tag = `v${version}`;
 const repoUrl = String(pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
-if (!repoUrl) abbruch('package.json has no repository.url.');
+if (!repoUrl) abort('package.json has no repository.url.');
 
 const branch = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
-if (branch !== 'main' && !flags.has('--allow-branch')) abbruch(`Releases are cut on main (current: ${branch}). Override with --allow-branch.`);
-if (sh('git', ['status', '--porcelain'])) abbruch('Working directory is not clean.');
-if (sh('git', ['tag', '--list', tag])) abbruch(`Tag ${tag} already exists.`);
+if (branch !== 'main' && !flags.has('--allow-branch')) abort(`Releases are cut on main (current: ${branch}). Override with --allow-branch.`);
+if (sh('git', ['status', '--porcelain'])) abort('Working directory is not clean.');
+if (sh('git', ['tag', '--list', tag])) abort(`Tag ${tag} already exists.`);
 
-const changelog = readFileSync(pfad('CHANGELOG.md'), 'utf8');
-if (!hatEintraege(abschnitt(changelog, 'Unreleased'))) {
-  abbruch('There are no entries under [Unreleased]. There is no release without notes users can understand.');
+const changelog = readFileSync(path('CHANGELOG.md'), 'utf8');
+if (!hasEntries(section(changelog, 'Unreleased'))) {
+  abort('There are no entries under [Unreleased]. There is no release without notes users can understand.');
 }
 
-console.log(`Release ${pkg.version} → ${version}${vorabversion ? ' (pre-release)' : ''}${trocken ? ' [dry run]' : ''}`);
-if (trocken) {
-  console.log('\nNotes:\n' + (abschnitt(changelog, 'Unreleased') ?? ''));
+console.log(`Release ${pkg.version} → ${version}${prerelease ? ' (pre-release)' : ''}${dry ? ' [dry run]' : ''}`);
+if (dry) {
+  console.log('\nNotes:\n' + (section(changelog, 'Unreleased') ?? ''));
   process.exit(0);
 }
 
 // Write version and changelog first, then run the gates on exactly this state.
 // If a gate fails, the working directory returns to the clean initial state.
 if (version !== pkg.version) sh('npm', ['version', version, '--no-git-tag-version']);
-const dateien = ['package.json', 'package-lock.json'];
-if (!vorabversion) {
-  const datum = new Date().toISOString().slice(0, 10);
-  writeFileSync(pfad('CHANGELOG.md'), schneideRelease(changelog, { version, datum, vorherige: letzteVeroeffentlichung(changelog), repoUrl }));
-  dateien.push('CHANGELOG.md');
+const files = ['package.json', 'package-lock.json'];
+if (!prerelease) {
+  const date = new Date().toISOString().slice(0, 10);
+  writeFileSync(path('CHANGELOG.md'), cutRelease(changelog, { version, date, previous: lastPublication(changelog), repoUrl }));
+  files.push('CHANGELOG.md');
 }
 
 if (!flags.has('--skip-checks')) {
   try {
-    for (const schritt of [['run', 'check'], ['run', 'lint'], ['run', 'build'], ['run', 'test']]) {
-      console.log(`\n$ npm ${schritt.join(' ')}`);
-      sh('npm', schritt, { stdio: 'inherit' });
+    for (const step of [['run', 'check'], ['run', 'lint'], ['run', 'build'], ['run', 'test']]) {
+      console.log(`\n$ npm ${step.join(' ')}`);
+      sh('npm', step, { stdio: 'inherit' });
     }
   } catch {
-    sh('git', ['checkout', '--', ...dateien]);
-    abbruch('A gate failed. Version and changelog have been reset; nothing was committed or tagged.');
+    sh('git', ['checkout', '--', ...files]);
+    abort('A gate failed. Version and changelog have been reset; nothing was committed or tagged.');
   }
 }
 
-sh('git', ['add', ...dateien]);
+sh('git', ['add', ...files]);
 sh('git', ['commit', '-m', `Release ${tag}`]);
 sh('git', ['tag', '-a', tag, '-m', `Tap for Words ${version}`]);
 

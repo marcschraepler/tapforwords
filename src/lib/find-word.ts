@@ -1,93 +1,93 @@
-import { WORT_MAX_LAENGE } from './limits';
-import { WORTANBIETER, type Wortanbieter } from './word-provider';
+import { WORD_MAX_LENGTH } from './limits';
+import { WORD_PROVIDER, type WordProvider } from './word-provider';
 
-export const WORT_BESCHREIBUNG_MAX = 200;
-export const WORT_RUECKLINK_PRAEFIX = '#wort=';
+export const WORD_DESCRIPTION_MAX = 200;
+export const WORD_RETURN_LINK_PREFIX = '#wort=';
 
 /** Normalize line endings, trim edges, limit to the field length. */
-export function normalisiereBeschreibung(roh: string): string {
-  return roh.replace(/\r\n?/g, '\n').trim().slice(0, WORT_BESCHREIBUNG_MAX).trim();
+export function normalizeDescription(raw: string): string {
+  return raw.replace(/\r\n?/g, '\n').trim().slice(0, WORD_DESCRIPTION_MAX).trim();
 }
 
 /** Inserts provider and operator names into UI texts. */
-export function fuelleAnbieter(text: string, anbieter: Pick<Wortanbieter, 'name' | 'betreiber'> = WORTANBIETER): string {
-  return text.replaceAll('{anbieter}', anbieter.name).replaceAll('{betreiber}', anbieter.betreiber);
+export function fillProvider(text: string, provider: Pick<WordProvider, 'name' | 'betreiber'> = WORD_PROVIDER): string {
+  return text.replaceAll('{anbieter}', provider.name).replaceAll('{betreiber}', provider.betreiber);
 }
 
 /** The template with backlinks only if the provider allows it; otherwise the previous prompt stays. */
-export function waehleVorlage(w: { prompt: string; promptMitRuecklinks: string }, anbieter: Pick<Wortanbieter, 'ruecklinks'> = WORTANBIETER): string {
-  return anbieter.ruecklinks ? w.promptMitRuecklinks : w.prompt;
+export function chooseTemplate(w: { prompt: string; promptWithReturnLinks: string }, provider: Pick<WordProvider, 'ruecklinks'> = WORD_PROVIDER): string {
+  return provider.ruecklinks ? w.promptWithReturnLinks : w.prompt;
 }
 
 /** Fixed base address of the backlinks: the public address of the writing area plus `#wort=`. */
-export const ruecklinkBasis = (origin: string, schreibpfad: string): string => `${new URL(schreibpfad, origin).href}${WORT_RUECKLINK_PRAEFIX}`;
+export const returnLinkBase = (origin: string, writePath: string): string => `${new URL(writePath, origin).href}${WORD_RETURN_LINK_PREFIX}`;
 
 /** Insert in a single pass: placeholders in the input itself remain untouched. */
-export function erstellePrompt(vorlage: string, beschreibung: string, basis = ''): string {
-  return vorlage.replace(/\{(beschreibung|ruecklinkBasis)\}/g, (_, name: string) => (name === 'beschreibung' ? beschreibung : basis));
+export function createPrompt(template: string, description: string, base = ''): string {
+  return template.replace(/\{(beschreibung|returnLinkBase)\}/g, (_, name: string) => (name === 'beschreibung' ? description : base));
 }
 
 /** `null` for empty input; the address is only created here, never in advance in the markup. */
-export function erstelleWortUebergabe(
-  vorlage: string,
-  roh: string,
-  anbieter: Pick<Wortanbieter, 'urlErstellen'> = WORTANBIETER,
-  basis = '',
+export function createWordHandover(
+  template: string,
+  raw: string,
+  provider: Pick<WordProvider, 'urlErstellen'> = WORD_PROVIDER,
+  base = '',
 ): { prompt: string; url: string } | null {
-  const beschreibung = normalisiereBeschreibung(roh);
-  if (!beschreibung) return null;
-  const prompt = erstellePrompt(vorlage, beschreibung, basis);
-  return { prompt, url: anbieter.urlErstellen(prompt) };
+  const description = normalizeDescription(raw);
+  if (!description) return null;
+  const prompt = createPrompt(template, description, base);
+  return { prompt, url: provider.urlErstellen(prompt) };
 }
 
-export const istWortRuecklink = (hash: string): boolean => hash.startsWith(WORT_RUECKLINK_PRAEFIX);
+export const isWordReturnLink = (hash: string): boolean => hash.startsWith(WORD_RETURN_LINK_PREFIX);
 
 // A word or a short term: letters, with single spaces, hyphens or apostrophes in between.
-const WORT_FORM = /^\p{L}[\p{L}\p{M}]*(?:[ '’-][\p{L}\p{M}]+)*$/u;
-const UNZULAESSIG = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+const WORD_FORM = /^\p{L}[\p{L}\p{M}]*(?:[ '’-][\p{L}\p{M}]+)*$/u;
+const DISALLOWED = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
 /** Checks a single, already decoded word: form, length, no control characters. `null` for everything else. */
-export function pruefeWort(roh: string): string | null {
-  if (UNZULAESSIG.test(roh)) return null;
-  const wort = roh.normalize('NFC').replace(/^ +| +$/g, '').replace(/ {2,}/g, ' ');
-  if (wort.length === 0 || wort.length > WORT_MAX_LAENGE) return null;
-  return WORT_FORM.test(wort) ? wort : null;
+export function checkWord(raw: string): string | null {
+  if (DISALLOWED.test(raw)) return null;
+  const word = raw.normalize('NFC').replace(/^ +| +$/g, '').replace(/ {2,}/g, ' ');
+  if (word.length === 0 || word.length > WORD_MAX_LENGTH) return null;
+  return WORD_FORM.test(word) ? word : null;
 }
 
 /** The word from `#wort=…` or `null`. Only checks the form; origin and correctness remain open. */
-export function leseWortRuecklink(hash: string): string | null {
-  if (!istWortRuecklink(hash)) return null;
-  const roh = hash.slice(WORT_RUECKLINK_PRAEFIX.length);
-  if (roh.length === 0 || roh.length > WORT_MAX_LAENGE * 12) return null;
-  let wort: string;
+export function readWordReturnLink(hash: string): string | null {
+  if (!isWordReturnLink(hash)) return null;
+  const raw = hash.slice(WORD_RETURN_LINK_PREFIX.length);
+  if (raw.length === 0 || raw.length > WORD_MAX_LENGTH * 12) return null;
+  let word: string;
   try {
-    wort = decodeURIComponent(roh);
+    word = decodeURIComponent(raw);
   } catch {
     return null;
   }
-  return pruefeWort(wort);
+  return checkWord(word);
 }
 
-export const WORTLISTE_MAX = 3;
+export const WORD_LIST_MAX = 3;
 
 /** Lines of a model response to at most three valid, distinct words. Everything else (introduction, links, markup) is dropped. */
-export function leseWortliste(antwort: unknown): string[] {
-  if (typeof antwort !== 'string') return [];
-  const gesehen = new Set<string>();
-  const woerter: string[] = [];
-  for (const zeile of antwort.split(/\r?\n/)) {
-    const roh = zeile
+export function readWordList(response: unknown): string[] {
+  if (typeof response !== 'string') return [];
+  const seen = new Set<string>();
+  const words: string[] = [];
+  for (const line of response.split(/\r?\n/)) {
+    const raw = line
       .replace(/^[\s\-*•\u2013\d.)]+/u, '')
       .replace(/[\s.,;:!?]+$/u, '')
       .replace(/^["“”„«»'’‘]+|["“”„«»'’‘]+$/gu, '')
       .trim();
-    const wort = pruefeWort(roh);
-    if (!wort) continue;
-    const schluessel = wort.toLocaleLowerCase();
-    if (gesehen.has(schluessel)) continue;
-    gesehen.add(schluessel);
-    woerter.push(wort);
-    if (woerter.length === WORTLISTE_MAX) break;
+    const word = checkWord(raw);
+    if (!word) continue;
+    const key = word.toLocaleLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push(word);
+    if (words.length === WORD_LIST_MAX) break;
   }
-  return woerter;
+  return words;
 }

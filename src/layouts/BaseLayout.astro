@@ -1,9 +1,9 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { type Sprache } from '../lib/bases';
+import { type Language } from '../lib/bases';
 import { siteOriginFrom } from '../lib/site';
 import { seoDescription } from '../lib/seo';
-import { vorschaubild } from '../lib/app';
+import { previewImage } from '../lib/app';
 import '../styles/global.css';
 
 interface Props {
@@ -17,17 +17,17 @@ interface Props {
   ogImageAlt?: string;
   variant?: 'app' | 'content' | 'wide' | 'browse';
   hreflangAlternates?: { hreflang: string; href: string }[];
-  nurEigeneStatistik?: boolean;
+  ownStatisticsOnly?: boolean;
   pagefindIgnore?: boolean;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   suche?: 'feld' | 'lesen' | 'symbol' | 'keine';
-  vollbild?: boolean;
+  fullScreen?: boolean;
   manifest?: string;
-  appTitel?: string;
+  appTitle?: string;
   appSymbol?: string;
-  themaFarbe?: string;
-  sprache?: Sprache;
+  topicColour?: string;
+  sprache?: Language;
 }
 
 const {
@@ -43,35 +43,35 @@ const {
   hreflangAlternates = [],
   noindex: noindexProp = false,
   jsonLd,
-  vollbild = false,
+  fullScreen = false,
   manifest,
-  appTitel = 'Tap for Words',
+  appTitle = 'Tap for Words',
   appSymbol = '/sprechhilfe-bilder/app-icon-180.png',
-  themaFarbe = '#F4F5F7',
-  sprache = 'en',
+  topicColour = '#F4F5F7',
+  sprache: language = 'en',
 } = Astro.props;
 
 // App screens are not search results; astro.config.mjs filters the sitemap with the same list.
 const noindex = noindexProp || /\/(help|write|my-card|aphasia-card)\//.test(Astro.url.pathname);
-const ogTitleMitMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
+const ogTitleWithMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
 const siteOrigin = siteOriginFrom(Astro.site);
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();
-const sprachVorschau = vorschaubild(sprache);
-const defaultOgImage = new URL(sprachVorschau.bild.replace(/^\//, ''), `${siteOrigin}/`).href;
-const manifestPfad = manifest ?? (sprache === 'en' ? '/manifest.webmanifest' : `/${sprache}/manifest.webmanifest`);
+const languagePreview = previewImage(language);
+const defaultOgImage = new URL(languagePreview.bild.replace(/^\//, ''), `${siteOrigin}/`).href;
+const manifestPath = manifest ?? (language === 'en' ? '/manifest.webmanifest' : `/${language}/manifest.webmanifest`);
 const ogImageResolved = ogImage
   ? ogImage.startsWith('http')
     ? ogImage
     : new URL(ogImage.replace(/^\//, ''), `${siteOrigin}/`).href
   : defaultOgImage;
 
-const bildText = ogImageAlt ?? (ogImage ? 'Tap for Words — free communication aid for aphasia' : sprachVorschau.alt);
+const imageText = ogImageAlt ?? (ogImage ? 'Tap for Words — free communication aid for aphasia' : languagePreview.alt);
 const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
-const mitNamen = `${title} – Tap for Words`;
-const seitentitel = !title.toLowerCase().includes('tap for words') && mitNamen.length <= 65 ? mitNamen : title;
-const htmlLang = sprache;
-const OG_LOCALES: Record<Sprache, string> = {
+const withNames = `${title} – Tap for Words`;
+const pageTitle = !title.toLowerCase().includes('tap for words') && withNames.length <= 65 ? withNames : title;
+const htmlLang = language;
+const OG_LOCALES: Record<Language, string> = {
   de: 'de_DE',
   en: 'en_US',
   fr: 'fr_FR',
@@ -82,7 +82,7 @@ const OG_LOCALES: Record<Sprache, string> = {
   nl: 'nl_NL',
   pl: 'pl_PL',
 };
-const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
+const ogLocale = OG_LOCALES[language] ?? 'de_DE';
 ---
 
 <!doctype html>
@@ -92,36 +92,36 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <link rel="preconnect" href="https://stats.msvg.eu" />
     <link rel="dns-prefetch" href="https://stats.msvg.eu" />
-    <title>{seitentitel}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     {!noindex && <link rel="canonical" href={canonicalURL} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 
-    <link rel="manifest" href={manifestPfad} />
-    <meta name="theme-color" content={themaFarbe} />
+    <link rel="manifest" href={manifestPath} />
+    <meta name="theme-color" content={topicColour} />
     <meta name="color-scheme" content="only light" />
-    {vollbild && <meta name="mobile-web-app-capable" content="yes" />}
-    {vollbild && <meta name="apple-mobile-web-app-capable" content="yes" />}
+    {fullScreen && <meta name="mobile-web-app-capable" content="yes" />}
+    {fullScreen && <meta name="apple-mobile-web-app-capable" content="yes" />}
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content={appTitel} />
+    <meta name="apple-mobile-web-app-title" content={appTitle} />
     <link rel="apple-touch-icon" href={appSymbol} sizes="180x180" />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={ogTitleMitMarke} />
+    <meta property="og:title" content={ogTitleWithMarke} />
     <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content="tapforwords" />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={ogImageResolved} />
-    <meta property="og:image:alt" content={bildText} />
+    <meta property="og:image:alt" content={imageText} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitleMitMarke} />
+    <meta name="twitter:title" content={ogTitleWithMarke} />
     <meta name="twitter:description" content={ogDescription ?? description} />
     <meta name="twitter:image" content={ogImageResolved} />
-    <meta name="twitter:image:alt" content={bildText} />
+    <meta name="twitter:image:alt" content={imageText} />
 
     <link rel="icon" href="/favicon.ico?v=sprechblase" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg?v=sprechblase" type="image/svg+xml" sizes="any" />
@@ -136,12 +136,12 @@ const ogLocale = OG_LOCALES[sprache] ?? 'de_DE';
     <slot name="head" />
     <ClientRouter fallback="swap" />
     <script>
-      import { starteAnalytics } from '../lib/umami-track';
-      starteAnalytics();
+      import { startAnalytics } from '../lib/umami-track';
+      startAnalytics();
     </script>
   </head>
   <body class="bg-bg-page text-text-primary min-h-screen flex flex-col antialiased selection:bg-brand-blue selection:text-white overflow-x-clip">
-    {vollbild ? (
+    {fullScreen ? (
       <main id="main-content" class="flex-1 flex flex-col">
         <slot />
       </main>

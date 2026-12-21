@@ -5,32 +5,32 @@
  */
 import AppLayout from '../AppLayout.astro';
 import AphasiaCard from './AphasiaCard.astro';
-import Weg from './Route.astro';
+import Route from './Route.astro';
 import { Icon } from 'astro-icon/components';
-import { sprechhilfe, type Sprache } from '../../lib/app';
+import { appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
 }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.karteseite;
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.cardPage;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="karte"
   title={t.title}
   description={t.description}
-  ueberschrift={t.ueberschrift}
-  zurueckHref={f.pfade.tafel}
-  zahnrad={false}
+  heading={t.heading}
+  backHref={f.pfade.tafel}
+  gear={false}
   jaNein={false}
 >
   <div class="sk-uebersicht" data-sh-karte-ansicht>
     <div data-sh-karte-vorschau>
-      <AphasiaCard sprache={sprache} groesse="kompakt" />
+      <AphasiaCard sprache={language} groesse="kompakt" />
     </div>
 
     <button type="button" class="sh-knopf-haupt sk-zeigen" data-sh-karte>
@@ -38,14 +38,14 @@ const t = f.karteseite;
     </button>
 
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.karteBearbeiten} label={t.bearbeiten} symbol="ph:pencil-simple-bold" /></li>
-      <li><Weg href={f.pfade.ausweis} label={t.sperrbild} symbol="ph:device-mobile-bold" /></li>
-      <li><Weg href={f.pfade.karteDrucken} label={t.drucken} symbol="ph:printer-bold" /></li>
+      <li><Route href={f.pfade.karteBearbeiten} label={t.bearbeiten} symbol="ph:pencil-simple-bold" /></li>
+      <li><Route href={f.pfade.ausweis} label={t.lockScreen} symbol="ph:device-mobile-bold" /></li>
+      <li><Route href={f.pfade.karteDrucken} label={t.drucken} symbol="ph:printer-bold" /></li>
     </ul>
   </div>
   <a slot="gross-ecke" href={f.pfade.karteBearbeiten} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
-    <span>{f.meineseite.listenBearbeiten}</span>
+    <span>{f.myPage.listenEdit}</span>
   </a>
 </AppLayout>
 

@@ -2,18 +2,18 @@
  * The Android WebView has no `speechSynthesis`. This substitute provides the part of the web interface
  * that Sprechhilfe uses, on top of the device's speech output (`SprachausgabePlugin`).
  */
-export interface SprachPlugin {
-  stimmen(): Promise<{ bereit: boolean; stimmen: { id: string; sprache: string; qualitaet: number }[] }>;
-  sprechen(auftrag: { id: string; text: string; stimme?: string; sprache: string; tempo: number }): Promise<void>;
+export interface LanguagePlugin {
+  stimmen(): Promise<{ bereit: boolean; stimmen: { id: string; sprache: string; quality: number }[] }>;
+  sprechen(job: { id: string; text: string; stimme?: string; sprache: string; tempo: number }): Promise<void>;
   stoppen(): Promise<void>;
-  addListener(name: 'sprache' | 'bereit', f: (daten: { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' }) => void): unknown;
+  addListener(name: 'sprache' | 'bereit', f: (data: { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' }) => void): unknown;
 }
 
 /** Some services report nothing: without these limits “Stoppen” would stay stuck. */
-const BEGINN_FRIST = 8_000;
-const endeFrist = (text: string, tempo: number) => Math.max(15_000, (text.length * 250) / tempo);
+const START_DEADLINE = 8_000;
+const endDeadline = (text: string, tempo: number) => Math.max(15_000, (text.length * 250) / tempo);
 
-class Aeusserung {
+class FakeUtterance {
   lang = '';
   voice: SpeechSynthesisVoice | null = null;
   rate = 1;
@@ -23,17 +23,17 @@ class Aeusserung {
   constructor(public text: string) {}
 }
 
-export function sprachausgabe(plugin: SprachPlugin, ziel: Window = window): void {
-  let stimmen: SpeechSynthesisVoice[] = [];
-  let laufend: { id: string; a: Aeusserung } | null = null;
-  let frist: ReturnType<typeof setTimeout> | undefined;
-  let nummer = 0;
-  const vorsatz = Math.random().toString(36).slice(2, 8);
-  const stoppen = () => void plugin.stoppen().catch(() => {});
+export function speechOutput(plugin: LanguagePlugin, target: Window = window): void {
+  let voices: SpeechSynthesisVoice[] = [];
+  let running: { id: string; a: FakeUtterance } | null = null;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  let number = 0;
+  const prefix = Math.random().toString(36).slice(2, 8);
+  const stop = () => void plugin.stoppen().catch(() => {});
 
-  const beende = () => {
-    clearTimeout(frist);
-    laufend = null;
+  const end = () => {
+    clearTimeout(deadline);
+    running = null;
     synth.speaking = false;
     synth.pending = false;
   };
@@ -42,71 +42,71 @@ export function sprachausgabe(plugin: SprachPlugin, ziel: Window = window): void
     speaking: false,
     pending: false,
     paused: false,
-    getVoices: () => stimmen,
+    getVoices: () => voices,
     resume: () => {},
     cancel: () => {
-      beende();
-      stoppen();
+      end();
+      stop();
     },
-    speak: (a: Aeusserung) => {
-      beende();
-      const id = `${vorsatz}-${++nummer}`;
-      laufend = { id, a };
+    speak: (a: FakeUtterance) => {
+      end();
+      const id = `${prefix}-${++number}`;
+      running = { id, a };
       synth.pending = true;
-      const scheitere = () => {
-        if (laufend?.id !== id) return;
-        beende();
+      const fail = () => {
+        if (running?.id !== id) return;
+        end();
         a.onerror?.({ error: 'synthesis-failed' });
       };
-      frist = setTimeout(() => {
-        stoppen();
-        scheitere();
-      }, BEGINN_FRIST);
-      plugin.sprechen({ id, text: a.text, sprache: a.voice?.lang ?? a.lang, tempo: a.rate, ...(a.voice && { stimme: a.voice.voiceURI }) }).catch(scheitere);
+      deadline = setTimeout(() => {
+        stop();
+        fail();
+      }, START_DEADLINE);
+      plugin.sprechen({ id, text: a.text, sprache: a.voice?.lang ?? a.lang, tempo: a.rate, ...(a.voice && { stimme: a.voice.voiceURI }) }).catch(fail);
     },
   });
 
-  plugin.addListener('sprache', ({ id, art }) => {
-    if (laufend?.id !== id) return;
-    const { a } = laufend;
-    if (art === 'beginn') {
-      clearTimeout(frist);
+  plugin.addListener('sprache', ({ id, art: kind }) => {
+    if (running?.id !== id) return;
+    const { a } = running;
+    if (kind === 'beginn') {
+      clearTimeout(deadline);
       synth.pending = false;
       synth.speaking = true;
-      frist = setTimeout(() => {
-        beende();
-        stoppen();
+      deadline = setTimeout(() => {
+        end();
+        stop();
         a.onend?.();
-      }, endeFrist(a.text, a.rate));
+      }, endDeadline(a.text, a.rate));
       a.onstart?.();
       return;
     }
-    beende();
-    if (art === 'ende') a.onend?.();
-    else a.onerror?.({ error: art === 'fehler' ? 'synthesis-failed' : 'interrupted' });
+    end();
+    if (kind === 'ende') a.onend?.();
+    else a.onerror?.({ error: kind === 'fehler' ? 'synthesis-failed' : 'interrupted' });
   });
 
-  const lade = () =>
+  const load = () =>
     void plugin.stimmen().then(
-      ({ stimmen: roh }) => {
-        const seite = ziel.document.documentElement?.lang || 'de';
-        const sprachname = (code: string) => new Intl.DisplayNames([seite], { type: 'language' }).of(code.split('-')[0]!) ?? code;
-        const anzahl = new Map<string, number>();
-        for (const s of roh) anzahl.set(sprachname(s.sprache), (anzahl.get(sprachname(s.sprache)) ?? 0) + 1);
-        const bisher = new Map<string, number>();
-        stimmen = roh.map((s) => {
-          const name = sprachname(s.sprache);
-          bisher.set(name, (bisher.get(name) ?? 0) + 1);
-          return { voiceURI: s.id, lang: s.sprache, localService: true, default: false, name: anzahl.get(name)! > 1 ? `${name} ${bisher.get(name)}` : name };
+      ({ stimmen: raw }) => {
+        const page = target.document.documentElement?.lang || 'de';
+        const languageName = (code: string) => new Intl.DisplayNames([page], { type: 'language' }).of(code.split('-')[0]!) ?? code;
+        const count = new Map<string, number>();
+        for (const s of raw) count.set(languageName(s.sprache), (count.get(languageName(s.sprache)) ?? 0) + 1);
+        const previous = new Map<string, number>();
+        voices = raw.map((s) => {
+          const name = languageName(s.sprache);
+          previous.set(name, (previous.get(name) ?? 0) + 1);
+          return { voiceURI: s.id, lang: s.sprache, localService: true, default: false, name: count.get(name)! > 1 ? `${name} ${previous.get(name)}` : name };
         });
         synth.dispatchEvent(new Event('voiceschanged'));
       },
       () => {},
     );
-  plugin.addListener('bereit', lade);
-  lade();
-  ziel.document.addEventListener('visibilitychange', () => ziel.document.visibilityState === 'visible' && lade());
+  plugin.addListener('bereit', load);
+  load();
+  target.document.addEventListener('visibilitychange', () => target.document.visibilityState === 'visible' && load());
 
-  Object.defineProperty(ziel, 'speechSynthesis', { configurable: true, value: synth });
-  Object.defineProperty(ziel, 'SpeechSynthesisUtterance', { configurable: true, value: Aeusserung });
+  Object.defineProperty(target, 'speechSynthesis', { configurable: true, value: synth });
+  Object.defineProperty(target, 'SpeechSynthesisUtterance', { configurable: true, value: FakeUtterance });
 }

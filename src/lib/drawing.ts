@@ -7,82 +7,82 @@
  * Only coordinates are stored; a later “save as tile” can render an image from them.
  */
 
-export type Punkt = [x: number, y: number];
-export type Strich = Punkt[];
-type Schritt = { art: 'strich' } | { art: 'leeren'; striche: Strich[] };
+export type Point = [x: number, y: number];
+export type Stroke = Point[];
+type Step = { art: 'strich' } | { art: 'leeren'; striche: Stroke[] };
 
-export interface Zeichnung {
+export interface Drawing {
   v: 1;
   /** Sheet size in CSS pixels at the first stroke. */
   b: number;
   h: number;
   /** Line width on the sheet; stays in proportion to the drawing when it is shown smaller. */
   breite: number;
-  striche: Strich[];
-  verlauf: Schritt[];
+  striche: Stroke[];
+  verlauf: Step[];
 }
 
-export interface Abbildung {
-  massstab: number;
+export interface Mapping {
+  scale: number;
   x: number;
   y: number;
 }
 
 /** No finger resolves finer than half a pixel; saves memory during slow movements. */
-const MIN_ABSTAND = 0.75;
+const MIN_DISTANCE = 0.75;
 /** Upper limit for strokes plus retained, cleared drawings (about 0.5 MB as JSON). */
-export const MAX_PUNKTE = 40_000;
-const runde = (n: number) => Math.round(n * 10) / 10;
+export const MAX_POINTS = 40_000;
+const round = (n: number) => Math.round(n * 10) / 10;
 
-export function linienbreite(b: number, h: number): number {
+export function lineWidth(b: number, h: number): number {
   return Math.min(10, Math.max(5, Math.min(b, h) * 0.02));
 }
 
-export function neueZeichnung(b: number, h: number): Zeichnung {
-  return { v: 1, b, h, breite: linienbreite(b, h), striche: [], verlauf: [] };
+export function newDrawing(b: number, h: number): Drawing {
+  return { v: 1, b, h, breite: lineWidth(b, h), striche: [], verlauf: [] };
 }
 
-export const istLeer = (z: Zeichnung): boolean => z.striche.length === 0;
-export const kannRueckgaengig = (z: Zeichnung): boolean => z.verlauf.length > 0;
+export const isEmpty = (z: Drawing): boolean => z.striche.length === 0;
+export const canUndo = (z: Drawing): boolean => z.verlauf.length > 0;
 
-export function beginneStrich(z: Zeichnung, p: Punkt): void {
-  z.striche.push([[runde(p[0]), runde(p[1])]]);
+export function beginStroke(z: Drawing, p: Point): void {
+  z.striche.push([[round(p[0]), round(p[1])]]);
   z.verlauf.push({ art: 'strich' });
 }
 
 /** `false` if the point is too close to the previous one and was therefore not stored. */
-export function setzeStrichFort(z: Zeichnung, p: Punkt): boolean {
-  const strich = z.striche.at(-1);
-  if (!strich) return false;
-  const [lx, ly] = strich.at(-1)!;
-  if (Math.hypot(p[0] - lx, p[1] - ly) < MIN_ABSTAND) return false;
-  strich.push([runde(p[0]), runde(p[1])]);
+export function setStrokeContinue(z: Drawing, p: Point): boolean {
+  const stroke = z.striche.at(-1);
+  if (!stroke) return false;
+  const [lx, ly] = stroke.at(-1)!;
+  if (Math.hypot(p[0] - lx, p[1] - ly) < MIN_DISTANCE) return false;
+  stroke.push([round(p[0]), round(p[1])]);
   return true;
 }
 
 /** Clears the surface; the strokes stay in the history, so that „Rückgängig“ reverts an accidental clear. */
-export function leere(z: Zeichnung): boolean {
-  if (istLeer(z)) return false;
+export function clear(z: Drawing): boolean {
+  if (isEmpty(z)) return false;
   z.verlauf.push({ art: 'leeren', striche: z.striche });
   z.striche = [];
-  kuerze(z);
+  shorten(z);
   return true;
 }
 
-export function rueckgaengig(z: Zeichnung): 'strich' | 'leeren' | null {
-  const schritt = z.verlauf.pop();
-  if (!schritt) return null;
-  if (schritt.art === 'strich') z.striche.pop();
-  else z.striche = schritt.striche;
-  return schritt.art;
+export function undo(z: Drawing): 'strich' | 'leeren' | null {
+  const step = z.verlauf.pop();
+  if (!step) return null;
+  if (step.art === 'strich') z.striche.pop();
+  else z.striche = step.striche;
+  return step.art;
 }
 
-const punkteVon = (striche: Strich[]) => striche.reduce((n, s) => n + s.length, 0);
-export const punkte = (z: Zeichnung): number => punkteVon(z.striche) + z.verlauf.reduce((n, s) => n + (s.art === 'leeren' ? punkteVon(s.striche) : 0), 0);
+const pointsFrom = (strokes: Stroke[]) => strokes.reduce((n, s) => n + s.length, 0);
+export const points = (z: Drawing): number => pointsFrom(z.striche) + z.verlauf.reduce((n, s) => n + (s.art === 'leeren' ? pointsFrom(s.striche) : 0), 0);
 
 /** If it gets too much, the oldest cleared drawings are dropped first; the visible one stays. */
-export function kuerze(z: Zeichnung): void {
-  while (punkte(z) > MAX_PUNKTE) {
+export function shorten(z: Drawing): void {
+  while (points(z) > MAX_POINTS) {
     const i = z.verlauf.findIndex((s) => s.art === 'leeren');
     if (i < 0) return;
     // With the clear, the strokes before it also lose their step: they are in the removed drawing.
@@ -90,10 +90,10 @@ export function kuerze(z: Zeichnung): void {
   }
 }
 
-export const voll = (z: Zeichnung): boolean => punkteVon(z.striche) >= MAX_PUNKTE;
+export const full = (z: Drawing): boolean => pointsFrom(z.striche) >= MAX_POINTS;
 
 /** Sheet and all strokes, including those outside the sheet (margins added by rotation). */
-function umfang(z: Zeichnung): { x0: number; y0: number; x1: number; y1: number } {
+function scope(z: Drawing): { x0: number; y0: number; x1: number; y1: number } {
   let x0 = 0;
   let y0 = 0;
   let x1 = z.b;
@@ -110,35 +110,35 @@ function umfang(z: Zeichnung): { x0: number; y0: number; x1: number; y1: number 
 }
 
 /** Fits the sheet centred and undistorted into a surface `breite × hoehe`. Never larger than when drawing. */
-export function bildeAb(z: Zeichnung, breite: number, hoehe: number): Abbildung {
-  const u = umfang(z);
+export function mapImage(z: Drawing, width: number, height: number): Mapping {
+  const u = scope(z);
   const w = u.x1 - u.x0;
   const h = u.y1 - u.y0;
-  const massstab = Math.min(1, breite / w, hoehe / h);
-  return { massstab, x: (breite - w * massstab) / 2 - u.x0 * massstab, y: (hoehe - h * massstab) / 2 - u.y0 * massstab };
+  const scale = Math.min(1, width / w, height / h);
+  return { scale, x: (width - w * scale) / 2 - u.x0 * scale, y: (height - h * scale) / 2 - u.y0 * scale };
 }
 
-export const insBlatt = (a: Abbildung, x: number, y: number): Punkt => [(x - a.x) / a.massstab, (y - a.y) / a.massstab];
+export const insSheet = (a: Mapping, x: number, y: number): Point => [(x - a.x) / a.scale, (y - a.y) / a.scale];
 
-const zahl = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
-const punktOk = (p: unknown): p is Punkt => Array.isArray(p) && p.length === 2 && zahl(p[0]) && zahl(p[1]);
-const strichOk = (s: unknown): s is Strich => Array.isArray(s) && s.length > 0 && s.every(punktOk);
+const number = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const pointOk = (p: unknown): p is Point => Array.isArray(p) && p.length === 2 && number(p[0]) && number(p[1]);
+const strokeOk = (s: unknown): s is Stroke => Array.isArray(s) && s.length > 0 && s.every(pointOk);
 
 /** Reads a stored draft; anything unreadable yields `null` instead of half a picture. */
-export function ladeZeichnung(roh: string | null): Zeichnung | null {
-  if (!roh) return null;
+export function loadDrawing(raw: string | null): Drawing | null {
+  if (!raw) return null;
   try {
-    const z = JSON.parse(roh) as Partial<Zeichnung>;
-    if (z.v !== 1 || !zahl(z.b) || !zahl(z.h) || z.b <= 0 || z.h <= 0 || !zahl(z.breite) || !Array.isArray(z.striche) || !Array.isArray(z.verlauf)) return null;
-    if (!z.striche.every(strichOk)) return null;
-    const gueltig = z.verlauf.every((s: Schritt) => s?.art === 'strich' || (s?.art === 'leeren' && Array.isArray(s.striche) && s.striche.every(strichOk)));
+    const z = JSON.parse(raw) as Partial<Drawing>;
+    if (z.v !== 1 || !number(z.b) || !number(z.h) || z.b <= 0 || z.h <= 0 || !number(z.breite) || !Array.isArray(z.striche) || !Array.isArray(z.verlauf)) return null;
+    if (!z.striche.every(strokeOk)) return null;
+    const valid = z.verlauf.every((s: Step) => s?.art === 'strich' || (s?.art === 'leeren' && Array.isArray(s.striche) && s.striche.every(strokeOk)));
     // A stroke step without a stroke would remove someone else's on undo: better without history then.
-    const offen = gueltig ? z.verlauf.length - 1 - z.verlauf.map((s) => s.art).lastIndexOf('leeren') : Infinity;
-    const verlauf = offen <= z.striche.length ? z.verlauf : [];
-    return { v: 1, b: z.b, h: z.h, breite: z.breite, striche: z.striche, verlauf };
+    const open = valid ? z.verlauf.length - 1 - z.verlauf.map((s) => s.art).lastIndexOf('leeren') : Infinity;
+    const history = open <= z.striche.length ? z.verlauf : [];
+    return { v: 1, b: z.b, h: z.h, breite: z.breite, striche: z.striche, verlauf: history };
   } catch {
     return null;
   }
 }
 
-export const speicherbar = (z: Zeichnung): string => JSON.stringify(z);
+export const serialized = (z: Drawing): string => JSON.stringify(z);

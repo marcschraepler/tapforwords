@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { alsInstalliert, fuerApp, RICHTLINIE, versionsNummer } from '../../../scripts/lib/native.mjs';
-import { istWebseite } from '../../../native/web/pages';
-import { sprachausgabe, type SprachPlugin } from '../../../native/web/speech';
+import { asInstalled, forApp, POLICY, versionsNumber } from '../../../scripts/lib/native.mjs';
+import { isWebsite } from '../../../native/web/pages';
+import { speechOutput, type LanguagePlugin } from '../../../native/web/speech';
 
 describe('Post-processing for the native app', () => {
   const html =
@@ -10,130 +10,130 @@ describe('Post-processing for the native app', () => {
     '<script type="application/json" id="sh-audio">{"stimmen":{},"laden":{"w":{"mb":60}}}</script>';
 
   it('puts the bridge first and removes statistics, manifest and voices for later download', () => {
-    const app = fuerApp(html);
-    expect(app.startsWith(`<head>${RICHTLINIE}<script src="/bridge.js"></script>`)).toBe(true);
+    const app = forApp(html);
+    expect(app.startsWith(`<head>${POLICY}<script src="/bridge.js"></script>`)).toBe(true);
     expect(app).not.toContain('stats.msvg.eu');
     expect(app).not.toContain('manifest');
     expect(app).toContain('"laden":{}}');
   });
 
   it('applies the layouts of the installed app', () => {
-    expect(alsInstalliert('@media ( display-mode : standalone ){}')).toBe('@media (min-width:0px){}');
+    expect(asInstalled('@media ( display-mode : standalone ){}')).toBe('@media (min-width:0px){}');
   });
 
   it('derives an ascending build number from the version', () => {
-    expect(versionsNummer('1.1.1')).toBe(1010100);
-    expect(versionsNummer('1.1.1', '7')).toBe(1010107);
-    expect(versionsNummer('1.2.0')).toBe(1020000);
-    expect(versionsNummer('10.0.0')).toBe(10000000);
-    expect(versionsNummer('2.0.0-beta.1')).toBe(2000000);
-    expect(() => versionsNummer('1.1.1', '100')).toThrow();
-    expect(() => versionsNummer('1.1.1', 'x')).toThrow();
+    expect(versionsNumber('1.1.1')).toBe(1010100);
+    expect(versionsNumber('1.1.1', '7')).toBe(1010107);
+    expect(versionsNumber('1.2.0')).toBe(1020000);
+    expect(versionsNumber('10.0.0')).toBe(10000000);
+    expect(versionsNumber('2.0.0-beta.1')).toBe(2000000);
+    expect(() => versionsNumber('1.1.1', '100')).toThrow();
+    expect(() => versionsNumber('1.1.1', 'x')).toThrow();
   });
 
   it('separates website pages from the pages of the app', () => {
-    for (const pfad of ['/privacy/', '/de/contact/', '/pl/help/feedback/']) expect(istWebseite(pfad)).toBe(true);
-    for (const pfad of ['/', '/de/', '/help/licences/', '/write/']) expect(istWebseite(pfad)).toBe(false);
+    for (const path of ['/privacy/', '/de/contact/', '/pl/help/feedback/']) expect(isWebsite(path)).toBe(true);
+    for (const path of ['/', '/de/', '/help/licences/', '/write/']) expect(isWebsite(path)).toBe(false);
   });
 });
 
 describe('Speech output replacement for Android', () => {
-  type Meldung = { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' };
-  const starte = async (sprechen: () => Promise<void> = async () => {}) => {
-    const hoerer: Record<string, (d: Meldung) => void> = {};
-    let stimmen = [
-      { id: 'a', sprache: 'de-DE', qualitaet: 400 },
-      { id: 'b', sprache: 'de-DE', qualitaet: 300 },
+  type Message = { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' };
+  const start = async (speak: () => Promise<void> = async () => {}) => {
+    const listener: Record<string, (d: Message) => void> = {};
+    let voices = [
+      { id: 'a', sprache: 'de-DE', quality: 400 },
+      { id: 'b', sprache: 'de-DE', quality: 300 },
     ];
-    const ziel = { document: { addEventListener: () => {}, visibilityState: 'visible', documentElement: { lang: 'de' } } } as unknown as Window;
+    const target = { document: { addEventListener: () => {}, visibilityState: 'visible', documentElement: { lang: 'de' } } } as unknown as Window;
     const plugin = {
-      sprechen: vi.fn<SprachPlugin['sprechen']>(sprechen),
+      sprechen: vi.fn<LanguagePlugin['sprechen']>(speak),
       stoppen: vi.fn(async () => {}),
-      stimmen: async () => ({ bereit: true, stimmen }),
-      addListener: (name: string, f: (d: Meldung) => void) => (hoerer[name] = f),
+      stimmen: async () => ({ bereit: true, stimmen: voices }),
+      addListener: (name: string, f: (d: Message) => void) => (listener[name] = f),
     };
-    sprachausgabe(plugin, ziel);
+    speechOutput(plugin, target);
     await vi.advanceTimersByTimeAsync(0);
-    const w = ziel as unknown as { speechSynthesis: SpeechSynthesis; SpeechSynthesisUtterance: typeof SpeechSynthesisUtterance };
+    const w = target as unknown as { speechSynthesis: SpeechSynthesis; SpeechSynthesisUtterance: typeof SpeechSynthesisUtterance };
     const synth = w.speechSynthesis;
-    const ansage = (text = 'Hallo') => {
+    const announcement = (text = 'Hallo') => {
       const a = new w.SpeechSynthesisUtterance(text);
       Object.assign(a, { onstart: vi.fn(), onend: vi.fn(), onerror: vi.fn() });
       synth.speak(a);
       return a;
     };
-    const melde = (art: Meldung['art'], nr = -1) => hoerer.sprache!({ id: plugin.sprechen.mock.calls.at(nr)![0].id, art });
-    const neueStimmen = (liste: typeof stimmen) => {
-      stimmen = liste;
-      hoerer.bereit!({} as Meldung);
+    const report = (kind: Message['art'], nr = -1) => listener.sprache!({ id: plugin.sprechen.mock.calls.at(nr)![0].id, art: kind });
+    const newVoices = (list: typeof voices) => {
+      voices = list;
+      listener.bereit!({} as Message);
     };
-    return { plugin, synth, ansage, melde, neueStimmen };
+    return { plugin, synth, announcement, report, newVoices };
   };
 
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
   it('reports start and end only when the service reports them', async () => {
-    const { plugin, synth, ansage, melde } = await starte();
-    const a = ansage();
+    const { plugin, synth, announcement, report } = await start();
+    const a = announcement();
     await vi.advanceTimersByTimeAsync(100);
     expect([synth.pending, synth.speaking]).toEqual([true, false]);
     expect(a.onstart).not.toHaveBeenCalled();
-    melde('beginn');
+    report('beginn');
     expect([synth.pending, synth.speaking]).toEqual([false, true]);
     expect(a.onstart).toHaveBeenCalledOnce();
-    melde('ende');
+    report('ende');
     expect(synth.speaking).toBe(false);
     expect(a.onend).toHaveBeenCalledOnce();
     expect(plugin.stoppen).not.toHaveBeenCalled();
   });
 
   it('reports an error when the service refuses', async () => {
-    const { synth, ansage } = await starte(async () => Promise.reject(new Error('no voice')));
-    const a = ansage();
+    const { synth, announcement } = await start(async () => Promise.reject(new Error('no voice')));
+    const a = announcement();
     await vi.advanceTimersByTimeAsync(0);
     expect(a.onerror).toHaveBeenCalledWith({ error: 'synthesis-failed' });
     expect([synth.pending, synth.speaking]).toEqual([false, false]);
   });
 
   it('gives up after 8 s without a start', async () => {
-    const { plugin, ansage } = await starte();
-    const a = ansage();
+    const { plugin, announcement } = await start();
+    const a = announcement();
     await vi.advanceTimersByTimeAsync(8000);
     expect(a.onerror).toHaveBeenCalledOnce();
     expect(plugin.stoppen).toHaveBeenCalledOnce();
   });
 
   it('ends an announcement without a reported end', async () => {
-    const { synth, ansage, melde } = await starte();
-    const a = ansage();
-    melde('beginn');
+    const { synth, announcement, report } = await start();
+    const a = announcement();
+    report('beginn');
     await vi.advanceTimersByTimeAsync(15_000);
     expect(a.onend).toHaveBeenCalledOnce();
     expect(synth.speaking).toBe(false);
   });
 
   it('ignores old messages after cancelling and replacing', async () => {
-    const { synth, ansage, melde } = await starte();
-    const a = ansage();
+    const { synth, announcement, report } = await start();
+    const a = announcement();
     synth.cancel();
-    melde('ende');
+    report('ende');
     expect(a.onend).not.toHaveBeenCalled();
-    const b = ansage('zwei');
-    const c = ansage('drei');
-    melde('ende', 1);
+    const b = announcement('zwei');
+    const c = announcement('drei');
+    report('ende', 1);
     expect(b.onend).not.toHaveBeenCalled();
-    melde('gestoppt');
+    report('gestoppt');
     expect(c.onerror).toHaveBeenCalledWith({ error: 'interrupted' });
   });
 
   it('names voices uniquely, adopts the choice and reloads', async () => {
-    const { plugin, synth, neueStimmen } = await starte();
+    const { plugin, synth, newVoices } = await start();
     expect(synth.getVoices().map((s) => [s.voiceURI, s.name])).toEqual([
       ['a', 'Deutsch 1'],
       ['b', 'Deutsch 2'],
     ]);
-    neueStimmen([{ id: 'c', sprache: 'fr-FR', qualitaet: 400 }]);
+    newVoices([{ id: 'c', sprache: 'fr-FR', quality: 400 }]);
     await vi.advanceTimersByTimeAsync(0);
     const u = { text: 'x', rate: 0.8, voice: synth.getVoices()[0] } as SpeechSynthesisUtterance;
     synth.speak(u);

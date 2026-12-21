@@ -2,17 +2,17 @@
 /** “Origin of the project”: existing origin text including a note on the language version and a link to the Schlaganfall Navigator. */
 import ProfessionalPage from './ProfessionalPage.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { ueberAppTexte, ueberWeltTexte } from '../../lib/about';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const u = ueberWeltTexte(sprache);
-const n = ueberAppTexte(sprache).nav;
-const [vor = '', name = '', nach = ''] = u.entstehungText.split(/(Schlaganfall Navigator)/);
-const navigatorFremdsprache = sprache !== 'de' && sprache !== 'en' && sprache !== 'fr';
+import { appContent, type Language } from '../../lib/app';
+import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const u = aboutSiteTexts(language);
+const n = aboutAppTexts(language).nav;
+const [before = '', name = '', after = ''] = u.originsText.split(/(Schlaganfall Navigator)/);
+const navigatorForeignLanguage = language !== 'de' && language !== 'en' && language !== 'fr';
 ---
 
-<ProfessionalPage sprache={sprache} seite="entstehung" title={`Tap for Words: ${n.entstehung}`} description={u.entstehungText} ueberschrift={n.entstehung}>
-  <p>{vor}<a href={u.navigatorPfad} target="_blank" rel="noopener" hreflang={navigatorFremdsprache ? 'en' : undefined}>{name}<ExternalNotice text={f.rahmen.neuesFenster} /></a>{nach}</p>
+<ProfessionalPage sprache={language} seite="entstehung" title={`Tap for Words: ${n.entstehung}`} description={u.originsText} heading={n.entstehung}>
+  <p>{before}<a href={u.navigatorPath} target="_blank" rel="noopener" hreflang={navigatorForeignLanguage ? 'en' : undefined}>{name}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
 </ProfessionalPage>

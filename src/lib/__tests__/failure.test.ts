@@ -3,67 +3,67 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEYS } from '../constants';
-import { sprechhilfe, SPRACHEN } from '../app';
-import { baueSicherung } from '../backup';
-import { audioVerzeichnis } from '../voice-data';
-import { workerQuelle } from '../worker';
-import { hatStimme, initStimme, kannFreiSprechen, sprich, stimmenStand, stoppe } from '../client/speak';
-import { sicherung } from '../client/backup';
-import { startseite } from '../client/home';
-import { alleFotos, loescheFoto, speichereFoto, type Foto } from '../client/photos';
+import { appContent, LANGUAGES } from '../app';
+import { buildBackup } from '../backup';
+import { audioDirectory } from '../voice-data';
+import { workerSource } from '../worker';
+import { hasVoice, initVoice, canSpeakFreely, speak, voicesState, stop } from '../client/speak';
+import { backup } from '../client/backup';
+import { homePage } from '../client/home';
+import { allPhotos, deletePhoto, savePhoto, type Photo } from '../client/photos';
 
-vi.mock('../client/photos', () => ({ alleFotos: vi.fn(async () => []), loescheFoto: vi.fn(async () => undefined), speichereFoto: vi.fn(async () => undefined), neuesFoto: vi.fn(async () => undefined) }));
+vi.mock('../client/photos', () => ({ allPhotos: vi.fn(async () => []), deletePhoto: vi.fn(async () => undefined), savePhoto: vi.fn(async () => undefined), newPhoto: vi.fn(async () => undefined) }));
 
-let ab: AbortController;
+let from: AbortController;
 beforeEach(() => {
   localStorage.clear();
-  ab = new AbortController();
+  from = new AbortController();
 });
 afterEach(() => {
-  ab.abort();
+  from.abort();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
 describe('Sprechhilfe: device without its own voice', () => {
-  let gespielt: string[];
-  const stelleSeite = (sprache: (typeof SPRACHEN)[number]) => {
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache })}</script><script type="application/json" id="sh-audio">${audioVerzeichnis(sprache)}</script>`;
+  let played: string[];
+  const placePage = (language: (typeof LANGUAGES)[number]) => {
+    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: language })}</script><script type="application/json" id="sh-audio">${audioDirectory(language)}</script>`;
   };
   beforeEach(() => {
-    gespielt = [];
+    played = [];
     Reflect.deleteProperty(window, 'speechSynthesis');
     Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async function (this: HTMLMediaElement) {
-      gespielt.push(new URL(this.src).pathname);
+      played.push(new URL(this.src).pathname);
     });
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
   });
-  afterEach(() => stoppe());
+  afterEach(() => stop());
 
-  it.each(SPRACHEN)('plays the recording without a previous choice (%s)', (sprache) => {
-    stelleSeite(sprache);
-    initStimme(ab.signal, () => undefined);
-    const satz = sprechhilfe(sprache).tafel[3].text;
-    expect(stimmenStand()).toBe('bereit');
-    expect(sprich(satz)).toBe(true);
-    expect(gespielt.at(-1)).toMatch(new RegExp(`^/sprechhilfe-audio/${sprache}/${sprache === 'pt' ? 'm' : 'w'}/`));
+  it.each(LANGUAGES)('plays the recording without a previous choice (%s)', (language) => {
+    placePage(language);
+    initVoice(from.signal, () => undefined);
+    const sentence = appContent(language).tafel[3].text;
+    expect(voicesState()).toBe('bereit');
+    expect(speak(sentence)).toBe(true);
+    expect(played.at(-1)).toMatch(new RegExp(`^/sprechhilfe-audio/${language}/${language === 'pt' ? 'm' : 'w'}/`));
   });
 
   it('plays a recording even when the chosen kind does not exist in this language', () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, 'w');
-    stelleSeite('pt');
-    expect(sprich(sprechhilfe('pt').tafel[3].text)).toBe(true);
-    expect(gespielt.at(-1)).toContain('/pt/m/');
+    localStorage.setItem(STORAGE_KEYS.GENDER, 'w');
+    placePage('pt');
+    expect(speak(appContent('pt').tafel[3].text)).toBe(true);
+    expect(played.at(-1)).toContain('/pt/m/');
   });
 
   it('promises nothing for self-written sentences and other languages', () => {
-    stelleSeite('de');
-    initStimme(ab.signal, () => undefined);
-    expect(kannFreiSprechen()).toBe(false);
-    expect(sprich('Das habe ich selbst geschrieben.')).toBe(false);
-    expect(hatStimme('fr')).toBe(false);
-    expect(gespielt).toEqual([]);
+    placePage('de');
+    initVoice(from.signal, () => undefined);
+    expect(canSpeakFreely()).toBe(false);
+    expect(speak('Das habe ich selbst geschrieben.')).toBe(false);
+    expect(hasVoice('fr')).toBe(false);
+    expect(played).toEqual([]);
   });
 
   it('plays the recording immediately with an empty device voice list, without waiting for the 3 s deadline', () => {
@@ -84,11 +84,11 @@ describe('Sprechhilfe: device without its own voice', () => {
         },
       });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: class {} });
-      stelleSeite('de');
-      initStimme(ab.signal, () => undefined);
-      const satz = sprechhilfe('de').tafel[1].text;
-      expect(sprich(satz)).toBe(true);
-      expect(gespielt.at(-1)).toMatch(/^\/sprechhilfe-audio\/de\/w\//);
+      placePage('de');
+      initVoice(from.signal, () => undefined);
+      const sentence = appContent('de').tafel[1].text;
+      expect(speak(sentence)).toBe(true);
+      expect(played.at(-1)).toMatch(/^\/sprechhilfe-audio\/de\/w\//);
     } finally {
       vi.useRealTimers();
     }
@@ -96,73 +96,73 @@ describe('Sprechhilfe: device without its own voice', () => {
 });
 
 describe('Sprechhilfe: loading a backup with full storage', () => {
-  const lade = async () => {
-    const t = sprechhilfe('de').client;
+  const load = async () => {
+    const t = appContent('de').client;
     document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t })}</script>
       <div id="root"><div data-sh-sicherung><input type="file" data-sh-sicherung-datei><p data-sh-sicherung-meldung hidden></p></div></div>`;
     const root = document.getElementById('root')!;
-    sicherung(root, ab.signal);
-    const wahl = root.querySelector('input')!;
-    const inhalt = JSON.stringify(baueSicherung(['Ich trinke Tee.'], [], { start: { r: ['durst'], aus: [] } }, new Date()));
-    Object.defineProperty(wahl, 'files', { value: [{ text: async () => inhalt }] });
-    wahl.dispatchEvent(new Event('change'));
-    const meldung = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]')!;
-    await vi.waitFor(() => expect(meldung.hidden).toBe(false));
-    return { t, meldung };
+    backup(root, from.signal);
+    const choice = root.querySelector('input')!;
+    const content = JSON.stringify(buildBackup(['Ich trinke Tee.'], [], { start: { r: ['durst'], aus: [] } }, new Date()));
+    Object.defineProperty(choice, 'files', { value: [{ text: async () => content }] });
+    choice.dispatchEvent(new Event('change'));
+    const message = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]')!;
+    await vi.waitFor(() => expect(message.hidden).toBe(false));
+    return { t, message };
   };
 
   it('reports the error instead of a success', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('voll', 'QuotaExceededError');
     });
-    const { t, meldung } = await lade();
-    expect(meldung.textContent).toContain(t.sicherungUnvollstaendig);
-    expect(meldung.textContent).toContain('0 Sätze');
-    expect(meldung.textContent).not.toContain(t.sicherungOrdnungGeladen);
-    expect(meldung.classList.contains('sh-fehler')).toBe(true);
+    const { t, message } = await load();
+    expect(message.textContent).toContain(t.backupIncomplete);
+    expect(message.textContent).toContain('0 Sätze');
+    expect(message.textContent).not.toContain(t.sicherungOrdnungGeladen);
+    expect(message.classList.contains('sh-fehler')).toBe(true);
   });
 
   it('otherwise reports what was added, as before', async () => {
-    const { t, meldung } = await lade();
-    expect(meldung.textContent).toBe(`Sicherung geladen: 1 Satz und 0 Fotos dazu. ${t.sicherungOrdnungGeladen}`);
-    expect(meldung.classList.contains('sh-fehler')).toBe(false);
+    const { t, message } = await load();
+    expect(message.textContent).toBe(`Sicherung geladen: 1 Satz und 0 Fotos dazu. ${t.sicherungOrdnungGeladen}`);
+    expect(message.classList.contains('sh-fehler')).toBe(false);
   });
 });
 
 describe('Sprechhilfe: offline cache', () => {
   it('finds lazily loaded scripts in every notation of the build', () => {
-    const verweise = new Function('self', `${workerQuelle('de').match(/function verweise[\s\S]*?\n}\n/)![0]} return verweise;`)({ location: { origin: 'https://tapforwords.app' } }) as (text: string, pfad: string) => string[];
-    expect(verweise('import"./a.js";import(`./b.js`);import("./c.js")', '/_astro/x.js')).toEqual(['/_astro/a.js', '/_astro/b.js', '/_astro/c.js']);
+    const references = new Function('self', `${workerSource('de').match(/function verweise[\s\S]*?\n}\n/)![0]} return verweise;`)({ location: { origin: 'https://tapforwords.app' } }) as (text: string, path: string) => string[];
+    expect(references('import"./a.js";import(`./b.js`);import("./c.js")', '/_astro/x.js')).toEqual(['/_astro/a.js', '/_astro/b.js', '/_astro/c.js']);
   });
 });
 
-const seite = resolve(process.cwd(), 'dist/de/index.html');
-describe.skipIf(!existsSync(seite))('Sprechhilfe: bringing back a deleted photo', () => {
+const page = resolve(process.cwd(), 'dist/de/index.html');
+describe.skipIf(!existsSync(page))('Sprechhilfe: bringing back a deleted photo', () => {
   it('saves a copy because the browser no longer hands out the deleted picture', async () => {
     const original = { type: 'image/jpeg', arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer } as unknown as Blob;
-    const foto: Foto = { id: 'f1', bild: original, text: 'Mein Hund', erstellt: 1 };
-    vi.mocked(alleFotos).mockResolvedValue([foto]);
+    const photo: Photo = { id: 'f1', bild: original, text: 'Mein Hund', erstellt: 1 };
+    vi.mocked(allPhotos).mockResolvedValue([photo]);
     URL.createObjectURL = () => 'blob:test';
     URL.revokeObjectURL = () => undefined;
-    const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
+    const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
-    startseite(root, ab.signal, () => undefined);
-    const kachel = () => root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-eigen="foto"] .sh-kachel');
-    await vi.waitFor(() => expect(kachel()).not.toBeNull());
-    const bearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
-    bearbeiten.dataset.shKennung = kachel()!.closest('li')!.dataset.shId;
-    bearbeiten.click();
+    homePage(root, from.signal, () => undefined);
+    const tile = () => root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-eigen="foto"] .sh-kachel');
+    await vi.waitFor(() => expect(tile()).not.toBeNull());
+    const edit = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
+    edit.dataset.shKennung = tile()!.closest('li')!.dataset.shId;
+    edit.click();
     root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.click();
     root.querySelector<HTMLElement>('[data-sh-alarm-ja]')!.click();
-    await vi.waitFor(() => expect(loescheFoto).toHaveBeenCalledWith('f1'));
+    await vi.waitFor(() => expect(deletePhoto).toHaveBeenCalledWith('f1'));
     await vi.waitFor(() => expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(false));
     root.querySelector<HTMLElement>('[data-sh-rueck-knopf]')!.click();
-    await vi.waitFor(() => expect(speichereFoto).toHaveBeenCalled());
-    const zurueck = vi.mocked(speichereFoto).mock.calls[0][0];
-    expect(zurueck).toMatchObject({ id: 'f1', text: 'Mein Hund' });
-    expect(zurueck.bild).toBeInstanceOf(Blob);
-    expect(zurueck.bild).not.toBe(original);
+    await vi.waitFor(() => expect(savePhoto).toHaveBeenCalled());
+    const back = vi.mocked(savePhoto).mock.calls[0][0];
+    expect(back).toMatchObject({ id: 'f1', text: 'Mein Hund' });
+    expect(back.bild).toBeInstanceOf(Blob);
+    expect(back.bild).not.toBe(original);
     vi.unstubAllGlobals();
   });
 });

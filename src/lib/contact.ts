@@ -3,47 +3,47 @@
  * functions/api/kontakt.ts) and e-mail read the same configuration.
  */
 
-export type FeldTyp = 'text' | 'textarea' | 'radio' | 'email' | 'checkbox';
+export type FieldTyp = 'text' | 'textarea' | 'radio' | 'email' | 'checkbox';
 
-export interface Feld {
+export interface Field {
   name: string;
   label: string;
-  typ: FeldTyp;
+  typ: FieldTyp;
   /** Text of the error message if the field is left empty. Without it: optional. */
   fehlt?: string;
   hilfe?: string;
   optionen?: readonly { wert: string; text: string; kurz?: string }[];
   autocomplete?: string;
-  zeilen?: number;
+  lines?: number;
   /** Short title in the e-mail instead of the label. */
   mail?: string;
   /** Checkbox: text in the e-mail if it is not ticked. Without it: the line is omitted. */
   nein?: string;
   /** Only visible and sent if this option is selected (NHS “conditional reveal”). */
-  nurWenn?: { feld: string; wert: string };
+  onlyIf?: { feld: string; wert: string };
 }
 
-export interface Anliegen {
+export interface Concern {
   /** Page heading. */
   titel: string;
-  /** Sentence below the heading; if a link names the resource, `einleitungMitRessource` replaces it. */
-  einleitung?: string;
+  /** Sentence below the heading; if a link names the resource, `introWithResource` replaces it. */
+  intro?: string;
   einleitungMitRessource?: string;
-  felder: readonly Feld[];
+  felder: readonly Field[];
   /** All fields optional, but one must be filled in; the error appears at the named field. */
-  mindestensEins?: { feld: string; text: string };
+  atLeastOne?: { feld: string; text: string };
   danke: string;
-  betreff: (w: Werte) => string;
+  subject: (w: Values) => string;
 }
 
-export type Werte = Record<string, string>;
+export type Values = Record<string, string>;
 
-function kuerze(text: string, max = 60): string {
-  const eine = text.replace(/\s+/g, ' ').trim();
-  return eine.length > max ? `${eine.slice(0, max - 1).trimEnd()}…` : eine;
+function shorten(text: string, max = 60): string {
+  const one = text.replace(/\s+/g, ' ').trim();
+  return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one;
 }
 
-export const ANLIEGEN = {
+export const CONCERN = {
   // Form only in the Sprechhilfe (Marc, 05.12.2026): tapping is enough, text is optional.
   sprechhilfe: {
     titel: 'Rückmeldung zur Sprechhilfe',
@@ -64,7 +64,7 @@ export const ANLIEGEN = {
         label: 'Was klappt nicht?',
         typ: 'radio',
         mail: 'Problem',
-        nurWenn: { feld: 'art', wert: 'problem' },
+        onlyIf: { feld: 'art', wert: 'problem' },
         optionen: [
           { wert: 'kein-ton', text: 'Kein Ton' },
           { wert: 'bilder', text: 'Bilder schwer verständlich' },
@@ -73,46 +73,46 @@ export const ANLIEGEN = {
           { wert: 'anderes', text: 'Etwas anderes' },
         ],
       },
-      { name: 'nachricht', label: 'Ihre Nachricht (freiwillig)', typ: 'textarea', zeilen: 4 },
+      { name: 'nachricht', label: 'Ihre Nachricht (freiwillig)', typ: 'textarea', lines: 4 },
     ],
-    mindestensEins: { feld: 'nachricht', text: 'Bitte tippen Sie eine Antwort an oder schreiben Sie etwas.' },
+    atLeastOne: { feld: 'nachricht', text: 'Bitte tippen Sie eine Antwort an oder schreiben Sie etwas.' },
     danke: 'Danke für Ihre Rückmeldung.',
-    betreff: (w) => `[Tap for Words] ${kuerze(w.nachricht || ({ gefaellt: 'Gefällt mir', problem: 'Etwas klappt nicht', idee: 'Ich habe eine Idee' } as Record<string, string>)[w.art] || 'Rückmeldung')}`,
+    subject: (w) => `[Tap for Words] ${shorten(w.nachricht || ({ gefaellt: 'Gefällt mir', problem: 'Etwas klappt nicht', idee: 'Ich habe eine Idee' } as Record<string, string>)[w.art] || 'Rückmeldung')}`,
   },
   allgemein: {
     titel: 'Nachricht schreiben',
-    felder: [{ name: 'nachricht', label: 'Ihre Nachricht', typ: 'textarea', fehlt: 'Bitte schreiben Sie Ihre Nachricht.', zeilen: 7 }],
+    felder: [{ name: 'nachricht', label: 'Ihre Nachricht', typ: 'textarea', fehlt: 'Bitte schreiben Sie Ihre Nachricht.', lines: 7 }],
     danke: 'Vielen Dank! Wir lesen jede Nachricht.',
-    betreff: (w) => `[Kontakt] ${kuerze(w.nachricht)}`,
+    subject: (w) => `[Kontakt] ${shorten(w.nachricht)}`,
   },
-} satisfies Record<string, Anliegen>;
+} satisfies Record<string, Concern>;
 
-export type Anlass = keyof typeof ANLIEGEN;
+export type Occasion = keyof typeof CONCERN;
 
-export const KONTAKT_ENDPUNKT = '/api/kontakt';
+export const CONTACT_ENDPOINT = '/api/kontakt';
 
 /** Public key of the Turnstile widget; empty = bot check in the browser off. */
 export const TURNSTILE_SITEKEY: string = '0x4AAAAAAGrBlv5t0vMUZxDq';
-export const TURNSTILE_AKTION = 'kontakt';
-export const TURNSTILE_FELD = 'cf-turnstile-response';
+export const TURNSTILE_ACTION = 'kontakt';
+export const TURNSTILE_FIELD = 'cf-turnstile-response';
 
-export const MAX_NACHRICHT = 2000;
-export const MAX_KURZ = 300;
+export const MAX_MESSAGE = 2000;
+export const MAX_SHORT = 300;
 /** Hidden field that only scripts fill in. */
-export const FALLE = 'webseite';
+export const TRAP = 'webseite';
 /** Passed along via the link, never typed by the visitor. */
-export const KONTEXT = ['ressource', 'seite', 'eintrag'] as const;
+export const CONTEXT = ['ressource', 'seite', 'eintrag'] as const;
 
-export const NAME_FELD: Feld = { name: 'name', label: 'Ihr Name (freiwillig)', typ: 'text', autocomplete: 'name' };
+export const NAME_FIELD: Field = { name: 'name', label: 'Ihr Name (freiwillig)', typ: 'text', autocomplete: 'name' };
 
-export const EMAIL_FELD: Feld = { name: 'email', label: 'Ihre E-Mail-Adresse, falls Sie eine Antwort möchten', typ: 'email', autocomplete: 'email' };
+export const EMAIL_FIELD: Field = { name: 'email', label: 'Ihre E-Mail-Adresse, falls Sie eine Antwort möchten', typ: 'email', autocomplete: 'email' };
 
-export function alleFelder(anlass: Anlass): Feld[] {
-  const anliegen: Anliegen = ANLIEGEN[anlass];
-  return [...anliegen.felder, NAME_FELD, EMAIL_FELD];
+export function allFields(occasion: Occasion): Field[] {
+  const concern: Concern = CONCERN[occasion];
+  return [...concern.felder, NAME_FIELD, EMAIL_FIELD];
 }
 
-export interface KontaktFehler {
+export interface ContactError {
   feld: string;
   text: string;
 }
@@ -120,39 +120,39 @@ export interface KontaktFehler {
 const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]{2,}$/;
 
 /** One line without control characters: anything short can end up in a mail header. */
-function einzeilig(wert: unknown): string {
-  return typeof wert === 'string' ? wert.replace(/\p{Cc}+/gu, ' ').trim().slice(0, MAX_KURZ) : '';
+function singleLine(value: unknown): string {
+  return typeof value === 'string' ? value.replace(/\p{Cc}+/gu, ' ').trim().slice(0, MAX_SHORT) : '';
 }
 
-function mehrzeilig(wert: unknown): string {
-  return typeof wert === 'string' ? wert.replace(/\r\n?/g, '\n').trim() : '';
+function multiLine(value: unknown): string {
+  return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : '';
 }
 
-export function pruefeKontakt(anlass: Anlass, lies: (feld: string) => unknown): { werte: Werte; fehler: KontaktFehler[] } {
-  const werte: Werte = {};
-  const fehler: KontaktFehler[] = [];
-  for (const feld of alleFelder(anlass)) {
-    let wert = feld.typ === 'textarea' ? mehrzeilig(lies(feld.name)) : einzeilig(lies(feld.name));
-    if (feld.typ === 'checkbox') wert = wert ? 'ja' : '';
-    if (feld.nurWenn && einzeilig(lies(feld.nurWenn.feld)) !== feld.nurWenn.wert) wert = '';
-    werte[feld.name] = feld.optionen && !feld.optionen.some((o) => o.wert === wert) ? '' : wert;
-    if (!werte[feld.name]) {
-      if (feld.fehlt) fehler.push({ feld: feld.name, text: feld.fehlt });
-    } else if (feld.typ === 'textarea' && wert.length > MAX_NACHRICHT) {
-      fehler.push({ feld: feld.name, text: `Bitte kürzen Sie den Text auf ${MAX_NACHRICHT} Zeichen.` });
-    } else if (feld.typ === 'email' && !EMAIL.test(wert)) {
-      fehler.push({ feld: feld.name, text: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@beispiel.de.' });
+export function checkContact(occasion: Occasion, read: (field: string) => unknown): { values: Values; fehler: ContactError[] } {
+  const values: Values = {};
+  const error: ContactError[] = [];
+  for (const field of allFields(occasion)) {
+    let value = field.typ === 'textarea' ? multiLine(read(field.name)) : singleLine(read(field.name));
+    if (field.typ === 'checkbox') value = value ? 'ja' : '';
+    if (field.onlyIf && singleLine(read(field.onlyIf.feld)) !== field.onlyIf.wert) value = '';
+    values[field.name] = field.optionen && !field.optionen.some((o) => o.wert === value) ? '' : value;
+    if (!values[field.name]) {
+      if (field.fehlt) error.push({ feld: field.name, text: field.fehlt });
+    } else if (field.typ === 'textarea' && value.length > MAX_MESSAGE) {
+      error.push({ feld: field.name, text: `Bitte kürzen Sie den Text auf ${MAX_MESSAGE} Zeichen.` });
+    } else if (field.typ === 'email' && !EMAIL.test(value)) {
+      error.push({ feld: field.name, text: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@beispiel.de.' });
     }
   }
-  for (const name of KONTEXT) werte[name] = einzeilig(lies(name));
-  const pflicht = (ANLIEGEN[anlass] as Anliegen).mindestensEins;
-  if (pflicht && !ANLIEGEN[anlass].felder.some((f) => werte[f.name])) {
-    fehler.push({ feld: pflicht.feld, text: pflicht.text });
+  for (const name of CONTEXT) values[name] = singleLine(read(name));
+  const required = (CONCERN[occasion] as Concern).atLeastOne;
+  if (required && !CONCERN[occasion].felder.some((f) => values[f.name])) {
+    error.push({ feld: required.feld, text: required.text });
   }
-  return { werte, fehler };
+  return { values, fehler: error };
 }
 
 /** Text of the thank-you message; names the address the reply goes to. */
-export function dankeText(anlass: Anlass, email: string): string {
-  return `${ANLIEGEN[anlass].danke}${email ? ` Wir antworten Ihnen an ${email}.` : ''}`;
+export function thanksText(occasion: Occasion, email: string): string {
+  return `${CONCERN[occasion].danke}${email ? ` Wir antworten Ihnen an ${email}.` : ''}`;
 }

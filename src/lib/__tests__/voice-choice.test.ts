@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEYS } from '../constants';
-import { aktivesGeschlecht, hatStimme, initStimme, setzeGeschlecht, setzeStimme, sprich, stoppe } from '../client/speak';
-import { stimmenWahl } from '../client/mine';
+import { activeGender, hasVoice, initVoice, setGender, setVoice, speak, stop } from '../client/speak';
+import { voicesChoice } from '../client/mine';
 
 /**
  * Chain setting → storage → announcement. Bug of 07.12.2026: after switching to a male
@@ -10,16 +10,16 @@ import { stimmenWahl } from '../client/mine';
  * voice held in the module.
  */
 describe('Tap for Words: the chosen voice applies to the next sentence', () => {
-  const frau = { voiceURI: 'de-frau', lang: 'de-DE', localService: true, name: 'Test Female', default: true } as SpeechSynthesisVoice;
-  const mann = { voiceURI: 'de-mann', lang: 'de-DE', localService: true, name: 'Test Male', default: false } as SpeechSynthesisVoice;
-  const franzoesin = { voiceURI: 'fr-frau', lang: 'fr-FR', localService: true, name: 'Essai Female', default: false } as SpeechSynthesisVoice;
-  const franzose = { voiceURI: 'fr-mann', lang: 'fr-FR', localService: true, name: 'Essai Male', default: false } as SpeechSynthesisVoice;
-  let gesprochen: { text: string; voice: SpeechSynthesisVoice | null }[];
+  const woman = { voiceURI: 'de-frau', lang: 'de-DE', localService: true, name: 'Test Female', default: true } as SpeechSynthesisVoice;
+  const man = { voiceURI: 'de-mann', lang: 'de-DE', localService: true, name: 'Test Male', default: false } as SpeechSynthesisVoice;
+  const frenchwoman = { voiceURI: 'fr-frau', lang: 'fr-FR', localService: true, name: 'Essai Female', default: false } as SpeechSynthesisVoice;
+  const frenchman = { voiceURI: 'fr-mann', lang: 'fr-FR', localService: true, name: 'Essai Male', default: false } as SpeechSynthesisVoice;
+  let spoken: { text: string; voice: SpeechSynthesisVoice | null }[];
 
   beforeEach(() => {
-    gesprochen = [];
+    spoken = [];
     localStorage.clear();
-    class Aeusserung {
+    class FakeUtterance {
       text: string;
       lang = '';
       voice: SpeechSynthesisVoice | null = null;
@@ -34,51 +34,51 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       speaking: false,
       pending: false,
       paused: false,
-      getVoices: () => [frau, mann, franzoesin, franzose],
-      speak: (a: Aeusserung) => gesprochen.push(a),
+      getVoices: () => [woman, man, frenchwoman, frenchman],
+      speak: (a: FakeUtterance) => spoken.push(a),
       cancel: vi.fn(),
       resume: vi.fn(),
       addEventListener: vi.fn(),
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Aeusserung, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true });
     document.documentElement.lang = 'de';
     document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de' })}</script>`;
-    initStimme(new AbortController().signal, () => undefined);
+    initVoice(new AbortController().signal, () => undefined);
   });
 
-  afterEach(() => stoppe());
+  afterEach(() => stop());
 
-  const letzteStimme = () => gesprochen.at(-1)?.voice?.voiceURI;
+  const lastVoice = () => spoken.at(-1)?.voice?.voiceURI;
 
   it('choosing a gender saves and applies immediately', () => {
-    sprich('Hallo');
-    expect(letzteStimme()).toBe('de-frau');
-    setzeGeschlecht('m');
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT)).toBe('m');
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_STIMME)).toBe('de-mann');
-    sprich('Hallo');
-    expect(letzteStimme()).toBe('de-mann');
-    expect(aktivesGeschlecht()).toBe('m');
+    speak('Hallo');
+    expect(lastVoice()).toBe('de-frau');
+    setGender('m');
+    expect(localStorage.getItem(STORAGE_KEYS.GENDER)).toBe('m');
+    expect(localStorage.getItem(STORAGE_KEYS.VOICE)).toBe('de-mann');
+    speak('Hallo');
+    expect(lastVoice()).toBe('de-mann');
+    expect(activeGender()).toBe('m');
   });
 
   it('a choice saved on another page applies without reloading (bfcache)', () => {
-    sprich('Hallo');
-    expect(letzteStimme()).toBe('de-frau');
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, 'm');
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_STIMME, 'de-mann');
-    sprich('Danke');
-    expect(letzteStimme()).toBe('de-mann');
+    speak('Hallo');
+    expect(lastVoice()).toBe('de-frau');
+    localStorage.setItem(STORAGE_KEYS.GENDER, 'm');
+    localStorage.setItem(STORAGE_KEYS.VOICE, 'de-mann');
+    speak('Danke');
+    expect(lastVoice()).toBe('de-mann');
   });
 
   it('a voice chosen by name determines the gender for sentences in other languages too', () => {
-    setzeStimme('de-mann');
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT)).toBe('m');
-    sprich('Merci', 'fr');
-    expect(letzteStimme()).toBe('fr-mann');
-    setzeGeschlecht('w');
-    sprich('Merci', 'fr');
-    expect(letzteStimme()).toBe('fr-frau');
+    setVoice('de-mann');
+    expect(localStorage.getItem(STORAGE_KEYS.GENDER)).toBe('m');
+    speak('Merci', 'fr');
+    expect(lastVoice()).toBe('fr-mann');
+    setGender('w');
+    speak('Merci', 'fr');
+    expect(lastVoice()).toBe('fr-frau');
   });
 
   it('reports no voice for languages without bundled audio and without a device voice and hides the group', () => {
@@ -97,7 +97,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     });
     document.documentElement.lang = 'es';
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'es', t: { stimmProbe: 'Hola' } })}</script>
+      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'es', t: { voiceTest: 'Hola' } })}</script>
       <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'es', w: {}, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-sh-stimmen>
@@ -106,26 +106,26 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
         </div>
       </div>
     `;
-    const ab = new AbortController();
-    initStimme(ab.signal, () => undefined);
-    setzeGeschlecht('w');
-    expect(hatStimme('es')).toBe(false);
+    const from = new AbortController();
+    initVoice(from.signal, () => undefined);
+    setGender('w');
+    expect(hasVoice('es')).toBe(false);
     const root = document.getElementById('root')!;
-    const zeige = stimmenWahl(root, ab.signal);
-    zeige();
+    const show = voicesChoice(root, from.signal);
+    show();
     expect(root.querySelector<HTMLElement>('[data-sh-eigene-gruppe]')!.hidden).toBe(true);
     expect(root.querySelectorAll('[data-sh-eigene-liste] li')).toHaveLength(0);
-    ab.abort();
+    from.abort();
   });
 
   it('does not crash on unusual region subtags in voice.lang', () => {
-    const sonder = { voiceURI: 'de-sonder', lang: 'de-1996', localService: true, name: 'Sonder', default: false } as SpeechSynthesisVoice;
+    const special = { voiceURI: 'de-sonder', lang: 'de-1996', localService: true, name: 'Sonder', default: false } as SpeechSynthesisVoice;
     Object.defineProperty(window, 'speechSynthesis', {
       value: {
         speaking: false,
         pending: false,
         paused: false,
-        getVoices: () => [frau, sonder],
+        getVoices: () => [woman, special],
         speak: vi.fn(),
         cancel: vi.fn(),
         resume: vi.fn(),
@@ -134,7 +134,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       configurable: true,
     });
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t: { stimmProbe: 'Hallo' } })}</script>
+      <script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t: { voiceTest: 'Hallo' } })}</script>
       <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hallo: 'abc' }, m: {}, laden: {} })}</script>
       <div id="root">
         <div data-sh-stimmen>
@@ -143,11 +143,11 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
         </div>
       </div>
     `;
-    const ab = new AbortController();
+    const from = new AbortController();
     const root = document.getElementById('root')!;
-    const zeige = stimmenWahl(root, ab.signal);
-    expect(() => zeige()).not.toThrow();
+    const show = voicesChoice(root, from.signal);
+    expect(() => show()).not.toThrow();
     expect(root.querySelectorAll('[data-sh-stimmen-liste] li')).toHaveLength(2);
-    ab.abort();
+    from.abort();
   });
 });

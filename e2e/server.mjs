@@ -3,35 +3,35 @@ import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 
-const WURZEL = resolve(process.env.E2E_DIST ?? 'dist');
+const ROOT = resolve(process.env.E2E_DIST ?? 'dist');
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.m4a': 'audio/mp4' };
-let stoerung = {};
+let fault = {};
 
-createServer((anfrage, antwort) => {
-  const { pathname } = new URL(anfrage.url, 'http://localhost');
+createServer((request, response) => {
+  const { pathname } = new URL(request.url, 'http://localhost');
   if (pathname === '/__stoerung') {
-    let daten = '';
-    anfrage.on('data', (teil) => (daten += teil));
-    anfrage.on('end', () => {
-      stoerung = JSON.parse(daten || '{}');
-      antwort.end('ok');
+    let data = '';
+    request.on('data', (part) => (data += part));
+    request.on('end', () => {
+      fault = JSON.parse(data || '{}');
+      response.end('ok');
     });
     return;
   }
-  if (stoerung.aus) return void anfrage.socket.destroy();
-  const seite = pathname.endsWith('/');
-  if ((stoerung.astro503 && pathname.startsWith('/_astro/')) || (stoerung.seiten503 && seite)) {
-    antwort.writeHead(503, { 'Content-Type': TYPEN['.html'] });
-    return void antwort.end('<h1>Serverfehler</h1>');
+  if (fault.aus) return void request.socket.destroy();
+  const page = pathname.endsWith('/');
+  if ((fault.astro503 && pathname.startsWith('/_astro/')) || (fault.page503 && page)) {
+    response.writeHead(503, { 'Content-Type': TYPEN['.html'] });
+    return void response.end('<h1>Serverfehler</h1>');
   }
-  const datei = join(WURZEL, seite ? `${pathname}index.html` : pathname);
-  if (!datei.startsWith(WURZEL) || !statSync(datei, { throwIfNoEntry: false })?.isFile()) {
-    antwort.writeHead(404);
-    return void antwort.end();
+  const file = join(ROOT, page ? `${pathname}index.html` : pathname);
+  if (!file.startsWith(ROOT) || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
+    response.writeHead(404);
+    return void response.end();
   }
-  antwort.writeHead(200, { 'Content-Type': TYPEN[extname(datei)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
-  if (stoerung.worker && pathname.endsWith('/sw.js')) {
-    return void antwort.end(readFileSync(datei, 'utf8').replace(/(const VERSION = ['"][^'"]+)/, `$1-${stoerung.worker}`));
+  response.writeHead(200, { 'Content-Type': TYPEN[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+  if (fault.worker && pathname.endsWith('/sw.js')) {
+    return void response.end(readFileSync(file, 'utf8').replace(/(const VERSION = ['"][^'"]+)/, `$1-${fault.worker}`));
   }
-  createReadStream(datei).pipe(antwort);
+  createReadStream(file).pipe(response);
 }).listen(Number(process.env.E2E_PORT ?? 4173), '127.0.0.1');

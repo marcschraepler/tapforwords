@@ -1,11 +1,11 @@
 ---
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const t = sprechhilfe(Astro.props.sprache).hilfeseite;
-const texte = { fest: t.eigenHinweis, offen: t.ladenHinweis, knopf: t.ladenKnopf, laeuft: t.ladenLaeuft, abbrechen: t.ladenAbbrechen, fertig: t.ladenFertig, entfernen: t.ladenEntfernen, fehler: t.ladenFehler };
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const t = appContent(Astro.props.sprache).helpPage;
+const texts = { fest: t.ownNotice, offen: t.loadNotice, knopf: t.loadButton, running: t.loadRunning, abbrechen: t.loadCancel, fertig: t.loadDone, remove: t.loadRemove, fehler: t.loadError };
 ---
 
-<div class="sh-laden" data-sh-laden data-texte={JSON.stringify(texte)}>
+<div class="sh-laden" data-sh-laden data-texte={JSON.stringify(texts)}>
   <p data-sh-laden-text role="status"></p>
   <progress class="sh-laden-balken" data-sh-laden-balken max="100" value="0" hidden></progress>
   <button type="button" data-sh-laden-knopf hidden></button>

@@ -2,175 +2,175 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { startseite } from '../client/home';
-import { stoppe } from '../client/speak';
+import { homePage } from '../client/home';
+import { stop } from '../client/speak';
 import { STORAGE_KEYS } from '../constants';
-import { sprechhilfe } from '../app';
-import { SPRACHEN } from '../bases';
-import { satzKennung } from '../order';
+import { appContent } from '../app';
+import { LANGUAGES } from '../bases';
+import { sentenceUid } from '../order';
 
-vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
+vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 
-const seite = resolve(process.cwd(), 'dist/de/index.html');
+const page = resolve(process.cwd(), 'dist/de/index.html');
 
-describe.skipIf(!existsSync(seite))('Tile editor: content, listen, save', () => {
+describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
   let root: HTMLElement;
-  let ab: AbortController;
-  let ansagen: { text: string; onstart?: () => void; onend?: () => void }[];
+  let from: AbortController;
+  let announce: { text: string; onstart?: () => void; onend?: () => void }[];
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const klick = (s: string) => q(s).click();
-  const knopf = () => q('[data-sh-blatt] [data-sh-anhoeren]');
-  const tippe = (text: string) => {
-    const feld = q<HTMLTextAreaElement>('#sh-neuer-satz');
-    feld.value = text;
-    feld.dispatchEvent(new Event('input', { bubbles: true }));
+  const click = (s: string) => q(s).click();
+  const button = () => q('[data-sh-blatt] [data-sh-anhoeren]');
+  const tap = (text: string) => {
+    const field = q<HTMLTextAreaElement>('#sh-neuer-satz');
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  const starte = () => {
-    const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
+  const start = () => {
+    const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
     root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
-    ab = new AbortController();
-    startseite(root, ab.signal, () => undefined);
-    klick('[data-sh-kachel-neu]');
+    from = new AbortController();
+    homePage(root, from.signal, () => undefined);
+    click('[data-sh-kachel-neu]');
   };
 
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    ansagen = [];
-    const stimme = { voiceURI: 'anna', name: 'Anna', lang: 'de-DE', localService: true, default: true };
-    vi.stubGlobal('speechSynthesis', { speaking: false, pending: false, paused: false, getVoices: () => [stimme], addEventListener: () => undefined, speak: (a: (typeof ansagen)[number]) => ansagen.push(a), cancel: () => undefined, resume: () => undefined });
+    announce = [];
+    const voice = { voiceURI: 'anna', name: 'Anna', lang: 'de-DE', localService: true, default: true };
+    vi.stubGlobal('speechSynthesis', { speaking: false, pending: false, paused: false, getVoices: () => [voice], addEventListener: () => undefined, speak: (a: (typeof announce)[number]) => announce.push(a), cancel: () => undefined, resume: () => undefined });
     vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
     if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   });
   afterEach(() => {
-    stoppe();
-    ab.abort();
+    stop();
+    from.abort();
     document.body.innerHTML = '';
     vi.unstubAllGlobals();
   });
 
   it('no longer has sentence suggestions and puts “Anhören” after the content directly before “Speichern”', () => {
-    starte();
+    start();
     expect(root.querySelector('[data-sh-vorschlaege], [data-sh-themen], [data-sh-saetze]')).toBeNull();
-    expect(q('[data-sh-bildteil]').compareDocumentPosition(knopf()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(knopf().nextElementSibling!.matches('.sh-blatt-fuss')).toBe(true);
+    expect(q('[data-sh-bildteil]').compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button().nextElementSibling!.matches('.sh-blatt-fuss')).toBe(true);
   });
 
   it('starts, stops, returns after the end and reads the changed text next time', async () => {
-    starte();
-    knopf().click();
-    expect(ansagen).toHaveLength(0);
-    tippe('Erster Text');
-    expect(ansagen).toHaveLength(0);
-    knopf().click();
-    await vi.waitFor(() => expect(ansagen).toHaveLength(1));
-    ansagen[0].onstart!();
-    expect(knopf().dataset.stopp).toBe('true');
+    start();
+    button().click();
+    expect(announce).toHaveLength(0);
+    tap('Erster Text');
+    expect(announce).toHaveLength(0);
+    button().click();
+    await vi.waitFor(() => expect(announce).toHaveLength(1));
+    announce[0].onstart!();
+    expect(button().dataset.stopp).toBe('true');
     // Stopping stays reachable even if the field is cleared meanwhile.
-    tippe('');
-    expect(knopf().getAttribute('aria-disabled')).toBe('false');
-    knopf().click();
-    expect(knopf().dataset.stopp).toBe('false');
-    expect(knopf().getAttribute('aria-disabled')).toBe('true');
-    tippe('Zweiter Text');
-    knopf().click();
-    await vi.waitFor(() => expect(ansagen).toHaveLength(2));
-    expect(ansagen[1].text).toBe('Zweiter Text');
-    ansagen[1].onstart!();
-    ansagen[1].onend!();
-    expect(knopf().dataset.stopp).toBe('false');
-    expect(knopf().getAttribute('aria-disabled')).toBe('false');
+    tap('');
+    expect(button().getAttribute('aria-disabled')).toBe('false');
+    button().click();
+    expect(button().dataset.stopp).toBe('false');
+    expect(button().getAttribute('aria-disabled')).toBe('true');
+    tap('Zweiter Text');
+    button().click();
+    await vi.waitFor(() => expect(announce).toHaveLength(2));
+    expect(announce[1].text).toBe('Zweiter Text');
+    announce[1].onstart!();
+    announce[1].onend!();
+    expect(button().dataset.stopp).toBe('false');
+    expect(button().getAttribute('aria-disabled')).toBe('false');
   });
 
   it('ends the announcement when the editor is closed', async () => {
-    starte();
-    tippe('Hallo');
-    knopf().click();
-    await vi.waitFor(() => expect(ansagen).toHaveLength(1));
-    ansagen[0].onstart!();
-    klick('[data-sh-blatt-zu]');
-    klick('[data-sh-alarm-ja]');
-    expect(knopf().dataset.stopp).toBe('false');
+    start();
+    tap('Hallo');
+    button().click();
+    await vi.waitFor(() => expect(announce).toHaveLength(1));
+    announce[0].onstart!();
+    click('[data-sh-blatt-zu]');
+    click('[data-sh-alarm-ja]');
+    expect(button().dataset.stopp).toBe('false');
   });
 
   it('keeps a tile created earlier from a suggestion editable', () => {
-    const satz = sprechhilfe('de').bibliothek.nachId.get('preis')!.text;
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify([satz]));
-    starte();
-    klick('[data-sh-blatt-zu]');
-    const gross = q('[data-sh-gross-bearbeiten]');
-    gross.dataset.shKennung = satzKennung(satz);
-    gross.click();
-    expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe(satz);
-    expect(knopf().getAttribute('aria-disabled')).toBe('false');
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual([satz]);
+    const sentence = appContent('de').library.byId.get('preis')!.text;
+    localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify([sentence]));
+    start();
+    click('[data-sh-blatt-zu]');
+    const large = q('[data-sh-gross-bearbeiten]');
+    large.dataset.shKennung = sentenceUid(sentence);
+    large.click();
+    expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe(sentence);
+    expect(button().getAttribute('aria-disabled')).toBe('false');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual([sentence]);
   });
 
-  const offen = (s: string) => q(s).hasAttribute('open');
+  const open = (s: string) => q(s).hasAttribute('open');
 
   it('asks only for unsaved changes and keeps everything on “Weiter bearbeiten”', () => {
-    starte();
-    klick('[data-sh-blatt-zu]');
-    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, false]);
+    start();
+    click('[data-sh-blatt-zu]');
+    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, false]);
 
-    klick('[data-sh-kachel-neu]');
-    tippe('   ');
-    klick('[data-sh-blatt-zu]');
-    expect(offen('[data-sh-blatt]')).toBe(false);
+    click('[data-sh-kachel-neu]');
+    tap('   ');
+    click('[data-sh-blatt-zu]');
+    expect(open('[data-sh-blatt]')).toBe(false);
 
-    klick('[data-sh-kachel-neu]');
-    tippe('Brille');
-    klick('[data-sh-blatt-zu]');
-    klick('[data-sh-blatt-zu]');
+    click('[data-sh-kachel-neu]');
+    tap('Brille');
+    click('[data-sh-blatt-zu]');
+    click('[data-sh-blatt-zu]');
     expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel verwerfen?');
     expect(document.activeElement).toBe(q('[data-sh-alarm-bleiben]'));
     q('[data-sh-alarm]').dispatchEvent(new Event('cancel', { cancelable: true }));
-    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, true]);
+    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, true]);
     expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe('Brille');
 
-    tippe('');
-    klick('[data-sh-blatt-zu]');
-    expect(offen('[data-sh-blatt]')).toBe(false);
+    tap('');
+    click('[data-sh-blatt-zu]');
+    expect(open('[data-sh-blatt]')).toBe(false);
   });
 
   it('discards only the changes on saved tiles and deletes only after confirmation', () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Brille']));
-    starte();
-    klick('[data-sh-blatt-zu]');
-    const bearbeite = () => {
-      const knopf = q('[data-sh-gross-bearbeiten]');
-      knopf.dataset.shKennung = satzKennung('Brille');
-      knopf.click();
+    localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify(['Brille']));
+    start();
+    click('[data-sh-blatt-zu]');
+    const edit = () => {
+      const button = q('[data-sh-gross-bearbeiten]');
+      button.dataset.shKennung = sentenceUid('Brille');
+      button.click();
     };
-    bearbeite();
-    tippe('Lesebrille');
-    tippe('Brille');
-    klick('[data-sh-blatt-zu]');
-    expect(offen('[data-sh-blatt]')).toBe(false);
+    edit();
+    tap('Lesebrille');
+    tap('Brille');
+    click('[data-sh-blatt-zu]');
+    expect(open('[data-sh-blatt]')).toBe(false);
 
-    bearbeite();
-    tippe('Lesebrille');
-    klick('[data-sh-blatt-zu]');
+    edit();
+    tap('Lesebrille');
+    click('[data-sh-blatt-zu]');
     expect(q('[data-sh-alarm-titel]').textContent).toBe('Änderungen verwerfen?');
     expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(false);
-    klick('[data-sh-alarm-ja]');
-    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, false]);
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Brille']);
+    click('[data-sh-alarm-ja]');
+    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, false]);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual(['Brille']);
 
-    bearbeite();
-    klick('[data-sh-kachel-loeschen]');
+    edit();
+    click('[data-sh-kachel-loeschen]');
     expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel löschen?');
     expect(q('[data-sh-alarm-bleiben]').textContent).toBe('Abbrechen');
     expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(true);
-    klick('[data-sh-alarm-ja]');
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual([]);
+    click('[data-sh-alarm-ja]');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual([]);
   });
 
-  it.each(SPRACHEN)('%s: the button has “Anhören” and “Stoppen” in the page language', (sprache) => {
-    const f = sprechhilfe(sprache);
+  it.each(LANGUAGES)('%s: the button has “Anhören” and “Stoppen” in the page language', (language) => {
+    const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
     const spans = [...dok.querySelectorAll('[data-sh-blatt] .sh-anhoeren-knopf span:not(.sh-welle, .sh-welle span)')].map((s) => s.textContent);
-    expect(spans).toEqual([f.meineseite.anhoeren, f.rahmen.stopp]);
+    expect(spans).toEqual([f.myPage.listen, f.frame.stopp]);
   });
 });

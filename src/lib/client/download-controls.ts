@@ -1,107 +1,107 @@
-import { fuelle } from './texts';
-import { aktiveStimme, liegtAufGeraet, pruefeGeladen } from './speak';
-import { verzeichnis } from './audio';
-import { bereinigeWaisen, entferne, ladeStimme } from './download';
-import type { Geschlecht } from '../voice';
+import { fill } from './texts';
+import { activeVoice, isOnDevice, checkLoaded } from './speak';
+import { directory } from './audio';
+import { cleanOrphans, remove, loadVoice } from './download';
+import type { Gender } from '../voice';
 
-interface Texte {
+interface Texts {
   fest: string;
   offen: string;
-  knopf: Record<Geschlecht, string>;
-  laeuft: string;
+  knopf: Record<Gender, string>;
+  running: string;
   abbrechen: string;
   fertig: string;
-  entfernen: string;
+  remove: string;
   fehler: string;
 }
 
 /** One sentence and one button below the voice choice; returns the function that redraws both. */
-export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void {
-  const feld = block.querySelector<HTMLElement>('[data-sh-laden]');
-  const satz = feld?.querySelector<HTMLElement>('[data-sh-laden-text]');
-  const balken = feld?.querySelector<HTMLProgressElement>('[data-sh-laden-balken]');
-  const knopf = feld?.querySelector<HTMLButtonElement>('[data-sh-laden-knopf]');
-  if (!feld || !satz || !knopf) return () => undefined;
-  const t = JSON.parse(feld.dataset.texte ?? '{}') as Texte;
-  let laeuft: { art: Geschlecht; prozent: number; abbruch: AbortController } | null = null;
-  let gescheitert: Geschlecht | null = null;
+export function voiceLoad(block: HTMLElement, signal: AbortSignal): () => void {
+  const field = block.querySelector<HTMLElement>('[data-sh-laden]');
+  const sentence = field?.querySelector<HTMLElement>('[data-sh-laden-text]');
+  const bar = field?.querySelector<HTMLProgressElement>('[data-sh-laden-balken]');
+  const button = field?.querySelector<HTMLButtonElement>('[data-sh-laden-knopf]');
+  if (!field || !sentence || !button) return () => undefined;
+  const t = JSON.parse(field.dataset.texte ?? '{}') as Texts;
+  let running: { art: Gender; percent: number; abort: AbortController } | null = null;
+  let failed: Gender | null = null;
 
-  const gewaehlt = (): Geschlecht | null => (['w', 'm'] as const).find((a) => aktiveStimme() === `sprechhilfe:${a}`) ?? null;
+  const chosen = (): Gender | null => (['w', 'm'] as const).find((a) => activeVoice() === `sprechhilfe:${a}`) ?? null;
 
-  const setze = (text: string, aufschrift: string | null, leise = false, prozent: number | null = null) => {
-    if (satz.textContent !== text) satz.textContent = text;
-    if (balken) {
-      balken.hidden = prozent === null;
-      if (prozent !== null) balken.value = prozent;
+  const set = (text: string, caption: string | null, quiet = false, percent: number | null = null) => {
+    if (sentence.textContent !== text) sentence.textContent = text;
+    if (bar) {
+      bar.hidden = percent === null;
+      if (percent !== null) bar.value = percent;
     }
-    knopf.hidden = aufschrift === null;
-    knopf.textContent = aufschrift ?? '';
-    knopf.toggleAttribute('data-leise', leise);
+    button.hidden = caption === null;
+    button.textContent = caption ?? '';
+    button.toggleAttribute('data-leise', quiet);
   };
 
-  const zeige = () => {
-    const art = gewaehlt();
-    const mb = art ? verzeichnis()?.laden[art] : undefined;
-    if (laeuft) setze(fuelle(t.laeuft, { prozent: String(laeuft.prozent) }), t.abbrechen, false, laeuft.prozent);
-    else if (!art) setze('', null);
-    else if (mb === undefined) setze(t.fest, null);
-    else if (gescheitert === art) setze(t.fehler, fuelle(t.knopf[art], { mb: String(mb) }));
-    else if (liegtAufGeraet(art)) setze(t.fertig, t.entfernen, true);
-    else setze(t.offen, fuelle(t.knopf[art], { mb: String(mb) }));
+  const show = () => {
+    const kind = chosen();
+    const mb = kind ? directory()?.laden[kind] : undefined;
+    if (running) set(fill(t.running, { percent: String(running.percent) }), t.abbrechen, false, running.percent);
+    else if (!kind) set('', null);
+    else if (mb === undefined) set(t.fest, null);
+    else if (failed === kind) set(t.fehler, fill(t.knopf[kind], { mb: String(mb) }));
+    else if (isOnDevice(kind)) set(t.fertig, t.remove, true);
+    else set(t.offen, fill(t.knopf[kind], { mb: String(mb) }));
   };
 
-  const lade = async (art: Geschlecht) => {
-    const sprache = verzeichnis()?.sprache;
-    if (!sprache) return;
-    const abbruch = new AbortController();
-    laeuft = { art, prozent: 0, abbruch };
-    zeige();
+  const load = async (kind: Gender) => {
+    const language = directory()?.sprache;
+    if (!language) return;
+    const abort = new AbortController();
+    running = { art: kind, percent: 0, abort };
+    show();
     try {
-      await ladeStimme(sprache, art, (prozent) => {
-        if (laeuft) laeuft.prozent = prozent;
-        zeige();
-      }, abbruch.signal);
+      await loadVoice(language, kind, (percent) => {
+        if (running) running.percent = percent;
+        show();
+      }, abort.signal);
     } catch {
-      if (!abbruch.signal.aborted) gescheitert = art;
+      if (!abort.signal.aborted) failed = kind;
     }
-    laeuft = null;
-    await pruefeGeladen();
-    zeige();
+    running = null;
+    await checkLoaded();
+    show();
   };
 
-  knopf.addEventListener(
+  button.addEventListener(
     'click',
     () => {
-      if (laeuft) {
-        laeuft.abbruch.abort();
+      if (running) {
+        running.abort.abort();
         return;
       }
-      const art = gewaehlt();
-      const sprache = verzeichnis()?.sprache;
-      if (!art || !sprache) return;
-      if (liegtAufGeraet(art)) {
-        knopf.disabled = true;
-        void entferne(sprache, art)
-          .then(pruefeGeladen)
+      const kind = chosen();
+      const language = directory()?.sprache;
+      if (!kind || !language) return;
+      if (isOnDevice(kind)) {
+        button.disabled = true;
+        void remove(language, kind)
+          .then(checkLoaded)
           .finally(() => {
-            knopf.disabled = false;
-            zeige();
+            button.disabled = false;
+            show();
           });
       } else {
-        gescheitert = null;
-        void lade(art);
+        failed = null;
+        void load(kind);
       }
     },
     { signal },
   );
-  signal.addEventListener('abort', () => laeuft?.abbruch.abort());
-  const startSprache = verzeichnis()?.sprache;
-  void (startSprache ? bereinigeWaisen(startSprache) : Promise.resolve())
+  signal.addEventListener('abort', () => running?.abort.abort());
+  const startLanguage = directory()?.sprache;
+  void (startLanguage ? cleanOrphans(startLanguage) : Promise.resolve())
     .catch(() => {})
-    .then(pruefeGeladen)
-    .then(zeige);
+    .then(checkLoaded)
+    .then(show);
   return () => {
-    gescheitert = null;
-    zeige();
+    failed = null;
+    show();
   };
 }

@@ -2,47 +2,47 @@
 /** “Ein Wort finden” in the help area: the steps, then data and limits. */
 import AppLayout from '../AppLayout.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
-import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/word-provider';
-import { fuelleAnbieter } from '../../lib/find-word';
-import { hilfeTexte } from '../../lib/help-texts';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const h = f.hilfeseite.wortFinden;
-const t = hilfeTexte(sprache);
-const intern = WORTSUCHE_INTERN.aktiv;
-const dienst = intern ? { name: WORTANBIETER.name, betreiber: WORTSUCHE_INTERN.betreiber } : WORTANBIETER;
-const abschnitte = intern
-  ? [{ titel: '', saetze: [...h.intern.absaetze.map((a) => fuelleAnbieter(a, dienst)), ...(WORTANBIETER.aktiv ? [fuelleAnbieter(h.intern.ausweich)] : [])] }]
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
+import { fillProvider } from '../../lib/find-word';
+import { helpTexts } from '../../lib/help-texts';
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const h = f.helpPage.wortFinden;
+const t = helpTexts(language);
+const intern = WORD_SEARCH_INTERN.active;
+const service = intern ? { name: WORD_PROVIDER.name, betreiber: WORD_SEARCH_INTERN.betreiber } : WORD_PROVIDER;
+const sections = intern
+  ? [{ titel: '', saetze: [...h.intern.paragraphs.map((a) => fillProvider(a, service)), ...(WORD_PROVIDER.active ? [fillProvider(h.intern.fallback)] : [])] }]
   : [
-      { titel: t.wort.so, saetze: [...t.wort.schritte, ...(WORTANBIETER.ruecklinks ? t.wort.ruecklinks : [])] },
-      { titel: t.wort.wichtig, saetze: [...t.wort.hinweise, ...(WORTANBIETER.temporaererChat ? [fuelleAnbieter(h.temporaer)] : [])] },
+      { titel: t.wort.so, saetze: [...t.wort.steps, ...(WORD_PROVIDER.ruecklinks ? t.wort.ruecklinks : [])] },
+      { titel: t.wort.important, saetze: [...t.wort.notices, ...(WORD_PROVIDER.temporaryChat ? [fillProvider(h.temporary)] : [])] },
     ];
-const datenschutz = [
-  ...(intern ? [{ href: WORTSUCHE_INTERN.datenschutz, text: fuelleAnbieter(h.link, dienst) }] : []),
-  ...(WORTANBIETER.aktiv ? [{ href: WORTANBIETER.datenschutz, text: fuelleAnbieter(h.link) }] : []),
+const privacy = [
+  ...(intern ? [{ href: WORD_SEARCH_INTERN.privacy, text: fillProvider(h.link, service) }] : []),
+  ...(WORD_PROVIDER.active ? [{ href: WORD_PROVIDER.privacy, text: fillProvider(h.link) }] : []),
 ];
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="wortFinden"
   title={`Tap for Words: ${t.nav.wort}`}
-  description={abschnitte[0].saetze.slice(0, 2).join(' ')}
-  ueberschrift={t.nav.wort}
-  zurueckHref={f.pfade.anleitung}
+  description={sections[0].saetze.slice(0, 2).join(' ')}
+  heading={t.nav.wort}
+  backHref={f.pfade.anleitung}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  {abschnitte.map((a) => (
+  {sections.map((a) => (
     <>
       {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
-      <div class="sh-wf-text">{a.saetze.map((satz) => <p>{satz}</p>)}</div>
+      <div class="sh-wf-text">{a.saetze.map((sentence) => <p>{sentence}</p>)}</div>
     </>
   ))}
-  {datenschutz.map((d) => (
-    <p class="sh-wf-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternalNotice text={f.rahmen.neuesFenster} /></a></p>
+  {privacy.map((d) => (
+    <p class="sh-wf-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternalNotice text={f.frame.newWindow} /></a></p>
   ))}
 </AppLayout>
 

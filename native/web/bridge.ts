@@ -6,188 +6,188 @@ import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacit
 import { App } from '@capacitor/app';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { alleFotos, speichereFoto } from '../../src/lib/client/photos';
-import { erzeugeKopie, gehoertZurKopie, OFFEN, ZAEHLER, type Ablage } from './copy';
-import { rueckZiel } from './return-link';
-import { androidSchriftPx, folgeSchriftgroesse, iosSchriftPx } from './font-size';
-import { WEBSITE, istWebseite } from './pages';
-import { sprachausgabe, type SprachPlugin } from './speech';
+import { allPhotos, savePhoto } from '../../src/lib/client/photos';
+import { createCopy, belongsToCopy, OPEN, COUNTER, type Store } from './copy';
+import { backTarget } from './return-link';
+import { androidFontPx, followFontSize, iosFontPx } from './font-size';
+import { WEBSITE, isWebsite } from './pages';
+import { speechOutput, type LanguagePlugin } from './speech';
 import { text } from './texts';
 
-const setze = (ziel: object, name: string, wert: unknown) => Object.defineProperty(ziel, name, { configurable: true, get: () => wert });
+const set = (target: object, name: string, value: unknown) => Object.defineProperty(target, name, { configurable: true, get: () => value });
 
-const Drucken = registerPlugin<{ drucken(): Promise<void> }>('Drucken');
-const Speichern = registerPlugin<{ speichern(d: { name: string; typ: string; quelle: string }): Promise<void> }>('Speichern');
+const Print = registerPlugin<{ drucken(): Promise<void> }>('Drucken');
+const Save = registerPlugin<{ speichern(d: { name: string; typ: string; quelle: string }): Promise<void> }>('Speichern');
 
-const Darstellung = registerPlugin<{ setze(d: { wahl: string }): Promise<void> }>('Darstellung');
-const Sprachausgabe = registerPlugin<SprachPlugin>('Sprachausgabe');
+const Appearance = registerPlugin<{ setze(d: { wahl: string }): Promise<void> }>('Darstellung');
+const SpeechOutput = registerPlugin<LanguagePlugin>('Sprachausgabe');
 
-const AUSGABE = 'ausgabe';
+const OUTPUT = 'ausgabe';
 
 /** Exports contain personal data and do not stay in the cache. */
-const raeumeAuf = () => Filesystem.rmdir({ path: AUSGABE, directory: Directory.Cache, recursive: true }).catch(() => {});
+const cleanUp = () => Filesystem.rmdir({ path: OUTPUT, directory: Directory.Cache, recursive: true }).catch(() => {});
 
 /** Hands a file to the outside: on iOS via the share menu, on Android via the save dialog. */
-async function gibAus(name: string, inhalt: Blob): Promise<void> {
-  const daten = await new Promise<string>((fertig, fehler) => {
-    const leser = new FileReader();
-    leser.onload = () => fertig(String(leser.result).split(',')[1] ?? '');
-    leser.onerror = () => fehler(leser.error);
-    leser.readAsDataURL(inhalt);
+async function handOut(name: string, content: Blob): Promise<void> {
+  const data = await new Promise<string>((done, error) => {
+    const reader = new FileReader();
+    reader.onload = () => done(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = () => error(reader.error);
+    reader.readAsDataURL(content);
   });
-  const dateiname = name.replace(/[^\p{L}\p{N} ._-]/gu, '') || 'tap-for-words';
-  await raeumeAuf();
-  const { uri } = await Filesystem.writeFile({ path: `${AUSGABE}/${dateiname}`, data: daten, directory: Directory.Cache, recursive: true });
+  const fileName = name.replace(/[^\p{L}\p{N} ._-]/gu, '') || 'tap-for-words';
+  await cleanUp();
+  const { uri } = await Filesystem.writeFile({ path: `${OUTPUT}/${fileName}`, data: data, directory: Directory.Cache, recursive: true });
   const android = Capacitor.getPlatform() === 'android';
   try {
-    if (android) await Speichern.speichern({ name: dateiname, typ: inhalt.type, quelle: uri });
+    if (android) await Save.speichern({ name: fileName, typ: content.type, quelle: uri });
     else await Share.share({ files: [uri] });
-  } catch (fehler) {
-    throw /cancel/i.test(String(fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
+  } catch (error) {
+    throw /cancel/i.test(String(error)) ? new DOMException('cancelled', 'AbortError') : error;
   } finally {
     // On iOS the receiving app may still be reading the file; there only the next export or start cleans up.
-    if (android) await raeumeAuf();
+    if (android) await cleanUp();
   }
 }
 
-function meldeDateiFehler(fehler?: unknown): void {
-  if ((fehler as DOMException | undefined)?.name !== 'AbortError') alert(text('dateiFehler'));
+function reportFileError(error?: unknown): void {
+  if ((error as DOMException | undefined)?.name !== 'AbortError') alert(text('dateiFehler'));
 }
 
-const ORDNER = 'tfw-daten';
-const inOrdner = (name: string) => ({ path: `${ORDNER}/${name}`, directory: Directory.Library });
-const ablage: Ablage = {
+const FOLDER = 'tfw-daten';
+const inFolder = (name: string) => ({ path: `${FOLDER}/${name}`, directory: Directory.Library });
+const store: Store = {
   liste: async () => {
-    await Filesystem.mkdir({ path: ORDNER, directory: Directory.Library, recursive: true }).catch(() => {});
-    return (await Filesystem.readdir({ path: ORDNER, directory: Directory.Library })).files.map((f) => f.name);
+    await Filesystem.mkdir({ path: FOLDER, directory: Directory.Library, recursive: true }).catch(() => {});
+    return (await Filesystem.readdir({ path: FOLDER, directory: Directory.Library })).files.map((f) => f.name);
   },
-  lies: async (name) => String((await Filesystem.readFile({ ...inOrdner(name), encoding: Encoding.UTF8 })).data),
-  liesBase64: async (name) => String((await Filesystem.readFile(inOrdner(name))).data),
-  schreibe: async (name, data, art) => void (await Filesystem.writeFile({ ...inOrdner(name), data, ...(art === 'text' && { encoding: Encoding.UTF8 }) })),
-  loesche: async (name) => void (await Filesystem.deleteFile(inOrdner(name))),
-  leere: () => Filesystem.rmdir({ path: ORDNER, directory: Directory.Library, recursive: true }),
+  read: async (name) => String((await Filesystem.readFile({ ...inFolder(name), encoding: Encoding.UTF8 })).data),
+  readBase64: async (name) => String((await Filesystem.readFile(inFolder(name))).data),
+  write: async (name, data, kind) => void (await Filesystem.writeFile({ ...inFolder(name), data, ...(kind === 'text' && { encoding: Encoding.UTF8 }) })),
+  delete: async (name) => void (await Filesystem.deleteFile(inFolder(name))),
+  clear: () => Filesystem.rmdir({ path: FOLDER, directory: Directory.Library, recursive: true }),
 };
 
-function sichereDaten(): void {
-  let holtFotos = false;
-  const kopie = erzeugeKopie({
-    ablage,
-    speicher: localStorage,
+function saveData(): void {
+  let fetchingPhotos = false;
+  const copy = createCopy({
+    store,
+    storage: localStorage,
     fotos: {
-      alle: alleFotos,
-      speichere: async (foto) => {
-        holtFotos = true;
+      all: allPhotos,
+      save: async (photo) => {
+        fetchingPhotos = true;
         try {
-          await speichereFoto(foto);
+          await savePhoto(photo);
         } finally {
-          holtFotos = false;
+          fetchingPhotos = false;
         }
       },
     },
   });
-  const warne = (fehler: unknown) => console.warn('Backup copy', fehler);
-  let spaeter: ReturnType<typeof setTimeout> | undefined;
-  const sichere = () => {
-    clearTimeout(spaeter);
-    if (localStorage.getItem(OFFEN)) void kopie.sichere().catch(warne);
+  const warn = (error: unknown) => console.warn('Backup copy', error);
+  let later: ReturnType<typeof setTimeout> | undefined;
+  const save = () => {
+    clearTimeout(later);
+    if (localStorage.getItem(OPEN)) void copy.save().catch(warn);
   };
-  const geaendert = (stufe: 1 | 2) => {
-    kopie.merke(stufe);
-    clearTimeout(spaeter);
-    spaeter = setTimeout(sichere, 300);
+  const changed = (level: 1 | 2) => {
+    copy.remember(level);
+    clearTimeout(later);
+    later = setTimeout(save, 300);
   };
 
   const { setItem, removeItem, clear } = Storage.prototype;
   Storage.prototype.setItem = function (k, v) {
     setItem.call(this, k, v);
-    if (this === localStorage && gehoertZurKopie(k)) geaendert(1);
+    if (this === localStorage && belongsToCopy(k)) changed(1);
   };
   Storage.prototype.removeItem = function (k) {
     removeItem.call(this, k);
-    if (this === localStorage && gehoertZurKopie(k)) geaendert(1);
+    if (this === localStorage && belongsToCopy(k)) changed(1);
   };
   Storage.prototype.clear = function () {
     clear.call(this);
-    if (this === localStorage) geaendert(1);
+    if (this === localStorage) changed(1);
   };
-  window.addEventListener('sh-fotos-neu', () => !holtFotos && geaendert(2));
-  window.addEventListener('sh-alles-geloescht', () => void kopie.allesGeloescht().catch(warne));
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && sichere());
+  window.addEventListener('sh-fotos-neu', () => !fetchingPhotos && changed(2));
+  window.addEventListener('sh-alles-geloescht', () => void copy.everythingDeleted().catch(warn));
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
 
-  const zeige = () => (document.documentElement.style.visibility = '');
-  if (localStorage.getItem(ZAEHLER) === null) {
+  const show = () => (document.documentElement.style.visibility = '');
+  if (localStorage.getItem(COUNTER) === null) {
     document.documentElement.style.visibility = 'hidden';
     // If the storage does not respond, the app stays usable anyway.
-    setTimeout(zeige, 5000);
+    setTimeout(show, 5000);
   }
-  const fotosPruefen = !sessionStorage.getItem('tfw-fotos-geprueft');
+  const photosCheck = !sessionStorage.getItem('tfw-fotos-geprueft');
   sessionStorage.setItem('tfw-fotos-geprueft', '1');
-  void kopie.start(fotosPruefen).then(
-    (ergebnis) => {
-      if (ergebnis === 'daten') {
-        const sprache = localStorage.getItem('sh_lang') ?? '';
-        location.replace(/^(de|fr|it|sv|es|pt|nl|pl)$/.test(sprache) ? `/${sprache}/` : '/');
-      } else if (ergebnis === 'fotos') location.reload();
-      else zeige();
+  void copy.start(photosCheck).then(
+    (result) => {
+      if (result === 'daten') {
+        const language = localStorage.getItem('sh_lang') ?? '';
+        location.replace(/^(de|fr|it|sv|es|pt|nl|pl)$/.test(language) ? `/${language}/` : '/');
+      } else if (result === 'fotos') location.reload();
+      else show();
     },
-    (fehler) => {
-      zeige();
-      warne(fehler);
+    (error) => {
+      show();
+      warn(error);
     },
   );
 }
 
 /** Status bar, dialogs and keyboard follow the appearance of the page. */
-function folgeDarstellung(): void {
-  let zuletzt = '';
+function followAppearance(): void {
+  let last = '';
   document.addEventListener('sh-darstellung', (e) => {
-    const { wahl, dunkel } = (e as CustomEvent<{ wahl: string; dunkel: boolean }>).detail;
-    if (zuletzt === `${wahl} ${dunkel}`) return;
-    zuletzt = `${wahl} ${dunkel}`;
-    void Darstellung.setze({ wahl })
-      .then(() => SystemBars.setStyle({ style: dunkel ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
-      .catch((fehler) => console.warn('Appearance', fehler));
+    const { wahl: choice, dunkel: dark } = (e as CustomEvent<{ wahl: string; dunkel: boolean }>).detail;
+    if (last === `${choice} ${dark}`) return;
+    last = `${choice} ${dark}`;
+    void Appearance.setze({ wahl: choice })
+      .then(() => SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
+      .catch((error) => console.warn('Appearance', error));
   });
 }
 
 function start(): void {
-  sichereDaten();
-  folgeDarstellung();
-  folgeSchriftgroesse(Capacitor.getPlatform() === 'ios' ? iosSchriftPx : androidSchriftPx);
+  saveData();
+  followAppearance();
+  followFontSize(Capacitor.getPlatform() === 'ios' ? iosFontPx : androidFontPx);
   // Capacitor also delivers the address of a cold start via this event.
   void App.addListener('appUrlOpen', ({ url }) => {
-    const ziel = rueckZiel(url);
-    if (ziel) location.assign(ziel);
+    const target = backTarget(url);
+    if (target) location.assign(target);
   });
   // The app is installed: no install hints; and no statistics, so that the store statement “no data” is true.
-  setze(navigator, 'standalone', true);
-  setze(navigator, 'globalPrivacyControl', true);
+  set(navigator, 'standalone', true);
+  set(navigator, 'globalPrivacyControl', true);
   // All files are in the package; a second store for recordings would only duplicate them.
-  setze(window, 'caches', undefined);
+  set(window, 'caches', undefined);
 
   // Under capacitor:// WKWebView stores no cookies; the language choice must survive a restart.
-  setzeCookieErsatz();
+  setCookieReplacement();
 
-  window.print = () => void Drucken.drucken().catch(() => alert(text('druckFehler')));
-  document.addEventListener('sh-ausgabe-fehler', () => meldeDateiFehler());
+  window.print = () => void Print.drucken().catch(() => alert(text('druckFehler')));
+  document.addEventListener('sh-ausgabe-fehler', () => reportFileError());
   if (!sessionStorage.getItem('tfw-aufgeraeumt')) {
     sessionStorage.setItem('tfw-aufgeraeumt', '1');
-    void raeumeAuf();
+    void cleanUp();
   }
 
   if (Capacitor.getPlatform() === 'android') {
-    sprachausgabe(Sprachausgabe);
+    speechOutput(SpeechOutput);
     // Android WebView has no sharing; backup and lock screen picture thus use the same way as on the iPhone.
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d?: ShareData) => Boolean(d?.files?.length || d?.text) });
     Object.defineProperty(navigator, 'share', {
       configurable: true,
       value: async (d: ShareData) => {
-        if (d.files?.length) return gibAus(d.files[0].name, d.files[0]);
+        if (d.files?.length) return handOut(d.files[0].name, d.files[0]);
         try {
           await Share.share({ text: d.text });
-        } catch (fehler) {
+        } catch (error) {
           // The plugin reports cancellation only as text; the page distinguishes it by name, as in the browser.
-          throw /cancel/i.test(String((fehler as Error)?.message ?? fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
+          throw /cancel/i.test(String((error as Error)?.message ?? error)) ? new DOMException('cancelled', 'AbortError') : error;
         }
       },
     });
@@ -205,19 +205,19 @@ function start(): void {
     (e) => {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
       if (!link) return;
-      // The page shares the lock screen picture itself (`bildSpeichern`); otherwise two menus would open.
+      // The page shares the lock screen picture itself (`imageSave`); otherwise two menus would open.
       if (link.hasAttribute('data-sh-bild-speichern')) return;
       if (link.hasAttribute('download')) {
         e.preventDefault();
         const { href, download } = link;
         void fetch(href)
           .then((a) => a.blob())
-          .then((b) => gibAus(download || 'tap-for-words', b))
-          .catch(meldeDateiFehler);
+          .then((b) => handOut(download || 'tap-for-words', b))
+          .catch(reportFileError);
         return;
       }
       if (link.origin !== location.origin) return;
-      if (istWebseite(link.pathname)) {
+      if (isWebsite(link.pathname)) {
         e.preventDefault();
         e.stopImmediatePropagation();
         window.open(WEBSITE + link.pathname + link.search + link.hash, '_blank');
@@ -230,17 +230,17 @@ function start(): void {
   );
 }
 
-function setzeCookieErsatz(): void {
-  const SCHLUESSEL = 'sh_lang';
+function setCookieReplacement(): void {
+  const KEY = 'sh_lang';
   Object.defineProperty(document, 'cookie', {
     configurable: true,
     get: () => {
-      const wahl = localStorage.getItem(SCHLUESSEL);
-      return wahl ? `${SCHLUESSEL}=${wahl}` : '';
+      const choice = localStorage.getItem(KEY);
+      return choice ? `${KEY}=${choice}` : '';
     },
-    set: (wert: string) => {
-      const treffer = /^sh_lang=([a-z]{2})\b/.exec(wert);
-      if (treffer) localStorage.setItem(SCHLUESSEL, treffer[1]);
+    set: (value: string) => {
+      const match = /^sh_lang=([a-z]{2})\b/.exec(value);
+      if (match) localStorage.setItem(KEY, match[1]);
     },
   });
 }

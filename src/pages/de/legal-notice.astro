@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../../components/app/LegalLayout.astro';
-import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER } from '../../lib/legal';
+import { IMPRESSUM_LANGUAGE_PATHS, LEGAL_PROVIDER } from '../../lib/legal';
 import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 ---
 
@@ -8,26 +8,26 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   sprache="de"
   title="Impressum"
   description="Impressum und rechtliche Pflichtangaben für die Sprechhilfe-App Tap for Words."
-  ueberschrift="Impressum"
-  einleitung="Angaben gemäß § 5 ECG / § 5 DDG."
-  sprachPfade={IMPRESSUM_SPRACHPFADE}
+  heading="Impressum"
+  intro="Angaben gemäß § 5 ECG / § 5 DDG."
+  languagePaths={IMPRESSUM_LANGUAGE_PATHS}
   alternates={IMPRESSUM_HREFLANG}
   noindex
 >
   <section aria-labelledby="imp-anbieter">
     <h2 id="imp-anbieter">Verantwortlicher Anbieter</h2>
     <address>
-      {RECHTLICHES_ANBIETER.name}<br />
-      {RECHTLICHES_ANBIETER.strasse}<br />
-      {RECHTLICHES_ANBIETER.ort}<br />
-      {RECHTLICHES_ANBIETER.land}
+      {LEGAL_PROVIDER.name}<br />
+      {LEGAL_PROVIDER.street}<br />
+      {LEGAL_PROVIDER.ort}<br />
+      {LEGAL_PROVIDER.country}
     </address>
   </section>
 
   <section aria-labelledby="imp-kontakt">
     <h2 id="imp-kontakt">Kontakt</h2>
     <p>
-      E-Mail: <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+      E-Mail: <Fragment set:html="<!--email_off-->" /><a href={`mailto:${LEGAL_PROVIDER.email}`}>{LEGAL_PROVIDER.email}</a><Fragment set:html="<!--/email_off-->" />
     </p>
     <p>
       Alternativ können Sie das <a href="/de/help/feedback/">Rückmeldeformular in der Anwendung</a> oder die <a href="/de/contact/">Kontaktseite</a> nutzen.
@@ -36,7 +36,7 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 
   <section aria-labelledby="imp-inhalt">
     <h2 id="imp-inhalt">Verantwortlich für den Inhalt</h2>
-    <p>{RECHTLICHES_ANBIETER.name} (Anschrift wie oben)</p>
+    <p>{LEGAL_PROVIDER.name} (Anschrift wie oben)</p>
   </section>
 
   <section aria-labelledby="imp-hinweis">

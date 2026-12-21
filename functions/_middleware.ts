@@ -1,4 +1,4 @@
-import { sprachweicheZiel } from '../src/lib/language-redirect';
+import { languageRedirectTarget } from '../src/lib/language-redirect';
 
 interface MiddlewareContext {
   request: Request;
@@ -14,18 +14,18 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
     return Response.redirect(url.toString(), 301);
   }
   // Redirect first visits to / according to the browser language before the English page loads.
-  const ziel = sprachweicheZiel(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'), request.headers.get('Referer'));
-  if (ziel) {
+  const target = languageRedirectTarget(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'), request.headers.get('Referer'));
+  if (target) {
     return new Response(null, {
       status: 302,
-      headers: { Location: ziel, 'Cache-Control': 'private, no-store', Vary: 'Accept-Language, Cookie' },
+      headers: { Location: target, 'Cache-Control': 'private, no-store', Vary: 'Accept-Language, Cookie' },
     });
   }
-  const antwort = await context.next();
+  const response = await context.next();
   if (url.pathname === '/') {
-    const neu = new Response(antwort.body, antwort);
-    neu.headers.append('Vary', 'Accept-Language, Cookie');
-    return neu;
+    const updated = new Response(response.body, response);
+    updated.headers.append('Vary', 'Accept-Language, Cookie');
+    return updated;
   }
-  return antwort;
+  return response;
 }

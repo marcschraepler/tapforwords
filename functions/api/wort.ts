@@ -1,10 +1,10 @@
-import { SPRACHEN, type Sprache } from '../../src/lib/bases';
-import { WORTSUCHE_INTERN } from '../../src/lib/word-provider';
-import { erstellePrompt, leseWortliste, normalisiereBeschreibung } from '../../src/lib/find-word';
-import { WORT_SERVERPROMPT, WORT_SYSTEM } from '../../src/lib/word-prompt';
+import { LANGUAGES, type Language } from '../../src/lib/bases';
+import { WORD_SEARCH_INTERN } from '../../src/lib/word-provider';
+import { createPrompt, readWordList, normalizeDescription } from '../../src/lib/find-word';
+import { WORD_SERVERPROMPT, WORD_SYSTEM } from '../../src/lib/word-prompt';
 
 interface Env {
-  AI?: { run(modell: string, eingabe: unknown): Promise<unknown> };
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
 }
 
 interface PagesContext {
@@ -14,14 +14,14 @@ interface PagesContext {
 
 const MAX_BODY = 2048;
 // The rate limiting rule is attached to the tapforwords.app zone; it would not apply via *.pages.dev.
-const ERLAUBTE_HERKUNFT = new Set(['https://tapforwords.app', 'https://www.tapforwords.app']);
-const LOKAL = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
-const ZEITGRENZE_MS = 8_000;
+const ALLOWED_ORIGIN = new Set(['https://tapforwords.app', 'https://www.tapforwords.app']);
+const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
+const TIME_LIMIT_MS = 8_000;
 
-const antwort = (status: number, daten?: unknown): Response =>
-  new Response(daten === undefined ? null : JSON.stringify(daten), {
+const response = (status: number, data?: unknown): Response =>
+  new Response(data === undefined ? null : JSON.stringify(data), {
     status,
-    headers: { 'Cache-Control': 'no-store', ...(daten === undefined ? {} : { 'Content-Type': 'application/json; charset=utf-8' }) },
+    headers: { 'Cache-Control': 'no-store', ...(data === undefined ? {} : { 'Content-Type': 'application/json; charset=utf-8' }) },
   });
 
 /*
@@ -29,47 +29,47 @@ const antwort = (status: number, daten?: unknown): Response =>
  * Errors report only the kind, never the content.
  */
 export async function onRequestPost({ request, env }: PagesContext): Promise<Response> {
-  if (!WORTSUCHE_INTERN.aktiv) return antwort(404);
-  const herkunft = request.headers.get('Origin') ?? '';
-  if (!ERLAUBTE_HERKUNFT.has(herkunft) && !LOKAL.test(herkunft)) return antwort(403);
+  if (!WORD_SEARCH_INTERN.active) return response(404);
+  const origin = request.headers.get('Origin') ?? '';
+  if (!ALLOWED_ORIGIN.has(origin) && !LOCAL.test(origin)) return response(403);
 
   const text = await request.text();
-  if (text.length > MAX_BODY) return antwort(400);
-  let daten: unknown;
+  if (text.length > MAX_BODY) return response(400);
+  let data: unknown;
   try {
-    daten = JSON.parse(text);
+    data = JSON.parse(text);
   } catch {
-    return antwort(400);
+    return response(400);
   }
-  const { sprache, beschreibung } = (daten ?? {}) as { sprache?: unknown; beschreibung?: unknown };
-  if (typeof sprache !== 'string' || !(SPRACHEN as readonly string[]).includes(sprache)) return antwort(400);
-  if (typeof beschreibung !== 'string') return antwort(400);
-  const bereinigt = normalisiereBeschreibung(beschreibung);
-  if (!bereinigt) return antwort(400);
+  const { sprache: language, beschreibung: description } = (data ?? {}) as { sprache?: unknown; beschreibung?: unknown };
+  if (typeof language !== 'string' || !(LANGUAGES as readonly string[]).includes(language)) return response(400);
+  if (typeof description !== 'string') return response(400);
+  const cleaned = normalizeDescription(description);
+  if (!cleaned) return response(400);
 
-  if (!env.AI) return antwort(503);
-  let zeitgeber: ReturnType<typeof setTimeout> | undefined;
+  if (!env.AI) return response(503);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const lauf = env.AI.run(WORTSUCHE_INTERN.modell, {
+    const run = env.AI.run(WORD_SEARCH_INTERN.modell, {
       messages: [
-        { role: 'system', content: WORT_SYSTEM },
-        { role: 'user', content: erstellePrompt(WORT_SERVERPROMPT[sprache as Sprache], bereinigt) },
+        { role: 'system', content: WORD_SYSTEM },
+        { role: 'user', content: createPrompt(WORD_SERVERPROMPT[language as Language], cleaned) },
       ],
       max_tokens: 60,
       temperature: 0.2,
       // Without this setting Gemma 4 thinks first and the 60 tokens are used up before a word arrives.
       chat_template_kwargs: { enable_thinking: false },
     });
-    const zeit = new Promise<never>((_, nein) => {
-      zeitgeber = setTimeout(() => nein(new Error('timeout')), ZEITGRENZE_MS);
+    const time = new Promise<never>((_, no) => {
+      timer = setTimeout(() => no(new Error('timeout')), TIME_LIMIT_MS);
     });
-    const ergebnis = (await Promise.race([lauf, zeit])) as { choices?: { message?: { content?: unknown } }[]; response?: unknown };
-    const inhalt = ergebnis?.choices?.[0]?.message?.content ?? ergebnis?.response;
-    return antwort(200, { woerter: leseWortliste(inhalt) });
-  } catch (fehler) {
-    console.error('Word search:', fehler instanceof Error && fehler.message === 'timeout' ? 'timeout' : 'model error');
-    return antwort(503);
+    const result = (await Promise.race([run, time])) as { choices?: { message?: { content?: unknown } }[]; response?: unknown };
+    const content = result?.choices?.[0]?.message?.content ?? result?.response;
+    return response(200, { woerter: readWordList(content) });
+  } catch (error) {
+    console.error('Word search:', error instanceof Error && error.message === 'timeout' ? 'timeout' : 'model error');
+    return response(503);
   } finally {
-    clearTimeout(zeitgeber);
+    clearTimeout(timer);
   }
 }

@@ -1,331 +1,331 @@
-import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../tile-size';
-import { haptik } from './haptics';
-import { sageAn } from './announcement';
-import { fuelle } from './texts';
-import { ziehen } from './drag';
+import { perPage, checkSize, type TileSize } from '../tile-size';
+import { haptics } from './haptics';
+import { announce } from './announcement';
+import { fill } from './texts';
+import { drag } from './drag';
 
-export const ANORDNEN = '#kacheln-anordnen';
-const KACHEL = '.sh-anordnen-kachel';
+export const ARRANGE = '#kacheln-anordnen';
+const TILE = '.sh-anordnen-kachel';
 
-interface Sichtbare {
-  kennung: string;
+interface Visible {
+  uid: string;
   wort: string;
   li: HTMLElement;
 }
 
-type Schritt = { paar: [string, string] } | { groesse: Kachelgroesse };
+type Step = { paar: [string, string] } | { groesse: TileSize };
 
-interface Dienste {
-  raster: HTMLElement;
+interface Services {
+  grid: HTMLElement;
   /** Without loaded photos the order and gap would be wrong. */
   bereit: () => Promise<void>;
   /** Size the board is currently showing. */
-  groesse: () => Kachelgroesse;
+  groesse: () => TileSize;
   /** Visible tiles, split as on the board in this size. */
-  seiten: (groesse: Kachelgroesse) => Sichtbare[][];
+  pages: (size: TileSize) => Visible[][];
   /** Takes all or nothing; `false` if the browser refuses to save. Without `groesse` it stays untouched. */
-  speichere: (paare: [string, string][], groesse?: Kachelgroesse) => boolean;
-  getauscht: string;
+  save: (pairs: [string, string][], size?: TileSize) => boolean;
+  swapped: string;
   /** Number of tiles that can be brought back. */
   ausgeblendet: () => number;
-  hebeHervor: (kennung: string) => void;
-  schliesseLeiste: () => void;
+  highlight: (uid: string) => void;
+  closeBar: () => void;
 }
 
 /** “Anpassen”: choose the size and see all tiles at a glance; drag or tap two to swap. Saved only with “Fertig”, every other way out discards. */
-export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
-  const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
-  const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
-  const titel = root.querySelector<HTMLElement>('.sh-titel');
-  if (!feld || !uebersicht || !titel) return { starte: () => undefined, zeichne: () => undefined };
+export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { start: (uid?: string) => void; draw: (updated?: boolean) => void } {
+  const field = root.querySelector<HTMLElement>('[data-sh-anordnen]');
+  const overview = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
+  const title = root.querySelector<HTMLElement>('.sh-titel');
+  if (!field || !overview || !title) return { start: () => undefined, draw: () => undefined };
   const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
-  const hinweis = text.parentElement!;
-  const ausgeblendete = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
-  const abbrechen = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
-  const neu = root.querySelector<HTMLElement>('.sh-anordnen-neu[data-sh-kachel-neu]');
-  const wahl = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
-  const stufen = [...wahl.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
-  const zurueck = feld.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
-  const haken = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
-  const griff = feld.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
-  const hauptTitel = titel.textContent ?? '';
-  const pfad = location.pathname;
-  let aktiv = false;
-  let startet = false;
-  let vorgabe: string | undefined;
+  const notice = text.parentElement!;
+  const hidden = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
+  const cancel = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
+  const updated = root.querySelector<HTMLElement>('.sh-anordnen-neu[data-sh-kachel-neu]');
+  const choice = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
+  const levels = [...choice.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
+  const back = field.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
+  const hook = field.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
+  const handle = field.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
+  const mainTitle = title.textContent ?? '';
+  const path = location.pathname;
+  let active = false;
+  let starts = false;
+  let fallbackValue: string | undefined;
   /** Only an entry from within the app has its own history step that leaving may go back. */
-  let eigenerSchritt = false;
-  let ausBlatt: string | undefined;
-  let gewaehlt: string | undefined;
-  let schritte: Schritt[] = [];
-  let gezeichnet = '';
+  let ownStep = false;
+  let fromSheet: string | undefined;
+  let chosen: string | undefined;
+  let steps: Step[] = [];
+  let drawn = '';
 
-  const kachelVon = (k: string) => uebersicht.querySelector<HTMLElement>(`${KACHEL}[data-kennung="${CSS.escape(k)}"]`);
+  const tileFrom = (k: string) => overview.querySelector<HTMLElement>(`${TILE}[data-kennung="${CSS.escape(k)}"]`);
 
-  const baueKachel = ({ kennung, wort, li }: Sichtbare) => {
-    const el = Object.assign(document.createElement('button'), { type: 'button', className: KACHEL.slice(1) });
-    el.dataset.kennung = kennung;
-    const bild = [...li.querySelectorAll<HTMLElement | SVGElement>('.sh-bild, .sh-skala-feld, img')].find((b) => b.style.display !== 'none');
-    if (bild) el.append(bild.cloneNode(true));
-    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: wort }), griff.cloneNode(true));
-    const punkt = document.createElement('li');
-    punkt.append(el);
-    return punkt;
+  const buildTile = ({ uid, wort: word, li }: Visible) => {
+    const el = Object.assign(document.createElement('button'), { type: 'button', className: TILE.slice(1) });
+    el.dataset.kennung = uid;
+    const image = [...li.querySelectorAll<HTMLElement | SVGElement>('.sh-bild, .sh-skala-feld, img')].find((b) => b.style.display !== 'none');
+    if (image) el.append(image.cloneNode(true));
+    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: word }), handle.cloneNode(true));
+    const point = document.createElement('li');
+    point.append(el);
+    return point;
   };
 
-  const paare = () => schritte.flatMap((s) => ('paar' in s ? [s.paar] : []));
-  const neueGroesse = () => schritte.flatMap((s) => ('groesse' in s ? [s.groesse] : [])).at(-1);
-  const groesse = () => neueGroesse() ?? d.groesse();
+  const pairs = () => steps.flatMap((s) => ('paar' in s ? [s.paar] : []));
+  const newSize = () => steps.flatMap((s) => ('groesse' in s ? [s.groesse] : [])).at(-1);
+  const size = () => newSize() ?? d.groesse();
 
-  const entwurf = (): Sichtbare[][] => {
-    const seiten = d.seiten(groesse()).map((s) => [...s]);
-    for (const paar of paare()) {
-      const [a, b] = paar.map((k) => {
-        const seite = seiten.find((s) => s.some((x) => x.kennung === k));
-        return seite && { seite, i: seite.findIndex((x) => x.kennung === k) };
+  const draft = (): Visible[][] => {
+    const pages = d.pages(size()).map((s) => [...s]);
+    for (const pair of pairs()) {
+      const [a, b] = pair.map((k) => {
+        const page = pages.find((s) => s.some((x) => x.uid === k));
+        return page && { seite: page, i: page.findIndex((x) => x.uid === k) };
       });
       if (a && b) [a.seite[a.i], b.seite[b.i]] = [b.seite[b.i], a.seite[a.i]];
     }
-    return seiten;
+    return pages;
   };
 
-  const zeichne = (neu = false) => {
-    const seiten = entwurf();
-    const anzahl = seiten.flat().length;
-    const versteckt = d.ausgeblendet();
-    if (!aktiv) return;
-    ausgeblendete.hidden = versteckt === 0;
-    ausgeblendete.querySelector('[data-sh-zahl]')!.textContent = `(${versteckt})`;
-    const stand = JSON.stringify(seiten.map((s) => s.map((k) => [k.kennung, k.wort])));
-    if (neu || stand !== gezeichnet) {
-      gezeichnet = stand;
-      geste.abbrechen();
-      const fokus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(KACHEL)?.dataset.kennung;
-      uebersicht.replaceChildren(
-        ...seiten.map((s, i) => {
-          const kopf = Object.assign(document.createElement('h2'), { textContent: i === 0 ? uebersicht.dataset.startseite : fuelle(uebersicht.dataset.seite ?? '', { n: String(i + 1) }) });
-          const liste = document.createElement('ul');
-          liste.setAttribute('role', 'list');
-          liste.append(...s.map(baueKachel));
-          const gruppe = document.createElement('section');
-          gruppe.append(kopf, liste);
-          return gruppe;
+  const draw = (updated = false) => {
+    const pages = draft();
+    const count = pages.flat().length;
+    const hiddenCount = d.ausgeblendet();
+    if (!active) return;
+    hidden.hidden = hiddenCount === 0;
+    hidden.querySelector('[data-sh-zahl]')!.textContent = `(${hiddenCount})`;
+    const state = JSON.stringify(pages.map((s) => s.map((k) => [k.uid, k.wort])));
+    if (updated || state !== drawn) {
+      drawn = state;
+      gesture.abbrechen();
+      const focus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(TILE)?.dataset.kennung;
+      overview.replaceChildren(
+        ...pages.map((s, i) => {
+          const head = Object.assign(document.createElement('h2'), { textContent: i === 0 ? overview.dataset.startseite : fill(overview.dataset.seite ?? '', { n: String(i + 1) }) });
+          const list = document.createElement('ul');
+          list.setAttribute('role', 'list');
+          list.append(...s.map(buildTile));
+          const group = document.createElement('section');
+          group.append(head, list);
+          return group;
         }),
       );
-      if (fokus) kachelVon(fokus)?.focus({ preventScroll: true });
+      if (focus) tileFrom(focus)?.focus({ preventScroll: true });
     }
-    if (gewaehlt && !kachelVon(gewaehlt)) gewaehlt = undefined;
-    for (const el of uebersicht.querySelectorAll<HTMLElement>(KACHEL)) {
-      const an = el.dataset.kennung === gewaehlt;
+    if (chosen && !tileFrom(chosen)) chosen = undefined;
+    for (const el of overview.querySelectorAll<HTMLElement>(TILE)) {
+      const an = el.dataset.kennung === chosen;
       el.setAttribute('aria-pressed', String(an));
       const alt = el.querySelector('.sh-anordnen-haken');
-      if (an && !alt) el.append(haken.cloneNode(true));
+      if (an && !alt) el.append(hook.cloneNode(true));
       if (!an) alt?.remove();
     }
-    for (const el of stufen) el.setAttribute('aria-checked', String(el.dataset.shGroesseWahl === groesse()));
-    text.textContent = (anzahl < 2 ? '' : gewaehlt ? hinweis.dataset.zweite : hinweis.dataset.hinweis) ?? '';
-    zurueck.setAttribute('aria-disabled', String(schritte.length === 0));
+    for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.shGroesseWahl === size()));
+    text.textContent = (count < 2 ? '' : chosen ? notice.dataset.zweite : notice.dataset.hinweis) ?? '';
+    back.setAttribute('aria-disabled', String(steps.length === 0));
   };
 
-  const richteSpalten = () => {
-    if (!aktiv) return;
+  const setUpColumns = () => {
+    if (!active) return;
     // The default size is always measured: otherwise the width of the tiles here would change with the level too.
-    const gezeigt = d.raster.dataset.shGroesse;
-    delete d.raster.dataset.shGroesse;
-    const spalten = getComputedStyle(d.raster).gridTemplateColumns.split(' ').length;
-    if (gezeigt) d.raster.dataset.shGroesse = gezeigt;
-    uebersicht.style.setProperty('--sh-spalten', String(groesse() === 'standard' ? spalten : Math.min(2, spalten)));
+    const shown = d.grid.dataset.shGroesse;
+    delete d.grid.dataset.shGroesse;
+    const columns = getComputedStyle(d.grid).gridTemplateColumns.split(' ').length;
+    if (shown) d.grid.dataset.shGroesse = shown;
+    overview.style.setProperty('--sh-spalten', String(size() === 'standard' ? columns : Math.min(2, columns)));
   };
 
-  const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const gleite = (k: string, von?: DOMRect) => {
-    const el = kachelVon(k);
-    if (!el || !von || ruhig()) return;
+  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const glide = (k: string, from?: DOMRect) => {
+    const el = tileFrom(k);
+    if (!el || !from || calm()) return;
     const r = el.getBoundingClientRect();
-    el.animate?.([{ transform: `translate(${von.left - r.left}px, ${von.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
+    el.animate?.([{ transform: `translate(${from.left - r.left}px, ${from.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
   };
 
   /** `von`: where the released tile is currently hovering. */
-  const setzeTausch = (neu: Schritt[], [a, b]: [string, string], von = kachelVon(a)?.getBoundingClientRect()) => {
-    const andere = kachelVon(b)?.getBoundingClientRect();
-    gewaehlt = undefined;
-    schritte = neu;
-    zeichne();
-    gleite(a, von);
-    gleite(b, andere);
-    haptik('erfolg');
-    const wort = (k: string) => kachelVon(k)?.querySelector('.sh-anordnen-wort')?.textContent ?? '';
-    sageAn(fuelle(d.getauscht, { a: wort(a), b: wort(b) }));
+  const setSwap = (updated: Step[], [a, b]: [string, string], from = tileFrom(a)?.getBoundingClientRect()) => {
+    const other = tileFrom(b)?.getBoundingClientRect();
+    chosen = undefined;
+    steps = updated;
+    draw();
+    glide(a, from);
+    glide(b, other);
+    haptics('erfolg');
+    const word = (k: string) => tileFrom(k)?.querySelector('.sh-anordnen-wort')?.textContent ?? '';
+    announce(fill(d.swapped, { a: word(a), b: word(b) }));
   };
-  const tauscheNeu = (a: string, b: string, von?: DOMRect) => {
-    setzeTausch([...schritte, { paar: [a, b] }], [a, b], von);
-    kachelVon(a)?.focus({ preventScroll: true });
+  const swapNew = (a: string, b: string, from?: DOMRect) => {
+    setSwap([...steps, { paar: [a, b] }], [a, b], from);
+    tileFrom(a)?.focus({ preventScroll: true });
   };
-  const setzeGroesse = (neu: Schritt[]) => {
-    schritte = neu;
-    richteSpalten();
-    zeichne();
-    haptik('leicht');
+  const setSize = (updated: Step[]) => {
+    steps = updated;
+    setUpColumns();
+    draw();
+    haptics('leicht');
   };
-  const nachOben = () => {
+  const moveUp = () => {
     root.scrollTop = 0;
     window.scrollTo(0, 0);
   };
 
-  const tippe = (el: HTMLElement) => {
+  const tap = (el: HTMLElement) => {
     const k = el.dataset.kennung!;
-    if (gewaehlt && gewaehlt !== k) return tauscheNeu(gewaehlt, k);
-    gewaehlt = gewaehlt === k ? undefined : k;
-    haptik('leicht');
-    zeichne();
-    sageAn(text.textContent ?? '');
+    if (chosen && chosen !== k) return swapNew(chosen, k);
+    chosen = chosen === k ? undefined : k;
+    haptics('leicht');
+    draw();
+    announce(text.textContent ?? '');
   };
 
-  const geste = ziehen({
+  const gesture = drag({
     signal,
-    behaelter: uebersicht,
-    auswahl: KACHEL,
-    streifen: () => {
-      const kopf = titel.closest('header')?.getBoundingClientRect();
-      const rahmen = root.getBoundingClientRect();
-      return { oben: Math.max(0, rahmen.top, kopf?.bottom ?? 0), unten: Math.min(window.innerHeight, rahmen.bottom, feld.getBoundingClientRect().top) };
+    container: overview,
+    selection: TILE,
+    strip: () => {
+      const head = title.closest('header')?.getBoundingClientRect();
+      const frame = root.getBoundingClientRect();
+      return { top: Math.max(0, frame.top, head?.bottom ?? 0), bottom: Math.min(window.innerHeight, frame.bottom, field.getBoundingClientRect().top) };
     },
-    beiAblage: (von, auf, rect) => tauscheNeu(von.dataset.kennung!, auf.dataset.kennung!, rect),
-    beiTipp: tippe,
+    atStore: (from, on, rect) => swapNew(from.dataset.kennung!, on.dataset.kennung!, rect),
+    atTip: tap,
   });
 
-  const ohneAnker = () => history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+  const withoutAnchor = () => history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 
-  const beginne = async () => {
-    startet = true;
+  const begin = async () => {
+    starts = true;
     await d.bereit();
-    startet = false;
-    if (signal.aborted || aktiv || location.pathname !== pfad || location.hash !== ANORDNEN) return;
-    aktiv = true;
-    gewaehlt = ausBlatt = vorgabe;
-    vorgabe = undefined;
-    schritte = [];
-    gezeichnet = '';
+    starts = false;
+    if (signal.aborted || active || location.pathname !== path || location.hash !== ARRANGE) return;
+    active = true;
+    chosen = fromSheet = fallbackValue;
+    fallbackValue = undefined;
+    steps = [];
+    drawn = '';
     root.dataset.shModus = 'anordnen';
-    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = false;
-    if (neu) neu.hidden = false;
-    titel.textContent = feld.dataset.titel ?? '';
-    titel.tabIndex = -1;
-    d.schliesseLeiste();
-    richteSpalten();
-    zeichne();
-    nachOben();
-    titel.focus({ preventScroll: true });
-    if (gewaehlt) kachelVon(gewaehlt)?.scrollIntoView?.({ block: 'center' });
-    sageAn(text.textContent ?? '');
+    field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = false;
+    if (updated) updated.hidden = false;
+    title.textContent = field.dataset.titel ?? '';
+    title.tabIndex = -1;
+    d.closeBar();
+    setUpColumns();
+    draw();
+    moveUp();
+    title.focus({ preventScroll: true });
+    if (chosen) tileFrom(chosen)?.scrollIntoView?.({ block: 'center' });
+    announce(text.textContent ?? '');
     root.dispatchEvent(new Event('sh-modus'));
   };
 
-  const beende = () => {
-    geste.abbrechen();
-    const ziel = ausBlatt;
-    aktiv = eigenerSchritt = false;
-    gewaehlt = ausBlatt = undefined;
-    schritte = [];
+  const end = () => {
+    gesture.abbrechen();
+    const target = fromSheet;
+    active = ownStep = false;
+    chosen = fromSheet = undefined;
+    steps = [];
     delete root.dataset.shModus;
-    feld.hidden = hinweis.hidden = abbrechen.hidden = wahl.hidden = uebersicht.hidden = ausgeblendete.hidden = true;
-    if (neu) neu.hidden = true;
-    uebersicht.replaceChildren();
-    titel.textContent = hauptTitel;
-    nachOben();
-    if (ziel) d.hebeHervor(ziel);
+    field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
+    if (updated) updated.hidden = true;
+    overview.replaceChildren();
+    title.textContent = mainTitle;
+    moveUp();
+    if (target) d.highlight(target);
     else root.querySelector<HTMLElement>('[data-sh-einstellungen-link]')?.focus({ preventScroll: true });
     root.dispatchEvent(new Event('sh-modus'));
   };
 
-  const folge = () => {
-    if (location.pathname !== pfad) return;
-    const soll = location.hash === ANORDNEN;
-    if (soll && !aktiv && !startet) void beginne();
-    else if (!soll && aktiv) beende();
+  const follow = () => {
+    if (location.pathname !== path) return;
+    const should = location.hash === ARRANGE;
+    if (should && !active && !starts) void begin();
+    else if (!should && active) end();
   };
 
-  const verlasse = () => {
-    if (eigenerSchritt) history.back();
+  const leave = () => {
+    if (ownStep) history.back();
     else {
-      ohneAnker();
-      beende();
+      withoutAnchor();
+      end();
     }
   };
 
-  uebersicht.addEventListener(
+  overview.addEventListener(
     'click',
     (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>(KACHEL);
-      if (el) tippe(el);
+      const el = (e.target as HTMLElement).closest<HTMLElement>(TILE);
+      if (el) tap(el);
     },
     { signal },
   );
-  zurueck.addEventListener(
+  back.addEventListener(
     'click',
     () => {
-      const letzter = schritte.at(-1);
-      if (!letzter) return;
-      const rest = schritte.slice(0, -1);
-      if ('paar' in letzter) {
-        setzeTausch(rest, letzter.paar);
-        kachelVon(letzter.paar[0])?.scrollIntoView?.({ block: 'nearest' });
+      const last = steps.at(-1);
+      if (!last) return;
+      const rest = steps.slice(0, -1);
+      if ('paar' in last) {
+        setSwap(rest, last.paar);
+        tileFrom(last.paar[0])?.scrollIntoView?.({ block: 'nearest' });
         return;
       }
-      setzeGroesse(rest);
-      nachOben();
-      sageAn(`${wahl.dataset.titel}: ${jeSeite(groesse())}`);
+      setSize(rest);
+      moveUp();
+      announce(`${choice.dataset.titel}: ${perPage(size())}`);
     },
     { signal },
   );
-  feld.querySelector('[data-sh-anordnen-fertig]')!.addEventListener(
+  field.querySelector('[data-sh-anordnen-fertig]')!.addEventListener(
     'click',
     () => {
-      if (!d.speichere(paare(), neueGroesse())) {
+      if (!d.save(pairs(), newSize())) {
         root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
         return;
       }
-      schritte = [];
-      zeichne();
-      verlasse();
+      steps = [];
+      draw();
+      leave();
     },
     { signal },
   );
-  abbrechen.addEventListener('click', verlasse, { signal });
-  for (const el of stufen)
+  cancel.addEventListener('click', leave, { signal });
+  for (const el of levels)
     el.addEventListener(
       'click',
       () => {
-        const neu = pruefeGroesse(el.dataset.shGroesseWahl);
-        if (neu !== groesse()) setzeGroesse([...schritte, { groesse: neu }]);
+        const updated = checkSize(el.dataset.shGroesseWahl);
+        if (updated !== size()) setSize([...steps, { groesse: updated }]);
       },
       { signal },
     );
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.key !== 'Escape' || !aktiv || root.querySelector('dialog[open]') || geste.abbrechen()) return;
-      verlasse();
+      if (e.key !== 'Escape' || !active || root.querySelector('dialog[open]') || gesture.abbrechen()) return;
+      leave();
     },
     { signal },
   );
-  window.addEventListener('hashchange', folge, { signal });
-  window.addEventListener('popstate', folge, { signal });
-  window.addEventListener('resize', richteSpalten, { signal });
-  root.addEventListener('sh-seite-gezeigt', () => zeichne(), { signal });
-  setTimeout(() => !signal.aborted && folge(), 0);
+  window.addEventListener('hashchange', follow, { signal });
+  window.addEventListener('popstate', follow, { signal });
+  window.addEventListener('resize', setUpColumns, { signal });
+  root.addEventListener('sh-seite-gezeigt', () => draw(), { signal });
+  setTimeout(() => !signal.aborted && follow(), 0);
 
   return {
-    zeichne,
-    starte: (kennung) => {
-      vorgabe = kennung;
-      eigenerSchritt = true;
+    draw,
+    start: (uid) => {
+      fallbackValue = uid;
+      ownStep = true;
       // Astro's router knows the anchor only via a real link; otherwise Back reloads the board.
-      const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${ANORDNEN}` });
+      const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${ARRANGE}` });
       document.body.append(link);
       link.click();
       link.remove();
-      setTimeout(folge, 0);
+      setTimeout(follow, 0);
     },
   };
 }

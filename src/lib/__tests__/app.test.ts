@@ -1,30 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { hintergrundTexte } from '../about';
-import { weltTexte } from '../site-shell';
-import { WEB_TEXTE } from '../web-texts';
+import { backgroundTexts } from '../about';
+import { siteTexts } from '../site-shell';
+import { WEB_TEXTS } from '../web-texts';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { ausweisBild, hreflangPaar, SPRACHEN, satzVon, sprechhilfe, vorschaubild, type Sprache } from '../app';
+import { aphasiaCardImage, hreflangPair, LANGUAGES, sentenceFrom, appContent, previewImage, type Language } from '../app';
 import { DESKTOP } from '../desktop';
-import { baueSicherung, leseSicherung, SICHERUNG_ART } from '../backup';
-import { installWeg, stimmenGeraet } from '../install';
-import { manifest, offlineBilder, offlineSeiten, workerQuelle } from '../worker';
-import { EIGENE_MAX_ANZAHL, EIGENE_MAX_LAENGE } from '../limits';
+import { buildBackup, readBackup, BACKUP_KIND } from '../backup';
+import { installRoute, voicesDevice } from '../install';
+import { manifest, offlineImages, offlinePages, workerSource } from '../worker';
+import { CUSTOM_MAX_COUNT, CUSTOM_MAX_LENGTH } from '../limits';
 import {
-  bereinigeSatz,
-  dekodiereSaetze,
-  ersetzeSatz,
-  fuegeHinzu,
-  fuegeHinzuMitBericht,
-  kodiereSaetze,
-  ladeEigene,
-  leseImport,
-  setzeWiederEin,
+  cleanSentence,
+  decodeSentences,
+  replaceSentence,
+  addTo,
+  addWithReport,
+  encodeSentences,
+  loadCustom,
+  readImport,
+  setAgainOn,
 } from '../sentences';
-import { TEMPO, lokaleStimmen, tempoName, waehleStimme } from '../voice';
-import { FOTO_MAX_ANZAHL, FOTO_MAX_KANTE, bereinigeFotoText, skaliere } from '../photos';
-import { anhaengen, bereiteZumZeigen, FELD_MAX_LAENGE, loescheLetztes } from '../write';
+import { TEMPO, localVoices, tempoName, chooseVoice } from '../voice';
+import { PHOTO_MAX_COUNT, PHOTO_MAX_EDGE, cleanPhotoText, scale } from '../photos';
+import { append, prepareForShow, FIELD_MAX_LENGTH, deleteLast } from '../write';
 
 /**
  * Sprechhilfe (/sprechhilfe/, 02.12.2026): full-screen tool for people
@@ -33,228 +33,228 @@ import { anhaengen, bereiteZumZeigen, FELD_MAX_LAENGE, loescheLetztes } from '..
  * interaction (yes and no everywhere, three tabs, grid without scrolling, offline for all pages)
  * and what protects the scope (only the person's own sentences, nothing is sent away).
  */
-const wurzel = resolve(__dirname, '../../..');
-const dist = resolve(wurzel, 'dist');
-const lies = (pfad: string) => readFileSync(resolve(wurzel, pfad), 'utf8');
+const root = resolve(__dirname, '../../..');
+const dist = resolve(root, 'dist');
+const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
-const { tafel: TAFEL, situationen: SITUATIONEN, karte: KARTE_GEGENUEBER, skala: SKALA, satzanfaenge: SATZANFAENGE, gespraechshilfe: GESPRAECHSHILFE } = sprechhilfe('de');
-const saetzeVon = (sprache: Sprache) => {
-  const f = sprechhilfe(sprache);
-  return [...f.antworten, ...f.tafel, ...f.esGehtUm, ...f.gespraechshilfe, ...f.skala, ...f.satzanfaenge.flatMap((a) => a.ergaenzungen.map((e) => ({ text: satzVon(a, e) }))), ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze])].map((s) => s.text);
+const { tafel: BOARD, situationen: SITUATIONEN, karte: CARD_COUNTERPART, skala: SCALE, satzanfaenge: SENTENCE_STARTERS, gespraechshilfe: CONVERSATION_AID } = appContent('de');
+const sentencesFrom = (language: Language) => {
+  const f = appContent(language);
+  return [...f.antworten, ...f.tafel, ...f.esGehtUm, ...f.gespraechshilfe, ...f.skala, ...f.satzanfaenge.flatMap((a) => a.additions.map((e) => ({ text: sentenceFrom(a, e) }))), ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze])].map((s) => s.text);
 };
-const alleSaetze = SPRACHEN.flatMap(saetzeVon);
-const komponenten = () => readdirSync(resolve(wurzel, 'src/components/app'), { recursive: true, encoding: 'utf8' }).filter((d) => d.endsWith('.astro')).map((d) => lies(`src/components/app/${d}`)).join('\n');
+const allSentences = LANGUAGES.flatMap(sentencesFrom);
+const components = () => readdirSync(resolve(root, 'src/components/app'), { recursive: true, encoding: 'utf8' }).filter((d) => d.endsWith('.astro')).map((d) => read(`src/components/app/${d}`)).join('\n');
 
 describe('Sprechhilfe: content', () => {
   it('shows urgent items without choosing a place and sorts the rest into six places (expert feedback, 04.12.2026)', () => {
-    expect(TAFEL.map((s) => s.text)).toEqual(['Ich habe Schmerzen.', 'Ich habe Durst.', 'Ich muss auf die Toilette.', 'Ich brauche bitte Hilfe.']);
+    expect(BOARD.map((s) => s.text)).toEqual(['Ich habe Schmerzen.', 'Ich habe Durst.', 'Ich muss auf die Toilette.', 'Ich brauche bitte Hilfe.']);
     expect(SITUATIONEN.map((s) => s.art)).toEqual(['zuhause', 'station', 'arzt', 'amt', 'einkauf', 'unterwegs']);
     for (const s of SITUATIONEN) {
       expect(s.saetze.length, s.slug).toBeGreaterThanOrEqual(6);
       expect(s.saetze.length, s.slug).toBeLessThanOrEqual(8);
       expect(s.felder.length, s.slug).toBeLessThanOrEqual(6);
-      for (const feld of s.felder) expect(feld.symbol, feld.text).toBeTruthy();
+      for (const field of s.felder) expect(field.symbol, field.text).toBeTruthy();
     }
     for (const s of SITUATIONEN.filter((o) => ['arzt', 'amt', 'einkauf', 'unterwegs'].includes(o.art))) expect(s.saetze[0].text, s.slug).toMatch(/^Ich habe eine Aphasie\./);
   });
 
   it('writes every sentence as a full sentence, without dash or slash forms', () => {
-    for (const satz of alleSaetze) {
-      expect(satz, satz).toMatch(/[.?!]$/);
-      expect(satz, satz).not.toMatch(/[—–]/);
-      expect(satz, satz).not.toMatch(/\w\/\w/);
-      expect(satz.length, satz).toBeLessThanOrEqual(EIGENE_MAX_LAENGE);
+    for (const sentence of allSentences) {
+      expect(sentence, sentence).toMatch(/[.?!]$/);
+      expect(sentence, sentence).not.toMatch(/[—–]/);
+      expect(sentence, sentence).not.toMatch(/\w\/\w/);
+      expect(sentence.length, sentence).toBeLessThanOrEqual(CUSTOM_MAX_LENGTH);
     }
   });
 
   it('never asks about wellbeing or symptoms (scope: only statements by the person)', () => {
-    for (const satz of alleSaetze) expect(satz, satz).not.toMatch(/\b(haben Sie|sind Sie|wie geht es|seit wann|avez-vous|êtes-vous|comment allez|depuis quand)\b/i);
+    for (const sentence of allSentences) expect(sentence, sentence).not.toMatch(/\b(haben Sie|sind Sie|wie geht es|seit wann|avez-vous|êtes-vous|comment allez|depuis quand)\b/i);
   });
 
   it('has unique page titles and addresses', () => {
     expect(new Set(SITUATIONEN.map((s) => s.slug)).size).toBe(SITUATIONEN.length);
-    expect(new Set(SITUATIONEN.map((s) => s.seitentitel)).size).toBe(SITUATIONEN.length);
+    expect(new Set(SITUATIONEN.map((s) => s.pageTitle)).size).toBe(SITUATIONEN.length);
   });
 });
 
 describe('Sprechhilfe: conversation', () => {
   it('carries the card for the conversation partner with the evidence-based strategies, neutral across all forms of aphasia', () => {
-    const t = KARTE_GEGENUEBER.text;
-    for (const griff of [/Aphasie/, /langsam/, /Ja oder Nein/, /Zeit/]) expect(t).toMatch(griff);
+    const t = CARD_COUNTERPART.text;
+    for (const handle of [/Aphasie/, /langsam/, /Ja oder Nein/, /Zeit/]) expect(t).toMatch(handle);
     expect(t).not.toMatch(/Ich verstehe mehr, als ich sagen kann/);
     expect(t).not.toMatch(/[—–]/);
   });
 
   it('shows the scale without numbers, three levels from little to much', () => {
-    expect(SKALA.map((s) => s.stufe)).toEqual([0, 1, 2]);
-    for (const s of SKALA) expect(s.wort + s.text).not.toMatch(/\d/);
+    expect(SCALE.map((s) => s.level)).toEqual([0, 1, 2]);
+    for (const s of SCALE) expect(s.wort + s.text).not.toMatch(/\d/);
   });
 
   it('offers ten aids for misunderstandings, including checking understanding, each with its own symbol', () => {
-    const texte = GESPRAECHSHILFE.map((s) => s.text);
-    expect(texte).toContain('Ich verstehe nicht.');
-    expect(texte).toContain('Das meine ich nicht.');
-    expect(texte).toContain('Bitte schreiben Sie es auf.');
-    const symbole = GESPRAECHSHILFE.map((s) => s.symbol).filter(Boolean);
-    expect(symbole).toHaveLength(GESPRAECHSHILFE.length);
-    expect(new Set(symbole).size).toBe(GESPRAECHSHILFE.length);
+    const texts = CONVERSATION_AID.map((s) => s.text);
+    expect(texts).toContain('Ich verstehe nicht.');
+    expect(texts).toContain('Das meine ich nicht.');
+    expect(texts).toContain('Bitte schreiben Sie es auf.');
+    const symbols = CONVERSATION_AID.map((s) => s.symbol).filter(Boolean);
+    expect(symbols).toHaveLength(CONVERSATION_AID.length);
+    expect(new Set(symbols).size).toBe(CONVERSATION_AID.length);
   });
 });
 
 describe('Sprechhilfe: own sentences and link', () => {
   it('trims whitespace and cuts to the maximum length', () => {
-    expect(bereinigeSatz('  Ich   trinke\nnur Tee.  ')).toBe('Ich trinke nur Tee.');
-    expect(bereinigeSatz('x'.repeat(500))).toHaveLength(EIGENE_MAX_LAENGE);
+    expect(cleanSentence('  Ich   trinke\nnur Tee.  ')).toBe('Ich trinke nur Tee.');
+    expect(cleanSentence('x'.repeat(500))).toHaveLength(CUSTOM_MAX_LENGTH);
   });
 
   it('survives broken saved states', () => {
-    expect(ladeEigene(null)).toEqual([]);
-    expect(ladeEigene('kein json')).toEqual([]);
-    expect(ladeEigene('{"a":1}')).toEqual([]);
-    expect(ladeEigene('["Hallo.", 3, "", "  "]')).toEqual(['Hallo.']);
+    expect(loadCustom(null)).toEqual([]);
+    expect(loadCustom('kein json')).toEqual([]);
+    expect(loadCustom('{"a":1}')).toEqual([]);
+    expect(loadCustom('["Hallo.", 3, "", "  "]')).toEqual(['Hallo.']);
   });
 
   it('carries sentences with umlauts through the link without loss', () => {
-    const saetze = ['Ich heiße Jürgen Müller.', 'Bitte nur stilles Wasser, kein Saft!', 'Größe 42 ß'];
-    const kodiert = kodiereSaetze(saetze);
-    expect(kodiert).toMatch(/^[A-Za-z0-9_-]+$/);
-    expect(dekodiereSaetze(kodiert)).toEqual(saetze);
-    expect(dekodiereSaetze('%%%')).toEqual([]);
+    const sentences = ['Ich heiße Jürgen Müller.', 'Bitte nur stilles Wasser, kein Saft!', 'Größe 42 ß'];
+    const encoded = encodeSentences(sentences);
+    expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(decodeSentences(encoded)).toEqual(sentences);
+    expect(decodeSentences('%%%')).toEqual([]);
   });
 
   it('adopts without duplicates and never beyond the maximum number', () => {
-    expect(fuegeHinzu(['A.'], ['A.', 'B.'])).toEqual(['A.', 'B.']);
-    const voll = Array.from({ length: EIGENE_MAX_ANZAHL }, (_, i) => `Satz ${i}.`);
-    expect(fuegeHinzu(voll, ['Neu.'])).toHaveLength(EIGENE_MAX_ANZAHL);
+    expect(addTo(['A.'], ['A.', 'B.'])).toEqual(['A.', 'B.']);
+    const full = Array.from({ length: CUSTOM_MAX_COUNT }, (_, i) => `Satz ${i}.`);
+    expect(addTo(full, ['Neu.'])).toHaveLength(CUSTOM_MAX_COUNT);
   });
 
   it('reports the origin of every shown sentence as a category, never the sentence', () => {
-    const client = lies('src/lib/client/app.ts');
-    expect(client).toContain("trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() })");
-    const seiten = komponenten() + '\n' + lies('src/lib/library.ts');
-    const bereiche = [...seiten.matchAll(/(?:data-sh-bereich="|bereich: ')([\w-]+)/g)].map((m) => m[1]);
-    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(bereiche, b).toContain(b);
-    expect(lies('src/lib/client/custom-tiles.ts')).toContain("art === 'satz' ? 'eigene' : 'foto'");
+    const client = read('src/lib/client/app.ts');
+    expect(client).toContain("trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() })");
+    const pages = components() + '\n' + read('src/lib/library.ts');
+    const areas = [...pages.matchAll(/(?:data-sh-bereich="|area: ')([\w-]+)/g)].map((m) => m[1]);
+    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(areas, b).toContain(b);
+    expect(read('src/lib/client/custom-tiles.ts')).toContain("kind === 'satz' ? 'eigene' : 'foto'");
   });
 });
 
 describe('Sprechhilfe: import, change, undo', () => {
   it('reports shortened and surplus sentences in the link', () => {
-    const lang = 'x'.repeat(EIGENE_MAX_LAENGE + 10);
-    const viele = [lang, ...Array.from({ length: EIGENE_MAX_ANZAHL + 1 }, (_, i) => `S${i}.`)];
-    const e = leseImport(kodiereSaetze(viele));
-    expect(e.gesamt).toBe(EIGENE_MAX_ANZAHL + 2);
-    expect(e.saetze).toHaveLength(EIGENE_MAX_ANZAHL);
-    expect(e.gekuerzt).toBe(1);
-    expect(leseImport('%%%')).toEqual({ saetze: [], gesamt: 0, gekuerzt: 0 });
+    const lang = 'x'.repeat(CUSTOM_MAX_LENGTH + 10);
+    const many = [lang, ...Array.from({ length: CUSTOM_MAX_COUNT + 1 }, (_, i) => `S${i}.`)];
+    const e = readImport(encodeSentences(many));
+    expect(e.total).toBe(CUSTOM_MAX_COUNT + 2);
+    expect(e.saetze).toHaveLength(CUSTOM_MAX_COUNT);
+    expect(e.shortened).toBe(1);
+    expect(readImport('%%%')).toEqual({ saetze: [], total: 0, shortened: 0 });
   });
 
   it('counts on adoption what is not added', () => {
-    const voll = Array.from({ length: EIGENE_MAX_ANZAHL - 1 }, (_, i) => `Satz ${i}.`);
-    const b = fuegeHinzuMitBericht(voll, ['Satz 0.', 'Neu.', 'Noch einer.']);
-    expect(b).toMatchObject({ uebernommen: 1, schonDa: 1, keinPlatz: 1 });
-    expect(b.liste).toHaveLength(EIGENE_MAX_ANZAHL);
+    const full = Array.from({ length: CUSTOM_MAX_COUNT - 1 }, (_, i) => `Satz ${i}.`);
+    const b = addWithReport(full, ['Satz 0.', 'Neu.', 'Noch einer.']);
+    expect(b).toMatchObject({ adopted: 1, alreadyThere: 1, noSlot: 1 });
+    expect(b.liste).toHaveLength(CUSTOM_MAX_COUNT);
   });
 
   it('replaces a sentence, but never with a duplicate', () => {
-    expect(ersetzeSatz(['A.', 'B.'], 0, ' Neu. ')).toEqual(['Neu.', 'B.']);
-    expect(ersetzeSatz(['A.', 'B.'], 0, 'B.')).toBeNull();
-    expect(ersetzeSatz(['A.'], 3, 'X.')).toBeNull();
+    expect(replaceSentence(['A.', 'B.'], 0, ' Neu. ')).toEqual(['Neu.', 'B.']);
+    expect(replaceSentence(['A.', 'B.'], 0, 'B.')).toBeNull();
+    expect(replaceSentence(['A.'], 3, 'X.')).toBeNull();
   });
 
   it('puts a deleted sentence back in its place', () => {
-    expect(setzeWiederEin(['A.', 'C.'], 'B.', 1)).toEqual(['A.', 'B.', 'C.']);
-    expect(setzeWiederEin(['A.'], 'A.', 0)).toEqual(['A.']);
+    expect(setAgainOn(['A.', 'C.'], 'B.', 1)).toEqual(['A.', 'B.', 'C.']);
+    expect(setAgainOn(['A.'], 'A.', 0)).toEqual(['A.']);
   });
 });
 
 describe('Sprechhilfe: writing', () => {
   it('writes from the board in lower case, capitalised at sentence start, without double spaces', () => {
     let t = '';
-    for (const z of 'ich ') t = anhaengen(t, z);
+    for (const z of 'ich ') t = append(t, z);
     expect(t).toBe('Ich ');
-    t = anhaengen(t, ' ');
+    t = append(t, ' ');
     expect(t).toBe('Ich ');
-    t = anhaengen(anhaengen(t, 'W'), 'o');
+    t = append(append(t, 'W'), 'o');
     expect(t).toBe('Ich wo');
-    expect(anhaengen('Hallo. ', 'i')).toBe('Hallo. I');
-    expect(anhaengen('x'.repeat(FELD_MAX_LAENGE), 'a')).toHaveLength(FELD_MAX_LAENGE);
+    expect(append('Hallo. ', 'i')).toBe('Hallo. I');
+    expect(append('x'.repeat(FIELD_MAX_LENGTH), 'a')).toHaveLength(FIELD_MAX_LENGTH);
   });
 
   it('deletes the last letter including umlauts', () => {
-    expect(loescheLetztes('Gäste')).toBe('Gäst');
-    expect(loescheLetztes('')).toBe('');
+    expect(deleteLast('Gäste')).toBe('Gäst');
+    expect(deleteLast('')).toBe('');
   });
 
   it('turns capitals into normal text without otherwise changing words', () => {
-    expect(bereiteZumZeigen('  ICH   HABE DURST ')).toBe('Ich habe durst');
-    expect(bereiteZumZeigen('ich möchte Tee')).toBe('Ich möchte Tee');
-    expect(bereiteZumZeigen('   ')).toBe('');
-    expect(bereiteZumZeigen('112')).toBe('112');
+    expect(prepareForShow('  ICH   HABE DURST ')).toBe('Ich habe durst');
+    expect(prepareForShow('ich möchte Tee')).toBe('Ich möchte Tee');
+    expect(prepareForShow('   ')).toBe('');
+    expect(prepareForShow('112')).toBe('112');
   });
 
   it('offers sentence starters whose completions each form a full sentence', () => {
-    expect(SATZANFAENGE.length).toBeGreaterThanOrEqual(6);
-    for (const a of SATZANFAENGE) {
-      expect(a.ergaenzungen.length, a.label).toBeGreaterThanOrEqual(6);
-      expect(a.ergaenzungen.length, a.label).toBeLessThanOrEqual(8);
-      for (const e of a.ergaenzungen) expect(satzVon(a, e), a.label).toMatch(/^[A-ZÄÖÜ].*[.?]$/);
+    expect(SENTENCE_STARTERS.length).toBeGreaterThanOrEqual(6);
+    for (const a of SENTENCE_STARTERS) {
+      expect(a.additions.length, a.label).toBeGreaterThanOrEqual(6);
+      expect(a.additions.length, a.label).toBeLessThanOrEqual(8);
+      for (const e of a.additions) expect(sentenceFrom(a, e), a.label).toMatch(/^[A-ZÄÖÜ].*[.?]$/);
     }
   });
 });
 
 describe('Sprechhilfe: photos', () => {
   it('scales large photos down to the longest edge and leaves small ones untouched', () => {
-    expect(skaliere(4000, 3000)).toEqual({ breite: FOTO_MAX_KANTE, hoehe: 900 });
-    expect(skaliere(3000, 4000)).toEqual({ breite: 900, hoehe: FOTO_MAX_KANTE });
-    expect(skaliere(800, 600)).toEqual({ breite: 800, hoehe: 600 });
-    expect(skaliere(0, 0)).toEqual({ breite: 1, hoehe: 1 });
+    expect(scale(4000, 3000)).toEqual({ breite: PHOTO_MAX_EDGE, height: 900 });
+    expect(scale(3000, 4000)).toEqual({ breite: 900, height: PHOTO_MAX_EDGE });
+    expect(scale(800, 600)).toEqual({ breite: 800, height: 600 });
+    expect(scale(0, 0)).toEqual({ breite: 1, height: 1 });
   });
 
   it('cleans the caption and limits the number', () => {
-    expect(bereinigeFotoText('  Unser   Garten \n')).toBe('Unser Garten');
-    expect(bereinigeFotoText('x'.repeat(300))).toHaveLength(200);
-    expect(FOTO_MAX_ANZAHL).toBeGreaterThanOrEqual(10);
+    expect(cleanPhotoText('  Unser   Garten \n')).toBe('Unser Garten');
+    expect(cleanPhotoText('x'.repeat(300))).toHaveLength(200);
+    expect(PHOTO_MAX_COUNT).toBeGreaterThanOrEqual(10);
   });
 
   it('sends no photo into a link or to analytics', () => {
-    const fotos = lies('src/lib/client/photos.ts');
-    expect(fotos).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|navigator\.share|clipboard/);
-    const aufrufe = [...fotos.matchAll(/trackUmami\(([^)]*\))/g)].map((m) => m[1]);
-    expect(aufrufe).toEqual(["'sprechhilfe-foto-neu')"]);
-    expect(fotos).not.toMatch(/kodiere/);
+    const photos = read('src/lib/client/photos.ts');
+    expect(photos).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|navigator\.share|clipboard/);
+    const calls = [...photos.matchAll(/trackUmami\(([^)]*\))/g)].map((m) => m[1]);
+    expect(calls).toEqual(["'sprechhilfe-foto-neu')"]);
+    expect(photos).not.toMatch(/kodiere/);
   });
 });
 
 describe('Sprechhilfe: voice', () => {
-  const stimme = (lang: string, localService: boolean) => ({ lang, localService, name: `${lang}-${localService}` });
+  const voice = (lang: string, localService: boolean) => ({ lang, localService, name: `${lang}-${localService}` });
 
   it('uses only voices on the device, never one over the network', () => {
-    expect(waehleStimme([stimme('de-DE', false)])).toBeNull();
-    expect(waehleStimme([stimme('en-US', true), stimme('de-DE', false)])).toBeNull();
-    expect(waehleStimme([])).toBeNull();
+    expect(chooseVoice([voice('de-DE', false)])).toBeNull();
+    expect(chooseVoice([voice('en-US', true), voice('de-DE', false)])).toBeNull();
+    expect(chooseVoice([])).toBeNull();
   });
 
   it('prefers de-DE over other German voices and knows the Android spelling', () => {
-    expect(waehleStimme([stimme('de-AT', true), stimme('de-DE', true)])?.lang).toBe('de-DE');
-    expect(waehleStimme([stimme('de_DE', true)])?.lang).toBe('de_DE');
-    expect(waehleStimme([stimme('de-CH', true)])?.lang).toBe('de-CH');
+    expect(chooseVoice([voice('de-AT', true), voice('de-DE', true)])?.lang).toBe('de-DE');
+    expect(chooseVoice([voice('de_DE', true)])?.lang).toBe('de_DE');
+    expect(chooseVoice([voice('de-CH', true)])?.lang).toBe('de-CH');
   });
 
   it('hides Apple’s novelty voices, including those with German names', () => {
-    const stimmen = ['Samantha', 'Bahh', 'Boing', 'Cellos', 'Zarvox', 'Gute Neuigkeiten', 'Spaßvogel'].map((name) => ({ lang: 'en-US', localService: true, name }));
-    expect(lokaleStimmen(stimmen, 'en').map((x) => x.name)).toEqual(['Samantha']);
+    const voices = ['Samantha', 'Bahh', 'Boing', 'Cellos', 'Zarvox', 'Gute Neuigkeiten', 'Spaßvogel'].map((name) => ({ lang: 'en-US', localService: true, name }));
+    expect(localVoices(voices, 'en').map((x) => x.name)).toEqual(['Samantha']);
   });
 
   it('takes the chosen voice, falls back without it and leaves out synthetic voices', () => {
-    const mit = (voiceURI: string, lang = 'de-DE', localService = true) => ({ voiceURI, lang, localService });
-    const alle = [mit('com.apple.eloquence.de-DE.Eddy'), mit('anna'), mit('petra'), mit('netz', 'de-DE', false)];
-    expect(lokaleStimmen(alle).map((s) => s.voiceURI)).toEqual(['anna', 'petra']);
-    expect(waehleStimme(alle, 'de', 'petra')?.voiceURI).toBe('petra');
-    expect(waehleStimme(alle, 'de', 'netz')?.voiceURI).toBe('anna');
-    expect(lokaleStimmen([alle[0]])).toHaveLength(1);
-    const chrome = ['Anna', 'Eddy (Deutsch (Deutschland))'].map((name) => ({ ...mit(name), name }));
-    expect(lokaleStimmen(chrome).map((s) => s.name)).toEqual(['Anna']);
+    const withValue = (voiceURI: string, lang = 'de-DE', localService = true) => ({ voiceURI, lang, localService });
+    const all = [withValue('com.apple.eloquence.de-DE.Eddy'), withValue('anna'), withValue('petra'), withValue('netz', 'de-DE', false)];
+    expect(localVoices(all).map((s) => s.voiceURI)).toEqual(['anna', 'petra']);
+    expect(chooseVoice(all, 'de', 'petra')?.voiceURI).toBe('petra');
+    expect(chooseVoice(all, 'de', 'netz')?.voiceURI).toBe('anna');
+    expect(localVoices([all[0]])).toHaveLength(1);
+    const chrome = ['Anna', 'Eddy (Deutsch (Deutschland))'].map((name) => ({ ...withValue(name), name }));
+    expect(localVoices(chrome).map((s) => s.name)).toEqual(['Anna']);
   });
 
   it('knows three speeds and falls back to normal on nonsense', () => {
@@ -265,19 +265,19 @@ describe('Sprechhilfe: voice', () => {
   });
 
   it('speaks only with the device voice (no call without a chosen voice)', () => {
-    const quelle = lies('src/lib/client/speak.ts');
-    expect(quelle).toContain('waehleStimme');
-    expect(quelle).toContain('return wahl ? ansage(text, wahl) : false');
-    expect(quelle).toContain('aeusserung.voice = wahl');
+    const source = read('src/lib/client/speak.ts');
+    expect(source).toContain('chooseVoice');
+    expect(source).toContain('return choice ? announcement(text, choice) : false');
+    expect(source).toContain('utterance.voice = choice');
   });
 });
 
 describe('Sprechhilfe: further languages', () => {
-  const d = sprechhilfe('de');
-  const andere = SPRACHEN.filter((s) => s !== 'de');
+  const d = appContent('de');
+  const other = LANGUAGES.filter((s) => s !== 'de');
 
-  it.each(andere)('has as many entries in every list as the German version (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
+  it.each(other)('has as many entries in every list as the German version (%s)', (language) => {
+    const f = appContent(language);
     for (const k of ['antworten', 'tafel', 'esGehtUm', 'gespraechshilfe', 'skala', 'situationen', 'satzanfaenge'] as const) {
       expect(f[k].length, k).toBe(d[k].length);
     }
@@ -286,46 +286,46 @@ describe('Sprechhilfe: further languages', () => {
       expect(s.saetze.length, s.slug).toBe(d.situationen[i].saetze.length);
       expect(s.felder.length, s.slug).toBe(d.situationen[i].felder.length);
     });
-    const ohneMehrzahl = (o: object) => Object.keys(o).filter((k) => !['saetzeEinige', 'fotosEinige'].includes(k));
-    expect(ohneMehrzahl(f.client)).toEqual(ohneMehrzahl(d.client));
+    const withoutPlural = (o: object) => Object.keys(o).filter((k) => !['saetzeEinige', 'fotosEinige'].includes(k));
+    expect(withoutPlural(f.client)).toEqual(withoutPlural(d.client));
   });
 
-  it.each(andere)('keeps the placeholders of every message (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const platzhalter = (t: string) => [...t.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
-    for (const [k, v] of Object.entries(d.client)) expect(platzhalter(f.client[k as keyof typeof f.client] ?? ''), k).toEqual(platzhalter(v));
+  it.each(other)('keeps the placeholders of every message (%s)', (language) => {
+    const f = appContent(language);
+    const placeholder = (t: string) => [...t.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+    for (const [k, v] of Object.entries(d.client)) expect(placeholder(f.client[k as keyof typeof f.client] ?? ''), k).toEqual(placeholder(v));
   });
 
-  it.each(andere)('contains no German word, no dash and no gender-marking characters (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const { reiter, situationen, ...alle } = f;
-    const rest = Object.fromEntries(Object.entries(alle).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
-    const texte = JSON.stringify([rest, situationen, reiter]);
-    expect(texte).not.toMatch(sprache === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
-    expect(texte).not.toMatch(/\w[·]\w|\(e\)/);
+  it.each(other)('contains no German word, no dash and no gender-marking characters (%s)', (language) => {
+    const f = appContent(language);
+    const { tabs, situationen, ...all } = f;
+    const rest = Object.fromEntries(Object.entries(all).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
+    const texts = JSON.stringify([rest, situationen, tabs]);
+    expect(texts).not.toMatch(language === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
+    expect(texts).not.toMatch(/\w[·]\w|\(e\)/);
   });
 
   it('uses only local voices for French, fr-CH before fr-FR', () => {
-    const stimme = (lang: string, localService = true) => ({ lang, localService });
-    expect(waehleStimme([stimme('fr-FR'), stimme('fr_CH')], 'fr')?.lang).toBe('fr_CH');
-    expect(waehleStimme([stimme('fr-CA'), stimme('fr-FR')], 'fr')?.lang).toBe('fr-CA');
-    expect(waehleStimme([stimme('fr-CA')], 'fr')?.lang).toBe('fr-CA');
-    expect(waehleStimme([stimme('fr-FR', false), stimme('de-DE')], 'fr')).toBeNull();
+    const voice = (lang: string, localService = true) => ({ lang, localService });
+    expect(chooseVoice([voice('fr-FR'), voice('fr_CH')], 'fr')?.lang).toBe('fr_CH');
+    expect(chooseVoice([voice('fr-CA'), voice('fr-FR')], 'fr')?.lang).toBe('fr-CA');
+    expect(chooseVoice([voice('fr-CA')], 'fr')?.lang).toBe('fr-CA');
+    expect(chooseVoice([voice('fr-FR', false), voice('de-DE')], 'fr')).toBeNull();
   });
 });
 
 describe('Sprechhilfe: offline', () => {
-  it.each(SPRACHEN)('keeps every page available offline and stays within its own area (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const seiten = offlineSeiten(sprache);
-    for (const pfad of [...Object.values(f.pfade), f.pfade.tafel]) {
-      expect(seiten, pfad).toContain(pfad);
+  it.each(LANGUAGES)('keeps every page available offline and stays within its own area (%s)', (language) => {
+    const f = appContent(language);
+    const pages = offlinePages(language);
+    for (const path of [...Object.values(f.pfade), f.pfade.tafel]) {
+      expect(pages, path).toContain(path);
     }
-    const m = manifest(sprache);
+    const m = manifest(language);
     expect(m.scope).toBe(f.basis);
     expect(m.start_url.startsWith(f.basis)).toBe(true);
-    expect(m.lang).toBe(sprache);
-    const worker = workerQuelle(sprache);
+    expect(m.lang).toBe(language);
+    const worker = workerSource(language);
     expect(worker).toContain(`const BASIS = "${f.basis}";`);
     expect(worker).toContain('url.pathname.startsWith(BASIS)');
     expect(worker).toMatch(/const WARTEZEIT = \d+;/);
@@ -333,34 +333,34 @@ describe('Sprechhilfe: offline', () => {
   });
 
   it('gives each area a cache name that the other worker does not delete', () => {
-    const praefix = SPRACHEN.map((s) => workerQuelle(s).match(/const PRAEFIX = "([^"]+)"/)![1]);
-    for (const a of praefix) expect(praefix.filter((b) => b.startsWith(a)), a).toEqual([a]);
+    const prefix = LANGUAGES.map((s) => workerSource(s).match(/const PRAEFIX = "([^"]+)"/)![1]);
+    for (const a of prefix) expect(prefix.filter((b) => b.startsWith(a)), a).toEqual([a]);
     // The loaded voice survives every new worker.
-    for (const a of praefix) expect('sh-stimmen-'.startsWith(a), a).toBe(false);
+    for (const a of prefix) expect('sh-stimmen-'.startsWith(a), a).toBe(false);
   });
 });
 
 // Own preview image when sharing (Marc, 04.12.2026): Sprechhilfe is passed on via WhatsApp and mail to groups
 // and associations; on a phone every page shows the same sentence from the start page.
 describe('Sprechhilfe preview image', () => {
-  it.each(SPRACHEN)('delivers texts and image in its own language when shared (%s)', async (sprache) => {
-    const f = sprechhilfe(sprache);
-    const { bild } = vorschaubild(sprache);
-    const html = readFileSync(resolve(wurzel, 'dist', f.pfade.tafel.slice(1), 'index.html'), 'utf8');
+  it.each(LANGUAGES)('delivers texts and image in its own language when shared (%s)', async (language) => {
+    const f = appContent(language);
+    const { bild: image } = previewImage(language);
+    const html = readFileSync(resolve(root, 'dist', f.pfade.tafel.slice(1), 'index.html'), 'utf8');
     const meta = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
-    expect(meta('og:title')).toBe(f.vorschaubild.ogTitel);
-    expect(meta('og:description')).toBe(f.vorschaubild.ogBeschreibung);
-    expect(meta('og:image')).toBe(`https://tapforwords.app${bild}`);
+    expect(meta('og:title')).toBe(f.previewImage.ogTitle);
+    expect(meta('og:description')).toBe(f.previewImage.ogDescription);
+    expect(meta('og:image')).toBe(`https://tapforwords.app${image}`);
     expect(meta('twitter:image')).toBe(meta('og:image'));
-    expect(meta('og:image:alt')).toContain(f.vorschaubild.fuss);
-    const { width, height } = await sharp(resolve(wurzel, 'public', bild.split('?')[0].slice(1))).metadata();
+    expect(meta('og:image:alt')).toContain(f.previewImage.fuss);
+    const { width, height } = await sharp(resolve(root, 'public', image.split('?')[0].slice(1))).metadata();
     expect([width, height]).toEqual([1200, 630]);
   });
 
-  it.each(SPRACHEN)('has an image and a sentence from the page for every page (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const { bild, alt } = vorschaubild(sprache);
-    expect(existsSync(resolve(wurzel, 'public', bild.split('?')[0].replace(/^\//, ''))), bild).toBe(true);
+  it.each(LANGUAGES)('has an image and a sentence from the page for every page (%s)', (language) => {
+    const f = appContent(language);
+    const { bild: image, alt } = previewImage(language);
+    expect(existsSync(resolve(root, 'public', image.split('?')[0].replace(/^\//, ''))), image).toBe(true);
     expect(alt).not.toContain('{satz}');
     for (const s of f.situationen) expect([...s.saetze, ...s.felder].map((x) => x.text), s.slug).toContain(s.bildSatz);
   });
@@ -377,417 +377,417 @@ describe('Sprechhilfe on the home screen', () => {
 
   it('names the path of the detected device for further voices', () => {
     const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
-    expect(stimmenGeraet(IPHONE_SAFARI)).toBe('iphone');
-    expect(stimmenGeraet(ANDROID_CHROME)).toBe('android');
-    expect(stimmenGeraet(MAC)).toBe('mac');
-    expect(stimmenGeraet(MAC, true)).toBe('iphone');
-    expect(stimmenGeraet(COMPUTER)).toBe('windows');
-    expect(stimmenGeraet('Mozilla/5.0 (X11; Linux x86_64)')).toBeNull();
+    expect(voicesDevice(IPHONE_SAFARI)).toBe('iphone');
+    expect(voicesDevice(ANDROID_CHROME)).toBe('android');
+    expect(voicesDevice(MAC)).toBe('mac');
+    expect(voicesDevice(MAC, true)).toBe('iphone');
+    expect(voicesDevice(COMPUTER)).toBe('windows');
+    expect(voicesDevice('Mozilla/5.0 (X11; Linux x86_64)')).toBeNull();
   });
 
   it('shows exactly one path per device and nothing in the installed app', () => {
-    const ohne = { alsApp: false, angebot: false };
-    expect(installWeg(IPHONE_SAFARI, ohne)).toBe('iphone');
-    expect(installWeg(ANDROID_CHROME, ohne)).toBe('android');
-    expect(installWeg(ANDROID_CHROME, { alsApp: false, angebot: true })).toBe('knopf');
-    expect(installWeg(INSTAGRAM, ohne)).toBe('app');
-    expect(installWeg(ANDROID_WEBVIEW, ohne)).toBe('app');
-    expect(installWeg(COMPUTER, ohne)).toBe('computer');
-    expect(installWeg(IPHONE_SAFARI, { alsApp: true, angebot: false })).toBeNull();
-    expect(installWeg(COMPUTER, { alsApp: false, angebot: false, touchMac: true })).toBe('iphone');
-    expect(installWeg(ANDROID_CHROME, { alsApp: false, angebot: false, touchMac: true })).toBe('android');
+    const without = { asApp: false, offer: false };
+    expect(installRoute(IPHONE_SAFARI, without)).toBe('iphone');
+    expect(installRoute(ANDROID_CHROME, without)).toBe('android');
+    expect(installRoute(ANDROID_CHROME, { asApp: false, offer: true })).toBe('knopf');
+    expect(installRoute(INSTAGRAM, without)).toBe('app');
+    expect(installRoute(ANDROID_WEBVIEW, without)).toBe('app');
+    expect(installRoute(COMPUTER, without)).toBe('computer');
+    expect(installRoute(IPHONE_SAFARI, { asApp: true, offer: false })).toBeNull();
+    expect(installRoute(COMPUTER, { asApp: false, offer: false, touchMac: true })).toBe('iphone');
+    expect(installRoute(ANDROID_CHROME, { asApp: false, offer: false, touchMac: true })).toBe('android');
   });
 
-  it.each(SPRACHEN)('has its own app icon in the manifest instead of the Navigator compass (%s)', (sprache) => {
-    for (const i of manifest(sprache).icons) {
+  it.each(LANGUAGES)('has its own app icon in the manifest instead of the Navigator compass (%s)', (language) => {
+    for (const i of manifest(language).icons) {
       expect(i.src).toMatch(/^\/sprechhilfe-bilder\/app-icon-/);
-      expect(existsSync(resolve(wurzel, 'public', i.src.slice(1))), i.src).toBe(true);
+      expect(existsSync(resolve(root, 'public', i.src.slice(1))), i.src).toBe(true);
     }
   });
 
-  it.each(SPRACHEN)('shows three own screenshots in the stated size when installing (%s)', async (sprache) => {
-    const { screenshots } = manifest(sprache);
+  it.each(LANGUAGES)('shows three own screenshots in the stated size when installing (%s)', async (language) => {
+    const { screenshots } = manifest(language);
     expect(screenshots).toHaveLength(3);
     for (const b of screenshots) {
-      expect(b.src).toContain(`/bildschirme/${sprache}-`);
-      const { width, height } = await sharp(resolve(wurzel, 'public', b.src.slice(1))).metadata();
+      expect(b.src).toContain(`/bildschirme/${language}-`);
+      const { width, height } = await sharp(resolve(root, 'public', b.src.slice(1))).metadata();
       expect(`${width}x${height}`, b.src).toBe(b.sizes);
     }
   });
 
-  it.each(SPRACHEN)('offers shortcuts within its own area in the manifest, with icon (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const m = manifest(sprache);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([f.schreibseite.nachrichtSchreiben]);
+  it.each(LANGUAGES)('offers shortcuts within its own area in the manifest, with icon (%s)', (language) => {
+    const f = appContent(language);
+    const m = manifest(language);
+    expect(m.shortcuts.map((k) => k.name)).toEqual([f.writePage.messageWrite]);
     for (const k of m.shortcuts) {
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
-      for (const i of k.icons) expect(existsSync(resolve(wurzel, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
+      for (const i of k.icons) expect(existsSync(resolve(root, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
     }
   });
 
   it('restores sentences and photos from a backup and takes only what Sprechhilfe creates itself', () => {
-    const foto = { id: 'a1', text: '  Meine   Tochter ', erstellt: 1, bild: 'data:image/jpeg;base64,/9j/4AAQ' };
-    const datei = JSON.stringify(baueSicherung(['Ich heiße Marc.', 'Ich heiße Marc.'], [foto]));
-    expect(leseSicherung(datei)).toEqual({ saetze: ['Ich heiße Marc.', 'Ich heiße Marc.'], fotos: [{ ...foto, text: 'Meine Tochter' }], ordnung: {} });
+    const photo = { id: 'a1', text: '  Meine   Tochter ', erstellt: 1, bild: 'data:image/jpeg;base64,/9j/4AAQ' };
+    const file = JSON.stringify(buildBackup(['Ich heiße Marc.', 'Ich heiße Marc.'], [photo]));
+    expect(readBackup(file)).toEqual({ saetze: ['Ich heiße Marc.', 'Ich heiße Marc.'], fotos: [{ ...photo, text: 'Meine Tochter' }], ordnung: {} });
 
-    expect(leseSicherung('kein JSON')).toBeNull();
-    expect(leseSicherung(JSON.stringify({ art: 'etwas anderes', version: 1 }))).toBeNull();
-    expect(leseSicherung(JSON.stringify({ art: SICHERUNG_ART, version: 2 }))).toBeNull();
+    expect(readBackup('kein JSON')).toBeNull();
+    expect(readBackup(JSON.stringify({ art: 'etwas anderes', version: 1 }))).toBeNull();
+    expect(readBackup(JSON.stringify({ art: BACKUP_KIND, version: 2 }))).toBeNull();
 
-    const fremd = [
-      { ...foto, bild: 'https://example.org/bild.jpg' },
-      { ...foto, bild: 'data:image/svg+xml;base64,PHN2Zz4=' },
-      { ...foto, id: '' },
-      { ...foto, erstellt: 'gestern' },
+    const foreign = [
+      { ...photo, bild: 'https://example.org/bild.jpg' },
+      { ...photo, bild: 'data:image/svg+xml;base64,PHN2Zz4=' },
+      { ...photo, id: '' },
+      { ...photo, erstellt: 'gestern' },
     ];
-    const zuViel = Array.from({ length: EIGENE_MAX_ANZAHL + 5 }, (_, i) => `Satz ${i}.`);
-    const gelesen = leseSicherung(JSON.stringify({ ...baueSicherung(zuViel, []), fotos: fremd }))!;
-    expect(gelesen.fotos).toEqual([]);
-    expect(gelesen.saetze).toHaveLength(EIGENE_MAX_ANZAHL);
+    const toMuch = Array.from({ length: CUSTOM_MAX_COUNT + 5 }, (_, i) => `Satz ${i}.`);
+    const read = readBackup(JSON.stringify({ ...buildBackup(toMuch, []), fotos: foreign }))!;
+    expect(read.fotos).toEqual([]);
+    expect(read.saetze).toHaveLength(CUSTOM_MAX_COUNT);
   });
 
   it('carries order and hiding along, reads old files without order and skips broken ones', () => {
-    const ordnung = { arzt: { r: ['rezept', 'ausweis'], aus: ['langsamer'] } };
-    expect(leseSicherung(JSON.stringify(baueSicherung([], [], ordnung)))!.ordnung).toEqual({
+    const order = { arzt: { r: ['rezept', 'ausweis'], aus: ['langsamer'] } };
+    expect(readBackup(JSON.stringify(buildBackup([], [], order)))!.ordnung).toEqual({
       arzt: { r: ['rezept-neu', 'ausweis'], aus: ['arzt-langsamer'] },
     });
-    const alt = { art: SICHERUNG_ART, version: 1, erstellt: '2026-12-01', saetze: ['A.'], fotos: [] };
-    expect(leseSicherung(JSON.stringify(alt))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
-    for (const kaputt of [null, 'x', [], { arzt: 3 }]) {
-      expect(leseSicherung(JSON.stringify({ ...alt, ordnung: kaputt }))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
+    const alt = { art: BACKUP_KIND, version: 1, erstellt: '2026-12-01', saetze: ['A.'], fotos: [] };
+    expect(readBackup(JSON.stringify(alt))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
+    for (const broken of [null, 'x', [], { arzt: 3 }]) {
+      expect(readBackup(JSON.stringify({ ...alt, ordnung: broken }))).toEqual({ saetze: ['A.'], fotos: [], ordnung: {} });
     }
-    const kacheln = { 't:hilfe': { w: 'Notfall', s: 'Bitte helfen!', b: 'schmerz' } };
-    expect(leseSicherung(JSON.stringify(baueSicherung([], [], {}, new Date(), undefined, {}, kacheln)))?.kacheln).toEqual(kacheln);
+    const tiles = { 't:hilfe': { w: 'Notfall', s: 'Bitte helfen!', b: 'schmerz' } };
+    expect(readBackup(JSON.stringify(buildBackup([], [], {}, new Date(), undefined, {}, tiles)))?.kacheln).toEqual(tiles);
   });
 
-  it.each(SPRACHEN)('has a lock screen with the card with three requests, each with a pictogram (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    expect(existsSync(resolve(wurzel, 'public', ausweisBild(sprache).src.split('?')[0].replace(/^\//, '')))).toBe(true);
-    expect(f.karte.hinweise).toHaveLength(3);
+  it.each(LANGUAGES)('has a lock screen with the card with three requests, each with a pictogram (%s)', (language) => {
+    const f = appContent(language);
+    expect(existsSync(resolve(root, 'public', aphasiaCardImage(language).src.split('?')[0].replace(/^\//, '')))).toBe(true);
+    expect(f.karte.notices).toHaveLength(3);
   });
 });
 
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the build', () => {
-  const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
-  const pfadeVon = (sprache: Sprache) => {
-    const f = sprechhilfe(sprache);
+  const page = (path: string) => readFileSync(resolve(dist, path.replace(/^\//, ''), 'index.html'), 'utf8');
+  const pathsFrom = (language: Language) => {
+    const f = appContent(language);
     return [f.pfade.tafel, f.pfade.schreiben];
   };
 
-  it.each(SPRACHEN)('links unambiguously between website, app pages and tool (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const w = weltTexte(sprache);
-    const ueber = seite(w.pfade.ueber);
-    const info = seite(f.pfade.info);
-    const hintergrund = seite(w.pfade.forschung);
-    expect(ueber).toContain(`href="${w.pfade.forschung}"`);
-    expect(seite(f.pfade.fachkraefte)).toContain(`href="${f.pfade.forschung}"`);
+  it.each(LANGUAGES)('links unambiguously between website, app pages and tool (%s)', (language) => {
+    const f = appContent(language);
+    const w = siteTexts(language);
+    const about = page(w.pfade.ueber);
+    const info = page(f.pfade.info);
+    const background = page(w.pfade.forschung);
+    expect(about).toContain(`href="${w.pfade.forschung}"`);
+    expect(page(f.pfade.fachkraefte)).toContain(`href="${f.pfade.forschung}"`);
     expect(info).not.toContain(`href="${f.pfade.forschung}"`);
-    expect(seite(f.pfade.technik)).toContain(`href="${f.pfade.lizenzen}"`);
+    expect(page(f.pfade.technik)).toContain(`href="${f.pfade.lizenzen}"`);
     expect(info).not.toContain('eSpeak NG');
-    expect(seite(f.pfade.lizenzen)).toContain('eSpeak NG');
-    expect(hintergrund).toContain(`href="${f.basis}"`);
+    expect(page(f.pfade.lizenzen)).toContain('eSpeak NG');
+    expect(background).toContain(`href="${f.basis}"`);
   });
 
-  it.each(SPRACHEN)('keeps the app pages out of the index and the website pages in it (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const w = weltTexte(sprache);
-    for (const pfad of [f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt, f.pfade.rueckmeldung]) {
-      expect(seite(pfad), pfad).toContain('content="noindex, follow"');
+  it.each(LANGUAGES)('keeps the app pages out of the index and the website pages in it (%s)', (language) => {
+    const f = appContent(language);
+    const w = siteTexts(language);
+    for (const path of [f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt, f.pfade.rueckmeldung]) {
+      expect(page(path), path).toContain('content="noindex, follow"');
     }
-    for (const pfad of [w.pfade.ueber, w.pfade.forschung, w.pfade.kontakt]) {
-      expect(seite(pfad), pfad).not.toContain('noindex');
-      expect(seite(pfad), pfad).toContain('hreflang="x-default"');
+    for (const path of [w.pfade.ueber, w.pfade.forschung, w.pfade.kontakt]) {
+      expect(page(path), path).not.toContain('noindex');
+      expect(page(path), path).toContain('hreflang="x-default"');
     }
   });
 
-  it.each(SPRACHEN)('redirects removed pages (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const regeln = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
-    const ziele: [string, string][] = [
-      ...['conversation', 'ask', 'topic', 'how-much', ...sprechhilfe('en').situationen.map((o) => o.slug)].map((x): [string, string] => [x, f.pfade.schreiben]),
+  it.each(LANGUAGES)('redirects removed pages (%s)', (language) => {
+    const f = appContent(language);
+    const rules = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
+    const targets: [string, string][] = [
+      ...['conversation', 'ask', 'topic', 'how-much', ...appContent('en').situationen.map((o) => o.slug)].map((x): [string, string] => [x, f.pfade.schreiben]),
       ['help/print', f.pfade.hilfe],
       ['help/display', f.pfade.hilfe],
       ['poster', f.basis],
     ];
-    for (const [alt, nach] of ziele) {
-      expect(regeln, alt).toContain(`${f.basis}${alt}/ ${nach} 301`);
+    for (const [alt, after] of targets) {
+      expect(rules, alt).toContain(`${f.basis}${alt}/ ${after} 301`);
       expect(existsSync(resolve(dist, `${f.basis}${alt}`.slice(1), 'index.html')), alt).toBe(false);
     }
   });
 
-  it.each(SPRACHEN)('redirects the former help pages (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const regeln = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
+  it.each(LANGUAGES)('redirects the former help pages (%s)', (language) => {
+    const f = appContent(language);
+    const rules = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
     const alt = `${f.basis}help/information/`;
-    for (const [von, nach] of [[alt, f.pfade.hilfe], [`${f.basis}help/how-to/`, f.pfade.hilfe], [`${f.basis}help/how-it-works/`, f.basis], [`${f.basis}help/board/`, f.pfade.hilfe], [`${f.basis}help/tile-size/`, f.basis]]) {
-      expect(regeln).toContain(`${von} ${nach} 301`);
-      expect(regeln).toContain(`${von.slice(0, -1)} ${nach} 301`);
+    for (const [from, after] of [[alt, f.pfade.hilfe], [`${f.basis}help/how-to/`, f.pfade.hilfe], [`${f.basis}help/how-it-works/`, f.basis], [`${f.basis}help/board/`, f.pfade.hilfe], [`${f.basis}help/tile-size/`, f.basis]]) {
+      expect(rules).toContain(`${from} ${after} 301`);
+      expect(rules).toContain(`${from.slice(0, -1)} ${after} 301`);
     }
-    expect(regeln.filter((r) => /\/help\/(information|how-to|how-it-works|board|tile-size)/.test(r.split(' ')[1] ?? ''))).toEqual([]);
-    for (const weg of ['help/board', 'help/tile-size']) expect(existsSync(resolve(dist, `${f.basis}${weg}`.slice(1), 'index.html')), weg).toBe(false);
-    for (const pfad of offlineSeiten(sprache)) expect(existsSync(resolve(dist, `.${pfad}index.html`)), pfad).toBe(true);
-    expect(offlineSeiten(sprache)).not.toContain(alt);
-    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]));
+    expect(rules.filter((r) => /\/help\/(information|how-to|how-it-works|board|tile-size)/.test(r.split(' ')[1] ?? ''))).toEqual([]);
+    for (const route of ['help/board', 'help/tile-size']) expect(existsSync(resolve(dist, `${f.basis}${route}`.slice(1), 'index.html')), route).toBe(false);
+    for (const path of offlinePages(language)) expect(existsSync(resolve(dist, `.${path}index.html`)), path).toBe(true);
+    expect(offlinePages(language)).not.toContain(alt);
+    expect(offlinePages(language)).toEqual(expect.arrayContaining([f.pfade.info, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]));
   });
 
-  it.each(SPRACHEN)('shows the three answers only on the start page (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const tafeln = new Set([f.pfade.tafel]);
-    for (const pfad of pfadeVon(sprache)) expect(seite(pfad).includes('class="sh-jn"'), pfad).toBe(tafeln.has(pfad));
-    for (const a of f.antworten) expect(seite(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
+  it.each(LANGUAGES)('shows the three answers only on the start page (%s)', (language) => {
+    const f = appContent(language);
+    const boards = new Set([f.pfade.tafel]);
+    for (const path of pathsFrom(language)) expect(page(path).includes('class="sh-jn"'), path).toBe(boards.has(path));
+    for (const a of f.antworten) expect(page(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
   });
 
   it('redirects the former /sprechhilfe/ and /en/ addresses with 301', () => {
-    const regeln = readFileSync(resolve(dist, '_redirects'), 'utf8');
-    expect(regeln).toContain('/en/* /:splat 301');
-    expect(regeln).toContain('/sprechhilfe/* /de/:splat 301');
-    expect(regeln).toContain('/fr/aide-a-la-communication/* /fr/:splat 301');
+    const rules = readFileSync(resolve(dist, '_redirects'), 'utf8');
+    expect(rules).toContain('/en/* /:splat 301');
+    expect(rules).toContain('/sprechhilfe/* /de/:splat 301');
+    expect(rules).toContain('/fr/aide-a-la-communication/* /fr/:splat 301');
   });
 
-  it.each(SPRACHEN)('shows the footer bar only on the board and no Navigator header (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    for (const pfad of pfadeVon(sprache)) {
-      const html = seite(pfad);
-      const aktionen = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
-      expect(html, pfad).not.toContain('class="sh-reiter"');
-      if (pfad === f.pfade.tafel) {
-        expect([...aktionen.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), pfad).toEqual([f.pfade.schreiben, f.pfade.zeichnen]);
-        expect(html, pfad).toMatch(new RegExp(`<header[^>]*sh-leiste[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-sh-einstellungen-link[\\s\\S]*?</header>`));
+  it.each(LANGUAGES)('shows the footer bar only on the board and no Navigator header (%s)', (language) => {
+    const f = appContent(language);
+    for (const path of pathsFrom(language)) {
+      const html = page(path);
+      const actions = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      expect(html, path).not.toContain('class="sh-reiter"');
+      if (path === f.pfade.tafel) {
+        expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.zeichnen]);
+        expect(html, path).toMatch(new RegExp(`<header[^>]*sh-leiste[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-sh-einstellungen-link[\\s\\S]*?</header>`));
         // “Neue Kachel” has been in tile management since 21.12.2026, no longer in the bar.
-        expect(aktionen, pfad).not.toContain('data-sh-kachel-neu');
-        expect(html, pfad).toMatch(/<button[^>]*sh-anordnen-neu[^>]*data-sh-kachel-neu[^>]*hidden/);
-        expect(html, pfad).toMatch(/<button[^>]*data-sh-gross-bearbeiten[^>]*hidden/);
+        expect(actions, path).not.toContain('data-sh-kachel-neu');
+        expect(html, path).toMatch(/<button[^>]*sh-anordnen-neu[^>]*data-sh-kachel-neu[^>]*hidden/);
+        expect(html, path).toMatch(/<button[^>]*data-sh-gross-bearbeiten[^>]*hidden/);
       } else {
-        expect(aktionen, pfad).toBe('');
-        expect(html, pfad).not.toContain('data-sh-gross-bearbeiten');
+        expect(actions, path).toBe('');
+        expect(html, path).not.toContain('data-sh-gross-bearbeiten');
       }
-      const karteLink = html.match(/<a[^>]*data-sh-gross-karte-bearbeiten[^>]*>/)?.[0];
-      if (pfad === f.pfade.tafel || pfad === f.pfade.karte) {
+      const cardLink = html.match(/<a[^>]*data-sh-gross-karte-bearbeiten[^>]*>/)?.[0];
+      if (path === f.pfade.tafel || path === f.pfade.karte) {
         // From the board to the card page (edit, lock screen, print), from the card page straight into the form.
-        expect(karteLink, pfad).toContain(`href="${pfad === f.pfade.tafel ? f.pfade.karte : f.pfade.karteBearbeiten}"`);
-        expect(karteLink, pfad).toContain('hidden');
-      } else expect(karteLink, pfad).toBeUndefined();
-      expect(html, pfad).not.toContain('id="werkzeugzeile"');
-      expect(html, pfad).toContain(`href="${f.basis}manifest.webmanifest"`);
-      expect(html, pfad).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
-      expect(html, pfad).toContain(`<meta name="apple-mobile-web-app-title" content="${f.appKurzname}"`);
-      expect(html, pfad).toContain('<meta name="theme-color" content="#F2F2F7"');
+        expect(cardLink, path).toContain(`href="${path === f.pfade.tafel ? f.pfade.karte : f.pfade.karteBearbeiten}"`);
+        expect(cardLink, path).toContain('hidden');
+      } else expect(cardLink, path).toBeUndefined();
+      expect(html, path).not.toContain('id="werkzeugzeile"');
+      expect(html, path).toContain(`href="${f.basis}manifest.webmanifest"`);
+      expect(html, path).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
+      expect(html, path).toContain(`<meta name="apple-mobile-web-app-title" content="${f.appShortName}"`);
+      expect(html, path).toContain('<meta name="theme-color" content="#F2F2F7"');
       // No install prompt from Chrome on the first visit (Marc, 05.12.2026): intercepted before the first module.
-      const kopf = html.slice(0, html.indexOf('</head>'));
-      expect(kopf, pfad).toContain('beforeinstallprompt');
-      expect(kopf.indexOf('beforeinstallprompt'), pfad).toBeLessThan(kopf.search(/<script type="module"/) === -1 ? Infinity : kopf.search(/<script type="module"/));
-      expect(html, pfad).toContain(`<html lang="${sprache}"`);
+      const head = html.slice(0, html.indexOf('</head>'));
+      expect(head, path).toContain('beforeinstallprompt');
+      expect(head.indexOf('beforeinstallprompt'), path).toBeLessThan(head.search(/<script type="module"/) === -1 ? Infinity : head.search(/<script type="module"/));
+      expect(html, path).toContain(`<html lang="${language}"`);
     }
   });
 
   // On 05.12.2026 the lock screen image was missing offline: it lay outside the tiles and not in the worker's precache.
-  it.each(SPRACHEN)('has every image of the offline pages in the worker’s precache (%s)', (sprache) => {
-    const vorrat = new Set(offlineBilder(sprache));
-    for (const pfad of offlineSeiten(sprache)) {
-      const bilder = [...seite(pfad).matchAll(/<img[^>]*\ssrc="(\/sprechhilfe-bilder\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
-      expect(bilder.filter((b) => !vorrat.has(b)), pfad).toEqual([]);
+  it.each(LANGUAGES)('has every image of the offline pages in the worker’s precache (%s)', (language) => {
+    const stock = new Set(offlineImages(language));
+    for (const path of offlinePages(language)) {
+      const images = [...page(path).matchAll(/<img[^>]*\ssrc="(\/sprechhilfe-bilder\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+      expect(images.filter((b) => !stock.has(b)), path).toEqual([]);
     }
   });
 
-  it.each(SPRACHEN)('does not lead out of the tool from the bar (Marc, 02.12.2026) (%s)', (sprache) => {
-    const { basis, pfade } = sprechhilfe(sprache);
-    for (const pfad of [...pfadeVon(sprache), pfade.karte, pfade.ton, pfade.info]) {
-      const leiste = seite(pfad).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
-      const ziele = [...leiste.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      if ([pfade.karte, pfade.ton, pfade.info].includes(pfad)) expect(ziele.length, pfad).toBeGreaterThan(0);
-      for (const ziel of ziele) expect(ziel.startsWith(basis), `${pfad} ${ziel}`).toBe(true);
+  it.each(LANGUAGES)('does not lead out of the tool from the bar (Marc, 02.12.2026) (%s)', (language) => {
+    const { basis: base, pfade: paths } = appContent(language);
+    for (const path of [...pathsFrom(language), paths.karte, paths.ton, paths.info]) {
+      const bar = page(path).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
+      const targets = [...bar.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+      if ([paths.karte, paths.ton, paths.info].includes(path)) expect(targets.length, path).toBeGreaterThan(0);
+      for (const target of targets) expect(target.startsWith(base), `${path} ${target}`).toBe(true);
     }
   });
 
   it('uses the ClientRouter and intercepts HTML fetches in the offline worker', () => {
-    for (const pfad of SPRACHEN.flatMap(pfadeVon)) expect(seite(pfad), pfad).toContain('astro-view-transitions-enabled');
-    const sw = workerQuelle('de');
+    for (const path of LANGUAGES.flatMap(pathsFrom)) expect(page(path), path).toContain('astro-view-transitions-enabled');
+    const sw = workerSource('de');
     expect(sw).toContain("accept')?.includes('text/html')");
   });
 
   it('connects all versions reciprocally via hreflang', () => {
-    const schluessel = ['tafel', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'sicherung', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'ausweis'] as const;
-    for (const k of schluessel) {
-      const paar = hreflangPaar(k);
-      for (const { href } of paar) {
-        const html = seite(new URL(href).pathname);
-        for (const p of paar) expect(html, href).toContain(`hreflang="${p.hreflang}" href="${p.href}"`);
+    const key = ['tafel', 'schreiben', 'hilfe', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'forschung', 'kontakt', 'ton', 'stimme', 'tonhilfe', 'install', 'sicherung', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'ausweis'] as const;
+    for (const k of key) {
+      const pair = hreflangPair(k);
+      for (const { href } of pair) {
+        const html = page(new URL(href).pathname);
+        for (const p of pair) expect(html, href).toContain(`hreflang="${p.hreflang}" href="${p.href}"`);
       }
     }
   });
 
   it('names start, about and research with UK/AAC in every language, unique and indexable', () => {
-    const KUERZEL: Record<Sprache, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC' };
-    const titel: string[] = [];
-    const beschreibungen: string[] = [];
-    for (const sprache of SPRACHEN) {
-      const basis = sprechhilfe(sprache).pfade.tafel;
-      for (const pfad of [basis, `${basis}about/`, `${basis}background/`]) {
-        const html = seite(pfad);
+    const ABBREVIATION: Record<Language, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC' };
+    const title: string[] = [];
+    const descriptions: string[] = [];
+    for (const language of LANGUAGES) {
+      const base = appContent(language).pfade.tafel;
+      for (const path of [base, `${base}about/`, `${base}background/`]) {
+        const html = page(path);
         const t = html.match(/<title>([^<]*)<\/title>/)![1]!;
         const d = html.match(/<meta name="description" content="([^"]*)"/)![1]!;
-        expect(`${t} ${d}`, pfad).toMatch(new RegExp(KUERZEL[sprache]));
-        expect(t, pfad).toContain('Tap for Words');
-        expect(d, pfad).not.toContain('…');
-        expect(html, pfad).toContain(`<link rel="canonical" href="https://tapforwords.app${pfad}"`);
-        expect(html, pfad).not.toContain('noindex');
-        titel.push(t);
-        beschreibungen.push(d);
+        expect(`${t} ${d}`, path).toMatch(new RegExp(ABBREVIATION[language]));
+        expect(t, path).toContain('Tap for Words');
+        expect(d, path).not.toContain('…');
+        expect(html, path).toContain(`<link rel="canonical" href="https://tapforwords.app${path}"`);
+        expect(html, path).not.toContain('noindex');
+        title.push(t);
+        descriptions.push(d);
       }
     }
-    expect(new Set(titel).size).toBe(titel.length);
-    expect(new Set(beschreibungen).size).toBe(beschreibungen.length);
+    expect(new Set(title).size).toBe(title.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 
   it('keeps app views out of search and sitemap, but not the landing pages', () => {
     const sitemap = readFileSync(resolve(dist, 'sitemap-0.xml'), 'utf8');
-    for (const sprache of SPRACHEN) {
-      const basis = sprechhilfe(sprache).pfade.tafel;
-      for (const [ansicht, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
-        const pfad = `${basis}${ansicht}`;
-        expect(seite(pfad).includes('content="noindex'), pfad).toBe(!indexiert);
-        expect(sitemap.includes(`<loc>https://tapforwords.app${pfad}</loc>`), pfad).toBe(indexiert);
+    for (const language of LANGUAGES) {
+      const base = appContent(language).pfade.tafel;
+      for (const [view, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
+        const path = `${base}${view}`;
+        expect(page(path).includes('content="noindex'), path).toBe(!indexiert);
+        expect(sitemap.includes(`<loc>https://tapforwords.app${path}</loc>`), path).toBe(indexiert);
       }
     }
   });
 
-  it.each(SPRACHEN)('shows the UK/AAC subtitle only on the communication screen (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const zeile = `class="sh-unterzeile"`;
-    const start = seite(f.pfade.tafel);
+  it.each(LANGUAGES)('shows the UK/AAC subtitle only on the communication screen (%s)', (language) => {
+    const f = appContent(language);
+    const line = `class="sh-unterzeile"`;
+    const start = page(f.pfade.tafel);
     expect(start).toMatch(new RegExp(`</h1>[\\s\\S]*?</header>\\s*<p class="sh-unterzeile"[^>]*>`));
-    expect(start).toContain(`>${f.tafelseite.untertitel}</p>`);
-    expect(start.split(zeile)).toHaveLength(2);
+    expect(start).toContain(`>${f.boardPage.subtitle}</p>`);
+    expect(start.split(line)).toHaveLength(2);
     expect(start.split('<h1')).toHaveLength(2);
-    for (const pfad of [f.pfade.schreiben, f.pfade.hilfe, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.ausweis, f.pfade.info]) expect(seite(pfad), pfad).not.toContain(zeile);
+    for (const path of [f.pfade.schreiben, f.pfade.hilfe, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.ausweis, f.pfade.info]) expect(page(path), path).not.toContain(line);
   });
 
-  it.each(SPRACHEN)('invites speech therapists and AAC professionals on “Research & design” (%s)', (sprache) => {
-    const html = seite(`${sprechhilfe(sprache).pfade.tafel}background/`);
-    const abschnitt = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
-    for (const text of [hintergrundTexte(sprache).austauschTitel, ...WEB_TEXTE[sprache].forschung.austausch, hintergrundTexte(sprache).kontaktLink]) expect(abschnitt).toContain(text);
-    expect(abschnitt).toContain(`href="${weltTexte(sprache).pfade.kontakt}"`);
+  it.each(LANGUAGES)('invites speech therapists and AAC professionals on “Research & design” (%s)', (language) => {
+    const html = page(`${appContent(language).pfade.tafel}background/`);
+    const section = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
+    for (const text of [backgroundTexts(language).exchangeTitle, ...WEB_TEXTS[language].forschung.austausch, backgroundTexts(language).contactLink]) expect(section).toContain(text);
+    expect(section).toContain(`href="${siteTexts(language).pfade.kontakt}"`);
   });
 
   it('keeps the English start page title', () => {
-    expect(seite('/')).toContain('<title>Free AAC App for Aphasia | Tap for Words</title>');
+    expect(page('/')).toContain('<title>Free AAC App for Aphasia | Tap for Words</title>');
   });
 
   it('points to no German content in the French settings, only to legal pages with a note', () => {
-    const f = sprechhilfe('fr');
+    const f = appContent('fr');
     // The companion column on desktop deliberately links the other languages; it has its own test.
-    const inhalt = [f.pfade.hilfe, f.pfade.rueckmeldung, f.pfade.info]
+    const content = [f.pfade.hilfe, f.pfade.rueckmeldung, f.pfade.info]
       .map((p) =>
-        seite(p)
+        page(p)
           .match(/<main[\s\S]*<\/main>/)![0]
           .replace(/<header class="sh-welt-kopf[\s\S]*?<\/header>/, '')
           .replace(/<aside class="sh-spalte"[\s\S]*?<\/aside>/, '')
           .replace(/<footer class="sh-welt-fuss[\s\S]*?<\/footer>/, ''),
       )
       .join('');
-    const hinaus = [...inhalt.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !SPRACHEN.some((s) => [sprechhilfe(s).pfade.hilfe, sprechhilfe(s).pfade.rueckmeldung, sprechhilfe(s).pfade.info].includes(z)));
+    const beyond = [...content.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !LANGUAGES.some((s) => [appContent(s).pfade.hilfe, appContent(s).pfade.rueckmeldung, appContent(s).pfade.info].includes(z)));
     // Privacy policy and legal notice have also been available in French since 10.12.2026.
-    expect(hinaus).toEqual([]);
-    expect(inhalt).toContain('href="/fr/privacy/"');
-    expect(inhalt).toContain('href="/fr/legal-notice/"');
-    expect(inhalt).not.toContain('(en anglais)');
-    expect(inhalt).toContain(`href="${f.pfade.rueckmeldung}"`);
+    expect(beyond).toEqual([]);
+    expect(content).toContain('href="/fr/privacy/"');
+    expect(content).toContain('href="/fr/legal-notice/"');
+    expect(content).not.toContain('(en anglais)');
+    expect(content).toContain(`href="${f.pfade.rueckmeldung}"`);
   });
 
   // Marc, 08.12.2026: The companion column on desktop answers what professionals want to know first.
-  it.each(SPRACHEN)('names purpose, features and QR code in the companion column (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const spalte = seite(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
-    for (const text of [f.desktop.titel, ...f.desktop.merkmale.split(' · ')]) expect(spalte).toContain(text);
-    expect(spalte).toContain(f.desktop.beschreibung);
-    expect(spalte.indexOf(f.desktop.aac)).toBeGreaterThan(spalte.indexOf(f.desktop.beschreibung));
-    expect(spalte.indexOf(f.desktop.aac)).toBeLessThan(spalte.indexOf('sh-spalte-ausprobieren'));
-    expect(spalte).toContain('data-sh-kopieren');
+  it.each(LANGUAGES)('names purpose, features and QR code in the companion column (%s)', (language) => {
+    const f = appContent(language);
+    const column = page(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
+    for (const text of [f.desktop.titel, ...f.desktop.features.split(' · ')]) expect(column).toContain(text);
+    expect(column).toContain(f.desktop.beschreibung);
+    expect(column.indexOf(f.desktop.aac)).toBeGreaterThan(column.indexOf(f.desktop.beschreibung));
+    expect(column.indexOf(f.desktop.aac)).toBeLessThan(column.indexOf('sh-spalte-ausprobieren'));
+    expect(column).toContain('data-sh-kopieren');
   });
 
   // Marc, 05.12.2026: “Ausweis und Druckvorlagen” hidden until the visitor test, the page stays. The backup is back since 07.12.2026 (Marc).
   // Marc, 08.12.2026: two groups following the sketch, the home screen is one row; without dock and gear.
-  it.each(SPRACHEN)('leads from the settings into exactly these subpages and back (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const uebersicht = seite(f.pfade.hilfe);
-    const alleWege = [...uebersicht.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    const wege = alleWege;
+  it.each(LANGUAGES)('leads from the settings into exactly these subpages and back (%s)', (language) => {
+    const f = appContent(language);
+    const overview = page(f.pfade.hilfe);
+    const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    const routes = allRoutes;
     // Seven entries; “Meine Kacheln” opens the board’s tile management, the card is on the board, board printing under “Meine Daten”, installing under “Hilfe”.
-    expect(wege).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
-    for (const pfad of wege.slice(1)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
-    const infoWege = [...seite(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoWege.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
-    for (const pfad of infoWege.slice(0, 3)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
-    const hilfeWege = [...seite(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(hilfeWege).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
-    for (const pfad of hilfeWege.filter((w) => w !== f.pfade.tonhilfe)) expect(seite(pfad), pfad).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
+    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
+    const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(infoRoutes.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
+    for (const path of infoRoutes.slice(0, 3)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
+    const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
+    for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
     // “Kein Ton?” has three origins: without history to the sound page, otherwise back to where one came from.
-    const tonZurueck = seite(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="sh-zurueck"[^>]*data-sh-zurueck-auch="([^"]*)"/)!;
-    expect(tonZurueck[1]).toBe(f.pfade.ton);
-    expect(JSON.parse(tonZurueck[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
-    expect(seite(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
-    expect(seite(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
-    const fachWege = [...seite(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
-    expect(fachWege).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
-    for (const pfad of fachWege) expect(seite(pfad), pfad).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
-    expect(seite(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
-    expect(uebersicht).not.toContain('class="sh-reiter"');
-    expect(uebersicht).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
-    expect(uebersicht).not.toContain('class="sh-zahnrad"');
-    for (const pfad of [...wege.slice(1), f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
-      expect(seite(pfad), pfad).not.toContain('class="sh-reiter"');
-      expect(seite(pfad), pfad).not.toContain('class="sh-zahnrad"');
+    const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="sh-zurueck"[^>]*data-sh-zurueck-auch="([^"]*)"/)!;
+    expect(soundBack[1]).toBe(f.pfade.ton);
+    expect(JSON.parse(soundBack[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
+    expect(page(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
+    expect(page(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
+    const professionalRoutes = [...page(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(professionalRoutes).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
+    for (const path of professionalRoutes) expect(page(path), path).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
+    expect(page(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
+    expect(overview).not.toContain('class="sh-reiter"');
+    expect(overview).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
+    expect(overview).not.toContain('class="sh-zahnrad"');
+    for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
+      expect(page(path), path).not.toContain('class="sh-reiter"');
+      expect(page(path), path).not.toContain('class="sh-zahnrad"');
     }
-    expect(uebersicht).not.toContain('data-sh-install-direkt');
-    expect(seite(f.pfade.install)).toContain('data-sh-install-knopf');
+    expect(overview).not.toContain('data-sh-install-direkt');
+    expect(page(f.pfade.install)).toContain('data-sh-install-knopf');
     // Marc, 08.12.2026: The lock screen belongs to the aphasia card, “Zurück” leads there.
-    expect(seite(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
+    expect(page(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
   });
 
   // 08.12.2026: the same image and word does the same everywhere; folders carry an arrow.
-  it.each(SPRACHEN)('opens the aphasia card with its tile on every page and marks folders (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    for (const pfad of [f.pfade.tafel, f.pfade.schreiben]) {
-      const html = seite(pfad);
-      const kacheln = [...html.matchAll(/<(?:button|a)[^>]*class="(?:sh-kachel|sh-ausweis-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
-      for (const [kachel] of kacheln) expect(kachel, pfad).toContain('data-sh-karte');
-      if (kacheln.length) expect(html, pfad).toContain('data-sh-gross-karte');
+  it.each(LANGUAGES)('opens the aphasia card with its tile on every page and marks folders (%s)', (language) => {
+    const f = appContent(language);
+    for (const path of [f.pfade.tafel, f.pfade.schreiben]) {
+      const html = page(path);
+      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:sh-kachel|sh-ausweis-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
+      for (const [tile] of tiles) expect(tile, path).toContain('data-sh-karte');
+      if (tiles.length) expect(html, path).toContain('data-sh-gross-karte');
     }
-    expect(seite(f.pfade.tafel)).not.toContain('class="sh-ordnerzeichen"');
+    expect(page(f.pfade.tafel)).not.toContain('class="sh-ordnerzeichen"');
   });
 
-  it.each(SPRACHEN)('separates sound, voice choice and sound help onto own pages (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    expect(seite(f.pfade.tonhilfe), f.pfade.stimme).toContain(`href="${f.pfade.stimme}"`);
-    expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
-    expect(seite(f.pfade.ton), f.pfade.ton).toContain(`href="${f.pfade.stimme}"`);
-    expect(seite(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.stimmenNeu}"`);
+  it.each(LANGUAGES)('separates sound, voice choice and sound help onto own pages (%s)', (language) => {
+    const f = appContent(language);
+    expect(page(f.pfade.tonhilfe), f.pfade.stimme).toContain(`href="${f.pfade.stimme}"`);
+    expect(page(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
+    expect(page(f.pfade.ton), f.pfade.ton).toContain(`href="${f.pfade.stimme}"`);
+    expect(page(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.stimmenNeu}"`);
     // Adding voices is only reachable via the voice choice (task 15.12.2026), no longer directly from the sound help.
-    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
-    expect(seite(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="sh-zurueck"`);
-    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('sh-stimmen-weg');
-    expect(seite(f.pfade.stimme), f.pfade.stimme).not.toContain('class="sh-zahnrad"');
-    expect(seite(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
-    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
-    expect(seite(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('class="sh-zahnrad"');
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
+    expect(page(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="sh-zurueck"`);
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('sh-stimmen-weg');
+    expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('class="sh-zahnrad"');
+    expect(page(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('class="sh-zahnrad"');
   });
 
   /** No accordions (Marc, 07.12.2026): navigation, selection, action and back are the only patterns.
    *  Exception: the card editor (Marc, 07.12.2026). */
-  it.each(SPRACHEN)('expands nothing anywhere and leaves no placeholders (%s)', (sprache) => {
-    for (const pfad of offlineSeiten(sprache)) {
-      const inhalt = seite(pfad).match(/<main[\s\S]*<\/main>/)![0];
-      const { karte } = sprechhilfe(sprache).pfade;
-      if (pfad !== karte) expect(inhalt, pfad).not.toMatch(/<details/);
-      expect(inhalt.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), pfad).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
+  it.each(LANGUAGES)('expands nothing anywhere and leaves no placeholders (%s)', (language) => {
+    for (const path of offlinePages(language)) {
+      const content = page(path).match(/<main[\s\S]*<\/main>/)![0];
+      const { karte: card } = appContent(language).pfade;
+      if (path !== card) expect(content, path).not.toMatch(/<details/);
+      expect(content.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''), path).not.toMatch(/>[^<]*\{(mehr|reiter|ton|an|name)\}/);
     }
   });
 
   it('rotates image and text together in the large display and protects safe areas', () => {
-    const tafel = seite('/');
-    expect(tafel).toContain('data-sh-gross-buehne');
-    const cssLinks = [...tafel.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(resolve(dist, m[1].replace(/^\//, '')), 'utf8')).join('\n');
+    const board = page('/');
+    expect(board).toContain('data-sh-gross-buehne');
+    const cssLinks = [...board.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(resolve(dist, m[1].replace(/^\//, '')), 'utf8')).join('\n');
     expect(cssLinks).toContain('env(safe-area-inset-top');
     expect(cssLinks).toContain('env(safe-area-inset-bottom');
   });
@@ -795,23 +795,23 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
 
 describe('Sprechhilfe: large display', () => {
   it('has no button for flipping; the phone is turned by hand (decision 04.12.2026)', () => {
-    expect(lies('src/components/AppLayout.astro')).not.toMatch(/umdrehen/i);
-    expect(lies('src/lib/client/app.ts')).not.toMatch(/umdrehen/i);
+    expect(read('src/components/AppLayout.astro')).not.toMatch(/umdrehen/i);
+    expect(read('src/lib/client/app.ts')).not.toMatch(/umdrehen/i);
   });
 });
 
 describe('Sprechhilfe: tile images', () => {
   it('every language loads only images that exist', () => {
-    for (const sprache of SPRACHEN) {
-      const fehlend = offlineBilder(sprache).filter((pfad) => !existsSync(`public${pfad.split('?')[0]}`));
-      expect(fehlend, sprache).toEqual([]);
+    for (const language of LANGUAGES) {
+      const missing = offlineImages(language).filter((path) => !existsSync(`public${path.split('?')[0]}`));
+      expect(missing, language).toEqual([]);
     }
   });
 });
 
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: direct start without a blocking first-info popup', () => {
-  it.each(SPRACHEN)('%s: start page omits the claim in the header and a first-info modal', (sprache) => {
-    const html = readFileSync(resolve(dist, `.${sprechhilfe(sprache).basis}index.html`), 'utf8');
+  it.each(LANGUAGES)('%s: start page omits the claim in the header and a first-info modal', (language) => {
+    const html = readFileSync(resolve(dist, `.${appContent(language).basis}index.html`), 'utf8');
     expect(html).not.toContain('data-sh-walkthrough');
     expect(html).not.toContain('data-sh-erstinfo');
   });
@@ -820,18 +820,18 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: direct
 describe.skipIf(!existsSync(dist))('Voice on the device', () => {
   it('caches exactly the computation files that its worker loads', () => {
     const astro = resolve(dist, '_astro');
-    const skripte = readdirSync(astro).filter((n) => n.endsWith('.js'));
+    const scripts = readdirSync(astro).filter((n) => n.endsWith('.js'));
     const wasm = (name: string) => [...readFileSync(resolve(astro, name), 'utf8').matchAll(/\/_astro\/(?:ort-wasm|espeak-ng)[\w.-]*\.wasm/g)].map((t) => t[0]);
-    const worker = skripte.filter((n) => n.startsWith('tts-worker')).flatMap(wasm);
-    const seite = new Set(skripte.filter((n) => !n.startsWith('tts-worker')).flatMap(wasm));
+    const worker = scripts.filter((n) => n.startsWith('tts-worker')).flatMap(wasm);
+    const page = new Set(scripts.filter((n) => !n.startsWith('tts-worker')).flatMap(wasm));
     expect(worker.length).toBeGreaterThanOrEqual(2);
-    for (const pfad of worker) expect(seite, pfad).toContain(pfad);
+    for (const path of worker) expect(page, path).toContain(path);
   });
 
   it('sets Cache-Control: no-cache for all 9 sw.js and links correctly in datenschutz.astro', () => {
-    const headers = lies('public/_headers');
-    for (const s of SPRACHEN) {
-      const sw = `${sprechhilfe(s).basis}sw.js`;
+    const headers = read('public/_headers');
+    for (const s of LANGUAGES) {
+      const sw = `${appContent(s).basis}sw.js`;
       expect(headers, sw).toContain(`${sw}\n  Cache-Control: no-cache`);
     }
     const ds = readFileSync(resolve(dist, 'de/privacy/index.html'), 'utf8');
@@ -840,15 +840,15 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
   });
 
   it('uses Tap for Words consistently in navigation, about, research and contact pages', () => {
-    for (const s of SPRACHEN) {
-      const ueber = readFileSync(resolve(dist, weltTexte(s).pfade.ueber.slice(1), 'index.html'), 'utf8');
-      expect(ueber, s).toContain('Tap for Words');
-      expect(ueber, s).not.toContain('Über die Sprechhilfe');
-      expect(ueber, s).not.toContain('Was die Sprechhilfe kann');
-      expect(ueber, s).not.toContain('Forschung und Entwicklungsstand');
+    for (const s of LANGUAGES) {
+      const about = readFileSync(resolve(dist, siteTexts(s).pfade.ueber.slice(1), 'index.html'), 'utf8');
+      expect(about, s).toContain('Tap for Words');
+      expect(about, s).not.toContain('Über die Sprechhilfe');
+      expect(about, s).not.toContain('Was die Sprechhilfe kann');
+      expect(about, s).not.toContain('Forschung und Entwicklungsstand');
     }
     for (const s of ['de', 'fr', 'en'] as const) {
-      const f = readFileSync(resolve(dist, hintergrundTexte(s).pfad.slice(1), 'index.html'), 'utf8');
+      const f = readFileSync(resolve(dist, backgroundTexts(s).path.slice(1), 'index.html'), 'utf8');
       expect(f, s).toContain('Tap for Words');
       expect(f, s).not.toContain('Angebot von Schlaganfall Navigator');
       expect(f, s).not.toContain('service de Schlaganfall Navigator');
@@ -856,31 +856,31 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     }
   });
 
-  it.each(SPRACHEN)('shows the V2 aphasia card in the home banner, in the desktop column and in the settings (%s)', (sprache) => {
-    const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
-    const f = sprechhilfe(sprache);
-    const tafel = seite(f.pfade.tafel);
-    expect(tafel).toContain('class="sh-ausweis-banner"');
-    expect(tafel).toContain(f.tafelseite.karteTitel);
-    expect(tafel).toContain('class="sh-spalte-karte"');
-    expect(tafel).not.toContain('#uh-aphasia-card');
-    const karte = seite(f.pfade.karte);
-    expect(karte).not.toContain('Card preview');
-    expect(karte).not.toContain('Kartenvorschau');
-    expect(karte).toContain(`href="${f.pfade.karteBearbeiten}"`);
-    expect(karte).toContain(`href="${f.pfade.ausweis}"`);
-    expect(karte).toContain(`href="${f.pfade.karteDrucken}"`);
-    const bearbeiten = seite(f.pfade.karteBearbeiten);
-    expect(bearbeiten).not.toContain('<details');
-    expect(bearbeiten).toContain(`href="${f.pfade.karte}"`);
-    const drucken = seite(f.pfade.karteDrucken);
-    expect(drucken).toContain('data-sh-karte-druck');
-    expect(drucken).toContain('data-sh-drucken');
+  it.each(LANGUAGES)('shows the V2 aphasia card in the home banner, in the desktop column and in the settings (%s)', (language) => {
+    const page = (path: string) => readFileSync(resolve(dist, path.replace(/^\//, ''), 'index.html'), 'utf8');
+    const f = appContent(language);
+    const board = page(f.pfade.tafel);
+    expect(board).toContain('class="sh-ausweis-banner"');
+    expect(board).toContain(f.boardPage.cardTitle);
+    expect(board).toContain('class="sh-spalte-karte"');
+    expect(board).not.toContain('#uh-aphasia-card');
+    const card = page(f.pfade.karte);
+    expect(card).not.toContain('Card preview');
+    expect(card).not.toContain('Kartenvorschau');
+    expect(card).toContain(`href="${f.pfade.karteBearbeiten}"`);
+    expect(card).toContain(`href="${f.pfade.ausweis}"`);
+    expect(card).toContain(`href="${f.pfade.karteDrucken}"`);
+    const edit = page(f.pfade.karteBearbeiten);
+    expect(edit).not.toContain('<details');
+    expect(edit).toContain(`href="${f.pfade.karte}"`);
+    const print = page(f.pfade.karteDrucken);
+    expect(print).toContain('data-sh-karte-druck');
+    expect(print).toContain('data-sh-drucken');
   });
 
-  it.each(['de', 'fr', 'en'] as const)('anchors #uh-aphasia-card and separate Simmons-Mackie sources on Research & evaluation (%s)', (sprache) => {
-    const seite = (pfad: string) => readFileSync(resolve(dist, pfad.replace(/^\//, ''), 'index.html'), 'utf8');
-    const html = seite(hintergrundTexte(sprache).pfad);
+  it.each(['de', 'fr', 'en'] as const)('anchors #uh-aphasia-card and separate Simmons-Mackie sources on Research & evaluation (%s)', (language) => {
+    const page = (path: string) => readFileSync(resolve(dist, path.replace(/^\//, ''), 'index.html'), 'utf8');
+    const html = page(backgroundTexts(language).path);
     expect(html).toContain('id="uh-aphasia-card"');
     expect(html).toContain('https://pubmed.ncbi.nlm.nih.gov/21112422/');
     expect(html).toContain('https://pubmed.ncbi.nlm.nih.gov/27117383/');
@@ -895,44 +895,44 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     expect(DESKTOP).toContain('(hover: hover)');
     expect(DESKTOP).toContain('(pointer: fine)');
     expect(DESKTOP).toContain('(not (any-pointer: coarse))');
-    const erwarteteQuery = '@media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone))';
-    for (const datei of [
+    const expectedQuery = '@media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone))';
+    for (const file of [
       'src/components/AppLayout.astro',
       'src/components/app/DesktopColumn.astro',
       'src/components/app/AppHeader.astro',
       'src/components/app/InstallSteps.astro',
     ]) {
-      const quelle = lies(datei);
-      expect(quelle, datei).toContain(erwarteteQuery);
-      expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(pointer: fine\)/);
-      expect(quelle, datei).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(hover: hover\)/);
+      const source = read(file);
+      expect(source, file).toContain(expectedQuery);
+      expect(source, file).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(pointer: fine\)/);
+      expect(source, file).not.toMatch(/@media screen and \(min-width: 64rem\) and \(min-height: 40rem\) and \(hover: hover\)/);
     }
-    const startseiteTs = lies('src/lib/client/sheet.ts');
-    expect(startseiteTs).toContain("from '../desktop'");
-    expect(startseiteTs).not.toContain('const DESKTOP =');
-    const rahmen = lies('src/components/AppLayout.astro');
-    expect(rahmen).toContain('--sh-tablet-max:');
-    expect(rahmen).toContain('--sh-tablet-lese:');
+    const homePageTs = read('src/lib/client/sheet.ts');
+    expect(homePageTs).toContain("from '../desktop'");
+    expect(homePageTs).not.toContain('const DESKTOP =');
+    const frame = read('src/components/AppLayout.astro');
+    expect(frame).toContain('--sh-tablet-max:');
+    expect(frame).toContain('--sh-tablet-lese:');
   });
 });
 
 describe('Voices by device region', () => {
   it('prefers the device region over the fixed order', async () => {
-    const { lokaleStimmen: lokal, setzeGeraeteSprachen } = await import('../voice');
-    const stimmen = [
+    const { localVoices: local, setDevicesLanguages } = await import('../voice');
+    const voices = [
       { lang: 'en-GB', localService: true, name: 'Daniel', voiceURI: 'daniel' },
       { lang: 'en-US', localService: true, name: 'Samantha', voiceURI: 'samantha' },
     ];
-    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('samantha');
-    setzeGeraeteSprachen(['en-GB', 'en']);
-    expect(lokal(stimmen, 'en')[0].voiceURI).toBe('daniel');
-    setzeGeraeteSprachen([]);
+    expect(local(voices, 'en')[0].voiceURI).toBe('samantha');
+    setDevicesLanguages(['en-GB', 'en']);
+    expect(local(voices, 'en')[0].voiceURI).toBe('daniel');
+    setDevicesLanguages([]);
   });
 });
 
 describe('Sprechhilfe: Brazilian Portuguese', () => {
   it('contains no European forms', () => {
-    const ohnePrompts = JSON.stringify(sprechhilfe('pt'), (k, v) => (k.startsWith('prompt') ? undefined : v));
-    expect(ohnePrompts).not.toMatch(/ecrã|telemóvel|[Dd]efinições|[Gg]uard(ar|ada|e)\b|ligações|moradas/);
+    const withoutPrompts = JSON.stringify(appContent('pt'), (k, v) => (k.startsWith('prompt') ? undefined : v));
+    expect(withoutPrompts).not.toMatch(/ecrã|telemóvel|[Dd]efinições|[Gg]uard(ar|ada|e)\b|ligações|moradas/);
   });
 });

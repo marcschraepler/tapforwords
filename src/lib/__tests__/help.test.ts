@@ -2,32 +2,32 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { sprechhilfe, SPRACHEN } from '../app';
-import { hilfeTexte } from '../help-texts';
-import { offlineSeiten } from '../worker';
-import { WORTANBIETER } from '../word-provider';
+import { appContent, LANGUAGES } from '../app';
+import { helpTexts } from '../help-texts';
+import { offlinePages } from '../worker';
+import { WORD_PROVIDER } from '../word-provider';
 
 /** Settings > Help: nine topics, each with its own page. Sound additionally under “Stimme”. */
-const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
-const dokument = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html');
-const hauptteil = (pfad: string) => dokument(pfad).querySelector('.sh-inhalt')!;
-const titel = (pfad: string) => dokument(pfad).querySelector('h1')!.textContent!.trim();
-const zurueck = (pfad: string) => dokument(pfad).querySelector('a.sh-zurueck')!.getAttribute('href');
-const saetze = (pfad: string, auswahl: string) => [...hauptteil(pfad).querySelectorAll(auswahl)].map((e) => e.textContent!.trim());
-const alleTexte = (wert: unknown): string[] => (typeof wert === 'string' ? [wert] : Object.values(wert as object).flatMap(alleTexte));
-const form = (wert: unknown): unknown => (typeof wert === 'string' ? 'text' : Array.isArray(wert) ? wert.map(form) : Object.fromEntries(Object.entries(wert as object).map(([k, w]) => [k, form(w)])));
+const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
+const doc = (path: string) => new DOMParser().parseFromString(page(path), 'text/html');
+const mainPart = (path: string) => doc(path).querySelector('.sh-inhalt')!;
+const title = (path: string) => doc(path).querySelector('h1')!.textContent!.trim();
+const back = (path: string) => doc(path).querySelector('a.sh-zurueck')!.getAttribute('href');
+const sentences = (path: string, selection: string) => [...mainPart(path).querySelectorAll(selection)].map((e) => e.textContent!.trim());
+const allTexts = (value: unknown): string[] => (typeof value === 'string' ? [value] : Object.values(value as object).flatMap(allTexts));
+const form = (value: unknown): unknown => (typeof value === 'string' ? 'text' : Array.isArray(value) ? value.map(form) : Object.fromEntries(Object.entries(value as object).map(([k, w]) => [k, form(w)])));
 
 describe('Sprechhilfe: help', () => {
-  it.each(SPRACHEN)('lists seven entries in the settings, “Hilfe” before “Über” (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const gruppen = [...hauptteil(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(gruppen).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+  it.each(LANGUAGES)('lists seven entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
+    const f = appContent(language);
+    const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
+    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
-  it.each(SPRACHEN)('lists all topics under “Hilfe” in three groups without a visible heading (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const n = hilfeTexte(sprache).nav;
-    const dok = hauptteil(f.pfade.anleitung);
+  it.each(LANGUAGES)('lists all topics under “Hilfe” in three groups without a visible heading (%s)', (language) => {
+    const f = appContent(language);
+    const n = helpTexts(language).nav;
+    const dok = mainPart(f.pfade.anleitung);
     expect(dok.querySelectorAll('h2, p:not(.einschub), details, input')).toHaveLength(0);
     expect([...dok.querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
       [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
@@ -36,88 +36,88 @@ describe('Sprechhilfe: help', () => {
     ]);
     // Only “App installieren” disappears in the installed app.
     expect([...dok.querySelectorAll('[data-sh-nur-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
-    expect(titel(f.pfade.anleitung)).toBe(n.hilfe);
-    expect(zurueck(f.pfade.anleitung)).toBe(f.pfade.hilfe);
+    expect(title(f.pfade.anleitung)).toBe(n.hilfe);
+    expect(back(f.pfade.anleitung)).toBe(f.pfade.hilfe);
   });
 
-  it.each(SPRACHEN)('shows every topic on its own page, without disclosures, external content or onward paths (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const t = hilfeTexte(sprache);
-    const themen = [
+  it.each(LANGUAGES)('shows every topic on its own page, without disclosures, external content or onward paths (%s)', (language) => {
+    const f = appContent(language);
+    const t = helpTexts(language);
+    const topics = [
       [f.pfade.hilfeKacheln, t.nav.kacheln, t.kacheln],
-      [f.pfade.hilfeEigene, t.nav.eigene, [...t.eigene.schritte, ...t.eigene.danach]],
+      [f.pfade.hilfeEigene, t.nav.eigene, [...t.eigene.steps, ...t.eigene.after]],
       [f.pfade.hilfeAnordnen, t.nav.anordnen, t.anordnen],
       [f.pfade.hilfeSchreiben, t.nav.schreiben, t.schreiben],
       [f.pfade.hilfeZeichnen, t.nav.zeichnen, t.zeichnen],
       [f.pfade.hilfeKarte, t.nav.karte, t.karte],
-      [f.pfade.angehoerige, t.nav.angehoerige, t.angehoerige.flatMap((a) => a.absaetze)],
+      [f.pfade.angehoerige, t.nav.angehoerige, t.angehoerige.flatMap((a) => a.paragraphs)],
     ] as const;
-    for (const [pfad, name, texte] of themen) {
-      expect(titel(pfad), pfad).toBe(name);
-      expect(saetze(pfad, '.sh-thema p, .sh-thema li'), pfad).toEqual(texte);
-      expect(hauptteil(pfad).querySelectorAll('a, button, details, img, iframe, video, input'), pfad).toHaveLength(0);
-      expect(zurueck(pfad), pfad).toBe(f.pfade.anleitung);
+    for (const [path, name, texts] of topics) {
+      expect(title(path), path).toBe(name);
+      expect(sentences(path, '.sh-thema p, .sh-thema li'), path).toEqual(texts);
+      expect(mainPart(path).querySelectorAll('a, button, details, img, iframe, video, input'), path).toHaveLength(0);
+      expect(back(path), path).toBe(f.pfade.anleitung);
     }
-    expect(saetze(f.pfade.angehoerige, 'h2')).toEqual(t.angehoerige.map((a) => a.titel));
-    for (const pfad of [f.pfade.wortFinden, f.pfade.install]) expect(zurueck(pfad), pfad).toBe(f.pfade.anleitung);
+    expect(sentences(f.pfade.angehoerige, 'h2')).toEqual(t.angehoerige.map((a) => a.titel));
+    for (const path of [f.pfade.wortFinden, f.pfade.install]) expect(back(path), path).toBe(f.pfade.anleitung);
   });
 
-  it.each(SPRACHEN)('shows steps and notes under “Ein Wort finden” with only the provider link (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const w = hilfeTexte(sprache).wort;
-    expect(titel(f.pfade.wortFinden)).toBe(hilfeTexte(sprache).nav.wort);
-    expect(saetze(f.pfade.wortFinden, 'h2')).toEqual([w.so, w.wichtig]);
-    expect(saetze(f.pfade.wortFinden, '.sh-wf-text p')).toEqual([...w.schritte, ...(WORTANBIETER.ruecklinks ? w.ruecklinks : []), ...w.hinweise]);
-    expect([...hauptteil(f.pfade.wortFinden).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([WORTANBIETER.datenschutz]);
-    expect(hauptteil(f.pfade.wortFinden).querySelectorAll('button, details')).toHaveLength(0);
+  it.each(LANGUAGES)('shows steps and notes under “Ein Wort finden” with only the provider link (%s)', (language) => {
+    const f = appContent(language);
+    const w = helpTexts(language).wort;
+    expect(title(f.pfade.wortFinden)).toBe(helpTexts(language).nav.wort);
+    expect(sentences(f.pfade.wortFinden, 'h2')).toEqual([w.so, w.important]);
+    expect(sentences(f.pfade.wortFinden, '.sh-wf-text p')).toEqual([...w.steps, ...(WORD_PROVIDER.ruecklinks ? w.ruecklinks : []), ...w.notices]);
+    expect([...mainPart(f.pfade.wortFinden).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([WORD_PROVIDER.privacy]);
+    expect(mainPart(f.pfade.wortFinden).querySelectorAll('button, details')).toHaveLength(0);
   });
 
-  it.each(SPRACHEN)('shows the notes, voice test and path to voice choice under “Kein Ton?” (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const t = hilfeTexte(sprache);
-    const dok = hauptteil(f.pfade.tonhilfe);
-    expect(saetze(f.pfade.tonhilfe, '.sh-hinweise p:not([data-sh-stimmen-geraet])')).toEqual(t.ton.hinweise);
-    expect(dok.querySelector('.sh-hinweise p[data-sh-stimmen-geraet="iphone"]')!.textContent).toBe(f.hilfeseite.tonCheckIphone);
+  it.each(LANGUAGES)('shows the notes, voice test and path to voice choice under “Kein Ton?” (%s)', (language) => {
+    const f = appContent(language);
+    const t = helpTexts(language);
+    const dok = mainPart(f.pfade.tonhilfe);
+    expect(sentences(f.pfade.tonhilfe, '.sh-hinweise p:not([data-sh-stimmen-geraet])')).toEqual(t.ton.notices);
+    expect(dok.querySelector('.sh-hinweise p[data-sh-stimmen-geraet="iphone"]')!.textContent).toBe(f.helpPage.soundCheckIphone);
     const test = dok.querySelector('[data-sh-stimme-testen]')!;
     expect(test.textContent).toContain(t.ton.testen);
     expect(test.classList.contains('sh-knopf-haupt')).toBe(true);
     expect([...dok.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.stimme]);
-    expect(titel(f.pfade.tonhilfe)).toBe(t.nav.ton);
+    expect(title(f.pfade.tonhilfe)).toBe(t.nav.ton);
     // One target for both paths; from both starting points “Zurück” leads back.
-    expect(saetze(f.pfade.ton, `a[href="${f.pfade.tonhilfe}"]`)).toEqual([t.nav.ton]);
-    expect(zurueck(f.pfade.tonhilfe)).toBe(f.pfade.ton);
-    expect(JSON.parse(dokument(f.pfade.tonhilfe).querySelector<HTMLElement>('a.sh-zurueck')!.dataset.shZurueckAuch!)).toContain(f.pfade.anleitung);
+    expect(sentences(f.pfade.ton, `a[href="${f.pfade.tonhilfe}"]`)).toEqual([t.nav.ton]);
+    expect(back(f.pfade.tonhilfe)).toBe(f.pfade.ton);
+    expect(JSON.parse(doc(f.pfade.tonhilfe).querySelector<HTMLElement>('a.sh-zurueck')!.dataset.shZurueckAuch!)).toContain(f.pfade.anleitung);
   });
 
-  it.each(SPRACHEN)('shows introduction, action, steps and the “installed” state under “App installieren” (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const t = hilfeTexte(sprache).install;
-    const dok = hauptteil(f.pfade.install);
-    expect(saetze(f.pfade.install, '[data-sh-nur-browser] p')).toEqual(t.einleitung);
-    expect(dok.querySelector('[data-sh-install-knopf]')!.textContent).toContain(f.installieren.knopf);
+  it.each(LANGUAGES)('shows introduction, action, steps and the “installed” state under “App installieren” (%s)', (language) => {
+    const f = appContent(language);
+    const t = helpTexts(language).install;
+    const dok = mainPart(f.pfade.install);
+    expect(sentences(f.pfade.install, '[data-sh-nur-browser] p')).toEqual(t.intro);
+    expect(dok.querySelector('[data-sh-install-knopf]')!.textContent).toContain(f.install.knopf);
     expect([...dok.querySelectorAll('[data-sh-install-weg="iphone"] li')].map((li) => li.textContent)).toEqual(t.iphone);
     expect([...dok.querySelectorAll('[data-sh-install-weg="android"] li')].map((li) => li.textContent)).toEqual(t.android);
     expect(dok.querySelector('[data-sh-install-fertig]')!.textContent).toBe(t.fertig);
     expect(dok.querySelectorAll('details')).toHaveLength(0);
-    expect(titel(f.pfade.install)).toBe(hilfeTexte(sprache).nav.install);
+    expect(title(f.pfade.install)).toBe(helpTexts(language).nav.install);
   });
 
-  it.each(SPRACHEN)('keeps all help pages available offline (%s)', (sprache) => {
-    const p = sprechhilfe(sprache).pfade;
-    expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
+  it.each(LANGUAGES)('keeps all help pages available offline (%s)', (language) => {
+    const p = appContent(language).pfade;
+    expect(offlinePages(language)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
   });
 
   it('translates every text with the same structure, without open placeholders or dashes', () => {
-    for (const sprache of SPRACHEN) {
-      const t = hilfeTexte(sprache);
-      expect(form(t), sprache).toEqual(form(hilfeTexte('de')));
-      for (const text of alleTexte(t)) {
-        expect(text.trim(), sprache).not.toBe('');
-        expect(text, sprache).not.toMatch(/[{}–—]/);
+    for (const language of LANGUAGES) {
+      const t = helpTexts(language);
+      expect(form(t), language).toEqual(form(helpTexts('de')));
+      for (const text of allTexts(t)) {
+        expect(text.trim(), language).not.toBe('');
+        expect(text, language).not.toMatch(/[{}–—]/);
       }
-      if (sprache !== 'en') for (const satz of [...t.kacheln, ...t.anordnen, ...t.schreiben, ...t.zeichnen, ...t.karte]) expect(hilfeTexte('en').kacheln.concat(hilfeTexte('en').anordnen, hilfeTexte('en').schreiben, hilfeTexte('en').zeichnen, hilfeTexte('en').karte)).not.toContain(satz);
+      if (language !== 'en') for (const sentence of [...t.kacheln, ...t.anordnen, ...t.schreiben, ...t.zeichnen, ...t.karte]) expect(helpTexts('en').kacheln.concat(helpTexts('en').anordnen, helpTexts('en').schreiben, helpTexts('en').zeichnen, helpTexts('en').karte)).not.toContain(sentence);
     }
-    expect(Object.values(hilfeTexte('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
-    expect(Object.values(hilfeTexte('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
+    expect(Object.values(helpTexts('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Organiser les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
+    expect(Object.values(helpTexts('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
   });
 });

@@ -1,11 +1,11 @@
 import { STORAGE_KEYS } from '../constants';
-import { TEMPO, eigeneKennung, entscheideStimme, geschlecht, lokaleStimmen, setzeGeraeteSprachen, tempoName, waehleStimme, type Entscheidung, type Geschlecht } from '../voice';
-import { audioAdresse, entsperreAudio, haltOffline, hatMitgelieferteStimme, spieleAudio, stoppeAudio, verzeichnis } from './audio';
-import { aktualisiereLaufzeit, erzeuge, istGeladen } from './download';
-import { seitenTexte } from './texts';
-import type { Sprache } from '../bases';
+import { TEMPO, customUid, decideVoice, gender, localVoices, setDevicesLanguages, tempoName, chooseVoice, type Decision, type Gender } from '../voice';
+import { audioAddress, unlockAudio, keepOffline, hasBundledVoice, playAudio, stopAudio, directory } from './audio';
+import { updateRuntime, create, isLoaded } from './download';
+import { pageTexts } from './texts';
+import type { Language } from '../bases';
 
-if (typeof navigator !== 'undefined') setzeGeraeteSprachen(navigator.languages?.length ? navigator.languages : [navigator.language ?? '']);
+if (typeof navigator !== 'undefined') setDevicesLanguages(navigator.languages?.length ? navigator.languages : [navigator.language ?? '']);
 
 /**
  * Speech output of Tap for Words: with a voice of the device or, for the desired gender,
@@ -17,404 +17,404 @@ if (typeof navigator !== 'undefined') setzeGeraeteSprachen(navigator.languages?.
  * start screen including its frozen script state from the bfcache, i.e. from before the new choice.
  */
 
-export type StimmenStand = 'laedt' | 'bereit' | 'keine';
+export type VoicesState = 'laedt' | 'bereit' | 'keine';
 
-let stand: StimmenStand = 'laedt';
-let auftrag = 0;
-let gesprochen: string | null = null;
-let rechnet = false;
+let state: VoicesState = 'laedt';
+let job = 0;
+let spoken: string | null = null;
+let computes = false;
 /** Something is really audible; while it has only been requested, „Stopp“ stays away. */
-let tonDa = false;
-let abgebrochenUm = 0;
+let soundThere = false;
+let cancelledAt = 0;
 /** Device voices that ended without sound in this session (e.g. in in-app browsers / WebViews). */
-const stummeStimmen = new Set<string>();
+const mutedVoices = new Set<string>();
 
 /** Reports start and end of an announcement so buttons can switch between „Nochmal sagen“ and „Stopp“. */
-export const SPRECHEN_EREIGNIS = 'sprechhilfe-sprechen';
-const melde = () => document.dispatchEvent(new CustomEvent(SPRECHEN_EREIGNIS));
+export const SPEAK_EVENT = 'sprechhilfe-sprechen';
+const report = () => document.dispatchEvent(new CustomEvent(SPEAK_EVENT));
 /** An announcement did not happen; the interface says so instead of staying silent. */
-export const TONFEHLER_EREIGNIS = 'sprechhilfe-tonfehler';
+export const SOUND_ERROR_EVENT = 'sprechhilfe-tonfehler';
 /** Something is really audible (not just requested). */
-export const TONSTART_EREIGNIS = 'sprechhilfe-tonstart';
-const meldeTonstart = () => {
-  document.dispatchEvent(new CustomEvent(TONSTART_EREIGNIS));
+export const SOUND_START_EVENT = 'sprechhilfe-tonstart';
+const reportSoundStart = () => {
+  document.dispatchEvent(new CustomEvent(SOUND_START_EVENT));
   // A late start after `stoppe()` must not show „Stopp“ again.
-  if (gesprochen !== null) {
-    tonDa = true;
-    melde();
+  if (spoken !== null) {
+    soundThere = true;
+    report();
   }
 };
 
 /** Without `text`: is anything speaking; with `text`: exactly this sentence. */
-export const sprichtGerade = (text?: string): boolean => gesprochen !== null && (text === undefined || text === gesprochen);
-export const rechnetGerade = (): boolean => rechnet;
-export const tonLaeuft = (): boolean => tonDa;
+export const speaksCurrent = (text?: string): boolean => spoken !== null && (text === undefined || text === spoken);
+export const computesCurrent = (): boolean => computes;
+export const soundRunning = (): boolean => soundThere;
 
 /** Sets a read-aloud button to the current state: icon, wave and „Stoppen“ (CSS in AppLayout). */
-export function zeigeWiedergabe(knopf: HTMLElement): void {
-  knopf.dataset.stopp = String(tonDa);
-  knopf.dataset.rechnet = String(rechnet);
+export function showPlayback(button: HTMLElement): void {
+  button.dataset.stopp = String(soundThere);
+  button.dataset.rechnet = String(computes);
 }
 
-export function kannSprechen(): boolean {
+export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
-const stimmenSchluessel = (sprache: Sprache = seitenTexte().sprache) =>
+const voicesKey = (language: Language = pageTexts().sprache) =>
   ({
-    de: STORAGE_KEYS.SPRECHHILFE_STIMME,
-    fr: STORAGE_KEYS.SPRECHHILFE_STIMME_FR,
-    it: STORAGE_KEYS.SPRECHHILFE_STIMME_IT,
-    en: STORAGE_KEYS.SPRECHHILFE_STIMME_EN,
-    sv: STORAGE_KEYS.SPRECHHILFE_STIMME_SV,
-    es: STORAGE_KEYS.SPRECHHILFE_STIMME_ES,
-    pt: STORAGE_KEYS.SPRECHHILFE_STIMME_PT,
-    nl: STORAGE_KEYS.SPRECHHILFE_STIMME_NL,
-    pl: STORAGE_KEYS.SPRECHHILFE_STIMME_PL,
-  })[sprache];
+    de: STORAGE_KEYS.VOICE,
+    fr: STORAGE_KEYS.VOICE_FR,
+    it: STORAGE_KEYS.VOICE_IT,
+    en: STORAGE_KEYS.VOICE_EN,
+    sv: STORAGE_KEYS.VOICE_SV,
+    es: STORAGE_KEYS.VOICE_ES,
+    pt: STORAGE_KEYS.VOICE_PT,
+    nl: STORAGE_KEYS.VOICE_NL,
+    pl: STORAGE_KEYS.VOICE_PL,
+  })[language];
 
-function lies(schluessel: string): string | null {
+function read(key: string): string | null {
   try {
-    return localStorage.getItem(schluessel);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-const gewuenschtesGeschlecht = (): Geschlecht | null => {
-  const roh = lies(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT);
-  return roh === 'w' || roh === 'm' ? roh : null;
+const wantedGender = (): Gender | null => {
+  const raw = read(STORAGE_KEYS.GENDER);
+  return raw === 'w' || raw === 'm' ? raw : null;
 };
 
 /** Which voice lives entirely on the device; sprich() must know this without waiting. */
-const aufGeraet = new Set<Geschlecht>();
+const onDevice = new Set<Gender>();
 
-export async function pruefeGeladen(): Promise<void> {
-  const v = verzeichnis();
+export async function checkLoaded(): Promise<void> {
+  const v = directory();
   if (!v) return;
-  for (const art of ['w', 'm'] as const) {
-    if (v.laden[art] !== undefined && (await istGeladen(v.sprache, art))) aufGeraet.add(art);
-    else aufGeraet.delete(art);
+  for (const kind of ['w', 'm'] as const) {
+    if (v.laden[kind] !== undefined && (await isLoaded(v.sprache, kind))) onDevice.add(kind);
+    else onDevice.delete(kind);
   }
-  if (aufGeraet.size > 0 && navigator.onLine !== false) void aktualisiereLaufzeit().catch(() => {});
+  if (onDevice.size > 0 && navigator.onLine !== false) void updateRuntime().catch(() => {});
 }
 
-export const liegtAufGeraet = (art: Geschlecht): boolean => aufGeraet.has(art);
+export const isOnDevice = (kind: Gender): boolean => onDevice.has(kind);
 
-function bereiteVor(): void {
-  const e = entscheidung();
-  const v = verzeichnis();
-  if (v && e?.typ === 'sprechhilfe' && aufGeraet.has(e.art)) void erzeuge(v.sprache, e.art, '');
+function prepare(): void {
+  const e = decision();
+  const v = directory();
+  if (v && e?.typ === 'sprechhilfe' && onDevice.has(e.art)) void create(v.sprache, e.art, '');
 }
 
 /** Voices are often only reported after loading (`voiceschanged`). */
-export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenStand) => void): void {
-  stummeStimmen.clear();
-  abgebrochenUm = 0;
-  const synth = kannSprechen() ? window.speechSynthesis : null;
-  const gemeldet = () => (synth?.getVoices().length ?? 0) > 0;
-  const pruefe = () => {
-    stand = kannAusgeben() ? 'bereit' : !synth || gemeldet() ? 'keine' : 'laedt';
-    beiAenderung(stand);
+export function initVoice(signal: AbortSignal, atChange: (state: VoicesState) => void): void {
+  mutedVoices.clear();
+  cancelledAt = 0;
+  const synth = canSpeak() ? window.speechSynthesis : null;
+  const reported = () => (synth?.getVoices().length ?? 0) > 0;
+  const check = () => {
+    state = canOutput() ? 'bereit' : !synth || reported() ? 'keine' : 'laedt';
+    atChange(state);
   };
-  pruefe();
-  void pruefeGeladen().then(() => {
-    if (aufGeraet.size > 0 && !signal.aborted) beiAenderung(stand);
-    (window.requestIdleCallback ?? setTimeout)(bereiteVor);
+  check();
+  void checkLoaded().then(() => {
+    if (onDevice.size > 0 && !signal.aborted) atChange(state);
+    (window.requestIdleCallback ?? setTimeout)(prepare);
   });
-  window.addEventListener('pageshow', (e) => e.persisted && void pruefeGeladen(), { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && void checkLoaded(), { signal });
   // Fetch all sentences at once: fetched one by one, each request would reveal the tapped sentence to the server.
-  const holeStimme = () => {
-    const e = entscheidung();
-    if (e?.typ === 'sprechhilfe') void haltOffline(e.art);
+  const retrieveVoice = () => {
+    const e = decision();
+    if (e?.typ === 'sprechhilfe') void keepOffline(e.art);
   };
-  if (!synth || gemeldet()) holeStimme();
-  else synth.addEventListener('voiceschanged', holeStimme, { once: true, signal });
-  window.addEventListener('pageshow', (e) => e.persisted && pruefe(), { signal });
+  if (!synth || reported()) retrieveVoice();
+  else synth.addEventListener('voiceschanged', retrieveVoice, { once: true, signal });
+  window.addEventListener('pageshow', (e) => e.persisted && check(), { signal });
   if (!synth) return;
-  synth.addEventListener('voiceschanged', pruefe, { signal });
-  if (gemeldet()) return;
+  synth.addEventListener('voiceschanged', check, { signal });
+  if (reported()) return;
   // iOS does not always fire `voiceschanged`: check again, and only say „keine Stimme“ after 3 s.
-  let versuche = 0;
-  const nachsehen = setInterval(() => {
-    if (gemeldet()) {
-      clearInterval(nachsehen);
-      pruefe();
-    } else if (++versuche >= 12) {
-      clearInterval(nachsehen);
-      abgewartet = true;
-      stand = kannAusgeben() ? 'bereit' : 'keine';
-      holeStimme();
-      beiAenderung(stand);
+  let attempts = 0;
+  const lookUp = setInterval(() => {
+    if (reported()) {
+      clearInterval(lookUp);
+      check();
+    } else if (++attempts >= 12) {
+      clearInterval(lookUp);
+      awaited = true;
+      state = canOutput() ? 'bereit' : 'keine';
+      retrieveVoice();
+      atChange(state);
     }
   }, 250);
-  signal.addEventListener('abort', () => clearInterval(nachsehen));
+  signal.addEventListener('abort', () => clearInterval(lookUp));
 }
 
-export const stimmenStand = (): StimmenStand => stand;
+export const voicesState = (): VoicesState => state;
 
-const geraeteStimmen = (): SpeechSynthesisVoice[] => (kannSprechen() ? window.speechSynthesis.getVoices() : []);
+const devicesVoices = (): SpeechSynthesisVoice[] => (canSpeak() ? window.speechSynthesis.getVoices() : []);
 
-export const verfuegbareStimmen = (): SpeechSynthesisVoice[] => lokaleStimmen(geraeteStimmen(), seitenTexte().sprache);
+export const availableVoices = (): SpeechSynthesisVoice[] => localVoices(devicesVoices(), pageTexts().sprache);
 
-/** Only after the waiting time in `initStimme` has passed is an empty voice list considered final. */
-let abgewartet = false;
+/** Only after the waiting time in `initVoice` has passed is an empty voice list considered final. */
+let awaited = false;
 
 /** Without a device voice (e.g. in the Facebook browser on Android) the recordings speak, even without a prior choice. */
-function aufnahmenStattStille(sprache: Sprache): Entscheidung<SpeechSynthesisVoice> | null {
-  if (kannSprechen() && !abgewartet && geraeteStimmen().length === 0) return null;
-  const art = (['w', 'm'] as const).find((a) => hatMitgelieferteStimme(a, sprache));
-  return art ? { typ: 'sprechhilfe', art } : null;
+function recordingsStattSilence(language: Language): Decision<SpeechSynthesisVoice> | null {
+  if (canSpeak() && !awaited && devicesVoices().length === 0) return null;
+  const kind = (['w', 'm'] as const).find((a) => hasBundledVoice(a, language));
+  return kind ? { typ: 'sprechhilfe', art: kind } : null;
 }
 
-function entscheidung(sprache: Sprache = seitenTexte().sprache): Entscheidung<SpeechSynthesisVoice> | null {
-  const e = entscheideStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
+function decision(language: Language = pageTexts().sprache): Decision<SpeechSynthesisVoice> | null {
+  const e = decideVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
   // Languages without recordings (es, pt, nl, pl): there is no bundled voice there, so the device voice speaks and counts.
-  if (e?.typ === 'sprechhilfe' && !hatMitgelieferteStimme(e.art, sprache)) {
-    const geraet = waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)));
-    return geraet ? { typ: 'geraet', stimme: geraet } : aufnahmenStattStille(sprache);
+  if (e?.typ === 'sprechhilfe' && !hasBundledVoice(e.art, language)) {
+    const device = chooseVoice(devicesVoices(), language, read(voicesKey(language)));
+    return device ? { typ: 'geraet', stimme: device } : recordingsStattSilence(language);
   }
-  return e ?? aufnahmenStattStille(sprache);
+  return e ?? recordingsStattSilence(language);
 }
 
 /** The device voice that steps in where the bundled voice has no finished sentence. */
-const ersatzStimme = (sprache: Sprache = seitenTexte().sprache): SpeechSynthesisVoice | null =>
-  waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
+const replacementVoice = (language: Language = pageTexts().sprache): SpeechSynthesisVoice | null =>
+  chooseVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
 
-function kannAusgeben(sprache?: Sprache): boolean {
-  if (ersatzStimme(sprache)) return true;
-  const e = entscheidung(sprache);
-  return e?.typ === 'sprechhilfe' && hatMitgelieferteStimme(e.art, sprache);
+function canOutput(language?: Language): boolean {
+  if (replacementVoice(language)) return true;
+  const e = decision(language);
+  return e?.typ === 'sprechhilfe' && hasBundledVoice(e.art, language);
 }
 
-export const hatStimme = (sprache?: Sprache): boolean => kannAusgeben(sprache);
+export const hasVoice = (language?: Language): boolean => canOutput(language);
 
 /** Self-written sentences have no recording: they need a device voice or a downloaded voice. */
-export function kannFreiSprechen(): boolean {
-  if (ersatzStimme()) return true;
-  const e = entscheidung();
-  return e?.typ === 'sprechhilfe' && aufGeraet.has(e.art);
+export function canSpeakFreely(): boolean {
+  if (replacementVoice()) return true;
+  const e = decision();
+  return e?.typ === 'sprechhilfe' && onDevice.has(e.art);
 }
 
-export const aktiveStimme = (): string | null => {
-  const e = entscheidung();
-  return !e ? null : e.typ === 'geraet' ? e.stimme.voiceURI : eigeneKennung(e.art);
+export const activeVoice = (): string | null => {
+  const e = decision();
+  return !e ? null : e.typ === 'geraet' ? e.stimme.voiceURI : customUid(e.art);
 };
 
-export const aktivesGeschlecht = (): Geschlecht | null => {
-  const e = entscheidung();
-  return !e ? null : e.typ === 'geraet' ? geschlecht(e.stimme) : e.art;
+export const activeGender = (): Gender | null => {
+  const e = decision();
+  return !e ? null : e.typ === 'geraet' ? gender(e.stimme) : e.art;
 };
 
-function merke(schluessel: string, wert: string | null): void {
+function remember(key: string, value: string | null): void {
   try {
-    if (wert === null) localStorage.removeItem(schluessel);
-    else localStorage.setItem(schluessel, wert);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
     /* without storage the choice lasts until the page is left */
   }
 }
 
 /** A voice chosen by name also determines the gender for the other languages. */
-export function setzeStimme(voiceURI: string): void {
-  const art = (['w', 'm'] as const).find((a) => voiceURI === eigeneKennung(a));
-  const gewaehlt = art ? null : waehleStimme(verfuegbareStimmen(), seitenTexte().sprache, voiceURI);
-  merke(stimmenSchluessel(), voiceURI);
-  merke(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, art ?? (gewaehlt ? geschlecht(gewaehlt) : null));
-  if (art) void haltOffline(art);
+export function setVoice(voiceURI: string): void {
+  const kind = (['w', 'm'] as const).find((a) => voiceURI === customUid(a));
+  const chosen = kind ? null : chooseVoice(availableVoices(), pageTexts().sprache, voiceURI);
+  remember(voicesKey(), voiceURI);
+  remember(STORAGE_KEYS.GENDER, kind ?? (chosen ? gender(chosen) : null));
+  if (kind) void keepOffline(kind);
 }
 
-export function setzeGeschlecht(art: Geschlecht): void {
-  merke(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, art);
-  const bisher = lies(stimmenSchluessel());
-  if (bisher !== eigeneKennung(art)) {
-    const passend = waehleStimme(verfuegbareStimmen(), seitenTexte().sprache, bisher, art);
-    if (passend && geschlecht(passend) === art) merke(stimmenSchluessel(), passend.voiceURI);
-    else if (bisher?.startsWith('sprechhilfe:')) merke(stimmenSchluessel(), null);
+export function setGender(kind: Gender): void {
+  remember(STORAGE_KEYS.GENDER, kind);
+  const previous = read(voicesKey());
+  if (previous !== customUid(kind)) {
+    const matching = chooseVoice(availableVoices(), pageTexts().sprache, previous, kind);
+    if (matching && gender(matching) === kind) remember(voicesKey(), matching.voiceURI);
+    else if (previous?.startsWith('sprechhilfe:')) remember(voicesKey(), null);
   }
-  if (entscheidung()?.typ === 'sprechhilfe') void haltOffline(art);
+  if (decision()?.typ === 'sprechhilfe') void keepOffline(kind);
 }
 
-const tempo = (): number => TEMPO[tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO))];
+const tempo = (): number => TEMPO[tempoName(read(STORAGE_KEYS.TEMPO))];
 
 /** Sample with exactly this voice, without changing the choice. */
-export function probeMit(voiceURI: string, text: string): boolean {
-  const art = (['w', 'm'] as const).find((a) => voiceURI === eigeneKennung(a));
-  if (art) {
-    const quelle = audioAdresse(text, art);
-    return quelle ? spiele(text, quelle, null) : false;
+export function testWith(voiceURI: string, text: string): boolean {
+  const kind = (['w', 'm'] as const).find((a) => voiceURI === customUid(a));
+  if (kind) {
+    const source = audioAddress(text, kind);
+    return source ? play(text, source, null) : false;
   }
-  const wahl = verfuegbareStimmen().find((s) => s.voiceURI === voiceURI);
-  return wahl ? ansage(text, wahl) : false;
+  const choice = availableVoices().find((s) => s.voiceURI === voiceURI);
+  return choice ? announcement(text, choice) : false;
 }
 
 /** `true` if speech actually happens. `sprache` only if the sentence may not be in the page language. */
-export function sprich(text: string, sprache?: Sprache): boolean {
-  const e = entscheidung(sprache);
+export function speak(text: string, language?: Language): boolean {
+  const e = decision(language);
   if (!e) {
-    // While initStimme is still waiting for delayed device voices, play the recording right away instead of staying silent.
-    const wunsch = gewuenschtesGeschlecht();
-    const reihenfolge: readonly Geschlecht[] = wunsch === 'm' ? ['m', 'w'] : ['w', 'm'];
-    for (const art of reihenfolge) {
-      const quelle = audioAdresse(text, art, sprache);
-      if (quelle) return spiele(text, quelle, null);
+    // While initVoice is still waiting for delayed device voices, play the recording right away instead of staying silent.
+    const wish = wantedGender();
+    const sequence: readonly Gender[] = wish === 'm' ? ['m', 'w'] : ['w', 'm'];
+    for (const kind of sequence) {
+      const source = audioAddress(text, kind, language);
+      if (source) return play(text, source, null);
     }
     return false;
   }
   if (e.typ === 'geraet') {
-    const ersatzAudio = audioAdresse(text, gewuenschtesGeschlecht() ?? geschlecht(e.stimme) ?? 'w', sprache);
-    if (ersatzAudio && stummeStimmen.has(e.stimme.voiceURI)) return spiele(text, ersatzAudio, null);
-    return ansage(text, e.stimme, ersatzAudio);
+    const replacementAudio = audioAddress(text, wantedGender() ?? gender(e.stimme) ?? 'w', language);
+    if (replacementAudio && mutedVoices.has(e.stimme.voiceURI)) return play(text, replacementAudio, null);
+    return announcement(text, e.stimme, replacementAudio);
   }
-  const quelle = audioAdresse(text, e.art, sprache);
-  const ersatz = ersatzStimme(sprache);
-  if (quelle) return spiele(text, quelle, ersatz);
-  const seite = verzeichnis()?.sprache;
-  if (seite && (!sprache || sprache === seite) && aufGeraet.has(e.art)) return rechne(text, seite, e.art, ersatz);
-  return ersatz ? ansage(text, ersatz) : false;
+  const source = audioAddress(text, e.art, language);
+  const replacement = replacementVoice(language);
+  if (source) return play(text, source, replacement);
+  const page = directory()?.sprache;
+  if (page && (!language || language === page) && onDevice.has(e.art)) return compute(text, page, e.art, replacement);
+  return replacement ? announcement(text, replacement) : false;
 }
 
 /** Reports the start and returns the completion of exactly this announcement. */
-function beginne(text: string): { mein: number; beendet: () => void; gescheitert: () => void } {
-  const mein = ++auftrag;
-  gesprochen = text;
-  rechnet = false;
-  tonDa = false;
-  melde();
-  const beendet = () => {
-    if (mein !== auftrag) return;
-    gesprochen = null;
-    tonDa = false;
-    melde();
+function begin(text: string): { mein: number; ended: () => void; failed: () => void } {
+  const mein = ++job;
+  spoken = text;
+  computes = false;
+  soundThere = false;
+  report();
+  const ended = () => {
+    if (mein !== job) return;
+    spoken = null;
+    soundThere = false;
+    report();
   };
   return {
     mein,
-    beendet,
-    gescheitert: () => {
-      if (mein !== auftrag) return;
-      beendet();
-      document.dispatchEvent(new CustomEvent(TONFEHLER_EREIGNIS));
+    ended,
+    failed: () => {
+      if (mein !== job) return;
+      ended();
+      document.dispatchEvent(new CustomEvent(SOUND_ERROR_EVENT));
     },
   };
 }
 
-function spiele(text: string, quelle: string, ersatz: SpeechSynthesisVoice | null): boolean {
-  if (kannSprechen()) window.speechSynthesis.cancel();
-  const { mein, beendet, gescheitert } = beginne(text);
-  spieleAudio(
-    quelle,
+function play(text: string, source: string, replacement: SpeechSynthesisVoice | null): boolean {
+  if (canSpeak()) window.speechSynthesis.cancel();
+  const { mein, ended, failed } = begin(text);
+  playAudio(
+    source,
     tempo(),
-    beendet,
+    ended,
     () => {
-      if (mein !== auftrag) return;
-      if (ersatz) ansage(text, ersatz);
-      else gescheitert();
+      if (mein !== job) return;
+      if (replacement) announcement(text, replacement);
+      else failed();
     },
-    meldeTonstart,
+    reportSoundStart,
     // With a device voice as fallback the long wait is not worth it: the same patience as the offline worker.
-    ersatz ? 6 : undefined,
+    replacement ? 6 : undefined,
   );
   return true;
 }
 
-let tonAdresse: string | null = null;
+let soundAddress: string | null = null;
 
-function rechne(text: string, sprache: Sprache, art: Geschlecht, ersatz: SpeechSynthesisVoice | null): boolean {
-  if (kannSprechen()) window.speechSynthesis.cancel();
-  stoppeAudio();
-  entsperreAudio();
-  const { mein, beendet, gescheitert } = beginne(text);
-  rechnet = true;
-  melde();
-  const fertigRechnen = () => {
-    if (mein === auftrag) rechnet = false;
+function compute(text: string, language: Language, kind: Gender, replacement: SpeechSynthesisVoice | null): boolean {
+  if (canSpeak()) window.speechSynthesis.cancel();
+  stopAudio();
+  unlockAudio();
+  const { mein, ended, failed } = begin(text);
+  computes = true;
+  report();
+  const doneCompute = () => {
+    if (mein === job) computes = false;
   };
-  const notweg = () => {
-    fertigRechnen();
-    if (mein !== auftrag) return;
-    if (ersatz) ansage(text, ersatz);
-    else gescheitert();
+  const emergencyExit = () => {
+    doneCompute();
+    if (mein !== job) return;
+    if (replacement) announcement(text, replacement);
+    else failed();
   };
-  void erzeuge(sprache, art, text).then((ton) => {
-    fertigRechnen();
-    if (mein !== auftrag) return;
-    if (!ton) {
-      void pruefeGeladen();
-      notweg();
+  void create(language, kind, text).then((sound) => {
+    doneCompute();
+    if (mein !== job) return;
+    if (!sound) {
+      void checkLoaded();
+      emergencyExit();
       return;
     }
-    if (tonAdresse) URL.revokeObjectURL(tonAdresse);
-    tonAdresse = URL.createObjectURL(ton);
-    melde();
-    spieleAudio(tonAdresse, tempo(), beendet, notweg, meldeTonstart);
+    if (soundAddress) URL.revokeObjectURL(soundAddress);
+    soundAddress = URL.createObjectURL(sound);
+    report();
+    playAudio(soundAddress, tempo(), ended, emergencyExit, reportSoundStart);
   });
   return true;
 }
 
-function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | null = null): boolean {
-  stoppeAudio();
+function announcement(text: string, choice: SpeechSynthesisVoice, replacementAudio: string | null = null): boolean {
+  stopAudio();
   const synth = window.speechSynthesis;
-  const aeusserung = new SpeechSynthesisUtterance(text);
-  aeusserung.lang = wahl.lang;
-  aeusserung.voice = wahl;
-  aeusserung.rate = tempo();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = choice.lang;
+  utterance.voice = choice;
+  utterance.rate = tempo();
   // Chrome drops an utterance started at the same moment as cancel(), or gets stuck in "paused".
-  const belegt = synth.speaking || synth.pending || synth.paused;
-  if (belegt) {
+  const occupied = synth.speaking || synth.pending || synth.paused;
+  if (occupied) {
     synth.cancel();
-    abgebrochenUm = Date.now();
+    cancelledAt = Date.now();
   }
   if (synth.paused) synth.resume();
-  const { mein, beendet, gescheitert } = beginne(text);
-  let begonnen = false;
-  let gestartetUm = 0;
-  const markiereBegonnen = () => {
-    if (!begonnen) meldeTonstart();
-    begonnen = true;
+  const { mein, ended, failed } = begin(text);
+  let begun = false;
+  let startedAt = 0;
+  const markBegun = () => {
+    if (!begun) reportSoundStart();
+    begun = true;
   };
-  const notweg = () => {
-    if (mein !== auftrag) return;
-    if (ersatzAudio) {
-      stummeStimmen.add(wahl.voiceURI);
-      spiele(text, ersatzAudio, null);
+  const emergencyExit = () => {
+    if (mein !== job) return;
+    if (replacementAudio) {
+      mutedVoices.add(choice.voiceURI);
+      play(text, replacementAudio, null);
     } else {
-      gescheitert();
+      failed();
     }
   };
-  aeusserung.onstart = markiereBegonnen;
-  aeusserung.onend = () => {
-    if (mein !== auftrag) return;
+  utterance.onstart = markBegun;
+  utterance.onend = () => {
+    if (mein !== job) return;
     // In WebViews / in-app browsers speechSynthesis sometimes ends immediately without onstart and without sound.
-    if (!begonnen && ersatzAudio && Date.now() - gestartetUm < 250) {
-      notweg();
+    if (!begun && replacementAudio && Date.now() - startedAt < 250) {
+      emergencyExit();
       return;
     }
-    beendet();
+    ended();
   };
-  aeusserung.onerror = (e) => {
-    if (mein !== auftrag) return;
+  utterance.onerror = (e) => {
+    if (mein !== job) return;
     if (e?.error === 'interrupted' || e?.error === 'canceled') {
-      if (!begonnen && ersatzAudio) notweg();
-      else beendet();
+      if (!begun && replacementAudio) emergencyExit();
+      else ended();
       return;
     }
-    notweg();
+    emergencyExit();
   };
-  const sprechen = () => {
-    if (mein !== auftrag) return;
-    gestartetUm = Date.now();
-    synth.speak(aeusserung);
-    bewache(synth, aeusserung, mein, () => begonnen, markiereBegonnen, beendet, notweg);
+  const speak = () => {
+    if (mein !== job) return;
+    startedAt = Date.now();
+    synth.speak(utterance);
+    guard(synth, utterance, mein, () => begun, markBegun, ended, emergencyExit);
   };
-  if (belegt || Date.now() - abgebrochenUm < 80) setTimeout(sprechen, 80);
-  else sprechen();
+  if (occupied || Date.now() - cancelledAt < 80) setTimeout(speak, 80);
+  else speak();
   return true;
 }
 
-const TAKT = 500;
+const TICK = 500;
 /** Ticks without sound before „Stoppen“ is released: 5 s after speaking, 10 s as long as nothing ever started. */
-const GEDULD = 10;
-const GEDULD_VOR_BEGINN = 20;
+const PATIENCE = 10;
+const PATIENCE_BEFORE_START = 20;
 
 /**
  * Some browsers report neither end nor error (Chrome clears the utterance away, iOS stays silent).
@@ -422,44 +422,44 @@ const GEDULD_VOR_BEGINN = 20;
  * Only what is neither speaking nor queued counts as silent: a device voice that first loads its
  * data reports `pending`. In the background the system pauses the announcement; that does not count.
  */
-function bewache(
+function guard(
   synth: SpeechSynthesis,
-  aeusserung: SpeechSynthesisUtterance,
+  utterance: SpeechSynthesisUtterance,
   mein: number,
-  istBegonnen: () => boolean,
-  markiereBegonnen: () => void,
-  beendet: () => void,
-  gescheitert: () => void,
+  isBegun: () => boolean,
+  markBegun: () => void,
+  ended: () => void,
+  failed: () => void,
 ): void {
-  let still = 0;
-  const takt = setInterval(() => {
-    if (mein !== auftrag || gesprochen === null) return clearInterval(takt);
+  let silent = 0;
+  const tick = setInterval(() => {
+    if (mein !== job || spoken === null) return clearInterval(tick);
     if (document.hidden) return;
-    if (synth.speaking) markiereBegonnen();
+    if (synth.speaking) markBegun();
     if (synth.speaking || synth.pending) {
-      still = 0;
+      silent = 0;
       return;
     }
-    if (++still < (istBegonnen() ? GEDULD : GEDULD_VOR_BEGINN)) return;
-    clearInterval(takt);
-    if (istBegonnen()) beendet();
-    else gescheitert();
-  }, TAKT);
-  void aeusserung;
+    if (++silent < (isBegun() ? PATIENCE : PATIENCE_BEFORE_START)) return;
+    clearInterval(tick);
+    if (isBegun()) ended();
+    else failed();
+  }, TICK);
+  void utterance;
 }
 
-export function stoppe(): void {
-  auftrag++;
-  stoppeAudio();
-  if (kannSprechen()) {
+export function stop(): void {
+  job++;
+  stopAudio();
+  if (canSpeak()) {
     const synth = window.speechSynthesis;
-    if (synth.speaking || synth.pending || synth.paused) abgebrochenUm = Date.now();
+    if (synth.speaking || synth.pending || synth.paused) cancelledAt = Date.now();
     synth.cancel();
   }
-  if (gesprochen !== null || rechnet) {
-    gesprochen = null;
-    rechnet = false;
-    tonDa = false;
-    melde();
+  if (spoken !== null || computes) {
+    spoken = null;
+    computes = false;
+    soundThere = false;
+    report();
   }
 }

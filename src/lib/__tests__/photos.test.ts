@@ -1,42 +1,42 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { speichereFoto, type Foto } from '../client/photos';
+import { savePhoto, type Photo } from '../client/photos';
 
 function fakeIndexedDB() {
   const tx: { oncomplete?: () => void; onabort?: () => void; error: unknown; objectStore: () => unknown } = { error: null, objectStore: () => ({ put: () => ({ result: 'ok', error: null }) }) };
   const db = { transaction: () => tx, close: vi.fn() };
   vi.stubGlobal('indexedDB', {
     open: () => {
-      const anfrage: { result: unknown; onsuccess?: () => void } = { result: db };
-      queueMicrotask(() => anfrage.onsuccess?.());
-      return anfrage;
+      const request: { result: unknown; onsuccess?: () => void } = { result: db };
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
     },
   });
   return { tx, db };
 }
-const foto = { id: 'f1', bild: new Blob(), text: '', erstellt: 1 } as Foto;
-const warte = () => new Promise((r) => setTimeout(r, 0));
+const photo = { id: 'f1', bild: new Blob(), text: '', erstellt: 1 } as Photo;
+const wait = () => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Sprechhilfe: Foto speichern', () => {
   it('counts as saved only once the transaction completes', async () => {
     const { tx, db } = fakeIndexedDB();
-    const fertig = vi.fn();
-    const lauf = speichereFoto(foto).then(fertig);
-    await warte();
-    expect(fertig).not.toHaveBeenCalled();
+    const done = vi.fn();
+    const run = savePhoto(photo).then(done);
+    await wait();
+    expect(done).not.toHaveBeenCalled();
     tx.oncomplete!();
-    await lauf;
+    await run;
     expect(db.close).toHaveBeenCalled();
   });
 
   it('reports the abort on completion, e.g. with full storage', async () => {
     const { tx, db } = fakeIndexedDB();
-    const lauf = speichereFoto(foto);
-    await warte();
+    const run = savePhoto(photo);
+    await wait();
     tx.error = new DOMException('voll', 'QuotaExceededError');
     tx.onabort!();
-    await expect(lauf).rejects.toThrow('voll');
+    await expect(run).rejects.toThrow('voll');
     expect(db.close).toHaveBeenCalled();
   });
 });

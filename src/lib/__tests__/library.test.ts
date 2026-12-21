@@ -2,48 +2,48 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { KATEGORIE_IDS, SKALA_IDS, STANDARD_START_IDS, THEMA_IDS } from '../library';
-import { migriereStartOrdnung } from '../order';
-import { leseSicherung, SICHERUNG_ART } from '../backup';
-import { SPRACHEN, sprechhilfe } from '../app';
-import { kachelRaster } from '../client/tiles';
-import { startseite } from '../client/home';
+import { CATEGORY_IDS, SCALE_IDS, DEFAULT_START_IDS, TOPIC_IDS } from '../library';
+import { migrateStartOrder } from '../order';
+import { readBackup, BACKUP_KIND } from '../backup';
+import { LANGUAGES, appContent } from '../app';
+import { tileGrid } from '../client/tiles';
+import { homePage } from '../client/home';
 import { STORAGE_KEYS } from '../constants';
 
 const dist = resolve(process.cwd(), 'dist');
 
 describe('Central statement library & data model', () => {
-  it.each(SPRACHEN)('provides 107 unique statements (incl. topic, intensity & sentence templates) and all 10 categories (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    expect(f.bibliothek.aussagen).toHaveLength(107);
-    expect(f.bibliothek.kategorien.map((k) => k.id)).toEqual([...KATEGORIE_IDS]);
-    const ids = f.bibliothek.aussagen.map((a) => a.id);
+  it.each(LANGUAGES)('provides 107 unique statements (incl. topic, intensity & sentence templates) and all 10 categories (%s)', (language) => {
+    const f = appContent(language);
+    expect(f.library.phrases).toHaveLength(107);
+    expect(f.library.categories.map((k) => k.id)).toEqual([...CATEGORY_IDS]);
+    const ids = f.library.phrases.map((a) => a.id);
     expect(new Set(ids).size).toBe(107);
-    for (const stdId of STANDARD_START_IDS) {
-      expect(f.bibliothek.nachId.get(stdId)?.standardAufStart).toBe(true);
+    for (const stdId of DEFAULT_START_IDS) {
+      expect(f.library.byId.get(stdId)?.defaultOnStartPage).toBe(true);
     }
-    for (const themaId of THEMA_IDS) {
-      const eintrag = f.bibliothek.nachId.get(themaId);
-      expect(eintrag?.bereich).toBe('es-geht-um');
-      expect(eintrag?.symbol).toMatch(/^bild:/);
+    for (const topicId of TOPIC_IDS) {
+      const entry = f.library.byId.get(topicId);
+      expect(entry?.area).toBe('es-geht-um');
+      expect(entry?.symbol).toMatch(/^bild:/);
     }
-    for (const skalaId of SKALA_IDS) {
-      const eintrag = f.bibliothek.nachId.get(skalaId);
-      expect(eintrag?.bereich).toBe('skala');
-      expect(eintrag?.stufe).toBeTypeOf('number');
+    for (const scaleId of SCALE_IDS) {
+      const entry = f.library.byId.get(scaleId);
+      expect(entry?.area).toBe('skala');
+      expect(entry?.level).toBeTypeOf('number');
     }
     // Every template has a short keyword (<= 16 characters) and a full sentence
-    for (const a of f.bibliothek.aussagen.filter((x) => x.bereich === 'satzanfang')) {
-      expect(a.wort.length, `${sprache} ${a.id}: ${a.wort}`).toBeLessThanOrEqual(16);
-      expect(a.text.length, `${sprache} ${a.id}`).toBeGreaterThan(5);
+    for (const a of f.library.phrases.filter((x) => x.area === 'satzanfang')) {
+      expect(a.wort.length, `${language} ${a.id}: ${a.wort}`).toBeLessThanOrEqual(16);
+      expect(a.text.length, `${language} ${a.id}`).toBeGreaterThan(5);
     }
     // Check collision resolution: different statements have different IDs
-    expect(f.bibliothek.nachId.get('danke-familie')?.text).not.toBe(f.bibliothek.nachId.get('danke-geduld')?.text);
-    expect(f.bibliothek.nachId.get('rezept-neu')?.text).not.toBe(f.bibliothek.nachId.get('rezept-haben')?.text);
-    expect(f.bibliothek.nachId.get('langsamer')?.text).not.toBe(f.bibliothek.nachId.get('arzt-langsamer')?.text);
-    expect(f.bibliothek.nachId.get('toilette')?.text).not.toBe(f.bibliothek.nachId.get('wo-toilette')?.text);
+    expect(f.library.byId.get('danke-familie')?.text).not.toBe(f.library.byId.get('danke-geduld')?.text);
+    expect(f.library.byId.get('rezept-neu')?.text).not.toBe(f.library.byId.get('rezept-haben')?.text);
+    expect(f.library.byId.get('langsamer')?.text).not.toBe(f.library.byId.get('arzt-langsamer')?.text);
+    expect(f.library.byId.get('toilette')?.text).not.toBe(f.library.byId.get('wo-toilette')?.text);
     // Dedup: danke-geduld carries both categories einkaufen & unterwegs
-    expect(f.bibliothek.nachId.get('danke-geduld')?.kategorien).toEqual(expect.arrayContaining(['einkaufen', 'unterwegs']));
+    expect(f.library.byId.get('danke-geduld')?.categories).toEqual(expect.arrayContaining(['einkaufen', 'unterwegs']));
   });
 });
 
@@ -55,20 +55,20 @@ describe('Migration & older backups', () => {
         aus: ['nicht-das'],
       },
     };
-    const res = migriereStartOrdnung(altV2, { thema: { w: 'Thema' } });
-    expect(res.geaendert).toBe(true);
-    expect(res.kachelnGeaendert).toBe(true);
+    const res = migrateStartOrder(altV2, { thema: { w: 'Thema' } });
+    expect(res.changed).toBe(true);
+    expect(res.tilesChanged).toBe(true);
     expect(res.ordnung.start.r).not.toContain('thema');
     expect(res.ordnung.start.r).not.toContain('wie-sehr');
     expect(res.ordnung.start.r).toContain('s:eigen');
     expect(res.ordnung.start.ein).toEqual(['langsamer', 'aufschreiben']);
     // Idempotency
-    expect(migriereStartOrdnung(res.ordnung).geaendert).toBe(false);
+    expect(migrateStartOrder(res.ordnung).changed).toBe(false);
   });
 
   it('migrates older backup files (version: 1) with folders and colliding situation IDs', () => {
     const altBackup = JSON.stringify({
-      art: SICHERUNG_ART,
+      art: BACKUP_KIND,
       version: 1,
       erstellt: '2026-12-08T10:00:00.000Z',
       saetze: ['Mein eigener Satz.'],
@@ -80,31 +80,31 @@ describe('Migration & older backups', () => {
       },
       kacheln: { gespraech: { w: 'Talk' }, hilfe: { w: 'Hilfe!' } },
     });
-    const geladen = leseSicherung(altBackup)!;
-    expect(geladen.saetze).toEqual(['Mein eigener Satz.']);
-    expect(geladen.ordnung.start.r).toEqual(['hilfe', 's:eigen']);
-    expect(geladen.ordnung.start.aus).toEqual(['schmerzen']);
-    expect(geladen.ordnung.einkauf.r).toEqual(['rezept-haben', 'danke-geduld']);
-    expect(geladen.ordnung.unterwegs.r).toEqual(['wo-toilette', 'nach-hause', 'danke-geduld']);
-    expect(geladen.kacheln).toEqual({ hilfe: { w: 'Hilfe!' } });
+    const loaded = readBackup(altBackup)!;
+    expect(loaded.saetze).toEqual(['Mein eigener Satz.']);
+    expect(loaded.ordnung.start.r).toEqual(['hilfe', 's:eigen']);
+    expect(loaded.ordnung.start.aus).toEqual(['schmerzen']);
+    expect(loaded.ordnung.einkauf.r).toEqual(['rezept-haben', 'danke-geduld']);
+    expect(loaded.ordnung.unterwegs.r).toEqual(['wo-toilette', 'nach-hause', 'danke-geduld']);
+    expect(loaded.kacheln).toEqual({ hilfe: { w: 'Hilfe!' } });
   });
 });
 
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, personalisation & say more in the build', () => {
-  let abbruch: AbortController;
+  let abort: AbortController;
 
   afterEach(() => {
-    abbruch?.abort();
+    abort?.abort();
     localStorage.clear();
     document.body.innerHTML = '';
   });
 
-  it.each(SPRACHEN)('shows the 18 direct default statements on the board without folders or tools (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
+  it.each(LANGUAGES)('shows the 18 direct default statements on the board without folders or tools (%s)', (language) => {
+    const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8'), 'text/html');
     const items = [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')];
-    const sichtbar = items.filter((li) => !li.hasAttribute('data-sh-standard-aus'));
-    expect(sichtbar.map((li) => li.dataset.shId)).toEqual([...STANDARD_START_IDS]);
+    const visible = items.filter((li) => !li.hasAttribute('data-sh-standard-aus'));
+    expect(visible.map((li) => li.dataset.shId)).toEqual([...DEFAULT_START_IDS]);
     for (const li of items) {
       expect(li.querySelector('a.sh-ordner')).toBeNull();
       expect(li.querySelector('button.sh-kachel[data-satz]')).not.toBeNull();
@@ -117,8 +117,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, perso
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
-    abbruch = new AbortController();
-    startseite(root, abbruch.signal, () => {});
+    abort = new AbortController();
+    homePage(root, abort.signal, () => {});
     expect(root.querySelector('[data-sh-weitere-seite]')).toBeNull();
     expect(root.querySelector('[data-sh-weitere-suche]')).toBeNull();
     expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
@@ -126,23 +126,23 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, perso
 
   it('hides the paging buttons when at most 6 tiles are visible; “Anpassen” stays', () => {
     localStorage.setItem(
-      STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
+      STORAGE_KEYS.ORDER,
       JSON.stringify({
         tafel: {
-          r: [...STANDARD_START_IDS],
-          aus: STANDARD_START_IDS.slice(6),
+          r: [...DEFAULT_START_IDS],
+          aus: DEFAULT_START_IDS.slice(6),
         },
       }),
     );
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
-    abbruch = new AbortController();
-    startseite(root, abbruch.signal, () => {});
-    kachelRaster(root, abbruch.signal);
-    const leiste = root.querySelector<HTMLElement>('[data-sh-blaettern]')!;
-    expect(leiste.hasAttribute('data-eine')).toBe(true);
-    expect([...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')].every((k) => k.disabled)).toBe(true);
-    expect(leiste.hidden).toBe(true);
+    abort = new AbortController();
+    homePage(root, abort.signal, () => {});
+    tileGrid(root, abort.signal);
+    const bar = root.querySelector<HTMLElement>('[data-sh-blaettern]')!;
+    expect(bar.hasAttribute('data-eine')).toBe(true);
+    expect([...bar.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')].every((k) => k.disabled)).toBe(true);
+    expect(bar.hidden).toBe(true);
   });
 });

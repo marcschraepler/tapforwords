@@ -2,28 +2,28 @@
 /** „Fachlicher Austausch“ in the app (route „contact“): the same form as on the website under /contact/. */
 import AppLayout from '../AppLayout.astro';
 import ContactForm from './content/ContactForm.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { weltTexte } from '../../lib/site-shell';
-import { ueberAppTexte } from '../../lib/about';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const k = weltTexte(sprache).kontaktseite;
-const n = ueberAppTexte(sprache).nav;
+import { appContent, type Language } from '../../lib/app';
+import { siteTexts } from '../../lib/site-shell';
+import { aboutAppTexts } from '../../lib/about';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const k = siteTexts(language).contactPage;
+const n = aboutAppTexts(language).nav;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="kontakt"
   title={k.title}
   description={k.description}
-  ueberschrift={n.austausch}
-  zurueckHref={f.pfade.fachkraefte}
+  heading={n.austausch}
+  backHref={f.pfade.fachkraefte}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  <p class="sh-ko-text">{k.fachText}</p>
-  <ContactForm sprache={sprache} seite={f.pfade.kontakt} app />
+  <p class="sh-ko-text">{k.professionalText}</p>
+  <ContactForm sprache={language} seite={f.pfade.kontakt} app />
 </AppLayout>
 
 <style>

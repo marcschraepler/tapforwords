@@ -5,34 +5,34 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const w = f.tafelwerkzeuge;
-const daten = JSON.stringify(
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const w = f.boardTools;
+const data = JSON.stringify(
   Object.fromEntries(
-    f.bibliothek.aussagen.map((a) => [
+    f.library.phrases.map((a) => [
       a.id,
-      { wort: a.wort, text: a.text, ...(a.symbol?.startsWith('bild:') && { bild: a.symbol.slice(5) }), ...(a.stufe !== undefined && { stufe: a.stufe }) },
+      { wort: a.wort, text: a.text, ...(a.symbol?.startsWith('bild:') && { bild: a.symbol.slice(5) }), ...(a.level !== undefined && { level: a.level }) },
     ]),
   ),
 ).replace(/</g, '\\u003c');
-const antwortSymbole = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
+const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="tafelDrucken"
   title={`${w.tafelDrucken} – ${f.name}`}
   description={w.tafelDrucken}
-  ueberschrift={w.tafelDrucken}
-  zurueckHref={f.pfade.sicherung}
+  heading={w.tafelDrucken}
+  backHref={f.pfade.sicherung}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div class="std" data-sh-tafel-druck>
-    <p class="sh-hinweis" data-sh-nicht-drucken data-std-persoenlich hidden>{w.druckHinweis}</p>
+    <p class="sh-hinweis" data-sh-nicht-drucken data-std-persoenlich hidden>{w.printNotice}</p>
     <p class="sh-hinweis" role="alert" data-sh-nicht-drucken data-std-fotos hidden></p>
     <button type="button" class="sh-knopf-haupt std-knopf" data-sh-nicht-drucken data-sh-drucken aria-disabled="true">
       <Icon name="ph:printer-bold" aria-hidden="true" />
@@ -41,14 +41,14 @@ const antwortSymbole = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
     <div class="std-blatt">
       <div class="std-antworten">
         {f.antworten.map((a, i) => (
-          <div><Icon name={antwortSymbole[i]} aria-hidden="true" /><span>{a.wort ?? a.text}</span></div>
+          <div><Icon name={responseSymbols[i]} aria-hidden="true" /><span>{a.wort ?? a.text}</span></div>
         ))}
       </div>
       <div class="std-kacheln" data-std-kacheln></div>
-      <p class="std-herkunft">{f.name} · {f.kurzadresse}</p>
+      <p class="std-herkunft">{f.name} · {f.shortAddress}</p>
     </div>
   </div>
-  <script type="application/json" id="sh-druck-daten" is:inline set:html={daten} />
+  <script type="application/json" id="sh-druck-daten" is:inline set:html={data} />
 </AppLayout>
 
 <style>

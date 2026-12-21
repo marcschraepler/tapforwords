@@ -1,130 +1,130 @@
-import { normalisiereBeschreibung, pruefeWort, WORTLISTE_MAX } from '../find-word';
+import { normalizeDescription, checkWord, WORD_LIST_MAX } from '../find-word';
 
-const ZEITGRENZE_MS = 10_000;
+const TIME_LIMIT_MS = 10_000;
 
-export interface WortInternSuche {
+export interface WordInternSearch {
   suche(): Promise<void>;
   /** A changed description invalidates the suggestions shown. */
-  pruefeAenderung(wert: string): void;
+  checkChange(value: string): void;
   zuruecksetzen(): void;
 }
 
 interface Optionen {
   tafel: HTMLElement;
-  setzeStatus(text: string): void;
-  waehle(wort: string): void;
+  setStatus(text: string): void;
+  choose(word: string): void;
   signal: AbortSignal;
-  abrufen?: typeof fetch;
+  fetcher?: typeof fetch;
 }
 
 /**
  * Word search via our own function `/api/wort`. Description and words live only in this view's memory:
  * not in storage, not in the address, not in the statistics. Nothing is spoken, saved or forwarded automatically.
  */
-export function erzeugeWortInternSuche({ tafel, setzeStatus, waehle, signal, abrufen = (...a) => fetch(...a) }: Optionen): WortInternSuche | null {
-  const feld = tafel.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]');
-  const block = tafel.querySelector<HTMLElement>('[data-sh-wort-vorschlaege]');
-  const titel = tafel.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-titel]');
-  const liste = tafel.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-liste]');
-  if (!feld || !block || !titel || !liste) return null;
-  const extern = tafel.querySelector<HTMLElement>('[data-sh-wort-extern-block]');
-  const d = tafel.dataset;
+export function createWordInternSearch({ tafel: board, setStatus, choose, signal, fetcher = (...a) => fetch(...a) }: Optionen): WordInternSearch | null {
+  const field = board.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]');
+  const block = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege]');
+  const title = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-titel]');
+  const list = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-liste]');
+  if (!field || !block || !title || !list) return null;
+  const extern = board.querySelector<HTMLElement>('[data-sh-wort-extern-block]');
+  const d = board.dataset;
 
-  let lauf = 0;
-  let abbruch: AbortController | null = null;
-  let laeuft = false;
-  let gesucht = '';
+  let run = 0;
+  let abort: AbortController | null = null;
+  let running = false;
+  let searched = '';
 
-  const leere = () => {
-    liste.replaceChildren();
+  const clear = () => {
+    list.replaceChildren();
     block.hidden = true;
     if (extern) extern.hidden = true;
   };
 
-  const zuruecksetzen = () => {
-    lauf++;
-    abbruch?.abort();
-    abbruch = null;
-    laeuft = false;
-    gesucht = '';
-    leere();
+  const reset = () => {
+    run++;
+    abort?.abort();
+    abort = null;
+    running = false;
+    searched = '';
+    clear();
   };
 
-  const zeige = (woerter: string[]) => {
-    liste.replaceChildren(
-      ...woerter.map((wort) => {
-        const knopf = document.createElement('button');
-        knopf.type = 'button';
-        knopf.className = 'sh-knopf-haupt sh-wort-knopf sh-wort-vorschlag';
-        knopf.dataset.shWortVorschlag = '';
-        knopf.textContent = wort;
-        return knopf;
+  const show = (words: string[]) => {
+    list.replaceChildren(
+      ...words.map((word) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sh-knopf-haupt sh-wort-knopf sh-wort-vorschlag';
+        button.dataset.shWortVorschlag = '';
+        button.textContent = word;
+        return button;
       }),
     );
-    block.hidden = woerter.length === 0;
+    block.hidden = words.length === 0;
     if (extern) extern.hidden = false;
-    if (woerter.length > 0) {
-      titel.focus({ preventScroll: true });
+    if (words.length > 0) {
+      title.focus({ preventScroll: true });
       block.scrollIntoView?.({ block: 'nearest' });
     }
   };
 
-  liste.addEventListener(
+  list.addEventListener(
     'click',
     (e) => {
-      const knopf = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-wort-vorschlag]');
-      const wort = knopf?.textContent ? pruefeWort(knopf.textContent) : null;
-      if (wort) waehle(wort);
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-wort-vorschlag]');
+      const word = button?.textContent ? checkWord(button.textContent) : null;
+      if (word) choose(word);
     },
     { signal },
   );
-  signal.addEventListener('abort', () => abbruch?.abort(), { once: true });
+  signal.addEventListener('abort', () => abort?.abort(), { once: true });
 
-  const suche = async () => {
-    const beschreibung = normalisiereBeschreibung(feld.value);
-    if (!beschreibung || laeuft) return;
-    zuruecksetzen();
-    laeuft = true;
-    gesucht = beschreibung;
-    const meiner = lauf;
-    const steuerung = new AbortController();
-    abbruch = steuerung;
-    const zeitgeber = setTimeout(() => steuerung.abort(), ZEITGRENZE_MS);
-    setzeStatus(d.shWortSucht ?? '');
+  const search = async () => {
+    const description = normalizeDescription(field.value);
+    if (!description || running) return;
+    reset();
+    running = true;
+    searched = description;
+    const my = run;
+    const controls = new AbortController();
+    abort = controls;
+    const timer = setTimeout(() => controls.abort(), TIME_LIMIT_MS);
+    setStatus(d.shWortSucht ?? '');
     try {
-      const antwort = await abrufen('/api/wort', {
+      const response = await fetcher('/api/wort', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sprache: d.shWortSprache, beschreibung }),
+        body: JSON.stringify({ sprache: d.shWortSprache, beschreibung: description }),
         cache: 'no-store',
-        signal: steuerung.signal,
+        signal: controls.signal,
       });
-      if (meiner !== lauf) return;
-      if (!antwort.ok) throw new Error('status');
-      const daten = (await antwort.json()) as { woerter?: unknown };
-      if (meiner !== lauf) return;
-      const woerter = (Array.isArray(daten.woerter) ? daten.woerter : [])
-        .map((w) => (typeof w === 'string' ? pruefeWort(w) : null))
+      if (my !== run) return;
+      if (!response.ok) throw new Error('status');
+      const data = (await response.json()) as { woerter?: unknown };
+      if (my !== run) return;
+      const words = (Array.isArray(data.woerter) ? data.woerter : [])
+        .map((w) => (typeof w === 'string' ? checkWord(w) : null))
         .filter((w): w is string => w !== null)
-        .slice(0, WORTLISTE_MAX);
-      laeuft = false;
-      zeige(woerter);
-      setzeStatus(woerter.length === 0 ? (d.shWortKein ?? '') : '');
+        .slice(0, WORD_LIST_MAX);
+      running = false;
+      show(words);
+      setStatus(words.length === 0 ? (d.shWortKein ?? '') : '');
     } catch {
-      if (meiner !== lauf) return;
-      laeuft = false;
-      zeige([]);
-      setzeStatus(d.shWortFehlerIntern ?? '');
+      if (my !== run) return;
+      running = false;
+      show([]);
+      setStatus(d.shWortFehlerIntern ?? '');
     } finally {
-      clearTimeout(zeitgeber);
+      clearTimeout(timer);
     }
   };
 
   return {
-    suche,
-    zuruecksetzen,
-    pruefeAenderung(wert) {
-      if (gesucht !== '' && normalisiereBeschreibung(wert) !== gesucht) zuruecksetzen();
+    suche: search,
+    zuruecksetzen: reset,
+    checkChange(value) {
+      if (searched !== '' && normalizeDescription(value) !== searched) reset();
     },
   };
 }

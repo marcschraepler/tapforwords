@@ -1,50 +1,50 @@
 ---
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import Weg from './Route.astro';
+import Route from './Route.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { ANLIEGEN, FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../lib/contact';
-import { rechtlichePfade } from '../../lib/legal';
-import { ueberAppTexte } from '../../lib/about';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
-const m = t.melden;
-const n = ueberAppTexte(sprache).nav;
-const recht = rechtlichePfade(sprache);
-const optionen = (name: string, texte: string[]) => (ANLIEGEN.sprechhilfe.felder.find((x) => x.name === name)?.optionen ?? []).map((o, i) => ({ wert: o.wert, text: texte[i] }));
-const symbole = ['ph:thumbs-up-bold', 'ph:warning-bold', 'ph:lightbulb-bold'];
-const arten = optionen('art', m.arten).map((a, i) => ({ ...a, symbol: symbole[i] }));
+import { appContent, type Language } from '../../lib/app';
+import { CONCERN, TRAP, CONTACT_ENDPOINT, MAX_SHORT, MAX_MESSAGE } from '../../lib/contact';
+import { legalPaths } from '../../lib/legal';
+import { aboutAppTexts } from '../../lib/about';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
+const m = t.report;
+const n = aboutAppTexts(language).nav;
+const legal = legalPaths(language);
+const optionen = (name: string, texts: string[]) => (CONCERN.sprechhilfe.felder.find((x) => x.name === name)?.optionen ?? []).map((o, i) => ({ wert: o.wert, text: texts[i] }));
+const symbols = ['ph:thumbs-up-bold', 'ph:warning-bold', 'ph:lightbulb-bold'];
+const kinds = optionen('art', m.kinds).map((a, i) => ({ ...a, symbol: symbols[i] }));
 const probleme = optionen('problem', m.probleme);
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="rueckmeldung"
   title={m.title}
   description={m.description}
-  ueberschrift={n.rueckmeldung}
-  zurueckHref={f.pfade.info}
+  heading={n.rueckmeldung}
+  backHref={f.pfade.info}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  <form class="sh-melden" action={KONTAKT_ENDPUNKT} method="post" data-sh-melden data-clarity-mask="true"
-    data-sendet={m.sendet} data-leer={m.leer} data-email-falsch={m.emailFalsch} data-fehler={m.fehler} data-fehler-server={m.fehlerServer}>
+  <form class="sh-melden" action={CONTACT_ENDPOINT} method="post" data-sh-melden data-clarity-mask="true"
+    data-sendet={m.sends} data-leer={m.leer} data-email-falsch={m.emailWrong} data-fehler={m.fehler} data-fehler-server={m.errorServer}>
     <input type="hidden" name="anlass" value="sprechhilfe" />
     <input type="hidden" name="seite" value={f.pfade.rueckmeldung} />
-    <div hidden><input type="text" name={FALLE} tabindex="-1" autocomplete="off" aria-label={FALLE} /></div>
+    <div hidden><input type="text" name={TRAP} tabindex="-1" autocomplete="off" aria-label={TRAP} /></div>
     <fieldset>
       <legend>{m.frage}</legend>
       <div class="sh-melden-gruppe">
-        {arten.map((a) => (
+        {kinds.map((a) => (
           <label class="sh-melden-art"><input class="sr-only" type="radio" name="art" value={a.wert} /><Icon name={a.symbol} aria-hidden="true" /><span>{a.text}</span></label>
         ))}
       </div>
     </fieldset>
     <fieldset data-sh-melden-problem hidden>
-      <legend>{m.problemFrage}</legend>
+      <legend>{m.problemQuestion}</legend>
       <div class="sh-melden-gruppe">
         {probleme.map((a) => (
           <label class="sh-melden-art sh-melden-klein"><input class="sr-only" type="radio" name="problem" value={a.wert} /><span>{a.text}</span></label>
@@ -53,29 +53,29 @@ const probleme = optionen('problem', m.probleme);
     </fieldset>
     <button type="button" class="sh-melden-mehr" data-sh-melden-details-auf aria-expanded="false" aria-controls="sh-melden-details" hidden>
       <Icon name="ph:plus-bold" aria-hidden="true" />
-      <span>{m.detailsKnopf}</span>
+      <span>{m.detailsButton}</span>
     </button>
     <div class="sh-melden-details" id="sh-melden-details" data-sh-melden-details>
       <label for="sh-melden-text">{m.text}</label>
-      <p id="sh-melden-hilfe">{m.textHilfe}</p>
-      <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_NACHRICHT} aria-describedby="sh-melden-hilfe"></textarea>
+      <p id="sh-melden-hilfe">{m.textHelp}</p>
+      <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_MESSAGE} aria-describedby="sh-melden-hilfe"></textarea>
       <label for="sh-melden-email">{m.email}</label>
-      <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+      <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
     </div>
     <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
-    <button type="submit" class="sh-knopf sh-knopf-blau">{m.senden}</button>
-    <p class="sh-melden-recht"><a href={recht.datenschutz} hreflang={recht.fremd} target="_blank" rel="noopener">{t.links.datenschutz}<ExternalNotice text={f.rahmen.neuesFenster} /></a></p>
+    <button type="submit" class="sh-knopf sh-knopf-blau">{m.send}</button>
+    <p class="sh-melden-recht"><a href={legal.privacy} hreflang={legal.fremd} target="_blank" rel="noopener">{t.links.privacy}<ExternalNotice text={f.frame.newWindow} /></a></p>
   </form>
   <div data-sh-melden-danke hidden>
     <p class="sh-melden-danke" role="status" tabindex="-1">{m.danke}</p>
-    <Weg href={f.basis} label={m.zurSprechhilfe} />
+    <Route href={f.basis} label={m.toApp} />
   </div>
 </AppLayout>
 
 <script>
   import { onPage } from '../../lib/client/lifecycle';
-  import { rueckmeldung } from '../../lib/client/feedback';
-  onPage<HTMLFormElement>('[data-sh-melden]', rueckmeldung);
+  import { feedback } from '../../lib/client/feedback';
+  onPage<HTMLFormElement>('[data-sh-melden]', feedback);
 </script>
 
 <style>

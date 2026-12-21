@@ -1,49 +1,49 @@
 ---
 /** Detailed contact form, the same on the website and in the app. */
-import { weltTexte } from '../../../lib/site-shell';
-import { rechtlichePfade } from '../../../lib/legal';
-import { FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../../lib/contact';
-import type { Sprache } from '../../../lib/bases';
-interface Props { sprache: Sprache; seite: string; app?: boolean }
-const { sprache, seite, app = false } = Astro.props;
-const w = weltTexte(sprache);
-const fm = w.kontaktseite.formular;
-const recht = rechtlichePfade(sprache);
+import { siteTexts } from '../../../lib/site-shell';
+import { legalPaths } from '../../../lib/legal';
+import { TRAP, CONTACT_ENDPOINT, MAX_SHORT, MAX_MESSAGE } from '../../../lib/contact';
+import type { Language } from '../../../lib/bases';
+interface Props { sprache: Language; seite: string; app?: boolean }
+const { sprache: language, seite: page, app = false } = Astro.props;
+const w = siteTexts(language);
+const fm = w.contactPage.form;
+const legal = legalPaths(language);
 ---
 
 <div>
   <form
     class:list={['sh-kontakt-form', app && 'sh-kontakt-app']}
-    action={KONTAKT_ENDPUNKT}
+    action={CONTACT_ENDPOINT}
     method="post"
     data-sh-kontakt
-    data-sendet={fm.sendet}
+    data-sendet={fm.sends}
     data-leer={fm.leer}
-    data-email-falsch={fm.emailFalsch}
+    data-email-falsch={fm.emailWrong}
     data-fehler={fm.fehler}
   >
     <input type="hidden" name="anlass" value="allgemein" />
-    <input type="hidden" name="seite" value={seite} />
-    <div hidden><input type="text" name={FALLE} tabindex="-1" autocomplete="off" aria-label={FALLE} /></div>
+    <input type="hidden" name="seite" value={page} />
+    <div hidden><input type="text" name={TRAP} tabindex="-1" autocomplete="off" aria-label={TRAP} /></div>
 
     <div class="sh-kontakt-feld">
-      <label for="sh-k-nachricht">{fm.nachrichtLabel}</label>
-      <textarea id="sh-k-nachricht" name="nachricht" rows="5" maxlength={MAX_NACHRICHT} required></textarea>
+      <label for="sh-k-nachricht">{fm.messageLabel}</label>
+      <textarea id="sh-k-nachricht" name="nachricht" rows="5" maxlength={MAX_MESSAGE} required></textarea>
     </div>
 
     <div class="sh-kontakt-feld">
       <label for="sh-k-name">{fm.nameLabel}</label>
-      <input id="sh-k-name" type="text" name="name" autocomplete="name" maxlength={MAX_KURZ} />
+      <input id="sh-k-name" type="text" name="name" autocomplete="name" maxlength={MAX_SHORT} />
     </div>
 
     <div class="sh-kontakt-feld">
       <label for="sh-k-email">{fm.emailLabel}</label>
-      <input id="sh-k-email" type="email" name="email" autocomplete="email" maxlength={MAX_KURZ} />
+      <input id="sh-k-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
     </div>
 
     <p class="sh-kontakt-fehler" data-sh-kontakt-fehler role="alert" hidden></p>
-    <button type="submit" class="sh-kontakt-knopf">{fm.senden}</button>
-    {app && <p class="sh-kontakt-recht"><a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a></p>}
+    <button type="submit" class="sh-kontakt-knopf">{fm.send}</button>
+    {app && <p class="sh-kontakt-recht"><a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a></p>}
   </form>
   <div data-sh-kontakt-danke hidden>
     <p class="sh-kontakt-danke" role="status" tabindex="-1">{fm.danke}</p>
@@ -52,8 +52,8 @@ const recht = rechtlichePfade(sprache);
 
 <script>
   import { onPage } from '../../../lib/client/lifecycle';
-  import { kontaktFormular } from '../../../lib/client/contact';
-  onPage<HTMLFormElement>('[data-sh-kontakt]', kontaktFormular);
+  import { contactForm } from '../../../lib/client/contact';
+  onPage<HTMLFormElement>('[data-sh-kontakt]', contactForm);
 </script>
 
 <style>

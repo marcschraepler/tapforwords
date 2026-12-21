@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../../components/app/LegalLayout.astro';
-import { IMPRESSUM_SPRACHPFADE, RECHTLICHES_ANBIETER, RECHTLICHES_LAND } from '../../lib/legal';
+import { IMPRESSUM_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../lib/legal';
 import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 ---
 
@@ -8,9 +8,9 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   sprache="fr"
   title="Mentions légales"
   description="Mentions légales et informations obligatoires sur l’éditeur de l’aide à la communication Tap for Words."
-  ueberschrift="Mentions légales"
-  einleitung="Informations conformément au § 5 de la loi autrichienne sur le commerce électronique (ECG) et au § 5 de la loi allemande sur les services numériques (DDG)."
-  sprachPfade={IMPRESSUM_SPRACHPFADE}
+  heading="Mentions légales"
+  intro="Informations conformément au § 5 de la loi autrichienne sur le commerce électronique (ECG) et au § 5 de la loi allemande sur les services numériques (DDG)."
+  languagePaths={IMPRESSUM_LANGUAGE_PATHS}
   alternates={IMPRESSUM_HREFLANG}
   noindex
 >
@@ -21,17 +21,17 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
   <section aria-labelledby="imp-fr-editeur">
     <h2 id="imp-fr-editeur">Éditeur</h2>
     <address>
-      {RECHTLICHES_ANBIETER.name}<br />
-      {RECHTLICHES_ANBIETER.strasse}<br />
-      {RECHTLICHES_ANBIETER.ort}<br />
-      {RECHTLICHES_LAND.fr}
+      {LEGAL_PROVIDER.name}<br />
+      {LEGAL_PROVIDER.street}<br />
+      {LEGAL_PROVIDER.ort}<br />
+      {LEGAL_COUNTRY.fr}
     </address>
   </section>
 
   <section aria-labelledby="imp-fr-contact">
     <h2 id="imp-fr-contact">Contact</h2>
     <p>
-      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${RECHTLICHES_ANBIETER.email}`}>{RECHTLICHES_ANBIETER.email}</a><Fragment set:html="<!--/email_off-->" />
+      Courriel : <Fragment set:html="<!--email_off-->" /><a href={`mailto:${LEGAL_PROVIDER.email}`}>{LEGAL_PROVIDER.email}</a><Fragment set:html="<!--/email_off-->" />
     </p>
     <p>
       Vous pouvez aussi utiliser le <a href="/fr/help/feedback/">formulaire de retour dans l’application</a> ou la <a href="/fr/contact/">page de contact</a>.
@@ -40,7 +40,7 @@ import { IMPRESSUM_HREFLANG } from '../../lib/seo';
 
   <section aria-labelledby="imp-fr-contenu">
     <h2 id="imp-fr-contenu">Responsable du contenu</h2>
-    <p>{RECHTLICHES_ANBIETER.name} (adresse ci-dessus)</p>
+    <p>{LEGAL_PROVIDER.name} (adresse ci-dessus)</p>
   </section>
 
   <section aria-labelledby="imp-fr-portee">

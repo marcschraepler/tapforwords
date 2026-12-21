@@ -6,25 +6,25 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppIcon from '../AppIcon.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { STANDARD_KARTE, karteInhalt } from '../../lib/card';
+import { appContent, type Language } from '../../lib/app';
+import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
   groesse?: 'voll' | 'kompakt';
-  mitAnrufLink?: boolean;
+  withCallLink?: boolean;
 }
 
-const { sprache, groesse = 'voll', mitAnrufLink = false } = Astro.props;
-const f = sprechhilfe(sprache);
-const k = karteInhalt(f.karte, STANDARD_KARTE);
+const { sprache: language, groesse: size = 'voll', withCallLink = false } = Astro.props;
+const f = appContent(language);
+const k = cardContent(f.karte, DEFAULT_CARD);
 ---
 
-<article class:list={['sk-ausweis', { 'sk-ausweis-kompakt': groesse === 'kompakt' }]} aria-label={k.ausweisTitel}>
+<article class:list={['sk-ausweis', { 'sk-ausweis-kompakt': size === 'kompakt' }]} aria-label={k.aphasiaCardTitle}>
   <header class="sk-ausweis-kopf">
     <p class="sk-ausweis-marke">
       <Icon name="ph:identification-card-bold" aria-hidden="true" />
-      <span data-sk="ausweis-titel">{k.ausweisTitel}</span>
+      <span data-sk="ausweis-titel">{k.aphasiaCardTitle}</span>
     </p>
     <p class="sk-ausweis-titel" data-sk="titel">{k.titel}</p>
     <p class="sk-ausweis-kurz" data-sk="kurz">{k.kurz}</p>
@@ -44,7 +44,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     </div>
 
     <div class="sk-ausweis-schwer" data-sk-schwer-wrap hidden>
-      <p class="sk-ausweis-label" data-sk="schwer-titel">{k.schwerTitel}</p>
+      <p class="sk-ausweis-label" data-sk="schwer-titel">{k.difficultTitle}</p>
       <div class="sk-ausweis-pills" data-sk="schwer-pills"></div>
       <span class="sr-only" data-sk="schwer"></span>
     </div>
@@ -57,9 +57,9 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
         <p class="sk-ausweis-wert" data-sk="name"></p>
       </div>
       <div class="sk-ausweis-kontakt" data-sk-kontakt-wrap hidden>
-        <p class="sk-ausweis-klein" data-sk="kontakt-label">{k.kontaktLabel}</p>
+        <p class="sk-ausweis-klein" data-sk="kontakt-label">{k.contactLabel}</p>
         <p class="sk-ausweis-wert-leise" data-sk="kontakt-name" hidden></p>
-        {mitAnrufLink ? (
+        {withCallLink ? (
           <>
             <p class="sk-ausweis-wert-leise" data-sk="kontakt-telefon" data-sk-anruf hidden></p>
             <a class="sk-ausweis-anruf" href="tel:" data-sk-anruf-link hidden>

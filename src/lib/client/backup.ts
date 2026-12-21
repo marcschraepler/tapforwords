@@ -1,18 +1,18 @@
 import { trackUmami } from '../umami-track';
-import { ladeKarte } from '../card';
-import { eigeneBilder, speichereKarte } from './card';
-import { EIGENE_MAX_ANZAHL } from '../limits';
-import { FOTO_MAX_ANZAHL } from '../photos';
-import { fotoKennung, fuehreStartZusammen, ladeOrdnung, satzKennung } from '../order';
-import { baueTafel, brauchtTafel, vereinheitliche } from '../board';
-import { ladeStandardAenderungen } from './inventory';
-import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sentences';
-import { leseDarstellung, setzeDarstellung } from './appearance';
-import { leseGroesse } from './tile-size';
-import { baueSicherung, dateiName, leseSicherung, type SicherungFoto, type StandardAenderung } from '../backup';
-import { alleFotos, speichereFoto } from './photos';
-import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './storage';
-import { fuelle, mengen, seitenTexte } from './texts';
+import { loadCard } from '../card';
+import { customImages, saveCard } from './card';
+import { CUSTOM_MAX_COUNT } from '../limits';
+import { PHOTO_MAX_COUNT } from '../photos';
+import { photoUid, mergeStart, loadOrder, sentenceUid } from '../order';
+import { buildBoard, brauchtBoard, unify } from '../board';
+import { loadDefaultChanges } from './inventory';
+import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
+import { readAppearance, setAppearance } from './appearance';
+import { readSize } from './tile-size';
+import { buildBackup, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
+import { allPhotos, savePhoto } from './photos';
+import { staysStored, read, write, STORAGE_KEYS } from './storage';
+import { fill, quantities, pageTexts } from './texts';
 
 /** On the iPhone a download lands in “Dateien”, not in Photos; the share menu offers both. */
 const iphone = (): boolean =>
@@ -22,10 +22,10 @@ const iphone = (): boolean =>
 const inApp = (): boolean => 'Capacitor' in globalThis;
 
 /** `false` if the person cancelled the share menu: then report nothing as saved. */
-async function teileOderLade(datei: File): Promise<boolean> {
-  if ((iphone() || inApp()) && navigator.canShare?.({ files: [datei] })) {
+async function partsOrLoad(file: File): Promise<boolean> {
+  if ((iphone() || inApp()) && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [datei] });
+      await navigator.share({ files: [file] });
       return true;
     } catch (e) {
       if ((e as DOMException).name === 'AbortError') return false;
@@ -33,8 +33,8 @@ async function teileOderLade(datei: File): Promise<boolean> {
       if (inApp()) throw e;
     }
   }
-  const url = URL.createObjectURL(datei);
-  const a = Object.assign(document.createElement('a'), { href: url, download: datei.name });
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
   document.body.append(a);
   a.click();
   a.remove();
@@ -42,81 +42,81 @@ async function teileOderLade(datei: File): Promise<boolean> {
   return true;
 }
 
-const alsDataUrl = (bild: Blob): Promise<string> =>
-  new Promise((ok, fehler) => {
-    const leser = new FileReader();
-    leser.onload = () => ok(String(leser.result));
-    leser.onerror = () => fehler(leser.error);
-    leser.readAsDataURL(bild);
+const asDataUrl = (image: Blob): Promise<string> =>
+  new Promise((ok, error) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(String(reader.result));
+    reader.onerror = () => error(reader.error);
+    reader.readAsDataURL(image);
   });
 
 /** Without fetch(): data: URLs are not allowed in connect-src. */
-function alsBlob(dataUrl: string): Blob {
-  const [kopf, daten] = dataUrl.split(',');
-  const roh = atob(daten);
-  const bytes = new Uint8Array(roh.length);
-  for (let i = 0; i < roh.length; i++) bytes[i] = roh.charCodeAt(i);
-  return new Blob([bytes], { type: kopf.slice(5, kopf.indexOf(';')) });
+function asBlob(dataUrl: string): Blob {
+  const [head, data] = dataUrl.split(',');
+  const raw = atob(data);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
 }
 
 /** Save sentences, photos and order as a file and load them again on another device. */
-export function sicherung(root: HTMLElement, signal: AbortSignal): void {
+export function backup(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-sicherung]');
   if (!box) return;
-  const { t, sprache } = seitenTexte();
-  const meldung = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
-  const wahl = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
-  const hinweis = box.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]');
-  const melde = (text: string, fehler = false) => {
-    if (hinweis) hinweis.hidden = true;
-    if (!meldung) return;
-    meldung.textContent = text;
-    meldung.classList.toggle('sh-fehler', fehler);
-    meldung.classList.toggle('sh-meldung', !fehler);
-    meldung.hidden = !text;
+  const { t, sprache: language } = pageTexts();
+  const message = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
+  const choice = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
+  const notice = box.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]');
+  const notify = (text: string, error = false) => {
+    if (notice) notice.hidden = true;
+    if (!message) return;
+    message.textContent = text;
+    message.classList.toggle('sh-fehler', error);
+    message.classList.toggle('sh-meldung', !error);
+    message.hidden = !text;
   };
 
   box.querySelector('[data-sh-sicherung-speichern]')?.addEventListener(
     'click',
     async () => {
-      const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-      const fotos: SicherungFoto[] = [];
-      let fotosFehlen = false;
+      const sentences = loadCustom(read(STORAGE_KEYS.SENTENCES));
+      const photos: BackupPhoto[] = [];
+      let photosMissing = false;
       // Without IndexedDB there can be no photos; any other error means some are missing.
-      const vorhandene = await alleFotos().catch(() => {
-        fotosFehlen = typeof indexedDB !== 'undefined';
+      const existing = await allPhotos().catch(() => {
+        photosMissing = typeof indexedDB !== 'undefined';
         return [];
       });
-      for (const f of vorhandene) {
+      for (const f of existing) {
         try {
-          fotos.push({ id: f.id, text: f.text, erstellt: f.erstellt, bild: await alsDataUrl(f.bild), ...(f.wort && { wort: f.wort }) });
+          photos.push({ id: f.id, text: f.text, erstellt: f.erstellt, bild: await asDataUrl(f.bild), ...(f.wort && { wort: f.wort }) });
         } catch {
-          fotosFehlen = true;
+          photosMissing = true;
         }
       }
-      const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-      const geordnet = Object.keys(ordnung).length > 0;
-      const karteRoh = lies(STORAGE_KEYS.SPRECHHILFE_KARTE);
-      const karte = karteRoh ? ladeKarte(karteRoh) : undefined;
-      let kacheln: Record<string, StandardAenderung> = {};
+      const order = loadOrder(read(STORAGE_KEYS.ORDER));
+      const ordered = Object.keys(order).length > 0;
+      const cardRaw = read(STORAGE_KEYS.APP_CARD);
+      const card = cardRaw ? loadCard(cardRaw) : undefined;
+      let tiles: Record<string, DefaultChange> = {};
       try {
-        const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
-        if (roh && typeof roh === 'object' && !Array.isArray(roh)) kacheln = roh as Record<string, StandardAenderung>;
+        const raw = JSON.parse(read(STORAGE_KEYS.TILES) ?? '{}') as unknown;
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) tiles = raw as Record<string, DefaultChange>;
       } catch {
-        kacheln = {};
+        tiles = {};
       }
-      const groesse = leseGroesse();
-      const darstellung = leseDarstellung();
-      if (saetze.length === 0 && fotos.length === 0 && !geordnet && !karte && Object.keys(kacheln).length === 0 && groesse === 'standard' && darstellung === 'hell') return melde(fotosFehlen ? t.sicherungOhneFotos : t.sicherungLeer, fotosFehlen);
-      const datei = new File([JSON.stringify(baueSicherung(saetze, fotos, ordnung, new Date(), karte, ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), kacheln, groesse, darstellung))], dateiName(t.sicherungDatei), { type: 'application/json' });
+      const size = readSize();
+      const appearance = readAppearance();
+      if (sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'hell') return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
+      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance))], fileName(t.backupFile), { type: 'application/json' });
       try {
-        if (!(await teileOderLade(datei))) return;
+        if (!(await partsOrLoad(file))) return;
       } catch {
         trackUmami('sprechhilfe-sicherung-fehler', { grund: 'unknown' });
-        return melde(t.sicherungUnvollstaendig, true);
+        return notify(t.backupIncomplete, true);
       }
-      const gespeichert = fuelle(t.sicherungGespeichert, mengen(t, saetze.length, fotos.length, sprache));
-      melde([fotosFehlen ? t.sicherungOhneFotos : '', gespeichert, geordnet ? t.sicherungOrdnungDabei : '', karte ? t.sicherungKarteDabei : ''].filter(Boolean).join(' '), fotosFehlen);
+      const stored = fill(t.backupStored, quantities(t, sentences.length, photos.length, language));
+      notify([photosMissing ? t.backupWithoutPhotos : '', stored, ordered ? t.backupOrderWith : '', card ? t.backupCardWith : ''].filter(Boolean).join(' '), photosMissing);
     },
     { signal },
   );
@@ -125,130 +125,130 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
     'click',
     () => {
       // What loading will do is shown before anything is taken over.
-      if (hinweis) {
-        hinweis.textContent = hinweis.dataset.text ?? '';
-        hinweis.hidden = false;
-        if (meldung) meldung.hidden = true;
+      if (notice) {
+        notice.textContent = notice.dataset.text ?? '';
+        notice.hidden = false;
+        if (message) message.hidden = true;
       }
-      wahl?.click();
+      choice?.click();
     },
     { signal },
   );
 
-  wahl?.addEventListener(
+  choice?.addEventListener(
     'change',
     async () => {
-      const datei = wahl.files?.[0];
-      wahl.value = '';
-      if (!datei) return;
-      const inhalt = leseSicherung(await datei.text().catch(() => ''));
-      if (!inhalt) {
+      const file = choice.files?.[0];
+      choice.value = '';
+      if (!file) return;
+      const content = readBackup(await file.text().catch(() => ''));
+      if (!content) {
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: 'format' });
-        return melde(t.sicherungFalsch, true);
+        return notify(t.backupWrong, true);
       }
 
-      let vollstaendig = true;
-      const merke = (schluessel: string, wert: unknown): boolean => {
-        const ok = schreibe(schluessel, JSON.stringify(wert));
-        if (!ok) vollstaendig = false;
+      let complete = true;
+      const remember = (key: string, value: unknown): boolean => {
+        const ok = write(key, JSON.stringify(value));
+        if (!ok) complete = false;
         return ok;
       };
 
-      const saetzeVorher = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-      const b = fuegeHinzuMitBericht(saetzeVorher, inhalt.saetze);
-      const saetzeNeu = b.uebernommen > 0 && merke(STORAGE_KEYS.SPRECHHILFE_SAETZE, b.liste.slice(0, EIGENE_MAX_ANZAHL)) ? b.uebernommen : 0;
+      const sentencesBefore = loadCustom(read(STORAGE_KEYS.SENTENCES));
+      const b = addWithReport(sentencesBefore, content.saetze);
+      const sentencesNew = b.adopted > 0 && remember(STORAGE_KEYS.SENTENCES, b.liste.slice(0, CUSTOM_MAX_COUNT)) ? b.adopted : 0;
 
-      if (inhalt.satzbilder)
-        merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, { ...ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)), ...inhalt.satzbilder });
+      if (content.satzbilder)
+        remember(STORAGE_KEYS.SENTENCE_IMAGES, { ...loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), ...content.satzbilder });
 
-      let fotosNeu = 0;
-      let fotosBeschaedigt = false;
-      let ohnePlatz = b.keinPlatz;
+      let photosNew = 0;
+      let photosDamaged = false;
+      let withoutSlot = b.noSlot;
       try {
-        const bestand = await alleFotos();
-        const vorhanden = new Set(bestand.map((f) => f.id));
-        let platz = FOTO_MAX_ANZAHL - bestand.length;
-        for (const f of inhalt.fotos) {
-          if (vorhanden.has(f.id)) continue;
-          if (platz <= 0) {
-            ohnePlatz++;
+        const inventory = await allPhotos();
+        const present = new Set(inventory.map((f) => f.id));
+        let slot = PHOTO_MAX_COUNT - inventory.length;
+        for (const f of content.fotos) {
+          if (present.has(f.id)) continue;
+          if (slot <= 0) {
+            withoutSlot++;
             continue;
           }
-          let bild: Blob;
+          let image: Blob;
           try {
-            bild = alsBlob(f.bild);
+            image = asBlob(f.bild);
           } catch {
             // Skip a damaged photo in the file instead of reporting it as “no space”.
-            fotosBeschaedigt = true;
+            photosDamaged = true;
             continue;
           }
-          await speichereFoto({ id: f.id, text: f.text, erstellt: f.erstellt, bild, ...(f.wort && { wort: f.wort }) });
-          fotosNeu++;
-          platz--;
+          await savePhoto({ id: f.id, text: f.text, erstellt: f.erstellt, bild: image, ...(f.wort && { wort: f.wort }) });
+          photosNew++;
+          slot--;
         }
       } catch (e) {
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
-        vollstaendig = false;
+        complete = false;
       }
 
-      let geordnet = Object.keys(inhalt.ordnung).length > 0;
-      if (geordnet) {
-        const lokal = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
+      let ordered = Object.keys(content.ordnung).length > 0;
+      if (ordered) {
+        const local = loadOrder(read(STORAGE_KEYS.ORDER));
         // `start` and `phrases` of the file only flow in via the board; locally they stay as they are.
-        const dateiTafel = inhalt.ordnung.tafel;
-        const andere = Object.fromEntries(Object.entries(inhalt.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
-        const eigene = [...inhalt.saetze.map(satzKennung), ...inhalt.fotos.map((f) => fotoKennung(f.id))];
-        const roheDatei =
-          dateiTafel ??
-          (inhalt.ordnung.start || inhalt.ordnung.phrases
-            ? baueTafel({ ordnung: inhalt.ordnung, eigene, geaendert: Object.keys(inhalt.kacheln ?? {}), listenansicht: false })
+        const fileBoard = content.ordnung.tafel;
+        const other = Object.fromEntries(Object.entries(content.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
+        const custom = [...content.saetze.map(sentenceUid), ...content.fotos.map((f) => photoUid(f.id))];
+        const rawFile =
+          fileBoard ??
+          (content.ordnung.start || content.ordnung.phrases
+            ? buildBoard({ ordnung: content.ordnung, eigene: custom, changed: Object.keys(content.kacheln ?? {}), listView: false })
             : undefined);
-        const roheLokale =
-          lokal.tafel ??
-          (brauchtTafel(lokal, []) ? baueTafel({ ordnung: lokal, eigene: [], geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' }) : undefined);
+        const rawLocal =
+          local.tafel ??
+          (brauchtBoard(local, []) ? buildBoard({ ordnung: local, eigene: [], changed: Object.keys(loadDefaultChanges()), listView: read(STORAGE_KEYS.VIEW) === 'liste' }) : undefined);
         // If an old arrangement meets a new one, the old one is first turned into the single sequence; two old ones are only transferred by the board.
-        const gemischt = roheDatei && roheLokale && roheDatei.fest !== roheLokale.fest;
-        const ausDatei = gemischt ? vereinheitliche(roheDatei, eigene, true) : roheDatei;
-        const lokalTafel = gemischt ? vereinheitliche(roheLokale, saetzeVorher.map(satzKennung)) : roheLokale;
-        const neu = { ...lokal, ...andere };
-        if (ausDatei) neu.tafel = lokalTafel ? fuehreStartZusammen(lokalTafel, ausDatei) : ausDatei;
-        else if (lokalTafel) neu.tafel = lokalTafel;
-        geordnet = merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, neu);
+        const mixed = rawFile && rawLocal && rawFile.fest !== rawLocal.fest;
+        const fromFile = mixed ? unify(rawFile, custom, true) : rawFile;
+        const localBoard = mixed ? unify(rawLocal, sentencesBefore.map(sentenceUid)) : rawLocal;
+        const updated = { ...local, ...other };
+        if (fromFile) updated.tafel = localBoard ? mergeStart(localBoard, fromFile) : fromFile;
+        else if (localBoard) updated.tafel = localBoard;
+        ordered = remember(STORAGE_KEYS.ORDER, updated);
       }
 
-      const karteNeu = inhalt.karte ? speichereKarte(inhalt.karte) : false;
-      if (inhalt.karte && !karteNeu) vollstaendig = false;
+      const cardNew = content.karte ? saveCard(content.karte) : false;
+      if (content.karte && !cardNew) complete = false;
 
-      if (inhalt.kacheln) {
-        let vorhanden: Record<string, StandardAenderung> = {};
+      if (content.kacheln) {
+        let present: Record<string, DefaultChange> = {};
         try {
-          const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
-          if (roh && typeof roh === 'object' && !Array.isArray(roh)) vorhanden = roh as Record<string, StandardAenderung>;
+          const raw = JSON.parse(read(STORAGE_KEYS.TILES) ?? '{}') as unknown;
+          if (raw && typeof raw === 'object' && !Array.isArray(raw)) present = raw as Record<string, DefaultChange>;
         } catch {
-          vorhanden = {};
+          present = {};
         }
-        merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, { ...vorhanden, ...inhalt.kacheln });
+        remember(STORAGE_KEYS.TILES, { ...present, ...content.kacheln });
       }
 
-      if (inhalt.groesse && !schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, inhalt.groesse)) vollstaendig = false;
-      if (inhalt.darstellung && !setzeDarstellung(inhalt.darstellung)) vollstaendig = false;
+      if (content.groesse && !write(STORAGE_KEYS.TILE_SIZE, content.groesse)) complete = false;
+      if (content.darstellung && !setAppearance(content.darstellung)) complete = false;
 
-      const bericht = [fuelle(t.sicherungGeladen, mengen(t, saetzeNeu, fotosNeu, sprache))];
-      if (ohnePlatz > 0) bericht.push(fuelle(t.sicherungOhnePlatz, { n: ohnePlatz }));
-      if (geordnet) bericht.push(t.sicherungOrdnungGeladen);
-      if (karteNeu) bericht.push(t.sicherungKarteGeladen);
-      if (fotosBeschaedigt) bericht.push(t.sicherungOhneFotos);
-      if (!vollstaendig) bericht.unshift(t.sicherungUnvollstaendig);
-      melde(bericht.join(' '), !vollstaendig || fotosBeschaedigt);
+      const report = [fill(t.sicherungGeladen, quantities(t, sentencesNew, photosNew, language))];
+      if (withoutSlot > 0) report.push(fill(t.backupWithoutSlot, { n: withoutSlot }));
+      if (ordered) report.push(t.sicherungOrdnungGeladen);
+      if (cardNew) report.push(t.backupCardLoaded);
+      if (photosDamaged) report.push(t.backupWithoutPhotos);
+      if (!complete) report.unshift(t.backupIncomplete);
+      notify(report.join(' '), !complete || photosDamaged);
       root.dispatchEvent(new CustomEvent('sh-meine-neu'));
-      bleibtGespeichert();
+      staysStored();
     },
     { signal },
   );
 }
 
 /** ID card page: on the iPhone via the share menu so that “Bild sichern” lands in Photos. */
-export function bildSpeichern(root: HTMLElement, signal: AbortSignal): void {
+export function imageSave(root: HTMLElement, signal: AbortSignal): void {
   root.querySelector<HTMLAnchorElement>('[data-sh-bild-speichern]')?.addEventListener(
     'click',
     async (e) => {
@@ -256,8 +256,8 @@ export function bildSpeichern(root: HTMLElement, signal: AbortSignal): void {
       const link = e.currentTarget as HTMLAnchorElement;
       e.preventDefault();
       try {
-        const blob = eigeneBilder.get(link) ?? (await (await fetch(link.href)).blob());
-        await teileOderLade(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
+        const blob = customImages.get(link) ?? (await (await fetch(link.href)).blob());
+        await partsOrLoad(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
       } catch {
         if (inApp()) document.dispatchEvent(new CustomEvent('sh-ausgabe-fehler'));
         else location.href = link.href;

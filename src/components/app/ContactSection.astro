@@ -5,47 +5,47 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
-import { type Sprache } from '../../lib/app';
-import { weltTexte } from '../../lib/site-shell';
+import { type Language } from '../../lib/app';
+import { siteTexts } from '../../lib/site-shell';
 import ContactForm from './content/ContactForm.astro';
 
-interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
-const { sprache, alternates } = Astro.props;
-const w = weltTexte(sprache);
-const k = w.kontaktseite;
-const fm = k.formular;
+interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
+const { sprache: language, alternates } = Astro.props;
+const w = siteTexts(language);
+const k = w.contactPage;
+const fm = k.form;
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   suche="keine"
   title={k.title}
   description={k.description}
-  sprache={sprache}
+  sprache={language}
   hreflangAlternates={alternates}
-  pagefindIgnore={sprache !== 'de'}
-  nurEigeneStatistik
+  pagefindIgnore={language !== 'de'}
+  ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={sprache} bereich="kontakt" />
+    <AppHeader sprache={language} area="kontakt" />
     <div class="sh-welt-main">
       <article class="sh-kontakt">
-        <p class="sh-kontakt-dach">{w.produktName}</p>
-        <h1 class="sh-kontakt-h1">{k.ueberschrift}</h1>
-        <p class="sh-kontakt-lede">{k.einleitung}</p>
+        <p class="sh-kontakt-dach">{w.productName}</p>
+        <h1 class="sh-kontakt-h1">{k.heading}</h1>
+        <p class="sh-kontakt-lede">{k.intro}</p>
 
         <section class="sh-kontakt-formular-box" aria-labelledby="sh-kontakt-formular-h">
           <h2 id="sh-kontakt-formular-h">{fm.titel}</h2>
-          <ContactForm sprache={sprache} seite={w.pfade.kontakt} />
+          <ContactForm sprache={language} seite={w.pfade.kontakt} />
         </section>
 
         <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">
-          <h2 id="sh-kontakt-fach">{k.fachTitel}</h2>
-          <p>{k.fachText}</p>
+          <h2 id="sh-kontakt-fach">{k.professionalTitle}</h2>
+          <p>{k.professionalText}</p>
         </section>
       </article>
     </div>
-    <AppFooter sprache={sprache} />
+    <AppFooter sprache={language} />
   </div>
 </BaseLayout>
 

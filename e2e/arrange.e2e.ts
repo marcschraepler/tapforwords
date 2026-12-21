@@ -1,25 +1,25 @@
 import type { Page } from '@playwright/test';
-import { test, expect, kachelverwaltung } from './helpers';
+import { test, expect, tileManager } from './helpers';
 
-const reihenfolge = (page: Page) =>
+const sequence = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]:not([data-sh-ausgeblendet])')].map((li) => li.dataset.shId ?? ''));
-const getauscht = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b : k === b ? a : k));
+const swapped = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b : k === b ? a : k));
 
 /** Provisional order in the overview; the board itself only changes with “Fertig”. */
-const entwurf = (page: Page) => page.locator('.sh-anordnen-kachel').evaluateAll((alle) => alle.map((k) => (k as HTMLElement).dataset.kennung ?? ''));
+const draft = (page: Page) => page.locator('.sh-anordnen-kachel').evaluateAll((all) => all.map((k) => (k as HTMLElement).dataset.kennung ?? ''));
 
-const kachel = (page: Page, id: string) => page.locator(`.sh-anordnen-kachel[data-kennung="${id}"]`);
+const tile = (page: Page, id: string) => page.locator(`.sh-anordnen-kachel[data-kennung="${id}"]`);
 const sh = (page: Page) => page.locator('[data-sprechhilfe]');
-const fertig = (page: Page) => page.locator('[data-sh-anordnen-fertig]').click();
+const done = (page: Page) => page.locator('[data-sh-anordnen-fertig]').click();
 
-async function mitte(page: Page, id: string) {
-  const r = (await kachel(page, id).boundingBox())!;
+async function middle(page: Page, id: string) {
+  const r = (await tile(page, id).boundingBox())!;
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 
-async function oeffne(page: Page) {
+async function open(page: Page) {
   await page.goto('/de/');
-  await kachelverwaltung(page);
+  await tileManager(page);
   await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
 }
 
@@ -27,19 +27,19 @@ async function oeffne(page: Page) {
 async function finger(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-  const sende = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
   return {
-    ab: (p: { x: number; y: number }) => sende('touchStart', p),
-    auf: () => sende('touchEnd'),
-    nach: async (von: { x: number; y: number }, bis: { x: number; y: number }) => {
-      for (let i = 1; i <= 10; i++) await sende('touchMove', { x: von.x + ((bis.x - von.x) * i) / 10, y: von.y + ((bis.y - von.y) * i) / 10 });
+    from: (p: { x: number; y: number }) => send('touchStart', p),
+    on: () => send('touchEnd'),
+    after: async (from: { x: number; y: number }, until: { x: number; y: number }) => {
+      for (let i = 1; i <= 10; i++) await send('touchMove', { x: from.x + ((until.x - from.x) * i) / 10, y: from.y + ((until.y - from.y) * i) / 10 });
     },
   };
 }
 
 /** The large view ignores taps in the first moments so that the tap on the tile does not carry through. */
-async function oeffneBlatt(page: Page, id: string) {
+async function openSheet(page: Page, id: string) {
   await page.locator(`[data-sh-kacheln] > li[data-sh-id="${id}"] .sh-kachel`).click();
   await expect(page.locator('dialog.sh-gross[open]')).toBeVisible();
   await page.waitForTimeout(700);
@@ -48,78 +48,78 @@ async function oeffneBlatt(page: Page, id: string) {
 }
 
 test('Mouse: dragging swaps only two places, after “Fertig” it stays, also after reloading', async ({ page }) => {
-  await oeffne(page);
-  const vorher = await reihenfolge(page);
-  expect(vorher).toHaveLength(18);
-  const [a, b] = [vorher[7], vorher[0]];
-  const [von, bis] = [await mitte(page, a), await mitte(page, b)];
-  await page.mouse.move(von.x, von.y);
+  await open(page);
+  const before = await sequence(page);
+  expect(before).toHaveLength(18);
+  const [a, b] = [before[7], before[0]];
+  const [from, until] = [await middle(page, a), await middle(page, b)];
+  await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(bis.x, bis.y, { steps: 8 });
-  await expect(kachel(page, b)).toHaveAttribute('data-sh-ziel', '');
+  await page.mouse.move(until.x, until.y, { steps: 8 });
+  await expect(tile(page, b)).toHaveAttribute('data-sh-ziel', '');
   await page.mouse.up();
-  const erwartet = getauscht(vorher, a, b);
-  expect(await entwurf(page)).toEqual(erwartet);
-  expect(await reihenfolge(page)).toEqual(vorher);
-  await expect(kachel(page, a)).toHaveAttribute('aria-pressed', 'false');
-  await fertig(page);
+  const expected = swapped(before, a, b);
+  expect(await draft(page)).toEqual(expected);
+  expect(await sequence(page)).toEqual(before);
+  await expect(tile(page, a)).toHaveAttribute('aria-pressed', 'false');
+  await done(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  expect(await reihenfolge(page)).toEqual(erwartet);
+  expect(await sequence(page)).toEqual(expected);
   await page.reload();
-  expect(await reihenfolge(page)).toEqual(erwartet);
+  expect(await sequence(page)).toEqual(expected);
 });
 
 test('Finger: hold, drag from page 3 to page 1, the view scrolls along at the edge', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await oeffne(page);
-  const vorher = await reihenfolge(page);
-  const [a, b] = [vorher[16], vorher[1]];
-  await kachel(page, a).scrollIntoViewIfNeeded();
+  await open(page);
+  const before = await sequence(page);
+  const [a, b] = [before[16], before[1]];
+  await tile(page, a).scrollIntoViewIfNeeded();
   const f = await finger(page);
-  const von = await mitte(page, a);
-  await f.ab(von);
+  const from = await middle(page, a);
+  await f.from(from);
   await expect(page.locator('.sh-anordnen-schatten')).toBeVisible();
-  const oben = { x: 280, y: (await page.locator('header.sh-leiste').boundingBox())!.height + 8 };
-  await f.nach(von, oben);
+  const top = { x: 280, y: (await page.locator('header.sh-leiste').boundingBox())!.height + 8 };
+  await f.after(from, top);
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(0);
-  await f.nach(oben, await mitte(page, b));
-  await expect(kachel(page, b)).toHaveAttribute('data-sh-ziel', '');
-  await f.auf();
-  expect(await entwurf(page)).toEqual(getauscht(vorher, a, b));
+  await f.after(top, await middle(page, b));
+  await expect(tile(page, b)).toHaveAttribute('data-sh-ziel', '');
+  await f.on();
+  expect(await draft(page)).toEqual(swapped(before, a, b));
 });
 
 test('Finger: a quick swipe scrolls and moves nothing, a slow tap selects', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await oeffne(page);
-  const vorher = await reihenfolge(page);
+  await open(page);
+  const before = await sequence(page);
   const f = await finger(page);
-  const von = await mitte(page, vorher[4]);
-  await f.ab(von);
-  await f.nach(von, { x: von.x, y: von.y - 200 });
-  await f.auf();
+  const from = await middle(page, before[4]);
+  await f.from(from);
+  await f.after(from, { x: from.x, y: from.y - 200 });
+  await f.on();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
-  expect(await entwurf(page)).toEqual(vorher);
+  expect(await draft(page)).toEqual(before);
   await page.waitForTimeout(500);
-  await f.ab(await mitte(page, vorher[9]));
+  await f.from(await middle(page, before[9]));
   await page.waitForTimeout(900);
-  await f.auf();
-  await expect(kachel(page, vorher[9])).toHaveAttribute('aria-pressed', 'true');
+  await f.on();
+  await expect(tile(page, before[9])).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Tapping: two tiles swap immediately, “Rückgängig” takes back each step', async ({ page }) => {
-  await oeffne(page);
-  const vorher = await reihenfolge(page);
-  await kachel(page, 'hilfe').click();
-  await kachel(page, vorher[12]).click();
-  const einmal = getauscht(vorher, 'hilfe', vorher[12]);
-  expect(await entwurf(page)).toEqual(einmal);
-  await kachel(page, 'durst').click();
-  await kachel(page, 'toilette').click();
+  await open(page);
+  const before = await sequence(page);
+  await tile(page, 'hilfe').click();
+  await tile(page, before[12]).click();
+  const once = swapped(before, 'hilfe', before[12]);
+  expect(await draft(page)).toEqual(once);
+  await tile(page, 'durst').click();
+  await tile(page, 'toilette').click();
   await page.locator('[data-sh-anordnen-zurueck]').click();
-  expect(await entwurf(page)).toEqual(einmal);
+  expect(await draft(page)).toEqual(once);
   await page.locator('[data-sh-anordnen-zurueck]').click();
-  expect(await entwurf(page)).toEqual(vorher);
-  await fertig(page);
+  expect(await draft(page)).toEqual(before);
+  await done(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
   await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
 });
@@ -127,201 +127,201 @@ test('Tapping: two tiles swap immediately, “Rückgängig” takes back each st
 test('Back in arrange mode discards the changes and does not reload the board', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
-  const vorher = await reihenfolge(page);
-  await oeffneBlatt(page, 'hilfe');
+  const before = await sequence(page);
+  await openSheet(page, 'hilfe');
   await page.locator('[data-sh-position]').click();
-  await expect(kachel(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
-  await kachel(page, 'durst').click();
-  expect(await entwurf(page)).not.toEqual(vorher);
+  await expect(tile(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
+  await tile(page, 'durst').click();
+  expect(await draft(page)).not.toEqual(before);
   await page.goBack();
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  expect(await reihenfolge(page)).toEqual(vorher);
+  expect(await sequence(page)).toEqual(before);
   expect(await page.evaluate(() => (window as unknown as { __marke?: number }).__marke)).toBe(1);
 });
 
 test('From the sheet: tile is preselected, after “Fertig” the board shows it in the new place', async ({ page }) => {
   await page.goto('/de/');
-  await oeffneBlatt(page, 'hilfe');
+  await openSheet(page, 'hilfe');
   await page.locator('[data-sh-position]').click();
-  await expect(kachel(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
-  const vorher = await reihenfolge(page);
-  await kachel(page, vorher[13]).click();
-  await fertig(page);
+  await expect(tile(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
+  const before = await sequence(page);
+  await tile(page, before[13]).click();
+  await done(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  expect((await reihenfolge(page)).indexOf('hilfe')).toBe(13);
+  expect((await sequence(page)).indexOf('hilfe')).toBe(13);
   await expect(page.locator('[data-sh-kacheln] > li[data-sh-id="hilfe"] .sh-kachel')).toBeFocused();
 });
 
 test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
-  await oeffne(page);
-  await kachel(page, 'hilfe').focus();
+  await open(page);
+  await tile(page, 'hilfe').focus();
   await page.keyboard.press('Enter');
-  await kachel(page, 'durst').focus();
+  await tile(page, 'durst').focus();
   await page.keyboard.press('Enter');
-  expect((await entwurf(page)).indexOf('durst')).toBe(0);
-  await expect(kachel(page, 'hilfe')).toBeFocused();
+  expect((await draft(page)).indexOf('durst')).toBe(0);
+  await expect(tile(page, 'hilfe')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  expect((await reihenfolge(page)).indexOf('hilfe')).toBe(0);
+  expect((await sequence(page)).indexOf('hilfe')).toBe(0);
 });
 
-for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], [1440, 900]] as const)
-  for (const pfad of ['/de/', '/pl/'])
-    test(`${breite}×${hoehe} ${pfad}: nothing sticks out sideways, buttons are on screen`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: hoehe });
-      await page.goto(pfad);
+for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024], [1440, 900]] as const)
+  for (const path of ['/de/', '/pl/'])
+    test(`${width}×${height} ${path}: nothing sticks out sideways, buttons are on screen`, async ({ page }) => {
+      await page.setViewportSize({ width: width, height: height });
+      await page.goto(path);
       // In landscape the paging row sits below the tiles and scrolls along.
-      if (hoehe > 400) await expect(page.locator('[data-sh-einstellungen-link]')).toBeInViewport({ ratio: 1 });
-      await kachelverwaltung(page);
+      if (height > 400) await expect(page.locator('[data-sh-einstellungen-link]')).toBeInViewport({ ratio: 1 });
+      await tileManager(page);
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
-      const zuBreit = await page.evaluate(() =>
+      const toWide = await page.evaluate(() =>
         [...document.querySelectorAll('.sh-anordnen-kachel, .sh-anordnen, .sh-anordnen button, .sh-anordnen-wort')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
       );
-      expect(zuBreit).toBe(0);
+      expect(toWide).toBe(0);
       await expect(page.locator('[data-sh-anordnen-fertig]')).toBeInViewport({ ratio: 1 });
     });
 
-for (const breite of [320, 360, 375])
-  test(`${breite} px: no word breaks in the middle, in any language`, async ({ page }) => {
-    await page.setViewportSize({ width: breite, height: 812 });
-    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-      await page.goto(pfad);
+for (const width of [320, 360, 375])
+  test(`${width} px: no word breaks in the middle, in any language`, async ({ page }) => {
+    await page.setViewportSize({ width: width, height: 812 });
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
-      await kachelverwaltung(page);
+      await tileManager(page);
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
-      const gebrochen = await page.locator('.sh-anordnen-wort').evaluateAll((alle) =>
-        alle.flatMap((el) => {
+      const broken = await page.locator('.sh-anordnen-wort').evaluateAll((all) =>
+        all.flatMap((el) => {
           const text = el.firstChild as Text;
-          return [...text.data.matchAll(/\S+/g)].filter((wort) => {
-            const bereich = document.createRange();
-            bereich.setStart(text, wort.index);
-            bereich.setEnd(text, wort.index + wort[0].length);
-            return new Set([...bereich.getClientRects()].map((r) => Math.round(r.top))).size > 1;
-          }).map((wort) => wort[0]);
+          return [...text.data.matchAll(/\S+/g)].filter((word) => {
+            const area = document.createRange();
+            area.setStart(text, word.index);
+            area.setEnd(text, word.index + word[0].length);
+            return new Set([...area.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+          }).map((word) => word[0]);
         }),
       );
-      expect(gebrochen, pfad).toEqual([]);
+      expect(broken, path).toEqual([]);
     }
   });
 
-for (const breite of [320, 360, 375, 430])
-  for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: page number in the middle, page 1 with disabled “Zurück” and without slider; nothing jumps`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: 812 });
-      await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
-      for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-        await page.goto(pfad);
+for (const width of [320, 360, 375, 430])
+  for (const size of ['standard', 'gross'])
+    test(`${width} px, ${size}: page number in the middle, page 1 with disabled “Zurück” and without slider; nothing jumps`, async ({ page }) => {
+      await page.setViewportSize({ width: width, height: 812 });
+      await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), size);
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+        await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
-        const leiste = page.locator('[data-sh-start] [data-sh-blaettern]');
-        expect(await leiste.locator('button:visible').count(), pfad).toBe(3);
-        await expect(leiste.locator('[data-sh-anfang]'), pfad).toHaveAttribute('aria-disabled', 'true');
-        await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), pfad).toHaveCount(0);
-        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeDisabled();
-        const lage = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
-        const mitte = async () => page.locator('[data-sh-start] .sh-stand').evaluate((e) => {
+        const bar = page.locator('[data-sh-start] [data-sh-blaettern]');
+        expect(await bar.locator('button:visible').count(), path).toBe(3);
+        await expect(bar.locator('[data-sh-anfang]'), path).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), path).toHaveCount(0);
+        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), path).toBeDisabled();
+        const position = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
+        const middle = async () => page.locator('[data-sh-start] .sh-stand').evaluate((e) => {
           const r = e.getBoundingClientRect();
           const l = e.parentElement!.getBoundingClientRect();
           return Math.round(r.left + r.width / 2 - (l.left + l.width / 2));
         });
-        expect(Math.abs(await mitte()), pfad).toBeLessThanOrEqual(1);
-        const weiter = await lage('[data-sh-seite="1"]');
-        const stand = await lage('[data-sh-stand]');
+        expect(Math.abs(await middle()), path).toBeLessThanOrEqual(1);
+        const next = await position('[data-sh-seite="1"]');
+        const state = await position('[data-sh-stand]');
         await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-        expect(await lage('[data-sh-seite="1"]'), pfad).toEqual(weiter);
-        expect(await lage('[data-sh-stand]'), pfad).toEqual(stand);
-        const zurueck = await lage('[data-sh-seite="-1"]');
-        expect(zurueck[2], pfad).toBeCloseTo(weiter[2]!, 0);
-        expect((await lage('[data-sh-anfang]'))[0], pfad).toBeLessThan(zurueck[0]!);
-        const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const alle = [...leiste.querySelectorAll('button, .sh-stand')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
-          const rand = leiste.getBoundingClientRect().right + 1;
-          return alle.flatMap((e, i) => {
+        expect(await position('[data-sh-seite="1"]'), path).toEqual(next);
+        expect(await position('[data-sh-stand]'), path).toEqual(state);
+        const back = await position('[data-sh-seite="-1"]');
+        expect(back[2], path).toBeCloseTo(next[2]!, 0);
+        expect((await position('[data-sh-anfang]'))[0], path).toBeLessThan(back[0]!);
+        const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) => {
+          const all = [...bar.querySelectorAll('button, .sh-stand')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+          const edge = bar.getBoundingClientRect().right + 1;
+          return all.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
-            const stoesst = alle.slice(i + 1).some((f) => {
+            const hits = all.slice(i + 1).some((f) => {
               const q = f.getBoundingClientRect();
               return r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1;
             });
-            return stoesst || r.right > rand || e.scrollWidth > e.clientWidth + 1 ? [e.textContent!.trim()] : [];
+            return hits || r.right > edge || e.scrollWidth > e.clientWidth + 1 ? [e.textContent!.trim()] : [];
           });
         });
-        expect(probleme, pfad).toEqual([]);
+        expect(probleme, path).toEqual([]);
       }
     });
 
 test('Only one page: “Anpassen” stays reachable, paging is absent', async ({ page }) => {
   await page.goto('/de/');
-  const alle = await reihenfolge(page);
-  await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), alle);
+  const all = await sequence(page);
+  await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), all);
   await page.reload();
   await expect(page.locator('[data-sh-start] [data-sh-seite="1"]')).toBeHidden();
-  await kachelverwaltung(page);
+  await tileManager(page);
   await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
 });
 
 test('Hidden tiles are brought back by “Kacheln anpassen”, even when all are hidden', async ({ page }) => {
-  await oeffne(page);
+  await open(page);
   await page.locator('[data-sh-anordnen-abbrechen]').click();
   await page.evaluate(() => {
     const ids = [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]')].map((li) => li.dataset.shId);
     localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ids, aus: ids } }));
   });
   await page.reload();
-  await kachelverwaltung(page);
-  const zurueckholen = page.locator('[data-sh-anordnen-ausgeblendete]');
-  await zurueckholen.click();
+  await tileManager(page);
+  const retrieve = page.locator('[data-sh-anordnen-ausgeblendete]');
+  await retrieve.click();
   await page.locator('[data-sh-einblenden]').first().click();
   await page.locator('[data-sh-ausgeblendete-zu]').click();
   await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(1);
-  await expect(zurueckholen).toBeVisible();
+  await expect(retrieve).toBeVisible();
 });
 
 test('The hint changes after the first tap without tiles shifting', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await oeffne(page);
-  const hinweis = page.locator('[data-sh-anordnen-text]');
-  await expect(hinweis).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
-  const vorher = await mitte(page, 'durst');
-  await kachel(page, 'hilfe').click();
-  await expect(hinweis).toHaveText('Zweite Kachel antippen.');
-  expect(await mitte(page, 'durst')).toEqual(vorher);
+  await open(page);
+  const notice = page.locator('[data-sh-anordnen-text]');
+  await expect(notice).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
+  const before = await middle(page, 'durst');
+  await tile(page, 'hilfe').click();
+  await expect(notice).toHaveText('Zweite Kachel antippen.');
+  expect(await middle(page, 'durst')).toEqual(before);
 });
 
-for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
-  for (const groesse of ['standard', 'sehr-gross'])
-    test(`${breite}×${hoehe}, ${groesse}: all elements of the page navigation stay in place when paging`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: hoehe });
+for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
+  for (const size of ['standard', 'sehr-gross'])
+    test(`${width}×${height}, ${size}: all elements of the page navigation stay in place when paging`, async ({ page }) => {
+      await page.setViewportSize({ width: width, height: height });
       await page.addInitScript((g) => {
         localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
         localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(Array.from({ length: 6 }, (_, i) => `Eigener Satz ${i}`)));
-      }, groesse);
-      for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-        await page.goto(pfad);
+      }, size);
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+        await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
-        const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const immer = ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
-          const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
-          const lagen: Record<string, number[]>[] = [];
+        const { pages, deviation, toSmall } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) => {
+          const always = ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
+          const next = bar.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
+          const positions: Record<string, number[]>[] = [];
           const miss = (w: string) => {
-            const links = leiste.getBoundingClientRect();
-            const r = leiste.querySelector(w)!.getBoundingClientRect();
+            const links = bar.getBoundingClientRect();
+            const r = bar.querySelector(w)!.getBoundingClientRect();
             return [r.left - links.left, r.top - links.top, r.width, r.height];
           };
-          const erste = Object.fromEntries(immer.map((w) => [w, miss(w)]));
+          const first = Object.fromEntries(always.map((w) => [w, miss(w)]));
           for (;;) {
-            lagen.push(Object.fromEntries(immer.map((w) => [w, miss(w)])));
-            if (weiter.disabled) break;
-            weiter.click();
+            positions.push(Object.fromEntries(always.map((w) => [w, miss(w)])));
+            if (next.disabled) break;
+            next.click();
           }
           return {
-            seiten: lagen.length,
-            abweichung: immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
-            zuKlein: ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
+            pages: positions.length,
+            deviation: always.filter((w) => positions.some((l) => l[w].some((v, i) => Math.abs(v - positions[0][w][i]) > 0.5))),
+            toSmall: ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => first[w][2] && Math.min(first[w][2], first[w][3]) < 44),
           };
         });
-        expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);
-        expect(abweichung, pfad).toEqual([]);
-        expect(zuKlein, pfad).toEqual([]);
+        expect(pages, path).toBeGreaterThan(size === 'standard' ? 2 : 9);
+        expect(deviation, path).toEqual([]);
+        expect(toSmall, path).toEqual([]);
       }
     });
 
@@ -331,159 +331,159 @@ test('Large text and large tiles: the page navigation sticks out in no language'
     localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'gross');
     addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '24px'));
   });
-  for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-    await page.goto(pfad);
+  for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+    await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const zuBreit = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) =>
-      [leiste, ...leiste.querySelectorAll('*:not(svg, use, path, symbol)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
-    expect(zuBreit, pfad).toBe(0);
+    const toWide = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) =>
+      [bar, ...bar.querySelectorAll('*:not(svg, use, path, symbol)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    expect(toWide, path).toBe(0);
   }
 });
 
-for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
-  test(`Exit “${ausgang}” leads to the previously shown tile page`, async ({ page }) => {
+for (const exit of ['abbrechen', 'fertig', 'zurueck-taste'])
+  test(`Exit “${exit}” leads to the previously shown tile page`, async ({ page }) => {
     await page.goto('/de/');
     await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-    const stand = page.locator('[data-sh-start] [data-sh-stand]');
-    await expect(stand).toHaveText('2 von 3');
-    const vorher = await reihenfolge(page);
-    await kachelverwaltung(page);
-    await kachel(page, 'hilfe').click();
-    await kachel(page, vorher[15]).click();
+    const state = page.locator('[data-sh-start] [data-sh-stand]');
+    await expect(state).toHaveText('2 von 3');
+    const before = await sequence(page);
+    await tileManager(page);
+    await tile(page, 'hilfe').click();
+    await tile(page, before[15]).click();
     // The back button first leads to the settings, whose “Zurück” then leads to the board.
-    if (ausgang === 'zurueck-taste') {
+    if (exit === 'zurueck-taste') {
       await page.goBack();
       await expect(page).toHaveURL(/\/de\/help\/$/);
       await page.locator('[data-sh-zurueck]').click();
-    } else await page.locator(`[data-sh-anordnen-${ausgang}]`).click();
+    } else await page.locator(`[data-sh-anordnen-${exit}]`).click();
     await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-    await expect(stand).toHaveText('2 von 3');
-    if (ausgang !== 'zurueck-taste') await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
-    const erwartet = ausgang === 'fertig' ? getauscht(vorher, 'hilfe', vorher[15]) : vorher;
-    expect(await reihenfolge(page)).toEqual(erwartet);
+    await expect(state).toHaveText('2 von 3');
+    if (exit !== 'zurueck-taste') await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
+    const expected = exit === 'fertig' ? swapped(before, 'hilfe', before[15]) : before;
+    expect(await sequence(page)).toEqual(expected);
     await page.reload();
-    expect(await reihenfolge(page)).toEqual(erwartet);
+    expect(await sequence(page)).toEqual(expected);
   });
 
-for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${breite}×${hoehe}, font size ${schrift}: “Abbrechen” sits to the right of the heading and stays visible when scrolling`, async ({ page }) => {
-    await page.setViewportSize({ width: breite, height: hoehe });
-    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
-    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-      await page.goto(`${pfad}#kacheln-anordnen`);
+for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
+  test(`${width}×${height}, font size ${font}: “Abbrechen” sits to the right of the heading and stays visible when scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width: width, height: height });
+    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(`${path}#kacheln-anordnen`);
       await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
-      const knopf = page.locator('[data-sh-anordnen-abbrechen]');
-      const [k, u] = [(await knopf.boundingBox())!, (await page.locator('.sh-titel').boundingBox())!];
-      expect(Math.min(k.width, k.height), pfad).toBeGreaterThanOrEqual(44);
-      expect(k.x, pfad).toBeGreaterThanOrEqual(u.x + u.width - 1);
-      expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), pfad).toBeLessThan(4);
-      expect(k.x + k.width, pfad).toBeLessThanOrEqual(breite);
-      expect(await page.locator('.sh-titel').evaluate((e) => e.scrollWidth - e.clientWidth), pfad).toBeLessThanOrEqual(0);
+      const button = page.locator('[data-sh-anordnen-abbrechen]');
+      const [k, u] = [(await button.boundingBox())!, (await page.locator('.sh-titel').boundingBox())!];
+      expect(Math.min(k.width, k.height), path).toBeGreaterThanOrEqual(44);
+      expect(k.x, path).toBeGreaterThanOrEqual(u.x + u.width - 1);
+      expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), path).toBeLessThan(4);
+      expect(k.x + k.width, path).toBeLessThanOrEqual(width);
+      expect(await page.locator('.sh-titel').evaluate((e) => e.scrollWidth - e.clientWidth), path).toBeLessThanOrEqual(0);
       await page.locator('.sh-anordnen-kachel').last().scrollIntoViewIfNeeded();
-      await expect(knopf, pfad).toBeInViewport({ ratio: 1 });
+      await expect(button, path).toBeInViewport({ ratio: 1 });
     }
   });
 
-const groesse = (page: Page, wert: string) => page.locator(`[data-sh-groesse-wahl="${wert}"]`);
-const sichtbar = (page: Page) => page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
+const size = (page: Page, value: string) => page.locator(`[data-sh-groesse-wahl="${value}"]`);
+const visible = (page: Page) => page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
 
 test('Size and order: saved together, also after reloading; all tiles remain', async ({ page }) => {
-  await oeffne(page);
-  const vorher = await reihenfolge(page);
-  await groesse(page, 'gross').click();
+  await open(page);
+  const before = await sequence(page);
+  await size(page, 'gross').click();
   await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
-  await kachel(page, 'hilfe').click();
-  await kachel(page, 'durst').click();
-  await fertig(page);
+  await tile(page, 'hilfe').click();
+  await tile(page, 'durst').click();
+  await done(page);
   await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
   for (let i = 0; i < 2; i++) {
-    await expect(sichtbar(page)).toHaveCount(4);
+    await expect(visible(page)).toHaveCount(4);
     await expect(page.locator('[data-sh-stand]')).toHaveText('1 von 5');
     await expect(page.locator('[data-sh-anfang]')).toBeVisible();
-    expect(await reihenfolge(page)).toEqual(getauscht(vorher, 'hilfe', 'durst'));
+    expect(await sequence(page)).toEqual(swapped(before, 'hilfe', 'durst'));
     await page.reload();
   }
 });
 
-for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
-  test(`${weg} discards size and order`, async ({ page }) => {
-    await oeffne(page);
-    const vorher = await reihenfolge(page);
-    await groesse(page, 'sehr-gross').click();
-    await kachel(page, 'hilfe').click();
-    await kachel(page, 'durst').click();
-    if (weg === 'Abbrechen') await page.getByRole('button', { name: weg }).click();
-    else if (weg === 'Zurück') {
+for (const route of ['Abbrechen', 'Zurück', 'Escape'])
+  test(`${route} discards size and order`, async ({ page }) => {
+    await open(page);
+    const before = await sequence(page);
+    await size(page, 'sehr-gross').click();
+    await tile(page, 'hilfe').click();
+    await tile(page, 'durst').click();
+    if (route === 'Abbrechen') await page.getByRole('button', { name: route }).click();
+    else if (route === 'Zurück') {
       // Back leads to the settings from which tile management was opened; their “Zurück” leads to the board.
       await page.goBack();
       await page.locator('[data-sh-zurueck]').click();
     } else await page.keyboard.press('Escape');
     await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-    await expect(sichtbar(page)).toHaveCount(6);
-    expect(await reihenfolge(page)).toEqual(vorher);
+    await expect(visible(page)).toHaveCount(6);
+    expect(await sequence(page)).toEqual(before);
     expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-kachelgroesse'))).toBeNull();
   });
 
 test('Choose size with the arrow keys; screen readers hear group, number and name', async ({ page }) => {
-  await oeffne(page);
-  const gruppe = page.getByRole('radiogroup', { name: 'Kacheln pro Seite' });
-  await gruppe.getByRole('radio', { name: '6 Standard' }).focus();
+  await open(page);
+  const group = page.getByRole('radiogroup', { name: 'Kacheln pro Seite' });
+  await group.getByRole('radio', { name: '6 Standard' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(gruppe.getByRole('radio', { name: '4 Groß' })).toBeChecked();
-  await expect(gruppe.getByRole('radio', { name: '4 Groß' })).toBeFocused();
+  await expect(group.getByRole('radio', { name: '4 Groß' })).toBeChecked();
+  await expect(group.getByRole('radio', { name: '4 Groß' })).toBeFocused();
   await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
 });
 
 test('The tiles of the overview keep their dimensions at every size', async ({ page }) => {
-  for (const [breite, hoehe] of [[375, 812], [768, 1024]]) {
-    await page.setViewportSize({ width: breite, height: hoehe });
-    await oeffne(page);
-    const masse = async () => {
-      const r = (await kachel(page, 'hilfe').boundingBox())!;
+  for (const [width, height] of [[375, 812], [768, 1024]]) {
+    await page.setViewportSize({ width: width, height: height });
+    await open(page);
+    const dimensions = async () => {
+      const r = (await tile(page, 'hilfe').boundingBox())!;
       return [Math.round(r.width), Math.round(r.height)];
     };
-    const vorher = await masse();
+    const before = await dimensions();
     for (const g of ['gross', 'sehr-gross']) {
-      await groesse(page, g).click();
-      expect(await masse(), g).toEqual(vorher);
+      await size(page, g).click();
+      expect(await dimensions(), g).toEqual(before);
     }
   }
 });
 
-for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${breite}×${hoehe}, font size ${schrift}: the size selection stays compact and readable in all languages`, async ({ page }) => {
-    await page.setViewportSize({ width: breite, height: hoehe });
-    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
-    for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
-      await page.goto(`${pfad}#kacheln-anordnen`);
+for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
+  test(`${width}×${height}, font size ${font}: the size selection stays compact and readable in all languages`, async ({ page }) => {
+    await page.setViewportSize({ width: width, height: height });
+    await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      await page.goto(`${path}#kacheln-anordnen`);
       await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
       await page.evaluate(() => document.fonts.ready);
-      const knoepfe = await page.locator('[data-sh-groesse-wahl]').evaluateAll((alle) => alle.map((k) => {
+      const buttons = await page.locator('[data-sh-groesse-wahl]').evaluateAll((all) => all.map((k) => {
         const r = k.getBoundingClientRect();
         const name = k.querySelector('.sh-groesse-name')!;
-        const bruch = [...name.textContent!.matchAll(/\S+/g)].some((wort) => {
+        const lineBreak = [...name.textContent!.matchAll(/\S+/g)].some((word) => {
           const b = document.createRange();
-          b.setStart(name.firstChild!, wort.index);
-          b.setEnd(name.firstChild!, wort.index + wort[0].length);
+          b.setStart(name.firstChild!, word.index);
+          b.setEnd(name.firstChild!, word.index + word[0].length);
           return new Set([...b.getClientRects()].map((x) => Math.round(x.top))).size > 1;
         });
-        return { oben: Math.round(r.top), klein: Math.min(r.width, r.height) < 44, hoehe: r.height, ueber: k.scrollWidth > k.clientWidth + 1 || r.right > innerWidth, bruch };
+        return { top: Math.round(r.top), klein: Math.min(r.width, r.height) < 44, height: r.height, ueber: k.scrollWidth > k.clientWidth + 1 || r.right > innerWidth, break: lineBreak };
       }));
-      expect(new Set(knoepfe.map((k) => k.oben)).size, pfad).toBe(1);
-      expect(knoepfe.some((k) => k.klein || k.ueber || k.bruch), `${pfad} ${JSON.stringify(knoepfe)}`).toBe(false);
-      expect(Math.max(...knoepfe.map((k) => k.hoehe)), pfad).toBeLessThan(schrift * 6);
+      expect(new Set(buttons.map((k) => k.top)).size, path).toBe(1);
+      expect(buttons.some((k) => k.klein || k.ueber || k.break), `${path} ${JSON.stringify(buttons)}`).toBe(false);
+      expect(Math.max(...buttons.map((k) => k.height)), path).toBeLessThan(font * 6);
     }
   });
 
-for (const [breite, hoehe] of [[320, 568], [390, 844], [768, 1024]])
-  test(`${breite}×${hoehe}: writing and drawing align with the tile columns, the gear sits at the top`, async ({ page }) => {
-    await page.setViewportSize({ width: breite, height: hoehe });
-    for (const pfad of ['/de/', '/', '/fr/', '/pl/']) {
-      await page.goto(pfad);
-      const kanten = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
-      expect(await kanten('.sh-aktion'), pfad).toEqual(await kanten('[data-sh-start] .sh-kachel'));
-      const zahnrad = (await page.locator('.sh-leiste [data-sh-einstellungen-link]').boundingBox())!;
-      expect(Math.min(zahnrad.width, zahnrad.height), pfad).toBeGreaterThanOrEqual(44);
-      expect(zahnrad.x + zahnrad.width, pfad).toBeLessThanOrEqual(breite);
+for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
+  test(`${width}×${height}: writing and drawing align with the tile columns, the gear sits at the top`, async ({ page }) => {
+    await page.setViewportSize({ width: width, height: height });
+    for (const path of ['/de/', '/', '/fr/', '/pl/']) {
+      await page.goto(path);
+      const edges = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
+      expect(await edges('.sh-aktion'), path).toEqual(await edges('[data-sh-start] .sh-kachel'));
+      const gear = (await page.locator('.sh-leiste [data-sh-einstellungen-link]').boundingBox())!;
+      expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(44);
+      expect(gear.x + gear.width, path).toBeLessThanOrEqual(width);
     }
   });

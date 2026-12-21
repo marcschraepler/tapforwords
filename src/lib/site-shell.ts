@@ -2,412 +2,412 @@
  * Shared configuration of the standalone Sprechhilfe product world (DE, FR, IT, EN, SV):
  * uniform navigation, language paths per area, footer and contact page.
  */
-import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN, type Sprache } from './bases';
+import { APP_BASES, APP_NAMES, LANGUAGES, type Language } from './bases';
 
-export type ProduktBereich = 'anwendung' | 'ueber' | 'forschung' | 'kontakt';
+export type ProductArea = 'anwendung' | 'ueber' | 'forschung' | 'kontakt';
 
-export interface WeltTexte {
-  produktName: string;
+export interface SiteTexts {
+  productName: string;
   navLabel: string;
   nav: { anwendung: string; ueber: string; forschung: string };
-  spracheLabel: string;
+  languageLabel: string;
   pfade: { anwendung: string; ueber: string; forschung: string; kontakt: string };
-  forschungFremdsprache: boolean;
+  researchForeignLanguage: boolean;
   fuss: {
-    abgrenzung: string;
+    disclaimer: string;
     kontakt: string;
-    datenschutz: string;
+    privacy: string;
     impressum: string;
   };
-  kontaktseite: {
+  contactPage: {
     title: string;
     description: string;
-    ueberschrift: string;
-    einleitung: string;
-    fachTitel: string;
-    fachText: string;
-    fachKurz: string;
+    heading: string;
+    intro: string;
+    professionalTitle: string;
+    professionalText: string;
+    professionalShort: string;
     zurueck: string;
-    formular: {
+    form: {
       titel: string;
-      nachrichtLabel: string;
+      messageLabel: string;
       nameLabel: string;
       emailLabel: string;
-      senden: string;
-      sendet: string;
+      send: string;
+      sends: string;
       leer: string;
-      emailFalsch: string;
+      emailWrong: string;
       fehler: string;
       danke: string;
     };
   };
 }
 
-export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
+export const APP_SITE: Record<Language, SiteTexts> = {
   de: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Bereiche von Tap for Words',
     nav: { anwendung: 'Ausprobieren', ueber: 'Über die App', forschung: 'Forschung & Gestaltung' },
-    spracheLabel: 'Sprache wählen',
+    languageLabel: 'Sprache wählen',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.de,
+      anwendung: APP_BASES.de,
       ueber: '/de/about/',
       forschung: '/de/background/',
       kontakt: '/de/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Kommunikationshilfe, kein Therapieangebot.',
+      disclaimer: 'Kommunikationshilfe, kein Therapieangebot.',
       kontakt: 'Kontakt',
-      datenschutz: 'Datenschutz',
+      privacy: 'Datenschutz',
       impressum: 'Impressum',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Kontakt und Rückmeldung: Tap for Words',
       description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zu Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
-      ueberschrift: 'Kontakt und Rückmeldung',
-      einleitung: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
-      fachTitel: 'Für Fachleute und Einrichtungen',
-      fachText: 'Wir freuen uns über Hinweise zur Gebrauchstauglichkeit, fachliche Einschätzungen, Ideen zur Erprobung und Beiträge zu weiteren Sprachfassungen.',
-      fachKurz: 'Hinweise zu Gebrauchstauglichkeit, Erprobung und Sprachfassungen sind willkommen.',
+      heading: 'Kontakt und Rückmeldung',
+      intro: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
+      professionalTitle: 'Für Fachleute und Einrichtungen',
+      professionalText: 'Wir freuen uns über Hinweise zur Gebrauchstauglichkeit, fachliche Einschätzungen, Ideen zur Erprobung und Beiträge zu weiteren Sprachfassungen.',
+      professionalShort: 'Hinweise zu Gebrauchstauglichkeit, Erprobung und Sprachfassungen sind willkommen.',
       zurueck: 'Zurück zu Tap for Words',
-      formular: {
+      form: {
         titel: 'Nachricht schreiben',
-        nachrichtLabel: 'Ihre Nachricht',
+        messageLabel: 'Ihre Nachricht',
         nameLabel: 'Ihr Name (freiwillig)',
         emailLabel: 'Ihre E-Mail-Adresse, falls Sie eine Antwort möchten',
-        senden: 'Nachricht senden',
-        sendet: 'Wird gesendet …',
+        send: 'Nachricht senden',
+        sends: 'Wird gesendet …',
         leer: 'Bitte schreiben Sie Ihre Nachricht.',
-        emailFalsch: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@beispiel.de.',
+        emailWrong: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@beispiel.de.',
         fehler: 'Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.',
         danke: 'Vielen Dank für Ihre Nachricht! Wir lesen jede Rückmeldung.',
       },
     },
   },
   en: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Tap for Words sections',
     nav: { anwendung: 'Try it', ueber: 'About the app', forschung: 'Research & design' },
-    spracheLabel: 'Choose language',
+    languageLabel: 'Choose language',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.en,
+      anwendung: APP_BASES.en,
       ueber: '/about/',
       forschung: '/background/',
       kontakt: '/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Communication aid, not a therapy tool.',
+      disclaimer: 'Communication aid, not a therapy tool.',
       kontakt: 'Contact',
-      datenschutz: 'Privacy',
+      privacy: 'Privacy',
       impressum: 'Legal notice',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contact and feedback: Tap for Words',
       description: 'Feedback, clinical input and questions about Tap for Words, the free communication aid for aphasia.',
-      ueberschrift: 'Contact and feedback',
-      einleitung: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
-      fachTitel: 'For clinicians and organizations',
-      fachText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
-      fachKurz: 'We welcome input on usability, testing and language versions.',
+      heading: 'Contact and feedback',
+      intro: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
+      professionalTitle: 'For clinicians and organizations',
+      professionalText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
+      professionalShort: 'We welcome input on usability, testing and language versions.',
       zurueck: 'Back to Tap for Words',
-      formular: {
+      form: {
         titel: 'Send a message',
-        nachrichtLabel: 'Your message',
+        messageLabel: 'Your message',
         nameLabel: 'Your name (optional)',
         emailLabel: 'Your email address, if you would like a reply',
-        senden: 'Send message',
-        sendet: 'Sending…',
+        send: 'Send message',
+        sends: 'Sending…',
         leer: 'Please enter your message.',
-        emailFalsch: 'Please check your email address, for example name@example.com.',
+        emailWrong: 'Please check your email address, for example name@example.com.',
         fehler: 'Something went wrong. Please try again later.',
         danke: 'Thank you for your message! We read every piece of feedback.',
       },
     },
   },
   fr: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Rubriques de Tap for Words',
     nav: { anwendung: 'Essayer', ueber: 'À propos de l’application', forschung: 'Recherche et conception' },
-    spracheLabel: 'Choisir la langue',
+    languageLabel: 'Choisir la langue',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.fr,
+      anwendung: APP_BASES.fr,
       ueber: '/fr/about/',
       forschung: '/fr/background/',
       kontakt: '/fr/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Aide à la communication, pas un outil de thérapie.',
+      disclaimer: 'Aide à la communication, pas un outil de thérapie.',
       kontakt: 'Contact',
-      datenschutz: 'Confidentialité',
+      privacy: 'Confidentialité',
       impressum: 'Mentions légales',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contact et avis : Tap for Words',
       description: 'Retours d’expérience, avis professionnels et questions sur Tap for Words, l’aide à la communication gratuite pour l’aphasie.',
-      ueberschrift: 'Contact et avis',
-      einleitung: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
-      fachTitel: 'Pour les professionnels et les structures',
-      fachText: 'Nous accueillons volontiers les retours sur l’ergonomie, les avis cliniques, les propositions d’expérimentation et les contributions à d’autres langues.',
-      fachKurz: 'Vos retours sur l’ergonomie, les essais et les langues sont les bienvenus.',
+      heading: 'Contact et avis',
+      intro: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
+      professionalTitle: 'Pour les professionnels et les structures',
+      professionalText: 'Nous accueillons volontiers les retours sur l’ergonomie, les avis cliniques, les propositions d’expérimentation et les contributions à d’autres langues.',
+      professionalShort: 'Vos retours sur l’ergonomie, les essais et les langues sont les bienvenus.',
       zurueck: 'Retour à Tap for Words',
-      formular: {
+      form: {
         titel: 'Écrire un message',
-        nachrichtLabel: 'Votre message',
+        messageLabel: 'Votre message',
         nameLabel: 'Votre nom (facultatif)',
         emailLabel: 'Votre adresse e-mail, si vous souhaitez une réponse',
-        senden: 'Envoyer le message',
-        sendet: 'Envoi en cours…',
+        send: 'Envoyer le message',
+        sends: 'Envoi en cours…',
         leer: 'Veuillez écrire votre message.',
-        emailFalsch: 'Veuillez vérifier votre adresse e-mail, par exemple nom@exemple.fr.',
+        emailWrong: 'Veuillez vérifier votre adresse e-mail, par exemple nom@exemple.fr.',
         fehler: 'L’envoi a échoué. Veuillez réessayer plus tard.',
         danke: 'Merci pour votre message ! Nous lisons chaque retour.',
       },
     },
   },
   it: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Sezioni di Tap for Words',
     nav: { anwendung: 'Prova', ueber: 'Sull’app', forschung: 'Ricerca e design' },
-    spracheLabel: 'Scegli la lingua',
+    languageLabel: 'Scegli la lingua',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.it,
+      anwendung: APP_BASES.it,
       ueber: '/it/about/',
       forschung: '/it/background/',
       kontakt: '/it/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Aiuto alla comunicazione, non è uno strumento terapeutico.',
+      disclaimer: 'Aiuto alla comunicazione, non è uno strumento terapeutico.',
       kontakt: 'Contatto',
-      datenschutz: 'Privacy',
+      privacy: 'Privacy',
       impressum: 'Note legali',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contatto e feedback: Tap for Words',
       description: 'Osservazioni, pareri professionali e domande su Tap for Words, l’aiuto alla comunicazione gratuito per l’afasia.',
-      ueberschrift: 'Contatto e feedback',
-      einleitung: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
-      fachTitel: 'Per professionisti ed enti',
-      fachText: 'Accogliamo con piacere segnalazioni sull’usabilità, pareri clinici, idee per la sperimentazione e contributi per altre lingue.',
-      fachKurz: 'Sono benvenuti pareri su usabilità, sperimentazione e lingue.',
+      heading: 'Contatto e feedback',
+      intro: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
+      professionalTitle: 'Per professionisti ed enti',
+      professionalText: 'Accogliamo con piacere segnalazioni sull’usabilità, pareri clinici, idee per la sperimentazione e contributi per altre lingue.',
+      professionalShort: 'Sono benvenuti pareri su usabilità, sperimentazione e lingue.',
       zurueck: 'Torna a Tap for Words',
-      formular: {
+      form: {
         titel: 'Scrivi un messaggio',
-        nachrichtLabel: 'Il Suo messaggio',
+        messageLabel: 'Il Suo messaggio',
         nameLabel: 'Il Suo nome (facoltativo)',
         emailLabel: 'Il Suo indirizzo e-mail, se desidera una risposta',
-        senden: 'Invia messaggio',
-        sendet: 'Invio in corso…',
+        send: 'Invia messaggio',
+        sends: 'Invio in corso…',
         leer: 'Inserisca un messaggio.',
-        emailFalsch: 'Controlli il Suo indirizzo e-mail, ad esempio nome@esempio.it.',
+        emailWrong: 'Controlli il Suo indirizzo e-mail, ad esempio nome@esempio.it.',
         fehler: 'Invio non riuscito. Riprovi più tardi.',
         danke: 'Grazie per il Suo messaggio! Leggiamo ogni riscontro.',
       },
     },
   },
   sv: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Delar av Tap for Words',
     nav: { anwendung: 'Prova', ueber: 'Om appen', forschung: 'Forskning och design' },
-    spracheLabel: 'Välj språk',
+    languageLabel: 'Välj språk',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.sv,
+      anwendung: APP_BASES.sv,
       ueber: '/sv/about/',
       forschung: '/sv/background/',
       kontakt: '/sv/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Samtalsstöd, inget terapiverktyg.',
+      disclaimer: 'Samtalsstöd, inget terapiverktyg.',
       kontakt: 'Kontakt',
-      datenschutz: 'Integritet',
+      privacy: 'Integritet',
       impressum: 'Juridisk information',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Kontakt och synpunkter: Tap for Words',
       description: 'Synpunkter, fackmässig återkoppling och frågor om Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
-      ueberschrift: 'Kontakt och synpunkter',
-      einleitung: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
-      fachTitel: 'För vårdpersonal och föreningar',
-      fachText: 'Vi välkomnar synpunkter på användbarhet, klinisk bedömning, förslag på utprovning och bidrag till fler språkversioner.',
-      fachKurz: 'Vi välkomnar synpunkter om användbarhet, utprovning och språk.',
+      heading: 'Kontakt och synpunkter',
+      intro: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
+      professionalTitle: 'För vårdpersonal och föreningar',
+      professionalText: 'Vi välkomnar synpunkter på användbarhet, klinisk bedömning, förslag på utprovning och bidrag till fler språkversioner.',
+      professionalShort: 'Vi välkomnar synpunkter om användbarhet, utprovning och språk.',
       zurueck: 'Tillbaka till Tap for Words',
-      formular: {
+      form: {
         titel: 'Skriv ett meddelande',
-        nachrichtLabel: 'Ditt meddelande',
+        messageLabel: 'Ditt meddelande',
         nameLabel: 'Ditt namn (valfritt)',
         emailLabel: 'Din e-postadress, om du vill ha svar',
-        senden: 'Skicka meddelande',
-        sendet: 'Skickar…',
+        send: 'Skicka meddelande',
+        sends: 'Skickar…',
         leer: 'Skriv ett meddelande.',
-        emailFalsch: 'Kontrollera din e-postadress, till exempel namn@exempel.se.',
+        emailWrong: 'Kontrollera din e-postadress, till exempel namn@exempel.se.',
         fehler: 'Det gick inte att skicka. Försök igen senare.',
         danke: 'Tack för ditt meddelande! Vi läser alla synpunkter.',
       },
     },
   },
   es: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Secciones de Tap for Words',
     nav: { anwendung: 'Probar', ueber: 'Sobre la aplicación', forschung: 'Investigación y diseño' },
-    spracheLabel: 'Elegir idioma',
+    languageLabel: 'Elegir idioma',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.es,
+      anwendung: APP_BASES.es,
       ueber: '/es/about/',
       forschung: '/es/background/',
       kontakt: '/es/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Ayuda de comunicación diaria. No es un tratamiento.',
+      disclaimer: 'Ayuda de comunicación diaria. No es un tratamiento.',
       kontakt: 'Contacto',
-      datenschutz: 'Privacidad',
+      privacy: 'Privacidad',
       impressum: 'Aviso legal',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contacto y comentarios: Tap for Words',
       description: 'Comentarios, valoración clínica y preguntas sobre Tap for Words, la ayuda gratuita para hablar en afasia.',
-      ueberschrift: 'Contacto y comentarios',
-      einleitung: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
-      fachTitel: 'Para profesionales y asociaciones',
-      fachText: 'Agradecemos comentarios sobre usabilidad, valoración clínica, propuestas de evaluación y colaboración en la revisión lingüística de nuevas versiones.',
-      fachKurz: 'Agradecemos aportaciones sobre usabilidad, pruebas e idiomas.',
+      heading: 'Contacto y comentarios',
+      intro: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
+      professionalTitle: 'Para profesionales y asociaciones',
+      professionalText: 'Agradecemos comentarios sobre usabilidad, valoración clínica, propuestas de evaluación y colaboración en la revisión lingüística de nuevas versiones.',
+      professionalShort: 'Agradecemos aportaciones sobre usabilidad, pruebas e idiomas.',
       zurueck: 'Volver a Tap for Words',
-      formular: {
+      form: {
         titel: 'Escribir un mensaje',
-        nachrichtLabel: 'Su mensaje',
+        messageLabel: 'Su mensaje',
         nameLabel: 'Su nombre (opcional)',
         emailLabel: 'Su correo electrónico, si desea una respuesta',
-        senden: 'Enviar mensaje',
-        sendet: 'Enviando…',
+        send: 'Enviar mensaje',
+        sends: 'Enviando…',
         leer: 'Por favor, escriba su mensaje.',
-        emailFalsch: 'Revise su correo electrónico, por ejemplo nombre@ejemplo.es.',
+        emailWrong: 'Revise su correo electrónico, por ejemplo nombre@ejemplo.es.',
         fehler: 'No se pudo enviar. Inténtelo de nuevo más tarde.',
         danke: '¡Gracias por su mensaje! Leemos todos los comentarios.',
       },
     },
   },
   pt: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Seções do Tap for Words',
     nav: { anwendung: 'Experimentar', ueber: 'Sobre o aplicativo', forschung: 'Pesquisa e design' },
-    spracheLabel: 'Escolher idioma',
+    languageLabel: 'Escolher idioma',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.pt,
+      anwendung: APP_BASES.pt,
       ueber: '/pt/about/',
       forschung: '/pt/background/',
       kontakt: '/pt/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Ajuda de comunicação diária. Não é terapia.',
+      disclaimer: 'Ajuda de comunicação diária. Não é terapia.',
       kontakt: 'Contato',
-      datenschutz: 'Privacidade',
+      privacy: 'Privacidade',
       impressum: 'Aviso legal',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contato e retorno: Tap for Words',
       description: 'Comentários, avaliação clínica e dúvidas sobre o Tap for Words, a ajuda gratuita para falar na afasia.',
-      ueberschrift: 'Contato e retorno',
-      einleitung: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
-      fachTitel: 'Para profissionais e associações',
-      fachText: 'Recebemos com satisfação comentários sobre usabilidade, avaliação fonoaudiológica ou clínica, propostas de teste e revisão linguística (pt-BR e pt-PT).',
-      fachKurz: 'Comentários sobre usabilidade, testes e idiomas são bem-vindos.',
+      heading: 'Contato e retorno',
+      intro: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
+      professionalTitle: 'Para profissionais e associações',
+      professionalText: 'Recebemos com satisfação comentários sobre usabilidade, avaliação fonoaudiológica ou clínica, propostas de teste e revisão linguística (pt-BR e pt-PT).',
+      professionalShort: 'Comentários sobre usabilidade, testes e idiomas são bem-vindos.',
       zurueck: 'Voltar para Tap for Words',
-      formular: {
+      form: {
         titel: 'Escrever uma mensagem',
-        nachrichtLabel: 'Sua mensagem',
+        messageLabel: 'Sua mensagem',
         nameLabel: 'Seu nome (opcional)',
         emailLabel: 'Seu e-mail, caso queira uma resposta',
-        senden: 'Enviar mensagem',
-        sendet: 'Enviando…',
+        send: 'Enviar mensagem',
+        sends: 'Enviando…',
         leer: 'Por favor, escreva sua mensagem.',
-        emailFalsch: 'Verifique seu e-mail, por exemplo nome@exemplo.com.',
+        emailWrong: 'Verifique seu e-mail, por exemplo nome@exemplo.com.',
         fehler: 'Não foi possível enviar. Tente novamente mais tarde.',
         danke: 'Obrigado pela sua mensagem! Lemos cada retorno.',
       },
     },
   },
   nl: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Onderdelen van Tap for Words',
     nav: { anwendung: 'Uitproberen', ueber: 'Over de app', forschung: 'Onderzoek en ontwerp' },
-    spracheLabel: 'Taal kiezen',
+    languageLabel: 'Taal kiezen',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.nl,
+      anwendung: APP_BASES.nl,
       ueber: '/nl/about/',
       forschung: '/nl/background/',
       kontakt: '/nl/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Hulpmiddel voor alledaagse communicatie. Geen therapie.',
+      disclaimer: 'Hulpmiddel voor alledaagse communicatie. Geen therapie.',
       kontakt: 'Contact',
-      datenschutz: 'Privacy',
+      privacy: 'Privacy',
       impressum: 'Colofon',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Contact en feedback: Tap for Words',
       description: 'Feedback, inhoudelijke beoordeling en vragen over Tap for Words, de gratis praathulp bij afasie.',
-      ueberschrift: 'Contact en feedback',
-      einleitung: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
-      fachTitel: 'Voor zorgprofessionals en verenigingen',
-      fachText: 'Wij verwelkomen opmerkingen over bruikbaarheid, klinische beoordeling, ideeën voor praktijktoetsing en taalrevisie.',
-      fachKurz: 'Opmerkingen over bruikbaarheid, praktijktoetsing en taal zijn welkom.',
+      heading: 'Contact en feedback',
+      intro: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
+      professionalTitle: 'Voor zorgprofessionals en verenigingen',
+      professionalText: 'Wij verwelkomen opmerkingen over bruikbaarheid, klinische beoordeling, ideeën voor praktijktoetsing en taalrevisie.',
+      professionalShort: 'Opmerkingen over bruikbaarheid, praktijktoetsing en taal zijn welkom.',
       zurueck: 'Terug naar Tap for Words',
-      formular: {
+      form: {
         titel: 'Bericht schrijven',
-        nachrichtLabel: 'Uw bericht',
+        messageLabel: 'Uw bericht',
         nameLabel: 'Uw naam (optioneel)',
         emailLabel: 'Uw e-mailadres, als u een reactie wilt',
-        senden: 'Bericht verzenden',
-        sendet: 'Verzenden…',
+        send: 'Bericht verzenden',
+        sends: 'Verzenden…',
         leer: 'Vul uw bericht in.',
-        emailFalsch: 'Controleer uw e-mailadres, bijvoorbeeld naam@voorbeeld.nl.',
+        emailWrong: 'Controleer uw e-mailadres, bijvoorbeeld naam@voorbeeld.nl.',
         fehler: 'Verzenden mislukt. Probeer het later opnieuw.',
         danke: 'Bedankt voor uw bericht! We lezen elke reactie.',
       },
     },
   },
   pl: {
-    produktName: 'Tap for Words',
+    productName: 'Tap for Words',
     navLabel: 'Sekcje Tap for Words',
     nav: { anwendung: 'Wypróbuj', ueber: 'O aplikacji', forschung: 'Badania i projekt' },
-    spracheLabel: 'Wybierz język',
+    languageLabel: 'Wybierz język',
     pfade: {
-      anwendung: SPRECHHILFE_BASEN.pl,
+      anwendung: APP_BASES.pl,
       ueber: '/pl/about/',
       forschung: '/pl/background/',
       kontakt: '/pl/contact/',
     },
-    forschungFremdsprache: false,
+    researchForeignLanguage: false,
     fuss: {
-      abgrenzung: 'Pomoc w codziennej komunikacji. Nie jest terapią.',
+      disclaimer: 'Pomoc w codziennej komunikacji. Nie jest terapią.',
       kontakt: 'Kontakt',
-      datenschutz: 'Prywatność',
+      privacy: 'Prywatność',
       impressum: 'Informacje prawne',
     },
-    kontaktseite: {
+    contactPage: {
       title: 'Kontakt i opinie: Tap for Words',
       description: 'Opinie, uwagi merytoryczne i pytania dotyczące Tap for Words, bezpłatnej pomocy w mówieniu przy afazji.',
-      ueberschrift: 'Kontakt i opinie',
-      einleitung: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
-      fachTitel: 'Dla specjalistów i stowarzyszeń',
-      fachText: 'Zapraszamy do zgłaszania uwag dotyczących użyteczności, oceny klinicznej lub logopedycznej, prób z grupami oraz korekty językowej.',
-      fachKurz: 'Zapraszamy do uwag o użyteczności, próbach i wersjach językowych.',
+      heading: 'Kontakt i opinie',
+      intro: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
+      professionalTitle: 'Dla specjalistów i stowarzyszeń',
+      professionalText: 'Zapraszamy do zgłaszania uwag dotyczących użyteczności, oceny klinicznej lub logopedycznej, prób z grupami oraz korekty językowej.',
+      professionalShort: 'Zapraszamy do uwag o użyteczności, próbach i wersjach językowych.',
       zurueck: 'Powrót do Tap for Words',
-      formular: {
+      form: {
         titel: 'Napisz wiadomość',
-        nachrichtLabel: 'Twoja wiadomość',
+        messageLabel: 'Twoja wiadomość',
         nameLabel: 'Twoje imię (opcjonalnie)',
         emailLabel: 'Twój adres e-mail, jeśli oczekujesz odpowiedzi',
-        senden: 'Wyślij wiadomość',
-        sendet: 'Wysyłanie…',
+        send: 'Wyślij wiadomość',
+        sends: 'Wysyłanie…',
         leer: 'Proszę wpisać wiadomość.',
-        emailFalsch: 'Sprawdź adres e-mail, na przykład nazwa@przyklad.pl.',
+        emailWrong: 'Sprawdź adres e-mail, na przykład nazwa@przyklad.pl.',
         fehler: 'Wysyłanie nie powiodło się. Spróbuj ponownie później.',
         danke: 'Dziękujemy za wiadomość! Czytamy każdą opinię.',
       },
@@ -415,14 +415,14 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
   },
 };
 
-export const weltTexte = (sprache: Sprache): WeltTexte => SPRECHHILFE_WELT[sprache];
+export const siteTexts = (language: Language): SiteTexts => APP_SITE[language];
 
 /** Path of the same area in a target language (for the global language switcher). */
-export function weltPfad(sprache: Sprache, bereich: ProduktBereich): string {
-  return SPRECHHILFE_WELT[sprache].pfade[bereich];
+export function sitePath(language: Language, area: ProductArea): string {
+  return APP_SITE[language].pfade[area];
 }
 
 /** Sorted list of all supported languages by their own spelling. */
-export const WELT_SPRACHEN_SORTIERT: Sprache[] = [...SPRACHEN].sort((a, b) =>
-  SPRECHHILFE_NAMEN[a].localeCompare(SPRECHHILFE_NAMEN[b]),
+export const SITE_LANGUAGES_SORTED: Language[] = [...LANGUAGES].sort((a, b) =>
+  APP_NAMES[a].localeCompare(APP_NAMES[b]),
 );

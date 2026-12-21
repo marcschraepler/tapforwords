@@ -1,33 +1,33 @@
-import { test, expect, offlineBereit, gestaltet, durst, schliesse } from './helpers';
+import { test, expect, offlineReady, designed, thirst, close } from './helpers';
 
 test('1 tap a tile: large, spoken once, focus returns', async ({ page }) => {
   await page.goto('/de/');
-  await durst(page).click();
+  await thirst(page).click();
   await expect(page.locator('[data-sh-gross-text]')).toHaveText('Ich habe Durst.');
-  await schliesse(page);
-  await expect(durst(page)).toBeFocused();
-  expect(await page.evaluate(() => (window as unknown as { gesprochen: string[] }).gesprochen)).toEqual(['Ich habe Durst.']);
+  await close(page);
+  await expect(thirst(page)).toBeFocused();
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Ich habe Durst.']);
 });
 
 test('2 offline after the first visit', async ({ page, request }) => {
   await page.goto('/de/');
-  await offlineBereit(page);
+  await offlineReady(page);
   await request.post('/__stoerung', { data: { aus: true } });
-  for (const pfad of ['/de/', '/de/write/', '/de/my-card/']) await gestaltet(page, pfad);
+  for (const path of ['/de/', '/de/write/', '/de/my-card/']) await designed(page, path);
 });
 
 test('3 a disrupted update leaves the app usable', async ({ page, request }) => {
   await page.goto('/de/');
-  await offlineBereit(page);
+  await offlineReady(page);
   await request.post('/__stoerung', { data: { astro503: true, worker: 'neu' } });
   await page.evaluate(async () => {
     const r = await navigator.serviceWorker.ready;
     await r.update().catch(() => undefined);
-    const neu = r.installing ?? r.waiting;
-    if (neu) await new Promise<void>((fertig) => neu.addEventListener('statechange', () => ['activated', 'redundant'].includes(neu.state) && fertig()));
+    const updated = r.installing ?? r.waiting;
+    if (updated) await new Promise<void>((done) => updated.addEventListener('statechange', () => ['activated', 'redundant'].includes(updated.state) && done()));
   });
   await request.post('/__stoerung', { data: { aus: true } });
-  for (const pfad of ['/de/', '/de/write/']) await gestaltet(page, pfad);
+  for (const path of ['/de/', '/de/write/']) await designed(page, path);
   await request.post('/__stoerung', { data: { worker: 'neu' } });
   await page.goto('/de/');
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((n) => n.endsWith('-neu')).length)).toBe(1);
@@ -35,8 +35,8 @@ test('3 a disrupted update leaves the app usable', async ({ page, request }) => 
 
 test('4 server error shows the saved page', async ({ page, request }) => {
   await page.goto('/de/');
-  await offlineBereit(page);
-  await request.post('/__stoerung', { data: { seiten503: true } });
+  await offlineReady(page);
+  await request.post('/__stoerung', { data: { page503: true } });
   await page.reload();
-  await expect(durst(page)).toBeVisible();
+  await expect(thirst(page)).toBeVisible();
 });

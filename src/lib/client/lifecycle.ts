@@ -16,28 +16,28 @@
  *   need to remove them; without this they pile up with every visit.
  */
 
-export type SeitenInit<T extends Element> = (root: T, signal: AbortSignal) => void;
+export type PageInit<T extends Element> = (root: T, signal: AbortSignal) => void;
 
 /**
  * Binds `init` to every element that `selector` matches on the current
  * page, on every page a visitor opens in this session.
  */
-export function onPage<T extends Element = HTMLElement>(selector: string, init: SeitenInit<T>): void {
+export function onPage<T extends Element = HTMLElement>(selector: string, init: PageInit<T>): void {
   // WeakSet instead of `dataset.bound`: two scripts on the same node would
   // otherwise consider each other bound.
-  const gebunden = new WeakSet<Element>();
+  const bound = new WeakSet<Element>();
 
-  function lauf(): void {
-    const roots = [...document.querySelectorAll<T>(selector)].filter((el) => !gebunden.has(el));
+  function run(): void {
+    const roots = [...document.querySelectorAll<T>(selector)].filter((el) => !bound.has(el));
     if (roots.length === 0) return;
     const controller = new AbortController();
     document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
     for (const root of roots) {
-      gebunden.add(root);
+      bound.add(root);
       init(root, controller.signal);
     }
   }
 
-  document.addEventListener('astro:page-load', lauf);
-  if (document.readyState !== 'loading') lauf();
+  document.addEventListener('astro:page-load', run);
+  if (document.readyState !== 'loading') run();
 }

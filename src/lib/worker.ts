@@ -10,21 +10,21 @@
  * its scripts and styles, their imports (chunks) and the fonts listed in the
  * styles. Looking only at the page is not enough for that.
  */
-import { ausweisBild, sprechhilfe, SPRACHEN, type Sprache } from './app';
-import { WORT_FINDEN_AKTIV } from './word-provider';
-import { BITTE_BILD, EIGENE_BITTE_BILD } from './card';
-import { kachelbild } from './images';
+import { aphasiaCardImage, appContent, LANGUAGES, type Language } from './app';
+import { WORD_FIND_ACTIVE } from './word-provider';
+import { REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE } from './card';
+import { tileImage } from './images';
 
 /** The worker serves everything below this from the cache, including the lock screen image outside the tiles. */
-const BILDORDNER = '/sprechhilfe-bilder/';
+const IMAGE_FOLDER = '/sprechhilfe-bilder/';
 
-export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbasis: sprechhilfe(sprache).basis.slice(1, -1) || undefined }, props: { sprache } }));
+export const basePaths = () => LANGUAGES.map((language) => ({ params: { appBase: appContent(language).basis.slice(1, -1) || undefined }, props: { sprache: language } }));
 
 /** Status bar of the installed app in the header colour (--tfw-canvas), so that both form one surface. */
-export const SPRECHHILFE_LEISTE = '#F2F2F7';
+export const BAR = '#F2F2F7';
 
 /** Cache names apply to the whole domain: no prefix may be the start of another. */
-const PRAEFIXE: Record<Sprache, string> = {
+const PREFIXES: Record<Language, string> = {
   de: 'sprechhilfe-',
   fr: 'aide-communication-',
   it: 'aiuto-comunicazione-',
@@ -40,22 +40,22 @@ const PRAEFIXE: Record<Sprache, string> = {
 /** Vitest does not know the value from astro.config.mjs. */
 const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 
-export function offlineSeiten(sprache: Sprache): string[] {
-  const f = sprechhilfe(sprache);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORT_FINDEN_AKTIV ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
+export function offlinePages(language: Language): string[] {
+  const f = appContent(language);
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
-export function offlineBilder(sprache: Sprache): string[] {
-  const f = sprechhilfe(sprache);
-  const namen = [
-    ...[...f.bibliothek.aussagen, ...f.esGehtUm].map((s) => s.symbol),
+export function offlineImages(language: Language): string[] {
+  const f = appContent(language);
+  const names = [
+    ...[...f.library.phrases, ...f.esGehtUm].map((s) => s.symbol),
     ...f.situationen.map((s) => s.symbol),
-    'bild:hilfe', 'bild:ausweis', 'bild:thema', 'bild:wie-sehr', ...[...Object.values(BITTE_BILD), EIGENE_BITTE_BILD].map((n) => `bild:${n}`), 'bild:gespraech',
+    'bild:hilfe', 'bild:ausweis', 'bild:thema', 'bild:wie-sehr', ...[...Object.values(REQUEST_IMAGE), CUSTOM_REQUEST_IMAGE].map((n) => `bild:${n}`), 'bild:gespraech',
   ];
-  return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src, `${BILDORDNER}brand-mark.svg`];
+  return [...new Set(names.flatMap((n) => (n?.startsWith('bild:') ? [tileImage(n)] : []))), aphasiaCardImage(language).src, `${IMAGE_FOLDER}brand-mark.svg`];
 }
 
-const RUMPF = String.raw`/** References in a file: href/src in HTML, url() in CSS, import in scripts. Only /_astro/ counts. \x60 is the backtick the build writes for import(). */
+const BODY = String.raw`/** References in a file: href/src in HTML, url() in CSS, import in scripts. Only /_astro/ counts. \x60 is the backtick the build writes for import(). */
 function verweise(text, pfad) {
   const treffer = [];
   if (/\.css$/.test(pfad)) for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) treffer.push(m[1]);
@@ -260,38 +260,38 @@ self.addEventListener('fetch', (event) => {
 `;
 
 /** Shared worker of both tools; the values differ only in scope, cache names and page list. */
-export function baueWorker(w: { basis: string; praefix: string; version: string; seiten: string[]; bilder: string[]; bildordner: string }): string {
-  const kopf = [
+export function buildWorker(w: { basis: string; prefix: string; version: string; pages: string[]; bilder: string[]; imageFolder: string }): string {
+  const head = [
     `const BASIS = ${JSON.stringify(w.basis)};`,
-    `const PRAEFIX = ${JSON.stringify(w.praefix)};`,
-    `const VERSION = ${JSON.stringify(w.praefix + w.version)};`,
-    `const SEITEN = ${JSON.stringify(w.seiten)};`,
+    `const PRAEFIX = ${JSON.stringify(w.prefix)};`,
+    `const VERSION = ${JSON.stringify(w.prefix + w.version)};`,
+    `const SEITEN = ${JSON.stringify(w.pages)};`,
     'const SEITEN_SET = new Set(SEITEN);',
     `const BILDER = ${JSON.stringify(w.bilder)};`,
-    `const BILDORDNER = ${JSON.stringify(w.bildordner)};`,
+    `const BILDORDNER = ${JSON.stringify(w.imageFolder)};`,
     'const WARTEZEIT = 3000;',
     "const BUILD = '/build.json';",
   ];
-  return `${kopf.join('\n')}\n\n${RUMPF}`;
+  return `${head.join('\n')}\n\n${BODY}`;
 }
 
-export function workerQuelle(sprache: Sprache): string {
-  return baueWorker({ basis: sprechhilfe(sprache).basis, praefix: PRAEFIXE[sprache], version: BUILD_ID, seiten: offlineSeiten(sprache), bilder: offlineBilder(sprache), bildordner: BILDORDNER });
+export function workerSource(language: Language): string {
+  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER });
 }
 
-export function manifest(sprache: Sprache) {
-  const f = sprechhilfe(sprache);
+export function manifest(language: Language) {
+  const f = appContent(language);
   return {
     name: f.name,
-    short_name: f.appKurzname,
-    description: f.manifestBeschreibung,
+    short_name: f.appShortName,
+    description: f.manifestDescription,
     id: f.basis,
     start_url: `${f.basis}?von=startbildschirm`,
     scope: f.basis,
     display: 'standalone',
-    background_color: SPRECHHILFE_LEISTE,
-    theme_color: SPRECHHILFE_LEISTE,
-    lang: sprache,
+    background_color: BAR,
+    theme_color: BAR,
+    lang: language,
     icons: [
       { src: '/sprechhilfe-bilder/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/sprechhilfe-bilder/app-icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
@@ -299,8 +299,8 @@ export function manifest(sprache: Sprache) {
       { src: '/sprechhilfe-bilder/app-icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     /** Makes Android show the large install dialog with screenshots instead of just name and icon. */
-    screenshots: ([['tafel', f.name], ['gross', f.rahmen.grossLabel], ['schreiben', f.schreibseite.nachrichtSchreiben]] as const).map(([datei, label]) => ({
-      src: `/sprechhilfe-bilder/bildschirme/${sprache}-${datei}.jpg`,
+    screenshots: ([['tafel', f.name], ['gross', f.frame.largeLabel], ['schreiben', f.writePage.messageWrite]] as const).map(([file, label]) => ({
+      src: `/sprechhilfe-bilder/bildschirme/${language}-${file}.jpg`,
       sizes: '780x1688',
       type: 'image/jpeg',
       form_factor: 'narrow',
@@ -309,7 +309,7 @@ export function manifest(sprache: Sprache) {
     /** Long press on the icon (Android, Windows): straight to Schreiben. */
     shortcuts: [
       {
-        name: f.schreibseite.nachrichtSchreiben,
+        name: f.writePage.messageWrite,
         url: `${f.pfade.schreiben}?von=kurzbefehl#schreiben`,
         icons: [{ src: '/sprechhilfe-bilder/kurz-schreiben.png', sizes: '192x192', type: 'image/png' }],
       },

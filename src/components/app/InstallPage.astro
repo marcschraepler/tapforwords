@@ -1,38 +1,38 @@
 ---
-import { NATIV } from '../../lib/native';
-import Installieren from './InstallSteps.astro';
+import { NATIVE } from '../../lib/native';
+import Install from './InstallSteps.astro';
 import AppLayout from '../AppLayout.astro';
-import { hilfeTexte } from '../../lib/help-texts';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
-const h = hilfeTexte(sprache);
-const geraete = [['iPhone', h.install.iphone], ['Android', h.install.android]] as const;
+import { helpTexts } from '../../lib/help-texts';
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
+const h = helpTexts(language);
+const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] as const;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="install"
   title={`Tap for Words: ${h.nav.install}`}
-  description={t.bereiche.install.description}
-  ueberschrift={h.nav.install}
-  zurueckHref={f.pfade.anleitung}
+  description={t.areas.install.description}
+  heading={h.nav.install}
+  backHref={f.pfade.anleitung}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div class="sh-start">
-    {NATIV ? (
+    {NATIVE ? (
       <p>{h.install.fertig}</p>
     ) : (
       <>
-        <div data-sh-nur-browser>{h.install.einleitung.map((satz) => <p>{satz}</p>)}</div>
-        <Installieren sprache={sprache} />
+        <div data-sh-nur-browser>{h.install.intro.map((sentence) => <p>{sentence}</p>)}</div>
+        <Install sprache={language} />
         <div data-sh-install-ersatz>
-          {geraete.map(([name, schritte]) => (
+          {devices.map(([name, steps]) => (
             <h2 class="sh-feldtitel">{name}</h2>
-            <ol>{schritte.map((s) => <li>{s}</li>)}</ol>
+            <ol>{steps.map((s) => <li>{s}</li>)}</ol>
           ))}
         </div>
         <p data-sh-install-fertig hidden>{h.install.fertig}</p>

@@ -1,14 +1,14 @@
 ---
 /** “Für Fachkräfte” entry: only six rows, each opens its own page in the app. */
 import AppLayout from '../AppLayout.astro';
-import Weg from './Route.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { ueberAppTexte } from '../../lib/about';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const n = ueberAppTexte(sprache).nav;
-const zeilen = [
+import Route from './Route.astro';
+import { appContent, type Language } from '../../lib/app';
+import { aboutAppTexts } from '../../lib/about';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const n = aboutAppTexts(language).nav;
+const lines = [
   { href: f.pfade.grundlagen, label: n.grundlagen, symbol: 'ph:book-open-bold' },
   { href: f.pfade.forschung, label: n.prinzipien, symbol: 'ph:squares-four-bold' },
   { href: f.pfade.einsatz, label: n.einsatz, symbol: 'ph:target-bold' },
@@ -19,18 +19,18 @@ const zeilen = [
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="fachkraefte"
   title={`Tap for Words: ${n.fachkraefte}`}
-  description={f.hilfeseite.bereiche.info.description}
-  ueberschrift={n.fachkraefte}
-  zurueckHref={f.pfade.info}
+  description={f.helpPage.areas.info.description}
+  heading={n.fachkraefte}
+  backHref={f.pfade.info}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      {zeilen.map((z) => <li><Weg href={z.href} label={z.label} symbol={z.symbol} /></li>)}
+      {lines.map((z) => <li><Route href={z.href} label={z.label} symbol={z.symbol} /></li>)}
     </ul>
   </div>
 </AppLayout>

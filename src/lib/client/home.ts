@@ -1,1103 +1,1103 @@
-import { sageAn } from './announcement';
-import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, tausche } from '../board';
-import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../tile-size';
-import { leseGroesse, speichereGroesse } from './tile-size';
-import { anordnen } from './arrange';
+import { announce } from './announcement';
+import { buildPages, removeOff, replaceIn, insert, swap } from '../board';
+import { perPage, checkSize, type TileSize } from '../tile-size';
+import { readSize, saveSize } from './tile-size';
+import { arrange } from './arrange';
 import { trackUmami } from '../umami-track';
-import { kachelbild } from '../images';
-import { FOTO_MAX_ANZAHL, bereinigeFotoText } from '../photos';
-import { EIGENE_MAX_ANZAHL } from '../limits';
-import { fotoKennung, ladeOrdnung, mischeOrdnung, satzKennung, TAFEL, type OrdnungEintrag } from '../order';
-import { bereinigeSatz, bereinigeWort, bildVon, ersetzeSatz, ladeEigene, ladeSatzbilder, setzeWiederEin, type Satzbild } from '../sentences';
-import { verkleinere } from './shrink-image';
-import { haptik } from './haptics';
-import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, ladeTafel, ladeTafelOderStandard, type StandardAenderung } from './inventory';
-import { ordneKacheln, setzeEigeneKacheln } from './custom-tiles';
-import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './photos';
-import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './storage';
-import { macheBlattSchliessbar, richteBlattAus as richteBlattAmRahmenAus } from './sheet';
-import { sperreNachOeffnen } from './lock';
-import { SPRECHEN_EREIGNIS, sprich, sprichtGerade, stoppe, tonLaeuft, zeigeWiedergabe } from './speak';
-import { fuelle, seitenTexte } from './texts';
+import { tileImage } from '../images';
+import { PHOTO_MAX_COUNT, cleanPhotoText } from '../photos';
+import { CUSTOM_MAX_COUNT } from '../limits';
+import { photoUid, loadOrder, mergeOrder, sentenceUid, BOARD, type OrderEntry } from '../order';
+import { cleanSentence, cleanWord, imageFrom, replaceSentence, loadCustom, loadSentenceImages, setAgainOn, type SentenceImage } from '../sentences';
+import { shrink } from './shrink-image';
+import { haptics } from './haptics';
+import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
+import { orderTiles, setCustomTiles } from './custom-tiles';
+import { allPhotos, deletePhoto, newPhoto, savePhoto, type Photo } from './photos';
+import { observeInventory, staysStored, read, write, STORAGE_KEYS } from './storage';
+import { makeSheetClosable, alignSheet as alignSheetToFrame } from './sheet';
+import { lockAfterOpen } from './lock';
+import { SPEAK_EVENT, speak, speaksCurrent, stop, soundRunning, showPlayback } from './speak';
+import { fill, pageTexts } from './texts';
 
-const zeige = (el: HTMLElement | null | undefined, text: string) => {
+const show = (el: HTMLElement | null | undefined, text: string) => {
   if (!el) return;
   el.textContent = text;
   el.hidden = !text;
 };
 
 /** Former address of edit mode; it leads to the normal board. */
-const BEARBEITEN = '#bearbeiten';
-const HINZUFUEGEN = '#aussagen-hinzufuegen';
-const AUSGEBLENDETE = '#ausgeblendete-kacheln';
+const EDIT = '#bearbeiten';
+const ADD = '#aussagen-hinzufuegen';
+const HIDDEN = '#ausgeblendete-kacheln';
 /** This many symbols the symbol picker shows first; “Mehr Bilder” adds further ones with each tap. */
-const BILDER_ZUERST = 12;
-const BILDER_MEHR = 12;
-type KachelArt = 'aussage' | 'thema' | 'werkzeug';
-type Offen =
+const IMAGES_FIRST = 12;
+const IMAGES_MORE = 12;
+type TileKind = 'aussage' | 'thema' | 'werkzeug';
+type Open =
   | { art: 'neu' }
-  | { art: 'fest'; kennung: string; hatSatz: boolean }
-  | { art: 'satz'; kennung: string; satz: string }
-  | { art: 'foto'; kennung: string; foto: Foto };
-type Zurueck =
-  | { art: 'satz'; satz: string; index: number; bild?: Satzbild; tafel: OrdnungEintrag }
-  | { art: 'foto'; foto: Foto; tafel: OrdnungEintrag }
-  | { art: 'aus'; kennung: string };
+  | { art: 'fest'; uid: string; hasSentence: boolean }
+  | { art: 'satz'; uid: string; satz: string }
+  | { art: 'foto'; uid: string; foto: Photo };
+type Back =
+  | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry }
+  | { art: 'foto'; foto: Photo; tafel: OrderEntry }
+  | { art: 'aus'; uid: string };
 
-function bildElement(href: string): SVGSVGElement {
-  return erstelleBildSvg(href);
+function imageElement(href: string): SVGSVGElement {
+  return createImageSvg(href);
 }
 
 /** A custom sentence without a short word can be 200 characters long; questions and messages only need the beginning. */
-const kurz = (wort: string) => (wort.length > 24 ? `${wort.slice(0, 23).trimEnd()}…` : wort);
+const short = (word: string) => (word.length > 24 ? `${word.slice(0, 23).trimEnd()}…` : word);
 
-const spanne = (klasse: string, text: string) => Object.assign(document.createElement('span'), { className: klasse, textContent: text });
+const span = (cssClass: string, text: string) => Object.assign(document.createElement('span'), { className: cssClass, textContent: text });
 
 /** With a picture or word, a custom sentence looks like a fixed tile; the whole sentence is shown and spoken. */
-function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
-  const knopf = document.createElement('button');
-  knopf.type = 'button';
-  knopf.dataset.satz = satz;
-  const anzeige = (extra?.w ?? satz).trim();
-  const groesse = anzeige.length <= 16 ? ' sh-kachel-kurz' : anzeige.length > 40 ? ' sh-kachel-lang' : '';
+function sentenceTile(sentence: string, extra?: SentenceImage): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.satz = sentence;
+  const display = (extra?.w ?? sentence).trim();
+  const size = display.length <= 16 ? ' sh-kachel-kurz' : display.length > 40 ? ' sh-kachel-lang' : '';
   if (!extra) {
-    knopf.className = `sh-kachel sh-kachel-satz${groesse}`;
-    knopf.append(spanne('sh-satztext', satz));
-    return knopf;
+    button.className = `sh-kachel sh-kachel-satz${size}`;
+    button.append(span('sh-satztext', sentence));
+    return button;
   }
   if (!extra.b) {
-    knopf.className = `sh-kachel sh-kachel-satz${groesse}`;
-    knopf.append(spanne(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? satz), spanne('sh-voll', satz));
-    return knopf;
+    button.className = `sh-kachel sh-kachel-satz${size}`;
+    button.append(span(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? sentence), span('sh-voll', sentence));
+    return button;
   }
-  knopf.className = 'sh-kachel';
-  knopf.append(bildElement(kachelbild(extra.b)));
-  knopf.append(spanne(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? satz), spanne('sh-voll', satz));
-  return knopf;
+  button.className = 'sh-kachel';
+  button.append(imageElement(tileImage(extra.b)));
+  button.append(span(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? sentence), span('sh-voll', sentence));
+  return button;
 }
 
 /** The board: add tiles, change them from the large display, hide and delete them. */
-export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (satz: string, von: HTMLElement, bild?: string) => void): void {
+export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sentence: string, from: HTMLElement, image?: string) => void): void {
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
-  const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
-  const blatt = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
-  const versteckt = root.querySelector<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
-  if (!box || !raster || !blatt || !versteckt) return;
-  const { t } = seitenTexte();
+  const grid = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
+  const sheet = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
+  const hiddenSheet = root.querySelector<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
+  if (!box || !grid || !sheet || !hiddenSheet) return;
+  const { t } = pageTexts();
   const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const formular = el<HTMLFormElement>('[data-sh-neu]');
-  const satzFeld = el<HTMLTextAreaElement>('#sh-neuer-satz');
-  const wortFeld = el<HTMLInputElement>('#sh-wort');
-  const wahl = el<HTMLInputElement>('[data-sh-foto-wahl]');
+  const form = el<HTMLFormElement>('[data-sh-neu]');
+  const sentenceField = el<HTMLTextAreaElement>('#sh-neuer-satz');
+  const wordField = el<HTMLInputElement>('#sh-wort');
+  const choice = el<HTMLInputElement>('[data-sh-foto-wahl]');
   const kamera = el<HTMLInputElement>('[data-sh-foto-kamera]');
-  const fehler = el('[data-sh-fehler]');
-  const bildFehler = el('[data-sh-bild-fehler]');
-  const fotoLaedt = el('[data-sh-foto-laedt]');
-  const anhoerenKnopf = el('[data-sh-anhoeren]');
-  const speichernKnopf = el('[data-sh-speichern]');
-  const leiste = el('[data-sh-rueckgaengig]');
+  const error = el('[data-sh-fehler]');
+  const imageError = el('[data-sh-bild-fehler]');
+  const photoLoads = el('[data-sh-foto-laedt]');
+  const listenButton = el('[data-sh-anhoeren]');
+  const saveButton = el('[data-sh-speichern]');
+  const bar = el('[data-sh-rueckgaengig]');
   const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]');
   const alarm = el<HTMLDialogElement>('[data-sh-alarm]');
-  const fragen = JSON.parse(alarm.dataset.shAlarmTexte ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
-  const speicherfehler = root.querySelector<HTMLElement>('[data-sh-speicherfehler]');
-  const neuKnopf = root.querySelector<HTMLElement>('[data-sh-kachel-neu]');
-  const gross = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
+  const questions = JSON.parse(alarm.dataset.shAlarmTexte ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
+  const storageError = root.querySelector<HTMLElement>('[data-sh-speicherfehler]');
+  const newButton = root.querySelector<HTMLElement>('[data-sh-kachel-neu]');
+  const large = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
 
-  const bildNameVonHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
-  const standard = new Map<
+  const imageNameFromHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
+  const defaults = new Map<
     string,
-    { wort: string; satz?: string; bild: string; stufe?: number; art: KachelArt; href?: string; untertitel?: string; bereich?: string; standardAus: boolean }
+    { wort: string; satz?: string; bild: string; level?: number; art: TileKind; href?: string; subtitle?: string; area?: string; defaultOff: boolean }
   >();
-  for (const li of [...raster.children] as HTMLElement[]) {
-    const kennung = li.dataset.shId;
-    if (!kennung || li.dataset.shEigen) continue;
-    const knopf = li.querySelector<HTMLElement>('.sh-kachel');
-    standard.set(kennung, {
+  for (const li of [...grid.children] as HTMLElement[]) {
+    const uid = li.dataset.shId;
+    if (!uid || li.dataset.shEigen) continue;
+    const button = li.querySelector<HTMLElement>('.sh-kachel');
+    defaults.set(uid, {
       wort: li.querySelector('.sh-wort')?.textContent?.trim() ?? '',
-      satz: knopf?.dataset.satz,
-      bild: bildNameVonHref(li.querySelector('.sh-bild image')?.getAttribute('href') ?? ''),
-      stufe: li.dataset.shStufe !== undefined ? Number(li.dataset.shStufe) : undefined,
-      art: (li.dataset.shArt as KachelArt | undefined) ?? 'aussage',
-      href: knopf?.getAttribute('href') ?? undefined,
-      untertitel: li.dataset.shUntertitel,
-      bereich: li.dataset.shBereich,
-      standardAus: li.hasAttribute('data-sh-standard-aus'),
+      satz: button?.dataset.satz,
+      bild: imageNameFromHref(li.querySelector('.sh-bild image')?.getAttribute('href') ?? ''),
+      level: li.dataset.shStufe !== undefined ? Number(li.dataset.shStufe) : undefined,
+      art: (li.dataset.shArt as TileKind | undefined) ?? 'aussage',
+      href: button?.getAttribute('href') ?? undefined,
+      subtitle: li.dataset.shUntertitel,
+      area: li.dataset.shBereich,
+      defaultOff: li.hasAttribute('data-sh-standard-aus'),
     });
   }
-  let kachelAenderungen = ladeStandardAenderungen();
+  let tileChanges = loadDefaultChanges();
 
-  const wendeStandardAn = () => {
-    for (const [kennung, orig] of standard) {
-      const li = [...raster.children].find((el) => (el as HTMLElement).dataset.shId === kennung) as HTMLElement | undefined;
+  const applyDefaultAn = () => {
+    for (const [uid, orig] of defaults) {
+      const li = [...grid.children].find((el) => (el as HTMLElement).dataset.shId === uid) as HTMLElement | undefined;
       if (!li) continue;
-      const ov = kachelAenderungen[kennung];
-      const wortEl = li.querySelector('.sh-wort');
-      if (wortEl) wortEl.textContent = ov?.w || orig.wort;
+      const ov = tileChanges[uid];
+      const wordEl = li.querySelector('.sh-wort');
+      if (wordEl) wordEl.textContent = ov?.w || orig.wort;
       if (orig.satz !== undefined) {
-        const satz = ov?.s || orig.satz;
-        const knopf = li.querySelector<HTMLElement>('.sh-kachel');
-        if (knopf) knopf.dataset.satz = satz;
-        const voll = li.querySelector('.sh-voll');
-        if (voll) voll.textContent = satz;
+        const sentence = ov?.s || orig.satz;
+        const button = li.querySelector<HTMLElement>('.sh-kachel');
+        if (button) button.dataset.satz = sentence;
+        const full = li.querySelector('.sh-voll');
+        if (full) full.textContent = sentence;
       }
-      const bild = ov?.b !== undefined ? ov.b : orig.bild;
+      const image = ov?.b !== undefined ? ov.b : orig.bild;
       const svg = li.querySelector<SVGSVGElement>('.sh-bild');
       if (svg) {
-        svg.style.display = bild ? '' : 'none';
-        if (bild) svg.querySelector('image')?.setAttribute('href', kachelbild(bild));
+        svg.style.display = image ? '' : 'none';
+        if (image) svg.querySelector('image')?.setAttribute('href', tileImage(image));
       }
     }
   };
-  wendeStandardAn();
+  applyDefaultAn();
 
-  let saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-  let bilder = ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER));
-  let fotos: Foto[] = [];
+  let sentences = loadCustom(read(STORAGE_KEYS.SENTENCES));
+  let images = loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES));
+  let photos: Photo[] = [];
   let urls: string[] = [];
-  let offen: Offen = { art: 'neu' };
-  let neuesBild: Blob | null = null;
-  let vorschauUrl = '';
-  let zurueck: Zurueck | null = null;
-  let fotosGehen = true;
-  let zuletztGespeichert = '';
-  let tafelStand: OrdnungEintrag | undefined;
+  let open: Open = { art: 'neu' };
+  let newImage: Blob | null = null;
+  let previewUrl = '';
+  let back: Back | null = null;
+  let photosGo = true;
+  let lastStored = '';
+  let boardState: OrderEntry | undefined;
   /** If the browser refuses to save, the state of this session applies; otherwise always the saved one. */
-  const verweigert = new Set<string>();
+  const denied = new Set<string>();
 
-  const merke = (schluessel: string, wert: unknown) => {
-    const ok = schreibe(schluessel, JSON.stringify(wert));
-    if (ok) verweigert.delete(schluessel);
-    else verweigert.add(schluessel);
-    bestand.uebernimm();
-    if (speicherfehler) speicherfehler.hidden = verweigert.size === 0;
+  const remember = (key: string, value: unknown) => {
+    const ok = write(key, JSON.stringify(value));
+    if (ok) denied.delete(key);
+    else denied.add(key);
+    inventory.adopt();
+    if (storageError) storageError.hidden = denied.size === 0;
     return ok;
   };
-  const speichereSaetze = (neu: string[]) => {
-    saetze = neu;
-    bilder = Object.fromEntries(Object.entries(bilder).filter(([satz]) => neu.includes(satz)));
-    const ok = merke(STORAGE_KEYS.SPRECHHILFE_SAETZE, saetze);
-    merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, bilder);
-    if (ok && neu.length > 0) bleibtGespeichert();
+  const saveSentences = (updated: string[]) => {
+    sentences = updated;
+    images = Object.fromEntries(Object.entries(images).filter(([sentence]) => updated.includes(sentence)));
+    const ok = remember(STORAGE_KEYS.SENTENCES, sentences);
+    remember(STORAGE_KEYS.SENTENCE_IMAGES, images);
+    if (ok && updated.length > 0) staysStored();
   };
 
-  const eigeneKennungen = () => [...saetze.map(satzKennung), ...fotos.map((f) => fotoKennung(f.id))];
-  const kennungenImRaster = () => ([...raster.children] as HTMLElement[]).map((li) => li.dataset.shId!);
+  const customUids = () => [...sentences.map(sentenceUid), ...photos.map((f) => photoUid(f.id))];
+  const uidsImGrid = () => ([...grid.children] as HTMLElement[]).map((li) => li.dataset.shId!);
   /** `ohne`: a just-created ID that does not yet count in the first build of the board, so that it goes to the end. */
-  const tafel = (ohne?: string): OrdnungEintrag =>
-    (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) && tafelStand) || ladeTafelOderStandard(eigeneKennungen().filter((k) => k !== ohne));
+  const board = (without?: string): OrderEntry =>
+    (denied.has(STORAGE_KEYS.ORDER) && boardState) || loadBoardOrDefault(customUids().filter((k) => k !== without));
   /** Writes the board and syncs the hiding of the tiles immediately, even if the browser refuses to save. */
-  const speichereTafel = (neu: OrdnungEintrag) => {
-    tafelStand = neu;
-    const alles = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-    if (merke(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, { ...alles, [TAFEL]: neu })) raster.dataset.shGemerkt = JSON.stringify(neu);
-    for (const li of [...raster.children] as HTMLElement[]) {
+  const saveBoard = (updated: OrderEntry) => {
+    boardState = updated;
+    const everything = loadOrder(read(STORAGE_KEYS.ORDER));
+    if (remember(STORAGE_KEYS.ORDER, { ...everything, [BOARD]: updated })) grid.dataset.shGemerkt = JSON.stringify(updated);
+    for (const li of [...grid.children] as HTMLElement[]) {
       const k = li.dataset.shId!;
       if (li.dataset.shEigen) continue;
-      const weitere = li.hasAttribute('data-sh-standard-aus');
-      li.toggleAttribute('data-sh-ausgeblendet', neu.aus.includes(k) || (weitere && !neu.ein?.includes(k)));
+      const more = li.hasAttribute('data-sh-standard-aus');
+      li.toggleAttribute('data-sh-ausgeblendet', updated.aus.includes(k) || (more && !updated.ein?.includes(k)));
     }
-    zeichneAusgeblendete();
+    drawHidden();
   };
-  const mitReihenfolge = (e: OrdnungEintrag): OrdnungEintrag => ({ ...e, r: mischeOrdnung(kennungenImRaster(), e.r) });
-  const haengeAn = (kennung: string) => {
-    const e = tafel(kennung);
-    speichereTafel(fuegeEin(e, kennung));
+  const withSequence = (e: OrderEntry): OrderEntry => ({ ...e, r: mergeOrder(uidsImGrid(), e.r) });
+  const append = (uid: string) => {
+    const e = board(uid);
+    saveBoard(insert(e, uid));
   };
-  const ersetzeKennung = (alt: string, neu: string) => {
-    speichereTafel(ersetzeIn(tafel(), alt, neu));
+  const replaceUid = (alt: string, updated: string) => {
+    saveBoard(replaceIn(board(), alt, updated));
   };
-  const entferneKennung = (kennung: string) => {
-    speichereTafel(entferneAus(tafel(), (k) => k === kennung));
+  const removeUid = (uid: string) => {
+    saveBoard(removeOff(board(), (k) => k === uid));
   };
-  const stelleAus = (kennung: string, aus: boolean) => {
-    const e = mitReihenfolge(tafel());
-    const ohne = e.aus.filter((k) => k !== kennung);
-    const ein = aus || !raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"][data-sh-standard-aus]`) ? e.ein : [...new Set([...(e.ein ?? []), kennung])];
-    speichereTafel({ ...e, aus: aus ? [...ohne, kennung] : ohne, ...(ein && { ein }) });
+  const placeOff = (uid: string, off: boolean) => {
+    const e = withSequence(board());
+    const without = e.aus.filter((k) => k !== uid);
+    const on = off || !grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"][data-sh-standard-aus]`) ? e.ein : [...new Set([...(e.ein ?? []), uid])];
+    saveBoard({ ...e, aus: off ? [...without, uid] : without, ...(on && { ein: on }) });
   };
 
-  const kacheln = () =>
-    ([...raster.children] as HTMLElement[]).map((li) => {
-      const kennung = li.dataset.shId!;
-      const knopf = li.querySelector<HTMLElement>('.sh-kachel');
+  const tiles = () =>
+    ([...grid.children] as HTMLElement[]).map((li) => {
+      const uid = li.dataset.shId!;
+      const button = li.querySelector<HTMLElement>('.sh-kachel');
       return {
         li,
-        kennung,
+        uid,
         wort: li.querySelector('.sh-wort, .sh-satztext, .sh-fototext')?.textContent?.trim() || t.foto,
-        satz: fotos.find((foto) => fotoKennung(foto.id) === kennung)?.text ?? knopf?.dataset.satz ?? '',
+        satz: photos.find((photo) => photoUid(photo.id) === uid)?.text ?? button?.dataset.satz ?? '',
         aus: li.hasAttribute('data-sh-ausgeblendet'),
         eigen: li.dataset.shEigen !== undefined,
       };
     });
-  const nenneKachel = (kennung: string) => {
-    const k = kacheln().find((x) => x.kennung === kennung);
+  const nameTile = (uid: string) => {
+    const k = tiles().find((x) => x.uid === uid);
     return k ? k.satz || k.wort : '';
   };
 
-  const alles = () => ordneKacheln(root);
+  const everything = () => orderTiles(root);
 
-  const zeigeLeiste = (text: string, was: Zurueck | null) => {
-    zurueck = was;
+  const showBar = (text: string, was: Back | null) => {
+    back = was;
     el('[data-sh-rueck-text]').textContent = text;
     el('[data-sh-rueck-knopf]').hidden = !was;
-    leiste.hidden = false;
-    sageAn(text);
+    bar.hidden = false;
+    announce(text);
   };
-  function schliesseLeiste() {
-    zurueck = null;
-    leiste.hidden = true;
+  function closeBar() {
+    back = null;
+    bar.hidden = true;
   }
 
-  const fokusKachel = (kennung: string) => {
+  const focusTile = (uid: string) => {
     // In tile management the board is hidden: what counts there is the tile in the overview, which only exists after re-rendering.
     if (root.dataset.shModus === 'anordnen')
       return requestAnimationFrame(() => {
-        const el = root.querySelector<HTMLElement>(`.sh-anordnen-kachel[data-kennung="${CSS.escape(kennung)}"]`);
+        const el = root.querySelector<HTMLElement>(`.sh-anordnen-kachel[data-kennung="${CSS.escape(uid)}"]`);
         el?.focus({ preventScroll: true });
         el?.scrollIntoView?.({ block: 'center' });
       });
-    raster.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(kennung)}"] .sh-kachel`)?.focus({ preventScroll: false });
+    grid.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(uid)}"] .sh-kachel`)?.focus({ preventScroll: false });
   };
   /** “Neue Kachel” is in tile management; outside it, the gear takes the focus. */
-  const ersatzFokus = () => (neuKnopf && !neuKnopf.hidden ? neuKnopf : root.querySelector<HTMLElement>('[data-sh-einstellungen-link]'));
+  const replacementFocus = () => (newButton && !newButton.hidden ? newButton : root.querySelector<HTMLElement>('[data-sh-einstellungen-link]'));
 
-  const zeichneSaetze = () => {
-    setzeEigeneKacheln(root, 'satz', saetze.map((satz) => ({ kennung: satzKennung(satz), kachel: satzKachel(satz, bildVon(bilder, satz)) })));
-    el('[data-sh-eigene]').replaceChildren(...saetze.map((satz) => Object.assign(document.createElement('li'), { textContent: satz })));
+  const drawSentences = () => {
+    setCustomTiles(root, 'satz', sentences.map((sentence) => ({ uid: sentenceUid(sentence), tile: sentenceTile(sentence, imageFrom(images, sentence)) })));
+    el('[data-sh-eigene]').replaceChildren(...sentences.map((sentence) => Object.assign(document.createElement('li'), { textContent: sentence })));
   };
 
-  const zeichneFotos = () => {
+  const drawPhotos = () => {
     urls.forEach((u) => URL.revokeObjectURL(u));
-    urls = fotos.map((f) => URL.createObjectURL(f.bild));
-    setzeEigeneKacheln(
+    urls = photos.map((f) => URL.createObjectURL(f.bild));
+    setCustomTiles(
       root,
       'foto',
-      fotos.map((f, i) => {
-        const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-kachel sh-kachel-foto' });
-        knopf.dataset.shFoto = String(i);
+      photos.map((f, i) => {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-kachel sh-kachel-foto' });
+        button.dataset.shFoto = String(i);
         const name = f.wort || f.text;
-        knopf.setAttribute('aria-label', name ? fuelle(t.fotoZeigenLabel, { text: name }) : t.fotoZeigen);
-        knopf.append(Object.assign(document.createElement('img'), { src: urls[i], alt: '' }));
-        if (f.wort || f.text) knopf.append(spanne('sh-fototext', f.wort || f.text));
-        return { kennung: fotoKennung(f.id), kachel: knopf };
+        button.setAttribute('aria-label', name ? fill(t.photoShowLabel, { text: name }) : t.photoShow);
+        button.append(Object.assign(document.createElement('img'), { src: urls[i], alt: '' }));
+        if (f.wort || f.text) button.append(span('sh-fototext', f.wort || f.text));
+        return { uid: photoUid(f.id), tile: button };
       }),
     );
   };
 
-  let fotosBereit: Promise<void> = Promise.resolve();
-  const ladeFotos = async () => {
+  let photosReady: Promise<void> = Promise.resolve();
+  const loadPhotos = async () => {
     try {
-      fotos = await alleFotos();
+      photos = await allPhotos();
       // Only now are all custom tiles known; the migration of old arrangements may be saved.
-      ladeTafel(eigeneKennungen(), true);
-      bestand.uebernimm();
-      raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] ?? null);
-      zeichneFotos();
-      ordnen.zeichne(true);
-      zeigeNeuVomSchreiben();
+      loadBoard(customUids(), true);
+      inventory.adopt();
+      grid.dataset.shGemerkt = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
+      drawPhotos();
+      order.draw(true);
+      showNewFromWrite();
     } catch {
-      fotosGehen = false;
+      photosGo = false;
     }
   };
 
   /* Status and highlight after adding: they end with the next tap or page change, not after a time. */
-  const beendeNeu = () => {
-    raster.querySelectorAll('.sh-neu-da').forEach((li) => li.classList.remove('sh-neu-da'));
-    zeige(status, '');
+  const endNew = () => {
+    grid.querySelectorAll('.sh-neu-da').forEach((li) => li.classList.remove('sh-neu-da'));
+    show(status, '');
   };
-  const hebeHervor = (kennung: string) => {
-    beendeNeu();
-    root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: kennung }));
-    raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)?.classList.add('sh-neu-da');
-    fokusKachel(kennung);
+  const highlight = (uid: string) => {
+    endNew();
+    root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: uid }));
+    grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"]`)?.classList.add('sh-neu-da');
+    focusTile(uid);
   };
-  const speichereTausche = (paare: [string, string][]): boolean => {
-    bestand.pruefe();
-    const da = kacheln().filter((k) => !k.aus);
-    const gueltig = paare.filter((p) => p.every((k) => da.some((x) => x.kennung === k)));
-    if (!gueltig.length) return true;
-    const vorher = mitReihenfolge(tafel());
-    const schonVerweigert = verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
-    speichereTafel(gueltig.reduce((o, [a, b]) => tausche(o, a, b), vorher));
-    if (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)) {
-      tafelStand = vorher;
-      if (!schonVerweigert) verweigert.delete(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
+  const saveSwap = (pairs: [string, string][]): boolean => {
+    inventory.check();
+    const there = tiles().filter((k) => !k.aus);
+    const valid = pairs.filter((p) => p.every((k) => there.some((x) => x.uid === k)));
+    if (!valid.length) return true;
+    const before = withSequence(board());
+    const alreadyDenied = denied.has(STORAGE_KEYS.ORDER);
+    saveBoard(valid.reduce((o, [a, b]) => swap(o, a, b), before));
+    if (denied.has(STORAGE_KEYS.ORDER)) {
+      boardState = before;
+      if (!alreadyDenied) denied.delete(STORAGE_KEYS.ORDER);
       return false;
     }
-    alles();
+    everything();
     return true;
   };
   /** Size and order only apply together: if one half stayed, a second “Fertig” would swap the tiles back. */
-  const speichereAnpassung = (paare: [string, string][], groesse?: Kachelgroesse): boolean => {
-    const vorher = leseGroesse();
-    if ((groesse && !speichereGroesse(groesse)) || !speichereTausche(paare)) {
-      if (groesse) speichereGroesse(vorher);
-      if (speicherfehler) speicherfehler.hidden = false;
+  const saveAdjustment = (pairs: [string, string][], size?: TileSize): boolean => {
+    const before = readSize();
+    if ((size && !saveSize(size)) || !saveSwap(pairs)) {
+      if (size) saveSize(before);
+      if (storageError) storageError.hidden = false;
       return false;
     }
-    if (groesse) {
-      if (groesse === 'standard') delete raster.dataset.shGroesse;
-      else raster.dataset.shGroesse = groesse;
+    if (size) {
+      if (size === 'standard') delete grid.dataset.shGroesse;
+      else grid.dataset.shGroesse = size;
       root.dispatchEvent(new Event('sh-groesse'));
     }
     return true;
   };
   // After “Abbrechen” nothing is unsaved any more, so the message would be wrong.
-  root.addEventListener('sh-modus', () => speicherfehler && (speicherfehler.hidden = verweigert.size === 0), { signal });
-  const zeigeNeu = (kennung: string) => {
-    hebeHervor(kennung);
-    if (verweigert.size === 0) zeige(status, m.hinzugefuegt);
+  root.addEventListener('sh-modus', () => storageError && (storageError.hidden = denied.size === 0), { signal });
+  const showNew = (uid: string) => {
+    highlight(uid);
+    if (denied.size === 0) show(status, m.added);
   };
   /** “Schreiben” stores the ID; on the next switch to the board, it opens the page of the new tile. */
-  const zeigeNeuVomSchreiben = () => {
-    let kennung: string | null = null;
+  const showNewFromWrite = () => {
+    let uid: string | null = null;
     try {
-      kennung = sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
+      uid = sessionStorage.getItem(STORAGE_KEYS.NEW_SENTENCE);
     } catch {
       /* without session storage it stays on page 1 */
     }
-    if (!kennung || !raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)) return;
+    if (!uid || !grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"]`)) return;
     try {
-      sessionStorage.removeItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
+      sessionStorage.removeItem(STORAGE_KEYS.NEW_SENTENCE);
     } catch {
       /* see above */
     }
-    zeigeNeu(kennung);
+    showNew(uid);
   };
-  for (const art of ['pointerdown', 'keydown'] as const)
-    root.addEventListener(art, (e) => !(e.target as HTMLElement).closest('[data-sh-blatt]') && beendeNeu(), { capture: true, signal });
+  for (const kind of ['pointerdown', 'keydown'] as const)
+    root.addEventListener(kind, (e) => !(e.target as HTMLElement).closest('[data-sh-blatt]') && endNew(), { capture: true, signal });
 
   /* Hidden tiles: only bundled ones that the user has hidden. */
-  const ausgeblendete = () => {
-    const aus = new Set(tafel().aus);
-    return kacheln().filter((k) => !k.eigen && k.aus && aus.has(k.kennung));
+  const hiddenItems = () => {
+    const off = new Set(board().aus);
+    return tiles().filter((k) => !k.eigen && k.aus && off.has(k.uid));
   };
-  const liste = el<HTMLUListElement>('[data-sh-ausgeblendete-liste]');
-  function zeichneAusgeblendete() {
-    const a = ausgeblendete();
-    liste.replaceChildren(
+  const list = el<HTMLUListElement>('[data-sh-ausgeblendete-liste]');
+  function drawHidden() {
+    const a = hiddenItems();
+    list.replaceChildren(
       ...a.map((k) => {
         const li = document.createElement('li');
-        const knopf = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: t.einblenden });
-        knopf.dataset.shEinblenden = k.kennung;
-        knopf.setAttribute('aria-label', `${t.einblenden}: ${k.satz || k.wort}`);
-        const bild = k.li.querySelector<SVGSVGElement>('svg.sh-bild');
-        const kopie = bild && bild.style.display !== 'none' ? (bild.cloneNode(true) as SVGSVGElement) : null;
-        li.append(...(kopie ? [kopie] : []), spanne('sh-ausgeblendet-wort', k.wort || k.satz), knopf);
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: t.show });
+        button.dataset.shEinblenden = k.uid;
+        button.setAttribute('aria-label', `${t.show}: ${k.satz || k.wort}`);
+        const image = k.li.querySelector<SVGSVGElement>('svg.sh-bild');
+        const copy = image && image.style.display !== 'none' ? (image.cloneNode(true) as SVGSVGElement) : null;
+        li.append(...(copy ? [copy] : []), span('sh-ausgeblendet-wort', k.wort || k.satz), button);
         return li;
       }),
     );
   }
 
-  const bildLeiste = el('[data-sh-bildwahl-leiste]');
-  const symbolOriginal = [...bildLeiste.querySelectorAll<HTMLButtonElement>('[data-sh-symbol]')];
-  const symbolKnoepfe = [...symbolOriginal];
-  const mehrBilder = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
-  let bilderGezeigt = BILDER_ZUERST;
+  const imageBar = el('[data-sh-bildwahl-leiste]');
+  const symbolOriginal = [...imageBar.querySelectorAll<HTMLButtonElement>('[data-sh-symbol]')];
+  const symbolButtons = [...symbolOriginal];
+  const moreImages = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
+  let imagesShown = IMAGES_FIRST;
   let symbol = '';
   /** Removed in the sheet: also applies to the saved photo or picture of the opened tile. */
-  let bildEntfernt = false;
-  const setzeSymbol = (name: string) => {
+  let imageRemoved = false;
+  const setSymbol = (name: string) => {
     symbol = name;
-    symbolKnoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.shSymbol === name)));
+    symbolButtons.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.shSymbol === name)));
   };
-  const zeigeBilder = () => {
-    symbolKnoepfe.forEach((k, i) => (k.hidden = i >= bilderGezeigt && k.dataset.shSymbol !== symbol));
-    mehrBilder.hidden = bilderGezeigt >= symbolKnoepfe.length;
+  const showImages = () => {
+    symbolButtons.forEach((k, i) => (k.hidden = i >= imagesShown && k.dataset.shSymbol !== symbol));
+    moreImages.hidden = imagesShown >= symbolButtons.length;
   };
   /** Once when the symbol picker opens: while choosing, every symbol stays in its place. */
-  const sortiereBilder = () => {
-    const woerter = `${wortFeld.value} ${satzFeld.value}`
+  const sortImages = () => {
+    const words = `${wordField.value} ${sentenceField.value}`
       .toLowerCase()
       .split(/[\s.,!?;:„“"()]+/)
       .filter((w) => w.length >= 2);
-    const trefferWert = (knopf: HTMLElement) => {
-      if (symbol && knopf.dataset.shSymbol === symbol) return 3;
-      const alt = (knopf.dataset.wort ?? '').replace(/\u00ad/g, '').toLowerCase();
-      if (!woerter.length || !alt) return 0;
-      if (woerter.some((w) => alt === w)) return 2;
-      if (woerter.some((w) => alt.includes(w) || w.includes(alt))) return 1;
+    const matchValue = (button: HTMLElement) => {
+      if (symbol && button.dataset.shSymbol === symbol) return 3;
+      const alt = (button.dataset.wort ?? '').replace(/\u00ad/g, '').toLowerCase();
+      if (!words.length || !alt) return 0;
+      if (words.some((w) => alt === w)) return 2;
+      if (words.some((w) => alt.includes(w) || w.includes(alt))) return 1;
       return 0;
     };
-    const geordnet = [...symbolOriginal].sort((a, b) => trefferWert(b) - trefferWert(a));
-    bildLeiste.replaceChildren(...geordnet);
-    symbolKnoepfe.splice(0, symbolKnoepfe.length, ...geordnet);
-    zeigeBilder();
+    const ordered = [...symbolOriginal].sort((a, b) => matchValue(b) - matchValue(a));
+    imageBar.replaceChildren(...ordered);
+    symbolButtons.splice(0, symbolButtons.length, ...ordered);
+    showImages();
   };
-  mehrBilder.addEventListener(
+  moreImages.addEventListener(
     'click',
     () => {
-      const bisher = bilderGezeigt;
-      bilderGezeigt += BILDER_MEHR;
-      zeigeBilder();
+      const previous = imagesShown;
+      imagesShown += IMAGES_MORE;
+      showImages();
       // The button disappears with the last symbol; focus goes to the first new one.
-      symbolKnoepfe[bisher]?.focus();
+      symbolButtons[previous]?.focus();
     },
     { signal },
   );
 
-  let standardBildFallback = '';
+  let defaultImageFallback = '';
 
-  const aktuellesBildVonForm = () => symbol || (offen.art === 'fest' && !bildEntfernt ? standardBildFallback : '');
-  const gespeichertesFoto = () => (offen.art === 'foto' && !bildEntfernt ? offen.foto.bild : null);
-  const fotoDa = () => Boolean(neuesBild || verkleinert || gespeichertesFoto());
+  const currentImageFromForm = () => symbol || (open.art === 'fest' && !imageRemoved ? defaultImageFallback : '');
+  const storedPhoto = () => (open.art === 'foto' && !imageRemoved ? open.foto.bild : null);
+  const photoThere = () => Boolean(newImage || shrunk || storedPhoto());
 
   /** Listening needs text, saving needs text or a photo. Both stay disabled in their place instead of producing an error message. */
-  const nichtsZuSpeichern = () => {
-    const satz = bereinigeSatz(satzFeld.value);
-    return offen.art === 'fest' ? offen.hatSatz && !satz : !satz && !fotoDa();
+  const nothingToSave = () => {
+    const sentence = cleanSentence(sentenceField.value);
+    return open.art === 'fest' ? open.hasSentence && !sentence : !sentence && !photoThere();
   };
-  const pruefeKnoepfe = () => {
-    zeigeWiedergabe(anhoerenKnopf);
+  const checkButtons = () => {
+    showPlayback(listenButton);
     // During speech, “Stoppen” stays reachable even if the field is now empty.
-    const gesperrt = sprichtGerade() ? !tonLaeuft() : !(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
-    anhoerenKnopf.setAttribute('aria-disabled', String(gesperrt));
-    speichernKnopf.setAttribute('aria-disabled', String(nichtsZuSpeichern()));
+    const locked = speaksCurrent() ? !soundRunning() : !(cleanSentence(sentenceField.value) || cleanWord(wordField.value));
+    listenButton.setAttribute('aria-disabled', String(locked));
+    saveButton.setAttribute('aria-disabled', String(nothingToSave()));
   };
 
-  const aktualisiereBild = () => {
-    const bild = aktuellesBildVonForm();
-    const foto = neuesBild ?? gespeichertesFoto();
-    if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
-    vorschauUrl = foto ? URL.createObjectURL(foto) : '';
-    const stufe = offen.art === 'fest' && !bild ? standard.get(offen.kennung)?.stufe : undefined;
-    const bildBox = el('[data-sh-aktuelles-bild]');
-    bildBox.replaceChildren(...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })]
-      : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []));
-    const da = bildBox.childElementCount > 0;
-    const muster = [...raster.querySelectorAll<HTMLElement>('.sh-kachel')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
-    if (muster) {
-      const s = getComputedStyle(muster);
-      const breite = muster.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-      const hoehe = muster.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
-      if (breite > 0 && hoehe > 0) bildBox.style.setProperty('--sh-kachel-format', String(breite / hoehe));
+  const updateImage = () => {
+    const image = currentImageFromForm();
+    const photo = newImage ?? storedPhoto();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = photo ? URL.createObjectURL(photo) : '';
+    const level = open.art === 'fest' && !image ? defaults.get(open.uid)?.level : undefined;
+    const imageBox = el('[data-sh-aktuelles-bild]');
+    imageBox.replaceChildren(...(photo ? [Object.assign(document.createElement('img'), { src: previewUrl, alt: '' })]
+      : image ? [imageElement(tileImage(image))] : level !== undefined ? [createScaleSpan(level)] : []));
+    const there = imageBox.childElementCount > 0;
+    const pattern = [...grid.querySelectorAll<HTMLElement>('.sh-kachel')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
+    if (pattern) {
+      const s = getComputedStyle(pattern);
+      const width = pattern.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      const height = pattern.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+      if (width > 0 && height > 0) imageBox.style.setProperty('--sh-kachel-format', String(width / height));
     }
-    el('[data-sh-bild-vorschau]').hidden = !da;
-    el('[data-sh-bild-hinzu]').hidden = da;
-    el('[data-sh-bild-entfernen]').hidden = !(foto || bild);
-    pruefeKnoepfe();
+    el('[data-sh-bild-vorschau]').hidden = !there;
+    el('[data-sh-bild-hinzu]').hidden = there;
+    el('[data-sh-bild-entfernen]').hidden = !(photo || image);
+    checkButtons();
   };
-  const bildKnopf = () => el(el('[data-sh-bild-vorschau]').hidden ? '[data-sh-bild-hinzu]' : '[data-sh-bild-aendern]');
+  const imageButton = () => el(el('[data-sh-bild-vorschau]').hidden ? '[data-sh-bild-hinzu]' : '[data-sh-bild-aendern]');
 
-  const folgeSichtfeld = () => {
+  const followViewport = () => {
     const v = window.visualViewport;
     if (!v) return;
-    blatt.style.setProperty('--sh-hoehe', `${v.height}px`);
-    blatt.style.setProperty('--sh-oben', `${v.offsetTop}px`);
+    sheet.style.setProperty('--sh-hoehe', `${v.height}px`);
+    sheet.style.setProperty('--sh-oben', `${v.offsetTop}px`);
   };
-  window.visualViewport?.addEventListener('resize', folgeSichtfeld, { signal });
-  window.visualViewport?.addEventListener('scroll', folgeSichtfeld, { signal });
+  window.visualViewport?.addEventListener('resize', followViewport, { signal });
+  window.visualViewport?.addEventListener('scroll', followViewport, { signal });
 
-  const ordnen = anordnen(root, signal, {
-    raster,
-    bereit: () => fotosBereit,
-    groesse: () => pruefeGroesse(raster.dataset.shGroesse),
-    seiten: (groesse) => {
-      const da = new Map(kacheln().filter((k) => !k.aus).map((k) => [k.kennung, { kennung: k.kennung, wort: kurz(k.wort), li: k.li }]));
-      return bildeSeiten([...da.keys()], jeSeite(groesse)).map((s) => s.map((k) => da.get(k)!));
+  const order = arrange(root, signal, {
+    grid,
+    bereit: () => photosReady,
+    groesse: () => checkSize(grid.dataset.shGroesse),
+    pages: (size) => {
+      const there = new Map(tiles().filter((k) => !k.aus).map((k) => [k.uid, { uid: k.uid, wort: short(k.wort), li: k.li }]));
+      return buildPages([...there.keys()], perPage(size)).map((s) => s.map((k) => there.get(k)!));
     },
-    speichere: speichereAnpassung,
-    getauscht: t.getauscht,
-    ausgeblendet: () => ausgeblendete().length,
-    hebeHervor: (k) => hebeHervor(k),
-    schliesseLeiste,
+    save: saveAdjustment,
+    swapped: t.swapped,
+    ausgeblendet: () => hiddenItems().length,
+    highlight: (k) => highlight(k),
+    closeBar,
   });
-  const alleDialoge = [blatt, alarm];
-  const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => richteBlattAmRahmenAus(zielDialog, root);
-  const oeffneDialog = (d: HTMLDialogElement) => {
-    richteBlattAus(d);
+  const allDialogs = [sheet, alarm];
+  const alignSheet = (targetDialog: HTMLDialogElement = sheet) => alignSheetToFrame(targetDialog, root);
+  const openDialog = (d: HTMLDialogElement) => {
+    alignSheet(d);
     if (d.showModal) d.showModal();
     else d.setAttribute('open', '');
   };
-  const schliesseDialog = (d: HTMLDialogElement) => {
-    stoppe();
+  const closeDialog = (d: HTMLDialogElement) => {
+    stop();
     if (d.close) d.close();
     else d.removeAttribute('open');
   };
-  window.addEventListener('resize', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { signal });
-  window.addEventListener('scroll', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { passive: true, signal });
+  window.addEventListener('resize', () => allDialogs.forEach((d) => d.open && alignSheet(d)), { signal });
+  window.addEventListener('scroll', () => allDialogs.forEach((d) => d.open && alignSheet(d)), { passive: true, signal });
 
-  document.addEventListener(SPRECHEN_EREIGNIS, pruefeKnoepfe, { signal });
+  document.addEventListener(SPEAK_EVENT, checkButtons, { signal });
 
-  const kurztext = () => {
-    const text = satzFeld.value.trim().replace(/[.!?…]+$/u, '');
-    const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
-    return bereinigeWort(gekuerzt || text);
+  const shortText = () => {
+    const text = sentenceField.value.trim().replace(/[.!?…]+$/u, '');
+    const shortened = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
+    return cleanWord(shortened || text);
   };
-  const entwurf = () => JSON.stringify([bereinigeSatz(satzFeld.value), bereinigeWort(wortFeld.value), aktuellesBildVonForm(), offen.art === 'foto' && bildEntfernt]);
-  let originalEntwurf = '';
-  let sheetAusloeser: HTMLElement | null = null;
+  const draft = () => JSON.stringify([cleanSentence(sentenceField.value), cleanWord(wordField.value), currentImageFromForm(), open.art === 'foto' && imageRemoved]);
+  let originalDraft = '';
+  let sheetTrigger: HTMLElement | null = null;
   /** If a downscaling is still running, “Speichern” waits for it; a result for an earlier sheet is discarded. */
-  let verkleinert: Promise<boolean> | null = null;
-  let wahlNr = 0;
-  const verwirfWahl = () => {
-    wahlNr++;
-    verkleinert = null;
-    fotoLaedt.hidden = true;
+  let shrunk: Promise<boolean> | null = null;
+  let choiceNr = 0;
+  const discardChoice = () => {
+    choiceNr++;
+    shrunk = null;
+    photoLoads.hidden = true;
   };
-  type Ansicht = 'blatt' | 'bild' | 'symbole';
-  let ansicht: Ansicht = 'blatt';
-  const zeigeAnsicht = (neu: Ansicht, fokus?: HTMLElement | null) => {
-    ansicht = neu;
-    blatt.dataset.ansicht = neu;
-    formular.hidden = neu !== 'blatt';
-    el('[data-sh-bildquellen]').hidden = neu !== 'bild';
-    el('[data-sh-bildwahl]').hidden = neu !== 'symbole';
-    const zuText = el('[data-sh-zu-text]');
-    const neuBlatt = blatt.hasAttribute('data-neu');
-    zuText.textContent = (neu !== 'blatt' ? zuText.dataset.zurueck : neuBlatt ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
-    const titel: Record<Ansicht, () => string> = {
-      blatt: () => (neuBlatt ? m.neu : m.editor),
-      bild: () => (el('[data-sh-bild-vorschau]').hidden ? m.bildHinzufuegen : m.bildAendern),
-      symbole: () => m.symbolAuswaehlen,
+  type View = 'blatt' | 'bild' | 'symbole';
+  let view: View = 'blatt';
+  const showView = (updated: View, focus?: HTMLElement | null) => {
+    view = updated;
+    sheet.dataset.ansicht = updated;
+    form.hidden = updated !== 'blatt';
+    el('[data-sh-bildquellen]').hidden = updated !== 'bild';
+    el('[data-sh-bildwahl]').hidden = updated !== 'symbole';
+    const toText = el('[data-sh-zu-text]');
+    const newSheet = sheet.hasAttribute('data-neu');
+    toText.textContent = (updated !== 'blatt' ? toText.dataset.zurueck : newSheet ? toText.dataset.abbrechen : toText.dataset.schliessen) ?? '';
+    const title: Record<View, () => string> = {
+      blatt: () => (newSheet ? m.neu : m.editor),
+      bild: () => (el('[data-sh-bild-vorschau]').hidden ? m.imageAdd : m.imageChange),
+      symbole: () => m.symbolChoose,
     };
-    el('[data-sh-blatt-titel]').textContent = titel[neu]();
-    blatt.scrollTop = 0;
-    fokus?.focus();
+    el('[data-sh-blatt-titel]').textContent = title[updated]();
+    sheet.scrollTop = 0;
+    focus?.focus();
   };
   /** Fixed tiles only have symbols; there “Bild hinzufügen” leads to them without an intermediate step. */
-  const nurSymbole = () => offen.art === 'fest' || !fotosGehen;
-  const oeffneSymbole = () => {
-    bilderGezeigt = BILDER_ZUERST;
-    sortiereBilder();
-    zeigeAnsicht('symbole', symbolKnoepfe.find((k) => k.dataset.shSymbol === symbol) ?? symbolKnoepfe[0]);
+  const onlySymbols = () => open.art === 'fest' || !photosGo;
+  const openSymbols = () => {
+    imagesShown = IMAGES_FIRST;
+    sortImages();
+    showView('symbole', symbolButtons.find((k) => k.dataset.shSymbol === symbol) ?? symbolButtons[0]);
   };
-  const oeffneBildwahl = () => {
-    if (nurSymbole()) return oeffneSymbole();
+  const openImageChoice = () => {
+    if (onlySymbols()) return openSymbols();
     // On a computer without touch, “Foto aufnehmen” would only open the same file dialog as “Foto auswählen”.
     el('[data-sh-kamera-zeile]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
-    zeigeAnsicht('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
+    showView('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
   };
-  const oeffneBlatt = (was: Offen, vorgabe = '') => {
-    verwirfWahl();
-    sheetAusloeser = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    offen = was;
-    neuesBild = null;
-    bildEntfernt = false;
-    standardBildFallback = '';
-    bilderGezeigt = BILDER_ZUERST;
-    wahl.value = '';
+  const openSheet = (was: Open, fallbackValue = '') => {
+    discardChoice();
+    sheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    open = was;
+    newImage = null;
+    imageRemoved = false;
+    defaultImageFallback = '';
+    imagesShown = IMAGES_FIRST;
+    choice.value = '';
     kamera.value = '';
-    zeige(fehler, '');
-    zeige(bildFehler, '');
-    schliesseLeiste();
+    show(error, '');
+    show(imageError, '');
+    closeBar();
     el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
-    blatt.toggleAttribute('data-neu', was.art === 'neu');
-    const zuText = el('[data-sh-zu-text]');
-    zuText.textContent = (was.art === 'neu' ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
-    folgeSichtfeld();
-    formular.hidden = false;
-    const satzLabel = formular.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
+    sheet.toggleAttribute('data-neu', was.art === 'neu');
+    const toText = el('[data-sh-zu-text]');
+    toText.textContent = (was.art === 'neu' ? toText.dataset.abbrechen : toText.dataset.schliessen) ?? '';
+    followViewport();
+    form.hidden = false;
+    const sentenceLabel = form.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
     el('[data-sh-kachelfelder]').hidden = was.art === 'neu';
     el('[data-sh-ausblenden]').hidden = was.art !== 'fest';
-    el('[data-sh-position]').hidden = was.art === 'neu' || kacheln().filter((k) => !k.aus).length < 2;
-    anschluss = null;
+    el('[data-sh-position]').hidden = was.art === 'neu' || tiles().filter((k) => !k.aus).length < 2;
+    connection = null;
     if (was.art === 'fest') {
-      const orig = standard.get(was.kennung)!;
-      const ov = kachelAenderungen[was.kennung];
-      satzFeld.hidden = !was.hatSatz;
-      if (satzLabel) satzLabel.hidden = !was.hatSatz;
-      satzFeld.value = was.hatSatz ? (ov?.s ?? orig.satz ?? '') : '';
-      wortFeld.value = ov?.w ?? orig.wort;
-      const aktuellesBild = ov?.b !== undefined ? ov.b : orig.bild;
-      standardBildFallback = aktuellesBild;
-      setzeSymbol(aktuellesBild);
-      anhoerenKnopf.hidden = !was.hatSatz;
+      const orig = defaults.get(was.uid)!;
+      const ov = tileChanges[was.uid];
+      sentenceField.hidden = !was.hasSentence;
+      if (sentenceLabel) sentenceLabel.hidden = !was.hasSentence;
+      sentenceField.value = was.hasSentence ? (ov?.s ?? orig.satz ?? '') : '';
+      wordField.value = ov?.w ?? orig.wort;
+      const currentImage = ov?.b !== undefined ? ov.b : orig.bild;
+      defaultImageFallback = currentImage;
+      setSymbol(currentImage);
+      listenButton.hidden = !was.hasSentence;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = true;
     } else {
-      satzFeld.hidden = false;
-      if (satzLabel) satzLabel.hidden = false;
-      const extra = was.art === 'satz' ? bildVon(bilder, was.satz) : undefined;
-      satzFeld.value = was.art === 'satz' ? was.satz : was.art === 'foto' ? was.foto.text : vorgabe;
-      wortFeld.value = was.art === 'foto' ? (was.foto.wort ?? '') : (extra?.w ?? '');
-      setzeSymbol(extra?.b ?? '');
-      anhoerenKnopf.hidden = false;
+      sentenceField.hidden = false;
+      if (sentenceLabel) sentenceLabel.hidden = false;
+      const extra = was.art === 'satz' ? imageFrom(images, was.satz) : undefined;
+      sentenceField.value = was.art === 'satz' ? was.satz : was.art === 'foto' ? was.foto.text : fallbackValue;
+      wordField.value = was.art === 'foto' ? (was.foto.wort ?? '') : (extra?.w ?? '');
+      setSymbol(extra?.b ?? '');
+      listenButton.hidden = false;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
     }
-    aktualisiereBild();
-    originalEntwurf = entwurf();
-    zeigeAnsicht('blatt');
-    oeffneDialog(blatt);
-    sollOffen = true;
+    updateImage();
+    originalDraft = draft();
+    showView('blatt');
+    openDialog(sheet);
+    shouldOpen = true;
     // Not into the text field (the keyboard would cover “Bild hinzufügen”) and not on “Abbrechen” (WebKit shows a ring there).
     el('[data-sh-blatt-titel]').focus();
   };
-  const schliesseBlatt = () => {
-    sollOffen = false;
-    verwirfWahl();
-    schliesseAlarm();
-    schliesseDialog(blatt);
+  const closeSheet = () => {
+    shouldOpen = false;
+    discardChoice();
+    closeAlarm();
+    closeDialog(sheet);
   };
 
   /** What follows after closing when someone leaves the sheet via “Position ändern”. */
-  let anschluss: (() => void) | null = null;
-  const fuehreFort = () => {
-    const dann = anschluss;
-    anschluss = null;
+  let connection: (() => void) | null = null;
+  const resume = () => {
+    const then = connection;
+    connection = null;
     // The `close` event comes later and would take the focus away from arrange mode.
-    if (dann) sheetAusloeser = null;
-    schliesseBlatt();
-    dann?.();
+    if (then) sheetTrigger = null;
+    closeSheet();
+    then?.();
   };
-  const ungespeichert = () => Boolean(neuesBild || verkleinert) || entwurf() !== originalEntwurf;
+  const unsaved = () => Boolean(newImage || shrunk) || draft() !== originalDraft;
 
-  let sollOffen = false;
-  let beiJa: (() => void) | null = null;
-  let alarmZurueck: HTMLElement | null = null;
-  const sperreAlarm = sperreNachOeffnen(alarm, signal);
-  const schliesseAlarm = () => {
-    beiJa = null;
+  let shouldOpen = false;
+  let atJa: (() => void) | null = null;
+  let alarmBack: HTMLElement | null = null;
+  const lockAlarm = lockAfterOpen(alarm, signal);
+  const closeAlarm = () => {
+    atJa = null;
     if (!alarm.open) return;
     if (alarm.close) alarm.close();
     else alarm.removeAttribute('open');
   };
-  const frage = (anlass: keyof typeof fragen, ja: () => void) => {
+  const question = (occasion: keyof typeof questions, ja: () => void) => {
     if (alarm.open) return;
-    const [titel, text, bleiben, weg] = fragen[anlass];
-    el('[data-sh-alarm-titel]').textContent = titel;
+    const [title, text, stay, route] = questions[occasion];
+    el('[data-sh-alarm-titel]').textContent = title;
     el('[data-sh-alarm-text]').textContent = text;
-    el('[data-sh-alarm-bleiben]').textContent = bleiben;
-    const jaKnopf = el('[data-sh-alarm-ja]');
-    jaKnopf.textContent = weg;
-    jaKnopf.classList.toggle('sh-knopf-gefahr', anlass === 'loeschen');
+    el('[data-sh-alarm-bleiben]').textContent = stay;
+    const jaButton = el('[data-sh-alarm-ja]');
+    jaButton.textContent = route;
+    jaButton.classList.toggle('sh-knopf-gefahr', occasion === 'loeschen');
     // Never back into a text field: the keyboard would open there unasked.
-    const von = document.activeElement;
-    alarmZurueck = von instanceof HTMLElement && blatt.contains(von) && !von.matches('input, textarea') ? von : el('[data-sh-blatt-titel]');
-    beiJa = ja;
-    sperreAlarm();
-    oeffneDialog(alarm);
+    const from = document.activeElement;
+    alarmBack = from instanceof HTMLElement && sheet.contains(from) && !from.matches('input, textarea') ? from : el('[data-sh-blatt-titel]');
+    atJa = ja;
+    lockAlarm();
+    openDialog(alarm);
     // With large text, the question is at the top, not the button.
     el('[data-sh-alarm-bleiben]').focus({ preventScroll: true });
     alarm.scrollTop = 0;
   };
   /** Everything except the destructive action means: stay, change nothing. */
-  const bleibe = () => {
-    anschluss = null;
-    schliesseAlarm();
-    alarmZurueck?.focus({ preventScroll: true });
+  const stay = () => {
+    connection = null;
+    closeAlarm();
+    alarmBack?.focus({ preventScroll: true });
   };
   alarm.addEventListener(
     'cancel',
     (e) => {
       e.preventDefault();
-      bleibe();
+      stay();
     },
     { signal },
   );
   // Some browsers close on the second “back” without a cancelable event.
-  alarm.addEventListener('close', () => beiJa && !alarm.open && bleibe(), { signal });
+  alarm.addEventListener('close', () => atJa && !alarm.open && stay(), { signal });
 
   /** Unsaved input is not lost through a mistaken tap. */
-  const verlasseBlatt = (dann: (() => void) | null = null) => {
-    if (ansicht === 'symbole' && !nurSymbole()) return zeigeAnsicht('bild', el('[data-sh-symbol-wahl]'));
-    if (ansicht === 'symbole' || ansicht === 'bild') return zeigeAnsicht('blatt', bildKnopf());
-    anschluss = dann;
-    if (!ungespeichert()) return fuehreFort();
-    frage(offen.art === 'neu' ? 'neu' : 'aenderung', fuehreFort);
+  const leaveSheet = (then: (() => void) | null = null) => {
+    if (view === 'symbole' && !onlySymbols()) return showView('bild', el('[data-sh-symbol-wahl]'));
+    if (view === 'symbole' || view === 'bild') return showView('blatt', imageButton());
+    connection = then;
+    if (!unsaved()) return resume();
+    question(open.art === 'neu' ? 'neu' : 'aenderung', resume);
   };
-  macheBlattSchliessbar(blatt, () => verlasseBlatt(), signal);
-  blatt.addEventListener(
+  makeSheetClosable(sheet, () => leaveSheet(), signal);
+  sheet.addEventListener(
     'cancel',
     (e) => {
       // An aborted file selection also reports `cancel`, which bubbles up to here.
-      if (e.target !== blatt) return;
+      if (e.target !== sheet) return;
       e.preventDefault();
-      verlasseBlatt();
+      leaveSheet();
     },
     { signal },
   );
-  macheBlattSchliessbar(versteckt, () => schliesseDialog(versteckt), signal);
-  alleDialoge.push(versteckt);
-  let eingeblendet = '';
-  versteckt.addEventListener(
+  makeSheetClosable(hiddenSheet, () => closeDialog(hiddenSheet), signal);
+  allDialogs.push(hiddenSheet);
+  let shown = '';
+  hiddenSheet.addEventListener(
     'close',
     () => {
-      if (eingeblendet) hebeHervor(eingeblendet);
-      else ersatzFokus()?.focus();
-      eingeblendet = '';
+      if (shown) highlight(shown);
+      else replacementFocus()?.focus();
+      shown = '';
     },
     { signal },
   );
-  blatt.addEventListener(
+  sheet.addEventListener(
     'close',
     () => {
-      if (blatt.open) return;
+      if (sheet.open) return;
       // Closed by the browser instead of by us: the draft is still there, so bring it back and ask.
-      if (sollOffen && ungespeichert()) {
-        oeffneDialog(blatt);
-        return verlasseBlatt();
+      if (shouldOpen && unsaved()) {
+        openDialog(sheet);
+        return leaveSheet();
       }
-      if (sheetAusloeser?.isConnected) sheetAusloeser.focus();
+      if (sheetTrigger?.isConnected) sheetTrigger.focus();
     },
     { signal },
   );
 
-  const speichereStandard = (satz: string, wort: string, bild: string): string => {
-    if (offen.art !== 'fest') return '';
-    if (offen.hatSatz && !satz) return t.leerFeld;
-    const orig = standard.get(offen.kennung)!;
-    const neuWort = wort || (offen.hatSatz ? satz : orig.wort);
-    const eintragNeu: StandardAenderung = {
-      ...(neuWort !== orig.wort && { w: neuWort }),
-      ...(offen.hatSatz && satz !== orig.satz && { s: satz }),
-      ...(bild !== orig.bild && { b: bild }),
+  const saveDefault = (sentence: string, word: string, image: string): string => {
+    if (open.art !== 'fest') return '';
+    if (open.hasSentence && !sentence) return t.emptyField;
+    const orig = defaults.get(open.uid)!;
+    const newWord = word || (open.hasSentence ? sentence : orig.wort);
+    const entryNew: DefaultChange = {
+      ...(newWord !== orig.wort && { w: newWord }),
+      ...(open.hasSentence && sentence !== orig.satz && { s: sentence }),
+      ...(image !== orig.bild && { b: image }),
     };
-    const naechste = { ...kachelAenderungen };
-    if (Object.keys(eintragNeu).length > 0) naechste[offen.kennung] = eintragNeu;
-    else delete naechste[offen.kennung];
-    kachelAenderungen = naechste;
-    merke(STORAGE_KEYS.SPRECHHILFE_KACHELN, kachelAenderungen);
-    wendeStandardAn();
-    zuletztGespeichert = offen.kennung;
+    const next = { ...tileChanges };
+    if (Object.keys(entryNew).length > 0) next[open.uid] = entryNew;
+    else delete next[open.uid];
+    tileChanges = next;
+    remember(STORAGE_KEYS.TILES, tileChanges);
+    applyDefaultAn();
+    lastStored = open.uid;
     return '';
   };
 
-  const speichereSatz = (satz: string, wort: string, bild: string): string => {
-    if (!satz) return t.leerFeld;
-    const index = offen.art === 'satz' ? saetze.indexOf(offen.satz) : -1;
+  const saveSentence = (sentence: string, word: string, image: string): string => {
+    if (!sentence) return t.emptyField;
+    const index = open.art === 'satz' ? sentences.indexOf(open.satz) : -1;
     if (index < 0) {
-      if (saetze.includes(satz)) return t.schonDa;
-      if (saetze.length >= EIGENE_MAX_ANZAHL) return fuelle(t.voll, { max: EIGENE_MAX_ANZAHL });
+      if (sentences.includes(sentence)) return t.alreadyThere;
+      if (sentences.length >= CUSTOM_MAX_COUNT) return fill(t.voll, { max: CUSTOM_MAX_COUNT });
     }
-    const neu = index < 0 ? [...saetze, satz] : ersetzeSatz(saetze, index, satz);
-    if (!neu) return t.schonDa;
-    if (offen.art === 'satz') {
-      delete bilder[offen.satz];
-      speichereSaetze(neu);
-      if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
-      merke(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, bilder);
-      zeichneSaetze();
-      ersetzeKennung(offen.kennung, satzKennung(satz));
+    const updated = index < 0 ? [...sentences, sentence] : replaceSentence(sentences, index, sentence);
+    if (!updated) return t.alreadyThere;
+    if (open.art === 'satz') {
+      delete images[open.satz];
+      saveSentences(updated);
+      if (word || image) images = { ...images, [sentence]: { ...(word && { w: word }), ...(image && { b: image }) } };
+      remember(STORAGE_KEYS.SENTENCE_IMAGES, images);
+      drawSentences();
+      replaceUid(open.uid, sentenceUid(sentence));
     } else {
-      if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
-      speichereSaetze(neu);
-      if (offen.art === 'foto') ersetzeKennung(offen.kennung, satzKennung(satz));
+      if (word || image) images = { ...images, [sentence]: { ...(word && { w: word }), ...(image && { b: image }) } };
+      saveSentences(updated);
+      if (open.art === 'foto') replaceUid(open.uid, sentenceUid(sentence));
       else {
-        haengeAn(satzKennung(satz));
+        append(sentenceUid(sentence));
         trackUmami('sprechhilfe-satz-neu');
       }
-      zeichneSaetze();
+      drawSentences();
     }
-    zuletztGespeichert = satzKennung(satz);
+    lastStored = sentenceUid(sentence);
     return '';
   };
 
   /** Photo removed or replaced by a symbol: the photo tile becomes a sentence tile in its place. */
-  const fotoWirdSatz = async (satz: string, wort: string, bild: string): Promise<string> => {
-    if (offen.art !== 'foto') return '';
-    if (!satz) return t.leerFeld;
-    if (saetze.includes(satz)) return t.schonDa;
-    if (saetze.length >= EIGENE_MAX_ANZAHL) return fuelle(t.voll, { max: EIGENE_MAX_ANZAHL });
-    const { foto } = offen;
+  const photoBecomesSentence = async (sentence: string, word: string, image: string): Promise<string> => {
+    if (open.art !== 'foto') return '';
+    if (!sentence) return t.emptyField;
+    if (sentences.includes(sentence)) return t.alreadyThere;
+    if (sentences.length >= CUSTOM_MAX_COUNT) return fill(t.voll, { max: CUSTOM_MAX_COUNT });
+    const { foto: photo } = open;
     try {
-      await loescheFoto(foto.id);
+      await deletePhoto(photo.id);
     } catch {
-      return t.fotoNichtGeloescht;
+      return t.photoNotDeleted;
     }
-    fotos = fotos.filter((f) => f.id !== foto.id);
-    zeichneFotos();
-    return speichereSatz(satz, wort, bild);
+    photos = photos.filter((f) => f.id !== photo.id);
+    drawPhotos();
+    return saveSentence(sentence, word, image);
   };
 
-  const speichereAlsFoto = async (text: string, wort: string): Promise<string> => {
-    const alt = offen.art === 'foto' ? offen.foto : null;
-    const bild = neuesBild ?? alt?.bild;
-    if (!bild) return '';
-    if (!alt && fotos.length >= FOTO_MAX_ANZAHL) return fuelle(t.fotosVoll, { max: FOTO_MAX_ANZAHL });
-    const foto: Foto = { id: alt?.id ?? crypto.randomUUID(), bild, text: bereinigeFotoText(text), erstellt: alt?.erstellt ?? Date.now(), ...(wort && { wort }) };
+  const saveAsPhoto = async (text: string, word: string): Promise<string> => {
+    const alt = open.art === 'foto' ? open.foto : null;
+    const image = newImage ?? alt?.bild;
+    if (!image) return '';
+    if (!alt && photos.length >= PHOTO_MAX_COUNT) return fill(t.photosFull, { max: PHOTO_MAX_COUNT });
+    const photo: Photo = { id: alt?.id ?? crypto.randomUUID(), bild: image, text: cleanPhotoText(text), erstellt: alt?.erstellt ?? Date.now(), ...(word && { wort: word }) };
     try {
-      if (alt) await speichereFoto(foto);
-      else await neuesFoto(foto);
-      fotos = await alleFotos();
+      if (alt) await savePhoto(photo);
+      else await newPhoto(photo);
+      photos = await allPhotos();
     } catch {
-      return t.fotoNichtGespeichert;
+      return t.photoNotStored;
     }
-    bleibtGespeichert();
-    if (offen.art === 'neu') haengeAn(fotoKennung(foto.id));
-    zeichneFotos();
-    if (offen.art === 'satz') {
-      const satz = offen.satz;
-      speichereSaetze(saetze.filter((s) => s !== satz));
-      zeichneSaetze();
-      ersetzeKennung(offen.kennung, fotoKennung(foto.id));
+    staysStored();
+    if (open.art === 'neu') append(photoUid(photo.id));
+    drawPhotos();
+    if (open.art === 'satz') {
+      const sentence = open.satz;
+      saveSentences(sentences.filter((s) => s !== sentence));
+      drawSentences();
+      replaceUid(open.uid, photoUid(photo.id));
     }
-    zuletztGespeichert = fotoKennung(foto.id);
+    lastStored = photoUid(photo.id);
     return '';
   };
 
-  const loesche = async () => {
-    bestand.pruefe();
-    const vorher = mitReihenfolge(tafel());
-    if (offen.art === 'satz') {
-      const { satz, kennung } = offen;
-      const was: Zurueck = { art: 'satz', satz, index: saetze.indexOf(satz), bild: bildVon(bilder, satz), tafel: vorher };
-      const platz = platzVon(kennung);
-      entferneKennung(kennung);
-      speichereSaetze(saetze.filter((s) => s !== satz));
-      schliesseBlatt();
-      zeichneSaetze();
-      sheetAusloeser = null;
-      zeigeLeiste(fuelle(t.geloescht, { satz }), was);
-      fokusAmPlatz(platz);
-    } else if (offen.art === 'foto') {
-      const { foto, kennung } = offen;
+  const removal = async () => {
+    inventory.check();
+    const before = withSequence(board());
+    if (open.art === 'satz') {
+      const { satz: sentence, uid } = open;
+      const was: Back = { art: 'satz', satz: sentence, index: sentences.indexOf(sentence), bild: imageFrom(images, sentence), tafel: before };
+      const slot = slotFrom(uid);
+      removeUid(uid);
+      saveSentences(sentences.filter((s) => s !== sentence));
+      closeSheet();
+      drawSentences();
+      sheetTrigger = null;
+      showBar(fill(t.deleted, { satz: sentence }), was);
+      focusAmSlot(slot);
+    } else if (open.art === 'foto') {
+      const { foto: photo, uid } = open;
       // Firefox and Safari cannot re-save a picture from the database once its entry has been deleted.
       // If it cannot be read, deleting is still possible.
-      const bild = await foto.bild
+      const image = await photo.bild
         .arrayBuffer()
-        .then((daten) => new Blob([daten], { type: foto.bild.type }))
-        .catch(() => foto.bild);
-      const was: Zurueck = { art: 'foto', foto: { ...foto, bild }, tafel: vorher };
+        .then((data) => new Blob([data], { type: photo.bild.type }))
+        .catch(() => photo.bild);
+      const was: Back = { art: 'foto', foto: { ...photo, bild: image }, tafel: before };
       try {
-        await loescheFoto(foto.id);
+        await deletePhoto(photo.id);
       } catch {
-        zeige(fehler, t.fotoNichtGeloescht);
+        show(error, t.photoNotDeleted);
         return;
       }
-      const platz = platzVon(kennung);
-      entferneKennung(kennung);
-      fotos = fotos.filter((f) => f.id !== foto.id);
-      schliesseBlatt();
-      zeichneFotos();
-      const name = foto.wort || foto.text;
-      sheetAusloeser = null;
-      zeigeLeiste(name ? fuelle(t.geloescht, { satz: name }) : t.fotoGeloescht, was);
-      fokusAmPlatz(platz);
+      const slot = slotFrom(uid);
+      removeUid(uid);
+      photos = photos.filter((f) => f.id !== photo.id);
+      closeSheet();
+      drawPhotos();
+      const name = photo.wort || photo.text;
+      sheetTrigger = null;
+      showBar(name ? fill(t.deleted, { satz: name }) : t.photoDeleted, was);
+      focusAmSlot(slot);
     }
   };
 
-  const blendeAus = () => {
-    if (offen.art !== 'fest') return;
-    const { kennung } = offen;
-    const name = nenneKachel(kennung);
-    bestand.pruefe();
-    const platz = platzVon(kennung);
-    stelleAus(kennung, true);
-    sheetAusloeser = null;
-    schliesseBlatt();
-    zeigeLeiste(fuelle(t.ausgeblendetMeldung, { satz: name }), { art: 'aus', kennung });
-    fokusAmPlatz(platz);
+  const fadeOut = () => {
+    if (open.art !== 'fest') return;
+    const { uid } = open;
+    const name = nameTile(uid);
+    inventory.check();
+    const slot = slotFrom(uid);
+    placeOff(uid, true);
+    sheetTrigger = null;
+    closeSheet();
+    showBar(fill(t.hiddenMessage, { satz: name }), { art: 'aus', uid });
+    focusAmSlot(slot);
   };
 
-  const nimmZurueck = async () => {
-    const was = zurueck;
-    schliesseLeiste();
+  const takeBack = async () => {
+    const was = back;
+    closeBar();
     if (!was) return;
-    bestand.pruefe();
+    inventory.check();
     if (was.art === 'aus') {
-      stelleAus(was.kennung, false);
-      fokusKachel(was.kennung);
+      placeOff(was.uid, false);
+      focusTile(was.uid);
     } else if (was.art === 'satz') {
-      if (was.bild) bilder = { ...bilder, [was.satz]: was.bild };
-      speichereSaetze(setzeWiederEin(saetze, was.satz, was.index));
-      zeichneSaetze();
-      speichereTafel(was.tafel);
-      alles();
-      fokusKachel(satzKennung(was.satz));
+      if (was.bild) images = { ...images, [was.satz]: was.bild };
+      saveSentences(setAgainOn(sentences, was.satz, was.index));
+      drawSentences();
+      saveBoard(was.tafel);
+      everything();
+      focusTile(sentenceUid(was.satz));
     } else {
       try {
-        await speichereFoto(was.foto);
-        fotos = await alleFotos();
-        zeichneFotos();
-        speichereTafel(was.tafel);
-        alles();
-        fokusKachel(fotoKennung(was.foto.id));
+        await savePhoto(was.foto);
+        photos = await allPhotos();
+        drawPhotos();
+        saveBoard(was.tafel);
+        everything();
+        focusTile(photoUid(was.foto.id));
       } catch {
-        zeigeLeiste(t.fotoNichtZurueck, null);
+        showBar(t.photoNotBack, null);
       }
     }
   };
 
   /** After hiding or deleting: the tile in the same place, otherwise the last one on the page, otherwise “Hinzufügen”. */
-  const seitenKacheln = () => [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus'));
-  const platzVon = (kennung: string) => seitenKacheln().findIndex((li) => li.dataset.shId === kennung);
-  const fokusAmPlatz = (platz: number) =>
+  const pageTiles = () => [...grid.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus'));
+  const slotFrom = (uid: string) => pageTiles().findIndex((li) => li.dataset.shId === uid);
+  const focusAmSlot = (slot: number) =>
     queueMicrotask(() => {
-      const rest = seitenKacheln();
-      const ziel = rest.length > 0 ? rest[Math.min(Math.max(platz, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : ersatzFokus();
-      (ziel ?? ersatzFokus())?.focus();
+      const rest = pageTiles();
+      const target = rest.length > 0 ? rest[Math.min(Math.max(slot, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : replacementFocus();
+      (target ?? replacementFocus())?.focus();
     });
   /** “Bearbeiten” in the large display: closes it and opens the sheet of the shown tile. */
-  const bearbeite = (kennung: string) => {
-    const li = raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(kennung)}"]`);
+  const edit = (uid: string) => {
+    const li = grid.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(uid)}"]`);
     if (!li) return;
-    const satz = li.dataset.shEigen === 'satz' ? saetze.find((s) => satzKennung(s) === kennung) : undefined;
-    const foto = li.dataset.shEigen === 'foto' ? fotos.find((f) => fotoKennung(f.id) === kennung) : undefined;
-    if (gross) schliesseDialog(gross);
-    fokusKachel(kennung);
-    if (satz) oeffneBlatt({ art: 'satz', kennung, satz });
-    else if (foto) oeffneBlatt({ art: 'foto', kennung, foto });
-    else if (standard.has(kennung)) oeffneBlatt({ art: 'fest', kennung, hatSatz: standard.get(kennung)!.satz !== undefined });
+    const sentence = li.dataset.shEigen === 'satz' ? sentences.find((s) => sentenceUid(s) === uid) : undefined;
+    const photo = li.dataset.shEigen === 'foto' ? photos.find((f) => photoUid(f.id) === uid) : undefined;
+    if (large) closeDialog(large);
+    focusTile(uid);
+    if (sentence) openSheet({ art: 'satz', uid, satz: sentence });
+    else if (photo) openSheet({ art: 'foto', uid, foto: photo });
+    else if (defaults.has(uid)) openSheet({ art: 'fest', uid, hasSentence: defaults.get(uid)!.satz !== undefined });
   };
 
   root.addEventListener(
     'click',
     (e) => {
-      const ziel = e.target as HTMLElement;
-      const treffer = (s: string) => ziel.closest<HTMLElement>(s);
-      const bearbeiten = treffer('[data-sh-gross-bearbeiten]');
-      if (bearbeiten) return bearbeite(bearbeiten.dataset.shKennung ?? '');
-      if (treffer('[data-sh-kachel-neu]')) return oeffneBlatt({ art: 'neu' });
-      if (treffer('[data-sh-anordnen-ausgeblendete]')) return oeffneDialog(versteckt);
-      const ein = treffer('[data-sh-einblenden]');
-      if (ein) {
-        const knoepfe = () => [...liste.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
-        const index = knoepfe().indexOf(ein);
-        eingeblendet = ein.dataset.shEinblenden!;
-        stelleAus(eingeblendet, false);
-        ordnen.zeichne();
-        const rest = knoepfe();
+      const target = e.target as HTMLElement;
+      const match = (s: string) => target.closest<HTMLElement>(s);
+      const editButton = match('[data-sh-gross-bearbeiten]');
+      if (editButton) return edit(editButton.dataset.shKennung ?? '');
+      if (match('[data-sh-kachel-neu]')) return openSheet({ art: 'neu' });
+      if (match('[data-sh-anordnen-ausgeblendete]')) return openDialog(hiddenSheet);
+      const on = match('[data-sh-einblenden]');
+      if (on) {
+        const buttons = () => [...list.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
+        const index = buttons().indexOf(on);
+        shown = on.dataset.shEinblenden!;
+        placeOff(shown, false);
+        order.draw();
+        const rest = buttons();
         if (rest.length === 0) {
-          schliesseDialog(versteckt);
+          closeDialog(hiddenSheet);
           // In arrange mode, the button that opened the sheet also disappears with the last entry.
           if (root.dataset.shModus === 'anordnen') root.querySelector<HTMLElement>('.sh-titel')?.focus({ preventScroll: true });
         }
         else rest[Math.min(index, rest.length - 1)].focus();
         return;
       }
-      if (treffer('[data-sh-ausgeblendete-zu]')) return schliesseDialog(versteckt);
-      if (treffer('[data-sh-bild-hinzu], [data-sh-bild-aendern]')) return oeffneBildwahl();
-      if (treffer('[data-sh-symbol-wahl]')) return oeffneSymbole();
-      if (treffer('[data-sh-foto-kamera-knopf]')) return kamera.click();
-      const symbolKnopf = treffer('[data-sh-symbol]');
-      if (symbolKnopf && box.contains(symbolKnopf)) {
-        verwirfWahl();
-        neuesBild = null;
-        bildEntfernt = false;
-        zeige(bildFehler, '');
-        setzeSymbol(symbolKnopf.dataset.shSymbol ?? '');
+      if (match('[data-sh-ausgeblendete-zu]')) return closeDialog(hiddenSheet);
+      if (match('[data-sh-bild-hinzu], [data-sh-bild-aendern]')) return openImageChoice();
+      if (match('[data-sh-symbol-wahl]')) return openSymbols();
+      if (match('[data-sh-foto-kamera-knopf]')) return kamera.click();
+      const symbolButton = match('[data-sh-symbol]');
+      if (symbolButton && box.contains(symbolButton)) {
+        discardChoice();
+        newImage = null;
+        imageRemoved = false;
+        show(imageError, '');
+        setSymbol(symbolButton.dataset.shSymbol ?? '');
         // A symbol alone is not a sentence: its word is visible in the field and can be changed.
-        if (offen.art !== 'fest' && !satzFeld.value.trim()) satzFeld.value = (symbolKnopf.dataset.wort ?? '').replace(/\u00ad/g, '');
-        aktualisiereBild();
-        return zeigeAnsicht('blatt', el('[data-sh-bild-aendern]'));
+        if (open.art !== 'fest' && !sentenceField.value.trim()) sentenceField.value = (symbolButton.dataset.wort ?? '').replace(/\u00ad/g, '');
+        updateImage();
+        return showView('blatt', el('[data-sh-bild-aendern]'));
       }
-      if (treffer('[data-sh-bild-entfernen]')) {
-        verwirfWahl();
-        neuesBild = null;
-        bildEntfernt = true;
-        setzeSymbol('');
-        zeige(bildFehler, '');
-        aktualisiereBild();
-        return bildKnopf().focus();
+      if (match('[data-sh-bild-entfernen]')) {
+        discardChoice();
+        newImage = null;
+        imageRemoved = true;
+        setSymbol('');
+        show(imageError, '');
+        updateImage();
+        return imageButton().focus();
       }
-      if (treffer('[data-sh-blatt] [data-sh-anhoeren]')) {
-        if (anhoerenKnopf.getAttribute('aria-disabled') === 'true') return;
+      if (match('[data-sh-blatt] [data-sh-anhoeren]')) {
+        if (listenButton.getAttribute('aria-disabled') === 'true') return;
         // A second tap stops instead of speaking the sentence twice.
-        if (tonLaeuft()) stoppe();
-        else if (!sprichtGerade()) sprich(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
+        if (soundRunning()) stop();
+        else if (!speaksCurrent()) speak(cleanSentence(sentenceField.value) || cleanWord(wordField.value));
         return;
       }
-      if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
-      if (treffer('[data-sh-position]') && offen.art !== 'neu') {
-        const { kennung } = offen;
-        return verlasseBlatt(() => ordnen.starte(kennung));
+      if (match('[data-sh-blatt-zu]')) return leaveSheet();
+      if (match('[data-sh-position]') && open.art !== 'neu') {
+        const { uid } = open;
+        return leaveSheet(() => order.start(uid));
       }
-      if (treffer('[data-sh-alarm-bleiben]')) return bleibe();
-      if (treffer('[data-sh-alarm-ja]')) {
-        const ja = beiJa;
-        schliesseAlarm();
+      if (match('[data-sh-alarm-bleiben]')) return stay();
+      if (match('[data-sh-alarm-ja]')) {
+        const ja = atJa;
+        closeAlarm();
         return ja?.();
       }
-      if (treffer('[data-sh-foto-neu]')) return wahl.click();
-      if (treffer('[data-sh-ausblenden]')) return verlasseBlatt(blendeAus);
-      if (treffer('[data-sh-kachel-loeschen]')) return frage('loeschen', () => void loesche());
-      if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();
-      if (treffer('[data-sh-rueck-zu]')) return schliesseLeiste();
+      if (match('[data-sh-foto-neu]')) return choice.click();
+      if (match('[data-sh-ausblenden]')) return leaveSheet(fadeOut);
+      if (match('[data-sh-kachel-loeschen]')) return question('loeschen', () => void removal());
+      if (match('[data-sh-rueck-knopf]')) return void takeBack();
+      if (match('[data-sh-rueck-zu]')) return closeBar();
     },
     { signal },
   );
 
-  formular.addEventListener(
+  form.addEventListener(
     'input',
     () => {
-      zeige(fehler, '');
-      pruefeKnoepfe();
+      show(error, '');
+      checkButtons();
     },
     { signal },
   );
 
-  const nimmFoto = (feld: HTMLInputElement) => {
-    const datei = feld.files?.[0];
-    if (!datei) return;
-    verwirfWahl();
-    const nr = wahlNr;
-    zeige(bildFehler, '');
-    zeige(fehler, '');
-    fotoLaedt.hidden = false;
+  const takePhoto = (field: HTMLInputElement) => {
+    const file = field.files?.[0];
+    if (!file) return;
+    discardChoice();
+    const nr = choiceNr;
+    show(imageError, '');
+    show(error, '');
+    photoLoads.hidden = false;
     // Back to the sheet while the photo is still being downscaled: one can see that something is happening.
-    zeigeAnsicht('blatt', bildKnopf());
-    verkleinert = (async () => {
+    showView('blatt', imageButton());
+    shrunk = (async () => {
       try {
-        const bild = await verkleinere(datei);
-        if (nr !== wahlNr) return false;
-        neuesBild = bild;
-        bildEntfernt = false;
-        setzeSymbol('');
-        aktualisiereBild();
+        const image = await shrink(file);
+        if (nr !== choiceNr) return false;
+        newImage = image;
+        imageRemoved = false;
+        setSymbol('');
+        updateImage();
         el('[data-sh-bild-aendern]').focus();
         return true;
       } catch {
-        if (nr === wahlNr) zeige(bildFehler, t.fotoKaputt);
+        if (nr === choiceNr) show(imageError, t.photoBroken);
         return false;
       } finally {
-        if (nr === wahlNr) {
-          verkleinert = null;
-          fotoLaedt.hidden = true;
-          feld.value = '';
-          pruefeKnoepfe();
+        if (nr === choiceNr) {
+          shrunk = null;
+          photoLoads.hidden = true;
+          field.value = '';
+          checkButtons();
         }
       }
     })();
-    pruefeKnoepfe();
+    checkButtons();
   };
-  wahl.addEventListener('change', () => nimmFoto(wahl), { signal });
-  kamera.addEventListener('change', () => nimmFoto(kamera), { signal });
+  choice.addEventListener('change', () => takePhoto(choice), { signal });
+  kamera.addEventListener('change', () => takePhoto(kamera), { signal });
 
-  let speichert = false;
-  formular.addEventListener(
+  let saves = false;
+  form.addEventListener(
     'submit',
     async (e) => {
       e.preventDefault();
       // Saving a photo takes a while; a second tap would create it twice.
-      if (speichert) return;
-      speichert = true;
+      if (saves) return;
+      saves = true;
       try {
         // If the photo fails, the message is already there; saving without a photo would not be what the person wanted.
-        if (verkleinert && !(await verkleinert)) return;
+        if (shrunk && !(await shrunk)) return;
         // Enter in the word field also submits; without content there is nothing to save and no message.
-        if (nichtsZuSpeichern()) return;
-        bestand.pruefe();
-        const art = offen.art;
-        const satz = bereinigeSatz(satzFeld.value);
-        const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || gespeichertesFoto());
-        const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? kurztext() : '');
-        const meldung =
-          offen.art === 'fest'
-            ? speichereStandard(satz, wort, aktuellesBildVonForm())
-            : neuesBild || (gespeichertesFoto() && !symbol)
-              ? await speichereAlsFoto(satz, wort)
-              : offen.art === 'foto'
-                ? await fotoWirdSatz(satz, wort, aktuellesBildVonForm())
-                : speichereSatz(satz, wort, aktuellesBildVonForm());
-        zeige(fehler, meldung);
-        if (meldung) {
-          haptik('warnung');
+        if (nothingToSave()) return;
+        inventory.check();
+        const kind = open.art;
+        const sentence = cleanSentence(sentenceField.value);
+        const withImage = Boolean(newImage || currentImageFromForm() || storedPhoto());
+        const word = cleanWord(wordField.value) || (kind !== 'fest' && withImage ? shortText() : '');
+        const message =
+          open.art === 'fest'
+            ? saveDefault(sentence, word, currentImageFromForm())
+            : newImage || (storedPhoto() && !symbol)
+              ? await saveAsPhoto(sentence, word)
+              : open.art === 'foto'
+                ? await photoBecomesSentence(sentence, word, currentImageFromForm())
+                : saveSentence(sentence, word, currentImageFromForm());
+        show(error, message);
+        if (message) {
+          haptics('warnung');
           return;
         }
-        haptik('erfolg');
-        sheetAusloeser = null;
-        schliesseBlatt();
-        alles();
-        if (art === 'neu') zeigeNeu(zuletztGespeichert);
-        else fokusKachel(zuletztGespeichert);
+        haptics('erfolg');
+        sheetTrigger = null;
+        closeSheet();
+        everything();
+        if (kind === 'neu') showNew(lastStored);
+        else focusTile(lastStored);
       } catch {
-        zeige(fehler, t.speichernGesperrt);
-        haptik('warnung');
+        show(error, t.saveLocked);
+        haptics('warnung');
       } finally {
-        speichert = false;
+        saves = false;
       }
     },
     { signal },
@@ -1106,48 +1106,48 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   root.querySelector('[data-sh-start]')?.addEventListener(
     'click',
     (e) => {
-      const knopf = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-foto]');
-      if (!knopf) return;
-      const i = Number(knopf.dataset.shFoto);
-      zeigeGross(fotos[i].text || fotos[i].wort || '', knopf, urls[i]);
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-foto]');
+      if (!button) return;
+      const i = Number(button.dataset.shFoto);
+      showLarge(photos[i].text || photos[i].wort || '', button, urls[i]);
     },
     { signal },
   );
 
-  const ladeNeu = () => {
-    saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-    bilder = ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER));
-    zeichneSaetze();
-    fotosBereit = ladeFotos();
+  const loadNew = () => {
+    sentences = loadCustom(read(STORAGE_KEYS.SENTENCES));
+    images = loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES));
+    drawSentences();
+    photosReady = loadPhotos();
   };
-  root.addEventListener('sh-meine-neu', ladeNeu, { signal });
-  const bestand = beobachteBestand(signal, () => {
-    if (verweigert.size > 0) return;
-    kachelAenderungen = ladeStandardAenderungen();
-    wendeStandardAn();
-    ladeNeu();
-    raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] ?? null);
+  root.addEventListener('sh-meine-neu', loadNew, { signal });
+  const inventory = observeInventory(signal, () => {
+    if (denied.size > 0) return;
+    tileChanges = loadDefaultChanges();
+    applyDefaultAn();
+    loadNew();
+    grid.dataset.shGemerkt = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
   });
 
   signal.addEventListener('abort', () => {
     urls.forEach((u) => URL.revokeObjectURL(u));
-    if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
   });
 
-  zeichneSaetze();
-  ordnen.zeichne();
-  fotosBereit = ladeFotos();
-  zeichneAusgeblendete();
-  const pfad = location.pathname;
-  const folgeAdresse = () => {
+  drawSentences();
+  order.draw();
+  photosReady = loadPhotos();
+  drawHidden();
+  const path = location.pathname;
+  const followAddress = () => {
     // When navigating back to another page, location.pathname already changes before the page swap.
     const { hash } = location;
-    if (location.pathname !== pfad || ![BEARBEITEN, HINZUFUEGEN, AUSGEBLENDETE].includes(hash)) return;
+    if (location.pathname !== path || ![EDIT, ADD, HIDDEN].includes(hash)) return;
     history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-    if (hash === HINZUFUEGEN) oeffneBlatt({ art: 'neu' });
-    else if (hash === AUSGEBLENDETE && ausgeblendete().length > 0) oeffneDialog(versteckt);
+    if (hash === ADD) openSheet({ art: 'neu' });
+    else if (hash === HIDDEN && hiddenItems().length > 0) openDialog(hiddenSheet);
   };
-  folgeAdresse();
-  zeigeNeuVomSchreiben();
-  window.addEventListener('hashchange', folgeAdresse, { signal });
+  followAddress();
+  showNewFromWrite();
+  window.addEventListener('hashchange', followAddress, { signal });
 }

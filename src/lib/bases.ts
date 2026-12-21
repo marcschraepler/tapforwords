@@ -1,10 +1,10 @@
 /** Separate file so that layout and client scripts know the areas without loading the texts. */
-export type Sprache = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl';
+export type Language = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl';
 
 /** The picture instructions exist in four languages. */
-export type BildSprache = Exclude<Sprache, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
+export type ImageLanguage = Exclude<Language, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
 
-export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
+export const APP_BASES: Record<Language, string> = {
   en: '/',
   de: '/de/',
   fr: '/fr/',
@@ -17,7 +17,7 @@ export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
 };
 
 /** In the selection every language is called what it calls itself. */
-export const SPRECHHILFE_NAMEN: Record<Sprache, string> = {
+export const APP_NAMES: Record<Language, string> = {
   de: 'Deutsch',
   fr: 'Français',
   it: 'Italiano',
@@ -29,20 +29,20 @@ export const SPRECHHILFE_NAMEN: Record<Sprache, string> = {
   pl: 'Polski',
 };
 
-export const SPRACHEN = Object.keys(SPRECHHILFE_BASEN) as Sprache[];
+export const LANGUAGES = Object.keys(APP_BASES) as Language[];
 
-export const spracheDerSprechhilfe = (pfad: string): Sprache | null =>
-  (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'en' : null);
+export const appLanguage = (path: string): Language | null =>
+  (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => path.startsWith(APP_BASES[s])) ?? (path.startsWith('/') ? 'en' : null);
 
 /** Picture instructions (06.12.2026): own tool with its own address, own manifest and offline cache. */
-export const BILDANLEITUNG_BASEN: Record<BildSprache, string> = {
+export const PICTURE_GUIDE_BASES: Record<ImageLanguage, string> = {
   de: '/bildanleitung/',
   fr: '/fr/guide-en-images/',
   it: '/it/guida-con-immagini/',
   en: '/en/picture-guide/',
 };
 
-export const BILD_SPRACHEN = Object.keys(BILDANLEITUNG_BASEN) as BildSprache[];
+export const IMAGE_LANGUAGES = Object.keys(PICTURE_GUIDE_BASES) as ImageLanguage[];
 
-export const spracheDerBildanleitung = (pfad: string): BildSprache | null =>
-  BILD_SPRACHEN.find((s) => pfad.startsWith(BILDANLEITUNG_BASEN[s])) ?? null;
+export const pictureGuideLanguage = (path: string): ImageLanguage | null =>
+  IMAGE_LANGUAGES.find((s) => path.startsWith(PICTURE_GUIDE_BASES[s])) ?? null;

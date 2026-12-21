@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { erzeugeKopie, OFFEN, ZAEHLER, type Ablage } from '../../../native/web/copy';
-import type { Foto } from '../client/photos';
+import { createCopy, OPEN, COUNTER, type Store } from '../../../native/web/copy';
+import type { Photo } from '../client/photos';
 
-const SAETZE = 'navigator-sprechhilfe-saetze';
+const SENTENCES = 'navigator-sprechhilfe-saetze';
 
-function neuerSpeicher() {
+function newStorage() {
   const m = new Map<string, string>();
   return {
     m,
@@ -18,147 +18,147 @@ function neuerSpeicher() {
   };
 }
 
-const dateien = new Map<string, string>();
-let kaputt = false;
-const ablage: Ablage = {
-  liste: async () => [...dateien.keys()],
-  lies: async (n) => dateien.get(n)!,
-  liesBase64: async (n) => {
-    if (!dateien.has(n)) throw new Error('fehlt');
-    return dateien.get(n)!;
+const files = new Map<string, string>();
+let broken = false;
+const store: Store = {
+  liste: async () => [...files.keys()],
+  read: async (n) => files.get(n)!,
+  readBase64: async (n) => {
+    if (!files.has(n)) throw new Error('fehlt');
+    return files.get(n)!;
   },
-  schreibe: async (n, d) => {
-    if (kaputt) throw new Error('voll');
-    dateien.set(n, d);
+  write: async (n, d) => {
+    if (broken) throw new Error('voll');
+    files.set(n, d);
   },
-  loesche: async (n) => void dateien.delete(n),
-  leere: async () => dateien.clear(),
+  delete: async (n) => void files.delete(n),
+  clear: async () => files.clear(),
 };
 
-let speicher = neuerSpeicher();
-let galerie: Foto[] = [];
-const fotos = { alle: async () => [...galerie], speichere: async (f: Foto) => void galerie.push(f) };
-const starte = () => erzeugeKopie({ ablage, speicher, fotos });
-const foto = (id: string): Foto => ({ id, text: `Bild ${id}`, erstellt: 1, bild: new Blob([`inhalt-${id}`], { type: 'image/webp' }) });
-const staende = () => [...dateien].filter(([n]) => n.endsWith('.json'));
-const bilder = () => [...dateien.keys()].filter((n) => n.endsWith('.bin'));
+let storage = newStorage();
+let gallery: Photo[] = [];
+const photos = { all: async () => [...gallery], save: async (f: Photo) => void gallery.push(f) };
+const start = () => createCopy({ store, storage, fotos: photos });
+const photo = (id: string): Photo => ({ id, text: `Bild ${id}`, erstellt: 1, bild: new Blob([`inhalt-${id}`], { type: 'image/webp' }) });
+const states = () => [...files].filter(([n]) => n.endsWith('.json'));
+const images = () => [...files.keys()].filter((n) => n.endsWith('.bin'));
 /** Web storage gone, as after a clean-up by the system. */
-const verliere = () => {
-  speicher = neuerSpeicher();
-  galerie = [];
+const lose = () => {
+  storage = newStorage();
+  gallery = [];
 };
 
-async function mitDaten() {
-  speicher.setItem(SAETZE, '["Hallo."]');
-  speicher.setItem('sh_lang', 'de');
-  speicher.setItem('navigator-sprechhilfe-verlauf', 'geheim');
-  galerie = [foto('1'), foto('2')];
-  const kopie = starte();
-  await kopie.start(true);
-  return kopie;
+async function withData() {
+  storage.setItem(SENTENCES, '["Hallo."]');
+  storage.setItem('sh_lang', 'de');
+  storage.setItem('navigator-sprechhilfe-verlauf', 'geheim');
+  gallery = [photo('1'), photo('2')];
+  const copy = start();
+  await copy.start(true);
+  return copy;
 }
 
 beforeEach(() => {
-  dateien.clear();
-  kaputt = false;
-  verliere();
+  files.clear();
+  broken = false;
+  lose();
 });
 
 describe('Recovery copy', () => {
   it('brings back entries and photos, without the history', async () => {
-    await mitDaten();
-    verliere();
-    expect(await starte().start(true)).toBe('daten');
-    expect(speicher.getItem(SAETZE)).toBe('["Hallo."]');
-    expect(speicher.getItem('sh_lang')).toBe('de');
-    expect(speicher.getItem('navigator-sprechhilfe-verlauf')).toBeNull();
-    expect(galerie.map((f) => f.id)).toEqual(['1', '2']);
-    expect(await galerie[0]!.bild.text()).toBe('inhalt-1');
-    expect(speicher.getItem(ZAEHLER)).not.toBeNull();
+    await withData();
+    lose();
+    expect(await start().start(true)).toBe('daten');
+    expect(storage.getItem(SENTENCES)).toBe('["Hallo."]');
+    expect(storage.getItem('sh_lang')).toBe('de');
+    expect(storage.getItem('navigator-sprechhilfe-verlauf')).toBeNull();
+    expect(gallery.map((f) => f.id)).toEqual(['1', '2']);
+    expect(await gallery[0]!.bild.text()).toBe('inhalt-1');
+    expect(storage.getItem(COUNTER)).not.toBeNull();
   });
 
   it('alternates the files and falls back to the older state if the newest is damaged', async () => {
-    const kopie = await mitDaten();
-    speicher.setItem(SAETZE, '["Neu."]');
-    kopie.merke(1);
-    await kopie.sichere();
-    expect(staende()).toHaveLength(2);
-    const neuester = staende().sort((a, b) => JSON.parse(b[1]).nr - JSON.parse(a[1]).nr)[0]!;
-    dateien.set(neuester[0], '{"schema":1,');
-    verliere();
-    await starte().start(true);
-    expect(speicher.getItem(SAETZE)).toBe('["Hallo."]');
+    const copy = await withData();
+    storage.setItem(SENTENCES, '["Neu."]');
+    copy.remember(1);
+    await copy.save();
+    expect(states()).toHaveLength(2);
+    const latest = states().sort((a, b) => JSON.parse(b[1]).nr - JSON.parse(a[1]).nr)[0]!;
+    files.set(latest[0], '{"schema":1,');
+    lose();
+    await start().start(true);
+    expect(storage.getItem(SENTENCES)).toBe('["Hallo."]');
   });
 
   it('starts normally if both states are broken', async () => {
-    dateien.set('stand-a.json', 'x').set('stand-b.json', 'y');
-    expect(await starte().start(true)).toBe('nichts');
-    expect(speicher.getItem(SAETZE)).toBeNull();
+    files.set('stand-a.json', 'x').set('stand-b.json', 'y');
+    expect(await start().start(true)).toBe('nichts');
+    expect(storage.getItem(SENTENCES)).toBeNull();
   });
 
   it('does not touch a newer schema', async () => {
-    const neu = '{"schema":2,"nr":9,"eintraege":{},"fotos":[]}';
-    dateien.set('stand-b.json', neu);
-    speicher.setItem(SAETZE, '["a"]');
-    const kopie = starte();
-    expect(await kopie.start(true)).toBe('nichts');
-    await kopie.sichere();
-    expect([...dateien]).toEqual([['stand-b.json', neu]]);
+    const updated = '{"schema":2,"nr":9,"eintraege":{},"fotos":[]}';
+    files.set('stand-b.json', updated);
+    storage.setItem(SENTENCES, '["a"]');
+    const copy = start();
+    expect(await copy.start(true)).toBe('nichts');
+    await copy.save();
+    expect([...files]).toEqual([['stand-b.json', updated]]);
   });
 
   it('keeps existing data if only the counter is missing', async () => {
-    await mitDaten();
-    verliere();
-    speicher.setItem(SAETZE, '["Lokal."]');
-    expect(await starte().start(true)).toBe('nichts');
-    expect(speicher.getItem(SAETZE)).toBe('["Lokal."]');
-    expect(staende().some(([, s]) => s.includes('Lokal.'))).toBe(true);
+    await withData();
+    lose();
+    storage.setItem(SENTENCES, '["Lokal."]');
+    expect(await start().start(true)).toBe('nichts');
+    expect(storage.getItem(SENTENCES)).toBe('["Lokal."]');
+    expect(states().some(([, s]) => s.includes('Lokal.'))).toBe(true);
   });
 
   it('does not reload if the copy contains nothing additional', async () => {
-    speicher.setItem('sh_lang', 'de');
-    await starte().start(true);
-    speicher.removeItem(ZAEHLER);
-    expect(await starte().start(true)).toBe('nichts');
+    storage.setItem('sh_lang', 'de');
+    await start().start(true);
+    storage.removeItem(COUNTER);
+    expect(await start().start(true)).toBe('nichts');
   });
 
   it('brings back only lost photos', async () => {
-    await mitDaten();
-    galerie = [];
-    expect(await starte().start(true)).toBe('fotos');
-    expect(galerie).toHaveLength(2);
+    await withData();
+    gallery = [];
+    expect(await start().start(true)).toBe('fotos');
+    expect(gallery).toHaveLength(2);
   });
 
   it('does not revive deleted photos and removes them from both states', async () => {
-    const kopie = await mitDaten();
-    galerie = [];
-    kopie.merke(2);
-    await kopie.sichere();
-    expect(bilder()).toEqual([]);
-    for (const [, s] of staende()) expect(s).not.toContain('Bild 1');
-    expect(await starte().start(true)).toBe('nichts');
-    expect(galerie).toEqual([]);
+    const copy = await withData();
+    gallery = [];
+    copy.remember(2);
+    await copy.save();
+    expect(images()).toEqual([]);
+    for (const [, s] of states()) expect(s).not.toContain('Bild 1');
+    expect(await start().start(true)).toBe('nichts');
+    expect(gallery).toEqual([]);
   });
 
   it('leaves nothing personal behind after deleting all data', async () => {
-    const kopie = await mitDaten();
-    speicher.removeItem(SAETZE);
-    galerie = [];
-    await kopie.allesGeloescht();
-    expect(bilder()).toEqual([]);
-    expect([...dateien.values()].join('')).not.toMatch(/Hallo|Bild/);
+    const copy = await withData();
+    storage.removeItem(SENTENCES);
+    gallery = [];
+    await copy.everythingDeleted();
+    expect(images()).toEqual([]);
+    expect([...files.values()].join('')).not.toMatch(/Hallo|Bild/);
   });
 
   it('keeps the marker if writing fails and catches up later', async () => {
-    const kopie = await mitDaten();
-    speicher.setItem(SAETZE, '["Spät."]');
-    kopie.merke(1);
-    kaputt = true;
-    await expect(kopie.sichere()).rejects.toThrow('voll');
-    expect(speicher.getItem(OFFEN)).toBe('1');
-    kaputt = false;
-    await starte().start(true);
-    expect(speicher.getItem(OFFEN)).toBeNull();
-    expect(staende().some(([, s]) => s.includes('Spät.'))).toBe(true);
+    const copy = await withData();
+    storage.setItem(SENTENCES, '["Spät."]');
+    copy.remember(1);
+    broken = true;
+    await expect(copy.save()).rejects.toThrow('voll');
+    expect(storage.getItem(OPEN)).toBe('1');
+    broken = false;
+    await start().start(true);
+    expect(storage.getItem(OPEN)).toBeNull();
+    expect(states().some(([, s]) => s.includes('Spät.'))).toBe(true);
   });
 });

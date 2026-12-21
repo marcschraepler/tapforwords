@@ -1,23 +1,23 @@
-import { ladeOrdnung, TAFEL, type OrdnungEintrag } from '../order';
-import { ladeEigene } from '../sentences';
-import { baueTafel, brauchtTafel, fuegeEin, vereinheitliche } from '../board';
-import { satzKennung } from '../order';
-import { lies, schreibe, STORAGE_KEYS } from './storage';
+import { loadOrder, BOARD, type OrderEntry } from '../order';
+import { loadCustom } from '../sentences';
+import { buildBoard, brauchtBoard, insert, unify } from '../board';
+import { sentenceUid } from '../order';
+import { read, write, STORAGE_KEYS } from './storage';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export type StandardAenderung = { w?: string; s?: string; b?: string };
+export type DefaultChange = { w?: string; s?: string; b?: string };
 
-export function ladeStandardAenderungen(): Record<string, StandardAenderung> {
+export function loadDefaultChanges(): Record<string, DefaultChange> {
   try {
-    const roh = JSON.parse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}') as unknown;
-    return roh && typeof roh === 'object' && !Array.isArray(roh) ? (roh as Record<string, StandardAenderung>) : {};
+    const raw = JSON.parse(read(STORAGE_KEYS.TILES) ?? '{}') as unknown;
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, DefaultChange>) : {};
   } catch {
     return {};
   }
 }
 
-export function erstelleBildSvg(href: string): SVGSVGElement {
+export function createImageSvg(href: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'sh-bild');
   svg.setAttribute('viewBox', '0 0 320 320');
@@ -30,14 +30,14 @@ export function erstelleBildSvg(href: string): SVGSVGElement {
   return svg;
 }
 
-export function erstelleSkalaSpan(stufe: number): HTMLSpanElement {
-  const feld = document.createElement('span');
-  feld.className = 'sh-skala-feld';
-  feld.setAttribute('aria-hidden', 'true');
-  const kreis = document.createElement('span');
-  kreis.className = `sh-skala-kreis sh-skala-kreis-${stufe}`;
-  feld.append(kreis);
-  return feld;
+export function createScaleSpan(level: number): HTMLSpanElement {
+  const field = document.createElement('span');
+  field.className = 'sh-skala-feld';
+  field.setAttribute('aria-hidden', 'true');
+  const circle = document.createElement('span');
+  circle.className = `sh-skala-kreis sh-skala-kreis-${level}`;
+  field.append(circle);
+  return field;
 }
 
 /**
@@ -45,47 +45,47 @@ export function erstelleSkalaSpan(stufe: number): HTMLSpanElement {
  * `vollstaendig`, i.e. once the photos are loaded. If the board is missing, it is built once from Start and „Worte“ and stored; `start` and `phrases`
  * stay untouched. If writing fails, every call computes the same again, without a message.
  */
-export function ladeTafel(
-  eigene: readonly string[] = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung),
-  vollstaendig = false,
-): OrdnungEintrag | undefined {
-  const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  let roh = ordnung[TAFEL];
-  const speichere = (tafel: OrdnungEintrag) => schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: tafel }));
-  if (!roh) {
-    if (!brauchtTafel(ordnung, eigene)) return undefined;
-    roh = baueTafel({
-      ordnung,
-      eigene,
-      geaendert: Object.keys(ladeStandardAenderungen()),
-      listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
+export function loadBoard(
+  custom: readonly string[] = loadCustom(read(STORAGE_KEYS.SENTENCES)).map(sentenceUid),
+  complete = false,
+): OrderEntry | undefined {
+  const order = loadOrder(read(STORAGE_KEYS.ORDER));
+  let raw = order[BOARD];
+  const save = (board: OrderEntry) => write(STORAGE_KEYS.ORDER, JSON.stringify({ ...order, [BOARD]: board }));
+  if (!raw) {
+    if (!brauchtBoard(order, custom)) return undefined;
+    raw = buildBoard({
+      ordnung: order,
+      eigene: custom,
+      changed: Object.keys(loadDefaultChanges()),
+      listView: read(STORAGE_KEYS.VIEW) === 'liste',
     });
-    if (!vollstaendig) speichere(roh);
+    if (!complete) save(raw);
   }
-  const tafel = vereinheitliche(roh, eigene, vollstaendig);
-  if (vollstaendig && tafel !== roh) speichere(tafel);
-  return tafel;
+  const board = unify(raw, custom, complete);
+  if (complete && board !== raw) save(board);
+  return board;
 }
 
 /**
  * The board as the basis for every change: the complete default order even on a fresh device, never an empty list,
  * because an only partly stored order would put own items before the default tiles.
  */
-export function ladeTafelOderStandard(eigene?: readonly string[]): OrdnungEintrag {
-  const bekannte = eigene ?? ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung);
+export function loadBoardOrDefault(custom?: readonly string[]): OrderEntry {
+  const known = custom ?? loadCustom(read(STORAGE_KEYS.SENTENCES)).map(sentenceUid);
   return (
-    ladeTafel(bekannte) ??
-    vereinheitliche(
-      baueTafel({ ordnung: ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), eigene: bekannte, geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: false }),
-      bekannte,
+    loadBoard(known) ??
+    unify(
+      buildBoard({ ordnung: loadOrder(read(STORAGE_KEYS.ORDER)), eigene: known, changed: Object.keys(loadDefaultChanges()), listView: false }),
+      known,
     )
   );
 }
 
 /** Appends a new own identifier to the end of the board without hiding anything. */
-export function haengeAnTafel(kennung: string, eigene?: readonly string[]): boolean {
-  const tafel = ladeTafelOderStandard(eigene);
-  if (tafel.r.includes(kennung)) return true;
-  const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  return schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: { ...fuegeEin(tafel, kennung), aus: tafel.aus.filter((k) => k !== kennung) } }));
+export function appendToBoard(uid: string, custom?: readonly string[]): boolean {
+  const board = loadBoardOrDefault(custom);
+  if (board.r.includes(uid)) return true;
+  const order = loadOrder(read(STORAGE_KEYS.ORDER));
+  return write(STORAGE_KEYS.ORDER, JSON.stringify({ ...order, [BOARD]: { ...insert(board, uid), aus: board.aus.filter((k) => k !== uid) } }));
 }

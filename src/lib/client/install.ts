@@ -1,8 +1,8 @@
 import { trackUmami } from '../umami-track';
-import { installWeg } from '../install';
-import { seitenTexte } from './texts';
+import { installRoute } from '../install';
+import { pageTexts } from './texts';
 
-interface InstallAngebot extends Event {
+interface InstallOffer extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
@@ -11,86 +11,86 @@ interface InstallAngebot extends Event {
  * Chrome offers installation once, often before this module loads. The script in the frame's head catches it
  * beforehand, so that no bar pops up on the first visit (Marc, 05.12.2026); it is offered only via the button.
  */
-let angebot: InstallAngebot | null = (window as Window & { shInstallAngebot?: InstallAngebot }).shInstallAngebot ?? null;
-let installiert = false;
-const beobachter = new Set<() => void>();
+let offer: InstallOffer | null = (window as Window & { shInstallAngebot?: InstallOffer }).shInstallAngebot ?? null;
+let installed = false;
+const observer = new Set<() => void>();
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  angebot = e as InstallAngebot;
-  beobachter.forEach((f) => f());
+  offer = e as InstallOffer;
+  observer.forEach((f) => f());
 });
 window.addEventListener('appinstalled', () => {
   trackUmami('sprechhilfe-installiert');
-  angebot = null;
-  installiert = true;
-  beobachter.forEach((f) => f());
+  offer = null;
+  installed = true;
+  observer.forEach((f) => f());
 });
 
-async function installiere(): Promise<boolean> {
-  const jetzt = angebot;
-  if (!jetzt) return false;
-  angebot = null;
-  beobachter.forEach((f) => f());
+async function install(): Promise<boolean> {
+  const now = offer;
+  if (!now) return false;
+  offer = null;
+  observer.forEach((f) => f());
   try {
-    await jetzt.prompt();
-    const wahl = await jetzt.userChoice.catch(() => undefined);
-    trackUmami('sprechhilfe-install-knopf', { ergebnis: wahl?.outcome ?? 'unbekannt' });
+    await now.prompt();
+    const choice = await now.userChoice.catch(() => undefined);
+    trackUmami('sprechhilfe-install-knopf', { ergebnis: choice?.outcome ?? 'unbekannt' });
     return true;
   } catch {
     return false;
   }
 }
 
-export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () => boolean): void {
-  const kaesten = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
-  const nurBrowser = [...root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]')];
-  if (kaesten.length === 0 && nurBrowser.length === 0) return;
+export function installHelp(root: HTMLElement, signal: AbortSignal, asApp: () => boolean): void {
+  const boxes = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
+  const onlyBrowser = [...root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]')];
+  if (boxes.length === 0 && onlyBrowser.length === 0) return;
   // Settings: on the computer both ways are there as text, in the app only the sentence that it is already installed.
-  const ersatz = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
-  const fertig = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
-  const { t } = seitenTexte();
+  const replacement = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
+  const done = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
+  const { t } = pageTexts();
 
-  const zeige = () => {
-    const weg = installiert
+  const show = () => {
+    const route = installed
       ? null
-      : installWeg(navigator.userAgent, {
-          alsApp: alsApp(),
-          angebot: angebot !== null,
+      : installRoute(navigator.userAgent, {
+          asApp: asApp(),
+          offer: offer !== null,
           touchMac: navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1,
         });
-    const liegtSchon = installiert || alsApp();
-    if (ersatz) ersatz.hidden = weg !== null || liegtSchon;
-    if (fertig) fertig.hidden = !liegtSchon;
-    for (const el of nurBrowser) el.hidden = liegtSchon;
-    for (const kasten of kaesten) {
-      kasten.hidden = weg === null;
-      kasten.querySelectorAll<HTMLElement>('[data-sh-install-weg]').forEach((el) => (el.hidden = el.dataset.shInstallWeg !== weg));
+    const isAlreadyStored = installed || asApp();
+    if (replacement) replacement.hidden = route !== null || isAlreadyStored;
+    if (done) done.hidden = !isAlreadyStored;
+    for (const el of onlyBrowser) el.hidden = isAlreadyStored;
+    for (const box of boxes) {
+      box.hidden = route === null;
+      box.querySelectorAll<HTMLElement>('[data-sh-install-weg]').forEach((el) => (el.hidden = el.dataset.shInstallWeg !== route));
     }
   };
-  beobachter.add(zeige);
-  signal.addEventListener('abort', () => beobachter.delete(zeige));
-  zeige();
-  for (const kasten of kaesten) {
-    kasten.addEventListener(
+  observer.add(show);
+  signal.addEventListener('abort', () => observer.delete(show));
+  show();
+  for (const box of boxes) {
+    box.addEventListener(
       'click',
       async (e) => {
-        const ziel = e.target as HTMLElement;
-        if (ziel.closest('[data-sh-install-knopf]') && angebot) {
-          await installiere();
-          zeige();
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-sh-install-knopf]') && offer) {
+          await install();
+          show();
           return;
         }
-        if (ziel.closest('[data-sh-install-kopieren]')) {
-          const meldung = kasten.querySelector<HTMLElement>('[data-sh-install-meldung]');
-          const adresse = kasten.querySelector<HTMLElement>('[data-sh-install-adresse]')?.dataset.shInstallAdresse ?? location.href;
+        if (target.closest('[data-sh-install-kopieren]')) {
+          const message = box.querySelector<HTMLElement>('[data-sh-install-meldung]');
+          const address = box.querySelector<HTMLElement>('[data-sh-install-adresse]')?.dataset.shInstallAdresse ?? location.href;
           try {
-            await navigator.clipboard.writeText(adresse);
-            if (meldung) {
-              meldung.textContent = t.adresseKopiert;
-              meldung.hidden = false;
+            await navigator.clipboard.writeText(address);
+            if (message) {
+              message.textContent = t.addressCopied;
+              message.hidden = false;
             }
           } catch {
-            kasten.querySelector<HTMLElement>('[data-sh-install-adresse]')?.focus();
+            box.querySelector<HTMLElement>('[data-sh-install-adresse]')?.focus();
           }
           return;
         }

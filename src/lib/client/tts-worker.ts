@@ -3,77 +3,77 @@
  * Piper model turns them into audio. Own worker so the page stays usable.
  */
 import * as ort from 'onnxruntime-web/wasm';
-import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import placeWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import ESpeakNg from 'espeak-ng';
 import espeakWasm from 'espeak-ng/dist/espeak-ng.wasm?url';
-import { lauteZuNummern, zerlege } from '../phonemes';
+import { soundsToNumbers, split } from '../phonemes';
 
-interface Konfig {
+interface Config {
   audio: { sample_rate: number };
   espeak: { voice: string };
   inference: { noise_scale: number; length_scale: number; noise_w: number };
   phoneme_id_map: Record<string, number[]>;
 }
 
-export type Auftrag = { nr: number; ordner: string; text: string };
+export type Job = { nr: number; folder: string; text: string };
 
 // Multiple threads would require cross-origin isolation for the whole page.
 ort.env.wasm.numThreads = 1;
-ort.env.wasm.wasmPaths = { wasm: ortWasm };
+ort.env.wasm.wasmPaths = { wasm: placeWasm };
 
-let geladen: { ordner: string; sitzung: ort.InferenceSession; konfig: Konfig; sprecherId: number | null } | null = null;
+let loaded: { folder: string; session: ort.InferenceSession; config: Config; speakerId: number | null } | null = null;
 
-async function aus(pfad: string): Promise<Response> {
-  const treffer = await caches.match(pfad);
-  if (!treffer) throw new Error(`missing: ${pfad}`);
-  return treffer;
+async function off(path: string): Promise<Response> {
+  const match = await caches.match(path);
+  if (!match) throw new Error(`missing: ${path}`);
+  return match;
 }
 
-async function lade(ordner: string) {
-  if (geladen?.ordner === ordner) return geladen;
-  const index = (await (await aus(`${ordner}index.json`)).json()) as { sprecherId: number | null; teile: { datei: string; bytes: number }[] };
-  const konfig = (await (await aus(`${ordner}konfig.json`)).json()) as Konfig;
-  const modell = new Uint8Array(index.teile.reduce((n, t) => n + t.bytes, 0));
-  let stelle = 0;
-  for (const teil of index.teile) {
-    modell.set(new Uint8Array(await (await aus(`${ordner}${teil.datei}`)).arrayBuffer()), stelle);
-    stelle += teil.bytes;
+async function load(folder: string) {
+  if (loaded?.folder === folder) return loaded;
+  const index = (await (await off(`${folder}index.json`)).json()) as { speakerId: number | null; teile: { datei: string; bytes: number }[] };
+  const config = (await (await off(`${folder}konfig.json`)).json()) as Config;
+  const model = new Uint8Array(index.teile.reduce((n, t) => n + t.bytes, 0));
+  let place = 0;
+  for (const part of index.teile) {
+    model.set(new Uint8Array(await (await off(`${folder}${part.datei}`)).arrayBuffer()), place);
+    place += part.bytes;
   }
-  geladen = { ordner, sitzung: await ort.InferenceSession.create(modell), konfig, sprecherId: index.sprecherId };
-  return geladen;
+  loaded = { folder, session: await ort.InferenceSession.create(model), config, speakerId: index.speakerId };
+  return loaded;
 }
 
-async function laute(text: string, stimme: string): Promise<string> {
-  const stuecke: string[] = [];
-  for (const { stueck, zeichen } of zerlege(text)) {
-    const e = await ESpeakNg({ locateFile: () => espeakWasm, arguments: ['--phonout', 'aus', '--sep=', '-q', '--ipa=3', '-v', stimme, stueck] });
-    stuecke.push(e.FS.readFile('aus', { encoding: 'utf8' }).replace(/‍/g, '').trim().replace(/\n/g, ' ') + zeichen);
+async function sounds(text: string, voice: string): Promise<string> {
+  const pieces: string[] = [];
+  for (const { piece, sign } of split(text)) {
+    const e = await ESpeakNg({ locateFile: () => espeakWasm, arguments: ['--phonout', 'aus', '--sep=', '-q', '--ipa=3', '-v', voice, piece] });
+    pieces.push(e.FS.readFile('aus', { encoding: 'utf8' }).replace(/‍/g, '').trim().replace(/\n/g, ' ') + sign);
   }
-  return stuecke.join(' ');
+  return pieces.join(' ');
 }
 
-async function sprich({ ordner, text }: Auftrag) {
-  const { sitzung, konfig, sprecherId } = await lade(ordner);
-  if (!text) return { pcm: new Float32Array(), rate: konfig.audio.sample_rate };
-  const nummern = lauteZuNummern(await laute(text, konfig.espeak.voice), konfig.phoneme_id_map);
-  const i = konfig.inference;
-  const eingaben: Record<string, ort.Tensor> = {
-    input: new ort.Tensor('int64', BigInt64Array.from(nummern, BigInt), [1, nummern.length]),
-    input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(nummern.length)]), [1]),
+async function speak({ folder, text }: Job) {
+  const { session, config, speakerId } = await load(folder);
+  if (!text) return { pcm: new Float32Array(), rate: config.audio.sample_rate };
+  const numbers = soundsToNumbers(await sounds(text, config.espeak.voice), config.phoneme_id_map);
+  const i = config.inference;
+  const inputs: Record<string, ort.Tensor> = {
+    input: new ort.Tensor('int64', BigInt64Array.from(numbers, BigInt), [1, numbers.length]),
+    input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(numbers.length)]), [1]),
     scales: new ort.Tensor('float32', Float32Array.from([i.noise_scale, i.length_scale, i.noise_w]), [3]),
   };
-  if (sprecherId !== null) eingaben.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(sprecherId)]), [1]);
-  const ergebnis = await sitzung.run(eingaben);
-  return { pcm: ergebnis.output.data as Float32Array, rate: konfig.audio.sample_rate };
+  if (speakerId !== null) inputs.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(speakerId)]), [1]);
+  const result = await session.run(inputs);
+  return { pcm: result.output.data as Float32Array, rate: config.audio.sample_rate };
 }
 
-self.onmessage = async (e: MessageEvent<Auftrag>) => {
+self.onmessage = async (e: MessageEvent<Job>) => {
   const { nr } = e.data;
   try {
-    const { pcm, rate } = await sprich(e.data);
-    const kopie = pcm.slice();
-    self.postMessage({ nr, pcm: kopie, rate }, { transfer: [kopie.buffer] });
-  } catch (fehler) {
-    self.postMessage({ nr, fehler: String(fehler) });
+    const { pcm, rate } = await speak(e.data);
+    const copy = pcm.slice();
+    self.postMessage({ nr, pcm: copy, rate }, { transfer: [copy.buffer] });
+  } catch (error) {
+    self.postMessage({ nr, fehler: String(error) });
   }
 };

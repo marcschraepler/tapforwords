@@ -1,32 +1,32 @@
 ---
 import { Icon } from 'astro-icon/components';
-import Weg from './Route.astro';
+import Route from './Route.astro';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { hilfeTexte } from '../../lib/help-texts';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
+import { appContent, type Language } from '../../lib/app';
+import { helpTexts } from '../../lib/help-texts';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="ton"
-  title={t.bereiche.ton.title}
-  description={t.bereiche.ton.description}
-  ueberschrift={t.bereiche.ton.titel}
-  zurueckHref={f.pfade.hilfe}
+  title={t.areas.ton.title}
+  description={t.areas.ton.description}
+  heading={t.areas.ton.titel}
+  backHref={f.pfade.hilfe}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
+  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.voiceChecks}</p>
   <div data-sh-stimmen hidden>
-    <ul class="sh-ton-gruppe sh-liste-gruppe" role="radiogroup" aria-label={t.stimmeLabel} data-sh-geschlecht-wahl>
-      {(['m', 'w'] as const).map((art) => (
+    <ul class="sh-ton-gruppe sh-liste-gruppe" role="radiogroup" aria-label={t.voiceLabel} data-sh-geschlecht-wahl>
+      {(['m', 'w'] as const).map((kind) => (
         <li role="none">
-          <button type="button" class="sh-wahl-zeile" data-sh-geschlecht={art} role="radio" aria-checked="false">
-            <span>{art === 'm' ? t.maennlich : t.weiblich}</span>
+          <button type="button" class="sh-wahl-zeile" data-sh-geschlecht={kind} role="radio" aria-checked="false">
+            <span>{kind === 'm' ? t.male : t.weiblich}</span>
             <Icon name="ph:check-bold" aria-hidden="true" />
           </button>
         </li>
@@ -37,20 +37,20 @@ const t = f.hilfeseite;
     <ul class="sh-ton-gruppe sh-liste-gruppe" role="list">
       <li>
         <button type="button" class="sh-switch-zeile" role="switch" aria-checked="false" data-sh-langsamer>
-          <span>{t.langsamerSprechen}</span>
+          <span>{t.slowerSpeak}</span>
           <span class="sh-switch-spur" aria-hidden="true"><span class="sh-switch-daumen"></span></span>
         </button>
       </li>
     </ul>
     <p class="sh-tempo-sonder" data-sh-tempo-sonder hidden>
-      <span>{t.tempoSonderSchnell}</span>
-      <button type="button" class="sh-tempo-standard" data-sh-tempo-standard>{t.tempoStandard}</button>
+      <span>{t.tempoSpecialFast}</span>
+      <button type="button" class="sh-tempo-standard" data-sh-tempo-standard>{t.tempoDefault}</button>
     </p>
   </div>
   {/* Outside data-sh-stimmen: without an available voice these paths are needed most urgently. */}
   <ul class="sh-ton-gruppe sh-liste-gruppe" role="list">
-    <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} art="zeile" wert={{ art: 'stimme' }} /></li>
-    <li><Weg href={f.pfade.tonhilfe} label={hilfeTexte(sprache).nav.ton} art="zeile" /></li>
+    <li><Route href={f.pfade.stimme} label={t.moreVoices} art="zeile" wert={{ art: 'stimme' }} /></li>
+    <li><Route href={f.pfade.tonhilfe} label={helpTexts(language).nav.ton} art="zeile" /></li>
   </ul>
 </AppLayout>
 

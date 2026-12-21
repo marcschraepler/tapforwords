@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { haptik, haptikAktiv } from '../client/haptics';
+import { haptics, hapticsActive } from '../client/haptics';
 import { STORAGE_KEYS } from '../constants';
-import { halteWachSolangeOffen } from '../client/wakelock';
+import { keepAwakeWhileOpen } from '../client/wakelock';
 
 describe('haptics', () => {
   beforeEach(() => {
@@ -16,21 +16,21 @@ describe('haptics', () => {
   });
 
   it('is active by default and respects a previously stored "aus"', () => {
-    expect(haptikAktiv()).toBe(true);
-    haptik('leicht');
+    expect(hapticsActive()).toBe(true);
+    haptics('leicht');
     expect(navigator.vibrate).toHaveBeenCalledWith(10);
 
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_HAPTIK, 'aus');
-    expect(haptikAktiv()).toBe(false);
+    localStorage.setItem(STORAGE_KEYS.HAPTICS, 'aus');
+    expect(hapticsActive()).toBe(false);
     (navigator.vibrate as ReturnType<typeof vi.fn>).mockClear();
-    haptik('erfolg');
+    haptics('erfolg');
     expect(navigator.vibrate).not.toHaveBeenCalled();
   });
 
   it('respects prefers-reduced-motion: reduce', () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
-    expect(haptikAktiv()).toBe(false);
-    haptik('mittel');
+    expect(hapticsActive()).toBe(false);
+    haptics('mittel');
     expect(navigator.vibrate).not.toHaveBeenCalled();
   });
 });
@@ -51,7 +51,7 @@ describe('sprechhilfe-wakelock', () => {
     const dialog = document.createElement('dialog');
     document.body.append(dialog);
     const controller = new AbortController();
-    halteWachSolangeOffen(dialog, controller.signal);
+    keepAwakeWhileOpen(dialog, controller.signal);
 
     dialog.setAttribute('open', '');
     await Promise.resolve();

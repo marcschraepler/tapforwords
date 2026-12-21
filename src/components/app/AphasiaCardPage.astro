@@ -5,59 +5,59 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { ausweisBild, sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.ausweisseite;
-const schliessen = f.meineseite.schliessen;
-const bild = ausweisBild(sprache);
-const blaetter = [
+import { aphasiaCardImage, appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.aphasiaCardPage;
+const close = f.myPage.close;
+const image = aphasiaCardImage(language);
+const sheets = [
   { name: 'anpassen', titel: t.anpassen },
   { name: 'einrichten', titel: t.einrichten },
-  { name: 'notfall', titel: t.notfallTitel },
+  { name: 'notfall', titel: t.emergencyTitle },
 ];
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="ausweis"
   title={t.title}
   description={t.description}
-  ueberschrift={t.ueberschrift}
-  zurueckHref={f.pfade.karte}
+  heading={t.heading}
+  backHref={f.pfade.karte}
   jaNein={false}
 >
-  <div class="aw" data-sh-karte-ausgabe data-mehr={t.mehr} data-kurzadresse={f.kurzadresse} data-person={t.person} data-sh-nicht-drucken>
+  <div class="aw" data-sh-karte-ausgabe data-mehr={t.more} data-kurzadresse={f.shortAddress} data-person={t.person} data-sh-nicht-drucken>
     <figure class="aw-vorschau">
-      <img src={bild.src} alt={t.sperrAlt} width="1290" height="2796" decoding="async" data-sh-sperrbild />
+      <img src={image.src} alt={t.lockAlt} width="1290" height="2796" decoding="async" data-sh-sperrbild />
       <span class="aw-uhr" aria-hidden="true">09:41</span>
       <span class="aw-punkt aw-punkt-links" aria-hidden="true"></span>
       <span class="aw-punkt aw-punkt-rechts" aria-hidden="true"></span>
     </figure>
-    <p class="sh-hinweis aw-mitte" data-sh-bild-laedt hidden>{t.vorschauLaedt}</p>
-    <p class="sh-fehler aw-mitte" data-sh-bild-fehler role="alert" hidden>{t.bildFehler}</p>
+    <p class="sh-hinweis aw-mitte" data-sh-bild-laedt hidden>{t.previewLoads}</p>
+    <p class="sh-fehler aw-mitte" data-sh-bild-fehler role="alert" hidden>{t.imageError}</p>
 
     <ul class="sh-liste-gruppe sh-mit-symbol aw-liste-gruppe" role="list" data-sh-anpassen-zeile hidden>
       <li>
         <button type="button" class="aw-zeile" data-sh-oeffne="anpassen">
           <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
-          <span><span>{t.anpassen}</span><span class="aw-unter">{t.anpassenHinweis}</span></span>
+          <span><span>{t.anpassen}</span><span class="aw-unter">{t.customiseNotice}</span></span>
           <Icon name="ph:caret-right-bold" class="aw-pfeil" aria-hidden="true" />
         </button>
       </li>
     </ul>
 
-    <a href={bild.src} download={bild.datei} class="sh-knopf sh-knopf-blau aw-speichern" data-sh-bild-speichern>
+    <a href={image.src} download={image.datei} class="sh-knopf sh-knopf-blau aw-speichern" data-sh-bild-speichern>
       <Icon name="ph:download-simple-bold" aria-hidden="true" />
       <span>{t.bildSpeichern}</span>
     </a>
-    <p class="sh-hinweis aw-mitte">{t.momentaufnahme}</p>
+    <p class="sh-hinweis aw-mitte">{t.snapshot}</p>
 
     <ul class="sh-liste-gruppe sh-mit-symbol aw-liste-gruppe" role="list">
       {[
         { name: 'einrichten', text: t.einrichten, symbol: 'ph:question-bold' },
-        { name: 'notfall', text: t.notfallTitel, symbol: 'ph:heartbeat-bold' },
+        { name: 'notfall', text: t.emergencyTitle, symbol: 'ph:heartbeat-bold' },
       ].map((z) => (
         <li>
           <button type="button" class="aw-zeile" data-sh-oeffne={z.name}>
@@ -69,21 +69,21 @@ const blaetter = [
       ))}
     </ul>
 
-    {blaetter.map((b) => (
+    {sheets.map((b) => (
       <dialog class="sh-blatt aw-blatt" data-sh-name={b.name} aria-labelledby={`aw-${b.name}-titel`}>
         <div class="sh-blatt-kopf">
           <button type="button" class="sh-zurueck" data-sh-blatt-zu>
             <Icon name="ph:x-bold" aria-hidden="true" />
-            <span>{schliessen}</span>
+            <span>{close}</span>
           </button>
           <h2 id={`aw-${b.name}-titel`}>{b.titel}</h2>
         </div>
 
         {b.name === 'anpassen' && (
           <fieldset class="aw-auswahl" data-sh-sperr-wahl hidden>
-            <legend class="sr-only">{t.wahlTitel}</legend>
-            <p class="sh-hinweis">{t.wahlText}</p>
-            <p class="sh-fehler aw-voll" data-sh-sperr-voll hidden>{t.wahlVoll}</p>
+            <legend class="sr-only">{t.choiceTitle}</legend>
+            <p class="sh-hinweis">{t.choiceText}</p>
+            <p class="sh-fehler aw-voll" data-sh-sperr-voll hidden>{t.choiceFull}</p>
             <div class="aw-wahlen" data-sh-sperr-liste></div>
           </fieldset>
         )}
@@ -97,16 +97,16 @@ const blaetter = [
 
         {b.name === 'notfall' && (
           <>
-            <p class="sh-hinweis">{t.notfallInfo}</p>
+            <p class="sh-hinweis">{t.emergencyInfo}</p>
             <p class="aw-notfall-text" data-sh-notfall-text></p>
-            <p class="sh-hinweis" data-sh-notfall-kurz hidden>{t.kurzFassung}</p>
-            <button type="button" class="sh-knopf sh-knopf-blau aw-speichern" data-sh-notfall-kopieren data-kopiert={t.kopiert} data-fehler={t.kopierFehler}>
+            <p class="sh-hinweis" data-sh-notfall-kurz hidden>{t.shortVersion}</p>
+            <button type="button" class="sh-knopf sh-knopf-blau aw-speichern" data-sh-notfall-kopieren data-kopiert={t.copied} data-fehler={t.copyError}>
               <Icon name="ph:copy-bold" aria-hidden="true" />
-              <span>{t.kopieren}</span>
+              <span>{t.copy}</span>
             </button>
             <p class="sh-hinweis aw-mitte" data-sh-notfall-status role="status"></p>
-            <section class="aw-mehr"><h3>iPhone</h3><p>{t.notfallIphone}</p></section>
-            <section class="aw-mehr"><h3>Android</h3><p>{t.notfallAndroid}</p></section>
+            <section class="aw-mehr"><h3>iPhone</h3><p>{t.emergencyIphone}</p></section>
+            <section class="aw-mehr"><h3>Android</h3><p>{t.emergencyAndroid}</p></section>
           </>
         )}
       </dialog>

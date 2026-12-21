@@ -6,44 +6,44 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { STANDARD_KARTE, karteInhalt } from '../../lib/card';
+import { appContent, type Language } from '../../lib/app';
+import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
 }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.karteseite;
-const k = karteInhalt(f.karte, STANDARD_KARTE);
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.cardPage;
+const k = cardContent(f.karte, DEFAULT_CARD);
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="karteDrucken"
-  title={`${t.druckenTitel} – ${f.name}`}
-  description={t.druckenBeschreibung}
-  ueberschrift={t.druckenTitel}
-  zurueckHref={f.pfade.karte}
-  zahnrad={false}
+  title={`${t.printTitle} – ${f.name}`}
+  description={t.printDescription}
+  heading={t.printTitle}
+  backHref={f.pfade.karte}
+  gear={false}
   jaNein={false}
 >
   <div class="skd-wrap" data-sh-karte-druck data-gross="false" data-zweiseitig="false">
-    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-info>{t.druckenHinweis}</p>
+    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-info>{t.printNotice}</p>
 
-    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-zu-voll hidden>{t.druckZuVoll}</p>
+    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-zu-voll hidden>{t.printToFull}</p>
 
     <fieldset class="skd-format" data-sh-nicht-drucken>
       <legend>{t.format}</legend>
-      <label><input type="radio" name="format" value="klein" checked /><span>{t.druckenKlein}</span></label>
-      <label><input type="radio" name="format" value="gross" /><span>{t.druckenGross}</span></label>
+      <label><input type="radio" name="format" value="klein" checked /><span>{t.printSmall}</span></label>
+      <label><input type="radio" name="format" value="gross" /><span>{t.printLarge}</span></label>
     </fieldset>
 
     <div class="skd-blatt">
-      <article class="skd-karte skd-vorne" aria-label={k.ausweisTitel}>
+      <article class="skd-karte skd-vorne" aria-label={k.aphasiaCardTitle}>
         <header class="skd-kopf">
-          <p class="skd-marke" data-sk="ausweis-titel">{k.ausweisTitel}</p>
+          <p class="skd-marke" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
           <p class="skd-titel" data-sk="titel">{k.titel}</p>
           <p class="skd-kurz" data-sk="kurz">{k.kurz}</p>
         </header>
@@ -55,10 +55,10 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
         </div>
       </article>
 
-      <article class="skd-karte skd-hinten" data-sh-druck-rueckseite hidden aria-label={t.abschnittUeberMich}>
+      <article class="skd-karte skd-hinten" data-sh-druck-rueckseite hidden aria-label={t.sectionAboutMich}>
         <div class="skd-koerper">
           <div class="skd-schwer" data-sk-schwer-wrap hidden>
-            <p class="skd-label" data-sk="schwer-titel">{k.schwerTitel}</p>
+            <p class="skd-label" data-sk="schwer-titel">{k.difficultTitle}</p>
             <p class="skd-schwer-text" data-sk="schwer"></p>
           </div>
           <p class="skd-dank" data-sk="dank" hidden>{k.dank}</p>
@@ -68,7 +68,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
               <strong data-sk="name"></strong>
             </div>
             <div data-sk-kontakt-wrap hidden>
-              <span class="skd-klein"><span data-sk="kontakt-label">{k.kontaktLabel}</span>: </span>
+              <span class="skd-klein"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
               <span data-sk="kontakt-name"></span>{' '}
               <span data-sk="kontakt-telefon"></span>
             </div>
@@ -80,11 +80,11 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     <div class="skd-aktionen" data-sh-nicht-drucken>
       <button type="button" class="sh-knopf-haupt skd-knopf" data-sh-drucken>
         <Icon name="ph:printer-bold" aria-hidden="true" />
-        <span>{t.druckenKnopf}</span>
+        <span>{t.printButton}</span>
       </button>
 
 
-      <p class="sh-hinweis skd-moment">{t.momentaufnahme}</p>
+      <p class="sh-hinweis skd-moment">{t.snapshot}</p>
     </div>
   </div>
 </AppLayout>

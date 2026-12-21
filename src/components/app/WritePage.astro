@@ -1,44 +1,44 @@
 ---
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { WORTANBIETER, WORTSUCHE_INTERN } from '../../lib/word-provider';
+import { appContent, type Language } from '../../lib/app';
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
 import { siteOriginFrom } from '../../lib/site';
-import { NATIV } from '../../lib/native';
-import { fuelleAnbieter, ruecklinkBasis, waehleVorlage } from '../../lib/find-word';
+import { NATIVE } from '../../lib/native';
+import { fillProvider, returnLinkBase, chooseTemplate } from '../../lib/find-word';
 
-interface Props { sprache: Sprache }
+interface Props { sprache: Language }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.schreibseite;
-const intern = WORTSUCHE_INTERN.aktiv;
-const chatgpt = WORTANBIETER.aktiv;
-const wortAktiv = chatgpt || intern;
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.writePage;
+const intern = WORD_SEARCH_INTERN.active;
+const chatgpt = WORD_PROVIDER.active;
+const wordActive = chatgpt || intern;
 const w = t.wortFinden;
-const ruecklinks = chatgpt && WORTANBIETER.ruecklinks && !intern;
+const returnLinks = chatgpt && WORD_PROVIDER.ruecklinks && !intern;
 // The apps claim only /app/…, so that web app users stay in the browser.
-const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.pfade.schreiben}` : f.pfade.schreiben);
+const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pfade.schreiben}` : f.pfade.schreiben);
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="schreiben"
   title={t.title}
   description={t.description}
-  ueberschrift={t.nachrichtSchreiben}
-  zurueckHref={f.pfade.tafel}
+  heading={t.messageWrite}
+  backHref={f.pfade.tafel}
 >
   <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
-    <span>{f.rahmen.zurueck}</span>
+    <span>{f.frame.zurueck}</span>
   </button>
   <div
     class="sh-schreiben"
     data-sh-schreiben
     data-sh-foto-label={f.client.foto}
   >
-    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.nachrichtSchreiben} tabindex="-1" data-sh-nicht-drucken>
+    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.messageWrite} tabindex="-1" data-sh-nicht-drucken>
       <div class="sh-nachricht-pult">
         <label class="sr-only" for="sh-schreibfeld">{t.nachricht}</label>
         <div class="sh-schreibfeld-rahmen" data-sh-schreibfeld-rahmen>
@@ -47,26 +47,26 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
             class="sh-schreibfeld"
             rows="3"
             maxlength="200"
-            placeholder={t.platzhalter}
+            placeholder={t.placeholder}
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
             data-sh-feld></textarea>
           <div class="sh-schreib-meldung">
-            <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.erstSchreiben}</p>
+            <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.onlyWrite}</p>
             <div class="sh-rueck" data-sh-schreib-rueck hidden>
-              <span>{t.geleert}</span>
-              <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.rueckgaengig}</button>
+              <span>{t.cleared}</span>
+              <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.undo}</button>
             </div>
           </div>
         </div>
         <button type="button" class="sh-knopf-haupt sh-zeigen-knopf" data-sh-zeigen data-spricht="false" data-sh-bereich="geschrieben">
           <Icon name="ph:speaker-high-bold" class="sh-zeigen-icon-ton" aria-hidden="true" />
           <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
-          <span data-sh-zeigen-text>{t.grossZeigen}</span>
+          <span data-sh-zeigen-text>{t.largeShow}</span>
         </button>
         <div class="sh-schreib-aktionen">
-          {wortAktiv && (
+          {wordActive && (
             <button type="button" class="sh-knopf sh-wort-finden-knopf" data-sh-modus="wort-finden">
               <Icon name="find-word" aria-hidden="true" />
               <span>{w.titel}</span>
@@ -79,40 +79,40 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
         </div>
       </div>
 
-      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleTastatur} data-sh-tasten-aus={t.grosseTasten} aria-expanded="false">
+      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleKeyboard} data-sh-tasten-aus={t.largeKeys} aria-expanded="false">
         <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
         <Icon name="ph:keyboard-bold" class="sh-tasten-icon-zu" aria-hidden="true" />
-        <span data-sh-tasten-text>{t.grosseTasten}</span>
+        <span data-sh-tasten-text>{t.largeKeys}</span>
       </button>
 
       <div class="sh-tasten-block" data-sh-tastenfeld hidden>
-        <div class="sh-tasten-seg" role="group" aria-label={t.tastenArtLabel}>
-          <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcKurz}</button>
-          <button type="button" data-sh-tasten-art="123" aria-pressed="false">{t.zahlenKurz}</button>
+        <div class="sh-tasten-seg" role="group" aria-label={t.keysKindLabel}>
+          <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcShort}</button>
+          <button type="button" data-sh-tasten-art="123" aria-pressed="false">{t.numbersShort}</button>
         </div>
         <div class="sh-tasten-felder">
         <div data-sh-tasten-abc>
-          <ul class="sh-raster" role="list" aria-label={t.buchstabenLabel}>
+          <ul class="sh-raster" role="list" aria-label={t.lettersLabel}>
             {f.buchstaben.map((b) => (
               <li><button type="button" class="sh-zeichen" data-sh-taste={b.toLowerCase()} aria-label={b}>{b}</button></li>
             ))}
           </ul>
           <div class="sh-abc-unten">
-            <button type="button" class="sh-zeichen sh-zeichen-leer" data-sh-taste=" " aria-label={t.leerzeichen}>{t.leerzeichen}</button>
-            <button type="button" class="sh-zeichen sh-zeichen-zurueck" data-sh-zeichen-zurueck aria-label={t.zeichenLoeschen}>
+            <button type="button" class="sh-zeichen sh-zeichen-leer" data-sh-taste=" " aria-label={t.space}>{t.space}</button>
+            <button type="button" class="sh-zeichen sh-zeichen-zurueck" data-sh-zeichen-zurueck aria-label={t.deleteSign}>
               <Icon name="ph:backspace-bold" aria-hidden="true" />
             </button>
           </div>
         </div>
         <div data-sh-tasten-123 hidden>
-          <ul class="sh-raster sh-zahlen" role="list" aria-label={t.zahlenLabel}>
+          <ul class="sh-raster sh-zahlen" role="list" aria-label={t.numbersLabel}>
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((z) => (
               <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste={z}>{z}</button></li>
             ))}
-            <li><button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-taste=" " aria-label={t.leerzeichen}>{t.leerzeichen}</button></li>
+            <li><button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-taste=" " aria-label={t.space}>{t.space}</button></li>
             <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste="0">0</button></li>
             <li>
-              <button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-zeichen-zurueck aria-label={t.zeichenLoeschen}>
+              <button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-zeichen-zurueck aria-label={t.deleteSign}>
                 <Icon name="ph:backspace-bold" aria-hidden="true" />
               </button>
             </li>
@@ -121,7 +121,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
         </div>
       </div>
     </div>
-    {wortAktiv && (
+    {wordActive && (
       <div
         class="sh-tafel sh-schreib-ansicht"
         data-sh-tafel="wort-finden"
@@ -130,16 +130,16 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
         tabindex="-1"
         hidden
         data-sh-nicht-drucken
-        data-sh-wort-prompt={waehleVorlage(w)}
-        data-sh-wort-basis={ruecklinks ? rueckBasis : undefined}
+        data-sh-wort-prompt={chooseTemplate(w)}
+        data-sh-wort-basis={returnLinks ? backBase : undefined}
         data-sh-wort-ungueltig={w.ungueltig}
         data-sh-wort-leer={w.leer}
         data-sh-wort-offline={w.offline}
         data-sh-wort-fehler={w.fehler}
         data-sh-wort-intern={intern ? '' : undefined}
-        data-sh-wort-sprache={intern ? sprache : undefined}
-        data-sh-wort-sucht={intern ? w.intern.sucht : undefined}
-        data-sh-wort-kein={intern ? w.intern.keinTreffer : undefined}
+        data-sh-wort-sprache={intern ? language : undefined}
+        data-sh-wort-sucht={intern ? w.intern.searches : undefined}
+        data-sh-wort-kein={intern ? w.intern.noMatch : undefined}
         data-sh-wort-fehler-intern={intern ? w.intern.fehler : undefined}
       >
         <div class="sh-nachricht-pult sh-wort-pult">
@@ -149,13 +149,13 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
             class="sh-schreibfeld"
             rows="3"
             maxlength="200"
-            placeholder={w.beispiel}
+            placeholder={w.example}
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
             aria-describedby="sh-wort-datenhinweis"
             data-sh-wort-feld></textarea>
-          <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fuelleAnbieter(w.hinweis)}</p>
+          <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fillProvider(w.hinweis)}</p>
           <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true" aria-describedby={intern ? undefined : 'sh-wort-danach'}>
             {intern ? (
               <>
@@ -164,27 +164,27 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
               </>
             ) : (
               <>
-                <span>{fuelleAnbieter(w.knopf)}</span>
+                <span>{fillProvider(w.knopf)}</span>
                 <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
-                <span class="sr-only">({f.rahmen.neuesFenster})</span>
+                <span class="sr-only">({f.frame.newWindow})</span>
               </>
             )}
           </button>
           <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-status role="status"></p>
-          {!intern && <p class="sh-wort-text sh-wort-danach" id="sh-wort-danach">{[fuelleAnbieter(w.senden), ruecklinks && w.ruecklinkHilfe].filter(Boolean).join(' ')}</p>}
+          {!intern && <p class="sh-wort-text sh-wort-danach" id="sh-wort-danach">{[fillProvider(w.send), returnLinks && w.returnLinkHelp].filter(Boolean).join(' ')}</p>}
           {intern && (
             <div class="sh-wort-vorschlaege" data-sh-wort-vorschlaege hidden>
-              <h2 class="sh-schreib-label" data-sh-wort-vorschlaege-titel tabindex="-1">{w.intern.ueberschrift}</h2>
+              <h2 class="sh-schreib-label" data-sh-wort-vorschlaege-titel tabindex="-1">{w.intern.heading}</h2>
               <div class="sh-wort-liste" data-sh-wort-vorschlaege-liste></div>
             </div>
           )}
           {intern && chatgpt && (
             <div class="sh-wort-extern" data-sh-wort-extern-block hidden>
-              <p class="sh-wort-text sh-wort-hinweis">{fuelleAnbieter(w.hinweis)}</p>
+              <p class="sh-wort-text sh-wort-hinweis">{fillProvider(w.hinweis)}</p>
               <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-extern>
-                <span>{fuelleAnbieter(w.knopf)}</span>
+                <span>{fillProvider(w.knopf)}</span>
                 <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
-                <span class="sr-only">({f.rahmen.neuesFenster})</span>
+                <span class="sr-only">({f.frame.newWindow})</span>
               </button>
             </div>
           )}
@@ -195,12 +195,12 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
           <span>{t.leeren}</span>
         </button>
         <div class="sh-rueck" data-sh-wort-rueck hidden>
-          <span>{t.geleert}</span>
-          <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.rueckgaengig}</button>
+          <span>{t.cleared}</span>
+          <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.undo}</button>
         </div>
       </div>
     )}
-    {wortAktiv && (
+    {wordActive && (
       <div
         class="sh-tafel sh-schreib-ansicht sh-wort-ergebnis"
         data-sh-tafel="wort-gefunden"
@@ -211,19 +211,19 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
         data-sh-nicht-drucken
         data-sh-text-speichern={w.speichern}
         data-sh-text-gespeichert={w.gespeichert}
-        data-sh-text-schon={w.schonGespeichert}
-        data-sh-text-vorlesen={f.rahmen.vorlesen}
-        data-sh-text-stopp={f.rahmen.stopp}
+        data-sh-text-schon={w.alreadyStored}
+        data-sh-text-vorlesen={f.frame.readAloud}
+        data-sh-text-stopp={f.frame.stopp}
         data-sh-text-voll={f.client.voll}
-        data-sh-text-gesperrt={f.client.speichernGesperrt}
-        data-sh-text-ton={f.client.tonFehler}
+        data-sh-text-gesperrt={f.client.saveLocked}
+        data-sh-text-ton={f.client.soundError}
       >
         <div class="sh-wort-karte">
           <h2 class="sh-wort-gefunden" data-sh-wort-ergebnis tabindex="-1"></h2>
         </div>
         <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-vorlesen data-spricht="false">
           <Icon name="ph:speaker-high-bold" aria-hidden="true" />
-          <span data-sh-wort-vorlesen-text>{f.rahmen.vorlesen}</span>
+          <span data-sh-wort-vorlesen-text>{f.frame.readAloud}</span>
         </button>
         <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-sichern>
           <Icon name="ph:plus-bold" aria-hidden="true" data-sh-wort-sichern-plus />

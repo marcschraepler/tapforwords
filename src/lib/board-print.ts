@@ -1,76 +1,76 @@
-import { ordneStart, satzKennung, type OrdnungEintrag } from './order';
-import { bildVon, type Satzbilder } from './sentences';
-import type { StandardAenderung } from './backup';
-import { MITGELIEFERTE_IDS } from './board';
-import { STANDARD_START_IDS } from './library';
+import { orderStart, sentenceUid, type OrderEntry } from './order';
+import { imageFrom, type SentenceImages } from './sentences';
+import type { DefaultChange } from './backup';
+import { BUNDLED_IDS } from './board';
+import { DEFAULT_START_IDS } from './library';
 
-export interface DruckQuelle {
+export interface PrintSource {
   wort: string;
   text: string;
   bild?: string;
-  stufe?: number;
+  level?: number;
 }
-export interface DruckFoto {
-  kennung: string;
+export interface PrintPhoto {
+  uid: string;
   wort?: string;
   text: string;
 }
-export interface DruckKachel {
-  kennung: string;
+export interface PrintTile {
+  uid: string;
   wort: string;
   satz?: string;
   bild?: string;
-  stufe?: number;
+  level?: number;
   foto?: true;
 }
 
-const ohneTrennung = (text: string) => text.replace(/\u00ad/g, '');
-const ohnePraefix = (bild: string) => bild.replace(/^bild:/, '');
+const withoutSeparation = (text: string) => text.replace(/\u00ad/g, '');
+const withoutPrefix = (image: string) => image.replace(/^bild:/, '');
 
 /** The tiles of the board in their order, as they should appear on paper; hidden and deleted ones are absent. */
-export function baueDruck(q: {
-  mitgeliefert: Record<string, DruckQuelle>;
-  eintrag: OrdnungEintrag;
+export function buildPrint(q: {
+  bundled: Record<string, PrintSource>;
+  eintrag: OrderEntry;
   saetze: readonly string[];
-  satzbilder: Satzbilder;
-  fotos: readonly DruckFoto[];
-  aenderungen: Record<string, StandardAenderung>;
-}): { kacheln: DruckKachel[]; persoenlich: boolean } {
-  const eigene = [...q.saetze.map(satzKennung), ...q.fotos.map((f) => f.kennung)];
-  const standardAus = MITGELIEFERTE_IDS.filter((k) => !STANDARD_START_IDS.includes(k));
-  const { reihenfolge, aus } = ordneStart(MITGELIEFERTE_IDS, eigene, q.eintrag, standardAus);
-  const folge = reihenfolge.filter((k) => !aus.has(k));
-  let persoenlich = false;
-  const kacheln = folge.flatMap((kennung): DruckKachel[] => {
-    const satz = q.saetze.find((s) => satzKennung(s) === kennung);
-    const foto = q.fotos.find((f) => f.kennung === kennung);
-    const fest = q.mitgeliefert[kennung];
-    const ov = q.aenderungen[kennung];
-    if (satz !== undefined || foto || ov) persoenlich = true;
-    let wort: string;
-    let voll: string;
-    let bild: string | undefined;
-    if (satz !== undefined) {
-      const extra = bildVon(q.satzbilder, satz);
-      [wort, voll, bild] = [extra?.w ?? satz, satz, extra?.b];
-    } else if (foto) {
-      [wort, voll] = [foto.wort || foto.text, foto.text];
-    } else if (fest) {
-      [wort, voll, bild] = [ov?.w || fest.wort, ov?.s || fest.text, ov?.b !== undefined ? ov.b : fest.bild];
+  satzbilder: SentenceImages;
+  fotos: readonly PrintPhoto[];
+  changes: Record<string, DefaultChange>;
+}): { kacheln: PrintTile[]; personal: boolean } {
+  const custom = [...q.saetze.map(sentenceUid), ...q.fotos.map((f) => f.uid)];
+  const defaultOff = BUNDLED_IDS.filter((k) => !DEFAULT_START_IDS.includes(k));
+  const { sequence, aus: off } = orderStart(BUNDLED_IDS, custom, q.eintrag, defaultOff);
+  const follow = sequence.filter((k) => !off.has(k));
+  let personal = false;
+  const tiles = follow.flatMap((uid): PrintTile[] => {
+    const sentence = q.saetze.find((s) => sentenceUid(s) === uid);
+    const photo = q.fotos.find((f) => f.uid === uid);
+    const fixed = q.bundled[uid];
+    const ov = q.changes[uid];
+    if (sentence !== undefined || photo || ov) personal = true;
+    let word: string;
+    let full: string;
+    let image: string | undefined;
+    if (sentence !== undefined) {
+      const extra = imageFrom(q.satzbilder, sentence);
+      [word, full, image] = [extra?.w ?? sentence, sentence, extra?.b];
+    } else if (photo) {
+      [word, full] = [photo.wort || photo.text, photo.text];
+    } else if (fixed) {
+      [word, full, image] = [ov?.w || fixed.wort, ov?.s || fixed.text, ov?.b !== undefined ? ov.b : fixed.bild];
     } else return [];
-    wort = ohneTrennung(wort);
-    voll = ohneTrennung(voll);
-    const bildName = bild ? ohnePraefix(bild) : undefined;
+    word = withoutSeparation(word);
+    full = withoutSeparation(full);
+    const imageName = image ? withoutPrefix(image) : undefined;
     return [
       {
-        kennung,
-        wort,
-        ...(voll && voll !== wort && { satz: voll }),
-        ...(bildName && { bild: bildName }),
-        ...(fest?.stufe !== undefined && !bildName && { stufe: fest.stufe }),
-        ...(foto && { foto: true as const }),
+        uid,
+        wort: word,
+        ...(full && full !== word && { satz: full }),
+        ...(imageName && { bild: imageName }),
+        ...(fixed?.level !== undefined && !imageName && { level: fixed.level }),
+        ...(photo && { foto: true as const }),
       },
     ];
   });
-  return { kacheln, persoenlich };
+  return { kacheln: tiles, personal };
 }

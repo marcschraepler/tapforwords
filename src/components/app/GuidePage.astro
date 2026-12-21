@@ -1,44 +1,44 @@
 ---
 /** Entry „Hilfe“: the topics in three groups. The groups only carry a name for screen readers. */
 import AppLayout from '../AppLayout.astro';
-import Weg from './Route.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { hilfeTexte } from '../../lib/help-texts';
-import { WORT_FINDEN_AKTIV } from '../../lib/word-provider';
-import { NATIV } from '../../lib/native';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = hilfeTexte(sprache);
+import Route from './Route.astro';
+import { appContent, type Language } from '../../lib/app';
+import { helpTexts } from '../../lib/help-texts';
+import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
+import { NATIVE } from '../../lib/native';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = helpTexts(language);
 const n = t.nav;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="anleitung"
   title={`Tap for Words: ${n.hilfe}`}
   description={t.beschreibung}
-  ueberschrift={n.hilfe}
-  zurueckHref={f.pfade.hilfe}
+  heading={n.hilfe}
+  backHref={f.pfade.hilfe}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.hilfeKacheln} label={n.kacheln} symbol="ph:hand-tap-bold" /></li>
-      <li><Weg href={f.pfade.hilfeEigene} label={n.eigene} symbol="ph:plus-bold" /></li>
-      <li><Weg href={f.pfade.hilfeAnordnen} label={n.anordnen} symbol="ph:sliders-bold" /></li>
-      <li><Weg href={f.pfade.hilfeSchreiben} label={n.schreiben} symbol="ph:keyboard-bold" /></li>
-      <li><Weg href={f.pfade.hilfeZeichnen} label={n.zeichnen} symbol="ph:pencil-simple-bold" /></li>
-      {WORT_FINDEN_AKTIV && <li><Weg href={f.pfade.wortFinden} label={n.wort} symbol="find-word" /></li>}
-      <li><Weg href={f.pfade.hilfeKarte} label={n.karte} symbol="ph:identification-card-bold" /></li>
+      <li><Route href={f.pfade.hilfeKacheln} label={n.kacheln} symbol="ph:hand-tap-bold" /></li>
+      <li><Route href={f.pfade.hilfeEigene} label={n.eigene} symbol="ph:plus-bold" /></li>
+      <li><Route href={f.pfade.hilfeAnordnen} label={n.anordnen} symbol="ph:sliders-bold" /></li>
+      <li><Route href={f.pfade.hilfeSchreiben} label={n.schreiben} symbol="ph:keyboard-bold" /></li>
+      <li><Route href={f.pfade.hilfeZeichnen} label={n.zeichnen} symbol="ph:pencil-simple-bold" /></li>
+      {WORD_FIND_ACTIVE && <li><Route href={f.pfade.wortFinden} label={n.wort} symbol="find-word" /></li>}
+      <li><Route href={f.pfade.hilfeKarte} label={n.karte} symbol="ph:identification-card-bold" /></li>
     </ul>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.tonhilfe} label={n.ton} symbol="ph:speaker-slash-bold" /></li>
-      {!NATIV && <li data-sh-nur-browser><Weg href={f.pfade.install} label={n.install} symbol="ph:device-mobile-bold" /></li>}
+      <li><Route href={f.pfade.tonhilfe} label={n.ton} symbol="ph:speaker-slash-bold" /></li>
+      {!NATIVE && <li data-sh-nur-browser><Route href={f.pfade.install} label={n.install} symbol="ph:device-mobile-bold" /></li>}
     </ul>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.angehoerige} label={n.angehoerige} symbol="ph:users-bold" /></li>
+      <li><Route href={f.pfade.angehoerige} label={n.angehoerige} symbol="ph:users-bold" /></li>
     </ul>
   </div>
 </AppLayout>

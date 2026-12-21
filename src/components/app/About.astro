@@ -7,36 +7,36 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
-import { sprechhilfe, vorschaubild, type Sprache } from '../../lib/app';
-import { ueberWeltTexte } from '../../lib/about';
-import { weltTexte } from '../../lib/site-shell';
+import { appContent, previewImage, type Language } from '../../lib/app';
+import { aboutSiteTexts } from '../../lib/about';
+import { siteTexts } from '../../lib/site-shell';
 import { siteOriginFrom } from '../../lib/site';
-import { WEB_TEXTE } from '../../lib/web-texts';
-import { WORT_FINDEN_AKTIV } from '../../lib/word-provider';
-import { fuelleAnbieter } from '../../lib/find-word';
+import { WEB_TEXTS } from '../../lib/web-texts';
+import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
+import { fillProvider } from '../../lib/find-word';
 
-interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
-const { sprache, alternates } = Astro.props;
-const f = sprechhilfe(sprache);
-const u = ueberWeltTexte(sprache);
-const w = weltTexte(sprache);
-const fremd = sprache !== 'de';
-const og = vorschaubild(sprache);
+interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
+const { sprache: language, alternates } = Astro.props;
+const f = appContent(language);
+const u = aboutSiteTexts(language);
+const w = siteTexts(language);
+const foreign = language !== 'de';
+const og = previewImage(language);
 const origin = siteOriginFrom(Astro.site);
-const x = WEB_TEXTE[sprache].ueber;
+const x = WEB_TEXTS[language].ueber;
 const NAME = 'Marc Schraepler von Gerlach';
-const [vorName, nachName] = x.hinter[1].split(NAME);
-const eintraege = x.eintraege
-  .map(([titel, text], i) => ({ titel, text: fuelleAnbieter(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
-  .filter((_, i) => i !== 3 || WORT_FINDEN_AKTIV);
+const [beforeName, byName] = x.behind[1].split(NAME);
+const entries = x.eintraege
+  .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
+  .filter((_, i) => i !== 3 || WORD_FIND_ACTIVE);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: f.vorschaubild.marke,
+  name: f.previewImage.marke,
   url: `${origin}${f.basis}`,
   applicationCategory: 'HealthApplication',
   operatingSystem: 'iOS, Android, Web',
-  inLanguage: sprache,
+  inLanguage: language,
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description: u.description,
@@ -45,34 +45,34 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   suche="keine"
   title={u.title}
   description={u.description}
-  ogTitle={f.vorschaubild.ogTitel}
-  ogDescription={f.vorschaubild.ogBeschreibung}
-  sprache={sprache}
+  ogTitle={f.previewImage.ogTitle}
+  ogDescription={f.previewImage.ogDescription}
+  sprache={language}
   ogImage={og.bild}
   ogImageAlt={og.alt}
   jsonLd={jsonLd}
   hreflangAlternates={alternates}
-  pagefindIgnore={fremd}
-  nurEigeneStatistik
+  pagefindIgnore={foreign}
+  ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={sprache} bereich="ueber" />
+    <AppHeader sprache={language} area="ueber" />
     <div class="sh-welt-main">
       <article>
         <header class="us-welt-kopf">
-          <h1 class="sh-welt-h1">{u.ueberschrift}</h1>
-          <p class="sh-welt-lede">{x.einleitung}</p>
+          <h1 class="sh-welt-h1">{u.heading}</h1>
+          <p class="sh-welt-lede">{x.intro}</p>
         </header>
 
         <div class="us-welt-raster">
           <section aria-labelledby="us-funktionen">
-            <h2 class="sh-welt-h2" id="us-funktionen">{x.machenTitel}</h2>
+            <h2 class="sh-welt-h2" id="us-funktionen">{x.makeTitle}</h2>
             <ul class="us-welt-liste" role="list">
-              {eintraege.map((e) => (
+              {entries.map((e) => (
                 <li>
                   <Icon name={e.icon} aria-hidden="true" />
                   <div>
@@ -88,12 +88,12 @@ const jsonLd = {
             <section aria-labelledby="us-brauchen">
               <h2 class="sh-welt-h2" id="us-brauchen">{x.brauchen[0]}</h2>
               <p>{x.brauchen[1]}</p>
-              <p>{x.sprachenOffline}</p>
+              <p>{x.languagesOffline}</p>
             </section>
             <section aria-labelledby="us-daten">
               <h2 class="sh-welt-h2" id="us-daten">{x.daten[0]}</h2>
               <p>{x.daten[1]}</p>
-              {WORT_FINDEN_AKTIV && <p>{fuelleAnbieter(x.datenWort)}</p>}
+              {WORD_FIND_ACTIVE && <p>{fillProvider(x.dataWord)}</p>}
             </section>
             <section aria-labelledby="us-therapie">
               <h2 class="sh-welt-h2" id="us-therapie">{x.therapie[0]}</h2>
@@ -103,21 +103,21 @@ const jsonLd = {
         </div>
 
         <section class="us-welt-hinter" aria-labelledby="us-hinter">
-          <h2 class="sh-welt-h2" id="us-hinter">{x.hinter[0]}</h2>
-          <p>{vorName}<a class="sh-welt-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{nachName}</p>
-          <p>{x.hinter[2]}</p>
+          <h2 class="sh-welt-h2" id="us-hinter">{x.behind[0]}</h2>
+          <p>{beforeName}<a class="sh-welt-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{byName}</p>
+          <p>{x.behind[2]}</p>
         </section>
 
         <div class="us-welt-abschluss">
-          <a class="sh-welt-knopf" href={w.pfade.anwendung}>{x.ausprobieren}</a>
+          <a class="sh-welt-knopf" href={w.pfade.anwendung}>{x.tryOut}</a>
           <p class="us-welt-links">
-            <a class="sh-welt-link" href={w.pfade.forschung} hreflang={w.forschungFremdsprache ? 'en' : undefined}>{x.forschungLink}</a>
-            <a class="sh-welt-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.quellcode}</a>
+            <a class="sh-welt-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{x.researchLink}</a>
+            <a class="sh-welt-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}</a>
           </p>
         </div>
       </article>
     </div>
-    <AppFooter sprache={sprache} />
+    <AppFooter sprache={language} />
   </div>
 </BaseLayout>
 

@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ziehen } from '../client/drag';
+import { drag } from '../client/drag';
 
 describe('Drag gesture', () => {
-  let behaelter: HTMLElement;
-  let ab: AbortController;
-  const beiAblage = vi.fn();
-  const beiTipp = vi.fn();
-  const klick = vi.fn();
+  let container: HTMLElement;
+  let from: AbortController;
+  const atStore = vi.fn();
+  const atTip = vi.fn();
+  const click = vi.fn();
   const a = document.createElement('button');
   const b = document.createElement('button');
 
-  const zeiger = (art: string, ziel: EventTarget, x: number, y: number, pointerType = 'touch', pointerId = 1) => {
-    const e = new MouseEvent(art, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+  const pointer = (kind: string, target: EventTarget, x: number, y: number, pointerType = 'touch', pointerId = 1) => {
+    const e = new MouseEvent(kind, { bubbles: true, cancelable: true, clientX: x, clientY: y });
     Object.assign(e, { pointerType, pointerId });
-    ziel.dispatchEvent(e);
+    target.dispatchEvent(e);
   };
   const touchmove = () => {
     const e = new Event('touchmove', { bubbles: true, cancelable: true });
@@ -24,86 +24,86 @@ describe('Drag gesture', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    ab = new AbortController();
-    behaelter = document.createElement('div');
-    behaelter.append(a, b);
-    document.body.append(behaelter);
+    from = new AbortController();
+    container = document.createElement('div');
+    container.append(a, b);
+    document.body.append(container);
     a.getBoundingClientRect = () => new DOMRect(0, 100, 100, 60);
     b.getBoundingClientRect = () => new DOMRect(0, 200, 100, 60);
-    behaelter.addEventListener('click', klick);
-    ziehen({ signal: ab.signal, behaelter, auswahl: 'button', streifen: () => ({ oben: 0, unten: 600 }), beiAblage, beiTipp });
+    container.addEventListener('click', click);
+    drag({ signal: from.signal, container, selection: 'button', strip: () => ({ top: 0, bottom: 600 }), atStore, atTip });
   });
   afterEach(() => {
-    ab.abort();
+    from.abort();
     document.body.innerHTML = '';
     vi.clearAllMocks();
     vi.useRealTimers();
   });
-  const schatten = () => document.querySelector('.sh-anordnen-schatten');
+  const shadow = () => document.querySelector('.sh-anordnen-schatten');
 
   it('lifts after holding, pauses scrolling and drops onto the second tile', () => {
-    zeiger('pointerdown', a, 50, 130);
+    pointer('pointerdown', a, 50, 130);
     expect(touchmove()).toBe(false);
     vi.advanceTimersByTime(200);
-    expect(schatten()).not.toBeNull();
+    expect(shadow()).not.toBeNull();
     expect(touchmove()).toBe(true);
-    zeiger('pointermove', a, 50, 230);
+    pointer('pointermove', a, 50, 230);
     expect(b.hasAttribute('data-sh-ziel')).toBe(true);
-    zeiger('pointerup', a, 50, 230);
-    expect(beiAblage).toHaveBeenCalledWith(a, b, expect.anything());
-    expect(schatten()).toBeNull();
+    pointer('pointerup', a, 50, 230);
+    expect(atStore).toHaveBeenCalledWith(a, b, expect.anything());
+    expect(shadow()).toBeNull();
     expect(b.hasAttribute('data-sh-ziel')).toBe(false);
     a.click();
-    expect(klick).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
   });
 
   it('lets someone scroll who moves before the hold time has passed', () => {
-    zeiger('pointerdown', a, 50, 130);
+    pointer('pointerdown', a, 50, 130);
     vi.advanceTimersByTime(100);
-    zeiger('pointermove', a, 50, 150);
+    pointer('pointermove', a, 50, 150);
     vi.advanceTimersByTime(500);
-    expect(schatten()).toBeNull();
+    expect(shadow()).toBeNull();
     expect(touchmove()).toBe(false);
   });
 
   it('forgives trembling while holding and treats a long hold without movement as a tap', () => {
-    zeiger('pointerdown', a, 50, 130);
-    zeiger('pointermove', a, 56, 134);
+    pointer('pointerdown', a, 50, 130);
+    pointer('pointermove', a, 56, 134);
     vi.advanceTimersByTime(900);
-    zeiger('pointerup', a, 53, 132);
-    expect(beiAblage).not.toHaveBeenCalled();
-    expect(beiTipp).toHaveBeenCalledTimes(1);
+    pointer('pointerup', a, 53, 132);
+    expect(atStore).not.toHaveBeenCalled();
+    expect(atTip).toHaveBeenCalledTimes(1);
   });
 
   it('reports slow tapping exactly once', () => {
-    zeiger('pointerdown', a, 50, 130);
+    pointer('pointerdown', a, 50, 130);
     vi.advanceTimersByTime(900);
-    zeiger('pointerup', a, 50, 130);
+    pointer('pointerup', a, 50, 130);
     a.click();
-    expect(beiTipp).toHaveBeenCalledTimes(1);
-    expect(klick).not.toHaveBeenCalled();
+    expect(atTip).toHaveBeenCalledTimes(1);
+    expect(click).not.toHaveBeenCalled();
   });
 
   it('drags with the mouse without holding', () => {
-    zeiger('pointerdown', a, 50, 130, 'mouse');
-    zeiger('pointermove', a, 50, 140, 'mouse');
-    expect(schatten()).not.toBeNull();
-    zeiger('pointermove', a, 50, 190, 'mouse');
-    zeiger('pointerup', a, 50, 190, 'mouse');
-    expect(beiAblage).toHaveBeenCalledWith(a, b, expect.anything());
+    pointer('pointerdown', a, 50, 130, 'mouse');
+    pointer('pointermove', a, 50, 140, 'mouse');
+    expect(shadow()).not.toBeNull();
+    pointer('pointermove', a, 50, 190, 'mouse');
+    pointer('pointerup', a, 50, 190, 'mouse');
+    expect(atStore).toHaveBeenCalledWith(a, b, expect.anything());
   });
 
   it.each([
-    ['außerhalb losgelassen', () => (zeiger('pointermove', a, 50, 400), zeiger('pointerup', a, 50, 400))],
-    ['vom System abgebrochen', () => zeiger('pointercancel', a, 50, 230)],
-    ['zweiter Finger', () => zeiger('pointerdown', b, 50, 230, 'touch', 2)],
-  ])('ändert nichts: %s', (_, ende) => {
-    zeiger('pointerdown', a, 50, 130);
+    ['außerhalb losgelassen', () => (pointer('pointermove', a, 50, 400), pointer('pointerup', a, 50, 400))],
+    ['vom System abgebrochen', () => pointer('pointercancel', a, 50, 230)],
+    ['zweiter Finger', () => pointer('pointerdown', b, 50, 230, 'touch', 2)],
+  ])('ändert nichts: %s', (_, end) => {
+    pointer('pointerdown', a, 50, 130);
     vi.advanceTimersByTime(200);
-    zeiger('pointermove', a, 50, 230);
-    ende();
-    zeiger('pointerup', a, 50, 230);
-    expect(beiAblage).not.toHaveBeenCalled();
-    expect(schatten()).toBeNull();
+    pointer('pointermove', a, 50, 230);
+    end();
+    pointer('pointerup', a, 50, 230);
+    expect(atStore).not.toHaveBeenCalled();
+    expect(shadow()).toBeNull();
   });
 });

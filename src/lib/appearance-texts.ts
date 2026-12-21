@@ -1,9 +1,9 @@
-import type { Darstellung } from './appearance';
-import type { Sprache } from './bases';
+import type { Appearance } from './appearance';
+import type { Language } from './bases';
 
-type Texte = { titel: string; title: string; description: string } & Record<Darstellung, string>;
+type Texts = { titel: string; title: string; description: string } & Record<Appearance, string>;
 
-export const DARSTELLUNG_TEXTE: Record<Sprache, Texte> = {
+export const APPEARANCE_TEXTS: Record<Language, Texts> = {
   de: { titel: 'Darstellung', title: 'Tap for Words: Darstellung', description: 'Helle oder dunkle Darstellung wählen oder der Einstellung Ihres Geräts folgen.', hell: 'Hell', dunkel: 'Dunkel', system: 'Systemeinstellung' },
   en: { titel: 'Appearance', title: 'Tap for Words: Appearance', description: 'Choose light or dark appearance, or follow the setting of your device.', hell: 'Light', dunkel: 'Dark', system: 'System' },
   fr: { titel: 'Apparence', title: 'Tap for Words : Apparence', description: 'Choisir une apparence claire ou sombre, ou suivre le réglage de votre appareil.', hell: 'Claire', dunkel: 'Sombre', system: 'Réglage du système' },

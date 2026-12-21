@@ -1,16 +1,16 @@
 ---
 /** Expandable row of the information pages; native <details> so that keyboard and screen reader work without script. */
 import { Icon } from 'astro-icon/components';
-interface Props { titel: string; unter?: string; symbol?: string; id?: string }
-const { titel, unter, symbol, id } = Astro.props;
+interface Props { titel: string; below?: string; symbol?: string; id?: string }
+const { titel: title, below, symbol, id } = Astro.props;
 ---
 
 <details class="sh-aufklapp" id={id}>
   <summary>
     {symbol && <Icon name={symbol} class="sh-aufklapp-symbol" aria-hidden="true" />}
     <span class="sh-aufklapp-kopf">
-      <span class="sh-aufklapp-titel">{titel}</span>
-      {unter && <span class="sh-aufklapp-unter">{unter}</span>}
+      <span class="sh-aufklapp-titel">{title}</span>
+      {below && <span class="sh-aufklapp-unter">{below}</span>}
     </span>
     <Icon name="ph:caret-down-bold" class="sh-aufklapp-pfeil" aria-hidden="true" />
   </summary>

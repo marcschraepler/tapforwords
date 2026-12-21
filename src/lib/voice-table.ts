@@ -10,16 +10,16 @@
  * https://support.microsoft.com/en-us/windows/appendix-a-supported-languages-and-voices-4486e345-7730-53da-fcfe-55cc64300f01
  * (the page writes „Hortence“, the voice is called „Hortense“ in Windows).
  */
-export type Geschlecht = 'w' | 'm';
+export type Gender = 'w' | 'm';
 
-const aus = (w: string, m: string): Record<string, Geschlecht> =>
+const off = (w: string, m: string): Record<string, Gender> =>
   Object.fromEntries([
     ...w.split(',').map((k) => [k.trim(), 'w'] as const),
     ...m.split(',').map((k) => [k.trim(), 'm'] as const),
   ]);
 
 /** Apple identifier (`voiceURI` in Safari). */
-export const APPLE_NACH_KENNUNG = aus(
+export const APPLE_BY_ID = off(
   `com.apple.voice.compact.de-DE.Anna, com.apple.voice.super-compact.de-DE.Anna, com.apple.siri.natural.Helena,
    com.apple.voice.enhanced.de-DE.Anna, com.apple.voice.premium.de-DE.Anna, com.apple.voice.compact.de-DE.Petra,
    com.apple.ttsbundle.siri_Helena_de-DE_compact,
@@ -38,7 +38,7 @@ export const APPLE_NACH_KENNUNG = aus(
 );
 
 /** Apple name per language, lower case and without accents, because Chrome on the Mac reports no identifier. */
-export const APPLE_NACH_NAME = aus(
+export const APPLE_BY_NAME = off(
   `de-de|anna, de-de|helena, de-de|petra, de-de|stimme 2, en-au|catherine, en-au|karen,
    en-au|matilda, en-gb|fiona, en-gb|kate, en-gb|martha, en-gb|serena, en-gb|stephanie,
    en-ie|moira, en-in|isha, en-in|sangeeta, en-in|tara, en-in|veena, en-us|agnes,
@@ -56,7 +56,7 @@ export const APPLE_NACH_NAME = aus(
 );
 
 /** First name after „Microsoft “ in the Windows voice name. */
-export const MICROSOFT_NACH_NAME = aus(
+export const MICROSOFT_BY_NAME = off(
   `hedda, katja, caroline, hortense, julie, elsa, catherine, linda, hazel, susan, heera, zira, jenny, aria, sonia, neerja, denise, helena, laura, elvira, dalia, maria,
    francisca, raquel, fenna, colette, hanna, paulina, agnieszka, zofia`,
   `michael, stefan, karsten, claude, paul, guillaume, cosimo, james, richard, george, ravi, sean, david, mark, guy, ryan, prabhat, henri, conrad, bengt, pablo, raul, alvaro, jorge, daniel, antonio, duarte,
@@ -68,7 +68,7 @@ export const MICROSOFT_NACH_NAME = aus(
  * on a Pixel 9 Pro XL (17.12.2026; male up to 143 Hz, female from 160 Hz). For the other
  * languages no voices were installed there.
  */
-export const ANDROID_NACH_KENNUNG: Readonly<Record<string, Geschlecht>> = Object.fromEntries([
+export const ANDROID_BY_ID: Readonly<Record<string, Gender>> = Object.fromEntries([
   ...'de-DE-language de-de-x-dea-local de-de-x-nfh-local de-de-x-star02-local de-de-x-star08-local de-de-x-star12-local de-de-x-star16-local en-GB-language en-US-language en-gb-x-gba-local en-gb-x-gbc-local en-gb-x-gbg-local en-us-x-iob-local en-us-x-iog-local en-us-x-msm00013-local en-us-x-sfg-local en-us-x-star02-local en-us-x-star08-local en-us-x-star12-local en-us-x-star16-local en-us-x-tpc-local en-us-x-tpf-local fr-CA-language fr-FR-language fr-ca-x-caa-local fr-ca-x-cac-local fr-fr-x-fra-local fr-fr-x-frc-local fr-fr-x-vlf-local'.split(' ').map((k) => [k, 'w'] as const),
   ...'de-de-x-deb-local de-de-x-deg-local de-de-x-star04-local de-de-x-star05-local de-de-x-star11-local de-de-x-star13-local en-gb-x-gbb-local en-gb-x-gbd-local en-gb-x-rjs-local en-us-x-iol-local en-us-x-iom-local en-us-x-star04-local en-us-x-star05-local en-us-x-star11-local en-us-x-star13-local en-us-x-tpd-local fr-ca-x-cab-local fr-ca-x-cad-local fr-fr-x-frb-local fr-fr-x-frd-local'.split(' ').map((k) => [k, 'm'] as const),
 ]);

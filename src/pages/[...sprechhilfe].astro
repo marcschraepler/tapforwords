@@ -2,7 +2,7 @@
 /** One template for all languages: a new language only needs texts and pictures. */
 import GuidePage from '../components/app/GuidePage.astro';
 import TopicPage from '../components/app/TopicPage.astro';
-import { THEMEN, type Thema } from '../lib/help-texts';
+import { TOPICS, type Topic } from '../lib/help-texts';
 import BoardPrintPage from '../components/app/BoardPrintPage.astro';
 import SoundPage from '../components/app/SoundPage.astro';
 import ChooseVoicePage from '../components/app/ChooseVoicePage.astro';
@@ -16,7 +16,7 @@ import MyCardEditPage from '../components/app/MyCardEditPage.astro';
 import MyCardPrintPage from '../components/app/MyCardPrintPage.astro';
 import FeedbackPage from '../components/app/FeedbackPage.astro';
 import FindWordPage from '../components/app/FindWordPage.astro';
-import { WORT_FINDEN_AKTIV } from '../lib/word-provider';
+import { WORD_FIND_ACTIVE } from '../lib/word-provider';
 import InfoPage from '../components/app/InfoPage.astro';
 import StoryPage from '../components/app/StoryPage.astro';
 import HelpPage from '../components/app/HelpPage.astro';
@@ -34,9 +34,9 @@ import LicencesPage from '../components/app/LicencesPage.astro';
 import WritePage from '../components/app/WritePage.astro';
 import DrawPage from '../components/app/DrawPage.astro';
 import BoardPage from '../components/app/BoardPage.astro';
-import { seitenPfad, SEITEN_SCHLUESSEL, SPRACHEN, type SeitenSchluessel, type Sprache } from '../lib/app';
+import { pagePath, PAGE_KEYS, LANGUAGES, type PageKey, type Language } from '../lib/app';
 
-const SEITEN: Partial<Record<SeitenSchluessel, typeof BoardPage>> = {
+const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   tafel: BoardPage,
   schreiben: WritePage,
   zeichnen: DrawPage,
@@ -71,17 +71,17 @@ const SEITEN: Partial<Record<SeitenSchluessel, typeof BoardPage>> = {
 };
 
 export function getStaticPaths() {
-  return SPRACHEN.flatMap((sprache) =>
-    SEITEN_SCHLUESSEL.filter((k) => k !== 'wortFinden' || WORT_FINDEN_AKTIV).map((seite) => ({
-      params: { sprechhilfe: seitenPfad(sprache, seite).slice(1, -1) || undefined },
-      props: { sprache, seite },
+  return LANGUAGES.flatMap((language) =>
+    PAGE_KEYS.filter((k) => k !== 'wortFinden' || WORD_FIND_ACTIVE).map((page) => ({
+      params: { sprechhilfe: pagePath(language, page).slice(1, -1) || undefined },
+      props: { sprache: language, seite: page },
     })),
   );
 }
 
-const { sprache, seite } = Astro.props as { sprache: Sprache; seite: SeitenSchluessel };
-const thema = (THEMEN as readonly string[]).includes(seite) ? (seite as Thema) : null;
-const Seite = SEITEN[seite]!;
+const { sprache: language, seite: page } = Astro.props as { sprache: Language; seite: PageKey };
+const topic = (TOPICS as readonly string[]).includes(page) ? (page as Topic) : null;
+const Page = PAGES[page]!;
 ---
 
-{thema ? <TopicPage sprache={sprache} thema={thema} /> : <Seite sprache={sprache} />}
+{topic ? <TopicPage sprache={language} thema={topic} /> : <Page sprache={language} />}

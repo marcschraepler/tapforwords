@@ -1,11 +1,11 @@
-import { ANLIEGEN, FALLE, TURNSTILE_AKTION, TURNSTILE_FELD, alleFelder, dankeText, pruefeKontakt, type Anlass } from '../../src/lib/contact';
+import { CONCERN, TRAP, TURNSTILE_ACTION, TURNSTILE_FIELD, allFields, thanksText, checkContact, type Occasion } from '../../src/lib/contact';
 
 interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_EMAIL_TOKEN?: string;
   TURNSTILE_SECRET?: string;
   // Secret, so that the private address is not in the public repo.
-  KONTAKT_EMPFAENGER?: string;
+  CONTACT_RECIPIENT?: string;
 }
 
 interface PagesContext {
@@ -13,18 +13,18 @@ interface PagesContext {
   env: Env;
 }
 
-const ERLAUBTE_ANLAESSE = new Set<Anlass>(['sprechhilfe', 'allgemein']);
-const ABSENDER = { address: 'contact@tapforwords.app', name: 'Tap for Words' };
+const ALLOWED_OCCASIONS = new Set<Occasion>(['sprechhilfe', 'allgemein']);
+const SENDER = { address: 'contact@tapforwords.app', name: 'Tap for Words' };
 const HOSTNAME = 'tapforwords.app';
 
-function json(daten: unknown, status = 200): Response {
-  return new Response(JSON.stringify(daten), {
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 }
 
-async function istMensch(secret: string, token: unknown, ip: string | null): Promise<boolean> {
+async function isPerson(secret: string, token: unknown, ip: string | null): Promise<boolean> {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -32,50 +32,50 @@ async function istMensch(secret: string, token: unknown, ip: string | null): Pro
       body: new URLSearchParams({ secret, response: token, ...(ip ? { remoteip: ip } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
-    const ergebnis = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
-    return ergebnis.success === true && ergebnis.action === TURNSTILE_AKTION && ergebnis.hostname === HOSTNAME;
+    const result = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+    return result.success === true && result.action === TURNSTILE_ACTION && result.hostname === HOSTNAME;
   } catch (err) {
     console.error('Turnstile siteverify failed:', err);
     return false;
   }
 }
 
-function baueText(anlass: Anlass, werte: Record<string, string>): string {
-  const zeilen: string[] = [];
-  for (const feld of alleFelder(anlass)) {
-    const wert = werte[feld.name];
-    if (!wert) {
-      if (feld.typ === 'checkbox' && feld.nein) zeilen.push(`${feld.mail ?? feld.label}: ${feld.nein}`);
+function buildText(occasion: Occasion, values: Record<string, string>): string {
+  const lines: string[] = [];
+  for (const field of allFields(occasion)) {
+    const value = values[field.name];
+    if (!value) {
+      if (field.typ === 'checkbox' && field.nein) lines.push(`${field.mail ?? field.label}: ${field.nein}`);
       continue;
     }
-    const label = feld.mail ?? feld.label;
-    const text = feld.optionen?.find((o) => o.wert === wert)?.text ?? wert;
-    zeilen.push(`${label}: ${text}`);
+    const label = field.mail ?? field.label;
+    const text = field.optionen?.find((o) => o.wert === value)?.text ?? value;
+    lines.push(`${label}: ${text}`);
   }
-  if (werte.seite) zeilen.push(`Seite: ${werte.seite}`);
-  return zeilen.join('\n\n');
+  if (values.seite) lines.push(`Seite: ${values.seite}`);
+  return lines.join('\n\n');
 }
 
 export async function onRequestPost(context: PagesContext): Promise<Response> {
-  let daten: FormData;
+  let data: FormData;
   try {
-    daten = await context.request.formData();
+    data = await context.request.formData();
   } catch {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Invalid request.' }] }, 400);
   }
 
   // Honeypot: silently acknowledge bots without sending an e-mail.
-  const falle = daten.get(FALLE);
-  if (typeof falle === 'string' && falle.trim().length > 0) {
+  const trap = data.get(TRAP);
+  if (typeof trap === 'string' && trap.trim().length > 0) {
     return json({ ok: true, danke: 'Vielen Dank!' });
   }
 
-  const anlassRoh = daten.get('anlass');
-  const anlass: Anlass = typeof anlassRoh === 'string' && ERLAUBTE_ANLAESSE.has(anlassRoh as Anlass) ? (anlassRoh as Anlass) : 'allgemein';
+  const occasionRaw = data.get('anlass');
+  const occasion: Occasion = typeof occasionRaw === 'string' && ALLOWED_OCCASIONS.has(occasionRaw as Occasion) ? (occasionRaw as Occasion) : 'allgemein';
 
-  const { werte, fehler } = pruefeKontakt(anlass, (feld) => daten.get(feld));
-  if (fehler.length > 0) {
-    return json({ ok: false, fehler }, 400);
+  const { values, fehler: error } = checkContact(occasion, (field) => data.get(field));
+  if (error.length > 0) {
+    return json({ ok: false, fehler: error }, 400);
   }
 
   // Without the secret (preview, local) the form stays usable.
@@ -85,20 +85,20 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     console.error('TURNSTILE_SECRET missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 503);
   }
-  if (secret && !(await istMensch(secret, daten.get(TURNSTILE_FELD), context.request.headers.get('CF-Connecting-IP')))) {
+  if (secret && !(await isPerson(secret, data.get(TURNSTILE_FIELD), context.request.headers.get('CF-Connecting-IP')))) {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Verification failed.' }] }, 403);
   }
 
   const accountId = context.env.CLOUDFLARE_ACCOUNT_ID;
   const token = context.env.CLOUDFLARE_EMAIL_TOKEN;
-  const empfaenger = context.env.KONTAKT_EMPFAENGER;
-  if (!accountId || !token || !empfaenger) {
+  const recipient = context.env.CONTACT_RECIPIENT;
+  if (!accountId || !token || !recipient) {
     console.error('CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_TOKEN or KONTAKT_EMPFAENGER missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Email sending is currently not configured.' }] }, 500);
   }
 
-  const betreff = ANLIEGEN[anlass].betreff(werte);
-  const text = baueText(anlass, werte);
+  const subject = CONCERN[occasion].subject(values);
+  const text = buildText(occasion, values);
 
   try {
     const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`, {
@@ -108,10 +108,10 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: ABSENDER,
-        to: empfaenger,
-        ...(werte.email ? { reply_to: werte.email } : {}),
-        subject: betreff,
+        from: SENDER,
+        to: recipient,
+        ...(values.email ? { reply_to: values.email } : {}),
+        subject: subject,
         text,
       }),
     });
@@ -124,5 +124,5 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 502);
   }
 
-  return json({ ok: true, danke: dankeText(anlass, werte.email ?? '') });
+  return json({ ok: true, danke: thanksText(occasion, values.email ?? '') });
 }

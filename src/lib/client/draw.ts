@@ -1,8 +1,8 @@
 import { STORAGE_KEYS } from '../constants';
-import { beginneStrich, bildeAb, insBlatt, istLeer, kannRueckgaengig, ladeZeichnung, leere, neueZeichnung, rueckgaengig, setzeStrichFort, speicherbar, voll, type Abbildung, type Strich, type Zeichnung } from '../drawing';
-import { haptik } from './haptics';
-import { sageAn } from './announcement';
-import { entferne, lies, schreibe } from './storage';
+import { beginStroke, mapImage, insSheet, isEmpty, canUndo, loadDrawing, clear, newDrawing, undo, setStrokeContinue, serialized, full, type Mapping, type Stroke, type Drawing } from '../drawing';
+import { haptics } from './haptics';
+import { announce } from './announcement';
+import { remove, read, write } from './storage';
 
 /**
  * Drawing surface: draw immediately with finger, pen or mouse. Own Pointer Events instead of a library
@@ -11,24 +11,24 @@ import { entferne, lies, schreibe } from './storage';
  *
  * The draft stays only on this device (localStorage) until “Leeren”, not in the data backup, not in analytics.
  */
-export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
-  const flaeche = root.querySelector<HTMLCanvasElement>('[data-sh-zeichenflaeche]');
-  const rahmen = flaeche?.parentElement;
-  const zurueckKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-zurueck]');
-  const leerenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-leeren]');
-  const ctx = flaeche?.getContext('2d');
-  if (!flaeche || !rahmen || !zurueckKnopf || !leerenKnopf || !ctx) return;
+export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
+  const surface = root.querySelector<HTMLCanvasElement>('[data-sh-zeichenflaeche]');
+  const frame = surface?.parentElement;
+  const backButton = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-zurueck]');
+  const clearButton = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-leeren]');
+  const ctx = surface?.getContext('2d');
+  if (!surface || !frame || !backButton || !clearButton || !ctx) return;
 
-  let z: Zeichnung | null = ladeZeichnung(lies(STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG));
-  let breite = 0;
-  let hoehe = 0;
-  let abbildung: Abbildung = { massstab: 1, x: 0, y: 0 };
-  let aktiv: number | null = null;
-  let geaendert = false;
+  let z: Drawing | null = loadDrawing(read(STORAGE_KEYS.DRAWING));
+  let width = 0;
+  let height = 0;
+  let mapping: Mapping = { scale: 1, x: 0, y: 0 };
+  let active: number | null = null;
+  let changed = false;
 
-  const farbe = (name: string, ersatz: string) => getComputedStyle(rahmen).getPropertyValue(name).trim() || ersatz;
+  const colour = (name: string, replacement: string) => getComputedStyle(frame).getPropertyValue(name).trim() || replacement;
 
-  const pfad = (s: Strich) => {
+  const path = (s: Stroke) => {
     const p = new Path2D();
     const [x0, y0] = s[0];
     p.moveTo(x0, y0);
@@ -46,127 +46,127 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
   const male = () => {
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, flaeche.width, flaeche.height);
+    ctx.clearRect(0, 0, surface.width, surface.height);
     if (!z) return;
-    ctx.setTransform(dpr * abbildung.massstab, 0, 0, dpr * abbildung.massstab, dpr * abbildung.x, dpr * abbildung.y);
-    ctx.strokeStyle = farbe('--sh-tinte', '#14283d');
+    ctx.setTransform(dpr * mapping.scale, 0, 0, dpr * mapping.scale, dpr * mapping.x, dpr * mapping.y);
+    ctx.strokeStyle = colour('--sh-tinte', '#14283d');
     ctx.lineWidth = z.breite;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    for (const s of z.striche) ctx.stroke(pfad(s));
+    for (const s of z.striche) ctx.stroke(path(s));
   };
 
-  const knoepfe = () => {
-    zurueckKnopf.setAttribute('aria-disabled', String(!z || !kannRueckgaengig(z)));
-    leerenKnopf.setAttribute('aria-disabled', String(!z || istLeer(z)));
+  const buttons = () => {
+    backButton.setAttribute('aria-disabled', String(!z || !canUndo(z)));
+    clearButton.setAttribute('aria-disabled', String(!z || isEmpty(z)));
   };
 
-  const merke = () => {
-    if (!geaendert) return;
-    geaendert = false;
-    if (!z || (istLeer(z) && !kannRueckgaengig(z))) entferne(STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG);
-    else schreibe(STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG, speicherbar(z));
+  const remember = () => {
+    if (!changed) return;
+    changed = false;
+    if (!z || (isEmpty(z) && !canUndo(z))) remove(STORAGE_KEYS.DRAWING);
+    else write(STORAGE_KEYS.DRAWING, serialized(z));
   };
 
-  const passeAn = () => {
-    const r = flaeche.getBoundingClientRect();
+  const adjust = () => {
+    const r = surface.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) return;
     const dpr = Math.max(1, window.devicePixelRatio || 1);
-    breite = r.width;
-    hoehe = r.height;
-    flaeche.width = Math.round(breite * dpr);
-    flaeche.height = Math.round(hoehe * dpr);
+    width = r.width;
+    height = r.height;
+    surface.width = Math.round(width * dpr);
+    surface.height = Math.round(height * dpr);
     // Refit only on a new size: while drawing, the picture must not move under the finger.
-    if (z) abbildung = bildeAb(z, breite, hoehe);
+    if (z) mapping = mapImage(z, width, height);
     male();
   };
 
-  const punkt = (e: PointerEvent) => {
-    const r = flaeche.getBoundingClientRect();
-    return insBlatt(abbildung, e.clientX - r.left, e.clientY - r.top);
+  const point = (e: PointerEvent) => {
+    const r = surface.getBoundingClientRect();
+    return insSheet(mapping, e.clientX - r.left, e.clientY - r.top);
   };
 
-  flaeche.addEventListener(
+  surface.addEventListener(
     'pointerdown',
     (e) => {
       // A second finger does not draw and does not zoom: the surface belongs to the first.
-      if (aktiv !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (active !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
-      if (!z || (istLeer(z) && !kannRueckgaengig(z))) {
-        z = neueZeichnung(breite, hoehe);
-        abbildung = bildeAb(z, breite, hoehe);
+      if (!z || (isEmpty(z) && !canUndo(z))) {
+        z = newDrawing(width, height);
+        mapping = mapImage(z, width, height);
       }
-      if (voll(z)) return;
-      aktiv = e.pointerId;
-      flaeche.setPointerCapture?.(e.pointerId);
-      beginneStrich(z, punkt(e));
-      geaendert = true;
+      if (full(z)) return;
+      active = e.pointerId;
+      surface.setPointerCapture?.(e.pointerId);
+      beginStroke(z, point(e));
+      changed = true;
       male();
     },
     { signal },
   );
-  flaeche.addEventListener(
+  surface.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerId !== aktiv || !z) return;
-      let neu = false;
-      for (const k of e.getCoalescedEvents?.() ?? [e]) neu = setzeStrichFort(z, punkt(k)) || neu;
-      if (neu) male();
+      if (e.pointerId !== active || !z) return;
+      let updated = false;
+      for (const k of e.getCoalescedEvents?.() ?? [e]) updated = setStrokeContinue(z, point(k)) || updated;
+      if (updated) male();
     },
     { signal },
   );
-  const beende = (e: PointerEvent) => {
-    if (e.pointerId !== aktiv) return;
-    aktiv = null;
-    knoepfe();
-    merke();
+  const end = (e: PointerEvent) => {
+    if (e.pointerId !== active) return;
+    active = null;
+    buttons();
+    remember();
   };
-  flaeche.addEventListener('pointerup', beende, { signal });
-  flaeche.addEventListener('pointercancel', beende, { signal });
+  surface.addEventListener('pointerup', end, { signal });
+  surface.addEventListener('pointercancel', end, { signal });
   // Otherwise iOS Safari scrolls at the edges despite `touch-action`, and a double tap zooms.
-  flaeche.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false, signal });
+  surface.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false, signal });
 
-  zurueckKnopf.addEventListener(
+  backButton.addEventListener(
     'click',
     () => {
-      if (!z || !kannRueckgaengig(z)) return;
-      const was = rueckgaengig(z);
-      haptik('leicht');
-      geaendert = true;
+      if (!z || !canUndo(z)) return;
+      const was = undo(z);
+      haptics('leicht');
+      changed = true;
       male();
-      knoepfe();
-      merke();
-      if (was === 'leeren') sageAn(zurueckKnopf.dataset.shWieder ?? '');
+      buttons();
+      remember();
+      if (was === 'leeren') announce(backButton.dataset.shWieder ?? '');
     },
     { signal },
   );
-  leerenKnopf.addEventListener(
+  clearButton.addEventListener(
     'click',
     () => {
-      if (!z || !leere(z)) return;
-      haptik('leicht');
-      geaendert = true;
+      if (!z || !clear(z)) return;
+      haptics('leicht');
+      changed = true;
       male();
-      knoepfe();
-      merke();
-      sageAn(leerenKnopf.dataset.shGeleert ?? '');
+      buttons();
+      remember();
+      announce(clearButton.dataset.shGeleert ?? '');
     },
     { signal },
   );
 
-  const groesse = new ResizeObserver(passeAn);
-  groesse.observe(flaeche);
+  const size = new ResizeObserver(adjust);
+  size.observe(surface);
   // Light/dark changes the ink; without repainting the old colour would remain.
-  const farbwechsel = new MutationObserver(male);
-  farbwechsel.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('visibilitychange', merke, { signal });
-  window.addEventListener('pagehide', merke, { signal });
+  const colourChange = new MutationObserver(male);
+  colourChange.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', remember, { signal });
+  window.addEventListener('pagehide', remember, { signal });
   signal.addEventListener('abort', () => {
-    farbwechsel.disconnect();
-    groesse.disconnect();
-    merke();
+    colourChange.disconnect();
+    size.disconnect();
+    remember();
   });
 
-  passeAn();
-  knoepfe();
+  adjust();
+  buttons();
 }

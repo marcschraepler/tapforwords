@@ -3,30 +3,30 @@
  * Edit the personal card: calm settings view with three areas
  * (What helps me, My communication, About me), without drag-and-drop and without a selection limit.
  */
-import { NATIV } from '../../lib/native';
-import { SPEICHERFEHLER_APP } from '../../lib/native-texts';
+import { NATIVE } from '../../lib/native';
+import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import AppIcon from '../AppIcon.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { BITTE_BILD, BITTE_IDS, KARTE_MAX, SCHWER_IDS } from '../../lib/card';
+import { appContent, type Language } from '../../lib/app';
+import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
 }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.karteseite;
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.cardPage;
 
-const hauptBitten = BITTE_IDS.slice(0, 6);
-const weitereBitten = BITTE_IDS.slice(6);
+const mainRequests = REQUEST_IDS.slice(0, 6);
+const moreRequests = REQUEST_IDS.slice(6);
 
-const koepfe = [
+const headings = [
   { wert: 'aphasie', text: `${f.karte.titel} ${f.karte.kurz}` },
-  { wert: 'worte', text: `${f.karte.titel} ${f.karte.worteKurz}` },
-  { wert: 'person', text: f.karte.koepfe.person },
-  { wert: 'schlaganfall', text: f.karte.koepfe.schlaganfall },
+  { wert: 'worte', text: `${f.karte.titel} ${f.karte.wordsShort}` },
+  { wert: 'person', text: f.karte.headings.person },
+  { wert: 'schlaganfall', text: f.karte.headings.schlaganfall },
   { wert: 'eigen', text: t.eigen },
 ] as const;
 
@@ -38,33 +38,33 @@ const person = [
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="karteBearbeiten"
-  title={`${t.bearbeitenTitel} – ${f.name}`}
-  description={t.bearbeitenBeschreibung}
-  ueberschrift={t.bearbeitenTitel}
-  zurueckHref={f.pfade.karte}
+  title={`${t.editTitle} – ${f.name}`}
+  description={t.editDescription}
+  heading={t.editTitle}
+  backHref={f.pfade.karte}
   zurueckAuch={[f.pfade.tafel]}
-  zahnrad={false}
+  gear={false}
   jaNein={false}
 >
   <form class="skb-form" data-sh-karte-form>
     <section class="skb-bereich" aria-labelledby="skb-hilft">
-      <h2 id="skb-hilft" class="skb-titel">{t.abschnittHilft}</h2>
+      <h2 id="skb-hilft" class="skb-titel">{t.sectionHelps}</h2>
       <div class="skb-liste">
-        {hauptBitten.map((id) => (
+        {mainRequests.map((id) => (
           <label class="skb-wahl skb-wahl-mit-bild">
             <input type="checkbox" name="bitten" value={id} />
-            <AppIcon name={`bild:${BITTE_BILD[id]}`} />
+            <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
             <span>{f.karte.bitten[id]}</span>
           </label>
         ))}
 
         <div class="skb-mehr-liste" data-sh-mehr-bitten hidden>
-          {weitereBitten.map((id) => (
+          {moreRequests.map((id) => (
             <label class="skb-wahl skb-wahl-mit-bild">
               <input type="checkbox" name="bitten" value={id} />
-              <AppIcon name={`bild:${BITTE_BILD[id]}`} />
+              <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
               <span>{f.karte.bitten[id]}</span>
             </label>
           ))}
@@ -75,16 +75,16 @@ const person = [
           class="skb-mehr-knopf"
           aria-expanded="false"
           data-sh-mehr-bitten-knopf
-          data-mehr={t.mehrBitten}
-          data-weniger={t.wenigerBitten}
+          data-mehr={t.moreRequests}
+          data-weniger={t.lessRequests}
         >
-          <span data-sh-mehr-bitten-text>{t.mehrBitten}</span>
+          <span data-sh-mehr-bitten-text>{t.moreRequests}</span>
           <Icon name="ph:caret-down-bold" aria-hidden="true" />
         </button>
 
         <label class="skb-feld">
           <span>{t.eigeneBitte}</span>
-          <input type="text" name="eigeneBitte" maxlength={KARTE_MAX.eigeneBitte} autocomplete="off" />
+          <input type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
         </label>
 
         <label class="skb-wahl">
@@ -95,10 +95,10 @@ const person = [
     </section>
 
     <section class="skb-bereich" aria-labelledby="skb-kommunikation">
-      <h2 id="skb-kommunikation" class="skb-titel">{t.abschnittKommunikation}</h2>
-      <p class="sh-hinweis skb-hinweis">{t.schwerHinweis}</p>
+      <h2 id="skb-kommunikation" class="skb-titel">{t.sectionCommunication}</h2>
+      <p class="sh-hinweis skb-hinweis">{t.difficultNotice}</p>
       <div class="skb-liste">
-        {SCHWER_IDS.map((id) => (
+        {DIFFICULT_IDS.map((id) => (
           <label class="skb-wahl">
             <input type="checkbox" name="schwer" value={id} />
             <span>{f.karte.schwer[id]}</span>
@@ -108,20 +108,20 @@ const person = [
     </section>
 
     <section class="skb-bereich" aria-labelledby="skb-ueber-mich">
-      <h2 id="skb-ueber-mich" class="skb-titel">{t.abschnittUeberMich}</h2>
+      <h2 id="skb-ueber-mich" class="skb-titel">{t.sectionAboutMich}</h2>
       <div class="skb-karte-gruppe">
         <fieldset class="skb-fieldset">
-          <legend class="skb-untertitel">{t.unterSatz}</legend>
+          <legend class="skb-untertitel">{t.belowSentence}</legend>
           <div class="skb-liste">
-            {koepfe.map((o) => (
+            {headings.map((o) => (
               <label class="skb-wahl">
                 <input type="radio" name="kopf" value={o.wert} />
                 <span>{o.text}</span>
               </label>
             ))}
             <label class="skb-feld" data-sh-karte-eigen hidden>
-              <span>{t.eigenLabel}</span>
-              <input type="text" name="eigen" maxlength={KARTE_MAX.eigen} autocomplete="off" />
+              <span>{t.ownLabel}</span>
+              <input type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
             </label>
           </div>
         </fieldset>
@@ -130,19 +130,19 @@ const person = [
           {person.map((p) => (
             <label class="skb-feld">
               <span>{p.label}</span>
-              <input type={p.typ} name={p.name} maxlength={KARTE_MAX[p.name]} autocomplete={p.auto} />
+              <input type={p.typ} name={p.name} maxlength={CARD_MAX[p.name]} autocomplete={p.auto} />
             </label>
           ))}
           <label class="skb-wahl">
             <input type="checkbox" name="aufSperrbild" aria-describedby="sk-sperr-hinweis" />
             <span>{t.sperr}</span>
           </label>
-          <p class="sh-hinweis skb-hinweis" id="sk-sperr-hinweis">{t.sperrHinweis}</p>
+          <p class="sh-hinweis skb-hinweis" id="sk-sperr-hinweis">{t.lockNotice}</p>
         </div>
       </div>
     </section>
 
-    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{NATIV ? SPEICHERFEHLER_APP[sprache] : t.speicherfehler}</p>
+    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
 
     <div class="skb-abschluss">
       <a class="sh-knopf-haupt skb-fertig" href={f.pfade.karte}>

@@ -5,76 +5,76 @@
  * In-depth information is in the product navigation (“Über die Sprechhilfe”, “Forschung & Erprobung”).
  */
 import QRCode from 'qrcode';
-import { WORT_FINDEN_AKTIV } from '../../lib/word-provider';
-import { fuelleAnbieter } from '../../lib/find-word';
-import { WORT_SEITEN } from '../../lib/word-pages';
-import { sprechhilfe, type Sprache } from '../../lib/app';
+import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
+import { fillProvider } from '../../lib/find-word';
+import { WORD_PAGES } from '../../lib/word-pages';
+import { appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
   /** Target of the QR code; nobody gets the settings page onto the phone from the settings. */
-  qrPfad?: string;
+  qrPath?: string;
   /** On the board the hint hangs on the visible tile “Durst”, writing and drawing have their own; otherwise it is omitted. */
   hinweis?: 'tafel' | 'fest' | 'schreiben' | 'zeichnen' | 'keiner';
 }
-const { sprache, qrPfad = Astro.url.pathname, hinweis = 'fest' } = Astro.props;
-const f = sprechhilfe(sprache);
+const { sprache: language, qrPath = Astro.url.pathname, hinweis: notice = 'fest' } = Astro.props;
+const f = appContent(language);
 const d = f.desktop;
-const hinweisText = hinweis === 'schreiben' ? d.ausprobierenSchreiben : hinweis === 'zeichnen' ? d.ausprobierenZeichnen : d.ausprobieren;
-const wort = WORT_SEITEN[sprache].desktop;
+const noticeText = notice === 'schreiben' ? d.tryOutWrite : notice === 'zeichnen' ? d.tryOutDraw : d.tryOut;
+const word = WORD_PAGES[language].desktop;
 const origin = new URL(f.url).origin;
-const kopierZiel = `${origin}${qrPfad}`;
-const qrZiel = `${kopierZiel}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
-const adresse = f.kurzadresse;
-const schnitt = adresse.indexOf('/');
-const [domain, pfad] = schnitt < 0 ? [adresse, ''] : [adresse.slice(0, schnitt), adresse.slice(schnitt)];
-const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
+const copyTarget = `${origin}${qrPath}`;
+const qrTarget = `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
+const address = f.shortAddress;
+const cut = address.indexOf('/');
+const [domain, path] = cut < 0 ? [address, ''] : [address.slice(0, cut), address.slice(cut)];
+const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
 ---
 
 <aside class="sh-spalte" data-pagefind-ignore>
   <h2 class="sh-spalte-titel">{d.titel}</h2>
-  <p class="sh-spalte-unterzeile">{d.unterzeile}</p>
+  <p class="sh-spalte-unterzeile">{d.subline}</p>
   <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
   <p class="sh-spalte-aac">{d.aac}</p>
-  {hinweis !== 'keiner' && (
-    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={hinweis === 'tafel' ? '' : undefined} data-durst={d.ausprobieren} data-allgemein={d.ausprobierenAllgemein}>{hinweisText}</p>
+  {notice !== 'keiner' && (
+    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={notice === 'tafel' ? '' : undefined} data-durst={d.tryOut} data-allgemein={d.tryOutGeneral}>{noticeText}</p>
   )}
   <ul class="sh-spalte-merkmale" role="list">
-    {d.merkmale.split(' · ').map((merkmal) => <li>{merkmal}</li>)}
+    {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
   </ul>
 
   <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
-    <span class="sh-spalte-code" role="img" aria-label={`QR-Code: ${adresse}`} set:html={qrSvg} />
+    <span class="sh-spalte-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
     <div class="sh-spalte-qr-info">
       <h3 id="sh-spalte-qr-titel" class="sh-spalte-qr-titel">{d.qr}</h3>
-      <p class="sh-spalte-qr-hinweis">{d.qrHinweis}</p>
+      <p class="sh-spalte-qr-hinweis">{d.qrNotice}</p>
       <div class="sh-spalte-qr-aktion">
         <button
           type="button"
           class="sh-spalte-kopieren"
-          data-sh-kopieren={kopierZiel}
-          data-sh-kopieren-label={d.kopieren}
-          data-sh-kopiert={d.kopiert}
+          data-sh-kopieren={copyTarget}
+          data-sh-kopieren-label={d.copy}
+          data-sh-kopiert={d.copied}
           data-kopiert="false"
         >
-          <span data-sh-kopieren-text>{d.kopieren}</span>
+          <span data-sh-kopieren-text>{d.copy}</span>
         </button>
         <span class="sh-voll" role="status" aria-live="polite" data-sh-kopieren-status></span>
       </div>
-      <p class="sh-spalte-adresse"><span>{domain}</span><wbr /><span>{pfad}</span></p>
+      <p class="sh-spalte-adresse"><span>{domain}</span><wbr /><span>{path}</span></p>
     </div>
   </section>
 
   <section class="sh-spalte-karte" aria-labelledby="sh-spalte-karte-titel">
-    <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.karteTitel}</h3>
-    <p class="sh-spalte-karte-text">{d.karteText}</p>
-    <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.karte}>{d.karteHinweis}</a></p>
+    <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.cardTitle}</h3>
+    <p class="sh-spalte-karte-text">{d.cardText}</p>
+    <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
   </section>
-  {WORT_FINDEN_AKTIV && (
+  {WORD_FIND_ACTIVE && (
     <section class="sh-spalte-karte" aria-labelledby="sh-spalte-wort-titel">
-      <h3 id="sh-spalte-wort-titel" class="sh-spalte-karte-titel">{wort.titel}</h3>
-      <p class="sh-spalte-karte-text">{fuelleAnbieter(wort.text)}</p>
-      <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.wortFinden}>{wort.hinweis}</a></p>
+      <h3 id="sh-spalte-wort-titel" class="sh-spalte-karte-titel">{word.titel}</h3>
+      <p class="sh-spalte-karte-text">{fillProvider(word.text)}</p>
+      <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.wortFinden}>{word.hinweis}</a></p>
     </section>
   )}
 </aside>

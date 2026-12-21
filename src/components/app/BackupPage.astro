@@ -5,49 +5,49 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import Weg from './Route.astro';
-import { DATEN_TEXTE } from '../../lib/data-texts';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
-const d = DATEN_TEXTE[sprache];
+import Route from './Route.astro';
+import { DATA_TEXTS } from '../../lib/data-texts';
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
+const d = DATA_TEXTS[language];
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="sicherung"
   title={`Tap for Words: ${d.titel}`}
-  description={t.bereiche.sicherung.description}
-  ueberschrift={d.titel}
-  zurueckHref={f.pfade.hilfe}
+  description={t.areas.sicherung.description}
+  heading={d.titel}
+  backHref={f.pfade.hilfe}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <p class="sh-daten-info">{d.info}</p>
   <div data-sh-sicherung>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
       <li>
         <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-speichern>
-          <span class="sh-einstieg-innen"><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{d.sichern}</span></span>
+          <span class="sh-einstieg-innen"><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{d.save}</span></span>
         </button>
       </li>
       <li>
         <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-laden>
-          <span class="sh-einstieg-innen"><Icon name="ph:upload-simple-bold" aria-hidden="true" /><span>{d.wiederherstellen}</span></span>
+          <span class="sh-einstieg-innen"><Icon name="ph:upload-simple-bold" aria-hidden="true" /><span>{d.restore}</span></span>
         </button>
       </li>
     </ul>
     <input type="file" accept="application/json,.json" data-sh-sicherung-datei hidden tabindex="-1" aria-hidden="true" />
-    <p class="sh-hinweis" data-sh-sicherung-hinweis role="status" data-text={t.sicherung.ladenText} hidden></p>
+    <p class="sh-hinweis" data-sh-sicherung-hinweis role="status" data-text={t.sicherung.loadText} hidden></p>
     <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
   </div>
   <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
-    <li><Weg href={f.pfade.tafelDrucken} label={f.tafelwerkzeuge.tafelDrucken} symbol="ph:printer-bold" /></li>
+    <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
   </ul>
   <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
-    <li><Weg href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
+    <li><Route href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
   </ul>
 </AppLayout>
 

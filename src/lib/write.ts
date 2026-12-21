@@ -6,19 +6,19 @@
  * writes lower case, upper case at the start of a sentence.
  */
 
-export const FELD_MAX_LAENGE = 200;
+export const FIELD_MAX_LENGTH = 200;
 
-const AM_SATZANFANG = (text: string) => text === '' || /[.!?]\s$/.test(text);
+const AM_SENTENCE_STARTER = (text: string) => text === '' || /[.!?]\s$/.test(text);
 
 /** Append a character from the board: lower case, upper case at sentence start, never two spaces, never beyond the limit. */
-export function anhaengen(text: string, zeichen: string): string {
-  if (text.length >= FELD_MAX_LAENGE) return text;
-  if (zeichen === ' ') return text === '' || text.endsWith(' ') ? text : `${text} `;
-  const einzel = AM_SATZANFANG(text) ? zeichen.toLocaleUpperCase('de') : zeichen.toLocaleLowerCase('de');
-  return text + einzel;
+export function append(text: string, sign: string): string {
+  if (text.length >= FIELD_MAX_LENGTH) return text;
+  if (sign === ' ') return text === '' || text.endsWith(' ') ? text : `${text} `;
+  const single = AM_SENTENCE_STARTER(text) ? sign.toLocaleUpperCase('de') : sign.toLocaleLowerCase('de');
+  return text + single;
 }
 
-export function loescheLetztes(text: string): string {
+export function deleteLast(text: string): string {
   return Array.from(text).slice(0, -1).join('');
 }
 
@@ -27,7 +27,7 @@ export function loescheLetztes(text: string): string {
  * text consisting only of capitals into normal casing (speech engines otherwise
  * spell out some all-caps words).
  */
-export function bereiteZumZeigen(text: string): string {
+export function prepareForShow(text: string): string {
   let t = text.replace(/\s+/g, ' ').trim();
   if (!t) return '';
   if (/\p{L}/u.test(t) && t === t.toLocaleUpperCase('de') && t !== t.toLocaleLowerCase('de')) {

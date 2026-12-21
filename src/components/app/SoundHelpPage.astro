@@ -1,35 +1,35 @@
 ---
-import Weg from './Route.astro';
+import Route from './Route.astro';
 import VoiceTest from './VoiceTest.astro';
 import AppLayout from '../AppLayout.astro';
-import { hilfeTexte } from '../../lib/help-texts';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
-const h = hilfeTexte(sprache);
+import { helpTexts } from '../../lib/help-texts';
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
+const h = helpTexts(language);
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="tonhilfe"
   title={`Tap for Words: ${h.nav.ton}`}
-  description={t.bereiche.tonhilfe.description}
-  ueberschrift={h.nav.ton}
-  zurueckHref={f.pfade.ton}
+  description={t.areas.tonhilfe.description}
+  heading={h.nav.ton}
+  backHref={f.pfade.ton}
   zurueckAuch={[f.pfade.stimme, f.pfade.anleitung]}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div class="sh-hinweise">
-    {h.ton.hinweise.map((satz) => <p>{satz}</p>)}
-    <p data-sh-stimmen-geraet="iphone">{t.tonCheckIphone}</p>
+    {h.ton.notices.map((sentence) => <p>{sentence}</p>)}
+    <p data-sh-stimmen-geraet="iphone">{t.soundCheckIphone}</p>
   </div>
-  <VoiceTest sprache={sprache} label={h.ton.testen} />
+  <VoiceTest sprache={language} label={h.ton.testen} />
   <div data-sh-einstellungen>
     <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
-      <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} symbol="ph:speaker-high-bold" /></li>
+      <li><Route href={f.pfade.stimme} label={t.moreVoices} symbol="ph:speaker-high-bold" /></li>
     </ul>
   </div>
 </AppLayout>

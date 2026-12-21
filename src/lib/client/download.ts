@@ -3,208 +3,208 @@
  * The voice for the device: load, verify, remove and speak with it. Everything is in the cache
  * `sh-stimmen-<sprache>`; nothing is sent, the sentence stays in the browser.
  */
-import workerAdresse from './tts-worker?worker&url';
-import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import workerAddress from './tts-worker?worker&url';
+import placeWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import espeakWasm from 'espeak-ng/dist/espeak-ng.wasm?url';
-import type { Geschlecht } from '../voice';
-import type { Sprache } from '../bases';
+import type { Gender } from '../voice';
+import type { Language } from '../bases';
 
-const LAUFZEIT = [workerAdresse, ortWasm, espeakWasm];
-const LAUFZEIT_CACHE = 'sh-stimmen-laufzeit';
-const ordnerVon = (sprache: Sprache, art: Geschlecht) => `/sprechhilfe-stimmen/${sprache}-${art}/`;
-const speicher = (sprache: Sprache) => caches.open(`sh-stimmen-${sprache}`);
+const RUNTIME = [workerAddress, placeWasm, espeakWasm];
+const RUNTIME_CACHE = 'sh-stimmen-laufzeit';
+const folderFrom = (language: Language, kind: Gender) => `/sprechhilfe-stimmen/${language}-${kind}/`;
+const storage = (language: Language) => caches.open(`sh-stimmen-${language}`);
 
-let laufzeitAbgleich: Promise<void> | null = null;
+let runtimeComparison: Promise<void> | null = null;
 
 /**
  * Keeps the ~13 MB WASM/worker runtime once in `sh-stimmen-laufzeit` instead of twice per language,
  * quietly loads new hashes after a deploy and cleans up old hashes.
  */
-export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
+export function updateRuntime(signal?: AbortSignal): Promise<void> {
   if (typeof caches === 'undefined') return Promise.resolve();
-  if (laufzeitAbgleich && !signal) return laufzeitAbgleich;
-  const lauf = (async () => {
-    const cache = await caches.open(LAUFZEIT_CACHE);
-    const aktuell = new Set(LAUFZEIT.map((p) => new URL(p, location.href).pathname));
-    for (const pfad of LAUFZEIT) {
+  if (runtimeComparison && !signal) return runtimeComparison;
+  const run = (async () => {
+    const cache = await caches.open(RUNTIME_CACHE);
+    const current = new Set(RUNTIME.map((p) => new URL(p, location.href).pathname));
+    for (const path of RUNTIME) {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-      if (await cache.match(pfad)) continue;
-      await dreimal(signal ?? new AbortController().signal, async () => {
-        const antwort = await fetch(pfad, { signal, cache: 'no-cache' });
-        if (!antwort.ok) throw new Error(`${pfad}: ${antwort.status}`);
-        await cache.put(pfad, antwort);
+      if (await cache.match(path)) continue;
+      await threeTimes(signal ?? new AbortController().signal, async () => {
+        const response = await fetch(path, { signal, cache: 'no-cache' });
+        if (!response.ok) throw new Error(`${path}: ${response.status}`);
+        await cache.put(path, response);
       });
     }
     // Only now: an aborted download leaves the old runtime usable.
-    for (const anfrage of await cache.keys()) {
-      if (!aktuell.has(new URL(anfrage.url).pathname)) await cache.delete(anfrage);
+    for (const request of await cache.keys()) {
+      if (!current.has(new URL(request.url).pathname)) await cache.delete(request);
     }
   })();
   if (!signal) {
-    laufzeitAbgleich = lauf.finally(() => {
-      laufzeitAbgleich = null;
+    runtimeComparison = run.finally(() => {
+      runtimeComparison = null;
     });
-    return laufzeitAbgleich;
+    return runtimeComparison;
   }
-  return lauf;
+  return run;
 }
 
-async function hatNochStimmen(): Promise<boolean> {
+async function hasMoreVoices(): Promise<boolean> {
   for (const name of await caches.keys()) {
-    if (!name.startsWith('sh-stimmen-') || name === LAUFZEIT_CACHE) continue;
+    if (!name.startsWith('sh-stimmen-') || name === RUNTIME_CACHE) continue;
     const cache = await caches.open(name);
-    for (const anfrage of await cache.keys()) {
-      if (new URL(anfrage.url).pathname.endsWith('/fertig')) return true;
+    for (const request of await cache.keys()) {
+      if (new URL(request.url).pathname.endsWith('/fertig')) return true;
     }
   }
   return false;
 }
 
-const aktiveDownloads = new Set<string>();
+const activeDownloads = new Set<string>();
 
-export async function bereinigeWaisen(sprache: Sprache): Promise<void> {
+export async function cleanOrphans(language: Language): Promise<void> {
   if (typeof caches === 'undefined') return;
-  const cache = await speicher(sprache);
-  const eintraege = await cache.keys();
-  for (const art of ['w', 'm'] as const) {
-    if (aktiveDownloads.has(`${sprache}-${art}`)) continue;
-    const ordner = ordnerVon(sprache, art);
-    let hatDateien = false;
-    let hatFertig = false;
-    for (const anfrage of eintraege) {
-      const pfad = new URL(anfrage.url).pathname;
-      if (!pfad.startsWith(ordner)) continue;
-      hatDateien = true;
-      if (pfad === `${ordner}fertig`) hatFertig = true;
+  const cache = await storage(language);
+  const entries = await cache.keys();
+  for (const kind of ['w', 'm'] as const) {
+    if (activeDownloads.has(`${language}-${kind}`)) continue;
+    const folder = folderFrom(language, kind);
+    let hasFiles = false;
+    let hasCompleted = false;
+    for (const request of entries) {
+      const path = new URL(request.url).pathname;
+      if (!path.startsWith(folder)) continue;
+      hasFiles = true;
+      if (path === `${folder}fertig`) hasCompleted = true;
     }
-    if (hatDateien && !hatFertig) await entferne(sprache, art);
+    if (hasFiles && !hasCompleted) await remove(language, kind);
   }
 }
 
-export async function istGeladen(sprache: Sprache, art: Geschlecht): Promise<boolean> {
+export async function isLoaded(language: Language, kind: Gender): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
-  const cache = await speicher(sprache);
-  return (await cache.match(`${ordnerVon(sprache, art)}fertig`)) !== undefined;
+  const cache = await storage(language);
+  return (await cache.match(`${folderFrom(language, kind)}fertig`)) !== undefined;
 }
 
-export async function entferne(sprache: Sprache, art: Geschlecht): Promise<void> {
+export async function remove(language: Language, kind: Gender): Promise<void> {
   if (typeof caches === 'undefined') return;
-  const cache = await speicher(sprache);
-  const ordner = ordnerVon(sprache, art);
-  for (const anfrage of await cache.keys()) if (new URL(anfrage.url).pathname.startsWith(ordner)) await cache.delete(anfrage);
-  if (!(await hatNochStimmen())) await caches.delete(LAUFZEIT_CACHE);
-  beende();
+  const cache = await storage(language);
+  const folder = folderFrom(language, kind);
+  for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder)) await cache.delete(request);
+  if (!(await hasMoreVoices())) await caches.delete(RUNTIME_CACHE);
+  end();
 }
 
-const hex = (daten: ArrayBuffer) => [...new Uint8Array(daten)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const hex = (data: ArrayBuffer) => [...new Uint8Array(data)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /** Weak clinic Wi-Fi aborts large transfers. */
-async function dreimal<T>(signal: AbortSignal, versuch: () => Promise<T>): Promise<T> {
+async function threeTimes<T>(signal: AbortSignal, attempt: () => Promise<T>): Promise<T> {
   for (let n = 1; ; n++) {
     try {
-      return await versuch();
-    } catch (fehler) {
-      if (n === 3 || signal.aborted) throw fehler;
+      return await attempt();
+    } catch (error) {
+      if (n === 3 || signal.aborted) throw error;
     }
   }
 }
 
-export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt: (prozent: number) => void, signal: AbortSignal): Promise<void> {
-  const schluessel = `${sprache}-${art}`;
-  aktiveDownloads.add(schluessel);
-  const ordner = ordnerVon(sprache, art);
-  const cache = await speicher(sprache);
+export async function loadVoice(language: Language, kind: Gender, progress: (percent: number) => void, signal: AbortSignal): Promise<void> {
+  const key = `${language}-${kind}`;
+  activeDownloads.add(key);
+  const folder = folderFrom(language, kind);
+  const cache = await storage(language);
   void navigator.storage?.persist?.();
-  const hole = async (pfad: string) => {
-    const antwort = await fetch(pfad, { signal, cache: 'no-cache' });
-    if (!antwort.ok) throw new Error(`${pfad}: ${antwort.status}`);
-    return antwort;
+  const retrieve = async (path: string) => {
+    const response = await fetch(path, { signal, cache: 'no-cache' });
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return response;
   };
   try {
-    const antwort = await hole(`${ordner}index.json`);
-    const index = (await antwort.clone().json()) as { teile: { datei: string; bytes: number; sha256: string }[] };
-    const gesamt = index.teile.reduce((n, t) => n + t.bytes, 0);
-    const platz = await navigator.storage?.estimate?.();
-    if (platz?.quota !== undefined && platz.quota - (platz.usage ?? 0) < gesamt * 1.5) throw new Error('not enough storage');
-    await cache.put(`${ordner}index.json`, antwort);
-    await cache.put(`${ordner}konfig.json`, await hole(`${ordner}konfig.json`));
-    let da = 0;
-    await aktualisiereLaufzeit(signal);
-    fortschritt(0);
-    for (const teil of index.teile) {
-      const daten = await dreimal(signal, async () => (await hole(`${ordner}${teil.datei}`)).arrayBuffer());
-      if (hex(await crypto.subtle.digest('SHA-256', daten)) !== teil.sha256) throw new Error('checksum');
-      await cache.put(`${ordner}${teil.datei}`, new Response(daten));
-      da += teil.bytes;
-      fortschritt(Math.floor((da / gesamt) * 10) * 10);
+    const response = await retrieve(`${folder}index.json`);
+    const index = (await response.clone().json()) as { teile: { datei: string; bytes: number; sha256: string }[] };
+    const total = index.teile.reduce((n, t) => n + t.bytes, 0);
+    const slot = await navigator.storage?.estimate?.();
+    if (slot?.quota !== undefined && slot.quota - (slot.usage ?? 0) < total * 1.5) throw new Error('not enough storage');
+    await cache.put(`${folder}index.json`, response);
+    await cache.put(`${folder}konfig.json`, await retrieve(`${folder}konfig.json`));
+    let there = 0;
+    await updateRuntime(signal);
+    progress(0);
+    for (const part of index.teile) {
+      const data = await threeTimes(signal, async () => (await retrieve(`${folder}${part.datei}`)).arrayBuffer());
+      if (hex(await crypto.subtle.digest('SHA-256', data)) !== part.sha256) throw new Error('checksum');
+      await cache.put(`${folder}${part.datei}`, new Response(data));
+      there += part.bytes;
+      progress(Math.floor((there / total) * 10) * 10);
     }
-    await cache.put(`${ordner}fertig`, new Response('ja'));
-  } catch (fehler) {
-    await entferne(sprache, art);
-    throw fehler;
+    await cache.put(`${folder}fertig`, new Response('ja'));
+  } catch (error) {
+    await remove(language, kind);
+    throw error;
   } finally {
-    aktiveDownloads.delete(schluessel);
+    activeDownloads.delete(key);
   }
 }
 
-let arbeiter: Worker | null = null;
-let ruhe: ReturnType<typeof setTimeout> | undefined;
-let nummer = 0;
-const offen = new Map<number, (ton: Blob | null, teilFehlt?: boolean) => void>();
+let worker: Worker | null = null;
+let rest: ReturnType<typeof setTimeout> | undefined;
+let number = 0;
+const open = new Map<number, (sound: Blob | null, partMissing?: boolean) => void>();
 
-function beende(): void {
-  arbeiter?.terminate();
-  arbeiter = null;
-  offen.forEach((fertig) => fertig(null));
-  offen.clear();
+function end(): void {
+  worker?.terminate();
+  worker = null;
+  open.forEach((done) => done(null));
+  open.clear();
 }
 
 function wav(pcm: Float32Array, rate: number): Blob {
-  const kopf = new DataView(new ArrayBuffer(44));
-  const text = (stelle: number, wort: string) => [...wort].forEach((z, i) => kopf.setUint8(stelle + i, z.charCodeAt(0)));
+  const head = new DataView(new ArrayBuffer(44));
+  const text = (place: number, word: string) => [...word].forEach((z, i) => head.setUint8(place + i, z.charCodeAt(0)));
   text(0, 'RIFF');
-  kopf.setUint32(4, 36 + pcm.length * 2, true);
+  head.setUint32(4, 36 + pcm.length * 2, true);
   text(8, 'WAVEfmt ');
-  kopf.setUint32(16, 16, true);
-  kopf.setUint16(20, 1, true);
-  kopf.setUint16(22, 1, true);
-  kopf.setUint32(24, rate, true);
-  kopf.setUint32(28, rate * 2, true);
-  kopf.setUint16(32, 2, true);
-  kopf.setUint16(34, 16, true);
+  head.setUint32(16, 16, true);
+  head.setUint16(20, 1, true);
+  head.setUint16(22, 1, true);
+  head.setUint32(24, rate, true);
+  head.setUint32(28, rate * 2, true);
+  head.setUint16(32, 2, true);
+  head.setUint16(34, 16, true);
   text(36, 'data');
-  kopf.setUint32(40, pcm.length * 2, true);
-  const daten = Int16Array.from(pcm, (x) => Math.max(-1, Math.min(1, x)) * 32767);
-  return new Blob([kopf.buffer, daten.buffer], { type: 'audio/wav' });
+  head.setUint32(40, pcm.length * 2, true);
+  const data = Int16Array.from(pcm, (x) => Math.max(-1, Math.min(1, x)) * 32767);
+  return new Blob([head.buffer, data.buffer], { type: 'audio/wav' });
 }
 
 /** `null` if the voice does not deliver in time; then the device speaks. */
-export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist = 8000): Promise<Blob | null> {
-  if (!arbeiter) {
-    arbeiter = new Worker(workerAdresse, { type: 'module' });
-    arbeiter.onmessage = (e: MessageEvent<{ nr: number; pcm?: Float32Array; rate?: number; fehler?: string }>) => {
-      const { nr, pcm, rate, fehler } = e.data;
-      offen.get(nr)?.(pcm && rate ? wav(pcm, rate) : null, fehler?.includes('fehlt:'));
-      offen.delete(nr);
+export function create(language: Language, kind: Gender, text: string, deadline = 8000): Promise<Blob | null> {
+  if (!worker) {
+    worker = new Worker(workerAddress, { type: 'module' });
+    worker.onmessage = (e: MessageEvent<{ nr: number; pcm?: Float32Array; rate?: number; fehler?: string }>) => {
+      const { nr, pcm, rate, fehler: error } = e.data;
+      open.get(nr)?.(pcm && rate ? wav(pcm, rate) : null, error?.includes('fehlt:'));
+      open.delete(nr);
     };
-    arbeiter.onerror = beende;
+    worker.onerror = end;
   }
-  clearTimeout(ruhe);
+  clearTimeout(rest);
   // A loaded model occupies a lot of memory, which iOS otherwise takes back together with the tab.
-  ruhe = setTimeout(beende, 120_000);
-  const nr = ++nummer;
-  const aktiv = arbeiter;
-  return new Promise((fertig) => {
-    const wecker = setTimeout(() => {
-      offen.delete(nr);
-      fertig(null);
-    }, frist);
-    offen.set(nr, (ton, teilFehlt) => {
-      clearTimeout(wecker);
+  rest = setTimeout(end, 120_000);
+  const nr = ++number;
+  const active = worker;
+  return new Promise((done) => {
+    const alarm = setTimeout(() => {
+      open.delete(nr);
+      done(null);
+    }, deadline);
+    open.set(nr, (sound, partMissing) => {
+      clearTimeout(alarm);
       // Safari clears storage on its own: if a part is missing, the voice counts as not loaded again.
-      if (teilFehlt) void entferne(sprache, art);
-      fertig(ton);
+      if (partMissing) void remove(language, kind);
+      done(sound);
     });
-    aktiv.postMessage({ nr, ordner: ordnerVon(sprache, art), text });
+    active.postMessage({ nr, folder: folderFrom(language, kind), text });
   });
 }

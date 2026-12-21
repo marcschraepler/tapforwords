@@ -1,14 +1,14 @@
-import { SPRACHEN, type Sprache } from './bases';
+import { LANGUAGES, type Language } from './bases';
 
-const UNTERSTUETZT = new Set<string>(SPRACHEN);
+const SUPPORTED = new Set<string>(LANGUAGES);
 
 /** Parses the HTTP header `Accept-Language` by descending weight (`q`). */
 export function parseAcceptLanguage(header: string | null | undefined): string[] {
   if (!header) return [];
   return header
     .split(',')
-    .map((teil, index) => {
-      const [rawLang, ...params] = teil.trim().split(';');
+    .map((part, index) => {
+      const [rawLang, ...params] = part.trim().split(';');
       const lang = rawLang.trim().toLowerCase();
       let q = 1;
       for (const p of params) {
@@ -26,10 +26,10 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
  * Determines the matching supported Tap for Words language from a prioritised language list
  * (`Accept-Language` or `navigator.languages`); unknown languages fall back to English (`en`).
  */
-export function sprechhilfeZielFuerSprachen(sprachen: readonly string[]): Sprache {
-  for (const eintrag of sprachen) {
-    const basis = eintrag.trim().toLowerCase().split(/[-_]/)[0];
-    if (UNTERSTUETZT.has(basis)) return basis as Sprache;
+export function appTargetForLanguages(languages: readonly string[]): Language {
+  for (const entry of languages) {
+    const base = entry.trim().toLowerCase().split(/[-_]/)[0];
+    if (SUPPORTED.has(base)) return base as Language;
   }
-  return sprachen.length > 0 ? 'en' : 'de';
+  return languages.length > 0 ? 'en' : 'de';
 }

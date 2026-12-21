@@ -1,11 +1,11 @@
 ---
 import ExternalNotice from './ExternalNotice.astro';
-interface Props { teile: [string, string, string, string]; neuesFenster: string }
-const { teile, neuesFenster } = Astro.props;
+interface Props { teile: [string, string, string, string]; newWindow: string }
+const { teile: parts, newWindow } = Astro.props;
 ---
 
 <p class="uh-leitlinien">
-  {teile[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2<ExternalNotice text={neuesFenster} /></a>{teile[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines<ExternalNotice text={neuesFenster} /></a>{teile[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System<ExternalNotice text={neuesFenster} /></a>{teile[3]}
+  {parts[0]}<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">WCAG 2.2<ExternalNotice text={newWindow} /></a>{parts[1]}<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener" lang="en">Apple Human Interface Guidelines<ExternalNotice text={newWindow} /></a>{parts[2]}<a href="https://design-system.nhsapp.service.nhs.uk/" target="_blank" rel="noopener" lang="en">NHS App Design System<ExternalNotice text={newWindow} /></a>{parts[3]}
 </p>
 
 <style>

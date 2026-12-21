@@ -5,46 +5,46 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { SPRECHHILFE_NAMEN } from '../../lib/bases';
-import { WELT_SPRACHEN_SORTIERT } from '../../lib/site-shell';
-import { seitenPfad, sprechhilfe, type Sprache } from '../../lib/app';
+import { APP_NAMES } from '../../lib/bases';
+import { SITE_LANGUAGES_SORTED } from '../../lib/site-shell';
+import { pagePath, appContent, type Language } from '../../lib/app';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
 }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite.bereiche.sprache;
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage.areas.sprache;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="sprache"
   title={t.title}
   description={t.description}
-  ueberschrift={t.titel}
-  zurueckHref={f.pfade.hilfe}
+  heading={t.titel}
+  backHref={f.pfade.hilfe}
   jaNein={false}
 >
   <ul class="sh-sprachen-liste sh-liste-gruppe" role="list" aria-label={t.titel}>
-    {WELT_SPRACHEN_SORTIERT.map((s) => (
+    {SITE_LANGUAGES_SORTED.map((s) => (
       <li>
         <a
-          href={seitenPfad(s, 'hilfe')}
+          href={pagePath(s, 'hilfe')}
           class="sh-sprache-zeile"
           lang={s}
           hreflang={s}
-          aria-current={s === sprache ? 'page' : undefined}
+          aria-current={s === language ? 'page' : undefined}
           data-sh-sprache={s}
         >
-          <span>{SPRECHHILFE_NAMEN[s]}</span>
-          {s === sprache && <Icon name="ph:check-bold" class="sh-sprache-haken" aria-hidden="true" />}
+          <span>{APP_NAMES[s]}</span>
+          {s === language && <Icon name="ph:check-bold" class="sh-sprache-haken" aria-hidden="true" />}
         </a>
       </li>
     ))}
   </ul>
-  <p class="sh-hinweis" data-sh-sprache-offline hidden>{f.rahmen.spracheOffline}</p>
+  <p class="sh-hinweis" data-sh-sprache-offline hidden>{f.frame.languageOffline}</p>
 </AppLayout>
 
 <style>
@@ -83,6 +83,6 @@ const t = f.hilfeseite.bereiche.sprache;
 </style>
 
 <script>
-  const hinweis = document.querySelector<HTMLElement>('[data-sh-sprache-offline]');
-  if (hinweis) hinweis.hidden = navigator.onLine;
+  const notice = document.querySelector<HTMLElement>('[data-sh-sprache-offline]');
+  if (notice) notice.hidden = navigator.onLine;
 </script>

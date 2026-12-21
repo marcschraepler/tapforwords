@@ -2,19 +2,19 @@
 /** Origin story in the app: heading and text are the same as on the website “Über die App”. */
 import ProfessionalPage from './ProfessionalPage.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { ueberAppTexte } from '../../lib/about';
-import { WEB_TEXTE } from '../../lib/web-texts';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const [, wer, warum] = WEB_TEXTE[sprache].ueber.hinter;
-const titel = ueberAppTexte(sprache).nav.geschichte;
+import { appContent, type Language } from '../../lib/app';
+import { aboutAppTexts } from '../../lib/about';
+import { WEB_TEXTS } from '../../lib/web-texts';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const [, who, why] = WEB_TEXTS[language].ueber.behind;
+const title = aboutAppTexts(language).nav.geschichte;
 const NAME = 'Marc Schraepler von Gerlach';
-const [vor, nach] = wer.split(NAME);
+const [before, after] = who.split(NAME);
 ---
 
-<ProfessionalPage sprache={sprache} seite="geschichte" title={`Tap for Words: ${titel}`} description={warum} ueberschrift={titel} zurueckHref={f.pfade.info}>
-  <p>{vor}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.rahmen.neuesFenster} /></a>{nach}</p>
-  <p>{warum}</p>
+<ProfessionalPage sprache={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
+  <p>{before}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
+  <p>{why}</p>
 </ProfessionalPage>

@@ -7,73 +7,73 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
-import { hintergrundTexte } from '../../lib/about';
+import { backgroundTexts } from '../../lib/about';
 import EvidenceLine from './content/EvidenceLine.astro';
 import Guidelines from './content/Guidelines.astro';
 import SourceList from './content/SourceList.astro';
-import type { Sprache } from '../../lib/bases';
-import { weltTexte } from '../../lib/site-shell';
-import { sprechhilfe } from '../../lib/app';
-import { WEB_TEXTE } from '../../lib/web-texts';
+import type { Language } from '../../lib/bases';
+import { siteTexts } from '../../lib/site-shell';
+import { appContent } from '../../lib/app';
+import { WEB_TEXTS } from '../../lib/web-texts';
 
-interface Props { sprache: Sprache; alternates: { hreflang: string; href: string }[] }
-const { sprache, alternates } = Astro.props;
-const h = hintergrundTexte(sprache);
-const w = weltTexte(sprache);
-const fremd = sprache !== 'de';
-const { neuesFenster } = sprechhilfe(sprache).rahmen;
-const x = WEB_TEXTE[sprache].forschung;
-const symbole = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold', 'ph:image-bold', 'ph:users-bold', 'ph:device-mobile-bold', 'ph:chat-circle-bold'];
+interface Props { sprache: Language; alternates: { hreflang: string; href: string }[] }
+const { sprache: language, alternates } = Astro.props;
+const h = backgroundTexts(language);
+const w = siteTexts(language);
+const foreign = language !== 'de';
+const { newWindow } = appContent(language).frame;
+const x = WEB_TEXTS[language].forschung;
+const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold', 'ph:image-bold', 'ph:users-bold', 'ph:device-mobile-bold', 'ph:chat-circle-bold'];
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   suche="keine"
   title={h.title}
   description={h.description}
-  sprache={sprache}
+  sprache={language}
   hreflangAlternates={alternates}
-  pagefindIgnore={fremd}
-  nurEigeneStatistik
+  pagefindIgnore={foreign}
+  ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={sprache} bereich="forschung" />
+    <AppHeader sprache={language} area="forschung" />
     <div class="sh-welt-main">
       <article class="uh-welt">
         <header class="uh-oben">
-          <h1 class="sh-welt-h1">{x.ueberschrift}</h1>
-          <p class="sh-welt-lede">{x.einleitung}</p>
-          <p class="uh-hinweis">{h.evaluierungHinweis}</p>
+          <h1 class="sh-welt-h1">{x.heading}</h1>
+          <p class="sh-welt-lede">{x.intro}</p>
+          <p class="uh-hinweis">{h.evaluationNotice}</p>
         </header>
 
         <ul class="uh-prinzipien" role="list">
           {h.prinzipien.map((p, i) => (
             <li class="uh-prinzip" id={p.id}>
-              <Icon name={symbole[i]!} class="uh-symbol" aria-hidden="true" />
+              <Icon name={symbols[i]!} class="uh-symbol" aria-hidden="true" />
               <div>
                 <h2 class="uh-prinzip-titel">{p.titel}</h2>
-                {(x.kurz[i] ?? p.text).map((satz) => <p class="uh-prinzip-text">{satz}</p>)}
-                <EvidenceLine label={x.quellen} belege={p.belege} neuesFenster={neuesFenster} />
+                {(x.kurz[i] ?? p.text).map((sentence) => <p class="uh-prinzip-text">{sentence}</p>)}
+                <EvidenceLine label={x.sources} evidence={p.evidence} newWindow={newWindow} />
               </div>
             </li>
           ))}
         </ul>
 
         <div class="uh-leitlinien-box">
-          <p>{h.studienHinweis}</p>
-          <Guidelines teile={h.leitlinien} neuesFenster={neuesFenster} />
+          <p>{h.studiesNotice}</p>
+          <Guidelines teile={h.guidelines} newWindow={newWindow} />
         </div>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
-          <h2 class="sh-welt-h2" id="uh-austausch-h">{h.austauschTitel}</h2>
-          {x.austausch.map((satz) => <p>{satz}</p>)}
-          <a class="sh-welt-knopf-neben" href={w.pfade.kontakt}>{h.kontaktLink}</a>
+          <h2 class="sh-welt-h2" id="uh-austausch-h">{h.exchangeTitle}</h2>
+          {x.austausch.map((sentence) => <p>{sentence}</p>)}
+          <a class="sh-welt-knopf-neben" href={w.pfade.kontakt}>{h.contactLink}</a>
         </section>
 
-        <SourceList h={h} neuesFenster={neuesFenster} />
+        <SourceList h={h} newWindow={newWindow} />
       </article>
     </div>
-    <AppFooter sprache={sprache} />
+    <AppFooter sprache={language} />
   </div>
 </BaseLayout>
 

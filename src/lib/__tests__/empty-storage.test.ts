@@ -2,107 +2,107 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { speichereNeuenSatz } from '../client/custom-save';
-import { startseite } from '../client/home';
-import { alleFotos, neuesFoto, type Foto } from '../client/photos';
+import { saveNewSentence } from '../client/custom-save';
+import { homePage } from '../client/home';
+import { allPhotos, newPhoto, type Photo } from '../client/photos';
 import { STORAGE_KEYS } from '../constants';
-import { STANDARD_START_IDS } from '../library';
-import { satzKennung } from '../order';
+import { DEFAULT_START_IDS } from '../library';
+import { sentenceUid } from '../order';
 
-vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
-vi.mock('../client/shrink-image', () => ({ verkleinere: async (b: Blob) => b }));
+vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
+vi.mock('../client/shrink-image', () => ({ shrink: async (b: Blob) => b }));
 vi.mock('../client/photos', () => ({
-  alleFotos: vi.fn(async () => []),
-  loescheFoto: vi.fn(async () => undefined),
-  speichereFoto: vi.fn(async () => undefined),
-  neuesFoto: vi.fn(async () => undefined),
+  allPhotos: vi.fn(async () => []),
+  deletePhoto: vi.fn(async () => undefined),
+  savePhoto: vi.fn(async () => undefined),
+  newPhoto: vi.fn(async () => undefined),
 }));
 
 /** Fresh device: the first own entry must never touch page 1, it goes on page 2. */
-const startSeite = resolve(process.cwd(), 'dist/de/index.html');
-const tafel = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}').tafel as { r: string[]; aus: string[] };
-const erwarteStandardVorn = () => {
-  expect(tafel().r.slice(0, STANDARD_START_IDS.length)).toEqual([...STANDARD_START_IDS]);
-  expect(tafel().aus).toEqual([]);
+const startPage = resolve(process.cwd(), 'dist/de/index.html');
+const board = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDER) ?? '{}').tafel as { r: string[]; aus: string[] };
+const expectDefaultFront = () => {
+  expect(board().r.slice(0, DEFAULT_START_IDS.length)).toEqual([...DEFAULT_START_IDS]);
+  expect(board().aus).toEqual([]);
 };
 
-let ab: AbortController;
+let from: AbortController;
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  ab = new AbortController();
+  from = new AbortController();
   URL.createObjectURL = () => 'blob:test';
   URL.revokeObjectURL = () => undefined;
 });
 afterEach(() => {
-  ab.abort();
+  from.abort();
   document.body.innerHTML = '';
   vi.restoreAllMocks();
   history.replaceState(null, '', '/');
 });
 
-const lade = (pfad: string) => {
-  const dok = new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
+const load = (path: string) => {
+  const dok = new DOMParser().parseFromString(readFileSync(path, 'utf8'), 'text/html');
   const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
   document.body.append(root);
   return root;
 };
-const seite1 = (root: HTMLElement) => {
-  const sicht = [...root.querySelectorAll<HTMLElement>('[data-sh-kacheln] > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hidden);
-  return sicht.slice(0, 6).map((li) => li.dataset.shId);
+const page1 = (root: HTMLElement) => {
+  const view = [...root.querySelectorAll<HTMLElement>('[data-sh-kacheln] > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hidden);
+  return view.slice(0, 6).map((li) => li.dataset.shId);
 };
 
 describe('Empty storage: speichereNeuenSatz (write and “Wort speichern”)', () => {
   it('keeps the default order in front and appends the sentence at the end', () => {
-    expect(speichereNeuenSatz('Brille', [])).toBe('gespeichert');
-    erwarteStandardVorn();
-    expect(tafel().r.at(-1)).toBe(satzKennung('Brille'));
-    expect(tafel().r).toHaveLength(STANDARD_START_IDS.length + 1);
+    expect(saveNewSentence('Brille', [])).toBe('gespeichert');
+    expectDefaultFront();
+    expect(board().r.at(-1)).toBe(sentenceUid('Brille'));
+    expect(board().r).toHaveLength(DEFAULT_START_IDS.length + 1);
   });
 });
 
-describe.skipIf(!existsSync(startSeite))('Empty storage: adding on the board', () => {
+describe.skipIf(!existsSync(startPage))('Empty storage: adding on the board', () => {
   it('sentence: page 1 stays exactly the default page', () => {
-    const root = lade(startSeite);
-    startseite(root, ab.signal, () => undefined);
+    const root = load(startPage);
+    homePage(root, from.signal, () => undefined);
     root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Brille';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    erwarteStandardVorn();
-    expect(seite1(root)).toEqual(STANDARD_START_IDS.slice(0, 6));
+    expectDefaultFront();
+    expect(page1(root)).toEqual(DEFAULT_START_IDS.slice(0, 6));
     expect(root.querySelector('[data-sh-seitenstand], .sh-seitenstand')?.textContent ?? '').not.toMatch(/^1 von/);
   });
 
   it('photo: page 1 stays exactly the default page', async () => {
-    vi.mocked(neuesFoto).mockImplementation(async (foto: Foto) => {
-      vi.mocked(alleFotos).mockResolvedValue([foto]);
+    vi.mocked(newPhoto).mockImplementation(async (photo: Photo) => {
+      vi.mocked(allPhotos).mockResolvedValue([photo]);
     });
-    const root = lade(startSeite);
-    startseite(root, ab.signal, () => undefined);
+    const root = load(startPage);
+    homePage(root, from.signal, () => undefined);
     root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
-    const wahl = root.querySelector<HTMLInputElement>('[data-sh-foto-wahl]')!;
-    Object.defineProperty(wahl, 'files', { configurable: true, value: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] });
-    wahl.dispatchEvent(new Event('change'));
+    const choice = root.querySelector<HTMLInputElement>('[data-sh-foto-wahl]')!;
+    Object.defineProperty(choice, 'files', { configurable: true, value: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] });
+    choice.dispatchEvent(new Event('change'));
     await new Promise((r) => setTimeout(r, 20));
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Hund';
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    await vi.waitFor(() => expect(neuesFoto).toHaveBeenCalled());
-    await vi.waitFor(() => expect(tafel()).toBeDefined());
-    erwarteStandardVorn();
-    expect(tafel().r.at(-1)).toMatch(/^f:/);
-    expect(seite1(root)).toEqual(STANDARD_START_IDS.slice(0, 6));
+    await vi.waitFor(() => expect(newPhoto).toHaveBeenCalled());
+    await vi.waitFor(() => expect(board()).toBeDefined());
+    expectDefaultFront();
+    expect(board().r.at(-1)).toMatch(/^f:/);
+    expect(page1(root)).toEqual(DEFAULT_START_IDS.slice(0, 6));
   });
 });
 
-describe.skipIf(!existsSync(startSeite))('Empty storage: further write paths', () => {
+describe.skipIf(!existsSync(startPage))('Empty storage: further write paths', () => {
   it('“Ausblenden” writes a complete order', () => {
-    const root = lade(startSeite);
-    startseite(root, ab.signal, () => undefined);
-    const bearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
-    bearbeiten.dataset.shKennung = 'durst';
-    bearbeiten.click();
+    const root = load(startPage);
+    homePage(root, from.signal, () => undefined);
+    const edit = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
+    edit.dataset.shKennung = 'durst';
+    edit.click();
     root.querySelector<HTMLElement>('[data-sh-kachel-ausblenden], [data-sh-ausblenden]')!.click();
-    expect(tafel().r.slice(0, STANDARD_START_IDS.length)).toEqual([...STANDARD_START_IDS]);
-    expect(tafel().aus).toEqual(['durst']);
+    expect(board().r.slice(0, DEFAULT_START_IDS.length)).toEqual([...DEFAULT_START_IDS]);
+    expect(board().aus).toEqual(['durst']);
   });
 });

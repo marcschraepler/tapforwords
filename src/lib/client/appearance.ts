@@ -1,42 +1,42 @@
-import { pruefeDarstellung, type Darstellung } from '../appearance';
-import { entferne, lies, schreibe, STORAGE_KEYS } from './storage';
-import { markiere } from './choice';
+import { checkAppearance, type Appearance } from '../appearance';
+import { remove, read, write, STORAGE_KEYS } from './storage';
+import { mark } from './choice';
 
-/** From `DARSTELLUNG_SKRIPT`; `wahl` bridges a browser that refuses to save. */
+/** From `APPEARANCE_SCRIPT`; `wahl` bridges a browser that refuses to save. */
 declare global {
   interface Window {
-    shDarstellung?: { wahl: Darstellung | null; lies: () => Darstellung; wende: () => void };
+    shDarstellung?: { wahl: Appearance | null; read: () => Appearance; apply: () => void };
   }
 }
 
-export const leseDarstellung = (): Darstellung => window.shDarstellung?.lies() ?? pruefeDarstellung(lies(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG));
+export const readAppearance = (): Appearance => window.shDarstellung?.read() ?? checkAppearance(read(STORAGE_KEYS.APPEARANCE));
 
 /** Takes effect immediately; `false` if the browser refuses to save. */
-export function setzeDarstellung(wahl: Darstellung): boolean {
-  if (wahl === 'hell') entferne(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG);
-  else schreibe(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG, wahl);
-  const gespeichert = pruefeDarstellung(lies(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG)) === wahl;
+export function setAppearance(choice: Appearance): boolean {
+  if (choice === 'hell') remove(STORAGE_KEYS.APPEARANCE);
+  else write(STORAGE_KEYS.APPEARANCE, choice);
+  const stored = checkAppearance(read(STORAGE_KEYS.APPEARANCE)) === choice;
   if (window.shDarstellung) {
-    window.shDarstellung.wahl = gespeichert ? null : wahl;
-    window.shDarstellung.wende();
+    window.shDarstellung.wahl = stored ? null : choice;
+    window.shDarstellung.apply();
   }
-  return gespeichert;
+  return stored;
 }
 
-export function darstellungWahl(root: HTMLElement, signal: AbortSignal): void {
-  const gruppe = root.querySelector<HTMLElement>('[data-sh-darstellung-wahl]');
-  if (!gruppe) return;
-  const knoepfe = [...gruppe.querySelectorAll<HTMLElement>('[data-sh-darstellung]')];
-  const zeige = () => markiere(knoepfe, (k) => k.dataset.shDarstellung === leseDarstellung());
-  zeige();
-  document.addEventListener('sh-darstellung', zeige, { signal });
-  gruppe.addEventListener(
+export function appearanceChoice(root: HTMLElement, signal: AbortSignal): void {
+  const group = root.querySelector<HTMLElement>('[data-sh-darstellung-wahl]');
+  if (!group) return;
+  const buttons = [...group.querySelectorAll<HTMLElement>('[data-sh-darstellung]')];
+  const show = () => mark(buttons, (k) => k.dataset.shDarstellung === readAppearance());
+  show();
+  document.addEventListener('sh-darstellung', show, { signal });
+  group.addEventListener(
     'click',
     (e) => {
-      const knopf = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-darstellung]');
-      if (!knopf) return;
-      setzeDarstellung(pruefeDarstellung(knopf.dataset.shDarstellung));
-      zeige();
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-darstellung]');
+      if (!button) return;
+      setAppearance(checkAppearance(button.dataset.shDarstellung));
+      show();
     },
     { signal },
   );

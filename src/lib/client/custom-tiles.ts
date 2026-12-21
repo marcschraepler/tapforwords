@@ -1,41 +1,41 @@
-import { ordneStart } from '../order';
-import { ladeTafel } from './inventory';
+import { orderStart } from '../order';
+import { loadBoard } from './inventory';
 
 /** Far above the number of bundled tiles, so their numbers never coincide with those of own tiles. */
-const AB = { satz: 1000, foto: 2000 } as const;
+const FROM = { satz: 1000, foto: 2000 } as const;
 
 /**
- * Own sentences and photos as tiles on the board. Without a saved position they come after the fixed ones; `kachelRaster` handles the pagination.
+ * Own sentences and photos as tiles on the board. Without a saved position they come after the fixed ones; `tileGrid` handles the pagination.
  */
-export function setzeEigeneKacheln(root: HTMLElement, art: 'satz' | 'foto', kacheln: { kennung: string; kachel: HTMLElement }[]): void {
-  const raster = root.querySelector<HTMLElement>('[data-sh-kacheln]');
-  if (!raster) return;
-  raster.querySelectorAll(`:scope > [data-sh-eigen="${art}"]`).forEach((li) => li.remove());
-  kacheln.forEach(({ kennung, kachel }, i) => {
+export function setCustomTiles(root: HTMLElement, kind: 'satz' | 'foto', tiles: { uid: string; tile: HTMLElement }[]): void {
+  const grid = root.querySelector<HTMLElement>('[data-sh-kacheln]');
+  if (!grid) return;
+  grid.querySelectorAll(`:scope > [data-sh-eigen="${kind}"]`).forEach((li) => li.remove());
+  tiles.forEach(({ uid, tile }, i) => {
     const li = document.createElement('li');
-    li.dataset.shEigen = art;
-    li.dataset.shId = kennung;
-    li.dataset.shNr = String(AB[art] + i);
-    li.dataset.shBereich = art === 'satz' ? 'eigene' : 'foto';
-    li.append(kachel);
-    raster.append(li);
+    li.dataset.shEigen = kind;
+    li.dataset.shId = uid;
+    li.dataset.shNr = String(FROM[kind] + i);
+    li.dataset.shBereich = kind === 'satz' ? 'eigene' : 'foto';
+    li.append(tile);
+    grid.append(li);
   });
-  ordneKacheln(root);
+  orderTiles(root);
 }
 
-export function ordneKacheln(root: HTMLElement): void {
-  const raster = root.querySelector<HTMLElement>('[data-sh-kacheln]');
-  if (!raster) return;
-  const standard = ([...raster.children] as HTMLElement[]).sort((a, b) => Number(a.dataset.shNr) - Number(b.dataset.shNr));
-  const kennungen = (eigen: boolean) => standard.filter((li) => (li.dataset.shEigen !== undefined) === eigen).map((li) => li.dataset.shId!);
-  const standardAus = standard.filter((li) => li.hasAttribute('data-sh-standard-aus')).map((li) => li.dataset.shId!);
-  const eigene = kennungen(true);
-  const { reihenfolge, aus } = ordneStart(kennungen(false), eigene, ladeTafel(eigene), standardAus);
-  const nach = new Map(standard.map((li) => [li.dataset.shId!, li]));
-  reihenfolge.forEach((k) => {
-    const li = nach.get(k)!;
-    li.toggleAttribute('data-sh-ausgeblendet', aus.has(k));
-    raster.append(li);
+export function orderTiles(root: HTMLElement): void {
+  const grid = root.querySelector<HTMLElement>('[data-sh-kacheln]');
+  if (!grid) return;
+  const fallbackValue = ([...grid.children] as HTMLElement[]).sort((a, b) => Number(a.dataset.shNr) - Number(b.dataset.shNr));
+  const uids = (own: boolean) => fallbackValue.filter((li) => (li.dataset.shEigen !== undefined) === own).map((li) => li.dataset.shId!);
+  const defaultOff = fallbackValue.filter((li) => li.hasAttribute('data-sh-standard-aus')).map((li) => li.dataset.shId!);
+  const custom = uids(true);
+  const { sequence, aus: off } = orderStart(uids(false), custom, loadBoard(custom), defaultOff);
+  const after = new Map(fallbackValue.map((li) => [li.dataset.shId!, li]));
+  sequence.forEach((k) => {
+    const li = after.get(k)!;
+    li.toggleAttribute('data-sh-ausgeblendet', off.has(k));
+    grid.append(li);
   });
-  raster.removeAttribute('data-sh-wartet');
+  grid.removeAttribute('data-sh-wartet');
 }

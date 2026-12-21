@@ -1,92 +1,92 @@
-import type { Geschlecht } from '../voice';
-import type { Sprache } from '../bases';
+import type { Gender } from '../voice';
+import type { Language } from '../bases';
 
 /**
  * The bundled voices: ready-made audio files per fixed sentence. A reused
  * <audio> element instead of Web Audio, because the iPhone does not output Web Audio in silent mode.
  */
 
-interface Verzeichnis {
-  sprache: Sprache;
+interface AudioDirectory {
+  sprache: Language;
   w: Record<string, string>;
   m: Record<string, string>;
   /** Size in MB per voice that can be downloaded completely to the device. */
-  laden: Partial<Record<Geschlecht, number>>;
+  laden: Partial<Record<Gender, number>>;
 }
 
 let element: HTMLAudioElement | null = null;
 
-export function verzeichnis(): Verzeichnis | null {
-  const roh = typeof document === 'undefined' ? null : document.getElementById('sh-audio')?.textContent;
-  return roh ? (JSON.parse(roh) as Verzeichnis) : null;
+export function directory(): AudioDirectory | null {
+  const raw = typeof document === 'undefined' ? null : document.getElementById('sh-audio')?.textContent;
+  return raw ? (JSON.parse(raw) as AudioDirectory) : null;
 }
 
-const adresse = (sprache: Sprache, art: Geschlecht, name: string) => `/sprechhilfe-audio/${sprache}/${art}/${name}.m4a`;
+const address = (language: Language, kind: Gender, name: string) => `/sprechhilfe-audio/${language}/${kind}/${name}.m4a`;
 
-export function audioAdresse(text: string, art: Geschlecht, sprache?: Sprache): string | null {
-  const v = verzeichnis();
-  if (!v || (sprache && sprache !== v.sprache) || !Object.hasOwn(v[art], text)) return null;
-  return adresse(v.sprache, art, v[art][text]);
+export function audioAddress(text: string, kind: Gender, language?: Language): string | null {
+  const v = directory();
+  if (!v || (language && language !== v.sprache) || !Object.hasOwn(v[kind], text)) return null;
+  return address(v.sprache, kind, v[kind][text]);
 }
 
-export function hatMitgelieferteStimme(art: Geschlecht, sprache?: Sprache): boolean {
-  const v = verzeichnis();
-  return v !== null && (!sprache || sprache === v.sprache) && Object.keys(v[art]).length > 0;
+export function hasBundledVoice(kind: Gender, language?: Language): boolean {
+  const v = directory();
+  return v !== null && (!language || language === v.sprache) && Object.keys(v[kind]).length > 0;
 }
 
-let waechter: ReturnType<typeof setInterval> | undefined;
-let wiedergabe = 0;
-const WAECHTER_TAKT = 500;
+let watchdog: ReturnType<typeof setInterval> | undefined;
+let playback = 0;
+const GUARD_TICK = 500;
 /** Ticks until a recording without a start counts as failed (hanging clinic Wi-Fi) and a paused one as ended (phone call). */
-const OHNE_BEGINN = 16;
-const ANGEHALTEN = 10;
+const WITHOUT_START = 16;
+const PAUSED = 10;
 
 /**
  * An <audio> does not always report its end: a hanging request stays without an error, a call pauses without
  * “ended”. Without this check “Stoppen” would stay on screen.
  */
-function bewache(a: HTMLAudioElement, fertig: () => void, fehler: () => void, ohneBeginn: number): void {
-  let begonnen = false;
-  let warten = 0;
-  waechter = setInterval(() => {
+function guard(a: HTMLAudioElement, done: () => void, error: () => void, withoutStart: number): void {
+  let begun = false;
+  let wait = 0;
+  watchdog = setInterval(() => {
     if (document.hidden) return;
-    if (a.ended) return beende(fertig);
+    if (a.ended) return end(done);
     if (!a.paused && a.currentTime > 0) {
-      begonnen = true;
-      warten = 0;
+      begun = true;
+      wait = 0;
       return;
     }
-    if (++warten >= (begonnen ? ANGEHALTEN : ohneBeginn)) beende(begonnen ? fertig : fehler);
-  }, WAECHTER_TAKT);
+    if (++wait >= (begun ? PAUSED : withoutStart)) end(begun ? done : error);
+  }, GUARD_TICK);
 }
 
-function beende(weiter: () => void): void {
-  stoppeAudio();
-  weiter();
+function end(next: () => void): void {
+  stopAudio();
+  next();
 }
 
-export function spieleAudio(quelle: string, tempo: number, fertig: () => void, fehler: () => void, begonnen?: () => void, ohneBeginn = OHNE_BEGINN): void {
+export function playAudio(source: string, tempo: number, done: () => void, error: () => void, begun?: () => void, withoutStart = WITHOUT_START): void {
   element ??= new Audio();
   const a = element;
-  clearInterval(waechter);
-  a.onended = () => beende(fertig);
-  a.onerror = () => beende(fehler);
-  a.onplaying = begonnen ?? null;
-  a.src = quelle;
+  clearInterval(watchdog);
+  a.onended = () => end(done);
+  a.onerror = () => end(error);
+  a.onplaying = begun ?? null;
+  a.src = source;
   a.preservesPitch = true;
   // Loading a new source resets playbackRate to defaultPlaybackRate.
   a.defaultPlaybackRate = tempo;
   a.playbackRate = tempo;
-  const nr = ++wiedergabe;
-  bewache(a, fertig, fehler, ohneBeginn);
+  const nr = ++playback;
+  guard(a, done, error, withoutStart);
   void a.play().catch((e: unknown) => {
-    if (nr === wiedergabe && (e as DOMException)?.name !== 'AbortError') beende(fehler);
+    if (nr === playback && (e as DOMException)?.name !== 'AbortError') end(error);
   });
 }
 
-export function stoppeAudio(): void {
-  clearInterval(waechter);
-  wiedergabe++;
+export function stopAudio(): void {
+  clearInterval(watchdog);
+  playback++;
   if (!element) return;
   element.onended = null;
   element.onerror = null;
@@ -95,34 +95,34 @@ export function stoppeAudio(): void {
 }
 
 // iOS only allows play() directly after a tap; a short silent clip keeps the element open for it.
-const STILLE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 
-export function entsperreAudio(): void {
-  stoppeAudio();
+export function unlockAudio(): void {
+  stopAudio();
   element ??= new Audio();
   element.onended = null;
   element.onerror = null;
   element.onplaying = null;
-  element.src = STILLE;
+  element.src = SILENCE;
   void element.play().catch(() => {});
 }
 
 /** After choosing a bundled voice, fetch all its sentences for offline use (max. 4 in parallel). */
-export async function haltOffline(art: Geschlecht): Promise<void> {
-  const v = verzeichnis();
+export async function keepOffline(kind: Gender): Promise<void> {
+  const v = directory();
   if (!v || typeof caches === 'undefined' || navigator.onLine === false) return;
   const cache = await caches.open(`sh-stimmen-${v.sprache}`);
-  const pfade = [...new Set(Object.values(v[art]))].map((name) => adresse(v.sprache, art, name));
-  let naechste = 0;
-  const arbeiter = async () => {
-    while (naechste < pfade.length) {
-      const pfad = pfade[naechste++];
+  const paths = [...new Set(Object.values(v[kind]))].map((name) => address(v.sprache, kind, name));
+  let next = 0;
+  const worker = async () => {
+    while (next < paths.length) {
+      const path = paths[next++];
       try {
-        if (!(await cache.match(pfad))) await cache.add(pfad);
+        if (!(await cache.match(path))) await cache.add(path);
       } catch {
         /* a single missing file does not block the others */
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(4, pfade.length) }, arbeiter));
+  await Promise.all(Array.from({ length: Math.min(4, paths.length) }, worker));
 }

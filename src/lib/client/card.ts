@@ -1,81 +1,81 @@
-import { sageAn } from './announcement';
+import { announce } from './announcement';
 import { trackUmami } from '../umami-track';
-import { kachelbild } from '../images';
-import { SPERR_IDS, ausAlterKarte, bereinigeKarte, istStandard, karteInhalt, ladeKarte, notfallText, sperrInhalt, sperrPosten, sperrVorschlag, type Karte, type KarteInhalt, type SperrId } from '../card';
-import { entferne, lies, schreibe, bleibtGespeichert, STORAGE_KEYS } from './storage';
-import { macheBlattSchliessbar, richteBlattAus } from './sheet';
-import { sperrbildMass, zeichneSperrbild, type SperrbildAngaben } from './lock-screen';
-import type { Sprache } from '../bases';
-import type { SprechhilfeTexte } from '../texts/de';
-import { seitenTexte } from './texts';
+import { tileImage } from '../images';
+import { LOCK_IDS, fromOldCard, cleanCard, isDefault, cardContent, loadCard, emergencyText, lockContent, lockItem, lockSuggestion, type Card, type CardContent, type LockId } from '../card';
+import { remove, read, write, staysStored, STORAGE_KEYS } from './storage';
+import { makeSheetClosable, alignSheet } from './sheet';
+import { lockScreenMeasure, drawLockScreen, type LockScreenDetails } from './lock-screen';
+import type { Language } from '../bases';
+import type { AppTexts } from '../texts/de';
+import { pageTexts } from './texts';
 
-export const eigeneKarte = (): Karte => ladeKarte(lies(STORAGE_KEYS.SPRECHHILFE_KARTE));
+export const customCard = (): Card => loadCard(read(STORAGE_KEYS.APP_CARD));
 
 /** The default card is not stored: that way "key present" always means "customised". */
-export function speichereKarte(karte: Karte): boolean {
-  if (!istStandard(karte)) return schreibe(STORAGE_KEYS.SPRECHHILFE_KARTE, JSON.stringify(karte));
-  entferne(STORAGE_KEYS.SPRECHHILFE_KARTE);
+export function saveCard(card: Card): boolean {
+  if (!isDefault(card)) return write(STORAGE_KEYS.APP_CARD, JSON.stringify(card));
+  remove(STORAGE_KEYS.APP_CARD);
   return true;
 }
 
 /** Input from the former page /kommunikationskarte/ moves over once; an already customised card stays. */
-export function uebernimmAlteKarte(): void {
-  const alt = ausAlterKarte(lies(STORAGE_KEYS.KOMMUNIKATIONSKARTE));
+export function adoptOldCard(): void {
+  const alt = fromOldCard(read(STORAGE_KEYS.COMMUNICATION_CARD));
   if (!alt) return;
-  if (lies(STORAGE_KEYS.SPRECHHILFE_KARTE) !== null || speichereKarte(alt)) entferne(STORAGE_KEYS.KOMMUNIKATIONSKARTE);
+  if (read(STORAGE_KEYS.APP_CARD) !== null || saveCard(alt)) remove(STORAGE_KEYS.COMMUNICATION_CARD);
 }
 
-export function fuelleKarte(box: ParentNode, k: KarteInhalt): void {
-  const setze = (name: string, wert: string) =>
+export function fillCard(box: ParentNode, k: CardContent): void {
+  const set = (name: string, value: string) =>
     box.querySelectorAll<HTMLElement>(`[data-sk="${name}"]`).forEach((el) => {
-      el.textContent = wert;
-      el.hidden = !wert;
+      el.textContent = value;
+      el.hidden = !value;
     });
-  setze('ausweis-titel', k.ausweisTitel);
-  setze('titel', k.titel);
-  setze('kurz', k.kurz);
-  setze('schwer-titel', k.schwer.length ? k.schwerTitel : '');
-  setze('schwer', k.schwer.join(' · '));
+  set('ausweis-titel', k.aphasiaCardTitle);
+  set('titel', k.titel);
+  set('kurz', k.kurz);
+  set('schwer-titel', k.schwer.length ? k.difficultTitle : '');
+  set('schwer', k.schwer.join(' · '));
   box.querySelectorAll<HTMLElement>('[data-sk-schwer-wrap]').forEach((el) => (el.hidden = !k.schwer.length));
   box.querySelectorAll<HTMLElement>('[data-sk="schwer-pills"]').forEach((el) =>
     el.replaceChildren(...k.schwer.map((text) => Object.assign(document.createElement('span'), { className: 'sk-schwer-pill', textContent: text }))),
   );
-  setze('bitte', k.bitten.length ? k.bitte : '');
-  setze('dank', k.dank);
-  setze('name-label', k.name ? k.nameLabel : '');
-  setze('name', k.name);
+  set('bitte', k.bitten.length ? k.bitte : '');
+  set('dank', k.dank);
+  set('name-label', k.name ? k.nameLabel : '');
+  set('name', k.name);
   box.querySelectorAll<HTMLElement>('[data-sk-name-wrap]').forEach((el) => (el.hidden = !k.name));
-  const hatKontakt = Boolean(k.kontaktName || k.kontaktTelefon);
-  setze('kontakt-label', hatKontakt ? k.kontaktLabel : '');
-  setze('kontakt-name', k.kontaktName);
-  setze('kontakt-telefon', k.kontaktTelefon);
-  setze('anrufen', k.anrufen);
-  box.querySelectorAll<HTMLElement>('[data-sk-kontakt-wrap]').forEach((el) => (el.hidden = !hatKontakt));
+  const hasContact = Boolean(k.kontaktName || k.kontaktTelefon);
+  set('kontakt-label', hasContact ? k.contactLabel : '');
+  set('kontakt-name', k.kontaktName);
+  set('kontakt-telefon', k.kontaktTelefon);
+  set('anrufen', k.anrufen);
+  box.querySelectorAll<HTMLElement>('[data-sk-kontakt-wrap]').forEach((el) => (el.hidden = !hasContact));
   box.querySelectorAll<HTMLElement>('[data-sk="anrufen-wrap"]').forEach((el) => (el.hidden = !k.anrufen));
-  box.querySelectorAll<HTMLElement>('[data-sk-fuss-wrap]').forEach((el) => (el.hidden = !k.name && !hatKontakt));
+  box.querySelectorAll<HTMLElement>('[data-sk-fuss-wrap]').forEach((el) => (el.hidden = !k.name && !hasContact));
   const link = box.querySelector<HTMLAnchorElement>('[data-sk-anruf-link]');
   if (link) {
     link.hidden = !k.tel;
     link.href = `tel:${k.tel}`;
     link.querySelector('[data-sk-anruf-text]')!.textContent = k.kontaktTelefon;
-    const ohneLink = box.querySelector<HTMLElement>('[data-sk-anruf]');
-    if (ohneLink) ohneLink.hidden = Boolean(k.tel) || !k.kontaktTelefon;
+    const withoutLink = box.querySelector<HTMLElement>('[data-sk-anruf]');
+    if (withoutLink) withoutLink.hidden = Boolean(k.tel) || !k.kontaktTelefon;
   }
-  box.querySelectorAll<HTMLElement>('[data-sk="bitten"]').forEach((liste) => {
-    liste.replaceChildren(
+  box.querySelectorAll<HTMLElement>('[data-sk="bitten"]').forEach((list) => {
+    list.replaceChildren(
       ...k.bitten.map((b) => {
         const li = document.createElement('li');
-        if (liste.hasAttribute('data-sk-bilder')) {
+        if (list.hasAttribute('data-sk-bilder')) {
           const NS = 'http://www.w3.org/2000/svg';
           const svg = document.createElementNS(NS, 'svg');
           svg.setAttribute('class', 'sh-bild');
           svg.setAttribute('viewBox', '0 0 320 320');
           svg.setAttribute('aria-hidden', 'true');
-          const bild = document.createElementNS(NS, 'image');
-          bild.setAttribute('href', kachelbild(b.bild));
-          bild.setAttribute('width', '320');
-          bild.setAttribute('height', '320');
-          svg.append(bild);
+          const image = document.createElementNS(NS, 'image');
+          image.setAttribute('href', tileImage(b.bild));
+          image.setAttribute('width', '320');
+          image.setAttribute('height', '320');
+          svg.append(image);
           const text = document.createElement('span');
           text.textContent = b.text;
           li.append(svg, text);
@@ -87,334 +87,334 @@ export function fuelleKarte(box: ParentNode, k: KarteInhalt): void {
 }
 
 /** Full-screen card in the chosen card language; returns the read-aloud text. The app language stays. */
-export function karteInSprache(box: HTMLElement, sprache: Sprache): string {
-  const { sprache: seite, karte: eigeneTexte } = seitenTexte();
-  const alle = JSON.parse(document.getElementById('sh-karten')?.textContent ?? '{}') as Partial<Record<Sprache, SprechhilfeTexte['karte']>>;
-  const texte = sprache === seite ? eigeneTexte : alle[sprache];
-  if (!texte) return '';
-  const karte = eigeneKarte();
-  const inhalt = karteInhalt(texte, karte);
-  fuelleKarte(box, inhalt);
-  const artikel = box.querySelector('article');
-  artikel?.setAttribute('lang', sprache);
-  artikel?.setAttribute('aria-label', inhalt.ausweisTitel);
-  const hinweis = box.querySelector<HTMLElement>('[data-sh-freitext-hinweis]');
-  const freitext = (karte.kopf === 'eigen' && karte.eigen !== '') || karte.eigeneBitte !== '';
-  if (hinweis) hinweis.hidden = sprache === seite || !freitext;
-  return inhalt.gesprochen;
+export function cardInLanguage(box: HTMLElement, language: Language): string {
+  const { sprache: page, karte: customTexts } = pageTexts();
+  const all = JSON.parse(document.getElementById('sh-karten')?.textContent ?? '{}') as Partial<Record<Language, AppTexts['karte']>>;
+  const texts = language === page ? customTexts : all[language];
+  if (!texts) return '';
+  const card = customCard();
+  const content = cardContent(texts, card);
+  fillCard(box, content);
+  const article = box.querySelector('article');
+  article?.setAttribute('lang', language);
+  article?.setAttribute('aria-label', content.aphasiaCardTitle);
+  const notice = box.querySelector<HTMLElement>('[data-sh-freitext-hinweis]');
+  const freeText = (card.kopf === 'eigen' && card.eigen !== '') || card.eigeneBitte !== '';
+  if (notice) notice.hidden = language === page || !freeText;
+  return content.spoken;
 }
 
 /** Page „Meine Aphasiekarte“: shows the current personal card directly. */
-export function karteAnzeigen(root: HTMLElement, signal: AbortSignal): void {
-  const ansicht = root.querySelector<HTMLElement>('[data-sh-karte-ansicht]');
-  const texte = seitenTexte().karte;
-  if (!ansicht || !texte) return;
-  const zeige = () => fuelleKarte(ansicht, karteInhalt(texte, eigeneKarte()));
-  window.addEventListener('pageshow', (e) => e.persisted && zeige(), { signal });
-  zeige();
+export function cardShow(root: HTMLElement, signal: AbortSignal): void {
+  const view = root.querySelector<HTMLElement>('[data-sh-karte-ansicht]');
+  const texts = pageTexts().karte;
+  if (!view || !texts) return;
+  const show = () => fillCard(view, cardContent(texts, customCard()));
+  window.addEventListener('pageshow', (e) => e.persisted && show(), { signal });
+  show();
 }
 
 /** Page „Meine Karte bearbeiten“: every change is saved locally right away. */
-export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
+export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   const form = root.querySelector<HTMLFormElement>('[data-sh-karte-form]');
-  const texte = seitenTexte().karte;
-  if (!form || !texte) return;
+  const texts = pageTexts().karte;
+  if (!form || !texts) return;
   const status = form.querySelector<HTMLElement>('[data-sh-karte-status]')!;
-  const fehler = form.querySelector<HTMLElement>('[data-sh-karte-fehler]')!;
-  const eigenFeld = form.querySelector<HTMLElement>('[data-sh-karte-eigen]')!;
-  const mehrListe = form.querySelector<HTMLElement>('[data-sh-mehr-bitten]');
-  const mehrKnopf = form.querySelector<HTMLButtonElement>('[data-sh-mehr-bitten-knopf]');
-  const mehrText = form.querySelector<HTMLElement>('[data-sh-mehr-bitten-text]');
-  const feld = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-  const kaesten = (name: string) => Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
-  const TEXTFELDER = ['eigen', 'eigeneBitte', 'name', 'kontaktName', 'kontaktTelefon'] as const;
-  let gemeldet = false;
+  const error = form.querySelector<HTMLElement>('[data-sh-karte-fehler]')!;
+  const ownField = form.querySelector<HTMLElement>('[data-sh-karte-eigen]')!;
+  const moreList = form.querySelector<HTMLElement>('[data-sh-mehr-bitten]');
+  const moreButton = form.querySelector<HTMLButtonElement>('[data-sh-mehr-bitten-knopf]');
+  const moreText = form.querySelector<HTMLElement>('[data-sh-mehr-bitten-text]');
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const boxes = (name: string) => Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
+  const TEXT_FIELDS = ['eigen', 'eigeneBitte', 'name', 'kontaktName', 'kontaktTelefon'] as const;
+  let reported = false;
 
-  const stelleMehr = (offen: boolean) => {
-    if (!mehrListe || !mehrKnopf || !mehrText) return;
-    mehrListe.hidden = !offen;
-    mehrKnopf.setAttribute('aria-expanded', String(offen));
-    mehrText.textContent = (offen ? mehrKnopf.dataset.weniger : mehrKnopf.dataset.mehr) ?? '';
+  const placeMore = (open: boolean) => {
+    if (!moreList || !moreButton || !moreText) return;
+    moreList.hidden = !open;
+    moreButton.setAttribute('aria-expanded', String(open));
+    moreText.textContent = (open ? moreButton.dataset.weniger : moreButton.dataset.mehr) ?? '';
   };
 
-  mehrKnopf?.addEventListener(
+  moreButton?.addEventListener(
     'click',
-    () => stelleMehr(mehrKnopf.getAttribute('aria-expanded') !== 'true'),
+    () => placeMore(moreButton.getAttribute('aria-expanded') !== 'true'),
     { signal },
   );
 
-  const zeige = (karte: Karte) => {
-    eigenFeld.hidden = karte.kopf !== 'eigen';
+  const show = (card: Card) => {
+    ownField.hidden = card.kopf !== 'eigen';
   };
 
-  const lade = () => {
-    const k = eigeneKarte();
-    kaesten('kopf').forEach((x) => (x.checked = x.value === k.kopf));
-    kaesten('schwer').forEach((x) => (x.checked = (k.schwer as string[]).includes(x.value)));
-    kaesten('bitten').forEach((x) => (x.checked = (k.bitten as string[]).includes(x.value)));
-    TEXTFELDER.forEach((n) => (feld(n).value = k[n]));
-    feld('dank').checked = k.dank;
-    feld('aufSperrbild').checked = k.aufSperrbild;
-    if (mehrListe && [...mehrListe.querySelectorAll<HTMLInputElement>('input[name="bitten"]')].some((x) => x.checked)) {
-      stelleMehr(true);
+  const load = () => {
+    const k = customCard();
+    boxes('kopf').forEach((x) => (x.checked = x.value === k.kopf));
+    boxes('schwer').forEach((x) => (x.checked = (k.schwer as string[]).includes(x.value)));
+    boxes('bitten').forEach((x) => (x.checked = (k.bitten as string[]).includes(x.value)));
+    TEXT_FIELDS.forEach((n) => (field(n).value = k[n]));
+    field('dank').checked = k.dank;
+    field('aufSperrbild').checked = k.aufSperrbild;
+    if (moreList && [...moreList.querySelectorAll<HTMLInputElement>('input[name="bitten"]')].some((x) => x.checked)) {
+      placeMore(true);
     }
-    zeige(k);
+    show(k);
   };
 
-  const lies_ = (): Karte | null =>
-    bereinigeKarte({
-      kopf: kaesten('kopf').find((x) => x.checked)?.value,
-      schwer: kaesten('schwer').filter((x) => x.checked).map((x) => x.value),
-      bitten: kaesten('bitten').filter((x) => x.checked).map((x) => x.value),
-      ...Object.fromEntries(TEXTFELDER.map((n) => [n, feld(n).value])),
-      dank: feld('dank').checked,
-      aufSperrbild: feld('aufSperrbild').checked,
-      sperrWahl: eigeneKarte().sperrWahl,
+  const read = (): Card | null =>
+    cleanCard({
+      kopf: boxes('kopf').find((x) => x.checked)?.value,
+      schwer: boxes('schwer').filter((x) => x.checked).map((x) => x.value),
+      bitten: boxes('bitten').filter((x) => x.checked).map((x) => x.value),
+      ...Object.fromEntries(TEXT_FIELDS.map((n) => [n, field(n).value])),
+      dank: field('dank').checked,
+      aufSperrbild: field('aufSperrbild').checked,
+      sperrWahl: customCard().sperrWahl,
     });
 
-  const uebernimm = () => {
-    const karte = lies_();
-    if (!karte) return;
-    const ok = speichereKarte(karte);
-    fehler.hidden = ok;
+  const adopt = () => {
+    const card = read();
+    if (!card) return;
+    const ok = saveCard(card);
+    error.hidden = ok;
     status.hidden = !ok;
-    zeige(karte);
-    if (!gemeldet && !istStandard(karte)) {
-      gemeldet = true;
+    show(card);
+    if (!reported && !isDefault(card)) {
+      reported = true;
       trackUmami('sprechhilfe-karte-angepasst');
     }
-    bleibtGespeichert();
+    staysStored();
   };
 
-  form.addEventListener('input', uebernimm, { signal });
+  form.addEventListener('input', adopt, { signal });
   form.addEventListener('submit', (e) => e.preventDefault(), { signal });
-  window.addEventListener('pageshow', (e) => e.persisted && lade(), { signal });
-  lade();
+  window.addEventListener('pageshow', (e) => e.persisted && load(), { signal });
+  load();
 }
 
 /** The images for the save links: the Content Security Policy forbids `fetch` on blob: addresses. */
-export const eigeneBilder = new WeakMap<HTMLAnchorElement, Blob>();
+export const customImages = new WeakMap<HTMLAnchorElement, Blob>();
 
 /** ID card page: lock screen image from the own card; without customisation the fixed image stays. */
-export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
+export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-karte-ausgabe]');
-  const texte = seitenTexte().karte;
-  if (!box || !texte) return;
-  const bild = box.querySelector<HTMLImageElement>('[data-sh-sperrbild]')!;
+  const texts = pageTexts().karte;
+  if (!box || !texts) return;
+  const image = box.querySelector<HTMLImageElement>('[data-sh-sperrbild]')!;
   const link = box.querySelector<HTMLAnchorElement>('[data-sh-bild-speichern]')!;
-  const fehler = box.querySelector<HTMLElement>('[data-sh-bild-fehler]')!;
-  const wahlFeld = box.querySelector<HTMLFieldSetElement>('[data-sh-sperr-wahl]')!;
-  const wahlListe = box.querySelector<HTMLElement>('[data-sh-sperr-liste]')!;
-  const voll = box.querySelector<HTMLElement>('[data-sh-sperr-voll]')!;
-  const fest = { src: bild.getAttribute('src')!, href: link.getAttribute('href')! };
-  const laedt = box.querySelector<HTMLElement>('[data-sh-bild-laedt]')!;
-  const anpassen = box.querySelector<HTMLElement>('[data-sh-anpassen-zeile]')!;
-  const zeigeFehler = (gescheitert: boolean) => {
-    laedt.hidden = true;
-    fehler.hidden = !gescheitert;
-    link.hidden = gescheitert;
-    bild.closest('figure')!.hidden = gescheitert;
+  const error = box.querySelector<HTMLElement>('[data-sh-bild-fehler]')!;
+  const choiceField = box.querySelector<HTMLFieldSetElement>('[data-sh-sperr-wahl]')!;
+  const choiceList = box.querySelector<HTMLElement>('[data-sh-sperr-liste]')!;
+  const full = box.querySelector<HTMLElement>('[data-sh-sperr-voll]')!;
+  const fixed = { src: image.getAttribute('src')!, href: link.getAttribute('href')! };
+  const loads = box.querySelector<HTMLElement>('[data-sh-bild-laedt]')!;
+  const customise = box.querySelector<HTMLElement>('[data-sh-anpassen-zeile]')!;
+  const showError = (failed: boolean) => {
+    loads.hidden = true;
+    error.hidden = !failed;
+    link.hidden = failed;
+    image.closest('figure')!.hidden = failed;
   };
-  bild.addEventListener('load', () => (laedt.hidden = true), { signal });
-  bild.addEventListener('error', () => zeigeFehler(true), { signal });
-  let adresse = '';
-  let lauf = 0;
+  image.addEventListener('load', () => (loads.hidden = true), { signal });
+  image.addEventListener('error', () => showError(true), { signal });
+  let address = '';
+  let run = 0;
 
-  const angaben = (karte: Karte, wahl: readonly string[] | null): SperrbildAngaben => {
-    const inhalt = karteInhalt(texte, karte);
-    return { inhalt: wahl ? sperrInhalt(inhalt, karte, wahl) : inhalt, mitPerson: karte.aufSperrbild, mehr: box.dataset.mehr ?? '', kurzadresse: box.dataset.kurzadresse ?? '' };
+  const details = (card: Card, choice: readonly string[] | null): LockScreenDetails => {
+    const content = cardContent(texts, card);
+    return { content: choice ? lockContent(content, card, choice) : content, withPerson: card.aufSperrbild, more: box.dataset.mehr ?? '', shortAddress: box.dataset.kurzadresse ?? '' };
   };
 
-  const zeigeWahl = (karte: Karte, wahl: readonly string[] | null) => {
-    anpassen.hidden = !wahl;
-    wahlFeld.hidden = !wahl;
-    if (!wahl) return;
-    const inhalt = karteInhalt(texte, karte);
-    const posten: { id: SperrId | 'person'; text: string }[] = sperrPosten(karte, inhalt);
-    if (inhalt.name || inhalt.anrufen) posten.push({ id: 'person', text: box.dataset.person ?? '' });
-    wahlListe.replaceChildren(
-      ...posten.map((p) => {
+  const showChoice = (card: Card, choice: readonly string[] | null) => {
+    customise.hidden = !choice;
+    choiceField.hidden = !choice;
+    if (!choice) return;
+    const content = cardContent(texts, card);
+    const item: { id: LockId | 'person'; text: string }[] = lockItem(card, content);
+    if (content.name || content.anrufen) item.push({ id: 'person', text: box.dataset.person ?? '' });
+    choiceList.replaceChildren(
+      ...item.map((p) => {
         const label = document.createElement('label');
         label.className = 'aw-wahl';
-        const feld = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'sperr', value: p.id });
-        feld.checked = p.id === 'person' ? karte.aufSperrbild : wahl.includes(p.id);
-        label.append(feld, Object.assign(document.createElement('span'), { textContent: p.text }));
+        const field = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'sperr', value: p.id });
+        field.checked = p.id === 'person' ? card.aufSperrbild : choice.includes(p.id);
+        label.append(field, Object.assign(document.createElement('span'), { textContent: p.text }));
         return label;
       }),
     );
   };
 
-  const zeige = async () => {
-    const mein = ++lauf;
-    const karte = eigeneKarte();
-    const angepasst = !istStandard(karte);
+  const show = async () => {
+    const mein = ++run;
+    const card = customCard();
+    const customised = !isDefault(card);
     // While the own image is being created, the default image must neither appear nor be saved.
-    if (angepasst && !adresse) {
-      laedt.hidden = false;
-      sageAn(laedt.textContent ?? '');
-      bild.removeAttribute('src');
+    if (customised && !address) {
+      loads.hidden = false;
+      announce(loads.textContent ?? '');
+      image.removeAttribute('src');
       link.removeAttribute('href');
     }
     let blob: Blob | null = null;
-    let wahl: string[] | null = null;
-    if (angepasst) {
-      const passt = await sperrbildMass().catch(() => null);
-      if (passt && !passt(angaben(karte, null))) {
-        wahl = [...(karte.sperrWahl ?? sperrVorschlag(karte))];
-        while (wahl.length && !passt(angaben(karte, wahl))) wahl.pop();
+    let choice: string[] | null = null;
+    if (customised) {
+      const fits = await lockScreenMeasure().catch(() => null);
+      if (fits && !fits(details(card, null))) {
+        choice = [...(card.sperrWahl ?? lockSuggestion(card))];
+        while (choice.length && !fits(details(card, choice))) choice.pop();
       }
-      blob = passt ? await zeichneSperrbild(angaben(karte, wahl)).catch(() => null) : null;
+      blob = fits ? await drawLockScreen(details(card, choice)).catch(() => null) : null;
     }
-    if (signal.aborted || mein !== lauf) return;
-    zeigeWahl(karte, wahl);
-    if (adresse) URL.revokeObjectURL(adresse);
-    adresse = blob ? URL.createObjectURL(blob) : '';
-    if (blob) eigeneBilder.set(link, blob);
-    else eigeneBilder.delete(link);
+    if (signal.aborted || mein !== run) return;
+    showChoice(card, choice);
+    if (address) URL.revokeObjectURL(address);
+    address = blob ? URL.createObjectURL(blob) : '';
+    if (blob) customImages.set(link, blob);
+    else customImages.delete(link);
     // If the own image fails, the default image must not be saved unnoticed.
-    zeigeFehler(angepasst && !blob);
-    if (angepasst && !blob) return;
-    bild.src = adresse || fest.src;
-    link.href = adresse || fest.href;
+    showError(customised && !blob);
+    if (customised && !blob) return;
+    image.src = address || fixed.src;
+    link.href = address || fixed.href;
   };
 
-  wahlListe.addEventListener(
+  choiceList.addEventListener(
     'change',
     async (e) => {
-      const feld = e.target as HTMLInputElement;
-      const karte = eigeneKarte();
-      const angekreuzt = [...wahlListe.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => x.value);
-      const neu: Karte = { ...karte, aufSperrbild: angekreuzt.includes('person') || (!wahlListe.querySelector('input[value="person"]') && karte.aufSperrbild), sperrWahl: SPERR_IDS.filter((id) => angekreuzt.includes(id)) };
-      const passt = await sperrbildMass().catch(() => null);
-      if (passt && !passt(angaben(neu, neu.sperrWahl!))) {
-        feld.checked = false;
-        voll.hidden = false;
-        sageAn(voll.textContent ?? '');
+      const field = e.target as HTMLInputElement;
+      const card = customCard();
+      const ticked = [...choiceList.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => x.value);
+      const updated: Card = { ...card, aufSperrbild: ticked.includes('person') || (!choiceList.querySelector('input[value="person"]') && card.aufSperrbild), sperrWahl: LOCK_IDS.filter((id) => ticked.includes(id)) };
+      const fits = await lockScreenMeasure().catch(() => null);
+      if (fits && !fits(details(updated, updated.sperrWahl!))) {
+        field.checked = false;
+        full.hidden = false;
+        announce(full.textContent ?? '');
         return;
       }
-      voll.hidden = true;
-      speichereKarte(neu);
-      wahlListe.dispatchEvent(new Event('sh-wahl'));
-      const id = feld.value;
-      await zeige();
-      wahlListe.querySelector<HTMLInputElement>(`input[value="${id}"]`)?.focus();
+      full.hidden = true;
+      saveCard(updated);
+      choiceList.dispatchEvent(new Event('sh-wahl'));
+      const id = field.value;
+      await show();
+      choiceList.querySelector<HTMLInputElement>(`input[value="${id}"]`)?.focus();
     },
     { signal },
   );
 
-  window.addEventListener('pageshow', (e) => e.persisted && void zeige(), { signal });
-  signal.addEventListener('abort', () => adresse && URL.revokeObjectURL(adresse));
-  blaetter(box, signal);
-  const kopieren = notfallKopieren(box, texte, signal);
-  wahlListe.addEventListener('sh-wahl', kopieren, { signal });
-  void zeige();
+  window.addEventListener('pageshow', (e) => e.persisted && void show(), { signal });
+  signal.addEventListener('abort', () => address && URL.revokeObjectURL(address));
+  sheets(box, signal);
+  const copy = emergencyCopy(box, texts, signal);
+  choiceList.addEventListener('sh-wahl', copy, { signal });
+  void show();
 }
 
-function blaetter(box: HTMLElement, signal: AbortSignal): void {
-  const rahmen = box.closest<HTMLElement>('[data-sprechhilfe]') ?? box;
-  box.querySelectorAll<HTMLButtonElement>('[data-sh-oeffne]').forEach((knopf) => {
-    const dialog = box.querySelector<HTMLDialogElement>(`dialog[data-sh-name="${knopf.dataset.shOeffne}"]`);
+function sheets(box: HTMLElement, signal: AbortSignal): void {
+  const frame = box.closest<HTMLElement>('[data-sprechhilfe]') ?? box;
+  box.querySelectorAll<HTMLButtonElement>('[data-sh-oeffne]').forEach((button) => {
+    const dialog = box.querySelector<HTMLDialogElement>(`dialog[data-sh-name="${button.dataset.shOeffne}"]`);
     if (!dialog) return;
-    const schliesse = () => dialog.close();
-    knopf.addEventListener(
+    const close = () => dialog.close();
+    button.addEventListener(
       'click',
       () => {
-        richteBlattAus(dialog, rahmen);
+        alignSheet(dialog, frame);
         dialog.showModal();
       },
       { signal },
     );
-    dialog.querySelector('[data-sh-blatt-zu]')?.addEventListener('click', schliesse, { signal });
-    dialog.addEventListener('close', () => knopf.focus(), { signal });
-    macheBlattSchliessbar(dialog, schliesse, signal);
-    signal.addEventListener('abort', schliesse);
+    dialog.querySelector('[data-sh-blatt-zu]')?.addEventListener('click', close, { signal });
+    dialog.addEventListener('close', () => button.focus(), { signal });
+    makeSheetClosable(dialog, close, signal);
+    signal.addEventListener('abort', close);
   });
 }
 
-function notfallKopieren(box: HTMLElement, texte: SprechhilfeTexte['karte'], signal: AbortSignal): () => void {
-  const feld = box.querySelector<HTMLElement>('[data-sh-notfall-text]');
-  const knopf = box.querySelector<HTMLButtonElement>('[data-sh-notfall-kopieren]');
+function emergencyCopy(box: HTMLElement, texts: AppTexts['karte'], signal: AbortSignal): () => void {
+  const field = box.querySelector<HTMLElement>('[data-sh-notfall-text]');
+  const button = box.querySelector<HTMLButtonElement>('[data-sh-notfall-kopieren]');
   const status = box.querySelector<HTMLElement>('[data-sh-notfall-status]');
-  const kurz = box.querySelector<HTMLElement>('[data-sh-notfall-kurz]');
-  if (!feld || !knopf || !status) return () => undefined;
-  const zeige = () => {
-    const karte = eigeneKarte();
-    feld.textContent = notfallText(texte, karte);
+  const short = box.querySelector<HTMLElement>('[data-sh-notfall-kurz]');
+  if (!field || !button || !status) return () => undefined;
+  const show = () => {
+    const card = customCard();
+    field.textContent = emergencyText(texts, card);
     status.textContent = '';
-    if (kurz) kurz.hidden = karte.bitten.length + (karte.eigeneBitte ? 1 : 0) <= 3;
+    if (short) short.hidden = card.bitten.length + (card.eigeneBitte ? 1 : 0) <= 3;
   };
-  window.addEventListener('pageshow', (e) => e.persisted && zeige(), { signal });
-  zeige();
-  knopf.addEventListener(
+  window.addEventListener('pageshow', (e) => e.persisted && show(), { signal });
+  show();
+  button.addEventListener(
     'click',
     async () => {
       status.textContent = '';
       try {
-        await navigator.clipboard.writeText(feld.textContent ?? '');
-        status.textContent = knopf.dataset.kopiert ?? '';
+        await navigator.clipboard.writeText(field.textContent ?? '');
+        status.textContent = button.dataset.kopiert ?? '';
       } catch {
         // Without clipboard access the text stays selected, to be copied via the device menu.
-        window.getSelection()?.selectAllChildren(feld);
-        status.textContent = knopf.dataset.fehler ?? '';
+        window.getSelection()?.selectAllChildren(field);
+        status.textContent = button.dataset.fehler ?? '';
       }
     },
     { signal },
   );
-  return zeige;
+  return show;
 }
 
 /** 54 mm at 96 CSS pixels per inch. */
-const HOEHE_PORTEMONNAIE = (54 / 25.4) * 96;
+const HEIGHT_WALLET = (54 / 25.4) * 96;
 
 /** Measures each side at its real print width; nothing is shrunk to make it fit. */
-export function passtNichtInsPortemonnaie(box: HTMLElement): boolean {
-  const vorher = box.dataset.gross;
+export function doesNotFitWallet(box: HTMLElement): boolean {
+  const before = box.dataset.gross;
   box.dataset.gross = 'false';
-  const zuVoll = [...box.querySelectorAll<HTMLElement>('.skd-karte:not([hidden])')].some((karte) => {
-    karte.style.cssText = 'width:86mm;max-width:none';
-    const hoehe = karte.offsetHeight;
-    karte.style.cssText = '';
-    return hoehe > HOEHE_PORTEMONNAIE + 1;
+  const toFull = [...box.querySelectorAll<HTMLElement>('.skd-karte:not([hidden])')].some((card) => {
+    card.style.cssText = 'width:86mm;max-width:none';
+    const height = card.offsetHeight;
+    card.style.cssText = '';
+    return height > HEIGHT_WALLET + 1;
   });
-  box.dataset.gross = vorher;
-  return zuVoll;
+  box.dataset.gross = before;
+  return toFull;
 }
 
 /** Print page for the wallet: fills front and back (or large version) from the same card. */
-export function karteDrucken(root: HTMLElement, signal: AbortSignal): void {
+export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-karte-druck]');
-  const texte = seitenTexte().karte;
-  if (!box || !texte) return;
-  const rueckseite = box.querySelector<HTMLElement>('[data-sh-druck-rueckseite]');
+  const texts = pageTexts().karte;
+  if (!box || !texts) return;
+  const backSide = box.querySelector<HTMLElement>('[data-sh-druck-rueckseite]');
   const formate = [...box.querySelectorAll<HTMLInputElement>('input[name="format"]')];
-  const hinweis = box.querySelector<HTMLElement>('[data-sh-druck-zu-voll]');
+  const notice = box.querySelector<HTMLElement>('[data-sh-druck-zu-voll]');
   const info = box.querySelector<HTMLElement>('[data-sh-druck-info]');
-  const stelleFormat = (gross: boolean) => {
-    box.dataset.gross = String(gross);
-    if (info) info.hidden = gross;
-    formate.forEach((f) => (f.checked = (f.value === 'gross') === gross));
+  const placeFormat = (large: boolean) => {
+    box.dataset.gross = String(large);
+    if (info) info.hidden = large;
+    formate.forEach((f) => (f.checked = (f.value === 'gross') === large));
   };
-  const zeige = () => {
-    const karte = eigeneKarte();
-    const inhalt = karteInhalt(texte, karte);
-    fuelleKarte(box, inhalt);
-    const brauchtRueckseite = inhalt.schwer.length > 0 || Boolean(inhalt.name || inhalt.anrufen || inhalt.dank);
-    if (rueckseite) rueckseite.hidden = !brauchtRueckseite;
-    box.dataset.zweiseitig = String(brauchtRueckseite);
+  const show = () => {
+    const card = customCard();
+    const content = cardContent(texts, card);
+    fillCard(box, content);
+    const brauchtBackSide = content.schwer.length > 0 || Boolean(content.name || content.anrufen || content.dank);
+    if (backSide) backSide.hidden = !brauchtBackSide;
+    box.dataset.zweiseitig = String(brauchtBackSide);
     void (document.fonts?.ready ?? Promise.resolve()).then(() => {
       if (signal.aborted) return;
-      const zuVoll = passtNichtInsPortemonnaie(box);
-      if (hinweis) {
-        if (zuVoll && hinweis.hidden) sageAn(hinweis.textContent ?? '');
-        hinweis.hidden = !zuVoll;
+      const toFull = doesNotFitWallet(box);
+      if (notice) {
+        if (toFull && notice.hidden) announce(notice.textContent ?? '');
+        notice.hidden = !toFull;
       }
-      formate.forEach((f) => (f.disabled = zuVoll && f.value === 'klein'));
-      if (zuVoll) stelleFormat(true);
+      formate.forEach((f) => (f.disabled = toFull && f.value === 'klein'));
+      if (toFull) placeFormat(true);
     });
   };
 
-  formate.forEach((f) => f.addEventListener('change', () => stelleFormat(f.value === 'gross'), { signal }));
+  formate.forEach((f) => f.addEventListener('change', () => placeFormat(f.value === 'gross'), { signal }));
 
-  window.addEventListener('pageshow', (e) => e.persisted && zeige(), { signal });
-  zeige();
+  window.addEventListener('pageshow', (e) => e.persisted && show(), { signal });
+  show();
 }

@@ -6,51 +6,51 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
-import type { Sprache } from '../../lib/bases';
-import { weltTexte } from '../../lib/site-shell';
+import type { Language } from '../../lib/bases';
+import { siteTexts } from '../../lib/site-shell';
 
 interface Props {
   sprache: 'de' | 'en' | 'fr';
   title: string;
   description: string;
-  ueberschrift: string;
-  einleitung: string;
-  sprachPfade: Partial<Record<Sprache, string>>;
+  heading: string;
+  intro: string;
+  languagePaths: Partial<Record<Language, string>>;
   alternates: { hreflang: string; href: string }[];
   noindex?: boolean;
 }
 
-const { sprache, title, description, ueberschrift, einleitung, sprachPfade, alternates, noindex = false } = Astro.props;
-const w = weltTexte(sprache);
+const { sprache: language, title, description, heading, intro, languagePaths, alternates, noindex = false } = Astro.props;
+const w = siteTexts(language);
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   suche="keine"
   title={title}
   description={description}
-  sprache={sprache}
+  sprache={language}
   hreflangAlternates={alternates}
-  pagefindIgnore={sprache !== 'de'}
+  pagefindIgnore={language !== 'de'}
   noindex={noindex}
-  nurEigeneStatistik
+  ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache={sprache} sprachPfade={sprachPfade} />
+    <AppHeader sprache={language} languagePaths={languagePaths} />
     <div class="sh-welt-main">
       <article class="sh-recht">
-        <p class="sh-recht-dach">{w.produktName}</p>
-        <h1 class="sh-recht-h1">{ueberschrift}</h1>
-        <p class="sh-recht-lede">{einleitung}</p>
+        <p class="sh-recht-dach">{w.productName}</p>
+        <h1 class="sh-recht-h1">{heading}</h1>
+        <p class="sh-recht-lede">{intro}</p>
         <div class="sh-recht-inhalt">
           <slot />
         </div>
         <p class="sh-recht-zurueck">
-          <a href={w.pfade.anwendung}>&larr; {w.kontaktseite.zurueck}</a>
+          <a href={w.pfade.anwendung}>&larr; {w.contactPage.zurueck}</a>
         </p>
       </article>
     </div>
-    <AppFooter sprache={sprache} />
+    <AppFooter sprache={language} />
   </div>
 </BaseLayout>
 

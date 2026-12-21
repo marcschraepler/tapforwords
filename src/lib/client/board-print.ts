@@ -1,97 +1,97 @@
-import { kachelbild } from '../images';
-import { fotoKennung, satzKennung } from '../order';
-import { ladeEigene, ladeSatzbilder } from '../sentences';
-import { baueDruck, type DruckFoto, type DruckKachel, type DruckQuelle } from '../board-print';
-import { erstelleSkalaSpan, ladeStandardAenderungen, ladeTafelOderStandard } from './inventory';
-import { alleFotos, type Foto } from './photos';
-import { beobachteBestand, lies, STORAGE_KEYS } from './storage';
-import { seitenTexte } from './texts';
+import { tileImage } from '../images';
+import { photoUid, sentenceUid } from '../order';
+import { loadCustom, loadSentenceImages } from '../sentences';
+import { buildPrint, type PrintPhoto, type PrintTile, type PrintSource } from '../board-print';
+import { createScaleSpan, loadDefaultChanges, loadBoardOrDefault } from './inventory';
+import { allPhotos, type Photo } from './photos';
+import { observeInventory, read, STORAGE_KEYS } from './storage';
+import { pageTexts } from './texts';
 
 /** Without this limit „Drucken“ would stay disabled forever with a stalled picture. */
-const WARTE_MS = 5000;
+const WAIT_MS = 5000;
 
 /** „Kommunikationstafel drucken“: builds the sheet in the browser from the person's own inventory; nothing is uploaded or cached. */
-export function tafelDrucken(root: HTMLElement, signal: AbortSignal): void {
+export function boardPrint(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-tafel-druck]');
-  const daten = document.getElementById('sh-druck-daten');
-  if (!box || !daten) return;
-  const kacheln = box.querySelector<HTMLElement>('[data-std-kacheln]')!;
-  const knopf = box.querySelector<HTMLElement>('[data-sh-drucken]')!;
-  const hinweis = box.querySelector<HTMLElement>('[data-std-persoenlich]')!;
-  const fotoMeldung = box.querySelector<HTMLElement>('[data-std-fotos]')!;
-  const mitgeliefert = JSON.parse(daten.textContent ?? '{}') as Record<string, DruckQuelle>;
-  const { t } = seitenTexte();
+  const data = document.getElementById('sh-druck-daten');
+  if (!box || !data) return;
+  const tiles = box.querySelector<HTMLElement>('[data-std-kacheln]')!;
+  const button = box.querySelector<HTMLElement>('[data-sh-drucken]')!;
+  const notice = box.querySelector<HTMLElement>('[data-std-persoenlich]')!;
+  const photoMessage = box.querySelector<HTMLElement>('[data-std-fotos]')!;
+  const bundled = JSON.parse(data.textContent ?? '{}') as Record<string, PrintSource>;
+  const { t } = pageTexts();
   let urls: string[] = [];
-  let lauf = 0;
+  let run = 0;
 
-  const gibFrei = () => {
+  const release = () => {
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
   };
 
-  const feld = (k: DruckKachel, fotoUrl?: string): HTMLElement => {
+  const field = (k: PrintTile, photoUrl?: string): HTMLElement => {
     const el = document.createElement('div');
     el.className = 'std-feld';
-    if (fotoUrl) el.append(Object.assign(document.createElement('img'), { src: fotoUrl, alt: '', loading: 'eager' }));
-    else if (k.bild) el.append(Object.assign(document.createElement('img'), { src: kachelbild(k.bild), alt: '', loading: 'eager' }));
-    else if (k.stufe !== undefined) el.append(erstelleSkalaSpan(k.stufe));
+    if (photoUrl) el.append(Object.assign(document.createElement('img'), { src: photoUrl, alt: '', loading: 'eager' }));
+    else if (k.bild) el.append(Object.assign(document.createElement('img'), { src: tileImage(k.bild), alt: '', loading: 'eager' }));
+    else if (k.level !== undefined) el.append(createScaleSpan(k.level));
     if (k.wort) el.append(Object.assign(document.createElement('strong'), { textContent: k.wort }));
     if (k.satz) el.append(Object.assign(document.createElement('span'), { textContent: k.satz }));
     return el;
   };
 
-  const zeichne = async () => {
-    const mein = ++lauf;
-    knopf.setAttribute('aria-disabled', 'true');
-    gibFrei();
-    fotoMeldung.hidden = true;
-    let fotos: Foto[] = [];
+  const draw = async () => {
+    const mein = ++run;
+    button.setAttribute('aria-disabled', 'true');
+    release();
+    photoMessage.hidden = true;
+    let photos: Photo[] = [];
     try {
-      fotos = await alleFotos();
+      photos = await allPhotos();
     } catch {
       if (typeof indexedDB !== 'undefined') {
-        fotoMeldung.textContent = t.fotosGesperrt;
-        fotoMeldung.hidden = false;
+        photoMessage.textContent = t.photosLocked;
+        photoMessage.hidden = false;
       }
     }
-    if (signal.aborted || mein !== lauf) return;
-    const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
-    const druckFotos: DruckFoto[] = fotos.map((f) => ({ kennung: fotoKennung(f.id), text: f.text, ...(f.wort && { wort: f.wort }) }));
-    const eintrag = ladeTafelOderStandard([...saetze.map(satzKennung), ...druckFotos.map((f) => f.kennung)]);
-    const { kacheln: liste, persoenlich } = baueDruck({
-      mitgeliefert,
-      eintrag,
-      saetze,
-      satzbilder: ladeSatzbilder(lies(STORAGE_KEYS.SPRECHHILFE_SATZBILDER)),
-      fotos: druckFotos,
-      aenderungen: ladeStandardAenderungen(),
+    if (signal.aborted || mein !== run) return;
+    const sentences = loadCustom(read(STORAGE_KEYS.SENTENCES));
+    const printPhotos: PrintPhoto[] = photos.map((f) => ({ uid: photoUid(f.id), text: f.text, ...(f.wort && { wort: f.wort }) }));
+    const entry = loadBoardOrDefault([...sentences.map(sentenceUid), ...printPhotos.map((f) => f.uid)]);
+    const { kacheln: list, personal } = buildPrint({
+      bundled,
+      eintrag: entry,
+      saetze: sentences,
+      satzbilder: loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)),
+      fotos: printPhotos,
+      changes: loadDefaultChanges(),
     });
-    hinweis.hidden = !persoenlich;
-    const fotoUrls = new Map(fotos.map((f) => [fotoKennung(f.id), URL.createObjectURL(f.bild)]));
-    urls = [...fotoUrls.values()];
-    const reihen: HTMLElement[] = [];
-    liste.forEach((k, i) => {
-      if (i % 3 === 0) reihen.push(Object.assign(document.createElement('div'), { className: 'std-reihe' }));
-      reihen.at(-1)!.append(feld(k, k.foto ? fotoUrls.get(k.kennung) : undefined));
+    notice.hidden = !personal;
+    const photoUrls = new Map(photos.map((f) => [photoUid(f.id), URL.createObjectURL(f.bild)]));
+    urls = [...photoUrls.values()];
+    const rows: HTMLElement[] = [];
+    list.forEach((k, i) => {
+      if (i % 3 === 0) rows.push(Object.assign(document.createElement('div'), { className: 'std-reihe' }));
+      rows.at(-1)!.append(field(k, k.foto ? photoUrls.get(k.uid) : undefined));
     });
-    kacheln.replaceChildren(...reihen);
-    const bilder = [...kacheln.querySelectorAll('img')];
-    const geladen = Promise.all(
-      bilder.map((b) =>
+    tiles.replaceChildren(...rows);
+    const images = [...tiles.querySelectorAll('img')];
+    const loaded = Promise.all(
+      images.map((b) =>
         b.decode().catch(() => {
           // A picture that does not load is dropped; word and phrase remain.
           b.remove();
         }),
       ),
     );
-    await Promise.race([geladen, new Promise((r) => setTimeout(r, WARTE_MS))]);
-    if (signal.aborted || mein !== lauf) return;
-    knopf.setAttribute('aria-disabled', 'false');
+    await Promise.race([loaded, new Promise((r) => setTimeout(r, WAIT_MS))]);
+    if (signal.aborted || mein !== run) return;
+    button.setAttribute('aria-disabled', 'false');
   };
 
-  signal.addEventListener('abort', gibFrei);
+  signal.addEventListener('abort', release);
   // A second tab must not print an old board.
-  beobachteBestand(signal, () => void zeichne());
-  window.addEventListener('pageshow', (e) => e.persisted && void zeichne(), { signal });
-  void zeichne();
+  observeInventory(signal, () => void draw());
+  window.addEventListener('pageshow', (e) => e.persisted && void draw(), { signal });
+  void draw();
 }

@@ -1,62 +1,62 @@
 ---
 import AppLayout from '../AppLayout.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { stimmenDer } from '../../lib/voice-data';
-import { NATIV } from '../../lib/native';
+import { appContent, type Language } from '../../lib/app';
+import { voicesOf } from '../../lib/voice-data';
+import { NATIVE } from '../../lib/native';
 import software from '../../data/native-licences.json';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
 }
 
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
-const stimmen = stimmenDer(sprache);
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
+const voices = voicesOf(language);
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="lizenzen"
-  title={t.bereiche.lizenzen.title}
-  description={t.bereiche.lizenzen.description}
-  zurueckHref={f.pfade.technik}
-  ueberschrift={t.bereiche.lizenzen.titel}
-  zahnrad={false}
+  title={t.areas.lizenzen.title}
+  description={t.areas.lizenzen.description}
+  backHref={f.pfade.technik}
+  heading={t.areas.lizenzen.titel}
+  gear={false}
   jaNein={false}
 >
-  <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
-  {stimmen.length > 0 ? (
+  <h2 class="sh-feldtitel">{t.groupCustom}</h2>
+  {voices.length > 0 ? (
     <>
       <ul class="sh-info-stimmen" role="list">
-        {stimmen.map((s) => (
+        {voices.map((s) => (
           <li>
-            {s.art === 'w' ? t.weiblich : t.maennlich}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
-            <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}<ExternalNotice text={f.rahmen.neuesFenster} /></a>{' '}
-            (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}<ExternalNotice text={f.rahmen.neuesFenster} /></a>)
-            {s.basis === 'hifi_tts_92' && <>. {t.grundmodell}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS<ExternalNotice text={f.rahmen.neuesFenster} /></a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0<ExternalNotice text={f.rahmen.neuesFenster} /></a>)</>}
+            {s.art === 'w' ? t.weiblich : t.male}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
+            <a href={s.datensatz.url} target="_blank" rel="noopener">{s.datensatz.name}<ExternalNotice text={f.frame.newWindow} /></a>{' '}
+            (<a href={s.datensatz.lizenzUrl} target="_blank" rel="noopener">{s.datensatz.lizenz}<ExternalNotice text={f.frame.newWindow} /></a>)
+            {s.basis === 'hifi_tts_92' && <>. {t.baseModel}: <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS<ExternalNotice text={f.frame.newWindow} /></a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0<ExternalNotice text={f.frame.newWindow} /></a>)</>}
           </li>
         ))}
       </ul>
       {/* The apps contain only recordings, eSpeak NG is not in the package. */}
-      {!NATIV && (
+      {!NATIVE && (
         <>
-          <h2 class="sh-feldtitel">{t.lizenzAussprache}</h2>
+          <h2 class="sh-feldtitel">{t.licencePronunciation}</h2>
           <p class="sh-lizenz-espeak">
-            {t.aussprache} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternalNotice text={f.rahmen.neuesFenster} /></a>{' '}
-            (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternalNotice text={f.rahmen.neuesFenster} /></a>,{' '}
-            <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.quelltext}<ExternalNotice text={f.rahmen.neuesFenster} /></a>).
+            {t.pronunciation} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternalNotice text={f.frame.newWindow} /></a>{' '}
+            (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternalNotice text={f.frame.newWindow} /></a>,{' '}
+            <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.sourceText}<ExternalNotice text={f.frame.newWindow} /></a>).
           </p>
         </>
       )}
     </>
   ) : (
-    <p class="sh-lizenz-geraet">{t.lizenzenGeraet}</p>
+    <p class="sh-lizenz-geraet">{t.licencesDevice}</p>
   )}
-  <h2 class="sh-feldtitel">{t.lizenzBilder}</h2>
+  <h2 class="sh-feldtitel">{t.licenceImages}</h2>
   <p class="sh-lizenz-geraet">{t.bilder}</p>
-  {NATIV && (
+  {NATIVE && (
     <>
       <h2 class="sh-feldtitel">Software</h2>
       {software.map((s) => (

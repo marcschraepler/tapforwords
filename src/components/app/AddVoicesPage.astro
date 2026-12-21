@@ -1,28 +1,28 @@
 ---
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="stimmenNeu"
-  title={t.bereiche.stimmenNeu.title}
-  description={t.bereiche.stimmenNeu.description}
-  ueberschrift={t.bereiche.stimmenNeu.titel}
-  zurueckHref={f.pfade.stimme}
+  title={t.areas.stimmenNeu.title}
+  description={t.areas.stimmenNeu.description}
+  heading={t.areas.stimmenNeu.titel}
+  backHref={f.pfade.stimme}
   zurueckAuch={[f.pfade.tonhilfe]}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  <p class="sh-neu-hinweis">{t.stimmenNeuHinweis}</p>
-  {Object.entries(t.stimmenWege).map(([geraet, weg]) => (
-    <section class="sh-stimmen-weg" data-sh-stimmen-geraet={geraet}>
-      <h2 class="sh-feldtitel">{weg.name}</h2>
-      <ol>{[...weg.schritte, t.neuOeffnen].map((s) => <li>{s}</li>)}</ol>
+  <p class="sh-neu-hinweis">{t.voicesNewNotice}</p>
+  {Object.entries(t.voicesRoutes).map(([device, route]) => (
+    <section class="sh-stimmen-weg" data-sh-stimmen-geraet={device}>
+      <h2 class="sh-feldtitel">{route.name}</h2>
+      <ol>{[...route.steps, t.newOpen].map((s) => <li>{s}</li>)}</ol>
     </section>
   ))}
 </AppLayout>

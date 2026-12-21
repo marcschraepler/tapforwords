@@ -2,35 +2,35 @@
  * The only interface to the Umami analytics. Everything that leaves the device passes through `filtere()`:
  * only events and values from EREIGNISSE, only known addresses. Rules: docs/product-analytics.md.
  */
-import { KACHEL_PFAD, istKachel } from './tile-count';
-import { SPRACHEN } from './bases';
+import { TILE_PATH, isTile } from './tile-count';
+import { LANGUAGES } from './bases';
 
-const SKRIPT = 'https://stats.msvg.eu/script.js';
+const SCRIPT = 'https://stats.msvg.eu/script.js';
 export const WEBSITE_ID = '7f570603-0aea-41f4-a076-038df0698b0e';
 const HOSTS = ['tapforwords.app', 'www.tapforwords.app'];
 
-type Werte = readonly (string | boolean)[];
+type Values = readonly (string | boolean)[];
 
-const FEHLER_SPEICHER = ['quota', 'unknown'] as const;
-const JA_NEIN = [true, false] as const;
+const ERROR_STORAGE = ['quota', 'unknown'] as const;
+const YES_NO = [true, false] as const;
 
-export const BEREICHE = ['kacheln', 'gespraech', 'satzanfang', 'geschrieben', 'orte', 'eigene', 'karte', 'sonst'] as const;
+export const AREAS = ['kacheln', 'gespraech', 'satzanfang', 'geschrieben', 'orte', 'eigene', 'karte', 'sonst'] as const;
 
-export const EREIGNISSE = {
-  'sprechhilfe-gross': { quelle: BEREICHE, app: JA_NEIN },
+export const EVENTS = {
+  'sprechhilfe-gross': { quelle: AREAS, app: YES_NO },
   'sprechhilfe-stimme-fehlt': { grund: ['keine-stimme', 'nicht-unterstuetzt', 'ansage-fehlgeschlagen'] },
   'sprechhilfe-stopp': { quelle: ['gross', 'probe'] },
   'sprechhilfe-karte-angepasst': {},
   'sprechhilfe-drucken': {},
-  'sprechhilfe-sprache': { ziel: SPRACHEN },
+  'sprechhilfe-sprache': { ziel: LANGUAGES },
   'sprechhilfe-link-kopieren': {},
   'sprechhilfe-app-start': { weg: ['startbildschirm', 'kurzbefehl'] },
   'sprechhilfe-satz-neu': {},
   'sprechhilfe-foto-neu': {},
-  'sprechhilfe-wort-offen': { weg: ['saetze', 'schreiben', 'link'], app: JA_NEIN },
-  'sprechhilfe-wort-suche': { anzahl: ['1', '2', '3plus'], ziel: ['anbieter', 'intern'], app: JA_NEIN },
-  'sprechhilfe-wort-zurueck': { ergebnis: ['gueltig', 'ungueltig'], app: JA_NEIN },
-  'sprechhilfe-wort-genutzt': { art: ['vorgelesen', 'gespeichert'], app: JA_NEIN },
+  'sprechhilfe-wort-offen': { weg: ['saetze', 'schreiben', 'link'], app: YES_NO },
+  'sprechhilfe-wort-suche': { anzahl: ['1', '2', '3plus'], ziel: ['anbieter', 'intern'], app: YES_NO },
+  'sprechhilfe-wort-zurueck': { ergebnis: ['gueltig', 'ungueltig'], app: YES_NO },
+  'sprechhilfe-wort-genutzt': { art: ['vorgelesen', 'gespeichert'], app: YES_NO },
   'sprechhilfe-wort-fehler': { grund: ['leer', 'offline', 'fenster', 'voll', 'gesperrt'] },
   'sprechhilfe-installiert': {},
   'sprechhilfe-install-knopf': { ergebnis: ['accepted', 'dismissed', 'unbekannt'] },
@@ -41,35 +41,35 @@ export const EREIGNISSE = {
   'sprechhilfe-navigator': {},
   'sprechhilfe-audio-start': {},
   'sprechhilfe-audio-wiederholt': {},
-  'sprechhilfe-speicher-fehler': { grund: FEHLER_SPEICHER },
+  'sprechhilfe-speicher-fehler': { grund: ERROR_STORAGE },
   'sprechhilfe-sicherung-fehler': { grund: ['unknown'] },
-  'sprechhilfe-wiederherstellung-fehler': { grund: ['format', ...FEHLER_SPEICHER] },
-} as const satisfies Record<string, Record<string, Werte>>;
+  'sprechhilfe-wiederherstellung-fehler': { grund: ['format', ...ERROR_STORAGE] },
+} as const satisfies Record<string, Record<string, Values>>;
 
-export type Ereignis = keyof typeof EREIGNISSE;
-export type Daten<E extends Ereignis> = { [K in keyof (typeof EREIGNISSE)[E]]: (typeof EREIGNISSE)[E][K] extends Werte ? (typeof EREIGNISSE)[E][K][number] : never };
-type Argumente<E extends Ereignis> = keyof (typeof EREIGNISSE)[E] extends never ? [] : [daten: Daten<E>];
+export type AnalyticsEvent = keyof typeof EVENTS;
+export type Data<E extends AnalyticsEvent> = { [K in keyof (typeof EVENTS)[E]]: (typeof EVENTS)[E][K] extends Values ? (typeof EVENTS)[E][K][number] : never };
+type Argumente<E extends AnalyticsEvent> = keyof (typeof EVENTS)[E] extends never ? [] : [payload: Data<E>];
 
 /** `null` as soon as name, key or value are not explicitly allowed. */
-export function pruefeEreignis(name: unknown, daten: unknown): { name: Ereignis; data?: Record<string, string | boolean> } | null {
-  if (typeof name !== 'string' || !Object.hasOwn(EREIGNISSE, name)) return null;
-  const schema = EREIGNISSE[name as Ereignis] as Record<string, Werte>;
-  if (daten !== undefined && (daten === null || typeof daten !== 'object' || Object.getPrototypeOf(daten) !== Object.prototype)) return null;
-  const roh = (daten ?? {}) as Record<string, unknown>;
-  const schluessel = Object.keys(schema);
-  if (Object.keys(roh).length !== schluessel.length) return null;
+export function checkEvent(name: unknown, payload: unknown): { name: AnalyticsEvent; data?: Record<string, string | boolean> } | null {
+  if (typeof name !== 'string' || !Object.hasOwn(EVENTS, name)) return null;
+  const schema = EVENTS[name as AnalyticsEvent] as Record<string, Values>;
+  if (payload !== undefined && (payload === null || typeof payload !== 'object' || Object.getPrototypeOf(payload) !== Object.prototype)) return null;
+  const raw = (payload ?? {}) as Record<string, unknown>;
+  const key = Object.keys(schema);
+  if (Object.keys(raw).length !== key.length) return null;
   const data: Record<string, string | boolean> = {};
-  for (const k of schluessel) {
-    const wert = roh[k];
-    if (!schema[k].includes(wert as string)) return null;
-    data[k] = wert as string | boolean;
+  for (const k of key) {
+    const value = raw[k];
+    if (!schema[k].includes(value as string)) return null;
+    data[k] = value as string | boolean;
   }
-  return { name: name as Ereignis, ...(schluessel.length > 0 && { data }) };
+  return { name: name as AnalyticsEvent, ...(key.length > 0 && { data }) };
 }
 
 /** Coarse function group instead of place or tile type: “Apotheke” or “Antwort” says more about the person than necessary. */
-export function bereichsGruppe(bereich: string | undefined): (typeof BEREICHE)[number] {
-  switch (bereich) {
+export function areaGroup(area: string | undefined): (typeof AREAS)[number] {
+  switch (area) {
     case 'dringend':
       return 'kacheln';
     case 'antwort':
@@ -91,29 +91,29 @@ export function bereichsGruppe(bereich: string | undefined): (typeof BEREICHE)[n
     case 'satzanfang':
     case 'geschrieben':
     case 'karte':
-      return bereich;
+      return area;
     default:
       return 'sonst';
   }
 }
 
-const ORTSSEITEN = ['care', 'doctor', 'home', 'office', 'out-and-about', 'pharmacy'];
-const GESPRAECHSSEITEN = ['ask', 'conversation', 'how-much', 'topic'];
-const SEITEN = new Set([
+const PLACE_PAGES = ['care', 'doctor', 'home', 'office', 'out-and-about', 'pharmacy'];
+const CONVERSATION_PAGES = ['ask', 'conversation', 'how-much', 'topic'];
+const PAGES = new Set([
   '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write', 'draw',
   'my-card', 'my-card/edit', 'my-card/print', 'help',
   ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-tiles', 'guide-write', 'guide-draw', 'install', 'language', 'licences', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
 ]);
 
 /** Only addresses of the app; everything else (typos, pasted text) is `null`. */
-export function saubererPfad(pfad: string): string | null {
-  const teile = pfad.split('/').filter(Boolean);
-  const sprache = teile[0] !== 'en' && (SPRACHEN as readonly string[]).includes(teile[0]) ? `${teile.shift()}/` : '';
-  let seite = teile.join('/');
-  if (ORTSSEITEN.includes(seite)) seite = 'situation';
-  else if (GESPRAECHSSEITEN.includes(seite)) seite = 'conversation';
-  else if (!SEITEN.has(seite)) return null;
-  return `/${sprache}${seite ? `${seite}/` : ''}`;
+export function cleanPath(path: string): string | null {
+  const parts = path.split('/').filter(Boolean);
+  const language = parts[0] !== 'en' && (LANGUAGES as readonly string[]).includes(parts[0]) ? `${parts.shift()}/` : '';
+  let page = parts.join('/');
+  if (PLACE_PAGES.includes(page)) page = 'situation';
+  else if (CONVERSATION_PAGES.includes(page)) page = 'conversation';
+  else if (!PAGES.has(page)) return null;
+  return `/${language}${page ? `${page}/` : ''}`;
 }
 
 const PARAMETER: Record<string, readonly string[]> = {
@@ -123,44 +123,44 @@ const PARAMETER: Record<string, readonly string[]> = {
   utm_campaign: ['tapforwords'],
 };
 
-function saubereAdresse(adresse: unknown, basis: string): string {
-  if (typeof adresse !== 'string' || !adresse) return '';
-  const u = new URL(adresse, basis);
+function cleanAddress(address: unknown, base: string): string {
+  if (typeof address !== 'string' || !address) return '';
+  const u = new URL(address, base);
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
   // For foreign pages the domain is enough as referrer.
-  if (u.origin !== new URL(basis).origin) return `${u.protocol}//${u.host}/`;
-  const pfad = saubererPfad(u.pathname);
-  if (pfad === null) return '';
+  if (u.origin !== new URL(base).origin) return `${u.protocol}//${u.host}/`;
+  const path = cleanPath(u.pathname);
+  if (path === null) return '';
   const q = new URLSearchParams();
   for (const [k, v] of u.searchParams) if (PARAMETER[k]?.includes(v)) q.set(k, v);
-  return q.size ? `${pfad}?${q}` : pfad;
+  return q.size ? `${path}?${q}` : path;
 }
 
-const passt = (wert: unknown, muster: RegExp): string | undefined => (typeof wert === 'string' && muster.test(wert) ? wert : undefined);
+const fits = (value: unknown, pattern: RegExp): string | undefined => (typeof value === 'string' && pattern.test(value) ? value : undefined);
 
 /** Rebuilds the payload instead of cleaning it: this way unknown fields never come along. */
-export function filtere(art: string, payload: unknown, basis: string): Record<string, unknown> | null {
+export function filtere(kind: string, payload: unknown, base: string): Record<string, unknown> | null {
   try {
-    if (art !== 'event' || !payload || typeof payload !== 'object') return null;
+    if (kind !== 'event' || !payload || typeof payload !== 'object') return null;
     const p = payload as Record<string, unknown>;
     if (p.website !== WEBSITE_ID || !HOSTS.includes(p.hostname as string)) return null;
-    const url = saubereAdresse(p.url, basis);
+    const url = cleanAddress(p.url, base);
     if (!url.startsWith('/')) return null;
-    let ereignis: ReturnType<typeof pruefeEreignis> = null;
+    let event: ReturnType<typeof checkEvent> = null;
     if (p.name !== undefined || p.data !== undefined) {
-      ereignis = pruefeEreignis(p.name, p.data);
-      if (!ereignis) return null;
+      event = checkEvent(p.name, p.data);
+      if (!event) return null;
     }
     return {
       website: WEBSITE_ID,
       hostname: p.hostname,
-      screen: passt(p.screen, /^\d{1,5}x\d{1,5}$/),
-      language: passt(p.language, /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/),
+      screen: fits(p.screen, /^\d{1,5}x\d{1,5}$/),
+      language: fits(p.language, /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/),
       // Page titles may contain the user's own content in future; the address is enough.
       title: '',
       url,
-      referrer: saubereAdresse(p.referrer, basis),
-      ...ereignis,
+      referrer: cleanAddress(p.referrer, base),
+      ...event,
     };
   } catch {
     return null;
@@ -168,16 +168,16 @@ export function filtere(art: string, payload: unknown, basis: string): Record<st
 }
 
 type Umami = { track: (event: string, data?: Record<string, unknown>) => unknown };
-type Fenster = typeof globalThis & { umami?: Umami; tfwBeforeSend?: (art: string, payload: unknown) => unknown };
+type AppWindow = typeof globalThis & { umami?: Umami; tfwBeforeSend?: (kind: string, payload: unknown) => unknown };
 
-const gemeldet = new Set<string>();
+const reported = new Set<string>();
 /** Events from the first moments, before the tracker has loaded. */
-let wartend: [string, Record<string, unknown> | undefined][] = [];
+let waiting: [string, Record<string, unknown> | undefined][] = [];
 
-function sende(name: string, data: Record<string, unknown> | undefined): void {
-  const u = (globalThis as Fenster).umami;
+function send(name: string, data: Record<string, unknown> | undefined): void {
+  const u = (globalThis as AppWindow).umami;
   if (!u) {
-    wartend.push([name, data]);
+    waiting.push([name, data]);
     return;
   }
   void Promise.resolve(u.track(name, data)).catch(() => {});
@@ -187,32 +187,32 @@ function sende(name: string, data: Record<string, unknown> | undefined): void {
  * Every event (with the same values) at most once per loaded app: this way no log arises
  * of when and how often someone said something.
  */
-export function trackUmami<E extends Ereignis>(name: E, ...[daten]: Argumente<E>): void {
+export function trackUmami<E extends AnalyticsEvent>(name: E, ...[payload]: Argumente<E>): void {
   try {
-    const e = pruefeEreignis(name, daten);
+    const e = checkEvent(name, payload);
     if (!e) return;
-    const schluessel = JSON.stringify(e);
-    if (gemeldet.has(schluessel)) return;
-    gemeldet.add(schluessel);
-    sende(e.name, e.data);
+    const key = JSON.stringify(e);
+    if (reported.has(key)) return;
+    reported.add(key);
+    send(e.name, e.data);
   } catch {
     /* Analytics may fail, Sprechhilfe must not */
   }
 }
 
-const widersprochen = (): boolean => {
+const objected = (): boolean => {
   const n = globalThis.navigator as (Navigator & { globalPrivacyControl?: boolean }) | undefined;
   return n?.globalPrivacyControl === true || n?.doNotTrack === '1';
 };
 
-const gezaehlt = new Set<string>();
+const counted = new Set<string>();
 
 /** At most once per tile and loaded app, without cookies and without the page address. */
-export function zaehleKachel(id: string | undefined): void {
+export function countTile(id: string | undefined): void {
   try {
-    if (!istKachel(id) || gezaehlt.has(id) || !HOSTS.includes(location.hostname) || widersprochen()) return;
-    gezaehlt.add(id);
-    void fetch(KACHEL_PFAD, { method: 'POST', body: id, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+    if (!isTile(id) || counted.has(id) || !HOSTS.includes(location.hostname) || objected()) return;
+    counted.add(id);
+    void fetch(TILE_PATH, { method: 'POST', body: id, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
   } catch {
     /* Analytics may fail, Sprechhilfe must not */
   }
@@ -222,33 +222,33 @@ export function zaehleKachel(id: string | undefined): void {
  * Loads the tracker only once the filter is in place: Umami sends unfiltered if the function from
  * `data-before-send` is missing.
  */
-export function starteAnalytics(): void {
-  const w = globalThis as Fenster;
-  if (w.tfwBeforeSend || widersprochen()) return;
-  let letzteSeite = '';
-  w.tfwBeforeSend = (art, payload) => {
-    const p = filtere(art, payload, location.origin);
+export function startAnalytics(): void {
+  const w = globalThis as AppWindow;
+  if (w.tfwBeforeSend || objected()) return;
+  let lastPage = '';
+  w.tfwBeforeSend = (kind, payload) => {
+    const p = filtere(kind, payload, location.origin);
     if (!p || p.name !== undefined) return p;
     // `#` changes within a page are not a new page view.
-    const seite = new URL(String((payload as { url: string }).url), location.origin).pathname;
-    if (seite === letzteSeite) return null;
-    letzteSeite = seite;
+    const page = new URL(String((payload as { url: string }).url), location.origin).pathname;
+    if (page === lastPage) return null;
+    lastPage = page;
     return p;
   };
-  const skript = document.createElement('script');
-  skript.src = SKRIPT;
-  skript.dataset.websiteId = WEBSITE_ID;
-  skript.dataset.beforeSend = 'tfwBeforeSend';
+  const script = document.createElement('script');
+  script.src = SCRIPT;
+  script.dataset.websiteId = WEBSITE_ID;
+  script.dataset.beforeSend = 'tfwBeforeSend';
   // Second safety net in case the filter function is missing.
-  skript.dataset.excludeHash = 'true';
-  skript.dataset.doNotTrack = 'true';
-  skript.onload = () => {
-    const offen = wartend;
-    wartend = [];
-    offen.forEach(([name, data]) => sende(name, data));
+  script.dataset.excludeHash = 'true';
+  script.dataset.doNotTrack = 'true';
+  script.onload = () => {
+    const open = waiting;
+    waiting = [];
+    open.forEach(([name, data]) => send(name, data));
   };
-  skript.onerror = () => {
-    wartend = [];
+  script.onerror = () => {
+    waiting = [];
   };
-  document.head.append(skript);
+  document.head.append(script);
 }

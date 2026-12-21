@@ -2,103 +2,103 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { sprechhilfe, SPRACHEN } from '../app';
-import { rechtlichePfade } from '../legal';
+import { appContent, LANGUAGES } from '../app';
+import { legalPaths } from '../legal';
 import { versionsText } from '../version';
-import { hintergrundTexte, ueberAppTexte, ueberWeltTexte, STUDIEN, PRAXIS, quelleNachId } from '../about';
+import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, sourceById } from '../about';
 
 /** Information pages in the app (work order 15.12.2026): „Über Tap for Words“ is short, the specialist information is under „Für Fachpersonen“. */
-const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
-const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
-const wegeVon = (pfad: string) => [...hauptteil(pfad).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
+const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
+const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.sh-inhalt')!;
+const routesFrom = (path: string) => [...mainPart(path).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
 
 describe('Tap for Words: information pages in the app', () => {
-  it.each(SPRACHEN)('shows only two paragraphs, two groups and the version under „Über“ (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const u = ueberAppTexte(sprache);
-    const recht = rechtlichePfade(sprache);
-    const info = hauptteil(f.pfade.info);
-    expect([...info.querySelectorAll('p.sh-info-text')].map((p) => p.textContent)).toEqual([u.absatz1, u.absatz2]);
-    expect(info.textContent).toContain(versionsText(sprache));
+  it.each(LANGUAGES)('shows only two paragraphs, two groups and the version under „Über“ (%s)', (language) => {
+    const f = appContent(language);
+    const u = aboutAppTexts(language);
+    const legal = legalPaths(language);
+    const info = mainPart(f.pfade.info);
+    expect([...info.querySelectorAll('p.sh-info-text')].map((p) => p.textContent)).toEqual([u.paragraph1, u.paragraph2]);
+    expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.sh-wege')).toHaveLength(2);
-    expect(wegeVon(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, recht.datenschutz, recht.impressum]);
+    expect(routesFrom(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, legal.privacy, legal.impressum]);
     expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
   });
 
-  it.each(SPRACHEN)('shows exactly six rows without further text under „Für Fachpersonen“ (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const n = ueberAppTexte(sprache).nav;
-    const fach = hauptteil(f.pfade.fachkraefte);
-    expect(wegeVon(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
-    expect([...fach.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
-    expect(fach.querySelectorAll('p:not(.einschub), h2, details, button')).toHaveLength(0);
+  it.each(LANGUAGES)('shows exactly six rows without further text under „Für Fachpersonen“ (%s)', (language) => {
+    const f = appContent(language);
+    const n = aboutAppTexts(language).nav;
+    const professional = mainPart(f.pfade.fachkraefte);
+    expect(routesFrom(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
+    expect([...professional.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
+    expect(professional.querySelectorAll('p:not(.einschub), h2, details, button')).toHaveLength(0);
     expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
 
-  it.each(SPRACHEN)('lists „Wissenschaftliche Grundlagen“ in a fixed order with all sources (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const h = hintergrundTexte(sprache);
-    const grundlagen = hauptteil(f.pfade.grundlagen);
-    const text = grundlagen.textContent!;
-    const reihenfolge = [h.einleitungKurz, h.evaluierungHinweis, h.quellenStudien, h.quellenPraxis];
-    expect(reihenfolge.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
-    expect(grundlagen.querySelector('.sh-fach-fett')!.textContent).toBe(h.evaluierungHinweis);
-    expect(grundlagen.querySelectorAll('details')).toHaveLength(0);
-    const links = [...grundlagen.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const q of [...STUDIEN, ...PRAXIS]) expect(links, q.zitat).toContain(q.href);
+  it.each(LANGUAGES)('lists „Wissenschaftliche Grundlagen“ in a fixed order with all sources (%s)', (language) => {
+    const f = appContent(language);
+    const h = backgroundTexts(language);
+    const principles = mainPart(f.pfade.grundlagen);
+    const text = principles.textContent!;
+    const sequence = [h.introShort, h.evaluationNotice, h.sourcesStudies, h.sourcesPractice];
+    expect(sequence.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
+    expect(principles.querySelector('.sh-fach-fett')!.textContent).toBe(h.evaluationNotice);
+    expect(principles.querySelectorAll('details')).toHaveLength(0);
+    const links = [...principles.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const q of [...STUDIES, ...PRACTICE]) expect(links, q.quote).toContain(q.href);
   });
 
-  it.each(SPRACHEN)('shows all principles with text and evidence under „Gestaltungsprinzipien“ (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const h = hintergrundTexte(sprache);
-    const seite_ = hauptteil(f.pfade.forschung);
+  it.each(LANGUAGES)('shows all principles with text and evidence under „Gestaltungsprinzipien“ (%s)', (language) => {
+    const f = appContent(language);
+    const h = backgroundTexts(language);
+    const page = mainPart(f.pfade.forschung);
     expect(h.prinzipien).toHaveLength(7);
-    expect(ueberWeltTexte(sprache).funktionen).toHaveLength(5);
-    expect(seite_.querySelectorAll('details, .sh-aufklapp')).toHaveLength(0);
-    expect(seite_.querySelectorAll('section')).toHaveLength(h.prinzipien.length);
+    expect(aboutSiteTexts(language).functions).toHaveLength(5);
+    expect(page.querySelectorAll('details, .sh-aufklapp')).toHaveLength(0);
+    expect(page.querySelectorAll('section')).toHaveLength(h.prinzipien.length);
     for (const p of h.prinzipien) {
-      for (const text of [p.bereich, p.titel, ...p.text]) expect(seite_.textContent).toContain(text);
-      if (p.id) expect(seite_.querySelector(`section#${p.id}`), p.id).not.toBeNull();
+      for (const text of [p.area, p.titel, ...p.text]) expect(page.textContent).toContain(text);
+      if (p.id) expect(page.querySelector(`section#${p.id}`), p.id).not.toBeNull();
     }
-    const links = [...seite_.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const id of h.prinzipien.flatMap((p) => p.belege)) expect(links, id).toContain(quelleNachId(id)!.href);
+    const links = [...page.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const id of h.prinzipien.flatMap((p) => p.evidence)) expect(links, id).toContain(sourceById(id)!.href);
   });
 
-  it.each(SPRACHEN)('takes use, technology and origin from the shared content data (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    const u = ueberWeltTexte(sprache);
-    const n = ueberAppTexte(sprache).nav;
-    const recht = rechtlichePfade(sprache);
-    const einsatz = [...hauptteil(f.pfade.einsatz).querySelectorAll('p:not(.einschub)')].map((p) => p.textContent).join(' ');
-    expect(einsatz).toContain(u.zweckText);
-    const technik = hauptteil(f.pfade.technik);
-    for (const text of [u.zugangKurz, u.stimmeHinweis]) expect(technik.textContent).toContain(text);
-    expect(wegeVon(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, recht.datenschutz]);
-    expect(technik.querySelectorAll('.sh-wege a')[2]!.textContent).toContain(n.datenschutzerklaerung);
-    const entstehung = hauptteil(f.pfade.entstehung);
-    entstehung.querySelectorAll('.sr-only').forEach((e) => e.remove());
-    expect(entstehung.textContent).toContain(u.entstehungText);
-    expect([...entstehung.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPfad);
+  it.each(LANGUAGES)('takes use, technology and origin from the shared content data (%s)', (language) => {
+    const f = appContent(language);
+    const u = aboutSiteTexts(language);
+    const n = aboutAppTexts(language).nav;
+    const legal = legalPaths(language);
+    const usage = [...mainPart(f.pfade.einsatz).querySelectorAll('p:not(.einschub)')].map((p) => p.textContent).join(' ');
+    expect(usage).toContain(u.purposeText);
+    const technology = mainPart(f.pfade.technik);
+    for (const text of [u.accessShort, u.voiceNotice]) expect(technology.textContent).toContain(text);
+    expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
+    expect(technology.querySelectorAll('.sh-wege a')[2]!.textContent).toContain(n.datenschutzerklaerung);
+    const origins = mainPart(f.pfade.entstehung);
+    origins.querySelectorAll('.sr-only').forEach((e) => e.remove());
+    expect(origins.textContent).toContain(u.originsText);
+    expect([...origins.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPath);
   });
 
-  it.each(SPRACHEN)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (sprache) => {
-    const f = sprechhilfe(sprache);
-    expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
-    expect(hauptteil(f.pfade.kontakt).querySelector('form')).not.toBeNull();
-    const rueck = hauptteil(f.pfade.rueckmeldung);
-    expect(rueck.querySelector('form [name="art"]')).not.toBeNull();
-    expect(rueck.querySelectorAll('input[name="art"]')).toHaveLength(3);
-    expect(rueck.querySelector('.sh-fach')).toBeNull();
-    expect([...rueck.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain(f.pfade.kontakt);
+  it.each(LANGUAGES)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (language) => {
+    const f = appContent(language);
+    expect(page(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
+    expect(mainPart(f.pfade.kontakt).querySelector('form')).not.toBeNull();
+    const back = mainPart(f.pfade.rueckmeldung);
+    expect(back.querySelector('form [name="art"]')).not.toBeNull();
+    expect(back.querySelectorAll('input[name="art"]')).toHaveLength(3);
+    expect(back.querySelector('.sh-fach')).toBeNull();
+    expect([...back.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain(f.pfade.kontakt);
   });
 });
 
 describe('_redirects', () => {
   it('has all static rules before the placeholder rules, otherwise Cloudflare does not evaluate them', () => {
-    const regeln = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);
-    const platzhalter = regeln.map((q) => /\*|\/:/.test(q));
-    expect(platzhalter.slice(platzhalter.indexOf(true)).every(Boolean)).toBe(true);
+    const rules = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);
+    const placeholder = rules.map((q) => /\*|\/:/.test(q));
+    expect(placeholder.slice(placeholder.indexOf(true)).every(Boolean)).toBe(true);
   });
 });
 
@@ -113,8 +113,8 @@ describe('Design principles: name only what the app offers', () => {
     pt: 'Cada bloco pode ser editado onde aparece em tamanho grande.',
     nl: 'Elke tegel is te bewerken waar hij groot verschijnt.',
     pl: 'Każdy kafelek można edytować tam, gdzie wyświetla się w powiększeniu.',
-  }))('%s: editing in the large display', (sprache, satz) => {
-    const prinzip = hintergrundTexte(sprache as Parameters<typeof hintergrundTexte>[0]).prinzipien.find((p) => p.belege.includes('ireadmore2022'))!;
-    expect(prinzip.text[1]).toBe(satz);
+  }))('%s: editing in the large display', (language, sentence) => {
+    const principle = backgroundTexts(language as Parameters<typeof backgroundTexts>[0]).prinzipien.find((p) => p.evidence.includes('ireadmore2022'))!;
+    expect(principle.text[1]).toBe(sentence);
   });
 });

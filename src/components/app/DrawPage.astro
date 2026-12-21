@@ -5,33 +5,33 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-import { ZEICHNEN_TEXTE } from '../../lib/draw-texts';
+import { appContent, type Language } from '../../lib/app';
+import { DRAW_TEXTS } from '../../lib/draw-texts';
 
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const z = ZEICHNEN_TEXTE[sprache];
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const z = DRAW_TEXTS[language];
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="zeichnen"
   title={`Tap for Words: ${z.zeichnen}`}
   description={z.description}
-  ueberschrift={z.zeichnen}
-  zurueckHref={f.pfade.tafel}
+  heading={z.zeichnen}
+  backHref={f.pfade.tafel}
 >
   <div class="sh-zeichnen" data-sh-zeichnen>
     <div class="sh-zeichen-rahmen">
-      <canvas class="sh-zeichenflaeche" data-sh-zeichenflaeche role="img" aria-label={z.flaeche}></canvas>
+      <canvas class="sh-zeichenflaeche" data-sh-zeichenflaeche role="img" aria-label={z.surface}></canvas>
     </div>
     <div class="sh-zeichen-knoepfe">
-      <button type="button" class="sh-knopf" data-sh-zeichnen-zurueck data-sh-wieder={z.zurueckgeholt} aria-disabled="true">
+      <button type="button" class="sh-knopf" data-sh-zeichnen-zurueck data-sh-wieder={z.retrieved} aria-disabled="true">
         <Icon name="ph:arrow-counter-clockwise-bold" aria-hidden="true" />
-        <span>{f.meineseite.rueckgaengig}</span>
+        <span>{f.myPage.undo}</span>
       </button>
-      <button type="button" class="sh-knopf" data-sh-zeichnen-leeren data-sh-geleert={z.geleert} aria-disabled="true">
+      <button type="button" class="sh-knopf" data-sh-zeichnen-leeren data-sh-geleert={z.cleared} aria-disabled="true">
         <Icon name="ph:eraser-bold" aria-hidden="true" />
         <span>{z.leeren}</span>
       </button>

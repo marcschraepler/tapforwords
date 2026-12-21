@@ -6,10 +6,10 @@
  * visual intensity level, an area of origin for data-minimal statistics and
  * any number of categories.
  */
-import type { Sprache } from './bases';
-import type { SituationText, SprechhilfeTexte } from './texts/de';
+import type { Language } from './bases';
+import type { SituationText, AppTexts } from './texts/de';
 
-export const KATEGORIE_IDS = [
+export const CATEGORY_IDS = [
   'beduerfnisse',
   'verstaendigung',
   'gefuehle',
@@ -22,28 +22,28 @@ export const KATEGORIE_IDS = [
   'amt',
 ] as const;
 
-export type KategorieId = (typeof KATEGORIE_IDS)[number];
+export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export interface BibliothekKategorie {
-  id: KategorieId;
+export interface LibraryCategory {
+  id: CategoryId;
   titel: string;
 }
 
-export interface BibliothekAussage {
+export interface LibraryPhrase {
   id: string;
   wort: string;
   text: string;
   symbol?: string;
-  stufe?: 0 | 1 | 2;
-  bereich: string;
-  kategorien: readonly KategorieId[];
-  standardAufStart?: boolean;
+  level?: 0 | 1 | 2;
+  area: string;
+  categories: readonly CategoryId[];
+  defaultOnStartPage?: boolean;
 }
 
-export interface AussagenBibliothek {
-  kategorien: readonly BibliothekKategorie[];
-  aussagen: readonly BibliothekAussage[];
-  nachId: ReadonlyMap<string, BibliothekAussage>;
+export interface PhrasesLibrary {
+  categories: readonly LibraryCategory[];
+  phrases: readonly LibraryPhrase[];
+  byId: ReadonlyMap<string, LibraryPhrase>;
 }
 
 /**
@@ -52,7 +52,7 @@ export interface AussagenBibliothek {
  * Page 2: needs, time & feelings/rating
  * Page 3: conversation sentences
  */
-export const STANDARD_START_IDS: readonly string[] = [
+export const DEFAULT_START_IDS: readonly string[] = [
   'hilfe',
   'toilette',
   'durst',
@@ -73,24 +73,24 @@ export const STANDARD_START_IDS: readonly string[] = [
   'mit-mir-reden',
 ];
 
-type Quelle =
-  | { herkunft: 'tafel'; index: number }
-  | { herkunft: 'gespraechshilfe'; index: number }
-  | { herkunft: 'esGehtUm'; index: number }
-  | { herkunft: 'skala'; stufe: 0 | 1 | 2 }
-  | { herkunft: 'vorlage'; gruppe: number; index: number; indexNachSprache?: Partial<Record<Sprache, number>> }
-  | { herkunft: 'situation'; ort: SituationText['art']; gruppe: 'felder' | 'saetze'; index: number };
+type Source =
+  | { origin: 'tafel'; index: number }
+  | { origin: 'gespraechshilfe'; index: number }
+  | { origin: 'esGehtUm'; index: number }
+  | { origin: 'skala'; level: 0 | 1 | 2 }
+  | { origin: 'vorlage'; group: number; index: number; indexByLanguage?: Partial<Record<Language, number>> }
+  | { origin: 'situation'; ort: SituationText['art']; group: 'felder' | 'saetze'; index: number };
 
-interface AussageMeta {
+interface PhraseMeta {
   id: string;
   symbol?: string;
-  stufe?: 0 | 1 | 2;
-  bereich: string;
-  kategorien: readonly KategorieId[];
-  quelle: Quelle;
+  level?: 0 | 1 | 2;
+  area: string;
+  categories: readonly CategoryId[];
+  quelle: Source;
 }
 
-export const THEMA_IDS: readonly string[] = [
+export const TOPIC_IDS: readonly string[] = [
   'thema-person',
   'thema-ort',
   'thema-zeit',
@@ -99,148 +99,148 @@ export const THEMA_IDS: readonly string[] = [
   'thema-schoen',
 ];
 
-export const SKALA_IDS: readonly string[] = ['skala-wenig', 'skala-mittel', 'skala-viel'];
+export const SCALE_IDS: readonly string[] = ['skala-wenig', 'skala-mittel', 'skala-viel'];
 
-const STANDARD_START_SET = new Set(STANDARD_START_IDS);
+const DEFAULT_START_SET = new Set(DEFAULT_START_IDS);
 
-const AUSSAGEN_META: readonly AussageMeta[] = [
+const PHRASES_META: readonly PhraseMeta[] = [
   // --- Start default & immediate communication ---
-  { id: 'hilfe', symbol: 'bild:hilfe', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'unterwegs'], quelle: { herkunft: 'tafel', index: 3 } },
-  { id: 'toilette', symbol: 'bild:toilette', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'tafel', index: 2 } },
-  { id: 'durst', symbol: 'bild:durst', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'tafel', index: 1 } },
-  { id: 'schmerzen', symbol: 'bild:schmerzen', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'arzt'], quelle: { herkunft: 'tafel', index: 0 } },
-  { id: 'verstehe', symbol: 'bild:verstehe', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'arzt', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 0 } },
-  { id: 'noch-einmal', symbol: 'bild:noch-einmal', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'arzt', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 1 } },
-  { id: 'hunger', symbol: 'bild:hunger', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 0 } },
-  { id: 'zeit', symbol: 'bild:zeit', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'miteinander'], quelle: { herkunft: 'gespraechshilfe', index: 4 } },
-  { id: 'traurig', symbol: 'bild:traurig', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 1 } },
-  { id: 'freude', symbol: 'bild:freude', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 0 } },
-  { id: 'gefaellt', symbol: 'bild:gefaellt', bereich: 'zuhause', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 4 } },
-  { id: 'gefaellt-nicht', symbol: 'bild:gefaellt-nicht', bereich: 'zuhause', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 5 } },
+  { id: 'hilfe', symbol: 'bild:hilfe', area: 'dringend', categories: ['beduerfnisse', 'pflege', 'unterwegs'], quelle: { origin: 'tafel', index: 3 } },
+  { id: 'toilette', symbol: 'bild:toilette', area: 'dringend', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'tafel', index: 2 } },
+  { id: 'durst', symbol: 'bild:durst', area: 'dringend', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'tafel', index: 1 } },
+  { id: 'schmerzen', symbol: 'bild:schmerzen', area: 'dringend', categories: ['beduerfnisse', 'pflege', 'arzt'], quelle: { origin: 'tafel', index: 0 } },
+  { id: 'verstehe', symbol: 'bild:verstehe', area: 'gespraechshilfe', categories: ['verstaendigung', 'arzt', 'amt'], quelle: { origin: 'gespraechshilfe', index: 0 } },
+  { id: 'noch-einmal', symbol: 'bild:noch-einmal', area: 'gespraechshilfe', categories: ['verstaendigung', 'arzt', 'amt'], quelle: { origin: 'gespraechshilfe', index: 1 } },
+  { id: 'hunger', symbol: 'bild:hunger', area: 'station', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'felder', index: 0 } },
+  { id: 'zeit', symbol: 'bild:zeit', area: 'gespraechshilfe', categories: ['verstaendigung', 'miteinander'], quelle: { origin: 'gespraechshilfe', index: 4 } },
+  { id: 'traurig', symbol: 'bild:traurig', area: 'zuhause', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 1 } },
+  { id: 'freude', symbol: 'bild:freude', area: 'zuhause', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 0 } },
+  { id: 'gefaellt', symbol: 'bild:gefaellt', area: 'zuhause', categories: ['gefuehle', 'miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 4 } },
+  { id: 'gefaellt-nicht', symbol: 'bild:gefaellt-nicht', area: 'zuhause', categories: ['gefuehle', 'miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 5 } },
 
   // --- Further communication & conversation ---
-  { id: 'langsamer', symbol: 'bild:langsamer', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 2 } },
-  { id: 'warten', symbol: 'bild:warten', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'miteinander'], quelle: { herkunft: 'gespraechshilfe', index: 3 } },
-  { id: 'nicht-das', symbol: 'bild:nicht-das', bereich: 'gespraechshilfe', kategorien: ['verstaendigung'], quelle: { herkunft: 'gespraechshilfe', index: 5 } },
-  { id: 'fast-richtig', symbol: 'bild:fast-richtig', bereich: 'gespraechshilfe', kategorien: ['verstaendigung'], quelle: { herkunft: 'gespraechshilfe', index: 6 } },
-  { id: 'ja-oder-nein', symbol: 'bild:ja-oder-nein', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'arzt'], quelle: { herkunft: 'gespraechshilfe', index: 7 } },
-  { id: 'zeigen', symbol: 'bild:zeigen', bereich: 'gespraechshilfe', kategorien: ['verstaendigung'], quelle: { herkunft: 'gespraechshilfe', index: 8 } },
-  { id: 'aufschreiben', symbol: 'bild:aufschreiben', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 9 } },
+  { id: 'langsamer', symbol: 'bild:langsamer', area: 'gespraechshilfe', categories: ['verstaendigung', 'amt'], quelle: { origin: 'gespraechshilfe', index: 2 } },
+  { id: 'warten', symbol: 'bild:warten', area: 'gespraechshilfe', categories: ['verstaendigung', 'miteinander'], quelle: { origin: 'gespraechshilfe', index: 3 } },
+  { id: 'nicht-das', symbol: 'bild:nicht-das', area: 'gespraechshilfe', categories: ['verstaendigung'], quelle: { origin: 'gespraechshilfe', index: 5 } },
+  { id: 'fast-richtig', symbol: 'bild:fast-richtig', area: 'gespraechshilfe', categories: ['verstaendigung'], quelle: { origin: 'gespraechshilfe', index: 6 } },
+  { id: 'ja-oder-nein', symbol: 'bild:ja-oder-nein', area: 'gespraechshilfe', categories: ['verstaendigung', 'arzt'], quelle: { origin: 'gespraechshilfe', index: 7 } },
+  { id: 'zeigen', symbol: 'bild:zeigen', area: 'gespraechshilfe', categories: ['verstaendigung'], quelle: { origin: 'gespraechshilfe', index: 8 } },
+  { id: 'aufschreiben', symbol: 'bild:aufschreiben', area: 'gespraechshilfe', categories: ['verstaendigung', 'amt'], quelle: { origin: 'gespraechshilfe', index: 9 } },
 
   // --- Feelings & togetherness (formerly Home) ---
-  { id: 'wuetend', symbol: 'bild:wuetend', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 2 } },
-  { id: 'angst', symbol: 'bild:angst', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause', 'pflege'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 3 } },
-  { id: 'mitreden', symbol: 'bild:mitreden', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 0 } },
-  { id: 'entscheiden', symbol: 'bild:entscheiden', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause', 'pflege'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 1 } },
-  { id: 'erzaehlen', symbol: 'bild:erzaehlen', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 2 } },
-  { id: 'wiedersehen', symbol: 'bild:wiedersehen', bereich: 'zuhause', kategorien: ['miteinander', 'gefuehle', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 3 } },
-  { id: 'danke-familie', symbol: 'bild:danke', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 4 } },
-  { id: 'zusammen', symbol: 'bild:zusammen', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 5 } },
+  { id: 'wuetend', symbol: 'bild:wuetend', area: 'zuhause', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 2 } },
+  { id: 'angst', symbol: 'bild:angst', area: 'zuhause', categories: ['gefuehle', 'zuhause', 'pflege'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 3 } },
+  { id: 'mitreden', symbol: 'bild:mitreden', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 0 } },
+  { id: 'entscheiden', symbol: 'bild:entscheiden', area: 'zuhause', categories: ['miteinander', 'zuhause', 'pflege'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 1 } },
+  { id: 'erzaehlen', symbol: 'bild:erzaehlen', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 2 } },
+  { id: 'wiedersehen', symbol: 'bild:wiedersehen', area: 'zuhause', categories: ['miteinander', 'gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 3 } },
+  { id: 'danke-familie', symbol: 'bild:danke', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 4 } },
+  { id: 'zusammen', symbol: 'bild:zusammen', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 5 } },
 
   // --- Physical needs, health & care (formerly Ward) ---
-  { id: 'kalt', symbol: 'bild:kalt', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 1 } },
-  { id: 'warm', symbol: 'bild:warm', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 2 } },
-  { id: 'muede', symbol: 'bild:muede', bereich: 'station', kategorien: ['beduerfnisse', 'gefuehle', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 3 } },
-  { id: 'aufstehen', symbol: 'bild:aufstehen', bereich: 'station', kategorien: ['pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 0 } },
-  { id: 'hinlegen', symbol: 'bild:hinlegen', bereich: 'station', kategorien: ['pflege', 'beduerfnisse', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 1 } },
-  { id: 'waschen', symbol: 'bild:waschen', bereich: 'station', kategorien: ['pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 2 } },
-  { id: 'licht-aus', symbol: 'bild:licht-aus', bereich: 'station', kategorien: ['pflege', 'beduerfnisse', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 3 } },
-  { id: 'nicht-schlafen', symbol: 'bild:nicht-schlafen', bereich: 'station', kategorien: ['pflege', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 4 } },
-  { id: 'familie-anrufen', symbol: 'bild:familie-anrufen', bereich: 'station', kategorien: ['pflege', 'miteinander'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 5 } },
-  { id: 'erklaeren', symbol: 'bild:erklaeren', bereich: 'station', kategorien: ['pflege', 'verstaendigung', 'arzt'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 6 } },
-  { id: 'ruhe', symbol: 'bild:ruhe', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 7 } },
+  { id: 'kalt', symbol: 'bild:kalt', area: 'station', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'felder', index: 1 } },
+  { id: 'warm', symbol: 'bild:warm', area: 'station', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'felder', index: 2 } },
+  { id: 'muede', symbol: 'bild:muede', area: 'station', categories: ['beduerfnisse', 'gefuehle', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'felder', index: 3 } },
+  { id: 'aufstehen', symbol: 'bild:aufstehen', area: 'station', categories: ['pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 0 } },
+  { id: 'hinlegen', symbol: 'bild:hinlegen', area: 'station', categories: ['pflege', 'beduerfnisse', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 1 } },
+  { id: 'waschen', symbol: 'bild:waschen', area: 'station', categories: ['pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 2 } },
+  { id: 'licht-aus', symbol: 'bild:licht-aus', area: 'station', categories: ['pflege', 'beduerfnisse', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 3 } },
+  { id: 'nicht-schlafen', symbol: 'bild:nicht-schlafen', area: 'station', categories: ['pflege', 'beduerfnisse'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 4 } },
+  { id: 'familie-anrufen', symbol: 'bild:familie-anrufen', area: 'station', categories: ['pflege', 'miteinander'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 5 } },
+  { id: 'erklaeren', symbol: 'bild:erklaeren', area: 'station', categories: ['pflege', 'verstaendigung', 'arzt'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 6 } },
+  { id: 'ruhe', symbol: 'bild:ruhe', area: 'station', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'saetze', index: 7 } },
 
   // --- At the doctor ---
-  { id: 'arzt-langsamer', symbol: 'bild:langsamer', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 1 } },
-  { id: 'arzt-aufschreiben', symbol: 'bild:aufschreiben', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 2 } },
-  { id: 'mit-mir-reden', symbol: 'bild:mit-mir-reden', bereich: 'arzt', kategorien: ['arzt', 'miteinander', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 3 } },
-  { id: 'rezept-neu', symbol: 'bild:rezept', bereich: 'arzt', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 4 } },
-  { id: 'ueberweisung', symbol: 'bild:ueberweisung', bereich: 'arzt', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 5 } },
-  { id: 'therapie', symbol: 'bild:therapie', bereich: 'arzt', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 6 } },
-  { id: 'was-nun', symbol: 'bild:was-nun', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 7 } },
+  { id: 'arzt-langsamer', symbol: 'bild:langsamer', area: 'arzt', categories: ['arzt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 1 } },
+  { id: 'arzt-aufschreiben', symbol: 'bild:aufschreiben', area: 'arzt', categories: ['arzt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 2 } },
+  { id: 'mit-mir-reden', symbol: 'bild:mit-mir-reden', area: 'arzt', categories: ['arzt', 'miteinander', 'verstaendigung'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 3 } },
+  { id: 'rezept-neu', symbol: 'bild:rezept', area: 'arzt', categories: ['arzt', 'pflege'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 4 } },
+  { id: 'ueberweisung', symbol: 'bild:ueberweisung', area: 'arzt', categories: ['arzt', 'pflege'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 5 } },
+  { id: 'therapie', symbol: 'bild:therapie', area: 'arzt', categories: ['arzt', 'pflege'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 6 } },
+  { id: 'was-nun', symbol: 'bild:was-nun', area: 'arzt', categories: ['arzt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'arzt', group: 'saetze', index: 7 } },
 
   // --- At a public office ---
-  { id: 'amt-zeit', symbol: 'bild:zeit', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 1 } },
-  { id: 'einfach', symbol: 'bild:einfach', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 2 } },
-  { id: 'schriftlich', symbol: 'bild:schriftlich', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 3 } },
-  { id: 'antrag', symbol: 'bild:antrag', bereich: 'amt', kategorien: ['amt'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 4 } },
-  { id: 'brief', symbol: 'bild:brief', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 5 } },
-  { id: 'begleitung', symbol: 'bild:begleitung', bereich: 'amt', kategorien: ['amt', 'miteinander'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 6 } },
-  { id: 'termin', symbol: 'bild:termin', bereich: 'amt', kategorien: ['amt', 'arzt'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 7 } },
+  { id: 'amt-zeit', symbol: 'bild:zeit', area: 'amt', categories: ['amt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 1 } },
+  { id: 'einfach', symbol: 'bild:einfach', area: 'amt', categories: ['amt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 2 } },
+  { id: 'schriftlich', symbol: 'bild:schriftlich', area: 'amt', categories: ['amt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 3 } },
+  { id: 'antrag', symbol: 'bild:antrag', area: 'amt', categories: ['amt'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 4 } },
+  { id: 'brief', symbol: 'bild:brief', area: 'amt', categories: ['amt', 'verstaendigung'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 5 } },
+  { id: 'begleitung', symbol: 'bild:begleitung', area: 'amt', categories: ['amt', 'miteinander'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 6 } },
+  { id: 'termin', symbol: 'bild:termin', area: 'amt', categories: ['amt', 'arzt'], quelle: { origin: 'situation', ort: 'amt', group: 'saetze', index: 7 } },
 
   // --- Shopping & pharmacy ---
-  { id: 'rezept-haben', symbol: 'bild:rezept', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 1 } },
-  { id: 'abholen', symbol: 'bild:abholen', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 2 } },
-  { id: 'suche', symbol: 'bild:suche', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 3 } },
-  { id: 'preis', symbol: 'bild:preis', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 4 } },
-  { id: 'karte', symbol: 'bild:karte', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 5 } },
-  { id: 'betrag', symbol: 'bild:betrag', bereich: 'einkauf', kategorien: ['einkaufen', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 6 } },
-  { id: 'danke-geduld', symbol: 'bild:danke', bereich: 'einkauf', kategorien: ['miteinander', 'einkaufen', 'unterwegs'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 7 } },
+  { id: 'rezept-haben', symbol: 'bild:rezept', area: 'einkauf', categories: ['einkaufen'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 1 } },
+  { id: 'abholen', symbol: 'bild:abholen', area: 'einkauf', categories: ['einkaufen'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 2 } },
+  { id: 'suche', symbol: 'bild:suche', area: 'einkauf', categories: ['einkaufen'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 3 } },
+  { id: 'preis', symbol: 'bild:preis', area: 'einkauf', categories: ['einkaufen'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 4 } },
+  { id: 'karte', symbol: 'bild:karte', area: 'einkauf', categories: ['einkaufen'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 5 } },
+  { id: 'betrag', symbol: 'bild:betrag', area: 'einkauf', categories: ['einkaufen', 'verstaendigung'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 6 } },
+  { id: 'danke-geduld', symbol: 'bild:danke', area: 'einkauf', categories: ['miteinander', 'einkaufen', 'unterwegs'], quelle: { origin: 'situation', ort: 'einkauf', group: 'saetze', index: 7 } },
 
   // --- Out and about ---
-  { id: 'verlaufen', symbol: 'bild:verlaufen', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 1 } },
-  { id: 'weg-zeigen', symbol: 'bild:weg-zeigen', bereich: 'unterwegs', kategorien: ['unterwegs', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 2 } },
-  { id: 'haltestelle', symbol: 'bild:haltestelle', bereich: 'unterwegs', kategorien: ['unterwegs'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 3 } },
-  { id: 'wo-toilette', symbol: 'bild:toilette', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 4 } },
-  { id: 'nach-hause', symbol: 'bild:zuhause', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 5 } },
-  { id: 'taxi', symbol: 'bild:taxi', bereich: 'unterwegs', kategorien: ['unterwegs'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 6 } },
+  { id: 'verlaufen', symbol: 'bild:verlaufen', area: 'unterwegs', categories: ['unterwegs', 'beduerfnisse'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 1 } },
+  { id: 'weg-zeigen', symbol: 'bild:weg-zeigen', area: 'unterwegs', categories: ['unterwegs', 'verstaendigung'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 2 } },
+  { id: 'haltestelle', symbol: 'bild:haltestelle', area: 'unterwegs', categories: ['unterwegs'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 3 } },
+  { id: 'wo-toilette', symbol: 'bild:toilette', area: 'unterwegs', categories: ['unterwegs', 'beduerfnisse'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 4 } },
+  { id: 'nach-hause', symbol: 'bild:zuhause', area: 'unterwegs', categories: ['unterwegs', 'beduerfnisse'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 5 } },
+  { id: 'taxi', symbol: 'bild:taxi', area: 'unterwegs', categories: ['unterwegs'], quelle: { origin: 'situation', ort: 'unterwegs', group: 'saetze', index: 6 } },
 
   // --- Topic („Es geht um …“) ---
-  { id: 'thema-person', symbol: 'bild:person', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 0 } },
-  { id: 'thema-ort', symbol: 'bild:ort', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 1 } },
-  { id: 'thema-zeit', symbol: 'bild:zeitpunkt', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 2 } },
-  { id: 'thema-problem', symbol: 'bild:problem', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 3 } },
-  { id: 'thema-frage', symbol: 'bild:frage', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 4 } },
-  { id: 'thema-schoen', symbol: 'bild:schoen', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 5 } },
+  { id: 'thema-person', symbol: 'bild:person', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 0 } },
+  { id: 'thema-ort', symbol: 'bild:ort', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 1 } },
+  { id: 'thema-zeit', symbol: 'bild:zeitpunkt', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 2 } },
+  { id: 'thema-problem', symbol: 'bild:problem', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 3 } },
+  { id: 'thema-frage', symbol: 'bild:frage', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 4 } },
+  { id: 'thema-schoen', symbol: 'bild:schoen', area: 'es-geht-um', categories: ['verstaendigung'], quelle: { origin: 'esGehtUm', index: 5 } },
 
   // --- Intensity („Wie sehr?“) ---
-  { id: 'skala-wenig', stufe: 0, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 0 } },
-  { id: 'skala-mittel', stufe: 1, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 1 } },
-  { id: 'skala-viel', stufe: 2, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 2 } },
+  { id: 'skala-wenig', level: 0, area: 'skala', categories: ['verstaendigung', 'beduerfnisse'], quelle: { origin: 'skala', level: 0 } },
+  { id: 'skala-mittel', level: 1, area: 'skala', categories: ['verstaendigung', 'beduerfnisse'], quelle: { origin: 'skala', level: 1 } },
+  { id: 'skala-viel', level: 2, area: 'skala', categories: ['verstaendigung', 'beduerfnisse'], quelle: { origin: 'skala', level: 2 } },
 
   // --- Sentence templates (deduplicated complete everyday sentences) ---
-  { id: 'vorlage-spazieren', symbol: 'bild:unterwegs', bereich: 'satzanfang', kategorien: ['unterwegs', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 3 } },
-  { id: 'vorlage-telefonieren', symbol: 'bild:familie-anrufen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 4 } },
-  { id: 'vorlage-fernsehen', symbol: 'bild:zuhause', bereich: 'satzanfang', kategorien: ['zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 5 } },
-  { id: 'vorlage-schlafen', symbol: 'bild:hinlegen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 6 } },
-  { id: 'vorlage-allein', symbol: 'bild:ruhe', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 7 } },
+  { id: 'vorlage-spazieren', symbol: 'bild:unterwegs', area: 'satzanfang', categories: ['unterwegs', 'zuhause'], quelle: { origin: 'vorlage', group: 0, index: 3 } },
+  { id: 'vorlage-telefonieren', symbol: 'bild:familie-anrufen', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 0, index: 4 } },
+  { id: 'vorlage-fernsehen', symbol: 'bild:zuhause', area: 'satzanfang', categories: ['zuhause'], quelle: { origin: 'vorlage', group: 0, index: 5 } },
+  { id: 'vorlage-schlafen', symbol: 'bild:hinlegen', area: 'satzanfang', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 0, index: 6 } },
+  { id: 'vorlage-allein', symbol: 'bild:ruhe', area: 'satzanfang', categories: ['beduerfnisse', 'zuhause'], quelle: { origin: 'vorlage', group: 0, index: 7 } },
 
-  { id: 'vorlage-brille', symbol: 'bild:zeigen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause', 'pflege'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 4 } },
-  { id: 'vorlage-handy', symbol: 'bild:familie-anrufen', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 5 } },
-  { id: 'vorlage-pause', symbol: 'bild:zeit', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'verstaendigung'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 6 } },
-  { id: 'vorlage-stift', symbol: 'bild:aufschreiben', bereich: 'satzanfang', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'vorlage', gruppe: 1, index: 7 } },
+  { id: 'vorlage-brille', symbol: 'bild:zeigen', area: 'satzanfang', categories: ['beduerfnisse', 'zuhause', 'pflege'], quelle: { origin: 'vorlage', group: 1, index: 4 } },
+  { id: 'vorlage-handy', symbol: 'bild:familie-anrufen', area: 'satzanfang', categories: ['beduerfnisse', 'zuhause'], quelle: { origin: 'vorlage', group: 1, index: 5 } },
+  { id: 'vorlage-pause', symbol: 'bild:zeit', area: 'satzanfang', categories: ['beduerfnisse', 'verstaendigung'], quelle: { origin: 'vorlage', group: 1, index: 6 } },
+  { id: 'vorlage-stift', symbol: 'bild:aufschreiben', area: 'satzanfang', categories: ['verstaendigung', 'amt'], quelle: { origin: 'vorlage', group: 1, index: 7 } },
 
-  { id: 'vorlage-nicht-essen', symbol: 'bild:gefaellt-nicht', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 0 } },
-  { id: 'vorlage-nicht-trinken', symbol: 'bild:gefaellt-nicht', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 1 } },
-  { id: 'vorlage-nicht-telefonieren', symbol: 'bild:nicht-das', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 2 } },
-  { id: 'vorlage-nicht-allein', symbol: 'bild:zusammen', bereich: 'satzanfang', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 3 } },
-  { id: 'vorlage-nicht-sprechen', symbol: 'bild:nicht-das', bereich: 'satzanfang', kategorien: ['verstaendigung', 'miteinander'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 4 } },
-  { id: 'vorlage-nicht-stoeren', symbol: 'bild:ruhe', bereich: 'satzanfang', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 2, index: 5 } },
+  { id: 'vorlage-nicht-essen', symbol: 'bild:gefaellt-nicht', area: 'satzanfang', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 2, index: 0 } },
+  { id: 'vorlage-nicht-trinken', symbol: 'bild:gefaellt-nicht', area: 'satzanfang', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 2, index: 1 } },
+  { id: 'vorlage-nicht-telefonieren', symbol: 'bild:nicht-das', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 2, index: 2 } },
+  { id: 'vorlage-nicht-allein', symbol: 'bild:zusammen', area: 'satzanfang', categories: ['gefuehle', 'miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 2, index: 3 } },
+  { id: 'vorlage-nicht-sprechen', symbol: 'bild:nicht-das', area: 'satzanfang', categories: ['verstaendigung', 'miteinander'], quelle: { origin: 'vorlage', group: 2, index: 4 } },
+  { id: 'vorlage-nicht-stoeren', symbol: 'bild:ruhe', area: 'satzanfang', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 2, index: 5 } },
 
-  { id: 'vorlage-suche-schluessel', symbol: 'bild:suche', bereich: 'satzanfang', kategorien: ['zuhause', 'unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 2 } },
-  { id: 'vorlage-suche-tasche', symbol: 'bild:suche', bereich: 'satzanfang', kategorien: ['zuhause', 'unterwegs', 'einkaufen'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 3 } },
-  { id: 'vorlage-suche-familie', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 3, index: 5 } },
+  { id: 'vorlage-suche-schluessel', symbol: 'bild:suche', area: 'satzanfang', categories: ['zuhause', 'unterwegs'], quelle: { origin: 'vorlage', group: 3, index: 2 } },
+  { id: 'vorlage-suche-tasche', symbol: 'bild:suche', area: 'satzanfang', categories: ['zuhause', 'unterwegs', 'einkaufen'], quelle: { origin: 'vorlage', group: 3, index: 3 } },
+  { id: 'vorlage-suche-familie', symbol: 'bild:person', area: 'satzanfang', categories: ['miteinander', 'unterwegs'], quelle: { origin: 'vorlage', group: 3, index: 5 } },
 
-  { id: 'vorlage-fuehle-gut', symbol: 'bild:freude', bereich: 'satzanfang', kategorien: ['gefuehle', 'pflege', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 0 } },
-  { id: 'vorlage-fuehle-nicht-gut', symbol: 'bild:schmerzen', bereich: 'satzanfang', kategorien: ['gefuehle', 'pflege', 'arzt'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 1 } },
-  { id: 'vorlage-fuehle-allein', symbol: 'bild:traurig', bereich: 'satzanfang', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 3, indexNachSprache: { fr: 2, it: 3 } } },
-  { id: 'vorlage-fuehle-unsicher', symbol: 'bild:angst', bereich: 'satzanfang', kategorien: ['gefuehle', 'verstaendigung'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 4 } },
-  { id: 'vorlage-fuehle-ruhig', symbol: 'bild:schoen', bereich: 'satzanfang', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 4, index: 5, indexNachSprache: { fr: 3, it: 2 } } },
+  { id: 'vorlage-fuehle-gut', symbol: 'bild:freude', area: 'satzanfang', categories: ['gefuehle', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 0 } },
+  { id: 'vorlage-fuehle-nicht-gut', symbol: 'bild:schmerzen', area: 'satzanfang', categories: ['gefuehle', 'pflege', 'arzt'], quelle: { origin: 'vorlage', group: 4, index: 1 } },
+  { id: 'vorlage-fuehle-allein', symbol: 'bild:traurig', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 3, indexByLanguage: { fr: 2, it: 3 } } },
+  { id: 'vorlage-fuehle-unsicher', symbol: 'bild:angst', area: 'satzanfang', categories: ['gefuehle', 'verstaendigung'], quelle: { origin: 'vorlage', group: 4, index: 4 } },
+  { id: 'vorlage-fuehle-ruhig', symbol: 'bild:schoen', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 5, indexByLanguage: { fr: 3, it: 2 } } },
 
-  { id: 'vorlage-wo-tochter', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 1, indexNachSprache: { fr: 0 } } },
-  { id: 'vorlage-wo-sohn', symbol: 'bild:person', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 2, indexNachSprache: { fr: 1 } } },
-  { id: 'vorlage-wo-arzt', symbol: 'bild:arzt', bereich: 'satzanfang', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 3, indexNachSprache: { fr: 2 } } },
-  { id: 'vorlage-wo-ausgang', symbol: 'bild:weg-zeigen', bereich: 'satzanfang', kategorien: ['unterwegs'], quelle: { herkunft: 'vorlage', gruppe: 5, index: 5, indexNachSprache: { fr: 4 } } },
+  { id: 'vorlage-wo-tochter', symbol: 'bild:person', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 5, index: 1, indexByLanguage: { fr: 0 } } },
+  { id: 'vorlage-wo-sohn', symbol: 'bild:person', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 5, index: 2, indexByLanguage: { fr: 1 } } },
+  { id: 'vorlage-wo-arzt', symbol: 'bild:arzt', area: 'satzanfang', categories: ['arzt', 'pflege'], quelle: { origin: 'vorlage', group: 5, index: 3, indexByLanguage: { fr: 2 } } },
+  { id: 'vorlage-wo-ausgang', symbol: 'bild:weg-zeigen', area: 'satzanfang', categories: ['unterwegs'], quelle: { origin: 'vorlage', group: 5, index: 5, indexByLanguage: { fr: 4 } } },
 
-  { id: 'vorlage-ueber-familie', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 0 } },
-  { id: 'vorlage-ueber-hobby', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 1 } },
-  { id: 'vorlage-ueber-wetter', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 2 } },
-  { id: 'vorlage-ueber-arbeit', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 3 } },
-  { id: 'vorlage-ueber-urlaub', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 4 } },
-  { id: 'vorlage-ueber-essen', symbol: 'bild:erzaehlen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 6, index: 5 } },
+  { id: 'vorlage-ueber-familie', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 6, index: 0 } },
+  { id: 'vorlage-ueber-hobby', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 6, index: 1 } },
+  { id: 'vorlage-ueber-wetter', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander'], quelle: { origin: 'vorlage', group: 6, index: 2 } },
+  { id: 'vorlage-ueber-arbeit', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander'], quelle: { origin: 'vorlage', group: 6, index: 3 } },
+  { id: 'vorlage-ueber-urlaub', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander'], quelle: { origin: 'vorlage', group: 6, index: 4 } },
+  { id: 'vorlage-ueber-essen', symbol: 'bild:erzaehlen', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 6, index: 5 } },
 ];
 
-export const SITUATION_ZU_KATEGORIE: Record<SituationText['art'], KategorieId> = {
+export const SITUATION_TO_CATEGORY: Record<SituationText['art'], CategoryId> = {
   zuhause: 'zuhause',
   station: 'pflege',
   arzt: 'arzt',
@@ -249,59 +249,59 @@ export const SITUATION_ZU_KATEGORIE: Record<SituationText['art'], KategorieId> =
   unterwegs: 'unterwegs',
 };
 
-function leseQuelle(t: SprechhilfeTexte, sprache: Sprache, id: string, q: Quelle): { wort: string; text: string } {
-  if (q.herkunft === 'tafel') return t.tafel[q.index];
-  if (q.herkunft === 'gespraechshilfe') return t.gespraechshilfe[q.index];
-  if (q.herkunft === 'esGehtUm') return t.esGehtUm[q.index];
-  if (q.herkunft === 'skala') return t.skala[q.stufe];
-  if (q.herkunft === 'vorlage') {
-    const gruppe = t.satzanfaenge[q.gruppe];
-    const index = q.indexNachSprache?.[sprache] ?? q.index;
-    const ergaenzung = gruppe.ergaenzungen[index];
+function readSource(t: AppTexts, language: Language, id: string, q: Source): { wort: string; text: string } {
+  if (q.origin === 'tafel') return t.tafel[q.index];
+  if (q.origin === 'gespraechshilfe') return t.gespraechshilfe[q.index];
+  if (q.origin === 'esGehtUm') return t.esGehtUm[q.index];
+  if (q.origin === 'skala') return t.skala[q.level];
+  if (q.origin === 'vorlage') {
+    const group = t.satzanfaenge[q.group];
+    const index = q.indexByLanguage?.[language] ?? q.index;
+    const addition = group.additions[index];
     return {
-      wort: t.vorlagenWoerter[id as keyof typeof t.vorlagenWoerter],
-      text: `${gruppe.anfang} ${ergaenzung}${gruppe.ende}`,
+      wort: t.templatesWords[id as keyof typeof t.templatesWords],
+      text: `${group.start} ${addition}${group.ende}`,
     };
   }
   const ort = t.situationen.find((s) => s.art === q.ort)!;
-  const liste = q.gruppe === 'felder' ? (ort.felder ?? []) : ort.saetze;
-  return liste[q.index];
+  const list = q.group === 'felder' ? (ort.felder ?? []) : ort.saetze;
+  return list[q.index];
 }
 
 /** All built-in identifiers in library order, without texts; the browser needs only this list. */
-export const ALLE_AUSSAGEN_IDS: readonly string[] = AUSSAGEN_META.map((m) => m.id);
+export const ALL_PHRASES_IDS: readonly string[] = PHRASES_META.map((m) => m.id);
 
-export function baueBibliothek(t: SprechhilfeTexte, sprache: Sprache): AussagenBibliothek {
-  const kategorien: BibliothekKategorie[] = KATEGORIE_IDS.map((id) => ({
+export function buildLibrary(t: AppTexts, language: Language): PhrasesLibrary {
+  const categories: LibraryCategory[] = CATEGORY_IDS.map((id) => ({
     id,
-    titel: t.kategorien[id],
+    titel: t.categories[id],
   }));
-  const aussagen: BibliothekAussage[] = AUSSAGEN_META.map((meta) => {
-    const eintrag = leseQuelle(t, sprache, meta.id, meta.quelle);
+  const phrases: LibraryPhrase[] = PHRASES_META.map((meta) => {
+    const entry = readSource(t, language, meta.id, meta.quelle);
     return {
       id: meta.id,
-      wort: eintrag.wort,
-      text: eintrag.text,
+      wort: entry.wort,
+      text: entry.text,
       ...(meta.symbol !== undefined && { symbol: meta.symbol }),
-      ...(meta.stufe !== undefined && { stufe: meta.stufe }),
-      bereich: meta.bereich,
-      kategorien: meta.kategorien,
-      ...(STANDARD_START_SET.has(meta.id) && { standardAufStart: true }),
+      ...(meta.level !== undefined && { level: meta.level }),
+      area: meta.area,
+      categories: meta.categories,
+      ...(DEFAULT_START_SET.has(meta.id) && { defaultOnStartPage: true }),
     };
   });
-  const nachId = new Map<string, BibliothekAussage>();
-  for (const a of aussagen) {
-    if (nachId.has(a.id)) throw new Error(`Duplicate library ID: ${a.id}`);
-    nachId.set(a.id, a);
+  const byId = new Map<string, LibraryPhrase>();
+  for (const a of phrases) {
+    if (byId.has(a.id)) throw new Error(`Duplicate library ID: ${a.id}`);
+    byId.set(a.id, a);
   }
-  return { kategorien, aussagen, nachId };
+  return { categories, phrases, byId };
 }
 
 /**
  * Returns all statements of an everyday situation directly from the central library,
  * so that situations do not have to maintain redundant vocabularies.
  */
-export function situationsAussagen(bibliothek: AussagenBibliothek, art: SituationText['art']): readonly BibliothekAussage[] {
-  const kat = SITUATION_ZU_KATEGORIE[art];
-  return bibliothek.aussagen.filter((a) => a.kategorien.includes(kat));
+export function situationsPhrases(library: PhrasesLibrary, kind: SituationText['art']): readonly LibraryPhrase[] {
+  const kat = SITUATION_TO_CATEGORY[kind];
+  return library.phrases.filter((a) => a.categories.includes(kat));
 }

@@ -5,23 +5,23 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
 const z = t.zuruecksetzen;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="zuruecksetzen"
   title={`Tap for Words: ${z.titel}`}
-  description={t.bereiche.sicherung.description}
-  ueberschrift={z.titel}
-  zurueckHref={f.pfade.sicherung}
+  description={t.areas.sicherung.description}
+  heading={z.titel}
+  backHref={f.pfade.sicherung}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
   <div data-sh-reset>
     <div data-sh-reset-wahl>
@@ -31,7 +31,7 @@ const z = t.zuruecksetzen;
       </p>
       <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes hidden>
         <Icon name="ph:trash-bold" aria-hidden="true" />
-        <span class="sh-aktion-titel">{z.eigenes}</span>
+        <span class="sh-aktion-titel">{z.own}</span>
         <span class="sh-aktion-text" data-sh-reset-bestand data-nichts={z.nichts}></span>
       </button>
     </div>
@@ -42,8 +42,8 @@ const z = t.zuruecksetzen;
         <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-sh-reset-saetze></strong></li>
         <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-sh-reset-fotos></strong></li>
       </ul>
-      <p class="sh-reset-weg">{z.beides}</p>
-      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-behalten><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.behalten}</span></button>
+      <p class="sh-reset-weg">{z.both}</p>
+      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-behalten><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.keep}</span></button>
       <button type="button" class="sh-knopf sh-reset-loeschen" data-sh-reset-loeschen><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
     </div>
   </div>

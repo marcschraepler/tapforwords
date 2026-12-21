@@ -2,10 +2,10 @@
  * Anonymous counting of the start tiles. Does not go through the tracker but through `functions/api/kachel.ts`,
  * so that the number is not tied to the visit (IP, country, device). Rules: docs/product-analytics.md.
  */
-export const KACHEL_PFAD = '/api/kachel';
+export const TILE_PATH = '/api/kachel';
 
 /** Only built-in tiles; custom sentences and photos are deliberately missing here. */
-export const KACHELN = [
+export const TILES = [
   'ja',
   'nein',
   'weiss-nicht',
@@ -23,4 +23,4 @@ export const KACHELN = [
   'gefaellt-nicht',
 ] as const;
 
-export const istKachel = (id: unknown): id is (typeof KACHELN)[number] => (KACHELN as readonly unknown[]).includes(id);
+export const isTile = (id: unknown): id is (typeof TILES)[number] => (TILES as readonly unknown[]).includes(id);

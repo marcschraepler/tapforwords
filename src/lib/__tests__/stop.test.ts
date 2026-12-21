@@ -2,43 +2,43 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SPRECHEN_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe, tonLaeuft } from '../client/speak';
-import { sprechhilfe, SPRACHEN } from '../app';
+import { SPEAK_EVENT, initVoice, speak, speaksCurrent, stop, soundRunning } from '../client/speak';
+import { appContent, LANGUAGES } from '../app';
 
 /**
  * Every announcement can be interrupted with a click (Marc, 06.12.2026): in full screen, “Nochmal sagen”
  * becomes “Stopp” during speech, especially for the long sentence “Ich habe eine Aphasie …”.
  */
 describe('Sprechhilfe: stop text in every language', () => {
-  it.each(SPRACHEN)('%s has Stop, different from “Noch einmal vorlesen”', (sprache) => {
-    const t = sprechhilfe(sprache).rahmen;
+  it.each(LANGUAGES)('%s has Stop, different from “Noch einmal vorlesen”', (language) => {
+    const t = appContent(language).frame;
     expect(t.stopp.trim().length).toBeGreaterThan(0);
-    expect(t.stopp).not.toBe(t.nochmal);
+    expect(t.stopp).not.toBe(t.replayed);
   });
 
   describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('in the built full screen', () => {
-    it.each(SPRACHEN)('the button carries stop and again text including the symbol (%s)', (sprache) => {
-      const f = sprechhilfe(sprache);
+    it.each(LANGUAGES)('the button carries stop and again text including the symbol (%s)', (language) => {
+      const f = appContent(language);
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
-      const knopf = dok.querySelector('.sh-gross [data-sh-nochmal]')!;
-      expect(knopf.getAttribute('data-stopp')).toBe('false');
-      expect(knopf.querySelector('span.sh-n-sagen')?.textContent).toBe(f.rahmen.nochmal);
-      expect(knopf.querySelector('span.sh-n-stopp')?.textContent).toBe(f.rahmen.stopp);
-      expect(knopf.querySelectorAll('svg.sh-n-sagen, svg.sh-n-stopp, .sh-n-sagen, .sh-n-stopp').length).toBeGreaterThanOrEqual(4);
+      const button = dok.querySelector('.sh-gross [data-sh-nochmal]')!;
+      expect(button.getAttribute('data-stopp')).toBe('false');
+      expect(button.querySelector('span.sh-n-sagen')?.textContent).toBe(f.frame.replayed);
+      expect(button.querySelector('span.sh-n-stopp')?.textContent).toBe(f.frame.stopp);
+      expect(button.querySelectorAll('svg.sh-n-sagen, svg.sh-n-stopp, .sh-n-sagen, .sh-n-stopp').length).toBeGreaterThanOrEqual(4);
     });
   });
 });
 
 describe('Sprechhilfe: speech and stop', () => {
-  type Aeusserung = { text: string; onend: () => void; onerror: () => void };
-  let gesprochen: Aeusserung[];
+  type FakeUtterance = { text: string; onend: () => void; onerror: () => void };
+  let spoken: FakeUtterance[];
   let cancel: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    gesprochen = [];
+    spoken = [];
     cancel = vi.fn();
-    const stimme = { voiceURI: 'de-test', lang: 'de-DE', localService: true, name: 'Test', default: true } as SpeechSynthesisVoice;
-    class Aeusserung_ {
+    const voice = { voiceURI: 'de-test', lang: 'de-DE', localService: true, name: 'Test', default: true } as SpeechSynthesisVoice;
+    class Utterance {
       text: string;
       lang = '';
       voice: SpeechSynthesisVoice | null = null;
@@ -49,86 +49,86 @@ describe('Sprechhilfe: speech and stop', () => {
         this.text = text;
       }
     }
-    vi.stubGlobal('SpeechSynthesisUtterance', Aeusserung_);
+    vi.stubGlobal('SpeechSynthesisUtterance', Utterance);
     vi.stubGlobal('speechSynthesis', {
       speaking: false,
       pending: false,
       paused: false,
-      getVoices: () => [stimme],
-      speak: (a: Aeusserung) => gesprochen.push(a),
+      getVoices: () => [voice],
+      speak: (a: FakeUtterance) => spoken.push(a),
       cancel,
       resume: vi.fn(),
       addEventListener: vi.fn(),
     });
     Object.defineProperty(window, 'speechSynthesis', { value: globalThis.speechSynthesis, configurable: true });
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Aeusserung_, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true });
     document.documentElement.lang = 'de';
-    initStimme(new AbortController().signal, () => undefined);
+    initVoice(new AbortController().signal, () => undefined);
   });
 
   afterEach(() => {
-    stoppe();
+    stop();
     vi.unstubAllGlobals();
   });
 
   it('reports the start and end of speech and knows the sentence being spoken', () => {
-    const meldungen = vi.fn();
-    const ab = new AbortController();
-    document.addEventListener(SPRECHEN_EREIGNIS, meldungen, { signal: ab.signal });
-    expect(sprichtGerade()).toBe(false);
-    sprich('Ich habe eine Aphasie.');
-    expect(sprichtGerade()).toBe(true);
-    expect(sprichtGerade('Ich habe eine Aphasie.')).toBe(true);
-    expect(sprichtGerade('Etwas anderes')).toBe(false);
-    gesprochen[0].onend();
-    expect(sprichtGerade()).toBe(false);
-    expect(meldungen).toHaveBeenCalledTimes(2);
-    ab.abort();
+    const messages = vi.fn();
+    const from = new AbortController();
+    document.addEventListener(SPEAK_EVENT, messages, { signal: from.signal });
+    expect(speaksCurrent()).toBe(false);
+    speak('Ich habe eine Aphasie.');
+    expect(speaksCurrent()).toBe(true);
+    expect(speaksCurrent('Ich habe eine Aphasie.')).toBe(true);
+    expect(speaksCurrent('Etwas anderes')).toBe(false);
+    spoken[0].onend();
+    expect(speaksCurrent()).toBe(false);
+    expect(messages).toHaveBeenCalledTimes(2);
+    from.abort();
   });
 
   it('Stop aborts, reports it and ignores the late end of the aborted utterance', () => {
-    sprich('Ich habe eine Aphasie. Mir fehlen Worte, nicht der Verstand.');
-    const alt = gesprochen[0];
-    stoppe();
+    speak('Ich habe eine Aphasie. Mir fehlen Worte, nicht der Verstand.');
+    const alt = spoken[0];
+    stop();
     expect(cancel).toHaveBeenCalled();
-    expect(sprichtGerade()).toBe(false);
-    sprich('Neuer Satz');
+    expect(speaksCurrent()).toBe(false);
+    speak('Neuer Satz');
     alt.onend();
-    expect(sprichtGerade('Neuer Satz')).toBe(true);
+    expect(speaksCurrent('Neuer Satz')).toBe(true);
   });
 
   it('“Stopp” only applies once the sound is actually playing, and never after stop or end', () => {
-    sprich('Hilfe');
-    expect(sprichtGerade()).toBe(true);
-    expect(tonLaeuft()).toBe(false);
-    (gesprochen[0] as Aeusserung & { onstart: () => void }).onstart();
-    expect(tonLaeuft()).toBe(true);
-    gesprochen[0].onend();
-    expect(tonLaeuft()).toBe(false);
-    sprich('Noch einmal');
-    stoppe();
-    (gesprochen[1] as Aeusserung & { onstart: () => void }).onstart();
-    expect(tonLaeuft()).toBe(false);
-    expect(sprichtGerade()).toBe(false);
+    speak('Hilfe');
+    expect(speaksCurrent()).toBe(true);
+    expect(soundRunning()).toBe(false);
+    (spoken[0] as FakeUtterance & { onstart: () => void }).onstart();
+    expect(soundRunning()).toBe(true);
+    spoken[0].onend();
+    expect(soundRunning()).toBe(false);
+    speak('Noch einmal');
+    stop();
+    (spoken[1] as FakeUtterance & { onstart: () => void }).onstart();
+    expect(soundRunning()).toBe(false);
+    expect(speaksCurrent()).toBe(false);
   });
 
   it('a voice error releases the button again', () => {
-    sprich('Hilfe');
-    gesprochen[0].onerror();
-    expect(sprichtGerade()).toBe(false);
+    speak('Hilfe');
+    spoken[0].onerror();
+    expect(speaksCurrent()).toBe(false);
   });
 });
 
 describe('Sprechhilfe: stop wired up in the script', () => {
-  const lies = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
+  const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
   it('full screen stops instead of restarting, page change and closing stop', () => {
-    const skript = lies('src/lib/client/app.ts');
-    expect(skript).toMatch(/tonLaeuft\(\)\) \{[^}]*stoppe\(\);/);
-    expect(skript).toContain("'astro:before-swap', stoppe");
-    expect(skript).toContain("'pagehide', stoppe");
-    expect(skript).toMatch(/'close',\s*\(\) => \{\s*stoppe\(\);/);
+    const script = read('src/lib/client/app.ts');
+    expect(script).toMatch(/soundRunning\(\)\) \{[^}]*stop\(\);/);
+    expect(script).toContain("'astro:before-swap', stop");
+    expect(script).toContain("'pagehide', stop");
+    expect(script).toMatch(/'close',\s*\(\) => \{\s*stop\(\);/);
   });
   it('voice test and sequence stop on another tap', () => {
-    expect(lies('src/lib/client/mine.ts')).toMatch(/sprichtGerade\(probe\)\) \{\s*stoppe\(\);/);
+    expect(read('src/lib/client/mine.ts')).toMatch(/speaksCurrent\(test\)\) \{\s*stop\(\);/);
   });
 });

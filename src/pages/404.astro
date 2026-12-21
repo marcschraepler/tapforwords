@@ -2,20 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AppHeader from '../components/app/AppHeader.astro';
 import AppFooter from '../components/app/AppFooter.astro';
-import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/bases';
+import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   noindex
   suche="keine"
   title="Page not found (404)"
   description="The requested page could not be found."
   sprache="en"
-  nurEigeneStatistik
+  ownStatisticsOnly
 >
   <div class="sh-welt-seite" data-sprechhilfe-welt>
-    <AppHeader sprache="en" bereich="anwendung" />
+    <AppHeader sprache="en" area="anwendung" />
     <div class="sh-welt-main">
       <article class="sh-404">
         <p class="sh-404-code">404</p>
@@ -24,9 +24,9 @@ import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN } from '../lib/bases';
           This address does not exist or has been moved. Choose your language to return to Tap for Words:
         </p>
         <ul class="sh-404-sprachen" role="list">
-          {SPRACHEN.map((s) => (
+          {LANGUAGES.map((s) => (
             <li>
-              <a href={SPRECHHILFE_BASEN[s]} lang={s} hreflang={s}>{SPRECHHILFE_NAMEN[s]}</a>
+              <a href={APP_BASES[s]} lang={s} hreflang={s}>{APP_NAMES[s]}</a>
             </li>
           ))}
         </ul>

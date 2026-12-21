@@ -7,7 +7,7 @@ import { ICON_INCLUDE } from './icon.config.mjs';
 
 // The version number does not change with every deployment; the commit does, and a dirty state additionally gets the build time.
 function buildId() {
-  const git = (befehl) => execSync(`git ${befehl}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  const git = (command) => execSync(`git ${command}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   try {
     const commit = git('rev-parse --short HEAD');
     return git('status --porcelain') ? `${commit}-${Date.now().toString(36)}` : commit;

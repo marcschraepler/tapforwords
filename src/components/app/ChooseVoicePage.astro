@@ -1,41 +1,41 @@
 ---
 import VoiceDownload from './VoiceDownload.astro';
-import Weg from './Route.astro';
+import Route from './Route.astro';
 import AppLayout from '../AppLayout.astro';
-import { sprechhilfe, type Sprache } from '../../lib/app';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.hilfeseite;
+import { appContent, type Language } from '../../lib/app';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.helpPage;
 ---
 
 <AppLayout
-  sprache={sprache}
+  sprache={language}
   seite="stimme"
-  title={t.bereiche.stimme.title}
-  description={t.bereiche.stimme.description}
-  ueberschrift={t.bereiche.stimme.titel}
-  zurueckHref={f.pfade.ton}
+  title={t.areas.stimme.title}
+  description={t.areas.stimme.description}
+  heading={t.areas.stimme.titel}
+  backHref={f.pfade.ton}
   zurueckAuch={[f.pfade.tonhilfe]}
   jaNein={false}
-  zahnrad={false}
+  gear={false}
 >
-  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.stimmePrueft}</p>
-  <div data-sh-stimmen role="radiogroup" aria-label={t.stimmeLabel} hidden>
+  <p class="sh-stimme-status" data-sh-stimme-status role="status">{f.client.voiceChecks}</p>
+  <div data-sh-stimmen role="radiogroup" aria-label={t.voiceLabel} hidden>
     <div data-sh-eigene-gruppe>
-      <VoiceDownload sprache={sprache} />
-      <h2 class="sh-feldtitel">{t.gruppeEigene}</h2>
-      <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.maennlich} data-w={t.weiblich} data-anhoeren={t.anhoeren} data-anhoeren-label={t.anhoerenLabel}></ul>
+      <VoiceDownload sprache={language} />
+      <h2 class="sh-feldtitel">{t.groupCustom}</h2>
+      <ul class="sh-stimmen" role="list" data-sh-eigene-liste data-m={t.male} data-w={t.weiblich} data-anhoeren={t.listen} data-anhoeren-label={t.listenLabel}></ul>
     </div>
     <div data-sh-geraet-gruppe hidden>
-      <h2 class="sh-feldtitel">{t.gruppeGeraet}</h2>
-      <p class="sh-geraet-hinweis">{t.geraetHinweis}</p>
-      <ul class="sh-stimmen" role="list" data-sh-stimmen-liste data-m={t.artWort.m} data-w={t.artWort.w} data-anhoeren={t.anhoeren}></ul>
-      <p class="sh-nur-eine" data-sh-nur-eine hidden>{t.nurEine}</p>
+      <h2 class="sh-feldtitel">{t.groupDevice}</h2>
+      <p class="sh-geraet-hinweis">{t.deviceNotice}</p>
+      <ul class="sh-stimmen" role="list" data-sh-stimmen-liste data-m={t.kindWord.m} data-w={t.kindWord.w} data-anhoeren={t.listen}></ul>
+      <p class="sh-nur-eine" data-sh-nur-eine hidden>{t.onlyOne}</p>
     </div>
-    <button type="button" class="sh-weitere" data-sh-weitere data-vorlage={t.andereStimmen} hidden>{t.andereStimmen}</button>
+    <button type="button" class="sh-weitere" data-sh-weitere data-vorlage={t.otherVoices} hidden>{t.otherVoices}</button>
     <ul class="sh-stimmen" role="list" data-sh-weitere-liste hidden></ul>
-    <Weg href={f.pfade.stimmenNeu} label={t.stimmenLaden} art="zeile" />
+    <Route href={f.pfade.stimmenNeu} label={t.voicesLoad} art="zeile" />
   </div>
   <p class="sh-test-stumm" data-sh-test-stumm role="status"></p>
 </AppLayout>

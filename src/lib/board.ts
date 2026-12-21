@@ -3,123 +3,123 @@
  * of the ordering. `start` and `phrases` remain unchanged in storage and are only
  * still read here when `tafel` is missing. No DOM, so tests can check it directly.
  */
-import { ALLE_AUSSAGEN_IDS, STANDARD_START_IDS } from './library';
+import { ALL_PHRASES_IDS, DEFAULT_START_IDS } from './library';
 import {
-  initialeAussagen,
-  migriereStartOrdnung,
-  mischeOrdnung,
-  ordneStart,
+  initialPhrases,
+  migrateStartOrder,
+  mergeOrder,
+  orderStart,
   PHRASES,
   START,
-  STANDARD_PHRASES_IDS,
-  TAFEL,
-  unveraenderteAussagen,
-  type Ordnung,
-  type OrdnungEintrag,
+  DEFAULT_PHRASE_IDS,
+  BOARD,
+  unchangedPhrases,
+  type Order,
+  type OrderEntry,
 } from './order';
 
-export { TAFEL };
+export { BOARD };
 
 /** The twelve tiles of the start page before the board; only the migration and the tile count still need them. */
-export const ALTE_START_IDS: readonly string[] = STANDARD_START_IDS.slice(0, 12);
+export const OLD_START_IDS: readonly string[] = DEFAULT_START_IDS.slice(0, 12);
 
-export const KACHELN_JE_SEITE = 6;
+export const TILES_PER_PAGE = 6;
 
-export const istEigeneKennung = (kennung: string): boolean => /^[sf]:/.test(kennung);
+export const isCustomUid = (uid: string): boolean => /^[sf]:/.test(uid);
 
 /** All bundled tile IDs in grid order: first the 18 of the board, then the rest. */
-export const MITGELIEFERTE_IDS: readonly string[] = [
-  ...STANDARD_START_IDS,
-  ...ALLE_AUSSAGEN_IDS.filter((id) => !STANDARD_START_IDS.includes(id)),
+export const BUNDLED_IDS: readonly string[] = [
+  ...DEFAULT_START_IDS,
+  ...ALL_PHRASES_IDS.filter((id) => !DEFAULT_START_IDS.includes(id)),
 ];
 
-export interface TafelQuelle {
-  ordnung: Ordnung;
+export interface BoardSource {
+  ordnung: Order;
   /** IDs of own sentences and photos, as far as already known (photos load later). */
   eigene: readonly string[];
   /** Bundled tiles with own word or image. */
-  geaendert: readonly string[];
+  changed: readonly string[];
   /** Former list view: „Worte“ then took over the start page. */
-  listenansicht: boolean;
-  feste?: readonly string[];
+  listView: boolean;
+  fixed?: readonly string[];
 }
 
 /** Whether there is anything to transfer; without an ordering and without own content nothing is written. */
-export const brauchtTafel = (ordnung: Ordnung, eigene: readonly string[]): boolean =>
-  ordnung[TAFEL] === undefined && (ordnung[START] !== undefined || ordnung[PHRASES] !== undefined || eigene.length > 0);
+export const brauchtBoard = (order: Order, custom: readonly string[]): boolean =>
+  order[BOARD] === undefined && (order[START] !== undefined || order[PHRASES] !== undefined || custom.length > 0);
 
 /**
  * Transfers the old start page and „Worte“ to the board: visible is what was visible on Start or in „Worte“;
  * what was missing in both stays hidden. Runs only when `tafel` is missing and always returns the same.
  */
-export function baueTafel(quelle: TafelQuelle): OrdnungEintrag {
-  const { ordnung, listenansicht } = quelle;
-  const feste = quelle.feste ?? MITGELIEFERTE_IDS;
-  const start = migriereStartOrdnung(ordnung).ordnung[START];
-  const gespeichert = ordnung[PHRASES]?.r;
+export function buildBoard(source: BoardSource): OrderEntry {
+  const { ordnung: order, listView } = source;
+  const fixed = source.fixed ?? BUNDLED_IDS;
+  const start = migrateStartOrder(order).ordnung[START];
+  const stored = order[PHRASES]?.r;
   // A photo not yet loaded keeps its place via the ID in the old ordering.
-  const eigene = [
+  const custom = [
     ...new Set([
-      ...quelle.eigene,
-      ...[...(start?.r ?? []), ...(start?.aus ?? []), ...(start?.ein ?? []), ...(gespeichert ?? [])].filter(istEigeneKennung),
+      ...source.eigene,
+      ...[...(start?.r ?? []), ...(start?.aus ?? []), ...(start?.ein ?? []), ...(stored ?? [])].filter(isCustomUid),
     ]),
   ];
 
-  const alteFeste = [...ALTE_START_IDS, ...feste.filter((k) => !ALTE_START_IDS.includes(k))];
-  const { reihenfolge, aus: ausStart } = ordneStart(alteFeste, eigene, start, alteFeste.filter((k) => !ALTE_START_IDS.includes(k)));
-  const sichtbarStart = reihenfolge.filter((k) => !ausStart.has(k));
+  const oldFixed = [...OLD_START_IDS, ...fixed.filter((k) => !OLD_START_IDS.includes(k))];
+  const { sequence, aus: fromStart } = orderStart(oldFixed, custom, start, oldFixed.filter((k) => !OLD_START_IDS.includes(k)));
+  const visibleStart = sequence.filter((k) => !fromStart.has(k));
 
-  const geaendert = gespeichert === undefined || unveraenderteAussagen(gespeichert) ? quelle.geaendert : [];
-  const worte = initialeAussagen(gespeichert, listenansicht, sichtbarStart, [
-    ...eigene,
-    ...geaendert,
-    ...(start?.ein ?? []).filter((k) => gespeichert === undefined && !ausStart.has(k)),
+  const changed = stored === undefined || unchangedPhrases(stored) ? source.changed : [];
+  const words = initialPhrases(stored, listView, visibleStart, [
+    ...custom,
+    ...changed,
+    ...(start?.ein ?? []).filter((k) => stored === undefined && !fromStart.has(k)),
   ]);
 
-  const sichtbar = [...new Set([...sichtbarStart, ...worte])].filter((k) => istEigeneKennung(k) || feste.includes(k));
-  const aus = STANDARD_START_IDS.filter((k) => !sichtbar.includes(k));
-  const platz = [...reihenfolge, ...STANDARD_PHRASES_IDS].filter((k) => STANDARD_START_IDS.includes(k));
-  const ein = sichtbar.filter((k) => !istEigeneKennung(k) && !STANDARD_START_IDS.includes(k));
-  return { r: mischeOrdnung(sichtbar, platz), aus, ...(ein.length > 0 && { ein }) };
+  const visible = [...new Set([...visibleStart, ...words])].filter((k) => isCustomUid(k) || fixed.includes(k));
+  const off = DEFAULT_START_IDS.filter((k) => !visible.includes(k));
+  const slot = [...sequence, ...DEFAULT_PHRASE_IDS].filter((k) => DEFAULT_START_IDS.includes(k));
+  const on = visible.filter((k) => !isCustomUid(k) && !DEFAULT_START_IDS.includes(k));
+  return { r: mergeOrder(visible, slot), aus: off, ...(on.length > 0 && { ein: on }) };
 }
 
-function teile<T>(liste: readonly T[], je: number): T[][] {
-  const seiten: T[][] = [];
-  for (let i = 0; i < liste.length; i += je) seiten.push(liste.slice(i, i + je));
-  return seiten;
+function parts<T>(list: readonly T[], per: number): T[][] {
+  const pages: T[][] = [];
+  for (let i = 0; i < list.length; i += per) pages.push(list.slice(i, i + per));
+  return pages;
 }
 
 /** The one sequence of visible tiles, distributed continuously over pages; the origin does not matter. */
-export const bildeSeiten = (sichtbar: readonly string[], je = KACHELN_JE_SEITE): string[][] => teile(sichtbar, je);
+export const buildPages = (visible: readonly string[], per = TILES_PER_PAGE): string[][] => parts(visible, per);
 
 /**
  * Migration of arrangements without `fest`: up to 1.4, from page 2 on the own tiles came first, then the bundled ones.
  * This displayed sequence becomes the stored one so that no tile loses its place in the row.
  * `vollstaendig`: `eigene` also contains all photos; otherwise the photos known to the entry apply.
  */
-export function vereinheitliche(e: OrdnungEintrag, eigene: readonly string[], vollstaendig = false): OrdnungEintrag {
+export function unify(e: OrderEntry, custom: readonly string[], complete = false): OrderEntry {
   if (e.fest) return e;
-  const bekannt = [...new Set([...eigene, ...(vollstaendig ? [] : e.r.filter((k) => k.startsWith('f:')))])];
-  const standardAus = MITGELIEFERTE_IDS.filter((k) => !STANDARD_START_IDS.includes(k));
-  const { reihenfolge, aus } = ordneStart(MITGELIEFERTE_IDS, bekannt, e, standardAus);
-  const sichtbar = reihenfolge.filter((k) => !aus.has(k));
-  const rest = sichtbar.slice(KACHELN_JE_SEITE);
-  const folge = [...sichtbar.slice(0, KACHELN_JE_SEITE), ...rest.filter(istEigeneKennung), ...rest.filter((k) => !istEigeneKennung(k))];
-  return { ...e, r: mischeOrdnung(folge, e.r), fest: true };
+  const known = [...new Set([...custom, ...(complete ? [] : e.r.filter((k) => k.startsWith('f:')))])];
+  const defaultOff = BUNDLED_IDS.filter((k) => !DEFAULT_START_IDS.includes(k));
+  const { sequence, aus: off } = orderStart(BUNDLED_IDS, known, e, defaultOff);
+  const visible = sequence.filter((k) => !off.has(k));
+  const rest = visible.slice(TILES_PER_PAGE);
+  const follow = [...visible.slice(0, TILES_PER_PAGE), ...rest.filter(isCustomUid), ...rest.filter((k) => !isCustomUid(k))];
+  return { ...e, r: mergeOrder(follow, e.r), fest: true };
 }
 
-export function tausche(e: OrdnungEintrag, a: string, b: string): OrdnungEintrag {
+export function swap(e: OrderEntry, a: string, b: string): OrderEntry {
   return { ...e, r: e.r.map((k) => (k === a ? b : k === b ? a : k)) };
 }
 
-export const fuegeEin = (e: OrdnungEintrag, kennung: string): OrdnungEintrag => (e.r.includes(kennung) ? e : { ...e, r: [...e.r, kennung] });
+export const insert = (e: OrderEntry, uid: string): OrderEntry => (e.r.includes(uid) ? e : { ...e, r: [...e.r, uid] });
 
-export function ersetzeIn(e: OrdnungEintrag, alt: string, neu: string): OrdnungEintrag {
-  const um = (k: string) => (k === alt ? neu : k);
-  return { ...e, r: e.r.map(um), aus: e.aus.map(um), ...(e.ein && { ein: e.ein.map(um) }) };
+export function replaceIn(e: OrderEntry, alt: string, updated: string): OrderEntry {
+  const at = (k: string) => (k === alt ? updated : k);
+  return { ...e, r: e.r.map(at), aus: e.aus.map(at), ...(e.ein && { ein: e.ein.map(at) }) };
 }
 
-export function entferneAus(e: OrdnungEintrag, weg: (kennung: string) => boolean): OrdnungEintrag {
-  const ohne = (liste: readonly string[]) => liste.filter((k) => !weg(k));
-  return { ...e, r: ohne(e.r), aus: ohne(e.aus), ...(e.ein && { ein: ohne(e.ein) }) };
+export function removeOff(e: OrderEntry, route: (uid: string) => boolean): OrderEntry {
+  const without = (list: readonly string[]) => list.filter((k) => !route(k));
+  return { ...e, r: without(e.r), aus: without(e.aus), ...(e.ein && { ein: without(e.ein) }) };
 }

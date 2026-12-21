@@ -2,53 +2,53 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kachelRaster } from '../client/tiles';
-import { leseGroesse, speichereGroesse } from '../client/tile-size';
+import { tileGrid } from '../client/tiles';
+import { readSize, saveSize } from '../client/tile-size';
 import { STORAGE_KEYS } from '../constants';
-import { sprechhilfe } from '../app';
-import { jeSeite, pruefeGroesse } from '../tile-size';
-import { baueSicherung, leseSicherung } from '../backup';
-import { offlineSeiten } from '../worker';
-import { saubererPfad } from '../umami-track';
-import { bildeSeiten } from '../board';
+import { appContent } from '../app';
+import { perPage, checkSize } from '../tile-size';
+import { buildBackup, readBackup } from '../backup';
+import { offlinePages } from '../worker';
+import { cleanPath } from '../umami-track';
+import { buildPages } from '../board';
 
-vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
+vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 
-const f = sprechhilfe('de');
-const seite = (pfad: string) => resolve(process.cwd(), `dist${pfad}index.html`);
-const lade = (pfad: string) => {
-  const dok = new DOMParser().parseFromString(readFileSync(seite(pfad), 'utf8'), 'text/html');
+const f = appContent('de');
+const page = (path: string) => resolve(process.cwd(), `dist${path}index.html`);
+const load = (path: string) => {
+  const dok = new DOMParser().parseFromString(readFileSync(page(path), 'utf8'), 'text/html');
   return document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
 };
 
 describe('Tile size: values', () => {
   it('knows only three levels and otherwise falls back to standard', () => {
-    for (const roh of [null, undefined, '', 'riesig', 3, {}]) expect(pruefeGroesse(roh)).toBe('standard');
-    expect([pruefeGroesse('gross'), pruefeGroesse('sehr-gross')]).toEqual(['gross', 'sehr-gross']);
-    expect([jeSeite('standard'), jeSeite('gross'), jeSeite('sehr-gross'), jeSeite('x')]).toEqual([6, 4, 2, 6]);
+    for (const raw of [null, undefined, '', 'riesig', 3, {}]) expect(checkSize(raw)).toBe('standard');
+    expect([checkSize('gross'), checkSize('sehr-gross')]).toEqual(['gross', 'sehr-gross']);
+    expect([perPage('standard'), perPage('gross'), perPage('sehr-gross'), perPage('x')]).toEqual([6, 4, 2, 6]);
   });
 
   it('splits the same order into 3, 5 and 9 pages', () => {
     const ids = Array.from({ length: 18 }, (_, i) => `k${i}`);
-    const aus = (je: number) => bildeSeiten(ids, je);
-    expect([aus(6).length, aus(4).length, aus(2).length]).toEqual([3, 5, 9]);
-    for (const je of [6, 4, 2]) expect(aus(je).flat()).toEqual(ids);
+    const off = (per: number) => buildPages(ids, per);
+    expect([off(6).length, off(4).length, off(2).length]).toEqual([3, 5, 9]);
+    for (const per of [6, 4, 2]) expect(off(per).flat()).toEqual(ids);
   });
 });
 
 describe('Tile size: backup', () => {
   it('writes the size only if it is not standard, and reads it back', () => {
-    expect(baueSicherung([], []).groesse).toBeUndefined();
-    expect(baueSicherung([], [], {}, new Date(), undefined, {}, undefined, 'standard')).not.toHaveProperty('groesse');
-    const datei = JSON.stringify(baueSicherung(['Hallo.'], [], {}, new Date(), undefined, {}, undefined, 'sehr-gross'));
-    expect(leseSicherung(datei)!.groesse).toBe('sehr-gross');
+    expect(buildBackup([], []).groesse).toBeUndefined();
+    expect(buildBackup([], [], {}, new Date(), undefined, {}, undefined, 'standard')).not.toHaveProperty('groesse');
+    const file = JSON.stringify(buildBackup(['Hallo.'], [], {}, new Date(), undefined, {}, undefined, 'sehr-gross'));
+    expect(readBackup(file)!.groesse).toBe('sehr-gross');
   });
 
   it('ignores a missing or invalid size', () => {
-    const roh = JSON.parse(JSON.stringify(baueSicherung(['Hallo.'], [])));
-    expect(leseSicherung(JSON.stringify(roh))!.groesse).toBeUndefined();
-    expect(leseSicherung(JSON.stringify({ ...roh, groesse: 'riesig' }))!.groesse).toBeUndefined();
-    expect(leseSicherung(JSON.stringify({ ...roh, groesse: 'standard' }))!.groesse).toBeUndefined();
+    const raw = JSON.parse(JSON.stringify(buildBackup(['Hallo.'], [])));
+    expect(readBackup(JSON.stringify(raw))!.groesse).toBeUndefined();
+    expect(readBackup(JSON.stringify({ ...raw, groesse: 'riesig' }))!.groesse).toBeUndefined();
+    expect(readBackup(JSON.stringify({ ...raw, groesse: 'standard' }))!.groesse).toBeUndefined();
   });
 });
 
@@ -59,58 +59,58 @@ describe('Tile size: saving', () => {
   });
 
   it('saves the choice and removes the key for standard', () => {
-    expect(leseGroesse()).toBe('standard');
-    expect(speichereGroesse('gross')).toBe(true);
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBe('gross');
-    expect(speichereGroesse('standard')).toBe(true);
-    expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBeNull();
+    expect(readSize()).toBe('standard');
+    expect(saveSize('gross')).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEYS.TILE_SIZE)).toBe('gross');
+    expect(saveSize('standard')).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEYS.TILE_SIZE)).toBeNull();
   });
 
   it('reports if saving fails, and keeps the old level', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError');
     });
-    expect(speichereGroesse('gross')).toBe(false);
-    expect(leseGroesse()).toBe('standard');
+    expect(saveSize('gross')).toBe(false);
+    expect(readSize()).toBe('standard');
   });
 });
 
-describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: board', () => {
+describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
   let root: HTMLElement;
-  let ab: AbortController;
+  let from: AbortController;
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
   afterEach(() => {
-    ab?.abort();
+    from?.abort();
     document.body.innerHTML = '';
   });
-  const starte = () => {
-    root = lade(f.pfade.tafel);
+  const mountStart = () => {
+    root = load(f.pfade.tafel);
     document.body.append(root);
-    ab = new AbortController();
-    const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
+    from = new AbortController();
+    const grid = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
     // The inline script does not run in jsdom; it sets this attribute before the first paint.
-    const g = localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE);
-    if (g === 'gross' || g === 'sehr-gross') raster.dataset.shGroesse = g;
-    kachelRaster(root, ab.signal);
-    return raster;
+    const g = localStorage.getItem(STORAGE_KEYS.TILE_SIZE);
+    if (g === 'gross' || g === 'sehr-gross') grid.dataset.shGroesse = g;
+    tileGrid(root, from.signal);
+    return grid;
   };
-  const sichtbar = (raster: HTMLElement) => [...raster.querySelectorAll(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus')).length;
+  const visible = (grid: HTMLElement) => [...grid.querySelectorAll(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus')).length;
 
   it.each([
     ['standard', 6, 'true'],
     ['gross', 4, 'false'],
     ['sehr-gross', 2, 'false'],
-  ])('%s zeigt %i Kacheln je Seite; „Erste Seite“ steht in jeder Stufe', (groesse, je) => {
-    if (groesse !== 'standard') localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, groesse);
-    const raster = starte();
-    expect(sichtbar(raster)).toBe(je);
-    const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
-    expect(anfang.hidden).toBe(false);
-    expect(anfang.getAttribute('aria-disabled')).toBe('true');
-    expect(anfang.getAttribute('aria-label')).toBe(sprechhilfe('de').tafelwerkzeuge.anfang);
+  ])('%s zeigt %i Kacheln je Seite; „Erste Seite“ steht in jeder Stufe', (size, per) => {
+    if (size !== 'standard') localStorage.setItem(STORAGE_KEYS.TILE_SIZE, size);
+    const grid = mountStart();
+    expect(visible(grid)).toBe(per);
+    const start = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
+    expect(start.hidden).toBe(false);
+    expect(start.getAttribute('aria-disabled')).toBe('true');
+    expect(start.getAttribute('aria-label')).toBe(appContent('de').boardTools.start);
   });
 
   it.each([
@@ -118,40 +118,40 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: board', () => {
     [1, 'sehr-gross', '3'],
     [2, 'sehr-gross', '6'],
     [0, 'gross', '0'],
-  ])('zeigt nach dem Größenwechsel von Seite %i auf %s dieselbe Stelle der Tafel', (weiter, groesse, erwartet) => {
-    const raster = starte();
-    for (let i = 0; i < weiter; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    raster.dataset.shGroesse = groesse;
+  ])('zeigt nach dem Größenwechsel von Seite %i auf %s dieselbe Stelle der Tafel', (next, size, expected) => {
+    const grid = mountStart();
+    for (let i = 0; i < next; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    grid.dataset.shGroesse = size;
     root.dispatchEvent(new Event('sh-groesse'));
-    expect(sichtbar(raster)).toBe(jeSeite(groesse));
-    expect(raster.dataset.shSeitennr).toBe(erwartet);
+    expect(visible(grid)).toBe(perPage(size));
+    expect(grid.dataset.shSeitennr).toBe(expected);
     expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
-    delete raster.dataset.shGroesse;
+    delete grid.dataset.shGroesse;
     root.dispatchEvent(new Event('sh-groesse'));
-    expect(sichtbar(raster)).toBe(6);
+    expect(visible(grid)).toBe(6);
     expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
   });
 
   it('“Erste Seite” leads from a later page back to page 1', () => {
-    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
-    const raster = starte();
-    const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
+    localStorage.setItem(STORAGE_KEYS.TILE_SIZE, 'sehr-gross');
+    const grid = mountStart();
+    const start = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
     for (let i = 0; i < 3; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    expect(raster.dataset.shSeitennr).toBe('3');
-    expect(anfang.getAttribute('aria-disabled')).toBe('false');
-    anfang.click();
-    expect(raster.dataset.shSeitennr).toBe('0');
-    expect(anfang.getAttribute('aria-disabled')).toBe('true');
+    expect(grid.dataset.shSeitennr).toBe('3');
+    expect(start.getAttribute('aria-disabled')).toBe('false');
+    start.click();
+    expect(grid.dataset.shSeitennr).toBe('0');
+    expect(start.getAttribute('aria-disabled')).toBe('true');
   });
 });
 
-describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: inline script in the grid', () => {
+describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: inline script in the grid', () => {
   afterEach(() => {
     localStorage.clear();
     document.body.innerHTML = '';
   });
-  const lauf = () => {
-    const dok = new DOMParser().parseFromString(readFileSync(seite(f.pfade.tafel), 'utf8'), 'text/html');
+  const run = () => {
+    const dok = new DOMParser().parseFromString(readFileSync(page(f.pfade.tafel), 'utf8'), 'text/html');
     const ul = dok.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
     const code = (ul.nextElementSibling as HTMLScriptElement).textContent!;
     document.body.append(ul);
@@ -164,19 +164,19 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: inline script in 
     ['standard', undefined],
     ['riesig', undefined],
     [null, undefined],
-  ])('Wert %s ergibt data-sh-groesse=%s', (wert, erwartet) => {
-    if (wert !== null) localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, wert);
-    expect(lauf().dataset.shGroesse).toBe(erwartet);
+  ])('Wert %s ergibt data-sh-groesse=%s', (value, expected) => {
+    if (value !== null) localStorage.setItem(STORAGE_KEYS.TILE_SIZE, value);
+    expect(run().dataset.shGroesse).toBe(expected);
   });
 });
 
 describe('Tile size: registration of the pages', () => {
   it('includes the print page in the offline cache and the page statistics', () => {
-    for (const sprache of ['de', 'en'] as const) {
-      const pfade = sprechhilfe(sprache).pfade;
-      expect(offlineSeiten(sprache)).toContain(pfade.tafelDrucken);
+    for (const language of ['de', 'en'] as const) {
+      const paths = appContent(language).pfade;
+      expect(offlinePages(language)).toContain(paths.tafelDrucken);
     }
-    expect(saubererPfad('/de/help/print-board/')).toBe('/de/help/print-board/');
-    expect(saubererPfad('/help/unbekannt/')).toBeNull();
+    expect(cleanPath('/de/help/print-board/')).toBe('/de/help/print-board/');
+    expect(cleanPath('/help/unbekannt/')).toBeNull();
   });
 });

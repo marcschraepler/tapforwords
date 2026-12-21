@@ -1,15 +1,15 @@
 ---
 /** “Einsatz und Grenzen”: only the existing text on purpose and limits. */
 import ProfessionalPage from './ProfessionalPage.astro';
-import type { Sprache } from '../../lib/app';
-import { ueberAppTexte, ueberWeltTexte } from '../../lib/about';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const u = ueberWeltTexte(sprache);
-const n = ueberAppTexte(sprache).nav;
-const absaetze = u.zweckText.split(/(?<=\.)\s+/);
+import type { Language } from '../../lib/app';
+import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const u = aboutSiteTexts(language);
+const n = aboutAppTexts(language).nav;
+const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
 ---
 
-<ProfessionalPage sprache={sprache} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.zweckText} ueberschrift={n.einsatz}>
-  {absaetze.map((a) => <p>{a}</p>)}
+<ProfessionalPage sprache={language} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
+  {paragraphs.map((a) => <p>{a}</p>)}
 </ProfessionalPage>

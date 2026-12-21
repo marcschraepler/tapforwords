@@ -3,6 +3,6 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const texte = join(mkdtempSync(join(tmpdir(), 'sh-audio-')), 'texte.json');
-execFileSync('npx', ['vitest', 'run', 'src/lib/__tests__/audio.test.ts', '-t', 'exports texts'], { stdio: 'inherit', env: { ...process.env, SPRECHAUDIO_TEXTE: texte } });
-execFileSync('uv', ['run', '--no-project', '--python', '3.12', '--with', 'piper-tts>=1.5', '--with', 'kokoro-onnx', '--with', 'soundfile', 'python', 'scripts/sprechhilfe-audio.py', texte], { stdio: 'inherit' });
+const texts = join(mkdtempSync(join(tmpdir(), 'sh-audio-')), 'texte.json');
+execFileSync('npx', ['vitest', 'run', 'src/lib/__tests__/audio.test.ts', '-t', 'exports texts'], { stdio: 'inherit', env: { ...process.env, SPEECH_AUDIO_TEXTS: texts } });
+execFileSync('uv', ['run', '--no-project', '--python', '3.12', '--with', 'piper-tts>=1.5', '--with', 'kokoro-onnx', '--with', 'soundfile', 'python', 'scripts/sprechhilfe-audio.py', texts], { stdio: 'inherit' });

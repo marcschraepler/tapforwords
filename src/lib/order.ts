@@ -5,7 +5,7 @@
  */
 import { STORAGE_KEYS } from './constants';
 
-export interface OrdnungEintrag {
+export interface OrderEntry {
   r: string[];
   aus: string[];
   /** Built-in tiles hidden by default that were explicitly activated. */
@@ -13,41 +13,41 @@ export interface OrdnungEintrag {
   /** `r` is the one sequence of all pages. If it is missing, the board dates from before `vereinheitliche()`. */
   fest?: true;
 }
-export type Ordnung = Record<string, OrdnungEintrag>;
+export type Order = Record<string, OrderEntry>;
 
-const MAX_JE_LISTE = 160;
-const MAX_SEITEN = 20;
+const MAX_PER_LIST = 160;
+const MAX_PAGES = 20;
 
 export const PHRASES = 'phrases';
 /** The one order of the board; it is kept even when empty, otherwise the transfer from `start` and `phrases` would run again. */
-export const TAFEL = 'tafel';
-const VORHERIGE_STANDARD_PHRASES_IDS = [
+export const BOARD = 'tafel';
+const PREVIOUS_DEFAULT_PHRASE_IDS = [
   'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden',
   'mitreden', 'erzaehlen', 'mit-mir-reden', 'familie-anrufen',
 ] as const;
-export const STANDARD_PHRASES_IDS = [
+export const DEFAULT_PHRASE_IDS = [
   'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden', 'mitreden', 'mit-mir-reden',
 ] as const;
 
-export function unveraenderteAussagen(ids: readonly string[]): boolean {
-  return ids.length === VORHERIGE_STANDARD_PHRASES_IDS.length &&
-    VORHERIGE_STANDARD_PHRASES_IDS.every((id, index) => ids[index] === id);
+export function unchangedPhrases(ids: readonly string[]): boolean {
+  return ids.length === PREVIOUS_DEFAULT_PHRASE_IDS.length &&
+    PREVIOUS_DEFAULT_PHRASE_IDS.every((id, index) => ids[index] === id);
 }
 
 /** A stored empty selection counts as already set up. */
-export function initialeAussagen(
-  gespeichert: readonly string[] | undefined,
-  listenansicht: boolean,
+export function initialPhrases(
+  stored: readonly string[] | undefined,
+  listView: boolean,
   home: readonly string[],
-  persoenlich: readonly string[],
+  personal: readonly string[],
 ): string[] {
-  const grundlage = gespeichert !== undefined && !unveraenderteAussagen(gespeichert)
-    ? gespeichert : listenansicht ? home : STANDARD_PHRASES_IDS;
-  return [...new Set([...grundlage, ...persoenlich])];
+  const basis = stored !== undefined && !unchangedPhrases(stored)
+    ? stored : listView ? home : DEFAULT_PHRASE_IDS;
+  return [...new Set([...basis, ...personal])];
 }
 
 /** Old folder and tool identifiers on Start that are dropped in the new architecture. */
-export const ALTE_START_ORDNER: readonly string[] = [
+export const OLD_START_FOLDER: readonly string[] = [
   'gespraech',
   'zuhause',
   'station',
@@ -60,7 +60,7 @@ export const ALTE_START_ORDNER: readonly string[] = [
 ];
 
 /** Direct statements formerly visible on Start by default that can now be chosen optionally from the library. */
-const VORMALS_STANDARD_AUF_START: readonly string[] = ['langsamer', 'aufschreiben', 'nicht-das'];
+const FORMERLY_DEFAULT_ON_START: readonly string[] = ['langsamer', 'aufschreiben', 'nicht-das'];
 
 /** Mapping of old per-situation symbol identifiers to the unique library IDs. */
 const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
@@ -71,95 +71,95 @@ const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
   unterwegs: { toilette: 'wo-toilette', zuhause: 'nach-hause', danke: 'danke-geduld' },
 };
 
-const kennungen = (wert: unknown): string[] =>
-  Array.isArray(wert) ? [...new Set(wert.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_JE_LISTE) : [];
+const uids = (value: unknown): string[] =>
+  Array.isArray(value) ? [...new Set(value.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_PER_LIST) : [];
 
-export function pruefeOrdnung(daten: unknown): Ordnung {
-  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return {};
+export function checkOrder(data: unknown): Order {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
   return Object.fromEntries(
-    Object.entries(daten)
-      .filter((paar): paar is [string, Record<string, unknown>] => Boolean(paar[1]) && typeof paar[1] === 'object' && !Array.isArray(paar[1]))
-      .map(([seite, e]) => {
-        const ein = kennungen(e.ein);
-        const r = kennungen(e.r);
-        return [seite, { r, aus: kennungen(e.aus), ...(ein.length > 0 && { ein }), ...(seite === TAFEL && e.fest === true && { fest: true as const }) }] as const;
+    Object.entries(data)
+      .filter((pair): pair is [string, Record<string, unknown>] => Boolean(pair[1]) && typeof pair[1] === 'object' && !Array.isArray(pair[1]))
+      .map(([page, e]) => {
+        const on = uids(e.ein);
+        const r = uids(e.r);
+        return [page, { r, aus: uids(e.aus), ...(on.length > 0 && { ein: on }), ...(page === BOARD && e.fest === true && { fest: true as const }) }] as const;
       })
-      .filter(([seite, e]) => seite === PHRASES || seite === TAFEL || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
-      .slice(0, MAX_SEITEN),
+      .filter(([page, e]) => page === PHRASES || page === BOARD || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
+      .slice(0, MAX_PAGES),
   );
 }
 
-export function ladeOrdnung(roh: string | null): Ordnung {
-  if (!roh) return {};
+export function loadOrder(raw: string | null): Order {
+  if (!raw) return {};
   try {
-    return pruefeOrdnung(JSON.parse(roh));
+    return checkOrder(JSON.parse(raw));
   } catch {
     return {};
   }
 }
 
-export const kennungVon = (symbol: string | undefined, index: number): string => (symbol ? symbol.replace(/^bild:/, '') : `i${index}`);
+export const uidFrom = (symbol: string | undefined, index: number): string => (symbol ? symbol.replace(/^bild:/, '') : `i${index}`);
 
 /** New built-in sentences go after their predecessor, removed ones drop out. */
-export function ordne(standard: readonly string[], eintrag?: OrdnungEintrag): { reihenfolge: string[]; aus: Set<string> } {
-  const reihenfolge = [...new Set(eintrag?.r ?? [])].filter((k) => standard.includes(k));
-  standard.forEach((kennung, i) => {
-    if (reihenfolge.includes(kennung)) return;
-    const vor = i > 0 ? reihenfolge.indexOf(standard[i - 1]) : -1;
-    reihenfolge.splice(vor < 0 ? reihenfolge.length : vor + 1, 0, kennung);
+export function order(fallbackValue: readonly string[], entry?: OrderEntry): { sequence: string[]; aus: Set<string> } {
+  const sequence = [...new Set(entry?.r ?? [])].filter((k) => fallbackValue.includes(k));
+  fallbackValue.forEach((uid, i) => {
+    if (sequence.includes(uid)) return;
+    const before = i > 0 ? sequence.indexOf(fallbackValue[i - 1]) : -1;
+    sequence.splice(before < 0 ? sequence.length : before + 1, 0, uid);
   });
-  return { reihenfolge, aus: new Set((eintrag?.aus ?? []).filter((k) => standard.includes(k))) };
+  return { sequence, aus: new Set((entry?.aus ?? []).filter((k) => fallbackValue.includes(k))) };
 }
 
-export function verschiebe(reihenfolge: readonly string[], kennung: string, schritt: -1 | 1): string[] {
-  const kopie = [...reihenfolge];
-  const von = kopie.indexOf(kennung);
-  const nach = von + schritt;
-  if (von < 0 || nach < 0 || nach >= kopie.length) return kopie;
-  [kopie[von], kopie[nach]] = [kopie[nach], kopie[von]];
-  return kopie;
+export function move(sequence: readonly string[], uid: string, step: -1 | 1): string[] {
+  const copy = [...sequence];
+  const from = copy.indexOf(uid);
+  const after = from + step;
+  if (from < 0 || after < 0 || after >= copy.length) return copy;
+  [copy[from], copy[after]] = [copy[after], copy[from]];
+  return copy;
 }
 
-export function schalteAus(eintrag: OrdnungEintrag, kennung: string): OrdnungEintrag {
-  const aus = eintrag.aus.includes(kennung) ? eintrag.aus.filter((k) => k !== kennung) : [...eintrag.aus, kennung];
-  return { ...eintrag, r: [...eintrag.r], aus };
+export function switchOff(entry: OrderEntry, uid: string): OrderEntry {
+  const off = entry.aus.includes(uid) ? entry.aus.filter((k) => k !== uid) : [...entry.aus, uid];
+  return { ...entry, r: [...entry.r], aus: off };
 }
 
 /** Page keys of the start page: fixed tiles (name of the picture), own sentences and photos. */
 export const START = 'start';
 
-function kurz(text: string): string {
+function short(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(36);
 }
-export const satzKennung = (satz: string): string => `s:${kurz(satz)}`;
-export const fotoKennung = (id: string): string => `f:${kurz(id)}`;
+export const sentenceUid = (sentence: string): string => `s:${short(sentence)}`;
+export const photoUid = (id: string): string => `f:${short(id)}`;
 
 /** Unlike `ordne()`: new own tiles and optional statements always go to the end, so they do not move a familiar one. */
-export function ordneStart(
-  feste: readonly string[],
-  eigene: readonly string[],
-  eintrag?: OrdnungEintrag,
-  standardAus: readonly string[] = [],
-): { reihenfolge: string[]; aus: Set<string> } {
-  const alle = [...feste, ...eigene];
-  const standardAusSet = new Set(standardAus);
-  const einSet = new Set(eintrag?.ein ?? []);
-  const reihenfolge = [...new Set(eintrag?.r ?? [])].filter((k) => alle.includes(k));
-  const regulaerFeste = feste.filter((k) => !standardAusSet.has(k));
-  regulaerFeste.forEach((kennung, i) => {
-    if (reihenfolge.includes(kennung)) return;
-    const vor = i > 0 ? reihenfolge.indexOf(regulaerFeste[i - 1]) : -1;
-    reihenfolge.splice(vor < 0 ? reihenfolge.length : vor + 1, 0, kennung);
+export function orderStart(
+  fixed: readonly string[],
+  custom: readonly string[],
+  entry?: OrderEntry,
+  defaultOff: readonly string[] = [],
+): { sequence: string[]; aus: Set<string> } {
+  const all = [...fixed, ...custom];
+  const defaultOffSet = new Set(defaultOff);
+  const onSet = new Set(entry?.ein ?? []);
+  const sequence = [...new Set(entry?.r ?? [])].filter((k) => all.includes(k));
+  const regularFixed = fixed.filter((k) => !defaultOffSet.has(k));
+  regularFixed.forEach((uid, i) => {
+    if (sequence.includes(uid)) return;
+    const before = i > 0 ? sequence.indexOf(regularFixed[i - 1]) : -1;
+    sequence.splice(before < 0 ? sequence.length : before + 1, 0, uid);
   });
-  reihenfolge.push(...eigene.filter((k) => !reihenfolge.includes(k)));
-  reihenfolge.push(...feste.filter((k) => standardAusSet.has(k) && !reihenfolge.includes(k)));
-  const aus = new Set((eintrag?.aus ?? []).filter((k) => alle.includes(k)));
-  for (const k of standardAus) {
-    if (alle.includes(k) && !einSet.has(k)) aus.add(k);
+  sequence.push(...custom.filter((k) => !sequence.includes(k)));
+  sequence.push(...fixed.filter((k) => defaultOffSet.has(k) && !sequence.includes(k)));
+  const off = new Set((entry?.aus ?? []).filter((k) => all.includes(k)));
+  for (const k of defaultOff) {
+    if (all.includes(k) && !onSet.has(k)) off.add(k);
   }
-  return { reihenfolge, aus };
+  return { sequence, aus: off };
 }
 
 /**
@@ -171,121 +171,121 @@ export function ordneStart(
  *   („langsamer“, „aufschreiben“, „nicht-das“) visible via `ein`.
  * - Situation orders: migrates old colliding symbol IDs to the new unique library IDs.
  */
-export function migriereStartOrdnung(
-  ordnung: Ordnung,
-  kacheln?: Record<string, unknown>,
-): { ordnung: Ordnung; geaendert: boolean; kachelnGeaendert: boolean } {
-  let kachelnGeaendert = false;
-  if (kacheln) {
-    for (const alt of ALTE_START_ORDNER) {
-      if (Object.hasOwn(kacheln, alt)) {
-        delete kacheln[alt];
-        kachelnGeaendert = true;
+export function migrateStartOrder(
+  order: Order,
+  tiles?: Record<string, unknown>,
+): { ordnung: Order; changed: boolean; tilesChanged: boolean } {
+  let tilesChanged = false;
+  if (tiles) {
+    for (const alt of OLD_START_FOLDER) {
+      if (Object.hasOwn(tiles, alt)) {
+        delete tiles[alt];
+        tilesChanged = true;
       }
     }
   }
 
-  let geaendert = false;
-  const neuOrdnung: Ordnung = { ...ordnung };
+  let changed = false;
+  const newOrder: Order = { ...order };
 
   // 1. Migrate situation orders to unique library IDs (only if they contain no new target IDs yet)
-  for (const [seite, karte] of Object.entries(SITUATIONS_ID_MIGRATION)) {
-    const eintrag = neuOrdnung[seite];
-    if (!eintrag) continue;
-    const zielWerte = new Set(Object.values(karte));
-    const schonMigriert = [...eintrag.r, ...eintrag.aus, ...(eintrag.ein ?? [])].some((k) => zielWerte.has(k));
-    if (schonMigriert) continue;
-    const mappeListe = (liste: readonly string[]) => {
-      let geaendertListe = false;
-      const neu: string[] = [];
-      for (const k of liste) {
-        const ziel = karte[k] ?? k;
-        if (ziel !== k) geaendertListe = true;
-        if (!neu.includes(ziel)) neu.push(ziel);
+  for (const [page, card] of Object.entries(SITUATIONS_ID_MIGRATION)) {
+    const entry = newOrder[page];
+    if (!entry) continue;
+    const targetValues = new Set(Object.values(card));
+    const alreadyMigrated = [...entry.r, ...entry.aus, ...(entry.ein ?? [])].some((k) => targetValues.has(k));
+    if (alreadyMigrated) continue;
+    const folderList = (list: readonly string[]) => {
+      let changedList = false;
+      const updated: string[] = [];
+      for (const k of list) {
+        const target = card[k] ?? k;
+        if (target !== k) changedList = true;
+        if (!updated.includes(target)) updated.push(target);
       }
-      return { neu, geaendertListe };
+      return { neu: updated, changedList };
     };
-    const rRes = mappeListe(eintrag.r);
-    const ausRes = mappeListe(eintrag.aus);
-    const einRes = eintrag.ein ? mappeListe(eintrag.ein) : undefined;
-    if (rRes.geaendertListe || ausRes.geaendertListe || einRes?.geaendertListe) {
-      neuOrdnung[seite] = {
+    const rRes = folderList(entry.r);
+    const fromRes = folderList(entry.aus);
+    const onRes = entry.ein ? folderList(entry.ein) : undefined;
+    if (rRes.changedList || fromRes.changedList || onRes?.changedList) {
+      newOrder[page] = {
         r: rRes.neu,
-        aus: ausRes.neu,
-        ...(einRes && einRes.neu.length > 0 && { ein: einRes.neu }),
+        aus: fromRes.neu,
+        ...(onRes && onRes.neu.length > 0 && { ein: onRes.neu }),
       };
-      geaendert = true;
+      changed = true;
     }
   }
 
   // 2. Migrate the start order
-  const start = neuOrdnung[START];
-  if (!start) return { ordnung: neuOrdnung, geaendert, kachelnGeaendert };
+  const start = newOrder[START];
+  if (!start) return { ordnung: newOrder, changed, tilesChanged };
 
-  const ordnerSet = new Set(ALTE_START_ORDNER);
-  const hatAlteOrdner =
-    start.r.some((k) => ordnerSet.has(k)) ||
-    start.aus.some((k) => ordnerSet.has(k)) ||
-    (start.ein?.some((k) => ordnerSet.has(k)) ?? false);
+  const folderSet = new Set(OLD_START_FOLDER);
+  const hasOldFolder =
+    start.r.some((k) => folderSet.has(k)) ||
+    start.aus.some((k) => folderSet.has(k)) ||
+    (start.ein?.some((k) => folderSet.has(k)) ?? false);
 
-  if (!hatAlteOrdner) return { ordnung: neuOrdnung, geaendert, kachelnGeaendert };
+  if (!hasOldFolder) return { ordnung: newOrder, changed, tilesChanged };
 
-  const r = start.r.filter((k) => !ordnerSet.has(k));
-  const aus = start.aus.filter((k) => !ordnerSet.has(k));
-  const ein = (start.ein ?? []).filter((k) => !ordnerSet.has(k));
+  const r = start.r.filter((k) => !folderSet.has(k));
+  const off = start.aus.filter((k) => !folderSet.has(k));
+  const on = (start.ein ?? []).filter((k) => !folderSet.has(k));
 
-  for (const k of VORMALS_STANDARD_AUF_START) {
-    if (r.includes(k) && !aus.includes(k) && !ein.includes(k)) {
-      ein.push(k);
+  for (const k of FORMERLY_DEFAULT_ON_START) {
+    if (r.includes(k) && !off.includes(k) && !on.includes(k)) {
+      on.push(k);
     }
   }
 
-  const neuStart: OrdnungEintrag = { r, aus, ...(ein.length > 0 && { ein }) };
-  if (neuStart.r.length > 0 || neuStart.aus.length > 0 || (neuStart.ein?.length ?? 0) > 0) neuOrdnung[START] = neuStart;
-  else delete neuOrdnung[START];
-  return { ordnung: neuOrdnung, geaendert: true, kachelnGeaendert };
+  const newStart: OrderEntry = { r, aus: off, ...(on.length > 0 && { ein: on }) };
+  if (newStart.r.length > 0 || newStart.aus.length > 0 || (newStart.ein?.length ?? 0) > 0) newOrder[START] = newStart;
+  else delete newOrder[START];
+  return { ordnung: newOrder, changed: true, tilesChanged };
 }
 
 /** Identifiers missing right now (deleted with undo, photo not loaded yet) keep their place. */
-export function mischeOrdnung(neu: readonly string[], alt: readonly string[]): string[] {
-  const ergebnis = [...neu];
-  alt.forEach((kennung, i) => {
-    if (ergebnis.includes(kennung)) return;
-    const vor = alt.slice(0, i).reverse().find((k) => ergebnis.includes(k));
-    ergebnis.splice(vor === undefined ? 0 : ergebnis.indexOf(vor) + 1, 0, kennung);
+export function mergeOrder(updated: readonly string[], alt: readonly string[]): string[] {
+  const result = [...updated];
+  alt.forEach((uid, i) => {
+    if (result.includes(uid)) return;
+    const before = alt.slice(0, i).reverse().find((k) => result.includes(k));
+    result.splice(before === undefined ? 0 : result.indexOf(before) + 1, 0, uid);
   });
-  return ergebnis;
+  return result;
 }
 
 /** The file applies only to tiles it knows; whatever only this device has stays as set. */
-export function fuehreStartZusammen(lokal: OrdnungEintrag, datei: OrdnungEintrag): OrdnungEintrag {
-  const bekannt = new Set([...datei.r, ...datei.aus, ...(datei.ein ?? [])]);
-  const nurLokal = (liste: readonly string[] = []) => liste.filter((k) => !bekannt.has(k));
-  const ein = [...new Set([...(datei.ein ?? []), ...nurLokal(lokal.ein)])];
+export function mergeStart(local: OrderEntry, file: OrderEntry): OrderEntry {
+  const known = new Set([...file.r, ...file.aus, ...(file.ein ?? [])]);
+  const onlyLocal = (list: readonly string[] = []) => list.filter((k) => !known.has(k));
+  const on = [...new Set([...(file.ein ?? []), ...onlyLocal(local.ein)])];
   return {
-    r: [...new Set([...datei.r, ...lokal.r])],
-    aus: [...new Set([...datei.aus, ...nurLokal(lokal.aus)])],
-    ...(ein.length > 0 && { ein }),
-    ...(datei.fest && { fest: true as const }),
+    r: [...new Set([...file.r, ...local.r])],
+    aus: [...new Set([...file.aus, ...onlyLocal(local.aus)])],
+    ...(on.length > 0 && { ein: on }),
+    ...(file.fest && { fest: true as const }),
   };
 }
 
-export const ZURUECK_EINSTELLUNGEN: readonly string[] = [
-  STORAGE_KEYS.SPRECHHILFE_TEMPO,
-  STORAGE_KEYS.SPRECHHILFE_STIMME,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_FR,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_IT,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_EN,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_SV,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_ES,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_PT,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_NL,
-  STORAGE_KEYS.SPRECHHILFE_STIMME_PL,
-  STORAGE_KEYS.SPRECHHILFE_GESCHLECHT,
-  STORAGE_KEYS.SPRECHHILFE_ANSICHT,
-  STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE,
-  STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG,
+export const BACK_SETTINGS: readonly string[] = [
+  STORAGE_KEYS.TEMPO,
+  STORAGE_KEYS.VOICE,
+  STORAGE_KEYS.VOICE_FR,
+  STORAGE_KEYS.VOICE_IT,
+  STORAGE_KEYS.VOICE_EN,
+  STORAGE_KEYS.VOICE_SV,
+  STORAGE_KEYS.VOICE_ES,
+  STORAGE_KEYS.VOICE_PT,
+  STORAGE_KEYS.VOICE_NL,
+  STORAGE_KEYS.VOICE_PL,
+  STORAGE_KEYS.GENDER,
+  STORAGE_KEYS.VIEW,
+  STORAGE_KEYS.TILE_SIZE,
+  STORAGE_KEYS.APPEARANCE,
 ];
 
 /** Draft, drawing and a sentence on its way to Start live in session storage, the others in localStorage. */
-export const ZURUECK_EIGENES: readonly string[] = [STORAGE_KEYS.SPRECHHILFE_SAETZE, STORAGE_KEYS.SPRECHHILFE_SATZBILDER, STORAGE_KEYS.SPRECHHILFE_KARTE, STORAGE_KEYS.SPRECHHILFE_VERLAUF, STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.SPRECHHILFE_KACHELN, STORAGE_KEYS.KOMMUNIKATIONSKARTE, STORAGE_KEYS.SPRECHHILFE_RUECKKEHR];
+export const BACK_OWN: readonly string[] = [STORAGE_KEYS.SENTENCES, STORAGE_KEYS.SENTENCE_IMAGES, STORAGE_KEYS.APP_CARD, STORAGE_KEYS.HISTORY, STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.TILES, STORAGE_KEYS.COMMUNICATION_CARD, STORAGE_KEYS.RETURN];

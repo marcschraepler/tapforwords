@@ -1,7 +1,7 @@
 /** Texts that read differently in the apps than in the browser. */
-import type { Sprache } from './app';
+import type { Language } from './app';
 
-export const SPEICHERFEHLER_APP: Record<Sprache, string> = {
+export const STORAGE_ERROR_APP: Record<Language, string> = {
   de: 'Speichern ist gerade nicht möglich. Vielleicht ist der Speicher des Geräts voll.',
   en: 'Saving is not possible right now. The device storage may be full.',
   fr: 'Impossible d’enregistrer pour le moment. La mémoire de l’appareil est peut-être pleine.',

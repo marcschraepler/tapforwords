@@ -10,10 +10,10 @@
  *
  * Texts per language are in texts/, here only symbols, order and paths.
  */
-import { ZAHLEN } from './communication-board';
-import { SPRACHEN, SPRECHHILFE_BASEN, type Sprache } from './bases';
-import { baueBibliothek } from './library';
-import { de, type SituationText, type SprechhilfeTexte } from './texts/de';
+import { NUMBERS } from './communication-board';
+import { LANGUAGES, APP_BASES, type Language } from './bases';
+import { buildLibrary } from './library';
+import { de, type SituationText, type AppTexts } from './texts/de';
 import { en } from './texts/en';
 import { fr } from './texts/fr';
 import { it } from './texts/it';
@@ -23,10 +23,10 @@ import { pt } from './texts/pt';
 import { es } from './texts/es';
 import { sv } from './texts/sv';
 
-export { SPRACHEN, SPRECHHILFE_BASEN, type Sprache, type SprechhilfeTexte };
-export { STANDARD_START_IDS, THEMA_IDS, SKALA_IDS, SITUATION_ZU_KATEGORIE, situationsAussagen, type AussagenBibliothek, type BibliothekAussage, type BibliothekKategorie, type KategorieId } from './library';
+export { LANGUAGES, APP_BASES, type Language, type AppTexts };
+export { DEFAULT_START_IDS, TOPIC_IDS, SCALE_IDS, SITUATION_TO_CATEGORY, situationsPhrases, type PhrasesLibrary, type LibraryPhrase, type LibraryCategory, type CategoryId } from './library';
 
-export interface Satz {
+export interface Sentence {
   /** Short word on the field. */
   wort?: string;
   /** What is shown large and spoken. */
@@ -34,93 +34,93 @@ export interface Satz {
   symbol?: string;
 }
 
-const bild = (...namen: string[]) => namen.map((n) => `bild:${n}`);
-const AUSWEIS = 'bild:ausweis';
+const image = (...names: string[]) => names.map((n) => `bild:${n}`);
+const APHASIA_CARD = 'bild:ausweis';
 
 /** Painted pictograms (public/sprechhilfe-bilder/kacheln/, Marc 05.12.2026), the same per position in every language. */
-const SYMBOLE = {
-  tafel: [...bild('schmerzen', 'durst'), 'bild:toilette', ...bild('hilfe')],
-  esGehtUm: bild('person', 'ort', 'zeitpunkt', 'problem', 'frage', 'schoen'),
-  gespraechshilfe: bild('verstehe', 'noch-einmal', 'langsamer', 'warten', 'zeit', 'nicht-das', 'fast-richtig', 'ja-oder-nein', 'zeigen', 'aufschreiben'),
+const SYMBOLS = {
+  tafel: [...image('schmerzen', 'durst'), 'bild:toilette', ...image('hilfe')],
+  esGehtUm: image('person', 'ort', 'zeitpunkt', 'problem', 'frage', 'schoen'),
+  gespraechshilfe: image('verstehe', 'noch-einmal', 'langsamer', 'warten', 'zeit', 'nicht-das', 'fast-richtig', 'ja-oder-nein', 'zeigen', 'aufschreiben'),
 };
 
 /** Symbols per place; `felder` and `saetze` per position, where the place has them. */
-const ORTE: Record<SituationText['art'], { symbol: string; felder?: string[]; saetze?: string[] }> = {
+const PLACES: Record<SituationText['art'], { symbol: string; felder?: string[]; saetze?: string[] }> = {
   zuhause: {
     symbol: 'bild:zuhause',
-    felder: bild('freude', 'traurig', 'wuetend', 'angst', 'gefaellt', 'gefaellt-nicht'),
-    saetze: bild('mitreden', 'entscheiden', 'erzaehlen', 'wiedersehen', 'danke', 'zusammen'),
+    felder: image('freude', 'traurig', 'wuetend', 'angst', 'gefaellt', 'gefaellt-nicht'),
+    saetze: image('mitreden', 'entscheiden', 'erzaehlen', 'wiedersehen', 'danke', 'zusammen'),
   },
   station: {
     symbol: 'bild:station',
-    felder: bild('hunger', 'kalt', 'warm', 'muede'),
-    saetze: bild('aufstehen', 'hinlegen', 'waschen', 'licht-aus', 'nicht-schlafen', 'familie-anrufen', 'erklaeren', 'ruhe'),
+    felder: image('hunger', 'kalt', 'warm', 'muede'),
+    saetze: image('aufstehen', 'hinlegen', 'waschen', 'licht-aus', 'nicht-schlafen', 'familie-anrufen', 'erklaeren', 'ruhe'),
   },
-  arzt: { symbol: 'bild:arzt', saetze: [AUSWEIS, ...bild('langsamer', 'aufschreiben', 'mit-mir-reden', 'rezept', 'ueberweisung', 'therapie', 'was-nun')] },
-  amt: { symbol: 'bild:amt', saetze: [AUSWEIS, ...bild('zeit', 'einfach', 'schriftlich', 'antrag', 'brief', 'begleitung', 'termin')] },
-  einkauf: { symbol: 'bild:einkauf', saetze: [AUSWEIS, ...bild('rezept', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'danke')] },
-  unterwegs: { symbol: 'bild:unterwegs', saetze: [AUSWEIS, ...bild('verlaufen', 'weg-zeigen', 'haltestelle', 'toilette', 'zuhause', 'taxi', 'danke')] },
+  arzt: { symbol: 'bild:arzt', saetze: [APHASIA_CARD, ...image('langsamer', 'aufschreiben', 'mit-mir-reden', 'rezept', 'ueberweisung', 'therapie', 'was-nun')] },
+  amt: { symbol: 'bild:amt', saetze: [APHASIA_CARD, ...image('zeit', 'einfach', 'schriftlich', 'antrag', 'brief', 'begleitung', 'termin')] },
+  einkauf: { symbol: 'bild:einkauf', saetze: [APHASIA_CARD, ...image('rezept', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'danke')] },
+  unterwegs: { symbol: 'bild:unterwegs', saetze: [APHASIA_CARD, ...image('verlaufen', 'weg-zeigen', 'haltestelle', 'toilette', 'zuhause', 'taxi', 'danke')] },
 };
 
-export type Satzanfang = SprechhilfeTexte['satzanfaenge'][number];
-export const satzVon = (a: Satzanfang, ergaenzung: string) => `${a.anfang} ${ergaenzung}${a.ende}`;
+export type SentenceStarter = AppTexts['satzanfaenge'][number];
+export const sentenceFrom = (a: SentenceStarter, addition: string) => `${a.start} ${addition}${a.ende}`;
 
-export const SEITEN_SCHLUESSEL = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
-export type SeitenSchluessel = (typeof SEITEN_SCHLUESSEL)[number];
+export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
+export type PageKey = (typeof PAGE_KEYS)[number];
 
-function baue(sprache: Sprache, t: SprechhilfeTexte) {
-  const basis = SPRECHHILFE_BASEN[sprache];
+function build(language: Language, t: AppTexts) {
+  const base = APP_BASES[language];
   const slugs = en.slugs;
-  const pfade: Record<SeitenSchluessel, string> = {
-    tafel: basis,
-    schreiben: `${basis}${slugs.schreiben}/`,
-    zeichnen: `${basis}${slugs.zeichnen}/`,
-    hilfe: `${basis}${slugs.hilfe}/`,
-    ...(Object.fromEntries((['sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'forschung', 'kontakt', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige'] as const).map((k) => [k, `${basis}${slugs.hilfe}/${slugs[k]}/`])) as Record<'sprache' | 'darstellung' | 'ton' | 'stimme' | 'stimmenNeu' | 'tonhilfe' | 'install' | 'sicherung' | 'tafelDrucken' | 'wortFinden' | 'info' | 'geschichte' | 'lizenzen' | 'rueckmeldung' | 'forschung' | 'kontakt' | 'fachkraefte' | 'grundlagen' | 'einsatz' | 'technik' | 'entstehung' | 'zuruecksetzen' | 'anleitung' | 'hilfeKacheln' | 'hilfeEigene' | 'hilfeAnordnen' | 'hilfeSchreiben' | 'hilfeZeichnen' | 'hilfeKarte' | 'angehoerige', string>),
-    ausweis: `${basis}${slugs.ausweis}/`,
-    karte: `${basis}${slugs.karte}/`,
-    karteBearbeiten: `${basis}${slugs.karte}/${slugs.karteBearbeiten}/`,
-    karteDrucken: `${basis}${slugs.karte}/${slugs.karteDrucken}/`,
+  const paths: Record<PageKey, string> = {
+    tafel: base,
+    schreiben: `${base}${slugs.schreiben}/`,
+    zeichnen: `${base}${slugs.zeichnen}/`,
+    hilfe: `${base}${slugs.hilfe}/`,
+    ...(Object.fromEntries((['sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'forschung', 'kontakt', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige'] as const).map((k) => [k, `${base}${slugs.hilfe}/${slugs[k]}/`])) as Record<'sprache' | 'darstellung' | 'ton' | 'stimme' | 'stimmenNeu' | 'tonhilfe' | 'install' | 'sicherung' | 'tafelDrucken' | 'wortFinden' | 'info' | 'geschichte' | 'lizenzen' | 'rueckmeldung' | 'forschung' | 'kontakt' | 'fachkraefte' | 'grundlagen' | 'einsatz' | 'technik' | 'entstehung' | 'zuruecksetzen' | 'anleitung' | 'hilfeKacheln' | 'hilfeEigene' | 'hilfeAnordnen' | 'hilfeSchreiben' | 'hilfeZeichnen' | 'hilfeKarte' | 'angehoerige', string>),
+    ausweis: `${base}${slugs.ausweis}/`,
+    karte: `${base}${slugs.karte}/`,
+    karteBearbeiten: `${base}${slugs.karte}/${slugs.karteBearbeiten}/`,
+    karteDrucken: `${base}${slugs.karte}/${slugs.karteDrucken}/`,
   };
-  const mitSymbol = <T extends object>(liste: T[], symbole: string[]) => liste.map((s, i) => ({ ...s, symbol: symbole[i] }));
+  const withSymbol = <T extends object>(list: T[], symbols: string[]) => list.map((s, i) => ({ ...s, symbol: symbols[i] }));
   const situationen = t.situationen.map((s) => {
-    const ort = ORTE[s.art];
+    const ort = PLACES[s.art];
     return {
       ...s,
       symbol: ort.symbol,
-      felder: mitSymbol(s.felder ?? [], ort.felder ?? []) as Satz[],
-      saetze: mitSymbol(s.saetze, ort.saetze ?? []) as Satz[],
+      felder: withSymbol(s.felder ?? [], ort.felder ?? []) as Sentence[],
+      saetze: withSymbol(s.saetze, ort.saetze ?? []) as Sentence[],
     };
   });
 
-  const bibliothek = baueBibliothek(t, sprache);
+  const library = buildLibrary(t, language);
 
   return {
     ...t,
-    sprache,
-    basis,
-    url: `https://tapforwords.app${basis}`,
-    pfade,
-    bibliothek,
+    sprache: language,
+    basis: base,
+    url: `https://tapforwords.app${base}`,
+    pfade: paths,
+    library,
     /**
      * „Ja“, „Nein“ and „Weiß nicht“ sit at the top of Start (Marc, 08.12.2026). The third answer
      * belongs there because Yes and No alone make „Weiß nicht“ look like agreement
      * or refusal (Supported Conversation, Kagan 2001, PMID 11407567).
      * A Yes does not count as reliable consent: the tool does not quiz anyone.
      */
-    antworten: t.antworten as Satz[],
+    antworten: t.antworten as Sentence[],
     /** What cannot wait comes before any choice of place. */
-    tafel: mitSymbol(t.tafel, SYMBOLE.tafel),
+    tafel: withSymbol(t.tafel, SYMBOLS.tafel),
     /** „Es geht um …“: so that the other person can guess and ask in a targeted way (Chat Help in Aphasia Duo). */
-    esGehtUm: mitSymbol(t.esGehtUm, SYMBOLE.esGehtUm),
+    esGehtUm: withSymbol(t.esGehtUm, SYMBOLS.esGehtUm),
     /** Repairing misunderstandings: secure understanding, control the pace, ask for help. */
-    gespraechshilfe: mitSymbol(t.gespraechshilfe, SYMBOLE.gespraechshilfe),
+    gespraechshilfe: withSymbol(t.gespraechshilfe, SYMBOLS.gespraechshilfe),
     /**
      * Three levels as growing circles with a word, without numbers: someone unsure with numbers
      * can still show „wenig“ or „sehr“. Nothing is stored or evaluated;
      * the scale does not replace a pain or well-being instrument.
      */
-    skala: t.skala.map((s, stufe) => ({ ...s, stufe })),
+    skala: t.skala.map((s, level) => ({ ...s, level })),
     /**
      * The board is organised by places instead of parts of speech (professional feedback 04.12.2026,
      * modelled on the Swedish aphasia association). „Zuhause“ carries feelings and
@@ -129,20 +129,20 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
      */
     situationen,
     buchstaben: t.buchstaben.split(''),
-    zahlen: ZAHLEN,
+    zahlen: NUMBERS,
   };
 }
 
-const FASSUNGEN = {
-  de: baue('de', de),
-  fr: baue('fr', fr),
-  it: baue('it', it),
-  en: baue('en', en),
-  sv: baue('sv', sv),
-  es: baue('es', es),
-  pt: baue('pt', pt),
-  nl: baue('nl', nl),
-  pl: baue('pl', pl),
+const VERSIONS = {
+  de: build('de', de),
+  fr: build('fr', fr),
+  it: build('it', it),
+  en: build('en', en),
+  sv: build('sv', sv),
+  es: build('es', es),
+  pt: build('pt', pt),
+  nl: build('nl', nl),
+  pl: build('pl', pl),
 };
 
 /**
@@ -152,54 +152,54 @@ const FASSUNGEN = {
  * questions, allow time; cut down to three requests (Marc, 05.12.2026). Sentence starters with
  * few completions: two taps instead of one sentence (Aphasia Duo, Speech Assistant AAC).
  */
-export const sprechhilfe = (sprache: Sprache) => FASSUNGEN[sprache];
+export const appContent = (language: Language) => VERSIONS[language];
 
 /** Painted pictures for own tiles, named after the word of a built-in tile with the same picture. */
-export function bildwahl(sprache: Sprache): { name: string; wort: string }[] {
-  const f = sprechhilfe(sprache);
-  const kacheln = [
-    ...f.bibliothek.aussagen,
+export function imageChoice(language: Language): { name: string; wort: string }[] {
+  const f = appContent(language);
+  const tiles = [
+    ...f.library.phrases,
     ...f.situationen.map((s) => ({ wort: s.kurz, symbol: s.symbol })),
     ...f.esGehtUm,
   ];
-  const namen = new Map<string, string>();
-  for (const { symbol, wort } of kacheln) {
-    if (!symbol || !wort || symbol === AUSWEIS) continue;
+  const names = new Map<string, string>();
+  for (const { symbol, wort: word } of tiles) {
+    if (!symbol || !word || symbol === APHASIA_CARD) continue;
     const name = symbol.replace(/^bild:/, '');
-    if (!namen.has(name)) namen.set(name, wort);
+    if (!names.has(name)) names.set(name, word);
   }
-  return [...namen].map(([name, wort]) => ({ name, wort }));
+  return [...names].map(([name, word]) => ({ name, wort: word }));
 }
 
 /** Background picture for the lock screen (scripts/generate-og.mjs). */
-export function ausweisBild(sprache: Sprache) {
-  const datei = `${sprechhilfe(sprache).ausweisseite.datei}.png`;
-  return { src: `/sprechhilfe-bilder/sperrbildschirm-${sprache}.png?v=${SPRECHHILFE_OG_VERSION}`, datei };
+export function aphasiaCardImage(language: Language) {
+  const file = `${appContent(language).aphasiaCardPage.datei}.png`;
+  return { src: `/sprechhilfe-bilder/sperrbildschirm-${language}.png?v=${APP_OG_VERSION}`, datei: file };
 }
 
-export function seitenPfad(sprache: Sprache, seite: SeitenSchluessel): string {
-  return sprechhilfe(sprache).pfade[seite];
+export function pagePath(language: Language, page: PageKey): string {
+  return appContent(language).pfade[page];
 }
 
 /** Counterparts of the same page per language for `hreflang`; German is the fallback. */
-export function hreflangPaar(seite: SeitenSchluessel) {
-  const url = (s: Sprache) => `https://tapforwords.app${seitenPfad(s, seite)}`;
+export function hreflangPair(page: PageKey) {
+  const url = (s: Language) => `https://tapforwords.app${pagePath(s, page)}`;
   return [
-    ...SPRACHEN.map((s) => ({ hreflang: s as string, href: url(s) })),
+    ...LANGUAGES.map((s) => ({ hreflang: s as string, href: url(s) })),
     { hreflang: 'x-default', href: url('en') },
   ];
 }
 
 /** Increment after every run of scripts/generate-og.mjs: messengers keep preview images for weeks. */
-export const SPRECHHILFE_OG_VERSION = '2026-12-17';
+export const APP_OG_VERSION = '2026-12-17';
 
 /** Preview image when sharing. */
-export function vorschaubild(sprache: Sprache) {
-  const f = sprechhilfe(sprache);
+export function previewImage(language: Language) {
+  const f = appContent(language);
   return {
-    bild: `/og/sprechhilfe-${sprache}.png?v=${SPRECHHILFE_OG_VERSION}`,
-    alt: `${f.vorschaubild.fuss}. ${f.vorschaubild.alt.replace('{satz}', f.tafel[1].text)}`,
+    bild: `/og/sprechhilfe-${language}.png?v=${APP_OG_VERSION}`,
+    alt: `${f.previewImage.fuss}. ${f.previewImage.alt.replace('{satz}', f.tafel[1].text)}`,
   };
 }
 
-export { EIGENE_MAX_ANZAHL, EIGENE_MAX_LAENGE } from './limits';
+export { CUSTOM_MAX_COUNT, CUSTOM_MAX_LENGTH } from './limits';

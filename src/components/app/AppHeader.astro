@@ -5,46 +5,46 @@
  * On application pages visible only on desktop (the mobile app stays unchanged).
  */
 import { Icon } from 'astro-icon/components';
-import { SPRECHHILFE_NAMEN, type Sprache } from '../../lib/bases';
-import { WELT_SPRACHEN_SORTIERT, weltPfad, weltTexte, type ProduktBereich } from '../../lib/site-shell';
+import { APP_NAMES, type Language } from '../../lib/bases';
+import { SITE_LANGUAGES_SORTED, sitePath, siteTexts, type ProductArea } from '../../lib/site-shell';
 
 interface Props {
-  sprache: Sprache;
-  bereich?: ProduktBereich;
+  sprache: Language;
+  area?: ProductArea;
   /** Show on application pages only on desktop, so that the mobile app stays unchanged. */
-  nurDesktop?: boolean;
+  onlyDesktop?: boolean;
   /** Optional differing paths for the language switcher (e.g. subpages of the app or picture guide). */
-  sprachPfade?: Partial<Record<Sprache, string>>;
+  languagePaths?: Partial<Record<Language, string>>;
   /** Own tool (picture guide): only product name and language switcher, no speech aid nav. */
-  eigenName?: string;
+  ownName?: string;
 }
 
-const { sprache, bereich, nurDesktop = false, sprachPfade, eigenName } = Astro.props;
-const w = weltTexte(sprache);
-const sprachen = sprachPfade
-  ? (Object.keys(sprachPfade) as Sprache[]).sort((a, b) => SPRECHHILFE_NAMEN[a].localeCompare(SPRECHHILFE_NAMEN[b]))
-  : WELT_SPRACHEN_SORTIERT;
+const { sprache: language, area, onlyDesktop = false, languagePaths, ownName } = Astro.props;
+const w = siteTexts(language);
+const languages = languagePaths
+  ? (Object.keys(languagePaths) as Language[]).sort((a, b) => APP_NAMES[a].localeCompare(APP_NAMES[b]))
+  : SITE_LANGUAGES_SORTED;
 ---
 
-<header class:list={['sh-welt-kopf', { 'sh-welt-nur-desktop': nurDesktop }]} data-sh-welt-kopf data-pagefind-ignore>
+<header class:list={['sh-welt-kopf', { 'sh-welt-nur-desktop': onlyDesktop }]} data-sh-welt-kopf data-pagefind-ignore>
   <div class="sh-welt-kopf-innen">
-    <a href={eigenName ? (sprachPfade?.[sprache] ?? w.pfade.anwendung) : w.pfade.anwendung} class="sh-welt-marke">
-      {!eigenName && <img src="/sprechhilfe-bilder/brand-mark.svg" alt="" width="34" height="34" />}
-      {eigenName ?? w.produktName}
+    <a href={ownName ? (languagePaths?.[language] ?? w.pfade.anwendung) : w.pfade.anwendung} class="sh-welt-marke">
+      {!ownName && <img src="/sprechhilfe-bilder/brand-mark.svg" alt="" width="34" height="34" />}
+      {ownName ?? w.productName}
     </a>
 
-    {!eigenName && (
+    {!ownName && (
       <nav class="sh-welt-nav" aria-label={w.navLabel}>
-        <a href={w.pfade.anwendung} aria-current={bereich === 'anwendung' ? 'page' : undefined}>
+        <a href={w.pfade.anwendung} aria-current={area === 'anwendung' ? 'page' : undefined}>
           {w.nav.anwendung}
         </a>
-        <a href={w.pfade.ueber} aria-current={bereich === 'ueber' ? 'page' : undefined}>
+        <a href={w.pfade.ueber} aria-current={area === 'ueber' ? 'page' : undefined}>
           {w.nav.ueber}
         </a>
         <a
           href={w.pfade.forschung}
-          hreflang={w.forschungFremdsprache ? 'en' : undefined}
-          aria-current={bereich === 'forschung' ? 'page' : undefined}
+          hreflang={w.researchForeignLanguage ? 'en' : undefined}
+          aria-current={area === 'forschung' ? 'page' : undefined}
         >
           {w.nav.forschung}
         </a>
@@ -57,37 +57,37 @@ const sprachen = sprachPfade
         class="sh-welt-sprache-knopf"
         popovertarget="sh-sprachwahl-desktop"
         aria-haspopup="menu"
-        aria-label={`${w.spracheLabel}: ${SPRECHHILFE_NAMEN[sprache]}`}
+        aria-label={`${w.languageLabel}: ${APP_NAMES[language]}`}
         data-sh-sprachwahl-desktop-knopf
       >
         <Icon name="ph:globe-bold" aria-hidden="true" />
-        <span>{SPRECHHILFE_NAMEN[sprache]}</span>
+        <span>{APP_NAMES[language]}</span>
         <Icon name="ph:caret-down" class="sh-welt-sprache-pfeil" aria-hidden="true" />
       </button>
       <div
         id="sh-sprachwahl-desktop"
         class="sh-welt-sprache-menue"
-        data-spalten={sprachen.length >= 16 ? '3' : sprachen.length >= 7 ? '2' : '1'}
+        data-spalten={languages.length >= 16 ? '3' : languages.length >= 7 ? '2' : '1'}
         popover
         data-sh-sprachwahl-desktop
       >
         <ul role="list" class="sh-welt-sprache-liste">
-          {sprachen.map((s) => {
-            const ziel = sprachPfade ? sprachPfade[s] : weltPfad(s, bereich ?? 'anwendung');
+          {languages.map((s) => {
+            const target = languagePaths ? languagePaths[s] : sitePath(s, area ?? 'anwendung');
             // Languages without their own page point to the English version.
-            const zielSprache = s === 'en' || !ziel || ziel.startsWith(`/${s}/`) ? s : 'en';
+            const targetLanguage = s === 'en' || !target || target.startsWith(`/${s}/`) ? s : 'en';
             return (
             <li>
               <a
-                href={ziel}
+                href={target}
                 class="sh-welt-sprache-link"
                 lang={s}
-                hreflang={zielSprache}
-                aria-current={s === sprache ? 'page' : undefined}
+                hreflang={targetLanguage}
+                aria-current={s === language ? 'page' : undefined}
                 data-sh-sprache={s}
               >
-                <span>{SPRECHHILFE_NAMEN[s]}</span>
-                {s === sprache && <Icon name="ph:check-bold" aria-hidden="true" />}
+                <span>{APP_NAMES[s]}</span>
+                {s === language && <Icon name="ph:check-bold" aria-hidden="true" />}
               </a>
             </li>
             );
@@ -284,16 +284,16 @@ const sprachen = sprachPfade
 <script>
   import { onPage } from '../../lib/client/lifecycle';
   import { trackUmami } from '../../lib/umami-track';
-  import { merkeSprachwahl } from '../../lib/client/language';
-  import type { Sprache } from '../../lib/bases';
+  import { rememberLanguageChoice } from '../../lib/client/language';
+  import type { Language } from '../../lib/bases';
 
-  onPage<HTMLElement>('[data-sh-welt-kopf]', (kopf, signal) => {
-    const knopf = kopf.querySelector<HTMLButtonElement>('[data-sh-sprachwahl-desktop-knopf]');
-    const menue = kopf.querySelector<HTMLElement>('[data-sh-sprachwahl-desktop]');
+  onPage<HTMLElement>('[data-sh-welt-kopf]', (head, signal) => {
+    const button = head.querySelector<HTMLButtonElement>('[data-sh-sprachwahl-desktop-knopf]');
+    const menue = head.querySelector<HTMLElement>('[data-sh-sprachwahl-desktop]');
 
     const ausrichten = () => {
-      if (!knopf || !menue) return;
-      const r = knopf.getBoundingClientRect();
+      if (!button || !menue) return;
+      const r = button.getBoundingClientRect();
       menue.style.top = `${r.bottom + 6}px`;
       menue.style.right = `${Math.max(16, window.innerWidth - r.right)}px`;
       menue.style.left = 'auto';
@@ -306,7 +306,7 @@ const sprachen = sprachPfade
           ausrichten();
           (menue.querySelector<HTMLElement>('[aria-current="page"]') ?? menue.querySelector<HTMLElement>('a'))?.focus();
         } else {
-          knopf?.focus();
+          button?.focus();
         }
       },
       { signal },
@@ -333,9 +333,9 @@ const sprachen = sprachPfade
       a.addEventListener(
         'click',
         () => {
-          const ziel = a.dataset.shSprache ?? '';
-          merkeSprachwahl(ziel);
-          trackUmami('sprechhilfe-sprache', { ziel: ziel as Sprache });
+          const target = a.dataset.shSprache ?? '';
+          rememberLanguageChoice(target);
+          trackUmami('sprechhilfe-sprache', { ziel: target as Language });
         },
         { signal },
       ),

@@ -3,30 +3,30 @@
  * Uniform, flat footer of the Sprechhilfe product world:
  * scope disclaimer as well as contact, privacy and legal notice.
  */
-import type { Sprache } from '../../lib/bases';
-import { weltTexte } from '../../lib/site-shell';
-import { rechtlichePfade } from '../../lib/legal';
+import type { Language } from '../../lib/bases';
+import { siteTexts } from '../../lib/site-shell';
+import { legalPaths } from '../../lib/legal';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
   /** On application pages show only on desktop, so that the mobile app stays unchanged. */
-  nurDesktop?: boolean;
+  onlyDesktop?: boolean;
 }
 
-const { sprache, nurDesktop = false } = Astro.props;
-const w = weltTexte(sprache);
-const recht = rechtlichePfade(sprache);
+const { sprache: language, onlyDesktop = false } = Astro.props;
+const w = siteTexts(language);
+const legal = legalPaths(language);
 ---
 
-<footer class:list={['sh-welt-fuss', { 'sh-welt-nur-desktop': nurDesktop }]} data-pagefind-ignore>
+<footer class:list={['sh-welt-fuss', { 'sh-welt-nur-desktop': onlyDesktop }]} data-pagefind-ignore>
   <div class="sh-welt-fuss-innen">
     <p class="sh-welt-fuss-links">
-      <span class="sh-welt-fuss-abgrenzung">{w.fuss.abgrenzung}</span>
+      <span class="sh-welt-fuss-abgrenzung">{w.fuss.disclaimer}</span>
     </p>
     <nav class="sh-welt-fuss-rechts" aria-label={w.fuss.kontakt}>
       <a href={w.pfade.kontakt}>{w.fuss.kontakt}</a>
-      <a href={recht.datenschutz} hreflang={recht.fremd}>{w.fuss.datenschutz}</a>
-      <a href={recht.impressum} hreflang={recht.fremd}>{w.fuss.impressum}</a>
+      <a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a>
+      <a href={legal.impressum} hreflang={legal.fremd}>{w.fuss.impressum}</a>
     </nav>
   </div>
 </footer>

@@ -1,11 +1,11 @@
-import { pruefeGroesse, type Kachelgroesse } from '../tile-size';
-import { entferne, lies, schreibe, STORAGE_KEYS } from './storage';
+import { checkSize, type TileSize } from '../tile-size';
+import { remove, read, write, STORAGE_KEYS } from './storage';
 
-export const leseGroesse = (): Kachelgroesse => pruefeGroesse(lies(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE));
+export const readSize = (): TileSize => checkSize(read(STORAGE_KEYS.TILE_SIZE));
 
 /** `false` if the browser refuses to store. */
-export function speichereGroesse(wahl: Kachelgroesse): boolean {
-  if (wahl === 'standard') entferne(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE);
-  else schreibe(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, wahl);
-  return leseGroesse() === wahl;
+export function saveSize(choice: TileSize): boolean {
+  if (choice === 'standard') remove(STORAGE_KEYS.TILE_SIZE);
+  else write(STORAGE_KEYS.TILE_SIZE, choice);
+  return readSize() === choice;
 }

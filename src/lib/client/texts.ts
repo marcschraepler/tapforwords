@@ -1,25 +1,25 @@
-import type { Sprache } from '../bases';
-import type { SprechhilfeTexte } from '../texts/de';
+import type { Language } from '../bases';
+import type { AppTexts } from '../texts/de';
 
 /** The frame only emits the messages of the page language as JSON: one script for both versions. */
-export interface SeitenTexte {
-  sprache: Sprache;
+export interface PageTexts {
+  sprache: Language;
   basis: string;
-  t: SprechhilfeTexte['client'];
-  karte?: SprechhilfeTexte['karte'];
+  t: AppTexts['client'];
+  karte?: AppTexts['karte'];
 }
 
-export const seitenTexte = (): SeitenTexte => JSON.parse(document.getElementById('sh-texte')?.textContent ?? '{}') as SeitenTexte;
+export const pageTexts = (): PageTexts => JSON.parse(document.getElementById('sh-texte')?.textContent ?? '{}') as PageTexts;
 
-export const fuelle = (vorlage: string, werte: Record<string, string | number>): string =>
-  vorlage.replace(/\{(\w+)\}/g, (treffer, name: string) => String(werte[name] ?? treffer));
+export const fill = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));
 
-export function mengen(t: ReturnType<typeof seitenTexte>['t'], n: number, m: number, sprache?: Sprache): { saetze: string; fotos: string } {
-  const regel = new Intl.PluralRules(sprache ?? 'en');
-  const form = (k: number, eins: string, einige: string | undefined, viele: string) =>
-    k === 1 ? eins : fuelle(regel.select(k) === 'few' && einige ? einige : viele, { n: k });
+export function quantities(t: ReturnType<typeof pageTexts>['t'], n: number, m: number, language?: Language): { saetze: string; fotos: string } {
+  const rule = new Intl.PluralRules(language ?? 'en');
+  const form = (k: number, one: string, some: string | undefined, many: string) =>
+    k === 1 ? one : fill(rule.select(k) === 'few' && some ? some : many, { n: k });
   return {
-    saetze: form(n, t.satzEins, t.saetzeEinige, t.saetzeViele),
-    fotos: form(m, t.fotoEins, t.fotosEinige, t.fotosViele),
+    saetze: form(n, t.sentenceOne, t.saetzeEinige, t.saetzeViele),
+    fotos: form(m, t.photoOne, t.fotosEinige, t.fotosViele),
   };
 }

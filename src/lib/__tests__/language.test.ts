@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAcceptLanguage, sprechhilfeZielFuerSprachen } from '../language';
+import { parseAcceptLanguage, appTargetForLanguages } from '../language';
 
 describe('Speech aid language detection', () => {
   it('parses Accept-Language by descending priority', () => {
@@ -9,15 +9,15 @@ describe('Speech aid language detection', () => {
   });
 
   it('recognises Swiss and international languages and falls back to English for unknown ones', () => {
-    expect(sprechhilfeZielFuerSprachen(['fr-ch', 'de-ch'])).toBe('fr');
-    expect(sprechhilfeZielFuerSprachen(['it-ch'])).toBe('it');
-    expect(sprechhilfeZielFuerSprachen(['de-ch'])).toBe('de');
-    expect(sprechhilfeZielFuerSprachen(['pt-br', 'en'])).toBe('pt');
-    expect(sprechhilfeZielFuerSprachen(['es-419'])).toBe('es');
-    expect(sprechhilfeZielFuerSprachen(['nl-be'])).toBe('nl');
-    expect(sprechhilfeZielFuerSprachen(['pl-pl'])).toBe('pl');
-    expect(sprechhilfeZielFuerSprachen(['uk', 'ja'])).toBe('en');
-    expect(sprechhilfeZielFuerSprachen(['uk', 'de'])).toBe('de');
-    expect(sprechhilfeZielFuerSprachen([])).toBe('de');
+    expect(appTargetForLanguages(['fr-ch', 'de-ch'])).toBe('fr');
+    expect(appTargetForLanguages(['it-ch'])).toBe('it');
+    expect(appTargetForLanguages(['de-ch'])).toBe('de');
+    expect(appTargetForLanguages(['pt-br', 'en'])).toBe('pt');
+    expect(appTargetForLanguages(['es-419'])).toBe('es');
+    expect(appTargetForLanguages(['nl-be'])).toBe('nl');
+    expect(appTargetForLanguages(['pl-pl'])).toBe('pl');
+    expect(appTargetForLanguages(['uk', 'ja'])).toBe('en');
+    expect(appTargetForLanguages(['uk', 'de'])).toBe('de');
+    expect(appTargetForLanguages([])).toBe('de');
   });
 });

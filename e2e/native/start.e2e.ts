@@ -1,10 +1,10 @@
 import { expect, test } from './helpers';
 
-const BASEN = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
+const BASES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
 
-for (const basis of BASEN) {
-  test(`Start page ${basis}: a tile shows the sentence large`, async ({ page }) => {
-    await page.goto(basis);
+for (const base of BASES) {
+  test(`Start page ${base}: a tile shows the sentence large`, async ({ page }) => {
+    await page.goto(base);
     await page.locator('[data-satz]:visible').first().click();
     await expect(page.locator('[data-sh-gross]')).toBeVisible();
     await expect(page.locator('[data-sh-gross-text]')).not.toBeEmpty();
@@ -22,7 +22,7 @@ test('a saved language leads there on start', async ({ page }) => {
 });
 
 test('Android: the system font size scales the whole page', async ({ page }) => {
-  await page.addInitScript(() => Object.assign(window, { TfwSchrift: { faktor: () => 2 } }));
+  await page.addInitScript(() => Object.assign(window, { TfwFont: { factor: () => 2 } }));
   await page.goto('/de/');
   await expect(page.locator('html')).toHaveClass(/sh-grosse-schrift/);
   expect(await page.locator('html').evaluate((e) => e.style.fontSize)).toBe('200%');

@@ -1,138 +1,138 @@
 import { describe, expect, it } from 'vitest';
 import {
-  beginneStrich,
-  bildeAb,
-  insBlatt,
-  istLeer,
-  kannRueckgaengig,
-  ladeZeichnung,
-  leere,
-  linienbreite,
-  MAX_PUNKTE,
-  neueZeichnung,
-  punkte,
-  rueckgaengig,
-  setzeStrichFort,
-  speicherbar,
-  voll,
-  type Punkt,
+  beginStroke,
+  mapImage,
+  insSheet,
+  isEmpty,
+  canUndo,
+  loadDrawing,
+  clear,
+  lineWidth,
+  MAX_POINTS,
+  newDrawing,
+  points,
+  undo,
+  setStrokeContinue,
+  serialized,
+  full,
+  type Point,
 } from '../drawing';
 
-const zeichne = (z: ReturnType<typeof neueZeichnung>, ...punkteListe: Punkt[]) => {
-  beginneStrich(z, punkteListe[0]!);
-  for (const p of punkteListe.slice(1)) setzeStrichFort(z, p);
+const draw = (z: ReturnType<typeof newDrawing>, ...pointsList: Point[]) => {
+  beginStroke(z, pointsList[0]!);
+  for (const p of pointsList.slice(1)) setStrokeContinue(z, p);
 };
 
 describe('Drawing: model', () => {
   it('keeps the line between 5 and 10 pixels, depending on the surface', () => {
-    expect(linienbreite(200, 300)).toBe(5);
-    expect(linienbreite(390, 600)).toBeCloseTo(7.8);
-    expect(linienbreite(1200, 900)).toBe(10);
+    expect(lineWidth(200, 300)).toBe(5);
+    expect(lineWidth(390, 600)).toBeCloseTo(7.8);
+    expect(lineWidth(1200, 900)).toBe(10);
   });
 
   it('takes a single point as a stroke (i dot) and ignores tremor below one pixel', () => {
-    const z = neueZeichnung(300, 400);
-    zeichne(z, [10, 10]);
+    const z = newDrawing(300, 400);
+    draw(z, [10, 10]);
     expect(z.striche).toEqual([[[10, 10]]]);
-    zeichne(z, [50, 50], [50.3, 50.2], [52, 50]);
+    draw(z, [50, 50], [50.3, 50.2], [52, 50]);
     expect(z.striche[1]).toEqual([[50, 50], [52, 50]]);
   });
 
   it('undoes stroke by stroke', () => {
-    const z = neueZeichnung(300, 400);
-    zeichne(z, [1, 1], [20, 20]);
-    zeichne(z, [5, 5]);
-    expect(rueckgaengig(z)).toBe('strich');
+    const z = newDrawing(300, 400);
+    draw(z, [1, 1], [20, 20]);
+    draw(z, [5, 5]);
+    expect(undo(z)).toBe('strich');
     expect(z.striche).toHaveLength(1);
-    expect(rueckgaengig(z)).toBe('strich');
-    expect(istLeer(z)).toBe(true);
-    expect(rueckgaengig(z)).toBeNull();
+    expect(undo(z)).toBe('strich');
+    expect(isEmpty(z)).toBe(true);
+    expect(undo(z)).toBeNull();
   });
 
   it('brings back a cleared drawing with „Rückgängig“, without a confirmation on clearing', () => {
-    const z = neueZeichnung(300, 400);
-    zeichne(z, [1, 1], [20, 20]);
-    zeichne(z, [5, 5]);
-    const vorher = structuredClone(z.striche);
-    expect(leere(z)).toBe(true);
-    expect(istLeer(z)).toBe(true);
-    expect(kannRueckgaengig(z)).toBe(true);
-    zeichne(z, [100, 100]);
-    expect(rueckgaengig(z)).toBe('strich');
-    expect(rueckgaengig(z)).toBe('leeren');
-    expect(z.striche).toEqual(vorher);
-    expect(rueckgaengig(z)).toBe('strich');
+    const z = newDrawing(300, 400);
+    draw(z, [1, 1], [20, 20]);
+    draw(z, [5, 5]);
+    const before = structuredClone(z.striche);
+    expect(clear(z)).toBe(true);
+    expect(isEmpty(z)).toBe(true);
+    expect(canUndo(z)).toBe(true);
+    draw(z, [100, 100]);
+    expect(undo(z)).toBe('strich');
+    expect(undo(z)).toBe('leeren');
+    expect(z.striche).toEqual(before);
+    expect(undo(z)).toBe('strich');
     expect(z.striche).toHaveLength(1);
   });
 
   it('does not clear an empty surface and creates no step for it', () => {
-    const z = neueZeichnung(300, 400);
-    expect(leere(z)).toBe(false);
-    expect(kannRueckgaengig(z)).toBe(false);
+    const z = newDrawing(300, 400);
+    expect(clear(z)).toBe(false);
+    expect(canUndo(z)).toBe(false);
   });
 
   it('survives saving and loading with history', () => {
-    const z = neueZeichnung(300, 400);
-    zeichne(z, [1, 1], [20, 20]);
-    leere(z);
-    zeichne(z, [7, 7]);
-    const geladen = ladeZeichnung(speicherbar(z))!;
-    expect(geladen).toEqual(z);
-    expect(rueckgaengig(geladen)).toBe('strich');
-    expect(rueckgaengig(geladen)).toBe('leeren');
-    expect(geladen.striche).toEqual([[[1, 1], [20, 20]]]);
+    const z = newDrawing(300, 400);
+    draw(z, [1, 1], [20, 20]);
+    clear(z);
+    draw(z, [7, 7]);
+    const loaded = loadDrawing(serialized(z))!;
+    expect(loaded).toEqual(z);
+    expect(undo(loaded)).toBe('strich');
+    expect(undo(loaded)).toBe('leeren');
+    expect(loaded.striche).toEqual([[[1, 1], [20, 20]]]);
   });
 
   it('discards unreadable data entirely and a mismatched history on its own', () => {
-    for (const roh of [null, '', '{', '[]', '{"v":2}', JSON.stringify({ ...neueZeichnung(0, 10) }), JSON.stringify({ ...neueZeichnung(10, 10), striche: [[['a', 1]]] })]) {
-      expect(ladeZeichnung(roh), String(roh)).toBeNull();
+    for (const raw of [null, '', '{', '[]', '{"v":2}', JSON.stringify({ ...newDrawing(0, 10) }), JSON.stringify({ ...newDrawing(10, 10), striche: [[['a', 1]]] })]) {
+      expect(loadDrawing(raw), String(raw)).toBeNull();
     }
-    const z = neueZeichnung(300, 400);
-    zeichne(z, [1, 1]);
-    const kaputt = ladeZeichnung(JSON.stringify({ ...z, verlauf: [{ art: 'strich' }, { art: 'strich' }] }))!;
-    expect(kaputt.striche).toHaveLength(1);
-    expect(kaputt.verlauf).toEqual([]);
+    const z = newDrawing(300, 400);
+    draw(z, [1, 1]);
+    const broken = loadDrawing(JSON.stringify({ ...z, verlauf: [{ art: 'strich' }, { art: 'strich' }] }))!;
+    expect(broken.striche).toHaveLength(1);
+    expect(broken.verlauf).toEqual([]);
   });
 
   it('fits the sheet undistorted and centred on rotation, without enlarging', () => {
-    const z = neueZeichnung(400, 800);
-    zeichne(z, [0, 0], [400, 800]);
-    expect(bildeAb(z, 400, 800)).toEqual({ massstab: 1, x: 0, y: 0 });
-    const quer = bildeAb(z, 800, 400);
-    expect(quer.massstab).toBe(0.5);
-    expect(quer.x).toBe(300);
-    expect(quer.y).toBe(0);
-    const gross = bildeAb(z, 1000, 1600);
-    expect(gross.massstab).toBe(1);
-    expect(insBlatt(quer, 300, 0)).toEqual([0, 0]);
-    expect(insBlatt(quer, 500, 400)).toEqual([400, 800]);
+    const z = newDrawing(400, 800);
+    draw(z, [0, 0], [400, 800]);
+    expect(mapImage(z, 400, 800)).toEqual({ scale: 1, x: 0, y: 0 });
+    const landscape = mapImage(z, 800, 400);
+    expect(landscape.scale).toBe(0.5);
+    expect(landscape.x).toBe(300);
+    expect(landscape.y).toBe(0);
+    const large = mapImage(z, 1000, 1600);
+    expect(large.scale).toBe(1);
+    expect(insSheet(landscape, 300, 0)).toEqual([0, 0]);
+    expect(insSheet(landscape, 500, 400)).toEqual([400, 800]);
   });
 
   it('also shows strokes drawn outside the sheet after a rotation', () => {
-    const z = neueZeichnung(400, 800);
-    zeichne(z, [-200, 100], [600, 100]);
-    const a = bildeAb(z, 400, 800);
-    const links = -200 * a.massstab + a.x;
-    const rechts = 600 * a.massstab + a.x;
+    const z = newDrawing(400, 800);
+    draw(z, [-200, 100], [600, 100]);
+    const a = mapImage(z, 400, 800);
+    const links = -200 * a.scale + a.x;
+    const right = 600 * a.scale + a.x;
     expect(links).toBeGreaterThanOrEqual(0);
-    expect(rechts).toBeLessThanOrEqual(400);
+    expect(right).toBeLessThanOrEqual(400);
   });
 
   it('limits memory: old cleared drawings are dropped, the visible one stays', () => {
-    const z = neueZeichnung(1000, 1000);
-    const langerStrich = (start: number) => {
-      beginneStrich(z, [0, start]);
-      for (let i = 1; i < 15_000; i++) setzeStrichFort(z, [i, start]);
+    const z = newDrawing(1000, 1000);
+    const longStroke = (start: number) => {
+      beginStroke(z, [0, start]);
+      for (let i = 1; i < 15_000; i++) setStrokeContinue(z, [i, start]);
     };
-    langerStrich(1);
-    leere(z);
-    langerStrich(2);
-    leere(z);
-    langerStrich(3);
-    leere(z);
-    expect(punkte(z)).toBeLessThanOrEqual(MAX_PUNKTE);
-    expect(rueckgaengig(z)).toBe('leeren');
+    longStroke(1);
+    clear(z);
+    longStroke(2);
+    clear(z);
+    longStroke(3);
+    clear(z);
+    expect(points(z)).toBeLessThanOrEqual(MAX_POINTS);
+    expect(undo(z)).toBe('leeren');
     expect(z.striche[0]![0]).toEqual([0, 3]);
-    expect(voll(z)).toBe(false);
+    expect(full(z)).toBe(false);
   });
 });

@@ -1,84 +1,84 @@
-import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../contact';
-import { trackUmami, type Daten } from '../umami-track';
-import { botSchutz } from './turnstile';
+import { CONTACT_ENDPOINT, checkContact } from '../contact';
+import { trackUmami, type Data } from '../umami-track';
+import { botProtection } from './turnstile';
 
 /** Sends without a page change; without a network, everything typed stays. */
-export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
-  const knopf = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-  const meldung = form.querySelector<HTMLElement>('[data-sh-melden-fehler]')!;
-  const danke = form.parentElement!.querySelector<HTMLElement>('[data-sh-melden-danke]')!;
-  const beschriftung = knopf.textContent;
-  const melde = (text = '') => {
-    meldung.textContent = text;
-    meldung.hidden = !text;
+export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const message = form.querySelector<HTMLElement>('[data-sh-melden-fehler]')!;
+  const thanks = form.parentElement!.querySelector<HTMLElement>('[data-sh-melden-danke]')!;
+  const label = button.textContent;
+  const report = (text = '') => {
+    message.textContent = text;
+    message.hidden = !text;
   };
   form.noValidate = true;
-  const pruefen = botSchutz(form, signal);
-  const problemFeld = form.querySelector<HTMLFieldSetElement>('[data-sh-melden-problem]');
-  const zeigeProbleme = () => {
-    if (!problemFeld) return;
-    problemFeld.hidden = new FormData(form).get('art') !== 'problem';
-    if (problemFeld.hidden) problemFeld.querySelectorAll('input').forEach((x) => (x.checked = false));
+  const check = botProtection(form, signal);
+  const problemField = form.querySelector<HTMLFieldSetElement>('[data-sh-melden-problem]');
+  const showProbleme = () => {
+    if (!problemField) return;
+    problemField.hidden = new FormData(form).get('art') !== 'problem';
+    if (problemField.hidden) problemField.querySelectorAll('input').forEach((x) => (x.checked = false));
   };
-  form.addEventListener('change', zeigeProbleme, { signal });
-  zeigeProbleme();
-  const detailsKnopf = form.querySelector<HTMLButtonElement>('[data-sh-melden-details-auf]');
+  form.addEventListener('change', showProbleme, { signal });
+  showProbleme();
+  const detailsButton = form.querySelector<HTMLButtonElement>('[data-sh-melden-details-auf]');
   const details = form.querySelector<HTMLElement>('[data-sh-melden-details]');
-  if (detailsKnopf && details) {
+  if (detailsButton && details) {
     details.hidden = true;
-    detailsKnopf.hidden = false;
-    detailsKnopf.addEventListener(
+    detailsButton.hidden = false;
+    detailsButton.addEventListener(
       'click',
       () => {
-        const offen = details.hidden;
-        details.hidden = !offen;
-        detailsKnopf.setAttribute('aria-expanded', String(offen));
-        if (offen) form.querySelector<HTMLTextAreaElement>('#sh-melden-text')?.focus();
+        const open = details.hidden;
+        details.hidden = !open;
+        detailsButton.setAttribute('aria-expanded', String(open));
+        if (open) form.querySelector<HTMLTextAreaElement>('#sh-melden-text')?.focus();
       },
       { signal },
     );
   }
   // Without this, every feedback would only show the form page; this way it can be attributed to the page the person came from.
-  const seitenFeld = form.querySelector<HTMLInputElement>('input[name="seite"]');
+  const pageField = form.querySelector<HTMLInputElement>('input[name="seite"]');
   try {
-    const von = new URL(document.referrer);
-    if (seitenFeld && von.origin === location.origin && von.pathname !== location.pathname) seitenFeld.value = von.pathname;
+    const from = new URL(document.referrer);
+    if (pageField && from.origin === location.origin && from.pathname !== location.pathname) pageField.value = from.pathname;
   } catch {
     /* without an origin the form page stays */
   }
-  const nochmal = (text?: string) => {
-    melde(text);
-    knopf.disabled = false;
-    knopf.textContent = beschriftung;
+  const replayed = (text?: string) => {
+    report(text);
+    button.disabled = false;
+    button.textContent = label;
   };
   form.addEventListener(
     'submit',
     async (e) => {
       e.preventDefault();
-      const daten = new FormData(form);
-      const { fehler } = pruefeKontakt('sprechhilfe', (feld) => daten.get(feld));
-      if (fehler.length) {
-        if (fehler[0].feld === 'email' && details && detailsKnopf && details.hidden) {
+      const data = new FormData(form);
+      const { fehler: error } = checkContact('sprechhilfe', (field) => data.get(field));
+      if (error.length) {
+        if (error[0].feld === 'email' && details && detailsButton && details.hidden) {
           details.hidden = false;
-          detailsKnopf.setAttribute('aria-expanded', 'true');
+          detailsButton.setAttribute('aria-expanded', 'true');
         }
-        return melde(fehler[0].feld === 'email' ? form.dataset.emailFalsch : form.dataset.leer);
+        return report(error[0].feld === 'email' ? form.dataset.emailFalsch : form.dataset.leer);
       }
-      melde();
-      knopf.disabled = true;
-      knopf.textContent = form.dataset.sendet ?? beschriftung;
+      report();
+      button.disabled = true;
+      button.textContent = form.dataset.sendet ?? label;
       try {
-        await pruefen(daten);
-        const antwort = await fetch(KONTAKT_ENDPUNKT, { method: 'POST', body: daten, headers: { Accept: 'application/json' } });
-        if (!antwort.ok) return nochmal(form.dataset.fehlerServer);
-        const ergebnis = (await (antwort.json?.().catch(() => null) ?? null)) as { ok?: boolean } | null;
-        if (ergebnis !== null && ergebnis.ok === false) return nochmal(form.dataset.fehlerServer);
-        trackUmami('sprechhilfe-rueckmeldung', { art: (String(daten.get('art') ?? '') || 'ohne') as Daten<'sprechhilfe-rueckmeldung'>['art'] });
+        await check(data);
+        const response = await fetch(CONTACT_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!response.ok) return replayed(form.dataset.fehlerServer);
+        const result = (await (response.json?.().catch(() => null) ?? null)) as { ok?: boolean } | null;
+        if (result !== null && result.ok === false) return replayed(form.dataset.fehlerServer);
+        trackUmami('sprechhilfe-rueckmeldung', { art: (String(data.get('art') ?? '') || 'ohne') as Data<'sprechhilfe-rueckmeldung'>['art'] });
         form.hidden = true;
-        danke.hidden = false;
-        danke.querySelector<HTMLElement>('[role="status"]')?.focus();
+        thanks.hidden = false;
+        thanks.querySelector<HTMLElement>('[role="status"]')?.focus();
       } catch {
-        nochmal(form.dataset.fehler);
+        replayed(form.dataset.fehler);
       }
     },
     { signal },

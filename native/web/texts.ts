@@ -1,5 +1,5 @@
 /** Messages that only the app needs; in the page language. */
-const TEXTE = {
+const TEXTS = {
   de: { dateiFehler: 'Die Datei konnte nicht gespeichert werden.', druckFehler: 'Drucken ist gerade nicht möglich.' },
   en: { dateiFehler: 'The file could not be saved.', druckFehler: 'Printing is not possible right now.' },
   fr: { dateiFehler: 'Le fichier n’a pas pu être enregistré.', druckFehler: 'L’impression n’est pas possible pour le moment.' },
@@ -11,7 +11,7 @@ const TEXTE = {
   pl: { dateiFehler: 'Nie udało się zapisać pliku.', druckFehler: 'Drukowanie nie jest teraz możliwe.' },
 } as const;
 
-export function text(schluessel: keyof (typeof TEXTE)['de']): string {
-  const sprache = document.documentElement.lang.slice(0, 2);
-  return (TEXTE[sprache as keyof typeof TEXTE] ?? TEXTE.en)[schluessel];
+export function text(key: keyof (typeof TEXTS)['de']): string {
+  const language = document.documentElement.lang.slice(0, 2);
+  return (TEXTS[language as keyof typeof TEXTS] ?? TEXTS.en)[key];
 }

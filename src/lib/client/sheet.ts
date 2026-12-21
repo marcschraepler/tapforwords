@@ -5,7 +5,7 @@ import { DESKTOP } from '../desktop';
  * The high threshold and starting only at `scrollTop <= 0` prevent accidental closing with tremor;
  * the passed `schliesse` function (e.g. with discard protection) is always called.
  */
-export function macheBlattSchliessbar(dialog: HTMLDialogElement | null, schliesse: () => void, signal: AbortSignal): void {
+export function makeSheetClosable(dialog: HTMLDialogElement | null, close: () => void, signal: AbortSignal): void {
   if (!dialog) return;
 
   dialog.addEventListener(
@@ -13,8 +13,8 @@ export function macheBlattSchliessbar(dialog: HTMLDialogElement | null, schliess
     (e) => {
       if (e.target !== dialog) return;
       const r = dialog.getBoundingClientRect();
-      const ausserhalb = e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right;
-      if (ausserhalb) schliesse();
+      const outside = e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right;
+      if (outside) close();
     },
     { signal },
   );
@@ -43,7 +43,7 @@ export function macheBlattSchliessbar(dialog: HTMLDialogElement | null, schliess
       const delta = e.changedTouches[0].clientY - startY;
       startY = null;
       dialog.style.transform = '';
-      if (delta > 110) schliesse();
+      if (delta > 110) close();
     },
     { passive: true, signal },
   );
@@ -58,9 +58,9 @@ export function macheBlattSchliessbar(dialog: HTMLDialogElement | null, schliess
 }
 
 /** On desktop the sheet fills the phone frame like the screen on a phone; dialogs in the top layer need fixed dimensions for this. */
-export function richteBlattAus(dialog: HTMLDialogElement, root: HTMLElement): void {
-  const alsApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
-  if (window.matchMedia?.(DESKTOP).matches !== true || alsApp || root.closest('.sh-arbeitsplatz')) {
+export function alignSheet(dialog: HTMLDialogElement, root: HTMLElement): void {
+  const asApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
+  if (window.matchMedia?.(DESKTOP).matches !== true || asApp || root.closest('.sh-arbeitsplatz')) {
     dialog.style.left = '';
     dialog.style.bottom = '';
     dialog.style.width = '';
@@ -69,11 +69,11 @@ export function richteBlattAus(dialog: HTMLDialogElement, root: HTMLElement): vo
     return;
   }
   const r = root.getBoundingClientRect();
-  const rand = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
-  dialog.style.left = `${r.left + rand}px`;
-  dialog.style.bottom = `${Math.max(0, window.innerHeight - (r.bottom - rand))}px`;
-  dialog.style.width = `${Math.max(0, r.width - 2 * rand)}px`;
-  const hoehe = `${Math.max(0, r.height - 2 * rand)}px`;
-  dialog.style.height = hoehe;
-  dialog.style.maxHeight = hoehe;
+  const edge = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
+  dialog.style.left = `${r.left + edge}px`;
+  dialog.style.bottom = `${Math.max(0, window.innerHeight - (r.bottom - edge))}px`;
+  dialog.style.width = `${Math.max(0, r.width - 2 * edge)}px`;
+  const height = `${Math.max(0, r.height - 2 * edge)}px`;
+  dialog.style.height = height;
+  dialog.style.maxHeight = height;
 }

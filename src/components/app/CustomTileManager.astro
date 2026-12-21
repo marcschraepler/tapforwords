@@ -4,38 +4,38 @@
  * They are opened by home.ts.
  */
 import { Icon } from 'astro-icon/components';
-import { bildwahl, EIGENE_MAX_LAENGE, sprechhilfe, type Sprache } from '../../lib/app';
-import { WORT_MAX_LAENGE } from '../../lib/limits';
-import { kachelbild } from '../../lib/images';
-interface Props { sprache: Sprache }
-const { sprache } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.meineseite;
-const meineTexte = JSON.stringify({
+import { imageChoice, CUSTOM_MAX_LENGTH, appContent, type Language } from '../../lib/app';
+import { WORD_MAX_LENGTH } from '../../lib/limits';
+import { tileImage } from '../../lib/images';
+interface Props { sprache: Language }
+const { sprache: language } = Astro.props;
+const f = appContent(language);
+const t = f.myPage;
+const mineTexts = JSON.stringify({
   editor: t.editor,
-  neu: t.hinzufuegen,
-  hinzugefuegt: t.hinzugefuegt,
-  ausgeblendeteKacheln: t.ausgeblendeteKacheln,
-  bildHinzufuegen: t.bildHinzufuegen,
-  bildAendern: t.bildAendern,
-  symbolAuswaehlen: t.symbolAuswaehlen,
+  neu: t.add,
+  added: t.added,
+  hiddenTiles: t.hiddenTiles,
+  imageAdd: t.imageAdd,
+  imageChange: t.imageChange,
+  symbolChoose: t.symbolChoose,
 });
 /** Title, consequence, safe and losing action per occasion. */
-const fragen = JSON.stringify({
-  neu: [t.verwerfenFrage, t.verwerfenText, t.weiterBearbeiten, t.kachelVerwerfen],
-  aenderung: [t.aenderungenFrage, t.verwerfenText, t.weiterBearbeiten, t.aenderungenVerwerfen],
-  loeschen: [t.loeschenFrage, t.loeschenText, t.abbrechen, t.kachelLoeschen],
+const questions = JSON.stringify({
+  neu: [t.discardQuestion, t.discardText, t.continueEditing, t.tileDiscard],
+  aenderung: [t.changesQuestion, t.discardText, t.continueEditing, t.changesDiscard],
+  loeschen: [t.deleteQuestion, t.deleteText, t.abbrechen, t.tileDelete],
 });
 ---
 
-<div class="sh-meine" data-sh-meine data-sh-meine-texte={meineTexte} data-pagefind-ignore>
+<div class="sh-meine" data-sh-meine data-sh-meine-texte={mineTexts} data-pagefind-ignore>
   <ul class="sh-druck-eigene" data-sh-eigene></ul>
 
   <div class="sh-leiste" data-sh-rueckgaengig hidden data-sh-nicht-drucken>
     <span data-sh-rueck-text></span>
     <div class="sh-leiste-knoepfe">
-      <button type="button" data-sh-rueck-knopf>{t.rueckgaengig}</button>
-      <button type="button" class="sh-leiste-zu" data-sh-rueck-zu aria-label={t.schliessen}>
+      <button type="button" data-sh-rueck-knopf>{t.undo}</button>
+      <button type="button" class="sh-leiste-zu" data-sh-rueck-zu aria-label={t.close}>
         <Icon name="ph:x-bold" aria-hidden="true" />
       </button>
     </div>
@@ -46,46 +46,46 @@ const fragen = JSON.stringify({
       <button type="button" class="sh-zurueck" data-sh-blatt-zu>
         <Icon name="ph:x-bold" class="sh-zu-kreuz" aria-hidden="true" />
         <Icon name="ph:caret-left-bold" class="sh-zu-zurueck" aria-hidden="true" />
-        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.schliessen} data-zurueck={f.rahmen.zurueck}>{t.schliessen}</span>
+        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.close} data-zurueck={f.frame.zurueck}>{t.close}</span>
       </button>
       <h2 id="sh-blatt-titel" data-sh-blatt-titel tabindex="-1"></h2>
     </div>
     <form data-sh-neu novalidate>
-      <label for="sh-neuer-satz">{t.wasSagen}</label>
-      <textarea id="sh-neuer-satz" rows="3" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" placeholder={t.satzPlatzhalter}></textarea>
+      <label for="sh-neuer-satz">{t.whatToSay}</label>
+      <textarea id="sh-neuer-satz" rows="3" maxlength={CUSTOM_MAX_LENGTH} autocomplete="off" placeholder={t.sentencePlaceholder}></textarea>
       <div class="sh-kachelfelder" data-sh-kachelfelder hidden>
-        <label for="sh-wort">{t.wortFeld}</label>
-        <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
+        <label for="sh-wort">{t.wordField}</label>
+        <input id="sh-wort" type="text" maxlength={WORD_MAX_LENGTH} autocomplete="off" enterkeyhint="done" />
       </div>
       <div class="sh-bildteil" data-sh-bildteil>
         <button type="button" class="sh-knopf sh-bild-aendern" data-sh-bild-hinzu>
           <Icon name="ph:image-square-bold" aria-hidden="true" />
-          <span>{t.bildHinzufuegen}</span>
+          <span>{t.imageAdd}</span>
           <Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button>
-        <div class="sh-bild-vorschau" data-sh-bild-vorschau role="group" aria-label={t.bildVorschau} hidden>
+        <div class="sh-bild-vorschau" data-sh-bild-vorschau role="group" aria-label={t.imagePreview} hidden>
           <div class="sh-aktuelles-bild" data-sh-aktuelles-bild></div>
           <div class="sh-vorschau-knoepfe">
-            <button type="button" class="sh-knopf" data-sh-bild-aendern>{t.bildAendern}</button>
-            <button type="button" class="sh-knopf" data-sh-bild-entfernen>{t.bildEntfernen}</button>
+            <button type="button" class="sh-knopf" data-sh-bild-aendern>{t.imageChange}</button>
+            <button type="button" class="sh-knopf" data-sh-bild-entfernen>{t.imageRemove}</button>
           </div>
         </div>
-        <p class="sh-bild-laedt" data-sh-foto-laedt role="status" hidden>{t.fotoLaedt}</p>
+        <p class="sh-bild-laedt" data-sh-foto-laedt role="status" hidden>{t.photoLoads}</p>
         <p class="sh-fehler" data-sh-bild-fehler role="alert" hidden></p>
       </div>
       <button type="button" class="sh-knopf sh-bild-aendern" data-sh-position hidden>
         <Icon name="ph:arrows-left-right-bold" aria-hidden="true" />
-        <span>{t.positionAendern}</span>
+        <span>{t.positionChange}</span>
         <Icon name="ph:caret-right-bold" aria-hidden="true" />
       </button>
-      <button type="button" class="sh-knopf sh-ausblenden-knopf" data-sh-ausblenden hidden>{f.client.ausblenden}</button>
-      <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.kachelLoeschen}</button>
+      <button type="button" class="sh-knopf sh-ausblenden-knopf" data-sh-ausblenden hidden>{f.client.hide}</button>
+      <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.tileDelete}</button>
       <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren data-stopp="false" aria-disabled="true">
         <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
         <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
         <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
-        <span class="sh-n-sagen">{t.anhoeren}</span>
-        <span class="sh-n-stopp">{f.rahmen.stopp}</span>
+        <span class="sh-n-sagen">{t.listen}</span>
+        <span class="sh-n-stopp">{f.frame.stopp}</span>
       </button>
       <div class="sh-blatt-fuss">
         <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
@@ -97,13 +97,13 @@ const fragen = JSON.stringify({
     <div class="sh-bildquellen" data-sh-bildquellen hidden>
       <ul class="sh-vorschlag-liste" role="list">
         <li data-sh-kamera-zeile><button type="button" class="sh-knopf sh-bild-aendern" data-sh-foto-kamera-knopf>
-          <Icon name="ph:camera-bold" aria-hidden="true" /><span>{t.fotoAufnehmen}</span><Icon name="ph:caret-right-bold" aria-hidden="true" />
+          <Icon name="ph:camera-bold" aria-hidden="true" /><span>{t.photoRecord}</span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
         <li data-sh-galerie-zeile><button type="button" class="sh-knopf sh-bild-aendern" data-sh-foto-neu>
-          <Icon name="ph:image-bold" aria-hidden="true" /><span>{t.fotoAuswaehlen}<small>{t.fotoAuswaehlenUnter}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
+          <Icon name="ph:image-bold" aria-hidden="true" /><span>{t.photoChoose}<small>{t.photoChooseBelow}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
         <li><button type="button" class="sh-knopf sh-bild-aendern" data-sh-symbol-wahl>
-          <Icon name="ph:squares-four-bold" aria-hidden="true" /><span>{t.symbolAuswaehlen}<small>{t.symbolAuswaehlenUnter}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
+          <Icon name="ph:squares-four-bold" aria-hidden="true" /><span>{t.symbolChoose}<small>{t.symbolChooseBelow}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
       </ul>
       <input type="file" accept="image/*" capture="environment" data-sh-foto-kamera hidden />
@@ -111,11 +111,11 @@ const fragen = JSON.stringify({
     </div>
     <div class="sh-bildwahl" data-sh-bildwahl role="group" aria-labelledby="sh-blatt-titel" hidden>
       <div class="sh-bildwahl-leiste" data-sh-bildwahl-leiste>
-        {bildwahl(sprache).map((b) => (
-          <button type="button" data-sh-symbol={b.name} data-wort={b.wort} aria-label={b.wort} aria-pressed="false"><img src={kachelbild(b.name)} alt="" width="64" height="64" loading="lazy" /></button>
+        {imageChoice(language).map((b) => (
+          <button type="button" data-sh-symbol={b.name} data-wort={b.wort} aria-label={b.wort} aria-pressed="false"><img src={tileImage(b.name)} alt="" width="64" height="64" loading="lazy" /></button>
         ))}
       </div>
-      <button type="button" class="sh-knopf sh-mehr-bilder" data-sh-mehr-bilder>{t.mehrBilder}</button>
+      <button type="button" class="sh-knopf sh-mehr-bilder" data-sh-mehr-bilder>{t.moreImages}</button>
     </div>
   </dialog>
 
@@ -123,15 +123,15 @@ const fragen = JSON.stringify({
     <div class="sh-blatt-kopf">
       <button type="button" class="sh-zurueck" data-sh-ausgeblendete-zu>
         <Icon name="ph:x-bold" aria-hidden="true" />
-        <span>{t.schliessen}</span>
+        <span>{t.close}</span>
       </button>
-      <h2 id="sh-ausgeblendete-titel">{t.ausgeblendeteKacheln}</h2>
+      <h2 id="sh-ausgeblendete-titel">{t.hiddenTiles}</h2>
     </div>
     <ul class="sh-ausgeblendete-liste" role="list" data-sh-ausgeblendete-liste></ul>
   </dialog>
 
   <!-- After the sheets: on “back”, the native apps close the last open dialog in the document. -->
-  <dialog class="sh-alarm" data-sh-alarm data-sh-alarm-texte={fragen} role="alertdialog" aria-labelledby="sh-alarm-titel" aria-describedby="sh-alarm-text">
+  <dialog class="sh-alarm" data-sh-alarm data-sh-alarm-texte={questions} role="alertdialog" aria-labelledby="sh-alarm-titel" aria-describedby="sh-alarm-text">
     <div class="sh-alarm-karte">
       <h2 id="sh-alarm-titel" data-sh-alarm-titel></h2>
       <p id="sh-alarm-text" data-sh-alarm-text></p>

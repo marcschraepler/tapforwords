@@ -11,26 +11,26 @@ import DesktopColumn from './app/DesktopColumn.astro';
 import AphasiaCard from './app/AphasiaCard.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
-import { SPRACHEN, SPRECHHILFE_NAMEN, SPRECHHILFE_BASEN } from '../lib/bases';
-import { DARSTELLUNG_SKRIPT } from '../lib/appearance';
-import { SPRECHHILFE_LEISTE } from '../lib/worker';
-import { hreflangPaar, seitenPfad, sprechhilfe, vorschaubild, type SeitenSchluessel, type Sprache } from '../lib/app';
-import { audioVerzeichnis } from '../lib/voice-data';
+import { LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
+import { APPEARANCE_SCRIPT } from '../lib/appearance';
+import { BAR } from '../lib/worker';
+import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
+import { audioDirectory } from '../lib/voice-data';
 
 interface Props {
-  sprache: Sprache;
+  sprache: Language;
   /** For the hreflang pair: page key or number of the situation. */
-  seite: SeitenSchluessel;
+  seite: PageKey;
   title: string;
   description: string;
   /** Heading of the page, shown in the bar. */
-  ueberschrift: string;
+  heading: string;
   jaNein?: boolean;
   drucken?: boolean;
   /** Settings and their subpages need no gear icon. */
-  zahnrad?: boolean;
+  gear?: boolean;
   /** Way back within the speech aid (subpages). */
-  zurueckHref?: string;
+  backHref?: string;
   zurueckAuch?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Tool on trial (Marc, 05.12.2026): noindex, linked only from /experimente/. */
@@ -39,114 +39,114 @@ interface Props {
   eigen?: {
     basis: string;
     url: string;
-    kurzadresse: string;
-    appKurzname: string;
+    shortAddress: string;
+    appShortName: string;
     appSymbol: string;
-    pfade: Partial<Record<Sprache, string>>;
+    pfade: Partial<Record<Language, string>>;
     hreflang: { hreflang: string; href: string }[];
   };
 }
 
-const { sprache, seite, title, description, ueberschrift, jaNein = false, drucken = false, zurueckHref, zurueckAuch, jsonLd, noindex = false, eigen } = Astro.props;
-const f = sprechhilfe(sprache);
-const t = f.rahmen;
-const basis = eigen?.basis ?? f.basis;
-const clientTexte = JSON.stringify({ sprache, basis, t: eigen ? {} : f.client, karte: eigen ? undefined : f.karte }).replace(/</g, '\\u003c');
-const mitKarte = !eigen && (seite === 'tafel' || seite === 'schreiben' || seite === 'karte');
-const kartenTexte = mitKarte ? JSON.stringify(Object.fromEntries(SPRACHEN.map((s) => [s, sprechhilfe(s).karte]))).replace(/</g, '\\u003c') : '';
-const sprachen = Object.keys(eigen?.pfade ?? SPRECHHILFE_BASEN) as Sprache[];
-const kopfSprachPfade = Object.fromEntries(sprachen.map((s) => [s, eigen ? eigen.pfade[s] : seitenPfad(s, seite)])) as Partial<Record<Sprache, string>>;
-const og = eigen ? undefined : vorschaubild(sprache);
-const v = f.vorschaubild;
-const geteilt =
-  eigen ? [] : seite === 'tafel' ? [v.ogTitel, v.ogBeschreibung] : [];
-const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+const { sprache: language, seite: page, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch: backToo, jsonLd, noindex = false, eigen: own } = Astro.props;
+const f = appContent(language);
+const t = f.frame;
+const base = own?.basis ?? f.basis;
+const clientTexts = JSON.stringify({ sprache: language, basis: base, t: own ? {} : f.client, karte: own ? undefined : f.karte }).replace(/</g, '\\u003c');
+const withCard = !own && (page === 'tafel' || page === 'schreiben' || page === 'karte');
+const cardsTexts = withCard ? JSON.stringify(Object.fromEntries(LANGUAGES.map((s) => [s, appContent(s).karte]))).replace(/</g, '\\u003c') : '';
+const languages = Object.keys(own?.pfade ?? APP_BASES) as Language[];
+const headLanguagePaths = Object.fromEntries(languages.map((s) => [s, own ? own.pfade[s] : pagePath(s, page)])) as Partial<Record<Language, string>>;
+const og = own ? undefined : previewImage(language);
+const v = f.previewImage;
+const shared =
+  own ? [] : page === 'tafel' ? [v.ogTitle, v.ogDescription] : [];
+const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
 ---
 
 <BaseLayout
-  vollbild
+  fullScreen
   noindex={noindex}
   suche="keine"
   title={title}
   description={description}
-  ogTitle={geteilt[0]}
-  ogDescription={geteilt[1]}
+  ogTitle={shared[0]}
+  ogDescription={shared[1]}
   ogImage={og?.bild}
   ogImageAlt={og?.alt}
-  sprache={sprache}
-  hreflangAlternates={eigen?.hreflang ?? hreflangPaar(seite)}
-  pagefindIgnore={sprache !== 'de'}
-  manifest={`${basis}manifest.webmanifest`}
-  appTitel={eigen?.appKurzname ?? f.appKurzname}
-  appSymbol={eigen?.appSymbol ?? "/sprechhilfe-bilder/app-icon-180.png"}
-  themaFarbe={SPRECHHILFE_LEISTE}
-  nurEigeneStatistik
+  sprache={language}
+  hreflangAlternates={own?.hreflang ?? hreflangPair(page)}
+  pagefindIgnore={language !== 'de'}
+  manifest={`${base}manifest.webmanifest`}
+  appTitle={own?.appShortName ?? f.appShortName}
+  appSymbol={own?.appSymbol ?? "/sprechhilfe-bilder/app-icon-180.png"}
+  topicColour={BAR}
+  ownStatisticsOnly
   jsonLd={jsonLd}
 >
-  <script is:inline slot="head" data-sh-darstellung-skript set:html={DARSTELLUNG_SKRIPT} />
+  <script is:inline slot="head" data-sh-darstellung-skript set:html={APPEARANCE_SCRIPT} />
   {/* Before every module: otherwise Chrome shows its own install bar on the first visit. */}
-  <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
+  <script is:inline slot="head" define:vars={{ autoLanguageActive: !own && language === 'en' && page === 'tafel', autoBases: APP_BASES }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
     /* Client fallback for the language switch in functions/_middleware.ts (local without Cloudflare, visit served from the cache). */
     (function () {
-      if (!autoSpracheAktiv || navigator.webdriver) return;
+      if (!autoLanguageActive || navigator.webdriver) return;
       if (location.pathname !== '/') return;
       if (document.referrer.indexOf(location.origin + '/') === 0) return;
       try {
         if (matchMedia('(display-mode: standalone)').matches) return;
       } catch (e) {}
-      const gewaehlt = /(?:^|;\s*)sh_lang=([a-z]{2})\b/.exec(document.cookie);
-      if (gewaehlt) {
-        const wahl = gewaehlt[1];
-        if (wahl !== 'en' && Object.prototype.hasOwnProperty.call(autoBasen, wahl)) location.replace(autoBasen[wahl] + location.search + location.hash);
+      const chosen = /(?:^|;\s*)sh_lang=([a-z]{2})\b/.exec(document.cookie);
+      if (chosen) {
+        const choice = chosen[1];
+        if (choice !== 'en' && Object.prototype.hasOwnProperty.call(autoBases, choice)) location.replace(autoBases[choice] + location.search + location.hash);
         return;
       }
-      const liste = navigator.languages && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []);
-      if (!liste.length) return;
-      let ziel = 'en';
-      for (let i = 0; i < liste.length; i++) {
-        const code = String(liste[i] || '').trim().toLowerCase().split(/[-_]/)[0];
-        if (Object.prototype.hasOwnProperty.call(autoBasen, code)) { ziel = code; break; }
+      const list = navigator.languages && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []);
+      if (!list.length) return;
+      let target = 'en';
+      for (let i = 0; i < list.length; i++) {
+        const code = String(list[i] || '').trim().toLowerCase().split(/[-_]/)[0];
+        if (Object.prototype.hasOwnProperty.call(autoBases, code)) { target = code; break; }
       }
-      if (ziel !== 'en' && autoBasen[ziel]) {
-        location.replace(autoBasen[ziel] + location.search + location.hash);
+      if (target !== 'en' && autoBases[target]) {
+        location.replace(autoBases[target] + location.search + location.hash);
       }
     })();
   </script>
   <div class="sh-welt-schale" data-sprechhilfe-welt>
   <AppHeader
-    sprache={sprache}
-    bereich="anwendung"
-    nurDesktop
-    sprachPfade={kopfSprachPfade}
-    eigenName={eigen?.appKurzname}
+    sprache={language}
+    area="anwendung"
+    onlyDesktop
+    languagePaths={headLanguagePaths}
+    ownName={own?.appShortName}
   />
-  <div class:list={["sh-buehne", eigen && "sh-arbeitsplatz"]}>
+  <div class:list={["sh-buehne", own && "sh-arbeitsplatz"]}>
   <div class="sh" data-sprechhilfe>
     <p class="sr-only" role="status" data-sh-ansage></p>
-    <script type="application/json" id="sh-texte" is:inline set:html={clientTexte} />
-    {mitKarte && <script type="application/json" id="sh-karten" is:inline set:html={kartenTexte} />}
-    <script type="application/json" id="sh-audio" is:inline set:html={audioVerzeichnis(sprache)} />
-    <header class:list={['sh-leiste', { 'sh-leiste-unter': Boolean(zurueckHref) }]} transition:name="sh-kopf" transition:animate="none" data-pagefind-ignore>
+    <script type="application/json" id="sh-texte" is:inline set:html={clientTexts} />
+    {withCard && <script type="application/json" id="sh-karten" is:inline set:html={cardsTexts} />}
+    <script type="application/json" id="sh-audio" is:inline set:html={audioDirectory(language)} />
+    <header class:list={['sh-leiste', { 'sh-leiste-unter': Boolean(backHref) }]} transition:name="sh-kopf" transition:animate="none" data-pagefind-ignore>
       <slot name="kopf-links" />
-      {zurueckHref && (
-        <a href={zurueckHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe} data-sh-zurueck-auch={zurueckAuch?.length ? JSON.stringify(zurueckAuch) : undefined}>
+      {backHref && (
+        <a href={backHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe} data-sh-zurueck-auch={backToo?.length ? JSON.stringify(backToo) : undefined}>
           <Icon name="ph:caret-left-bold" aria-hidden="true" />
           <span>{t.zurueck}</span>
         </a>
       )}
-      <h1 class:list={['sh-titel', { 'sh-titel-lang': zurueckHref && (ueberschrift.replace(/\u00ad/g, '').length > 22 || ueberschrift.split(/\s+/).some((w) => w.length > 15)) }]}>
-        {ueberschrift}
+      <h1 class:list={['sh-titel', { 'sh-titel-lang': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
+        {heading}
       </h1>
       <div class="sh-leiste-rechts">
         <slot name="kopf" />
       </div>
     </header>
-    {seite === 'tafel' && !eigen && <p class="sh-unterzeile" data-pagefind-ignore>{f.tafelseite.untertitel}</p>}
+    {page === 'tafel' && !own && <p class="sh-unterzeile" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
 
     <slot name="vor-jn" />
 
-    {jaNein && (
+    {yesNo && (
       <div class="sh-jn" data-pagefind-ignore data-sh-bereich="antwort">
         {f.antworten.map((s, i) => (
           <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-zaehl={['ja', 'nein', 'weiss-nicht'][i]}>
@@ -157,10 +157,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       </div>
     )}
 
-    <div class="sh-inhalt" transition:name="sh-inhalt" transition:animate={zurueckHref ? 'slide' : 'fade'}>
-      <noscript><p class="einschub">{f.schreibseite.ohneSkript}</p></noscript>
+    <div class="sh-inhalt" transition:name="sh-inhalt" transition:animate={backHref ? 'slide' : 'fade'}>
+      <noscript><p class="einschub">{f.writePage.withoutScript}</p></noscript>
       <slot />
-      {drucken && (
+      {print && (
         <p class="sh-druckzeile" data-pagefind-ignore>
           <button type="button" class="sh-druckknopf" data-sh-drucken>
             <Icon name="ph:printer-bold" aria-hidden="true" />
@@ -172,29 +172,29 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
     <slot name="fuss" />
 
-    <dialog class="sh-gross" data-sh-gross aria-label={t.grossLabel}>
+    <dialog class="sh-gross" data-sh-gross aria-label={t.largeLabel}>
       {/* Focus on the surface instead of „Zurück“: no outline around the way back, nothing gets triggered by accident with Enter. */}
       <div class="sh-gross-innen" tabindex="-1" autofocus>
         <p class="sr-only" role="status" data-sh-ansage></p>
         <div class="sh-gross-buehne" data-sh-gross-buehne>
-          <img class="sh-gross-bild" data-sh-gross-bild alt={t.fotoAlt} hidden />
+          <img class="sh-gross-bild" data-sh-gross-bild alt={t.photoAlt} hidden />
           <p class="sh-gross-text" data-sh-gross-text></p>
-          {(seite === 'tafel' || seite === 'schreiben' || seite === 'karte') && (
+          {(page === 'tafel' || page === 'schreiben' || page === 'karte') && (
             <div class="sh-gross-karte" data-sh-gross-karte hidden>
-              <p class="sh-gross-hinweis sh-freitext-hinweis" data-sh-freitext-hinweis hidden>{f.karteseite.freitextHinweis}</p>
-              <AphasiaCard sprache={sprache} groesse="voll" mitAnrufLink />
+              <p class="sh-gross-hinweis sh-freitext-hinweis" data-sh-freitext-hinweis hidden>{f.cardPage.freeTextNotice}</p>
+              <AphasiaCard sprache={language} groesse="voll" withCallLink />
             </div>
           )}
         </div>
-        <p class="sh-gross-hinweis" data-sh-keine-stimme hidden>{t.keineStimme}</p>
+        <p class="sh-gross-hinweis" data-sh-keine-stimme hidden>{t.noVoice}</p>
         <div class="sh-gross-knoepfe">
           <div class="sh-gross-helfer">
             <button type="button" class="sh-gross-nochmal" data-sh-nochmal data-stopp="false" hidden>
               <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
               <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
               <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
-              <span class="sh-n-sagen sh-n-nochmal">{t.nochmal}</span>
-              <span class="sh-n-sagen sh-n-vorlesen">{t.vorlesen}</span>
+              <span class="sh-n-sagen sh-n-nochmal">{t.replayed}</span>
+              <span class="sh-n-sagen sh-n-vorlesen">{t.readAloud}</span>
               <span class="sh-n-stopp">{t.stopp}</span>
             </button>
           </div>
@@ -205,12 +205,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
         </div>
         {/* Comes last so that keyboard and switch control reach „Vorlesen“ and „Zurück“ first. */}
         <div class="sh-gross-kopf">
-          {mitKarte && (
+          {withCard && (
             <label class="sh-kartensprache" data-sh-kartensprache-feld hidden>
               <Icon name="ph:globe-bold" aria-hidden="true" />
-              <span class="sr-only">{f.karteseite.kartensprache}</span>
+              <span class="sr-only">{f.cardPage.cardLanguage}</span>
               <select data-sh-kartensprache>
-                {SPRACHEN.map((s) => <option value={s} lang={s} selected={s === sprache}>{SPRECHHILFE_NAMEN[s]}</option>)}
+                {LANGUAGES.map((s) => <option value={s} lang={s} selected={s === language}>{APP_NAMES[s]}</option>)}
               </select>
               <Icon name="ph:caret-down-bold" aria-hidden="true" />
             </label>
@@ -222,12 +222,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
     <div class="sh-druckfuss" aria-hidden="true" data-pagefind-ignore>
       <span class="sh-druckfuss-qr" set:html={qrSvg} />
-      <p>{t.druckfuss}<br /><strong>{eigen?.kurzadresse ?? f.kurzadresse}</strong></p>
+      <p>{t.printFooter}<br /><strong>{own?.shortAddress ?? f.shortAddress}</strong></p>
     </div>
   </div>
-  <DesktopColumn sprache={sprache} qrPfad={eigen ? undefined : f.basis} hinweis={eigen ? 'fest' : seite === 'tafel' || seite === 'schreiben' || seite === 'zeichnen' ? seite : 'keiner'} />
+  <DesktopColumn sprache={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' ? page : 'keiner'} />
   </div>
-  {!eigen && <AppFooter sprache={sprache} nurDesktop />}
+  {!own && <AppFooter sprache={language} onlyDesktop />}
   </div>
 </BaseLayout>
 

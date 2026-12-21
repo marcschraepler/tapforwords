@@ -1,599 +1,599 @@
-import { sageAn } from './announcement';
-import { NATIV } from '../native';
-import { EIGENE_MAX_ANZAHL } from '../limits';
-import { satzKennung } from '../order';
-import { bereinigeSatz, ladeEigene } from '../sentences';
-import { anhaengen, bereiteZumZeigen, loescheLetztes } from '../write';
-import { erstelleWortUebergabe, istWortRuecklink, leseWortRuecklink } from '../find-word';
+import { announce } from './announcement';
+import { NATIVE } from '../native';
+import { CUSTOM_MAX_COUNT } from '../limits';
+import { sentenceUid } from '../order';
+import { cleanSentence, loadCustom } from '../sentences';
+import { append, prepareForShow, deleteLast } from '../write';
+import { createWordHandover, isWordReturnLink, readWordReturnLink } from '../find-word';
 import { trackUmami } from '../umami-track';
-import { alsApp } from './as-app';
-import { haptik } from './haptics';
-import { speichereNeuenSatz } from './custom-save';
-import { erzeugeWortInternSuche, type WortInternSuche } from './word-internal';
-import { holeEntwurf, merkeEntwurf } from './draft';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, sprich, sprichtGerade, stoppe } from './speak';
-import { beobachteBestand, lies, STORAGE_KEYS } from './storage';
-import { fuelle } from './texts';
-import { halteWortgroesse, passeWortgroesseAn } from './word-size';
+import { asApp } from './as-app';
+import { haptics } from './haptics';
+import { saveNewSentence } from './custom-save';
+import { createWordInternSearch, type WordInternSearch } from './word-internal';
+import { retrieveDraft, rememberDraft } from './draft';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from './speak';
+import { observeInventory, read, STORAGE_KEYS } from './storage';
+import { fill } from './texts';
+import { keepWordSize, adjustWordSize } from './word-size';
 
-type TastenModus = 'system' | 'abc' | '123';
+type KeysMode = 'system' | 'abc' | '123';
 
 /** Searches since the app was loaded, only for the coarse bucket in the statistics; never stored. */
-let wortSuchen = 0;
-const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
-  wortSuchen++;
-  trackUmami('sprechhilfe-wort-suche', { anzahl: wortSuchen === 1 ? '1' : wortSuchen === 2 ? '2' : '3plus', ziel, app: alsApp() });
+let wordSearch = 0;
+const reportWordSearch = (target: 'anbieter' | 'intern') => {
+  wordSearch++;
+  trackUmami('sprechhilfe-wort-suche', { anzahl: wordSearch === 1 ? '1' : wordSearch === 2 ? '2' : '3plus', ziel: target, app: asApp() });
 };
 
 /**
  * “Schreiben”: type a message, show it large or have it read aloud.
  * Plus the views for “Wort finden” and the found word.
  */
-export function schreibseite(
+export function writePage(
   root: HTMLElement,
   signal: AbortSignal,
-  zeigeGross: (satz: string, von: HTMLElement, bildUrl?: string, motiv?: boolean) => void,
+  showLarge: (sentence: string, from: HTMLElement, imageUrl?: string, motif?: boolean) => void,
 ): void {
-  const bereich = root.querySelector<HTMLElement>('[data-sh-schreiben]');
-  const feld = bereich?.querySelector<HTMLTextAreaElement>('[data-sh-feld]');
-  if (!bereich || !feld) return;
+  const area = root.querySelector<HTMLElement>('[data-sh-schreiben]');
+  const field = area?.querySelector<HTMLTextAreaElement>('[data-sh-feld]');
+  if (!area || !field) return;
 
-  const rueck = bereich.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
-  const schreibTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
-  const zurueck = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
-  const zurueckLink = root.querySelector<HTMLElement>('a[data-sh-zurueck]');
-  const titel = root.querySelector<HTMLElement>('.sh-titel');
-  const hauptTitel = titel?.textContent?.trim() ?? '';
-  const zurueckText = zurueck?.querySelector('span');
-  const zurueckStandard = zurueckText?.textContent ?? '';
+  const backRow = area.querySelector<HTMLElement>('[data-sh-schreib-rueck]');
+  const writeBoard = area.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]');
+  const back = root.querySelector<HTMLElement>('[data-sh-schreib-zurueck]');
+  const backLink = root.querySelector<HTMLElement>('a[data-sh-zurueck]');
+  const title = root.querySelector<HTMLElement>('.sh-titel');
+  const mainTitle = title?.textContent?.trim() ?? '';
+  const backText = back?.querySelector('span');
+  const backDefault = backText?.textContent ?? '';
 
-  const zeigenKnopf = bereich.querySelector<HTMLElement>('[data-sh-zeigen]');
-  const leerenKnopf = bereich.querySelector<HTMLElement>('[data-sh-leeren]');
-  const leer = bereich.querySelector<HTMLElement>('[data-sh-leer]');
-  const tastenSchalter = bereich.querySelector<HTMLElement>('[data-sh-tasten-umschalten]');
-  const tastenText = bereich.querySelector<HTMLElement>('[data-sh-tasten-text]');
-  const tastenFeld = bereich.querySelector<HTMLElement>('[data-sh-tastenfeld]');
-  const tastenAbc = bereich.querySelector<HTMLElement>('[data-sh-tasten-abc]');
-  const tasten123 = bereich.querySelector<HTMLElement>('[data-sh-tasten-123]');
-  const tastenArtKnoepfe = [...bereich.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
+  const showButton = area.querySelector<HTMLElement>('[data-sh-zeigen]');
+  const clearButton = area.querySelector<HTMLElement>('[data-sh-leeren]');
+  const empty = area.querySelector<HTMLElement>('[data-sh-leer]');
+  const keysSwitch = area.querySelector<HTMLElement>('[data-sh-tasten-umschalten]');
+  const keysText = area.querySelector<HTMLElement>('[data-sh-tasten-text]');
+  const keysField = area.querySelector<HTMLElement>('[data-sh-tastenfeld]');
+  const keysAbc = area.querySelector<HTMLElement>('[data-sh-tasten-abc]');
+  const keys123 = area.querySelector<HTMLElement>('[data-sh-tasten-123]');
+  const keysKindButtons = [...area.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
 
   // “Wort finden”: own field, only in the memory of the view; if it is missing, the function is switched off.
-  const wortTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-finden"]');
-  const wortFeld = wortTafel?.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]') ?? null;
-  const wortKnopf = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-los]');
-  const wortStatus = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-status]');
-  const wortLeeren = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-leeren]');
-  const wortRueck = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
-  const wortTastenPlatz = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
-  const wortAktiv = !!(wortTafel && wortFeld);
+  const wordBoard = area.querySelector<HTMLElement>('[data-sh-tafel="wort-finden"]');
+  const wordField = wordBoard?.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]') ?? null;
+  const wordButton = wordBoard?.querySelector<HTMLElement>('[data-sh-wort-los]');
+  const wordStatus = wordBoard?.querySelector<HTMLElement>('[data-sh-wort-status]');
+  const wordClear = wordBoard?.querySelector<HTMLElement>('[data-sh-wort-leeren]');
+  const wordBack = wordBoard?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
+  const wordKeysSlot = wordBoard?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
+  const wordActive = !!(wordBoard && wordField);
   // Word search directly in the app: only if the build has switched it on (`data-sh-wort-intern`).
-  let internSuche: WortInternSuche | null = null;
+  let internSearch: WordInternSearch | null = null;
 
   // Result of a return link: the word lives only in this variable, never in storage, URL or history state.
-  const ergebnisTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-gefunden"]');
-  const ergWort = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis]');
-  const vorlesenKnopf = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-vorlesen]');
-  const vorlesenText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-vorlesen-text]');
-  const sichernKnopf = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern]');
-  const sichernText = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
-  const ergStatus = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
-  let gefunden: string | null = null;
+  const resultBoard = area.querySelector<HTMLElement>('[data-sh-tafel="wort-gefunden"]');
+  const resultWord = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-ergebnis]');
+  const readAloudButton = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-vorlesen]');
+  const readAloudText = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-vorlesen-text]');
+  const saveButton = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-sichern]');
+  const saveText = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-sichern-text]');
+  const resultStatus = resultBoard?.querySelector<HTMLElement>('[data-sh-wort-ergebnis-status]');
+  let found: string | null = null;
 
-  type Bereich = '' | 'schreiben' | 'wort-finden' | 'wort-gefunden';
-  let offen: Bereich = '';
-  let geleert: string | null = null;
-  let wortGeleert: string | null = null;
-  const imWort = () => offen === 'wort-finden' && wortFeld !== null;
-  const aktivesFeld = (): HTMLTextAreaElement => (imWort() ? wortFeld! : feld);
-  const merke = (f: HTMLTextAreaElement) => {
-    if (f === feld) merkeEntwurf(feld.value);
+  type Area = '' | 'schreiben' | 'wort-finden' | 'wort-gefunden';
+  let openArea: Area = '';
+  let cleared: string | null = null;
+  let wordCleared: string | null = null;
+  const imWord = () => openArea === 'wort-finden' && wordField !== null;
+  const activeField = (): HTMLTextAreaElement => (imWord() ? wordField! : field);
+  const remember = (f: HTMLTextAreaElement) => {
+    if (f === field) rememberDraft(field.value);
   };
-  const setzeWortStatus = (text: string) => {
-    if (wortStatus) wortStatus.textContent = text;
+  const setWordStatus = (text: string) => {
+    if (wordStatus) wordStatus.textContent = text;
   };
-  let tastenModus: TastenModus = 'system';
+  let keysMode: KeysMode = 'system';
 
-  const zeigeUndSage = (balken: HTMLElement | null | undefined, sichtbar: boolean) => {
-    if (!balken) return;
-    if (sichtbar && balken.hidden) sageAn(balken.querySelector('span')?.textContent ?? '');
-    balken.hidden = !sichtbar;
+  const showAndSay = (bar: HTMLElement | null | undefined, visible: boolean) => {
+    if (!bar) return;
+    if (visible && bar.hidden) announce(bar.querySelector('span')?.textContent ?? '');
+    bar.hidden = !visible;
   };
-  const zeigeRueck = (sichtbar: boolean) => zeigeUndSage(rueck, sichtbar);
+  const showBack = (visible: boolean) => showAndSay(backRow, visible);
   /** A single place for all messages below the buttons: there is never more than one. */
-  const zeigeMeldung = (art: 'leer' | 'rueck' | null) => {
+  const showMessage = (kind: 'leer' | 'rueck' | null) => {
     // A second, accidental tap must not hide the way back to the deleted text.
-    if (geleert !== null) art = 'rueck';
-    if (leer) {
-      if (art === 'leer' && leer.hidden) sageAn(leer.textContent ?? '');
-      leer.hidden = art !== 'leer';
+    if (cleared !== null) kind = 'rueck';
+    if (empty) {
+      if (kind === 'leer' && empty.hidden) announce(empty.textContent ?? '');
+      empty.hidden = kind !== 'leer';
     }
-    zeigeRueck(art === 'rueck');
+    showBack(kind === 'rueck');
   };
-  const meldeLeer = () => {
-    haptik('warnung');
-    if (geleert !== null) sageAn(rueck?.querySelector('span')?.textContent ?? '');
-    zeigeMeldung('leer');
-    if (tastenModus === 'system') feld.focus();
+  const reportEmpty = () => {
+    haptics('warnung');
+    if (cleared !== null) announce(backRow?.querySelector('span')?.textContent ?? '');
+    showMessage('leer');
+    if (keysMode === 'system') field.focus();
   };
-  const textGeaendert = () => {
-    geleert = null;
-    zeigeMeldung(null);
+  const textChanged = () => {
+    cleared = null;
+    showMessage(null);
   };
 
-  const zeigeWortRueck = (sichtbar: boolean) => zeigeUndSage(wortRueck, sichtbar);
+  const showWordBack = (visible: boolean) => showAndSay(wordBack, visible);
   /** With the large keys the text field would be useless: move to the next visible button. */
-  const fokusNach = (...ziele: (HTMLElement | null | undefined)[]) => ziele.find((z) => z && !z.closest('[hidden]'))?.focus();
+  const focusAfter = (...targets: (HTMLElement | null | undefined)[]) => targets.find((z) => z && !z.closest('[hidden]'))?.focus();
 
-  const aktualisiereWortLeer = () => {
-    if (!wortFeld) return;
-    wortKnopf?.setAttribute('aria-disabled', String(wortFeld.value.trim().length === 0));
-    if (wortLeeren) wortLeeren.hidden = wortFeld.value.length === 0;
-    internSuche?.pruefeAenderung(wortFeld.value);
+  const updateWordEmpty = () => {
+    if (!wordField) return;
+    wordButton?.setAttribute('aria-disabled', String(wordField.value.trim().length === 0));
+    if (wordClear) wordClear.hidden = wordField.value.length === 0;
+    internSearch?.checkChange(wordField.value);
   };
 
-  const verwerfeWort = () => {
-    if (!wortFeld) return;
-    wortFeld.value = '';
-    wortGeleert = null;
-    internSuche?.zuruecksetzen();
-    zeigeWortRueck(false);
-    setzeWortStatus('');
-    aktualisiereWortLeer();
+  const discardWord = () => {
+    if (!wordField) return;
+    wordField.value = '';
+    wordCleared = null;
+    internSearch?.zuruecksetzen();
+    showWordBack(false);
+    setWordStatus('');
+    updateWordEmpty();
   };
 
-  const aktualisiereLeer = () => {
-    if (imWort()) {
-      aktualisiereWortLeer();
+  const updateEmpty = () => {
+    if (imWord()) {
+      updateWordEmpty();
       return;
     }
-    const leerText = feld.value.trim().length === 0;
-    const keinZeichen = feld.value.length === 0;
-    zeigenKnopf?.setAttribute('aria-disabled', String(leerText));
-    leerenKnopf?.setAttribute('aria-disabled', String(keinZeichen));
+    const emptyText = field.value.trim().length === 0;
+    const noSign = field.value.length === 0;
+    showButton?.setAttribute('aria-disabled', String(emptyText));
+    clearButton?.setAttribute('aria-disabled', String(noSign));
   };
 
-  const setzeTastenModus = (modus: TastenModus) => {
-    tastenModus = modus;
-    const gross = modus !== 'system';
-    bereich.dataset.tasten = modus;
-    if (tastenFeld) tastenFeld.hidden = !gross;
-    if (tastenAbc) tastenAbc.hidden = modus !== 'abc';
-    if (tasten123) tasten123.hidden = modus !== '123';
-    if (tastenSchalter) tastenSchalter.setAttribute('aria-expanded', String(gross));
-    if (tastenText && tastenSchalter) {
-      tastenText.textContent = (gross ? tastenSchalter.dataset.shTastenAn : tastenSchalter.dataset.shTastenAus) ?? '';
+  const setKeysMode = (mode: KeysMode) => {
+    keysMode = mode;
+    const large = mode !== 'system';
+    area.dataset.tasten = mode;
+    if (keysField) keysField.hidden = !large;
+    if (keysAbc) keysAbc.hidden = mode !== 'abc';
+    if (keys123) keys123.hidden = mode !== '123';
+    if (keysSwitch) keysSwitch.setAttribute('aria-expanded', String(large));
+    if (keysText && keysSwitch) {
+      keysText.textContent = (large ? keysSwitch.dataset.shTastenAn : keysSwitch.dataset.shTastenAus) ?? '';
     }
-    feld.inputMode = gross ? 'none' : '';
-    if (wortFeld) wortFeld.inputMode = gross ? 'none' : '';
-    for (const k of tastenArtKnoepfe) {
-      k.setAttribute('aria-pressed', String(k.dataset.shTastenArt === modus));
+    field.inputMode = large ? 'none' : '';
+    if (wordField) wordField.inputMode = large ? 'none' : '';
+    for (const k of keysKindButtons) {
+      k.setAttribute('aria-pressed', String(k.dataset.shTastenArt === mode));
     }
   };
-  setzeTastenModus('system');
+  setKeysMode('system');
 
-  const ladeEntwurf = () => {
-    feld.value = holeEntwurf() ?? feld.value;
-    aktualisiereLeer();
+  const loadDraft = () => {
+    field.value = retrieveDraft() ?? field.value;
+    updateEmpty();
   };
-  ladeEntwurf();
+  loadDraft();
   window.addEventListener(
     'pageshow',
     () => {
-      ladeEntwurf();
+      loadDraft();
     },
     { signal },
   );
-  window.addEventListener('pagehide', () => merkeEntwurf(feld.value), { signal });
+  window.addEventListener('pagehide', () => rememberDraft(field.value), { signal });
 
   /*
    * iOS lays the on-screen keyboard over the page instead of shrinking it: the large field then shrinks far enough
    * that “Zeigen und sprechen” stays visible above the keyboard. Android shrinks the page itself.
    */
-  const feldRahmen = bereich.querySelector<HTMLElement>('[data-sh-schreibfeld-rahmen]');
-  const passeFeldAnTastatur = () => {
+  const fieldFrame = area.querySelector<HTMLElement>('[data-sh-schreibfeld-rahmen]');
+  const fitFieldToKeyboard = () => {
     const v = window.visualViewport;
-    const offen = v && document.activeElement === feld && tastenModus === 'system' && window.innerHeight - v.height > 120;
-    if (!feldRahmen) return;
-    if (!v || !offen || !zeigenKnopf || schreibTafel?.hidden) {
-      feldRahmen.style.removeProperty('height');
-      feldRahmen.style.removeProperty('flex');
-      feldRahmen.style.removeProperty('min-height');
+    const openArea = v && document.activeElement === field && keysMode === 'system' && window.innerHeight - v.height > 120;
+    if (!fieldFrame) return;
+    if (!v || !openArea || !showButton || writeBoard?.hidden) {
+      fieldFrame.style.removeProperty('height');
+      fieldFrame.style.removeProperty('flex');
+      fieldFrame.style.removeProperty('min-height');
       return;
     }
-    const kasten = feldRahmen.getBoundingClientRect();
-    const unter = zeigenKnopf.getBoundingClientRect().bottom - kasten.bottom;
-    const hoehe = v.offsetTop + v.height - kasten.top - unter - 12;
-    feldRahmen.style.flex = 'none';
-    feldRahmen.style.minHeight = '0';
-    feldRahmen.style.height = `${Math.max(hoehe, 72)}px`;
+    const box = fieldFrame.getBoundingClientRect();
+    const below = showButton.getBoundingClientRect().bottom - box.bottom;
+    const height = v.offsetTop + v.height - box.top - below - 12;
+    fieldFrame.style.flex = 'none';
+    fieldFrame.style.minHeight = '0';
+    fieldFrame.style.height = `${Math.max(height, 72)}px`;
   };
-  window.visualViewport?.addEventListener('resize', passeFeldAnTastatur, { signal });
-  feld.addEventListener('focus', passeFeldAnTastatur, { signal });
-  feld.addEventListener('blur', passeFeldAnTastatur, { signal });
-  const normalisiereHash = (rawHash: string): { modus: Bereich; autoAbc?: boolean } => {
-    if (rawHash === 'schreiben' || rawHash === '') return { modus: 'schreiben' };
-    if (rawHash === 'wort-finden' && wortAktiv) return { modus: 'wort-finden' };
+  window.visualViewport?.addEventListener('resize', fitFieldToKeyboard, { signal });
+  field.addEventListener('focus', fitFieldToKeyboard, { signal });
+  field.addEventListener('blur', fitFieldToKeyboard, { signal });
+  const normalizeHash = (rawHash: string): { mode: Area; autoAbc?: boolean } => {
+    if (rawHash === 'schreiben' || rawHash === '') return { mode: 'schreiben' };
+    if (rawHash === 'wort-finden' && wordActive) return { mode: 'wort-finden' };
     // Without a result in memory (e.g. after reloading) only the word search remains.
-    if (rawHash === 'wort-gefunden' && wortAktiv) return { modus: gefunden !== null ? 'wort-gefunden' : 'wort-finden' };
-    if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
-    return { modus: 'schreiben' };
+    if (rawHash === 'wort-gefunden' && wordActive) return { mode: found !== null ? 'wort-gefunden' : 'wort-finden' };
+    if (rawHash === 'abc') return { mode: 'schreiben', autoAbc: true };
+    return { mode: 'schreiben' };
   };
 
-  const setzeSichern = (zustand: 'offen' | 'gespeichert' | 'schon') => {
-    if (!ergebnisTafel || !sichernKnopf) return;
-    const gesichert = zustand !== 'offen';
-    sichernKnopf.dataset.gespeichert = String(gesichert);
-    sichernKnopf.setAttribute('aria-disabled', String(gesichert));
-    if (sichernText) {
-      const d = ergebnisTafel.dataset;
-      sichernText.textContent = (zustand === 'offen' ? d.shTextSpeichern : zustand === 'gespeichert' ? d.shTextGespeichert : d.shTextSchon) ?? '';
+  const setSave = (state: 'offen' | 'gespeichert' | 'schon') => {
+    if (!resultBoard || !saveButton) return;
+    const saved = state !== 'offen';
+    saveButton.dataset.gespeichert = String(saved);
+    saveButton.setAttribute('aria-disabled', String(saved));
+    if (saveText) {
+      const d = resultBoard.dataset;
+      saveText.textContent = (state === 'offen' ? d.shTextSpeichern : state === 'gespeichert' ? d.shTextGespeichert : d.shTextSchon) ?? '';
     }
   };
-  const setzeErgebnisStatus = (text: string) => {
-    if (ergStatus) ergStatus.textContent = text;
+  const setResultStatus = (text: string) => {
+    if (resultStatus) resultStatus.textContent = text;
   };
-  const zeigeVorlesen = () => {
-    if (!ergebnisTafel || !vorlesenKnopf || !vorlesenText) return;
-    const spricht = gefunden !== null && sprichtGerade(gefunden);
-    vorlesenKnopf.dataset.spricht = String(spricht);
-    vorlesenText.textContent = (spricht ? ergebnisTafel.dataset.shTextStopp : ergebnisTafel.dataset.shTextVorlesen) ?? '';
+  const showReadAloud = () => {
+    if (!resultBoard || !readAloudButton || !readAloudText) return;
+    const speaks = found !== null && speaksCurrent(found);
+    readAloudButton.dataset.spricht = String(speaks);
+    readAloudText.textContent = (speaks ? resultBoard.dataset.shTextStopp : resultBoard.dataset.shTextVorlesen) ?? '';
   };
-  const istGespeichert = () => gefunden !== null && ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).includes(bereinigeSatz(gefunden));
-  const zeigeErgebnis = () => {
-    if (ergWort) ergWort.textContent = gefunden ?? '';
-    setzeSichern(istGespeichert() ? 'schon' : 'offen');
-    setzeErgebnisStatus('');
-    zeigeVorlesen();
+  const isStored = () => found !== null && loadCustom(read(STORAGE_KEYS.SENTENCES)).includes(cleanSentence(found));
+  const showResult = () => {
+    if (resultWord) resultWord.textContent = found ?? '';
+    setSave(isStored() ? 'schon' : 'offen');
+    setResultStatus('');
+    showReadAloud();
   };
 
   /** An incoming `#wort=…` is transport only: remove it from the address at once, check it, keep it in the memory of the view. */
-  const nimmRuecklink = (): 'gueltig' | 'ungueltig' | null => {
-    if (!istWortRuecklink(location.hash)) return null;
-    const wort = wortAktiv ? leseWortRuecklink(location.hash) : null;
-    const ziel = !wortAktiv ? '' : wort ? '#wort-gefunden' : '#wort-finden';
-    history.replaceState(history.state, '', location.pathname + location.search + ziel);
-    if (!wortAktiv) return null;
-    if (wort === null) return 'ungueltig';
-    gefunden = wort;
+  const takeReturnLink = (): 'gueltig' | 'ungueltig' | null => {
+    if (!isWordReturnLink(location.hash)) return null;
+    const word = wordActive ? readWordReturnLink(location.hash) : null;
+    const target = !wordActive ? '' : word ? '#wort-gefunden' : '#wort-finden';
+    history.replaceState(history.state, '', location.pathname + location.search + target);
+    if (!wordActive) return null;
+    if (word === null) return 'ungueltig';
+    found = word;
     return 'gueltig';
   };
 
-  const zeigeBereich = () => {
-    const rucklink = nimmRuecklink();
-    if (rucklink) trackUmami('sprechhilfe-wort-zurueck', { ergebnis: rucklink, app: alsApp() });
-    if (location.hash === '#wort-gefunden' && gefunden === null) {
-      history.replaceState(history.state, '', location.pathname + location.search + (wortAktiv ? '#wort-finden' : ''));
+  const showArea = () => {
+    const returnLink = takeReturnLink();
+    if (returnLink) trackUmami('sprechhilfe-wort-zurueck', { ergebnis: returnLink, app: asApp() });
+    if (location.hash === '#wort-gefunden' && found === null) {
+      history.replaceState(history.state, '', location.pathname + location.search + (wordActive ? '#wort-finden' : ''));
     }
     const hash = location.hash.slice(1);
-    const { modus, autoAbc } = normalisiereHash(hash);
+    const { mode, autoAbc } = normalizeHash(hash);
     // A newly incoming word replaces one already shown, even if the area stays the same.
-    if (modus === offen && !autoAbc && !rucklink) return;
-    const vorher = offen;
-    offen = modus;
-    if (autoAbc && tastenModus === 'system') setzeTastenModus('abc');
-    const imSchreiben = modus === 'schreiben';
-    const imWortModus = modus === 'wort-finden';
-    const imErgebnis = modus === 'wort-gefunden';
-    const unten = imWortModus || imErgebnis;
+    if (mode === openArea && !autoAbc && !returnLink) return;
+    const before = openArea;
+    openArea = mode;
+    if (autoAbc && keysMode === 'system') setKeysMode('abc');
+    const imWrite = mode === 'schreiben';
+    const imWordMode = mode === 'wort-finden';
+    const imResult = mode === 'wort-gefunden';
+    const bottom = imWordMode || imResult;
     // With the own word search, description and suggestions are kept while switching between search and word card.
-    const bleibtImWort = internSuche !== null && (imWortModus || imErgebnis);
-    if ((vorher === 'wort-finden' || (internSuche !== null && vorher === 'wort-gefunden')) && !bleibtImWort && !imWortModus) verwerfeWort();
-    if (vorher === 'wort-gefunden' || imErgebnis) stoppe();
-    if (!imErgebnis) {
-      gefunden = null;
-      if (ergWort) ergWort.textContent = '';
+    const staysImWord = internSearch !== null && (imWordMode || imResult);
+    if ((before === 'wort-finden' || (internSearch !== null && before === 'wort-gefunden')) && !staysImWord && !imWordMode) discardWord();
+    if (before === 'wort-gefunden' || imResult) stop();
+    if (!imResult) {
+      found = null;
+      if (resultWord) resultWord.textContent = '';
     } else {
-      zeigeErgebnis();
+      showResult();
     }
-    if (schreibTafel) schreibTafel.hidden = !imSchreiben;
-    if (wortTafel) wortTafel.hidden = !imWortModus;
-    if (ergebnisTafel) ergebnisTafel.hidden = !imErgebnis;
-    if (imErgebnis && ergWort) passeWortgroesseAn(ergWort);
+    if (writeBoard) writeBoard.hidden = !imWrite;
+    if (wordBoard) wordBoard.hidden = !imWordMode;
+    if (resultBoard) resultBoard.hidden = !imResult;
+    if (imResult && resultWord) adjustWordSize(resultWord);
     // The single keyboard moves into the opened view instead of being duplicated.
-    if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
-      if (imWortModus) wortTastenPlatz.append(tastenSchalter, tastenFeld);
-      else schreibTafel.append(tastenSchalter, tastenFeld);
+    if (wordKeysSlot && writeBoard && keysSwitch && keysField) {
+      if (imWordMode) wordKeysSlot.append(keysSwitch, keysField);
+      else writeBoard.append(keysSwitch, keysField);
     }
-    bereich.dataset.modus = modus;
-    bereich.toggleAttribute('data-unter', unten);
-    if (zurueck) zurueck.hidden = !unten;
-    if (zurueckLink) zurueckLink.hidden = unten;
-    if (zurueckText) zurueckText.textContent = imErgebnis && !internSuche ? hauptTitel : zurueckStandard;
-    if (titel) {
-      const unterTitel = (imErgebnis ? ergebnisTafel : imWortModus ? wortTafel : schreibTafel)?.getAttribute('aria-label') ?? '';
-      const neuerTitel = unten ? unterTitel : hauptTitel;
-      titel.textContent = neuerTitel;
-      titel.classList.toggle('sh-titel-lang', unten && neuerTitel.length > 22);
+    area.dataset.modus = mode;
+    area.toggleAttribute('data-unter', bottom);
+    if (back) back.hidden = !bottom;
+    if (backLink) backLink.hidden = bottom;
+    if (backText) backText.textContent = imResult && !internSearch ? mainTitle : backDefault;
+    if (title) {
+      const belowTitle = (imResult ? resultBoard : imWordMode ? wordBoard : writeBoard)?.getAttribute('aria-label') ?? '';
+      const newTitle = bottom ? belowTitle : mainTitle;
+      title.textContent = newTitle;
+      title.classList.toggle('sh-titel-lang', bottom && newTitle.length > 22);
     }
     window.scrollTo?.(0, 0);
-    if (imErgebnis) ergWort?.focus({ preventScroll: true });
-    else if ((unten || imSchreiben) && tastenModus === 'system' && rucklink !== 'ungueltig') aktivesFeld().focus({ preventScroll: true });
-    if (rucklink === 'ungueltig') setzeWortStatus(wortTafel?.dataset.shWortUngueltig ?? '');
+    if (imResult) resultWord?.focus({ preventScroll: true });
+    else if ((bottom || imWrite) && keysMode === 'system' && returnLink !== 'ungueltig') activeField().focus({ preventScroll: true });
+    if (returnLink === 'ungueltig') setWordStatus(wordBoard?.dataset.shWortUngueltig ?? '');
   };
 
-  const oeffne = (hash: string) => {
+  const openHash = (hash: string) => {
     history.pushState({ shBereich: true }, '', `#${hash}`);
-    zeigeBereich();
+    showArea();
   };
 
-  if (!NATIV && wortAktiv && wortTafel?.hasAttribute('data-sh-wort-intern')) {
-    internSuche = erzeugeWortInternSuche({
-      tafel: wortTafel,
-      setzeStatus: setzeWortStatus,
-      waehle: (wort) => {
-        gefunden = wort;
-        oeffne('wort-gefunden');
+  if (!NATIVE && wordActive && wordBoard?.hasAttribute('data-sh-wort-intern')) {
+    internSearch = createWordInternSearch({
+      tafel: wordBoard,
+      setStatus: setWordStatus,
+      choose: (word) => {
+        found = word;
+        openHash('wort-gefunden');
       },
       signal,
     });
   }
 
-  beobachteBestand(signal, () => {
-    if (offen === 'wort-gefunden' && istGespeichert() !== (sichernKnopf?.dataset.gespeichert === 'true')) setzeSichern(istGespeichert() ? 'schon' : 'offen');
+  observeInventory(signal, () => {
+    if (openArea === 'wort-gefunden' && isStored() !== (saveButton?.dataset.gespeichert === 'true')) setSave(isStored() ? 'schon' : 'offen');
   });
-  if (ergWort) halteWortgroesse(ergWort, signal);
+  if (resultWord) keepWordSize(resultWord, signal);
 
   const startHash = location.hash;
-  zeigeBereich();
-  if (startHash === '#wort-finden' && wortAktiv) trackUmami('sprechhilfe-wort-offen', { weg: 'link', app: alsApp() });
-  window.addEventListener('popstate', zeigeBereich, { signal });
-  window.addEventListener('hashchange', zeigeBereich, { signal });
-  window.addEventListener('pageshow', (e) => e.persisted && zeigeBereich(), { signal });
-  document.addEventListener(SPRECHEN_EREIGNIS, zeigeVorlesen, { signal });
+  showArea();
+  if (startHash === '#wort-finden' && wordActive) trackUmami('sprechhilfe-wort-offen', { weg: 'link', app: asApp() });
+  window.addEventListener('popstate', showArea, { signal });
+  window.addEventListener('hashchange', showArea, { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && showArea(), { signal });
+  document.addEventListener(SPEAK_EVENT, showReadAloud, { signal });
   document.addEventListener(
-    TONFEHLER_EREIGNIS,
-    () => offen === 'wort-gefunden' && setzeErgebnisStatus(ergebnisTafel?.dataset.shTextTon ?? ''),
+    SOUND_ERROR_EVENT,
+    () => openArea === 'wort-gefunden' && setResultStatus(resultBoard?.dataset.shTextTon ?? ''),
     { signal },
   );
-  window.addEventListener('pagehide', stoppe, { signal });
+  window.addEventListener('pagehide', stop, { signal });
 
-  wortFeld?.addEventListener(
+  wordField?.addEventListener(
     'input',
     () => {
-      wortGeleert = null;
-      zeigeWortRueck(false);
-      setzeWortStatus('');
-      aktualisiereWortLeer();
+      wordCleared = null;
+      showWordBack(false);
+      setWordStatus('');
+      updateWordEmpty();
     },
     { signal },
   );
-  window.addEventListener('online', () => setzeWortStatus(''), { signal });
+  window.addEventListener('online', () => setWordStatus(''), { signal });
 
-  feld.addEventListener(
+  field.addEventListener(
     'input',
     () => {
-      textGeaendert();
-      aktualisiereLeer();
-      merkeEntwurf(feld.value);
+      textChanged();
+      updateEmpty();
+      rememberDraft(field.value);
     },
     { signal },
   );
 
-  const starteWortSuche = (extern = false) => {
-    if (!wortTafel || !wortFeld) return;
-    const uebergabe = erstelleWortUebergabe(wortTafel.dataset.shWortPrompt ?? '', wortFeld.value, undefined, wortTafel.dataset.shWortBasis ?? '');
-    if (!uebergabe) {
-      haptik('warnung');
+  const startWordSearch = (extern = false) => {
+    if (!wordBoard || !wordField) return;
+    const handover = createWordHandover(wordBoard.dataset.shWortPrompt ?? '', wordField.value, undefined, wordBoard.dataset.shWortBasis ?? '');
+    if (!handover) {
+      haptics('warnung');
       trackUmami('sprechhilfe-wort-fehler', { grund: 'leer' });
-      setzeWortStatus(wortTafel.dataset.shWortLeer ?? '');
-      wortFeld.focus();
+      setWordStatus(wordBoard.dataset.shWortLeer ?? '');
+      wordField.focus();
       return;
     }
     if (navigator.onLine === false) {
       trackUmami('sprechhilfe-wort-fehler', { grund: 'offline' });
-      setzeWortStatus(wortTafel.dataset.shWortOffline ?? '');
+      setWordStatus(wordBoard.dataset.shWortOffline ?? '');
       return;
     }
-    setzeWortStatus('');
-    if (internSuche && !extern) {
-      meldeWortSuche('intern');
-      void internSuche.suche();
+    setWordStatus('');
+    if (internSearch && !extern) {
+      reportWordSearch('intern');
+      void internSearch.suche();
       return;
     }
     try {
       // window.open with noopener returns null even on success; the return value says nothing about success.
-      window.open(uebergabe.url, '_blank', 'noopener,noreferrer');
-      meldeWortSuche('anbieter');
+      window.open(handover.url, '_blank', 'noopener,noreferrer');
+      reportWordSearch('anbieter');
     } catch {
       trackUmami('sprechhilfe-wort-fehler', { grund: 'fenster' });
-      setzeWortStatus(wortTafel.dataset.shWortFehler ?? '');
+      setWordStatus(wordBoard.dataset.shWortFehler ?? '');
     }
   };
 
   // Only the explicit action creates the word, via the same operation as “Speichern” when writing.
-  const sichereWort = () => {
-    if (gefunden === null || !ergebnisTafel || sichernKnopf?.dataset.gespeichert === 'true') return;
-    const satz = bereinigeSatz(gefunden);
-    const ergebnis = speichereNeuenSatz(satz, ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)));
-    const d = ergebnisTafel.dataset;
-    if (ergebnis === 'gespeichert') {
-      haptik('leicht');
-      setzeErgebnisStatus('');
-      setzeSichern('gespeichert');
-      trackUmami('sprechhilfe-wort-genutzt', { art: 'gespeichert', app: alsApp() });
-      merkeNeueKachel(satzKennung(satz));
-    } else if (ergebnis === 'schon-da') {
-      setzeErgebnisStatus('');
-      setzeSichern('schon');
+  const saveWord = () => {
+    if (found === null || !resultBoard || saveButton?.dataset.gespeichert === 'true') return;
+    const sentence = cleanSentence(found);
+    const result = saveNewSentence(sentence, loadCustom(read(STORAGE_KEYS.SENTENCES)));
+    const d = resultBoard.dataset;
+    if (result === 'gespeichert') {
+      haptics('leicht');
+      setResultStatus('');
+      setSave('gespeichert');
+      trackUmami('sprechhilfe-wort-genutzt', { art: 'gespeichert', app: asApp() });
+      rememberNewTile(sentenceUid(sentence));
+    } else if (result === 'schon-da') {
+      setResultStatus('');
+      setSave('schon');
     } else {
-      haptik('warnung');
-      trackUmami('sprechhilfe-wort-fehler', { grund: ergebnis === 'voll' ? 'voll' : 'gesperrt' });
-      setzeErgebnisStatus(ergebnis === 'voll' ? fuelle(d.shTextVoll ?? '', { max: EIGENE_MAX_ANZAHL }) : (d.shTextGesperrt ?? ''));
+      haptics('warnung');
+      trackUmami('sprechhilfe-wort-fehler', { grund: result === 'voll' ? 'voll' : 'gesperrt' });
+      setResultStatus(result === 'voll' ? fill(d.shTextVoll ?? '', { max: CUSTOM_MAX_COUNT }) : (d.shTextGesperrt ?? ''));
     }
   };
 
   /** On the next visit the board opens the page of this tile and highlights it. */
-  const merkeNeueKachel = (kennung: string) => {
+  const rememberNewTile = (uid: string) => {
     try {
-      sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, kennung);
+      sessionStorage.setItem(STORAGE_KEYS.NEW_SENTENCE, uid);
     } catch {
       /* without session storage the board stays on page 1 */
     }
   };
 
-  const verlasseErgebnis = () => {
+  const leaveResult = () => {
     history.replaceState(history.state, '', `${location.pathname}${location.search}#wort-finden`);
-    zeigeBereich();
+    showArea();
   };
 
   root.addEventListener(
     'click',
     (e) => {
-      const ziel = e.target as HTMLElement;
-      if (ergebnisTafel && ziel.closest('[data-sh-wort-vorlesen]')) {
-        if (gefunden === null) return;
-        if (sprichtGerade(gefunden)) {
-          stoppe();
+      const target = e.target as HTMLElement;
+      if (resultBoard && target.closest('[data-sh-wort-vorlesen]')) {
+        if (found === null) return;
+        if (speaksCurrent(found)) {
+          stop();
           return;
         }
-        if (!sprich(gefunden)) setzeErgebnisStatus(ergebnisTafel.dataset.shTextTon ?? '');
+        if (!speak(found)) setResultStatus(resultBoard.dataset.shTextTon ?? '');
         else {
-          setzeErgebnisStatus('');
-          trackUmami('sprechhilfe-wort-genutzt', { art: 'vorgelesen', app: alsApp() });
+          setResultStatus('');
+          trackUmami('sprechhilfe-wort-genutzt', { art: 'vorgelesen', app: asApp() });
         }
         return;
       }
-      if (ergebnisTafel && ziel.closest('[data-sh-wort-sichern]')) {
-        sichereWort();
+      if (resultBoard && target.closest('[data-sh-wort-sichern]')) {
+        saveWord();
         return;
       }
-      if (ergebnisTafel && ziel.closest('[data-sh-wort-anderes]')) {
-        if (internSuche) verwerfeWort();
-        verlasseErgebnis();
+      if (resultBoard && target.closest('[data-sh-wort-anderes]')) {
+        if (internSearch) discardWord();
+        leaveResult();
         return;
       }
-      const modus = ziel.closest<HTMLElement>('[data-sh-modus]');
-      if (modus?.dataset.shModus === 'wort-finden' && wortAktiv) {
-        trackUmami('sprechhilfe-wort-offen', { weg: 'schreiben', app: alsApp() });
-        oeffne('wort-finden');
+      const mode = target.closest<HTMLElement>('[data-sh-modus]');
+      if (mode?.dataset.shModus === 'wort-finden' && wordActive) {
+        trackUmami('sprechhilfe-wort-offen', { weg: 'schreiben', app: asApp() });
+        openHash('wort-finden');
         return;
       }
-      if (wortTafel && ziel.closest('[data-sh-wort-extern]')) {
-        starteWortSuche(true);
+      if (wordBoard && target.closest('[data-sh-wort-extern]')) {
+        startWordSearch(true);
         return;
       }
-      if (wortTafel && ziel.closest('[data-sh-wort-los]')) {
-        starteWortSuche();
+      if (wordBoard && target.closest('[data-sh-wort-los]')) {
+        startWordSearch();
         return;
       }
-      if (wortFeld && ziel.closest('[data-sh-wort-leeren]')) {
-        haptik('mittel');
-        if (wortFeld.value.trim().length > 0) {
-          wortGeleert = wortFeld.value;
-          zeigeWortRueck(true);
+      if (wordField && target.closest('[data-sh-wort-leeren]')) {
+        haptics('mittel');
+        if (wordField.value.trim().length > 0) {
+          wordCleared = wordField.value;
+          showWordBack(true);
         }
-        wortFeld.value = '';
-        setzeWortStatus('');
-        aktualisiereWortLeer();
-        if (tastenModus === 'system') wortFeld.focus();
-        else fokusNach(wortRueck?.querySelector<HTMLElement>('[data-sh-wort-rueck-knopf]'), wortKnopf);
+        wordField.value = '';
+        setWordStatus('');
+        updateWordEmpty();
+        if (keysMode === 'system') wordField.focus();
+        else focusAfter(wordBack?.querySelector<HTMLElement>('[data-sh-wort-rueck-knopf]'), wordButton);
         return;
       }
-      if (wortFeld && ziel.closest('[data-sh-wort-rueck-knopf]') && wortGeleert !== null) {
-        wortFeld.value = wortGeleert;
-        wortGeleert = null;
-        zeigeWortRueck(false);
-        aktualisiereWortLeer();
-        if (tastenModus === 'system') wortFeld.focus();
-        else fokusNach(wortLeeren, wortKnopf);
+      if (wordField && target.closest('[data-sh-wort-rueck-knopf]') && wordCleared !== null) {
+        wordField.value = wordCleared;
+        wordCleared = null;
+        showWordBack(false);
+        updateWordEmpty();
+        if (keysMode === 'system') wordField.focus();
+        else focusAfter(wordClear, wordButton);
         return;
       }
-      if (ziel.closest('[data-sh-schreib-zurueck]')) {
+      if (target.closest('[data-sh-schreib-zurueck]')) {
         // A return link often opens a fresh tab: never go back blindly, but to “Schreiben”. Only the own word search still has its suggestions.
-        if (offen === 'wort-gefunden' && internSuche) {
-          verlasseErgebnis();
+        if (openArea === 'wort-gefunden' && internSearch) {
+          leaveResult();
           return;
         }
-        if (offen !== 'wort-gefunden' && history.state?.shBereich) {
+        if (openArea !== 'wort-gefunden' && history.state?.shBereich) {
           history.back();
           return;
         }
         history.replaceState(null, '', location.pathname + location.search);
-        zeigeBereich();
+        showArea();
         return;
       }
-      if (ziel.closest('[data-sh-tasten-umschalten]')) {
-        haptik('leicht');
-        setzeTastenModus(tastenModus === 'system' ? 'abc' : 'system');
-        if (tastenModus === 'system') aktivesFeld().focus();
+      if (target.closest('[data-sh-tasten-umschalten]')) {
+        haptics('leicht');
+        setKeysMode(keysMode === 'system' ? 'abc' : 'system');
+        if (keysMode === 'system') activeField().focus();
         return;
       }
-      const artKnopf = ziel.closest<HTMLElement>('[data-sh-tasten-art]');
-      if (artKnopf?.dataset.shTastenArt) {
-        haptik('leicht');
-        setzeTastenModus(artKnopf.dataset.shTastenArt as TastenModus);
+      const kindButton = target.closest<HTMLElement>('[data-sh-tasten-art]');
+      if (kindButton?.dataset.shTastenArt) {
+        haptics('leicht');
+        setKeysMode(kindButton.dataset.shTastenArt as KeysMode);
         return;
       }
-      const taste = ziel.closest<HTMLElement>('[data-sh-taste]');
-      if (taste) {
-        haptik('leicht');
-        const ziel2 = aktivesFeld();
-        const neu = anhaengen(ziel2.value, taste.dataset.shTaste ?? '');
-        if (neu === ziel2.value) return;
-        ziel2.value = neu;
-        if (ziel2 === feld) textGeaendert();
+      const key = target.closest<HTMLElement>('[data-sh-taste]');
+      if (key) {
+        haptics('leicht');
+        const target2 = activeField();
+        const updated = append(target2.value, key.dataset.shTaste ?? '');
+        if (updated === target2.value) return;
+        target2.value = updated;
+        if (target2 === field) textChanged();
         else {
-          wortGeleert = null;
-          zeigeWortRueck(false);
-          setzeWortStatus('');
+          wordCleared = null;
+          showWordBack(false);
+          setWordStatus('');
         }
-        aktualisiereLeer();
-        merke(ziel2);
-        ziel2.scrollTop = ziel2.scrollHeight;
+        updateEmpty();
+        remember(target2);
+        target2.scrollTop = target2.scrollHeight;
         return;
       }
-      if (ziel.closest('[data-sh-zeichen-zurueck]')) {
-        haptik('leicht');
-        const ziel2 = aktivesFeld();
-        if (ziel2.value === '') return;
-        ziel2.value = loescheLetztes(ziel2.value);
-        if (ziel2 === feld) textGeaendert();
+      if (target.closest('[data-sh-zeichen-zurueck]')) {
+        haptics('leicht');
+        const target2 = activeField();
+        if (target2.value === '') return;
+        target2.value = deleteLast(target2.value);
+        if (target2 === field) textChanged();
         else {
-          wortGeleert = null;
-          zeigeWortRueck(false);
-          setzeWortStatus('');
+          wordCleared = null;
+          showWordBack(false);
+          setWordStatus('');
         }
-        aktualisiereLeer();
-        merke(ziel2);
+        updateEmpty();
+        remember(target2);
         return;
       }
-      if (ziel.closest('[data-sh-leeren]')) {
-        if (feld.value.trim().length === 0) {
-          const hatteZeichen = feld.value.length > 0;
-          feld.value = '';
-          if (hatteZeichen) merkeEntwurf('');
-          aktualisiereLeer();
-          return meldeLeer();
+      if (target.closest('[data-sh-leeren]')) {
+        if (field.value.trim().length === 0) {
+          const hadSign = field.value.length > 0;
+          field.value = '';
+          if (hadSign) rememberDraft('');
+          updateEmpty();
+          return reportEmpty();
         }
-        haptik('mittel');
-        geleert = feld.value;
-        feld.value = '';
-        zeigeMeldung('rueck');
-        aktualisiereLeer();
-        merkeEntwurf('');
-        if (tastenModus === 'system') feld.focus();
-        else fokusNach(rueck?.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]'), zeigenKnopf);
+        haptics('mittel');
+        cleared = field.value;
+        field.value = '';
+        showMessage('rueck');
+        updateEmpty();
+        rememberDraft('');
+        if (keysMode === 'system') field.focus();
+        else focusAfter(backRow?.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]'), showButton);
         return;
       }
-      if (ziel.closest('[data-sh-schreib-rueck-knopf]') && geleert !== null) {
-        feld.value = geleert;
-        geleert = null;
-        aktualisiereLeer();
-        merkeEntwurf(feld.value);
-        zeigeMeldung(null);
-        if (tastenModus === 'system') feld.focus();
-        else fokusNach(leerenKnopf, zeigenKnopf);
+      if (target.closest('[data-sh-schreib-rueck-knopf]') && cleared !== null) {
+        field.value = cleared;
+        cleared = null;
+        updateEmpty();
+        rememberDraft(field.value);
+        showMessage(null);
+        if (keysMode === 'system') field.focus();
+        else focusAfter(clearButton, showButton);
         return;
       }
-      const zeigen = ziel.closest<HTMLElement>('[data-sh-zeigen]');
-      if (zeigen) {
-        const text = bereiteZumZeigen(feld.value);
-        if (!text) return meldeLeer();
-        geleert = null;
-        zeigeMeldung(null);
-        feld.value = text;
-        aktualisiereLeer();
-        zeigeGross(text, zeigen);
+      const show = target.closest<HTMLElement>('[data-sh-zeigen]');
+      if (show) {
+        const text = prepareForShow(field.value);
+        if (!text) return reportEmpty();
+        cleared = null;
+        showMessage(null);
+        field.value = text;
+        updateEmpty();
+        showLarge(text, show);
       }
     },
     { signal },

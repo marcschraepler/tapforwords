@@ -1,5 +1,5 @@
-import type { Sprache } from './bases';
-import { ANDROID_NACH_KENNUNG, APPLE_NACH_KENNUNG, APPLE_NACH_NAME, MICROSOFT_NACH_NAME, type Geschlecht } from './voice-table';
+import type { Language } from './bases';
+import { ANDROID_BY_ID, APPLE_BY_ID, APPLE_BY_NAME, MICROSOFT_BY_NAME, type Gender } from './voice-table';
 
 /**
  * Voice and speed of the Sprechhilfe. Without DOM so that tests can check the selection.
@@ -12,22 +12,22 @@ import { ANDROID_NACH_KENNUNG, APPLE_NACH_KENNUNG, APPLE_NACH_NAME, MICROSOFT_NA
 /** About 150 words per minute is the preferred speed (Hux et al. 2020, PMID 31689376); some follow better when slower. */
 export const TEMPO = { langsam: 0.75, normal: 0.85, schneller: 1 } as const;
 export type TempoName = keyof typeof TEMPO;
-export const TEMPO_STANDARD: TempoName = 'normal';
+export const TEMPO_DEFAULT: TempoName = 'normal';
 
-export function tempoName(roh: string | null): TempoName {
-  return roh && roh in TEMPO ? (roh as TempoName) : TEMPO_STANDARD;
+export function tempoName(raw: string | null): TempoName {
+  return raw && raw in TEMPO ? (raw as TempoName) : TEMPO_DEFAULT;
 }
 
-export interface StimmeInfo {
+export interface VoiceInfo {
   lang: string;
   localService: boolean;
   name?: string;
   voiceURI?: string;
 }
 
-const sprache = (lang: string) => lang.toLowerCase().replace('_', '-');
+const language = (lang: string) => lang.toLowerCase().replace('_', '-');
 
-const VORRANG: Record<Sprache, readonly string[]> = {
+const PRECEDENCE: Record<Language, readonly string[]> = {
   de: ['de-de'],
   fr: ['fr-ca', 'fr-ch', 'fr-fr'],
   it: ['it-ch', 'it-it'],
@@ -44,42 +44,42 @@ const VORRANG: Record<Sprache, readonly string[]> = {
  * of the device takes precedence over the fixed order: whoever sets the phone to “English (US)” hears
  * American English, even though VORRANG lists British first.
  */
-let geraeteSprachen: readonly string[] = [];
-export function setzeGeraeteSprachen(sprachen: readonly string[]): void {
-  geraeteSprachen = sprachen.map((s) => sprache(s));
+let devicesLanguages: readonly string[] = [];
+export function setDevicesLanguages(languages: readonly string[]): void {
+  devicesLanguages = languages.map((s) => language(s));
 }
 
 /** Apple’s sound and novelty voices (Eloquence, effects): the others speak intelligibly. */
-const KUNSTSTIMME = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
+const SYNTHETIC_VOICE = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
 /** Chrome reports the same voices only by name, without an identifier. */
-const KUNSTNAME =
+const ARTIFICIAL_NAME =
   /^(Eddy|Flo|Grandma|Grandpa|Jacques|Monster|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Flüstern|Glocken|Gute Neuigkeiten|Katrin|Orgel|Schlechte Neuigkeiten|Seifenblasen|Spaßvogel)( \(|$)/;
 
 /** Local voices of the page language, those from VORRANG first. Artificial voices only if there are no others. */
-export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de'): T[] {
-  const lokal = stimmen.filter((s) => s.localService && sprache(s.lang).split('-')[0] === gewuenscht);
-  const natuerlich = lokal.filter((s) => !KUNSTSTIMME.test(s.voiceURI ?? '') && !KUNSTNAME.test(s.name ?? ''));
-  const rang = (s: T) => {
-    if (geraeteSprachen.includes(sprache(s.lang))) return -1;
-    const platz = VORRANG[gewuenscht].indexOf(sprache(s.lang));
-    return platz < 0 ? VORRANG[gewuenscht].length : platz;
+export function localVoices<T extends VoiceInfo>(voices: readonly T[], wanted: Language = 'de'): T[] {
+  const local = voices.filter((s) => s.localService && language(s.lang).split('-')[0] === wanted);
+  const natural = local.filter((s) => !SYNTHETIC_VOICE.test(s.voiceURI ?? '') && !ARTIFICIAL_NAME.test(s.name ?? ''));
+  const rank = (s: T) => {
+    if (devicesLanguages.includes(language(s.lang))) return -1;
+    const slot = PRECEDENCE[wanted].indexOf(language(s.lang));
+    return slot < 0 ? PRECEDENCE[wanted].length : slot;
   };
-  return [...(natuerlich.length ? natuerlich : lokal)].sort((a, b) => rang(a) - rang(b));
+  return [...(natural.length ? natural : local)].sort((a, b) => rank(a) - rank(b));
 }
 
-export type { Geschlecht };
+export type { Gender };
 
 /** Only what the voice name or the tables say for certain; otherwise `null`. */
-export function geschlecht(s: StimmeInfo): Geschlecht | null {
+export function gender(s: VoiceInfo): Gender | null {
   const name = (s.name ?? '').toLowerCase();
-  const voll = `${name} ${(s.voiceURI ?? '').toLowerCase()}`;
-  if (/\b(female|weiblich|femme|femminile|kvinna|kvinnlig|femenina|feminina|vrouw|kobieta)\b/.test(voll)) return 'w';
-  if (/\b(male|männlich|homme|maschile|manlig|masculina|masculino|man|mężczyzna)\b/.test(voll)) return 'm';
+  const full = `${name} ${(s.voiceURI ?? '').toLowerCase()}`;
+  if (/\b(female|weiblich|femme|femminile|kvinna|kvinnlig|femenina|feminina|vrouw|kobieta)\b/.test(full)) return 'w';
+  if (/\b(male|männlich|homme|maschile|manlig|masculina|masculino|man|mężczyzna)\b/.test(full)) return 'm';
   const microsoft = /^microsoft (\p{L}+)/u.exec(name)?.[1];
   return (
-    APPLE_NACH_KENNUNG[s.voiceURI ?? ''] ??
-    ANDROID_NACH_KENNUNG[s.voiceURI ?? ''] ??
-    (microsoft ? MICROSOFT_NACH_NAME[microsoft] : APPLE_NACH_NAME[`${sprache(s.lang).split('-u-')[0]}|${name.replace(/ \(.*$/, '').normalize('NFD').replace(/\p{M}/gu, '')}`]) ??
+    APPLE_BY_ID[s.voiceURI ?? ''] ??
+    ANDROID_BY_ID[s.voiceURI ?? ''] ??
+    (microsoft ? MICROSOFT_BY_NAME[microsoft] : APPLE_BY_NAME[`${language(s.lang).split('-u-')[0]}|${name.replace(/ \(.*$/, '').normalize('NFD').replace(/\p{M}/gu, '')}`]) ??
     null
   );
 }
@@ -88,52 +88,52 @@ export function geschlecht(s: StimmeInfo): Geschlecht | null {
  * The selected voice as long as the device still has it and it matches the desired gender,
  * otherwise the first matching one, otherwise the first local one; without a local one no speech output (`null`).
  */
-export function waehleStimme<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de', gewaehlt: string | null = null, art: Geschlecht | null = null): T | null {
-  const lokal = lokaleStimmen(stimmen, gewuenscht);
-  const eigene = lokal.find((s) => s.voiceURI === gewaehlt);
-  if (art) {
-    if (eigene && geschlecht(eigene) === art) return eigene;
-    const passend = lokal.find((s) => geschlecht(s) === art);
-    if (passend) return passend;
+export function chooseVoice<T extends VoiceInfo>(voices: readonly T[], wanted: Language = 'de', chosen: string | null = null, kind: Gender | null = null): T | null {
+  const local = localVoices(voices, wanted);
+  const custom = local.find((s) => s.voiceURI === chosen);
+  if (kind) {
+    if (custom && gender(custom) === kind) return custom;
+    const matching = local.find((s) => gender(s) === kind);
+    if (matching) return matching;
   }
-  return eigene ?? lokal[0] ?? null;
+  return custom ?? local[0] ?? null;
 }
 
 /** Stored value for a bundled voice instead of a `voiceURI` of the device. */
-export const eigeneKennung = (art: Geschlecht) => `sprechhilfe:${art}` as const;
-const eigeneArt = (wert: string | null): Geschlecht | null => (wert === eigeneKennung('w') ? 'w' : wert === eigeneKennung('m') ? 'm' : null);
+export const customUid = (kind: Gender) => `sprechhilfe:${kind}` as const;
+const customKind = (value: string | null): Gender | null => (value === customUid('w') ? 'w' : value === customUid('m') ? 'm' : null);
 
-export type Entscheidung<T> = { typ: 'geraet'; stimme: T } | { typ: 'sprechhilfe'; art: Geschlecht };
+export type Decision<T> = { typ: 'geraet'; stimme: T } | { typ: 'sprechhilfe'; art: Gender };
 
 /**
  * The desired gender overrides everything (Marc, 07.12.2026): if the device knows no voice reliably
  * of that kind, the bundled one speaks. Without a preference the device voice stays.
  */
-export function entscheideStimme<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de', gewaehlt: string | null = null, art: Geschlecht | null = null): Entscheidung<T> | null {
-  const eigene = eigeneArt(gewaehlt);
-  if (eigene && (!art || art === eigene)) return { typ: 'sprechhilfe', art: eigene };
-  const geraet = waehleStimme(stimmen, gewuenscht, gewaehlt, art);
-  if (art && (!geraet || geschlecht(geraet) !== art)) return { typ: 'sprechhilfe', art };
-  return geraet ? { typ: 'geraet', stimme: geraet } : null;
+export function decideVoice<T extends VoiceInfo>(voices: readonly T[], wanted: Language = 'de', chosen: string | null = null, kind: Gender | null = null): Decision<T> | null {
+  const custom = customKind(chosen);
+  if (custom && (!kind || kind === custom)) return { typ: 'sprechhilfe', art: custom };
+  const device = chooseVoice(voices, wanted, chosen, kind);
+  if (kind && (!device || gender(device) !== kind)) return { typ: 'sprechhilfe', art: kind };
+  return device ? { typ: 'geraet', stimme: device } : null;
 }
 
 /** This many device voices are visible in the list; the rest are behind “Weitere Stimmen zeigen”. */
-export const STIMMEN_VORN = 5;
+export const VOICES_FRONT = 5;
 
 /**
- * Splits the sorted device voices (see `lokaleStimmen`): first the region of the first voice,
- * that is usually the device’s, at most `STIMMEN_VORN`, at least three if there are that many.
+ * Splits the sorted device voices (see `localVoices`): first the region of the first voice,
+ * that is usually the device’s, at most `VOICES_FRONT`, at least three if there are that many.
  * The selected voice is always at the front so that nobody has to look for it.
  */
-export function teileStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewaehlt: string | null = null): { vorn: T[]; rest: T[] } {
-  if (stimmen.length <= STIMMEN_VORN) return { vorn: [...stimmen], rest: [] };
-  const region = sprache(stimmen[0].lang);
-  const vorn = stimmen.filter((s) => sprache(s.lang) === region).slice(0, STIMMEN_VORN);
-  for (const s of stimmen) {
-    if (vorn.length >= 3) break;
-    if (!vorn.includes(s)) vorn.push(s);
+export function partsVoices<T extends VoiceInfo>(voices: readonly T[], chosen: string | null = null): { front: T[]; rest: T[] } {
+  if (voices.length <= VOICES_FRONT) return { front: [...voices], rest: [] };
+  const region = language(voices[0].lang);
+  const front = voices.filter((s) => language(s.lang) === region).slice(0, VOICES_FRONT);
+  for (const s of voices) {
+    if (front.length >= 3) break;
+    if (!front.includes(s)) front.push(s);
   }
-  const aktiv = stimmen.find((s) => s.voiceURI === gewaehlt);
-  if (aktiv && !vorn.includes(aktiv)) vorn.push(aktiv);
-  return { vorn, rest: stimmen.filter((s) => !vorn.includes(s)) };
+  const active = voices.find((s) => s.voiceURI === chosen);
+  if (active && !front.includes(active)) front.push(active);
+  return { front, rest: voices.filter((s) => !front.includes(s)) };
 }

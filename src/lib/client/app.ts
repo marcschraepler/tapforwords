@@ -1,33 +1,33 @@
 import { onPage } from './lifecycle';
-import { NATIV } from '../native';
-import { alsApp } from './as-app';
-import { bereichsGruppe, trackUmami, zaehleKachel } from '../umami-track';
-import { merkeSprachwahl } from './language';
+import { NATIVE } from '../native';
+import { asApp } from './as-app';
+import { areaGroup, trackUmami, countTile } from '../umami-track';
+import { rememberLanguageChoice } from './language';
 import { DESKTOP } from '../desktop';
-import { stimmenWahl, tempoWahl } from './mine';
-import { startseite } from './home';
-import { schreibseite } from './write';
-import { zeichenflaeche } from './draw';
-import { haptik } from './haptics';
-import { kopiereText } from './share';
-import { passeWortgroesseAn } from './word-size';
-import { halteWachSolangeOffen } from './wakelock';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, sprich, sprichtGerade, stimmenStand, stoppe, tonLaeuft, zeigeWiedergabe } from './speak';
-import { sageAn } from './announcement';
-import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './storage';
-import { ladeStandardAenderungen } from './inventory';
-import { einstellungsWerte, pfeilWahl } from './choice';
-import { darstellungWahl, leseDarstellung } from './appearance';
-import { zuruecksetzen } from './reset';
-import { tafelDrucken } from './board-print';
-import { kachelRaster } from './tiles';
-import { rueckkehr } from './return';
-import { sperreNachOeffnen } from './lock';
-import { installHilfe } from './install';
-import { stimmenGeraet } from '../install';
-import { seitenTexte } from './texts';
-import { karteInSprache, karteAnzeigen, karteAusgeben, karteBearbeiten, karteDrucken, uebernimmAlteKarte } from './card';
-import type { Sprache } from '../bases';
+import { voicesChoice, tempoChoice } from './mine';
+import { homePage } from './home';
+import { writePage } from './write';
+import { drawingSurface } from './draw';
+import { haptics } from './haptics';
+import { copyText } from './share';
+import { adjustWordSize } from './word-size';
+import { keepAwakeWhileOpen } from './wakelock';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speaksCurrent, voicesState, stop, soundRunning, showPlayback } from './speak';
+import { announce } from './announcement';
+import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
+import { loadDefaultChanges } from './inventory';
+import { settingsValues, arrowChoice } from './choice';
+import { appearanceChoice, readAppearance } from './appearance';
+import { reset } from './reset';
+import { boardPrint } from './board-print';
+import { tileGrid } from './tiles';
+import { comeBack } from './return';
+import { lockAfterOpen } from './lock';
+import { installHelp } from './install';
+import { voicesDevice } from '../install';
+import { pageTexts } from './texts';
+import { cardInLanguage, cardShow, cardOutput, cardEdit, cardPrint, adoptOldCard } from './card';
+import type { Language } from '../bases';
 
 /**
  * Tap for Words: tapping shows a sentence large and speaks it with a voice
@@ -37,21 +37,21 @@ import type { Sprache } from '../bases';
  */
 
 /** Where a shown sentence came from (area of the page), never the sentence itself. */
-const quelleVon = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
+const sourceFrom = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
 
-function registriereOffline(): void {
-  if (NATIV || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const basis = seitenTexte().basis;
-  navigator.serviceWorker.register(`${basis}sw.js`, { scope: basis }).catch(() => {
+function registerOffline(): void {
+  if (NATIVE || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  const base = pageTexts().basis;
+  navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
     /* without a worker everything works, just not without a network */
   });
 }
 
 /** Path of the page last opened in this session; reloading the same page does not count as a change. */
-function merkeVorherigeSeite(): string | null {
+function rememberPreviousPage(): string | null {
   try {
-    const jetzt = sessionStorage.getItem('sh-seite-jetzt');
-    if (jetzt && jetzt !== location.pathname) sessionStorage.setItem('sh-seite-vorher', jetzt);
+    const now = sessionStorage.getItem('sh-seite-jetzt');
+    if (now && now !== location.pathname) sessionStorage.setItem('sh-seite-vorher', now);
     sessionStorage.setItem('sh-seite-jetzt', location.pathname);
     return sessionStorage.getItem('sh-seite-vorher');
   } catch {
@@ -61,141 +61,141 @@ function merkeVorherigeSeite(): string | null {
 
 onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
-  const grossText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
-  const grossBild = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
-  const grossKarte = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
-  const grossBearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]');
-  const karteBearbeitenLink = root.querySelector<HTMLElement>('[data-sh-gross-karte-bearbeiten]');
-  const stimmeStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
-  const zeigenKnopf = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
-  const zeigenText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
-  const nochmal = root.querySelector<HTMLButtonElement>('[data-sh-nochmal]');
-  const keineStimme = root.querySelector<HTMLElement>('[data-sh-keine-stimme]');
-  const geraet = stimmenGeraet(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (geraet) root.querySelectorAll<HTMLElement>('[data-sh-stimmen-geraet]').forEach((el) => (el.hidden = el.dataset.shStimmenGeraet !== geraet));
-  const { t } = seitenTexte();
-  let stimmeFehltGemeldet = false;
-  let ausloeser: HTMLElement | null = null;
-  let satzSprache: Sprache | undefined;
-  const kartenWahl = root.querySelector<HTMLSelectElement>('[data-sh-kartensprache]');
-  const keineStimmeText = keineStimme?.textContent ?? '';
+  const largeText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
+  const largeImage = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
+  const largeCard = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
+  const largeEdit = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]');
+  const cardEditLink = root.querySelector<HTMLElement>('[data-sh-gross-karte-bearbeiten]');
+  const voiceStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
+  const showButton = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
+  const showText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
+  const replayed = root.querySelector<HTMLButtonElement>('[data-sh-nochmal]');
+  const noVoice = root.querySelector<HTMLElement>('[data-sh-keine-stimme]');
+  const device = voicesDevice(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (device) root.querySelectorAll<HTMLElement>('[data-sh-stimmen-geraet]').forEach((el) => (el.hidden = el.dataset.shStimmenGeraet !== device));
+  const { t } = pageTexts();
+  let voiceMissingReported = false;
+  let trigger: HTMLElement | null = null;
+  let sentenceLanguage: Language | undefined;
+  const cardsChoice = root.querySelector<HTMLSelectElement>('[data-sh-kartensprache]');
+  const noVoiceText = noVoice?.textContent ?? '';
 
-  const zeigeTon = () => {
-    const spricht = stimmenStand() === 'bereit' && kannFreiSprechen();
-    if (zeigenKnopf) zeigenKnopf.dataset.spricht = String(spricht);
-    if (zeigenText) zeigenText.textContent = spricht ? t.zeigenUndSprechen : t.grossZeigen;
+  const showSound = () => {
+    const speaks = voicesState() === 'bereit' && canSpeakFreely();
+    if (showButton) showButton.dataset.spricht = String(speaks);
+    if (showText) showText.textContent = speaks ? t.showAndSpeak : t.largeShow;
   };
 
-  const zeigeStimmen = stimmenWahl(root, signal);
+  const showVoices = voicesChoice(root, signal);
   // iOS Safari only shows :active if a touch listener exists.
   root.addEventListener('touchstart', () => {}, { passive: true, signal });
 
   // Question of the recommendation mail: where do people drop off? Once per page view, without a sentence.
-  const meldeStimmeFehlt = (grund: 'keine-stimme' | 'nicht-unterstuetzt' | 'ansage-fehlgeschlagen') => {
-    if (stimmeFehltGemeldet) return;
-    stimmeFehltGemeldet = true;
-    trackUmami('sprechhilfe-stimme-fehlt', { grund });
+  const reportVoiceMissing = (reason: 'keine-stimme' | 'nicht-unterstuetzt' | 'ansage-fehlgeschlagen') => {
+    if (voiceMissingReported) return;
+    voiceMissingReported = true;
+    trackUmami('sprechhilfe-stimme-fehlt', { grund: reason });
   };
-  const pruefeStimmeFehlt = () => {
-    if (stimmenStand() === 'keine') meldeStimmeFehlt(kannSprechen() ? 'keine-stimme' : 'nicht-unterstuetzt');
+  const checkVoiceMissing = () => {
+    if (voicesState() === 'keine') reportVoiceMissing(canSpeak() ? 'keine-stimme' : 'nicht-unterstuetzt');
   };
 
-  const geschlechtWert = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
+  const genderValue = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
   /** Tapped before the voice search ended: spoken as soon as a voice is there. */
-  let wartend: { satz: string; sprache: Sprache | undefined } | null = null;
-  const kannWiederholen = () => stimmenStand() === 'bereit' && Boolean(grossText?.textContent);
+  let waiting: { satz: string; sprache: Language | undefined } | null = null;
+  const canRepeat = () => voicesState() === 'bereit' && Boolean(largeText?.textContent);
   /** Make visible and, only when it appears, announce. */
-  const zeigeKeineStimme = (sichtbar: boolean) => {
-    if (!keineStimme) return;
-    if (sichtbar && keineStimme.hidden) sageAn(keineStimme.textContent ?? '');
-    keineStimme.hidden = !sichtbar;
+  const showNoVoice = (visible: boolean) => {
+    if (!noVoice) return;
+    if (visible && noVoice.hidden) announce(noVoice.textContent ?? '');
+    noVoice.hidden = !visible;
   };
-  const stimmeGeaendert = () => {
-    pruefeStimmeFehlt();
-    zeigeStimmen();
-    if (geschlechtWert) {
-      const art = aktivesGeschlecht();
-      geschlechtWert.textContent = art ? (geschlechtWert.dataset[art] ?? '') : '';
+  const voiceChanged = () => {
+    checkVoiceMissing();
+    showVoices();
+    if (genderValue) {
+      const kind = activeGender();
+      genderValue.textContent = kind ? (genderValue.dataset[kind] ?? '') : '';
     }
-    const stand = stimmenStand();
-    const bereit = stand === 'bereit';
-    const keine = stand === 'keine';
-    if (stimmeStatus) {
-      stimmeStatus.dataset.stand = bereit ? 'bereit' : keine ? 'keine' : 'prueft';
-      stimmeStatus.textContent = bereit ? '' : keine ? t.stimmeKeine : t.stimmePrueft;
+    const state = voicesState();
+    const ready = state === 'bereit';
+    const no = state === 'keine';
+    if (voiceStatus) {
+      voiceStatus.dataset.stand = ready ? 'bereit' : no ? 'keine' : 'prueft';
+      voiceStatus.textContent = ready ? '' : no ? t.voiceNo : t.voiceChecks;
     }
-    if (nochmal) nochmal.hidden = !kannWiederholen();
-    if (keine && keineStimme) keineStimme.textContent = keineStimmeText;
-    zeigeKeineStimme(keine);
-    zeigeTon();
-    if (wartend && stand !== 'laedt') {
-      const { satz, sprache } = wartend;
-      wartend = null;
-      if (dialog?.open) meldeStill(sprich(satz, sprache));
+    if (replayed) replayed.hidden = !canRepeat();
+    if (no && noVoice) noVoice.textContent = noVoiceText;
+    showNoVoice(no);
+    showSound();
+    if (waiting && state !== 'laedt') {
+      const { satz: sentence, sprache: language } = waiting;
+      waiting = null;
+      if (dialog?.open) reportSilent(speak(sentence, language));
     }
   };
-  if (root.querySelector('[data-sh-einstellungen]')) schreibe(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN, 'gesehen');
-  initStimme(signal, stimmeGeaendert);
-  stimmeGeaendert();
+  if (root.querySelector('[data-sh-einstellungen]')) write(STORAGE_KEYS.SETTINGS, 'gesehen');
+  initVoice(signal, voiceChanged);
+  voiceChanged();
 
   // In full screen „Nochmal sagen“ turns into „Stopp“ during the announcement (and back).
-  const zeigeStopp = () => {
-    if (!nochmal) return;
-    zeigeWiedergabe(nochmal);
-    nochmal.setAttribute('aria-disabled', String(sprichtGerade() && !tonLaeuft()));
+  const showStopp = () => {
+    if (!replayed) return;
+    showPlayback(replayed);
+    replayed.setAttribute('aria-disabled', String(speaksCurrent() && !soundRunning()));
   };
-  document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
-  document.addEventListener(TONSTART_EREIGNIS, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });
+  document.addEventListener(SPEAK_EVENT, showStopp, { signal });
+  document.addEventListener(SOUND_START_EVENT, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });
   document.addEventListener(
-    TONFEHLER_EREIGNIS,
+    SOUND_ERROR_EVENT,
     () => {
-      haptik('warnung');
-      if (keineStimme && dialog?.open) {
-        keineStimme.textContent = t.tonFehler;
-        keineStimme.hidden = false;
-        sageAn(t.tonFehler);
+      haptics('warnung');
+      if (noVoice && dialog?.open) {
+        noVoice.textContent = t.soundError;
+        noVoice.hidden = false;
+        announce(t.soundError);
       }
-      const probe = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
-      if (probe) probe.textContent = t.tonFehler;
-      meldeStimmeFehlt('ansage-fehlgeschlagen');
+      const test = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
+      if (test) test.textContent = t.soundError;
+      reportVoiceMissing('ansage-fehlgeschlagen');
     },
     { signal },
   );
   // An announcement ends with the page; otherwise Safari lets it keep running past the page change.
-  document.addEventListener('astro:before-swap', stoppe, { signal });
-  window.addEventListener('pagehide', stoppe, { signal });
+  document.addEventListener('astro:before-swap', stop, { signal });
+  window.addEventListener('pagehide', stop, { signal });
 
   // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
   // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
-  const vorherigeSeite = merkeVorherigeSeite();
-  const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
-  zurueck?.addEventListener(
+  const previousPage = rememberPreviousPage();
+  const back = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
+  back?.addEventListener(
     'click',
     (e) => {
-      const vorher = vorherigeSeite ?? document.referrer;
-      if (history.length < 2 || !vorher) return;
-      const von = new URL(vorher, location.origin);
-      const hilfe = zurueck.dataset.shZurueck ?? '';
-      const auch: string[] = zurueck.dataset.shZurueckAuch ? JSON.parse(zurueck.dataset.shZurueckAuch) : [];
-      const passt =
-        location.pathname === hilfe
-          ? von.pathname.startsWith(zurueck.pathname) && !von.pathname.startsWith(hilfe)
-          : von.pathname === zurueck.pathname || auch.some((p) => von.pathname === p || (p === zurueck.pathname && von.pathname.startsWith(p)));
-      if (von.origin !== location.origin || !passt) return;
+      const before = previousPage ?? document.referrer;
+      if (history.length < 2 || !before) return;
+      const from = new URL(before, location.origin);
+      const help = back.dataset.shZurueck ?? '';
+      const too: string[] = back.dataset.shZurueckAuch ? JSON.parse(back.dataset.shZurueckAuch) : [];
+      const fits =
+        location.pathname === help
+          ? from.pathname.startsWith(back.pathname) && !from.pathname.startsWith(help)
+          : from.pathname === back.pathname || too.some((p) => from.pathname === p || (p === back.pathname && from.pathname.startsWith(p)));
+      if (from.origin !== location.origin || !fits) return;
       e.preventDefault();
       history.back();
     },
     { signal },
   );
 
-  const fotoAlt = grossBild?.alt ?? '';
+  const photoAlt = largeImage?.alt ?? '';
 
-  const geoeffnet = dialog ? sperreNachOeffnen(dialog, signal) : () => undefined;
-  halteWachSolangeOffen(dialog, signal);
+  const opened = dialog ? lockAfterOpen(dialog, signal) : () => undefined;
+  keepAwakeWhileOpen(dialog, signal);
 
-  const richteDialogAus = () => {
+  const alignDialog = () => {
     if (!dialog) return;
-    if (window.matchMedia?.(DESKTOP).matches !== true || alsApp()) {
+    if (window.matchMedia?.(DESKTOP).matches !== true || asApp()) {
       dialog.style.top = '';
       dialog.style.left = '';
       dialog.style.width = '';
@@ -203,100 +203,100 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       return;
     }
     const r = root.getBoundingClientRect();
-    const rand = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
-    dialog.style.top = `${r.top + rand}px`;
-    dialog.style.left = `${r.left + rand}px`;
-    dialog.style.width = `${Math.max(0, r.width - 2 * rand)}px`;
-    dialog.style.height = `${Math.max(0, r.height - 2 * rand)}px`;
+    const edge = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
+    dialog.style.top = `${r.top + edge}px`;
+    dialog.style.left = `${r.left + edge}px`;
+    dialog.style.width = `${Math.max(0, r.width - 2 * edge)}px`;
+    dialog.style.height = `${Math.max(0, r.height - 2 * edge)}px`;
   };
-  window.addEventListener('resize', () => dialog?.open && richteDialogAus(), { signal });
-  window.addEventListener('scroll', () => dialog?.open && richteDialogAus(), { passive: true, signal });
+  window.addEventListener('resize', () => dialog?.open && alignDialog(), { signal });
+  window.addEventListener('scroll', () => dialog?.open && alignDialog(), { passive: true, signal });
 
   /** Even with a ready voice, a sentence without a recording stays silent if the device itself does not speak. */
-  const meldeStill = (spricht: boolean) => {
-    if (spricht) {
-      if (nochmal) nochmal.hidden = false;
+  const reportSilent = (speaks: boolean) => {
+    if (speaks) {
+      if (replayed) replayed.hidden = false;
       return;
     }
-    if (nochmal) nochmal.hidden = true;
-    if (stimmenStand() !== 'bereit') return;
-    if (keineStimme) keineStimme.textContent = t.stimmeFehltSatz;
-    zeigeKeineStimme(true);
+    if (replayed) replayed.hidden = true;
+    if (voicesState() !== 'bereit') return;
+    if (noVoice) noVoice.textContent = t.voiceMissingSentence;
+    showNoVoice(true);
   };
-  const sage = (satz: string, sprache?: Sprache) => {
-    const spricht = sprich(satz, sprache);
-    wartend = !spricht && stimmenStand() === 'laedt' ? { satz, sprache } : null;
-    meldeStill(spricht);
+  const say = (sentence: string, language?: Language) => {
+    const speaks = speak(sentence, language);
+    waiting = !speaks && voicesState() === 'laedt' ? { satz: sentence, sprache: language } : null;
+    reportSilent(speaks);
   };
 
-  const zeigeGross = (satz: string, von: HTMLElement, bildUrl?: string, motiv = false) => {
-    if (!dialog || !grossText) return;
-    wartend = null;
-    haptik('leicht');
-    von.classList.remove('sh-tipp-impuls');
-    void von.offsetWidth;
-    von.classList.add('sh-tipp-impuls');
-    ausloeser = von;
-    if (grossBearbeiten) {
+  const showLarge = (sentence: string, from: HTMLElement, imageUrl?: string, motif = false) => {
+    if (!dialog || !largeText) return;
+    waiting = null;
+    haptics('leicht');
+    from.classList.remove('sh-tipp-impuls');
+    void from.offsetWidth;
+    from.classList.add('sh-tipp-impuls');
+    trigger = from;
+    if (largeEdit) {
       // „Ja“, „Nein“ and „Weiß nicht“ stay fixed; the card has its own link to the form.
-      const kennung = von.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
-      grossBearbeiten.hidden = !kennung;
-      grossBearbeiten.dataset.shKennung = kennung ?? '';
+      const uid = from.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
+      largeEdit.hidden = !uid;
+      largeEdit.dataset.shKennung = uid ?? '';
     }
-    const alsKarte = Boolean(grossKarte) && von.hasAttribute('data-sh-karte');
-    if (karteBearbeitenLink) karteBearbeitenLink.hidden = !alsKarte;
-    const sprachFeld = root.querySelector<HTMLElement>('[data-sh-kartensprache-feld]');
-    if (sprachFeld) sprachFeld.hidden = !alsKarte;
-    if (alsKarte && grossKarte) {
-      if (kartenWahl) kartenWahl.value = seitenTexte().sprache;
-      satz = karteInSprache(grossKarte, seitenTexte().sprache);
+    const asCard = Boolean(largeCard) && from.hasAttribute('data-sh-karte');
+    if (cardEditLink) cardEditLink.hidden = !asCard;
+    const languageField = root.querySelector<HTMLElement>('[data-sh-kartensprache-feld]');
+    if (languageField) languageField.hidden = !asCard;
+    if (asCard && largeCard) {
+      if (cardsChoice) cardsChoice.value = pageTexts().sprache;
+      sentence = cardInLanguage(largeCard, pageTexts().sprache);
     }
-    grossText.textContent = satz;
-    if (grossKarte) grossKarte.hidden = !alsKarte;
-    grossText.hidden = alsKarte;
-    if (grossBild) {
-      grossBild.hidden = !bildUrl;
-      if (bildUrl) grossBild.src = bildUrl;
-      else grossBild.removeAttribute('src');
-      grossBild.alt = motiv ? '' : fotoAlt;
-      grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-mit-bild', Boolean(bildUrl) && !motiv);
-      grossBild.closest('.sh-gross-innen')?.classList.toggle('sh-motiv', motiv);
+    largeText.textContent = sentence;
+    if (largeCard) largeCard.hidden = !asCard;
+    largeText.hidden = asCard;
+    if (largeImage) {
+      largeImage.hidden = !imageUrl;
+      if (imageUrl) largeImage.src = imageUrl;
+      else largeImage.removeAttribute('src');
+      largeImage.alt = motif ? '' : photoAlt;
+      largeImage.closest('.sh-gross-innen')?.classList.toggle('sh-mit-bild', Boolean(imageUrl) && !motif);
+      largeImage.closest('.sh-gross-innen')?.classList.toggle('sh-motiv', motif);
     }
-    satzSprache = undefined;
-    grossText.removeAttribute('lang');
-    zeigeStimmeFuer(satzSprache);
-    grossText.classList.toggle('sh-gross-lang', satz.length > 70);
+    sentenceLanguage = undefined;
+    largeText.removeAttribute('lang');
+    showVoiceFor(sentenceLanguage);
+    largeText.classList.toggle('sh-gross-lang', sentence.length > 70);
     if (!dialog.open) {
-      richteDialogAus();
+      alignDialog();
       dialog.showModal();
-      geoeffnet();
+      opened();
     }
-    if (!alsKarte) passeWortgroesseAn(grossText);
-    if (satz && !alsKarte) sage(satz, satzSprache);
-    else if (nochmal) nochmal.hidden = !kannWiederholen();
-    trackUmami('sprechhilfe-gross', { quelle: bereichsGruppe(quelleVon(von)), app: alsApp() });
-    zaehleKachel(von.dataset.shZaehl ?? von.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
+    if (!asCard) adjustWordSize(largeText);
+    if (sentence && !asCard) say(sentence, sentenceLanguage);
+    else if (replayed) replayed.hidden = !canRepeat();
+    trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
+    countTile(from.dataset.shZaehl ?? from.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
   };
 
 
-  const zeigeStimmeFuer = (sprache: Sprache | undefined) => {
-    if (!keineStimme) return;
-    const fehlt = sprache !== undefined && sprache !== seitenTexte().sprache && !hatStimme(sprache);
-    keineStimme.textContent = fehlt ? t.stimmeFehltSatz : keineStimmeText;
-    zeigeKeineStimme(fehlt || stimmenStand() === 'keine');
+  const showVoiceFor = (language: Language | undefined) => {
+    if (!noVoice) return;
+    const missing = language !== undefined && language !== pageTexts().sprache && !hasVoice(language);
+    noVoice.textContent = missing ? t.voiceMissingSentence : noVoiceText;
+    showNoVoice(missing || voicesState() === 'keine');
   };
 
-  kartenWahl?.addEventListener(
+  cardsChoice?.addEventListener(
     'change',
     () => {
-      if (!grossKarte || !grossText) return;
-      stoppe();
-      satzSprache = kartenWahl.value as Sprache;
-      grossText.textContent = karteInSprache(grossKarte, satzSprache);
-      grossText.lang = satzSprache;
-      wartend = null;
-      if (nochmal) nochmal.hidden = !kannWiederholen();
-      zeigeStimmeFuer(satzSprache);
+      if (!largeCard || !largeText) return;
+      stop();
+      sentenceLanguage = cardsChoice.value as Language;
+      largeText.textContent = cardInLanguage(largeCard, sentenceLanguage);
+      largeText.lang = sentenceLanguage;
+      waiting = null;
+      if (replayed) replayed.hidden = !canRepeat();
+      showVoiceFor(sentenceLanguage);
     },
     { signal },
   );
@@ -304,32 +304,32 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   root.addEventListener(
     'click',
     (e) => {
-      const ziel = e.target as HTMLElement;
-      const satzKnopf = ziel.closest<HTMLElement>('[data-satz], [data-sh-karte]');
-      if (satzKnopf && !satzKnopf.closest('[data-sh-gross]')) {
+      const target = e.target as HTMLElement;
+      const sentenceButton = target.closest<HTMLElement>('[data-satz], [data-sh-karte]');
+      if (sentenceButton && !sentenceButton.closest('[data-sh-gross]')) {
         // A tile without an image keeps its former symbol hidden in the document.
-        const symbol = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector<SVGSVGElement>('.sh-bild');
-        const motiv = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
-        zeigeGross(satzKnopf.dataset.satz ?? '', satzKnopf, motiv ?? undefined, Boolean(motiv));
+        const symbol = sentenceButton.hasAttribute('data-sh-karte') ? null : sentenceButton.querySelector<SVGSVGElement>('.sh-bild');
+        const motif = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
+        showLarge(sentenceButton.dataset.satz ?? '', sentenceButton, motif ?? undefined, Boolean(motif));
         return;
       }
-      if (ziel.closest('[data-sh-schliessen]')) dialog?.close();
-      if (ziel.closest('[data-sh-nochmal]') && grossText?.textContent) {
-        if (tonLaeuft()) {
-          haptik('mittel');
-          stoppe();
+      if (target.closest('[data-sh-schliessen]')) dialog?.close();
+      if (target.closest('[data-sh-nochmal]') && largeText?.textContent) {
+        if (soundRunning()) {
+          haptics('mittel');
+          stop();
           trackUmami('sprechhilfe-stopp', { quelle: 'gross' });
-        } else if (sprichtGerade()) {
+        } else if (speaksCurrent()) {
           // Requested, no sound yet: a second tap would double the announcement.
         } else {
-          haptik('leicht');
-          if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
-          sage(grossText.textContent, satzSprache);
+          haptics('leicht');
+          if (noVoice && voicesState() !== 'keine') noVoice.hidden = true;
+          say(largeText.textContent, sentenceLanguage);
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
-      const druck = ziel.closest('[data-sh-drucken]');
-      if (druck && druck.getAttribute('aria-disabled') !== 'true') {
+      const print = target.closest('[data-sh-drucken]');
+      if (print && print.getAttribute('aria-disabled') !== 'true') {
         trackUmami('sprechhilfe-drucken');
         window.print();
       }
@@ -340,105 +340,105 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   dialog?.addEventListener(
     'close',
     () => {
-      stoppe();
-      wartend = null;
-      if (grossBild) {
-        grossBild.hidden = true;
-        grossBild.removeAttribute('src');
+      stop();
+      waiting = null;
+      if (largeImage) {
+        largeImage.hidden = true;
+        largeImage.removeAttribute('src');
       }
-      ausloeser?.focus();
+      trigger?.focus();
     },
     { signal },
   );
 
-  const buehne = root.closest<HTMLElement>('.sh-buehne') ?? root;
+  const stage = root.closest<HTMLElement>('.sh-buehne') ?? root;
   root.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
     a.addEventListener(
       'click',
       () => {
-        const ziel = a.dataset.shSprache ?? '';
-        merkeSprachwahl(ziel);
-        trackUmami('sprechhilfe-sprache', { ziel: ziel as Sprache });
+        const target = a.dataset.shSprache ?? '';
+        rememberLanguageChoice(target);
+        trackUmami('sprechhilfe-sprache', { ziel: target as Language });
       },
       { signal },
     ),
   );
 
-  const kopierKnopf = buehne.querySelector<HTMLButtonElement>('[data-sh-kopieren]');
-  const kopierText = kopierKnopf?.querySelector<HTMLElement>('[data-sh-kopieren-text]');
-  const kopierStatus = buehne.querySelector<HTMLElement>('[data-sh-kopieren-status]');
-  let kopierTimer: ReturnType<typeof setTimeout> | undefined;
-  kopierKnopf?.addEventListener(
+  const copyButton = stage.querySelector<HTMLButtonElement>('[data-sh-kopieren]');
+  const textToCopy = copyButton?.querySelector<HTMLElement>('[data-sh-kopieren-text]');
+  const copyStatus = stage.querySelector<HTMLElement>('[data-sh-kopieren-status]');
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
+  copyButton?.addEventListener(
     'click',
     async () => {
-      const ziel = kopierKnopf.dataset.shKopieren;
-      if (!ziel) return;
-      const ok = await kopiereText(ziel);
+      const target = copyButton.dataset.shKopieren;
+      if (!target) return;
+      const ok = await copyText(target);
       if (!ok) return;
-      const bestaetigt = kopierKnopf.dataset.shKopiert ?? '';
-      const standard = kopierKnopf.dataset.shKopierenLabel ?? '';
-      kopierKnopf.dataset.kopiert = 'true';
-      if (kopierText) kopierText.textContent = bestaetigt;
-      if (kopierStatus) kopierStatus.textContent = bestaetigt;
+      const confirmed = copyButton.dataset.shKopiert ?? '';
+      const fallbackValue = copyButton.dataset.shKopierenLabel ?? '';
+      copyButton.dataset.kopiert = 'true';
+      if (textToCopy) textToCopy.textContent = confirmed;
+      if (copyStatus) copyStatus.textContent = confirmed;
       trackUmami('sprechhilfe-link-kopieren');
-      clearTimeout(kopierTimer);
-      kopierTimer = setTimeout(() => {
-        kopierKnopf.dataset.kopiert = 'false';
-        if (kopierText) kopierText.textContent = standard;
-        if (kopierStatus) kopierStatus.textContent = '';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyButton.dataset.kopiert = 'false';
+        if (textToCopy) textToCopy.textContent = fallbackValue;
+        if (copyStatus) copyStatus.textContent = '';
       }, 3000);
     },
     { signal },
   );
 
-  uebernimmAlteKarte();
+  adoptOldCard();
   /* Stored up to 1.1.1 without any way to see it. */
-  entferne(STORAGE_KEYS.SPRECHHILFE_VERLAUF);
-  karteAnzeigen(root, signal);
-  karteBearbeiten(root, signal);
-  karteAusgeben(root, signal);
-  karteDrucken(root, signal);
-  tafelDrucken(root, signal);
-  schreibseite(root, signal, zeigeGross);
-  zeichenflaeche(root, signal);
-  const wieder = rueckkehr(root, signal);
-  kachelRaster(root, signal, wieder.blatt);
-  tempoWahl(root, signal);
-  pfeilWahl(root, signal);
-  darstellungWahl(root, signal);
-  const werte = () => einstellungsWerte(root, leseDarstellung);
-  werte();
-  document.addEventListener('sh-darstellung', werte, { signal });
-  window.addEventListener('pageshow', (e) => e.persisted && (werte(), stimmeGeaendert()), { signal });
-  startseite(root, signal, zeigeGross);
-  const hinweis = document.querySelector<HTMLElement>('[data-sh-ausprobieren]');
-  const zeigeHinweis = () => {
-    if (!hinweis) return;
-    const durst = root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-id="durst"]');
-    const da = durst && !durst.hasAttribute('data-sh-ausgeblendet') && !durst.hasAttribute('data-sh-aus') && !ladeStandardAenderungen().durst;
-    hinweis.textContent = (da ? hinweis.dataset.durst : hinweis.dataset.allgemein) ?? '';
-    hinweis.toggleAttribute('data-leer', root.dataset.shModus === 'anordnen');
+  remove(STORAGE_KEYS.HISTORY);
+  cardShow(root, signal);
+  cardEdit(root, signal);
+  cardOutput(root, signal);
+  cardPrint(root, signal);
+  boardPrint(root, signal);
+  writePage(root, signal, showLarge);
+  drawingSurface(root, signal);
+  const again = comeBack(root, signal);
+  tileGrid(root, signal, again.blatt);
+  tempoChoice(root, signal);
+  arrowChoice(root, signal);
+  appearanceChoice(root, signal);
+  const values = () => settingsValues(root, readAppearance);
+  values();
+  document.addEventListener('sh-darstellung', values, { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && (values(), voiceChanged()), { signal });
+  homePage(root, signal, showLarge);
+  const notice = document.querySelector<HTMLElement>('[data-sh-ausprobieren]');
+  const showNotice = () => {
+    if (!notice) return;
+    const thirst = root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-id="durst"]');
+    const there = thirst && !thirst.hasAttribute('data-sh-ausgeblendet') && !thirst.hasAttribute('data-sh-aus') && !loadDefaultChanges().durst;
+    notice.textContent = (there ? notice.dataset.durst : notice.dataset.allgemein) ?? '';
+    notice.toggleAttribute('data-leer', root.dataset.shModus === 'anordnen');
   };
-  for (const art of ['sh-seite-gezeigt', 'sh-modus']) root.addEventListener(art, zeigeHinweis, { signal });
-  zeigeHinweis();
-  wieder.fokus();
+  for (const kind of ['sh-seite-gezeigt', 'sh-modus']) root.addEventListener(kind, showNotice, { signal });
+  showNotice();
+  again.fokus();
   if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
     void import('./backup').then(
-      ({ sicherung, bildSpeichern }) => {
+      ({ backup, imageSave }) => {
         if (signal.aborted) return;
-        sicherung(root, signal);
-        bildSpeichern(root, signal);
+        backup(root, signal);
+        imageSave(root, signal);
       },
       () => {
-        const meldung = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
+        const message = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
         root.querySelectorAll('[data-sh-sicherung-speichern], [data-sh-sicherung-laden]').forEach((k) =>
           k.addEventListener(
             'click',
             () => {
-              if (!meldung) return;
-              meldung.textContent = t.sicherungNichtBereit;
-              meldung.classList.add('sh-fehler');
-              meldung.hidden = false;
+              if (!message) return;
+              message.textContent = t.backupNotReady;
+              message.classList.add('sh-fehler');
+              message.hidden = false;
             },
             { signal },
           ),
@@ -446,24 +446,24 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       },
     );
   }
-  zuruecksetzen(root, signal);
-  installHilfe(root, signal, alsApp);
+  reset(root, signal);
+  installHelp(root, signal, asApp);
   // „Zurück“ brings the page back in its old state; after „Zurücksetzen“ or a loaded backup it would otherwise be saved again.
   window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('sh-meine-neu')), { signal });
-  if (alsApp()) {
+  if (asApp()) {
     root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
     // Open legal texts / website pages from the standalone window in the system browser instead of dropping out of the app shell.
-    const appBasis = seitenTexte().basis;
+    const appBase = pageTexts().basis;
     root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
-      if (a.origin === location.origin && !a.pathname.startsWith(appBasis)) {
+      if (a.origin === location.origin && !a.pathname.startsWith(appBase)) {
         a.target = '_blank';
         a.rel = 'noopener';
       }
     });
   }
   // Launch from the home screen or via a shortcut (start_url and shortcuts in the manifest carry ?von=).
-  const von = new URLSearchParams(location.search).get('von');
-  if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von });
-  if (alsApp() || (lies(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') !== '[]') bleibtGespeichert();
-  registriereOffline();
+  const from = new URLSearchParams(location.search).get('von');
+  if (asApp() && (from === 'startbildschirm' || from === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: from });
+  if (asApp() || (read(STORAGE_KEYS.SENTENCES) ?? '[]') !== '[]') staysStored();
+  registerOffline();
 });

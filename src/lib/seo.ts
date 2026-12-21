@@ -12,7 +12,7 @@ export function seoDescription(text: string, maxLen = 155): string {
   return `${cut.replace(/[\s,;:.–-]+$/, '')}…`;
 }
 
-export const SPRECHHILFE_UEBER_HREFLANG = [
+export const ABOUT_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/about/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/about/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/about/' },
@@ -25,7 +25,7 @@ export const SPRECHHILFE_UEBER_HREFLANG = [
   { hreflang: 'x-default', href: 'https://tapforwords.app/about/' },
 ];
 
-export const SPRECHHILFE_KONTAKT_HREFLANG = [
+export const CONTACT_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/contact/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/contact/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/contact/' },
@@ -38,7 +38,7 @@ export const SPRECHHILFE_KONTAKT_HREFLANG = [
   { hreflang: 'x-default', href: 'https://tapforwords.app/contact/' },
 ];
 
-export const SPRECHHILFE_HINTERGRUND_HREFLANG = [
+export const BACKGROUND_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/background/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/background/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/background/' },
@@ -58,7 +58,7 @@ export const IMPRESSUM_HREFLANG = [
   { hreflang: 'x-default', href: 'https://tapforwords.app/legal-notice/' },
 ];
 
-export const DATENSCHUTZ_HREFLANG = [
+export const PRIVACY_HREFLANG = [
   { hreflang: 'en', href: 'https://tapforwords.app/privacy/' },
   { hreflang: 'de', href: 'https://tapforwords.app/de/privacy/' },
   { hreflang: 'fr', href: 'https://tapforwords.app/fr/privacy/' },

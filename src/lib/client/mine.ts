@@ -1,76 +1,76 @@
 import { trackUmami } from '../umami-track';
-import { hatMitgelieferteStimme } from './audio';
-import { stimmeLaden } from './download-controls';
-import { TEMPO_STANDARD, eigeneKennung, geschlecht, teileStimmen, tempoName } from '../voice';
-import { SPRECHEN_EREIGNIS, aktiveStimme, aktivesGeschlecht, probeMit, setzeGeschlecht, setzeStimme, sprich, sprichtGerade, stimmenStand, stoppe, verfuegbareStimmen } from './speak';
-import { lies, schreibe, STORAGE_KEYS } from './storage';
-import { fuelle, seitenTexte } from './texts';
-import { markiere } from './choice';
+import { hasBundledVoice } from './audio';
+import { voiceLoad } from './download-controls';
+import { TEMPO_DEFAULT, customUid, gender, partsVoices, tempoName } from '../voice';
+import { SPEAK_EVENT, activeVoice, activeGender, testWith, setGender, setVoice, speak, speaksCurrent, voicesState, stop, availableVoices } from './speak';
+import { read, write, STORAGE_KEYS } from './storage';
+import { fill, pageTexts } from './texts';
+import { mark } from './choice';
 
 /** Speaking rate and voice in the settings. */
 
-function probiere(): void {
-  const probe = seitenTexte().t.stimmProbe;
-  if (sprichtGerade(probe)) {
-    stoppe();
+function attempt(): void {
+  const test = pageTexts().t.voiceTest;
+  if (speaksCurrent(test)) {
+    stop();
     trackUmami('sprechhilfe-stopp', { quelle: 'probe' });
-  } else sprich(probe);
+  } else speak(test);
 }
 
 /** Says why a sample stays silent; empty if something should be audible. */
-function meldeStumm(root: HTMLElement): void {
+function reportMuted(root: HTMLElement): void {
   const el = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
   if (!el) return;
-  const keine = stimmenStand() === 'keine';
-  el.textContent = keine ? seitenTexte().t.stimmeKeine : '';
+  const no = voicesState() === 'keine';
+  el.textContent = no ? pageTexts().t.voiceNo : '';
 }
 
 /** Speaking rate and voice test in the settings. */
-export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
+export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
   // During the sample, “Probesatz anhören” turns into “Stoppen”.
   document.addEventListener(
-    SPRECHEN_EREIGNIS,
-    () => root.querySelectorAll<HTMLElement>('[data-sh-stimme-testen]').forEach((k) => (k.dataset.stopp = String(sprichtGerade(seitenTexte().t.stimmProbe)))),
+    SPEAK_EVENT,
+    () => root.querySelectorAll<HTMLElement>('[data-sh-stimme-testen]').forEach((k) => (k.dataset.stopp = String(speaksCurrent(pageTexts().t.voiceTest)))),
     { signal },
   );
   root.querySelector('[data-sh-stimme-testen]')?.addEventListener(
     'click',
     () => {
-      meldeStumm(root);
-      probiere();
+      reportMuted(root);
+      attempt();
     },
     { signal },
   );
-  const langsamerSchalter = root.querySelector<HTMLButtonElement>('[data-sh-langsamer]');
-  if (!langsamerSchalter) return;
-  const sonder = root.querySelector<HTMLElement>('[data-sh-tempo-sonder]');
-  const zeigeWahl = () => {
-    const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
-    langsamerSchalter.setAttribute('aria-checked', String(aktiv === 'langsam'));
+  const slowerSwitch = root.querySelector<HTMLButtonElement>('[data-sh-langsamer]');
+  if (!slowerSwitch) return;
+  const special = root.querySelector<HTMLElement>('[data-sh-tempo-sonder]');
+  const showChoice = () => {
+    const active = tempoName(read(STORAGE_KEYS.TEMPO) ?? TEMPO_DEFAULT);
+    slowerSwitch.setAttribute('aria-checked', String(active === 'langsam'));
     // A rate “schneller” that was deliberately chosen earlier is never silently overwritten, but named.
-    if (sonder) sonder.hidden = aktiv !== 'schneller';
+    if (special) special.hidden = active !== 'schneller';
   };
-  zeigeWahl();
-  window.addEventListener('pageshow', (e) => e.persisted && zeigeWahl(), { signal });
+  showChoice();
+  window.addEventListener('pageshow', (e) => e.persisted && showChoice(), { signal });
   root.querySelector('[data-sh-tempo-standard]')?.addEventListener(
     'click',
     () => {
-      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, 'normal');
-      zeigeWahl();
-      langsamerSchalter.focus();
+      write(STORAGE_KEYS.TEMPO, 'normal');
+      showChoice();
+      slowerSwitch.focus();
     },
     { signal },
   );
-  langsamerSchalter.addEventListener(
+  slowerSwitch.addEventListener(
     'click',
     () => {
-      const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
-      schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, aktiv === 'langsam' ? 'normal' : 'langsam');
-      zeigeWahl();
+      const active = tempoName(read(STORAGE_KEYS.TEMPO) ?? TEMPO_DEFAULT);
+      write(STORAGE_KEYS.TEMPO, active === 'langsam' ? 'normal' : 'langsam');
+      showChoice();
       // A running sample starts over at the new rate instead of just ending.
-      stoppe();
-      meldeStumm(root);
-      probiere();
+      stop();
+      reportMuted(root);
+      attempt();
     },
     { signal },
   );
@@ -80,22 +80,22 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
  * Voice selection: on “Stimme” two rows for gender, on “Weitere Stimmen” the
  * bundled voices and those of the device to listen to and choose.
  */
-export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void {
+export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void {
   const block = root.querySelector<HTMLElement>('[data-sh-stimmen]');
   if (!block) return () => undefined;
-  const wahl = block.querySelector<HTMLElement>('[data-sh-geschlecht-wahl]');
-  const gerade = root.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
-  const liste = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
-  const eigene = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
-  const eigeneGruppe = block.querySelector<HTMLElement>('[data-sh-eigene-gruppe]');
-  const geraet = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
-  const zeigeLaden = stimmeLaden(block, signal);
-  const nurEine = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
-  const weitere = block.querySelector<HTMLButtonElement>('[data-sh-weitere]');
-  const weitereListe = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
+  const choice = block.querySelector<HTMLElement>('[data-sh-geschlecht-wahl]');
+  const current = root.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
+  const list = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
+  const custom = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
+  const customGroup = block.querySelector<HTMLElement>('[data-sh-eigene-gruppe]');
+  const device = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
+  const showLoad = voiceLoad(block, signal);
+  const onlyOne = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
+  const more = block.querySelector<HTMLButtonElement>('[data-sh-weitere]');
+  const moreList = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
   /** “Weitere Stimmen zeigen” does not collapse again: once opened, the whole list stays. */
-  let alleOffen = false;
-  const regionen = new Intl.DisplayNames([seitenTexte().sprache], { type: 'region' });
+  let allOpen = false;
+  const regionen = new Intl.DisplayNames([pageTexts().sprache], { type: 'region' });
   const regionName = (code?: string): string => {
     if (!code || !/^[A-Z]{2}$|^\d{3}$/.test(code)) return '';
     try {
@@ -105,96 +105,96 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
     }
   };
 
-  const zeile = (uri: string, name: string, zusatz: string, anhoerenName: string): HTMLLIElement => {
+  const line = (uri: string, name: string, extra: string, listenName: string): HTMLLIElement => {
     const li = document.createElement('li');
-    const knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.className = 'sh-tempo-knopf';
-    knopf.dataset.shStimme = uri;
-    knopf.setAttribute('role', 'radio');
-    knopf.setAttribute('aria-checked', String(uri === aktiveStimme()));
-    knopf.append(name);
-    if (zusatz) knopf.append(Object.assign(document.createElement('small'), { textContent: zusatz }));
-    const anhoeren = document.createElement('button');
-    anhoeren.type = 'button';
-    anhoeren.dataset.shAnhoeren = uri;
-    anhoeren.textContent = liste?.dataset.anhoeren ?? eigene?.dataset.anhoeren ?? '';
-    anhoeren.setAttribute('aria-label', fuelle(eigene?.dataset.anhoerenLabel ?? '', { name: anhoerenName }));
-    li.append(knopf, anhoeren);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sh-tempo-knopf';
+    button.dataset.shStimme = uri;
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', String(uri === activeVoice()));
+    button.append(name);
+    if (extra) button.append(Object.assign(document.createElement('small'), { textContent: extra }));
+    const listen = document.createElement('button');
+    listen.type = 'button';
+    listen.dataset.shAnhoeren = uri;
+    listen.textContent = list?.dataset.anhoeren ?? custom?.dataset.anhoeren ?? '';
+    listen.setAttribute('aria-label', fill(custom?.dataset.anhoerenLabel ?? '', { name: listenName }));
+    li.append(button, listen);
     return li;
   };
 
-  const geraeteZeile = (s: SpeechSynthesisVoice, mitRegion: boolean): HTMLLIElement => {
-    const art = geschlecht(s);
+  const devicesLine = (s: SpeechSynthesisVoice, withRegion: boolean): HTMLLIElement => {
+    const kind = gender(s);
     const region = s.lang.split(/[-_]/)[1]?.toUpperCase();
-    const zusatz = [art ? liste?.dataset[art] : '', mitRegion ? regionName(region) : ''].filter(Boolean).join(' · ');
-    return zeile(s.voiceURI, s.name, zusatz, s.name);
+    const extra = [kind ? list?.dataset[kind] : '', withRegion ? regionName(region) : ''].filter(Boolean).join(' · ');
+    return line(s.voiceURI, s.name, extra, s.name);
   };
 
-  const zeige = () => {
-    const stimmen = verfuegbareStimmen();
+  const show = () => {
+    const voices = availableVoices();
     block.hidden = false;
-    const art = aktivesGeschlecht();
-    markiere([...(wahl?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => art === k.dataset.shGeschlecht);
-    if (gerade) {
-      const name = stimmen.find((s) => s.voiceURI === aktiveStimme())?.name ?? '';
+    const kind = activeGender();
+    mark([...(choice?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => kind === k.dataset.shGeschlecht);
+    if (current) {
+      const name = voices.find((s) => s.voiceURI === activeVoice())?.name ?? '';
       // “(premium)” sounds like a paid voice; in the list of all voices the suffix stays for distinction.
-      gerade.textContent = name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '');
+      current.textContent = name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '');
     }
-    zeigeLaden();
-    const mitgeliefert = (['w', 'm'] as const).filter((a) => hatMitgelieferteStimme(a));
-    eigene?.replaceChildren(...mitgeliefert.map((a) => zeile(eigeneKennung(a), eigene.dataset[a] ?? '', '', eigene.dataset[a] ?? '')));
-    if (eigeneGruppe) eigeneGruppe.hidden = mitgeliefert.length === 0;
-    const mitRegion = new Set(stimmen.map((s) => s.lang)).size > 1;
-    const { vorn, rest } = weitere && weitereListe ? teileStimmen(stimmen, aktiveStimme()) : { vorn: stimmen, rest: [] };
-    liste?.replaceChildren(...vorn.map((s) => geraeteZeile(s, mitRegion)));
-    weitereListe?.replaceChildren(...rest.map((s) => geraeteZeile(s, mitRegion)));
-    if (weitere) {
-      weitere.hidden = alleOffen || rest.length === 0;
-      weitere.textContent = fuelle(weitere.dataset.vorlage ?? '', { anzahl: String(rest.length) });
+    showLoad();
+    const bundled = (['w', 'm'] as const).filter((a) => hasBundledVoice(a));
+    custom?.replaceChildren(...bundled.map((a) => line(customUid(a), custom.dataset[a] ?? '', '', custom.dataset[a] ?? '')));
+    if (customGroup) customGroup.hidden = bundled.length === 0;
+    const withRegion = new Set(voices.map((s) => s.lang)).size > 1;
+    const { front, rest } = more && moreList ? partsVoices(voices, activeVoice()) : { front: voices, rest: [] };
+    list?.replaceChildren(...front.map((s) => devicesLine(s, withRegion)));
+    moreList?.replaceChildren(...rest.map((s) => devicesLine(s, withRegion)));
+    if (more) {
+      more.hidden = allOpen || rest.length === 0;
+      more.textContent = fill(more.dataset.vorlage ?? '', { anzahl: String(rest.length) });
     }
-    if (weitereListe) weitereListe.hidden = !alleOffen || rest.length === 0;
-    if (geraet) geraet.hidden = stimmen.length === 0;
-    if (nurEine) nurEine.hidden = stimmen.length !== 1;
+    if (moreList) moreList.hidden = !allOpen || rest.length === 0;
+    if (device) device.hidden = voices.length === 0;
+    if (onlyOne) onlyOne.hidden = voices.length !== 1;
   };
 
   // After a voice change, the new voice speaks immediately, even if the old sample is still running.
-  const hoerprobe = () => {
-    stoppe();
-    meldeStumm(root);
-    probiere();
-    zeige();
-    trackUmami('sprechhilfe-stimme', { art: aktiveStimme()?.startsWith('sprechhilfe:') ? 'sprechhilfe' : 'geraet' });
+  const sample = () => {
+    stop();
+    reportMuted(root);
+    attempt();
+    show();
+    trackUmami('sprechhilfe-stimme', { art: activeVoice()?.startsWith('sprechhilfe:') ? 'sprechhilfe' : 'geraet' });
   };
   block.addEventListener(
     'click',
     (e) => {
-      const ziel = e.target as HTMLElement;
-      const art = ziel.closest<HTMLButtonElement>('[data-sh-geschlecht]')?.dataset.shGeschlecht as 'm' | 'w' | undefined;
-      if (art) {
-        setzeGeschlecht(art);
-        hoerprobe();
+      const target = e.target as HTMLElement;
+      const kind = target.closest<HTMLButtonElement>('[data-sh-geschlecht]')?.dataset.shGeschlecht as 'm' | 'w' | undefined;
+      if (kind) {
+        setGender(kind);
+        sample();
         return;
       }
-      if (ziel.closest('[data-sh-weitere]')) {
-        alleOffen = true;
-        zeige();
-        weitereListe?.querySelector<HTMLElement>('[data-sh-stimme]')?.focus();
+      if (target.closest('[data-sh-weitere]')) {
+        allOpen = true;
+        show();
+        moreList?.querySelector<HTMLElement>('[data-sh-stimme]')?.focus();
         return;
       }
-      const anhoeren = ziel.closest<HTMLButtonElement>('[data-sh-anhoeren]');
-      if (anhoeren) {
-        meldeStumm(root);
-        probeMit(anhoeren.dataset.shAnhoeren ?? '', seitenTexte().t.stimmProbe);
+      const listen = target.closest<HTMLButtonElement>('[data-sh-anhoeren]');
+      if (listen) {
+        reportMuted(root);
+        testWith(listen.dataset.shAnhoeren ?? '', pageTexts().t.voiceTest);
         return;
       }
-      const knopf = ziel.closest<HTMLButtonElement>('[data-sh-stimme]');
-      if (!knopf) return;
-      setzeStimme(knopf.dataset.shStimme ?? '');
-      hoerprobe();
-      block.querySelector<HTMLElement>(`[data-sh-stimme="${CSS.escape(knopf.dataset.shStimme ?? '')}"]`)?.focus();
+      const button = target.closest<HTMLButtonElement>('[data-sh-stimme]');
+      if (!button) return;
+      setVoice(button.dataset.shStimme ?? '');
+      sample();
+      block.querySelector<HTMLElement>(`[data-sh-stimme="${CSS.escape(button.dataset.shStimme ?? '')}"]`)?.focus();
     },
     { signal },
   );
-  return zeige;
+  return show;
 }

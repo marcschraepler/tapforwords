@@ -3,17 +3,17 @@
  * after seven days without a visit, and a new phone starts out empty. The file
  * is created and stays on the device; the server never sees it.
  */
-import { FOTO_MAX_ANZAHL, bereinigeFotoText } from './photos';
-import { bereinigeSatz, bereinigeWort, pruefeSatzbilder, type Satzbilder } from './sentences';
-import { EIGENE_MAX_ANZAHL } from './limits';
-import { migriereStartOrdnung, pruefeOrdnung, type Ordnung } from './order';
-import { bereinigeKarte, type Karte } from './card';
-import { pruefeDarstellung, type Darstellung } from './appearance';
-import { pruefeGroesse, type Kachelgroesse } from './tile-size';
+import { PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
+import { cleanSentence, cleanWord, checkSentenceImages, type SentenceImages } from './sentences';
+import { CUSTOM_MAX_COUNT } from './limits';
+import { migrateStartOrder, checkOrder, type Order } from './order';
+import { cleanCard, type Card } from './card';
+import { checkAppearance, type Appearance } from './appearance';
+import { checkSize, type TileSize } from './tile-size';
 
-export const SICHERUNG_ART = 'sprechhilfe-sicherung';
+export const BACKUP_KIND = 'sprechhilfe-sicherung';
 
-export interface SicherungFoto {
+export interface BackupPhoto {
   id: string;
   text: string;
   erstellt: number;
@@ -22,98 +22,98 @@ export interface SicherungFoto {
   wort?: string;
 }
 
-export interface StandardAenderung {
+export interface DefaultChange {
   w?: string;
   s?: string;
   b?: string;
 }
 
-export interface Sicherung {
-  art: typeof SICHERUNG_ART;
+export interface Backup {
+  art: typeof BACKUP_KIND;
   version: 1;
   erstellt: string;
   saetze: string[];
-  fotos: SicherungFoto[];
+  fotos: BackupPhoto[];
   /** Missing in files from before 07.12.2026; the version stays 1 so that old versions keep reading them. */
-  ordnung?: Ordnung;
-  karte?: Karte;
-  satzbilder?: Satzbilder;
-  kacheln?: Record<string, StandardAenderung>;
+  ordnung?: Order;
+  karte?: Card;
+  satzbilder?: SentenceImages;
+  kacheln?: Record<string, DefaultChange>;
   /** Only set if not “standard”; older files do not know it. */
-  groesse?: Exclude<Kachelgroesse, 'standard'>;
+  groesse?: Exclude<TileSize, 'standard'>;
   /** Only set if not “hell”. */
-  darstellung?: Exclude<Darstellung, 'hell'>;
+  darstellung?: Exclude<Appearance, 'hell'>;
 }
 
 /** A downscaled photo (1200 px, JPEG) is around 300 KB; ten times that catches foreign files. */
-const BILD_MAX_ZEICHEN = 4_000_000;
-const BILD_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const IMAGE_MAX_CHARS = 4_000_000;
+const IMAGE_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
-function pruefeKacheln(roh: unknown): Record<string, StandardAenderung> | undefined {
-  if (!roh || typeof roh !== 'object' || Array.isArray(roh)) return undefined;
-  const ergebnis: Record<string, StandardAenderung> = {};
-  for (const [k, v] of Object.entries(roh as Record<string, unknown>)) {
+function checkTiles(raw: unknown): Record<string, DefaultChange> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const result: Record<string, DefaultChange> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
     if (!k || k.length > 80 || k === '__proto__' || k === 'constructor' || k === 'prototype' || !v || typeof v !== 'object' || Array.isArray(v)) continue;
     const x = v as Record<string, unknown>;
-    const eintrag: StandardAenderung = {};
+    const entry: DefaultChange = {};
     if (typeof x.w === 'string') {
-      const w = bereinigeWort(x.w);
-      if (w) eintrag.w = w;
+      const w = cleanWord(x.w);
+      if (w) entry.w = w;
     }
     if (typeof x.s === 'string') {
-      const s = bereinigeSatz(x.s);
-      if (s) eintrag.s = s;
+      const s = cleanSentence(x.s);
+      if (s) entry.s = s;
     }
-    if (typeof x.b === 'string' && /^(?:bild:)?[a-z0-9-]{0,40}$/.test(x.b)) eintrag.b = x.b;
-    if (Object.keys(eintrag).length > 0) ergebnis[k] = eintrag;
+    if (typeof x.b === 'string' && /^(?:bild:)?[a-z0-9-]{0,40}$/.test(x.b)) entry.b = x.b;
+    if (Object.keys(entry).length > 0) result[k] = entry;
   }
-  return Object.keys(ergebnis).length > 0 ? ergebnis : undefined;
+  return Object.keys(result).length > 0 ? result : undefined;
 }
 
-export function baueSicherung(
-  saetze: readonly string[],
-  fotos: readonly SicherungFoto[],
-  ordnung: Ordnung = {},
-  jetzt = new Date(),
-  karte?: Karte,
-  satzbilder: Satzbilder = {},
-  kacheln?: Record<string, StandardAenderung>,
-  groesse: Kachelgroesse = 'standard',
-  darstellung: Darstellung = 'hell',
-): Sicherung {
+export function buildBackup(
+  sentences: readonly string[],
+  photos: readonly BackupPhoto[],
+  order: Order = {},
+  now = new Date(),
+  card?: Card,
+  sentenceImages: SentenceImages = {},
+  tiles?: Record<string, DefaultChange>,
+  size: TileSize = 'standard',
+  appearance: Appearance = 'hell',
+): Backup {
   return {
-    art: SICHERUNG_ART,
+    art: BACKUP_KIND,
     version: 1,
-    erstellt: jetzt.toISOString(),
-    saetze: [...saetze],
-    fotos: [...fotos],
-    ordnung,
-    ...(Object.keys(satzbilder).length > 0 && { satzbilder }),
-    ...(karte && { karte }),
-    ...(kacheln && Object.keys(kacheln).length > 0 && { kacheln }),
-    ...(groesse !== 'standard' && { groesse }),
-    ...(darstellung !== 'hell' && { darstellung }),
+    erstellt: now.toISOString(),
+    saetze: [...sentences],
+    fotos: [...photos],
+    ordnung: order,
+    ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }),
+    ...(card && { karte: card }),
+    ...(tiles && Object.keys(tiles).length > 0 && { kacheln: tiles }),
+    ...(size !== 'standard' && { groesse: size }),
+    ...(appearance !== 'hell' && { darstellung: appearance }),
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung>; groesse?: Exclude<Kachelgroesse, 'standard'>; darstellung?: Exclude<Darstellung, 'hell'> } | null {
-  let roh: unknown;
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'> } | null {
+  let raw: unknown;
   try {
-    roh = JSON.parse(text);
+    raw = JSON.parse(text);
   } catch {
     return null;
   }
-  if (!roh || typeof roh !== 'object') return null;
-  const s = roh as Partial<Record<keyof Sicherung, unknown>>;
-  if (s.art !== SICHERUNG_ART || s.version !== 1) return null;
-  const saetze = (Array.isArray(s.saetze) ? s.saetze : [])
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Partial<Record<keyof Backup, unknown>>;
+  if (s.art !== BACKUP_KIND || s.version !== 1) return null;
+  const sentences = (Array.isArray(s.saetze) ? s.saetze : [])
     .filter((x): x is string => typeof x === 'string')
-    .map(bereinigeSatz)
+    .map(cleanSentence)
     .filter(Boolean)
-    .slice(0, EIGENE_MAX_ANZAHL);
-  const fotos = (Array.isArray(s.fotos) ? s.fotos : [])
-    .filter((f): f is SicherungFoto => {
+    .slice(0, CUSTOM_MAX_COUNT);
+  const photos = (Array.isArray(s.fotos) ? s.fotos : [])
+    .filter((f): f is BackupPhoto => {
       if (!f || typeof f !== 'object') return false;
       const x = f as Record<string, unknown>;
       return (
@@ -124,25 +124,25 @@ export function leseSicherung(text: string): { saetze: string[]; fotos: Sicherun
         typeof x.erstellt === 'number' &&
         Number.isFinite(x.erstellt) &&
         typeof x.bild === 'string' &&
-        x.bild.length <= BILD_MAX_ZEICHEN &&
-        BILD_URL.test(x.bild)
+        x.bild.length <= IMAGE_MAX_CHARS &&
+        IMAGE_URL.test(x.bild)
       );
     })
     .map((f) => {
-      const wort = typeof f.wort === 'string' ? bereinigeWort(f.wort) : '';
-      return { id: f.id, text: bereinigeFotoText(f.text), erstellt: f.erstellt, bild: f.bild, ...(wort && { wort }) };
+      const word = typeof f.wort === 'string' ? cleanWord(f.wort) : '';
+      return { id: f.id, text: cleanPhotoText(f.text), erstellt: f.erstellt, bild: f.bild, ...(word && { wort: word }) };
     })
-    .slice(0, FOTO_MAX_ANZAHL);
-  const karte = bereinigeKarte(s.karte);
-  const satzbilder = pruefeSatzbilder(s.satzbilder);
-  const kacheln = pruefeKacheln(s.kacheln);
-  const migriert = migriereStartOrdnung(pruefeOrdnung(s.ordnung), kacheln);
-  const bereinigteKacheln = kacheln && Object.keys(kacheln).length > 0 ? kacheln : undefined;
-  const groesse = pruefeGroesse(s.groesse);
-  const darstellung = pruefeDarstellung(s.darstellung);
-  return { saetze, fotos, ordnung: migriert.ordnung, ...(Object.keys(satzbilder).length > 0 && { satzbilder }), ...(karte && { karte }), ...(bereinigteKacheln && { kacheln: bereinigteKacheln }), ...(groesse !== 'standard' && { groesse }), ...(darstellung !== 'hell' && { darstellung }) };
+    .slice(0, PHOTO_MAX_COUNT);
+  const card = cleanCard(s.karte);
+  const sentenceImages = checkSentenceImages(s.satzbilder);
+  const tiles = checkTiles(s.kacheln);
+  const migrated = migrateStartOrder(checkOrder(s.ordnung), tiles);
+  const cleanedTiles = tiles && Object.keys(tiles).length > 0 ? tiles : undefined;
+  const size = checkSize(s.groesse);
+  const appearance = checkAppearance(s.darstellung);
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }) };
 }
 
-export function dateiName(praefix: string, jetzt = new Date()): string {
-  return `${praefix}-${jetzt.toISOString().slice(0, 10)}.json`;
+export function fileName(prefix: string, now = new Date()): string {
+  return `${prefix}-${now.toISOString().slice(0, 10)}.json`;
 }

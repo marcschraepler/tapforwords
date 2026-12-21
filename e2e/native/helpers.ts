@@ -1,7 +1,7 @@
 /** Plays the native side in the browser: `@capacitor/core` reads both globals and calls these functions instead of the plugins. */
-import { test as basis, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
-export type Aufruf = { plugin: string; methode: string; optionen: Record<string, unknown> };
+export type Call = { plugin: string; method: string; optionen: Record<string, unknown> };
 
 const PLUGINS: Record<string, string[]> = {
   App: ['minimizeApp'],
@@ -15,99 +15,99 @@ const PLUGINS: Record<string, string[]> = {
 };
 
 function plattform({ name, plugins }: { name: string; plugins: Record<string, string[]> }): void {
-  type Datei = Record<string, string>;
-  const w = window as unknown as Record<string, unknown> & { dateien: (d?: Datei) => Promise<Datei> };
-  const aufrufe: Aufruf[] = [];
-  const scheitern: Record<string, string> = {};
-  const hoerer: Record<string, ((daten: unknown) => void)[]> = {};
-  const stimmen = [{ id: 'de-de-x-a-local', sprache: 'de-DE', qualitaet: 400 }];
+  type FileEntry = Record<string, string>;
+  const w = window as unknown as Record<string, unknown> & { dateien: (d?: FileEntry) => Promise<FileEntry> };
+  const calls: Call[] = [];
+  const fail: Record<string, string> = {};
+  const listener: Record<string, ((data: unknown) => void)[]> = {};
+  const voices = [{ id: 'de-de-x-a-local', sprache: 'de-DE', quality: 400 }];
 
-  const sende = (plugin: string, ereignis: string, daten: unknown) => (hoerer[`${plugin}.${ereignis}`] ?? []).forEach((f) => f(daten));
-  const fehlt = (pfad: string) => Promise.reject(new Error(`File does not exist: ${pfad}`));
+  const send = (plugin: string, event: string, data: unknown) => (listener[`${plugin}.${event}`] ?? []).forEach((f) => f(data));
+  const missing = (path: string) => Promise.reject(new Error(`File does not exist: ${path}`));
 
-  async function dateisystem(methode: string, o: Record<string, unknown>): Promise<unknown> {
+  async function fileSystem(method: string, o: Record<string, unknown>): Promise<unknown> {
     const d = await w.dateien();
-    const pfad = String(o.path);
-    const ordner = `${pfad}/`;
-    if (methode === 'writeFile') {
-      d[pfad] = String(o.data);
+    const path = String(o.path);
+    const folder = `${path}/`;
+    if (method === 'writeFile') {
+      d[path] = String(o.data);
       await w.dateien(d);
-      return { uri: `file:///cache/${pfad}` };
+      return { uri: `file:///cache/${path}` };
     }
-    if (methode === 'readFile') return pfad in d ? { data: d[pfad] } : fehlt(pfad);
-    if (methode === 'readdir') return { files: Object.keys(d).filter((p) => p.startsWith(ordner)).map((p) => ({ name: p.slice(ordner.length), type: 'file' })) };
-    if (methode === 'deleteFile') {
-      if (!(pfad in d)) return fehlt(pfad);
-      delete d[pfad];
+    if (method === 'readFile') return path in d ? { data: d[path] } : missing(path);
+    if (method === 'readdir') return { files: Object.keys(d).filter((p) => p.startsWith(folder)).map((p) => ({ name: p.slice(folder.length), type: 'file' })) };
+    if (method === 'deleteFile') {
+      if (!(path in d)) return missing(path);
+      delete d[path];
     }
-    if (methode === 'rmdir') Object.keys(d).filter((p) => p.startsWith(ordner)).forEach((p) => delete d[p]);
+    if (method === 'rmdir') Object.keys(d).filter((p) => p.startsWith(folder)).forEach((p) => delete d[p]);
     await w.dateien(d);
     return {};
   }
 
   w.CapacitorCustomPlatform = { name };
-  w.nativ = { aufrufe, scheitern, sende };
+  w.nativ = { calls, fail, send };
   w.Capacitor = {
-    PluginHeaders: Object.entries(plugins).map(([plugin, methoden]) => ({
+    PluginHeaders: Object.entries(plugins).map(([plugin, methods]) => ({
       name: plugin,
-      methods: [...methoden.map((m) => ({ name: m, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'promise' }],
+      methods: [...methods.map((m) => ({ name: m, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'promise' }],
     })),
-    nativePromise: async (plugin: string, methode: string, optionen: Record<string, unknown> = {}) => {
-      aufrufe.push({ plugin, methode, optionen });
-      const grund = scheitern[`${plugin}.${methode}`];
-      if (grund) throw new Error(grund);
-      if (plugin === 'Filesystem') return dateisystem(methode, optionen);
+    nativePromise: async (plugin: string, method: string, optionen: Record<string, unknown> = {}) => {
+      calls.push({ plugin, method, optionen });
+      const reason = fail[`${plugin}.${method}`];
+      if (reason) throw new Error(reason);
+      if (plugin === 'Filesystem') return fileSystem(method, optionen);
       if (plugin === 'Sprachausgabe') {
-        if (methode === 'stimmen') return { bereit: true, stimmen };
-        if (methode === 'sprechen') {
-          setTimeout(() => sende(plugin, 'sprache', { id: optionen.id, art: 'beginn' }), 0);
-          setTimeout(() => sende(plugin, 'sprache', { id: optionen.id, art: 'ende' }), 50);
+        if (method === 'stimmen') return { bereit: true, stimmen: voices };
+        if (method === 'sprechen') {
+          setTimeout(() => send(plugin, 'sprache', { id: optionen.id, art: 'beginn' }), 0);
+          setTimeout(() => send(plugin, 'sprache', { id: optionen.id, art: 'ende' }), 50);
         }
       }
       return {};
     },
-    nativeCallback: (plugin: string, methode: string, optionen: { eventName: string }, rueckruf: (daten: unknown) => void) => {
-      if (methode === 'addListener') (hoerer[`${plugin}.${optionen.eventName}`] ??= []).push(rueckruf);
-      return Promise.resolve(String(aufrufe.length));
+    nativeCallback: (plugin: string, method: string, optionen: { eventName: string }, callback: (data: unknown) => void) => {
+      if (method === 'addListener') (listener[`${plugin}.${optionen.eventName}`] ??= []).push(callback);
+      return Promise.resolve(String(calls.length));
     },
   };
 }
 
-export const test = basis.extend<{ plattformName: 'android' | 'ios'; dateien: Record<string, string> }>({
+export const test = base.extend<{ plattformName: 'android' | 'ios'; dateien: Record<string, string> }>({
   plattformName: ['android', { option: true }],
   // Playwright requires an object pattern here, even without dependencies.
   // eslint-disable-next-line no-empty-pattern
   dateien: async ({}, use) => use({}),
-  page: async ({ page, context, plattformName, dateien }, use) => {
-    const fremd: string[] = [];
-    const fehler: string[] = [];
+  page: async ({ page, context, plattformName, dateien: files }, use) => {
+    const foreign: string[] = [];
+    const error: string[] = [];
     await context.route(/^(?!http:\/\/localhost:4174)https?:/, (route) => {
-      fremd.push(route.request().url());
+      foreign.push(route.request().url());
       return route.abort();
     });
     // The files live outside the page and, as on the device, survive reload and deleted web storage.
-    await context.exposeFunction('dateien', (neu?: Record<string, string>) => {
-      if (neu) {
-        for (const k of Object.keys(dateien)) delete dateien[k];
-        Object.assign(dateien, neu);
+    await context.exposeFunction('dateien', (updated?: Record<string, string>) => {
+      if (updated) {
+        for (const k of Object.keys(files)) delete files[k];
+        Object.assign(files, updated);
       }
-      return { ...dateien };
+      return { ...files };
     });
     await context.addInitScript(plattform, { name: plattformName, plugins: PLUGINS });
-    page.on('pageerror', (e) => fehler.push(e.message));
-    page.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
+    page.on('pageerror', (e) => error.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && error.push(m.text()));
     await use(page);
-    expect(fremd, 'Verbindungen nach außen').toEqual([]);
-    expect(fehler, 'Fehler in der Konsole').toEqual([]);
+    expect(foreign, 'Verbindungen nach außen').toEqual([]);
+    expect(error, 'Fehler in der Konsole').toEqual([]);
   },
 });
 export { expect };
 
-export const aufrufe = (page: Page, plugin?: string) =>
-  page.evaluate((p) => (window as unknown as { nativ: { aufrufe: Aufruf[] } }).nativ.aufrufe.filter((a) => !p || a.plugin === p), plugin);
+export const calls = (page: Page, plugin?: string) =>
+  page.evaluate((p) => (window as unknown as { nativ: { calls: Call[] } }).nativ.calls.filter((a) => !p || a.plugin === p), plugin);
 
-export const scheitere = (page: Page, methode: string, grund = 'kaputt') =>
-  page.evaluate(([m, g]) => void ((window as unknown as { nativ: { scheitern: Record<string, string> } }).nativ.scheitern[m!] = g!), [methode, grund]);
+export const fail = (page: Page, method: string, reason = 'kaputt') =>
+  page.evaluate(([m, g]) => void ((window as unknown as { nativ: { fail: Record<string, string> } }).nativ.fail[m!] = g!), [method, reason]);
 
-export const sende = (page: Page, plugin: string, ereignis: string, daten: unknown) =>
-  page.evaluate(([p, e, d]) => (window as unknown as { nativ: { sende: (p: string, e: string, d: unknown) => void } }).nativ.sende(p as string, e as string, d), [plugin, ereignis, daten] as const);
+export const send = (page: Page, plugin: string, event: string, data: unknown) =>
+  page.evaluate(([p, e, d]) => (window as unknown as { nativ: { send: (p: string, e: string, d: unknown) => void } }).nativ.send(p as string, e as string, d), [plugin, event, data] as const);

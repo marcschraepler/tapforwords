@@ -1,18 +1,18 @@
 /** Texts around „Wort finden“ for the help page, desktop column, „Über“ and „Forschung“. The provider appears only as a placeholder. */
-import type { Sprache } from './bases';
+import type { Language } from './bases';
 
-export interface WortSeitenTexte {
-  einstieg: string;
-  schritte: { beschreiben: string; antippen: string; zeigen: string };
+export interface WordPageTexts {
+  entry: string;
+  steps: { describe: string; tap: string; zeigen: string };
   desktop: { titel: string; text: string; hinweis: string };
-  ueber: { titel: string; text: string; kurz: string; zugang: string };
-  forschung: { bereich: string; titel: string; text: [string, string] };
+  ueber: { titel: string; text: string; kurz: string; access: string };
+  forschung: { area: string; titel: string; text: [string, string] };
 }
 
-export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
+export const WORD_PAGES: Record<Language, WordPageTexts> = {
   de: {
-    einstieg: 'Sie wissen, was Sie meinen, aber das Wort fehlt?',
-    schritte: { beschreiben: 'Beschreiben', antippen: 'Wort antippen', zeigen: 'Zeigen und vorlesen' },
+    entry: 'Sie wissen, was Sie meinen, aber das Wort fehlt?',
+    steps: { describe: 'Beschreiben', tap: 'Wort antippen', zeigen: 'Zeigen und vorlesen' },
     desktop: {
       titel: 'Wenn ein Wort fehlt',
       text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor.',
@@ -22,10 +22,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Fehlendes Wort finden',
       text: 'Beschreiben, was gemeint ist: {anbieter} schlägt bis zu drei Wörter vor. Das passende Wort anzeigen, vorlesen lassen und speichern.',
       kurz: 'Beschreiben und passende Wörter erhalten.',
-      zugang: '„Wort finden“ braucht Internet und sendet Ihre Beschreibung an {anbieter}.',
+      access: '„Wort finden“ braucht Internet und sendet Ihre Beschreibung an {anbieter}.',
     },
     forschung: {
-      bereich: 'Wortfindung',
+      area: 'Wortfindung',
       titel: 'Hilfe, wenn ein Wort fehlt',
       text: [
         'Wer ein Wort nicht findet, kann beschreiben, was gemeint ist. Das Umschreiben wird auch in der Aphasietherapie als Strategie genutzt.',
@@ -34,8 +34,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   en: {
-    einstieg: 'You know what you mean, but the word is missing?',
-    schritte: { beschreiben: 'Describe it', antippen: 'Tap the word', zeigen: 'Show it and hear it' },
+    entry: 'You know what you mean, but the word is missing?',
+    steps: { describe: 'Describe it', tap: 'Tap the word', zeigen: 'Show it and hear it' },
     desktop: {
       titel: 'When a word is missing',
       text: 'Describe what you mean. {anbieter} suggests matching words.',
@@ -45,10 +45,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Find a missing word',
       text: 'Describe what you mean: {anbieter} suggests up to three words. Show the right word, have it read aloud and save it.',
       kurz: 'Describe it and get matching words.',
-      zugang: '“Find a word” needs the internet and sends your description to {anbieter}.',
+      access: '“Find a word” needs the internet and sends your description to {anbieter}.',
     },
     forschung: {
-      bereich: 'Word finding',
+      area: 'Word finding',
       titel: 'Help when a word is missing',
       text: [
         'People who cannot find a word can describe what they mean. Describing is also used as a strategy in aphasia therapy.',
@@ -57,8 +57,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   fr: {
-    einstieg: 'Vous savez ce que vous voulez dire, mais le mot vous manque ?',
-    schritte: { beschreiben: 'Décrire', antippen: 'Toucher le mot', zeigen: 'Montrer et écouter' },
+    entry: 'Vous savez ce que vous voulez dire, mais le mot vous manque ?',
+    steps: { describe: 'Décrire', tap: 'Toucher le mot', zeigen: 'Montrer et écouter' },
     desktop: {
       titel: 'Quand un mot manque',
       text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots.',
@@ -68,10 +68,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Trouver un mot manquant',
       text: 'Décrivez ce que vous voulez dire : {anbieter} propose jusqu’à trois mots. Affichez le bon mot, faites-le lire et enregistrez-le.',
       kurz: 'Décrire et recevoir des mots qui conviennent.',
-      zugang: '« Trouver un mot » nécessite Internet et envoie votre description à {anbieter}.',
+      access: '« Trouver un mot » nécessite Internet et envoie votre description à {anbieter}.',
     },
     forschung: {
-      bereich: 'Recherche du mot',
+      area: 'Recherche du mot',
       titel: 'De l’aide quand un mot manque',
       text: [
         'Une personne qui ne trouve pas un mot peut décrire ce qu’elle veut dire. Cette stratégie est aussi utilisée dans la thérapie de l’aphasie.',
@@ -80,8 +80,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   it: {
-    einstieg: 'Sa che cosa intende, ma le manca la parola?',
-    schritte: { beschreiben: 'Descrivere', antippen: 'Toccare la parola', zeigen: 'Mostrare e ascoltare' },
+    entry: 'Sa che cosa intende, ma le manca la parola?',
+    steps: { describe: 'Descrivere', tap: 'Toccare la parola', zeigen: 'Mostrare e ascoltare' },
     desktop: {
       titel: 'Quando manca una parola',
       text: 'Descriva cosa intende. {anbieter} propone parole adatte.',
@@ -91,10 +91,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Trovare una parola che manca',
       text: 'Descriva che cosa intende: {anbieter} propone fino a tre parole. Mostri la parola giusta, la faccia leggere ad alta voce e la salvi.',
       kurz: 'Descrivere e ricevere parole adatte.',
-      zugang: '«Trovare una parola» richiede internet e invia la sua descrizione a {anbieter}.',
+      access: '«Trovare una parola» richiede internet e invia la sua descrizione a {anbieter}.',
     },
     forschung: {
-      bereich: 'Ricerca della parola',
+      area: 'Ricerca della parola',
       titel: 'Aiuto quando manca una parola',
       text: [
         'Chi non trova una parola può descrivere che cosa intende. Questa strategia è usata anche nella terapia dell’afasia.',
@@ -103,8 +103,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   es: {
-    einstieg: '¿Sabe lo que quiere decir, pero le falta la palabra?',
-    schritte: { beschreiben: 'Describir', antippen: 'Tocar la palabra', zeigen: 'Mostrar y escuchar' },
+    entry: '¿Sabe lo que quiere decir, pero le falta la palabra?',
+    steps: { describe: 'Describir', tap: 'Tocar la palabra', zeigen: 'Mostrar y escuchar' },
     desktop: {
       titel: 'Cuando falta una palabra',
       text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas.',
@@ -114,10 +114,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Encontrar la palabra que falta',
       text: 'Describa lo que quiere decir: {anbieter} propone hasta tres palabras. Muestre la palabra adecuada, escúchela en voz alta y guárdela.',
       kurz: 'Describir y recibir palabras adecuadas.',
-      zugang: '«Encontrar una palabra» necesita internet y envía su descripción a {anbieter}.',
+      access: '«Encontrar una palabra» necesita internet y envía su descripción a {anbieter}.',
     },
     forschung: {
-      bereich: 'Búsqueda de palabras',
+      area: 'Búsqueda de palabras',
       titel: 'Ayuda cuando falta una palabra',
       text: [
         'Quien no encuentra una palabra puede describir lo que quiere decir. Esta estrategia también se utiliza en la terapia de la afasia.',
@@ -126,8 +126,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   pt: {
-    einstieg: 'Sabe o que quer dizer, mas falta a palavra?',
-    schritte: { beschreiben: 'Descrever', antippen: 'Tocar na palavra', zeigen: 'Mostrar e ouvir' },
+    entry: 'Sabe o que quer dizer, mas falta a palavra?',
+    steps: { describe: 'Descrever', tap: 'Tocar na palavra', zeigen: 'Mostrar e ouvir' },
     desktop: {
       titel: 'Quando falta uma palavra',
       text: 'Descreva o que você quer dizer. {anbieter} sugere palavras adequadas.',
@@ -137,10 +137,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Encontrar a palavra que falta',
       text: 'Descreva o que você quer dizer: {anbieter} sugere até três palavras. Mostre a palavra certa, ouça em voz alta e salve.',
       kurz: 'Descrever e receber palavras adequadas.',
-      zugang: '“Encontrar uma palavra” precisa de internet e envia a sua descrição para {anbieter}.',
+      access: '“Encontrar uma palavra” precisa de internet e envia a sua descrição para {anbieter}.',
     },
     forschung: {
-      bereich: 'Procura de palavras',
+      area: 'Procura de palavras',
       titel: 'Ajuda quando falta uma palavra',
       text: [
         'Quem não encontra uma palavra pode descrever o que quer dizer. Essa estratégia também é usada na terapia da afasia.',
@@ -149,8 +149,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   nl: {
-    einstieg: 'U weet wat u bedoelt, maar het woord ontbreekt?',
-    schritte: { beschreiben: 'Beschrijven', antippen: 'Op het woord tikken', zeigen: 'Laten zien en voorlezen' },
+    entry: 'U weet wat u bedoelt, maar het woord ontbreekt?',
+    steps: { describe: 'Beschrijven', tap: 'Op het woord tikken', zeigen: 'Laten zien en voorlezen' },
     desktop: {
       titel: 'Als een woord ontbreekt',
       text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor.',
@@ -160,10 +160,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Een ontbrekend woord vinden',
       text: 'Beschrijf wat u bedoelt: {anbieter} stelt maximaal drie woorden voor. Toon het juiste woord, laat het voorlezen en sla het op.',
       kurz: 'Beschrijven en passende woorden krijgen.',
-      zugang: '“Woord zoeken” heeft internet nodig en stuurt uw beschrijving naar {anbieter}.',
+      access: '“Woord zoeken” heeft internet nodig en stuurt uw beschrijving naar {anbieter}.',
     },
     forschung: {
-      bereich: 'Woordvinding',
+      area: 'Woordvinding',
       titel: 'Hulp als een woord ontbreekt',
       text: [
         'Wie een woord niet kan vinden, kan beschrijven wat hij of zij bedoelt. Omschrijven wordt ook in de afasietherapie als strategie gebruikt.',
@@ -172,8 +172,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   pl: {
-    einstieg: 'Wiesz, co masz na myśli, ale brakuje Ci słowa?',
-    schritte: { beschreiben: 'Opisz', antippen: 'Dotknij słowa', zeigen: 'Pokaż i odtwórz' },
+    entry: 'Wiesz, co masz na myśli, ale brakuje Ci słowa?',
+    steps: { describe: 'Opisz', tap: 'Dotknij słowa', zeigen: 'Pokaż i odtwórz' },
     desktop: {
       titel: 'Gdy brakuje słowa',
       text: 'Opisz, co masz na myśli. {anbieter} zaproponuje pasujące słowa.',
@@ -183,10 +183,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Znajdowanie brakującego słowa',
       text: 'Opisz, co masz na myśli: {anbieter} podpowie do trzech słów. Pokaż właściwe słowo, odtwórz je na głos i zapisz.',
       kurz: 'Opisz i otrzymaj pasujące słowa.',
-      zugang: '„Znajdź słowo” wymaga internetu i wysyła Twój opis do {anbieter}.',
+      access: '„Znajdź słowo” wymaga internetu i wysyła Twój opis do {anbieter}.',
     },
     forschung: {
-      bereich: 'Znajdowanie słów',
+      area: 'Znajdowanie słów',
       titel: 'Pomoc, gdy brakuje słowa',
       text: [
         'Osoba, która nie może znaleźć słowa, może opisać, co ma na myśli. Opisywanie jest też stosowane jako strategia w terapii afazji.',
@@ -195,8 +195,8 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
     },
   },
   sv: {
-    einstieg: 'Vet du vad du menar, men ordet saknas?',
-    schritte: { beschreiben: 'Beskriv', antippen: 'Tryck på ordet', zeigen: 'Visa och lyssna' },
+    entry: 'Vet du vad du menar, men ordet saknas?',
+    steps: { describe: 'Beskriv', tap: 'Tryck på ordet', zeigen: 'Visa och lyssna' },
     desktop: {
       titel: 'När ett ord saknas',
       text: 'Beskriv vad du menar. {anbieter} föreslår passande ord.',
@@ -206,10 +206,10 @@ export const WORT_SEITEN: Record<Sprache, WortSeitenTexte> = {
       titel: 'Hitta ett ord som saknas',
       text: 'Beskriv vad du menar: {anbieter} föreslår upp till tre ord. Visa rätt ord, få det uppläst och spara det.',
       kurz: 'Beskriv och få passande ord.',
-      zugang: '”Hitta ett ord” kräver internet och skickar din beskrivning till {anbieter}.',
+      access: '”Hitta ett ord” kräver internet och skickar din beskrivning till {anbieter}.',
     },
     forschung: {
-      bereich: 'Ordfinnande',
+      area: 'Ordfinnande',
       titel: 'Hjälp när ett ord saknas',
       text: [
         'Den som inte hittar ett ord kan beskriva vad som menas. Att beskriva används också som strategi i afasiterapi.',

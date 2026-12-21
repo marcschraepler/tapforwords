@@ -1,37 +1,37 @@
-import { offlineBereit, test, expect } from './helpers';
+import { offlineReady, test, expect } from './helpers';
 
-const GROESSEN = [[320, 568], [375, 667], [390, 844]] as const;
+const SIZES = [[320, 568], [375, 667], [390, 844]] as const;
 
-for (const sprache of ['de', 'pl']) {
-  for (const [breite, hoehe] of GROESSEN) {
-    test(`Write ${sprache} ${breite}×${hoehe}: the „A“ key stays in its place in every state`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: hoehe });
+for (const language of ['de', 'pl']) {
+  for (const [width, height] of SIZES) {
+    test(`Write ${language} ${width}×${height}: the „A“ key stays in its place in every state`, async ({ page }) => {
+      await page.setViewportSize({ width: width, height: height });
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
       });
-      await page.goto(`/${sprache}/write/`);
+      await page.goto(`/${language}/write/`);
       await page.locator('[data-sh-tasten-umschalten]').click();
-      const taste = page.locator('[data-sh-taste="a"]').first();
-      const oben = async () => taste.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
-      const feld = page.locator('[data-sh-feld]');
-      const messungen: Record<string, number> = { leer: await oben() };
+      const key = page.locator('[data-sh-taste="a"]').first();
+      const top = async () => key.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+      const field = page.locator('[data-sh-feld]');
+      const measurements: Record<string, number> = { leer: await top() };
 
-      await taste.click();
-      messungen.eins = await oben();
+      await key.click();
+      measurements.one = await top();
 
-      await feld.evaluate((e: HTMLTextAreaElement) => {
+      await field.evaluate((e: HTMLTextAreaElement) => {
         e.value = 'Ich möchte heute gern einen langen Satz sagen. '.repeat(5).slice(0, 200);
         e.dispatchEvent(new Event('input', { bubbles: true }));
       });
-      messungen.lang = await oben();
+      measurements.lang = await top();
 
       await page.locator('[data-sh-leeren]').click();
-      messungen.geleert = await oben();
+      measurements.cleared = await top();
 
       await page.locator('[data-sh-leeren]').click({ force: true });
-      messungen.fehlermeldung = await oben();
+      measurements.errorMessage = await top();
 
-      expect(new Set(Object.values(messungen)).size, JSON.stringify(messungen)).toBe(1);
+      expect(new Set(Object.values(measurements)).size, JSON.stringify(measurements)).toBe(1);
     });
   }
 }
@@ -46,34 +46,34 @@ test('Write: empty buttons stay visible and report that something has to be writ
   await expect(page.locator('[data-sh-leer]')).toBeVisible();
 });
 
-for (const dunkel of [false, true]) {
-  test(`Write ${dunkel ? 'dark' : 'light'}, offline: restore cleared text, even after a double tap`, async ({ page, context }) => {
+for (const dark of [false, true]) {
+  test(`Write ${dark ? 'dark' : 'light'}, offline: restore cleared text, even after a double tap`, async ({ page, context }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    if (dunkel) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
+    if (dark) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
     await page.goto('/de/write/');
-    await offlineBereit(page);
+    await offlineReady(page);
     await context.setOffline(true);
     const text = 'Liebe Zoë,\n\nich komme später – 10 € 👋🏽';
-    const feld = page.locator('[data-sh-feld]');
-    const knoepfe = () =>
+    const field = page.locator('[data-sh-feld]');
+    const buttons = () =>
       page.evaluate(() => [...document.querySelectorAll('.sh-nachricht-pult button:not([data-sh-schreib-rueck-knopf], .sh-wort-pult *), [data-sh-tasten-umschalten]')].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)));
-    await feld.fill(text);
-    const vorher = await knoepfe();
+    await field.fill(text);
+    const before = await buttons();
 
     await page.locator('[data-sh-leeren]').dblclick();
-    await expect(feld).toHaveValue('');
+    await expect(field).toHaveValue('');
     await expect(page.locator('[data-sh-ansage]').first()).toHaveText('Text gelöscht');
-    expect(await knoepfe()).toEqual(vorher);
+    expect(await buttons()).toEqual(before);
 
-    const rueck = page.getByRole('button', { name: 'Rückgängig' });
-    const kasten = await rueck.boundingBox();
-    expect(kasten!.height).toBeGreaterThanOrEqual(44);
-    expect(kasten!.width).toBeGreaterThanOrEqual(44);
+    const back = page.getByRole('button', { name: 'Rückgängig' });
+    const box = await back.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
     await page.waitForTimeout(3000);
-    await rueck.focus();
+    await back.focus();
     await page.keyboard.press('Enter');
-    await expect(feld).toHaveValue(text);
-    await expect(feld).toBeFocused();
-    await expect(rueck).toBeHidden();
+    await expect(field).toHaveValue(text);
+    await expect(field).toBeFocused();
+    await expect(back).toBeHidden();
   });
 }

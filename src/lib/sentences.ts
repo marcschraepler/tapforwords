@@ -2,154 +2,154 @@
  * Own sentences of Tap for Words: sanitise, load, pack into a link.
  * No DOM, so tests can check them directly (client/sprechhilfe.ts uses them).
  */
-import { EIGENE_MAX_ANZAHL, EIGENE_MAX_LAENGE, WORT_MAX_LAENGE } from './limits';
+import { CUSTOM_MAX_COUNT, CUSTOM_MAX_LENGTH, WORD_MAX_LENGTH } from './limits';
 
 /** Word and painted image for an own sentence. Separate from the sentence list so that links and old states stay the same. */
-export interface Satzbild {
+export interface SentenceImage {
   w?: string;
   b?: string;
 }
-export type Satzbilder = Record<string, Satzbild>;
+export type SentenceImages = Record<string, SentenceImage>;
 
-export const bereinigeWort = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, WORT_MAX_LAENGE);
+export const cleanWord = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, WORD_MAX_LENGTH);
 
-export function pruefeSatzbilder(daten: unknown): Satzbilder {
-  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return {};
-  const paare = Object.entries(daten).flatMap(([satz, wert]): [string, Satzbild][] => {
-    if (!wert || typeof wert !== 'object') return [];
-    const { w, b } = wert as Record<string, unknown>;
-    const wort = typeof w === 'string' ? bereinigeWort(w) : '';
-    const bild = typeof b === 'string' && /^[a-z0-9-]{1,40}$/.test(b) ? b : '';
-    return wort || bild ? [[satz, { ...(wort && { w: wort }), ...(bild && { b: bild }) }]] : [];
+export function checkSentenceImages(data: unknown): SentenceImages {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  const pairs = Object.entries(data).flatMap(([sentence, value]): [string, SentenceImage][] => {
+    if (!value || typeof value !== 'object') return [];
+    const { w, b } = value as Record<string, unknown>;
+    const word = typeof w === 'string' ? cleanWord(w) : '';
+    const image = typeof b === 'string' && /^[a-z0-9-]{1,40}$/.test(b) ? b : '';
+    return word || image ? [[sentence, { ...(word && { w: word }), ...(image && { b: image }) }]] : [];
   });
-  return Object.fromEntries(paare.slice(0, EIGENE_MAX_ANZAHL));
+  return Object.fromEntries(pairs.slice(0, CUSTOM_MAX_COUNT));
 }
 
-export function ladeSatzbilder(roh: string | null): Satzbilder {
-  if (!roh) return {};
+export function loadSentenceImages(raw: string | null): SentenceImages {
+  if (!raw) return {};
   try {
-    return pruefeSatzbilder(JSON.parse(roh));
+    return checkSentenceImages(JSON.parse(raw));
   } catch {
     return {};
   }
 }
 
-export const bildVon = (bilder: Satzbilder, satz: string): Satzbild | undefined => (Object.hasOwn(bilder, satz) ? bilder[satz] : undefined);
+export const imageFrom = (images: SentenceImages, sentence: string): SentenceImage | undefined => (Object.hasOwn(images, sentence) ? images[sentence] : undefined);
 
-export function bereinigeSatz(text: string): string {
-  return text.replace(/\s+/g, ' ').trim().slice(0, EIGENE_MAX_LAENGE);
+export function cleanSentence(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_MAX_LENGTH);
 }
 
-export function ladeEigene(roh: string | null): string[] {
-  if (!roh) return [];
+export function loadCustom(raw: string | null): string[] {
+  if (!raw) return [];
   try {
-    const daten = JSON.parse(roh) as unknown;
-    if (!Array.isArray(daten)) return [];
-    return daten
+    const data = JSON.parse(raw) as unknown;
+    if (!Array.isArray(data)) return [];
+    return data
       .filter((s): s is string => typeof s === 'string')
-      .map(bereinigeSatz)
+      .map(cleanSentence)
       .filter(Boolean)
-      .slice(0, EIGENE_MAX_ANZAHL);
+      .slice(0, CUSTOM_MAX_COUNT);
   } catch {
     return [];
   }
 }
 
-function zuBase64Url(text: string): string {
+function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
-  let binaer = '';
-  bytes.forEach((b) => (binaer += String.fromCharCode(b)));
-  return btoa(binaer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let binary = '';
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function vonBase64Url(text: string): string {
+function fromBase64Url(text: string): string {
   const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
-  const binaer = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
-  return new TextDecoder().decode(Uint8Array.from(binaer, (c) => c.charCodeAt(0)));
+  const binary = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
 }
 
-export function kodiereSaetze(saetze: readonly string[]): string {
-  return zuBase64Url(JSON.stringify(saetze));
+export function encodeSentences(sentences: readonly string[]): string {
+  return toBase64Url(JSON.stringify(sentences));
 }
 
-export function dekodiereSaetze(kodiert: string): string[] {
+export function decodeSentences(encoded: string): string[] {
   try {
-    return ladeEigene(vonBase64Url(kodiert));
+    return loadCustom(fromBase64Url(encoded));
   } catch {
     return [];
   }
 }
 
-export function fuegeHinzu(liste: readonly string[], neu: readonly string[]): string[] {
-  const ergebnis = [...liste];
-  for (const satz of neu.map(bereinigeSatz)) {
-    if (satz && !ergebnis.includes(satz) && ergebnis.length < EIGENE_MAX_ANZAHL) ergebnis.push(satz);
+export function addTo(list: readonly string[], updated: readonly string[]): string[] {
+  const result = [...list];
+  for (const sentence of updated.map(cleanSentence)) {
+    if (sentence && !result.includes(sentence) && result.length < CUSTOM_MAX_COUNT) result.push(sentence);
   }
-  return ergebnis;
+  return result;
 }
 
 
-export interface ImportErgebnis {
+export interface ImportResult {
   saetze: string[];
   /** Sentences in the link, including those above the maximum number. */
-  gesamt: number;
+  total: number;
   /** Sentences that were longer than allowed and were shortened. */
-  gekuerzt: number;
+  shortened: number;
 }
 
 /** Reads a shared link and reports what was changed so that nothing disappears silently. */
-export function leseImport(kodiert: string): ImportErgebnis {
-  let roh: unknown;
+export function readImport(encoded: string): ImportResult {
+  let raw: unknown;
   try {
-    roh = JSON.parse(vonBase64Url(kodiert));
+    raw = JSON.parse(fromBase64Url(encoded));
   } catch {
-    return { saetze: [], gesamt: 0, gekuerzt: 0 };
+    return { saetze: [], total: 0, shortened: 0 };
   }
-  if (!Array.isArray(roh)) return { saetze: [], gesamt: 0, gekuerzt: 0 };
-  const texte = roh.filter((s): s is string => typeof s === 'string').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!Array.isArray(raw)) return { saetze: [], total: 0, shortened: 0 };
+  const texts = raw.filter((s): s is string => typeof s === 'string').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   return {
-    saetze: texte.map(bereinigeSatz).slice(0, EIGENE_MAX_ANZAHL),
-    gesamt: texte.length,
-    gekuerzt: texte.filter((s) => s.length > EIGENE_MAX_LAENGE).length,
+    saetze: texts.map(cleanSentence).slice(0, CUSTOM_MAX_COUNT),
+    total: texts.length,
+    shortened: texts.filter((s) => s.length > CUSTOM_MAX_LENGTH).length,
   };
 }
 
-export interface HinzufuegeBericht {
+export interface AddReport {
   liste: string[];
-  uebernommen: number;
-  schonDa: number;
-  keinPlatz: number;
+  adopted: number;
+  alreadyThere: number;
+  noSlot: number;
 }
 
-export function fuegeHinzuMitBericht(liste: readonly string[], neu: readonly string[]): HinzufuegeBericht {
-  const ergebnis = [...liste];
-  let uebernommen = 0;
-  let schonDa = 0;
-  let keinPlatz = 0;
-  for (const satz of neu.map(bereinigeSatz)) {
-    if (!satz) continue;
-    if (ergebnis.includes(satz)) schonDa++;
-    else if (ergebnis.length >= EIGENE_MAX_ANZAHL) keinPlatz++;
+export function addWithReport(list: readonly string[], updated: readonly string[]): AddReport {
+  const result = [...list];
+  let adopted = 0;
+  let alreadyThere = 0;
+  let noSlot = 0;
+  for (const sentence of updated.map(cleanSentence)) {
+    if (!sentence) continue;
+    if (result.includes(sentence)) alreadyThere++;
+    else if (result.length >= CUSTOM_MAX_COUNT) noSlot++;
     else {
-      ergebnis.push(satz);
-      uebernommen++;
+      result.push(sentence);
+      adopted++;
     }
   }
-  return { liste: ergebnis, uebernommen, schonDa, keinPlatz };
+  return { liste: result, adopted, alreadyThere, noSlot };
 }
 
 /** Replace a sentence in another position; `null` if the new text already exists. */
-export function ersetzeSatz(liste: readonly string[], index: number, neu: string): string[] | null {
-  const satz = bereinigeSatz(neu);
-  if (!satz || index < 0 || index >= liste.length) return null;
-  if (liste.some((s, i) => i !== index && s === satz)) return null;
-  return liste.map((s, i) => (i === index ? satz : s));
+export function replaceSentence(list: readonly string[], index: number, updated: string): string[] | null {
+  const sentence = cleanSentence(updated);
+  if (!sentence || index < 0 || index >= list.length) return null;
+  if (list.some((s, i) => i !== index && s === sentence)) return null;
+  return list.map((s, i) => (i === index ? sentence : s));
 }
 
 /** Put a deleted sentence back in its old position. */
-export function setzeWiederEin(liste: readonly string[], satz: string, index: number): string[] {
-  if (liste.includes(satz) || liste.length >= EIGENE_MAX_ANZAHL) return [...liste];
-  const kopie = [...liste];
-  kopie.splice(Math.min(Math.max(index, 0), kopie.length), 0, satz);
-  return kopie;
+export function setAgainOn(list: readonly string[], sentence: string, index: number): string[] {
+  if (list.includes(sentence) || list.length >= CUSTOM_MAX_COUNT) return [...list];
+  const copy = [...list];
+  copy.splice(Math.min(Math.max(index, 0), copy.length), 0, sentence);
+  return copy;
 }
