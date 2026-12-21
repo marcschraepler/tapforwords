@@ -4,7 +4,6 @@ import type { Language } from './bases';
 export interface WordPageTexts {
   entry: string;
   steps: { describe: string; tap: string; zeigen: string };
-  desktop: { titel: string; text: string; hinweis: string };
   ueber: { titel: string; text: string; kurz: string; access: string };
   forschung: { area: string; titel: string; text: [string, string] };
 }
@@ -13,11 +12,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   de: {
     entry: 'Sie wissen, was Sie meinen, aber das Wort fehlt?',
     steps: { describe: 'Beschreiben', tap: 'Wort antippen', zeigen: 'Zeigen und vorlesen' },
-    desktop: {
-      titel: 'Wenn ein Wort fehlt',
-      text: 'Beschreiben Sie, was Sie meinen. {anbieter} schlägt passende Wörter vor.',
-      hinweis: '← Wort finden ausprobieren',
-    },
     ueber: {
       titel: 'Fehlendes Wort finden',
       text: 'Beschreiben, was gemeint ist: {anbieter} schlägt bis zu drei Wörter vor. Das passende Wort anzeigen, vorlesen lassen und speichern.',
@@ -36,11 +30,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   en: {
     entry: 'You know what you mean, but the word is missing?',
     steps: { describe: 'Describe it', tap: 'Tap the word', zeigen: 'Show it and hear it' },
-    desktop: {
-      titel: 'When a word is missing',
-      text: 'Describe what you mean. {anbieter} suggests matching words.',
-      hinweis: '← Try “Find a word”',
-    },
     ueber: {
       titel: 'Find a missing word',
       text: 'Describe what you mean: {anbieter} suggests up to three words. Show the right word, have it read aloud and save it.',
@@ -59,11 +48,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   fr: {
     entry: 'Vous savez ce que vous voulez dire, mais le mot vous manque ?',
     steps: { describe: 'Décrire', tap: 'Toucher le mot', zeigen: 'Montrer et écouter' },
-    desktop: {
-      titel: 'Quand un mot manque',
-      text: 'Décrivez ce que vous voulez dire. {anbieter} propose des mots.',
-      hinweis: '← Essayer « Trouver un mot »',
-    },
     ueber: {
       titel: 'Trouver un mot manquant',
       text: 'Décrivez ce que vous voulez dire : {anbieter} propose jusqu’à trois mots. Affichez le bon mot, faites-le lire et enregistrez-le.',
@@ -82,11 +66,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   it: {
     entry: 'Sa che cosa intende, ma le manca la parola?',
     steps: { describe: 'Descrivere', tap: 'Toccare la parola', zeigen: 'Mostrare e ascoltare' },
-    desktop: {
-      titel: 'Quando manca una parola',
-      text: 'Descriva cosa intende. {anbieter} propone parole adatte.',
-      hinweis: '← Provare «Trova una parola»',
-    },
     ueber: {
       titel: 'Trovare una parola che manca',
       text: 'Descriva che cosa intende: {anbieter} propone fino a tre parole. Mostri la parola giusta, la faccia leggere ad alta voce e la salvi.',
@@ -105,11 +84,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   es: {
     entry: '¿Sabe lo que quiere decir, pero le falta la palabra?',
     steps: { describe: 'Describir', tap: 'Tocar la palabra', zeigen: 'Mostrar y escuchar' },
-    desktop: {
-      titel: 'Cuando falta una palabra',
-      text: 'Describa lo que quiere decir. {anbieter} propone palabras adecuadas.',
-      hinweis: '← Probar la búsqueda de palabras',
-    },
     ueber: {
       titel: 'Encontrar la palabra que falta',
       text: 'Describa lo que quiere decir: {anbieter} propone hasta tres palabras. Muestre la palabra adecuada, escúchela en voz alta y guárdela.',
@@ -128,11 +102,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   pt: {
     entry: 'Sabe o que quer dizer, mas falta a palavra?',
     steps: { describe: 'Descrever', tap: 'Tocar na palavra', zeigen: 'Mostrar e ouvir' },
-    desktop: {
-      titel: 'Quando falta uma palavra',
-      text: 'Descreva o que você quer dizer. {anbieter} sugere palavras adequadas.',
-      hinweis: '← Experimentar a busca de palavras',
-    },
     ueber: {
       titel: 'Encontrar a palavra que falta',
       text: 'Descreva o que você quer dizer: {anbieter} sugere até três palavras. Mostre a palavra certa, ouça em voz alta e salve.',
@@ -151,11 +120,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   nl: {
     entry: 'U weet wat u bedoelt, maar het woord ontbreekt?',
     steps: { describe: 'Beschrijven', tap: 'Op het woord tikken', zeigen: 'Laten zien en voorlezen' },
-    desktop: {
-      titel: 'Als een woord ontbreekt',
-      text: 'Beschrijf wat u bedoelt. {anbieter} stelt passende woorden voor.',
-      hinweis: '← Woord zoeken uitproberen',
-    },
     ueber: {
       titel: 'Een ontbrekend woord vinden',
       text: 'Beschrijf wat u bedoelt: {anbieter} stelt maximaal drie woorden voor. Toon het juiste woord, laat het voorlezen en sla het op.',
@@ -174,11 +138,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   pl: {
     entry: 'Wiesz, co masz na myśli, ale brakuje Ci słowa?',
     steps: { describe: 'Opisz', tap: 'Dotknij słowa', zeigen: 'Pokaż i odtwórz' },
-    desktop: {
-      titel: 'Gdy brakuje słowa',
-      text: 'Opisz, co masz na myśli. {anbieter} zaproponuje pasujące słowa.',
-      hinweis: '← Wypróbuj szukanie słowa',
-    },
     ueber: {
       titel: 'Znajdowanie brakującego słowa',
       text: 'Opisz, co masz na myśli: {anbieter} podpowie do trzech słów. Pokaż właściwe słowo, odtwórz je na głos i zapisz.',
@@ -197,11 +156,6 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
   sv: {
     entry: 'Vet du vad du menar, men ordet saknas?',
     steps: { describe: 'Beskriv', tap: 'Tryck på ordet', zeigen: 'Visa och lyssna' },
-    desktop: {
-      titel: 'När ett ord saknas',
-      text: 'Beskriv vad du menar. {anbieter} föreslår passande ord.',
-      hinweis: '← Prova att hitta ett ord',
-    },
     ueber: {
       titel: 'Hitta ett ord som saknas',
       text: 'Beskriv vad du menar: {anbieter} föreslår upp till tre ord. Visa rätt ord, få det uppläst och spara det.',

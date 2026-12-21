@@ -15,7 +15,6 @@ import { keepAwakeWhileOpen } from './wakelock';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speaksCurrent, voicesState, stop, soundRunning, showPlayback } from './speak';
 import { announce } from './announcement';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
-import { loadDefaultChanges } from './inventory';
 import { settingsValues, arrowChoice } from './choice';
 import { appearanceChoice, readAppearance } from './appearance';
 import { reset } from './reset';
@@ -414,14 +413,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   window.addEventListener('pageshow', (e) => e.persisted && (values(), voiceChanged()), { signal });
   homePage(root, signal, showLarge);
   const notice = document.querySelector<HTMLElement>('[data-app-try]');
-  const showNotice = () => {
-    if (!notice) return;
-    const thirst = root.querySelector<HTMLElement>('[data-app-tiles] > li[data-app-id="durst"]');
-    const there = thirst && !thirst.hasAttribute('data-app-hidden') && !thirst.hasAttribute('data-app-off') && !loadDefaultChanges().durst;
-    notice.textContent = (there ? notice.dataset.thirst : notice.dataset.general) ?? '';
-    notice.toggleAttribute('data-empty', root.dataset.appMode === 'anordnen');
-  };
-  for (const kind of ['app-page-shown', 'app-mode']) root.addEventListener(kind, showNotice, { signal });
+  const showNotice = () => notice?.toggleAttribute('data-empty', root.dataset.appMode === 'anordnen');
+  root.addEventListener('app-mode', showNotice, { signal });
   showNotice();
   again.fokus();
   if (root.querySelector('[data-app-backup], [data-app-image-save]')) {

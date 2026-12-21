@@ -2,7 +2,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEYS } from '../constants';
 import { appContent } from '../app';
 
 vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
@@ -30,17 +29,11 @@ describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
     document.body.innerHTML = '';
   });
 
-  it('shows the Durst hint on page 1 of the board and the general one on page 2', async () => {
+  it('keeps the same hint on every page of the board', async () => {
     await load('');
     expect(notice()!.textContent).toBe(f.desktop.tryOut);
     next();
-    expect(notice()!.textContent).toBe(f.desktop.tryOutGeneral);
-  });
-
-  it('shows the general hint if Durst is hidden or changed', async () => {
-    localStorage.setItem(STORAGE_KEYS.TILES, JSON.stringify({ durst: { w: 'Trinken' } }));
-    await load('');
-    expect(notice()!.textContent).toBe(f.desktop.tryOutGeneral);
+    expect(notice()!.textContent).toBe(f.desktop.tryOut);
   });
 
   it('hides the hint in arrange mode without giving up space', async () => {
@@ -50,13 +43,13 @@ describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
     expect(notice()!.hasAttribute('data-empty')).toBe(true);
   });
 
-  it.each([['write/', f.desktop.tryOutWrite], ['draw/', f.desktop.tryOutDraw]])('shows its own hint on %s', async (path, text) => {
+  it.each([['write/', f.desktop.tryOutWrite], ['draw/', f.desktop.tryOutDraw], ['my-card/', f.desktop.tryOutCard]])('shows its own hint on %s', async (path, text) => {
     await load(path);
     expect(notice()!.textContent).toBe(text);
   });
 
-  it('has no hint in the help', async () => {
+  it('keeps the space empty in the help', async () => {
     await load('help/');
-    expect(notice()).toBeNull();
+    expect(notice()!.hasAttribute('data-empty')).toBe(true);
   });
 });

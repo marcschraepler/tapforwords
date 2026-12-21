@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** On a computer, the text next to the app now says first what Tap for Words helps with, introduces “Draw” with a link to try it, and shows a short tip that fits the screen you are on. The separate “Find a word” block there is gone; “Find a word” stays in “Write” and in the help.
 - **New:** On your first visit, one line above the tiles says what to do: “Tap a picture. The app shows the sentence large and reads it aloud.” It disappears after your first tap and does not come back. On small phones only “Tap a picture.” is shown.
 - **Improved:** The research page and the design principles in the app explain how the first visit was designed and that this has not yet been tested with people with aphasia.
 - **Improved:** Dark mode now also applies to all website pages (About, Research & design, contact, privacy, legal notice).

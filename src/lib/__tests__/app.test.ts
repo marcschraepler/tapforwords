@@ -701,8 +701,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
     for (const text of [f.desktop.titel, ...f.desktop.features.split(' · ')]) expect(column).toContain(text);
     expect(column).toContain(f.desktop.beschreibung);
-    expect(column.indexOf(f.desktop.aac)).toBeGreaterThan(column.indexOf(f.desktop.beschreibung));
-    expect(column.indexOf(f.desktop.aac)).toBeLessThan(column.indexOf('app-column-try'));
+    expect(column.indexOf(f.desktop.aac)).toBeGreaterThan(column.indexOf('app-column-features'));
+    expect(column.indexOf(f.desktop.drawTitle)).toBeLessThan(column.indexOf(f.desktop.cardTitle));
+    expect(column).toContain(`href="${f.pfade.zeichnen}"`);
+    expect(column).toContain(`href="${f.pfade.karte}"`);
+    expect(column).not.toContain(`href="${f.pfade.wortFinden}"`);
     expect(column).toContain('data-app-copy');
   });
 

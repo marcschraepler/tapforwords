@@ -242,7 +242,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <p>{t.printFooter}<br /><strong>{own?.shortAddress ?? f.shortAddress}</strong></p>
     </div>
   </div>
-  <DesktopColumn language={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' ? page : 'keiner'} />
+  <DesktopColumn language={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />
   </div>
   {!own && <AppFooter language={language} onlyDesktop />}
   </div>
