@@ -33,7 +33,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Sie können Ihre Kacheln von jeder Seite aus anpassen.', 'Tippen Sie unten auf das Zahnrad „{einstellungen}“.', 'Tippen Sie dann ganz oben auf „{meineKacheln}“.', 'Sie können Kacheln verschieben und wählen, wie groß sie sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'],
     schreiben: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.', '„{grosseTasten}“ zeigt große Buchstaben statt der normalen Tastatur.', '„{leeren}“ macht das Feld leer. Haben Sie aus Versehen geleert, tippen Sie auf „{rueckgaengig}“.'],
-    zeichnen: ['Tippen Sie unten auf „{zeichnen}“.', 'Zeichnen oder schreiben Sie mit dem Finger auf die Fläche.', 'Zeigen Sie die Zeichnung Ihrem Gegenüber.', '„{rueckgaengig}“ entfernt den letzten Strich.', '„{leeren}“ macht die Fläche leer. Haben Sie aus Versehen geleert, tippen Sie auf „{rueckgaengig}“.', 'Die Zeichnung bleibt nur auf diesem Gerät, bis Sie die Fläche leeren.'],
+    zeichnen: ['Tippen Sie unten auf „{zeichnen}“.', 'Zeichnen oder schreiben Sie mit dem Finger auf die Fläche.', 'Zeigen Sie die Zeichnung Ihrem Gegenüber.', '„{rueckgaengig}“ entfernt den letzten Strich.', '„{leeren}“ macht die Fläche leer. Haben Sie aus Versehen geleert, tippen Sie auf „{rueckgaengig}“.', 'Die Zeichnung wird nur auf diesem Gerät gespeichert.'],
     karte: ['Die Aphasiekarte erklärt anderen Menschen, dass Sie Aphasie haben.', 'Sie können die Karte auf Ihrem Bildschirm zeigen.', 'Mit „{bearbeiten}“ können Sie Ihre persönlichen Angaben ergänzen.', 'Sie können die Karte auch ausdrucken („{drucken}“) oder als Bild speichern („{sperrbild}“).', 'Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'],
     wort: {
       so: 'So geht es',
@@ -51,7 +51,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Gemeinsam einrichten', absaetze: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
-      { titel: 'Im Gespräch', absaetze: ['Geben Sie der Person Zeit.', 'Stellen Sie eine Frage nach der anderen.', 'Lassen Sie die Person selbst entscheiden, was sie zeigen oder sagen möchte.', 'Auch ein Foto, eine Geste oder ein einzelnes Wort kann helfen, sich zu verständigen.'] },
+      { titel: 'Im Gespräch', absaetze: ['Geben Sie der Person Zeit.', 'Stellen Sie eine Frage nach der anderen.', 'Lassen Sie die Person selbst entscheiden, was sie zeigen oder sagen möchte.', 'Auch Schreiben, Zeichnen, ein Foto oder eine Geste können helfen, sich zu verständigen.'] },
       { titel: 'Wichtig', absaetze: ['Jeder Mensch mit Aphasie hat unterschiedliche Fähigkeiten und Bedürfnisse.', 'Passen Sie die App gemeinsam an diese Bedürfnisse an.', 'Tap for Words unterstützt die Kommunikation im Alltag. Die App ersetzt keine Sprachtherapie.'] },
     ],
   },
@@ -65,7 +65,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['You can adjust your tiles from any page.', 'Tap the gear “{einstellungen}” at the bottom.', 'Then tap “{meineKacheln}” at the very top.', 'You can move tiles and choose how large they are.', 'Put the tiles you use often where they are easy to reach.', 'Tap “{fertig}” to save your changes.'],
     schreiben: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.', '“{grosseTasten}” shows large letters instead of the standard keyboard.', '“{leeren}” empties the field. If you cleared it by mistake, tap “{rueckgaengig}”.'],
-    zeichnen: ['Tap “{zeichnen}” at the bottom.', 'Draw or write with your finger on the area.', 'Show the drawing to the other person.', '“{rueckgaengig}” removes the last line.', '“{leeren}” empties the area. If you cleared it by mistake, tap “{rueckgaengig}”.', 'The drawing stays only on this device until you clear the area.'],
+    zeichnen: ['Tap “{zeichnen}” at the bottom.', 'Draw or write with your finger on the area.', 'Show the drawing to the other person.', '“{rueckgaengig}” removes the last line.', '“{leeren}” empties the area. If you cleared it by mistake, tap “{rueckgaengig}”.', 'The drawing is saved only on this device.'],
     karte: ['The aphasia card tells other people that you have aphasia.', 'You can show the card on your screen.', 'With “{bearbeiten}” you can add your personal details.', 'You can also print the card (“{drucken}”) or save it as a picture (“{sperrbild}”).', 'Only enter information that you want other people to see.'],
     wort: {
       so: 'How it works',
@@ -83,7 +83,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Set it up together', absaetze: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
-      { titel: 'In conversation', absaetze: ['Give the person time.', 'Ask one question at a time.', 'Let the person decide what to show or say.', 'A photo, a gesture or a single word can also help you understand each other.'] },
+      { titel: 'In conversation', absaetze: ['Give the person time.', 'Ask one question at a time.', 'Let the person decide what to show or say.', 'Writing, drawing, a photo or a gesture can also help you understand each other.'] },
       { titel: 'Important', absaetze: ['Every person with aphasia has different abilities and needs.', 'Adapt the app to these needs together.', 'Tap for Words supports everyday communication. The app does not replace speech therapy.'] },
     ],
   },
@@ -97,7 +97,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Vous pouvez adapter vos cases depuis chaque page.', 'Touchez la roue dentée « {einstellungen} » en bas.', 'Touchez ensuite « {meineKacheln} » tout en haut.', 'Vous pouvez déplacer les cases et choisir leur taille.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Touchez « {fertig} » pour enregistrer vos changements.'],
     schreiben: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.', '« {grosseTasten} » affiche de grandes lettres à la place du clavier normal.', '« {leeren} » vide le champ. Si vous l’avez vidé par erreur, touchez « {rueckgaengig} ».'],
-    zeichnen: ['Touchez « {zeichnen} » en bas.', 'Dessinez ou écrivez avec le doigt sur la zone.', 'Montrez le dessin à votre interlocuteur.', '« {rueckgaengig} » enlève le dernier trait.', '« {leeren} » vide la zone. Si vous l’avez vidée par erreur, touchez « {rueckgaengig} ».', 'Le dessin reste seulement sur cet appareil, jusqu’à ce que vous vidiez la zone.'],
+    zeichnen: ['Touchez « {zeichnen} » en bas.', 'Dessinez ou écrivez avec le doigt sur la zone.', 'Montrez le dessin à votre interlocuteur.', '« {rueckgaengig} » enlève le dernier trait.', '« {leeren} » vide la zone. Si vous l’avez vidée par erreur, touchez « {rueckgaengig} ».', 'Le dessin est enregistré seulement sur cet appareil.'],
     karte: ['La carte d’aphasie explique aux autres que vous êtes aphasique.', 'Vous pouvez montrer la carte sur votre écran.', 'Avec « {bearbeiten} », vous pouvez ajouter vos informations.', 'Vous pouvez aussi imprimer la carte (« {drucken} ») ou l’enregistrer en image (« {sperrbild} »).', 'Indiquez seulement les informations que vous voulez montrer.'],
     wort: {
       so: 'Comment faire',
@@ -115,7 +115,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Préparer ensemble', absaetze: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
-      { titel: 'Dans la conversation', absaetze: ['Laissez du temps à la personne.', 'Posez une seule question à la fois.', 'Laissez la personne décider ce qu’elle veut montrer ou dire.', 'Une photo, un geste ou un seul mot peut aussi aider à se comprendre.'] },
+      { titel: 'Dans la conversation', absaetze: ['Laissez du temps à la personne.', 'Posez une seule question à la fois.', 'Laissez la personne décider ce qu’elle veut montrer ou dire.', 'Écrire, dessiner, une photo ou un geste peuvent aussi aider à se comprendre.'] },
       { titel: 'Important', absaetze: ['Chaque personne aphasique a des capacités et des besoins différents.', 'Adaptez ensemble l’application à ces besoins.', 'Tap for Words aide à communiquer au quotidien. L’application ne remplace pas l’orthophonie.'] },
     ],
   },
@@ -129,7 +129,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Può adattare le caselle da ogni pagina.', 'Tocchi in basso l’ingranaggio «{einstellungen}».', 'Poi tocchi «{meineKacheln}» in alto.', 'Può spostare le caselle e scegliere quanto sono grandi.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Tocchi «{fertig}» per salvare le modifiche.'],
     schreiben: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.', '«{grosseTasten}» mostra lettere grandi al posto della tastiera normale.', '«{leeren}» svuota il campo. Se l’ha svuotato per errore, tocchi «{rueckgaengig}».'],
-    zeichnen: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.', '«{rueckgaengig}» toglie l’ultimo tratto.', '«{leeren}» svuota l’area. Se l’ha svuotata per errore, tocchi «{rueckgaengig}».', 'Il disegno resta solo su questo dispositivo, finché non svuota l’area.'],
+    zeichnen: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.', '«{rueckgaengig}» toglie l’ultimo tratto.', '«{leeren}» svuota l’area. Se l’ha svuotata per errore, tocchi «{rueckgaengig}».', 'Il disegno è salvato solo su questo dispositivo.'],
     karte: ['La scheda spiega agli altri che Lei ha l’afasia.', 'Può mostrare la scheda sullo schermo.', 'Con «{bearbeiten}» può aggiungere i Suoi dati personali.', 'Può anche stampare la scheda («{drucken}») o salvarla come immagine («{sperrbild}»).', 'Inserisca solo informazioni che vuole mostrare agli altri.'],
     wort: {
       so: 'Come si fa',
@@ -147,7 +147,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Preparare insieme', absaetze: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
-      { titel: 'Nella conversazione', absaetze: ['Dia tempo alla persona.', 'Faccia una domanda alla volta.', 'Lasci che la persona decida cosa mostrare o dire.', 'Anche una foto, un gesto o una sola parola aiutano a capirsi.'] },
+      { titel: 'Nella conversazione', absaetze: ['Dia tempo alla persona.', 'Faccia una domanda alla volta.', 'Lasci che la persona decida cosa mostrare o dire.', 'Anche scrivere, disegnare, una foto o un gesto aiutano a capirsi.'] },
       { titel: 'Importante', absaetze: ['Ogni persona con afasia ha capacità e bisogni diversi.', 'Adattate insieme l’app a questi bisogni.', 'Tap for Words aiuta a comunicare ogni giorno. L’app non sostituisce la logopedia.'] },
     ],
   },
@@ -161,7 +161,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Puede adaptar sus casillas desde cualquier página.', 'Toque abajo la rueda dentada «{einstellungen}».', 'Luego toque «{meineKacheln}», arriba del todo.', 'Puede mover las casillas y elegir su tamaño.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Toque «{fertig}» para guardar los cambios.'],
     schreiben: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.', '«{grosseTasten}» muestra letras grandes en lugar del teclado normal.', '«{leeren}» vacía el campo. Si lo vació por error, toque «{rueckgaengig}».'],
-    zeichnen: ['Toque «{zeichnen}» abajo.', 'Dibuje o escriba con el dedo en la zona.', 'Enseñe el dibujo a la otra persona.', '«{rueckgaengig}» quita el último trazo.', '«{leeren}» vacía la zona. Si la vació por error, toque «{rueckgaengig}».', 'El dibujo se queda solo en este dispositivo hasta que vacíe la zona.'],
+    zeichnen: ['Toque «{zeichnen}» abajo.', 'Dibuje o escriba con el dedo en la zona.', 'Enseñe el dibujo a la otra persona.', '«{rueckgaengig}» quita el último trazo.', '«{leeren}» vacía la zona. Si la vació por error, toque «{rueckgaengig}».', 'El dibujo se guarda solo en este dispositivo.'],
     karte: ['La tarjeta explica a otras personas que usted tiene afasia.', 'Puede enseñar la tarjeta en la pantalla.', 'Con «{bearbeiten}» puede añadir sus datos personales.', 'También puede imprimir la tarjeta («{drucken}») o guardarla como imagen («{sperrbild}»).', 'Escriba solo información que quiera mostrar a otras personas.'],
     wort: {
       so: 'Cómo se hace',
@@ -179,7 +179,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Prepararlo juntos', absaetze: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
-      { titel: 'En la conversación', absaetze: ['Dé tiempo a la persona.', 'Haga una pregunta cada vez.', 'Deje que la persona decida qué quiere mostrar o decir.', 'Una foto, un gesto o una sola palabra también ayudan a entenderse.'] },
+      { titel: 'En la conversación', absaetze: ['Dé tiempo a la persona.', 'Haga una pregunta cada vez.', 'Deje que la persona decida qué quiere mostrar o decir.', 'Escribir, dibujar, una foto o un gesto también ayudan a entenderse.'] },
       { titel: 'Importante', absaetze: ['Cada persona con afasia tiene capacidades y necesidades distintas.', 'Adapten juntos la app a estas necesidades.', 'Tap for Words apoya la comunicación diaria. La app no sustituye a la terapia del lenguaje.'] },
     ],
   },
@@ -193,7 +193,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Você pode adaptar os blocos a partir de qualquer página.', 'Toque na engrenagem «{einstellungen}» em baixo.', 'Depois toque em «{meineKacheln}», bem no alto.', 'Você pode mover os blocos e escolher o tamanho.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Toque em «{fertig}» para salvar as mudanças.'],
     schreiben: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.', '«{grosseTasten}» mostra letras grandes no lugar do teclado normal.', '«{leeren}» limpa o campo. Se limpou por engano, toque em «{rueckgaengig}».'],
-    zeichnen: ['Toque em «{zeichnen}» embaixo.', 'Desenhe ou escreva com o dedo na área.', 'Mostre o desenho à outra pessoa.', '«{rueckgaengig}» tira o último traço.', '«{leeren}» limpa a área. Se limpou sem querer, toque em «{rueckgaengig}».', 'O desenho fica só neste dispositivo até você limpar a área.'],
+    zeichnen: ['Toque em «{zeichnen}» embaixo.', 'Desenhe ou escreva com o dedo na área.', 'Mostre o desenho à outra pessoa.', '«{rueckgaengig}» tira o último traço.', '«{leeren}» limpa a área. Se limpou sem querer, toque em «{rueckgaengig}».', 'O desenho fica salvo só neste dispositivo.'],
     karte: ['O cartão explica a outras pessoas que você tem afasia.', 'Você pode mostrar o cartão na tela.', 'Com «{bearbeiten}» você pode acrescentar seus dados pessoais.', 'Você também pode imprimir o cartão («{drucken}») ou salvá-lo como imagem («{sperrbild}»).', 'Escreva só informações que você quer mostrar a outras pessoas.'],
     wort: {
       so: 'Como fazer',
@@ -211,7 +211,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Preparar juntos', absaetze: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
-      { titel: 'Na conversa', absaetze: ['Dê tempo à pessoa.', 'Faça uma pergunta de cada vez.', 'Deixe a pessoa decidir o que quer mostrar ou dizer.', 'Uma foto, um gesto ou uma única palavra também ajudam a se entender.'] },
+      { titel: 'Na conversa', absaetze: ['Dê tempo à pessoa.', 'Faça uma pergunta de cada vez.', 'Deixe a pessoa decidir o que quer mostrar ou dizer.', 'Escrever, desenhar, uma foto ou um gesto também ajudam a se entender.'] },
       { titel: 'Importante', absaetze: ['Cada pessoa com afasia tem capacidades e necessidades diferentes.', 'Adaptem juntos o app a essas necessidades.', 'O Tap for Words apoia a comunicação diária. O app não substitui a fonoterapia.'] },
     ],
   },
@@ -225,7 +225,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['U kunt uw tegels vanaf elke pagina aanpassen.', 'Tik onderaan op het tandwiel ‘{einstellungen}’.', 'Tik dan helemaal bovenaan op ‘{meineKacheln}’.', 'U kunt tegels verplaatsen en kiezen hoe groot ze zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'],
     schreiben: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.', '‘{grosseTasten}’ toont grote letters in plaats van het gewone toetsenbord.', '‘{leeren}’ maakt het veld leeg. Per ongeluk leeggemaakt? Tik dan op ‘{rueckgaengig}’.'],
-    zeichnen: ['Tik onderaan op ‘{zeichnen}’.', 'Teken of schrijf met uw vinger op het vlak.', 'Laat de tekening aan de ander zien.', '‘{rueckgaengig}’ haalt de laatste lijn weg.', '‘{leeren}’ maakt het vlak leeg. Per ongeluk leeggemaakt? Tik dan op ‘{rueckgaengig}’.', 'De tekening blijft alleen op dit apparaat, tot u het vlak leegmaakt.'],
+    zeichnen: ['Tik onderaan op ‘{zeichnen}’.', 'Teken of schrijf met uw vinger op het vlak.', 'Laat de tekening aan de ander zien.', '‘{rueckgaengig}’ haalt de laatste lijn weg.', '‘{leeren}’ maakt het vlak leeg. Per ongeluk leeggemaakt? Tik dan op ‘{rueckgaengig}’.', 'De tekening wordt alleen op dit apparaat opgeslagen.'],
     karte: ['De afasiekaart legt anderen uit dat u afasie hebt.', 'U kunt de kaart op uw scherm laten zien.', 'Met ‘{bearbeiten}’ kunt u uw persoonlijke gegevens invullen.', 'U kunt de kaart ook printen (‘{drucken}’) of als afbeelding opslaan (‘{sperrbild}’).', 'Vul alleen gegevens in die anderen mogen zien.'],
     wort: {
       so: 'Zo werkt het',
@@ -243,7 +243,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Samen instellen', absaetze: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
-      { titel: 'In het gesprek', absaetze: ['Geef de persoon tijd.', 'Stel één vraag tegelijk.', 'Laat de persoon zelf kiezen wat hij of zij wil laten zien of zeggen.', 'Ook een foto, een gebaar of één woord kan helpen om elkaar te begrijpen.'] },
+      { titel: 'In het gesprek', absaetze: ['Geef de persoon tijd.', 'Stel één vraag tegelijk.', 'Laat de persoon zelf kiezen wat hij of zij wil laten zien of zeggen.', 'Ook schrijven, tekenen, een foto of een gebaar kan helpen om elkaar te begrijpen.'] },
       { titel: 'Belangrijk', absaetze: ['Ieder mens met afasie heeft andere mogelijkheden en behoeften.', 'Pas de app samen aan die behoeften aan.', 'Tap for Words helpt bij het dagelijkse contact. De app vervangt geen logopedie.'] },
     ],
   },
@@ -257,7 +257,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Du kan anpassa dina rutor från varje sida.', 'Tryck på kugghjulet ”{einstellungen}” längst ner.', 'Tryck sedan på ”{meineKacheln}” högst upp.', 'Du kan flytta rutor och välja hur stora de är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Tryck på ”{fertig}” för att spara ändringarna.'],
     schreiben: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.', '”{grosseTasten}” visar stora bokstäver i stället för det vanliga tangentbordet.', '”{leeren}” tömmer fältet. Har du tömt det av misstag, tryck på ”{rueckgaengig}”.'],
-    zeichnen: ['Tryck på ”{zeichnen}” längst ner.', 'Rita eller skriv med fingret på ytan.', 'Visa teckningen för den andra personen.', '”{rueckgaengig}” tar bort det senaste strecket.', '”{leeren}” tömmer ytan. Har du tömt den av misstag, tryck på ”{rueckgaengig}”.', 'Teckningen finns bara kvar på den här enheten tills du tömmer ytan.'],
+    zeichnen: ['Tryck på ”{zeichnen}” längst ner.', 'Rita eller skriv med fingret på ytan.', 'Visa teckningen för den andra personen.', '”{rueckgaengig}” tar bort det senaste strecket.', '”{leeren}” tömmer ytan. Har du tömt den av misstag, tryck på ”{rueckgaengig}”.', 'Teckningen sparas bara på den här enheten.'],
     karte: ['Afasikortet förklarar för andra att du har afasi.', 'Du kan visa kortet på skärmen.', 'Med ”{bearbeiten}” kan du lägga till dina uppgifter.', 'Du kan också skriva ut kortet (”{drucken}”) eller spara det som bild (”{sperrbild}”).', 'Skriv bara uppgifter som du vill visa för andra.'],
     wort: {
       so: 'Så gör du',
@@ -275,7 +275,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Ställ in tillsammans', absaetze: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
-      { titel: 'I samtalet', absaetze: ['Ge personen tid.', 'Ställ en fråga i taget.', 'Låt personen själv bestämma vad hen vill visa eller säga.', 'Ett foto, en gest eller ett enda ord kan också hjälpa er att förstå varandra.'] },
+      { titel: 'I samtalet', absaetze: ['Ge personen tid.', 'Ställ en fråga i taget.', 'Låt personen själv bestämma vad hen vill visa eller säga.', 'Att skriva, rita, visa ett foto eller en gest kan också hjälpa er att förstå varandra.'] },
       { titel: 'Viktigt', absaetze: ['Alla med afasi har olika förmågor och behov.', 'Anpassa appen tillsammans efter de behoven.', 'Tap for Words stödjer kommunikationen i vardagen. Appen ersätter inte logopedi.'] },
     ],
   },
@@ -289,7 +289,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     anordnen: ['Kafelki możesz dostosować z każdej strony.', 'Dotknij na dole koła zębatego „{einstellungen}”.', 'Potem dotknij „{meineKacheln}” na samej górze.', 'Możesz przesuwać kafelki i wybrać ich wielkość.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', 'Dotknij „{fertig}”, aby zapisać zmiany.'],
     schreiben: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.', '„{grosseTasten}” pokazuje duże litery zamiast zwykłej klawiatury.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{rueckgaengig}”.'],
-    zeichnen: ['Dotknij „{zeichnen}” na dole.', 'Rysuj lub pisz palcem na polu.', 'Pokaż rysunek rozmówcy.', '„{rueckgaengig}” usuwa ostatnią linię.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{rueckgaengig}”.', 'Rysunek zostaje tylko na tym urządzeniu, dopóki nie wyczyścisz pola.'],
+    zeichnen: ['Dotknij „{zeichnen}” na dole.', 'Rysuj lub pisz palcem na polu.', 'Pokaż rysunek rozmówcy.', '„{rueckgaengig}” usuwa ostatnią linię.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{rueckgaengig}”.', 'Rysunek jest zapisywany tylko na tym urządzeniu.'],
     karte: ['Karta afazji wyjaśnia innym, że masz afazję.', 'Możesz pokazać kartę na ekranie.', 'Przyciskiem „{bearbeiten}” możesz dodać swoje dane.', 'Możesz też wydrukować kartę („{drucken}”) lub zapisać ją jako obraz („{sperrbild}”).', 'Wpisuj tylko informacje, które chcesz pokazać innym.'],
     wort: {
       so: 'Jak to działa',
@@ -307,7 +307,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     },
     angehoerige: [
       { titel: 'Ustawcie razem', absaetze: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
-      { titel: 'W rozmowie', absaetze: ['Daj tej osobie czas.', 'Zadawaj po jednym pytaniu.', 'Pozwól, by sama zdecydowała, co chce pokazać lub powiedzieć.', 'Zdjęcie, gest lub jedno słowo też pomagają się porozumieć.'] },
+      { titel: 'W rozmowie', absaetze: ['Daj tej osobie czas.', 'Zadawaj po jednym pytaniu.', 'Pozwól, by sama zdecydowała, co chce pokazać lub powiedzieć.', 'Pisanie, rysowanie, zdjęcie lub gest też pomagają się porozumieć.'] },
       { titel: 'Ważne', absaetze: ['Każda osoba z afazją ma inne możliwości i potrzeby.', 'Razem dopasujcie aplikację do tych potrzeb.', 'Tap for Words wspiera codzienną komunikację. Aplikacja nie zastępuje terapii logopedycznej.'] },
     ],
   },

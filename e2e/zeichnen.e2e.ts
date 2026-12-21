@@ -188,4 +188,7 @@ for (const [breite, hoehe, dunkel] of [[320, 568, false], [390, 844, true]] as c
       await haus.click();
       await expect(stand).toHaveText(`1 von ${gesamt}`);
     }
+    await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(stand).toHaveText(`1 von ${gesamt}`);
   });

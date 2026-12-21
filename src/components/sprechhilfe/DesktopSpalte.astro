@@ -14,12 +14,13 @@ interface Props {
   sprache: Sprache;
   /** Ziel des QR-Codes; aus den Einstellungen holt niemand die Einstellungsseite aufs Handy. */
   qrPfad?: string;
-  /** Auf der Tafel hängt der Hinweis an der sichtbaren Kachel „Durst“; überall sonst entfällt er. */
-  hinweis?: 'tafel' | 'fest' | 'keiner';
+  /** Auf der Tafel hängt der Hinweis an der sichtbaren Kachel „Durst“, Schreiben und Zeichnen haben einen eigenen; sonst entfällt er. */
+  hinweis?: 'tafel' | 'fest' | 'schreiben' | 'zeichnen' | 'keiner';
 }
 const { sprache, qrPfad = Astro.url.pathname, hinweis = 'fest' } = Astro.props;
 const f = sprechhilfe(sprache);
 const d = f.desktop;
+const hinweisText = hinweis === 'schreiben' ? d.ausprobierenSchreiben : hinweis === 'zeichnen' ? d.ausprobierenZeichnen : d.ausprobieren;
 const wort = WORT_SEITEN[sprache].desktop;
 const origin = new URL(f.url).origin;
 const kopierZiel = `${origin}${qrPfad}`;
@@ -36,7 +37,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
   <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
   <p class="sh-spalte-aac">{d.aac}</p>
   {hinweis !== 'keiner' && (
-    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={hinweis === 'tafel' ? '' : undefined} data-durst={d.ausprobieren} data-allgemein={d.ausprobierenAllgemein}>{d.ausprobieren}</p>
+    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={hinweis === 'tafel' ? '' : undefined} data-durst={d.ausprobieren} data-allgemein={d.ausprobierenAllgemein}>{hinweisText}</p>
   )}
   <ul class="sh-spalte-merkmale" role="list">
     {d.merkmale.split(' · ').map((merkmal) => <li>{merkmal}</li>)}

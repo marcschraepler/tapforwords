@@ -1,6 +1,6 @@
 # Research evidence behind the product texts
 
-Status: checked 2026-12-20 against PubMed abstracts (full text only for Light 2019 and the first part of the ASHA page). Nothing here is a claim about Tap for Words itself.
+Status: checked 2026-12-20 against PubMed abstracts (full text only for Light 2019 and the first part of the ASHA page); drawing checked 2026-12-21 (Sacchett 1999 abstract, ASHA AAC page). Nothing here is a claim about Tap for Words itself.
 
 ## Rules
 
@@ -17,7 +17,8 @@ Status: checked 2026-12-20 against PubMed abstracts (full text only for Light 20
 | petroi2014 | The number of symbols per screen and the number of levels affected accuracy and response time when identifying symbols. | 10 people with Broca aphasia, 10 without; finding symbols on a speech-generating device; experiment. | Supports keeping the number of tiles per view small and adjustable. | No optimal number shown. The figures per condition were not read in full text (publisher page 403), so no text states a number from the study. Small sample, one aphasia type, other devices and symbol sets. | Listed in `STUDIEN`; cited for principle 1 |
 | nakkawita2023 | Two AAC apps were compared in people with aphasia without AAC experience. Without training no significant learning was seen; the authors stress the role of training. | 9 people with aphasia; pilot study, Proloquo2Go against Speak for Yourself. | A warning against promising “usable without introduction”. | Pilot, small sample, other apps. Supports no design principle of Tap for Words. | Internal only |
 | russo2017 | Studies of high-technology AAC after stroke are mostly positive but inconsistent; high-technology AAC is classed as a compensatory strategy. | Systematic review, adults with post-stroke aphasia. | Frame for all principles: AAC technology is a reasoned approach, the evidence is heterogeneous. | Says nothing about Tap for Words. | Listed in `STUDIEN`; cited by no principle |
-| ashaAac | AAC can combine several forms (boards and books, pictures, photographs, writing, speech-generating devices and apps). Vocabulary should reflect the person's personality, preferences and values. Communication partners belong to AAC. | Practice guide of a professional body, not a study. | Supports principles 3 (several ways) and 4 (individual adaptation) as practice guidance. | Read verbatim only in the first part of the page. “Personal photos” is not in that text, only “photographs”. No effectiveness claim. | Listed in `PRAXIS`; cited for principles 3 and 4 |
+| ashaAac | AAC can combine several forms (boards and books, pictures, photographs, writing, line drawings, drawing or writing on a tablet, speech-generating devices and apps). Vocabulary should reflect the person's personality, preferences and values. Communication partners belong to AAC. | Practice guide of a professional body, not a study. | Supports principles 3 (several ways) and 4 (individual adaptation) as practice guidance. | Read verbatim only in the first part of the page. “Personal photos” is not in that text, only “photographs”. No effectiveness claim. | Listed in `PRAXIS`; cited for principles 3 and 4 |
+| sacchett1999 | A 12-week drawing therapy programme improved communicative drawing; other language and gesture scores did not change. Carers reported effects at home. | 7 people with severe, long-standing aphasia; therapy study on individual and group sessions, no control group reported in the abstract. | Supports offering drawing as one more way to communicate (principle 3), together with ASHA. | Trained drawing in therapy, not an untrained digital drawing area; abstract only; very small group. No effect of the Tap for Words drawing area has been studied. | Listed in `STUDIEN`; cited for principle 3 |
 | light2019 | For adults with acquired conditions, research supports personalised photo scenes and text fields beside the scene. Tentatively: number, type and pairing of symbols in grids can affect performance. | Review of eye-tracking and performance studies. | Supports personalisation (4) and, tentatively, grid density (1). | About scene images, not photos in tiles. Screen studies only. The grid findings are called tentative by the authors. | Cited for principle 4 only |
 | gomez2023 | Design guidelines for mobile apps for older adults. | Systematic review; not aphasia specific. | General legibility and operability (1). | Not aphasia specific. Not rechecked. | Cited for principle 1 |
 | rose2011 | Aphasia-friendly written information: content and design. Participants preferred the aphasia-friendly versions. | 40 adults with aphasia, interviews. | Legibility and layout of single views (1). | Printed health information, not AAC grids. | Cited for principle 1 |
@@ -33,6 +34,11 @@ Status: checked 2026-12-20 against PubMed abstracts (full text only for Light 20
 - Russo MJ et al. High-technology augmentative communication for adults with post-stroke aphasia: a systematic review. Expert Rev Med Devices 2017;14(5):355-370. PMID 28446056.
 - Nakkawita SG, Duncan ES, Hartzheim DU. AAC apps for aphasia: a pilot study on the role of intuition and learning. Disabil Rehabil Assist Technol 2023;18(5):610-620. PMID 33756090.
 - ASHA. Augmentative and Alternative Communication (AAC), Practice Portal.
+- Sacchett C, Byng S, Marshall J, Pound C. Drawing together: evaluation of a therapy programme for severe aphasia. Int J Lang Commun Disord 1999;34(3):265-289. PMID 10884902.
+
+## Open gap: freehand drawing on a device
+
+No source in this file examines untrained freehand drawing on a phone or tablet as a communication aid for adults with aphasia. Texts may say that drawing is one way to communicate, never that the drawing area helps or improves anything.
 
 ## Translations
 

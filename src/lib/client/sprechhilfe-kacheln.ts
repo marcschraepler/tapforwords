@@ -85,16 +85,16 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     };
 
     knoepfe.forEach((k) => k.addEventListener('click', () => blaettere(Number(k.dataset.shSeite)), { signal }));
-    anfang?.addEventListener(
-      'click',
-      () => {
-        if (anfang.getAttribute('aria-disabled') === 'true') return;
-        haptik('leicht');
-        wunsch = 0;
-        verteile();
-      },
-      { signal },
-    );
+    const zumAnfang = () => {
+      if (blatt === 0) return;
+      haptik('leicht');
+      wunsch = 0;
+      verteile();
+    };
+    anfang?.addEventListener('click', zumAnfang, { signal });
+    // Zusätzliche Abkürzung für Zeiger; Tastatur und Vorlesen nutzen das Haus, deshalb bleibt der Titel eine Überschrift.
+    if (raster.dataset.shOrdnung === TAFEL)
+      root.querySelector('.sh-titel')?.addEventListener('click', () => root.dataset.shModus !== 'anordnen' && zumAnfang(), { signal });
 
     let start: { x: number; y: number } | null = null;
     let gewischt = false;

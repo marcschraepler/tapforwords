@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Tapping the title above the tiles goes back to the first page, just like the house button.
+- **Improved:** The website, the computer view and the help now describe tiles, writing and drawing consistently, with updated research references.
+
 - **New:** “Draw”: a large drawing area to draw or write with your finger, for example a picture, a number or a word. “Undo” removes the last line; “Clear” empties the area, and “Undo” brings it back.
 
 - **Improved:** The bar at the bottom of the board now has “Write”, “Draw” and a gear for the settings.

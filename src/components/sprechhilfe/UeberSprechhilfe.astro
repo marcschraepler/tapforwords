@@ -27,8 +27,8 @@ const x = WEB_TEXTE[sprache].ueber;
 const NAME = 'Marc Schraepler von Gerlach';
 const [vorName, nachName] = x.hinter[1].split(NAME);
 const eintraege = x.eintraege
-  .map(([titel, text], i) => ({ titel, text: fuelleAnbieter(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
-  .filter((_, i) => i !== 2 || WORT_FINDEN_AKTIV);
+  .map(([titel, text], i) => ({ titel, text: fuelleAnbieter(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
+  .filter((_, i) => i !== 3 || WORT_FINDEN_AKTIV);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',

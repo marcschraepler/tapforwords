@@ -34,7 +34,7 @@ describe('Quellenverzeichnis', () => {
   it.each(SPRACHEN)('stützt Prinzip 1, 3 und 4 auf die neuen Quellen (%s)', (sprache) => {
     const [p1, , p3, p4] = hintergrundTexte(sprache).prinzipien;
     expect(p1!.belege).toEqual(['petroi2014', 'gomez2023', 'rose2011']);
-    expect(p3!.belege).toEqual(['ashaAac', 'brown2019', 'hux2020', 'knollman2022']);
+    expect(p3!.belege).toEqual(['ashaAac', 'sacchett1999', 'brown2019', 'hux2020', 'knollman2022']);
     expect(p4!.belege).toEqual(['light2019', 'ireadmore2022', 'ashaAac']);
   });
 

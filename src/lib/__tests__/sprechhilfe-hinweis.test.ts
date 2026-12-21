@@ -50,8 +50,13 @@ describe.skipIf(!existsSync(seite('')))('Desktop-Hinweis', () => {
     expect(hinweis()!.hasAttribute('data-leer')).toBe(true);
   });
 
-  it.each(['write/', 'help/'])('kennt auf %s keinen Hinweis', async (pfad) => {
+  it.each([['write/', f.desktop.ausprobierenSchreiben], ['draw/', f.desktop.ausprobierenZeichnen]])('zeigt auf %s den eigenen Hinweis', async (pfad, text) => {
     await lade(pfad);
+    expect(hinweis()!.textContent).toBe(text);
+  });
+
+  it('kennt in der Hilfe keinen Hinweis', async () => {
+    await lade('help/');
     expect(hinweis()).toBeNull();
   });
 });

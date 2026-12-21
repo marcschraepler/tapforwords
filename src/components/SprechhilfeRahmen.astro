@@ -225,7 +225,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       <p>{t.druckfuss}<br /><strong>{eigen?.kurzadresse ?? f.kurzadresse}</strong></p>
     </div>
   </div>
-  <DesktopSpalte sprache={sprache} qrPfad={eigen ? undefined : f.basis} hinweis={eigen ? 'fest' : seite === 'tafel' ? 'tafel' : 'keiner'} />
+  <DesktopSpalte sprache={sprache} qrPfad={eigen ? undefined : f.basis} hinweis={eigen ? 'fest' : seite === 'tafel' || seite === 'schreiben' || seite === 'zeichnen' ? seite : 'keiner'} />
   </div>
   {!eigen && <SprechhilfeFuss sprache={sprache} nurDesktop />}
   </div>
