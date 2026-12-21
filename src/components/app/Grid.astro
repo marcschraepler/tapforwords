@@ -42,15 +42,23 @@ interface Props {
   skala?: boolean;
   /** Page key under which order and hiding are stored. */
   ordnung?: string;
+  /** First-visit instruction, directly above the tiles; shown and ended by the layout. */
+  firstUse?: { tap: string; result: string };
 }
 
-const { language, kacheln: tiles, skala: scale = false, ordnung: order } = Astro.props;
+const { language, kacheln: tiles, skala: scale = false, ordnung: order, firstUse } = Astro.props;
 const key = order;
 const maxTiles = order === 'tafel' ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
 ---
 
 {!scale && <Paging language={language} />}
+{firstUse && (
+  <p class="app-firstuse app-firstuse-grid" data-app-firstuse data-pagefind-ignore data-app-not-print>
+    <Icon name="ph:hand-tap-bold" aria-hidden="true" />
+    <span><strong>{firstUse.tap}</strong> <span class="app-firstuse-result">{firstUse.result}</span></span>
+  </p>
+)}
 <ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key}>
   {tiles.map((k, i) => (
     <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined} data-app-not-print={k.karte && !k.withPrint ? '' : undefined}>

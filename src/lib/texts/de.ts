@@ -331,7 +331,7 @@ export const de = {
     beschreibung: 'Tippen Sie auf ein Bild, um es vorlesen zu lassen. Schreiben oder zeichnen Sie, was Sie mitteilen möchten.',
     aac: 'Entwickelt für Erwachsene mit Aphasie. Orientiert an wissenschaftlichen Erkenntnissen.',
     features: 'Werbefrei · Ohne Anmeldung · Auch offline',
-    tryOut: '← Probieren Sie es aus. Tippen Sie auf ein Bild.',
+    tryOut: '← Probieren Sie es gleich aus.',
     tryOutWrite: '← Schreiben Sie eine Nachricht.',
     tryOutDraw: '← Zeichnen Sie, was Sie meinen.',
     tryOutCard: '← Zeigen Sie anderen, wie sie Ihnen helfen können.',
@@ -350,9 +350,9 @@ export const de = {
     title: 'Kostenlose App für Unterstützte Kommunikation bei Aphasie | Tap for Words',
     description: 'Kostenlose AAC-App zur Unterstützten Kommunikation bei Aphasie: Bilder vorlesen lassen, Nachrichten schreiben, zeichnen. Ohne Anmeldung und Werbung.',
     subtitle: 'Unterstützte Kommunikation bei Aphasie',
-    /** First visit only, below the subtitle; gone after the first large view. */
+    /** First visit only, directly above the tiles; gone after the first large view. */
     firstUseTap: 'Tippen Sie auf ein Bild.',
-    firstUseResult: 'Die App zeigt den Satz groß und liest ihn vor.',
+    firstUseResult: 'Die App spricht für Sie.',
     heading: 'Was möchten Sie sagen?',
     whereAre: 'Wo sind Sie?',
     appDescription: 'App zur Unterstützten Kommunikation (UK) für Erwachsene mit Aphasie: Bilder antippen und vorlesen lassen, Nachrichten schreiben oder zeichnen.',

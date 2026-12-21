@@ -108,7 +108,7 @@ Look only at shares and trends; no statement about the number of affected people
 | Area | View | Decision it supports |
 | --- | --- | --- |
 | Reach | Pages, referrers, countries, devices | Which languages, channels and screen sizes take priority |
-| First use | Share of visits with `gross`, before and after 21.12.2026 (first-use line on the board, no own event) | Whether the entry is understandable enough; a trend only, since referrer mix (social media) changes at the same time |
+| First use | Share of visits with `gross` and its `quelle`, before and after 21.12.2026 (first-use note above the tiles with a brief halo, no own event) | Whether the entry is understandable enough; a trend only, since referrer mix (social media) changes at the same time. Not available: first visits apart from returning ones, time to the first tap, what was tapped before, later taps (each event counts once per load) |
 | Core function | `gross` by `quelle`, `stopp` | Which areas get maintained or simplified |
 | Personalization | `satz-neu`, `foto-neu`, `karte-angepasst` | Whether effort on these functions pays off |
 | Installation | `install-knopf`, `installiert`, `app-start` | Whether the installation help is sufficient |

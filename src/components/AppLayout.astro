@@ -138,7 +138,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
         {heading}
       </h1>
       {page === 'tafel' && !own && (
-        <p class="app-firstuse app-firstuse-bar" data-app-firstuse hidden data-pagefind-ignore data-app-not-print>
+        <p class="app-firstuse app-firstuse-bar" data-app-firstuse data-pagefind-ignore data-app-not-print>
           <Icon name="ph:hand-tap-bold" aria-hidden="true" />
           <strong>{f.boardPage.firstUseTap}</strong>
         </p>
@@ -148,18 +148,15 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       </div>
     </header>
     {page === 'tafel' && !own && <p class="app-subline" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
-    {page === 'tafel' && !own && (<>
-      <p class="app-firstuse" data-app-firstuse hidden data-pagefind-ignore data-app-not-print>
-        <Icon name="ph:hand-tap-bold" aria-hidden="true" />
-        <span><strong>{f.boardPage.firstUseTap}</strong><span class="app-firstuse-result"> {f.boardPage.firstUseResult}</span></span>
-      </p>
-      {/* Before the first paint: if the line only came with the module script, the tiles would move under the finger. */}
+    {page === 'tafel' && !own && (
+      /* Before the first paint: if the instruction only came with the module script, the tiles would move under the finger.
+         The mark sits on the root because the instruction itself comes later, directly above the tiles. */
       <script is:inline define:vars={{ known: FIRST_USE_KNOWN }}>
         try {
-          if (known.every((k) => localStorage.getItem(k) === null)) document.querySelectorAll('[data-app-firstuse]').forEach((p) => { p.hidden = false; });
+          if (known.every((k) => localStorage.getItem(k) === null)) document.querySelector('[data-app-root]').setAttribute('data-app-new', '');
         } catch (e) {}
       </script>
-    </>)}
+    )}
 
     <slot name="vor-jn" />
 
@@ -353,29 +350,47 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media screen and (max-height: 480px) {
     .app-subline { display: none; }
   }
-  /* No box, no button, no highlight: the instruction reads like part of the header and needs nothing to dismiss it. */
-  .app-firstuse { display: flex; flex-shrink: 0; align-items: flex-start; gap: 0.5rem; margin: 0; padding: 0.125rem max(1rem, env(safe-area-inset-right, 0px)) 0.5rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 1rem; line-height: 1.35; color: var(--app-ink); }
-  .app-firstuse[hidden] { display: none; }
-  .app-firstuse svg { flex: none; width: 1.5rem; height: 1.5rem; margin-top: -0.0625rem; color: var(--app-blue); }
-  .app-firstuse strong { font-weight: 700; }
+  /* First visit only. A tinted area with a bar on the leading edge reads as a note: every control in the app is a box with
+     a border all round, and light blue with a blue border means “selected”. It sits directly above the tiles it refers to. */
+  .app-firstuse { display: none; }
+  .app[data-app-new] .app-firstuse-grid { display: flex; flex-shrink: 0; align-items: center; gap: 0.75rem; margin: 0 0 var(--app-gap); padding: 0.625rem 0.875rem 0.625rem 0.75rem; border-left: 0.3125rem solid var(--app-blue); border-radius: 0.375rem; background: var(--app-blue-light); font-size: 1.0625rem; line-height: 1.3; color: var(--app-ink); }
+  .app-firstuse svg { flex: none; width: 2rem; height: 2rem; color: var(--app-blue); }
+  .app-firstuse strong { display: block; font-size: 1.1875rem; font-weight: 700; }
+  .app-firstuse-result { display: block; }
+  /* Shows where and how, for about three seconds: a soft halo around “Thirst”, twice, without moving or resizing anything.
+     The first touch or key press anywhere stops it. With reduced motion the halo simply stays until the first large view. */
+  @keyframes app-demo {
+    0%, 100% { box-shadow: 0 0 0 0.375rem transparent; }
+    50% { box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--app-blue) 55%, transparent); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .app[data-app-new]:not([data-app-calm]) [data-app-start] li[data-app-id='durst'] .app-tile { animation: app-demo 1.5s ease-in-out 0.8s 2 both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app[data-app-new] [data-app-start] li[data-app-id='durst'] .app-tile { box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--app-blue) 55%, transparent); }
+  }
   /* Landscape has width but no height to spare: the action moves into the header row, beside the name. Only one of the
-     two lines is ever displayed, so screen readers find it once. */
-  .app-firstuse.app-firstuse-bar { display: none; }
+     two is ever displayed, so screen readers find it once. */
   @media screen and (max-height: 480px) {
-    .app-firstuse:not(.app-firstuse-bar) { display: none; }
-    .app-firstuse.app-firstuse-bar:not([hidden]) { display: flex; flex: 0 1 auto; align-items: center; margin-left: auto; padding: 0 0.5rem; }
+    .app[data-app-new] .app-firstuse-grid { display: none; }
+    .app[data-app-new] .app-firstuse-bar { display: flex; flex: 0 1 auto; align-items: center; gap: 0.375rem; margin: 0 0 0 auto; padding: 0.125rem 0.625rem 0.125rem 0.5rem; border-left: 0.25rem solid var(--app-blue); border-radius: 0.375rem; background: var(--app-blue-light); line-height: 1.25; color: var(--app-ink); }
+    .app-firstuse-bar svg { width: 1.25rem; height: 1.25rem; }
   }
-  /* On the computer the column beside the phone already invites the first tap. */
-  @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .app-firstuse:not([hidden]) { display: none; }
-  }
-  /* Short phones have no height to spare: only the action, in the subtitle's place, so the tiles keep their size.
-     What happens after the tap is then learned by tapping. */
-  @media screen and (max-height: 700px) {
-    .app-subline:has(+ .app-firstuse:not([hidden])) { display: none; }
-    .app-firstuse { align-items: center; padding-block: 0 0.25rem; font-size: 0.9375rem; line-height: 1.25; }
-    .app-firstuse svg { width: 1.125rem; height: 1.125rem; margin-top: 0; }
+  /* Smaller phones and the phone frame on the computer have no height to spare: only the action, and the subtitle makes room
+     for it, so the tiles keep nearly their size. What happens after the tap is then learned by tapping. */
+  @media screen and (max-height: 760px), screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
+    .app[data-app-new] .app-subline { display: none; }
+    .app[data-app-new] .app-bar:has(+ .app-subline) { padding-bottom: 0.375rem; }
+    .app[data-app-new] .app-firstuse-grid { padding-block: 0.5rem; }
+    /* Page 1 of 3 is still told by the greyed “Previous” and the active “Next”; the number returns after the first tap. */
+    .app[data-app-new] .app-start .app-state { display: none; }
+    .app-firstuse svg { width: 1.75rem; height: 1.75rem; }
     .app-firstuse-result { display: none; }
+  }
+  @media screen and (max-height: 600px) {
+    .app[data-app-new] .app-firstuse-grid { gap: 0.5rem; margin-bottom: 0.375rem; padding-block: 0.3125rem; }
+    .app-firstuse svg { width: 1.5rem; height: 1.5rem; }
+    .app-firstuse strong { font-size: 1.125rem; }
   }
   .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
   /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
@@ -1383,9 +1398,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-title {
       font-size: 2rem;
     }
-    .app-firstuse {
-      padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
-      font-size: 1.0625rem;
+    .app-firstuse-grid {
+      font-size: 1.125rem;
     }
     .app-subline {
       padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));

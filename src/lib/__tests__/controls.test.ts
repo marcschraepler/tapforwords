@@ -724,7 +724,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     expect(buttons.map((k) => k.textContent?.trim())).toEqual([f.frame.previousPage, f.frame.nextPage]);
     expect(buttons.map((k) => k.querySelector('svg')?.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
     expect(dok.querySelectorAll('[data-app-paging] button')).toHaveLength(2);
-    expect(dok.querySelector('[data-app-start] [data-app-paging] + [data-app-tiles]')).not.toBeNull();
+    expect(dok.querySelector('[data-app-start] [data-app-paging] + [data-app-firstuse] + [data-app-tiles]')).not.toBeNull();
     expect(dok.querySelector('.app-tiles .app-tile-card')).toBeNull();
     expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardTitle);
     expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-below')).toBeNull();

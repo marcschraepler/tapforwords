@@ -46,53 +46,114 @@ The seven languages other than German and English follow the same sentences, wit
 
 ## First use: “Accessible from the first interaction” (21.12.2026)
 
-What was built: on the first visit to the board, one line below the subtitle says what to do and what happens (“Tap a picture. The app shows the sentence large and reads it aloud.”). It has no box, no button and no highlight on a tile. The first large view (any tile, “Yes”, “No”, “Don't know”, the aphasia card, “Show and speak”) ends it for good; it disappears behind the open large view, so nothing moves under the finger. Short phones (height up to 700 px) show only “Tap a picture.” in the subtitle's place; landscape shows it in the header row beside the name; the computer page has its own invitation beside the phone and does not show it. Not shown to anyone who has saved anything (own tiles, arrangement, settings, card, drawing) or saw the first-start hint removed on 16.12.2026 (same storage key `navigator-sprechhilfe-erstinfo`). No audio before a tap, no timer, no extra tracking.
+What is built (revised 21.12.2026 evening, after Marc saw the first version on his phone): on the first visit to the board, a note sits directly above the tiles: a hand-tap icon, “**Tap a picture.**” in bold and below it “The app speaks for you.” It has a pale blue background and a blue bar on its leading edge and no border, shadow or chevron, so it reads as a note and not as one of the app's controls. All controls are boxes with a border all round, and light blue with a blue border means “selected”. For about three seconds a soft halo appears twice around one real tile, “Thirst”: 0.8 s delay, 1.5 s per cycle, the shadow's colour fades in and out, and the tile does not move or change size. The first touch or key press anywhere stops the halo. With `prefers-reduced-motion` the halo stands still instead. The first large view (any tile, “Yes”, “No”, “Don't know”, the aphasia card, “Show and speak”) ends note and halo for good. They disappear behind the open large view, so nothing moves under the finger. The highlighted tile works like every other: one tap shows and speaks its own sentence.
 
-Why not the earlier hint: the card removed on 16.12.2026 pushed the tiles down by about a card's height, needed a separate “Got it” and highlighted one tile (“Thirst”). The line takes one or two text lines (or none extra on short phones and in landscape) and needs no extra action.
+Screen sizes:
+- Up to 760 px height and in the phone frame on the computer, only “Tap a picture.” is shown, and the subtitle makes room. Up to 760 px, “1 of 3” also gives way; greyed “Previous” and active “Next” still tell that there are more pages.
+- At 600 px height and below, the note gets tighter padding.
+- In landscape it sits in the header row beside the name.
 
-Alternatives compared:
+Not shown to anyone who has saved anything or saw the first-start hint removed on 16.12.2026 (storage key `navigator-sprechhilfe-erstinfo`). No audio before a tap, no button, no extra tracking.
 
-| | Cognitive and language load | Actions to first sentence | Board space and stability | Returning users |
+Why the first version (one line under the subtitle, 21.12.2026 morning) was replaced: it looked like the subtitle and was overlooked. The aphasia card below it was far more prominent, and the line sat away from the tiles it referred to. Keeping distractions low had been confused with making the essential instruction hard to notice.
+
+Why not the hint removed on 16.12.2026: it pushed the tiles down by a card's height and needed a separate “Got it”. It also highlighted “Thirst” permanently. The note now costs some tile height but needs no action, and the halo is brief.
+
+Wording: “Tap a picture. The app speaks for you.” names the action and its purpose in two short sentences. It was checked against the tiles a first-time visitor can see: only the bundled tiles, all with a sentence. Photo-only tiles exist only after saving something, and then the note is never shown. Every visible tile, “Yes”, “No” and “Don't know” speak after one tap, as long as a voice is available. Without a voice the large view says so. The longer sentence before (“shows the sentence large and reads it aloud”) was more precise but twice as long.
+
+Placement compared (screenshots 390×844, 320×568, 844×390, 820×1180 and the 1280×800 and 1440×900 computer frame, light and dark):
+
+| | Discoverable | Proximity to tiles | Competes with | Tile height on first visit (390×844, returning visitor 146 px) | Layout |
+|---|---|---|---|---|---|
+| A. Line under the subtitle (first version) | Low: looks like the subtitle | Far: card, answers and paging in between | Card is more prominent | 128 px | Stable |
+| B. Note directly above the tiles (chosen) | High | Directly above, 8 px gap | Card stays above, but the note is next to the target | 120 px (82 %) | Stable; nothing moves when it goes, the large view covers the board |
+| C. Same note in the header, under the subtitle | High | Far | Sits next to the card, similar light blue, can be read as a second card | 106 px (73 %) | Stable |
+
+Demonstration compared (both on top of B):
+
+| | Shows where | Risk of misleading | Distraction | Reduced motion |
 |---|---|---|---|---|
-| A. Nothing | None, but the purpose of a tap is not said | 1 | Unchanged | Unaffected |
-| B. One line on the board (chosen) | Two short sentences, read once | 1 | Up to two lines on tall phones, none extra on short phones and in landscape | Never shown again |
-| C. Optional one-step introduction (screen or dialog) | A screen to read and a decision before communicating | 2 or more | Covers the board | Must be skipped |
-| D. Permanent hint | Low, but always there | 1 | Costs space for good | Clutter for people who know the app |
+| B0. Note only | Text and icon only | None | None | Same |
+| B1. Note plus halo around “Thirst”, twice, then gone (chosen) | Yes, on a real tile | Halo might be read as “the right choice” or as focus; the note says “a picture” | About 3 s, then still | Static halo until the first large view |
+| B2. B1 plus an animated hand over the tile | Yes | Hand covers part of the tile and its neighbour; points at one answer even more | More moving parts | Needs a static hand |
+
+B1 is the simplest variant that shows where the action is. It does not cover anything and leaves the board alone after three seconds.
 
 ### Evidence-to-design mapping
 
-Categories: A normative (WCAG 2.2), B established guidance, C empirical evidence in aphasia, D findings from related groups or contexts, E our own hypothesis.
+Categories:
+- A: normative (WCAG 2.2)
+- B: established guidance
+- C: empirical evidence in aphasia
+- D: findings from related groups or contexts
+- E: our own hypothesis
+
+Sources marked “abstract” were checked only in the abstract or a summary.
 
 | Decision | Source and finding | Cat. | Limits | How to evaluate |
 |---|---|---|---|---|
-| The real first tap is the introduction; no tour, no simulated tile | Apple HIG Onboarding: people learn more by doing the task than by watching instructions; onboarding fast and optional. NN/g (Kendrick 2020, n=70, four iPhone apps): no significant difference in success or time with or without a tutorial; tutorial readers rated tasks harder | B, D | General users, not aphasia | Does a first-time user open a sentence without help? |
-| Instruction in context, next to the tiles, not before them | Apple HIG Onboarding (context-specific tips); NN/g Laubheimer 2023 (contextual “pull” help over “push” tutorials); COGA 4.6.1 Limit Interruptions, 4.6.2 Make Short Critical Paths | B | Guidance, not tested with aphasia | Hesitation before the first tap |
-| Say the purpose and the result of the action | COGA 4.2.1 Make the Purpose of Your Page Clear, 4.2.5 Clearly Identify Controls and Their Use; WCAG 3.3.2 Labels or Instructions | A, B | – | Can the person say or show what the app does after one tap? |
-| Wording: two short sentences, active, familiar words, action in bold, icon beside text | COGA 4.4.1 Use Clear Words, 4.4.2 Simple Tense and Voice, 4.4.5 Keep Text Succinct, 4.4.9 Separate Each Instruction, 4.2.7 Icons that Help; SCA (Aphasia Institute): short simple sentences, key words written; Rose et al. 2011: 40 adults with aphasia preferred aphasia-friendly written material | B, C | Rose 2011 checked in the abstract only; its detailed design rules are not cited from it. Printed health information, not app text | Reading difficulty observed in tests |
-| Minimal support, no tutorial voice, adult tone | SCA: start with minimal support, add only as needed, overuse can feel patronising; acknowledge competence | B | Conversation-partner training, transferred to an interface | Do participants find the line patronising? |
-| No dismiss button, no timer; ended by the user's own first tap | Apple HIG Accessibility (cognitive): avoid views that dismiss on a timer; WCAG 2.2.1, 2.2.2 not triggered | A, B | – | Does it ever disappear before it was read? |
-| Nothing moves under the finger; the line leaves behind the open large view; short phones and landscape add no height | COGA 4.5.1 Ensure Controls and Content Do Not Move Unexpectedly, 4.9.1 Let Users Control When Content Moves; WCAG 3.2.1, 3.2.2 | A, B | – | Automated test: page-1 tiles stay where returning users have them, nine languages, six screen sizes |
-| Large targets unchanged; tiles barely smaller | Gomez-Hernandez et al. 2023 (review, older adults): simplify, keep controls large and apart | D | Not aphasia specific; abstract only | Mis-taps in tests |
-| Pictures with words plus spoken output as the experienced result | Brown 2019, Hux 2020, Knollman 2022 (see principle 3): hearing and reading together can help comprehension | C | About comprehension, not first use | – |
-| Shown only once; Help keeps the full explanation (“Communicate with tiles”) | Apple HIG Onboarding: not shown again, findable in Help; COGA 4.8.5 Make It Easy to Find Help; 4.7.5 Do Not Rely on Memorizing | B | – | Do returning users ever see it again? |
-| Do not promise that the app needs no introduction | Nakkawita et al. 2023 (9 people with aphasia, no AAC experience): no significant learning across two trials, training matters; Wallace and Hux 2014 (2 people with severe aphasia): a transparent layout needed fewer learning sessions | C | Pilot and case studies, other apps | – |
-| That this one line helps people with aphasia communicate on their own | No study found on first use or onboarding of AAC apps in aphasia (PubMed search 21.12.2026) | E | Hypothesis | Test below |
+| The real first tap is the introduction; no tour, no simulated tile, no extra step | Apple HIG Onboarding: “teach through interactivity”, people learn more by doing the task. NN/g Kendrick 2020 (n=70, four iPhone apps): no significant difference in success or time with a tutorial; tutorial readers rated tasks harder | B, D | General users | Does a first-time user open a sentence without help? |
+| Make the essential instruction visually prominent, not quiet | COGA 4.3.4: make the most important action easy to find and visually prominent. Mayer, signaling: 26 of 28 tests, median d = 0.70; visual cues 11 of 12, d = 0.71; strongest when cues are used sparingly (students, learning outcomes). Richter, Scheiter & Eitel 2016 meta-analysis: r = .17, mostly for low prior knowledge (abstract) | B, D | Learning from multimedia, not interface discovery | Is the note noticed before the first tap? |
+| Place it directly above the tiles it refers to | Apple HIG Onboarding: show tips near the area they explain. COGA 4.5.7: instructions before or next to what they describe. Mayer, spatial contiguity: 9 of 9 tests, median d = 0.82 (students). Gestalt proximity and common region (Wagemans et al. 2012 review) | B, D | Transfer to a UI hint is our assumption | Does the gaze go from the note to the tiles? |
+| Look like a note, not a control | NN/g Harley 2014: hints styled like interface elements were tapped; keep hints clearly distinct from interactive elements. In this app every control has a full border; light blue with a border means “selected” | B | Expert critique, not a controlled study | Does anyone try to tap the note? |
+| Short wording, bold action, icon next to text, large print and space | COGA 4.4.1, 4.4.5, 4.4.9, 4.2.7. Brennan, Worrall & McKenna 2005 (n=9, aphasia): simpler words and syntax, larger print and more white space improved reading comprehension; added clip-art did not. SCA (Aphasia Institute): short sentences, competence-based adult tone | B, C | Brennan: small sample, paper texts (abstract) | Reading difficulty, patronising? |
+| A brief halo on a real tile shows where to tap | Abrams & Christ 2003 (young adults): the onset of motion captures attention, ongoing motion does not, so a short cue that stops fits. Höffler & Leutner 2007 meta-analysis: animation beats static pictures most for procedural-motor knowledge, d = 1.06 (abstract). Light et al. 2019: emerging evidence that motion draws attention in visual scene displays, only in children and adolescents with developmental disabilities | D, E | No study in adults with aphasia. Tversky et al. 2002: advantages of animation are often illusory | Is the halo noticed, helpful or distracting? Is “Thirst” taken as the only right choice? |
+| Two cycles, about 3 s, fade only, stops on first touch, no flashing, no movement | WCAG 2.2.2: auto-starting motion is fine if it lasts under 5 s. WCAG 2.3.1: at most three flashes a second; one fade in and out is one flash. WCAG 2.3.3 (AAA): colour or opacity changes are not motion animation. Apple HIG Motion: purposeful, brief, never the only carrier of information. COGA 4.6.1, 4.9.1: moving content distracts, let users control it | A, B | The parameters are our design hypothesis, not validated thresholds | Distraction or discomfort in tests |
+| Reduced motion: a static halo instead | Apple HIG Accessibility: under Reduce Motion, cut automatic animation. WCAG technique C39 (`prefers-reduced-motion`) | A, B | – | Is the static halo confused with focus or selection? |
+| Not only motion, not only colour, not only text | Apple HIG Motion: never rely on motion alone. The note carries icon plus text, the halo is extra | B | – | Can people who cannot read follow the halo? |
+| Attention is limited and varies in aphasia, so keep competing signals few | Murray 2012: attention deficits in most, not all, people with aphasia, linked to communication measures. Itti & Koch 2001: salience depends on context | C, D | Says nothing about interface cues | – |
+| No dismiss button, no timer; ended by the user's own first tap | Apple HIG Accessibility: avoid views that dismiss on a timer. Kendrick 2020 and Laubheimer 2023: contextual help over push tutorials | B | – | Does it disappear before it was read? |
+| Nothing moves under the finger; tiles keep at least 80 % of their height; no tile that a returning user sees is pushed out of view | COGA 4.5.1, WCAG 3.2.1, 3.2.2; Gomez-Hernandez et al. 2023 (older adults): keep controls large | A, B, D | – | Automated test: nine languages, eight screen sizes |
+| Do not promise that the app needs no introduction | Nakkawita et al. 2023, Wallace & Hux 2014 (structured instruction needed), Sitren & Vallila-Rohter 2019 (iPad skills of 16 adults with aphasia vary and depend on executive function) | C | Small samples, other apps | – |
+| That note and halo help people with aphasia communicate on their own | No study found on onboarding, instructional hints or animated cues in AAC or apps for adults with aphasia (PubMed, 21.12.2026) | E | Hypothesis | Test below |
 
-Public text: eighth design principle “Accessible from the first interaction” (`id: 'uh-first-use'`) in `src/lib/about.ts`, all nine languages, on the website's research page and in the app's design principles. It cites `appleOnboarding`, `coga`, `sca` (in `PRACTICE`) and `rose2011`, and says that the line has not been tested with people with aphasia. NN/g, Wallace and Hux 2014 and Nakkawita 2023 stay internal.
+On the evidence as a whole:
+- Prominent placement next to the target is supported by guidance and by robust general findings in students. It is not supported by aphasia-specific studies.
+- The motion cue is permitted by WCAG and shaped by the attention research: brief, onset rather than ongoing. Its benefit for adults with aphasia is untested.
+- None of the colours, sizes or timings is clinically validated.
+
+Public text: eighth design principle “Accessible from the first interaction” (`id: 'uh-first-use'`) in `src/lib/about.ts`, all nine languages. It quotes the note, mentions the brief halo and its reduced-motion form, and says that this has not been tested with people with aphasia. It cites `appleOnboarding`, `coga`, `sca` and `rose2011`. The studies on signaling, motion and attention stay internal.
+
+Computer page: the link beside the phone said “Try it now. Tap a picture.” right next to the note with the same instruction. It now says only “Try it now.” The paragraph above still explains what the app does. Explanation stays in the column, the instruction stays in the app, and the app is understandable on its own when opened on a phone.
 
 ### Sources added here
 
 - W3C. Making Content Usable for People with Cognitive and Learning Disabilities. Working Group Note, 29 April 2021. https://www.w3.org/TR/coga-usable/ (informative, not part of WCAG conformance).
-- W3C. Web Content Accessibility Guidelines (WCAG) 2.2. Recommendation, 12 December 2024. https://www.w3.org/TR/WCAG22/
-- Apple. Human Interface Guidelines: Onboarding; Accessibility (Cognitive). https://developer.apple.com/design/human-interface-guidelines/onboarding
-- Aphasia Institute. Supported Conversation for Adults with Aphasia. https://www.aphasia.ca/communication-tools-communicative-access-sca ; Kagan A. Aphasiology 1998;12(9):816-830. doi:10.1080/02687039808249575.
-- Rose TA, Worrall LE, Hickson LM, Hoffmann TC. Aphasia friendly written health information: content and design characteristics. Int J Speech Lang Pathol 2011;13(4):335-347. PMID 21682542.
-- Kendrick A. Mobile Tutorials: Wasted Effort or Efficiency Boost? Nielsen Norman Group, 2020. https://www.nngroup.com/articles/mobile-tutorials/ ; Laubheimer P. Onboarding Tutorials vs. Contextual Help. NN/g, 2023. https://www.nngroup.com/articles/onboarding-tutorials/
+- W3C. WCAG 2.2. Recommendation, 12 December 2024. https://www.w3.org/TR/WCAG22/ ; Understanding 2.2.2 https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html ; 2.3.1 https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html ; 2.3.3 https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+- Apple. Human Interface Guidelines: Onboarding; Motion; Accessibility (Cognitive). https://developer.apple.com/design/human-interface-guidelines/onboarding ; https://developer.apple.com/design/human-interface-guidelines/motion . Assistive Access: https://developer.apple.com/documentation/accessibility/assistive-access (fewer elements, large labelled controls; nothing on onboarding).
+- Aphasia Institute. Supported Conversation for Adults with Aphasia. https://www.aphasia.ca/communication-tools-communicative-access-sca ; Kagan A et al. JSLHR 2001;44:624. PMID 11407567.
+- Rose TA, Worrall LE, Hickson LM, Hoffmann TC. Int J Speech Lang Pathol 2011;13(4):335-347. PMID 21682542 (abstract).
+- Brennan A, Worrall L, McKenna K. Aphasiology 2005;19:693. doi:10.1080/02687030444000958 (abstract).
+- Murray LL. AJSLP 2012;21:S51. PMID 22230179.
+- Sitren A, Vallila-Rohter S. AJSLP 2019;28:1523. PMID 31518501.
 - Wallace SE, Hux K. Disabil Rehabil Assist Technol 2014;9(2):173-182. PMID 23692409.
-- Microsoft Inclusive Design (recognise exclusion, learn from diversity, solve for one, extend to many). https://inclusive.microsoft.design/
+- Light J et al. AAC 2019;35:42. PMC6436972.
+- Mayer RE. Research-based principles for designing multimedia instruction (summary of Multimedia Learning, 3rd ed., 2021). https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf
+- Richter J, Scheiter K, Eitel A. Educ Res Rev 2016;17:19-36 (abstract). Schneider S et al. Educ Res Rev 2018;23:1-24 (not opened; its figures are not cited here).
+- Abrams RA, Christ SE. Psychol Sci 2003;14:427. PMID 12930472. Itti L, Koch C. Nat Rev Neurosci 2001;2:194. PMID 11256080. Kramer AF et al. Psychol Aging 1999;14:135 and Lien MC et al. Psychol Aging 2011;26:188 (older adults are not more prone to capture by sudden onsets).
+- Tversky B, Morrison JB, Bétrancourt M. IJHCS 2002;57:247. Höffler TN, Leutner D. Learn Instr 2007;17:722 (abstract).
+- Wagemans J et al. Psychol Bull 2012;138:1172. PMID 22845751.
+- Kendrick A 2020, Mobile Tutorials, https://www.nngroup.com/articles/mobile-tutorials/ ; Laubheimer P 2023, https://www.nngroup.com/articles/onboarding-tutorials/ ; Harley A 2014, Instructional Overlays and Coach Marks, https://www.nngroup.com/articles/mobile-instructional-overlay/ ; Nielsen J 2006, Progressive Disclosure, https://www.nngroup.com/articles/progressive-disclosure/
 
 ### Still to test with people with aphasia
 
-Task without demonstration: “Please tell me with the phone that you would like a drink.” Record only: done alone, with a hint, with help, or not done; hesitation; controls misunderstood; extra actions; reading or motor difficulty; whether the line helped or distracted. No names, health data or communication content. The product is evaluated, not the person. Open questions: is the line read at all; is “picture” understood for a tile; does the line matter for people who cannot read; do relatives and therapists who open the link from social media understand the purpose without the line's second sentence on short phones.
+Compare static (B0) and with halo (B1), each person seeing one, without explanation beforehand.
 
-Usage statistics can show whether a first visit reaches a large view (share of visits with `gross`), not comprehension, independent use, clinical benefit or suitability for a given impairment.
+Task: “Please tell me with the phone that you would like a drink.” Record only:
+- done alone, with a hint, with help, or not done;
+- whether the note was noticed;
+- whether the intended action was understood;
+- whether the note was taken for a button;
+- whether “Thirst” was taken as the only right choice;
+- whether the halo felt helpful or distracting;
+- hesitation and controls misunderstood;
+- other elements that drew attention first, such as the aphasia card or “Yes/No”.
+
+No names, health data or communication content. The interface is evaluated, not the person.
+
+Open questions:
+- Is “picture” understood for a tile?
+- Does the note matter for people who cannot read?
+- Do relatives and therapists who open the link from social media understand the purpose?
+
+Usage statistics (see `docs/product-analytics.md`) can show the share of visits with at least one `gross` and the `quelle` of that event. They cannot separate first visits from returning ones. They cannot show time to the first tap, what was tapped before it, or later interactions, since each event counts once per load. A before and after comparison is not causal: the referrer mix changes at the same time, through sharing on Facebook. Tile activation is not proof of comprehension or independent use.
