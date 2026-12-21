@@ -16,6 +16,7 @@ import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar, richteBlattAus as richteBlattAmRahmenAus } from './sprechhilfe-blatt';
+import { sperreNachOeffnen } from './sprechhilfe-sperre';
 import { SPRECHEN_EREIGNIS, sprich, sprichtGerade, stoppe, tonLaeuft, zeigeWiedergabe } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 
@@ -97,7 +98,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const speichernKnopf = el('[data-sh-speichern]');
   const leiste = el('[data-sh-rueckgaengig]');
   const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]');
-  const frage = el('[data-sh-loeschen-frage]');
+  const alarm = el<HTMLDialogElement>('[data-sh-alarm]');
+  const fragen = JSON.parse(alarm.dataset.shAlarmTexte ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
   const speicherfehler = root.querySelector<HTMLElement>('[data-sh-speicherfehler]');
   const neuKnopf = root.querySelector<HTMLElement>('[data-sh-kachel-neu]');
   const gross = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
@@ -501,7 +503,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     hebeHervor: (k) => hebeHervor(k),
     schliesseLeiste,
   });
-  const alleDialoge = [blatt];
+  const alleDialoge = [blatt, alarm];
   const richteBlattAus = (zielDialog: HTMLDialogElement = blatt) => richteBlattAmRahmenAus(zielDialog, root);
   const oeffneDialog = (d: HTMLDialogElement) => {
     richteBlattAus(d);
@@ -523,7 +525,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
     return bereinigeWort(gekuerzt || text);
   };
-  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm(), offen.art === 'foto' && bildEntfernt]);
+  const entwurf = () => JSON.stringify([bereinigeSatz(satzFeld.value), bereinigeWort(wortFeld.value), aktuellesBildVonForm(), offen.art === 'foto' && bildEntfernt]);
   let originalEntwurf = '';
   let sheetAusloeser: HTMLElement | null = null;
   /** Läuft noch eine Verkleinerung, wartet „Speichern“ darauf; ein Ergebnis für ein früheres Blatt verfällt. */
@@ -580,12 +582,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     zeige(fehler, '');
     zeige(bildFehler, '');
     schliesseLeiste();
-    frage.hidden = true;
     el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
     blatt.toggleAttribute('data-neu', was.art === 'neu');
     const zuText = el('[data-sh-zu-text]');
     zuText.textContent = (was.art === 'neu' ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
-    el('[data-sh-verwerfen-frage]').hidden = true;
     folgeSichtfeld();
     formular.hidden = false;
     const satzLabel = formular.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
@@ -621,13 +621,15 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     originalEntwurf = entwurf();
     zeigeAnsicht('blatt');
     oeffneDialog(blatt);
+    sollOffen = true;
     // Nicht ins Textfeld (die Tastatur verdeckte „Bild hinzufügen“) und nicht auf „Abbrechen“ (WebKit zeigt dort einen Ring).
     el('[data-sh-blatt-titel]').focus();
   };
   const schliesseBlatt = () => {
+    sollOffen = false;
     verwirfWahl();
+    schliesseAlarm();
     schliesseDialog(blatt);
-    frage.hidden = true;
   };
 
   /** Was nach dem Schließen folgt, wenn jemand das Blatt über „Position ändern“ verlässt. */
@@ -640,14 +642,61 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     schliesseBlatt();
     dann?.();
   };
-  /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
+  const ungespeichert = () => Boolean(neuesBild || verkleinert) || entwurf() !== originalEntwurf;
+
+  let sollOffen = false;
+  let beiJa: (() => void) | null = null;
+  let alarmZurueck: HTMLElement | null = null;
+  const sperreAlarm = sperreNachOeffnen(alarm, signal);
+  const schliesseAlarm = () => {
+    beiJa = null;
+    if (!alarm.open) return;
+    if (alarm.close) alarm.close();
+    else alarm.removeAttribute('open');
+  };
+  const frage = (anlass: keyof typeof fragen, ja: () => void) => {
+    if (alarm.open) return;
+    const [titel, text, bleiben, weg] = fragen[anlass];
+    el('[data-sh-alarm-titel]').textContent = titel;
+    el('[data-sh-alarm-text]').textContent = text;
+    el('[data-sh-alarm-bleiben]').textContent = bleiben;
+    const jaKnopf = el('[data-sh-alarm-ja]');
+    jaKnopf.textContent = weg;
+    jaKnopf.classList.toggle('sh-knopf-gefahr', anlass === 'loeschen');
+    // Nie zurück in ein Textfeld: Dort ginge die Tastatur ungefragt auf.
+    const von = document.activeElement;
+    alarmZurueck = von instanceof HTMLElement && blatt.contains(von) && !von.matches('input, textarea') ? von : el('[data-sh-blatt-titel]');
+    beiJa = ja;
+    sperreAlarm();
+    oeffneDialog(alarm);
+    // Bei großer Schrift steht die Frage oben, nicht der Knopf.
+    el('[data-sh-alarm-bleiben]').focus({ preventScroll: true });
+    alarm.scrollTop = 0;
+  };
+  /** Alles außer der verlierenden Handlung heißt: bleiben, nichts ändern. */
+  const bleibe = () => {
+    anschluss = null;
+    schliesseAlarm();
+    alarmZurueck?.focus({ preventScroll: true });
+  };
+  alarm.addEventListener(
+    'cancel',
+    (e) => {
+      e.preventDefault();
+      bleibe();
+    },
+    { signal },
+  );
+  // Manche Browser schließen beim zweiten „Zurück“ ohne abbrechbares Ereignis.
+  alarm.addEventListener('close', () => beiJa && !alarm.open && bleibe(), { signal });
+
+  /** Ungespeicherte Eingaben gehen nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = (dann: (() => void) | null = null) => {
     if (ansicht === 'symbole' && !nurSymbole()) return zeigeAnsicht('bild', el('[data-sh-symbol-wahl]'));
     if (ansicht === 'symbole' || ansicht === 'bild') return zeigeAnsicht('blatt', bildKnopf());
     anschluss = dann;
-    if (!neuesBild && !verkleinert && entwurf() === originalEntwurf) return fuehreFort();
-    el('[data-sh-verwerfen-frage]').hidden = false;
-    el('[data-sh-weiter]').focus();
+    if (!ungespeichert()) return fuehreFort();
+    frage(offen.art === 'neu' ? 'neu' : 'aenderung', fuehreFort);
   };
   macheBlattSchliessbar(blatt, () => verlasseBlatt(), signal);
   blatt.addEventListener(
@@ -672,7 +721,19 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     { signal },
   );
-  blatt.addEventListener('close', () => sheetAusloeser?.isConnected && sheetAusloeser.focus(), { signal });
+  blatt.addEventListener(
+    'close',
+    () => {
+      if (blatt.open) return;
+      // Vom Browser geschlossen statt von uns: Der Entwurf ist noch da, also zurückholen und fragen.
+      if (sollOffen && ungespeichert()) {
+        oeffneDialog(blatt);
+        return verlasseBlatt();
+      }
+      if (sheetAusloeser?.isConnected) sheetAusloeser.focus();
+    },
+    { signal },
+  );
 
   const speichereStandard = (satz: string, wort: string, bild: string): string => {
     if (offen.art !== 'fest') return '';
@@ -934,24 +995,15 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const { kennung } = offen;
         return verlasseBlatt(() => ordnen.starte(kennung));
       }
-      if (treffer('[data-sh-verwerfen]')) return fuehreFort();
-      if (treffer('[data-sh-weiter]')) {
-        anschluss = null;
-        el('[data-sh-verwerfen-frage]').hidden = true;
-        return el('[data-sh-blatt-zu]').focus();
+      if (treffer('[data-sh-alarm-bleiben]')) return bleibe();
+      if (treffer('[data-sh-alarm-ja]')) {
+        const ja = beiJa;
+        schliesseAlarm();
+        return ja?.();
       }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
-      if (treffer('[data-sh-ausblenden]')) return blendeAus();
-      if (treffer('[data-sh-kachel-loeschen]')) {
-        frage.hidden = false;
-        el('[data-sh-loeschen-nein]').focus();
-        return;
-      }
-      if (treffer('[data-sh-loeschen-nein]')) {
-        frage.hidden = true;
-        return el('[data-sh-kachel-loeschen]').focus();
-      }
-      if (treffer('[data-sh-loeschen-ja]')) return void loesche();
+      if (treffer('[data-sh-ausblenden]')) return verlasseBlatt(blendeAus);
+      if (treffer('[data-sh-kachel-loeschen]')) return frage('loeschen', () => void loesche());
       if (treffer('[data-sh-rueck-knopf]')) return void nimmZurueck();
       if (treffer('[data-sh-rueck-zu]')) return schliesseLeiste();
     },

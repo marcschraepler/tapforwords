@@ -90,7 +90,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     await vi.waitFor(() => expect(ansagen).toHaveLength(1));
     ansagen[0].onstart!();
     klick('[data-sh-blatt-zu]');
-    klick('[data-sh-verwerfen]');
+    klick('[data-sh-alarm-ja]');
     expect(knopf().dataset.stopp).toBe('false');
   });
 
@@ -105,6 +105,66 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe(satz);
     expect(knopf().getAttribute('aria-disabled')).toBe('false');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual([satz]);
+  });
+
+  const offen = (s: string) => q(s).hasAttribute('open');
+
+  it('fragt nur bei ungespeicherten Änderungen und behält bei „Weiter bearbeiten“ alles', () => {
+    starte();
+    klick('[data-sh-blatt-zu]');
+    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, false]);
+
+    klick('[data-sh-kachel-neu]');
+    tippe('   ');
+    klick('[data-sh-blatt-zu]');
+    expect(offen('[data-sh-blatt]')).toBe(false);
+
+    klick('[data-sh-kachel-neu]');
+    tippe('Brille');
+    klick('[data-sh-blatt-zu]');
+    klick('[data-sh-blatt-zu]');
+    expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel verwerfen?');
+    expect(document.activeElement).toBe(q('[data-sh-alarm-bleiben]'));
+    q('[data-sh-alarm]').dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, true]);
+    expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe('Brille');
+
+    tippe('');
+    klick('[data-sh-blatt-zu]');
+    expect(offen('[data-sh-blatt]')).toBe(false);
+  });
+
+  it('verwirft an gespeicherten Kacheln nur die Änderungen und löscht erst nach der Rückfrage', () => {
+    localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Brille']));
+    starte();
+    klick('[data-sh-blatt-zu]');
+    const bearbeite = () => {
+      const knopf = q('[data-sh-gross-bearbeiten]');
+      knopf.dataset.shKennung = satzKennung('Brille');
+      knopf.click();
+    };
+    bearbeite();
+    tippe('Lesebrille');
+    tippe('Brille');
+    klick('[data-sh-blatt-zu]');
+    expect(offen('[data-sh-blatt]')).toBe(false);
+
+    bearbeite();
+    tippe('Lesebrille');
+    klick('[data-sh-blatt-zu]');
+    expect(q('[data-sh-alarm-titel]').textContent).toBe('Änderungen verwerfen?');
+    expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(false);
+    klick('[data-sh-alarm-ja]');
+    expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, false]);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual(['Brille']);
+
+    bearbeite();
+    klick('[data-sh-kachel-loeschen]');
+    expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel löschen?');
+    expect(q('[data-sh-alarm-bleiben]').textContent).toBe('Abbrechen');
+    expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(true);
+    klick('[data-sh-alarm-ja]');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual([]);
   });
 
   it.each(SPRACHEN)('%s: der Knopf hat „Anhören“ und „Stoppen“ in der Seitensprache', (sprache) => {

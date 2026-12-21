@@ -109,7 +109,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
       speichereNeuenSatz('Seife', gespeichert());
       bearbeite(satzKennung('Brille'));
       klick('[data-sh-kachel-loeschen]');
-      klick('[data-sh-loeschen-ja]');
+      klick('[data-sh-alarm-ja]');
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Handtuch', 'Apfel', 'Seife']));
     });
 
@@ -267,12 +267,12 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     const reihe = sichtbar();
     bearbeite(satzKennung('Zwei.'));
     klick('[data-sh-kachel-loeschen]');
-    expect(root.querySelector<HTMLElement>('[data-sh-loeschen-frage]')!.hidden).toBe(false);
+    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(true);
     expect(gespeichert()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
-    klick('[data-sh-loeschen-nein]');
-    expect(root.querySelector<HTMLElement>('[data-sh-loeschen-frage]')!.hidden).toBe(true);
+    klick('[data-sh-alarm-bleiben]');
+    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(false);
     klick('[data-sh-kachel-loeschen]');
-    klick('[data-sh-loeschen-ja]');
+    klick('[data-sh-alarm-ja]');
     expect(liste()).toEqual(['Eins.', 'Drei.']);
     expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Zwei.');
     klick('[data-sh-rueck-knopf]');
@@ -335,8 +335,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     klick('[data-sh-kachel-neu]');
     satz.value = 'Ich möchte eine Pause.';
     klick('[data-sh-blatt-zu]');
-    expect(root.querySelector<HTMLElement>('[data-sh-verwerfen-frage]')!.hidden).toBe(false);
-    klick('[data-sh-weiter]');
+    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(true);
+    klick('[data-sh-alarm-bleiben]');
     expect(satz.value).toBe('Ich möchte eine Pause.');
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
     expect(liste()).toEqual(['Ich möchte eine Pause.']);

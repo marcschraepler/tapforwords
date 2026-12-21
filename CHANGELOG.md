@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Questions before discarding or deleting a tile now appear as a clear window in front of the darkened screen, with buttons that say what happens. You are only asked when something would really be lost.
 - **Fixed:** With very large text, window titles such as “New tile” now get their own line instead of breaking into pieces, and the “Add picture” button stays on screen.
 - **Improved:** Creating your own tiles is simpler. Add your text and picture, listen to the result, and save. The phrase suggestions were removed; tiles you made with them stay as they are.
 - **Fixed:** New tiles are now added at the end, without half-empty pages in between. Your own tiles and the built-in ones share one order, and every page is filled.

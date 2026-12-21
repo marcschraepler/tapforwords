@@ -78,3 +78,33 @@ for (const sprache of ['de', 'pl'] as const) {
     });
   }
 }
+
+test('Bestätigung liegt über dem Editor; Escape und ein Tipp daneben verwerfen nichts', async ({ page }) => {
+  await page.goto('/de/');
+  await neueKachel(page);
+  const alarm = page.getByRole('alertdialog');
+  await page.locator('#sh-neuer-satz').fill('Toilette');
+  await page.locator('[data-sh-blatt-zu]').click();
+  await expect(alarm).toBeVisible();
+  await expect(alarm).toHaveAccessibleName('Kachel verwerfen?');
+  await expect(alarm).toHaveAccessibleDescription('Ihre Änderungen werden nicht gespeichert.');
+  await expect(page.getByRole('button', { name: 'Weiter bearbeiten' })).toBeFocused();
+  // Der Editor dahinter ist gesperrt: Der Fokus kommt auch mit Tab nicht hinein.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.closest('[data-sh-blatt]') === null)).toBe(true);
+  }
+  await page.mouse.click(5, 5);
+  await expect(alarm).toBeVisible();
+  // Mehrfach: Chrome darf beim zweiten Mal schließen, ohne zu fragen; der Entwurf muss trotzdem bleiben.
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Escape');
+    await expect(blatt(page)).toBeVisible();
+  }
+  await expect(page.locator('#sh-neuer-satz')).toHaveValue('Toilette');
+  if (!(await alarm.isVisible())) await page.locator('[data-sh-blatt-zu]').click();
+  await page.waitForTimeout(600);
+  await page.locator('[data-sh-alarm-ja]').click();
+  await expect(blatt(page)).toHaveCount(0);
+  await expect(alarm).toBeHidden();
+});

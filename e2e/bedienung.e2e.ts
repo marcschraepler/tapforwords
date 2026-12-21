@@ -24,9 +24,9 @@ test('abgebrochene Fotoauswahl fragt nicht nach dem Verwerfen', async ({ page })
   await neueKachel(page);
   await page.locator('dialog[open] textarea').fill('Brille');
   await page.locator('[data-sh-foto-wahl]').dispatchEvent('cancel', { bubbles: true });
-  await expect(page.locator('[data-sh-verwerfen-frage]')).toBeHidden();
+  await expect(page.locator('[data-sh-alarm]')).toBeHidden();
   await page.locator('dialog[open]').dispatchEvent('cancel');
-  await expect(page.locator('[data-sh-verwerfen-frage]')).toBeVisible();
+  await expect(page.locator('[data-sh-alarm]')).toBeVisible();
 });
 
 test('9 nur Tastatur: blättern, schreiben, speichern, leeren', async ({ page }) => {

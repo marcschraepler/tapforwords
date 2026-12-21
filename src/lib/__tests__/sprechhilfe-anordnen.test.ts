@@ -395,11 +395,11 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       const wortFeld = q<HTMLInputElement>('#sh-wort');
       wortFeld.value = 'Geändert';
       q('[data-sh-position]').click();
-      expect(q('[data-sh-verwerfen-frage]').hidden).toBe(false);
-      q('[data-sh-weiter]').click();
+      expect(q('[data-sh-alarm]').hasAttribute('open')).toBe(true);
+      q('[data-sh-alarm-bleiben]').click();
       expect(modus()).toBeUndefined();
       q('[data-sh-position]').click();
-      q('[data-sh-verwerfen]').click();
+      q('[data-sh-alarm-ja]').click();
       await vi.waitFor(() => expect(modus()).toBe('anordnen'));
     });
   });

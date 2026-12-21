@@ -209,8 +209,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     el('[data-sh-bild-entfernen]').click();
     expect(el('[data-sh-speichern]').getAttribute('aria-disabled')).toBe('true');
     el('[data-sh-blatt-zu]').click();
-    expect(el('[data-sh-verwerfen-frage]').hidden).toBe(false);
-    el('[data-sh-verwerfen]').click();
+    expect(el('[data-sh-alarm]').hasAttribute('open')).toBe(true);
+    el('[data-sh-alarm-ja]').click();
     bearbeite(kennung);
     const feld = el<HTMLTextAreaElement>('#sh-neuer-satz');
     feld.value = 'Mein Garten';
@@ -232,7 +232,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
   it('legt ein spätes Foto nicht in das nächste Blatt', async () => {
     waehle('Mein Hund');
     el('[data-sh-blatt-zu]').click();
-    el('[data-sh-verwerfen]').click();
+    el('[data-sh-alarm-ja]').click();
     el('[data-sh-kachel-neu]').click();
     fertig();
     await tick();

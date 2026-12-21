@@ -202,7 +202,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       const k = satzKennung('Eins.');
       bearbeite(k);
       klick('[data-sh-kachel-loeschen]');
-      klick('[data-sh-loeschen-ja]');
+      klick('[data-sh-alarm-ja]');
       await warte();
       expect(document.activeElement).toBe(kachel(satzKennung('Zwei.')).querySelector('.sh-kachel'));
     });

@@ -154,7 +154,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: gelöschtes Foto zurückholen'
     bearbeiten.dataset.shKennung = kachel()!.closest('li')!.dataset.shId;
     bearbeiten.click();
     root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-loeschen-ja]')!.click();
+    root.querySelector<HTMLElement>('[data-sh-alarm-ja]')!.click();
     await vi.waitFor(() => expect(loescheFoto).toHaveBeenCalledWith('f1'));
     await vi.waitFor(() => expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(false));
     root.querySelector<HTMLElement>('[data-sh-rueck-knopf]')!.click();
