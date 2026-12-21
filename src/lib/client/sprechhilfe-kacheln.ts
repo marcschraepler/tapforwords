@@ -85,7 +85,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       verteile();
     };
     anfang?.addEventListener('click', zumAnfang, { signal });
-    // Additional shortcut for pointers; keyboard and read-aloud use the house button, so the title stays a heading.
+    // Additional shortcut for pointers; keyboard and read-aloud use “Erste Seite”, so the title stays a heading.
     if (raster.dataset.shOrdnung === TAFEL)
       root.querySelector('.sh-titel')?.addEventListener('click', () => root.dataset.shModus !== 'anordnen' && zumAnfang(), { signal });
 

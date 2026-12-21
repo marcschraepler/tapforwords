@@ -103,7 +103,7 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: board', () => {
     ['standard', 6, 'true'],
     ['gross', 4, 'false'],
     ['sehr-gross', 2, 'false'],
-  ])('%s zeigt %i Kacheln je Seite; das Haus zur ersten Seite steht in jeder Stufe', (groesse, je) => {
+  ])('%s zeigt %i Kacheln je Seite; „Erste Seite“ steht in jeder Stufe', (groesse, je) => {
     if (groesse !== 'standard') localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, groesse);
     const raster = starte();
     expect(sichtbar(raster)).toBe(je);
@@ -132,7 +132,7 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: board', () => {
     expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
   });
 
-  it('the house leads from a later page back to page 1', () => {
+  it('“Erste Seite” leads from a later page back to page 1', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
     const raster = starte();
     const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;

@@ -218,7 +218,7 @@ for (const breite of [320, 360, 375, 430])
         await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), pfad).toHaveCount(0);
         await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeDisabled();
         const lage = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
-        const mitte = async () => page.locator('[data-sh-start] .sh-mitte').evaluate((e) => {
+        const mitte = async () => page.locator('[data-sh-start] .sh-stand').evaluate((e) => {
           const r = e.getBoundingClientRect();
           const l = e.parentElement!.getBoundingClientRect();
           return Math.round(r.left + r.width / 2 - (l.left + l.width / 2));
@@ -231,8 +231,9 @@ for (const breite of [320, 360, 375, 430])
         expect(await lage('[data-sh-stand]'), pfad).toEqual(stand);
         const zurueck = await lage('[data-sh-seite="-1"]');
         expect(zurueck[2], pfad).toBeCloseTo(weiter[2]!, 0);
+        expect((await lage('[data-sh-anfang]'))[0], pfad).toBeLessThan(zurueck[0]!);
         const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const alle = [...leiste.querySelectorAll(':scope > *')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+          const alle = [...leiste.querySelectorAll('button, .sh-stand')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const rand = leiste.getBoundingClientRect().right + 1;
           return alle.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
@@ -288,7 +289,7 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
 
 for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
   for (const groesse of ['standard', 'sehr-gross'])
-    test(`${breite}×${hoehe}, ${groesse}: when paging, “Weiter” and, from page 2, “Zurück” and page number stay in place`, async ({ page }) => {
+    test(`${breite}×${hoehe}, ${groesse}: all elements of the page navigation stay in place when paging`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.addInitScript((g) => {
         localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
@@ -298,8 +299,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const immer = ['.sh-anfang', '[data-sh-seite="1"]', '.sh-stand'];
-          const spaeter = ['[data-sh-seite="-1"]'];
+          const immer = ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
           const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
           const lagen: Record<string, number[]>[] = [];
           const miss = (w: string) => {
@@ -309,18 +309,14 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
           };
           const erste = Object.fromEntries(immer.map((w) => [w, miss(w)]));
           for (;;) {
-            lagen.push(Object.fromEntries([...immer, ...spaeter].map((w) => [w, miss(w)])));
+            lagen.push(Object.fromEntries(immer.map((w) => [w, miss(w)])));
             if (weiter.disabled) break;
             weiter.click();
           }
-          const ab2 = lagen.slice(1);
           return {
             seiten: lagen.length,
-            abweichung: [
-              ...immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
-              ...spaeter.filter((w) => ab2.some((l) => l[w].some((v, i) => Math.abs(v - ab2[0][w][i]) > 0.5))),
-            ],
-            zuKlein: ['.sh-anfang', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
+            abweichung: immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
+            zuKlein: ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
           };
         });
         expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);
@@ -339,7 +335,7 @@ test('Large text and large tiles: the page navigation sticks out in no language'
     await page.goto(pfad);
     await page.evaluate(() => document.fonts.ready);
     const zuBreit = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) =>
-      [leiste, ...leiste.children].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+      [leiste, ...leiste.querySelectorAll('*:not(svg, use, path, symbol)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
     expect(zuBreit, pfad).toBe(0);
   }
 });

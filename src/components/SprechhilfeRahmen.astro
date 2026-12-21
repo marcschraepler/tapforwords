@@ -614,17 +614,20 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { flex-shrink: 1; min-height: 0; }
     .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
   }
-  /* Directly above the changing tiles: three columns with equally wide edges, so nothing moves while paging. */
-  .sh-blaettern { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--sh-luecke); margin-block: -0.25rem 0.25rem; }
+  /* Directly above the changing tiles, without borders or fills. Equally wide edges keep the page number in the middle. */
+  .sh-blaettern { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; margin-block: -0.25rem 0.25rem; }
   .sh:has(.sh-aktionen) { --sh-blaettern-unten: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .sh-blaettern[hidden] { display: none; }
-  .sh-blaettern button { display: inline-flex; align-items: center; justify-content: center; width: 4rem; max-width: 100%; height: 2.75rem; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-blau-tief); cursor: pointer; }
-  .sh-blaettern button:disabled { border-color: transparent; background: transparent; color: var(--sh-leise); opacity: 0.45; cursor: default; }
+  .sh-davorgruppe { grid-area: davor; justify-self: start; display: flex; gap: 0.5rem; }
+  .sh-blaettern button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--sh-radius-klein); background: transparent; color: var(--sh-blau-tief); cursor: pointer; }
+  .sh-blaettern button:is(:disabled, [aria-disabled='true']) { color: var(--sh-leise); opacity: 0.4; cursor: default; }
+  @media (hover: hover) and (pointer: fine) {
+    .sh-blaettern button:not(:disabled, [aria-disabled='true']):hover { background: var(--sh-blau-hell); }
+  }
   .sh-blaettern svg { width: 1.5rem; height: 1.5rem; }
-  .sh-blaettern [data-sh-seite='-1'] { grid-area: davor; justify-self: start; }
   .sh-blaettern [data-sh-seite='1'] { grid-area: weiter; justify-self: end; }
-  .sh-stand { min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sh-leise); }
-  /* Keeps the space for the highest page number free, otherwise the house shifts while paging. */
+  .sh-stand { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--sh-leise); }
+  /* Keeps the space for the highest page number free, otherwise the width changes while paging. */
   .sh-stand::after { content: attr(data-breitester); display: block; height: 0; overflow: hidden; visibility: hidden; }
   .sh-kacheln li[hidden] { display: none; }
   @media screen {
@@ -939,7 +942,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-alarm-karte .sh-knopf-gefahr { color: var(--color-danger); }
 
   /* Pressed without a change in size, so nothing jumps in the grid. */
-  :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-aktion, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal, .sh-blaettern button:not(:disabled)):active {
+  :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-aktion, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal, .sh-blaettern button:not(:disabled, [aria-disabled='true'])):active {
     filter: brightness(0.94);
     transform: scale(0.985);
   }
@@ -1385,7 +1388,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       font-size: 1.25rem;
     }
     .sh-blaettern button {
-      width: 5rem;
+      width: 3.5rem;
       height: 3.5rem;
     }
     .sh-stand {
@@ -1643,15 +1646,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-kacheln[data-sh-groesse='gross']:not(.sh-kacheln-skala) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
     .sh-kacheln[data-sh-groesse='sehr-gross']:not(.sh-kacheln-skala) { --sh-zeilen: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
-  .sh-mitte { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; }
-  /* Own, plain button without a border; visible on page 1, but without effect. */
-  .sh-blaettern .sh-anfang { width: 2.75rem; min-height: 2.75rem; height: 2.75rem; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: none; color: var(--sh-tinte); }
-  .sh-blaettern .sh-anfang[aria-disabled='true'] { border-color: transparent; background: transparent; color: var(--sh-leise); opacity: 0.45; cursor: default; }
-    @media (hover: hover) and (pointer: fine) {
-    .sh-blaettern .sh-anfang:not([aria-disabled='true']):hover { background: var(--sh-blau-hell); }
-  }
-  .sh-blaettern .sh-mitte { grid-area: stand; }
-  /* Only at strongly enlarged text: house and page number get their own line. `rem` includes the system font of the apps here. */
+  /* Only at strongly enlarged text: the page number gets its own line. `rem` includes the system font of the apps here. */
   .sh-start { container: sh-start / inline-size; }
   @container sh-start (max-width: 17rem) {
     .sh-start .sh-blaettern:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
