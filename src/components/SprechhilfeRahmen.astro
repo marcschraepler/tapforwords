@@ -1506,6 +1506,17 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
     html:root .sh-gross::backdrop,
     html:root .sh-blatt::backdrop { background: rgba(15, 20, 25, 0.35); }
+    /* Das Blatt liegt im Top-Layer über der ganzen Seite; der Zuschnitt läuft im Takt der Verschiebung mit, sodass es nur innerhalb des Handyrahmens sichtbar ist. */
+    @media (prefers-reduced-motion: no-preference) {
+      html:root .sh-blatt {
+        clip-path: inset(0 0 100% 0 round 2.125rem);
+        transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), clip-path 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
+      }
+      html:root .sh-blatt[open] { clip-path: inset(0 0 0 0 round 2.125rem); }
+      @starting-style {
+        html:root .sh-blatt[open] { clip-path: inset(0 0 100% 0 round 2.125rem); }
+      }
+    }
   }
 
   /* Bildanleitung am Rechner: Arbeitsplatz statt Handyrahmen. Angehörige bereiten dort vor; das Handy zeigt nur die Wiedergabe. */

@@ -16,7 +16,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 - **Improved:** The keyboard no longer opens by itself when you add a new tile, so the picture options stay visible.
 
-- **Improved:** On a computer, the tile editor and the other panels in the phone preview now fill the whole preview, as they do on a phone.
+- **Improved:** On a computer, the tile editor and the other panels in the phone preview now fill the whole preview and slide in within it, as they do on a phone.
 
 - **Improved:** In the Android app, “Choose photo” now opens your photos directly, without a detour through files.
 
