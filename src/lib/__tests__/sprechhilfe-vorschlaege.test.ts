@@ -44,7 +44,7 @@ describe.skipIf(!existsSync(seite))('Satzvorschläge im Blatt „Neue Kachel“'
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const satz = () => q<HTMLTextAreaElement>('#sh-neuer-satz');
   const wort = () => q<HTMLInputElement>('#sh-wort');
-  const bild = () => q<HTMLInputElement>('input[name="sh-bild"]:checked')?.value ?? '';
+  const bild = () => root.querySelector<HTMLElement>('[data-sh-symbol][aria-pressed="true"]')?.dataset.shSymbol ?? '';
   const oeffne = () => {
     q('[data-sh-kachel-neu]').click();
   };
@@ -89,7 +89,9 @@ describe.skipIf(!existsSync(seite))('Satzvorschläge im Blatt „Neue Kachel“'
     expect(q('[data-sh-kachelfelder]').hidden).toBe(false);
     expect(q('[data-sh-neu]').hidden).toBe(false);
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)).toBeNull();
-    expect(document.activeElement).toBe(satz());
+    // Nicht ins Textfeld: Die Tastatur verdeckte sonst den übernommenen Satz und sein Bild.
+    expect(document.activeElement).toBe(q('[data-sh-anhoeren]'));
+    expect(q('[data-sh-bild-vorschau]').hidden).toBe(false);
   });
 
   it('ersetzt vorhandenen Text mit Hinweis und stellt ihn auf „Rückgängig“ wieder her', () => {

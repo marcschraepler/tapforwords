@@ -150,6 +150,8 @@ export const ICON_PH = [
   'backspace-bold',
   'eye-bold',
   'camera-bold',
+  // Kachel-Editor: Bild hinzufügen (21.12.2026)
+  'image-square-bold',
   'arrows-clockwise-bold',
   'share-network-bold',
   'plus-bold',

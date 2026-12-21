@@ -4,6 +4,18 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Creating a tile is calmer: the editor first shows only the text, “Listen”, “Phrase suggestions” and “Add picture”. Pictures are chosen in their own step, and the chosen picture appears large right away, with “Change picture” and “Remove”.
+
+- **New:** In “Add picture” you can take a photo with the camera, choose one of your photos or pick a symbol.
+
+- **New:** A tile can be just a photo, without any text. It is shown large when tapped and stays silent.
+
+- **New:** Choosing a symbol with an empty text field puts the symbol's word into the field, ready to listen to or change.
+
+- **Fixed:** “Listen” without text no longer shows an error, jumps or opens the keyboard. It stays in place and is greyed out until there is text. “Save” is greyed out while the tile is empty.
+
+- **Improved:** The keyboard no longer opens by itself when you add a new tile, so the picture options stay visible.
+
 - **Improved:** Settings now show only five entries: Voice, Language, Appearance, My data and About Tap for Words.
 
 - **Improved:** Hidden tiles can be brought back right where you adjust tiles, with the slider symbol on the start screen.

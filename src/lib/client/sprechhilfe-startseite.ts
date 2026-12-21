@@ -16,7 +16,7 @@ import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar, richteBlattAus as richteBlattAmRahmenAus } from './sprechhilfe-blatt';
-import { sprich, stoppe } from './sprechhilfe-sprechen';
+import { sprich, sprichtGerade, stoppe, tonLaeuft } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 
 const zeige = (el: HTMLElement | null | undefined, text: string) => {
@@ -29,9 +29,9 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
 const BEARBEITEN = '#bearbeiten';
 const HINZUFUEGEN = '#aussagen-hinzufuegen';
 const AUSGEBLENDETE = '#ausgeblendete-kacheln';
-/** So viele Bilder zeigt das Blatt zuerst; „Mehr Bilder“ legt je Tipp weitere dazu. */
-const BILDER_ZUERST = 8;
-const BILDER_MEHR = 9;
+/** So viele Symbole zeigt die Symbolwahl zuerst; „Mehr Bilder“ legt je Tipp weitere dazu. */
+const BILDER_ZUERST = 12;
+const BILDER_MEHR = 12;
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
 type Offen =
   | { art: 'neu' }
@@ -89,7 +89,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const satzFeld = el<HTMLTextAreaElement>('#sh-neuer-satz');
   const wortFeld = el<HTMLInputElement>('#sh-wort');
   const wahl = el<HTMLInputElement>('[data-sh-foto-wahl]');
+  const kamera = el<HTMLInputElement>('[data-sh-foto-kamera]');
   const fehler = el('[data-sh-fehler]');
+  const bildFehler = el('[data-sh-bild-fehler]');
+  const fotoLaedt = el('[data-sh-foto-laedt]');
+  const anhoerenKnopf = el('[data-sh-anhoeren]');
+  const speichernKnopf = el('[data-sh-speichern]');
   const leiste = el('[data-sh-rueckgaengig]');
   const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]');
   const frage = el('[data-sh-loeschen-frage]');
@@ -369,70 +374,86 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     );
   }
 
-  const gewaehlt = () => formular.querySelector<HTMLInputElement>('input[name="sh-bild"]:checked')?.value ?? '';
-
   const bildLeiste = el('[data-sh-bildwahl-leiste]');
-  const bildLabels = [...bildLeiste.querySelectorAll<HTMLLabelElement>('label')];
+  const symbolOriginal = [...bildLeiste.querySelectorAll<HTMLButtonElement>('[data-sh-symbol]')];
+  const symbolKnoepfe = [...symbolOriginal];
   const mehrBilder = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
   let bilderGezeigt = BILDER_ZUERST;
-  const zeigeBilder = () => {
-    const [, ...rest] = bildLabels;
-    rest.forEach((label, i) => (label.hidden = i >= bilderGezeigt && !label.querySelector('input')?.checked));
-    mehrBilder.hidden = bilderGezeigt >= rest.length;
+  let symbol = '';
+  /** Entfernt im Blatt: gilt auch für das gespeicherte Foto oder Bild der geöffneten Kachel. */
+  let bildEntfernt = false;
+  const gewaehlt = () => symbol;
+  const setzeSymbol = (name: string) => {
+    symbol = name;
+    symbolKnoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.shSymbol === name)));
   };
-  const sortiereBilder = (mitGewaehltem = false) => {
+  const zeigeBilder = () => {
+    symbolKnoepfe.forEach((k, i) => (k.hidden = i >= bilderGezeigt && k.dataset.shSymbol !== symbol));
+    mehrBilder.hidden = bilderGezeigt >= symbolKnoepfe.length;
+  };
+  /** Einmal beim Öffnen der Symbolwahl: Während man wählt, bleibt jedes Symbol an seinem Platz. */
+  const sortiereBilder = () => {
     const woerter = `${wortFeld.value} ${satzFeld.value}`
       .toLowerCase()
       .split(/[\s.,!?;:„“"()]+/)
       .filter((w) => w.length >= 2);
-    const aktiv = mitGewaehltem ? gewaehlt() : '';
-    const [ohne, ...rest] = bildLabels;
-    const trefferWert = (label: HTMLLabelElement) => {
-      const wert = label.querySelector('input')?.value ?? '';
-      if (aktiv && wert === aktiv) return 3;
-      if (!woerter.length) return 0;
-      const alt = (label.querySelector('img')?.alt ?? '').toLowerCase();
-      if (!alt) return 0;
+    const trefferWert = (knopf: HTMLElement) => {
+      if (symbol && knopf.dataset.shSymbol === symbol) return 3;
+      const alt = (knopf.dataset.wort ?? '').replace(/\u00ad/g, '').toLowerCase();
+      if (!woerter.length || !alt) return 0;
       if (woerter.some((w) => alt === w)) return 2;
       if (woerter.some((w) => alt.includes(w) || w.includes(alt))) return 1;
       return 0;
     };
-    const geordnet = [...rest].sort((a, b) => trefferWert(b) - trefferWert(a));
-    bildLeiste.replaceChildren(ohne, ...geordnet);
-    bildLabels.splice(0, bildLabels.length, ohne, ...geordnet);
+    const geordnet = [...symbolOriginal].sort((a, b) => trefferWert(b) - trefferWert(a));
+    bildLeiste.replaceChildren(...geordnet);
+    symbolKnoepfe.splice(0, symbolKnoepfe.length, ...geordnet);
     zeigeBilder();
   };
   mehrBilder.addEventListener(
     'click',
     () => {
+      const bisher = bilderGezeigt;
       bilderGezeigt += BILDER_MEHR;
       zeigeBilder();
+      // Der Knopf verschwindet mit dem letzten Symbol; der Fokus geht auf das erste neue.
+      symbolKnoepfe[bisher]?.focus();
     },
     { signal },
   );
 
   let standardBildFallback = '';
 
-  const aktuellesBildVonForm = () => {
-    const g = gewaehlt();
-    if (g) return g;
-    if (offen.art === 'fest' && !formular.querySelector<HTMLInputElement>('input[name="sh-bild"]:checked')) return standardBildFallback;
-    return '';
+  const aktuellesBildVonForm = () => symbol || (offen.art === 'fest' && !bildEntfernt ? standardBildFallback : '');
+  const gespeichertesFoto = () => (offen.art === 'foto' && !bildEntfernt ? offen.foto.bild : null);
+  const fotoDa = () => Boolean(neuesBild || verkleinert || gespeichertesFoto());
+
+  /** Anhören braucht Text, Speichern Text oder ein Foto. Gesperrt bleiben beide an ihrem Platz, statt eine Fehlermeldung zu erzeugen. */
+  const nichtsZuSpeichern = () => {
+    const satz = bereinigeSatz(satzFeld.value);
+    return offen.art === 'fest' ? offen.hatSatz && !satz : !satz && !fotoDa();
+  };
+  const pruefeKnoepfe = () => {
+    anhoerenKnopf.setAttribute('aria-disabled', String(!(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value))));
+    speichernKnopf.setAttribute('aria-disabled', String(nichtsZuSpeichern()));
   };
 
   const aktualisiereBild = () => {
     const bild = aktuellesBildVonForm();
-    const foto = neuesBild ?? (offen.art === 'foto' ? offen.foto.bild : null);
+    const foto = neuesBild ?? gespeichertesFoto();
     if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
     vorschauUrl = foto ? URL.createObjectURL(foto) : '';
     const stufe = offen.art === 'fest' && !bild ? standard.get(offen.kennung)?.stufe : undefined;
     const bildBox = el('[data-sh-aktuelles-bild]');
     bildBox.replaceChildren(...(foto ? [Object.assign(document.createElement('img'), { src: vorschauUrl, alt: '' })]
       : bild ? [bildElement(kachelbild(bild))] : stufe !== undefined ? [erstelleSkalaSpan(stufe)] : []));
-    bildBox.hidden = !bildBox.childElementCount;
-    bildBox.classList.toggle('sh-mit-foto', Boolean(foto));
-    el('[data-sh-bild-aktion]').textContent = bildBox.hidden ? m.bildHinzufuegen : m.bildAendern;
+    const da = bildBox.childElementCount > 0;
+    el('[data-sh-bild-vorschau]').hidden = !da;
+    el('[data-sh-bild-hinzu]').hidden = da;
+    el('[data-sh-bild-entfernen]').hidden = !(foto || bild);
+    pruefeKnoepfe();
   };
+  const bildKnopf = () => el(el('[data-sh-bild-vorschau]').hidden ? '[data-sh-bild-hinzu]' : '[data-sh-bild-aendern]');
 
   const folgeSichtfeld = () => {
     const v = window.visualViewport;
@@ -477,7 +498,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
     return bereinigeWort(gekuerzt || text);
   };
-  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm()]);
+  const entwurf = () => JSON.stringify([satzFeld.value, wortFeld.value, aktuellesBildVonForm(), offen.art === 'foto' && bildEntfernt]);
   let originalEntwurf = '';
   let sheetAusloeser: HTMLElement | null = null;
   /** Läuft noch eine Verkleinerung, wartet „Speichern“ darauf; ein Ergebnis für ein früheres Blatt verfällt. */
@@ -486,8 +507,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const verwirfWahl = () => {
     wahlNr++;
     verkleinert = null;
+    fotoLaedt.hidden = true;
   };
-  type Ansicht = 'blatt' | 'themen' | 'saetze';
+  type Ansicht = 'blatt' | 'themen' | 'saetze' | 'bild' | 'symbole';
   let ansicht: Ansicht = 'blatt';
   let themaKnopf: HTMLElement | null = null;
   let vorErsetzen: { satz: string; wort: string; bild: string; ohneWortfeld: boolean } | null = null;
@@ -498,10 +520,19 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     formular.hidden = neu !== 'blatt';
     el('[data-sh-themen]').hidden = neu !== 'themen';
     el('[data-sh-saetze]').hidden = neu !== 'saetze';
+    el('[data-sh-bildquellen]').hidden = neu !== 'bild';
+    el('[data-sh-bildwahl]').hidden = neu !== 'symbole';
     const zuText = el('[data-sh-zu-text]');
     const neuBlatt = blatt.hasAttribute('data-neu');
     zuText.textContent = (neu !== 'blatt' ? zuText.dataset.zurueck : neuBlatt ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
-    el('[data-sh-blatt-titel]').textContent = neu === 'blatt' ? (neuBlatt ? m.neu : m.editor) : neu === 'themen' ? m.satzvorschlaege : (themaKnopf?.textContent?.trim() ?? '');
+    const titel: Record<Ansicht, () => string> = {
+      blatt: () => (neuBlatt ? m.neu : m.editor),
+      themen: () => m.satzvorschlaege,
+      saetze: () => themaKnopf?.textContent?.trim() ?? '',
+      bild: () => (el('[data-sh-bild-vorschau]').hidden ? m.bildHinzufuegen : m.bildAendern),
+      symbole: () => m.symbolAuswaehlen,
+    };
+    el('[data-sh-blatt-titel]').textContent = titel[neu]();
     blatt.scrollTop = 0;
     fokus?.focus();
   };
@@ -524,13 +555,28 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     );
     zeigeAnsicht('saetze', el('[data-sh-saetze] button'));
   };
+  /** Feste Kacheln haben nur Symbole; dann führt „Bild hinzufügen“ ohne Zwischenschritt dorthin. */
+  const nurSymbole = () => offen.art === 'fest' || !fotosGehen;
+  const oeffneSymbole = () => {
+    bilderGezeigt = BILDER_ZUERST;
+    sortiereBilder();
+    zeigeAnsicht('symbole', symbolKnoepfe.find((k) => k.dataset.shSymbol === symbol) ?? symbolKnoepfe[0]);
+  };
+  const oeffneBildwahl = () => {
+    if (nurSymbole()) return oeffneSymbole();
+    // Am Rechner ohne Touch öffnete „Foto aufnehmen“ nur denselben Dateidialog wie „Foto auswählen“.
+    el('[data-sh-kamera-zeile]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
+    zeigeAnsicht('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
+  };
   const setzeFelder = (satz: string, wort: string, bild: string) => {
     satzFeld.value = satz;
     wortFeld.value = wort;
     // Ein eigenes Foto hat Vorrang vor dem Bild des Vorschlags.
-    if (!neuesBild && !verkleinert) formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === bild));
+    if (!neuesBild && !verkleinert) {
+      setzeSymbol(bild);
+      if (bild) bildEntfernt = false;
+    }
     aktualisiereBild();
-    sortiereBilder(true);
   };
   const uebernimmVorschlag = (id: string) => {
     const v = standard.get(id);
@@ -539,20 +585,23 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     vorErsetzen = ueberschreibt ? { satz: satzFeld.value, wort: wortFeld.value, bild: gewaehlt(), ohneWortfeld: Boolean(el('[data-sh-kachelfelder]').hidden) } : null;
     setzeFelder(v.satz, v.wort.replace(/\u00ad/g, ''), v.bild);
     el('[data-sh-kachelfelder]').hidden = false;
-    zeigeAnsicht('blatt');
     ersetzt.hidden = !ueberschreibt;
     el('[data-sh-ersetzt-text]').textContent = ueberschreibt ? t.textErsetzt : '';
-    satzFeld.focus();
+    // Nicht ins Textfeld: Die Tastatur verdeckte sonst den übernommenen Satz und sein Bild.
+    zeigeAnsicht('blatt', anhoerenKnopf);
   };
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
     verwirfWahl();
     sheetAusloeser = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     offen = was;
     neuesBild = null;
+    bildEntfernt = false;
     standardBildFallback = '';
     bilderGezeigt = BILDER_ZUERST;
     wahl.value = '';
+    kamera.value = '';
     zeige(fehler, '');
+    zeige(bildFehler, '');
     schliesseLeiste();
     frage.hidden = true;
     el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
@@ -563,9 +612,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     folgeSichtfeld();
     formular.hidden = false;
     const satzLabel = formular.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
-    const bildPicker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
-    const bildAendern = box.querySelector<HTMLElement>('[data-sh-bild-aendern]');
-    const anhoeren = box.querySelector<HTMLElement>('[data-sh-anhoeren]');
     el('[data-sh-kachelfelder]').hidden = was.art === 'neu';
     el('[data-sh-ausblenden]').hidden = was.art !== 'fest';
     el('[data-sh-vorschlaege]').hidden = was.art !== 'neu';
@@ -582,13 +628,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       wortFeld.value = ov?.w ?? orig.wort;
       const aktuellesBild = ov?.b !== undefined ? ov.b : orig.bild;
       standardBildFallback = aktuellesBild;
-      formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === aktuellesBild));
-      el('[data-sh-bildwahl]').hidden = false;
-      el('[data-sh-foto-neu]').hidden = true;
-      if (bildPicker) bildPicker.hidden = true;
-      bildAendern?.setAttribute('aria-expanded', 'false');
-      if (bildAendern) bildAendern.hidden = false;
-      if (anhoeren) anhoeren.hidden = !was.hatSatz;
+      setzeSymbol(aktuellesBild);
+      anhoerenKnopf.hidden = !was.hatSatz;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = true;
     } else {
@@ -597,23 +638,16 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const extra = was.art === 'satz' ? bildVon(bilder, was.satz) : undefined;
       satzFeld.value = was.art === 'satz' ? was.satz : was.art === 'foto' ? was.foto.text : vorgabe;
       wortFeld.value = was.art === 'foto' ? (was.foto.wort ?? '') : (extra?.w ?? '');
-      formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === (extra?.b ?? '')));
-      el('[data-sh-bildwahl]').hidden = was.art === 'foto';
-      el('[data-sh-foto-neu]').hidden = !fotosGehen;
-      if (bildPicker) bildPicker.hidden = true;
-      bildAendern?.setAttribute('aria-expanded', 'false');
-      if (bildAendern) bildAendern.hidden = false;
-      if (anhoeren) anhoeren.hidden = false;
-      el('[data-sh-foto-neu-text]').textContent = was.art === 'foto' ? t.fotoAnderes : t.fotoEigenes;
+      setzeSymbol(extra?.b ?? '');
+      anhoerenKnopf.hidden = false;
       el('[data-sh-neu-senden-text]').textContent = t.speichern;
       el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
     }
     aktualisiereBild();
     originalEntwurf = entwurf();
-    sortiereBilder(true);
     zeigeAnsicht('blatt');
+    // Kein Fokus ins Textfeld: Die Tastatur verdeckte sonst „Bild hinzufügen“, und Text ist kein Muss.
     oeffneDialog(blatt);
-    if (was.art === 'neu') satzFeld.focus();
   };
   const schliesseBlatt = () => {
     verwirfWahl();
@@ -635,6 +669,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const verlasseBlatt = (dann: (() => void) | null = null) => {
     if (ansicht === 'saetze') return zeigeAnsicht('themen', themaKnopf);
     if (ansicht === 'themen') return zeigeAnsicht('blatt', el('[data-sh-vorschlaege]'));
+    if (ansicht === 'symbole' && !nurSymbole()) return zeigeAnsicht('bild', el('[data-sh-symbol-wahl]'));
+    if (ansicht === 'symbole' || ansicht === 'bild') return zeigeAnsicht('blatt', bildKnopf());
     anschluss = dann;
     if (!neuesBild && !verkleinert && entwurf() === originalEntwurf) return fuehreFort();
     el('[data-sh-verwerfen-frage]').hidden = false;
@@ -704,12 +740,32 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     } else {
       if (wort || bild) bilder = { ...bilder, [satz]: { ...(wort && { w: wort }), ...(bild && { b: bild }) } };
       speichereSaetze(neu);
-      haengeAn(satzKennung(satz));
+      if (offen.art === 'foto') ersetzeKennung(offen.kennung, satzKennung(satz));
+      else {
+        haengeAn(satzKennung(satz));
+        trackUmami('sprechhilfe-satz-neu');
+      }
       zeichneSaetze();
-      trackUmami('sprechhilfe-satz-neu');
     }
     zuletztGespeichert = satzKennung(satz);
     return '';
+  };
+
+  /** Foto entfernt oder durch ein Symbol ersetzt: Aus der Fotokachel wird an ihrem Platz eine Satzkachel. */
+  const fotoWirdSatz = async (satz: string, wort: string, bild: string): Promise<string> => {
+    if (offen.art !== 'foto') return '';
+    if (!satz) return t.leerFeld;
+    if (saetze.includes(satz)) return t.schonDa;
+    if (saetze.length >= EIGENE_MAX_ANZAHL) return fuelle(t.voll, { max: EIGENE_MAX_ANZAHL });
+    const { foto } = offen;
+    try {
+      await loescheFoto(foto.id);
+    } catch {
+      return t.fotoNichtGeloescht;
+    }
+    fotos = fotos.filter((f) => f.id !== foto.id);
+    zeichneFotos();
+    return speichereSatz(satz, wort, bild);
   };
 
   const speichereAlsFoto = async (text: string, wort: string): Promise<string> => {
@@ -870,21 +926,37 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return;
       }
       if (treffer('[data-sh-ausgeblendete-zu]')) return schliesseDialog(versteckt);
-      if (treffer('[data-sh-bild-aendern]')) {
-        const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
-        if (picker) {
-          picker.hidden = !picker.hidden;
-          treffer('[data-sh-bild-aendern]')?.setAttribute('aria-expanded', String(!picker.hidden));
-        }
-        return;
+      if (treffer('[data-sh-bild-hinzu], [data-sh-bild-aendern]')) return oeffneBildwahl();
+      if (treffer('[data-sh-symbol-wahl]')) return oeffneSymbole();
+      if (treffer('[data-sh-foto-kamera-knopf]')) return kamera.click();
+      const symbolKnopf = treffer('[data-sh-symbol]');
+      if (symbolKnopf && box.contains(symbolKnopf)) {
+        verwirfWahl();
+        neuesBild = null;
+        bildEntfernt = false;
+        zeige(bildFehler, '');
+        setzeSymbol(symbolKnopf.dataset.shSymbol ?? '');
+        // Ein Symbol allein ist kein Satz: Sein Wort steht sichtbar im Feld und lässt sich ändern.
+        if (offen.art !== 'fest' && !satzFeld.value.trim()) satzFeld.value = (symbolKnopf.dataset.wort ?? '').replace(/\u00ad/g, '');
+        ersetzt.hidden = true;
+        vorErsetzen = null;
+        aktualisiereBild();
+        return zeigeAnsicht('blatt', el('[data-sh-bild-aendern]'));
       }
-      if (treffer('[data-sh-anhoeren]')) {
-        const text = bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value);
-        if (text) sprich(text);
-        else {
-          zeige(fehler, t.leerFeld);
-          satzFeld.focus();
-        }
+      if (treffer('[data-sh-bild-entfernen]')) {
+        verwirfWahl();
+        neuesBild = null;
+        bildEntfernt = true;
+        setzeSymbol('');
+        zeige(bildFehler, '');
+        aktualisiereBild();
+        return bildKnopf().focus();
+      }
+      if (treffer('[data-sh-blatt] [data-sh-anhoeren]')) {
+        if (anhoerenKnopf.getAttribute('aria-disabled') === 'true') return;
+        // Ein zweiter Tipp hält an, statt den Satz doppelt zu sprechen.
+        if (tonLaeuft()) stoppe();
+        else if (!sprichtGerade()) sprich(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
         return;
       }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
@@ -898,7 +970,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         el('[data-sh-kachelfelder]').hidden = vorErsetzen.ohneWortfeld;
         vorErsetzen = null;
         ersetzt.hidden = true;
-        return satzFeld.focus();
+        return anhoerenKnopf.focus();
       }
       if (treffer('[data-sh-position]') && offen.art !== 'neu') {
         const { kennung } = offen;
@@ -908,7 +980,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       if (treffer('[data-sh-weiter]')) {
         anschluss = null;
         el('[data-sh-verwerfen-frage]').hidden = true;
-        return satzFeld.focus();
+        return el('[data-sh-blatt-zu]').focus();
       }
       if (treffer('[data-sh-foto-neu]')) return wahl.click();
       if (treffer('[data-sh-ausblenden]')) return blendeAus();
@@ -930,58 +1002,51 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   formular.addEventListener(
     'input',
-    (e) => {
+    () => {
       zeige(fehler, '');
       ersetzt.hidden = true;
       vorErsetzen = null;
-      const feldName = (e.target as HTMLInputElement).name;
-      if (feldName === 'sh-bild') {
-        verwirfWahl();
-        neuesBild = null;
-        const picker = box.querySelector<HTMLElement>('[data-sh-bild-picker]');
-        const aendern = box.querySelector<HTMLElement>('[data-sh-bild-aendern]');
-        if (picker) picker.hidden = true;
-        aendern?.setAttribute('aria-expanded', 'false');
-        aktualisiereBild();
-        aendern?.focus();
-        return;
-      } else sortiereBilder(false);
-      aktualisiereBild();
+      pruefeKnoepfe();
     },
     { signal },
   );
 
-  wahl.addEventListener(
-    'change',
-    () => {
-      const datei = wahl.files?.[0];
-      if (!datei) return;
-      verwirfWahl();
-      const nr = wahlNr;
-      verkleinert = (async () => {
-        try {
-          const bild = await verkleinere(datei);
-          if (nr !== wahlNr) return false;
-          neuesBild = bild;
-          formular.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = false));
-          zeige(fehler, '');
-          aktualisiereBild();
-          // Wie nach der Wahl eines Symbols: Die Auswahl schließt sich, das Foto steht sichtbar da.
-          const aendern = el('[data-sh-bild-aendern]');
-          el('[data-sh-bild-picker]').hidden = true;
-          aendern.setAttribute('aria-expanded', 'false');
-          aendern.focus();
-          return true;
-        } catch {
-          if (nr === wahlNr) zeige(fehler, t.fotoKaputt);
-          return false;
-        } finally {
-          if (nr === wahlNr) verkleinert = null;
+  const nimmFoto = (feld: HTMLInputElement) => {
+    const datei = feld.files?.[0];
+    if (!datei) return;
+    verwirfWahl();
+    const nr = wahlNr;
+    zeige(bildFehler, '');
+    zeige(fehler, '');
+    fotoLaedt.hidden = false;
+    // Zurück zum Blatt, noch während das Foto verkleinert wird: Man sieht, dass etwas geschieht.
+    zeigeAnsicht('blatt', bildKnopf());
+    verkleinert = (async () => {
+      try {
+        const bild = await verkleinere(datei);
+        if (nr !== wahlNr) return false;
+        neuesBild = bild;
+        bildEntfernt = false;
+        setzeSymbol('');
+        aktualisiereBild();
+        el('[data-sh-bild-aendern]').focus();
+        return true;
+      } catch {
+        if (nr === wahlNr) zeige(bildFehler, t.fotoKaputt);
+        return false;
+      } finally {
+        if (nr === wahlNr) {
+          verkleinert = null;
+          fotoLaedt.hidden = true;
+          feld.value = '';
+          pruefeKnoepfe();
         }
-      })();
-    },
-    { signal },
-  );
+      }
+    })();
+    pruefeKnoepfe();
+  };
+  wahl.addEventListener('change', () => nimmFoto(wahl), { signal });
+  kamera.addEventListener('change', () => nimmFoto(kamera), { signal });
 
   let speichert = false;
   formular.addEventListener(
@@ -994,17 +1059,21 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       try {
         // Scheitert das Foto, steht die Meldung schon da; ohne Foto zu speichern wäre nicht, was der Mensch wollte.
         if (verkleinert && !(await verkleinert)) return;
+        // Auch Enter im Wortfeld sendet; ohne Inhalt gibt es nichts zu speichern und keine Meldung.
+        if (nichtsZuSpeichern()) return;
         bestand.pruefe();
         const art = offen.art;
         const satz = bereinigeSatz(satzFeld.value);
-        const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || offen.art === 'foto');
+        const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || gespeichertesFoto());
         const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? vorschlagKurztext() : '');
         const meldung =
           offen.art === 'fest'
             ? speichereStandard(satz, wort, aktuellesBildVonForm())
-            : neuesBild || offen.art === 'foto'
+            : neuesBild || (gespeichertesFoto() && !symbol)
               ? await speichereAlsFoto(satz, wort)
-              : speichereSatz(satz, wort, aktuellesBildVonForm());
+              : offen.art === 'foto'
+                ? await fotoWirdSatz(satz, wort, aktuellesBildVonForm())
+                : speichereSatz(satz, wort, aktuellesBildVonForm());
         zeige(fehler, meldung);
         if (meldung) {
           haptik('warnung');

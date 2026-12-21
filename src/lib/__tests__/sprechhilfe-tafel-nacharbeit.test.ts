@@ -109,7 +109,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       for (const kopf of root.querySelectorAll('.sh-blatt-kopf')) expect(kopf.firstElementChild!.matches('button.sh-zurueck')).toBe(true);
       const fuss = blatt.querySelector('.sh-blatt-fuss')!;
       expect([...fuss.querySelectorAll('button')].map((b) => b.type)).toEqual(['submit']);
-      const folge = ['#sh-neuer-satz', '#sh-wort', '[data-sh-bild-aendern]', '[data-sh-anhoeren]', '[data-sh-ausblenden]', '.sh-blatt-fuss button[type="submit"]'].map((s) => q(s));
+      const folge = ['#sh-neuer-satz', '[data-sh-anhoeren]', '#sh-wort', '[data-sh-bild-aendern]', '[data-sh-ausblenden]', '.sh-blatt-fuss button[type="submit"]'].map((s) => q(s));
       for (let i = 1; i < folge.length; i++) expect(vor(folge[i - 1], folge[i]), `${i}`).toBe(true);
     });
 
@@ -128,16 +128,41 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
   });
 
   describe('Bildwahl', () => {
-    it('klappt nach der Wahl zu und setzt den Fokus auf „Bild ändern“', () => {
+    it('zeigt im Blatt keine Symbole; die Wahl führt über eigene Ansichten zurück und setzt den Fokus auf „Bild ändern“', () => {
       starte();
       klick('[data-sh-kachel-neu]');
+      expect(q('[data-sh-bildwahl]').hidden).toBe(true);
+      expect(q('[data-sh-neu]').contains(q('[data-sh-symbol]'))).toBe(false);
+      q<HTMLTextAreaElement>('#sh-neuer-satz').value = 'Mein Text';
+      klick('[data-sh-bild-hinzu]');
+      expect(q('[data-sh-neu]').hidden).toBe(true);
+      expect(q('[data-sh-bildquellen]').hidden).toBe(false);
+      expect(q('[data-sh-blatt-titel]').textContent).toBe(f.meineseite.bildHinzufuegen);
+      expect(document.activeElement).toBe(q('[data-sh-foto-neu]'));
+      klick('[data-sh-symbol-wahl]');
+      expect(q('[data-sh-bildwahl]').hidden).toBe(false);
+      const sichtbar = [...root.querySelectorAll<HTMLElement>('[data-sh-symbol]')].filter((k) => !k.hidden);
+      expect(sichtbar).toHaveLength(12);
+      klick('[data-sh-mehr-bilder]');
+      expect(document.activeElement).toBe([...root.querySelectorAll<HTMLElement>('[data-sh-symbol]')][12]);
+      klick('[data-sh-blatt-zu]');
+      expect(q('[data-sh-bildquellen]').hidden).toBe(false);
+      klick('[data-sh-symbol-wahl]');
+      sichtbar[0].click();
+      expect(q('[data-sh-neu]').hidden).toBe(false);
+      expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe('Mein Text');
+      expect(q('[data-sh-bild-vorschau]').hidden).toBe(false);
+      expect(document.activeElement).toBe(q('[data-sh-bild-aendern]'));
+    });
+
+    it('führt bei mitgelieferten Kacheln ohne Zwischenschritt zu den Symbolen', () => {
+      starte();
+      bearbeite('durst');
       klick('[data-sh-bild-aendern]');
-      expect(q('[data-sh-bild-picker]').hidden).toBe(false);
-      const radio = [...root.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]')].find((r) => r.value !== '')!;
-      radio.checked = true;
-      radio.dispatchEvent(new Event('input', { bubbles: true }));
-      expect(q('[data-sh-bild-picker]').hidden).toBe(true);
-      expect(q('[data-sh-bild-aendern]').getAttribute('aria-expanded')).toBe('false');
+      expect(q('[data-sh-bildwahl]').hidden).toBe(false);
+      expect(q('[data-sh-bildquellen]').hidden).toBe(true);
+      klick('[data-sh-blatt-zu]');
+      expect(q('[data-sh-neu]').hidden).toBe(false);
       expect(document.activeElement).toBe(q('[data-sh-bild-aendern]'));
     });
   });

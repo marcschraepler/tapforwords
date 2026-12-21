@@ -5,7 +5,9 @@ const fotos = (page: import('@playwright/test').Page) => page.locator('[data-sh-
 async function neueFotoKachel(page: import('@playwright/test').Page, satz: string): Promise<void> {
   await page.locator('[data-sh-kachel-neu]').click();
   await page.locator('#sh-neuer-satz').fill(satz);
-  await page.locator('[data-sh-foto-wahl]').setInputFiles(PNG);
+  await page.locator('[data-sh-bild-hinzu]').click();
+  const [wahl] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-sh-foto-neu]').click()]);
+  await wahl.setFiles(PNG);
   await page.locator('[data-sh-neu] [type="submit"]').click();
   await expect(fotos(page)).toHaveCount(1);
 }
@@ -65,7 +67,8 @@ test('7 sichern, zurücksetzen, wiederherstellen; unlesbare Fotos werden nicht v
     localStorage.setItem('navigator-sprechhilfe-karte', JSON.stringify({ kopf: 'aphasie', eigen: '', schwer: [], bitten: ['zeit'], eigeneBitte: '', dank: false, name: 'Erika Muster', kontaktName: '', kontaktTelefon: '', aufSperrbild: false }));
   });
   await page.reload();
-  await neueFotoKachel(page, 'Mein Hund');
+  // Ein Foto ohne Text muss die Sicherung genauso überstehen.
+  await neueFotoKachel(page, '');
 
   await page.goto('/de/help/backup/');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-sh-sicherung-speichern]').click()]);

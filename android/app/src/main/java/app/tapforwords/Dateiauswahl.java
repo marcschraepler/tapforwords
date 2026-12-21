@@ -57,8 +57,7 @@ public class Dateiauswahl extends BridgeWebChromeClient {
 
     private Intent absicht(Dateiart art, FileChooserParams params) throws IOException {
         if (art == Dateiart.SICHERUNG) return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-        Intent wahl = Intent.createChooser(params.createIntent(), null);
-        if (art == Dateiart.FOTO) return wahl;
+        if (art == Dateiart.FOTO) return Intent.createChooser(params.createIntent(), null);
         leere(activity);
         File ordner = new File(activity.getCacheDir(), "aufnahmen");
         ordner.mkdirs();
@@ -68,7 +67,9 @@ public class Dateiauswahl extends BridgeWebChromeClient {
             .putExtra(MediaStore.EXTRA_OUTPUT, ziel)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         kamera.setClipData(ClipData.newRawUri("", ziel));
-        return wahl.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { kamera });
+        // „Foto aufnehmen“ (capture) öffnet direkt die Kamera, „Foto auswählen“ die Auswahl mit Kamera als Zusatz.
+        if (params.isCaptureEnabled()) return kamera;
+        return Intent.createChooser(params.createIntent(), null).putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { kamera });
     }
 
     private void fertig(ActivityResult ergebnis) {

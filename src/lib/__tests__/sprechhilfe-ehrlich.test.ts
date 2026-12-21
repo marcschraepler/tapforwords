@@ -8,7 +8,8 @@ import { baueSicherung } from '../sprechhilfe-sicherung';
 import { sicherung } from '../client/sprechhilfe-sicherung';
 import { startseite } from '../client/sprechhilfe-startseite';
 import { zuruecksetzen } from '../client/sprechhilfe-zuruecksetzen';
-import { alleFotos, loescheAlleFotos, neuesFoto, speichereFoto, type Foto } from '../client/sprechhilfe-fotos';
+import { alleFotos, loescheAlleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from '../client/sprechhilfe-fotos';
+import { satzKennung } from '../sprechhilfe-ordnung';
 
 vi.mock('../client/sprechhilfe-fotos', () => ({ alleFotos: vi.fn(async () => []), loescheFoto: vi.fn(async () => undefined), loescheAlleFotos: vi.fn(async () => undefined), speichereFoto: vi.fn(async () => undefined), neuesFoto: vi.fn(async () => undefined) }));
 
@@ -127,6 +128,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     const gespeichert: Foto[] = [];
     vi.mocked(neuesFoto).mockImplementation(async (f) => void gespeichert.push(f));
     vi.mocked(alleFotos).mockImplementation(async () => [...gespeichert]);
+    vi.mocked(loescheFoto).mockImplementation(async (id) => void gespeichert.splice(gespeichert.findIndex((f) => f.id === id), 1));
     const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
     document.body.innerHTML = [...dok.querySelectorAll('script[type="application/json"]')].map((s) => s.outerHTML).join('');
     root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
@@ -143,6 +145,79 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
   };
   const sende = () => el('[data-sh-neu]').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  const fotoKachel = async (satz: string) => {
+    waehle(satz);
+    fertig();
+    await tick();
+    sende();
+    await vi.waitFor(() => expect(eigene('foto')).toBe(1));
+    return el('[data-sh-kacheln] > li[data-sh-eigen="foto"]').dataset.shId!;
+  };
+  const bearbeite = (kennung: string) => {
+    const knopf = el('[data-sh-gross-bearbeiten]');
+    knopf.dataset.shKennung = kennung;
+    knopf.click();
+  };
+
+  it('speichert ein Foto ohne Text als Fotokachel ohne Text und ohne Ersatzwort', async () => {
+    waehle('');
+    expect(el('[data-sh-foto-laedt]').hidden).toBe(false);
+    expect(el('[data-sh-anhoeren]').getAttribute('aria-disabled')).toBe('true');
+    fertig();
+    await tick();
+    expect(el('[data-sh-foto-laedt]').hidden).toBe(true);
+    expect(root.querySelector('[data-sh-aktuelles-bild] img')).not.toBeNull();
+    expect(el('[data-sh-speichern]').getAttribute('aria-disabled')).toBe('false');
+    expect(el('[data-sh-anhoeren]').getAttribute('aria-disabled')).toBe('true');
+    sende();
+    await vi.waitFor(() => expect(eigene('foto')).toBe(1));
+    const foto = vi.mocked(neuesFoto).mock.calls.at(-1)![0];
+    expect(foto.text).toBe('');
+    expect(foto.wort).toBeUndefined();
+    const knopf = el('[data-sh-kacheln] > li[data-sh-eigen="foto"] .sh-kachel');
+    expect(knopf.getAttribute('aria-label')).toBe(sprechhilfe('de').client.fotoZeigen);
+    expect(knopf.querySelector('.sh-fototext')).toBeNull();
+  });
+
+  it('zeigt eine Fehlermeldung am Bild, wenn das Foto unbrauchbar ist', async () => {
+    waehle('');
+    fertig(false);
+    await tick();
+    expect(el('[data-sh-bild-fehler]').textContent).toBe(sprechhilfe('de').client.fotoKaputt);
+    expect(el('[data-sh-fehler]').hidden).toBe(true);
+    expect(el('[data-sh-speichern]').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('macht aus einer Fotokachel nach „Entfernen“ eine Satzkachel an derselben Stelle', async () => {
+    const kennung = await fotoKachel('Mein Hund');
+    bearbeite(kennung);
+    expect(el('[data-sh-bild-vorschau]').hidden).toBe(false);
+    el('[data-sh-bild-entfernen]').click();
+    expect(el('[data-sh-bild-vorschau]').hidden).toBe(true);
+    sende();
+    await vi.waitFor(() => expect(eigene('satz')).toBe(1));
+    expect(eigene('foto')).toBe(0);
+    expect(loescheFoto).toHaveBeenCalledWith(expect.any(String));
+    expect(root.querySelector(`[data-sh-kacheln] > li[data-sh-id="${satzKennung('Mein Hund')}"]`)).not.toBeNull();
+    expect(root.querySelector(`[data-sh-kacheln] > li[data-sh-id="${kennung}"]`)).toBeNull();
+  });
+
+  it('sperrt „Speichern“, wenn bei einer Fotokachel ohne Text das Foto entfernt wird, und ergänzt Text', async () => {
+    const kennung = await fotoKachel('');
+    bearbeite(kennung);
+    el('[data-sh-bild-entfernen]').click();
+    expect(el('[data-sh-speichern]').getAttribute('aria-disabled')).toBe('true');
+    el('[data-sh-blatt-zu]').click();
+    expect(el('[data-sh-verwerfen-frage]').hidden).toBe(false);
+    el('[data-sh-verwerfen]').click();
+    bearbeite(kennung);
+    const feld = el<HTMLTextAreaElement>('#sh-neuer-satz');
+    feld.value = 'Mein Garten';
+    feld.dispatchEvent(new Event('input', { bubbles: true }));
+    sende();
+    await vi.waitFor(() => expect(vi.mocked(speichereFoto).mock.calls.at(-1)?.[0].text).toBe('Mein Garten'));
+  });
 
   it('wartet auf das Foto und speichert genau eine Fotokachel', async () => {
     waehle('Mein Hund');
@@ -166,12 +241,12 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
 
   it('behält ein Symbol, das während der Verarbeitung gewählt wurde', async () => {
     waehle('Mein Hund');
-    const symbol = el<HTMLInputElement>('[data-sh-neu] input[name="sh-bild"]:not([value=""])');
-    symbol.checked = true;
-    symbol.dispatchEvent(new Event('input', { bubbles: true }));
+    const symbol = el('[data-sh-symbol]');
+    symbol.click();
     fertig();
     await tick();
-    expect(symbol.checked).toBe(true);
+    expect(symbol.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-sh-aktuelles-bild] img')).toBeNull();
     sende();
     await vi.waitFor(() => expect(eigene('satz')).toBe(1));
     expect(eigene('foto')).toBe(0);

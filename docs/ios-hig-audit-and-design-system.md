@@ -303,6 +303,26 @@ Blue text and filled buttons need separate tokens: a blue light enough to read o
 
 **Open:** real iPhones, iPads and Android phones (including outdoor light and OLED), VoiceOver and TalkBack on the new page, real printers, native speakers for the labels outside German and English, and whether people with aphasia find the setting and cope with the dark appearance.
 
+## 22. Tile editor and photo communication (21.12.2026)
+
+Goal: create a personal tile with fewer decisions and without having to write. Text, photo, or both are equal ways to say something.
+
+**Structure.** One sheet (`EigeneVerwaltung.astro`, logic in `sprechhilfe-startseite.ts`) for creating and editing. Main view: question label, text field, “Listen” directly below it, “Phrase suggestions” (new tiles only), word field (editing only), picture row or picture preview, then position/hide/delete when editing, “Save” in the sticky footer. Sub-views use the existing pattern of the sheet (back button top left, title changes): *Add picture* (Take photo · Choose photo · Choose symbol) and *Choose symbol* (3-column grid, 12 symbols, “More pictures” adds 12). Built-in tiles only have symbols, so “Add picture” opens the symbol view directly.
+
+**Decisions.**
+- *Listen*: fixed position under the text field, `aria-disabled` without text (variant B). Rejected: appearing only with text (layout jumps, harder to learn) and an icon inside the field (target too small for tremor and one-handed use). Without text it does nothing: no message, no focus change, no scrolling. A second tap while speaking stops.
+- *Save*: `aria-disabled` while there is neither text nor a photo; Enter in the word field is ignored then. `aria-disabled` instead of `disabled` keeps the button focusable and announced as dimmed. The blue main button stays (the sketch's orange was not adopted).
+- *No autofocus* when opening: the keyboard would cover the picture options, and text is no longer required. After a suggestion, a symbol or a photo, focus goes to a button, never into the text field.
+- *Symbols* are sorted by the typed text once when the view opens, not while choosing, so positions stay stable. Choosing returns to the editor at once; no confirmation.
+- *Symbol without text*: the data model keys own phrases by their text. Choosing a symbol with an empty field writes the symbol's word visibly into the field instead of introducing a silent symbol-only tile.
+- *Photo only*: stored as a photo with `text: ''` and no word. No replacement text is invented: the tile shows only the photo, is labelled “Show photo” for screen readers, and the large view stays silent. Known limit: several text-less photo tiles share that label; adding a word on the tile fixes it.
+- *Photo becomes phrase*: removing the photo of a photo tile or picking a symbol for it turns it into a phrase tile in the same place (`fotoWirdSatz`). The phrase → photo direction existed already.
+- *Errors* sit where they arise: an unreadable photo is reported under the picture, saving errors in the footer.
+
+**Photos and platforms.** Two file inputs: `capture="environment"` for “Take photo” (shown only with `pointer: coarse`) and a plain `image/*` input for “Choose photo”. iOS (Safari, PWA, WKWebView) opens the camera directly with `capture`. The Android app (`Dateiauswahl.java`) now opens the camera directly when `capture` is set and otherwise keeps the chooser with the camera as an extra option; no camera permission is needed because `ACTION_IMAGE_CAPTURE` hands off to the camera app. Photos are re-encoded through a canvas (`bild-verkleinern.ts`), which drops all metadata including GPS; orientation follows EXIF via `createImageBitmap`. No new plugin, no upload.
+
+**Open on real devices.** Camera directly via `capture` on iPhone (Safari, Home Screen app, native app) and Android (Chrome, native app); denied camera permission; VoiceOver/TalkBack reading of dimmed buttons and of the picture preview; very large system text in the sub-views.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `sh-grosse-schrift`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

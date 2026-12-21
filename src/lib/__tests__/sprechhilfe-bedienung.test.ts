@@ -52,7 +52,9 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   const sende = (satz: string, wort = '', bild = '') => {
     root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = satz;
     root.querySelector<HTMLInputElement>('#sh-wort')!.value = wort;
-    root.querySelectorAll<HTMLInputElement>('input[name="sh-bild"]').forEach((r) => (r.checked = r.value === bild));
+    const entfernen = root.querySelector<HTMLElement>('[data-sh-bild-entfernen]')!;
+    if (bild) klick(`[data-sh-symbol="${bild}"]`);
+    else if (!entfernen.hidden && !entfernen.closest('[hidden]')) entfernen.click();
     root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
   };
   const tippe = (satz: string, wort?: string, bild?: string) => {
@@ -187,14 +189,67 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(liste()).toHaveLength(1);
   });
 
-  it('zeigt „Anhören“ immer und meldet bei leerem Feld den Text zum Ausfüllen', () => {
+  it('zeigt „Anhören“ immer, sperrt es ohne Text ohne Meldung und Fokuswechsel und gibt es mit Text frei', () => {
     starte();
     klick('[data-sh-kachel-neu]');
     const anhoeren = root.querySelector<HTMLElement>('[data-sh-anhoeren]')!;
+    const feld = root.querySelector<HTMLTextAreaElement>('#sh-neuer-satz')!;
     expect(anhoeren.hidden).toBe(false);
+    expect(anhoeren.getAttribute('aria-disabled')).toBe('true');
+    // Kein Autofokus: Die Tastatur verdeckte sonst die Bildwahl.
+    expect(document.activeElement).not.toBe(feld);
+    const vorher = document.activeElement;
     anhoeren.click();
-    expect(root.querySelector('[data-sh-fehler]')!.textContent).toBe(f.client.leerFeld);
-    expect(document.activeElement).toBe(root.querySelector('#sh-neuer-satz'));
+    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(true);
+    expect(document.activeElement).toBe(vorher);
+    feld.value = 'Hallo';
+    feld.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(anhoeren.getAttribute('aria-disabled')).toBe('false');
+    feld.value = '  ';
+    feld.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(anhoeren.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('sperrt „Speichern“ ohne Text und Foto und legt dann nichts an, auch nicht per Enter', () => {
+    starte();
+    klick('[data-sh-kachel-neu]');
+    const speichern = root.querySelector<HTMLElement>('[data-sh-speichern]')!;
+    expect(speichern.getAttribute('aria-disabled')).toBe('true');
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(true);
+    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    expect(gespeichert()).toEqual([]);
+  });
+
+  it('füllt bei leerem Feld das Wort des Symbols ein, lässt einen getippten Text stehen und zeigt das Bild sofort', () => {
+    starte();
+    klick('[data-sh-kachel-neu]');
+    klick('[data-sh-bild-hinzu]');
+    klick('[data-sh-symbol="durst"]');
+    const feld = root.querySelector<HTMLTextAreaElement>('#sh-neuer-satz')!;
+    const wort = root.querySelector<HTMLElement>('[data-sh-symbol="durst"]')!.dataset.wort!.replace(/\u00ad/g, '');
+    expect(feld.value).toBe(wort);
+    expect(root.querySelector<HTMLElement>('[data-sh-bild-vorschau]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-sh-bild-hinzu]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-sh-speichern]')!.getAttribute('aria-disabled')).toBe('false');
+    feld.value = 'Ich brauche Wasser.';
+    klick('[data-sh-bild-aendern]');
+    klick('[data-sh-symbol-wahl]');
+    klick('[data-sh-symbol="durst"]');
+    expect(feld.value).toBe('Ich brauche Wasser.');
+    klick('[data-sh-bild-entfernen]');
+    expect(root.querySelector<HTMLElement>('[data-sh-bild-vorschau]')!.hidden).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('[data-sh-bild-hinzu]'));
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(kachel(satzKennung('Ich brauche Wasser.')).querySelector('.sh-bild')).toBeNull();
+  });
+
+  it('entfernt das Bild einer mitgelieferten Kachel', () => {
+    starte();
+    bearbeite('durst');
+    klick('[data-sh-bild-entfernen]');
+    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}').durst).toEqual({ b: '' });
   });
 
   it('vergibt beim Hinzufügen mit Bild das Wort selbst und zeigt Bildwahl ohne Wortfeld', () => {
