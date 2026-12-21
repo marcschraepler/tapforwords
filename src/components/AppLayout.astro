@@ -251,6 +251,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     --app-blue-light: var(--tfw-soft-blue, #e8f2fc);
     --app-line: var(--tfw-control-border, #c5ccd4);
     --app-line-strong: var(--tfw-control-border-strong, #8e9ba8);
+    --app-line-button: var(--tfw-control-border-button, #7a8794);
     --app-divider: var(--tfw-divider, rgba(60, 60, 67, 0.18));
     --app-edge: var(--tfw-control-border-strong, #8e9ba8);
     --app-switch-on: var(--tfw-switch-on, #1e7e34);
@@ -619,7 +620,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-paging { display: grid; grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--app-gap); row-gap: 0.125rem; margin-block: 0 0.25rem; }
   .app:has(.app-actions) { --app-paging-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .app-paging[hidden] { display: none; }
-  .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+  .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
   .app-paging button:disabled { border-style: dashed; border-color: var(--app-line-strong); background: transparent; color: var(--app-quiet); opacity: 0.7; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
     .app-paging button:not(:disabled):hover { background: var(--app-blue-light); }

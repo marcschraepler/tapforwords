@@ -232,6 +232,9 @@ describe.each([
   it('the focus ring reaches 3:1 on every surface', () => {
     for (const g of ['canvas', 'surface', 'surface-secondary', 'soft-blue']) expect(contrast(w('focus'), w(g)), g).toBeGreaterThanOrEqual(3);
   });
+  it('button outlines reach 3:1', () => {
+    for (const g of ['canvas', 'surface']) expect(contrast(w('control-border-button'), w(g)), g).toBeGreaterThanOrEqual(3);
+  });
   it.runIf(mode === 'dunkel')('borders and switches reach 3:1', () => {
     for (const r of ['control-border', 'control-border-strong', 'chevron', 'switch-on', 'switch-off']) for (const g of ['canvas', 'surface']) expect(contrast(w(r), w(g)), `${r} on ${g}`).toBeGreaterThanOrEqual(3);
     for (const s of ['switch-on', 'switch-off']) expect(contrast('#FFFFFF', w(s)), s).toBeGreaterThanOrEqual(3);
