@@ -41,7 +41,7 @@ const z = DRAW_TEXTS[language];
 
 <style>
   .app-draw { flex: 1; display: flex; flex-direction: column; gap: var(--app-gap); min-height: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .app-sign-frame { position: relative; flex: 1; min-height: 12rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); overflow: hidden; }
+  .app-sign-frame { position: relative; flex: 1; min-height: 12rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius); background: var(--app-surface); overflow: hidden; }
   /* Only here: no scrolling, no zooming, no text selection. Everything outside the surface stays as the system intends. */
   .app-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
   .app-canvas:focus-visible { outline: 3px solid var(--app-blue); outline-offset: -3px; }
