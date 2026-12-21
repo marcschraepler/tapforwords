@@ -5,8 +5,8 @@ import { botProtection } from './turnstile';
 /** Sends without a page change; without a network, everything typed stays. */
 export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-  const message = form.querySelector<HTMLElement>('[data-sh-melden-fehler]')!;
-  const thanks = form.parentElement!.querySelector<HTMLElement>('[data-sh-melden-danke]')!;
+  const message = form.querySelector<HTMLElement>('[data-app-report-error]')!;
+  const thanks = form.parentElement!.querySelector<HTMLElement>('[data-app-report-thanks]')!;
   const label = button.textContent;
   const report = (text = '') => {
     message.textContent = text;
@@ -14,7 +14,7 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
   };
   form.noValidate = true;
   const check = botProtection(form, signal);
-  const problemField = form.querySelector<HTMLFieldSetElement>('[data-sh-melden-problem]');
+  const problemField = form.querySelector<HTMLFieldSetElement>('[data-app-report-problem]');
   const showProbleme = () => {
     if (!problemField) return;
     problemField.hidden = new FormData(form).get('art') !== 'problem';
@@ -22,8 +22,8 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
   };
   form.addEventListener('change', showProbleme, { signal });
   showProbleme();
-  const detailsButton = form.querySelector<HTMLButtonElement>('[data-sh-melden-details-auf]');
-  const details = form.querySelector<HTMLElement>('[data-sh-melden-details]');
+  const detailsButton = form.querySelector<HTMLButtonElement>('[data-app-report-details-open]');
+  const details = form.querySelector<HTMLElement>('[data-app-report-details]');
   if (detailsButton && details) {
     details.hidden = true;
     detailsButton.hidden = false;
@@ -33,7 +33,7 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
         const open = details.hidden;
         details.hidden = !open;
         detailsButton.setAttribute('aria-expanded', String(open));
-        if (open) form.querySelector<HTMLTextAreaElement>('#sh-melden-text')?.focus();
+        if (open) form.querySelector<HTMLTextAreaElement>('#app-report-text')?.focus();
       },
       { signal },
     );
@@ -62,23 +62,23 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
           details.hidden = false;
           detailsButton.setAttribute('aria-expanded', 'true');
         }
-        return report(error[0].feld === 'email' ? form.dataset.emailFalsch : form.dataset.leer);
+        return report(error[0].feld === 'email' ? form.dataset.emailWrong : form.dataset.empty);
       }
       report();
       button.disabled = true;
-      button.textContent = form.dataset.sendet ?? label;
+      button.textContent = form.dataset.sending ?? label;
       try {
         await check(data);
         const response = await fetch(CONTACT_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-        if (!response.ok) return replayed(form.dataset.fehlerServer);
+        if (!response.ok) return replayed(form.dataset.errorServer);
         const result = (await (response.json?.().catch(() => null) ?? null)) as { ok?: boolean } | null;
-        if (result !== null && result.ok === false) return replayed(form.dataset.fehlerServer);
+        if (result !== null && result.ok === false) return replayed(form.dataset.errorServer);
         trackUmami('sprechhilfe-rueckmeldung', { art: (String(data.get('art') ?? '') || 'ohne') as Data<'sprechhilfe-rueckmeldung'>['art'] });
         form.hidden = true;
         thanks.hidden = false;
         thanks.querySelector<HTMLElement>('[role="status"]')?.focus();
       } catch {
-        replayed(form.dataset.fehler);
+        replayed(form.dataset.error);
       }
     },
     { signal },

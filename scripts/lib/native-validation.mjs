@@ -10,7 +10,7 @@ const MAX_SIZE = 60 * 1024 * 1024;
 const BRIDGE = '<script src="/bridge.js"></script>';
 const HEAD = `<head>${POLICY}${BRIDGE}`;
 /** Hidden or disabled features that do not belong in the package. */
-const HIDDEN = /data-sh-wort-intern=|data-sh-update(?=[ >=])|\/api\/wort/;
+const HIDDEN = /data-app-word-internal=|data-app-update(?=[ >=])|\/api\/wort/;
 
 export function checkNative(folder) {
   const probleme = [];
@@ -40,14 +40,14 @@ export function checkNative(folder) {
     if (text.includes('rel="manifest"')) probleme.push(`${path}: manifest linked`);
     if (text.includes('stats.msvg.eu')) probleme.push(`${path}: reference to analytics`);
     if (/<script[^>]*\ssrc="(?:https?:)?\/\//.test(text)) probleme.push(`${path}: script from a third-party server`);
-    for (const [, json] of text.matchAll(/<script type="application\/json" id="sh-audio">([\s\S]*?)<\/script>/g)) {
+    for (const [, json] of text.matchAll(/<script type="application\/json" id="app-audio">([\s\S]*?)<\/script>/g)) {
       try {
         if (JSON.stringify(JSON.parse(json).laden) !== '{}') probleme.push(`${path}: voices offered for later download`);
       } catch {
         probleme.push(`${path}: audio data is not valid JSON`);
       }
     }
-    for (const [, base] of text.matchAll(/data-sh-wort-basis="([^"]*)"/g)) {
+    for (const [, base] of text.matchAll(/data-app-word-base="([^"]*)"/g)) {
       backPages++;
       if (!base.startsWith('https://tapforwords.app/app/')) probleme.push(`${path}: return link does not lead into the app (${base})`);
     }

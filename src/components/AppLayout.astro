@@ -83,10 +83,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ownStatisticsOnly
   jsonLd={jsonLd}
 >
-  <script is:inline slot="head" data-sh-darstellung-skript set:html={APPEARANCE_SCRIPT} />
+  <script is:inline slot="head" data-app-appearance-script set:html={APPEARANCE_SCRIPT} />
   {/* Before every module: otherwise Chrome shows its own install bar on the first visit. */}
   <script is:inline slot="head" define:vars={{ autoLanguageActive: !own && language === 'en' && page === 'tafel', autoBases: APP_BASES }}>
-    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.appInstallOffer = e; });
     /* Client fallback for the language switch in functions/_middleware.ts (local without Cloudflare, visit served from the cache). */
     (function () {
       if (!autoLanguageActive || navigator.webdriver) return;
@@ -113,7 +113,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       }
     })();
   </script>
-  <div class="sh-welt-schale" data-sprechhilfe-welt>
+  <div class="app-site-shell" data-app-site>
   <AppHeader
     language={language}
     area="anwendung"
@@ -121,35 +121,35 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     languagePaths={headLanguagePaths}
     ownName={own?.appShortName}
   />
-  <div class:list={["sh-buehne", own && "sh-arbeitsplatz"]}>
-  <div class="sh" data-sprechhilfe>
-    <p class="sr-only" role="status" data-sh-ansage></p>
-    <script type="application/json" id="sh-texte" is:inline set:html={clientTexts} />
-    {withCard && <script type="application/json" id="sh-karten" is:inline set:html={cardsTexts} />}
-    <script type="application/json" id="sh-audio" is:inline set:html={audioDirectory(language)} />
-    <header class:list={['sh-leiste', { 'sh-leiste-unter': Boolean(backHref) }]} transition:name="sh-kopf" transition:animate="none" data-pagefind-ignore>
+  <div class:list={["app-stage", own && "app-workplace"]}>
+  <div class="app" data-app-root>
+    <p class="sr-only" role="status" data-app-announcement></p>
+    <script type="application/json" id="app-texts" is:inline set:html={clientTexts} />
+    {withCard && <script type="application/json" id="app-cards" is:inline set:html={cardsTexts} />}
+    <script type="application/json" id="app-audio" is:inline set:html={audioDirectory(language)} />
+    <header class:list={['app-bar', { 'app-bar-below': Boolean(backHref) }]} transition:name="app-header" transition:animate="none" data-pagefind-ignore>
       <slot name="kopf-links" />
       {backHref && (
-        <a href={backHref} class="sh-zurueck" data-sh-zurueck={f.pfade.hilfe} data-sh-zurueck-auch={backToo?.length ? JSON.stringify(backToo) : undefined}>
+        <a href={backHref} class="app-back" data-app-back={f.pfade.hilfe} data-app-back-too={backToo?.length ? JSON.stringify(backToo) : undefined}>
           <Icon name="ph:caret-left-bold" aria-hidden="true" />
           <span>{t.zurueck}</span>
         </a>
       )}
-      <h1 class:list={['sh-titel', { 'sh-titel-lang': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
+      <h1 class:list={['app-title', { 'app-title-long': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
         {heading}
       </h1>
-      <div class="sh-leiste-rechts">
+      <div class="app-bar-right">
         <slot name="kopf" />
       </div>
     </header>
-    {page === 'tafel' && !own && <p class="sh-unterzeile" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
+    {page === 'tafel' && !own && <p class="app-subline" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
 
     <slot name="vor-jn" />
 
     {yesNo && (
-      <div class="sh-jn" data-pagefind-ignore data-sh-bereich="antwort">
+      <div class="app-yn" data-pagefind-ignore data-app-area="antwort">
         {f.antworten.map((s, i) => (
-          <button type="button" class:list={['sh-jn-knopf', ['sh-ja', 'sh-nein', 'sh-weiss'][i]]} data-satz={s.text} data-sh-zaehl={['ja', 'nein', 'weiss-nicht'][i]}>
+          <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i]]} data-sentence={s.text} data-app-count={['ja', 'nein', 'weiss-nicht'][i]}>
             <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-bold'][i]} aria-hidden="true" />
             <span>{s.wort}</span>
           </button>
@@ -157,12 +157,12 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       </div>
     )}
 
-    <div class="sh-inhalt" transition:name="sh-inhalt" transition:animate={backHref ? 'slide' : 'fade'}>
+    <div class="app-content" transition:name="app-content" transition:animate={backHref ? 'slide' : 'fade'}>
       <noscript><p class="einschub">{f.writePage.withoutScript}</p></noscript>
       <slot />
       {print && (
-        <p class="sh-druckzeile" data-pagefind-ignore>
-          <button type="button" class="sh-druckknopf" data-sh-drucken>
+        <p class="app-printrow" data-pagefind-ignore>
+          <button type="button" class="app-printbutton" data-app-print>
             <Icon name="ph:printer-bold" aria-hidden="true" />
             <span>{t.drucken}</span>
           </button>
@@ -172,44 +172,44 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
 
     <slot name="fuss" />
 
-    <dialog class="sh-gross" data-sh-gross aria-label={t.largeLabel}>
+    <dialog class="app-large" data-app-large aria-label={t.largeLabel}>
       {/* Focus on the surface instead of „Zurück“: no outline around the way back, nothing gets triggered by accident with Enter. */}
-      <div class="sh-gross-innen" tabindex="-1" autofocus>
-        <p class="sr-only" role="status" data-sh-ansage></p>
-        <div class="sh-gross-buehne" data-sh-gross-buehne>
-          <img class="sh-gross-bild" data-sh-gross-bild alt={t.photoAlt} hidden />
-          <p class="sh-gross-text" data-sh-gross-text></p>
+      <div class="app-large-inner" tabindex="-1" autofocus>
+        <p class="sr-only" role="status" data-app-announcement></p>
+        <div class="app-large-stage" data-app-large-stage>
+          <img class="app-large-image" data-app-large-image alt={t.photoAlt} hidden />
+          <p class="app-large-text" data-app-large-text></p>
           {(page === 'tafel' || page === 'schreiben' || page === 'karte') && (
-            <div class="sh-gross-karte" data-sh-gross-karte hidden>
-              <p class="sh-gross-hinweis sh-freitext-hinweis" data-sh-freitext-hinweis hidden>{f.cardPage.freeTextNotice}</p>
+            <div class="app-large-card" data-app-large-card hidden>
+              <p class="app-large-hint app-freetext-hint" data-app-freetext-hint hidden>{f.cardPage.freeTextNotice}</p>
               <AphasiaCard language={language} groesse="voll" withCallLink />
             </div>
           )}
         </div>
-        <p class="sh-gross-hinweis" data-sh-keine-stimme hidden>{t.noVoice}</p>
-        <div class="sh-gross-knoepfe">
-          <div class="sh-gross-helfer">
-            <button type="button" class="sh-gross-nochmal" data-sh-nochmal data-stopp="false" hidden>
-              <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
-              <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
-              <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
-              <span class="sh-n-sagen sh-n-nochmal">{t.replayed}</span>
-              <span class="sh-n-sagen sh-n-vorlesen">{t.readAloud}</span>
-              <span class="sh-n-stopp">{t.stopp}</span>
+        <p class="app-large-hint" data-app-no-voice hidden>{t.noVoice}</p>
+        <div class="app-large-buttons">
+          <div class="app-large-helper">
+            <button type="button" class="app-large-replay" data-app-replay data-stop="false" hidden>
+              <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+              <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+              <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+              <span class="app-n-say app-n-replay">{t.replayed}</span>
+              <span class="app-n-say app-n-read">{t.readAloud}</span>
+              <span class="app-n-stop">{t.stopp}</span>
             </button>
           </div>
-          <button type="button" class="sh-gross-zurueck" data-sh-schliessen>
+          <button type="button" class="app-large-back" data-app-close>
             <Icon name="ph:caret-left-bold" aria-hidden="true" />
             <span>{t.zurueck}</span>
           </button>
         </div>
         {/* Comes last so that keyboard and switch control reach „Vorlesen“ and „Zurück“ first. */}
-        <div class="sh-gross-kopf">
+        <div class="app-large-header">
           {withCard && (
-            <label class="sh-kartensprache" data-sh-kartensprache-feld hidden>
+            <label class="app-cardlanguage" data-app-cardlanguage-field hidden>
               <Icon name="ph:globe-bold" aria-hidden="true" />
               <span class="sr-only">{f.cardPage.cardLanguage}</span>
-              <select data-sh-kartensprache>
+              <select data-app-cardlanguage>
                 {LANGUAGES.map((s) => <option value={s} lang={s} selected={s === language}>{APP_NAMES[s]}</option>)}
               </select>
               <Icon name="ph:caret-down-bold" aria-hidden="true" />
@@ -220,8 +220,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       </div>
     </dialog>
 
-    <div class="sh-druckfuss" aria-hidden="true" data-pagefind-ignore>
-      <span class="sh-druckfuss-qr" set:html={qrSvg} />
+    <div class="app-printfooter" aria-hidden="true" data-pagefind-ignore>
+      <span class="app-printfooter-qr" set:html={qrSvg} />
       <p>{t.printFooter}<br /><strong>{own?.shortAddress ?? f.shortAddress}</strong></p>
     </div>
   </div>
@@ -233,44 +233,44 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
 
 <style is:global>
   /* Overall frame: iOS System Grouped Canvas & Design Tokens */
-  .sh {
+  .app {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
     max-width: 44rem;
     width: 100%;
     margin: 0 auto;
-    /* --sh-rand belongs to the phone frame on the computer, so the key line is called --sh-linie. */
-    --sh-grund: var(--tfw-canvas, #f2f2f7);
-    --sh-flaeche: var(--tfw-surface, #ffffff);
-    --sh-flaeche-sekundaer: var(--tfw-surface-secondary, #e9e9ef);
-    --sh-tinte: var(--tfw-ink, #14283d);
-    --sh-leise: var(--tfw-muted, #52606d);
-    --sh-blau: var(--color-brand-blue);
-    --sh-blau-tief: var(--color-brand-blue-dark);
-    --sh-blau-hell: var(--tfw-soft-blue, #e8f2fc);
-    --sh-linie: var(--tfw-control-border, #c5ccd4);
-    --sh-linie-stark: var(--tfw-control-border-strong, #8e9ba8);
-    --sh-trenner: var(--tfw-divider, rgba(60, 60, 67, 0.18));
-    --sh-kante: var(--tfw-control-border-strong, #8e9ba8);
-    --sh-switch-an: var(--tfw-switch-on, #1e7e34);
-    --sh-switch-aus: var(--tfw-switch-off, #c5ccd4);
-    --sh-chevron: var(--tfw-chevron, #8e8e93);
-    --sh-schatten-karte: 0 1px 3px rgba(15, 20, 25, 0.06), 0 1px 2px rgba(15, 20, 25, 0.04);
-    --sh-schatten-taste: 0 1px 2px rgba(15, 20, 25, 0.08);
-    --sh-radius: 1rem;
-    --sh-radius-gruppe: 0.875rem;
-    --sh-radius-klein: 0.75rem;
-    --sh-luecke: 0.625rem;
-    background: var(--sh-grund);
-    color: var(--sh-tinte);
+    /* --app-margin belongs to the phone frame on the computer, so the key line is called --app-line. */
+    --app-background: var(--tfw-canvas, #f2f2f7);
+    --app-surface: var(--tfw-surface, #ffffff);
+    --app-surface-secondary: var(--tfw-surface-secondary, #e9e9ef);
+    --app-ink: var(--tfw-ink, #14283d);
+    --app-quiet: var(--tfw-muted, #52606d);
+    --app-blue: var(--color-brand-blue);
+    --app-blue-deep: var(--color-brand-blue-dark);
+    --app-blue-light: var(--tfw-soft-blue, #e8f2fc);
+    --app-line: var(--tfw-control-border, #c5ccd4);
+    --app-line-strong: var(--tfw-control-border-strong, #8e9ba8);
+    --app-divider: var(--tfw-divider, rgba(60, 60, 67, 0.18));
+    --app-edge: var(--tfw-control-border-strong, #8e9ba8);
+    --app-switch-on: var(--tfw-switch-on, #1e7e34);
+    --app-switch-off: var(--tfw-switch-off, #c5ccd4);
+    --app-chevron: var(--tfw-chevron, #8e8e93);
+    --app-shadow-card: 0 1px 3px rgba(15, 20, 25, 0.06), 0 1px 2px rgba(15, 20, 25, 0.04);
+    --app-shadow-key: 0 1px 2px rgba(15, 20, 25, 0.08);
+    --app-radius: 1rem;
+    --app-radius-group: 0.875rem;
+    --app-radius-small: 0.75rem;
+    --app-gap: 0.625rem;
+    background: var(--app-background);
+    color: var(--app-ink);
   }
 
-  .sh-druckfuss strong,
-  .sh-adresse { display: block; hyphens: none; overflow-wrap: anywhere; }
+  .app-printfooter strong,
+  .app-address { display: block; hyphens: none; overflow-wrap: anywhere; }
 
   /* 1. iOS Navigation Bar with safe area protection */
-  .sh-leiste {
+  .app-bar {
     position: sticky;
     top: 0;
     z-index: 20;
@@ -280,19 +280,19 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     gap: 0.375rem;
     min-height: 3.25rem;
     padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) max(0.75rem, env(safe-area-inset-right, 0px)) 0.5rem max(0.75rem, env(safe-area-inset-left, 0px));
-    background: var(--sh-grund);
-    border-bottom: 1px solid var(--sh-trenner);
+    background: var(--app-background);
+    border-bottom: 1px solid var(--app-divider);
   }
-  .sh-leiste:not(.sh-leiste-unter) {
+  .app-bar:not(.app-bar-below) {
     padding-top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
     padding-bottom: 0.5rem;
     border-bottom-color: transparent;
   }
   @media (max-height: 480px) {
-    .sh-leiste { position: static; }
+    .app-bar { position: static; }
   }
   /* Main areas: iOS Large Title; subpages: centred inline title */
-  .sh-titel {
+  .app-title {
     flex: 1 1 6.5em;
     min-width: 0;
     margin: 0;
@@ -301,50 +301,50 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     hyphens: auto;
     overflow-wrap: anywhere;
   }
-  .sh-leiste-unter .sh-titel {
+  .app-bar-below .app-title {
     font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     text-align: center;
   }
-  .sh-leiste-unter {
+  .app-bar-below {
     display: grid;
     grid-template-columns: minmax(min(4.5rem, 25%), auto) minmax(0, 1fr) minmax(min(4.5rem, 25%), auto);
     align-items: center;
     gap: 0.25rem;
   }
-  .sh-leiste-unter .sh-zurueck { justify-self: start; }
-  .sh-leiste-unter .sh-leiste-rechts { justify-self: end; margin-left: 0; }
+  .app-bar-below .app-back { justify-self: start; }
+  .app-bar-below .app-bar-right { justify-self: end; margin-left: 0; }
   /* rem in the container query follows the font size: at very large text the title gets its own line. */
-  .sh-leiste-unter { container-type: inline-size; }
+  .app-bar-below { container-type: inline-size; }
   @container (max-width: 16rem) {
-    .sh-leiste-unter > .sh-zurueck { grid-column: 1 / -1; }
-    .sh-leiste-unter .sh-titel { grid-column: 1 / -1; order: 2; text-align: left; }
+    .app-bar-below > .app-back { grid-column: 1 / -1; }
+    .app-bar-below .app-title { grid-column: 1 / -1; order: 2; text-align: left; }
   }
   /* Below the bar instead of inside it: at large text the subtitle scrolls away instead of enlarging the fixed header. */
   /* Without flex-shrink the phone frame on the computer (fixed height) squashes the bar, and the subtitle overlaps the name. */
-  .sh-leiste:has(+ .sh-unterzeile) { flex-shrink: 0; min-height: auto; padding-bottom: 0.125rem; }
-  .sh-unterzeile { margin: 0; padding: 0 max(1rem, env(safe-area-inset-right, 0px)) 0.375rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 0.9375rem; line-height: 1.3; color: var(--sh-leise); }
+  .app-bar:has(+ .app-subline) { flex-shrink: 0; min-height: auto; padding-bottom: 0.125rem; }
+  .app-subline { margin: 0; padding: 0 max(1rem, env(safe-area-inset-right, 0px)) 0.375rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 0.9375rem; line-height: 1.3; color: var(--app-quiet); }
   @media screen and (max-width: 374px) {
-    .sh-unterzeile { font-size: 0.875rem; padding-bottom: 0.25rem; }
+    .app-subline { font-size: 0.875rem; padding-bottom: 0.25rem; }
   }
   @media screen and (max-height: 480px) {
-    .sh-unterzeile { display: none; }
+    .app-subline { display: none; }
   }
-  .sh-leiste-rechts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
+  .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
   /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
-  .sh-zahnrad { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -0.625rem -0.5rem -0.875rem 0; border-radius: var(--sh-radius-klein); color: var(--sh-leise); }
-  .sh-zahnrad svg { width: 1.625rem; height: 1.625rem; }
-  .sh[data-sh-modus='anordnen'] .sh-zahnrad { display: none; }
+  .app-gear { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -0.625rem -0.5rem -0.875rem 0; border-radius: var(--app-radius-small); color: var(--app-quiet); }
+  .app-gear svg { width: 1.625rem; height: 1.625rem; }
+  .app[data-app-mode='anordnen'] .app-gear { display: none; }
   @media (hover: hover) and (pointer: fine) {
-    .sh-zahnrad:hover { background: var(--sh-blau-hell); }
+    .app-gear:hover { background: var(--app-blue-light); }
   }
-  .sh-zurueck,
-  .sh-kopfknopf {
+  .app-back,
+  .app-headerbutton {
     position: relative;
     display: inline-flex;
     flex-direction: row;
@@ -356,9 +356,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     min-width: var(--tap-min);
     padding: 0.375rem 0.5rem;
     border: 0;
-    border-radius: var(--sh-radius-klein);
+    border-radius: var(--app-radius-small);
     background: transparent;
-    color: var(--sh-blau);
+    color: var(--app-blue);
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.15;
@@ -367,54 +367,54 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     cursor: pointer;
   }
   @media (hover: hover) and (pointer: fine) {
-    .sh-kopfknopf:hover,
-    .sh-zurueck:hover { background: var(--sh-blau-hell); }
+    .app-headerbutton:hover,
+    .app-back:hover { background: var(--app-blue-light); }
   }
-  .sh-zurueck[hidden],
-  .sh-kopfknopf[hidden] { display: none; }
-  .sh-zurueck { padding-left: 0.25rem; color: var(--sh-blau); }
-  .sh-zurueck svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
-  .sh-kopfknopf svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
-  .sh-punkt { position: absolute; top: 0.25rem; right: 0.25rem; width: 0.75rem; height: 0.75rem; border: 2px solid var(--sh-flaeche); border-radius: 50%; background: var(--tfw-primary); }
-  .sh-punkt[hidden] { display: none; }
+  .app-back[hidden],
+  .app-headerbutton[hidden] { display: none; }
+  .app-back { padding-left: 0.25rem; color: var(--app-blue); }
+  .app-back svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
+  .app-headerbutton svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  .app-dot { position: absolute; top: 0.25rem; right: 0.25rem; width: 0.75rem; height: 0.75rem; border: 2px solid var(--app-surface); border-radius: 50%; background: var(--tfw-primary); }
+  .app-dot[hidden] { display: none; }
 
-  [data-sh-fokus-still]:focus-visible { outline: none !important; }
+  [data-app-focus-silent]:focus-visible { outline: none !important; }
 
   /* Shared iOS Inset Grouped List & Switch Primitives */
-  .sh-liste-gruppe {
+  .app-list-group {
     list-style: none;
     margin: 0.5rem 0 0;
     padding: 0;
-    border-radius: var(--sh-radius-gruppe);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
+    border-radius: var(--app-radius-group);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
     overflow: hidden;
   }
-  .sh-liste-gruppe > li + li {
+  .app-list-group > li + li {
     position: relative;
   }
-  .sh-liste-gruppe > li + li::before {
+  .app-list-group > li + li::before {
     content: '';
     position: absolute;
     top: 0;
     left: 1rem;
     right: 0;
     height: 1px;
-    background: var(--sh-trenner);
+    background: var(--app-divider);
     pointer-events: none;
   }
-  .sh-liste-gruppe.sh-mit-symbol > li + li::before { left: 3.5rem; }
-  .sh-liste-gruppe > li:has(> [hidden]) { display: none; }
+  .app-list-group.app-with-symbol > li + li::before { left: 3.5rem; }
+  .app-list-group > li:has(> [hidden]) { display: none; }
   /* At very large text the label gets the whole line; symbol and arrow give way. */
-  .sh-wege { container-type: inline-size; }
+  .app-paths { container-type: inline-size; }
   @container (max-width: 16rem) {
-    .sh-wege .sh-weg-link { flex-wrap: wrap; padding-inline: 0.5rem; }
-    .sh-wege .sh-weg-link svg { display: none; }
-    .sh-wege .sh-weg-link .sh-einstieg-innen { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-    .sh-wege .sh-weg-link .sh-weg-wert { margin-left: 0; text-align: left; }
+    .app-paths .app-path-link { flex-wrap: wrap; padding-inline: 0.5rem; }
+    .app-paths .app-path-link svg { display: none; }
+    .app-paths .app-path-link .app-entry-inner { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+    .app-paths .app-path-link .app-path-value { margin-left: 0; text-align: left; }
   }
 
-  .sh-switch-zeile {
+  .app-switch-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -423,35 +423,35 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     min-height: 3.5rem;
     padding: 0.75rem 1rem;
     border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    background: var(--app-surface);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
-  .sh-switch-spur {
+  .app-switch-track {
     position: relative;
     flex: 0 0 var(--tfw-switch-breite);
     width: var(--tfw-switch-breite);
     height: var(--tfw-switch-hoehe);
     border-radius: 999px;
-    background: var(--sh-switch-aus);
+    background: var(--app-switch-off);
     transition: background-color 180ms ease;
   }
   /* iOS “On/Off Labels”: state recognisable even without colour vision (WCAG 1.4.1). */
-  .sh-switch-spur::before {
+  .app-switch-track::before {
     content: '';
     position: absolute;
     top: 50%;
     right: 0.5rem;
     width: 0.5rem;
     height: 0.5rem;
-    border: 2px solid var(--sh-leise);
+    border: 2px solid var(--app-quiet);
     border-radius: 50%;
     transform: translateY(-50%);
   }
-  .sh-switch-daumen {
+  .app-switch-thumb {
     position: absolute;
     z-index: 1;
     top: calc((var(--tfw-switch-hoehe) - var(--tfw-switch-daumen)) / 2);
@@ -463,8 +463,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.12);
     transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
   }
-  [role='switch'][aria-checked='true'] .sh-switch-spur { background: var(--sh-switch-an); }
-  [role='switch'][aria-checked='true'] .sh-switch-spur::before {
+  [role='switch'][aria-checked='true'] .app-switch-track { background: var(--app-switch-on); }
+  [role='switch'][aria-checked='true'] .app-switch-track::before {
     right: auto;
     left: 0.75rem;
     width: 2px;
@@ -473,28 +473,28 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     border-radius: 1px;
     background: var(--tfw-switch-thumb);
   }
-  [role='switch'][aria-checked='true'] .sh-switch-daumen { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
+  [role='switch'][aria-checked='true'] .app-switch-thumb { transform: translateX(calc(var(--tfw-switch-breite) - var(--tfw-switch-hoehe))); }
 
-  .sh-feldtitel { margin: 1rem 0 0.375rem; font-size: 1.0625rem; font-weight: 700; }
-  .sh-stimme-status { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; }
-  .sh-stimme-status[data-stand='bereit'] { display: none; }
-  .sh-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); gap: 0.375rem; }
-  .sh-tempo-knopf { min-height: 3rem; border: 2px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1rem; font-weight: 600; cursor: pointer; }
-  .sh-tempo-knopf[aria-checked='true'] { border: 3px solid var(--color-brand-blue); background: var(--sh-blau-hell); font-weight: 700; }
-  .sh-tempo-knopf[aria-checked='true']::before { content: '✓ ' / ''; color: var(--color-brand-blue); }
+  .app-fieldtitle { margin: 1rem 0 0.375rem; font-size: 1.0625rem; font-weight: 700; }
+  .app-voice-status { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; }
+  .app-voice-status[data-state='bereit'] { display: none; }
+  .app-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr)); gap: 0.375rem; }
+  .app-speed-button { min-height: 3rem; border: 2px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .app-speed-button[aria-checked='true'] { border: 3px solid var(--color-brand-blue); background: var(--app-blue-light); font-weight: 700; }
+  .app-speed-button[aria-checked='true']::before { content: '✓ ' / ''; color: var(--color-brand-blue); }
 
-  .sh-sprachwahl {
+  .app-languagechoice {
     width: min(22rem, calc(100vw - 2rem));
     margin: auto;
     padding: 1rem;
-    border: 3px solid var(--sh-blau);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    border: 3px solid var(--app-blue);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    color: var(--app-ink);
   }
-  .sh-sprachwahl::backdrop { background: rgba(15, 20, 25, 0.5); }
+  .app-languagechoice::backdrop { background: rgba(15, 20, 25, 0.5); }
   @media (max-width: 599px) {
-    .sh-sprachwahl {
+    .app-languagechoice {
       width: 100%;
       max-width: none;
       margin: auto 0 0;
@@ -504,35 +504,35 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .sh-sprachwahl {
+    .app-languagechoice {
       transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease, display 0.24s allow-discrete, overlay 0.24s allow-discrete;
       transform: translateY(1rem);
       opacity: 0;
     }
-    .sh-sprachwahl:popover-open {
+    .app-languagechoice:popover-open {
       transform: translateY(0);
       opacity: 1;
     }
     @starting-style {
-      .sh-sprachwahl:popover-open {
+      .app-languagechoice:popover-open {
         transform: translateY(1rem);
         opacity: 0;
       }
     }
   }
-  .sh-sprachwahl-titel { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
-  .sh-sprachwahl ul { display: grid; gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
-  .sh-sprachwahl [aria-current] { border-color: var(--color-brand-blue); background: var(--sh-blau-hell); }
-  .sh-sprachwahl-zu { width: 100%; margin-top: 1rem; }
+  .app-languagechoice-title { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
+  .app-languagechoice ul { display: grid; gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
+  .app-languagechoice [aria-current] { border-color: var(--color-brand-blue); background: var(--app-blue-light); }
+  .app-languagechoice-close { width: 100%; margin-top: 1rem; }
 
   /* 2. Quick answers (yes / no / don't know), only on Start */
-  .sh-jn {
+  .app-yn {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sh-luecke);
+    gap: var(--app-gap);
     padding: 0.125rem 0.75rem 0;
   }
-  .sh-jn-knopf {
+  .app-yn-button {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -540,11 +540,11 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     gap: 0.1875rem;
     min-height: 3.875rem;
     padding: 0.375rem 0.25rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
     box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.15;
@@ -553,88 +553,88 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
-  .sh-jn-knopf svg { width: 1.75rem; height: 1.75rem; color: var(--sh-tinte); }
-  .sh-jn-knopf:active { background: var(--sh-blau-hell); border-color: var(--sh-blau); }
+  .app-yn-button svg { width: 1.75rem; height: 1.75rem; color: var(--app-ink); }
+  .app-yn-button:active { background: var(--app-blue-light); border-color: var(--app-blue); }
   @media (hover: hover) and (pointer: fine) {
-    .sh-jn-knopf:hover { background: var(--sh-blau-hell); border-color: var(--sh-blau); }
+    .app-yn-button:hover { background: var(--app-blue-light); border-color: var(--app-blue); }
   }
   @media screen and (max-height: 700px) {
-    .sh-jn-knopf { min-height: 3.5rem; }
+    .app-yn-button { min-height: 3.5rem; }
   }
 
   @media (forced-colors: active) {
-    .sh-switch-spur { border: 2px solid ButtonText; }
-    .sh-switch-daumen { background: ButtonText; }
-    [role='switch'][aria-checked='true'] .sh-switch-spur { forced-color-adjust: none; background: Highlight; }
-    [role='switch'][aria-checked='true'] .sh-switch-daumen { background: HighlightText; }
+    .app-switch-track { border: 2px solid ButtonText; }
+    .app-switch-thumb { background: ButtonText; }
+    [role='switch'][aria-checked='true'] .app-switch-track { forced-color-adjust: none; background: Highlight; }
+    [role='switch'][aria-checked='true'] .app-switch-thumb { background: HighlightText; }
   }
 
-  .sh-zwischen {
+  .app-between {
     margin: 2rem 0 0.75rem;
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.3;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
   }
 
-  .sh-inhalt {
+  .app-content {
     flex: 1;
     display: flex;
     flex-direction: column;
     padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) 0.5rem max(0.75rem, env(safe-area-inset-left, 0px));
   }
-  .sh-inhalt [id] { scroll-margin-top: 4.5rem; }
-  .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 5.5rem; }
+  .app-content [id] { scroll-margin-top: 4.5rem; }
+  .app-content :is(button, a, input, textarea, summary) { scroll-margin-bottom: 5.5rem; }
 
   /* On very short phones the third tile row otherwise does not fit on screen. */
   @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .sh-inhalt:has(.sh-kachel-karte) .sh-kacheln { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
+    .app-content:has(.app-tile-card) .app-tiles { grid-template-rows: repeat(var(--app-rows), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
   /* Fixed tile grid: 2 × 3 below the answer row, without scrolling */
-  .sh-kacheln {
-    --sh-zeilen: 3;
+  .app-tiles {
+    --app-rows: 3;
     flex: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--sh-zeilen), minmax(6rem, 1fr));
+    grid-template-rows: repeat(var(--app-rows), minmax(6rem, 1fr));
     grid-auto-rows: minmax(6rem, 1fr);
     touch-action: pan-y pinch-zoom;
-    gap: var(--sh-luecke);
+    gap: var(--app-gap);
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .sh-kacheln li { display: flex; min-width: 0; }
+  .app-tiles li { display: flex; min-width: 0; }
   /* Symbols grow with the tile */
   @media screen {
-    .sh-kacheln:not(.sh-kacheln-skala) li { container-type: size; }
+    .app-tiles:not(.app-tiles-scale) li { container-type: size; }
     /* Allow shrinking: at large text the word needs more than a third of the tile. */
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: 90cqw; height: min(68cqh, 90cqw); flex-shrink: 1; min-height: 0; }
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { flex-shrink: 1; min-height: 0; }
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
+    .app-tiles:not(.app-tiles-scale) .app-tile .app-image { width: 90cqw; height: min(68cqh, 90cqw); flex-shrink: 1; min-height: 0; }
+    .app-tiles:not(.app-tiles-scale) .app-tile svg { flex-shrink: 1; min-height: 0; }
+    .app-tiles:not(.app-tiles-scale) .app-tile svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
   }
   /* Directly above the changing tiles, without borders or fills. Equally wide edges keep the page number in the middle. */
-  .sh-blaettern { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; margin-block: -0.25rem 0.25rem; }
-  .sh:has(.sh-aktionen) { --sh-blaettern-unten: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
-  .sh-blaettern[hidden] { display: none; }
-  .sh-davorgruppe { grid-area: davor; justify-self: start; display: flex; gap: 0.5rem; }
-  .sh-blaettern button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--sh-radius-klein); background: transparent; color: var(--sh-blau-tief); cursor: pointer; }
-  .sh-blaettern button:is(:disabled, [aria-disabled='true']) { color: var(--sh-leise); opacity: 0.4; cursor: default; }
+  .app-paging { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; margin-block: -0.25rem 0.25rem; }
+  .app:has(.app-actions) { --app-paging-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+  .app-paging[hidden] { display: none; }
+  .app-beforegroup { grid-area: davor; justify-self: start; display: flex; gap: 0.5rem; }
+  .app-paging button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--app-radius-small); background: transparent; color: var(--app-blue-deep); cursor: pointer; }
+  .app-paging button:is(:disabled, [aria-disabled='true']) { color: var(--app-quiet); opacity: 0.4; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
-    .sh-blaettern button:not(:disabled, [aria-disabled='true']):hover { background: var(--sh-blau-hell); }
+    .app-paging button:not(:disabled, [aria-disabled='true']):hover { background: var(--app-blue-light); }
   }
-  .sh-blaettern svg { width: 1.5rem; height: 1.5rem; }
-  .sh-blaettern [data-sh-seite='1'] { grid-area: weiter; justify-self: end; }
-  .sh-stand { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--sh-leise); }
+  .app-paging svg { width: 1.5rem; height: 1.5rem; }
+  .app-paging [data-app-page='1'] { grid-area: weiter; justify-self: end; }
+  .app-state { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--app-quiet); }
   /* Keeps the space for the highest page number free, otherwise the width changes while paging. */
-  .sh-stand::after { content: attr(data-breitester); display: block; height: 0; overflow: hidden; visibility: hidden; }
-  .sh-kacheln li[hidden] { display: none; }
+  .app-state::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; }
+  .app-tiles li[hidden] { display: none; }
   @media screen {
-    .sh-kacheln li[data-sh-aus] { display: none !important; }
-    [data-sh-start] li[data-sh-ausgeblendet] { display: none !important; }
+    .app-tiles li[data-app-off] { display: none !important; }
+    [data-app-start] li[data-app-hidden] { display: none !important; }
   }
-  .sh-kachel {
+  .app-tile {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -644,11 +644,11 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     width: 100%;
     min-width: 0;
     padding: 0.5rem 0.375rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
     box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     font-size: clamp(1rem, 5.4vw, 1.25rem);
     font-weight: 700;
     line-height: 1.15;
@@ -658,57 +658,57 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     overflow-wrap: anywhere;
     cursor: pointer;
   }
-  .sh-kachel svg { width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); flex-shrink: 0; }
-  .sh-kachel .sh-bild { width: 3.5rem; height: 3.5rem; object-fit: contain; mix-blend-mode: multiply; flex-shrink: 0; }
+  .app-tile svg { width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); flex-shrink: 0; }
+  .app-tile .app-image { width: 3.5rem; height: 3.5rem; object-fit: contain; mix-blend-mode: multiply; flex-shrink: 0; }
   /* Folders open another grid: an arrow instead of the barely recognisable corner fold; the surface stays white,
      so that the aphasia card is the only coloured tile on Start. */
-  .sh-ordnerzeichen { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); }
-  .sh-kachel .sh-ordnerzeichen svg,
-  .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg { width: 1.125rem; height: 1.125rem; margin: 0; color: var(--sh-flaeche); }
+  .app-foldersign { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-blue); color: var(--app-surface); }
+  .app-tile .app-foldersign svg,
+  .app-tiles:not(.app-tiles-scale) .app-tile .app-foldersign svg { width: 1.125rem; height: 1.125rem; margin: 0; color: var(--app-surface); }
   /* Own sentences are often long: the tile truncates visibly, the whole sentence is shown and spoken. */
-  .sh-kachel-satz { font-size: 1.25rem; font-weight: 700; line-height: 1.25; padding-inline: 0.75rem; }
-  .sh-kachel-satz.sh-kachel-kurz { font-size: 1.625rem; line-height: 1.15; }
-  .sh-kachel-satz.sh-kachel-lang { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
-  .sh-kachel-satz .sh-satztext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-  .sh-wort-lang { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-  .sh-kachel-foto { overflow: hidden; }
-  .sh-kachel-foto img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
-  .sh-fototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
-  .sh-kachel-karte { border-color: var(--sh-blau); background: var(--sh-blau-hell); color: var(--sh-blau-tief); }
-  .sh-ausweis-bereich { padding: 0.25rem 0.75rem 0.375rem; }
-  .sh-ausweis-banner {
+  .app-tile-sentence { font-size: 1.25rem; font-weight: 700; line-height: 1.25; padding-inline: 0.75rem; }
+  .app-tile-sentence.app-tile-short { font-size: 1.625rem; line-height: 1.15; }
+  .app-tile-sentence.app-tile-long { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .app-tile-sentence .app-sentencetext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .app-word-long { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .app-tile-photo { overflow: hidden; }
+  .app-tile-photo img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
+  .app-phototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+  .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
+  .app-idcard-area { padding: 0.25rem 0.75rem 0.375rem; }
+  .app-idcard-banner {
     display: flex;
     align-items: center;
     gap: 0.875rem;
     width: 100%;
     min-height: 4.75rem;
     padding: 0.75rem 1rem;
-    border: 1.5px solid var(--sh-blau);
-    border-radius: var(--sh-radius);
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau-tief);
+    border: 1.5px solid var(--app-blue);
+    border-radius: var(--app-radius);
+    background: var(--app-blue-light);
+    color: var(--app-blue-deep);
     box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
     text-align: left;
     cursor: pointer;
   }
-  .sh-ausweis-banner .sh-bild { flex-shrink: 0; width: 3rem; height: 3rem; object-fit: contain; mix-blend-mode: multiply; }
-  .sh-ausweis-banner-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; hyphens: auto; overflow-wrap: anywhere; }
-  .sh-ausweis-banner-titel { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; color: var(--sh-tinte); hyphens: auto; }
+  .app-idcard-banner .app-image { flex-shrink: 0; width: 3rem; height: 3rem; object-fit: contain; mix-blend-mode: multiply; }
+  .app-idcard-banner-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; hyphens: auto; overflow-wrap: anywhere; }
+  .app-idcard-banner-title { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; color: var(--app-ink); hyphens: auto; }
   @media screen and (max-height: 700px) {
-    .sh-ausweis-banner { min-height: 4.25rem; padding: 0.625rem 0.875rem; }
-    .sh-ausweis-banner .sh-bild { width: 2.625rem; height: 2.625rem; }
-    .sh-ausweis-banner-titel { font-size: 1.125rem; }
+    .app-idcard-banner { min-height: 4.25rem; padding: 0.625rem 0.875rem; }
+    .app-idcard-banner .app-image { width: 2.625rem; height: 2.625rem; }
+    .app-idcard-banner-title { font-size: 1.125rem; }
   }
-  .sh-ausweis-banner-pfeil { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--sh-blau-tief); }
+  .app-idcard-banner-arrow { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--app-blue-deep); }
   /* rem follows the text size: at large text no word width remains next to picture and arrow. */
-  .sh-ausweis-bereich { container-type: inline-size; }
+  .app-idcard-area { container-type: inline-size; }
   @container (max-width: 15rem) {
-    .sh-ausweis-banner { flex-direction: column; text-align: center; }
-    .sh-ausweis-banner-text { flex: none; width: 100%; }
-    .sh-ausweis-banner-pfeil { display: none; }
+    .app-idcard-banner { flex-direction: column; text-align: center; }
+    .app-idcard-banner-text { flex: none; width: 100%; }
+    .app-idcard-banner-arrow { display: none; }
   }
-  .sh-kacheln li.sh-kachel-quer-li { grid-column: 1 / -1; container-type: normal; }
-  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer {
+  .app-tiles li.app-tile-landscape-li { grid-column: 1 / -1; container-type: normal; }
+  .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape {
     flex-direction: row;
     justify-content: flex-start;
     gap: 0.75rem;
@@ -716,93 +716,93 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     padding: 0.5rem 2.75rem 0.5rem 0.875rem;
     text-align: left;
   }
-  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-bild {
+  .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape .app-image {
     width: 2.25rem;
     height: 2.25rem;
     flex-shrink: 0;
   }
-  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-ordnerzeichen {
+  .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape .app-foldersign {
     top: 50%;
     right: 0.875rem;
     transform: translateY(-50%);
     width: auto;
     height: auto;
     background: transparent;
-    color: var(--sh-chevron);
+    color: var(--app-chevron);
   }
-  .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li .sh-kachel-quer .sh-ordnerzeichen svg {
-    color: var(--sh-chevron);
+  .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape .app-foldersign svg {
+    color: var(--app-chevron);
   }
-  .sh-start { flex: 1; display: flex; flex-direction: column; }
-  .sh-start[hidden] { display: none; }
-  .sh-kacheln[data-sh-wartet] { visibility: hidden; }
-  .sh-kacheln li.sh-neu-da .sh-kachel { border: 3px solid var(--sh-blau); background: var(--sh-blau-hell); }
-  .sh:has([data-unter]) :is(.sh-jn, .sh-ausweis-bereich) { display: none; }
-  .sh-zurueck[hidden] { display: none; }
+  .app-start { flex: 1; display: flex; flex-direction: column; }
+  .app-start[hidden] { display: none; }
+  .app-tiles[data-app-waiting] { visibility: hidden; }
+  .app-tiles li.app-new-there .app-tile { border: 3px solid var(--app-blue); background: var(--app-blue-light); }
+  .app:has([data-below]) :is(.app-yn, .app-idcard-area) { display: none; }
+  .app-back[hidden] { display: none; }
   @media screen and (max-height: 700px) {
-    .sh-kachel-satz { font-size: 1.125rem; }
-    .sh-kachel-satz.sh-kachel-kurz { font-size: 1.375rem; }
-    .sh-kachel-satz.sh-kachel-lang { font-size: 1rem; }
-    .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 3; line-clamp: 3; }
+    .app-tile-sentence { font-size: 1.125rem; }
+    .app-tile-sentence.app-tile-short { font-size: 1.375rem; }
+    .app-tile-sentence.app-tile-long { font-size: 1rem; }
+    .app-tile-sentence .app-sentencetext { -webkit-line-clamp: 3; line-clamp: 3; }
   }
 
-  .sh-voll { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Compact intensity circles on single tiles and list rows */
-  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-feld { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; }
-  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-0 { width: 1rem; }
-  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-1 { width: 1.75rem; }
-  .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-2 { width: 2.75rem; }
+  .app-tile:not(.app-tiles-scale *) .app-scale-field { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; }
+  .app-tile:not(.app-tiles-scale *) .app-scale-circle-0 { width: 1rem; }
+  .app-tile:not(.app-tiles-scale *) .app-scale-circle-1 { width: 1.75rem; }
+  .app-tile:not(.app-tiles-scale *) .app-scale-circle-2 { width: 2.75rem; }
 
-  .sh-skala-hinweis { margin: 0; padding: 0.5rem 0.75rem 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
-  .sh-kacheln-skala { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: repeat(3, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
-  .sh-kacheln-skala .sh-kachel { flex-direction: row; justify-content: flex-start; gap: 1.25rem; padding: 0.5rem 0.75rem; font-size: 1.75rem; text-align: left; }
-  .sh-skala-feld { display: flex; flex: 0 0 7.5rem; justify-content: center; }
-  .sh-skala-kreis { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--color-brand-blue); }
-  .sh-skala-kreis-0 { width: min(2rem, 3dvh); }
-  .sh-skala-kreis-1 { width: min(4rem, 6dvh); }
-  .sh-skala-kreis-2 { width: min(7rem, 10dvh); }
-  .sh-nur-druck { display: none; }
+  .app-scale-hint { margin: 0; padding: 0.5rem 0.75rem 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+  .app-tiles-scale { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: repeat(3, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
+  .app-tiles-scale .app-tile { flex-direction: row; justify-content: flex-start; gap: 1.25rem; padding: 0.5rem 0.75rem; font-size: 1.75rem; text-align: left; }
+  .app-scale-field { display: flex; flex: 0 0 7.5rem; justify-content: center; }
+  .app-scale-circle { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--color-brand-blue); }
+  .app-scale-circle-0 { width: min(2rem, 3dvh); }
+  .app-scale-circle-1 { width: min(4rem, 6dvh); }
+  .app-scale-circle-2 { width: min(7rem, 10dvh); }
+  .app-only-print { display: none; }
 
   /* Small and short screens: flatter, so that twelve tiles fit without scrolling */
   @media screen and (max-height: 700px) {
-    .sh-jn-knopf { min-height: 3.5rem; font-size: 1rem; gap: 0; }
-    .sh-jn-knopf svg { width: 1.375rem; height: 1.375rem; }
-    .sh-kachel { gap: 0.125rem; padding: 0.125rem; font-size: 1.125rem; }
-    .sh-kacheln:not(.sh-kacheln-skala) { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
+    .app-yn-button { min-height: 3.5rem; font-size: 1rem; gap: 0; }
+    .app-yn-button svg { width: 1.375rem; height: 1.375rem; }
+    .app-tile { gap: 0.125rem; padding: 0.125rem; font-size: 1.125rem; }
+    .app-tiles:not(.app-tiles-scale) { grid-template-rows: repeat(var(--app-rows), minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
   }
   @media screen and (max-height: 600px) and (max-width: 599px) {
-    .sh { --sh-luecke: 0.375rem; }
-    .sh-titel { font-size: 1.125rem; }
-    .sh-jn-knopf { flex-direction: row; flex-wrap: wrap; column-gap: 0.25rem; min-height: 3rem; line-height: 1.05; }
-    .sh-jn-knopf svg { width: 1.25rem; height: 1.25rem; }
-    .sh-aktionen { padding-block: 0.25rem; }
-    .sh-aktion { min-height: 3rem; }
-    .sh:has(.sh-aktionen) { --sh-blaettern-unten: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+    .app { --app-gap: 0.375rem; }
+    .app-title { font-size: 1.125rem; }
+    .app-yn-button { flex-direction: row; flex-wrap: wrap; column-gap: 0.25rem; min-height: 3rem; line-height: 1.05; }
+    .app-yn-button svg { width: 1.25rem; height: 1.25rem; }
+    .app-actions { padding-block: 0.25rem; }
+    .app-action { min-height: 3rem; }
+    .app:has(.app-actions) { --app-paging-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
   }
   /* Narrow screens: long place names need at most three lines, otherwise the answers slip */
   @media screen and (max-width: 374px) {
-    .sh-titel { font-size: 1.125rem; line-height: 1.1; padding: 0; }
-    .sh-leiste, .sh-leiste-rechts { gap: 0.25rem; }
+    .app-title { font-size: 1.125rem; line-height: 1.1; padding: 0; }
+    .app-bar, .app-bar-right { gap: 0.25rem; }
     /* Otherwise the middle is not enough for „Einstellungen“, and the word breaks right through. */
-    .sh-leiste-unter { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, auto); }
-    .sh-jn-knopf { font-size: 1rem; line-height: 1.05; }
+    .app-bar-below { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, auto); }
+    .app-yn-button { font-size: 1rem; line-height: 1.05; }
   }
   /* Next to back and actions, narrow screens otherwise leave room for only a few characters. */
   @media screen and (max-width: 429px) {
-    .sh-leiste-unter:has(.sh-titel-lang) {
+    .app-bar-below:has(.app-title-long) {
       grid-template-columns: auto 1fr;
     }
-    .sh-leiste-unter .sh-titel-lang {
+    .app-bar-below .app-title-long {
       grid-column: 1 / -1;
       order: 2;
       text-align: left;
       padding-top: 0.125rem;
     }
-    .sh-leiste-unter:has(.sh-titel-lang) .sh-leiste-rechts { justify-self: end; }
+    .app-bar-below:has(.app-title-long) .app-bar-right { justify-self: end; }
   }
 
-  .sh-saetze {
+  .app-sentences {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.625rem;
@@ -812,19 +812,19 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   }
 
   /* 4. One row style for sentences and ways: large symbol, large text; ways also carry the chevron */
-  .sh-satz,
-  .sh-einstieg {
+  .app-sentence,
+  .app-entry {
     display: flex;
     align-items: center;
     gap: 0.875rem;
     width: 100%;
     min-height: 4.5rem;
     padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
+    color: var(--app-ink);
     font-size: 1.1875rem;
     font-weight: 600;
     line-height: 1.3;
@@ -832,54 +832,54 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     text-decoration: none;
     cursor: pointer;
   }
-  .sh-einstieg { justify-content: space-between; }
-  .sh-einstieg-innen {
+  .app-entry { justify-content: space-between; }
+  .app-entry-inner {
     display: flex;
     align-items: center;
     gap: 0.875rem;
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .sh-satz svg,
-  .sh-einstieg-innen svg {
+  .app-sentence svg,
+  .app-entry-inner svg {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0.5rem;
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau);
+    border-radius: var(--app-radius-small);
+    background: var(--app-blue-light);
+    color: var(--app-blue);
     flex-shrink: 0;
   }
-  .sh-einstieg-pfeil { width: 1.25rem; height: 1.25rem; color: var(--sh-chevron); flex-shrink: 0; }
+  .app-entry-arrow { width: 1.25rem; height: 1.25rem; color: var(--app-chevron); flex-shrink: 0; }
 
   @media (hover: hover) and (pointer: fine) {
-    .sh-kachel:hover,
-    .sh-satz:hover,
-    .sh-jn-knopf:hover,
-    .sh-einstieg:hover,
-    .sh-wahl-kachel:hover { outline: 2px solid var(--color-brand-blue); outline-offset: -4px; }
-    [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover { filter: brightness(0.96); }
+    .app-tile:hover,
+    .app-sentence:hover,
+    .app-yn-button:hover,
+    .app-entry:hover,
+    .app-choice-tile:hover { outline: 2px solid var(--color-brand-blue); outline-offset: -4px; }
+    [data-app-root] :is(button:not(:disabled), a[href], summary):hover { filter: brightness(0.96); }
   }
   /* Every touch responds visibly without waiting for double-tap zoom. */
-  [data-sprechhilfe] {
+  [data-app-root] {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  [data-sprechhilfe] :is(input, textarea, [contenteditable='true'], [data-selektierbar]) {
+  [data-app-root] :is(input, textarea, [contenteditable='true'], [data-selectable]) {
     user-select: text;
     -webkit-user-select: text;
     -webkit-touch-callout: default;
   }
-  [data-sprechhilfe] :is(button, a[href], summary, label) {
+  [data-app-root] :is(button, a[href], summary, label) {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
   /* Calm, short view transitions especially for people with cognitive fatigue */
-  ::view-transition-old(sh-inhalt),
-  ::view-transition-new(sh-inhalt),
-  ::view-transition-old(sh-geraet),
-  ::view-transition-new(sh-geraet) {
+  ::view-transition-old(app-content),
+  ::view-transition-new(app-content),
+  ::view-transition-old(app-device),
+  ::view-transition-new(app-device) {
     animation-duration: 140ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -890,122 +890,122 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       animation-duration: 0.01ms !important;
     }
   }
-  [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { filter: brightness(0.9); }
-  [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf, .sh-zurueck):active { background: var(--sh-blau-hell); }
-  .sh-gross-innen:focus { outline: none; }
+  [data-app-root] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { filter: brightness(0.9); }
+  [data-app-root] :is(.app-language, .app-gear, .app-headerbutton, .app-back):active { background: var(--app-blue-light); }
+  .app-large-inner:focus { outline: none; }
 
   /* Bottom sheet for all pages. */
-  .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-  .sh-blatt::backdrop { background: rgb(15 20 25 / 0.62); }
+  .app-sheet { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--app-background); color: var(--app-ink); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .app-sheet::backdrop { background: rgb(15 20 25 / 0.62); }
   @media (prefers-reduced-motion: no-preference) {
-    .sh-blatt {
+    .app-sheet {
       transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
       transform: translateY(100%);
       opacity: 0;
     }
-    .sh-blatt[open] {
+    .app-sheet[open] {
       transform: translateY(0);
       opacity: 1;
     }
     @starting-style {
-      .sh-blatt[open] {
+      .app-sheet[open] {
         transform: translateY(100%);
         opacity: 0;
       }
     }
   }
-  .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; background: inherit; }
+  .app-sheet-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; background: inherit; }
   /* Counterweight to „Schließen“: keeps the title centred and gives way first when space is short. */
-  .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
-  .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
-  .sh-blatt-kopf { container-type: inline-size; flex-wrap: wrap; }
+  .app-sheet-header::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
+  .app-sheet-header h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
+  .app-sheet-header { container-type: inline-size; flex-wrap: wrap; }
   /* At very large text only room for syllable fragments would remain next to the exit: the title gets its own line. */
   @container (max-width: 16rem) {
-    .sh-blatt-kopf h2 { flex-basis: 100%; }
-    .sh-blatt-kopf::after { display: none; }
+    .app-sheet-header h2 { flex-basis: 100%; }
+    .app-sheet-header::after { display: none; }
   }
   @media (max-width: 599px) {
-    .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
+    .app-sheet { max-width: 100%; height: var(--app-height, 100dvh); max-height: var(--app-height, 100dvh); margin: var(--app-top, 0px) 0 auto; border-radius: 0; }
     /* The distance to the status bar belongs in the sticky header: as padding of the sheet, content would visibly run over it while scrolling. */
-    .sh-blatt-kopf { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+    .app-sheet-header { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   }
 
   /* Confirmation: own dialog above the sheet. It fills the screen so that a tap beside it goes nowhere. */
-  .sh-alarm { width: 100%; max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding: max(min(1.25rem, 20px), env(safe-area-inset-top, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-right, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-bottom, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-left, 0px)); border: 0; background: transparent; color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; }
-  .sh-alarm[open] { display: flex; flex-direction: column; }
-  .sh-alarm::backdrop { background: rgb(15 20 25 / 0.62); }
+  .app-alarm { width: 100%; max-width: 100%; height: var(--app-height, 100dvh); max-height: var(--app-height, 100dvh); margin: var(--app-top, 0px) 0 auto; padding: max(min(1.25rem, 20px), env(safe-area-inset-top, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-right, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-bottom, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-left, 0px)); border: 0; background: transparent; color: var(--app-ink); overflow-y: auto; overscroll-behavior: contain; }
+  .app-alarm[open] { display: flex; flex-direction: column; }
+  .app-alarm::backdrop { background: rgb(15 20 25 / 0.62); }
   /* `margin: auto` centres the card and still keeps it fully reachable at large text. */
-  .sh-alarm-karte { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; gap: 0.75rem; width: 100%; max-width: 20rem; margin: auto; padding: min(1.5rem, 24px) min(1.25rem, 20px) min(1.25rem, 20px); border: 1px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); text-align: center; box-shadow: 0 16px 40px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; hyphens: auto; }
-  .sh-alarm-karte h2 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
-  .sh-alarm-karte p { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
-  .sh-alarm-karte .sh-knopf { width: 100%; min-height: 3.5rem; padding-inline: min(1rem, 12px); }
-  .sh-alarm-karte .sh-knopf-gefahr { color: var(--color-danger); }
+  .app-alarm-card { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; gap: 0.75rem; width: 100%; max-width: 20rem; margin: auto; padding: min(1.5rem, 24px) min(1.25rem, 20px) min(1.25rem, 20px); border: 1px solid var(--app-line); border-radius: var(--app-radius); background: var(--app-surface); text-align: center; box-shadow: 0 16px 40px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; hyphens: auto; }
+  .app-alarm-card h2 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+  .app-alarm-card p { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
+  .app-alarm-card .app-button { width: 100%; min-height: 3.5rem; padding-inline: min(1rem, 12px); }
+  .app-alarm-card .app-button-danger { color: var(--color-danger); }
 
   /* Pressed without a change in size, so nothing jumps in the grid. */
-  :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-aktion, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal, .sh-blaettern button:not(:disabled, [aria-disabled='true'])):active {
+  :is(.app-tile, .app-yn-button, .app-sentence, .app-entry, .app-action, .app-button, .app-button-main, .app-large-back, .app-large-replay, .app-paging button:not(:disabled, [aria-disabled='true'])):active {
     filter: brightness(0.94);
     transform: scale(0.985);
   }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal) { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
-    .sh-tipp-impuls { animation: sh-impuls 0.22s ease-out; }
+    :is(.app-tile, .app-yn-button, .app-sentence, .app-entry, .app-button, .app-button-main, .app-large-back, .app-large-replay) { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+    .app-tap-prompt { animation: app-prompt 0.22s ease-out; }
   }
-  @keyframes sh-impuls {
+  @keyframes app-prompt {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tfw-primary) 35%, transparent); }
     100% { box-shadow: 0 0 0 10px transparent; }
   }
 
   /* 5. Uniform iOS button primitives */
-  .sh-knopf,
-  .sh-knopf-haupt,
-  .sh-druckknopf {
+  .app-button,
+  .app-button-main,
+  .app-printbutton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 3.25rem;
     padding: 0.625rem 1rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-key);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
   }
-  .sh-knopf-blau,
-  .sh-knopf-haupt {
+  .app-button-blue,
+  .app-button-main {
     background: var(--tfw-fill);
     border-color: var(--tfw-fill);
     color: var(--tfw-on-fill);
   }
-  .sh-knopf-blau:hover,
-  .sh-knopf-haupt:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
-  .sh-knopf svg,
-  .sh-knopf-haupt svg,
-  .sh-druckknopf svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
+  .app-button-blue:hover,
+  .app-button-main:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
+  .app-button svg,
+  .app-button-main svg,
+  .app-printbutton svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
 
   /* 6. Secondary function print: calm and set apart */
-  .sh-druckzeile { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
-  .sh-druckknopf {
+  .app-printrow { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .app-printbutton {
     width: 100%;
     min-height: 48px;
     border-width: 1px;
-    background: var(--sh-grund);
-    color: var(--sh-leise);
+    background: var(--app-background);
+    color: var(--app-quiet);
     font-size: 1rem;
     font-weight: 600;
   }
-  .sh-druckfuss { display: none; }
-  .sh-hinweis {
+  .app-printfooter { display: none; }
+  .app-hint {
     margin: 0.75rem 0 0;
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--sh-leise);
+    color: var(--app-quiet);
   }
-  .sh-link {
+  .app-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -1014,7 +1014,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .sh-link-inline {
+  .app-link-inline {
     font-weight: 600;
     color: var(--color-brand-blue-dark);
     text-decoration: underline;
@@ -1022,48 +1022,48 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   }
 
   /* NHS Details: blue arrow and underlined text, content with a grey line on the left */
-  .sh-details summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: 1.0625rem; color: var(--color-brand-blue-dark); cursor: pointer; list-style: none; }
-  .sh-details summary::-webkit-details-marker { display: none; }
-  .sh-details summary::before { content: ''; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
-  .sh-details[open] summary::before { border-width: 12px 7px 0 7px; border-color: currentColor transparent transparent transparent; }
-  .sh-details summary span { text-decoration: underline; text-underline-offset: 3px; }
-  .sh-details-text { margin: 0.25rem 0 0 0.4rem; padding: 0.5rem 0 0.5rem 1rem; }
-  .sh-details-text p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
-  .sh-details-text p + p { margin-top: 0.5rem; }
+  .app-details summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: 1.0625rem; color: var(--color-brand-blue-dark); cursor: pointer; list-style: none; }
+  .app-details summary::-webkit-details-marker { display: none; }
+  .app-details summary::before { content: ''; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
+  .app-details[open] summary::before { border-width: 12px 7px 0 7px; border-color: currentColor transparent transparent transparent; }
+  .app-details summary span { text-decoration: underline; text-underline-offset: 3px; }
+  .app-details-text { margin: 0.25rem 0 0 0.4rem; padding: 0.5rem 0 0.5rem 1rem; }
+  .app-details-text p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
+  .app-details-text p + p { margin-top: 0.5rem; }
 
   /* 7. Communication bar at the bottom: firmly anchored, no floating buttons (Marc, 21.12.2026).
      Writing and drawing weighted equally, neutral like yes/no and as wide as the tile columns above. */
-  .sh-aktionen {
+  .app-actions {
     position: sticky;
     bottom: 0;
     z-index: 20;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sh-luecke);
-    background: var(--sh-grund);
+    gap: var(--app-gap);
+    background: var(--app-background);
     padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
   }
   @media (max-height: 460px) {
-    .sh:has(input:focus, textarea:focus) .sh-aktionen { position: static; }
+    .app:has(input:focus, textarea:focus) .app-actions { position: static; }
   }
   /* em counts the font set in the browser here: at large text, fixed bars would take the space for the tiles. */
   @media screen and (max-width: 17em) {
-    .sh-leiste, .sh-aktionen { position: static; }
+    .app-bar, .app-actions { position: static; }
   }
   /* Set only in the apps. As with iOS tab bars, the label at the bottom does not grow. */
-  html.sh-grosse-schrift .sh .sh-aktion { font-size: 17px; }
-  html.sh-grosse-schrift .sh .sh-aktion svg { width: 28px; height: 28px; }
+  html.app-large-font .app .app-action { font-size: 17px; }
+  html.app-large-font .app .app-action svg { width: 28px; height: 28px; }
   /* Title, card and answers give up height so that a tile is visible right at the start. */
-  html.sh-grosse-schrift .sh .sh-leiste:not(.sh-leiste-unter) .sh-titel { font-size: 30px; }
-  html.sh-grosse-schrift .sh .sh-ausweis-banner { flex-direction: row; min-height: 0; padding: 8px 12px; text-align: left; }
-  html.sh-grosse-schrift .sh .sh-ausweis-banner .sh-bild { width: 48px; height: 48px; }
-  html.sh-grosse-schrift .sh .sh-ausweis-banner-text { flex: 1; width: auto; }
-  html.sh-grosse-schrift .sh .sh-jn-knopf { min-height: 0; padding-block: 8px; gap: 4px; }
-  html.sh-grosse-schrift .sh .sh-jn-knopf svg { width: 32px; height: 32px; }
+  html.app-large-font .app .app-bar:not(.app-bar-below) .app-title { font-size: 30px; }
+  html.app-large-font .app .app-idcard-banner { flex-direction: row; min-height: 0; padding: 8px 12px; text-align: left; }
+  html.app-large-font .app .app-idcard-banner .app-image { width: 48px; height: 48px; }
+  html.app-large-font .app .app-idcard-banner-text { flex: 1; width: auto; }
+  html.app-large-font .app .app-yn-button { min-height: 0; padding-block: 8px; gap: 4px; }
+  html.app-large-font .app .app-yn-button svg { width: 32px; height: 32px; }
   @media (max-width: 599px) {
-    html.sh-grosse-schrift .sh .sh-kacheln { grid-template-columns: minmax(0, 1fr); }
+    html.app-large-font .app .app-tiles { grid-template-columns: minmax(0, 1fr); }
   }
-  .sh-aktion {
+  .app-action {
     appearance: none;
     font-family: inherit;
     cursor: pointer;
@@ -1075,11 +1075,11 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     min-width: 0;
     min-height: 3.25rem;
     padding: 0.25rem 0.5rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-key);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.15;
@@ -1088,21 +1088,21 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     hyphens: auto;
     overflow-wrap: break-word;
   }
-  .sh-aktion svg { width: 1.625rem; height: 1.625rem; flex-shrink: 0; }
+  .app-action svg { width: 1.625rem; height: 1.625rem; flex-shrink: 0; }
   /* Narrow or large text: symbol above the word instead of splitting the word (rem follows the font size). */
-  .sh-aktionen { container-type: inline-size; }
+  .app-actions { container-type: inline-size; }
   @container (max-width: 20rem) {
-    .sh-aktion { flex-direction: column; gap: 0.125rem; font-size: 0.9375rem; }
-    .sh-aktion svg { width: 1.375rem; height: 1.375rem; }
+    .app-action { flex-direction: column; gap: 0.125rem; font-size: 0.9375rem; }
+    .app-action svg { width: 1.375rem; height: 1.375rem; }
   }
-  @container (max-width: 14rem) { .sh-aktion { overflow-wrap: anywhere; } }
+  @container (max-width: 14rem) { .app-action { overflow-wrap: anywhere; } }
   @media (hover: hover) and (pointer: fine) {
-    .sh-aktion:hover { background: var(--sh-blau-hell); border-color: var(--sh-blau); }
+    .app-action:hover { background: var(--app-blue-light); border-color: var(--app-blue); }
   }
 
   /* 8. Full-screen large display: picture & text rotate together, safe areas protected */
   html:has(dialog[open]) { overflow: hidden; }
-  .sh-gross {
+  .app-large {
     width: 100%;
     max-width: 100%;
     height: 100%;
@@ -1111,28 +1111,28 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     padding: 0;
     border: none;
     overscroll-behavior: contain;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    background: var(--app-surface);
+    color: var(--app-ink);
   }
-  .sh-gross::backdrop { background: #fff; }
+  .app-large::backdrop { background: #fff; }
   @media (prefers-reduced-motion: no-preference) {
-    .sh-gross {
+    .app-large {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
       transform: scale(0.96);
       opacity: 0;
     }
-    .sh-gross[open] {
+    .app-large[open] {
       transform: scale(1);
       opacity: 1;
     }
     @starting-style {
-      .sh-gross[open] {
+      .app-large[open] {
         transform: scale(0.96);
         opacity: 0;
       }
     }
   }
-  .sh-gross-innen {
+  .app-large-inner {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1142,7 +1142,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     margin: 0 auto;
     padding: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem)) max(1rem, env(safe-area-inset-left, 0px));
   }
-  .sh-gross-buehne {
+  .app-large-stage {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1151,7 +1151,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     gap: 0.75rem;
     min-height: 0;
   }
-  .sh-gross-text {
+  .app-large-text {
     margin: 0;
     font-size: clamp(2rem, 8.5vw, 3.5rem);
     font-weight: 700;
@@ -1159,117 +1159,117 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     text-align: center;
     text-wrap: balance;
     letter-spacing: -0.015em;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     width: 100%;
     overflow-wrap: normal;
     white-space: pre-line;
   }
-  .sh-gross-text[data-umbruch] { overflow-wrap: anywhere; }
-  .sh-gross-bild { max-width: 100%; max-height: 55dvh; object-fit: contain; }
-  .sh-gross-innen.sh-mit-bild .sh-gross-text { font-size: clamp(1.5rem, 6vw, 2.25rem); }
-  .sh-gross-innen.sh-mit-bild .sh-gross-text:empty { display: none; }
-  .sh-gross-innen.sh-motiv .sh-gross-bild { width: 62%; max-height: 38dvh; }
-  .sh-gross-innen.sh-motiv .sh-gross-text:not(.sh-gross-lang) { font-size: clamp(2rem, 9vw, 2.75rem); }
+  .app-large-text[data-wrap] { overflow-wrap: anywhere; }
+  .app-large-image { max-width: 100%; max-height: 55dvh; object-fit: contain; }
+  .app-large-inner.app-with-image .app-large-text { font-size: clamp(1.5rem, 6vw, 2.25rem); }
+  .app-large-inner.app-with-image .app-large-text:empty { display: none; }
+  .app-large-inner.app-picture .app-large-image { width: 62%; max-height: 38dvh; }
+  .app-large-inner.app-picture .app-large-text:not(.app-large-long) { font-size: clamp(2rem, 9vw, 2.75rem); }
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    .sh-gross-innen.sh-motiv .sh-gross-buehne { flex-direction: row; gap: 1.5rem; }
-    .sh-gross-innen.sh-motiv .sh-gross-bild { flex: none; width: 34%; max-height: 100%; }
+    .app-large-inner.app-picture .app-large-stage { flex-direction: row; gap: 1.5rem; }
+    .app-large-inner.app-picture .app-large-image { flex: none; width: 34%; max-height: 100%; }
   }
-  .sh-gross-text.sh-gross-lang { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
+  .app-large-text.app-large-long { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
   /* Comes last in the document so that keyboard and switch control reach „Nochmal“ and „Zurück“ first. */
-  .sh-gross-bearbeiten { margin-left: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: 3rem; padding: 0 0.25rem; border: 0; border-radius: var(--sh-radius-klein); background: transparent; color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
-  .sh-gross-bearbeiten[hidden] { display: none; }
-  .sh-gross-bearbeiten svg { width: 1.25rem; height: 1.25rem; flex: none; }
-  .sh-gross-innen:has(.sh-gross-bearbeiten:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+  .app-large-edit { margin-left: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: 3rem; padding: 0 0.25rem; border: 0; border-radius: var(--app-radius-small); background: transparent; color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .app-large-edit[hidden] { display: none; }
+  .app-large-edit svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .app-large-inner:has(.app-large-edit:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   /* In landscape height is scarce: header beside the content instead of above it, buttons side by side. */
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    .sh-gross-innen { position: relative; overflow-y: auto; }
-    .sh-gross-innen:has(.sh-gross-karte:not([hidden])) { max-width: 52rem; }
-    .sh-gross-kopf { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); pointer-events: none; }
-    .sh-gross-kopf > * { pointer-events: auto; }
-    .sh-gross-innen:has(.sh-gross-kopf > :not([hidden])) .sh-gross-buehne { padding-top: 3.5rem; }
-    .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    .app-large-inner { position: relative; overflow-y: auto; }
+    .app-large-inner:has(.app-large-card:not([hidden])) { max-width: 52rem; }
+    .app-large-header { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); pointer-events: none; }
+    .app-large-header > * { pointer-events: auto; }
+    .app-large-inner:has(.app-large-header > :not([hidden])) .app-large-stage { padding-top: 3.5rem; }
+    .app-large-buttons:has(.app-large-replay:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   }
-  .sh-gross-karte { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
-  .sh-gross-karte[hidden] { display: none; }
+  .app-large-card { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
+  .app-large-card[hidden] { display: none; }
   /* Without this the column squashes the card (overflow: hidden) and cuts it off at the bottom instead of scrolling. */
-  .sh-gross-karte > * { flex-shrink: 0; }
-  .sh-gross-kopf { order: -1; display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
-  .sh-gross-kopf:not(:has(> :not([hidden]))) { display: none; }
-  .sh-kartensprache { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.5rem; border: 1.5px solid var(--sh-linie); border-radius: 999px; background: var(--sh-flaeche); color: var(--sh-tinte); }
-  .sh-kartensprache[hidden] { display: none; }
-  .sh-kartensprache svg { width: 1.25rem; height: 1.25rem; flex: none; pointer-events: none; }
-  .sh-kartensprache select { appearance: none; min-width: 0; min-height: 3rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .app-large-card > * { flex-shrink: 0; }
+  .app-large-header { order: -1; display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
+  .app-large-header:not(:has(> :not([hidden]))) { display: none; }
+  .app-cardlanguage { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.5rem; border: 1.5px solid var(--app-line); border-radius: 999px; background: var(--app-surface); color: var(--app-ink); }
+  .app-cardlanguage[hidden] { display: none; }
+  .app-cardlanguage svg { width: 1.25rem; height: 1.25rem; flex: none; pointer-events: none; }
+  .app-cardlanguage select { appearance: none; min-width: 0; min-height: 3rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   /* Focus belongs to the whole control, not to the rectangle of the field inside it. */
-  .sh .sh-kartensprache select:focus-visible { outline: none; }
-  .sh-kartensprache:has(select:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
-  .sh-freitext-hinweis { margin-bottom: 0.5rem; }
-  .sh-freitext-hinweis[hidden] { display: none; }
-  .sh-gross-innen:has(.sh-gross-karte:not([hidden])) .sh-gross-buehne { justify-content: flex-start; }
-  .sh-gross-innen:has(.sh-gross-karte:not([hidden])) .sh-n-nochmal { display: none; }
-  .sh-gross-innen:not(:has(.sh-gross-karte:not([hidden]))) .sh-n-vorlesen { display: none; }
-  .sh-gross-knoepfe { display: grid; gap: 0.5rem; }
-  .sh-gross-helfer { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
-  .sh-gross-hinweis { margin: 0; font-size: 1.125rem; line-height: 1.4; text-align: center; color: var(--sh-tinte); }
-  .sh-gross-nochmal,
-  .sh-gross-zurueck {
+  .app .app-cardlanguage select:focus-visible { outline: none; }
+  .app-cardlanguage:has(select:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
+  .app-freetext-hint { margin-bottom: 0.5rem; }
+  .app-freetext-hint[hidden] { display: none; }
+  .app-large-inner:has(.app-large-card:not([hidden])) .app-large-stage { justify-content: flex-start; }
+  .app-large-inner:has(.app-large-card:not([hidden])) .app-n-replay { display: none; }
+  .app-large-inner:not(:has(.app-large-card:not([hidden]))) .app-n-read { display: none; }
+  .app-large-buttons { display: grid; gap: 0.5rem; }
+  .app-large-helper { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
+  .app-large-hint { margin: 0; font-size: 1.125rem; line-height: 1.4; text-align: center; color: var(--app-ink); }
+  .app-large-replay,
+  .app-large-back {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 3.5rem;
     padding: 0.5rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-taste);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-key);
+    color: var(--app-ink);
     font-size: 1.1875rem;
     font-weight: 700;
     cursor: pointer;
   }
-  .sh-gross-nochmal { min-height: 4rem; background: var(--tfw-fill); border-color: var(--tfw-fill); color: var(--tfw-on-fill); font-size: 1.25rem; }
-  .sh-gross-nochmal:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
-  .sh-gross-nochmal[hidden] { display: none; }
-  .sh-gross-nochmal[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+  .app-large-replay { min-height: 4rem; background: var(--tfw-fill); border-color: var(--tfw-fill); color: var(--tfw-on-fill); font-size: 1.25rem; }
+  .app-large-replay:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
+  .app-large-replay[hidden] { display: none; }
+  .app-large-replay[aria-disabled='true'] { opacity: 0.6; cursor: default; }
   /* Same playback states in the large display and the tile editor. */
-  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-n-stopp,
-  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-welle,
-  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true'] .sh-n-sagen { display: none; }
-  .sh-welle { display: inline-flex; align-items: center; gap: 3px; height: 1.25rem; }
-  .sh-welle span { width: 3px; height: 0.5rem; border-radius: 2px; background: currentColor; }
-  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-rechnet='true'] .sh-welle span { opacity: 0.55; }
+  :is(.app-large-replay, .app-listen-button)[data-stop='false'] .app-n-stop,
+  :is(.app-large-replay, .app-listen-button)[data-stop='false'] .app-wave,
+  :is(.app-large-replay, .app-listen-button)[data-stop='true'] .app-n-say { display: none; }
+  .app-wave { display: inline-flex; align-items: center; gap: 3px; height: 1.25rem; }
+  .app-wave span { width: 3px; height: 0.5rem; border-radius: 2px; background: currentColor; }
+  :is(.app-large-replay, .app-listen-button)[data-computing='true'] .app-wave span { opacity: 0.55; }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span { animation: sh-welle-puls 0.9s ease-in-out infinite; }
-    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(2) { animation-delay: 0.18s; }
-    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(3) { animation-delay: 0.36s; }
-    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-rechnet='true'] .sh-welle span { animation: sh-welle-laden 1.1s ease-in-out infinite; }
+    :is(.app-large-replay, .app-listen-button)[data-stop='true']:not([data-computing='true']) .app-wave span { animation: app-wave-pulse 0.9s ease-in-out infinite; }
+    :is(.app-large-replay, .app-listen-button)[data-stop='true']:not([data-computing='true']) .app-wave span:nth-child(2) { animation-delay: 0.18s; }
+    :is(.app-large-replay, .app-listen-button)[data-stop='true']:not([data-computing='true']) .app-wave span:nth-child(3) { animation-delay: 0.36s; }
+    :is(.app-large-replay, .app-listen-button)[data-computing='true'] .app-wave span { animation: app-wave-load 1.1s ease-in-out infinite; }
   }
-  @keyframes sh-welle-puls {
+  @keyframes app-wave-pulse {
     0%, 100% { height: 0.45rem; }
     50% { height: 1.2rem; }
   }
-  @keyframes sh-welle-laden {
+  @keyframes app-wave-load {
     0%, 100% { opacity: 0.35; }
     50% { opacity: 1; }
   }
-  .sh-gross-nochmal svg,
-  .sh-gross-zurueck svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
-  .sh-gross-zurueck {
+  .app-large-replay svg,
+  .app-large-back svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
+  .app-large-back {
     min-height: 4rem;
-    border-color: var(--sh-blau);
-    color: var(--sh-blau-tief);
+    border-color: var(--app-blue);
+    color: var(--app-blue-deep);
     font-size: 1.25rem;
   }
 
   /* Short landscape: tabs as a bar on the left, full width. The width in em
      keeps the bottom bar when the font is set large. */
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
-    .sh {
+    .app {
       max-width: none;
       padding-left: calc(6.5rem + env(safe-area-inset-left, 0px));
     }
-    .sh-aktionen,
-    .sh:has(input:focus, textarea:focus) .sh-aktionen {
+    .app-actions,
+    .app:has(input:focus, textarea:focus) .app-actions {
       position: fixed;
       top: 0;
       bottom: 0;
@@ -1280,9 +1280,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       overflow-y: auto;
       gap: 0.375rem;
       padding: calc(env(safe-area-inset-top, 0px) + 0.375rem) 0.375rem calc(env(safe-area-inset-bottom, 0px) + 0.375rem) calc(env(safe-area-inset-left, 0px) + 0.375rem);
-      border-right: 1px solid var(--sh-trenner);
+      border-right: 1px solid var(--app-divider);
     }
-    .sh-aktion {
+    .app-action {
       flex: 1 0 auto;
       flex-direction: column;
       gap: 0.125rem;
@@ -1291,19 +1291,19 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       hyphens: none;
       overflow-wrap: normal;
     }
-    .sh-aktion svg { width: 1.5rem; height: 1.5rem; }
-    .sh-jn { padding-top: 0.5rem; }
-    .sh-jn-knopf { flex-direction: row; gap: 0.5rem; min-height: 3.25rem; }
-    .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
-    .sh-kacheln { --sh-zeilen: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--sh-zeilen), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
-    .sh:has(.sh-aktionen) { --sh-blaettern-unten: 0.5rem; }
-    .sh-kachel { gap: 0; padding: 0.125rem; line-height: 1.1; }
-    .sh-skala-kreis-0 { width: 1rem; }
-    .sh-skala-kreis-1 { width: 2rem; }
-    .sh-skala-kreis-2 { width: 3.5rem; }
-    .sh-satz,
-    .sh-einstieg { min-height: 3.5rem; }
-    .sh-zwischen { margin-top: 1.25rem; }
+    .app-action svg { width: 1.5rem; height: 1.5rem; }
+    .app-yn { padding-top: 0.5rem; }
+    .app-yn-button { flex-direction: row; gap: 0.5rem; min-height: 3.25rem; }
+    .app-content :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
+    .app-tiles { --app-rows: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--app-rows), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
+    .app:has(.app-actions) { --app-paging-bottom: 0.5rem; }
+    .app-tile { gap: 0; padding: 0.125rem; line-height: 1.1; }
+    .app-scale-circle-0 { width: 1rem; }
+    .app-scale-circle-1 { width: 2rem; }
+    .app-scale-circle-2 { width: 3.5rem; }
+    .app-sentence,
+    .app-entry { min-height: 3.5rem; }
+    .app-between { margin-top: 1.25rem; }
   }
 
   /* Tablet layout (iPadOS / Android tablets / PWA window): a full-screen app of its own without the desktop frame.
@@ -1314,115 +1314,115 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
          screen and (min-width: 45rem) and (min-height: 32rem) and (display-mode: standalone),
          screen and (min-width: 45rem) and (min-height: 32rem) and (max-width: 79.9375rem),
          screen and (min-width: 45rem) and (min-height: 32rem) and (max-height: 39.9375rem) {
-    .sh {
+    .app {
       max-width: none;
-      --sh-luecke: 0.875rem;
-      --sh-tablet-max: 52rem;
-      --sh-tablet-lese: 46rem;
+      --app-gap: 0.875rem;
+      --app-tablet-max: 52rem;
+      --app-tablet-reading: 46rem;
     }
-    .sh-leiste {
+    .app-bar {
       min-height: 3.75rem;
-      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--sh-tablet-max)) / 2 + 1.5rem));
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.5rem));
     }
-    .sh-titel {
+    .app-title {
       font-size: 2rem;
     }
-    .sh-unterzeile {
-      padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--sh-tablet-max)) / 2 + 1.75rem));
+    .app-subline {
+      padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
       font-size: 1rem;
     }
-    .sh-leiste-unter .sh-titel {
+    .app-bar-below .app-title {
       font-size: 1.25rem;
     }
-    .sh-jn {
+    .app-yn {
       box-sizing: border-box;
       width: 100%;
-      max-width: var(--sh-tablet-max);
+      max-width: var(--app-tablet-max);
       margin-inline: auto;
       padding-inline: 1.5rem;
     }
-    .sh-jn-knopf {
+    .app-yn-button {
       min-height: 5.25rem;
       font-size: 1.25rem;
       gap: 0.25rem;
     }
-    .sh-jn-knopf svg {
+    .app-yn-button svg {
       width: 2rem;
       height: 2rem;
     }
-    .sh-inhalt {
+    .app-content {
       box-sizing: border-box;
       width: 100%;
-      max-width: var(--sh-tablet-lese);
+      max-width: var(--app-tablet-reading);
       margin-inline: auto;
       padding: 0.875rem 1.5rem 1rem;
     }
-    .sh-inhalt:has(.sh-kacheln:not(.sh-kacheln-skala)) {
-      max-width: var(--sh-tablet-max);
+    .app-content:has(.app-tiles:not(.app-tiles-scale)) {
+      max-width: var(--app-tablet-max);
     }
-    .sh-kachel {
+    .app-tile {
       padding: 0.875rem 0.75rem;
       gap: 0.5rem;
       font-size: clamp(1.25rem, 2.2vw, 1.5rem);
     }
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild {
+    .app-tiles:not(.app-tiles-scale) .app-tile .app-image {
       width: min(82cqw, 11rem);
       height: min(62cqh, 82cqw, 11rem);
     }
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg {
+    .app-tiles:not(.app-tiles-scale) .app-tile svg {
       width: min(50cqh, 58cqw, 8rem);
       height: min(50cqh, 58cqw, 8rem);
     }
-    .sh-ordnerzeichen {
+    .app-foldersign {
       top: 0.625rem;
       right: 0.625rem;
       width: 2.125rem;
       height: 2.125rem;
     }
-    .sh-kachel .sh-ordnerzeichen svg,
-    .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg {
+    .app-tile .app-foldersign svg,
+    .app-tiles:not(.app-tiles-scale) .app-tile .app-foldersign svg {
       width: 1.25rem;
       height: 1.25rem;
     }
-    .sh-kachel-satz {
+    .app-tile-sentence {
       font-size: 1.25rem;
     }
-    .sh-blaettern button {
+    .app-paging button {
       width: 3.5rem;
       height: 3.5rem;
     }
-    .sh-stand {
+    .app-state {
       font-size: 1.25rem;
     }
-    .sh-aktionen {
-      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--sh-tablet-lese)) / 2));
+    .app-actions {
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-reading)) / 2));
       padding-top: 0.5rem;
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
-    .sh-aktion {
+    .app-action {
       min-height: 3.75rem;
       font-size: 1.125rem;
     }
-    .sh-aktion svg {
+    .app-action svg {
       width: 1.75rem;
       height: 1.75rem;
     }
-    .sh:has(.sh-aktionen) {
-      --sh-blaettern-unten: calc(5.25rem + 1px + env(safe-area-inset-bottom, 0px));
+    .app:has(.app-actions) {
+      --app-paging-bottom: calc(5.25rem + 1px + env(safe-area-inset-bottom, 0px));
     }
-    .sh-gross-innen {
+    .app-large-inner {
       max-width: 56rem;
       gap: 1.25rem;
       padding: max(2rem, calc(env(safe-area-inset-top, 0px) + 0.75rem)) max(2rem, env(safe-area-inset-right, 0px)) max(1.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem)) max(2rem, env(safe-area-inset-left, 0px));
     }
-    .sh-gross-text {
+    .app-large-text {
       font-size: clamp(2.5rem, 6vw, 4.5rem);
     }
-    .sh-gross-innen.sh-motiv .sh-gross-bild {
+    .app-large-inner.app-picture .app-large-image {
       width: min(50%, 22rem);
       max-height: 40dvh;
     }
-    .sh-gross-knoepfe {
+    .app-large-buttons {
       width: 100%;
       max-width: 40rem;
       margin-inline: auto;
@@ -1436,114 +1436,114 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (display-mode: standalone),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-width: 79.9375rem),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-height: 39.9375rem) {
-    .sh {
-      --sh-tablet-max: 68rem;
+    .app {
+      --app-tablet-max: 68rem;
     }
-    .sh-jn-knopf {
+    .app-yn-button {
       flex-direction: row;
       gap: 0.625rem;
       min-height: 4.25rem;
     }
-    .sh-kacheln:not(.sh-kacheln-skala) {
-      --sh-zeilen: 2;
+    .app-tiles:not(.app-tiles-scale) {
+      --app-rows: 2;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: repeat(var(--sh-zeilen), minmax(7.5rem, 1fr));
+      grid-template-rows: repeat(var(--app-rows), minmax(7.5rem, 1fr));
       grid-auto-rows: minmax(7.5rem, 1fr);
     }
-    .sh-kacheln:not(.sh-kacheln-skala) li.sh-kachel-quer-li {
+    .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li {
       grid-column: span 2;
     }
-    .sh-gross-knoepfe:has(.sh-gross-nochmal:not([hidden])) {
+    .app-large-buttons:has(.app-large-replay:not([hidden])) {
       max-width: 46rem;
       grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     }
   }
 
   /* Desktop: the real speech aid in a phone frame, next to it the reduced companion column, framed by product header and footer. */
-  .sh-welt-schale { display: contents; }
-  .sh-buehne { display: contents; }
+  .app-site-shell { display: contents; }
+  .app-stage { display: contents; }
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:root {
-      --sh-hoehe: clamp(44rem, calc(100dvh - 9.5rem), 49rem);
-      --sh-breite: clamp(23.5rem, 25.5vw, 25.5rem);
-      --sh-rand: 0.625rem;
+      --app-height: clamp(44rem, calc(100dvh - 9.5rem), 49rem);
+      --app-width: clamp(23.5rem, 25.5vw, 25.5rem);
+      --app-margin: 0.625rem;
       overflow-y: auto;
     }
     html:root body { background: var(--color-surface-alt, #f7f6f3); }
-    html:root .sh-welt-schale {
+    html:root .app-site-shell {
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
     }
-    html:root .sh-buehne {
+    html:root .app-stage {
       flex: 1;
       display: grid;
-      grid-template-columns: var(--sh-breite) minmax(24rem, 1fr);
+      grid-template-columns: var(--app-width) minmax(24rem, 1fr);
       gap: 0 clamp(3rem, 5vw, 5rem);
       justify-content: center;
       align-content: center;
       align-items: start;
       box-sizing: border-box;
       width: 100%;
-      max-width: var(--sh-welt-breite);
+      max-width: var(--app-site-width);
       margin: 0 auto;
       padding: 2rem;
     }
-    html:root .sh {
+    html:root .app {
       box-sizing: border-box;
-      width: var(--sh-breite);
+      width: var(--app-width);
       max-width: none;
-      height: var(--sh-hoehe);
+      height: var(--app-height);
       min-height: 0;
       margin: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       /* A permanent scrollbar sticks out over the rounded corners of the phone frame. */
       scrollbar-width: none;
-      border: var(--sh-rand) solid #1c2430;
+      border: var(--app-margin) solid #1c2430;
       border-radius: 2.75rem;
       box-shadow: 0 1.5rem 3rem rgba(15, 20, 25, 0.25);
       /* Page change: the browser paints named parts (header, content, tabs) as layers of their own above the page,
          without clipping by overflow and rounded corners. Then list and corners stuck out over the frame
          when tapping a tab (Marc, 10.12.2026). Inside the frame the whole screen therefore changes as one layer. */
-      view-transition-name: sh-geraet;
+      view-transition-name: app-device;
     }
-    html:root .sh :is(.sh-leiste, .sh-inhalt, .sh-aktionen) { view-transition-name: none; }
+    html:root .app :is(.app-bar, .app-content, .app-actions) { view-transition-name: none; }
     /* In the phone frame: words stay whole; if the width is not enough, the symbol sits above the word (container query above). */
-    html:root .sh .sh-aktion span { white-space: nowrap; }
-    /* Dialogs live in the top layer; app.ts sets the exact position of .sh on the computer. */
-    html:root .sh-gross {
+    html:root .app .app-action span { white-space: nowrap; }
+    /* Dialogs live in the top layer; app.ts sets the exact position of .app on the computer. */
+    html:root .app-large {
       inset: auto;
       margin: 0;
       border-radius: 2.125rem;
     }
-    html:root .sh-blatt {
+    html:root .app-sheet {
       inset: auto;
       margin: 0;
       max-width: none;
       border-radius: 2.125rem;
     }
-    html:root .sh-gross::backdrop,
-    html:root .sh-blatt::backdrop { background: rgba(15, 20, 25, 0.35); }
-    html:root .sh-alarm { inset: auto; margin: 0; max-width: none; border-radius: 2.125rem; background: rgb(15 20 25 / 0.62); }
-    html:root .sh-alarm::backdrop { background: transparent; }
+    html:root .app-large::backdrop,
+    html:root .app-sheet::backdrop { background: rgba(15, 20, 25, 0.35); }
+    html:root .app-alarm { inset: auto; margin: 0; max-width: none; border-radius: 2.125rem; background: rgb(15 20 25 / 0.62); }
+    html:root .app-alarm::backdrop { background: transparent; }
     /* The sheet lives in the top layer above the whole page; the clipping runs in step with the movement, so it is visible only inside the phone frame. */
     @media (prefers-reduced-motion: no-preference) {
-      html:root .sh-blatt {
+      html:root .app-sheet {
         clip-path: inset(0 0 100% 0 round 2.125rem);
         transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), clip-path 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
       }
-      html:root .sh-blatt[open] { clip-path: inset(0 0 0 0 round 2.125rem); }
+      html:root .app-sheet[open] { clip-path: inset(0 0 0 0 round 2.125rem); }
       @starting-style {
-        html:root .sh-blatt[open] { clip-path: inset(0 0 100% 0 round 2.125rem); }
+        html:root .app-sheet[open] { clip-path: inset(0 0 100% 0 round 2.125rem); }
       }
     }
   }
 
   /* Picture guide on the computer: a workspace instead of the phone frame. Relatives prepare there; the phone only shows the playback. */
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    html:root:has(.sh-arbeitsplatz) { overflow: auto; }
-    html:root .sh-buehne.sh-arbeitsplatz {
+    html:root:has(.app-workplace) { overflow: auto; }
+    html:root .app-stage.app-workplace {
       grid-template-columns: minmax(0, 46rem) 20rem;
       gap: 3rem;
       align-items: start;
@@ -1551,7 +1551,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       max-width: 72rem;
       padding: 1.5rem 1rem 3rem;
     }
-    html:root .sh-arbeitsplatz .sh {
+    html:root .app-workplace .app {
       width: auto;
       height: auto;
       overflow: visible;
@@ -1559,152 +1559,152 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       border-radius: 0;
       box-shadow: none;
     }
-    html:root .sh-arbeitsplatz > .sh-spalte { position: sticky; top: 1.5rem; width: auto; }
+    html:root .app-workplace > .app-column { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .sh[data-sh-modus='anordnen'] :is(.sh-jn, .sh-ausweis-bereich, .sh-aktionen, .sh-unterzeile) { display: none; }
-  .sh[data-sh-modus='anordnen'] .sh-blaettern { display: none !important; }
+  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline) { display: none; }
+  .app[data-app-mode='anordnen'] .app-paging { display: none !important; }
   /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
-  .sh[data-sh-modus='anordnen'] [data-sh-start] .sh-kacheln { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
-  .sh-groesse { margin: 0 -0.375rem 0.625rem; }
-  .sh-groesse[hidden] { display: none; }
-  .sh-groesse h2 { margin: 0 0 0.25rem; padding-inline: 0.625rem; color: var(--sh-tinte); font-size: 1rem; font-weight: 600; line-height: 1.2; }
-  .sh-groesse-stufen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-  .sh-groesse-stufen button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; min-width: 0; min-height: 3.75rem; padding: 0.25rem 0.125rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-family: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; }
-  .sh-groesse-stufen button[aria-checked='true'] { outline: 3px solid var(--sh-blau); outline-offset: -3px; background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-weight: 700; }
-  .sh-groesse-stufen button:focus-visible { box-shadow: 0 0 0 3px var(--sh-flaeche), 0 0 0 6px var(--sh-tinte); }
-  .sh-groesse-zahl { display: flex; align-items: center; gap: 0.375rem; font-size: 1.25rem; font-weight: 700; }
+  .app[data-app-mode='anordnen'] [data-app-start] .app-tiles { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
+  .app-size { margin: 0 -0.375rem 0.625rem; }
+  .app-size[hidden] { display: none; }
+  .app-size h2 { margin: 0 0 0.25rem; padding-inline: 0.625rem; color: var(--app-ink); font-size: 1rem; font-weight: 600; line-height: 1.2; }
+  .app-size-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .app-size-levels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; min-width: 0; min-height: 3.75rem; padding: 0.25rem 0.125rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-family: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; }
+  .app-size-levels button[aria-checked='true'] { outline: 3px solid var(--app-blue); outline-offset: -3px; background: var(--app-blue-light); color: var(--app-blue-deep); font-weight: 700; }
+  .app-size-levels button:focus-visible { box-shadow: 0 0 0 3px var(--app-surface), 0 0 0 6px var(--app-ink); }
+  .app-size-number { display: flex; align-items: center; gap: 0.375rem; font-size: 1.25rem; font-weight: 700; }
   /* Limited with the width, so that „Standaard“ and „Standard“ never break inside the word. */
-  .sh-groesse-name { max-width: 100%; font-size: min(1em, 4.3vw); overflow-wrap: break-word; }
-  .sh-mini { display: grid; flex: none; gap: 2px; width: 1.25rem; height: 1.625rem; grid-template-columns: repeat(2, 1fr); }
-  .sh-mini-sehr-gross { grid-template-columns: 1fr; }
-  .sh-mini i { border: 1.5px solid var(--sh-blau); border-radius: 2px; background: var(--sh-flaeche); }
-  .sh-groesse-stufen [aria-checked='true'] .sh-mini i { background: var(--sh-blau); }
+  .app-size-name { max-width: 100%; font-size: min(1em, 4.3vw); overflow-wrap: break-word; }
+  .app-mini { display: grid; flex: none; gap: 2px; width: 1.25rem; height: 1.625rem; grid-template-columns: repeat(2, 1fr); }
+  .app-mini-sehr-gross { grid-template-columns: 1fr; }
+  .app-mini i { border: 1.5px solid var(--app-blue); border-radius: 2px; background: var(--app-surface); }
+  .app-size-levels [aria-checked='true'] .app-mini i { background: var(--app-blue); }
   /* „Neue Kachel“ is configuration: it sits in the tile management above the size, no longer in the board's bar. */
-  .sh-anordnen-neu { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; color: var(--sh-blau-tief); }
-  .sh-anordnen-neu[hidden] { display: none; }
-  .sh-anordnen-neu svg { flex: none; width: 1.375rem; height: 1.375rem; }
-  .sh-anordnen-ausgeblendete { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; }
-  .sh-anordnen-ausgeblendete[hidden] { display: none; }
-  .sh-anordnen-ausgeblendete svg { flex: none; width: 1.25rem; height: 1.25rem; }
-  .sh-uebersicht { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
-  .sh-uebersicht section { min-width: 0; padding: 0.375rem; border-radius: var(--sh-radius); background: var(--sh-flaeche-sekundaer); }
-  .sh-uebersicht h2 { margin: 0 0 0.25rem; padding-inline: 0.25rem; color: var(--sh-leise); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
-  .sh-uebersicht ul { display: grid; grid-template-columns: repeat(var(--sh-spalten, 2), minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-  .sh-uebersicht li { display: flex; min-width: 0; }
-  .sh-anordnen-kachel { position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 0.125rem 0.375rem; width: 100%; min-width: 0; min-height: 4rem; padding: 0.375rem 1.125rem 0.375rem 0.375rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; hyphens: manual; overflow-wrap: break-word; cursor: grab; }
-  .sh-anordnen-kachel > :is(svg, img, .sh-skala-feld) { flex: none; width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); pointer-events: none; }
-  .sh-anordnen-kachel > img { border-radius: 0.375rem; object-fit: cover; }
-  .sh-anordnen-kachel > .sh-bild { mix-blend-mode: multiply; }
-  .sh-anordnen-kachel > .sh-skala-feld { display: grid; place-items: center; }
+  .app-arrange-new { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; color: var(--app-blue-deep); }
+  .app-arrange-new[hidden] { display: none; }
+  .app-arrange-new svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-arrange-hidden { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; }
+  .app-arrange-hidden[hidden] { display: none; }
+  .app-arrange-hidden svg { flex: none; width: 1.25rem; height: 1.25rem; }
+  .app-overview { display: grid; gap: 0.5rem; margin-inline: -0.375rem; }
+  .app-overview section { min-width: 0; padding: 0.375rem; border-radius: var(--app-radius); background: var(--app-surface-secondary); }
+  .app-overview h2 { margin: 0 0 0.25rem; padding-inline: 0.25rem; color: var(--app-quiet); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
+  .app-overview ul { display: grid; grid-template-columns: repeat(var(--app-columns, 2), minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .app-overview li { display: flex; min-width: 0; }
+  .app-arrange-tile { position: relative; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 0.125rem 0.375rem; width: 100%; min-width: 0; min-height: 4rem; padding: 0.375rem 1.125rem 0.375rem 0.375rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; hyphens: manual; overflow-wrap: break-word; cursor: grab; }
+  .app-arrange-tile > :is(svg, img, .app-scale-field) { flex: none; width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); pointer-events: none; }
+  .app-arrange-tile > img { border-radius: 0.375rem; object-fit: cover; }
+  .app-arrange-tile > .app-image { mix-blend-mode: multiply; }
+  .app-arrange-tile > .app-scale-field { display: grid; place-items: center; }
   /* If the longest word does not fit next to the picture, the text moves below instead of breaking mid-word. */
-  .sh-anordnen-wort { display: -webkit-box; flex: 1 1 min-content; min-width: 0; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+  .app-arrange-word { display: -webkit-box; flex: 1 1 min-content; min-width: 0; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
   /* Next to the picture, narrow devices would leave no room for „Schmerzen“ in one piece. */
   @media screen and (max-width: 359px) {
-    .sh-anordnen-kachel { padding-inline: 0.375rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
-    .sh-anordnen-wort { flex: none; max-width: 100%; }
+    .app-arrange-tile { padding-inline: 0.375rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
+    .app-arrange-word { flex: none; max-width: 100%; }
   }
-  .sh-anordnen-kachel:is([aria-pressed='true'], [data-sh-ziel]) { outline: 4px solid var(--sh-blau); outline-offset: -3px; background: var(--sh-blau-hell); }
-  .sh-anordnen-kachel[aria-pressed='true']:focus-visible { box-shadow: 0 0 0 3px var(--sh-flaeche), 0 0 0 6px var(--sh-tinte); }
-  .sh-anordnen-kachel[data-sh-gezogen] { opacity: 0.35; }
-  .sh-anordnen-schatten { position: fixed; z-index: 60; margin: 0; cursor: grabbing; pointer-events: none; transform: scale(1.06); border-color: var(--sh-blau); box-shadow: 0 0.75rem 1.5rem rgba(15, 20, 25, 0.3); }
-  .sh-anordnen { position: sticky; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; margin-top: auto; padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--sh-trenner); background: var(--sh-flaeche); }
-  .sh-anordnen[hidden], .sh-uebersicht[hidden] { display: none; }
-  .sh[data-sh-modus='anordnen'] .sh-leiste { position: sticky; }
-  .sh[data-sh-modus='anordnen'] .sh-leiste-rechts { display: contents; }
+  .app-arrange-tile:is([aria-pressed='true'], [data-app-target]) { outline: 4px solid var(--app-blue); outline-offset: -3px; background: var(--app-blue-light); }
+  .app-arrange-tile[aria-pressed='true']:focus-visible { box-shadow: 0 0 0 3px var(--app-surface), 0 0 0 6px var(--app-ink); }
+  .app-arrange-tile[data-app-dragged] { opacity: 0.35; }
+  .app-arrange-shadow { position: fixed; z-index: 60; margin: 0; cursor: grabbing; pointer-events: none; transform: scale(1.06); border-color: var(--app-blue); box-shadow: 0 0.75rem 1.5rem rgba(15, 20, 25, 0.3); }
+  .app-arrange { position: sticky; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; margin-top: auto; padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--app-divider); background: var(--app-surface); }
+  .app-arrange[hidden], .app-overview[hidden] { display: none; }
+  .app[data-app-mode='anordnen'] .app-bar { position: sticky; }
+  .app[data-app-mode='anordnen'] .app-bar-right { display: contents; }
   /* At large text the title wraps, so that „Abbrechen“ stays to its right. */
-  .sh[data-sh-modus='anordnen'] .sh-titel { flex-basis: 0; }
-  @media screen and (min-width: 375px) { .sh[data-sh-modus='anordnen'] .sh-titel { font-size: min(1.5rem, 6.5vw); } }
+  .app[data-app-mode='anordnen'] .app-title { flex-basis: 0; }
+  @media screen and (min-width: 375px) { .app[data-app-mode='anordnen'] .app-title { font-size: min(1.5rem, 6.5vw); } }
   /* The longer hint reserves the space, otherwise the tiles shift between the first and second tap. */
-  .sh-anordnen-text::after { content: attr(data-hinweis); visibility: hidden; }
-  .sh-anordnen-text > span, .sh-anordnen-text::after { grid-area: 1 / 1; }
-  .sh-anordnen-text { display: grid; flex: 1 0 100%; text-align: left; box-sizing: border-box; margin: 0; padding-inline: 0.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
-  .sh-anordnen-text[hidden] { display: none; }
-  .sh-anordnen-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-  .sh-anordnen-knoepfe button { min-height: 3.25rem; }
-  .sh-anordnen-knoepfe button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
-  .sh-anordnen-griff { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 1.125rem; color: var(--sh-leise); pointer-events: none; }
-  .sh-anordnen-griff svg { width: 1.125rem; height: 1.125rem; }
-  .sh-anordnen-haken { position: absolute; top: 0.25rem; left: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); pointer-events: none; }
-  .sh-anordnen-haken svg { width: 1rem; height: 1rem; }
+  .app-arrange-text::after { content: attr(data-hint); visibility: hidden; }
+  .app-arrange-text > span, .app-arrange-text::after { grid-area: 1 / 1; }
+  .app-arrange-text { display: grid; flex: 1 0 100%; text-align: left; box-sizing: border-box; margin: 0; padding-inline: 0.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .app-arrange-text[hidden] { display: none; }
+  .app-arrange-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .app-arrange-buttons button { min-height: 3.25rem; }
+  .app-arrange-buttons button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
+  .app-arrange-handle { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 1.125rem; color: var(--app-quiet); pointer-events: none; }
+  .app-arrange-handle svg { width: 1.125rem; height: 1.125rem; }
+  .app-arrange-check { position: absolute; top: 0.25rem; left: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--app-blue); color: var(--app-surface); pointer-events: none; }
+  .app-arrange-check svg { width: 1rem; height: 1rem; }
   /* Like the tabs, the bar does not grow: „Fertig“ must be reachable without scrolling past all tiles. */
-  html.sh-grosse-schrift .sh .sh-anordnen { gap: 8px; min-height: 0; padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
-  html.sh-grosse-schrift .sh :is(.sh-anordnen-text, .sh-anordnen button, [data-sh-anordnen-abbrechen], .sh-groesse h2) { font-size: 18px; }
-  html.sh-grosse-schrift .sh .sh-groesse-name { font-size: min(18px, 4.3vw); }
-  html.sh-grosse-schrift .sh .sh-anordnen-knoepfe { gap: 8px; }
-  html.sh-grosse-schrift .sh .sh-anordnen-knoepfe button { min-height: 52px; padding: 4px 8px; }
+  html.app-large-font .app .app-arrange { gap: 8px; min-height: 0; padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html.app-large-font .app :is(.app-arrange-text, .app-arrange button, [data-app-arrange-cancel], .app-size h2) { font-size: 18px; }
+  html.app-large-font .app .app-size-name { font-size: min(18px, 4.3vw); }
+  html.app-large-font .app .app-arrange-buttons { gap: 8px; }
+  html.app-large-font .app .app-arrange-buttons button { min-height: 52px; padding: 4px 8px; }
   @media screen {
-    .sh-kacheln[data-sh-groesse='gross']:not(.sh-kacheln-skala) { --sh-zeilen: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
-    .sh-kacheln[data-sh-groesse='sehr-gross']:not(.sh-kacheln-skala) { --sh-zeilen: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
-    .sh-kacheln[data-sh-groesse]:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: 90cqw; height: min(45cqh, 90cqw); }
-    .sh-kacheln[data-sh-groesse]:not(.sh-kacheln-skala) .sh-kachel svg:not(.sh-bild) { width: min(45cqh, 65cqw); height: min(45cqh, 65cqw); }
-    .sh-kacheln[data-sh-groesse='gross'] .sh-kachel, .sh-kacheln[data-sh-groesse='gross'] .sh-kachel-satz { font-size: 1.375rem; overflow-wrap: anywhere; hyphens: auto; }
-    .sh-kacheln[data-sh-groesse='sehr-gross'] .sh-kachel, .sh-kacheln[data-sh-groesse='sehr-gross'] .sh-kachel-satz { font-size: 1.75rem; overflow-wrap: anywhere; hyphens: auto; }
-    .sh-kacheln[data-sh-groesse] .sh-kachel-satz .sh-satztext { -webkit-line-clamp: 6; line-clamp: 6; }
+    .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
+    .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
+    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile .app-image { width: 90cqw; height: min(45cqh, 90cqw); }
+    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile svg:not(.app-image) { width: min(45cqh, 65cqw); height: min(45cqh, 65cqw); }
+    .app-tiles[data-app-size='gross'] .app-tile, .app-tiles[data-app-size='gross'] .app-tile-sentence { font-size: 1.375rem; overflow-wrap: anywhere; hyphens: auto; }
+    .app-tiles[data-app-size='sehr-gross'] .app-tile, .app-tiles[data-app-size='sehr-gross'] .app-tile-sentence { font-size: 1.75rem; overflow-wrap: anywhere; hyphens: auto; }
+    .app-tiles[data-app-size] .app-tile-sentence .app-sentencetext { -webkit-line-clamp: 6; line-clamp: 6; }
   }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
-    .sh-kacheln[data-sh-groesse='gross']:not(.sh-kacheln-skala) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
-    .sh-kacheln[data-sh-groesse='sehr-gross']:not(.sh-kacheln-skala) { --sh-zeilen: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
+    .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
+    .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
   /* Only at strongly enlarged text: the page number gets its own line. `rem` includes the system font of the apps here. */
-  .sh-start { container: sh-start / inline-size; }
-  @container sh-start (max-width: 17rem) {
-    .sh-start .sh-blaettern:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
+  .app-start { container: app-start / inline-size; }
+  @container app-start (max-width: 17rem) {
+    .app-start .app-paging:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
   }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
-    .sh[data-sh-modus='anordnen'] { padding-left: 0; }
-    .sh-anordnen { flex-direction: row; align-items: center; justify-content: space-between; min-height: 4rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
-    .sh[data-sh-modus='anordnen'] .sh-titel { flex: none; }
-    .sh[data-sh-modus='anordnen'] .sh-kopfknopf { order: 1; margin-left: auto; }
-    .sh-anordnen-text { flex: 1 1 0; align-items: center; }
-    .sh-anordnen-knoepfe { flex: 0 0 18rem; margin-left: auto; }
+    .app[data-app-mode='anordnen'] { padding-left: 0; }
+    .app-arrange { flex-direction: row; align-items: center; justify-content: space-between; min-height: 4rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+    .app[data-app-mode='anordnen'] .app-title { flex: none; }
+    .app[data-app-mode='anordnen'] .app-headerbutton { order: 1; margin-left: auto; }
+    .app-arrange-text { flex: 1 1 0; align-items: center; }
+    .app-arrange-buttons { flex: 0 0 18rem; margin-left: auto; }
   }
 
   @media print {
-    .sh-zurueck,
-    .sh-leiste-rechts,
-    .sh-aktionen,
-    .sh-gross,
-    .sh-druckzeile,
-    .sh-ordnen-knoepfe,
-    .sh-ordnen-stand,
-    [data-sh-nicht-drucken] { display: none !important; }
-    .sh { min-height: 0; max-width: none; background: #fff; }
-    .sh-leiste { position: static; padding: 0; margin: 0 0 6mm; background: none; border: 0; }
-    .sh-titel { font-size: 24pt; padding: 0; color: #0f1419; }
-    .sh-jn { padding: 0 0 6mm; gap: 4mm; }
-    .sh-jn-knopf { min-height: 22mm; font-size: 20pt; border-width: 1.5pt; }
-    .sh-zwischen { font-size: 14pt; }
-    .sh-jn-knopf svg { width: 10mm; height: 10mm; }
-    .sh-inhalt { padding: 0; }
-    .sh-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; gap: 3mm; }
-    .sh-kachel { min-height: 32mm; font-size: 14pt; border-width: 1.5pt; break-inside: avoid; }
-    .sh-kachel .sh-bild { width: 16mm; height: 16mm; }
-    .sh-kachel svg { width: 12mm; height: 12mm; }
-    .sh-kacheln button .sh-wort { display: none; }
-    .sh-kacheln-skala button .sh-wort { display: block; }
-    .sh-kacheln-skala .sh-kachel { min-height: 22mm; }
-    .sh-skala-kreis { print-color-adjust: exact; }
-    .sh-skala-kreis-0 { width: 5mm; }
-    .sh-skala-kreis-1 { width: 10mm; }
-    .sh-skala-kreis-2 { width: 18mm; }
-    .sh-kacheln-skala .sh-voll { display: none; }
-    .sh-voll { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
-    .sh-ordnerzeichen { display: none; }
-    .sh-nur-druck { display: block; }
-    .sh-drucksaetze { margin: 0; padding-left: 6mm; list-style: disc; font-size: 15pt; line-height: 1.45; }
-    .sh-saetze { gap: 3mm; }
-    .sh-satz { min-height: 0; padding: 4mm; font-size: 17pt; border-width: 1.5pt; break-inside: avoid; }
-    .sh-satz svg { width: 7mm; height: 7mm; padding: 0; background: none; }
-    .sh-druckfuss {
+    .app-back,
+    .app-bar-right,
+    .app-actions,
+    .app-large,
+    .app-printrow,
+    .app-sort-buttons,
+    .app-sort-state,
+    [data-app-not-print] { display: none !important; }
+    .app { min-height: 0; max-width: none; background: #fff; }
+    .app-bar { position: static; padding: 0; margin: 0 0 6mm; background: none; border: 0; }
+    .app-title { font-size: 24pt; padding: 0; color: #0f1419; }
+    .app-yn { padding: 0 0 6mm; gap: 4mm; }
+    .app-yn-button { min-height: 22mm; font-size: 20pt; border-width: 1.5pt; }
+    .app-between { font-size: 14pt; }
+    .app-yn-button svg { width: 10mm; height: 10mm; }
+    .app-content { padding: 0; }
+    .app-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; gap: 3mm; }
+    .app-tile { min-height: 32mm; font-size: 14pt; border-width: 1.5pt; break-inside: avoid; }
+    .app-tile .app-image { width: 16mm; height: 16mm; }
+    .app-tile svg { width: 12mm; height: 12mm; }
+    .app-tiles button .app-word { display: none; }
+    .app-tiles-scale button .app-word { display: block; }
+    .app-tiles-scale .app-tile { min-height: 22mm; }
+    .app-scale-circle { print-color-adjust: exact; }
+    .app-scale-circle-0 { width: 5mm; }
+    .app-scale-circle-1 { width: 10mm; }
+    .app-scale-circle-2 { width: 18mm; }
+    .app-tiles-scale .app-full { display: none; }
+    .app-full { position: static; width: auto; height: auto; clip-path: none; white-space: normal; }
+    .app-foldersign { display: none; }
+    .app-only-print { display: block; }
+    .app-printsentences { margin: 0; padding-left: 6mm; list-style: disc; font-size: 15pt; line-height: 1.45; }
+    .app-sentences { gap: 3mm; }
+    .app-sentence { min-height: 0; padding: 4mm; font-size: 17pt; border-width: 1.5pt; break-inside: avoid; }
+    .app-sentence svg { width: 7mm; height: 7mm; padding: 0; background: none; }
+    .app-printfooter {
       display: flex;
       align-items: center;
       gap: 5mm;
       margin-top: 8mm;
       font-size: 12pt;
     }
-    .sh-druckfuss-qr svg { width: 24mm; height: 24mm; }
-    .sh-druckfuss p { margin: 0; }
+    .app-printfooter-qr svg { width: 24mm; height: 24mm; }
+    .app-printfooter p { margin: 0; }
     /* Without a fixed size: A4 in Europe, Letter in North America, depending on the printer. */
     @page { margin: 14mm; }
   }

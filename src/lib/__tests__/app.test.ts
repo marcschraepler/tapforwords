@@ -132,7 +132,7 @@ describe('Sprechhilfe: own sentences and link', () => {
     const client = read('src/lib/client/app.ts');
     expect(client).toContain("trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() })");
     const pages = components() + '\n' + read('src/lib/library.ts');
-    const areas = [...pages.matchAll(/(?:data-sh-bereich="|area: ')([\w-]+)/g)].map((m) => m[1]);
+    const areas = [...pages.matchAll(/(?:data-app-area="|area: ')([\w-]+)/g)].map((m) => m[1]);
     for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(areas, b).toContain(b);
     expect(read('src/lib/client/custom-tiles.ts')).toContain("kind === 'satz' ? 'eigene' : 'foto'");
   });
@@ -534,8 +534,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('shows the three answers only on the start page (%s)', (language) => {
     const f = appContent(language);
     const boards = new Set([f.pfade.tafel]);
-    for (const path of pathsFrom(language)) expect(page(path).includes('class="sh-jn"'), path).toBe(boards.has(path));
-    for (const a of f.antworten) expect(page(f.pfade.tafel)).toContain(`data-satz="${a.text}"`);
+    for (const path of pathsFrom(language)) expect(page(path).includes('class="app-yn"'), path).toBe(boards.has(path));
+    for (const a of f.antworten) expect(page(f.pfade.tafel)).toContain(`data-sentence="${a.text}"`);
   });
 
   it('redirects the former /sprechhilfe/ and /en/ addresses with 301', () => {
@@ -549,20 +549,20 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const f = appContent(language);
     for (const path of pathsFrom(language)) {
       const html = page(path);
-      const actions = html.match(/<nav\b[^>]*class="[^"]*\bsh-aktionen\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
-      expect(html, path).not.toContain('class="sh-reiter"');
+      const actions = html.match(/<nav\b[^>]*class="[^"]*\bapp-actions\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
+      expect(html, path).not.toContain('class="app-tab"');
       if (path === f.pfade.tafel) {
         expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.zeichnen]);
-        expect(html, path).toMatch(new RegExp(`<header[^>]*sh-leiste[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-sh-einstellungen-link[\\s\\S]*?</header>`));
+        expect(html, path).toMatch(new RegExp(`<header[^>]*app-bar[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-app-settings-link[\\s\\S]*?</header>`));
         // “Neue Kachel” has been in tile management since 21.12.2026, no longer in the bar.
-        expect(actions, path).not.toContain('data-sh-kachel-neu');
-        expect(html, path).toMatch(/<button[^>]*sh-anordnen-neu[^>]*data-sh-kachel-neu[^>]*hidden/);
-        expect(html, path).toMatch(/<button[^>]*data-sh-gross-bearbeiten[^>]*hidden/);
+        expect(actions, path).not.toContain('data-app-tile-new');
+        expect(html, path).toMatch(/<button[^>]*app-arrange-new[^>]*data-app-tile-new[^>]*hidden/);
+        expect(html, path).toMatch(/<button[^>]*data-app-large-edit[^>]*hidden/);
       } else {
         expect(actions, path).toBe('');
-        expect(html, path).not.toContain('data-sh-gross-bearbeiten');
+        expect(html, path).not.toContain('data-app-large-edit');
       }
-      const cardLink = html.match(/<a[^>]*data-sh-gross-karte-bearbeiten[^>]*>/)?.[0];
+      const cardLink = html.match(/<a[^>]*data-app-large-card-edit[^>]*>/)?.[0];
       if (path === f.pfade.tafel || path === f.pfade.karte) {
         // From the board to the card page (edit, lock screen, print), from the card page straight into the form.
         expect(cardLink, path).toContain(`href="${path === f.pfade.tafel ? f.pfade.karte : f.pfade.karteBearbeiten}"`);
@@ -593,7 +593,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('does not lead out of the tool from the bar (Marc, 02.12.2026) (%s)', (language) => {
     const { basis: base, pfade: paths } = appContent(language);
     for (const path of [...pathsFrom(language), paths.karte, paths.ton, paths.info]) {
-      const bar = page(path).match(/<header\b[^>]*class="[^"]*\bsh-leiste\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
+      const bar = page(path).match(/<header\b[^>]*class="[^"]*\bapp-bar\b[^"]*"[\s\S]*?<\/header>/)?.[0] ?? '';
       const targets = [...bar.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
       if ([paths.karte, paths.ton, paths.info].includes(path)) expect(targets.length, path).toBeGreaterThan(0);
       for (const target of targets) expect(target.startsWith(base), `${path} ${target}`).toBe(true);
@@ -654,9 +654,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
 
   it.each(LANGUAGES)('shows the UK/AAC subtitle only on the communication screen (%s)', (language) => {
     const f = appContent(language);
-    const line = `class="sh-unterzeile"`;
+    const line = `class="app-subline"`;
     const start = page(f.pfade.tafel);
-    expect(start).toMatch(new RegExp(`</h1>[\\s\\S]*?</header>\\s*<p class="sh-unterzeile"[^>]*>`));
+    expect(start).toMatch(new RegExp(`</h1>[\\s\\S]*?</header>\\s*<p class="app-subline"[^>]*>`));
     expect(start).toContain(`>${f.boardPage.subtitle}</p>`);
     expect(start.split(line)).toHaveLength(2);
     expect(start.split('<h1')).toHaveLength(2);
@@ -681,9 +681,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       .map((p) =>
         page(p)
           .match(/<main[\s\S]*<\/main>/)![0]
-          .replace(/<header class="sh-welt-kopf[\s\S]*?<\/header>/, '')
-          .replace(/<aside class="sh-spalte"[\s\S]*?<\/aside>/, '')
-          .replace(/<footer class="sh-welt-fuss[\s\S]*?<\/footer>/, ''),
+          .replace(/<header class="app-site-header[\s\S]*?<\/header>/, '')
+          .replace(/<aside class="app-column"[\s\S]*?<\/aside>/, '')
+          .replace(/<footer class="app-site-footer[\s\S]*?<\/footer>/, ''),
       )
       .join('');
     const beyond = [...content.matchAll(/<a href="([^"#]+)[^"]*"/g)].map((m) => m[1]).filter((z) => z.startsWith('/') && !z.startsWith(f.basis) && !LANGUAGES.some((s) => [appContent(s).pfade.hilfe, appContent(s).pfade.rueckmeldung, appContent(s).pfade.info].includes(z)));
@@ -698,12 +698,12 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   // Marc, 08.12.2026: The companion column on desktop answers what professionals want to know first.
   it.each(LANGUAGES)('names purpose, features and QR code in the companion column (%s)', (language) => {
     const f = appContent(language);
-    const column = page(f.pfade.tafel).match(/<aside class="sh-spalte"[\s\S]*?<\/aside>/)![0];
+    const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
     for (const text of [f.desktop.titel, ...f.desktop.features.split(' · ')]) expect(column).toContain(text);
     expect(column).toContain(f.desktop.beschreibung);
     expect(column.indexOf(f.desktop.aac)).toBeGreaterThan(column.indexOf(f.desktop.beschreibung));
-    expect(column.indexOf(f.desktop.aac)).toBeLessThan(column.indexOf('sh-spalte-ausprobieren'));
-    expect(column).toContain('data-sh-kopieren');
+    expect(column.indexOf(f.desktop.aac)).toBeLessThan(column.indexOf('app-column-try'));
+    expect(column).toContain('data-app-copy');
   });
 
   // Marc, 05.12.2026: “Ausweis und Druckvorlagen” hidden until the visitor test, the page stays. The backup is back since 07.12.2026 (Marc).
@@ -711,38 +711,38 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('leads from the settings into exactly these subpages and back (%s)', (language) => {
     const f = appContent(language);
     const overview = page(f.pfade.hilfe);
-    const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     const routes = allRoutes;
     // Seven entries; “Meine Kacheln” opens the board’s tile management, the card is on the board, board printing under “Meine Daten”, installing under “Hilfe”.
     expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
-    for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="sh-zurueck"`);
-    const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
+    const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(infoRoutes.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
-    for (const path of infoRoutes.slice(0, 3)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="sh-zurueck"`);
-    const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    for (const path of infoRoutes.slice(0, 3)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
+    const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
-    for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="sh-zurueck"`);
+    for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="app-back"`);
     // “Kein Ton?” has three origins: without history to the sound page, otherwise back to where one came from.
-    const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="sh-zurueck"[^>]*data-sh-zurueck-auch="([^"]*)"/)!;
+    const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="app-back"[^>]*data-app-back-too="([^"]*)"/)!;
     expect(soundBack[1]).toBe(f.pfade.ton);
     expect(JSON.parse(soundBack[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
-    expect(page(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
-    expect(page(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
-    const professionalRoutes = [...page(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="sh-einstieg sh-weg-link[^"]*"/g)].map((m) => m[1]);
+    expect(page(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="app-back"`);
+    expect(page(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="app-back"`);
+    const professionalRoutes = [...page(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(professionalRoutes).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
-    for (const path of professionalRoutes) expect(page(path), path).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
-    expect(page(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="sh-zurueck"`);
-    expect(overview).not.toContain('class="sh-reiter"');
-    expect(overview).toContain(`href="${f.pfade.tafel}" class="sh-zurueck"`);
-    expect(overview).not.toContain('class="sh-zahnrad"');
+    for (const path of professionalRoutes) expect(page(path), path).toContain(`href="${f.pfade.fachkraefte}" class="app-back"`);
+    expect(page(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="app-back"`);
+    expect(overview).not.toContain('class="app-tab"');
+    expect(overview).toContain(`href="${f.pfade.tafel}" class="app-back"`);
+    expect(overview).not.toContain('class="app-gear"');
     for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
-      expect(page(path), path).not.toContain('class="sh-reiter"');
-      expect(page(path), path).not.toContain('class="sh-zahnrad"');
+      expect(page(path), path).not.toContain('class="app-tab"');
+      expect(page(path), path).not.toContain('class="app-gear"');
     }
-    expect(overview).not.toContain('data-sh-install-direkt');
-    expect(page(f.pfade.install)).toContain('data-sh-install-knopf');
+    expect(overview).not.toContain('data-app-install-direct');
+    expect(page(f.pfade.install)).toContain('data-app-install-button');
     // Marc, 08.12.2026: The lock screen belongs to the aphasia card, “Zurück” leads there.
-    expect(page(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="sh-zurueck"`);
+    expect(page(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="app-back"`);
   });
 
   // 08.12.2026: the same image and word does the same everywhere; folders carry an arrow.
@@ -750,27 +750,27 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const f = appContent(language);
     for (const path of [f.pfade.tafel, f.pfade.schreiben]) {
       const html = page(path);
-      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:sh-kachel|sh-ausweis-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
-      for (const [tile] of tiles) expect(tile, path).toContain('data-sh-karte');
-      if (tiles.length) expect(html, path).toContain('data-sh-gross-karte');
+      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:app-tile|app-idcard-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
+      for (const [tile] of tiles) expect(tile, path).toContain('data-app-card');
+      if (tiles.length) expect(html, path).toContain('data-app-large-card');
     }
-    expect(page(f.pfade.tafel)).not.toContain('class="sh-ordnerzeichen"');
+    expect(page(f.pfade.tafel)).not.toContain('class="app-foldersign"');
   });
 
   it.each(LANGUAGES)('separates sound, voice choice and sound help onto own pages (%s)', (language) => {
     const f = appContent(language);
     expect(page(f.pfade.tonhilfe), f.pfade.stimme).toContain(`href="${f.pfade.stimme}"`);
-    expect(page(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
+    expect(page(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.ton}" class="app-back"`);
     expect(page(f.pfade.ton), f.pfade.ton).toContain(`href="${f.pfade.stimme}"`);
     expect(page(f.pfade.stimme), f.pfade.stimme).toContain(`href="${f.pfade.stimmenNeu}"`);
     // Adding voices is only reachable via the voice choice (task 15.12.2026), no longer directly from the sound help.
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
-    expect(page(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="sh-zurueck"`);
-    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('sh-stimmen-weg');
-    expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('class="sh-zahnrad"');
+    expect(page(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="app-back"`);
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('app-voices-path');
+    expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('class="app-gear"');
     expect(page(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
-    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="sh-zurueck"`);
-    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('class="sh-zahnrad"');
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="app-back"`);
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('class="app-gear"');
   });
 
   /** No accordions (Marc, 07.12.2026): navigation, selection, action and back are the only patterns.
@@ -786,7 +786,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
 
   it('rotates image and text together in the large display and protects safe areas', () => {
     const board = page('/');
-    expect(board).toContain('data-sh-gross-buehne');
+    expect(board).toContain('data-app-large-stage');
     const cssLinks = [...board.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => readFileSync(resolve(dist, m[1].replace(/^\//, '')), 'utf8')).join('\n');
     expect(cssLinks).toContain('env(safe-area-inset-top');
     expect(cssLinks).toContain('env(safe-area-inset-bottom');
@@ -812,8 +812,8 @@ describe('Sprechhilfe: tile images', () => {
 describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Tap for Words: direct start without a blocking first-info popup', () => {
   it.each(LANGUAGES)('%s: start page omits the claim in the header and a first-info modal', (language) => {
     const html = readFileSync(resolve(dist, `.${appContent(language).basis}index.html`), 'utf8');
-    expect(html).not.toContain('data-sh-walkthrough');
-    expect(html).not.toContain('data-sh-erstinfo');
+    expect(html).not.toContain('data-app-walkthrough');
+    expect(html).not.toContain('data-app-firstinfo');
   });
 });
 
@@ -860,9 +860,9 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     const page = (path: string) => readFileSync(resolve(dist, path.replace(/^\//, ''), 'index.html'), 'utf8');
     const f = appContent(language);
     const board = page(f.pfade.tafel);
-    expect(board).toContain('class="sh-ausweis-banner"');
+    expect(board).toContain('class="app-idcard-banner"');
     expect(board).toContain(f.boardPage.cardTitle);
-    expect(board).toContain('class="sh-spalte-karte"');
+    expect(board).toContain('class="app-column-card"');
     expect(board).not.toContain('#uh-aphasia-card');
     const card = page(f.pfade.karte);
     expect(card).not.toContain('Card preview');
@@ -874,8 +874,8 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     expect(edit).not.toContain('<details');
     expect(edit).toContain(`href="${f.pfade.karte}"`);
     const print = page(f.pfade.karteDrucken);
-    expect(print).toContain('data-sh-karte-druck');
-    expect(print).toContain('data-sh-drucken');
+    expect(print).toContain('data-app-card-print');
+    expect(print).toContain('data-app-print');
   });
 
   it.each(['de', 'fr', 'en'] as const)('anchors #uh-aphasia-card and separate Simmons-Mackie sources on Research & evaluation (%s)', (language) => {
@@ -911,8 +911,8 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     expect(homePageTs).toContain("from '../desktop'");
     expect(homePageTs).not.toContain('const DESKTOP =');
     const frame = read('src/components/AppLayout.astro');
-    expect(frame).toContain('--sh-tablet-max:');
-    expect(frame).toContain('--sh-tablet-lese:');
+    expect(frame).toContain('--app-tablet-max:');
+    expect(frame).toContain('--app-tablet-reading:');
   });
 });
 

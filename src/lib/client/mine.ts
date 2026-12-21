@@ -19,7 +19,7 @@ function attempt(): void {
 
 /** Says why a sample stays silent; empty if something should be audible. */
 function reportMuted(root: HTMLElement): void {
-  const el = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
+  const el = root.querySelector<HTMLElement>('[data-app-test-mute]');
   if (!el) return;
   const no = voicesState() === 'keine';
   el.textContent = no ? pageTexts().t.voiceNo : '';
@@ -30,10 +30,10 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
   // During the sample, “Probesatz anhören” turns into “Stoppen”.
   document.addEventListener(
     SPEAK_EVENT,
-    () => root.querySelectorAll<HTMLElement>('[data-sh-stimme-testen]').forEach((k) => (k.dataset.stopp = String(speaksCurrent(pageTexts().t.voiceTest)))),
+    () => root.querySelectorAll<HTMLElement>('[data-app-voice-test]').forEach((k) => (k.dataset.stop = String(speaksCurrent(pageTexts().t.voiceTest)))),
     { signal },
   );
-  root.querySelector('[data-sh-stimme-testen]')?.addEventListener(
+  root.querySelector('[data-app-voice-test]')?.addEventListener(
     'click',
     () => {
       reportMuted(root);
@@ -41,9 +41,9 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
     },
     { signal },
   );
-  const slowerSwitch = root.querySelector<HTMLButtonElement>('[data-sh-langsamer]');
+  const slowerSwitch = root.querySelector<HTMLButtonElement>('[data-app-slower]');
   if (!slowerSwitch) return;
-  const special = root.querySelector<HTMLElement>('[data-sh-tempo-sonder]');
+  const special = root.querySelector<HTMLElement>('[data-app-speed-special]');
   const showChoice = () => {
     const active = tempoName(read(STORAGE_KEYS.TEMPO) ?? TEMPO_DEFAULT);
     slowerSwitch.setAttribute('aria-checked', String(active === 'langsam'));
@@ -52,7 +52,7 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
   };
   showChoice();
   window.addEventListener('pageshow', (e) => e.persisted && showChoice(), { signal });
-  root.querySelector('[data-sh-tempo-standard]')?.addEventListener(
+  root.querySelector('[data-app-speed-default]')?.addEventListener(
     'click',
     () => {
       write(STORAGE_KEYS.TEMPO, 'normal');
@@ -81,18 +81,18 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
  * bundled voices and those of the device to listen to and choose.
  */
 export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void {
-  const block = root.querySelector<HTMLElement>('[data-sh-stimmen]');
+  const block = root.querySelector<HTMLElement>('[data-app-voices]');
   if (!block) return () => undefined;
-  const choice = block.querySelector<HTMLElement>('[data-sh-geschlecht-wahl]');
-  const current = root.querySelector<HTMLElement>('[data-sh-aktive-stimme]');
-  const list = block.querySelector<HTMLElement>('[data-sh-stimmen-liste]');
-  const custom = block.querySelector<HTMLElement>('[data-sh-eigene-liste]');
-  const customGroup = block.querySelector<HTMLElement>('[data-sh-eigene-gruppe]');
-  const device = block.querySelector<HTMLElement>('[data-sh-geraet-gruppe]');
+  const choice = block.querySelector<HTMLElement>('[data-app-gender-choice]');
+  const current = root.querySelector<HTMLElement>('[data-app-active-voice]');
+  const list = block.querySelector<HTMLElement>('[data-app-voices-list]');
+  const custom = block.querySelector<HTMLElement>('[data-app-custom-list]');
+  const customGroup = block.querySelector<HTMLElement>('[data-app-custom-group]');
+  const device = block.querySelector<HTMLElement>('[data-app-device-group]');
   const showLoad = voiceLoad(block, signal);
-  const onlyOne = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
-  const more = block.querySelector<HTMLButtonElement>('[data-sh-weitere]');
-  const moreList = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
+  const onlyOne = block.querySelector<HTMLElement>('[data-app-only-one]');
+  const more = block.querySelector<HTMLButtonElement>('[data-app-more]');
+  const moreList = block.querySelector<HTMLElement>('[data-app-more-list]');
   /** “Weitere Stimmen zeigen” does not collapse again: once opened, the whole list stays. */
   let allOpen = false;
   const regionen = new Intl.DisplayNames([pageTexts().language], { type: 'region' });
@@ -109,17 +109,17 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'sh-tempo-knopf';
-    button.dataset.shStimme = uri;
+    button.className = 'app-speed-button';
+    button.dataset.appVoice = uri;
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-checked', String(uri === activeVoice()));
     button.append(name);
     if (extra) button.append(Object.assign(document.createElement('small'), { textContent: extra }));
     const listen = document.createElement('button');
     listen.type = 'button';
-    listen.dataset.shAnhoeren = uri;
-    listen.textContent = list?.dataset.anhoeren ?? custom?.dataset.anhoeren ?? '';
-    listen.setAttribute('aria-label', fill(custom?.dataset.anhoerenLabel ?? '', { name: listenName }));
+    listen.dataset.appListen = uri;
+    listen.textContent = list?.dataset.listen ?? custom?.dataset.listen ?? '';
+    listen.setAttribute('aria-label', fill(custom?.dataset.listenLabel ?? '', { name: listenName }));
     li.append(button, listen);
     return li;
   };
@@ -135,7 +135,7 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
     const voices = availableVoices();
     block.hidden = false;
     const kind = activeGender();
-    mark([...(choice?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => kind === k.dataset.shGeschlecht);
+    mark([...(choice?.querySelectorAll<HTMLElement>('[data-app-gender]') ?? [])], (k) => kind === k.dataset.appGender);
     if (current) {
       const name = voices.find((s) => s.voiceURI === activeVoice())?.name ?? '';
       // “(premium)” sounds like a paid voice; in the list of all voices the suffix stays for distinction.
@@ -151,7 +151,7 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
     moreList?.replaceChildren(...rest.map((s) => devicesLine(s, withRegion)));
     if (more) {
       more.hidden = allOpen || rest.length === 0;
-      more.textContent = fill(more.dataset.vorlage ?? '', { anzahl: String(rest.length) });
+      more.textContent = fill(more.dataset.template ?? '', { anzahl: String(rest.length) });
     }
     if (moreList) moreList.hidden = !allOpen || rest.length === 0;
     if (device) device.hidden = voices.length === 0;
@@ -170,29 +170,29 @@ export function voicesChoice(root: HTMLElement, signal: AbortSignal): () => void
     'click',
     (e) => {
       const target = e.target as HTMLElement;
-      const kind = target.closest<HTMLButtonElement>('[data-sh-geschlecht]')?.dataset.shGeschlecht as 'm' | 'w' | undefined;
+      const kind = target.closest<HTMLButtonElement>('[data-app-gender]')?.dataset.appGender as 'm' | 'w' | undefined;
       if (kind) {
         setGender(kind);
         sample();
         return;
       }
-      if (target.closest('[data-sh-weitere]')) {
+      if (target.closest('[data-app-more]')) {
         allOpen = true;
         show();
-        moreList?.querySelector<HTMLElement>('[data-sh-stimme]')?.focus();
+        moreList?.querySelector<HTMLElement>('[data-app-voice]')?.focus();
         return;
       }
-      const listen = target.closest<HTMLButtonElement>('[data-sh-anhoeren]');
+      const listen = target.closest<HTMLButtonElement>('[data-app-listen]');
       if (listen) {
         reportMuted(root);
-        testWith(listen.dataset.shAnhoeren ?? '', pageTexts().t.voiceTest);
+        testWith(listen.dataset.appListen ?? '', pageTexts().t.voiceTest);
         return;
       }
-      const button = target.closest<HTMLButtonElement>('[data-sh-stimme]');
+      const button = target.closest<HTMLButtonElement>('[data-app-voice]');
       if (!button) return;
-      setVoice(button.dataset.shStimme ?? '');
+      setVoice(button.dataset.appVoice ?? '');
       sample();
-      block.querySelector<HTMLElement>(`[data-sh-stimme="${CSS.escape(button.dataset.shStimme ?? '')}"]`)?.focus();
+      block.querySelector<HTMLElement>(`[data-app-voice="${CSS.escape(button.dataset.appVoice ?? '')}"]`)?.focus();
     },
     { signal },
   );

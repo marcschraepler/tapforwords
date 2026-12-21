@@ -9,7 +9,7 @@ async function backUp(page: Page): Promise<string[]> {
     dialogs.push(d.message());
     void d.accept();
   });
-  await page.locator('[data-sh-sicherung-speichern]').click();
+  await page.locator('[data-app-backup-save]').click();
   return dialogs;
 }
 
@@ -19,7 +19,7 @@ test('backup goes to the save dialog and does not stay behind', async ({ page, d
   await withSentence(page);
   await page.goto('/de/help/backup/');
   const dialogs = await backUp(page);
-  await expect(page.locator('[data-sh-sicherung-meldung]')).toContainText('Sicherung erstellt');
+  await expect(page.locator('[data-app-backup-message]')).toContainText('Sicherung erstellt');
   const [save] = await calls(page, 'Save');
   expect(save!.optionen.name).toMatch(/^sprechhilfe-sicherung-.*\.json$/);
   const written = (await calls(page, 'Filesystem')).find((a) => a.method === 'writeFile' && String(a.optionen.path).startsWith('ausgabe/'))!;
@@ -34,7 +34,7 @@ test('Abbrechen meldet nichts', async ({ page }) => {
   await fail(page, 'Save.save', 'cancelled');
   const dialogs = await backUp(page);
   await expect.poll(async () => (await calls(page, 'Save')).length).toBe(1);
-  await expect(page.locator('[data-sh-sicherung-meldung]')).toBeHidden();
+  await expect(page.locator('[data-app-backup-message]')).toBeHidden();
   expect(dialogs).toEqual([]);
 });
 
@@ -43,7 +43,7 @@ test('error reports no success and opens no second dialog', async ({ page }) => 
   await page.goto('/de/help/backup/');
   await fail(page, 'Save.save', 'write failed');
   await backUp(page);
-  await expect(page.locator('[data-sh-sicherung-meldung]')).toContainText('Nicht alles konnte gespeichert werden');
+  await expect(page.locator('[data-app-backup-message]')).toContainText('Nicht alles konnte gespeichert werden');
   expect(await calls(page, 'Save')).toHaveLength(1);
 });
 

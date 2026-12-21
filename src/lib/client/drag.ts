@@ -56,8 +56,8 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
   };
   const setTarget = (updated: HTMLElement | null) => {
     if (updated === target) return;
-    target?.removeAttribute('data-sh-ziel');
-    updated?.setAttribute('data-sh-ziel', '');
+    target?.removeAttribute('data-app-target');
+    updated?.setAttribute('data-app-target', '');
     if (updated) haptics('leicht');
     target = updated;
   };
@@ -85,13 +85,13 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     const r = from.getBoundingClientRect();
     handle = { x: start.x - r.left, y: start.y - r.top };
     shadow = from.cloneNode(true) as HTMLElement;
-    shadow.classList.add('sh-anordnen-schatten');
+    shadow.classList.add('app-arrange-shadow');
     shadow.setAttribute('aria-hidden', 'true');
     shadow.tabIndex = -1;
     shadow.style.width = `${r.width}px`;
     shadow.style.height = `${r.height}px`;
-    from.setAttribute('data-sh-gezogen', '');
-    (container.closest('[data-sprechhilfe]') ?? document.body).append(shadow);
+    from.setAttribute('data-app-dragged', '');
+    (container.closest('[data-app-root]') ?? document.body).append(shadow);
     haptics('mittel');
     follow();
     image = requestAnimationFrame(scroll);
@@ -100,7 +100,7 @@ export function drag(w: Effect): { abbrechen: () => boolean } {
     clearTimeout(clock);
     cancelAnimationFrame(image);
     setTarget(null);
-    from?.removeAttribute('data-sh-gezogen');
+    from?.removeAttribute('data-app-dragged');
     shadow?.remove();
     shadow = from = null;
     pointer = -1;

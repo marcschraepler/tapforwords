@@ -19,19 +19,19 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
   let announce: { text: string; onstart?: () => void; onend?: () => void }[];
   const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const click = (s: string) => q(s).click();
-  const button = () => q('[data-sh-blatt] [data-sh-anhoeren]');
+  const button = () => q('[data-app-sheet] [data-app-listen]');
   const tap = (text: string) => {
-    const field = q<HTMLTextAreaElement>('#sh-neuer-satz');
+    const field = q<HTMLTextAreaElement>('#app-new-sentence');
     field.value = text;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
   const start = () => {
     const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     from = new AbortController();
     homePage(root, from.signal, () => undefined);
-    click('[data-sh-kachel-neu]');
+    click('[data-app-tile-new]');
   };
 
   beforeEach(() => {
@@ -52,9 +52,9 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
 
   it('no longer has sentence suggestions and puts “Anhören” after the content directly before “Speichern”', () => {
     start();
-    expect(root.querySelector('[data-sh-vorschlaege], [data-sh-themen], [data-sh-saetze]')).toBeNull();
-    expect(q('[data-sh-bildteil]').compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(button().nextElementSibling!.matches('.sh-blatt-fuss')).toBe(true);
+    expect(root.querySelector('[data-app-suggestions], [data-app-topics], [data-app-sentences]')).toBeNull();
+    expect(q('[data-app-imagepart]').compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button().nextElementSibling!.matches('.app-sheet-footer')).toBe(true);
   });
 
   it('starts, stops, returns after the end and reads the changed text next time', async () => {
@@ -66,12 +66,12 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     button().click();
     await vi.waitFor(() => expect(announce).toHaveLength(1));
     announce[0].onstart!();
-    expect(button().dataset.stopp).toBe('true');
+    expect(button().dataset.stop).toBe('true');
     // Stopping stays reachable even if the field is cleared meanwhile.
     tap('');
     expect(button().getAttribute('aria-disabled')).toBe('false');
     button().click();
-    expect(button().dataset.stopp).toBe('false');
+    expect(button().dataset.stop).toBe('false');
     expect(button().getAttribute('aria-disabled')).toBe('true');
     tap('Zweiter Text');
     button().click();
@@ -79,7 +79,7 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     expect(announce[1].text).toBe('Zweiter Text');
     announce[1].onstart!();
     announce[1].onend!();
-    expect(button().dataset.stopp).toBe('false');
+    expect(button().dataset.stop).toBe('false');
     expect(button().getAttribute('aria-disabled')).toBe('false');
   });
 
@@ -89,20 +89,20 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     button().click();
     await vi.waitFor(() => expect(announce).toHaveLength(1));
     announce[0].onstart!();
-    click('[data-sh-blatt-zu]');
-    click('[data-sh-alarm-ja]');
-    expect(button().dataset.stopp).toBe('false');
+    click('[data-app-sheet-close]');
+    click('[data-app-alarm-yes]');
+    expect(button().dataset.stop).toBe('false');
   });
 
   it('keeps a tile created earlier from a suggestion editable', () => {
     const sentence = appContent('de').library.byId.get('preis')!.text;
     localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify([sentence]));
     start();
-    click('[data-sh-blatt-zu]');
-    const large = q('[data-sh-gross-bearbeiten]');
-    large.dataset.shKennung = sentenceUid(sentence);
+    click('[data-app-sheet-close]');
+    const large = q('[data-app-large-edit]');
+    large.dataset.appUid = sentenceUid(sentence);
     large.click();
-    expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe(sentence);
+    expect(q<HTMLTextAreaElement>('#app-new-sentence').value).toBe(sentence);
     expect(button().getAttribute('aria-disabled')).toBe('false');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual([sentence]);
   });
@@ -111,66 +111,66 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
 
   it('asks only for unsaved changes and keeps everything on “Weiter bearbeiten”', () => {
     start();
-    click('[data-sh-blatt-zu]');
-    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, false]);
+    click('[data-app-sheet-close]');
+    expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, false]);
 
-    click('[data-sh-kachel-neu]');
+    click('[data-app-tile-new]');
     tap('   ');
-    click('[data-sh-blatt-zu]');
-    expect(open('[data-sh-blatt]')).toBe(false);
+    click('[data-app-sheet-close]');
+    expect(open('[data-app-sheet]')).toBe(false);
 
-    click('[data-sh-kachel-neu]');
+    click('[data-app-tile-new]');
     tap('Brille');
-    click('[data-sh-blatt-zu]');
-    click('[data-sh-blatt-zu]');
-    expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel verwerfen?');
-    expect(document.activeElement).toBe(q('[data-sh-alarm-bleiben]'));
-    q('[data-sh-alarm]').dispatchEvent(new Event('cancel', { cancelable: true }));
-    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, true]);
-    expect(q<HTMLTextAreaElement>('#sh-neuer-satz').value).toBe('Brille');
+    click('[data-app-sheet-close]');
+    click('[data-app-sheet-close]');
+    expect(q('[data-app-alarm-title]').textContent).toBe('Kachel verwerfen?');
+    expect(document.activeElement).toBe(q('[data-app-alarm-stay]'));
+    q('[data-app-alarm]').dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, true]);
+    expect(q<HTMLTextAreaElement>('#app-new-sentence').value).toBe('Brille');
 
     tap('');
-    click('[data-sh-blatt-zu]');
-    expect(open('[data-sh-blatt]')).toBe(false);
+    click('[data-app-sheet-close]');
+    expect(open('[data-app-sheet]')).toBe(false);
   });
 
   it('discards only the changes on saved tiles and deletes only after confirmation', () => {
     localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify(['Brille']));
     start();
-    click('[data-sh-blatt-zu]');
+    click('[data-app-sheet-close]');
     const edit = () => {
-      const button = q('[data-sh-gross-bearbeiten]');
-      button.dataset.shKennung = sentenceUid('Brille');
+      const button = q('[data-app-large-edit]');
+      button.dataset.appUid = sentenceUid('Brille');
       button.click();
     };
     edit();
     tap('Lesebrille');
     tap('Brille');
-    click('[data-sh-blatt-zu]');
-    expect(open('[data-sh-blatt]')).toBe(false);
+    click('[data-app-sheet-close]');
+    expect(open('[data-app-sheet]')).toBe(false);
 
     edit();
     tap('Lesebrille');
-    click('[data-sh-blatt-zu]');
-    expect(q('[data-sh-alarm-titel]').textContent).toBe('Änderungen verwerfen?');
-    expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(false);
-    click('[data-sh-alarm-ja]');
-    expect([open('[data-sh-alarm]'), open('[data-sh-blatt]')]).toEqual([false, false]);
+    click('[data-app-sheet-close]');
+    expect(q('[data-app-alarm-title]').textContent).toBe('Änderungen verwerfen?');
+    expect(q('[data-app-alarm-yes]').classList.contains('app-button-danger')).toBe(false);
+    click('[data-app-alarm-yes]');
+    expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, false]);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual(['Brille']);
 
     edit();
-    click('[data-sh-kachel-loeschen]');
-    expect(q('[data-sh-alarm-titel]').textContent).toBe('Kachel löschen?');
-    expect(q('[data-sh-alarm-bleiben]').textContent).toBe('Abbrechen');
-    expect(q('[data-sh-alarm-ja]').classList.contains('sh-knopf-gefahr')).toBe(true);
-    click('[data-sh-alarm-ja]');
+    click('[data-app-tile-delete]');
+    expect(q('[data-app-alarm-title]').textContent).toBe('Kachel löschen?');
+    expect(q('[data-app-alarm-stay]').textContent).toBe('Abbrechen');
+    expect(q('[data-app-alarm-yes]').classList.contains('app-button-danger')).toBe(true);
+    click('[data-app-alarm-yes]');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual([]);
   });
 
   it.each(LANGUAGES)('%s: the button has “Anhören” and “Stoppen” in the page language', (language) => {
     const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
-    const spans = [...dok.querySelectorAll('[data-sh-blatt] .sh-anhoeren-knopf span:not(.sh-welle, .sh-welle span)')].map((s) => s.textContent);
+    const spans = [...dok.querySelectorAll('[data-app-sheet] .app-listen-button span:not(.app-wave, .app-wave span)')].map((s) => s.textContent);
     expect(spans).toEqual([f.myPage.listen, f.frame.stopp]);
   });
 });

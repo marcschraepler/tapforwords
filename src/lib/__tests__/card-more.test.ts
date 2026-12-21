@@ -58,11 +58,11 @@ describe('Card language', () => {
 
   it('changes only the card, leaves own texts as they are and points this out', () => {
     const fr = appContent('fr').karte;
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', karte: t })}</script>
-      <script type="application/json" id="sh-karten">${JSON.stringify({ fr })}</script>
-      <div id="box"><p data-sh-freitext-hinweis hidden></p><article><p data-sk="titel"></p><ul data-sk="bitten"></ul></article></div>`;
+    document.body.innerHTML = `<script type="application/json" id="app-texts">${JSON.stringify({ language: 'de', karte: t })}</script>
+      <script type="application/json" id="app-cards">${JSON.stringify({ fr })}</script>
+      <div id="box"><p data-app-freetext-hint hidden></p><article><p data-sk="titel"></p><ul data-sk="bitten"></ul></article></div>`;
     const box = document.getElementById('box')!;
-    const notice = box.querySelector<HTMLElement>('[data-sh-freitext-hinweis]')!;
+    const notice = box.querySelector<HTMLElement>('[data-app-freetext-hint]')!;
     localStorage.setItem(STORAGE_KEYS.APP_CARD, JSON.stringify({ ...DEFAULT_CARD, eigeneBitte: 'Bitte warten.' }));
     const spoken = cardInLanguage(box, 'fr');
     expect(box.querySelector('[data-sk="titel"]')!.textContent).toBe(fr.titel);

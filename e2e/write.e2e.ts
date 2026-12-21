@@ -10,10 +10,10 @@ for (const language of ['de', 'pl']) {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
       });
       await page.goto(`/${language}/write/`);
-      await page.locator('[data-sh-tasten-umschalten]').click();
-      const key = page.locator('[data-sh-taste="a"]').first();
+      await page.locator('[data-app-keys-toggle]').click();
+      const key = page.locator('[data-app-key="a"]').first();
       const top = async () => key.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
-      const field = page.locator('[data-sh-feld]');
+      const field = page.locator('[data-app-field]');
       const measurements: Record<string, number> = { leer: await top() };
 
       await key.click();
@@ -25,10 +25,10 @@ for (const language of ['de', 'pl']) {
       });
       measurements.lang = await top();
 
-      await page.locator('[data-sh-leeren]').click();
+      await page.locator('[data-app-clear]').click();
       measurements.cleared = await top();
 
-      await page.locator('[data-sh-leeren]').click({ force: true });
+      await page.locator('[data-app-clear]').click({ force: true });
       measurements.errorMessage = await top();
 
       expect(new Set(Object.values(measurements)).size, JSON.stringify(measurements)).toBe(1);
@@ -38,12 +38,12 @@ for (const language of ['de', 'pl']) {
 
 test('Write: empty buttons stay visible and report that something has to be written first', async ({ page }) => {
   await page.goto('/de/write/');
-  for (const sel of ['[data-sh-zeigen]', '[data-sh-leeren]']) {
+  for (const sel of ['[data-app-show]', '[data-app-clear]']) {
     await expect(page.locator(sel)).toBeVisible();
     await expect(page.locator(sel)).toHaveAttribute('aria-disabled', 'true');
   }
-  await page.locator('[data-sh-zeigen]').click({ force: true });
-  await expect(page.locator('[data-sh-leer]')).toBeVisible();
+  await page.locator('[data-app-show]').click({ force: true });
+  await expect(page.locator('[data-app-empty]')).toBeVisible();
 });
 
 for (const dark of [false, true]) {
@@ -54,15 +54,15 @@ for (const dark of [false, true]) {
     await offlineReady(page);
     await context.setOffline(true);
     const text = 'Liebe Zoë,\n\nich komme später – 10 € 👋🏽';
-    const field = page.locator('[data-sh-feld]');
+    const field = page.locator('[data-app-field]');
     const buttons = () =>
-      page.evaluate(() => [...document.querySelectorAll('.sh-nachricht-pult button:not([data-sh-schreib-rueck-knopf], .sh-wort-pult *), [data-sh-tasten-umschalten]')].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)));
+      page.evaluate(() => [...document.querySelectorAll('.app-message-desk button:not([data-app-write-return-button], .app-word-desk *), [data-app-keys-toggle]')].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)));
     await field.fill(text);
     const before = await buttons();
 
-    await page.locator('[data-sh-leeren]').dblclick();
+    await page.locator('[data-app-clear]').dblclick();
     await expect(field).toHaveValue('');
-    await expect(page.locator('[data-sh-ansage]').first()).toHaveText('Text gelöscht');
+    await expect(page.locator('[data-app-announcement]').first()).toHaveText('Text gelöscht');
     expect(await buttons()).toEqual(before);
 
     const back = page.getByRole('button', { name: 'Rückgängig' });

@@ -52,8 +52,8 @@ export const soundRunning = (): boolean => soundThere;
 
 /** Sets a read-aloud button to the current state: icon, wave and „Stoppen“ (CSS in AppLayout). */
 export function showPlayback(button: HTMLElement): void {
-  button.dataset.stopp = String(soundThere);
-  button.dataset.rechnet = String(computes);
+  button.dataset.stop = String(soundThere);
+  button.dataset.computing = String(computes);
 }
 
 export function canSpeak(): boolean {

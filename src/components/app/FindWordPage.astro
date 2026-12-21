@@ -37,19 +37,19 @@ const privacy = [
 >
   {sections.map((a) => (
     <>
-      {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
-      <div class="sh-wf-text">{a.saetze.map((sentence) => <p>{sentence}</p>)}</div>
+      {a.titel && <h2 class="app-fieldtitle">{a.titel}</h2>}
+      <div class="app-fw-text">{a.saetze.map((sentence) => <p>{sentence}</p>)}</div>
     </>
   ))}
   {privacy.map((d) => (
-    <p class="sh-wf-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternalNotice text={f.frame.newWindow} /></a></p>
+    <p class="app-fw-link"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.text}<ExternalNotice text={f.frame.newWindow} /></a></p>
   ))}
 </AppLayout>
 
 <style>
   p { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-wf-text { font-size: 1.0625rem; line-height: 1.45; }
-  .sh-wf-text p + p { margin-top: 0.75rem; }
-  .sh-wf-link { margin-top: 0.75rem; }
-  .sh-wf-link a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; }
+  .app-fw-text { font-size: 1.0625rem; line-height: 1.45; }
+  .app-fw-text p + p { margin-top: 0.75rem; }
+  .app-fw-link { margin-top: 0.75rem; }
+  .app-fw-link a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; }
 </style>

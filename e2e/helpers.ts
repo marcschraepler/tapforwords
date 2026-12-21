@@ -56,7 +56,7 @@ export const PNG = 'public/apple-touch-icon.png';
 /** The app ignores the first 500 ms after opening, so that no second tap slips through. */
 export const close = async (page: Page) => {
   await page.waitForTimeout(700);
-  await page.locator('[data-sh-schliessen]').click();
+  await page.locator('[data-app-close]').click();
 };
 
 export const spoken = (page: Page) => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
@@ -73,25 +73,25 @@ export async function designed(page: Page, path: string): Promise<void> {
   page.on('requestfailed', (a) => remember(a.url()));
   page.on('response', (a) => a.status() >= 400 && remember(a.url()));
   await page.goto(path, { waitUntil: 'load' });
-  await expect(page.locator('[data-sprechhilfe]')).toBeVisible();
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-sh-gross]') ?? document.body).fontFamily)).not.toBe('Times');
+  await expect(page.locator('[data-app-root]')).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-app-large]') ?? document.body).fontFamily)).not.toBe('Times');
   expect(missing).toEqual([]);
 }
 
-export const thirst = (page: Page) => page.locator('[data-satz="Ich habe Durst."]').first();
+export const thirst = (page: Page) => page.locator('[data-sentence="Ich habe Durst."]').first();
 
 /** Custom tiles are on a later sheet. */
 export async function pageUntil(page: Page, selection: string): Promise<void> {
   const target = page.locator(selection).first();
   await expect(target).toBeAttached();
-  for (let i = 0; i < 30 && !(await target.isVisible()); i++) await page.locator('[data-sh-seite="1"]').click();
+  for (let i = 0; i < 30 && !(await target.isVisible()); i++) await page.locator('[data-app-page="1"]').click();
 }
 
 /** Tile management is only behind the gear: settings, then “Meine Kacheln” at the very top. */
 export async function tileManager(page: Page): Promise<void> {
-  await page.locator('[data-sh-einstellungen-link]').click();
-  await page.locator('[data-sh-einstellungen] a[href$="#kacheln-anordnen"]').click();
-  await expect(page.locator('[data-sprechhilfe]')).toHaveAttribute('data-sh-modus', 'anordnen');
+  await page.locator('[data-app-settings-link]').click();
+  await page.locator('[data-app-settings] a[href$="#kacheln-anordnen"]').click();
+  await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   // The page change is still cross-fading; measurements and gestures only afterwards.
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
 }
@@ -99,11 +99,11 @@ export async function tileManager(page: Page): Promise<void> {
 /** “Neue Kachel” is in tile management above the size selection. */
 export async function newTile(page: Page): Promise<void> {
   await tileManager(page);
-  await page.locator('[data-sh-kachel-neu]').click();
+  await page.locator('[data-app-tile-new]').click();
 }
 
 /** Leaves tile management with “Fertig”, back to the board. */
 export async function done(page: Page): Promise<void> {
-  await page.locator('[data-sh-anordnen-fertig]').click();
-  await expect(page.locator('[data-sprechhilfe]')).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await page.locator('[data-app-arrange-done]').click();
+  await expect(page.locator('[data-app-root]')).not.toHaveAttribute('data-app-mode', 'anordnen');
 }

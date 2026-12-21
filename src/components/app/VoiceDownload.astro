@@ -5,18 +5,18 @@ const t = appContent(Astro.props.language).helpPage;
 const texts = { fest: t.ownNotice, offen: t.loadNotice, knopf: t.loadButton, running: t.loadRunning, abbrechen: t.loadCancel, fertig: t.loadDone, remove: t.loadRemove, fehler: t.loadError };
 ---
 
-<div class="sh-laden" data-sh-laden data-texte={JSON.stringify(texts)}>
-  <p data-sh-laden-text role="status"></p>
-  <progress class="sh-laden-balken" data-sh-laden-balken max="100" value="0" hidden></progress>
-  <button type="button" data-sh-laden-knopf hidden></button>
+<div class="app-load" data-app-load data-texts={JSON.stringify(texts)}>
+  <p data-app-load-text role="status"></p>
+  <progress class="app-load-progress" data-app-load-progress max="100" value="0" hidden></progress>
+  <button type="button" data-app-load-button hidden></button>
 </div>
 
 <style>
-  .sh-laden p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.4; }
-  .sh-laden p:empty { display: none; }
-  .sh-laden-balken { display: block; width: 100%; height: 0.625rem; margin-top: 0.5rem; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--color-brand-blue); background: var(--sh-trenner, #d3cfc6); }
-  .sh-laden-balken[hidden] { display: none; }
-  .sh-laden button { width: 100%; min-height: 3.5rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--color-brand-blue); background: var(--sh-flaeche); color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 700; cursor: pointer; border-radius: var(--sh-radius-klein); }
-  .sh-laden button[hidden] { display: none; }
-  .sh-laden button[data-leise] { width: auto; min-height: 44px; padding: 0; border: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  .app-load p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.4; }
+  .app-load p:empty { display: none; }
+  .app-load-progress { display: block; width: 100%; height: 0.625rem; margin-top: 0.5rem; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--color-brand-blue); background: var(--app-divider, #d3cfc6); }
+  .app-load-progress[hidden] { display: none; }
+  .app-load button { width: 100%; min-height: 3.5rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 2px solid var(--color-brand-blue); background: var(--app-surface); color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 700; cursor: pointer; border-radius: var(--app-radius-small); }
+  .app-load button[hidden] { display: none; }
+  .app-load button[data-quiet] { width: auto; min-height: 44px; padding: 0; border: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 </style>

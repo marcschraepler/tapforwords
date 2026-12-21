@@ -37,7 +37,7 @@ import type { Language } from '../bases';
  */
 
 /** Where a shown sentence came from (area of the page), never the sentence itself. */
-const sourceFrom = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
+const sourceFrom = (el: HTMLElement): string => (el.hasAttribute('data-app-card') ? 'karte' : (el.closest<HTMLElement>('[data-app-area]')?.dataset.appArea ?? 'sonst'));
 
 function registerOffline(): void {
   if (NATIVE || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -59,30 +59,30 @@ function rememberPreviousPage(): string | null {
   }
 }
 
-onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
-  const dialog = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
-  const largeText = root.querySelector<HTMLElement>('[data-sh-gross-text]');
-  const largeImage = root.querySelector<HTMLImageElement>('[data-sh-gross-bild]');
-  const largeCard = root.querySelector<HTMLElement>('[data-sh-gross-karte]');
-  const largeEdit = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]');
-  const cardEditLink = root.querySelector<HTMLElement>('[data-sh-gross-karte-bearbeiten]');
-  const voiceStatus = root.querySelector<HTMLElement>('[data-sh-stimme-status]');
-  const showButton = root.querySelector<HTMLButtonElement>('[data-sh-zeigen]');
-  const showText = root.querySelector<HTMLElement>('[data-sh-zeigen-text]');
-  const replayed = root.querySelector<HTMLButtonElement>('[data-sh-nochmal]');
-  const noVoice = root.querySelector<HTMLElement>('[data-sh-keine-stimme]');
+onPage<HTMLElement>('[data-app-root]', (root, signal) => {
+  const dialog = root.querySelector<HTMLDialogElement>('[data-app-large]');
+  const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
+  const largeImage = root.querySelector<HTMLImageElement>('[data-app-large-image]');
+  const largeCard = root.querySelector<HTMLElement>('[data-app-large-card]');
+  const largeEdit = root.querySelector<HTMLElement>('[data-app-large-edit]');
+  const cardEditLink = root.querySelector<HTMLElement>('[data-app-large-card-edit]');
+  const voiceStatus = root.querySelector<HTMLElement>('[data-app-voice-status]');
+  const showButton = root.querySelector<HTMLButtonElement>('[data-app-show]');
+  const showText = root.querySelector<HTMLElement>('[data-app-show-text]');
+  const replayed = root.querySelector<HTMLButtonElement>('[data-app-replay]');
+  const noVoice = root.querySelector<HTMLElement>('[data-app-no-voice]');
   const device = voicesDevice(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (device) root.querySelectorAll<HTMLElement>('[data-sh-stimmen-geraet]').forEach((el) => (el.hidden = el.dataset.shStimmenGeraet !== device));
+  if (device) root.querySelectorAll<HTMLElement>('[data-app-voices-device]').forEach((el) => (el.hidden = el.dataset.appVoicesDevice !== device));
   const { t } = pageTexts();
   let voiceMissingReported = false;
   let trigger: HTMLElement | null = null;
   let sentenceLanguage: Language | undefined;
-  const cardsChoice = root.querySelector<HTMLSelectElement>('[data-sh-kartensprache]');
+  const cardsChoice = root.querySelector<HTMLSelectElement>('[data-app-cardlanguage]');
   const noVoiceText = noVoice?.textContent ?? '';
 
   const showSound = () => {
     const speaks = voicesState() === 'bereit' && canSpeakFreely();
-    if (showButton) showButton.dataset.spricht = String(speaks);
+    if (showButton) showButton.dataset.speaking = String(speaks);
     if (showText) showText.textContent = speaks ? t.showAndSpeak : t.largeShow;
   };
 
@@ -100,7 +100,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (voicesState() === 'keine') reportVoiceMissing(canSpeak() ? 'keine-stimme' : 'nicht-unterstuetzt');
   };
 
-  const genderValue = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
+  const genderValue = root.querySelector<HTMLElement>('[data-app-gender-value]');
   /** Tapped before the voice search ended: spoken as soon as a voice is there. */
   let waiting: { satz: string; sprache: Language | undefined } | null = null;
   const canRepeat = () => voicesState() === 'bereit' && Boolean(largeText?.textContent);
@@ -121,7 +121,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     const ready = state === 'bereit';
     const no = state === 'keine';
     if (voiceStatus) {
-      voiceStatus.dataset.stand = ready ? 'bereit' : no ? 'keine' : 'prueft';
+      voiceStatus.dataset.state = ready ? 'bereit' : no ? 'keine' : 'prueft';
       voiceStatus.textContent = ready ? '' : no ? t.voiceNo : t.voiceChecks;
     }
     if (replayed) replayed.hidden = !canRepeat();
@@ -134,7 +134,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (dialog?.open) reportSilent(speak(sentence, language));
     }
   };
-  if (root.querySelector('[data-sh-einstellungen]')) write(STORAGE_KEYS.SETTINGS, 'gesehen');
+  if (root.querySelector('[data-app-settings]')) write(STORAGE_KEYS.SETTINGS, 'gesehen');
   initVoice(signal, voiceChanged);
   voiceChanged();
 
@@ -155,7 +155,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
         noVoice.hidden = false;
         announce(t.soundError);
       }
-      const test = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
+      const test = root.querySelector<HTMLElement>('[data-app-test-mute]');
       if (test) test.textContent = t.soundError;
       reportVoiceMissing('ansage-fehlgeschlagen');
     },
@@ -168,15 +168,15 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
   // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
   const previousPage = rememberPreviousPage();
-  const back = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
+  const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   back?.addEventListener(
     'click',
     (e) => {
       const before = previousPage ?? document.referrer;
       if (history.length < 2 || !before) return;
       const from = new URL(before, location.origin);
-      const help = back.dataset.shZurueck ?? '';
-      const too: string[] = back.dataset.shZurueckAuch ? JSON.parse(back.dataset.shZurueckAuch) : [];
+      const help = back.dataset.appBack ?? '';
+      const too: string[] = back.dataset.appBackToo ? JSON.parse(back.dataset.appBackToo) : [];
       const fits =
         location.pathname === help
           ? from.pathname.startsWith(back.pathname) && !from.pathname.startsWith(help)
@@ -233,19 +233,19 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (!dialog || !largeText) return;
     waiting = null;
     haptics('leicht');
-    from.classList.remove('sh-tipp-impuls');
+    from.classList.remove('app-tap-prompt');
     void from.offsetWidth;
-    from.classList.add('sh-tipp-impuls');
+    from.classList.add('app-tap-prompt');
     trigger = from;
     if (largeEdit) {
       // „Ja“, „Nein“ and „Weiß nicht“ stay fixed; the card has its own link to the form.
-      const uid = from.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
+      const uid = from.closest<HTMLElement>('[data-app-tiles] > li')?.dataset.appId;
       largeEdit.hidden = !uid;
-      largeEdit.dataset.shKennung = uid ?? '';
+      largeEdit.dataset.appUid = uid ?? '';
     }
-    const asCard = Boolean(largeCard) && from.hasAttribute('data-sh-karte');
+    const asCard = Boolean(largeCard) && from.hasAttribute('data-app-card');
     if (cardEditLink) cardEditLink.hidden = !asCard;
-    const languageField = root.querySelector<HTMLElement>('[data-sh-kartensprache-feld]');
+    const languageField = root.querySelector<HTMLElement>('[data-app-cardlanguage-field]');
     if (languageField) languageField.hidden = !asCard;
     if (asCard && largeCard) {
       if (cardsChoice) cardsChoice.value = pageTexts().language;
@@ -259,13 +259,13 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       if (imageUrl) largeImage.src = imageUrl;
       else largeImage.removeAttribute('src');
       largeImage.alt = motif ? '' : photoAlt;
-      largeImage.closest('.sh-gross-innen')?.classList.toggle('sh-mit-bild', Boolean(imageUrl) && !motif);
-      largeImage.closest('.sh-gross-innen')?.classList.toggle('sh-motiv', motif);
+      largeImage.closest('.app-large-inner')?.classList.toggle('app-with-image', Boolean(imageUrl) && !motif);
+      largeImage.closest('.app-large-inner')?.classList.toggle('app-picture', motif);
     }
     sentenceLanguage = undefined;
     largeText.removeAttribute('lang');
     showVoiceFor(sentenceLanguage);
-    largeText.classList.toggle('sh-gross-lang', sentence.length > 70);
+    largeText.classList.toggle('app-large-long', sentence.length > 70);
     if (!dialog.open) {
       alignDialog();
       dialog.showModal();
@@ -275,7 +275,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     if (sentence && !asCard) say(sentence, sentenceLanguage);
     else if (replayed) replayed.hidden = !canRepeat();
     trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
-    countTile(from.dataset.shZaehl ?? from.closest<HTMLElement>('[data-sh-start] li')?.dataset.shId);
+    countTile(from.dataset.appCount ?? from.closest<HTMLElement>('[data-app-start] li')?.dataset.appId);
   };
 
 
@@ -305,16 +305,16 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     'click',
     (e) => {
       const target = e.target as HTMLElement;
-      const sentenceButton = target.closest<HTMLElement>('[data-satz], [data-sh-karte]');
-      if (sentenceButton && !sentenceButton.closest('[data-sh-gross]')) {
+      const sentenceButton = target.closest<HTMLElement>('[data-sentence], [data-app-card]');
+      if (sentenceButton && !sentenceButton.closest('[data-app-large]')) {
         // A tile without an image keeps its former symbol hidden in the document.
-        const symbol = sentenceButton.hasAttribute('data-sh-karte') ? null : sentenceButton.querySelector<SVGSVGElement>('.sh-bild');
+        const symbol = sentenceButton.hasAttribute('data-app-card') ? null : sentenceButton.querySelector<SVGSVGElement>('.app-image');
         const motif = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
-        showLarge(sentenceButton.dataset.satz ?? '', sentenceButton, motif ?? undefined, Boolean(motif));
+        showLarge(sentenceButton.dataset.sentence ?? '', sentenceButton, motif ?? undefined, Boolean(motif));
         return;
       }
-      if (target.closest('[data-sh-schliessen]')) dialog?.close();
-      if (target.closest('[data-sh-nochmal]') && largeText?.textContent) {
+      if (target.closest('[data-app-close]')) dialog?.close();
+      if (target.closest('[data-app-replay]') && largeText?.textContent) {
         if (soundRunning()) {
           haptics('mittel');
           stop();
@@ -328,7 +328,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
-      const print = target.closest('[data-sh-drucken]');
+      const print = target.closest('[data-app-print]');
       if (print && print.getAttribute('aria-disabled') !== 'true') {
         trackUmami('sprechhilfe-drucken');
         window.print();
@@ -351,12 +351,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     { signal },
   );
 
-  const stage = root.closest<HTMLElement>('.sh-buehne') ?? root;
-  root.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
+  const stage = root.closest<HTMLElement>('.app-stage') ?? root;
+  root.querySelectorAll<HTMLElement>('a[data-app-language]:not([aria-current])').forEach((a) =>
     a.addEventListener(
       'click',
       () => {
-        const target = a.dataset.shSprache ?? '';
+        const target = a.dataset.appLanguage ?? '';
         rememberLanguageChoice(target);
         trackUmami('sprechhilfe-sprache', { ziel: target as Language });
       },
@@ -364,26 +364,26 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     ),
   );
 
-  const copyButton = stage.querySelector<HTMLButtonElement>('[data-sh-kopieren]');
-  const textToCopy = copyButton?.querySelector<HTMLElement>('[data-sh-kopieren-text]');
-  const copyStatus = stage.querySelector<HTMLElement>('[data-sh-kopieren-status]');
+  const copyButton = stage.querySelector<HTMLButtonElement>('[data-app-copy]');
+  const textToCopy = copyButton?.querySelector<HTMLElement>('[data-app-copy-text]');
+  const copyStatus = stage.querySelector<HTMLElement>('[data-app-copy-status]');
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
   copyButton?.addEventListener(
     'click',
     async () => {
-      const target = copyButton.dataset.shKopieren;
+      const target = copyButton.dataset.appCopy;
       if (!target) return;
       const ok = await copyText(target);
       if (!ok) return;
-      const confirmed = copyButton.dataset.shKopiert ?? '';
-      const fallbackValue = copyButton.dataset.shKopierenLabel ?? '';
-      copyButton.dataset.kopiert = 'true';
+      const confirmed = copyButton.dataset.appCopied ?? '';
+      const fallbackValue = copyButton.dataset.appCopyLabel ?? '';
+      copyButton.dataset.copied = 'true';
       if (textToCopy) textToCopy.textContent = confirmed;
       if (copyStatus) copyStatus.textContent = confirmed;
       trackUmami('sprechhilfe-link-kopieren');
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
-        copyButton.dataset.kopiert = 'false';
+        copyButton.dataset.copied = 'false';
         if (textToCopy) textToCopy.textContent = fallbackValue;
         if (copyStatus) copyStatus.textContent = '';
       }, 3000);
@@ -408,21 +408,21 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   appearanceChoice(root, signal);
   const values = () => settingsValues(root, readAppearance);
   values();
-  document.addEventListener('sh-darstellung', values, { signal });
+  document.addEventListener('app-appearance', values, { signal });
   window.addEventListener('pageshow', (e) => e.persisted && (values(), voiceChanged()), { signal });
   homePage(root, signal, showLarge);
-  const notice = document.querySelector<HTMLElement>('[data-sh-ausprobieren]');
+  const notice = document.querySelector<HTMLElement>('[data-app-try]');
   const showNotice = () => {
     if (!notice) return;
-    const thirst = root.querySelector<HTMLElement>('[data-sh-kacheln] > li[data-sh-id="durst"]');
-    const there = thirst && !thirst.hasAttribute('data-sh-ausgeblendet') && !thirst.hasAttribute('data-sh-aus') && !loadDefaultChanges().durst;
-    notice.textContent = (there ? notice.dataset.durst : notice.dataset.allgemein) ?? '';
-    notice.toggleAttribute('data-leer', root.dataset.shModus === 'anordnen');
+    const thirst = root.querySelector<HTMLElement>('[data-app-tiles] > li[data-app-id="durst"]');
+    const there = thirst && !thirst.hasAttribute('data-app-hidden') && !thirst.hasAttribute('data-app-off') && !loadDefaultChanges().durst;
+    notice.textContent = (there ? notice.dataset.thirst : notice.dataset.general) ?? '';
+    notice.toggleAttribute('data-empty', root.dataset.appMode === 'anordnen');
   };
-  for (const kind of ['sh-seite-gezeigt', 'sh-modus']) root.addEventListener(kind, showNotice, { signal });
+  for (const kind of ['app-page-shown', 'app-mode']) root.addEventListener(kind, showNotice, { signal });
   showNotice();
   again.fokus();
-  if (root.querySelector('[data-sh-sicherung], [data-sh-bild-speichern]')) {
+  if (root.querySelector('[data-app-backup], [data-app-image-save]')) {
     void import('./backup').then(
       ({ backup, imageSave }) => {
         if (signal.aborted) return;
@@ -430,14 +430,14 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
         imageSave(root, signal);
       },
       () => {
-        const message = root.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
-        root.querySelectorAll('[data-sh-sicherung-speichern], [data-sh-sicherung-laden]').forEach((k) =>
+        const message = root.querySelector<HTMLElement>('[data-app-backup-message]');
+        root.querySelectorAll('[data-app-backup-save], [data-app-backup-load]').forEach((k) =>
           k.addEventListener(
             'click',
             () => {
               if (!message) return;
               message.textContent = t.backupNotReady;
-              message.classList.add('sh-fehler');
+              message.classList.add('app-error');
               message.hidden = false;
             },
             { signal },
@@ -449,9 +449,9 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   reset(root, signal);
   installHelp(root, signal, asApp);
   // „Zurück“ brings the page back in its old state; after „Zurücksetzen“ or a loaded backup it would otherwise be saved again.
-  window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('sh-meine-neu')), { signal });
+  window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('app-mine-new')), { signal });
   if (asApp()) {
-    root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
+    root.querySelectorAll<HTMLElement>('[data-app-only-browser]').forEach((el) => (el.hidden = true));
     // Open legal texts / website pages from the standalone window in the system browser instead of dropping out of the app shell.
     const appBase = pageTexts().basis;
     root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {

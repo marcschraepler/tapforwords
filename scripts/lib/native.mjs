@@ -12,7 +12,7 @@ export function forApp(html) {
     html
       .replace('<head>', `<head>${POLICY}<script src="/bridge.js"></script>`)
       // No voices to download in the package (size, eSpeak NG under GPL): the button does not appear without a size.
-      .replace(/(<script type="application\/json" id="sh-audio">[^<]*?"laden":)\{[^}]*\}/, '$1{}')
+      .replace(/(<script type="application\/json" id="app-audio">[^<]*?"laden":)\{[^}]*\}/, '$1{}')
       .replace(/<link rel="(?:preconnect|dns-prefetch)" href="https:\/\/stats\.msvg\.eu"\s*\/?>/g, '')
       .replace(/<link rel="manifest" href="[^"]*"\s*\/?>/g, '')
       .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (_, a, css, z) => a + asInstalled(css) + z)

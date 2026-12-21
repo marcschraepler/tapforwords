@@ -110,8 +110,8 @@ function saveData(): void {
     clear.call(this);
     if (this === localStorage) changed(1);
   };
-  window.addEventListener('sh-fotos-neu', () => !fetchingPhotos && changed(2));
-  window.addEventListener('sh-alles-geloescht', () => void copy.everythingDeleted().catch(warn));
+  window.addEventListener('app-photos-new', () => !fetchingPhotos && changed(2));
+  window.addEventListener('app-all-deleted', () => void copy.everythingDeleted().catch(warn));
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
 
   const show = () => (document.documentElement.style.visibility = '');
@@ -140,7 +140,7 @@ function saveData(): void {
 /** Status bar, dialogs and keyboard follow the appearance of the page. */
 function followAppearance(): void {
   let last = '';
-  document.addEventListener('sh-darstellung', (e) => {
+  document.addEventListener('app-appearance', (e) => {
     const { wahl: choice, dunkel: dark } = (e as CustomEvent<{ wahl: string; dunkel: boolean }>).detail;
     if (last === `${choice} ${dark}`) return;
     last = `${choice} ${dark}`;
@@ -169,7 +169,7 @@ function start(): void {
   setCookieReplacement();
 
   window.print = () => void Print.print().catch(() => alert(text('druckFehler')));
-  document.addEventListener('sh-ausgabe-fehler', () => reportFileError());
+  document.addEventListener('app-output-error', () => reportFileError());
   if (!sessionStorage.getItem('tfw-aufgeraeumt')) {
     sessionStorage.setItem('tfw-aufgeraeumt', '1');
     void cleanUp();
@@ -206,7 +206,7 @@ function start(): void {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
       if (!link) return;
       // The page shares the lock screen picture itself (`imageSave`); otherwise two menus would open.
-      if (link.hasAttribute('data-sh-bild-speichern')) return;
+      if (link.hasAttribute('data-app-image-save')) return;
       if (link.hasAttribute('download')) {
         e.preventDefault();
         const { href, download } = link;

@@ -15,53 +15,53 @@ const h = helpTexts(language).install;
 const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margin: 0 });
 ---
 
-<section class="sh-install" data-sh-install hidden data-sh-nicht-drucken data-pagefind-ignore>
-  <div data-sh-install-weg="knopf" hidden>
-    <button type="button" class="sh-knopf sh-knopf-blau sh-install-knopf" data-sh-install-knopf>
+<section class="app-install" data-app-install hidden data-app-not-print data-pagefind-ignore>
+  <div data-app-install-path="knopf" hidden>
+    <button type="button" class="app-button app-button-blue app-install-button" data-app-install-button>
       <Icon name="ph:plus-square-bold" aria-hidden="true" />
       <span>{t.knopf}</span>
     </button>
   </div>
-  <div data-sh-install-weg="computer" hidden>
-    <p class="sh-install-zusatz sh-ohne-spalte">{f.helpPage.computer}</p>
-    <p class="sh-install-zusatz sh-mit-spalte">{f.helpPage.computerColumn}</p>
-    <div class="sh-install-qr sh-ohne-spalte" role="img" aria-label={f.shortAddress} set:html={qrSvg} />
+  <div data-app-install-path="computer" hidden>
+    <p class="app-install-extra app-without-column">{f.helpPage.computer}</p>
+    <p class="app-install-extra app-with-column">{f.helpPage.computerColumn}</p>
+    <div class="app-install-qr app-without-column" role="img" aria-label={f.shortAddress} set:html={qrSvg} />
   </div>
-  <div data-sh-install-weg="iphone" hidden>
-    <ol class="sh-install-schritte">{h.iphone.map((s) => <li>{s}</li>)}</ol>
+  <div data-app-install-path="iphone" hidden>
+    <ol class="app-install-steps">{h.iphone.map((s) => <li>{s}</li>)}</ol>
   </div>
-  <div data-sh-install-weg="android" hidden>
-    <ol class="sh-install-schritte">{h.android.map((s) => <li>{s}</li>)}</ol>
+  <div data-app-install-path="android" hidden>
+    <ol class="app-install-steps">{h.android.map((s) => <li>{s}</li>)}</ol>
   </div>
-  <div data-sh-install-weg="app" hidden>
-    <p class="sh-install-zusatz">{t.otherApp}</p>
-    <p class="sh-install-adresse" data-sh-install-adresse={f.url} tabindex="-1">{f.url.replace('https://', '')}</p>
-    <button type="button" class="sh-knopf" data-sh-install-kopieren>
+  <div data-app-install-path="app" hidden>
+    <p class="app-install-extra">{t.otherApp}</p>
+    <p class="app-install-address" data-app-install-address={f.url} tabindex="-1">{f.url.replace('https://', '')}</p>
+    <button type="button" class="app-button" data-app-install-copy>
       <Icon name="ph:copy-bold" aria-hidden="true" />
       <span>{t.copy}</span>
     </button>
-    <p class="sh-meldung" data-sh-install-meldung role="status" hidden></p>
+    <p class="app-message" data-app-install-message role="status" hidden></p>
   </div>
 </section>
 
 <style>
-  .sh-install { margin-top: 1rem; }
-  .sh-install-knopf { width: 100%; }
-  .sh-install-qr { width: min(10rem, 100%); margin: 0.75rem 0 0; }
-  .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }
-  .sh-mit-spalte { display: none; }
+  .app-install { margin-top: 1rem; }
+  .app-install-button { width: 100%; }
+  .app-install-qr { width: min(10rem, 100%); margin: 0.75rem 0 0; }
+  .app-install-qr :global(svg) { display: block; width: 100%; height: auto; }
+  .app-with-column { display: none; }
   /* Same condition as the side column: then the code is already shown to the right. */
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .sh-mit-spalte { display: block; }
-    .sh-ohne-spalte { display: none; }
+    .app-with-column { display: block; }
+    .app-without-column { display: none; }
   }
-  .sh-install-schritte { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; color: #0f1419; }
-  .sh-install-zusatz { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
-  .sh-install-adresse { margin: 0.75rem 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
-  .sh-install [data-sh-install-meldung] { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--sh-radius-klein); }
-  :global(.dark) .sh-install-schritte { color: var(--sh-tinte); }
-  :global(.dark) .sh-install-zusatz { color: var(--sh-leise); }
-  :global(.dark) .sh-install [data-sh-install-meldung] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
+  .app-install-steps { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; color: #0f1419; }
+  .app-install-extra { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
+  .app-install-address { margin: 0.75rem 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+  .app-install [data-app-install-message] { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--app-radius-small); }
+  :global(.dark) .app-install-steps { color: var(--app-ink); }
+  :global(.dark) .app-install-extra { color: var(--app-quiet); }
+  :global(.dark) .app-install [data-app-install-message] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
   /* The code has no margin of its own; without a light strip around it the camera does not recognise it on a dark background. */
-  :global(.dark) .sh-install-qr :global(svg) { box-sizing: border-box; padding: 0.75rem; border-radius: 0.5rem; background: #ffffff; }
+  :global(.dark) .app-install-qr :global(svg) { box-sizing: border-box; padding: 0.75rem; border-radius: 0.5rem; background: #ffffff; }
 </style>

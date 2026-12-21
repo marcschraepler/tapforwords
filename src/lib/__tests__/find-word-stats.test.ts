@@ -28,7 +28,7 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
   const start = (hash = '') => {
     history.replaceState(null, '', `${location.pathname}${hash}`);
     const dok = new DOMParser().parseFromString(readFileSync(pageWrite, 'utf8'), 'text/html');
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     writePage(root, abort.signal, () => {});
@@ -38,7 +38,7 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
     document.body.innerHTML = '';
   };
   const write = (text: string) => {
-    const field = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    const field = q<HTMLTextAreaElement>('[data-app-word-field]');
     field.value = text;
     field.dispatchEvent(new Event('input'));
   };
@@ -64,7 +64,7 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
     start('#wort-finden');
     for (let i = 0; i < 4; i++) {
       write('Damit macht man Haare trocken.');
-      q('[data-sh-wort-los]').click();
+      q('[data-app-word-go]').click();
     }
     expect(opened).toHaveBeenCalledTimes(4);
     expect(only('sprechhilfe-wort-suche')).toEqual([
@@ -77,7 +77,7 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
 
   it('reports whether „Wort finden“ was opened via „Schreiben“ or via a link', () => {
     start();
-    q('[data-sh-modus="wort-finden"]').click();
+    q('[data-app-mode="wort-finden"]').click();
     expect(only('sprechhilfe-wort-offen')).toEqual([{ weg: 'schreiben', app: false }]);
     end();
     vi.mocked(trackUmami).mockClear();
@@ -98,25 +98,25 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
   it('reports reading aloud and saving, but no reading aloud without sound', () => {
     start('#wort=F%C3%B6hn');
     vi.mocked(speak).mockReturnValueOnce(false);
-    q('[data-sh-wort-vorlesen]').click();
+    q('[data-app-word-read]').click();
     expect(only('sprechhilfe-wort-genutzt')).toEqual([]);
-    q('[data-sh-wort-vorlesen]').click();
-    q('[data-sh-wort-sichern]').click();
+    q('[data-app-word-read]').click();
+    q('[data-app-word-secure]').click();
     expect(only('sprechhilfe-wort-genutzt')).toEqual([{ art: 'vorgelesen', app: false }, { art: 'gespeichert', app: false }]);
   });
 
   it('reports empty description, missing network and blocked window without a search', () => {
     start('#wort-finden');
     write('');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     write('Damit macht man Haare trocken.');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     vi.stubGlobal('open', () => {
       throw new Error('blockiert');
     });
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     expect(only('sprechhilfe-wort-fehler')).toEqual([{ grund: 'leer' }, { grund: 'offline' }, { grund: 'fenster' }]);
     expect(only('sprechhilfe-wort-suche')).toEqual([]);
   });
@@ -124,11 +124,11 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Statistik', () => {
   it('passes neither description nor found word to the statistics', () => {
     start('#wort-finden');
     write('Damit macht man Haare trocken.');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     end();
     start('#wort=F%C3%B6hn');
-    q('[data-sh-wort-vorlesen]').click();
-    q('[data-sh-wort-sichern]').click();
+    q('[data-app-word-read]').click();
+    q('[data-app-word-secure]').click();
     expect(calls().length).toBeGreaterThan(0);
     const everything = JSON.stringify(calls());
     expect(everything).not.toMatch(/Föhn|Haare|trocken/);

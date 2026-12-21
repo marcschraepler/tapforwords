@@ -24,7 +24,7 @@ vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 const page = resolve(process.cwd(), 'dist/de/index.html');
 
 describe('Sprechhilfe: hooks of script and page', () => {
-  it('finds every data-sh hook of the scripts in pages or frames', () => {
+  it('finds every data-app hook of the scripts in pages or frames', () => {
     const read = (folder: string) =>
       readdirSync(resolve(process.cwd(), folder))
         .filter((d) => d.endsWith('.ts') || d.endsWith('.astro'))
@@ -32,10 +32,10 @@ describe('Sprechhilfe: hooks of script and page', () => {
         .join('\n');
     const client = read('src/lib/client');
     const pages = read('src/components/app') + read('src/components/app/content') + readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');
-    const hook = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
+    const hook = new Set([...client.matchAll(/\[(data-app-[\w-]+)\]/g)].map((m) => m[1]));
     expect(hook.size).toBeGreaterThan(20);
     // created dynamically in the script
-    const dynamic = new Set(['data-sh-ansage', 'data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag', 'data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status']);
+    const dynamic = new Set(['data-app-announcement', 'data-app-photo', 'data-app-unhide', 'data-app-word-suggestion', 'data-app-remove', 'data-app-add', 'data-app-handle', 'data-app-row', 'data-app-switch', 'data-app-pagenumber', 'data-app-order-step', 'data-app-sort-box', 'data-app-sort-reset', 'data-app-step', 'data-app-eye', 'data-app-sort-buttons', 'data-app-sort-status']);
     for (const h of hook) if (!dynamic.has(h)) expect(pages, h).toContain(h);
   });
 });
@@ -45,37 +45,37 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
   let abort: AbortController;
   let large: Mock<(sentence: string, from: HTMLElement, image?: string) => void>;
   const f = appContent('de');
-  const list = () => [...document.querySelectorAll('[data-sh-eigene] li')].map((b) => b.textContent);
+  const list = () => [...document.querySelectorAll('[data-app-custom] li')].map((b) => b.textContent);
   const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES) ?? '[]');
   const order = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDER) ?? '{}');
   const click = (selektor: string) => root.querySelector<HTMLElement>(selektor)!.click();
   const send = (sentence: string, word = '', image = '') => {
-    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = sentence;
-    root.querySelector<HTMLInputElement>('#sh-wort')!.value = word;
-    const remove = root.querySelector<HTMLElement>('[data-sh-bild-entfernen]')!;
-    if (image) click(`[data-sh-symbol="${image}"]`);
+    root.querySelector<HTMLInputElement>('#app-new-sentence')!.value = sentence;
+    root.querySelector<HTMLInputElement>('#app-word')!.value = word;
+    const remove = root.querySelector<HTMLElement>('[data-app-image-remove]')!;
+    if (image) click(`[data-app-symbol="${image}"]`);
     else if (!remove.hidden && !remove.closest('[hidden]')) remove.click();
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
   };
   const tap = (sentence: string, word?: string, image?: string) => {
-    click('[data-sh-kachel-neu]');
+    click('[data-app-tile-new]');
     send(sentence, word, image);
   };
-  const tile = (uid: string) => root.querySelector<HTMLElement>(`[data-sh-kacheln] > li[data-sh-id="${uid}"]`)!;
+  const tile = (uid: string) => root.querySelector<HTMLElement>(`[data-app-tiles] > li[data-app-id="${uid}"]`)!;
   /** “Bearbeiten” in the large display; there the ID is otherwise entered by showLarge, which is replaced here. */
   const edit = (uid: string) => {
-    const button = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
-    button.dataset.shKennung = uid;
+    const button = root.querySelector<HTMLElement>('[data-app-large-edit]')!;
+    button.dataset.appUid = uid;
     button.click();
   };
-  const all = () => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li')];
-  const visible = () => all().filter((li) => !li.hasAttribute('data-sh-ausgeblendet')).map((li) => li.dataset.shId);
+  const all = () => [...root.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li')];
+  const visible = () => all().filter((li) => !li.hasAttribute('data-app-hidden')).map((li) => li.dataset.appId);
 
   const start = (sentences: string[] = [], hash = '') => {
     history.replaceState(null, '', hash || '/');
     if (sentences.length) localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify(sentences));
     const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     large = vi.fn();
@@ -108,8 +108,8 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
       await vi.waitFor(() => expect(stored()).toEqual(['Brille', 'Handtuch', 'Apfel']));
       saveNewSentence('Seife', stored());
       edit(sentenceUid('Brille'));
-      click('[data-sh-kachel-loeschen]');
-      click('[data-sh-alarm-ja]');
+      click('[data-app-tile-delete]');
+      click('[data-app-alarm-yes]');
       await vi.waitFor(() => expect(stored()).toEqual(['Handtuch', 'Apfel', 'Seife']));
     });
 
@@ -139,7 +139,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     start(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     const ids = visible();
     expect(ids).toEqual([...DEFAULT_START_IDS.slice(0, 6), sentenceUid('Ich heiße Anna.'), sentenceUid('Ich trinke nur Tee.'), ...DEFAULT_START_IDS.slice(6)]);
-    expect(all()[0].querySelector<HTMLElement>('.sh-kachel')!.dataset.satz).toBe(f.library.byId.get('hilfe')!.text);
+    expect(all()[0].querySelector<HTMLElement>('.app-tile')!.dataset.sentence).toBe(f.library.byId.get('hilfe')!.text);
     expect(stored()).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     expect(STORAGE_KEYS.SENTENCES).toBe('navigator-sprechhilfe-saetze');
   });
@@ -148,22 +148,22 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     start([], '#bearbeiten');
     expect(location.hash).toBe('');
     expect(root.querySelector('dialog[open]')).toBeNull();
-    tile('durst').querySelector<HTMLElement>('.sh-kachel')!.click();
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(false);
+    tile('durst').querySelector<HTMLElement>('.app-tile')!.click();
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(false);
   });
 
   it('opens the add sheet for #aussagen-hinzufuegen and takes the address back', () => {
     start([], '#aussagen-hinzufuegen');
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(true);
     expect(location.hash).toBe('');
   });
 
   it('opens the sheet with the sentence of the tile from the large display', () => {
     start();
     edit('durst');
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
-    expect(root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value).toBe(f.library.byId.get('durst')!.text);
-    expect(root.querySelector<HTMLElement>('[data-sh-ausblenden]')!.hidden).toBe(false);
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(true);
+    expect(root.querySelector<HTMLInputElement>('#app-new-sentence')!.value).toBe(f.library.byId.get('durst')!.text);
+    expect(root.querySelector<HTMLElement>('[data-app-hide]')!.hidden).toBe(false);
   });
 
   it('adds, highlights the new tile, announces it and rejects duplicates', () => {
@@ -172,33 +172,33 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     expect(list()).toEqual(['Ich trinke nur Tee.']);
     expect(stored()).toEqual(['Ich trinke nur Tee.']);
     const id = sentenceUid('Ich trinke nur Tee.');
-    expect(tile(id).classList.contains('sh-neu-da')).toBe(true);
-    expect(document.activeElement).toBe(tile(id).querySelector('.sh-kachel'));
-    const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]')!;
+    expect(tile(id).classList.contains('app-new-there')).toBe(true);
+    expect(document.activeElement).toBe(tile(id).querySelector('.app-tile'));
+    const status = root.querySelector<HTMLElement>('[data-app-added]')!;
     expect(status.textContent).toBe(f.myPage.added);
     expect(status.getAttribute('role')).toBe('status');
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(false);
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(false);
     expect(order().tafel.r.at(-1)).toBe(id);
     root.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     expect(status.textContent).toBe('');
-    expect(tile(id).classList.contains('sh-neu-da')).toBe(false);
+    expect(tile(id).classList.contains('app-new-there')).toBe(false);
     tap('Ich trinke nur Tee.');
-    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-app-error]')!.hidden).toBe(false);
     expect(list()).toHaveLength(1);
   });
 
   it('always shows “Anhören”, disables it without text without message or focus change and enables it with text', () => {
     start();
-    click('[data-sh-kachel-neu]');
-    const listen = root.querySelector<HTMLElement>('[data-sh-anhoeren]')!;
-    const field = root.querySelector<HTMLTextAreaElement>('#sh-neuer-satz')!;
+    click('[data-app-tile-new]');
+    const listen = root.querySelector<HTMLElement>('[data-app-listen]')!;
+    const field = root.querySelector<HTMLTextAreaElement>('#app-new-sentence')!;
     expect(listen.hidden).toBe(false);
     expect(listen.getAttribute('aria-disabled')).toBe('true');
     // No autofocus: the keyboard would otherwise cover the picture selection.
-    expect(document.activeElement).toBe(root.querySelector('[data-sh-blatt-titel]'));
+    expect(document.activeElement).toBe(root.querySelector('[data-app-sheet-title]'));
     const before = document.activeElement;
     listen.click();
-    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-app-error]')!.hidden).toBe(true);
     expect(document.activeElement).toBe(before);
     field.value = 'Hallo';
     field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -210,54 +210,54 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
 
   it('disables “Speichern” without text and photo and then creates nothing, not even via Enter', () => {
     start();
-    click('[data-sh-kachel-neu]');
-    const save = root.querySelector<HTMLElement>('[data-sh-speichern]')!;
+    click('[data-app-tile-new]');
+    const save = root.querySelector<HTMLElement>('[data-app-save]')!;
     expect(save.getAttribute('aria-disabled')).toBe('true');
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    expect(root.querySelector<HTMLElement>('[data-sh-fehler]')!.hidden).toBe(true);
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
+    expect(root.querySelector<HTMLElement>('[data-app-error]')!.hidden).toBe(true);
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(true);
     expect(stored()).toEqual([]);
   });
 
   it('fills in the word of the symbol when the field is empty, leaves typed text in place and shows the picture immediately', () => {
     start();
-    click('[data-sh-kachel-neu]');
-    click('[data-sh-bild-hinzu]');
-    click('[data-sh-symbol="durst"]');
-    const field = root.querySelector<HTMLTextAreaElement>('#sh-neuer-satz')!;
-    const word = root.querySelector<HTMLElement>('[data-sh-symbol="durst"]')!.dataset.wort!.replace(/\u00ad/g, '');
+    click('[data-app-tile-new]');
+    click('[data-app-image-add]');
+    click('[data-app-symbol="durst"]');
+    const field = root.querySelector<HTMLTextAreaElement>('#app-new-sentence')!;
+    const word = root.querySelector<HTMLElement>('[data-app-symbol="durst"]')!.dataset.word!.replace(/\u00ad/g, '');
     expect(field.value).toBe(word);
-    expect(root.querySelector<HTMLElement>('[data-sh-bild-vorschau]')!.hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('[data-sh-bild-hinzu]')!.hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('[data-sh-speichern]')!.getAttribute('aria-disabled')).toBe('false');
+    expect(root.querySelector<HTMLElement>('[data-app-image-preview]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-app-image-add]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-app-save]')!.getAttribute('aria-disabled')).toBe('false');
     field.value = 'Ich brauche Wasser.';
-    click('[data-sh-bild-aendern]');
-    click('[data-sh-symbol-wahl]');
-    click('[data-sh-symbol="durst"]');
+    click('[data-app-image-change]');
+    click('[data-app-symbol-choice]');
+    click('[data-app-symbol="durst"]');
     expect(field.value).toBe('Ich brauche Wasser.');
-    click('[data-sh-bild-entfernen]');
-    expect(root.querySelector<HTMLElement>('[data-sh-bild-vorschau]')!.hidden).toBe(true);
-    expect(document.activeElement).toBe(root.querySelector('[data-sh-bild-hinzu]'));
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    expect(tile(sentenceUid('Ich brauche Wasser.')).querySelector('.sh-bild')).toBeNull();
+    click('[data-app-image-remove]');
+    expect(root.querySelector<HTMLElement>('[data-app-image-preview]')!.hidden).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('[data-app-image-add]'));
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
+    expect(tile(sentenceUid('Ich brauche Wasser.')).querySelector('.app-image')).toBeNull();
   });
 
   it('removes the picture of a bundled tile', () => {
     start();
     edit('durst');
-    click('[data-sh-bild-entfernen]');
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    click('[data-app-image-remove]');
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.TILES) ?? '{}').durst).toEqual({ b: '' });
   });
 
   it('assigns the word itself when adding with a picture and shows the picture selection without a word field', () => {
     start();
-    click('[data-sh-kachel-neu]');
-    expect(root.querySelector<HTMLElement>('[data-sh-kachelfelder]')!.hidden).toBe(true);
+    click('[data-app-tile-new]');
+    expect(root.querySelector<HTMLElement>('[data-app-tilefields]')!.hidden).toBe(true);
     send('Ich habe Durst.', '', 'durst');
     const li = tile(sentenceUid('Ich habe Durst.'));
     expect(li.querySelector('image')!.getAttribute('href')).toContain('durst');
-    expect(li.querySelector('.sh-wort')!.textContent).toBeTruthy();
+    expect(li.querySelector('.app-word')!.textContent).toBeTruthy();
   });
 
   it('deletes only after confirmation in the sheet and undoes the deletion in the same place, with word and picture', () => {
@@ -266,44 +266,44 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     tap('Drei.');
     const row = visible();
     edit(sentenceUid('Zwei.'));
-    click('[data-sh-kachel-loeschen]');
-    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(true);
+    click('[data-app-tile-delete]');
+    expect(root.querySelector('[data-app-alarm]')!.hasAttribute('open')).toBe(true);
     expect(stored()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
-    click('[data-sh-alarm-bleiben]');
-    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(false);
-    click('[data-sh-kachel-loeschen]');
-    click('[data-sh-alarm-ja]');
+    click('[data-app-alarm-stay]');
+    expect(root.querySelector('[data-app-alarm]')!.hasAttribute('open')).toBe(false);
+    click('[data-app-tile-delete]');
+    click('[data-app-alarm-yes]');
     expect(list()).toEqual(['Eins.', 'Drei.']);
-    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Zwei.');
-    click('[data-sh-rueck-knopf]');
+    expect(root.querySelector('[data-app-return-text]')!.textContent).toContain('Zwei.');
+    click('[data-app-return-button]');
     expect(stored()).toEqual(['Eins.', 'Zwei.', 'Drei.']);
     expect(visible()).toEqual(row);
     const two = tile(sentenceUid('Zwei.'));
-    expect(two.querySelector('.sh-wort')!.textContent).toBe('Zwo');
+    expect(two.querySelector('.app-word')!.textContent).toBe('Zwo');
     expect(two.querySelector('image')!.getAttribute('href')).toContain('durst');
   });
 
   it('hides a bundled tile and undoes it', () => {
     start();
     edit('schmerzen');
-    expect(root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.hidden).toBe(true);
-    click('[data-sh-ausblenden]');
-    expect(tile('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-app-tile-delete]')!.hidden).toBe(true);
+    click('[data-app-hide]');
+    expect(tile('schmerzen').hasAttribute('data-app-hidden')).toBe(true);
     expect(order().tafel.aus).toContain('schmerzen');
-    expect(root.querySelector('[data-sh-rueck-text]')!.textContent).toContain('Ausgeblendet');
-    click('[data-sh-rueck-knopf]');
-    expect(tile('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
+    expect(root.querySelector('[data-app-return-text]')!.textContent).toContain('Ausgeblendet');
+    click('[data-app-return-button]');
+    expect(tile('schmerzen').hasAttribute('data-app-hidden')).toBe(false);
   });
 
   it('brings back hidden tiles via #ausgeblendete-kacheln', () => {
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ tafel: { r: [...DEFAULT_START_IDS], aus: ['schmerzen'] } }));
     start([], '#ausgeblendete-kacheln');
     expect(location.hash).toBe('');
-    expect(root.querySelector('dialog[data-sh-ausgeblendete-blatt]')!.hasAttribute('open')).toBe(true);
-    const show = root.querySelector<HTMLElement>('[data-sh-ausgeblendete-liste] [data-sh-einblenden]')!;
-    expect(show.dataset.shEinblenden).toBe('schmerzen');
+    expect(root.querySelector('dialog[data-app-hidden-sheet]')!.hasAttribute('open')).toBe(true);
+    const show = root.querySelector<HTMLElement>('[data-app-hidden-list] [data-app-unhide]')!;
+    expect(show.dataset.appUnhide).toBe('schmerzen');
     show.click();
-    expect(tile('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
+    expect(tile('schmerzen').hasAttribute('data-app-hidden')).toBe(false);
     expect(order().tafel.aus).not.toContain('schmerzen');
   });
 
@@ -316,8 +316,8 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     start(['Eins.', 'Zwei.', 'Drei.']);
     const before = visible();
     edit(sentenceUid('Zwei.'));
-    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Zwei geändert.';
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    root.querySelector<HTMLInputElement>('#app-new-sentence')!.value = 'Zwei geändert.';
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
     expect(visible()).toEqual(before.map((k) => (k === sentenceUid('Zwei.') ? sentenceUid('Zwei geändert.') : k)));
     expect(stored()).toEqual(['Eins.', 'Zwei geändert.', 'Drei.']);
   });
@@ -325,20 +325,20 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
   it('opens the sheet even when the tile grid is already paging', () => {
     start();
     tileGrid(root, abort.signal);
-    click('[data-sh-kachel-neu]');
-    expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
+    click('[data-app-tile-new]');
+    expect(root.querySelector('dialog[data-app-sheet]')!.hasAttribute('open')).toBe(true);
   });
 
   it('asks before discarding and keeps the text when you continue writing', () => {
     start();
-    const sentence = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
-    click('[data-sh-kachel-neu]');
+    const sentence = root.querySelector<HTMLInputElement>('#app-new-sentence')!;
+    click('[data-app-tile-new]');
     sentence.value = 'Ich möchte eine Pause.';
-    click('[data-sh-blatt-zu]');
-    expect(root.querySelector('[data-sh-alarm]')!.hasAttribute('open')).toBe(true);
-    click('[data-sh-alarm-bleiben]');
+    click('[data-app-sheet-close]');
+    expect(root.querySelector('[data-app-alarm]')!.hasAttribute('open')).toBe(true);
+    click('[data-app-alarm-stay]');
     expect(sentence.value).toBe('Ich möchte eine Pause.');
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
     expect(list()).toEqual(['Ich möchte eine Pause.']);
   });
 
@@ -355,26 +355,26 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
 
   it('simplifies the settings overview and removes “Kacheln oder Liste” from “Startseite anpassen”', () => {
     const helpDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
-    const routes = [...helpDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
+    const routes = [...helpDok.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a.app-path-link')].map((a) => a.getAttribute('href'));
     expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
   it('places the aphasia card above the neutral answer group and shows Ja/Nein/Weiß nicht only on the board', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
-    const aphasiaCard = startDok.querySelector('.sh-ausweis-bereich')!;
-    const jn = startDok.querySelector('.sh-jn')!;
-    const content = startDok.querySelector('.sh-inhalt')!;
+    const aphasiaCard = startDok.querySelector('.app-idcard-area')!;
+    const jn = startDok.querySelector('.app-yn')!;
+    const content = startDok.querySelector('.app-content')!;
     expect(Boolean(aphasiaCard.compareDocumentPosition(jn) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(Boolean(jn.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
 
     const frameCss = readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');
-    expect(frameCss).not.toContain('.sh-ja { background:');
-    expect(frameCss).not.toContain('.sh-nein { background:');
+    expect(frameCss).not.toContain('.app-yes { background:');
+    expect(frameCss).not.toContain('.app-no { background:');
 
     for (const path of [f.pfade.hilfe, f.pfade.schreiben, f.pfade.forschung, f.pfade.ton, f.pfade.karte]) {
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8'), 'text/html');
-      expect(dok.querySelector('.sh-jn'), path).toBeNull();
+      expect(dok.querySelector('.app-yn'), path).toBeNull();
     }
   });
 
@@ -384,7 +384,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
       throw new DOMException('voll', 'QuotaExceededError');
     });
     tap('Ich heiße Anna.');
-    expect(root.querySelector<HTMLElement>('[data-sh-speicherfehler]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-app-saveerror]')!.hidden).toBe(false);
     expect(list()).toEqual(['Ich heiße Anna.']);
   });
 });
@@ -401,7 +401,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     shown = [];
     const html = readFileSync(abcPage, 'utf8');
     const dok = new DOMParser().parseFromString(html, 'text/html');
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     writePage(root, abort.signal, (sentence) => shown.push(sentence));
@@ -416,49 +416,49 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
 
   it('shows writing directly, without list, entry tiles and aphasia card', () => {
     const f = appContent('de');
-    expect(root.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]')!.hidden).toBe(false);
-    for (const route of ['[data-sh-einstieg]', '[data-sh-bib-ansicht]', '[data-sh-bib-liste]', '[data-sh-karte]', '.sh-schreiben-einstieg', '.sh-saetze-bearbeiten', '.sh-reiter']) {
+    expect(root.querySelector<HTMLElement>('[data-app-board="schreiben"]')!.hidden).toBe(false);
+    for (const route of ['[data-app-entry]', '[data-app-library-view]', '[data-app-library-list]', '[data-app-card]', '.app-write-entry', '.app-sentences-edit', '.app-tab']) {
       expect(root.querySelector(route), route).toBeNull();
     }
-    expect(root.querySelector('.sh-titel:not(.sh-verwaltet-titel)')!.textContent).toBe(f.writePage.messageWrite);
-    expect(root.querySelector('a.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.tafel);
-    for (const route of ['[data-sh-schreib-speichern]', '[data-sh-schreib-teilen]']) expect(root.querySelector(route), route).toBeNull();
-    const label = root.querySelector<HTMLLabelElement>('label[for="sh-schreibfeld"]')!;
+    expect(root.querySelector('.app-title:not(.app-managed-title)')!.textContent).toBe(f.writePage.messageWrite);
+    expect(root.querySelector('a.app-back')!.getAttribute('href')).toBe(f.pfade.tafel);
+    for (const route of ['[data-app-write-save]', '[data-app-write-share]']) expect(root.querySelector(route), route).toBeNull();
+    const label = root.querySelector<HTMLLabelElement>('label[for="app-writefield"]')!;
     expect(label.textContent).toBe(f.writePage.nachricht);
     expect(label.classList.contains('sr-only')).toBe(true);
-    expect([...root.querySelectorAll('.sh-schreib-aktionen > button')].map((b) => b.textContent!.trim())).toEqual([f.writePage.wortFinden.titel, f.writePage.leeren]);
+    expect([...root.querySelectorAll('.app-write-actions > button')].map((b) => b.textContent!.trim())).toEqual([f.writePage.wortFinden.titel, f.writePage.leeren]);
   });
 
   it('toggles the large ABC and 123 keys within writing and keeps the text', () => {
-    const field = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
-    expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(true);
-    expect(root.querySelector('[data-sh-leeren]')!.getAttribute('aria-disabled')).toBe('true');
+    const field = root.querySelector<HTMLTextAreaElement>('[data-app-field]')!;
+    expect(root.querySelector<HTMLElement>('[data-app-keypad]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-app-clear]')!.getAttribute('aria-disabled')).toBe('true');
 
     field.value = 'Hallo ';
     field.dispatchEvent(new Event('input'));
-    expect(root.querySelector('[data-sh-leeren]')!.getAttribute('aria-disabled')).toBe('false');
+    expect(root.querySelector('[data-app-clear]')!.getAttribute('aria-disabled')).toBe('false');
 
-    root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
-    expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(false);
-    root.querySelector<HTMLElement>('[data-sh-taste="t"]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-taste="e"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-keys-toggle]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-app-keypad]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-app-key="t"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-key="e"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-key="e"]')!.click();
     expect(field.value).toBe('Hallo tee');
 
-    root.querySelector<HTMLElement>('[data-sh-tasten-art="123"]')!.click();
-    expect(root.querySelector<HTMLElement>('[data-sh-tasten-123]')!.hidden).toBe(false);
-    root.querySelector<HTMLElement>('[data-sh-taste="5"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-keys-kind="123"]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-app-keys-123]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-app-key="5"]')!.click();
     expect(field.value).toBe('Hallo tee5');
 
-    root.querySelector<HTMLElement>('[data-sh-zeichen-zurueck]')!.click();
+    root.querySelector<HTMLElement>('[data-app-sign-back]')!.click();
     expect(field.value).toBe('Hallo tee');
 
-    root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
+    root.querySelector<HTMLElement>('[data-app-show]')!.click();
     expect(shown).toEqual(['Hallo tee']);
   });
 
   it('keeps the started message across a page change', () => {
-    const field = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    const field = root.querySelector<HTMLTextAreaElement>('[data-app-field]')!;
     field.value = 'Ich möchte morgen';
     window.dispatchEvent(new Event('pagehide'));
     field.value = '';
@@ -468,46 +468,46 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   });
 
   it('undoes an accidental clearing with one click', () => {
-    const field = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+    const field = root.querySelector<HTMLTextAreaElement>('[data-app-field]')!;
     field.value = 'Ich brauche meine Brille.';
     field.dispatchEvent(new Event('input'));
-    root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
+    root.querySelector<HTMLElement>('[data-app-clear]')!.click();
     expect(field.value).toBe('');
-    expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(false);
-    root.querySelector<HTMLElement>('[data-sh-schreib-rueck-knopf]')!.click();
+    expect(root.querySelector<HTMLElement>('[data-app-write-return]')!.hidden).toBe(false);
+    root.querySelector<HTMLElement>('[data-app-write-return-button]')!.click();
     expect(field.value).toBe('Ich brauche meine Brille.');
-    expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-app-write-return]')!.hidden).toBe(true);
   });
 
   describe('restore deleted text', () => {
     const TEXT = '  Liebe Zoë,\n\n„Çedille“ & <b>ß</b> – 3 €?\n👋🏽 ';
     const el = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const field = () => el<HTMLTextAreaElement>('[data-sh-feld]');
-    const back = () => el('[data-sh-schreib-rueck]');
+    const field = () => el<HTMLTextAreaElement>('[data-app-field]');
+    const back = () => el('[data-app-write-return]');
     const removal = (text = TEXT) => {
       field().value = text;
       field().dispatchEvent(new Event('input'));
-      el('[data-sh-leeren]').click();
+      el('[data-app-clear]').click();
     };
 
     it('restores lines, spaces and special characters unchanged, also as a draft', () => {
       removal();
       expect(field().value).toBe('');
-      el('[data-sh-schreib-rueck-knopf]').click();
+      el('[data-app-write-return-button]').click();
       expect(field().value).toBe(TEXT);
       expect(sessionStorage.getItem(STORAGE_KEYS.DRAFT)).toBe(TEXT);
       expect(back().hidden).toBe(true);
-      expect(el('[data-sh-zeigen]').getAttribute('aria-disabled')).toBe('false');
+      expect(el('[data-app-show]').getAttribute('aria-disabled')).toBe('false');
     });
 
-    it.each(['[data-sh-leeren]', '[data-sh-zeigen]', '[data-sh-zeichen-zurueck]', '[data-sh-taste=" "]'])(
+    it.each(['[data-app-clear]', '[data-app-show]', '[data-app-sign-back]', '[data-app-key=" "]'])(
       'keeps “Rückgängig” after another tap on %s',
       (button) => {
         removal();
         el(button).click();
         expect(back().hidden).toBe(false);
-        expect(el('[data-sh-leer]').hidden).toBe(true);
-        el('[data-sh-schreib-rueck-knopf]').click();
+        expect(el('[data-app-empty]').hidden).toBe(true);
+        el('[data-app-write-return-button]').click();
         expect(field().value).toBe(TEXT);
       },
     );
@@ -517,20 +517,20 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       field().value = 'Neu';
       field().dispatchEvent(new Event('input'));
       expect(back().hidden).toBe(true);
-      el('[data-sh-schreib-rueck-knopf]').click();
+      el('[data-app-write-return-button]').click();
       expect(field().value).toBe('Neu');
 
       removal();
-      el('[data-sh-taste="a"]').click();
+      el('[data-app-key="a"]').click();
       expect(back().hidden).toBe(true);
-      el('[data-sh-schreib-rueck-knopf]').click();
+      el('[data-app-write-return-button]').click();
       expect(field().value).toBe('A');
     });
 
     it('restores the most recently deleted text after deleting twice', () => {
       removal('Eins');
       removal('Zwei');
-      el('[data-sh-schreib-rueck-knopf]').click();
+      el('[data-app-write-return-button]').click();
       expect(field().value).toBe('Zwei');
     });
 
@@ -552,40 +552,40 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
   describe('fixed buttons and one message', () => {
     const f = appContent('de');
     const messages = () =>
-      ['[data-sh-leer]', '[data-sh-schreib-rueck]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length;
+      ['[data-app-empty]', '[data-app-write-return]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length;
     const write = (text: string) => {
-      const field = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
+      const field = root.querySelector<HTMLTextAreaElement>('[data-app-field]')!;
       field.value = text;
       field.dispatchEvent(new Event('input'));
     };
 
-    it.each(['[data-sh-zeigen]', '[data-sh-leeren]'])('shows “Bitte zuerst etwas schreiben.” and nothing else for %s with an empty field', (button) => {
+    it.each(['[data-app-show]', '[data-app-clear]'])('shows “Bitte zuerst etwas schreiben.” and nothing else for %s with an empty field', (button) => {
       const el = root.querySelector<HTMLElement>(button)!;
       expect(el.hidden).toBe(false);
       expect(el.getAttribute('aria-disabled')).toBe('true');
       el.click();
-      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(false);
-      expect(root.querySelector('[data-sh-leer]')!.textContent).toBe(f.writePage.onlyWrite);
+      expect(root.querySelector<HTMLElement>('[data-app-empty]')!.hidden).toBe(false);
+      expect(root.querySelector('[data-app-empty]')!.textContent).toBe(f.writePage.onlyWrite);
       expect(messages()).toBe(1);
     });
 
     it('empties a field containing only spaces and reports that there is nothing there', () => {
       write('   ');
-      root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
-      expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('');
-      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(false);
-      expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
+      root.querySelector<HTMLElement>('[data-app-clear]')!.click();
+      expect(root.querySelector<HTMLTextAreaElement>('[data-app-field]')!.value).toBe('');
+      expect(root.querySelector<HTMLElement>('[data-app-empty]')!.hidden).toBe(false);
+      expect(root.querySelector<HTMLElement>('[data-app-write-return]')!.hidden).toBe(true);
     });
 
     it('always shows only one message: after deleting the hint disappears, after typing the undo row', () => {
-      root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
+      root.querySelector<HTMLElement>('[data-app-show]')!.click();
       expect(messages()).toBe(1);
       write('Ich brauche Hilfe.');
-      root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
-      expect(root.querySelector<HTMLElement>('[data-sh-leer]')!.hidden).toBe(true);
+      root.querySelector<HTMLElement>('[data-app-clear]')!.click();
+      expect(root.querySelector<HTMLElement>('[data-app-empty]')!.hidden).toBe(true);
       expect(messages()).toBe(1);
-      root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
-      root.querySelector<HTMLElement>('[data-sh-taste="a"]')!.click();
+      root.querySelector<HTMLElement>('[data-app-keys-toggle]')!.click();
+      root.querySelector<HTMLElement>('[data-app-key="a"]')!.click();
       expect(messages()).toBe(0);
     });
   });
@@ -597,8 +597,8 @@ describe.skipIf(!existsSync(frPage('write')))('Sprechhilfe French: operation in 
   let abort: AbortController;
   const load = (name: string) => {
     const dok = new DOMParser().parseFromString(readFileSync(frPage(name), 'utf8'), 'text/html');
-    document.body.innerHTML = dok.querySelector('#sh-texte')!.outerHTML;
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    document.body.innerHTML = dok.querySelector('#app-texts')!.outerHTML;
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     return root;
@@ -614,21 +614,21 @@ describe.skipIf(!existsSync(frPage('write')))('Sprechhilfe French: operation in 
   it('writes accented letters from the ABC board', () => {
     const root = load('write');
     writePage(root, abort.signal, () => {});
-    root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
-    root.querySelector<HTMLElement>('[data-sh-taste="é"]')!.click();
-    expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
+    root.querySelector<HTMLElement>('[data-app-keys-toggle]')!.click();
+    root.querySelector<HTMLElement>('[data-app-key="é"]')!.click();
+    expect(root.querySelector<HTMLTextAreaElement>('[data-app-field]')!.value.toLowerCase()).toBe('é');
   });
 
   it('reports in French when adding a custom sentence', () => {
     const root = load('');
     homePage(root, abort.signal, () => {});
-    root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
-    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Bonjour.';
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
-    expect(root.querySelector('[data-sh-blatt-titel]')!.textContent).not.toBe('Eigener Satz');
-    expect(root.querySelector('[data-sh-eigene]')!.textContent).toContain('Bonjour.');
-    expect(root.querySelector<HTMLElement>('[data-sh-rueckgaengig]')!.hidden).toBe(true);
-    expect(root.querySelector('[data-sh-hinzugefuegt]')!.textContent).toBe(appContent('fr').myPage.added);
+    root.querySelector<HTMLElement>('[data-app-tile-new]')!.click();
+    root.querySelector<HTMLInputElement>('#app-new-sentence')!.value = 'Bonjour.';
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
+    expect(root.querySelector('[data-app-sheet-title]')!.textContent).not.toBe('Eigener Satz');
+    expect(root.querySelector('[data-app-custom]')!.textContent).toContain('Bonjour.');
+    expect(root.querySelector<HTMLElement>('[data-app-undo]')!.hidden).toBe(true);
+    expect(root.querySelector('[data-app-added]')!.textContent).toBe(appContent('fr').myPage.added);
   });
 });
 
@@ -637,12 +637,12 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: language selection in the setti
 
   it.each(LANGUAGES)('offers the language selection exclusively under Einstellungen → Sprache (%s)', (language) => {
     const f = appContent(language);
-    expect(load(f.pfade.tafel).querySelector('.sh-leiste [popovertarget="sh-sprachwahl"]')).toBeNull();
-    expect(load(f.pfade.tafel).querySelector('.sh-leiste .sh-zahnrad')!.getAttribute('href')).toBe(f.pfade.hilfe);
+    expect(load(f.pfade.tafel).querySelector('.app-bar [popovertarget="app-languagechoice"]')).toBeNull();
+    expect(load(f.pfade.tafel).querySelector('.app-bar .app-gear')!.getAttribute('href')).toBe(f.pfade.hilfe);
     const dok = load(f.pfade.sprache);
-    expect(dok.querySelector(`.sh-sprachen-liste a[data-sh-sprache="${language}"]`)!.getAttribute('aria-current')).toBe('page');
+    expect(dok.querySelector(`.app-languages-list a[data-app-language="${language}"]`)!.getAttribute('aria-current')).toBe('page');
     for (const other of LANGUAGES.filter((x) => x !== language)) {
-      const target = dok.querySelector(`.sh-sprachen-liste a[data-sh-sprache="${other}"]`)!.getAttribute('href')!;
+      const target = dok.querySelector(`.app-languages-list a[data-app-language="${other}"]`)!.getAttribute('href')!;
       expect(target, language).toBe(appContent(other).pfade.hilfe);
       expect(existsSync(resolve(process.cwd(), `dist${target}index.html`)), target).toBe(true);
     }
@@ -653,11 +653,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechh
   it.each(LANGUAGES)('fits every grid on one screen: short and unambiguous words, full sentence included (%s)', (language) => {
     const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
-    const tiles = [...dok.querySelectorAll('.sh-kacheln li .sh-kachel')];
+    const tiles = [...dok.querySelectorAll('.app-tiles li .app-tile')];
     expect(tiles).toHaveLength(107);
-    const words = tiles.map((k) => (k.querySelector('.sh-wort') ?? k).textContent!.trim());
+    const words = tiles.map((k) => (k.querySelector('.app-word') ?? k).textContent!.trim());
     for (const word of words) expect(word.length, word).toBeLessThanOrEqual(16);
-    for (const k of tiles.filter((k) => k.hasAttribute('data-satz'))) expect(k.textContent, f.pfade.tafel).toContain(k.getAttribute('data-satz'));
+    for (const k of tiles.filter((k) => k.hasAttribute('data-sentence'))) expect(k.textContent, f.pfade.tafel).toContain(k.getAttribute('data-sentence'));
   });
 });
 
@@ -705,35 +705,35 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
   it.each(LANGUAGES)('%s: the gender tiles are always there', (language) => {
     const f = appContent(language);
     const dok = load(f.pfade.ton);
-    expect([...dok.querySelectorAll('[data-sh-geschlecht]')].map((k) => k.textContent?.trim())).toEqual([f.helpPage.male, f.helpPage.weiblich]);
-    expect(dok.querySelector('[data-sh-geschlecht-wahl]')?.hasAttribute('hidden')).toBe(false);
-    expect(dok.getElementById('sh-audio')?.textContent).toContain(`"sprache":"${language}"`);
+    expect([...dok.querySelectorAll('[data-app-gender]')].map((k) => k.textContent?.trim())).toEqual([f.helpPage.male, f.helpPage.weiblich]);
+    expect(dok.querySelector('[data-app-gender-choice]')?.hasAttribute('hidden')).toBe(false);
+    expect(dok.getElementById('app-audio')?.textContent).toContain(`"sprache":"${language}"`);
     // A tap on the voice speaks the sample; a separate button for it is dropped (Marc, 16.12.2026).
-    expect(dok.querySelector('[data-sh-stimme-testen], [data-sh-laden]')).toBeNull();
-    expect(dok.querySelector('[data-sh-stimmen] [data-sh-test-stumm]')).not.toBeNull();
-    expect(load(f.pfade.stimme).querySelector('[data-sh-eigene-gruppe]')!.firstElementChild!.matches('[data-sh-laden]')).toBe(true);
-    expect(dok.querySelector('[data-sh-langsamer][role="switch"]')).not.toBeNull();
-    expect(load(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
+    expect(dok.querySelector('[data-app-voice-test], [data-app-load]')).toBeNull();
+    expect(dok.querySelector('[data-app-voices] [data-app-test-mute]')).not.toBeNull();
+    expect(load(f.pfade.stimme).querySelector('[data-app-custom-group]')!.firstElementChild!.matches('[data-app-load]')).toBe(true);
+    expect(dok.querySelector('[data-app-slower][role="switch"]')).not.toBeNull();
+    expect(load(f.pfade.stimme).querySelector('[data-app-speed]')).toBeNull();
   });
 
   /** The paging buttons sit above the tiles and show only arrows; they carry their name for screen readers. */
   it.each(LANGUAGES)('%s: the start board has named back and forward arrows above the tiles', (language) => {
     const f = appContent(language);
     const dok = load(f.pfade.tafel);
-    const buttons = [...dok.querySelectorAll('[data-sh-blaettern] button[data-sh-seite]')];
+    const buttons = [...dok.querySelectorAll('[data-app-paging] button[data-app-page]')];
     expect(buttons.map((k) => k.getAttribute('aria-label'))).toEqual([f.frame.beforeLang, f.frame.moreLang]);
     expect(buttons.map((k) => k.textContent?.trim())).toEqual(['', '']);
-    expect(dok.querySelector('[data-sh-start] [data-sh-blaettern] + [data-sh-kacheln]')).not.toBeNull();
-    expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();
-    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-titel')?.textContent).toBe(f.boardPage.cardTitle);
-    expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-unter')).toBeNull();
+    expect(dok.querySelector('[data-app-start] [data-app-paging] + [data-app-tiles]')).not.toBeNull();
+    expect(dok.querySelector('.app-tiles .app-tile-card')).toBeNull();
+    expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardTitle);
+    expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-below')).toBeNull();
   });
 });
 
 describe('Sprechhilfe: paging', () => {
   it('keeps hidden tiles hidden even against stronger page rules', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');
-    expect(css).toContain('.sh-kacheln li[data-sh-aus] { display: none !important; }');
+    expect(css).toContain('.app-tiles li[data-app-off] { display: none !important; }');
   });
 });
 
@@ -746,7 +746,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: choosing voice and sound in the
   const load = (path: string) => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8'), 'text/html');
     document.body.replaceChildren(...[...dok.body.children].map((k) => document.importNode(k, true)));
-    return document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
+    return document.querySelector<HTMLElement>('[data-app-root]')!;
   };
   const place = (list: typeof voices) => {
     vi.stubGlobal('speechSynthesis', { getVoices: () => list, addEventListener: () => undefined, speak: (a: { voice: { name: string } }) => spoken.push(a.voice.name), cancel: () => undefined, resume: () => undefined });
@@ -772,7 +772,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: choosing voice and sound in the
     vi.useFakeTimers();
     place([]);
     load(f.pfade.ton);
-    document.getElementById('sh-audio')?.remove();
+    document.getElementById('app-audio')?.remove();
     initVoice(abort.signal, () => undefined);
     vi.advanceTimersByTime(2900);
     expect(voicesState()).toBe('laedt');
@@ -787,8 +787,8 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: choosing voice and sound in the
     const root = load(f.pfade.ton);
     initVoice(abort.signal, () => undefined);
     voicesChoice(root, abort.signal)();
-    const line = (kind: string) => root.querySelector<HTMLElement>(`[data-sh-geschlecht="${kind}"]`)!;
-    const name = () => root.querySelector('[data-sh-aktive-stimme]')!.textContent;
+    const line = (kind: string) => root.querySelector<HTMLElement>(`[data-app-gender="${kind}"]`)!;
+    const name = () => root.querySelector('[data-app-active-voice]')!.textContent;
     expect(line('w').getAttribute('aria-checked')).toBe('true');
     expect(name()).toBe('Anna');
     line('m').click();
@@ -805,7 +805,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: choosing voice and sound in the
     const root = load(f.pfade.stimme);
     initVoice(abort.signal, () => undefined);
     voicesChoice(root, abort.signal)();
-    root.querySelector<HTMLElement>('[data-sh-anhoeren="Microsoft Stefan"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-listen="Microsoft Stefan"]')!.click();
     expect(spoken).toEqual(['Microsoft Stefan']);
     expect(activeVoice()).toBe('Anna');
     expect(localStorage.getItem(STORAGE_KEYS.VOICE)).toBeNull();
@@ -819,7 +819,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: feedback in the DOM', () => {
     const { feedback } = await import('../client/feedback');
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.rueckmeldung}index.html`), 'utf8'), 'text/html');
     document.body.replaceChildren(...[...dok.body.children].map((k) => document.importNode(k, true)));
-    const form = document.querySelector<HTMLFormElement>('[data-sh-melden]')!;
+    const form = document.querySelector<HTMLFormElement>('[data-app-report]')!;
     abort = new AbortController();
     feedback(form, abort.signal);
     return form;
@@ -837,7 +837,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: feedback in the DOM', () => {
 
   it('asks about the problem only for “Etwas klappt nicht”', async () => {
     const form = await start();
-    const field = form.querySelector<HTMLElement>('[data-sh-melden-problem]')!;
+    const field = form.querySelector<HTMLElement>('[data-app-report-problem]')!;
     expect(field.hidden).toBe(true);
     choose(form, 'problem');
     choose(form, 'kein-ton');
@@ -849,7 +849,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: feedback in the DOM', () => {
 
   it('sends without text and distinguishes server errors from a missing connection', async () => {
     const form = await start();
-    const error = () => form.querySelector('[data-sh-melden-fehler]')!.textContent;
+    const error = () => form.querySelector('[data-app-report-error]')!.textContent;
     choose(form, 'gefaellt');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429 }));
     await send(form);
@@ -860,7 +860,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: feedback in the DOM', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
     await send(form);
     expect(form.hidden).toBe(true);
-    expect(document.querySelector<HTMLElement>('[data-sh-melden-danke]')!.hidden).toBe(false);
+    expect(document.querySelector<HTMLElement>('[data-app-report-thanks]')!.hidden).toBe(false);
   });
 });
 
@@ -870,7 +870,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
   const start = () => {
     const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
     document.body.innerHTML = '';
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort?.abort();
     abort = new AbortController();
@@ -879,7 +879,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
     again.fokus();
     return root;
   };
-  const state = (root: HTMLElement) => root.querySelector('[data-sh-stand]')!.textContent;
+  const state = (root: HTMLElement) => root.querySelector('[data-app-state]')!.textContent;
   const memo = () => JSON.parse(sessionStorage.getItem(STORAGE_KEYS.RETURN) ?? '{}')[location.pathname];
 
   beforeEach(() => sessionStorage.clear());
@@ -890,7 +890,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
 
   it('remembers the current page on leaving and restores it after “Zurück”', () => {
     let root = start();
-    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
     expect(state(root)).toBe('2 von 3');
     window.dispatchEvent(new Event('pagehide'));
     expect(memo().blatt).toBe(1);
@@ -908,17 +908,17 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
   it('restores the tile page via “Zurück” after switching to “Schreiben”, not on a new visit', () => {
     const root = start();
     const action = document.createElement('a');
-    action.className = 'sh-aktion';
+    action.className = 'app-action';
     action.href = '/anderer-bereich/';
     action.addEventListener('click', (e) => e.preventDefault());
     root.append(action);
-    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
     action.click();
     const everything = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.RETURN)!);
     expect(everything[location.pathname].blatt).toBe(1);
     expect(everything['/anderer-bereich/']).toBeUndefined();
     const back = document.createElement('a');
-    back.setAttribute('data-sh-zurueck', '');
+    back.setAttribute('data-app-back', '');
     back.href = location.pathname;
     back.addEventListener('click', (e) => e.preventDefault());
     root.append(back);
@@ -930,7 +930,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
 
   it('records the current page on leaving, not that of an earlier visit', () => {
     let root = start();
-    root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+    root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
     window.dispatchEvent(new Event('pagehide'));
     expect(memo().blatt).toBe(1);
     root = start();
@@ -943,17 +943,17 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: return to the tile page', () =>
 describe('Sprechhilfe: swiping leaves the focus where it is', () => {
   it('pages without moving the focus', () => {
     const abort = new AbortController();
-    const tiles = Array.from({ length: 13 }, (_, i) => `<li data-sh-id="k${i}"><button class="sh-kachel">${i}</button></li>`).join('');
-    document.body.innerHTML = `<div id="w"><button id="anderswo">x</button><div><ul data-sh-kacheln>${tiles}</ul>
-      <div data-sh-blaettern><button data-sh-seite="-1">‹</button><button data-sh-seite="1">›</button></div></div></div>`;
+    const tiles = Array.from({ length: 13 }, (_, i) => `<li data-app-id="k${i}"><button class="app-tile">${i}</button></li>`).join('');
+    document.body.innerHTML = `<div id="w"><button id="anderswo">x</button><div><ul data-app-tiles>${tiles}</ul>
+      <div data-app-paging><button data-app-page="-1">‹</button><button data-app-page="1">›</button></div></div></div>`;
     const root = document.getElementById('w')!;
     tileGrid(root, abort.signal);
-    const grid = root.querySelector<HTMLElement>('[data-sh-kacheln]')!;
+    const grid = root.querySelector<HTMLElement>('[data-app-tiles]')!;
     const elsewhere = document.getElementById('anderswo')!;
     elsewhere.focus();
     grid.dispatchEvent(new MouseEvent('pointerdown', { clientX: 300, clientY: 0 }));
     grid.dispatchEvent(new MouseEvent('pointerup', { clientX: 100, clientY: 0 }));
-    expect(grid.dataset.shSeitennr).toBe('1');
+    expect(grid.dataset.appPagenumber).toBe('1');
     expect(document.activeElement).toBe(elsewhere);
     abort.abort();
     document.body.innerHTML = '';

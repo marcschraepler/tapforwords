@@ -61,22 +61,22 @@ function asBlob(dataUrl: string): Blob {
 
 /** Save sentences, photos and order as a file and load them again on another device. */
 export function backup(root: HTMLElement, signal: AbortSignal): void {
-  const box = root.querySelector<HTMLElement>('[data-sh-sicherung]');
+  const box = root.querySelector<HTMLElement>('[data-app-backup]');
   if (!box) return;
   const { t, language } = pageTexts();
-  const message = box.querySelector<HTMLElement>('[data-sh-sicherung-meldung]');
-  const choice = box.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]');
-  const notice = box.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]');
+  const message = box.querySelector<HTMLElement>('[data-app-backup-message]');
+  const choice = box.querySelector<HTMLInputElement>('[data-app-backup-file]');
+  const notice = box.querySelector<HTMLElement>('[data-app-backup-hint]');
   const notify = (text: string, error = false) => {
     if (notice) notice.hidden = true;
     if (!message) return;
     message.textContent = text;
-    message.classList.toggle('sh-fehler', error);
-    message.classList.toggle('sh-meldung', !error);
+    message.classList.toggle('app-error', error);
+    message.classList.toggle('app-message', !error);
     message.hidden = !text;
   };
 
-  box.querySelector('[data-sh-sicherung-speichern]')?.addEventListener(
+  box.querySelector('[data-app-backup-save]')?.addEventListener(
     'click',
     async () => {
       const sentences = loadCustom(read(STORAGE_KEYS.SENTENCES));
@@ -121,7 +121,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
-  box.querySelector('[data-sh-sicherung-laden]')?.addEventListener(
+  box.querySelector('[data-app-backup-load]')?.addEventListener(
     'click',
     () => {
       // What loading will do is shown before anything is taken over.
@@ -240,7 +240,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       if (photosDamaged) report.push(t.backupWithoutPhotos);
       if (!complete) report.unshift(t.backupIncomplete);
       notify(report.join(' '), !complete || photosDamaged);
-      root.dispatchEvent(new CustomEvent('sh-meine-neu'));
+      root.dispatchEvent(new CustomEvent('app-mine-new'));
       staysStored();
     },
     { signal },
@@ -249,7 +249,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
 
 /** ID card page: on the iPhone via the share menu so that “Bild sichern” lands in Photos. */
 export function imageSave(root: HTMLElement, signal: AbortSignal): void {
-  root.querySelector<HTMLAnchorElement>('[data-sh-bild-speichern]')?.addEventListener(
+  root.querySelector<HTMLAnchorElement>('[data-app-image-save]')?.addEventListener(
     'click',
     async (e) => {
       if (!(iphone() || inApp()) || !navigator.canShare) return;
@@ -259,7 +259,7 @@ export function imageSave(root: HTMLElement, signal: AbortSignal): void {
         const blob = customImages.get(link) ?? (await (await fetch(link.href)).blob());
         await partsOrLoad(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
       } catch {
-        if (inApp()) document.dispatchEvent(new CustomEvent('sh-ausgabe-fehler'));
+        if (inApp()) document.dispatchEvent(new CustomEvent('app-output-error'));
         else location.href = link.href;
       }
     },

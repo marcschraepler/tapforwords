@@ -26,21 +26,21 @@ const fm = k.form;
   pagefindIgnore={language !== 'de'}
   ownStatisticsOnly
 >
-  <div class="sh-welt-seite" data-sprechhilfe-welt>
+  <div class="app-site-page" data-app-site>
     <AppHeader language={language} area="kontakt" />
-    <div class="sh-welt-main">
-      <article class="sh-kontakt">
-        <p class="sh-kontakt-dach">{w.productName}</p>
-        <h1 class="sh-kontakt-h1">{k.heading}</h1>
-        <p class="sh-kontakt-lede">{k.intro}</p>
+    <div class="app-site-main">
+      <article class="app-contact">
+        <p class="app-contact-roof">{w.productName}</p>
+        <h1 class="app-contact-h1">{k.heading}</h1>
+        <p class="app-contact-lede">{k.intro}</p>
 
-        <section class="sh-kontakt-formular-box" aria-labelledby="sh-kontakt-formular-h">
-          <h2 id="sh-kontakt-formular-h">{fm.titel}</h2>
+        <section class="app-contact-form-box" aria-labelledby="app-contact-form-h">
+          <h2 id="app-contact-form-h">{fm.titel}</h2>
           <ContactForm language={language} seite={w.pfade.kontakt} />
         </section>
 
-        <section class="sh-kontakt-fach" aria-labelledby="sh-kontakt-fach">
-          <h2 id="sh-kontakt-fach">{k.professionalTitle}</h2>
+        <section class="app-contact-professional" aria-labelledby="app-contact-professional">
+          <h2 id="app-contact-professional">{k.professionalTitle}</h2>
           <p>{k.professionalText}</p>
         </section>
       </article>
@@ -50,14 +50,14 @@ const fm = k.form;
 </BaseLayout>
 
 <style>
-  .sh-welt-seite {
+  .app-site-page {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
     background: var(--color-surface-alt, #f7f6f3);
     color: #0f1419;
   }
-  .sh-welt-main {
+  .app-site-main {
     flex: 1;
     width: 100%;
     max-width: 72rem;
@@ -65,15 +65,15 @@ const fm = k.form;
     padding: 3rem 2rem 4rem;
     box-sizing: border-box;
   }
-  .sh-kontakt { max-width: 38rem; }
-  .sh-kontakt-dach { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
-  .sh-kontakt-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
-  .sh-kontakt-lede { margin: 0 0 2rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
-  .sh-kontakt-formular-box { margin: 0 0 2.5rem; }
-  .sh-kontakt-formular-box h2,
-  .sh-kontakt-fach h2 { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
-  .sh-kontakt-fach p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
-  .sh-kontakt a {
+  .app-contact { max-width: 38rem; }
+  .app-contact-roof { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
+  .app-contact-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+  .app-contact-lede { margin: 0 0 2rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
+  .app-contact-form-box { margin: 0 0 2.5rem; }
+  .app-contact-form-box h2,
+  .app-contact-professional h2 { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
+  .app-contact-professional p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .app-contact a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -82,13 +82,13 @@ const fm = k.form;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .sh-kontakt a:focus-visible {
+  .app-contact a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: 2px;
     border-radius: 2px;
   }
   @media (max-width: 48rem) {
-    .sh-welt-main { padding: 2rem 1rem 3rem; }
+    .app-site-main { padding: 2rem 1rem 3rem; }
   }
 </style>

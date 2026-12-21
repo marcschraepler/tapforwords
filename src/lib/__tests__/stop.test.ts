@@ -20,11 +20,11 @@ describe('Sprechhilfe: stop text in every language', () => {
     it.each(LANGUAGES)('the button carries stop and again text including the symbol (%s)', (language) => {
       const f = appContent(language);
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
-      const button = dok.querySelector('.sh-gross [data-sh-nochmal]')!;
-      expect(button.getAttribute('data-stopp')).toBe('false');
-      expect(button.querySelector('span.sh-n-sagen')?.textContent).toBe(f.frame.replayed);
-      expect(button.querySelector('span.sh-n-stopp')?.textContent).toBe(f.frame.stopp);
-      expect(button.querySelectorAll('svg.sh-n-sagen, svg.sh-n-stopp, .sh-n-sagen, .sh-n-stopp').length).toBeGreaterThanOrEqual(4);
+      const button = dok.querySelector('.app-large [data-app-replay]')!;
+      expect(button.getAttribute('data-stop')).toBe('false');
+      expect(button.querySelector('span.app-n-say')?.textContent).toBe(f.frame.replayed);
+      expect(button.querySelector('span.app-n-stop')?.textContent).toBe(f.frame.stopp);
+      expect(button.querySelectorAll('svg.app-n-say, svg.app-n-stop, .app-n-say, .app-n-stop').length).toBeGreaterThanOrEqual(4);
     });
   });
 });

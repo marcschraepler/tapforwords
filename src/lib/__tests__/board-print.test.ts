@@ -103,9 +103,9 @@ describe.skipIf(!existsSync(page))('Board printing: page in the DOM', () => {
     sessionStorage.clear();
     Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: () => Promise.resolve() });
     const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
-    document.body.append(document.importNode(dok.getElementById('sh-druck-daten')!, true));
+    document.body.append(document.importNode(dok.getElementById('app-print-data')!, true));
     from = new AbortController();
   });
   afterEach(() => {
@@ -115,12 +115,12 @@ describe.skipIf(!existsSync(page))('Board printing: page in the DOM', () => {
   });
 
   it('builds the sheet from 18 default tiles, without a personal notice, and only then enables “Drucken”', async () => {
-    expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('true');
+    expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('true');
     boardPrint(root, from.signal);
-    await vi.waitFor(() => expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('false'));
+    await vi.waitFor(() => expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('false'));
     expect(root.querySelectorAll('.std-feld')).toHaveLength(18);
     expect(root.querySelectorAll('.std-reihe')).toHaveLength(6);
-    expect(q('[data-std-persoenlich]').hidden).toBe(true);
+    expect(q('[data-default-personal]').hidden).toBe(true);
   });
 
   it('shows the notice for a custom sentence, prints it in full and contains nothing from the aphasia card', async () => {
@@ -128,8 +128,8 @@ describe.skipIf(!existsSync(page))('Board printing: page in the DOM', () => {
     localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify([sentence]));
     localStorage.setItem(STORAGE_KEYS.APP_CARD, JSON.stringify({ name: 'Geheime Person', kontakt: 'Telefon 0123' }));
     boardPrint(root, from.signal);
-    await vi.waitFor(() => expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('false'));
-    expect(q('[data-std-persoenlich]').hidden).toBe(false);
+    await vi.waitFor(() => expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('false'));
+    expect(q('[data-default-personal]').hidden).toBe(false);
     expect(q('.std-blatt').textContent).toContain(sentence);
     expect(q('.std-blatt').textContent).not.toContain('Geheime Person');
     expect(q('.std-blatt').textContent).not.toContain('0123');
@@ -139,7 +139,7 @@ describe.skipIf(!existsSync(page))('Board printing: page in the DOM', () => {
     const all = [...DEFAULT_START_IDS];
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ tafel: { r: all, aus: all } }));
     boardPrint(root, from.signal);
-    await vi.waitFor(() => expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('false'));
+    await vi.waitFor(() => expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('false'));
     expect(root.querySelectorAll('.std-feld')).toHaveLength(0);
     expect(root.querySelectorAll('.std-antworten > div')).toHaveLength(3);
   });
@@ -149,9 +149,9 @@ describe.skipIf(!existsSync(page))('Board printing: page in the DOM', () => {
     Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: () => new Promise(() => undefined) });
     boardPrint(root, from.signal);
     await vi.advanceTimersByTimeAsync(100);
-    expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('true');
+    expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('true');
     await vi.advanceTimersByTimeAsync(5000);
-    expect(q('[data-sh-drucken]').getAttribute('aria-disabled')).toBe('false');
+    expect(q('[data-app-print]').getAttribute('aria-disabled')).toBe('false');
     vi.useRealTimers();
   });
 });

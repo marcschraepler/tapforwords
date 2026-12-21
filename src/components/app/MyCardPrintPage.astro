@@ -29,46 +29,46 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   gear={false}
   jaNein={false}
 >
-  <div class="skd-wrap" data-sh-karte-druck data-gross="false" data-zweiseitig="false">
-    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-info>{t.printNotice}</p>
+  <div class="skd-wrap" data-app-card-print data-large="false" data-twosided="false">
+    <p class="app-hint skd-hint" data-app-not-print data-app-print-info>{t.printNotice}</p>
 
-    <p class="sh-hinweis skd-hinweis" data-sh-nicht-drucken data-sh-druck-zu-voll hidden>{t.printToFull}</p>
+    <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull}</p>
 
-    <fieldset class="skd-format" data-sh-nicht-drucken>
+    <fieldset class="skd-format" data-app-not-print>
       <legend>{t.format}</legend>
       <label><input type="radio" name="format" value="klein" checked /><span>{t.printSmall}</span></label>
       <label><input type="radio" name="format" value="gross" /><span>{t.printLarge}</span></label>
     </fieldset>
 
-    <div class="skd-blatt">
-      <article class="skd-karte skd-vorne" aria-label={k.aphasiaCardTitle}>
-        <header class="skd-kopf">
-          <p class="skd-marke" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
-          <p class="skd-titel" data-sk="titel">{k.titel}</p>
-          <p class="skd-kurz" data-sk="kurz">{k.kurz}</p>
+    <div class="skd-sheet">
+      <article class="skd-card skd-front" aria-label={k.aphasiaCardTitle}>
+        <header class="skd-header">
+          <p class="skd-brand" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
+          <p class="skd-title" data-sk="titel">{k.titel}</p>
+          <p class="skd-short" data-sk="kurz">{k.kurz}</p>
         </header>
-        <div class="skd-koerper">
+        <div class="skd-body">
           <p class="skd-label" data-sk="bitte">{k.bitte}</p>
-          <ul class="skd-liste" role="list" data-sk="bitten">
+          <ul class="skd-list" role="list" data-sk="bitten">
             {k.bitten.map((b) => <li>{b.text}</li>)}
           </ul>
         </div>
       </article>
 
-      <article class="skd-karte skd-hinten" data-sh-druck-rueckseite hidden aria-label={t.sectionAboutMich}>
-        <div class="skd-koerper">
-          <div class="skd-schwer" data-sk-schwer-wrap hidden>
+      <article class="skd-card skd-rear" data-app-print-backside hidden aria-label={t.sectionAboutMich}>
+        <div class="skd-body">
+          <div class="skd-difficulty" data-sk-difficulty-wrap hidden>
             <p class="skd-label" data-sk="schwer-titel">{k.difficultTitle}</p>
-            <p class="skd-schwer-text" data-sk="schwer"></p>
+            <p class="skd-difficulty-text" data-sk="schwer"></p>
           </div>
-          <p class="skd-dank" data-sk="dank" hidden>{k.dank}</p>
-          <div class="skd-fuss" data-sk-fuss-wrap hidden>
+          <p class="skd-thanks" data-sk="dank" hidden>{k.dank}</p>
+          <div class="skd-footer" data-sk-footer-wrap hidden>
             <div data-sk-name-wrap hidden>
-              <span class="skd-klein"><span data-sk="name-label">{k.nameLabel}</span>: </span>
+              <span class="skd-small"><span data-sk="name-label">{k.nameLabel}</span>: </span>
               <strong data-sk="name"></strong>
             </div>
-            <div data-sk-kontakt-wrap hidden>
-              <span class="skd-klein"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
+            <div data-sk-contact-wrap hidden>
+              <span class="skd-small"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
               <span data-sk="kontakt-name"></span>{' '}
               <span data-sk="kontakt-telefon"></span>
             </div>
@@ -77,14 +77,14 @@ const k = cardContent(f.karte, DEFAULT_CARD);
       </article>
     </div>
 
-    <div class="skd-aktionen" data-sh-nicht-drucken>
-      <button type="button" class="sh-knopf-haupt skd-knopf" data-sh-drucken>
+    <div class="skd-actions" data-app-not-print>
+      <button type="button" class="app-button-main skd-button" data-app-print>
         <Icon name="ph:printer-bold" aria-hidden="true" />
         <span>{t.printButton}</span>
       </button>
 
 
-      <p class="sh-hinweis skd-moment">{t.snapshot}</p>
+      <p class="app-hint skd-moment">{t.snapshot}</p>
     </div>
   </div>
 </AppLayout>
@@ -94,19 +94,19 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     display: grid;
     gap: 1rem;
   }
-  .skd-hinweis {
+  .skd-hint {
     margin: 0;
   }
-  .skd-blatt {
+  .skd-sheet {
     display: grid;
     gap: 0.75rem;
     justify-items: center;
     padding: 1rem;
-    border: 1px dashed var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
+    border: 1px dashed var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
   }
-  .skd-karte {
+  .skd-card {
     width: 100%;
     max-width: 24rem;
     border: 1.5px solid #14283d;
@@ -116,36 +116,36 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     overflow: hidden;
     overflow-wrap: anywhere;
   }
-  .skd-karte[hidden] {
+  .skd-card[hidden] {
     display: none;
   }
-  .skd-kopf {
+  .skd-header {
     padding: 0.625rem 0.75rem;
     background: #063c70;
     color: #ffffff;
     border-bottom: 1.5px solid #14283d;
   }
-  .skd-marke {
+  .skd-brand {
     margin: 0;
     font-size: 0.75rem;
     font-weight: 600;
     opacity: 0.92;
   }
-  .skd-titel {
+  .skd-title {
     margin: 0.125rem 0 0;
     font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.15;
   }
-  .skd-kurz {
+  .skd-short {
     margin: 0.25rem 0 0;
     font-size: 0.8125rem;
     line-height: 1.3;
   }
-  .skd-kurz[hidden] {
+  .skd-short[hidden] {
     display: none;
   }
-  .skd-koerper {
+  .skd-body {
     display: grid;
     gap: 0.5rem;
     padding: 0.625rem 0.75rem;
@@ -155,7 +155,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     font-size: 0.8125rem;
     font-weight: 700;
   }
-  .skd-liste {
+  .skd-list {
     display: grid;
     gap: 0.25rem;
     margin: 0;
@@ -164,40 +164,40 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     font-weight: 600;
     line-height: 1.25;
   }
-  .skd-schwer[hidden],
-  .skd-dank[hidden],
-  .skd-fuss[hidden],
-  .skd-fuss [hidden] {
+  .skd-difficulty[hidden],
+  .skd-thanks[hidden],
+  .skd-footer[hidden],
+  .skd-footer [hidden] {
     display: none;
   }
-  .skd-schwer-text,
-  .skd-dank,
-  .skd-fuss {
+  .skd-difficulty-text,
+  .skd-thanks,
+  .skd-footer {
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.3;
   }
-  .skd-fuss {
+  .skd-footer {
     display: grid;
     gap: 0.25rem;
     padding-top: 0.375rem;
     border-top: 1px solid #c5ccd4;
   }
-  .skd-klein {
+  .skd-small {
     color: #52606d;
   }
   .skd-format { display: grid; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
   .skd-format legend { margin-bottom: 0.375rem; padding: 0; font-size: 1.0625rem; font-weight: 700; }
-  .skd-format label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
-  .skd-format label:has(:checked) { border-color: var(--sh-blau); background: var(--sh-blau-hell); }
-  .skd-format label:has(:disabled) { color: var(--sh-leise); cursor: default; }
+  .skd-format label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .skd-format label:has(:checked) { border-color: var(--app-blue); background: var(--app-blue-light); }
+  .skd-format label:has(:disabled) { color: var(--app-quiet); cursor: default; }
   .skd-format input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
-  .skd-hinweis[hidden] { display: none; }
-  .skd-aktionen {
+  .skd-hint[hidden] { display: none; }
+  .skd-actions {
     display: grid;
     gap: 0.625rem;
   }
-  .skd-knopf {
+  .skd-button {
     width: 100%;
     min-height: 3.5rem;
   }
@@ -206,23 +206,23 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   }
 
   /* Larger print version */
-  .skd-wrap[data-gross='true'] .skd-karte {
+  .skd-wrap[data-large='true'] .skd-card {
     max-width: 100%;
   }
-  .skd-wrap[data-gross='true'] .skd-titel {
+  .skd-wrap[data-large='true'] .skd-title {
     font-size: 1.5rem;
   }
-  .skd-wrap[data-gross='true'] .skd-kurz,
-  .skd-wrap[data-gross='true'] .skd-label,
-  .skd-wrap[data-gross='true'] .skd-liste,
-  .skd-wrap[data-gross='true'] .skd-schwer-text,
-  .skd-wrap[data-gross='true'] .skd-dank,
-  .skd-wrap[data-gross='true'] .skd-fuss {
+  .skd-wrap[data-large='true'] .skd-short,
+  .skd-wrap[data-large='true'] .skd-label,
+  .skd-wrap[data-large='true'] .skd-list,
+  .skd-wrap[data-large='true'] .skd-difficulty-text,
+  .skd-wrap[data-large='true'] .skd-thanks,
+  .skd-wrap[data-large='true'] .skd-footer {
     font-size: 1rem;
   }
 
   /* Default: credit card format 86 × 54 mm (front and back for folding/cutting out) */
-  .skd-wrap[data-gross='false'] .skd-karte {
+  .skd-wrap[data-large='false'] .skd-card {
     width: 86mm;
     min-height: 54mm;
     max-width: 100%;
@@ -230,46 +230,46 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     border-radius: 2.5mm;
     break-inside: avoid;
   }
-  .skd-wrap[data-gross='false'] .skd-kopf {
+  .skd-wrap[data-large='false'] .skd-header {
     padding: 2.5mm 3.5mm;
   }
-  .skd-wrap[data-gross='false'] .skd-marke {
+  .skd-wrap[data-large='false'] .skd-brand {
     font-size: 6.5pt;
   }
-  .skd-wrap[data-gross='false'] .skd-titel {
+  .skd-wrap[data-large='false'] .skd-title {
     font-size: 10.5pt;
   }
-  .skd-wrap[data-gross='false'] .skd-kurz {
+  .skd-wrap[data-large='false'] .skd-short {
     font-size: 7pt;
   }
-  .skd-wrap[data-gross='false'] .skd-koerper {
+  .skd-wrap[data-large='false'] .skd-body {
     gap: 1.5mm;
     padding: 2.5mm 3.5mm;
   }
-  .skd-wrap[data-gross='false'] .skd-label,
-  .skd-wrap[data-gross='false'] .skd-liste,
-  .skd-wrap[data-gross='false'] .skd-schwer-text,
-  .skd-wrap[data-gross='false'] .skd-dank,
-  .skd-wrap[data-gross='false'] .skd-fuss {
+  .skd-wrap[data-large='false'] .skd-label,
+  .skd-wrap[data-large='false'] .skd-list,
+  .skd-wrap[data-large='false'] .skd-difficulty-text,
+  .skd-wrap[data-large='false'] .skd-thanks,
+  .skd-wrap[data-large='false'] .skd-footer {
     font-size: 7.5pt;
     line-height: 1.25;
   }
 
   @media print {
-    .skd-blatt {
+    .skd-sheet {
       padding: 0;
       border: 0;
       justify-items: start;
       gap: 4mm;
     }
     /* Without background printing the card still stays readable and high in contrast */
-    .skd-kopf {
+    .skd-header {
       background: #ffffff;
       color: #14283d;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .skd-wrap[data-gross='true'] .skd-karte {
+    .skd-wrap[data-large='true'] .skd-card {
       width: 100%;
       max-width: 170mm;
       border: 1pt solid #14283d;

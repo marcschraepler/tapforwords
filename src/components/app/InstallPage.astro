@@ -22,26 +22,26 @@ const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] a
   jaNein={false}
   gear={false}
 >
-  <div class="sh-start">
+  <div class="app-start">
     {NATIVE ? (
       <p>{h.install.fertig}</p>
     ) : (
       <>
-        <div data-sh-nur-browser>{h.install.intro.map((sentence) => <p>{sentence}</p>)}</div>
+        <div data-app-only-browser>{h.install.intro.map((sentence) => <p>{sentence}</p>)}</div>
         <Install language={language} />
-        <div data-sh-install-ersatz>
+        <div data-app-install-fallback>
           {devices.map(([name, steps]) => (
-            <h2 class="sh-feldtitel">{name}</h2>
+            <h2 class="app-fieldtitle">{name}</h2>
             <ol>{steps.map((s) => <li>{s}</li>)}</ol>
           ))}
         </div>
-        <p data-sh-install-fertig hidden>{h.install.fertig}</p>
+        <p data-app-install-done hidden>{h.install.fertig}</p>
       </>
     )}
   </div>
 </AppLayout>
 
 <style>
-  .sh-start p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .sh-start ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
+  .app-start p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+  .app-start ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
 </style>

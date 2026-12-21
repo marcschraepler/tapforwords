@@ -8,8 +8,8 @@ test('Licences name the software, not eSpeak NG', async ({ page }) => {
 
 test('the version is text only', async ({ page }) => {
   await page.goto('/de/help/about/');
-  await expect(page.locator('p.sh-info-fuss')).toBeVisible();
-  await expect(page.locator('[data-sh-update]')).toHaveCount(0);
+  await expect(page.locator('p.app-info-footer')).toBeVisible();
+  await expect(page.locator('[data-app-update]')).toHaveCount(0);
 });
 
 test('the app offers no installation', async ({ page }) => {

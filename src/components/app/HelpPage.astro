@@ -30,19 +30,19 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
   jaNein={false}
   backHref={f.pfade.tafel}
 >
-  <div data-sh-einstellungen>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={DRAW_TEXTS[language].mineTiles}>
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={DRAW_TEXTS[language].mineTiles}>
       <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
     </ul>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.groups.anpassen}>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>
       <li><Route href={f.pfade.sprache} label={t.areas.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: APP_NAMES[language] }} /></li>
       <li><Route href={f.pfade.darstellung} label={appearance} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', values: { hell: light, dunkel: dark, system } }} /></li>
     </ul>
-    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
+    <ul class="app-paths app-paths-quiet app-list-group app-with-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
       <li><Route href={f.pfade.sicherung} label={DATA_TEXTS[language].titel} symbol="ph:floppy-disk-bold" /></li>
     </ul>
-    <ul class="sh-wege sh-wege-leise sh-liste-gruppe sh-mit-symbol" role="list" aria-label={t.groups.hilfe}>
+    <ul class="app-paths app-paths-quiet app-list-group app-with-symbol" role="list" aria-label={t.groups.hilfe}>
       <li><Route href={f.pfade.anleitung} label={helpTexts(language).nav.hilfe} symbol="ph:question-bold" /></li>
       <li><Route href={f.pfade.info} label={t.areas.info.titel} symbol="ph:info-bold" /></li>
     </ul>
@@ -50,14 +50,14 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 </AppLayout>
 
 <style>
-  .sh-wege { margin-top: 0.75rem; }
-  .sh-wege + .sh-wege { margin-top: 1.25rem; }
-  .sh-wege :global(.sh-weg-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  .sh-wege-leise :global(.sh-weg-link) { min-height: 3.5rem; }
-  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  .app-paths { margin-top: 0.75rem; }
+  .app-paths + .app-paths { margin-top: 1.25rem; }
+  .app-paths :global(.app-path-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .app-paths-quiet :global(.app-path-link) { min-height: 3.5rem; }
+  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   @media (max-height: 700px) {
-    .sh-wege-leise { margin-top: 0.75rem; }
-    .sh-wege :global(.sh-weg-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
-    .sh-wege-leise :global(.sh-weg-link) { min-height: 3rem; }
+    .app-paths-quiet { margin-top: 0.75rem; }
+    .app-paths :global(.app-path-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
+    .app-paths-quiet :global(.app-path-link) { min-height: 3rem; }
   }
 </style>

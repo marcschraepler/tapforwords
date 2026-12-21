@@ -48,7 +48,7 @@ const person = [
   gear={false}
   jaNein={false}
 >
-  <form class="skb-form" data-sh-karte-form>
+  <form class="skb-form" data-app-card-form>
     <section class="skb-bereich" aria-labelledby="skb-hilft">
       <h2 id="skb-hilft" class="skb-titel">{t.sectionHelps}</h2>
       <div class="skb-liste">
@@ -60,7 +60,7 @@ const person = [
           </label>
         ))}
 
-        <div class="skb-mehr-liste" data-sh-mehr-bitten hidden>
+        <div class="skb-mehr-liste" data-app-more-requests hidden>
           {moreRequests.map((id) => (
             <label class="skb-wahl skb-wahl-mit-bild">
               <input type="checkbox" name="bitten" value={id} />
@@ -74,11 +74,11 @@ const person = [
           type="button"
           class="skb-mehr-knopf"
           aria-expanded="false"
-          data-sh-mehr-bitten-knopf
-          data-mehr={t.moreRequests}
-          data-weniger={t.lessRequests}
+          data-app-more-requests-button
+          data-more={t.moreRequests}
+          data-less={t.lessRequests}
         >
-          <span data-sh-mehr-bitten-text>{t.moreRequests}</span>
+          <span data-app-more-requests-text>{t.moreRequests}</span>
           <Icon name="ph:caret-down-bold" aria-hidden="true" />
         </button>
 
@@ -96,7 +96,7 @@ const person = [
 
     <section class="skb-bereich" aria-labelledby="skb-kommunikation">
       <h2 id="skb-kommunikation" class="skb-titel">{t.sectionCommunication}</h2>
-      <p class="sh-hinweis skb-hinweis">{t.difficultNotice}</p>
+      <p class="app-hint skb-hinweis">{t.difficultNotice}</p>
       <div class="skb-liste">
         {DIFFICULT_IDS.map((id) => (
           <label class="skb-wahl">
@@ -119,7 +119,7 @@ const person = [
                 <span>{o.text}</span>
               </label>
             ))}
-            <label class="skb-feld" data-sh-karte-eigen hidden>
+            <label class="skb-feld" data-app-card-own hidden>
               <span>{t.ownLabel}</span>
               <input type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
             </label>
@@ -134,21 +134,21 @@ const person = [
             </label>
           ))}
           <label class="skb-wahl">
-            <input type="checkbox" name="aufSperrbild" aria-describedby="sk-sperr-hinweis" />
+            <input type="checkbox" name="aufSperrbild" aria-describedby="sk-lock-hint" />
             <span>{t.sperr}</span>
           </label>
-          <p class="sh-hinweis skb-hinweis" id="sk-sperr-hinweis">{t.lockNotice}</p>
+          <p class="app-hint skb-hinweis" id="sk-lock-hint">{t.lockNotice}</p>
         </div>
       </div>
     </section>
 
-    <p class="sh-fehler" data-sh-karte-fehler role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
+    <p class="app-error" data-app-card-error role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
 
     <div class="skb-abschluss">
-      <a class="sh-knopf-haupt skb-fertig" href={f.pfade.karte}>
+      <a class="app-button-main skb-fertig" href={f.pfade.karte}>
         <span>{t.fertig}</span>
       </a>
-      <p class="skb-status" data-sh-karte-status role="status" hidden>{t.gespeichert}</p>
+      <p class="skb-status" data-app-card-status role="status" hidden>{t.gespeichert}</p>
     </div>
   </form>
 </AppLayout>
@@ -169,7 +169,7 @@ const person = [
     font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.3;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
   }
   .skb-hinweis {
     margin: 0;
@@ -192,10 +192,10 @@ const person = [
     gap: 0.75rem;
     min-height: 3.5rem;
     padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.3;
@@ -207,7 +207,7 @@ const person = [
     height: 1.375rem;
     accent-color: var(--tfw-primary);
   }
-  .skb-wahl-mit-bild :global(.sh-bild) {
+  .skb-wahl-mit-bild :global(.app-image) {
     flex: none;
     width: 2rem;
     height: 2rem;
@@ -215,8 +215,8 @@ const person = [
     mix-blend-mode: multiply;
   }
   .skb-wahl:has(:checked) {
-    border-color: var(--sh-blau);
-    background: var(--sh-blau-hell);
+    border-color: var(--app-blue);
+    background: var(--app-blue-light);
   }
   .skb-mehr-knopf {
     display: flex;
@@ -226,10 +226,10 @@ const person = [
     width: 100%;
     min-height: 3.5rem;
     padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 600;
     text-align: left;
@@ -239,7 +239,7 @@ const person = [
     width: 1.25rem;
     height: 1.25rem;
     flex-shrink: 0;
-    color: var(--sh-chevron);
+    color: var(--app-chevron);
     transition: transform 150ms ease;
   }
   .skb-mehr-knopf[aria-expanded='true'] svg {
@@ -261,17 +261,17 @@ const person = [
     padding: 0 0.25rem;
     font-size: 1rem;
     font-weight: 600;
-    color: var(--sh-leise);
+    color: var(--app-quiet);
   }
   .skb-feld {
     display: block;
     padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
     font-size: 1rem;
     font-weight: 600;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
   }
   .skb-feld[hidden] {
     display: none;
@@ -282,10 +282,10 @@ const person = [
     min-height: 2.75rem;
     margin-top: 0.375rem;
     padding: 0.375rem 0.625rem;
-    border: 1.5px solid var(--sh-linie);
+    border: 1.5px solid var(--app-line);
     border-radius: 0.5rem;
-    background: var(--sh-grund);
-    color: var(--sh-tinte);
+    background: var(--app-background);
+    color: var(--app-ink);
     font: inherit;
     font-weight: 400;
   }
@@ -303,7 +303,7 @@ const person = [
     font-size: 0.9375rem;
     font-weight: 500;
     text-align: center;
-    color: var(--sh-leise);
+    color: var(--app-quiet);
   }
   .skb-status[hidden] {
     display: none;

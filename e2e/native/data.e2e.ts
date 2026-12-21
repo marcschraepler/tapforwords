@@ -2,13 +2,13 @@ import type { Page } from '@playwright/test';
 import { pageUntil, newTile, PNG } from '../helpers';
 import { expect, test } from './helpers';
 
-const photos = (page: Page) => page.locator('[data-sh-kacheln] > li[data-sh-eigen="foto"]');
+const photos = (page: Page) => page.locator('[data-app-tiles] > li[data-app-own="foto"]');
 
 async function newPhotoTile(page: Page, sentence: string): Promise<void> {
   await newTile(page);
-  await page.locator('#sh-neuer-satz').fill(sentence);
-  await page.locator('[data-sh-foto-wahl]').setInputFiles(PNG);
-  await page.locator('[data-sh-neu] [type="submit"]').click();
+  await page.locator('#app-new-sentence').fill(sentence);
+  await page.locator('[data-app-photo-choice]').setInputFiles(PNG);
+  await page.locator('[data-app-new] [type="submit"]').click();
   await expect(photos(page)).toHaveCount(1);
 }
 
@@ -41,14 +41,14 @@ test('a backup from the web app can be loaded', async ({ page, browser }) => {
   await alt.reload();
   await newPhotoTile(alt, 'Mein Hund');
   await alt.goto('/de/help/backup/');
-  const [download] = await Promise.all([alt.waitForEvent('download'), alt.locator('[data-sh-sicherung-speichern]').click()]);
+  const [download] = await Promise.all([alt.waitForEvent('download'), alt.locator('[data-app-backup-save]').click()]);
   const file = await download.path();
 
   await page.goto('/de/help/backup/');
-  await page.locator('[data-sh-sicherung-datei]').setInputFiles(file);
-  await expect(page.locator('[data-sh-sicherung-meldung]')).toBeVisible();
+  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await expect(page.locator('[data-app-backup-message]')).toBeVisible();
   await page.goto('/de/');
-  await expect(page.locator('li[data-sh-eigen="satz"]')).toHaveCount(1);
+  await expect(page.locator('li[data-app-own="satz"]')).toHaveCount(1);
   await expect(photos(page)).toHaveCount(1);
   await web.close();
 });
@@ -60,7 +60,7 @@ test('without voice and recording a message appears', async ({ page }) => {
     w.native.fail['SpeechOutput.speak'] = 'no voice';
   });
   await page.goto('/de/');
-  await pageUntil(page, 'li[data-sh-eigen="satz"] .sh-kachel');
-  await page.locator('li[data-sh-eigen="satz"] .sh-kachel').click();
+  await pageUntil(page, 'li[data-app-own="satz"] .app-tile');
+  await page.locator('li[data-app-own="satz"] .app-tile').click();
   await expect(page.getByRole('dialog').getByRole('paragraph').filter({ hasText: 'Vorlesen ist gerade nicht möglich. Bitte lesen Sie den Text.' })).toBeVisible();
 });

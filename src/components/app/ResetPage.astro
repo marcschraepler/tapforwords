@@ -23,54 +23,54 @@ const z = t.zuruecksetzen;
   jaNein={false}
   gear={false}
 >
-  <div data-sh-reset>
-    <div data-sh-reset-wahl>
-      <p class="sh-leer" data-sh-reset-leer hidden>{z.nichts}</p>
-      <p class="sh-reset-meldung" data-sh-reset-meldung role="status" tabindex="-1" hidden>
-        <span data-sh-reset-text></span>
+  <div data-app-reset>
+    <div data-app-reset-choice>
+      <p class="app-empty" data-app-reset-empty hidden>{z.nichts}</p>
+      <p class="app-reset-message" data-app-reset-message role="status" tabindex="-1" hidden>
+        <span data-app-reset-text></span>
       </p>
-      <button type="button" class="sh-aktion sh-aktion-rot" data-sh-reset-eigenes hidden>
+      <button type="button" class="app-action app-action-red" data-app-reset-custom hidden>
         <Icon name="ph:trash-bold" aria-hidden="true" />
-        <span class="sh-aktion-titel">{z.own}</span>
-        <span class="sh-aktion-text" data-sh-reset-bestand data-nichts={z.nichts}></span>
+        <span class="app-action-title">{z.own}</span>
+        <span class="app-action-text" data-app-reset-inventory data-nothing={z.nichts}></span>
       </button>
     </div>
 
-    <div class="sh-reset-frage" data-sh-reset-bestaetigen hidden>
-      <h2 class="sh-reset-titel" tabindex="-1" data-sh-reset-titel>{z.frage}</h2>
-      <ul class="sh-reset-was" role="list">
-        <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-sh-reset-saetze></strong></li>
-        <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-sh-reset-fotos></strong></li>
+    <div class="app-reset-question" data-app-reset-confirm hidden>
+      <h2 class="app-reset-title" tabindex="-1" data-app-reset-title>{z.frage}</h2>
+      <ul class="app-reset-what" role="list">
+        <li><Icon name="ph:chat-circle-bold" aria-hidden="true" /><span>{z.saetze}</span><strong data-app-reset-sentences></strong></li>
+        <li><Icon name="ph:image-bold" aria-hidden="true" /><span>{z.fotos}</span><strong data-app-reset-photos></strong></li>
       </ul>
-      <p class="sh-reset-weg">{z.both}</p>
-      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-reset-behalten><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.keep}</span></button>
-      <button type="button" class="sh-knopf sh-reset-loeschen" data-sh-reset-loeschen><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
+      <p class="app-reset-path">{z.both}</p>
+      <button type="button" class="app-button app-button-blue" data-app-reset-keep><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.keep}</span></button>
+      <button type="button" class="app-button app-reset-delete" data-app-reset-delete><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
     </div>
   </div>
 </AppLayout>
 
 <style>
-  .sh-aktion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.875rem; width: 100%; min-height: 4rem; margin-top: 0.625rem; padding: 0.75rem 1rem; border: 0; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); color: var(--sh-tinte); line-height: 1.35; text-align: left; cursor: pointer; border-radius: var(--sh-radius-gruppe); }
-  .sh-aktion :global(svg) { grid-row: span 2; width: 1.625rem; height: 1.625rem; color: var(--sh-blau); }
-  .sh-aktion-titel { font-size: 1.0625rem; font-weight: 700; }
-  .sh-aktion-text { font-size: 0.9375rem; color: var(--sh-leise); }
-  .sh-aktion-rot[hidden] { display: none; }
-  .sh-aktion-rot { margin-top: 0.25rem; box-shadow: var(--sh-schatten-karte), inset 0 0 0 1.5px var(--color-danger); color: var(--color-danger); }
-  .sh-aktion-rot :global(svg) { color: var(--color-danger); }
-  .sh-aktion:disabled { opacity: 0.5; cursor: default; }
-  .sh-leer { margin: 0.25rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
-  .sh-leer[hidden] { display: none; }
-  .sh-reset-meldung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
-  .sh-reset-meldung[hidden],
-  .sh-reset-meldung [hidden] { display: none; }
-  .sh-reset-frage { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
-  .sh-reset-frage[hidden] { display: none; }
-  .sh-reset-titel { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 700; text-wrap: balance; }
-  .sh-reset-was { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
-  .sh-reset-was li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); font-size: 1.0625rem; border-radius: var(--sh-radius-gruppe); }
-  .sh-reset-was :global(svg) { width: 3rem; height: 3rem; color: var(--color-brand-blue-dark); }
-  .sh-reset-was strong { font-size: 1.375rem; }
-  .sh-reset-weg { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
-  .sh-reset-frage .sh-knopf { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
-  .sh-reset-loeschen { margin-top: 1.25rem; border-color: var(--color-danger); color: var(--color-danger); }
+  .app-action { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.875rem; width: 100%; min-height: 4rem; margin-top: 0.625rem; padding: 0.75rem 1rem; border: 0; background: var(--app-surface); box-shadow: var(--app-shadow-card); color: var(--app-ink); line-height: 1.35; text-align: left; cursor: pointer; border-radius: var(--app-radius-group); }
+  .app-action :global(svg) { grid-row: span 2; width: 1.625rem; height: 1.625rem; color: var(--app-blue); }
+  .app-action-title { font-size: 1.0625rem; font-weight: 700; }
+  .app-action-text { font-size: 0.9375rem; color: var(--app-quiet); }
+  .app-action-red[hidden] { display: none; }
+  .app-action-red { margin-top: 0.25rem; box-shadow: var(--app-shadow-card), inset 0 0 0 1.5px var(--color-danger); color: var(--color-danger); }
+  .app-action-red :global(svg) { color: var(--color-danger); }
+  .app-action:disabled { opacity: 0.5; cursor: default; }
+  .app-empty { margin: 0.25rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
+  .app-empty[hidden] { display: none; }
+  .app-reset-message { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin: 0.625rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.0625rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--app-radius-small); }
+  .app-reset-message[hidden],
+  .app-reset-message [hidden] { display: none; }
+  .app-reset-question { display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
+  .app-reset-question[hidden] { display: none; }
+  .app-reset-title { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 700; text-wrap: balance; }
+  .app-reset-what { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; list-style: none; margin: 0; padding: 0; }
+  .app-reset-what li { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.25rem; background: var(--app-surface); box-shadow: var(--app-shadow-card); font-size: 1.0625rem; border-radius: var(--app-radius-group); }
+  .app-reset-what :global(svg) { width: 3rem; height: 3rem; color: var(--color-brand-blue-dark); }
+  .app-reset-what strong { font-size: 1.375rem; }
+  .app-reset-path { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  .app-reset-question .app-button { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
+  .app-reset-delete { margin-top: 1.25rem; border-color: var(--color-danger); color: var(--color-danger); }
 </style>

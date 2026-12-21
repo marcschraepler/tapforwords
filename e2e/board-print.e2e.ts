@@ -10,14 +10,14 @@ for (const count of [18, 30, 50]) {
     if (count > 18) {
       // Unhidden library tiles turn the 18 default tiles into the larger board.
       await page.evaluate((n) => {
-        const all = Object.keys(JSON.parse(document.getElementById('sh-druck-daten')!.textContent ?? '{}'));
+        const all = Object.keys(JSON.parse(document.getElementById('app-print-data')!.textContent ?? '{}'));
         const fallbackValue = [...document.querySelectorAll('.std-feld')].length;
         const extra = all.slice(-(n - fallbackValue));
         localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: [], aus: [], ein: extra } }));
       }, count);
       await page.reload();
     }
-    await expect(page.locator('[data-sh-drucken]')).toHaveAttribute('aria-disabled', 'false');
+    await expect(page.locator('[data-app-print]')).toHaveAttribute('aria-disabled', 'false');
     await expect(page.locator('.std-feld')).toHaveCount(count);
     await page.emulateMedia({ media: 'print' });
     const rules = await page.locator('.std-reihe').first().evaluate((e) => getComputedStyle(e).breakInside);
@@ -34,9 +34,9 @@ for (const count of [18, 30, 50]) {
 
 test('board printing: the app header is absent in print, the source line is there', async ({ page }) => {
   await page.goto('/de/help/print-board/');
-  await expect(page.locator('[data-sh-drucken]')).toHaveAttribute('aria-disabled', 'false');
+  await expect(page.locator('[data-app-print]')).toHaveAttribute('aria-disabled', 'false');
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.sh-leiste').first()).toBeHidden();
+  await expect(page.locator('.app-bar').first()).toBeHidden();
   await expect(page.locator('.std-herkunft')).toBeVisible();
-  await expect(page.locator('[data-sh-drucken]')).toBeHidden();
+  await expect(page.locator('[data-app-print]')).toBeHidden();
 });

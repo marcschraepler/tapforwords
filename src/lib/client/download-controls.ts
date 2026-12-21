@@ -17,12 +17,12 @@ interface Texts {
 
 /** One sentence and one button below the voice choice; returns the function that redraws both. */
 export function voiceLoad(block: HTMLElement, signal: AbortSignal): () => void {
-  const field = block.querySelector<HTMLElement>('[data-sh-laden]');
-  const sentence = field?.querySelector<HTMLElement>('[data-sh-laden-text]');
-  const bar = field?.querySelector<HTMLProgressElement>('[data-sh-laden-balken]');
-  const button = field?.querySelector<HTMLButtonElement>('[data-sh-laden-knopf]');
+  const field = block.querySelector<HTMLElement>('[data-app-load]');
+  const sentence = field?.querySelector<HTMLElement>('[data-app-load-text]');
+  const bar = field?.querySelector<HTMLProgressElement>('[data-app-load-progress]');
+  const button = field?.querySelector<HTMLButtonElement>('[data-app-load-button]');
   if (!field || !sentence || !button) return () => undefined;
-  const t = JSON.parse(field.dataset.texte ?? '{}') as Texts;
+  const t = JSON.parse(field.dataset.texts ?? '{}') as Texts;
   let running: { art: Gender; percent: number; abort: AbortController } | null = null;
   let failed: Gender | null = null;
 
@@ -36,7 +36,7 @@ export function voiceLoad(block: HTMLElement, signal: AbortSignal): () => void {
     }
     button.hidden = caption === null;
     button.textContent = caption ?? '';
-    button.toggleAttribute('data-leise', quiet);
+    button.toggleAttribute('data-quiet', quiet);
   };
 
   const show = () => {

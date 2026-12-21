@@ -77,86 +77,86 @@ const appLd = {
   jsonLd={appLd}
 >
   {/* French and Italian have the same word for “Abbrechen” and “Rückgängig”. */}
-  <button slot="kopf" type="button" class="sh-kopfknopf" data-sh-anordnen-abbrechen hidden data-pagefind-ignore data-sh-nicht-drucken>{f.myPage.abbrechen === f.myPage.undo ? f.myPage.discard : f.myPage.abbrechen}</button>
-  <p slot="kopf" class="sh-anordnen-text" data-hinweis={w.arrangeNotice} data-zweite={w.chooseSecond} hidden data-pagefind-ignore data-sh-nicht-drucken><span data-sh-anordnen-text></span></p>
-  <a slot="kopf" href={f.pfade.hilfe} class="sh-zahnrad" data-sh-einstellungen-link data-pagefind-ignore data-sh-nicht-drucken aria-label={f.tabs.hilfe} title={f.tabs.hilfe}>
+  <button slot="kopf" type="button" class="app-headerbutton" data-app-arrange-cancel hidden data-pagefind-ignore data-app-not-print>{f.myPage.abbrechen === f.myPage.undo ? f.myPage.discard : f.myPage.abbrechen}</button>
+  <p slot="kopf" class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
+  <a slot="kopf" href={f.pfade.hilfe} class="app-gear" data-app-settings-link data-pagefind-ignore data-app-not-print aria-label={f.tabs.hilfe} title={f.tabs.hilfe}>
     <Icon name="ph:gear-six-bold" aria-hidden="true" />
   </a>
-  <div slot="vor-jn" class="sh-ausweis-bereich" data-sh-bereich="gegenueber" data-sh-nicht-drucken>
-    <button type="button" class="sh-ausweis-banner" data-sh-karte>
+  <div slot="vor-jn" class="app-idcard-area" data-app-area="gegenueber" data-app-not-print>
+    <button type="button" class="app-idcard-banner" data-app-card>
       <AppIcon name="bild:ausweis" />
-      <span class="sh-ausweis-banner-text">
-        <span class="sh-ausweis-banner-titel">{t.cardTitle}</span>
+      <span class="app-idcard-banner-text">
+        <span class="app-idcard-banner-title">{t.cardTitle}</span>
       </span>
-      <Icon name="ph:caret-right-bold" class="sh-ausweis-banner-pfeil" aria-hidden="true" />
+      <Icon name="ph:caret-right-bold" class="app-idcard-banner-arrow" aria-hidden="true" />
     </button>
   </div>
-  <div class="sh-start" data-sh-start>
-    <p class="sh-fehler" data-sh-speicherfehler role="alert" hidden data-sh-nicht-drucken>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
-    <p class="sr-only" role="status" data-sh-hinzugefuegt data-sh-nicht-drucken></p>
+  <div class="app-start" data-app-start>
+    <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
+    <p class="sr-only" role="status" data-app-added data-app-not-print></p>
     <Grid language={language} kacheln={tiles} ordnung="tafel" />
-    <button type="button" class="sh-knopf sh-anordnen-neu" data-sh-kachel-neu hidden data-pagefind-ignore data-sh-nicht-drucken>
+    <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>
     </button>
-    <div class="sh-groesse" data-sh-anpassen-groesse data-titel={w.perPage} hidden data-pagefind-ignore data-sh-nicht-drucken>
-      <h2 id="sh-groesse-titel">{w.perPage}</h2>
-      <div class="sh-groesse-stufen" role="radiogroup" aria-labelledby="sh-groesse-titel">
+    <div class="app-size" data-app-customize-size data-title={w.perPage} hidden data-pagefind-ignore data-app-not-print>
+      <h2 id="app-size-title">{w.perPage}</h2>
+      <div class="app-size-levels" role="radiogroup" aria-labelledby="app-size-title">
         {TILE_SIZES.map((g) => (
-          <button type="button" role="radio" aria-checked={g.wert === 'standard' ? 'true' : 'false'} data-sh-groesse-wahl={g.wert}>
-            <span class="sh-groesse-zahl">
-              <span class:list={['sh-mini', `sh-mini-${g.wert}`]} aria-hidden="true">{Array.from({ length: g.per }, () => <i></i>)}</span>
+          <button type="button" role="radio" aria-checked={g.wert === 'standard' ? 'true' : 'false'} data-app-size-choice={g.wert}>
+            <span class="app-size-number">
+              <span class:list={['app-mini', `app-mini-${g.wert}`]} aria-hidden="true">{Array.from({ length: g.per }, () => <i></i>)}</span>
               {g.per}
             </span>
-            <span class="sh-groesse-name">{sizesNames[g.wert]}</span>
+            <span class="app-size-name">{sizesNames[g.wert]}</span>
           </button>
         ))}
       </div>
     </div>
-    <button type="button" class="sh-knopf sh-anordnen-ausgeblendete" data-sh-anordnen-ausgeblendete aria-haspopup="dialog" hidden data-pagefind-ignore data-sh-nicht-drucken>
+    <button type="button" class="app-button app-arrange-hidden" data-app-arrange-hidden aria-haspopup="dialog" hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:eye-slash-bold" aria-hidden="true" />
       <span>{f.myPage.hiddenTiles}</span>
-      <span data-sh-zahl></span>
+      <span data-app-number></span>
     </button>
-    <div class="sh-uebersicht" data-sh-uebersicht data-seite={w.seite} data-startseite={w.homePage} hidden data-pagefind-ignore data-sh-nicht-drucken></div>
+    <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={w.homePage} hidden data-pagefind-ignore data-app-not-print></div>
   </div>
-  <script type="application/json" id="sh-bibliothek" is:inline set:html={libraryJson} />
+  <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
   <CustomTileManager language={language} />
   <Fragment slot="fuss">
     {/* Fixed second bar instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
-    <nav class="sh-aktionen" aria-label={f.frame.areas} data-sh-aktionen data-pagefind-ignore>
-      <a href={f.pfade.schreiben} class="sh-aktion" data-sh-schreiben-link>
+    <nav class="app-actions" aria-label={f.frame.areas} data-app-actions data-pagefind-ignore>
+      <a href={f.pfade.schreiben} class="app-action" data-app-write-link>
         <Icon name="ph:keyboard-bold" aria-hidden="true" />
         <span>{z.schreiben}</span>
       </a>
-      <a href={f.pfade.zeichnen} class="sh-aktion" data-sh-zeichnen-link>
+      <a href={f.pfade.zeichnen} class="app-action" data-app-draw-link>
         <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
         <span>{z.zeichnen}</span>
       </a>
     </nav>
-    <div class="sh-anordnen" data-sh-anordnen data-titel={w.tilesCustomise} hidden data-pagefind-ignore data-sh-nicht-drucken>
-      <div class="sh-anordnen-knoepfe">
-        <button type="button" class="sh-knopf" data-sh-anordnen-zurueck aria-disabled="true">{f.myPage.undo}</button>
-        <button type="button" class="sh-knopf-haupt" data-sh-anordnen-fertig>{f.client.fertig}</button>
+    <div class="app-arrange" data-app-arrange data-title={w.tilesCustomise} hidden data-pagefind-ignore data-app-not-print>
+      <div class="app-arrange-buttons">
+        <button type="button" class="app-button" data-app-arrange-back aria-disabled="true">{f.myPage.undo}</button>
+        <button type="button" class="app-button-main" data-app-arrange-done>{f.client.fertig}</button>
       </div>
-      <template data-sh-anordnen-haken><span class="sh-anordnen-haken" aria-hidden="true"><Icon name="ph:check-bold" is:inline /></span></template>
-      <template data-sh-anordnen-griff><span class="sh-anordnen-griff" aria-hidden="true"><Icon name="ph:dots-six-vertical-bold" is:inline /></span></template>
+      <template data-app-arrange-check><span class="app-arrange-check" aria-hidden="true"><Icon name="ph:check-bold" is:inline /></span></template>
+      <template data-app-arrange-handle><span class="app-arrange-handle" aria-hidden="true"><Icon name="ph:dots-six-vertical-bold" is:inline /></span></template>
     </div>
   </Fragment>
-  <a slot="gross-ecke" href={f.pfade.karte} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
+  <a slot="gross-ecke" href={f.pfade.karte} class="app-large-edit" data-app-large-card-edit hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{f.myPage.listenEdit}</span>
   </a>
-  <button slot="gross-ecke" type="button" class="sh-gross-bearbeiten" data-sh-gross-bearbeiten hidden>
+  <button slot="gross-ecke" type="button" class="app-large-edit" data-app-large-edit hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{f.myPage.listenEdit}</span>
   </button>
 
-  <div class="sh-nur-druck">
+  <div class="app-only-print">
     {groups.map((g) => (
       <section>
-        <h2 class="sh-zwischen">{g.titel}</h2>
-        <ul class="sh-drucksaetze">
+        <h2 class="app-between">{g.titel}</h2>
+        <ul class="app-printsentences">
           {g.saetze.map((s) => <li>{s.text}</li>)}
         </ul>
       </section>

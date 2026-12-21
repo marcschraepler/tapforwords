@@ -43,7 +43,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true });
     document.documentElement.lang = 'de';
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de' })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="app-texts">${JSON.stringify({ language: 'de' })}</script>`;
     initVoice(new AbortController().signal, () => undefined);
   });
 
@@ -97,12 +97,12 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     });
     document.documentElement.lang = 'es';
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ language: 'es', t: { voiceTest: 'Hola' } })}</script>
-      <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'es', w: {}, m: {}, laden: {} })}</script>
+      <script type="application/json" id="app-texts">${JSON.stringify({ language: 'es', t: { voiceTest: 'Hola' } })}</script>
+      <script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'es', w: {}, m: {}, laden: {} })}</script>
       <div id="root">
-        <div data-sh-stimmen>
-          <div data-sh-eigene-gruppe><ul data-sh-eigene-liste data-w="F" data-m="M"></ul></div>
-          <div data-sh-geraet-gruppe><ul data-sh-stimmen-liste></ul></div>
+        <div data-app-voices>
+          <div data-app-custom-group><ul data-app-custom-list data-w="F" data-m="M"></ul></div>
+          <div data-app-device-group><ul data-app-voices-list></ul></div>
         </div>
       </div>
     `;
@@ -113,8 +113,8 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     const root = document.getElementById('root')!;
     const show = voicesChoice(root, from.signal);
     show();
-    expect(root.querySelector<HTMLElement>('[data-sh-eigene-gruppe]')!.hidden).toBe(true);
-    expect(root.querySelectorAll('[data-sh-eigene-liste] li')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-app-custom-group]')!.hidden).toBe(true);
+    expect(root.querySelectorAll('[data-app-custom-list] li')).toHaveLength(0);
     from.abort();
   });
 
@@ -134,12 +134,12 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
       configurable: true,
     });
     document.body.innerHTML = `
-      <script type="application/json" id="sh-texte">${JSON.stringify({ language: 'de', t: { voiceTest: 'Hallo' } })}</script>
-      <script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hallo: 'abc' }, m: {}, laden: {} })}</script>
+      <script type="application/json" id="app-texts">${JSON.stringify({ language: 'de', t: { voiceTest: 'Hallo' } })}</script>
+      <script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: { Hallo: 'abc' }, m: {}, laden: {} })}</script>
       <div id="root">
-        <div data-sh-stimmen>
-          <div data-sh-eigene-gruppe><ul data-sh-eigene-liste data-w="F" data-m="M"></ul></div>
-          <div data-sh-geraet-gruppe><ul data-sh-stimmen-liste data-w="weiblich" data-m="männlich"></ul></div>
+        <div data-app-voices>
+          <div data-app-custom-group><ul data-app-custom-list data-w="F" data-m="M"></ul></div>
+          <div data-app-device-group><ul data-app-voices-list data-w="weiblich" data-m="männlich"></ul></div>
         </div>
       </div>
     `;
@@ -147,7 +147,7 @@ describe('Tap for Words: the chosen voice applies to the next sentence', () => {
     const root = document.getElementById('root')!;
     const show = voicesChoice(root, from.signal);
     expect(() => show()).not.toThrow();
-    expect(root.querySelectorAll('[data-sh-stimmen-liste] li')).toHaveLength(2);
+    expect(root.querySelectorAll('[data-app-voices-list] li')).toHaveLength(2);
     from.abort();
   });
 });

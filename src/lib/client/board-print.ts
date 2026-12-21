@@ -12,13 +12,13 @@ const WAIT_MS = 5000;
 
 /** „Kommunikationstafel drucken“: builds the sheet in the browser from the person's own inventory; nothing is uploaded or cached. */
 export function boardPrint(root: HTMLElement, signal: AbortSignal): void {
-  const box = root.querySelector<HTMLElement>('[data-sh-tafel-druck]');
-  const data = document.getElementById('sh-druck-daten');
+  const box = root.querySelector<HTMLElement>('[data-app-board-print]');
+  const data = document.getElementById('app-print-data');
   if (!box || !data) return;
-  const tiles = box.querySelector<HTMLElement>('[data-std-kacheln]')!;
-  const button = box.querySelector<HTMLElement>('[data-sh-drucken]')!;
-  const notice = box.querySelector<HTMLElement>('[data-std-persoenlich]')!;
-  const photoMessage = box.querySelector<HTMLElement>('[data-std-fotos]')!;
+  const tiles = box.querySelector<HTMLElement>('[data-default-tiles]')!;
+  const button = box.querySelector<HTMLElement>('[data-app-print]')!;
+  const notice = box.querySelector<HTMLElement>('[data-default-personal]')!;
+  const photoMessage = box.querySelector<HTMLElement>('[data-default-photos]')!;
   const bundled = JSON.parse(data.textContent ?? '{}') as Record<string, PrintSource>;
   const { t } = pageTexts();
   let urls: string[] = [];

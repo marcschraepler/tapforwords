@@ -57,52 +57,52 @@ const span = (cssClass: string, text: string) => Object.assign(document.createEl
 function sentenceTile(sentence: string, extra?: SentenceImage): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.dataset.satz = sentence;
+  button.dataset.sentence = sentence;
   const display = (extra?.w ?? sentence).trim();
-  const size = display.length <= 16 ? ' sh-kachel-kurz' : display.length > 40 ? ' sh-kachel-lang' : '';
+  const size = display.length <= 16 ? ' app-tile-short' : display.length > 40 ? ' app-tile-long' : '';
   if (!extra) {
-    button.className = `sh-kachel sh-kachel-satz${size}`;
-    button.append(span('sh-satztext', sentence));
+    button.className = `app-tile app-tile-sentence${size}`;
+    button.append(span('app-sentencetext', sentence));
     return button;
   }
   if (!extra.b) {
-    button.className = `sh-kachel sh-kachel-satz${size}`;
-    button.append(span(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? sentence), span('sh-voll', sentence));
+    button.className = `app-tile app-tile-sentence${size}`;
+    button.append(span(extra.w ? 'app-word' : 'app-word app-word-long', extra.w ?? sentence), span('app-full', sentence));
     return button;
   }
-  button.className = 'sh-kachel';
+  button.className = 'app-tile';
   button.append(imageElement(tileImage(extra.b)));
-  button.append(span(extra.w ? 'sh-wort' : 'sh-wort sh-wort-lang', extra.w ?? sentence), span('sh-voll', sentence));
+  button.append(span(extra.w ? 'app-word' : 'app-word app-word-long', extra.w ?? sentence), span('app-full', sentence));
   return button;
 }
 
 /** The board: add tiles, change them from the large display, hide and delete them. */
 export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sentence: string, from: HTMLElement, image?: string) => void): void {
-  const box = root.querySelector<HTMLElement>('[data-sh-meine]');
-  const grid = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
-  const sheet = root.querySelector<HTMLDialogElement>('dialog[data-sh-blatt]');
-  const hiddenSheet = root.querySelector<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
+  const box = root.querySelector<HTMLElement>('[data-app-mine]');
+  const grid = root.querySelector<HTMLElement>('[data-app-start] [data-app-tiles]');
+  const sheet = root.querySelector<HTMLDialogElement>('dialog[data-app-sheet]');
+  const hiddenSheet = root.querySelector<HTMLDialogElement>('dialog[data-app-hidden-sheet]');
   if (!box || !grid || !sheet || !hiddenSheet) return;
   const { t } = pageTexts();
-  const m = JSON.parse(box.dataset.shMeineTexte ?? '{}') as Record<string, string>;
+  const m = JSON.parse(box.dataset.appMineTexts ?? '{}') as Record<string, string>;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const form = el<HTMLFormElement>('[data-sh-neu]');
-  const sentenceField = el<HTMLTextAreaElement>('#sh-neuer-satz');
-  const wordField = el<HTMLInputElement>('#sh-wort');
-  const choice = el<HTMLInputElement>('[data-sh-foto-wahl]');
-  const kamera = el<HTMLInputElement>('[data-sh-foto-kamera]');
-  const error = el('[data-sh-fehler]');
-  const imageError = el('[data-sh-bild-fehler]');
-  const photoLoads = el('[data-sh-foto-laedt]');
-  const listenButton = el('[data-sh-anhoeren]');
-  const saveButton = el('[data-sh-speichern]');
-  const bar = el('[data-sh-rueckgaengig]');
-  const status = root.querySelector<HTMLElement>('[data-sh-hinzugefuegt]');
-  const alarm = el<HTMLDialogElement>('[data-sh-alarm]');
-  const questions = JSON.parse(alarm.dataset.shAlarmTexte ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
-  const storageError = root.querySelector<HTMLElement>('[data-sh-speicherfehler]');
-  const newButton = root.querySelector<HTMLElement>('[data-sh-kachel-neu]');
-  const large = root.querySelector<HTMLDialogElement>('[data-sh-gross]');
+  const form = el<HTMLFormElement>('[data-app-new]');
+  const sentenceField = el<HTMLTextAreaElement>('#app-new-sentence');
+  const wordField = el<HTMLInputElement>('#app-word');
+  const choice = el<HTMLInputElement>('[data-app-photo-choice]');
+  const kamera = el<HTMLInputElement>('[data-app-photo-camera]');
+  const error = el('[data-app-error]');
+  const imageError = el('[data-app-image-error]');
+  const photoLoads = el('[data-app-photo-loading]');
+  const listenButton = el('[data-app-listen]');
+  const saveButton = el('[data-app-save]');
+  const bar = el('[data-app-undo]');
+  const status = root.querySelector<HTMLElement>('[data-app-added]');
+  const alarm = el<HTMLDialogElement>('[data-app-alarm]');
+  const questions = JSON.parse(alarm.dataset.appAlarmTexts ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
+  const storageError = root.querySelector<HTMLElement>('[data-app-saveerror]');
+  const newButton = root.querySelector<HTMLElement>('[data-app-tile-new]');
+  const large = root.querySelector<HTMLDialogElement>('[data-app-large]');
 
   const imageNameFromHref = (href: string) => href.match(/\/([^/]+)\.\w+(?:\?|$)/)?.[1] ?? '';
   const defaults = new Map<
@@ -110,39 +110,39 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     { wort: string; satz?: string; bild: string; level?: number; art: TileKind; href?: string; subtitle?: string; area?: string; defaultOff: boolean }
   >();
   for (const li of [...grid.children] as HTMLElement[]) {
-    const uid = li.dataset.shId;
-    if (!uid || li.dataset.shEigen) continue;
-    const button = li.querySelector<HTMLElement>('.sh-kachel');
+    const uid = li.dataset.appId;
+    if (!uid || li.dataset.appOwn) continue;
+    const button = li.querySelector<HTMLElement>('.app-tile');
     defaults.set(uid, {
-      wort: li.querySelector('.sh-wort')?.textContent?.trim() ?? '',
-      satz: button?.dataset.satz,
-      bild: imageNameFromHref(li.querySelector('.sh-bild image')?.getAttribute('href') ?? ''),
-      level: li.dataset.shStufe !== undefined ? Number(li.dataset.shStufe) : undefined,
-      art: (li.dataset.shArt as TileKind | undefined) ?? 'aussage',
+      wort: li.querySelector('.app-word')?.textContent?.trim() ?? '',
+      satz: button?.dataset.sentence,
+      bild: imageNameFromHref(li.querySelector('.app-image image')?.getAttribute('href') ?? ''),
+      level: li.dataset.appLevel !== undefined ? Number(li.dataset.appLevel) : undefined,
+      art: (li.dataset.appKind as TileKind | undefined) ?? 'aussage',
       href: button?.getAttribute('href') ?? undefined,
-      subtitle: li.dataset.shUntertitel,
-      area: li.dataset.shBereich,
-      defaultOff: li.hasAttribute('data-sh-standard-aus'),
+      subtitle: li.dataset.appSubtitle,
+      area: li.dataset.appArea,
+      defaultOff: li.hasAttribute('data-app-default-off'),
     });
   }
   let tileChanges = loadDefaultChanges();
 
   const applyDefaultAn = () => {
     for (const [uid, orig] of defaults) {
-      const li = [...grid.children].find((el) => (el as HTMLElement).dataset.shId === uid) as HTMLElement | undefined;
+      const li = [...grid.children].find((el) => (el as HTMLElement).dataset.appId === uid) as HTMLElement | undefined;
       if (!li) continue;
       const ov = tileChanges[uid];
-      const wordEl = li.querySelector('.sh-wort');
+      const wordEl = li.querySelector('.app-word');
       if (wordEl) wordEl.textContent = ov?.w || orig.wort;
       if (orig.satz !== undefined) {
         const sentence = ov?.s || orig.satz;
-        const button = li.querySelector<HTMLElement>('.sh-kachel');
-        if (button) button.dataset.satz = sentence;
-        const full = li.querySelector('.sh-voll');
+        const button = li.querySelector<HTMLElement>('.app-tile');
+        if (button) button.dataset.sentence = sentence;
+        const full = li.querySelector('.app-full');
         if (full) full.textContent = sentence;
       }
       const image = ov?.b !== undefined ? ov.b : orig.bild;
-      const svg = li.querySelector<SVGSVGElement>('.sh-bild');
+      const svg = li.querySelector<SVGSVGElement>('.app-image');
       if (svg) {
         svg.style.display = image ? '' : 'none';
         if (image) svg.querySelector('image')?.setAttribute('href', tileImage(image));
@@ -182,7 +182,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   };
 
   const customUids = () => [...sentences.map(sentenceUid), ...photos.map((f) => photoUid(f.id))];
-  const uidsImGrid = () => ([...grid.children] as HTMLElement[]).map((li) => li.dataset.shId!);
+  const uidsImGrid = () => ([...grid.children] as HTMLElement[]).map((li) => li.dataset.appId!);
   /** `ohne`: a just-created ID that does not yet count in the first build of the board, so that it goes to the end. */
   const board = (without?: string): OrderEntry =>
     (denied.has(STORAGE_KEYS.ORDER) && boardState) || loadBoardOrDefault(customUids().filter((k) => k !== without));
@@ -190,12 +190,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const saveBoard = (updated: OrderEntry) => {
     boardState = updated;
     const everything = loadOrder(read(STORAGE_KEYS.ORDER));
-    if (remember(STORAGE_KEYS.ORDER, { ...everything, [BOARD]: updated })) grid.dataset.shGemerkt = JSON.stringify(updated);
+    if (remember(STORAGE_KEYS.ORDER, { ...everything, [BOARD]: updated })) grid.dataset.appRemembered = JSON.stringify(updated);
     for (const li of [...grid.children] as HTMLElement[]) {
-      const k = li.dataset.shId!;
-      if (li.dataset.shEigen) continue;
-      const more = li.hasAttribute('data-sh-standard-aus');
-      li.toggleAttribute('data-sh-ausgeblendet', updated.aus.includes(k) || (more && !updated.ein?.includes(k)));
+      const k = li.dataset.appId!;
+      if (li.dataset.appOwn) continue;
+      const more = li.hasAttribute('data-app-default-off');
+      li.toggleAttribute('data-app-hidden', updated.aus.includes(k) || (more && !updated.ein?.includes(k)));
     }
     drawHidden();
   };
@@ -213,21 +213,21 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const placeOff = (uid: string, off: boolean) => {
     const e = withSequence(board());
     const without = e.aus.filter((k) => k !== uid);
-    const on = off || !grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"][data-sh-standard-aus]`) ? e.ein : [...new Set([...(e.ein ?? []), uid])];
+    const on = off || !grid.querySelector(`li[data-app-id="${CSS.escape(uid)}"][data-app-default-off]`) ? e.ein : [...new Set([...(e.ein ?? []), uid])];
     saveBoard({ ...e, aus: off ? [...without, uid] : without, ...(on && { ein: on }) });
   };
 
   const tiles = () =>
     ([...grid.children] as HTMLElement[]).map((li) => {
-      const uid = li.dataset.shId!;
-      const button = li.querySelector<HTMLElement>('.sh-kachel');
+      const uid = li.dataset.appId!;
+      const button = li.querySelector<HTMLElement>('.app-tile');
       return {
         li,
         uid,
-        wort: li.querySelector('.sh-wort, .sh-satztext, .sh-fototext')?.textContent?.trim() || t.foto,
-        satz: photos.find((photo) => photoUid(photo.id) === uid)?.text ?? button?.dataset.satz ?? '',
-        aus: li.hasAttribute('data-sh-ausgeblendet'),
-        eigen: li.dataset.shEigen !== undefined,
+        wort: li.querySelector('.app-word, .app-sentencetext, .app-phototext')?.textContent?.trim() || t.foto,
+        satz: photos.find((photo) => photoUid(photo.id) === uid)?.text ?? button?.dataset.sentence ?? '',
+        aus: li.hasAttribute('data-app-hidden'),
+        eigen: li.dataset.appOwn !== undefined,
       };
     });
   const nameTile = (uid: string) => {
@@ -239,8 +239,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
 
   const showBar = (text: string, was: Back | null) => {
     back = was;
-    el('[data-sh-rueck-text]').textContent = text;
-    el('[data-sh-rueck-knopf]').hidden = !was;
+    el('[data-app-return-text]').textContent = text;
+    el('[data-app-return-button]').hidden = !was;
     bar.hidden = false;
     announce(text);
   };
@@ -251,20 +251,20 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
 
   const focusTile = (uid: string) => {
     // In tile management the board is hidden: what counts there is the tile in the overview, which only exists after re-rendering.
-    if (root.dataset.shModus === 'anordnen')
+    if (root.dataset.appMode === 'anordnen')
       return requestAnimationFrame(() => {
-        const el = root.querySelector<HTMLElement>(`.sh-anordnen-kachel[data-kennung="${CSS.escape(uid)}"]`);
+        const el = root.querySelector<HTMLElement>(`.app-arrange-tile[data-uid="${CSS.escape(uid)}"]`);
         el?.focus({ preventScroll: true });
         el?.scrollIntoView?.({ block: 'center' });
       });
-    grid.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(uid)}"] .sh-kachel`)?.focus({ preventScroll: false });
+    grid.querySelector<HTMLElement>(`li[data-app-id="${CSS.escape(uid)}"] .app-tile`)?.focus({ preventScroll: false });
   };
   /** “Neue Kachel” is in tile management; outside it, the gear takes the focus. */
-  const replacementFocus = () => (newButton && !newButton.hidden ? newButton : root.querySelector<HTMLElement>('[data-sh-einstellungen-link]'));
+  const replacementFocus = () => (newButton && !newButton.hidden ? newButton : root.querySelector<HTMLElement>('[data-app-settings-link]'));
 
   const drawSentences = () => {
     setCustomTiles(root, 'satz', sentences.map((sentence) => ({ uid: sentenceUid(sentence), tile: sentenceTile(sentence, imageFrom(images, sentence)) })));
-    el('[data-sh-eigene]').replaceChildren(...sentences.map((sentence) => Object.assign(document.createElement('li'), { textContent: sentence })));
+    el('[data-app-custom]').replaceChildren(...sentences.map((sentence) => Object.assign(document.createElement('li'), { textContent: sentence })));
   };
 
   const drawPhotos = () => {
@@ -274,12 +274,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       root,
       'foto',
       photos.map((f, i) => {
-        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-kachel sh-kachel-foto' });
-        button.dataset.shFoto = String(i);
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'app-tile app-tile-photo' });
+        button.dataset.appPhoto = String(i);
         const name = f.wort || f.text;
         button.setAttribute('aria-label', name ? fill(t.photoShowLabel, { text: name }) : t.photoShow);
         button.append(Object.assign(document.createElement('img'), { src: urls[i], alt: '' }));
-        if (f.wort || f.text) button.append(span('sh-fototext', f.wort || f.text));
+        if (f.wort || f.text) button.append(span('app-phototext', f.wort || f.text));
         return { uid: photoUid(f.id), tile: button };
       }),
     );
@@ -292,7 +292,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       // Only now are all custom tiles known; the migration of old arrangements may be saved.
       loadBoard(customUids(), true);
       inventory.adopt();
-      grid.dataset.shGemerkt = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
+      grid.dataset.appRemembered = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
       drawPhotos();
       order.draw(true);
       showNewFromWrite();
@@ -303,13 +303,13 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
 
   /* Status and highlight after adding: they end with the next tap or page change, not after a time. */
   const endNew = () => {
-    grid.querySelectorAll('.sh-neu-da').forEach((li) => li.classList.remove('sh-neu-da'));
+    grid.querySelectorAll('.app-new-there').forEach((li) => li.classList.remove('app-new-there'));
     show(status, '');
   };
   const highlight = (uid: string) => {
     endNew();
-    root.dispatchEvent(new CustomEvent('sh-zeige-kachel', { detail: uid }));
-    grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"]`)?.classList.add('sh-neu-da');
+    root.dispatchEvent(new CustomEvent('app-show-tile', { detail: uid }));
+    grid.querySelector(`li[data-app-id="${CSS.escape(uid)}"]`)?.classList.add('app-new-there');
     focusTile(uid);
   };
   const saveSwap = (pairs: [string, string][]): boolean => {
@@ -337,14 +337,14 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       return false;
     }
     if (size) {
-      if (size === 'standard') delete grid.dataset.shGroesse;
-      else grid.dataset.shGroesse = size;
-      root.dispatchEvent(new Event('sh-groesse'));
+      if (size === 'standard') delete grid.dataset.appSize;
+      else grid.dataset.appSize = size;
+      root.dispatchEvent(new Event('app-size'));
     }
     return true;
   };
   // After “Abbrechen” nothing is unsaved any more, so the message would be wrong.
-  root.addEventListener('sh-modus', () => storageError && (storageError.hidden = denied.size === 0), { signal });
+  root.addEventListener('app-mode', () => storageError && (storageError.hidden = denied.size === 0), { signal });
   const showNew = (uid: string) => {
     highlight(uid);
     if (denied.size === 0) show(status, m.added);
@@ -357,7 +357,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     } catch {
       /* without session storage it stays on page 1 */
     }
-    if (!uid || !grid.querySelector(`li[data-sh-id="${CSS.escape(uid)}"]`)) return;
+    if (!uid || !grid.querySelector(`li[data-app-id="${CSS.escape(uid)}"]`)) return;
     try {
       sessionStorage.removeItem(STORAGE_KEYS.NEW_SENTENCE);
     } catch {
@@ -366,44 +366,44 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     showNew(uid);
   };
   for (const kind of ['pointerdown', 'keydown'] as const)
-    root.addEventListener(kind, (e) => !(e.target as HTMLElement).closest('[data-sh-blatt]') && endNew(), { capture: true, signal });
+    root.addEventListener(kind, (e) => !(e.target as HTMLElement).closest('[data-app-sheet]') && endNew(), { capture: true, signal });
 
   /* Hidden tiles: only bundled ones that the user has hidden. */
   const hiddenItems = () => {
     const off = new Set(board().aus);
     return tiles().filter((k) => !k.eigen && k.aus && off.has(k.uid));
   };
-  const list = el<HTMLUListElement>('[data-sh-ausgeblendete-liste]');
+  const list = el<HTMLUListElement>('[data-app-hidden-list]');
   function drawHidden() {
     const a = hiddenItems();
     list.replaceChildren(
       ...a.map((k) => {
         const li = document.createElement('li');
-        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf', textContent: t.show });
-        button.dataset.shEinblenden = k.uid;
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'app-button', textContent: t.show });
+        button.dataset.appUnhide = k.uid;
         button.setAttribute('aria-label', `${t.show}: ${k.satz || k.wort}`);
-        const image = k.li.querySelector<SVGSVGElement>('svg.sh-bild');
+        const image = k.li.querySelector<SVGSVGElement>('svg.app-image');
         const copy = image && image.style.display !== 'none' ? (image.cloneNode(true) as SVGSVGElement) : null;
-        li.append(...(copy ? [copy] : []), span('sh-ausgeblendet-wort', k.wort || k.satz), button);
+        li.append(...(copy ? [copy] : []), span('app-hidden-word', k.wort || k.satz), button);
         return li;
       }),
     );
   }
 
-  const imageBar = el('[data-sh-bildwahl-leiste]');
-  const symbolOriginal = [...imageBar.querySelectorAll<HTMLButtonElement>('[data-sh-symbol]')];
+  const imageBar = el('[data-app-imagechoice-bar]');
+  const symbolOriginal = [...imageBar.querySelectorAll<HTMLButtonElement>('[data-app-symbol]')];
   const symbolButtons = [...symbolOriginal];
-  const moreImages = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
+  const moreImages = el<HTMLButtonElement>('[data-app-more-images]');
   let imagesShown = IMAGES_FIRST;
   let symbol = '';
   /** Removed in the sheet: also applies to the saved photo or picture of the opened tile. */
   let imageRemoved = false;
   const setSymbol = (name: string) => {
     symbol = name;
-    symbolButtons.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.shSymbol === name)));
+    symbolButtons.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.appSymbol === name)));
   };
   const showImages = () => {
-    symbolButtons.forEach((k, i) => (k.hidden = i >= imagesShown && k.dataset.shSymbol !== symbol));
+    symbolButtons.forEach((k, i) => (k.hidden = i >= imagesShown && k.dataset.appSymbol !== symbol));
     moreImages.hidden = imagesShown >= symbolButtons.length;
   };
   /** Once when the symbol picker opens: while choosing, every symbol stays in its place. */
@@ -413,8 +413,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       .split(/[\s.,!?;:„“"()]+/)
       .filter((w) => w.length >= 2);
     const matchValue = (button: HTMLElement) => {
-      if (symbol && button.dataset.shSymbol === symbol) return 3;
-      const alt = (button.dataset.wort ?? '').replace(/\u00ad/g, '').toLowerCase();
+      if (symbol && button.dataset.appSymbol === symbol) return 3;
+      const alt = (button.dataset.word ?? '').replace(/\u00ad/g, '').toLowerCase();
       if (!words.length || !alt) return 0;
       if (words.some((w) => alt === w)) return 2;
       if (words.some((w) => alt.includes(w) || w.includes(alt))) return 1;
@@ -462,29 +462,29 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = photo ? URL.createObjectURL(photo) : '';
     const level = open.art === 'fest' && !image ? defaults.get(open.uid)?.level : undefined;
-    const imageBox = el('[data-sh-aktuelles-bild]');
+    const imageBox = el('[data-app-current-image]');
     imageBox.replaceChildren(...(photo ? [Object.assign(document.createElement('img'), { src: previewUrl, alt: '' })]
       : image ? [imageElement(tileImage(image))] : level !== undefined ? [createScaleSpan(level)] : []));
     const there = imageBox.childElementCount > 0;
-    const pattern = [...grid.querySelectorAll<HTMLElement>('.sh-kachel')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
+    const pattern = [...grid.querySelectorAll<HTMLElement>('.app-tile')].find((k) => k.clientWidth > 0 && k.clientHeight > 0);
     if (pattern) {
       const s = getComputedStyle(pattern);
       const width = pattern.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
       const height = pattern.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
-      if (width > 0 && height > 0) imageBox.style.setProperty('--sh-kachel-format', String(width / height));
+      if (width > 0 && height > 0) imageBox.style.setProperty('--app-tile-format', String(width / height));
     }
-    el('[data-sh-bild-vorschau]').hidden = !there;
-    el('[data-sh-bild-hinzu]').hidden = there;
-    el('[data-sh-bild-entfernen]').hidden = !(photo || image);
+    el('[data-app-image-preview]').hidden = !there;
+    el('[data-app-image-add]').hidden = there;
+    el('[data-app-image-remove]').hidden = !(photo || image);
     checkButtons();
   };
-  const imageButton = () => el(el('[data-sh-bild-vorschau]').hidden ? '[data-sh-bild-hinzu]' : '[data-sh-bild-aendern]');
+  const imageButton = () => el(el('[data-app-image-preview]').hidden ? '[data-app-image-add]' : '[data-app-image-change]');
 
   const followViewport = () => {
     const v = window.visualViewport;
     if (!v) return;
-    sheet.style.setProperty('--sh-hoehe', `${v.height}px`);
-    sheet.style.setProperty('--sh-oben', `${v.offsetTop}px`);
+    sheet.style.setProperty('--app-height', `${v.height}px`);
+    sheet.style.setProperty('--app-top', `${v.offsetTop}px`);
   };
   window.visualViewport?.addEventListener('resize', followViewport, { signal });
   window.visualViewport?.addEventListener('scroll', followViewport, { signal });
@@ -492,7 +492,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const order = arrange(root, signal, {
     grid,
     bereit: () => photosReady,
-    groesse: () => checkSize(grid.dataset.shGroesse),
+    groesse: () => checkSize(grid.dataset.appSize),
     pages: (size) => {
       const there = new Map(tiles().filter((k) => !k.aus).map((k) => [k.uid, { uid: k.uid, wort: short(k.wort), li: k.li }]));
       return buildPages([...there.keys()], perPage(size)).map((s) => s.map((k) => there.get(k)!));
@@ -540,19 +540,19 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   let view: View = 'blatt';
   const showView = (updated: View, focus?: HTMLElement | null) => {
     view = updated;
-    sheet.dataset.ansicht = updated;
+    sheet.dataset.view = updated;
     form.hidden = updated !== 'blatt';
-    el('[data-sh-bildquellen]').hidden = updated !== 'bild';
-    el('[data-sh-bildwahl]').hidden = updated !== 'symbole';
-    const toText = el('[data-sh-zu-text]');
-    const newSheet = sheet.hasAttribute('data-neu');
-    toText.textContent = (updated !== 'blatt' ? toText.dataset.zurueck : newSheet ? toText.dataset.abbrechen : toText.dataset.schliessen) ?? '';
+    el('[data-app-imagesources]').hidden = updated !== 'bild';
+    el('[data-app-imagechoice]').hidden = updated !== 'symbole';
+    const toText = el('[data-app-close-text]');
+    const newSheet = sheet.hasAttribute('data-new');
+    toText.textContent = (updated !== 'blatt' ? toText.dataset.back : newSheet ? toText.dataset.cancel : toText.dataset.close) ?? '';
     const title: Record<View, () => string> = {
       blatt: () => (newSheet ? m.neu : m.editor),
-      bild: () => (el('[data-sh-bild-vorschau]').hidden ? m.imageAdd : m.imageChange),
+      bild: () => (el('[data-app-image-preview]').hidden ? m.imageAdd : m.imageChange),
       symbole: () => m.symbolChoose,
     };
-    el('[data-sh-blatt-titel]').textContent = title[updated]();
+    el('[data-app-sheet-title]').textContent = title[updated]();
     sheet.scrollTop = 0;
     focus?.focus();
   };
@@ -561,13 +561,13 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const openSymbols = () => {
     imagesShown = IMAGES_FIRST;
     sortImages();
-    showView('symbole', symbolButtons.find((k) => k.dataset.shSymbol === symbol) ?? symbolButtons[0]);
+    showView('symbole', symbolButtons.find((k) => k.dataset.appSymbol === symbol) ?? symbolButtons[0]);
   };
   const openImageChoice = () => {
     if (onlySymbols()) return openSymbols();
     // On a computer without touch, “Foto aufnehmen” would only open the same file dialog as “Foto auswählen”.
-    el('[data-sh-kamera-zeile]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
-    showView('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
+    el('[data-app-camera-row]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
+    showView('bild', el('[data-app-imagesources] li:not([hidden]) button'));
   };
   const openSheet = (was: Open, fallbackValue = '') => {
     discardChoice();
@@ -582,16 +582,16 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     show(error, '');
     show(imageError, '');
     closeBar();
-    el('[data-sh-blatt-titel]').textContent = was.art === 'neu' ? m.neu : m.editor;
-    sheet.toggleAttribute('data-neu', was.art === 'neu');
-    const toText = el('[data-sh-zu-text]');
-    toText.textContent = (was.art === 'neu' ? toText.dataset.abbrechen : toText.dataset.schliessen) ?? '';
+    el('[data-app-sheet-title]').textContent = was.art === 'neu' ? m.neu : m.editor;
+    sheet.toggleAttribute('data-new', was.art === 'neu');
+    const toText = el('[data-app-close-text]');
+    toText.textContent = (was.art === 'neu' ? toText.dataset.cancel : toText.dataset.close) ?? '';
     followViewport();
     form.hidden = false;
-    const sentenceLabel = form.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
-    el('[data-sh-kachelfelder]').hidden = was.art === 'neu';
-    el('[data-sh-ausblenden]').hidden = was.art !== 'fest';
-    el('[data-sh-position]').hidden = was.art === 'neu' || tiles().filter((k) => !k.aus).length < 2;
+    const sentenceLabel = form.querySelector<HTMLElement>('label[for="app-new-sentence"]');
+    el('[data-app-tilefields]').hidden = was.art === 'neu';
+    el('[data-app-hide]').hidden = was.art !== 'fest';
+    el('[data-app-position]').hidden = was.art === 'neu' || tiles().filter((k) => !k.aus).length < 2;
     connection = null;
     if (was.art === 'fest') {
       const orig = defaults.get(was.uid)!;
@@ -604,8 +604,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       defaultImageFallback = currentImage;
       setSymbol(currentImage);
       listenButton.hidden = !was.hasSentence;
-      el('[data-sh-neu-senden-text]').textContent = t.speichern;
-      el('[data-sh-kachel-loeschen]').hidden = true;
+      el('[data-app-new-send-text]').textContent = t.speichern;
+      el('[data-app-tile-delete]').hidden = true;
     } else {
       sentenceField.hidden = false;
       if (sentenceLabel) sentenceLabel.hidden = false;
@@ -614,8 +614,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       wordField.value = was.art === 'foto' ? (was.foto.wort ?? '') : (extra?.w ?? '');
       setSymbol(extra?.b ?? '');
       listenButton.hidden = false;
-      el('[data-sh-neu-senden-text]').textContent = t.speichern;
-      el('[data-sh-kachel-loeschen]').hidden = was.art === 'neu';
+      el('[data-app-new-send-text]').textContent = t.speichern;
+      el('[data-app-tile-delete]').hidden = was.art === 'neu';
     }
     updateImage();
     originalDraft = draft();
@@ -623,7 +623,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     openDialog(sheet);
     shouldOpen = true;
     // Not into the text field (the keyboard would cover “Bild hinzufügen”) and not on “Abbrechen” (WebKit shows a ring there).
-    el('[data-sh-blatt-titel]').focus();
+    el('[data-app-sheet-title]').focus();
   };
   const closeSheet = () => {
     shouldOpen = false;
@@ -657,20 +657,20 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const question = (occasion: keyof typeof questions, ja: () => void) => {
     if (alarm.open) return;
     const [title, text, stay, route] = questions[occasion];
-    el('[data-sh-alarm-titel]').textContent = title;
-    el('[data-sh-alarm-text]').textContent = text;
-    el('[data-sh-alarm-bleiben]').textContent = stay;
-    const jaButton = el('[data-sh-alarm-ja]');
+    el('[data-app-alarm-title]').textContent = title;
+    el('[data-app-alarm-text]').textContent = text;
+    el('[data-app-alarm-stay]').textContent = stay;
+    const jaButton = el('[data-app-alarm-yes]');
     jaButton.textContent = route;
-    jaButton.classList.toggle('sh-knopf-gefahr', occasion === 'loeschen');
+    jaButton.classList.toggle('app-button-danger', occasion === 'loeschen');
     // Never back into a text field: the keyboard would open there unasked.
     const from = document.activeElement;
-    alarmBack = from instanceof HTMLElement && sheet.contains(from) && !from.matches('input, textarea') ? from : el('[data-sh-blatt-titel]');
+    alarmBack = from instanceof HTMLElement && sheet.contains(from) && !from.matches('input, textarea') ? from : el('[data-app-sheet-title]');
     atJa = ja;
     lockAlarm();
     openDialog(alarm);
     // With large text, the question is at the top, not the button.
-    el('[data-sh-alarm-bleiben]').focus({ preventScroll: true });
+    el('[data-app-alarm-stay]').focus({ preventScroll: true });
     alarm.scrollTop = 0;
   };
   /** Everything except the destructive action means: stay, change nothing. */
@@ -692,7 +692,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
 
   /** Unsaved input is not lost through a mistaken tap. */
   const leaveSheet = (then: (() => void) | null = null) => {
-    if (view === 'symbole' && !onlySymbols()) return showView('bild', el('[data-sh-symbol-wahl]'));
+    if (view === 'symbole' && !onlySymbols()) return showView('bild', el('[data-app-symbol-choice]'));
     if (view === 'symbole' || view === 'bild') return showView('blatt', imageButton());
     connection = then;
     if (!unsaved()) return resume();
@@ -912,20 +912,20 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   };
 
   /** After hiding or deleting: the tile in the same place, otherwise the last one on the page, otherwise “Hinzufügen”. */
-  const pageTiles = () => [...grid.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus'));
-  const slotFrom = (uid: string) => pageTiles().findIndex((li) => li.dataset.shId === uid);
+  const pageTiles = () => [...grid.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-app-hidden') && !li.hasAttribute('data-app-off'));
+  const slotFrom = (uid: string) => pageTiles().findIndex((li) => li.dataset.appId === uid);
   const focusAmSlot = (slot: number) =>
     queueMicrotask(() => {
       const rest = pageTiles();
-      const target = rest.length > 0 ? rest[Math.min(Math.max(slot, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : replacementFocus();
+      const target = rest.length > 0 ? rest[Math.min(Math.max(slot, 0), rest.length - 1)].querySelector<HTMLElement>('.app-tile') : replacementFocus();
       (target ?? replacementFocus())?.focus();
     });
   /** “Bearbeiten” in the large display: closes it and opens the sheet of the shown tile. */
   const edit = (uid: string) => {
-    const li = grid.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(uid)}"]`);
+    const li = grid.querySelector<HTMLElement>(`:scope > li[data-app-id="${CSS.escape(uid)}"]`);
     if (!li) return;
-    const sentence = li.dataset.shEigen === 'satz' ? sentences.find((s) => sentenceUid(s) === uid) : undefined;
-    const photo = li.dataset.shEigen === 'foto' ? photos.find((f) => photoUid(f.id) === uid) : undefined;
+    const sentence = li.dataset.appOwn === 'satz' ? sentences.find((s) => sentenceUid(s) === uid) : undefined;
+    const photo = li.dataset.appOwn === 'foto' ? photos.find((f) => photoUid(f.id) === uid) : undefined;
     if (large) closeDialog(large);
     focusTile(uid);
     if (sentence) openSheet({ art: 'satz', uid, satz: sentence });
@@ -938,43 +938,43 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     (e) => {
       const target = e.target as HTMLElement;
       const match = (s: string) => target.closest<HTMLElement>(s);
-      const editButton = match('[data-sh-gross-bearbeiten]');
-      if (editButton) return edit(editButton.dataset.shKennung ?? '');
-      if (match('[data-sh-kachel-neu]')) return openSheet({ art: 'neu' });
-      if (match('[data-sh-anordnen-ausgeblendete]')) return openDialog(hiddenSheet);
-      const on = match('[data-sh-einblenden]');
+      const editButton = match('[data-app-large-edit]');
+      if (editButton) return edit(editButton.dataset.appUid ?? '');
+      if (match('[data-app-tile-new]')) return openSheet({ art: 'neu' });
+      if (match('[data-app-arrange-hidden]')) return openDialog(hiddenSheet);
+      const on = match('[data-app-unhide]');
       if (on) {
-        const buttons = () => [...list.querySelectorAll<HTMLElement>('[data-sh-einblenden]')];
+        const buttons = () => [...list.querySelectorAll<HTMLElement>('[data-app-unhide]')];
         const index = buttons().indexOf(on);
-        shown = on.dataset.shEinblenden!;
+        shown = on.dataset.appUnhide!;
         placeOff(shown, false);
         order.draw();
         const rest = buttons();
         if (rest.length === 0) {
           closeDialog(hiddenSheet);
           // In arrange mode, the button that opened the sheet also disappears with the last entry.
-          if (root.dataset.shModus === 'anordnen') root.querySelector<HTMLElement>('.sh-titel')?.focus({ preventScroll: true });
+          if (root.dataset.appMode === 'anordnen') root.querySelector<HTMLElement>('.app-title')?.focus({ preventScroll: true });
         }
         else rest[Math.min(index, rest.length - 1)].focus();
         return;
       }
-      if (match('[data-sh-ausgeblendete-zu]')) return closeDialog(hiddenSheet);
-      if (match('[data-sh-bild-hinzu], [data-sh-bild-aendern]')) return openImageChoice();
-      if (match('[data-sh-symbol-wahl]')) return openSymbols();
-      if (match('[data-sh-foto-kamera-knopf]')) return kamera.click();
-      const symbolButton = match('[data-sh-symbol]');
+      if (match('[data-app-hidden-close]')) return closeDialog(hiddenSheet);
+      if (match('[data-app-image-add], [data-app-image-change]')) return openImageChoice();
+      if (match('[data-app-symbol-choice]')) return openSymbols();
+      if (match('[data-app-photo-camera-button]')) return kamera.click();
+      const symbolButton = match('[data-app-symbol]');
       if (symbolButton && box.contains(symbolButton)) {
         discardChoice();
         newImage = null;
         imageRemoved = false;
         show(imageError, '');
-        setSymbol(symbolButton.dataset.shSymbol ?? '');
+        setSymbol(symbolButton.dataset.appSymbol ?? '');
         // A symbol alone is not a sentence: its word is visible in the field and can be changed.
-        if (open.art !== 'fest' && !sentenceField.value.trim()) sentenceField.value = (symbolButton.dataset.wort ?? '').replace(/\u00ad/g, '');
+        if (open.art !== 'fest' && !sentenceField.value.trim()) sentenceField.value = (symbolButton.dataset.word ?? '').replace(/\u00ad/g, '');
         updateImage();
-        return showView('blatt', el('[data-sh-bild-aendern]'));
+        return showView('blatt', el('[data-app-image-change]'));
       }
-      if (match('[data-sh-bild-entfernen]')) {
+      if (match('[data-app-image-remove]')) {
         discardChoice();
         newImage = null;
         imageRemoved = true;
@@ -983,29 +983,29 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         updateImage();
         return imageButton().focus();
       }
-      if (match('[data-sh-blatt] [data-sh-anhoeren]')) {
+      if (match('[data-app-sheet] [data-app-listen]')) {
         if (listenButton.getAttribute('aria-disabled') === 'true') return;
         // A second tap stops instead of speaking the sentence twice.
         if (soundRunning()) stop();
         else if (!speaksCurrent()) speak(cleanSentence(sentenceField.value) || cleanWord(wordField.value));
         return;
       }
-      if (match('[data-sh-blatt-zu]')) return leaveSheet();
-      if (match('[data-sh-position]') && open.art !== 'neu') {
+      if (match('[data-app-sheet-close]')) return leaveSheet();
+      if (match('[data-app-position]') && open.art !== 'neu') {
         const { uid } = open;
         return leaveSheet(() => order.start(uid));
       }
-      if (match('[data-sh-alarm-bleiben]')) return stay();
-      if (match('[data-sh-alarm-ja]')) {
+      if (match('[data-app-alarm-stay]')) return stay();
+      if (match('[data-app-alarm-yes]')) {
         const ja = atJa;
         closeAlarm();
         return ja?.();
       }
-      if (match('[data-sh-foto-neu]')) return choice.click();
-      if (match('[data-sh-ausblenden]')) return leaveSheet(fadeOut);
-      if (match('[data-sh-kachel-loeschen]')) return question('loeschen', () => void removal());
-      if (match('[data-sh-rueck-knopf]')) return void takeBack();
-      if (match('[data-sh-rueck-zu]')) return closeBar();
+      if (match('[data-app-photo-new]')) return choice.click();
+      if (match('[data-app-hide]')) return leaveSheet(fadeOut);
+      if (match('[data-app-tile-delete]')) return question('loeschen', () => void removal());
+      if (match('[data-app-return-button]')) return void takeBack();
+      if (match('[data-app-return-close]')) return closeBar();
     },
     { signal },
   );
@@ -1037,7 +1037,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         imageRemoved = false;
         setSymbol('');
         updateImage();
-        el('[data-sh-bild-aendern]').focus();
+        el('[data-app-image-change]').focus();
         return true;
       } catch {
         if (nr === choiceNr) show(imageError, t.photoBroken);
@@ -1103,12 +1103,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     { signal },
   );
 
-  root.querySelector('[data-sh-start]')?.addEventListener(
+  root.querySelector('[data-app-start]')?.addEventListener(
     'click',
     (e) => {
-      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-foto]');
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-app-photo]');
       if (!button) return;
-      const i = Number(button.dataset.shFoto);
+      const i = Number(button.dataset.appPhoto);
       showLarge(photos[i].text || photos[i].wort || '', button, urls[i]);
     },
     { signal },
@@ -1120,13 +1120,13 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     drawSentences();
     photosReady = loadPhotos();
   };
-  root.addEventListener('sh-meine-neu', loadNew, { signal });
+  root.addEventListener('app-mine-new', loadNew, { signal });
   const inventory = observeInventory(signal, () => {
     if (denied.size > 0) return;
     tileChanges = loadDefaultChanges();
     applyDefaultAn();
     loadNew();
-    grid.dataset.shGemerkt = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
+    grid.dataset.appRemembered = JSON.stringify(loadOrder(read(STORAGE_KEYS.ORDER))[BOARD] ?? null);
   });
 
   signal.addEventListener('abort', () => {

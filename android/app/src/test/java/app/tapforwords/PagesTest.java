@@ -7,7 +7,7 @@ import org.junit.Test;
 public class PagesTest {
 
     @Test
-    public void seitenFuehrenZurEigenenDatei() {
+    public void pagesLeadToTheirOwnFile() {
         assertEquals("/de/write/index.html", Pages.file("/de/write/"));
         assertEquals("/de/write/index.html", Pages.file("/de/write"));
         assertEquals("/", Pages.file("/"));

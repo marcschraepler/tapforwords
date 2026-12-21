@@ -38,7 +38,7 @@ describe('Sprechhilfe: audio of the fixed sentences', () => {
         (p) => p.endsWith('index.html') && (language !== 'en' || !/^(?:de|fr|it|sv|es|pt|nl|pl)\//.test(p)),
       );
       for (const page of pages)
-        for (const match of readFileSync(join(root, page), 'utf8').matchAll(/ data-satz="([^"]+)"/g))
+        for (const match of readFileSync(join(root, page), 'utf8').matchAll(/ data-sentence="([^"]+)"/g))
           expect(known.has(decrypt(match[1])), `${language} ${page}: ${match[1]}`).toBe(true);
     }
   });

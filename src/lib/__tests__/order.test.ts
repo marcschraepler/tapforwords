@@ -52,7 +52,7 @@ describe('Sprechhilfe: order of the bundled sentences', () => {
       const file = resolve(process.cwd(), 'dist', `.${appContent(s).basis}`, 'index.html');
       if (!existsSync(file)) return null;
       const dok = new DOMParser().parseFromString(readFileSync(file, 'utf8'), 'text/html');
-      return [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')].map((li) => li.dataset.shId);
+      return [...dok.querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li')].map((li) => li.dataset.appId);
     }).filter(Boolean);
     for (const k of uids) expect(k).toEqual(uids[0]);
     if (uids[0]) expect(new Set(uids[0]).size).toBe(107);
@@ -127,11 +127,11 @@ describe('Sprechhilfe: order of the bundled sentences', () => {
 describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Sprechhilfe: ordering in the build', () => {
   const load = () => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/de/index.html'), 'utf8'), 'text/html');
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.replaceChildren(root);
     return root;
   };
-  const follow = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')].map((li) => li.dataset.shId!);
+  const follow = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li')].map((li) => li.dataset.appId!);
   const beforeThePaint = (root: HTMLElement) => {
     const script = [...root.querySelectorAll('script')].find((s) => s.textContent?.includes('navigator-sprechhilfe-ordnung'))!;
     Object.defineProperty(document, 'currentScript', { value: script, configurable: true });
@@ -146,19 +146,19 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
 
   it('orders before the first paint exactly like ordneStart()', () => {
     const fallbackValue = follow(load());
-    const defaultOff = [...load().querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li[data-sh-standard-aus]')].map((li) => li.dataset.shId!);
+    const defaultOff = [...load().querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li[data-app-default-off]')].map((li) => li.dataset.appId!);
     const entry = { r: ['weg', ...fallbackValue.slice(0, 12).reverse()], aus: [fallbackValue[2], 'weg'], ein: ['warten'] };
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ tafel: entry }));
     const root = load();
     beforeThePaint(root);
     const should = orderStart(fallbackValue, [], entry, defaultOff);
     expect(follow(root)).toEqual(should.sequence);
-    expect([...root.querySelectorAll<HTMLElement>('[data-sh-ausgeblendet]')].map((li) => li.dataset.shId)).toEqual([...should.aus]);
+    expect([...root.querySelectorAll<HTMLElement>('[data-app-hidden]')].map((li) => li.dataset.appId)).toEqual([...should.aus]);
   });
 
   it('no longer offers an arrange button on active communication pages', () => {
     const root = load();
-    expect(root.querySelector('[data-sh-ordnen-knopf]')).toBeNull();
+    expect(root.querySelector('[data-app-sort-button]')).toBeNull();
   });
 });
 
@@ -170,27 +170,27 @@ describe('Sprechhilfe: loading a backup', () => {
 
   it('overwrites the order only for pages that are in the file', async () => {
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ arzt: { r: ['a'], aus: [] }, amt: { r: [], aus: ['b'] } }));
-    document.body.innerHTML = '<script type="application/json" id="sh-texte">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-sh-sicherung><p data-sh-sicherung-meldung></p><input type="file" data-sh-sicherung-datei></div>';
+    document.body.innerHTML = '<script type="application/json" id="app-texts">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-app-backup><p data-app-backup-message></p><input type="file" data-app-backup-file></div>';
     const abort = new AbortController();
     backup(document.body, abort.signal);
-    const choice = document.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]')!;
+    const choice = document.querySelector<HTMLInputElement>('[data-app-backup-file]')!;
     const content = JSON.stringify(buildBackup([], [], { arzt: { r: ['c'], aus: ['c'] } }));
     Object.defineProperty(choice, 'files', { value: [{ text: async () => content }] });
     choice.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(document.querySelector('[data-sh-sicherung-meldung]')!.textContent).toContain('ok'));
+    await vi.waitFor(() => expect(document.querySelector('[data-app-backup-message]')!.textContent).toContain('ok'));
     expect(loadOrder(localStorage.getItem(STORAGE_KEYS.ORDER))).toEqual({ arzt: { r: ['c'], aus: ['c'] }, amt: { r: [], aus: ['b'] } });
     abort.abort();
   });
 
   const loadFile = async (local: object, file: Parameters<typeof buildBackup>[2]) => {
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify(local));
-    document.body.innerHTML = '<script type="application/json" id="sh-texte">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-sh-sicherung><p data-sh-sicherung-meldung></p><input type="file" data-sh-sicherung-datei></div>';
+    document.body.innerHTML = '<script type="application/json" id="app-texts">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-app-backup><p data-app-backup-message></p><input type="file" data-app-backup-file></div>';
     const abort = new AbortController();
     backup(document.body, abort.signal);
-    const choice = document.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]')!;
+    const choice = document.querySelector<HTMLInputElement>('[data-app-backup-file]')!;
     Object.defineProperty(choice, 'files', { value: [{ text: async () => JSON.stringify(buildBackup([], [], file)) }] });
     choice.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(document.querySelector('[data-sh-sicherung-meldung]')!.textContent).toContain('ok'));
+    await vi.waitFor(() => expect(document.querySelector('[data-app-backup-message]')!.textContent).toContain('ok'));
     abort.abort();
     return loadOrder(localStorage.getItem(STORAGE_KEYS.ORDER)).tafel;
   };
@@ -241,13 +241,13 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
 
   const load = async () => {
     const dok = new DOMParser().parseFromString(readFileSync(MANAGEMENT, 'utf8'), 'text/html');
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     // Since 15.12.2026, backing up and resetting are on two pages; the client logic works on both parts together.
     const reset = new DOMParser().parseFromString(readFileSync(RESET, 'utf8'), 'text/html');
-    root.append(document.importNode(reset.querySelector<HTMLElement>('[data-sh-reset]')!, true));
-    const texts = dok.getElementById('sh-texte')!;
+    root.append(document.importNode(reset.querySelector<HTMLElement>('[data-app-reset]')!, true));
+    const texts = dok.getElementById('app-texts')!;
     document.body.replaceChildren(root);
-    if (!document.getElementById('sh-texte')) document.body.append(document.importNode(texts, true));
+    if (!document.getElementById('app-texts')) document.body.append(document.importNode(texts, true));
     localStorage.setItem(STORAGE_KEYS.SENTENCES, custom);
     localStorage.setItem(STORAGE_KEYS.ORDER, order);
     localStorage.setItem(STORAGE_KEYS.TEMPO, 'langsam');
@@ -255,7 +255,7 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
     resetAll(root, abort.signal);
     backup(root, abort.signal);
     const el = (s: string) => root.querySelector<HTMLButtonElement>(s)!;
-    await vi.waitFor(() => expect(el('[data-sh-reset-eigenes]').hidden).toBe(false));
+    await vi.waitFor(() => expect(el('[data-app-reset-custom]').hidden).toBe(false));
     return el;
   };
   const state = () => [STORAGE_KEYS.SENTENCES, STORAGE_KEYS.ORDER, STORAGE_KEYS.TEMPO].map((k) => localStorage.getItem(k));
@@ -269,23 +269,23 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
 
   it("offers no general reset and hides deletion when there is nothing of the user's own", async () => {
     const el = await load();
-    expect(document.querySelector('[data-sh-reset-ordnung]')).toBeNull();
-    expect(document.querySelector('[data-sh-reset-einstellungen]')).toBeNull();
-    expect(el('[data-sh-reset-eigenes]').hidden).toBe(false);
+    expect(document.querySelector('[data-app-reset-order]')).toBeNull();
+    expect(document.querySelector('[data-app-reset-settings]')).toBeNull();
+    expect(el('[data-app-reset-custom]').hidden).toBe(false);
     expect(state()).toEqual([custom, order, 'langsam']);
   });
 
   it('changes nothing on “Behalten” and deletes only after a short lock', async () => {
     const el = await load();
-    el('[data-sh-reset-eigenes]').click();
-    el('[data-sh-reset-behalten]').click();
+    el('[data-app-reset-custom]').click();
+    el('[data-app-reset-keep]').click();
     expect(state()).toEqual([custom, order, 'langsam']);
     vi.useFakeTimers({ toFake: ['Date'] });
-    el('[data-sh-reset-eigenes]').click();
-    el('[data-sh-reset-loeschen]').click();
+    el('[data-app-reset-custom]').click();
+    el('[data-app-reset-delete]').click();
     expect(state()).toEqual([custom, order, 'langsam']);
     vi.setSystemTime(Date.now() + 1000);
-    el('[data-sh-reset-loeschen]').click();
+    el('[data-app-reset-delete]').click();
     expect(state()).toEqual([null, order, 'langsam']);
   });
 
@@ -293,9 +293,9 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
     const el = await load();
     localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ start: { r: ['durst'], aus: [], ein: ['ruhe', 's:abc'] } }));
     vi.useFakeTimers({ toFake: ['Date'] });
-    el('[data-sh-reset-eigenes]').click();
+    el('[data-app-reset-custom]').click();
     vi.setSystemTime(Date.now() + 1000);
-    el('[data-sh-reset-loeschen]').click();
+    el('[data-app-reset-delete]').click();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDER)!).start.ein).toEqual(['ruhe']);
   });
 
@@ -303,13 +303,13 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
     const el = await load();
     localStorage.clear();
     localStorage.setItem(STORAGE_KEYS.TILES, JSON.stringify({ durst: { w: 'Wasser' } }));
-    document.querySelector('[data-sprechhilfe]')!.dispatchEvent(new CustomEvent('sh-meine-neu'));
-    await vi.waitFor(() => expect(el('[data-sh-reset-bestand]').textContent).toBe(''));
-    expect(el('[data-sh-reset-eigenes]').hidden).toBe(false);
+    document.querySelector('[data-app-root]')!.dispatchEvent(new CustomEvent('app-mine-new'));
+    await vi.waitFor(() => expect(el('[data-app-reset-inventory]').textContent).toBe(''));
+    expect(el('[data-app-reset-custom]').hidden).toBe(false);
     vi.useFakeTimers({ toFake: ['Date'] });
-    el('[data-sh-reset-eigenes]').click();
+    el('[data-app-reset-custom]').click();
     vi.setSystemTime(Date.now() + 1000);
-    el('[data-sh-reset-loeschen]').click();
+    el('[data-app-reset-delete]').click();
     expect(localStorage.getItem(STORAGE_KEYS.TILES)).toBeNull();
   });
 
@@ -318,10 +318,10 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
     ['eine alte Sicherung ohne Reihenfolge', JSON.stringify({ art: 'sprechhilfe-sicherung', version: 1, saetze: ['Alter Satz'], fotos: [] })],
   ])('verliert durch %s nichts', async (_, content) => {
     const el = await load();
-    const choice = document.querySelector<HTMLInputElement>('[data-sh-sicherung-datei]')!;
+    const choice = document.querySelector<HTMLInputElement>('[data-app-backup-file]')!;
     Object.defineProperty(choice, 'files', { value: [{ text: async () => content }] });
     choice.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(el('[data-sh-sicherung-meldung]').textContent).not.toBe(''));
+    await vi.waitFor(() => expect(el('[data-app-backup-message]').textContent).not.toBe(''));
     expect(localStorage.getItem(STORAGE_KEYS.SENTENCES)).toContain('Mein Satz');
     expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBe(order);
   });

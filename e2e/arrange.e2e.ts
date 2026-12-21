@@ -2,15 +2,15 @@ import type { Page } from '@playwright/test';
 import { test, expect, tileManager } from './helpers';
 
 const sequence = (page: Page) =>
-  page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]:not([data-sh-ausgeblendet])')].map((li) => li.dataset.shId ?? ''));
+  page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li[data-app-id]:not([data-app-hidden])')].map((li) => li.dataset.appId ?? ''));
 const swapped = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b : k === b ? a : k));
 
 /** Provisional order in the overview; the board itself only changes with “Fertig”. */
-const draft = (page: Page) => page.locator('.sh-anordnen-kachel').evaluateAll((all) => all.map((k) => (k as HTMLElement).dataset.kennung ?? ''));
+const draft = (page: Page) => page.locator('.app-arrange-tile').evaluateAll((all) => all.map((k) => (k as HTMLElement).dataset.uid ?? ''));
 
-const tile = (page: Page, id: string) => page.locator(`.sh-anordnen-kachel[data-kennung="${id}"]`);
-const sh = (page: Page) => page.locator('[data-sprechhilfe]');
-const done = (page: Page) => page.locator('[data-sh-anordnen-fertig]').click();
+const tile = (page: Page, id: string) => page.locator(`.app-arrange-tile[data-uid="${id}"]`);
+const sh = (page: Page) => page.locator('[data-app-root]');
+const done = (page: Page) => page.locator('[data-app-arrange-done]').click();
 
 async function middle(page: Page, id: string) {
   const r = (await tile(page, id).boundingBox())!;
@@ -20,7 +20,7 @@ async function middle(page: Page, id: string) {
 async function open(page: Page) {
   await page.goto('/de/');
   await tileManager(page);
-  await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
 }
 
 /** Real touches via the DevTools protocol: only they scroll and trigger `pointercancel` like a finger. */
@@ -40,11 +40,11 @@ async function finger(page: Page) {
 
 /** The large view ignores taps in the first moments so that the tap on the tile does not carry through. */
 async function openSheet(page: Page, id: string) {
-  await page.locator(`[data-sh-kacheln] > li[data-sh-id="${id}"] .sh-kachel`).click();
-  await expect(page.locator('dialog.sh-gross[open]')).toBeVisible();
+  await page.locator(`[data-app-tiles] > li[data-app-id="${id}"] .app-tile`).click();
+  await expect(page.locator('dialog.app-large[open]')).toBeVisible();
   await page.waitForTimeout(700);
-  await page.locator('[data-sh-gross-bearbeiten]').click();
-  await expect(page.locator('dialog.sh-blatt[open]')).toBeVisible();
+  await page.locator('[data-app-large-edit]').click();
+  await expect(page.locator('dialog.app-sheet[open]')).toBeVisible();
 }
 
 test('Mouse: dragging swaps only two places, after “Fertig” it stays, also after reloading', async ({ page }) => {
@@ -56,14 +56,14 @@ test('Mouse: dragging swaps only two places, after “Fertig” it stays, also a
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(until.x, until.y, { steps: 8 });
-  await expect(tile(page, b)).toHaveAttribute('data-sh-ziel', '');
+  await expect(tile(page, b)).toHaveAttribute('data-app-target', '');
   await page.mouse.up();
   const expected = swapped(before, a, b);
   expect(await draft(page)).toEqual(expected);
   expect(await sequence(page)).toEqual(before);
   await expect(tile(page, a)).toHaveAttribute('aria-pressed', 'false');
   await done(page);
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
   expect(await sequence(page)).toEqual(expected);
   await page.reload();
   expect(await sequence(page)).toEqual(expected);
@@ -78,12 +78,12 @@ test('Finger: hold, drag from page 3 to page 1, the view scrolls along at the ed
   const f = await finger(page);
   const from = await middle(page, a);
   await f.from(from);
-  await expect(page.locator('.sh-anordnen-schatten')).toBeVisible();
-  const top = { x: 280, y: (await page.locator('header.sh-leiste').boundingBox())!.height + 8 };
+  await expect(page.locator('.app-arrange-shadow')).toBeVisible();
+  const top = { x: 280, y: (await page.locator('header.app-bar').boundingBox())!.height + 8 };
   await f.after(from, top);
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(0);
   await f.after(top, await middle(page, b));
-  await expect(tile(page, b)).toHaveAttribute('data-sh-ziel', '');
+  await expect(tile(page, b)).toHaveAttribute('data-app-target', '');
   await f.on();
   expect(await draft(page)).toEqual(swapped(before, a, b));
 });
@@ -115,13 +115,13 @@ test('Tapping: two tiles swap immediately, “Rückgängig” takes back each st
   expect(await draft(page)).toEqual(once);
   await tile(page, 'durst').click();
   await tile(page, 'toilette').click();
-  await page.locator('[data-sh-anordnen-zurueck]').click();
+  await page.locator('[data-app-arrange-back]').click();
   expect(await draft(page)).toEqual(once);
-  await page.locator('[data-sh-anordnen-zurueck]').click();
+  await page.locator('[data-app-arrange-back]').click();
   expect(await draft(page)).toEqual(before);
   await done(page);
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
-  await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
+  await expect(page.locator('[data-app-settings-link]')).toBeFocused();
 });
 
 test('Back in arrange mode discards the changes and does not reload the board', async ({ page }) => {
@@ -129,12 +129,12 @@ test('Back in arrange mode discards the changes and does not reload the board', 
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
   const before = await sequence(page);
   await openSheet(page, 'hilfe');
-  await page.locator('[data-sh-position]').click();
+  await page.locator('[data-app-position]').click();
   await expect(tile(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
   await tile(page, 'durst').click();
   expect(await draft(page)).not.toEqual(before);
   await page.goBack();
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
   expect(await sequence(page)).toEqual(before);
   expect(await page.evaluate(() => (window as unknown as { __marke?: number }).__marke)).toBe(1);
 });
@@ -142,14 +142,14 @@ test('Back in arrange mode discards the changes and does not reload the board', 
 test('From the sheet: tile is preselected, after “Fertig” the board shows it in the new place', async ({ page }) => {
   await page.goto('/de/');
   await openSheet(page, 'hilfe');
-  await page.locator('[data-sh-position]').click();
+  await page.locator('[data-app-position]').click();
   await expect(tile(page, 'hilfe')).toHaveAttribute('aria-pressed', 'true');
   const before = await sequence(page);
   await tile(page, before[13]).click();
   await done(page);
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
   expect((await sequence(page)).indexOf('hilfe')).toBe(13);
-  await expect(page.locator('[data-sh-kacheln] > li[data-sh-id="hilfe"] .sh-kachel')).toBeFocused();
+  await expect(page.locator('[data-app-tiles] > li[data-app-id="hilfe"] .app-tile')).toBeFocused();
 });
 
 test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
@@ -161,7 +161,7 @@ test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
   expect((await draft(page)).indexOf('durst')).toBe(0);
   await expect(tile(page, 'hilfe')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
   expect((await sequence(page)).indexOf('hilfe')).toBe(0);
 });
 
@@ -171,14 +171,14 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
       await page.setViewportSize({ width: width, height: height });
       await page.goto(path);
       // In landscape the paging row sits below the tiles and scrolls along.
-      if (height > 400) await expect(page.locator('[data-sh-einstellungen-link]')).toBeInViewport({ ratio: 1 });
+      if (height > 400) await expect(page.locator('[data-app-settings-link]')).toBeInViewport({ ratio: 1 });
       await tileManager(page);
-      await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
+      await expect(page.locator('.app-arrange-tile')).toHaveCount(18);
       const toWide = await page.evaluate(() =>
-        [...document.querySelectorAll('.sh-anordnen-kachel, .sh-anordnen, .sh-anordnen button, .sh-anordnen-wort')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        [...document.querySelectorAll('.app-arrange-tile, .app-arrange, .app-arrange button, .app-arrange-word')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
       );
       expect(toWide).toBe(0);
-      await expect(page.locator('[data-sh-anordnen-fertig]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-app-arrange-done]')).toBeInViewport({ ratio: 1 });
     });
 
 for (const width of [320, 360, 375])
@@ -188,8 +188,8 @@ for (const width of [320, 360, 375])
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       await tileManager(page);
-      await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
-      const broken = await page.locator('.sh-anordnen-wort').evaluateAll((all) =>
+      await expect(page.locator('.app-arrange-tile')).toHaveCount(18);
+      const broken = await page.locator('.app-arrange-word').evaluateAll((all) =>
         all.flatMap((el) => {
           const text = el.firstChild as Text;
           return [...text.data.matchAll(/\S+/g)].filter((word) => {
@@ -212,28 +212,28 @@ for (const width of [320, 360, 375, 430])
       for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
-        const bar = page.locator('[data-sh-start] [data-sh-blaettern]');
+        const bar = page.locator('[data-app-start] [data-app-paging]');
         expect(await bar.locator('button:visible').count(), path).toBe(3);
-        await expect(bar.locator('[data-sh-anfang]'), path).toHaveAttribute('aria-disabled', 'true');
-        await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), path).toHaveCount(0);
-        await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), path).toBeDisabled();
-        const position = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
-        const middle = async () => page.locator('[data-sh-start] .sh-stand').evaluate((e) => {
+        await expect(bar.locator('[data-app-first]'), path).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.locator('[data-app-arrange-start], .app-pagegroup'), path).toHaveCount(0);
+        await expect(page.locator('[data-app-start] [data-app-page="-1"]'), path).toBeDisabled();
+        const position = (s: string) => page.locator(`[data-app-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
+        const middle = async () => page.locator('[data-app-start] .app-state').evaluate((e) => {
           const r = e.getBoundingClientRect();
           const l = e.parentElement!.getBoundingClientRect();
           return Math.round(r.left + r.width / 2 - (l.left + l.width / 2));
         });
         expect(Math.abs(await middle()), path).toBeLessThanOrEqual(1);
-        const next = await position('[data-sh-seite="1"]');
-        const state = await position('[data-sh-stand]');
-        await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-        expect(await position('[data-sh-seite="1"]'), path).toEqual(next);
-        expect(await position('[data-sh-stand]'), path).toEqual(state);
-        const back = await position('[data-sh-seite="-1"]');
+        const next = await position('[data-app-page="1"]');
+        const state = await position('[data-app-state]');
+        await page.locator('[data-app-start] [data-app-page="1"]').click();
+        expect(await position('[data-app-page="1"]'), path).toEqual(next);
+        expect(await position('[data-app-state]'), path).toEqual(state);
+        const back = await position('[data-app-page="-1"]');
         expect(back[2], path).toBeCloseTo(next[2]!, 0);
-        expect((await position('[data-sh-anfang]'))[0], path).toBeLessThan(back[0]!);
-        const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) => {
-          const all = [...bar.querySelectorAll('button, .sh-stand')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
+        expect((await position('[data-app-first]'))[0], path).toBeLessThan(back[0]!);
+        const probleme = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
+          const all = [...bar.querySelectorAll('button, .app-state')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const edge = bar.getBoundingClientRect().right + 1;
           return all.flatMap((e, i) => {
             const r = e.getBoundingClientRect();
@@ -253,33 +253,33 @@ test('Only one page: “Anpassen” stays reachable, paging is absent', async ({
   const all = await sequence(page);
   await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), all);
   await page.reload();
-  await expect(page.locator('[data-sh-start] [data-sh-seite="1"]')).toBeHidden();
+  await expect(page.locator('[data-app-start] [data-app-page="1"]')).toBeHidden();
   await tileManager(page);
-  await expect(page.locator('.sh-uebersicht h2')).toHaveText(['Startseite']);
-  await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
+  await expect(page.locator('.app-overview h2')).toHaveText(['Startseite']);
+  await expect(page.locator('[data-app-paging]')).toBeHidden();
 });
 
 test('Hidden tiles are brought back by “Kacheln anpassen”, even when all are hidden', async ({ page }) => {
   await open(page);
-  await page.locator('[data-sh-anordnen-abbrechen]').click();
+  await page.locator('[data-app-arrange-cancel]').click();
   await page.evaluate(() => {
-    const ids = [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]')].map((li) => li.dataset.shId);
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li[data-app-id]')].map((li) => li.dataset.appId);
     localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ids, aus: ids } }));
   });
   await page.reload();
   await tileManager(page);
-  const retrieve = page.locator('[data-sh-anordnen-ausgeblendete]');
+  const retrieve = page.locator('[data-app-arrange-hidden]');
   await retrieve.click();
-  await page.locator('[data-sh-einblenden]').first().click();
-  await page.locator('[data-sh-ausgeblendete-zu]').click();
-  await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(1);
+  await page.locator('[data-app-unhide]').first().click();
+  await page.locator('[data-app-hidden-close]').click();
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(1);
   await expect(retrieve).toBeVisible();
 });
 
 test('The hint changes after the first tap without tiles shifting', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page);
-  const notice = page.locator('[data-sh-anordnen-text]');
+  const notice = page.locator('[data-app-arrange-text]');
   await expect(notice).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
   const before = await middle(page, 'durst');
   await tile(page, 'hilfe').click();
@@ -298,9 +298,9 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
       for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
-        const { pages, deviation, toSmall } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) => {
-          const always = ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
-          const next = bar.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
+        const { pages, deviation, toSmall } = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
+          const always = ['[data-app-first]', '[data-app-page="-1"]', '[data-app-page="1"]', '.app-state'];
+          const next = bar.querySelector<HTMLButtonElement>('[data-app-page="1"]')!;
           const positions: Record<string, number[]>[] = [];
           const miss = (w: string) => {
             const links = bar.getBoundingClientRect();
@@ -316,7 +316,7 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
           return {
             pages: positions.length,
             deviation: always.filter((w) => positions.some((l) => l[w].some((v, i) => Math.abs(v - positions[0][w][i]) > 0.5))),
-            toSmall: ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => first[w][2] && Math.min(first[w][2], first[w][3]) < 44),
+            toSmall: ['[data-app-first]', '[data-app-page="-1"]', '[data-app-page="1"]'].filter((w) => first[w][2] && Math.min(first[w][2], first[w][3]) < 44),
           };
         });
         expect(pages, path).toBeGreaterThan(size === 'standard' ? 2 : 9);
@@ -334,32 +334,32 @@ test('Large text and large tiles: the page navigation sticks out in no language'
   for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const toWide = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((bar) =>
+    const toWide = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) =>
       [bar, ...bar.querySelectorAll('*:not(svg, use, path, symbol)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
     expect(toWide, path).toBe(0);
   }
 });
 
-for (const exit of ['abbrechen', 'fertig', 'zurueck-taste'])
+for (const exit of ['cancel', 'done', 'back-button'])
   test(`Exit “${exit}” leads to the previously shown tile page`, async ({ page }) => {
     await page.goto('/de/');
-    await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
-    const state = page.locator('[data-sh-start] [data-sh-stand]');
+    await page.locator('[data-app-start] [data-app-page="1"]').click();
+    const state = page.locator('[data-app-start] [data-app-state]');
     await expect(state).toHaveText('2 von 3');
     const before = await sequence(page);
     await tileManager(page);
     await tile(page, 'hilfe').click();
     await tile(page, before[15]).click();
     // The back button first leads to the settings, whose “Zurück” then leads to the board.
-    if (exit === 'zurueck-taste') {
+    if (exit === 'back-button') {
       await page.goBack();
       await expect(page).toHaveURL(/\/de\/help\/$/);
-      await page.locator('[data-sh-zurueck]').click();
-    } else await page.locator(`[data-sh-anordnen-${exit}]`).click();
-    await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+      await page.locator('[data-app-back]').click();
+    } else await page.locator(`[data-app-arrange-${exit}]`).click();
+    await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
     await expect(state).toHaveText('2 von 3');
-    if (exit !== 'zurueck-taste') await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
-    const expected = exit === 'fertig' ? swapped(before, 'hilfe', before[15]) : before;
+    if (exit !== 'back-button') await expect(page.locator('[data-app-settings-link]')).toBeFocused();
+    const expected = exit === 'done' ? swapped(before, 'hilfe', before[15]) : before;
     expect(await sequence(page)).toEqual(expected);
     await page.reload();
     expect(await sequence(page)).toEqual(expected);
@@ -371,35 +371,35 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
     for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
       await page.goto(`${path}#kacheln-anordnen`);
-      await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
-      const button = page.locator('[data-sh-anordnen-abbrechen]');
-      const [k, u] = [(await button.boundingBox())!, (await page.locator('.sh-titel').boundingBox())!];
+      await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
+      const button = page.locator('[data-app-arrange-cancel]');
+      const [k, u] = [(await button.boundingBox())!, (await page.locator('.app-title').boundingBox())!];
       expect(Math.min(k.width, k.height), path).toBeGreaterThanOrEqual(44);
       expect(k.x, path).toBeGreaterThanOrEqual(u.x + u.width - 1);
       expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), path).toBeLessThan(4);
       expect(k.x + k.width, path).toBeLessThanOrEqual(width);
-      expect(await page.locator('.sh-titel').evaluate((e) => e.scrollWidth - e.clientWidth), path).toBeLessThanOrEqual(0);
-      await page.locator('.sh-anordnen-kachel').last().scrollIntoViewIfNeeded();
+      expect(await page.locator('.app-title').evaluate((e) => e.scrollWidth - e.clientWidth), path).toBeLessThanOrEqual(0);
+      await page.locator('.app-arrange-tile').last().scrollIntoViewIfNeeded();
       await expect(button, path).toBeInViewport({ ratio: 1 });
     }
   });
 
-const size = (page: Page, value: string) => page.locator(`[data-sh-groesse-wahl="${value}"]`);
-const visible = (page: Page) => page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
+const size = (page: Page, value: string) => page.locator(`[data-app-size-choice="${value}"]`);
+const visible = (page: Page) => page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])');
 
 test('Size and order: saved together, also after reloading; all tiles remain', async ({ page }) => {
   await open(page);
   const before = await sequence(page);
   await size(page, 'gross').click();
-  await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
+  await expect(page.locator('.app-overview section')).toHaveCount(5);
   await tile(page, 'hilfe').click();
   await tile(page, 'durst').click();
   await done(page);
-  await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
   for (let i = 0; i < 2; i++) {
     await expect(visible(page)).toHaveCount(4);
-    await expect(page.locator('[data-sh-stand]')).toHaveText('1 von 5');
-    await expect(page.locator('[data-sh-anfang]')).toBeVisible();
+    await expect(page.locator('[data-app-state]')).toHaveText('1 von 5');
+    await expect(page.locator('[data-app-first]')).toBeVisible();
     expect(await sequence(page)).toEqual(swapped(before, 'hilfe', 'durst'));
     await page.reload();
   }
@@ -416,9 +416,9 @@ for (const route of ['Abbrechen', 'Zurück', 'Escape'])
     else if (route === 'Zurück') {
       // Back leads to the settings from which tile management was opened; their “Zurück” leads to the board.
       await page.goBack();
-      await page.locator('[data-sh-zurueck]').click();
+      await page.locator('[data-app-back]').click();
     } else await page.keyboard.press('Escape');
-    await expect(sh(page)).not.toHaveAttribute('data-sh-modus', 'anordnen');
+    await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
     await expect(visible(page)).toHaveCount(6);
     expect(await sequence(page)).toEqual(before);
     expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-kachelgroesse'))).toBeNull();
@@ -431,7 +431,7 @@ test('Choose size with the arrow keys; screen readers hear group, number and nam
   await page.keyboard.press('ArrowRight');
   await expect(group.getByRole('radio', { name: '4 Groß' })).toBeChecked();
   await expect(group.getByRole('radio', { name: '4 Groß' })).toBeFocused();
-  await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
+  await expect(page.locator('.app-overview section')).toHaveCount(5);
 });
 
 test('The tiles of the overview keep their dimensions at every size', async ({ page }) => {
@@ -456,11 +456,11 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
     for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
       await page.goto(`${path}#kacheln-anordnen`);
-      await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
+      await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
       await page.evaluate(() => document.fonts.ready);
-      const buttons = await page.locator('[data-sh-groesse-wahl]').evaluateAll((all) => all.map((k) => {
+      const buttons = await page.locator('[data-app-size-choice]').evaluateAll((all) => all.map((k) => {
         const r = k.getBoundingClientRect();
-        const name = k.querySelector('.sh-groesse-name')!;
+        const name = k.querySelector('.app-size-name')!;
         const lineBreak = [...name.textContent!.matchAll(/\S+/g)].some((word) => {
           const b = document.createRange();
           b.setStart(name.firstChild!, word.index);
@@ -481,8 +481,8 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
     for (const path of ['/de/', '/', '/fr/', '/pl/']) {
       await page.goto(path);
       const edges = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
-      expect(await edges('.sh-aktion'), path).toEqual(await edges('[data-sh-start] .sh-kachel'));
-      const gear = (await page.locator('.sh-leiste [data-sh-einstellungen-link]').boundingBox())!;
+      expect(await edges('.app-action'), path).toEqual(await edges('[data-app-start] .app-tile'));
+      const gear = (await page.locator('.app-bar [data-app-settings-link]').boundingBox())!;
       expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(44);
       expect(gear.x + gear.width, path).toBeLessThanOrEqual(width);
     }

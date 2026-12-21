@@ -28,15 +28,15 @@ const lines = [
   jaNein={false}
   gear={false}
 >
-  <div data-sh-einstellungen>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       {lines.map((z) => <li><Route href={z.href} label={z.label} symbol={z.symbol} /></li>)}
     </ul>
   </div>
 </AppLayout>
 
 <style>
-  .sh-wege { margin: 0.75rem 0 0; }
-  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  .app-paths { margin: 0.75rem 0 0; }
+  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
 </style>

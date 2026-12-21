@@ -39,7 +39,7 @@ describe('Drag gesture', () => {
     vi.clearAllMocks();
     vi.useRealTimers();
   });
-  const shadow = () => document.querySelector('.sh-anordnen-schatten');
+  const shadow = () => document.querySelector('.app-arrange-shadow');
 
   it('lifts after holding, pauses scrolling and drops onto the second tile', () => {
     pointer('pointerdown', a, 50, 130);
@@ -48,11 +48,11 @@ describe('Drag gesture', () => {
     expect(shadow()).not.toBeNull();
     expect(touchmove()).toBe(true);
     pointer('pointermove', a, 50, 230);
-    expect(b.hasAttribute('data-sh-ziel')).toBe(true);
+    expect(b.hasAttribute('data-app-target')).toBe(true);
     pointer('pointerup', a, 50, 230);
     expect(atStore).toHaveBeenCalledWith(a, b, expect.anything());
     expect(shadow()).toBeNull();
-    expect(b.hasAttribute('data-sh-ziel')).toBe(false);
+    expect(b.hasAttribute('data-app-target')).toBe(false);
     a.click();
     expect(click).not.toHaveBeenCalled();
   });

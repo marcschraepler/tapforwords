@@ -11,15 +11,15 @@ const LOCK_MS = 800;
 
 /** “Zurücksetzen”: delete the user's own content only after confirmation, only visible if there is something to delete. */
 export function reset(root: HTMLElement, signal: AbortSignal): void {
-  const box = root.querySelector<HTMLElement>('[data-sh-reset]');
+  const box = root.querySelector<HTMLElement>('[data-app-reset]');
   if (!box) return;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
-  const choice = el('[data-sh-reset-wahl]');
-  const question = el('[data-sh-reset-bestaetigen]');
-  const message = el('[data-sh-reset-meldung]');
-  const own = el<HTMLButtonElement>('[data-sh-reset-eigenes]');
-  const inventory = el('[data-sh-reset-bestand]');
-  const emptyText = el('[data-sh-reset-leer]');
+  const choice = el('[data-app-reset-choice]');
+  const question = el('[data-app-reset-confirm]');
+  const message = el('[data-app-reset-message]');
+  const own = el<HTMLButtonElement>('[data-app-reset-custom]');
+  const inventory = el('[data-app-reset-inventory]');
+  const emptyText = el('[data-app-reset-empty]');
   const { t, language } = pageTexts();
   let photos: Photo[] = [];
   let photosUnclear = false;
@@ -58,7 +58,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
   };
 
   const report = (text: string) => {
-    el('[data-sh-reset-text]').textContent = text;
+    el('[data-app-reset-text]').textContent = text;
     message.hidden = false;
     message.scrollIntoView?.({ block: 'nearest' });
   };
@@ -72,18 +72,18 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     'click',
     () => {
       const z = numbers();
-      el('[data-sh-reset-saetze]').textContent = String(z.n);
-      el('[data-sh-reset-fotos]').textContent = photosUnclear ? '?' : String(z.m);
+      el('[data-app-reset-sentences]').textContent = String(z.n);
+      el('[data-app-reset-photos]').textContent = photosUnclear ? '?' : String(z.m);
       message.hidden = true;
       choice.hidden = true;
       question.hidden = false;
       askedAt = Date.now();
-      el('[data-sh-reset-titel]').focus();
+      el('[data-app-reset-title]').focus();
     },
     { signal },
   );
 
-  el('[data-sh-reset-behalten]').addEventListener(
+  el('[data-app-reset-keep]').addEventListener(
     'click',
     () => {
       toChoice();
@@ -92,7 +92,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
-  el('[data-sh-reset-loeschen]').addEventListener(
+  el('[data-app-reset-delete]').addEventListener(
     'click',
     async () => {
       if (Date.now() - askedAt < LOCK_MS) return;
@@ -116,7 +116,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       let text = t.ownRoute;
       // Delete even with unreadable storage: the count 0 then does not mean that there is nothing.
       if (photos.length > 0 || typeof indexedDB !== 'undefined') await deleteAllPhotos().catch(() => (text = t.ownError));
-      window.dispatchEvent(new Event('sh-alles-geloescht'));
+      window.dispatchEvent(new Event('app-all-deleted'));
       toChoice();
       await showInventory();
       report(text);
@@ -126,6 +126,6 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
   );
 
   window.addEventListener('pageshow', (e) => e.persisted && void showInventory(), { signal });
-  root.addEventListener('sh-meine-neu', () => void showInventory(), { signal });
+  root.addEventListener('app-mine-new', () => void showInventory(), { signal });
   void showInventory();
 }

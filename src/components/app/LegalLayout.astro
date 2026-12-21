@@ -35,17 +35,17 @@ const w = siteTexts(language);
   noindex={noindex}
   ownStatisticsOnly
 >
-  <div class="sh-welt-seite" data-sprechhilfe-welt>
+  <div class="app-site-page" data-app-site>
     <AppHeader language={language} languagePaths={languagePaths} />
-    <div class="sh-welt-main">
-      <article class="sh-recht">
-        <p class="sh-recht-dach">{w.productName}</p>
-        <h1 class="sh-recht-h1">{heading}</h1>
-        <p class="sh-recht-lede">{intro}</p>
-        <div class="sh-recht-inhalt">
+    <div class="app-site-main">
+      <article class="app-legal">
+        <p class="app-legal-roof">{w.productName}</p>
+        <h1 class="app-legal-h1">{heading}</h1>
+        <p class="app-legal-lede">{intro}</p>
+        <div class="app-legal-content">
           <slot />
         </div>
-        <p class="sh-recht-zurueck">
+        <p class="app-legal-back">
           <a href={w.pfade.anwendung}>&larr; {w.contactPage.zurueck}</a>
         </p>
       </article>
@@ -55,14 +55,14 @@ const w = siteTexts(language);
 </BaseLayout>
 
 <style>
-  .sh-welt-seite {
+  .app-site-page {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
     background: var(--color-surface-alt, #f7f6f3);
     color: #0f1419;
   }
-  .sh-welt-main {
+  .app-site-main {
     flex: 1;
     width: 100%;
     max-width: 72rem;
@@ -70,21 +70,21 @@ const w = siteTexts(language);
     padding: 3rem 2rem 4rem;
     box-sizing: border-box;
   }
-  .sh-recht { max-width: 44rem; }
-  .sh-recht-dach { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
-  .sh-recht-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
-  .sh-recht-lede { margin: 0 0 2.25rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
+  .app-legal { max-width: 44rem; }
+  .app-legal-roof { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
+  .app-legal-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+  .app-legal-lede { margin: 0 0 2.25rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
 
-  .sh-recht-inhalt :global(section + section) { margin-top: 2rem; }
-  .sh-recht-inhalt :global(h2) { margin: 0 0 0.625rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
-  .sh-recht-inhalt :global(p) { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
-  .sh-recht-inhalt :global(ul) { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: disc; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
-  .sh-recht-inhalt :global(li + li) { margin-top: 0.375rem; }
-  .sh-recht-inhalt :global(address) { font-style: normal; margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
-  .sh-recht-inhalt :global(.sh-recht-stand) { margin-top: 2rem; font-size: 0.9375rem; color: #46536a; }
+  .app-legal-content :global(section + section) { margin-top: 2rem; }
+  .app-legal-content :global(h2) { margin: 0 0 0.625rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .app-legal-content :global(p) { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .app-legal-content :global(ul) { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: disc; font-size: 1.0625rem; line-height: 1.55; color: #1c2430; }
+  .app-legal-content :global(li + li) { margin-top: 0.375rem; }
+  .app-legal-content :global(address) { font-style: normal; margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .app-legal-content :global(.app-legal-state) { margin-top: 2rem; font-size: 0.9375rem; color: #46536a; }
 
-  .sh-recht-zurueck { margin: 2.5rem 0 0; }
-  .sh-recht a {
+  .app-legal-back { margin: 2.5rem 0 0; }
+  .app-legal a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -93,18 +93,18 @@ const w = siteTexts(language);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .sh-recht-inhalt :global(p a),
-  .sh-recht-inhalt :global(li a) {
+  .app-legal-content :global(p a),
+  .app-legal-content :global(li a) {
     display: inline;
     min-height: 0;
   }
-  .sh-recht a:focus-visible {
+  .app-legal a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: 2px;
     border-radius: 2px;
   }
   @media (max-width: 48rem) {
-    .sh-welt-main { padding: 2rem 1rem 3rem; }
+    .app-site-main { padding: 2rem 1rem 3rem; }
   }
 </style>

@@ -13,56 +13,56 @@ const legal = legalPaths(language);
 
 <div>
   <form
-    class:list={['sh-kontakt-form', app && 'sh-kontakt-app']}
+    class:list={['app-contact-form', app && 'app-contact-app']}
     action={CONTACT_ENDPOINT}
     method="post"
-    data-sh-kontakt
-    data-sendet={fm.sends}
-    data-leer={fm.leer}
-    data-email-falsch={fm.emailWrong}
-    data-fehler={fm.fehler}
+    data-app-contact
+    data-sending={fm.sends}
+    data-empty={fm.leer}
+    data-email-wrong={fm.emailWrong}
+    data-error={fm.fehler}
   >
     <input type="hidden" name="anlass" value="allgemein" />
     <input type="hidden" name="seite" value={page} />
     <div hidden><input type="text" name={TRAP} tabindex="-1" autocomplete="off" aria-label={TRAP} /></div>
 
-    <div class="sh-kontakt-feld">
-      <label for="sh-k-nachricht">{fm.messageLabel}</label>
-      <textarea id="sh-k-nachricht" name="nachricht" rows="5" maxlength={MAX_MESSAGE} required></textarea>
+    <div class="app-contact-field">
+      <label for="app-contact-message">{fm.messageLabel}</label>
+      <textarea id="app-contact-message" name="nachricht" rows="5" maxlength={MAX_MESSAGE} required></textarea>
     </div>
 
-    <div class="sh-kontakt-feld">
-      <label for="sh-k-name">{fm.nameLabel}</label>
-      <input id="sh-k-name" type="text" name="name" autocomplete="name" maxlength={MAX_SHORT} />
+    <div class="app-contact-field">
+      <label for="app-contact-name">{fm.nameLabel}</label>
+      <input id="app-contact-name" type="text" name="name" autocomplete="name" maxlength={MAX_SHORT} />
     </div>
 
-    <div class="sh-kontakt-feld">
-      <label for="sh-k-email">{fm.emailLabel}</label>
-      <input id="sh-k-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
+    <div class="app-contact-field">
+      <label for="app-contact-email">{fm.emailLabel}</label>
+      <input id="app-contact-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
     </div>
 
-    <p class="sh-kontakt-fehler" data-sh-kontakt-fehler role="alert" hidden></p>
-    <button type="submit" class="sh-kontakt-knopf">{fm.send}</button>
-    {app && <p class="sh-kontakt-recht"><a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a></p>}
+    <p class="app-contact-error" data-app-contact-error role="alert" hidden></p>
+    <button type="submit" class="app-contact-button">{fm.send}</button>
+    {app && <p class="app-contact-legal"><a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a></p>}
   </form>
-  <div data-sh-kontakt-danke hidden>
-    <p class="sh-kontakt-danke" role="status" tabindex="-1">{fm.danke}</p>
+  <div data-app-contact-thanks hidden>
+    <p class="app-contact-thanks" role="status" tabindex="-1">{fm.danke}</p>
   </div>
 </div>
 
 <script>
   import { onPage } from '../../../lib/client/lifecycle';
   import { contactForm } from '../../../lib/client/contact';
-  onPage<HTMLFormElement>('[data-sh-kontakt]', contactForm);
+  onPage<HTMLFormElement>('[data-app-contact]', contactForm);
 </script>
 
 <style>
-  .sh-kontakt-form { display: grid; gap: 1rem; }
-  .sh-kontakt-form[hidden] { display: none; }
-  .sh-kontakt-feld { display: grid; gap: 0.375rem; }
-  .sh-kontakt-feld label { font-size: 1rem; font-weight: 600; color: #0f1419; }
-  .sh-kontakt-feld input,
-  .sh-kontakt-feld textarea {
+  .app-contact-form { display: grid; gap: 1rem; }
+  .app-contact-form[hidden] { display: none; }
+  .app-contact-field { display: grid; gap: 0.375rem; }
+  .app-contact-field label { font-size: 1rem; font-weight: 600; color: #0f1419; }
+  .app-contact-field input,
+  .app-contact-field textarea {
     width: 100%;
     min-height: 3rem;
     padding: 0.625rem 0.75rem;
@@ -74,13 +74,13 @@ const legal = legalPaths(language);
     font-size: 1rem;
     box-sizing: border-box;
   }
-  .sh-kontakt-feld input:focus-visible,
-  .sh-kontakt-feld textarea:focus-visible {
+  .app-contact-field input:focus-visible,
+  .app-contact-field textarea:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     outline-offset: 2px;
     border-color: var(--color-brand-blue-dark, #004a94);
   }
-  .sh-kontakt-knopf {
+  .app-contact-button {
     justify-self: start;
     min-height: 48px;
     padding: 0.75rem 1.5rem;
@@ -93,27 +93,27 @@ const legal = legalPaths(language);
     font-weight: 600;
     cursor: pointer;
   }
-  .sh-kontakt-knopf:hover { background: #003875; }
-  .sh-kontakt-knopf:disabled { opacity: 0.7; cursor: wait; }
-  .sh-kontakt-knopf:focus-visible {
+  .app-contact-button:hover { background: #003875; }
+  .app-contact-button:disabled { opacity: 0.7; cursor: wait; }
+  .app-contact-button:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: 2px;
   }
-  .sh-kontakt-fehler { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid #b3261e; border-radius: 6px; background: #fef2f2; color: #b3261e; font-weight: 600; }
-  .sh-kontakt-danke { margin: 0; padding: 0.875rem 1rem; border: 2px solid #1b5e20; border-radius: 6px; background: #e7f4ea; color: #1b5e20; font-size: 1.0625rem; font-weight: 600; }
-  .sh-kontakt-recht { margin: 0; font-size: 0.9375rem; }
-  [data-sh-kontakt-danke][hidden] { display: none; }
-  .sh-kontakt-recht a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .sh-kontakt-recht a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
-  .sh-kontakt-app .sh-kontakt-feld label { color: var(--sh-tinte); }
-  .sh-kontakt-app .sh-kontakt-feld input,
-  .sh-kontakt-app .sh-kontakt-feld textarea { border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--sh-tinte); font-size: 1.0625rem; }
-  .sh-kontakt-app .sh-kontakt-knopf { justify-self: stretch; min-height: 3.5rem; border-radius: var(--sh-radius-gruppe); font-size: 1.0625rem; }
-  .sh-kontakt-app { grid-template-columns: minmax(0, 1fr); }
-  .sh-kontakt-app .sh-kontakt-feld { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; hyphens: auto; }
+  .app-contact-error { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid #b3261e; border-radius: 6px; background: #fef2f2; color: #b3261e; font-weight: 600; }
+  .app-contact-thanks { margin: 0; padding: 0.875rem 1rem; border: 2px solid #1b5e20; border-radius: 6px; background: #e7f4ea; color: #1b5e20; font-size: 1.0625rem; font-weight: 600; }
+  .app-contact-legal { margin: 0; font-size: 0.9375rem; }
+  [data-app-contact-thanks][hidden] { display: none; }
+  .app-contact-legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .app-contact-legal a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  .app-contact-app .app-contact-field label { color: var(--app-ink); }
+  .app-contact-app .app-contact-field input,
+  .app-contact-app .app-contact-field textarea { border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-size: 1.0625rem; }
+  .app-contact-app .app-contact-button { justify-self: stretch; min-height: 3.5rem; border-radius: var(--app-radius-group); font-size: 1.0625rem; }
+  .app-contact-app { grid-template-columns: minmax(0, 1fr); }
+  .app-contact-app .app-contact-field { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; hyphens: auto; }
   /* The component is also on the always-light website; only the app has the dark appearance. */
-  :global(.dark) .sh-kontakt-knopf, :global(.dark) .sh-kontakt-knopf:hover { background: var(--tfw-fill); }
-  :global(.dark) .sh-kontakt-fehler { border-color: var(--tfw-danger-ink); background: var(--tfw-danger-bg); color: var(--tfw-danger-ink); }
-  :global(.dark) .sh-kontakt-danke { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
+  :global(.dark) .app-contact-button, :global(.dark) .app-contact-button:hover { background: var(--tfw-fill); }
+  :global(.dark) .app-contact-error { border-color: var(--tfw-danger-ink); background: var(--tfw-danger-bg); color: var(--tfw-danger-ink); }
+  :global(.dark) .app-contact-thanks { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
 </style>

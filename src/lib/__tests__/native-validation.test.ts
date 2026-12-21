@@ -17,7 +17,7 @@ beforeEach(() => {
   write('bridge.js', '');
   for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/']) {
     for (const page of ['', 'write/', 'help/', 'my-card/']) {
-      const base = page === 'write/' ? '<div data-sh-wort-basis="https://tapforwords.app/app/write/#wort="></div>' : '';
+      const base = page === 'write/' ? '<div data-app-word-base="https://tapforwords.app/app/write/#wort="></div>' : '';
       write(`${language}${page}index.html`, `${HEAD}<a href="/de/?v=1#x">x</a><a href="/de/privacy/">y</a>${base}`);
     }
   }
@@ -34,12 +34,12 @@ describe('Check of the web part of the app', () => {
     ['extra.html', `${HEAD}<link rel="manifest" href="/bridge.js">`, 'manifest'],
     ['extra.html', `${HEAD}<!-- https://stats.msvg.eu -->`, 'analytics'],
     ['extra.css', '@media (display-mode: standalone){}', 'standalone'],
-    ['extra.html', `${HEAD}<script type="application/json" id="sh-audio">{"laden":{"w":1}}</script>`, 'download'],
-    ['extra.html', `${HEAD}<script type="application/json" id="sh-audio">{</script>`, 'JSON'],
+    ['extra.html', `${HEAD}<script type="application/json" id="app-audio">{"laden":{"w":1}}</script>`, 'download'],
+    ['extra.html', `${HEAD}<script type="application/json" id="app-audio">{</script>`, 'JSON'],
     ['extra.html', `${HEAD}<img src="/fehlt.webp">`, 'broken reference'],
     ['extra.html', `${HEAD}<script src="https://example.com/x.js"></script>`, 'third-party'],
     ['de/sw.js', '', 'does not belong'],
-    ['extra.html', `${HEAD}<dialog data-sh-update></dialog>`, 'hidden'],
+    ['extra.html', `${HEAD}<dialog data-app-update></dialog>`, 'hidden'],
     ['extra.js', 'fetch("/api/wort")', 'word search'],
   ])('reports %s: %#', (path, content, word) => {
     write(path, content);
@@ -50,7 +50,7 @@ describe('Check of the web part of the app', () => {
   });
 
   it('reports a return link that bypasses the app', () => {
-    write('de/write/index.html', `${HEAD}<div data-sh-wort-basis="https://tapforwords.app/de/write/#wort="></div>`);
+    write('de/write/index.html', `${HEAD}<div data-app-word-base="https://tapforwords.app/de/write/#wort="></div>`);
     expect(checkNative(folder)).toEqual([expect.stringContaining('de/write/index.html: return link')]);
   });
 

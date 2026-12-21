@@ -39,11 +39,11 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: nothing stays silent without fe
     };
     const dok = new DOMParser().parseFromString(readFileSync(page, 'utf8'), 'text/html');
     document.body.innerHTML = [...dok.querySelectorAll('script[type="application/json"]')].map((s) => s.outerHTML).join('');
-    document.body.append(document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true));
+    document.body.append(document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true));
     vi.resetModules();
     await import('../client/app');
     expect(localStorage.getItem(STORAGE_KEYS.HISTORY)).toBeNull();
-    const tile = document.querySelector<HTMLElement>('li[data-sh-eigen="satz"] .sh-kachel')!;
+    const tile = document.querySelector<HTMLElement>('li[data-app-own="satz"] .app-tile')!;
     tile.click();
     expect(spoken).toEqual([]);
     voices = [voice];
@@ -57,7 +57,7 @@ describe('Sprechhilfe: „rechnet“ ends with the next announcement', () => {
   it('does not get stuck', () => {
     voices = [voice];
     fakeSynth();
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"language":"de"}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="app-texts">{"language":"de"}</script>`;
     initVoice(new AbortController().signal, () => undefined);
     speak('Hallo');
     expect(computesCurrent()).toBe(false);

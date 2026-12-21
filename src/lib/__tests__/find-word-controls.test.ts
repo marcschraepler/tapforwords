@@ -31,8 +31,8 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const start = (removeWord = false) => {
     const dok = new DOMParser().parseFromString(readFileSync(pageWrite, 'utf8'), 'text/html');
-    if (removeWord) dok.querySelectorAll('[data-sh-modus="wort-finden"], [data-sh-tafel="wort-finden"]').forEach((e) => e.remove());
-    root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    if (removeWord) dok.querySelectorAll('[data-app-mode="wort-finden"], [data-app-board="wort-finden"]').forEach((e) => e.remove());
+    root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     writePage(root, abort.signal, () => {});
@@ -43,10 +43,10 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     trigger();
     await switched;
   };
-  const back = () => afterSwitch(() => q('[data-sh-schreib-zurueck]').click());
-  const openWord = () => q('[data-sh-modus="wort-finden"]').click();
+  const back = () => afterSwitch(() => q('[data-app-write-back]').click());
+  const openWord = () => q('[data-app-mode="wort-finden"]').click();
   const write = (text: string) => {
-    const field = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    const field = q<HTMLTextAreaElement>('[data-app-word-field]');
     field.value = text;
     field.dispatchEvent(new Event('input'));
   };
@@ -68,34 +68,34 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
   });
 
   it('shows „Wort finden“ as a button below the writing actions, without library list and aphasia card', () => {
-    const button = q('[data-sh-tafel="schreiben"] [data-sh-modus="wort-finden"]');
+    const button = q('[data-app-board="schreiben"] [data-app-mode="wort-finden"]');
     expect(button.textContent).toContain(f.writePage.wortFinden.titel);
     expect(button.querySelector('svg')).not.toBeNull();
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    for (const route of ['[data-sh-bib-liste]', '[data-sh-bib-ansicht]', '.sh-schreiben-einstieg', '[data-sh-karte]', '.sh-saetze-bearbeiten']) expect(root.querySelector(route), route).toBeNull();
-    expect(root.querySelector('.sh-jn, .sh-jn-knopf, [data-sh-zaehl]')).toBeNull();
-    expect(root.querySelector('.sh-titel')!.textContent).toBe(f.writePage.messageWrite);
-    const backLink = root.querySelector<HTMLAnchorElement>('a.sh-zurueck')!;
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
+    for (const route of ['[data-app-library-list]', '[data-app-library-view]', '.app-write-entry', '[data-app-card]', '.app-sentences-edit']) expect(root.querySelector(route), route).toBeNull();
+    expect(root.querySelector('.app-yn, .app-yn-button, [data-app-count]')).toBeNull();
+    expect(root.querySelector('.app-title')!.textContent).toBe(f.writePage.messageWrite);
+    const backLink = root.querySelector<HTMLAnchorElement>('a.app-back')!;
     expect(backLink.getAttribute('href')).toBe(f.pfade.tafel);
   });
 
   it('opens the sub-view, hides writing and returns', async () => {
     openWord();
     expect(location.hash).toBe('#wort-finden');
-    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
-    expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
-    expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(true);
-    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(true);
-    expect(root.querySelector('.sh-titel')!.textContent).toBe(f.writePage.wortFinden.titel);
-    expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
+    expect(q('[data-app-board="wort-finden"]').hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(true);
+    expect(q('[data-app-write-back]').hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('a.app-back')!.hidden).toBe(true);
+    expect(q('[data-app-write]').hasAttribute('data-below')).toBe(true);
+    expect(root.querySelector('.app-title')!.textContent).toBe(f.writePage.wortFinden.titel);
+    expect(document.activeElement).toBe(q('[data-app-word-field]'));
 
     await back();
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
-    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
-    expect(q('[data-sh-schreib-zurueck]').hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-board="wort-finden"]').hidden).toBe(true);
+    expect(q('[data-app-write]').hasAttribute('data-below')).toBe(false);
+    expect(q('[data-app-write-back]').hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('a.app-back')!.hidden).toBe(false);
   });
 
   it('on direct entry via the hash leads back to writing and leaves other hashes working', () => {
@@ -103,44 +103,44 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     document.body.innerHTML = '';
     history.replaceState(null, '', '#wort-finden');
     start();
-    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
-    q('[data-sh-schreib-zurueck]').click();
+    expect(q('[data-app-board="wort-finden"]').hidden).toBe(false);
+    q('[data-app-write-back]').click();
     expect(location.hash).toBe('');
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
 
     openWord();
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(true);
     history.replaceState(null, '', '#abc');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    expect(q('[data-sh-tastenfeld]').hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-keypad]').hidden).toBe(false);
   });
 
   it('shows „Schreiben“ with an empty hash and with #schreiben', () => {
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
     history.replaceState(null, '', '#schreiben');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
   });
 
   it('follows the browser back button', async () => {
     openWord();
     await afterSwitch(() => history.back());
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
+    expect(q('[data-app-board="wort-finden"]').hidden).toBe(true);
   });
 
   it('hands over nothing for empty input, shows the notice and focuses the field', () => {
     openWord();
-    expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('true');
+    expect(q('[data-app-word-go]').getAttribute('aria-disabled')).toBe('true');
     write('   ');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     expect(opened).not.toHaveBeenCalled();
-    expect(q('[data-sh-wort-status]').textContent).toBe(f.writePage.wortFinden.leer);
-    expect(document.activeElement).toBe(q('[data-sh-wort-feld]'));
+    expect(q('[data-app-word-status]').textContent).toBe(f.writePage.wortFinden.leer);
+    expect(document.activeElement).toBe(q('[data-app-word-field]'));
     write('Föhn');
-    expect(q('[data-sh-wort-status]').textContent).toBe('');
-    expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('false');
+    expect(q('[data-app-word-status]').textContent).toBe('');
+    expect(q('[data-app-word-go]').getAttribute('aria-disabled')).toBe('false');
   });
 
   it('opens the provider exactly once for valid input, without sending anything beforehand', () => {
@@ -148,7 +148,7 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     write('Damit macht man Haare trocken.');
     expect(opened).not.toHaveBeenCalled();
     expect(root.querySelector('a[href*="chatgpt"], link[rel=preconnect], link[rel=prefetch]')).toBeNull();
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     expect(opened).toHaveBeenCalledTimes(1);
     const [url, target, features] = opened.mock.calls[0];
     const u = new URL(url);
@@ -157,57 +157,57 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     expect([...u.searchParams.keys()]).toEqual(['q']);
     expect(target).toBe('_blank');
     expect(features).toBe('noopener,noreferrer');
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Damit macht man Haare trocken.');
-    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('Damit macht man Haare trocken.');
+    expect(q('[data-app-word-status]').textContent).toBe('');
   });
 
   it('does not treat the null return value of window.open as an error and reports real exceptions', () => {
     openWord();
     write('Uhr');
-    q('[data-sh-wort-los]').click();
-    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    q('[data-app-word-go]').click();
+    expect(q('[data-app-word-status]').textContent).toBe('');
     opened.mockImplementation(() => { throw new Error('x'); });
-    q('[data-sh-wort-los]').click();
-    expect(q('[data-sh-wort-status]').textContent).toBe(f.writePage.wortFinden.fehler);
+    q('[data-app-word-go]').click();
+    expect(q('[data-app-word-status]').textContent).toBe(f.writePage.wortFinden.fehler);
   });
 
   it('stays without navigation when offline, keeps the input and clears the notice when the connection returns', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     openWord();
     write('Regenschirm');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     expect(opened).not.toHaveBeenCalled();
-    expect(q('[data-sh-wort-status]').textContent).toBe(f.writePage.wortFinden.offline);
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Regenschirm');
+    expect(q('[data-app-word-status]').textContent).toBe(f.writePage.wortFinden.offline);
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('Regenschirm');
     window.dispatchEvent(new Event('online'));
-    expect(q('[data-sh-wort-status]').textContent).toBe('');
+    expect(q('[data-app-word-status]').textContent).toBe('');
     expect(opened).not.toHaveBeenCalled();
   });
 
   it('drives the same keypad for the active field and keeps it separate from the message field', async () => {
     sessionStorage.setItem(STORAGE_KEYS.DRAFT, 'Mein Entwurf');
     window.dispatchEvent(new Event('pageshow'));
-    const message = q<HTMLTextAreaElement>('[data-sh-feld]');
+    const message = q<HTMLTextAreaElement>('[data-app-field]');
     expect(message.value).toBe('Mein Entwurf');
     openWord();
-    const word = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
-    expect(root.querySelectorAll('[data-sh-tastenfeld]')).toHaveLength(1);
-    q('[data-sh-tasten-umschalten]').click();
-    expect(q('[data-sh-wort-tasten]').contains(q('[data-sh-tastenfeld]'))).toBe(true);
-    q('[data-sh-taste="u"]').click();
-    q('[data-sh-taste="h"]').click();
-    q('[data-sh-taste="r"]').click();
-    q('[data-sh-tasten-art="123"]').click();
-    q('[data-sh-taste="5"]').click();
-    q('[data-sh-zeichen-zurueck]').click();
+    const word = q<HTMLTextAreaElement>('[data-app-word-field]');
+    expect(root.querySelectorAll('[data-app-keypad]')).toHaveLength(1);
+    q('[data-app-keys-toggle]').click();
+    expect(q('[data-app-word-keys]').contains(q('[data-app-keypad]'))).toBe(true);
+    q('[data-app-key="u"]').click();
+    q('[data-app-key="h"]').click();
+    q('[data-app-key="r"]').click();
+    q('[data-app-keys-kind="123"]').click();
+    q('[data-app-key="5"]').click();
+    q('[data-app-sign-back]').click();
     expect(word.value).toBe('Uhr');
     expect(message.value).toBe('Mein Entwurf');
     expect(sessionStorage.getItem(STORAGE_KEYS.DRAFT)).toBe('Mein Entwurf');
-    expect(q('[data-sh-wort-leeren]').hidden).toBe(false);
+    expect(q('[data-app-word-clear]').hidden).toBe(false);
 
     await back();
-    expect(q('[data-sh-tafel="schreiben"]').contains(q('[data-sh-tastenfeld]'))).toBe(true);
-    q('[data-sh-taste="x"]').click();
+    expect(q('[data-app-board="schreiben"]').contains(q('[data-app-keypad]'))).toBe(true);
+    q('[data-app-key="x"]').click();
     expect(message.value).toBe('Mein Entwurfx');
     expect(word.value).toBe('');
   });
@@ -216,25 +216,25 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     sessionStorage.setItem(STORAGE_KEYS.DRAFT, 'Mein Entwurf');
     window.dispatchEvent(new Event('pageshow'));
     openWord();
-    expect(q('[data-sh-wort-leeren]').hidden).toBe(true);
+    expect(q('[data-app-word-clear]').hidden).toBe(true);
     write('Korkenzieher');
-    q('[data-sh-wort-leeren]').click();
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('');
-    expect(q('[data-sh-wort-rueck]').hidden).toBe(false);
-    q('[data-sh-wort-rueck-knopf]').click();
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Korkenzieher');
-    expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
+    q('[data-app-word-clear]').click();
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('');
+    expect(q('[data-app-word-return]').hidden).toBe(false);
+    q('[data-app-word-return-button]').click();
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('Korkenzieher');
+    expect(q<HTMLTextAreaElement>('[data-app-field]').value).toBe('Mein Entwurf');
   });
 
   it('stores the description nowhere and discards it on leaving', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     openWord();
     write('Geheime Beschreibung');
-    q('[data-sh-wort-leeren]').click();
-    q('[data-sh-wort-rueck-knopf]').click();
+    q('[data-app-word-clear]').click();
+    q('[data-app-word-return-button]').click();
     window.dispatchEvent(new Event('pagehide'));
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('Geheime Beschreibung');
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('Geheime Beschreibung');
     for (const [, value] of setItem.mock.calls) expect(String(value)).not.toContain('Geheime');
     expect(JSON.stringify({ ...localStorage })).not.toContain('Geheime');
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('Geheime');
@@ -243,33 +243,33 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
 
     await back();
     openWord();
-    expect(q<HTMLTextAreaElement>('[data-sh-wort-feld]').value).toBe('');
-    expect(q('[data-sh-wort-rueck]').hidden).toBe(true);
+    expect(q<HTMLTextAreaElement>('[data-app-word-field]').value).toBe('');
+    expect(q('[data-app-word-return]').hidden).toBe(true);
   });
 
   it('uses no stored material from the app in the prompt', () => {
     localStorage.setItem(STORAGE_KEYS.SENTENCES, JSON.stringify(['Ich heiße Anna Muster.']));
     openWord();
     write('Uhr');
-    q('[data-sh-wort-los]').click();
+    q('[data-app-word-go]').click();
     const q2 = new URL(opened.mock.calls[0][0]).searchParams.get('q')!;
     expect(q2).not.toContain('Anna');
   });
 
   it('links field, label and data notice, shows the example only in the empty field and marks the external destination', () => {
-    const field = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
+    const field = q<HTMLTextAreaElement>('[data-app-word-field]');
     expect(root.querySelector(`label[for="${field.id}"]`)!.textContent).toBe(f.writePage.wortFinden.label);
     const ids = field.getAttribute('aria-describedby')!.split(' ');
     expect(ids.map((i) => root.querySelector(`#${i}`)?.textContent)).toEqual([f.writePage.wortFinden.hinweis.replace('{anbieter}', 'ChatGPT')]);
     expect(field.placeholder).toBe(f.writePage.wortFinden.example);
     expect(field.maxLength).toBe(200);
     expect(field.rows).toBe(3);
-    const button = q('[data-sh-wort-los]');
+    const button = q('[data-app-word-go]');
     expect(button.textContent).toContain('Mit ChatGPT finden');
     expect(root.querySelector(`#${button.getAttribute('aria-describedby')}`)!.textContent).toBe(`${f.writePage.wortFinden.send.replace('{anbieter}', 'ChatGPT')} ${f.writePage.wortFinden.returnLinkHelp}`);
     expect(button.textContent).toContain(f.frame.newWindow);
     expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(q('[data-sh-wort-status]').getAttribute('role')).toBe('status');
+    expect(q('[data-app-word-status]').getAttribute('role')).toBe('status');
     expect(root.textContent).toContain('Ihre Beschreibung wird an ChatGPT gesendet.');
   });
 
@@ -278,13 +278,13 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     document.body.innerHTML = '';
     history.replaceState(null, '', '#wort-finden');
     start(true);
-    expect(root.querySelector('[data-sh-modus="wort-finden"]')).toBeNull();
-    expect(q('[data-sh-schreiben]').hasAttribute('data-unter')).toBe(false);
-    expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
-    q('[data-sh-feld]').focus();
-    q('[data-sh-tasten-umschalten]').click();
-    q('[data-sh-taste="a"]').click();
-    expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('A');
+    expect(root.querySelector('[data-app-mode="wort-finden"]')).toBeNull();
+    expect(q('[data-app-write]').hasAttribute('data-below')).toBe(false);
+    expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
+    q('[data-app-field]').focus();
+    q('[data-app-keys-toggle]').click();
+    q('[data-app-key="a"]').click();
+    expect(q<HTMLTextAreaElement>('[data-app-field]').value).toBe('A');
   });
   describe('Backlink from the provider', () => {
     const NAME = STORAGE_KEYS.SENTENCES;
@@ -296,22 +296,22 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
       history.replaceState(null, '', hash);
       start();
     };
-    const result = () => q('[data-sh-tafel="wort-gefunden"]');
-    const word = () => q('[data-sh-wort-ergebnis]').textContent;
+    const result = () => q('[data-app-board="wort-gefunden"]');
+    const word = () => q('[data-app-word-result]').textContent;
 
     it('shows a valid word large, cleans the address and triggers nothing by itself', () => {
       const setItem = vi.spyOn(Storage.prototype, 'setItem');
       newStart('#wort=F%C3%B6hn');
       expect(result().hidden).toBe(false);
       expect(word()).toBe('Föhn');
-      expect(q('[data-sh-wort-ergebnis]').tagName).toBe('H2');
+      expect(q('[data-app-word-result]').tagName).toBe('H2');
       expect(location.hash).toBe('#wort-gefunden');
       expect(location.href).not.toMatch(/F%C3|Föhn/);
       expect(JSON.stringify(history.state)).not.toContain('hn');
-      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(true);
-      expect(q('[data-sh-schreib-zurueck]').hidden).toBe(false);
-      expect(root.querySelector('.sh-titel')!.textContent).toBe(f.writePage.wortFinden.titel);
-      expect(document.activeElement).toBe(q('[data-sh-wort-ergebnis]'));
+      expect(q('[data-app-board="schreiben"]').hidden).toBe(true);
+      expect(q('[data-app-write-back]').hidden).toBe(false);
+      expect(root.querySelector('.app-title')!.textContent).toBe(f.writePage.wortFinden.titel);
+      expect(document.activeElement).toBe(q('[data-app-word-result]'));
       expect(document.activeElement).not.toBeInstanceOf(HTMLTextAreaElement);
       expect(speak).not.toHaveBeenCalled();
       expect(setItem).not.toHaveBeenCalled();
@@ -336,11 +336,11 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     it('opens the word search with a notice for an invalid word, without focus, speech or storage', () => {
       for (const hash of ['#wort=', '#wort=%E0%A4%A', '#wort=%253Cb%253E', '#wort=<b>x</b>', '#wort=a%0Ab', '#wort=https%3A%2F%2Fa.de', '#wort=Föhn&x=1', `#wort=${'a'.repeat(31)}`]) {
         newStart(hash);
-        expect(q('[data-sh-tafel="wort-finden"]').hidden, hash).toBe(false);
+        expect(q('[data-app-board="wort-finden"]').hidden, hash).toBe(false);
         expect(result().hidden, hash).toBe(true);
-        expect(q('[data-sh-wort-status]').textContent, hash).toBe(f.writePage.wortFinden.ungueltig);
+        expect(q('[data-app-word-status]').textContent, hash).toBe(f.writePage.wortFinden.ungueltig);
         expect(location.hash, hash).toBe('#wort-finden');
-        expect(document.activeElement, hash).not.toBe(q('[data-sh-wort-feld]'));
+        expect(document.activeElement, hash).not.toBe(q('[data-app-word-field]'));
         expect(word()).toBe('');
       }
       expect(speak).not.toHaveBeenCalled();
@@ -349,27 +349,27 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
 
     it('leaves other hashes alone and shows the word search after reloading the cleaned address', () => {
       newStart('#wort-gefunden');
-      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+      expect(q('[data-app-board="wort-finden"]').hidden).toBe(false);
       expect(result().hidden).toBe(true);
       expect(location.hash).toBe('#wort-finden');
       newStart('#abc');
-      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+      expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
     });
 
     it('leads Back to writing and „Anderes Wort suchen“ into the word search, also in a fresh tab', () => {
       newStart('#wort=F%C3%B6hn');
-      const button = q('[data-sh-schreib-zurueck]');
+      const button = q('[data-app-write-back]');
       expect(button.textContent!.trim()).toBe(f.writePage.messageWrite);
       button.click();
-      expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
+      expect(q('[data-app-board="schreiben"]').hidden).toBe(false);
       expect(location.hash).toBe('');
       expect(word()).toBe('');
       openWord();
       expect(button.textContent!.trim()).toBe(f.frame.zurueck);
 
       newStart('#wort=Handtuch');
-      q('[data-sh-wort-anderes]').click();
-      expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
+      q('[data-app-word-other]').click();
+      expect(q('[data-app-board="wort-finden"]').hidden).toBe(false);
       expect(word()).toBe('');
       expect(opened).not.toHaveBeenCalled();
     });
@@ -377,14 +377,14 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
     it('leaves a message draft untouched when showing and leaving', () => {
       sessionStorage.setItem(STORAGE_KEYS.DRAFT, 'Mein Entwurf');
       newStart('#wort=F%C3%B6hn');
-      q('[data-sh-wort-anderes]').click();
+      q('[data-app-word-other]').click();
       expect(sessionStorage.getItem(STORAGE_KEYS.DRAFT)).toBe('Mein Entwurf');
-      expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
+      expect(q<HTMLTextAreaElement>('[data-app-field]').value).toBe('Mein Entwurf');
     });
 
     it('reads aloud only on tap, switches to „Stoppen“ and stops on leaving', () => {
       newStart('#wort=F%C3%B6hn');
-      const button = q('[data-sh-wort-vorlesen]');
+      const button = q('[data-app-word-read]');
       expect(button.textContent).toContain(f.frame.readAloud);
       button.click();
       expect(speak).toHaveBeenCalledWith('Föhn');
@@ -397,17 +397,17 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
       document.dispatchEvent(new CustomEvent('sprechhilfe-sprechen'));
       expect(button.textContent).toContain(f.frame.readAloud);
       vi.mocked(stop).mockClear();
-      q('[data-sh-wort-anderes]').click();
+      q('[data-app-word-other]').click();
       expect(stop).toHaveBeenCalled();
     });
 
     it('reports missing sound, keeps the word readable and saving possible', () => {
       newStart('#wort=F%C3%B6hn');
       vi.mocked(speak).mockReturnValueOnce(false);
-      q('[data-sh-wort-vorlesen]').click();
-      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.soundError);
+      q('[data-app-word-read]').click();
+      expect(q('[data-app-word-result-status]').textContent).toBe(f.client.soundError);
       expect(word()).toBe('Föhn');
-      q('[data-sh-wort-sichern]').click();
+      q('[data-app-word-secure]').click();
       expect(custom()).toEqual(['Föhn']);
     });
 
@@ -417,12 +417,12 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
       localStorage.setItem(NAME, JSON.stringify(['Hallo']));
       newStart('#wort=F%C3%B6hn');
       expect(custom()).toEqual(['Hallo']);
-      const button = q('[data-sh-wort-sichern]');
+      const button = q('[data-app-word-secure]');
       expect(button.textContent).toContain(f.writePage.wortFinden.speichern);
       button.click();
       expect(custom()).toEqual(['Hallo', 'Föhn']);
       expect(button.textContent).toContain(f.writePage.wortFinden.gespeichert);
-      expect(button.dataset.gespeichert).toBe('true');
+      expect(button.dataset.saved).toBe('true');
       const o = order();
       expect(o.tafel.r.at(-1)).toBe(sentenceUid('Föhn'));
       expect(o.tafel.aus).not.toContain(sentenceUid('Föhn'));
@@ -437,16 +437,16 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       const before = JSON.stringify(order());
       newStart('#wort=F%C3%B6hn');
-      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
-      q('[data-sh-wort-sichern]').click();
+      expect(q('[data-app-word-secure]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
+      q('[data-app-word-secure]').click();
       expect(custom()).toEqual(['Föhn']);
-      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
+      expect(q('[data-app-word-secure]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
       expect(JSON.stringify(order())).toBe(before);
     });
 
     it('files the saved word for the board, which shows and highlights the page on the next visit', () => {
       newStart('#wort=F%C3%B6hn');
-      q('[data-sh-wort-sichern]').click();
+      q('[data-app-word-secure]').click();
       expect(sessionStorage.getItem(STORAGE_KEYS.NEW_SENTENCE)).toBe(sentenceUid('Föhn'));
     });
 
@@ -454,17 +454,17 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
       newStart('#wort=F%C3%B6hn');
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       window.dispatchEvent(new StorageEvent('storage', { key: NAME }));
-      expect(q('[data-sh-wort-sichern]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
+      expect(q('[data-app-word-secure]').textContent).toContain(f.writePage.wortFinden.alreadyStored);
     });
 
     it('respects the collection limit and deletes nothing', () => {
       const full = Array.from({ length: 20 }, (_, i) => `Satz ${i}`);
       localStorage.setItem(NAME, JSON.stringify(full));
       newStart('#wort=F%C3%B6hn');
-      q('[data-sh-wort-sichern]').click();
+      q('[data-app-word-secure]').click();
       expect(custom()).toEqual(full);
-      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.voll.replace('{max}', '20'));
-      expect(q('[data-sh-wort-sichern]').dataset.gespeichert).toBe('false');
+      expect(q('[data-app-word-result-status]').textContent).toBe(f.client.voll.replace('{max}', '20'));
+      expect(q('[data-app-word-secure]').dataset.saved).toBe('false');
       expect(word()).toBe('Föhn');
     });
 
@@ -476,17 +476,17 @@ describe.skipIf(!existsSync(pageWrite))('Wort finden: Bedienung im DOM', () => {
         if (k === STORAGE_KEYS.ORDER) throw new DOMException('voll', 'QuotaExceededError');
         return real.call(this, k, v);
       });
-      q('[data-sh-wort-sichern]').click();
-      expect(q('[data-sh-wort-sichern]').dataset.gespeichert).toBe('false');
-      expect(q('[data-sh-wort-ergebnis-status]').textContent).toBe(f.client.saveLocked);
+      q('[data-app-word-secure]').click();
+      expect(q('[data-app-word-secure]').dataset.saved).toBe('false');
+      expect(q('[data-app-word-result-status]').textContent).toBe(f.client.saveLocked);
       expect(custom()).toEqual(['Hallo']);
     });
 
     it('continues the word search with the provider prompt after a backlink too', () => {
       newStart('#wort=F%C3%B6hn');
-      q('[data-sh-wort-anderes]').click();
+      q('[data-app-word-other]').click();
       write('Uhr');
-      q('[data-sh-wort-los]').click();
+      q('[data-app-word-go]').click();
       const prompt = new URL(opened.mock.calls[0][0]).searchParams.get('q')!;
       expect(prompt).toContain(`https://tapforwords.app${f.pfade.schreiben}#wort=`);
       expect(prompt).not.toContain('{');
@@ -499,10 +499,10 @@ describe.skipIf(!existsSync(pageHelp))('Wort finden: settings and pages', () => 
 
   it('leads the entry from „Hilfe“ to the subpage, not from settings or „Über“', () => {
     const settings = load(pageHelp);
-    expect([...settings.querySelectorAll('.sh a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
-    expect(load(dist(`${f.pfade.info.slice(1)}index.html`)).querySelector(`.sh-wege a[href="${f.pfade.wortFinden}"]`)).toBeNull();
+    expect([...settings.querySelectorAll('.app a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
+    expect(load(dist(`${f.pfade.info.slice(1)}index.html`)).querySelector(`.app-paths a[href="${f.pfade.wortFinden}"]`)).toBeNull();
     const help = load(dist(`${f.pfade.anleitung.slice(1)}index.html`));
-    const entry = help.querySelector<HTMLAnchorElement>(`.sh-wege a[href="${f.pfade.wortFinden}"]`)!;
+    const entry = help.querySelector<HTMLAnchorElement>(`.app-paths a[href="${f.pfade.wortFinden}"]`)!;
     expect(entry.textContent).toContain(helpTexts('de').nav.wort);
   });
 
@@ -520,7 +520,7 @@ describe.skipIf(!existsSync(pageHelp))('Wort finden: settings and pages', () => 
     const link = [...dok.querySelectorAll<HTMLAnchorElement>('main a')].find((a) => a.href.startsWith('https://openai.com/'))!;
     expect(link.href).toBe('https://openai.com/policies/eu-privacy-policy/');
     expect(link.textContent).toContain('Datenschutz bei OpenAI');
-    expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.anleitung);
+    expect(dok.querySelector('.app-back')!.getAttribute('href')).toBe(f.pfade.anleitung);
   });
 
   it('extends the privacy pages and preloads nothing from the provider', () => {

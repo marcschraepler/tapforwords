@@ -13,5 +13,5 @@ const { teile: parts, newWindow } = Astro.props;
   a { font-weight: 500; color: #46536a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
   /* The block also appears on the always light website; only the app has the dark appearance. */
-  :global(.dark) :is(.uh-leitlinien, a) { color: var(--sh-leise); }
+  :global(.dark) :is(.uh-leitlinien, a) { color: var(--app-quiet); }
 </style>

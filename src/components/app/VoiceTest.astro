@@ -7,18 +7,18 @@ const f = appContent(Astro.props.language);
 const { label } = Astro.props;
 ---
 
-<button type="button" class="sh-knopf-haupt sh-testen" data-sh-stimme-testen data-stopp="false">
-  <Icon name="ph:speaker-high-bold" class="sh-t-sagen" aria-hidden="true" />
-  <Icon name="ph:stop-bold" class="sh-t-stopp" aria-hidden="true" />
-  <span class="sh-t-sagen">{label}</span>
-  <span class="sh-t-stopp">{f.frame.stopp}</span>
+<button type="button" class="app-button-main app-test" data-app-voice-test data-stop="false">
+  <Icon name="ph:speaker-high-bold" class="app-t-say" aria-hidden="true" />
+  <Icon name="ph:stop-bold" class="app-t-stop" aria-hidden="true" />
+  <span class="app-t-say">{label}</span>
+  <span class="app-t-stop">{f.frame.stopp}</span>
 </button>
-<p class="sh-test-stumm" data-sh-test-stumm role="status"></p>
+<p class="app-test-mute" data-app-test-mute role="status"></p>
 
 <style>
-  .sh-testen { width: 100%; min-height: 3.5rem; margin-top: 1.25rem; }
-  .sh-testen[data-stopp='false'] :global(.sh-t-stopp),
-  .sh-testen[data-stopp='true'] :global(.sh-t-sagen) { display: none; }
-  .sh-test-stumm { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
-  .sh-test-stumm:empty { margin: 0; }
+  .app-test { width: 100%; min-height: 3.5rem; margin-top: 1.25rem; }
+  .app-test[data-stop='false'] :global(.app-t-stop),
+  .app-test[data-stop='true'] :global(.app-t-say) { display: none; }
+  .app-test-mute { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
+  .app-test-mute:empty { margin: 0; }
 </style>

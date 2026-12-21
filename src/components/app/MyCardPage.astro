@@ -28,40 +28,40 @@ const t = f.cardPage;
   gear={false}
   jaNein={false}
 >
-  <div class="sk-uebersicht" data-sh-karte-ansicht>
-    <div data-sh-karte-vorschau>
+  <div class="sk-overview" data-app-card-view>
+    <div data-app-card-preview>
       <AphasiaCard language={language} groesse="kompakt" />
     </div>
 
-    <button type="button" class="sh-knopf-haupt sk-zeigen" data-sh-karte>
+    <button type="button" class="app-button-main sk-show" data-app-card>
       <span>{t.zeigen}</span>
     </button>
 
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.karteBearbeiten} label={t.bearbeiten} symbol="ph:pencil-simple-bold" /></li>
       <li><Route href={f.pfade.ausweis} label={t.lockScreen} symbol="ph:device-mobile-bold" /></li>
       <li><Route href={f.pfade.karteDrucken} label={t.drucken} symbol="ph:printer-bold" /></li>
     </ul>
   </div>
-  <a slot="gross-ecke" href={f.pfade.karteBearbeiten} class="sh-gross-bearbeiten" data-sh-gross-karte-bearbeiten hidden>
+  <a slot="gross-ecke" href={f.pfade.karteBearbeiten} class="app-large-edit" data-app-large-card-edit hidden>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{f.myPage.listenEdit}</span>
   </a>
 </AppLayout>
 
 <style>
-  .sk-uebersicht {
+  .sk-overview {
     display: grid;
     gap: 1rem;
   }
-  .sk-zeigen {
+  .sk-show {
     width: 100%;
     min-height: 3.5rem;
   }
-  .sh-wege {
+  .app-paths {
     margin-top: 0;
   }
-  .sh-wege :global(.sh-weg-link) {
+  .app-paths :global(.app-path-link) {
     min-height: 3.75rem;
     margin: 0;
     border: 0;
@@ -69,7 +69,7 @@ const t = f.cardPage;
     box-shadow: none;
     font-size: 1.0625rem;
   }
-  .sh-wege :global(.sh-weg-link:focus-visible) {
+  .app-paths :global(.app-path-link:focus-visible) {
     outline-offset: -4px;
   }
 </style>

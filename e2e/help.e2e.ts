@@ -2,7 +2,7 @@ import { test, expect } from './helpers';
 import type { Page } from '@playwright/test';
 
 const title = (page: Page) => page.locator('h1').first();
-const entry = (page: Page, href: string) => page.locator(`.sh-wege a[href="${href}"]`);
+const entry = (page: Page, href: string) => page.locator(`.app-paths a[href="${href}"]`);
 const frame = (page: Page) => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
 
 test.describe('Help: paths and back', () => {
@@ -13,14 +13,14 @@ test.describe('Help: paths and back', () => {
     await entry(page, '/de/help/guide/').click();
     await entry(page, '/de/help/family/').click();
     await expect(title(page)).toHaveText('Für Angehörige');
-    await page.locator('.sh-zurueck').click();
+    await page.locator('.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
     await expect(entry(page, '/de/help/family/')).toBeFocused();
     expect(await frame(page)).toBe('none');
     // As soon as a key is pressed, the ring is back.
     await page.keyboard.press('Shift');
     expect(await frame(page)).not.toBe('none');
-    await page.locator('.sh-zurueck').click();
+    await page.locator('.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/$/);
     await expect(entry(page, '/de/help/guide/')).toBeFocused();
   });
@@ -39,13 +39,13 @@ test.describe('Help: paths and back', () => {
   test('„Kein Ton?“ leads back to where you came from', async ({ page }) => {
     await page.goto('/de/help/guide/');
     await entry(page, '/de/help/sound-help/').click();
-    await page.locator('.sh-zurueck').click();
+    await page.locator('.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
 
     await page.goto('/de/help/sound/');
     await page.locator('a[href="/de/help/sound-help/"]').click();
     await expect(title(page)).toHaveText('Kein Ton?');
-    await page.locator('.sh-zurueck').click();
+    await page.locator('.app-back').click();
     await expect(page).toHaveURL(/\/de\/help\/sound\/$/);
   });
 });
@@ -61,10 +61,10 @@ for (const [device, userAgent] of Object.entries(AGENTS)) {
     test.use({ userAgent });
     test('shows exactly the matching way', async ({ page }) => {
       await page.goto('/de/help/install/');
-      await expect(page.locator(`[data-sh-install-weg="${device}"]`)).toBeVisible();
-      await expect(page.locator('[data-sh-install-weg]:visible')).toHaveCount(1);
-      await expect(page.locator('[data-sh-install-ersatz]')).toBeHidden();
-      await expect(page.locator('[data-sh-install-fertig]')).toBeHidden();
+      await expect(page.locator(`[data-app-install-path="${device}"]`)).toBeVisible();
+      await expect(page.locator('[data-app-install-path]:visible')).toHaveCount(1);
+      await expect(page.locator('[data-app-install-fallback]')).toBeHidden();
+      await expect(page.locator('[data-app-install-done]')).toBeHidden();
     });
   });
 }

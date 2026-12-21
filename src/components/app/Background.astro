@@ -36,13 +36,13 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
   pagefindIgnore={foreign}
   ownStatisticsOnly
 >
-  <div class="sh-welt-seite" data-sprechhilfe-welt>
+  <div class="app-site-page" data-app-site>
     <AppHeader language={language} area="forschung" />
-    <div class="sh-welt-main">
+    <div class="app-site-main">
       <article class="uh-welt">
         <header class="uh-oben">
-          <h1 class="sh-welt-h1">{x.heading}</h1>
-          <p class="sh-welt-lede">{x.intro}</p>
+          <h1 class="app-site-h1">{x.heading}</h1>
+          <p class="app-site-lede">{x.intro}</p>
           <p class="uh-hinweis">{h.evaluationNotice}</p>
         </header>
 
@@ -65,9 +65,9 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
         </div>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
-          <h2 class="sh-welt-h2" id="uh-austausch-h">{h.exchangeTitle}</h2>
+          <h2 class="app-site-h2" id="uh-austausch-h">{h.exchangeTitle}</h2>
           {x.austausch.map((sentence) => <p>{sentence}</p>)}
-          <a class="sh-welt-knopf-neben" href={w.pfade.kontakt}>{h.contactLink}</a>
+          <a class="app-site-button-side" href={w.pfade.kontakt}>{h.contactLink}</a>
         </section>
 
         <SourceList h={h} newWindow={newWindow} />

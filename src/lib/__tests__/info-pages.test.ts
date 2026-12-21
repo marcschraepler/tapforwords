@@ -9,8 +9,8 @@ import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, sour
 
 /** Information pages in the app (work order 15.12.2026): „Über Tap for Words“ is short, the specialist information is under „Für Fachpersonen“. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
-const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.sh-inhalt')!;
-const routesFrom = (path: string) => [...mainPart(path).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
+const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
+const routesFrom = (path: string) => [...mainPart(path).querySelectorAll('.app-paths a')].map((a) => a.getAttribute('href'));
 
 describe('Tap for Words: information pages in the app', () => {
   it.each(LANGUAGES)('shows only two paragraphs, two groups and the version under „Über“ (%s)', (language) => {
@@ -18,12 +18,12 @@ describe('Tap for Words: information pages in the app', () => {
     const u = aboutAppTexts(language);
     const legal = legalPaths(language);
     const info = mainPart(f.pfade.info);
-    expect([...info.querySelectorAll('p.sh-info-text')].map((p) => p.textContent)).toEqual([u.paragraph1, u.paragraph2]);
+    expect([...info.querySelectorAll('p.app-info-text')].map((p) => p.textContent)).toEqual([u.paragraph1, u.paragraph2]);
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
-    expect(info.querySelectorAll('.sh-wege')).toHaveLength(2);
+    expect(info.querySelectorAll('.app-paths')).toHaveLength(2);
     expect(routesFrom(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, legal.privacy, legal.impressum]);
-    expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
+    expect([...info.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
   });
 
   it.each(LANGUAGES)('shows exactly six rows without further text under „Für Fachpersonen“ (%s)', (language) => {
@@ -31,7 +31,7 @@ describe('Tap for Words: information pages in the app', () => {
     const n = aboutAppTexts(language).nav;
     const professional = mainPart(f.pfade.fachkraefte);
     expect(routesFrom(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
-    expect([...professional.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
+    expect([...professional.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
     expect(professional.querySelectorAll('p:not(.einschub), h2, details, button')).toHaveLength(0);
     expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
@@ -43,7 +43,7 @@ describe('Tap for Words: information pages in the app', () => {
     const text = principles.textContent!;
     const sequence = [h.introShort, h.evaluationNotice, h.sourcesStudies, h.sourcesPractice];
     expect(sequence.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
-    expect(principles.querySelector('.sh-fach-fett')!.textContent).toBe(h.evaluationNotice);
+    expect(principles.querySelector('.app-professional-bold')!.textContent).toBe(h.evaluationNotice);
     expect(principles.querySelectorAll('details')).toHaveLength(0);
     const links = [...principles.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     for (const q of [...STUDIES, ...PRACTICE]) expect(links, q.quote).toContain(q.href);
@@ -55,7 +55,7 @@ describe('Tap for Words: information pages in the app', () => {
     const page = mainPart(f.pfade.forschung);
     expect(h.prinzipien).toHaveLength(7);
     expect(aboutSiteTexts(language).functions).toHaveLength(5);
-    expect(page.querySelectorAll('details, .sh-aufklapp')).toHaveLength(0);
+    expect(page.querySelectorAll('details, .app-disclosure')).toHaveLength(0);
     expect(page.querySelectorAll('section')).toHaveLength(h.prinzipien.length);
     for (const p of h.prinzipien) {
       for (const text of [p.area, p.titel, ...p.text]) expect(page.textContent).toContain(text);
@@ -75,7 +75,7 @@ describe('Tap for Words: information pages in the app', () => {
     const technology = mainPart(f.pfade.technik);
     for (const text of [u.accessShort, u.voiceNotice]) expect(technology.textContent).toContain(text);
     expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
-    expect(technology.querySelectorAll('.sh-wege a')[2]!.textContent).toContain(n.datenschutzerklaerung);
+    expect(technology.querySelectorAll('.app-paths a')[2]!.textContent).toContain(n.datenschutzerklaerung);
     const origins = mainPart(f.pfade.entstehung);
     origins.querySelectorAll('.sr-only').forEach((e) => e.remove());
     expect(origins.textContent).toContain(u.originsText);
@@ -84,12 +84,12 @@ describe('Tap for Words: information pages in the app', () => {
 
   it.each(LANGUAGES)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (language) => {
     const f = appContent(language);
-    expect(page(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
+    expect(page(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="app-back"`);
     expect(mainPart(f.pfade.kontakt).querySelector('form')).not.toBeNull();
     const back = mainPart(f.pfade.rueckmeldung);
     expect(back.querySelector('form [name="art"]')).not.toBeNull();
     expect(back.querySelectorAll('input[name="art"]')).toHaveLength(3);
-    expect(back.querySelector('.sh-fach')).toBeNull();
+    expect(back.querySelector('.app-professional')).toBeNull();
     expect([...back.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain(f.pfade.kontakt);
   });
 });

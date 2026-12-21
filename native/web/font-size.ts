@@ -22,7 +22,7 @@ export function followFontSize(readPx: () => number): void {
     const root = document.documentElement;
     root.style.fontSize = `${factor}%`;
     // `em` in media queries does not notice this; the layouts for very large text therefore depend on this class.
-    root.classList.toggle('sh-grosse-schrift', factor >= 150);
+    root.classList.toggle('app-large-font', factor >= 150);
   };
   place();
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && place());

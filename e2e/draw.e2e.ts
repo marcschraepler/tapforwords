@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { test, expect, done } from './helpers';
 
 const KEY = 'navigator-sprechhilfe-zeichnung';
-const surface = (page: Page) => page.locator('[data-sh-zeichenflaeche]');
-const undo = (page: Page) => page.locator('[data-sh-zeichnen-zurueck]');
-const clear = (page: Page) => page.locator('[data-sh-zeichnen-leeren]');
+const surface = (page: Page) => page.locator('[data-app-canvas]');
+const undo = (page: Page) => page.locator('[data-app-draw-back]');
+const clear = (page: Page) => page.locator('[data-app-draw-clear]');
 const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as { striche: unknown[] } | null, KEY);
 const ink = (page: Page) =>
   surface(page).evaluate((c: HTMLCanvasElement) => {
@@ -26,7 +26,7 @@ async function stroke(page: Page, points: [number, number][]): Promise<void> {
 test('Drawing: stroke, dot, undo, clear and bring back, persists after reload and rotation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  await page.locator('[data-sh-zeichnen-link]').click();
+  await page.locator('[data-app-draw-link]').click();
   await expect(page).toHaveURL(/\/de\/draw\/$/);
   await expect(page.locator('h1')).toHaveText('Zeichnen');
   // After the page change the surface first sets itself up (default size of a canvas: 300 × 150).
@@ -75,13 +75,13 @@ test('Drawing: stroke, dot, undo, clear and bring back, persists after reload an
 test('Drawing: back leads to the previously open sheet of the board', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  const state = page.locator('[data-sh-stand]');
-  await page.locator('[data-sh-seite="1"]').click();
-  await page.locator('[data-sh-seite="1"]').click();
+  const state = page.locator('[data-app-state]');
+  await page.locator('[data-app-page="1"]').click();
+  await page.locator('[data-app-page="1"]').click();
   await expect(state).toHaveText(/^3 /);
-  await page.locator('[data-sh-zeichnen-link]').click();
+  await page.locator('[data-app-draw-link]').click();
   await expect(surface(page)).toBeVisible();
-  await page.locator('a.sh-zurueck').click();
+  await page.locator('a.app-back').click();
   await expect(state).toHaveText(/^3 /);
 });
 
@@ -106,7 +106,7 @@ test('Drawing is reachable without a network and sends no content away', async (
   page.on('request', (a) => a.method() !== 'GET' && requests.push(a.url()));
   await page.goto('/de/draw/');
   await stroke(page, [[30, 30], [90, 90]]);
-  await page.locator('a.sh-zurueck').click();
+  await page.locator('a.app-back').click();
   expect(requests.filter((u) => !u.includes('/__stoerung'))).toEqual([]);
 });
 
@@ -117,12 +117,12 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390]] as const) {
       await page.goto(language === 'en' ? '/' : `/${language}/`);
       const overflow = (selection: string) =>
         page.locator(selection).evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent?.trim()));
-      await expect(page.locator('.sh-aktion').first()).toBeVisible();
-      expect(await overflow('.sh-aktion, .sh-aktion span')).toEqual([]);
-      expect(await overflow('.sh-blaettern button, .sh-stand')).toEqual([]);
-      await page.locator('[data-sh-zeichnen-link]').click();
+      await expect(page.locator('.app-action').first()).toBeVisible();
+      expect(await overflow('.app-action, .app-action span')).toEqual([]);
+      expect(await overflow('.app-paging button, .app-state')).toEqual([]);
+      await page.locator('[data-app-draw-link]').click();
       await expect(surface(page)).toBeVisible();
-      expect(await overflow('.sh-zeichen-knoepfe .sh-knopf, .sh-zeichen-knoepfe span')).toEqual([]);
+      expect(await overflow('.app-sign-buttons .app-button, .app-sign-buttons span')).toEqual([]);
       await expect(clear(page)).toBeInViewport();
       const f = (await surface(page).boundingBox())!;
       expect(f.width * f.height).toBeGreaterThan(width * height * 0.3);
@@ -133,14 +133,14 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390]] as const) {
 test('Paging: page 1 without „Zurück“, from page 2 with it; page number, „Weiter“ and bar stay in place', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  const next = page.locator('[data-sh-seite="1"]');
-  const bar = page.locator('.sh-aktionen');
-  const position = async () => [(await next.boundingBox())!, (await bar.boundingBox())!, (await page.locator('[data-sh-stand]').boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);
-  await expect(page.locator('[data-sh-anordnen-start]')).toHaveCount(0);
-  await expect(page.locator('[data-sh-seite="-1"]')).toBeDisabled();
+  const next = page.locator('[data-app-page="1"]');
+  const bar = page.locator('.app-actions');
+  const position = async () => [(await next.boundingBox())!, (await bar.boundingBox())!, (await page.locator('[data-app-state]').boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);
+  await expect(page.locator('[data-app-arrange-start]')).toHaveCount(0);
+  await expect(page.locator('[data-app-page="-1"]')).toBeDisabled();
   const one = await position();
   await next.click();
-  await expect(page.locator('[data-sh-seite="-1"]')).toBeEnabled();
+  await expect(page.locator('[data-app-page="-1"]')).toBeEnabled();
   expect(await position()).toEqual(one);
   // 2, 4 or 6 tiles per size on one sheet: bar and „Weiter“ do not jump.
   for (const size of ['2', '4', '6']) {
@@ -153,17 +153,17 @@ test('Paging: page 1 without „Zurück“, from page 2 with it; page number, �
 test('New tile in the tile management, also reachable via „Meine Kacheln“ in the settings', async ({ page }) => {
   await page.goto('/de/help/');
   await page.getByRole('link', { name: 'Meine Kacheln' }).click();
-  await expect(page.locator('[data-sprechhilfe]')).toHaveAttribute('data-sh-modus', 'anordnen');
-  const updated = page.locator('[data-sh-kachel-neu]');
+  await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+  const updated = page.locator('[data-app-tile-new]');
   await expect(updated).toBeVisible();
   await updated.click();
-  await page.locator('#sh-neuer-satz').fill('Mein Garten');
-  await page.locator('[data-sh-neu] [type="submit"]').click();
+  await page.locator('#app-new-sentence').fill('Mein Garten');
+  await page.locator('[data-app-new] [type="submit"]').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('.sh-anordnen-kachel', { hasText: 'Mein Garten' })).toBeVisible();
+  await expect(page.locator('.app-arrange-tile', { hasText: 'Mein Garten' })).toBeVisible();
   await done(page);
   await expect(updated).toBeHidden();
-  await expect(page.locator('.sh-aktionen [data-sh-kachel-neu]')).toHaveCount(0);
+  await expect(page.locator('.app-actions [data-app-tile-new]')).toHaveCount(0);
 });
 
 for (const [width, height, dark] of [[320, 568, false], [390, 844, true]] as const)
@@ -172,7 +172,7 @@ for (const [width, height, dark] of [[320, 568, false], [390, 844, true]] as con
     if (dark) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
     await page.goto('/de/');
     const first = page.getByRole('button', { name: 'Zur ersten Seite' });
-    const state = page.locator('[data-sh-start] [data-sh-stand]');
+    const state = page.locator('[data-app-start] [data-app-state]');
     await expect(first).toBeVisible();
     await expect(first).toHaveAttribute('aria-disabled', 'true');
     const box = (await first.boundingBox())!;
@@ -181,14 +181,14 @@ for (const [width, height, dark] of [[320, 568, false], [390, 844, true]] as con
     await expect(state).toHaveText(/^1 von/);
     const total = Number((await state.textContent())!.split(' ').at(-1));
     for (let target = 2; target <= total; target++) {
-      for (let i = 1; i < target; i++) await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+      for (let i = 1; i < target; i++) await page.locator('[data-app-start] [data-app-page="1"]').click();
       await expect(state).toHaveText(`${target} von ${total}`);
       expect(await first.boundingBox()).toEqual(box);
       await expect(first).toHaveAttribute('aria-disabled', 'false');
       await first.click();
       await expect(state).toHaveText(`1 von ${total}`);
     }
-    await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
+    await page.locator('[data-app-start] [data-app-page="1"]').click();
     await page.getByRole('heading', { level: 1 }).click();
     await expect(state).toHaveText(`1 von ${total}`);
   });

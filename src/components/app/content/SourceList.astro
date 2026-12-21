@@ -48,7 +48,7 @@ const Wrapper = open ? 'div' : 'details';
   .uh-literatur a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
   @media (max-width: 30rem) { .uh-details-inhalt { padding-left: 0; } }
   /* The component is also used on the always light website; only the app has the dark appearance. */
-  :global(.dark) .uh-quellen { border-color: var(--sh-trenner); }
-  :global(.dark) :is(.uh-quellen summary, .uh-quellen-gruppe) { color: var(--sh-tinte); }
-  :global(.dark) :is(.uh-literatur, .uh-grau) { color: var(--sh-leise); }
+  :global(.dark) .uh-quellen { border-color: var(--app-divider); }
+  :global(.dark) :is(.uh-quellen summary, .uh-quellen-gruppe) { color: var(--app-ink); }
+  :global(.dark) :is(.uh-literatur, .uh-grau) { color: var(--app-quiet); }
 </style>

@@ -30,44 +30,44 @@ const probleme = optionen('problem', m.probleme);
   jaNein={false}
   gear={false}
 >
-  <form class="sh-melden" action={CONTACT_ENDPOINT} method="post" data-sh-melden data-clarity-mask="true"
-    data-sendet={m.sends} data-leer={m.leer} data-email-falsch={m.emailWrong} data-fehler={m.fehler} data-fehler-server={m.errorServer}>
+  <form class="app-report" action={CONTACT_ENDPOINT} method="post" data-app-report data-clarity-mask="true"
+    data-sending={m.sends} data-empty={m.leer} data-email-wrong={m.emailWrong} data-error={m.fehler} data-error-server={m.errorServer}>
     <input type="hidden" name="anlass" value="sprechhilfe" />
     <input type="hidden" name="seite" value={f.pfade.rueckmeldung} />
     <div hidden><input type="text" name={TRAP} tabindex="-1" autocomplete="off" aria-label={TRAP} /></div>
     <fieldset>
       <legend>{m.frage}</legend>
-      <div class="sh-melden-gruppe">
+      <div class="app-report-group">
         {kinds.map((a) => (
-          <label class="sh-melden-art"><input class="sr-only" type="radio" name="art" value={a.wert} /><Icon name={a.symbol} aria-hidden="true" /><span>{a.text}</span></label>
+          <label class="app-report-kind"><input class="sr-only" type="radio" name="art" value={a.wert} /><Icon name={a.symbol} aria-hidden="true" /><span>{a.text}</span></label>
         ))}
       </div>
     </fieldset>
-    <fieldset data-sh-melden-problem hidden>
+    <fieldset data-app-report-problem hidden>
       <legend>{m.problemQuestion}</legend>
-      <div class="sh-melden-gruppe">
+      <div class="app-report-group">
         {probleme.map((a) => (
-          <label class="sh-melden-art sh-melden-klein"><input class="sr-only" type="radio" name="problem" value={a.wert} /><span>{a.text}</span></label>
+          <label class="app-report-kind app-report-small"><input class="sr-only" type="radio" name="problem" value={a.wert} /><span>{a.text}</span></label>
         ))}
       </div>
     </fieldset>
-    <button type="button" class="sh-melden-mehr" data-sh-melden-details-auf aria-expanded="false" aria-controls="sh-melden-details" hidden>
+    <button type="button" class="app-report-more" data-app-report-details-open aria-expanded="false" aria-controls="app-report-details" hidden>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{m.detailsButton}</span>
     </button>
-    <div class="sh-melden-details" id="sh-melden-details" data-sh-melden-details>
-      <label for="sh-melden-text">{m.text}</label>
-      <p id="sh-melden-hilfe">{m.textHelp}</p>
-      <textarea id="sh-melden-text" name="nachricht" rows="4" maxlength={MAX_MESSAGE} aria-describedby="sh-melden-hilfe"></textarea>
-      <label for="sh-melden-email">{m.email}</label>
-      <input id="sh-melden-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
+    <div class="app-report-details" id="app-report-details" data-app-report-details>
+      <label for="app-report-text">{m.text}</label>
+      <p id="app-report-help">{m.textHelp}</p>
+      <textarea id="app-report-text" name="nachricht" rows="4" maxlength={MAX_MESSAGE} aria-describedby="app-report-help"></textarea>
+      <label for="app-report-email">{m.email}</label>
+      <input id="app-report-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
     </div>
-    <p class="sh-melden-fehler" data-sh-melden-fehler role="alert" hidden></p>
-    <button type="submit" class="sh-knopf sh-knopf-blau">{m.send}</button>
-    <p class="sh-melden-recht"><a href={legal.privacy} hreflang={legal.fremd} target="_blank" rel="noopener">{t.links.privacy}<ExternalNotice text={f.frame.newWindow} /></a></p>
+    <p class="app-report-error" data-app-report-error role="alert" hidden></p>
+    <button type="submit" class="app-button app-button-blue">{m.send}</button>
+    <p class="app-report-legal"><a href={legal.privacy} hreflang={legal.fremd} target="_blank" rel="noopener">{t.links.privacy}<ExternalNotice text={f.frame.newWindow} /></a></p>
   </form>
-  <div data-sh-melden-danke hidden>
-    <p class="sh-melden-danke" role="status" tabindex="-1">{m.danke}</p>
+  <div data-app-report-thanks hidden>
+    <p class="app-report-thanks" role="status" tabindex="-1">{m.danke}</p>
     <Route href={f.basis} label={m.toApp} />
   </div>
 </AppLayout>
@@ -75,33 +75,33 @@ const probleme = optionen('problem', m.probleme);
 <script>
   import { onPage } from '../../lib/client/lifecycle';
   import { feedback } from '../../lib/client/feedback';
-  onPage<HTMLFormElement>('[data-sh-melden]', feedback);
+  onPage<HTMLFormElement>('[data-app-report]', feedback);
 </script>
 
 <style>
-  .sh-melden { display: grid; gap: 0.5rem; margin: 0.5rem 0 1rem; font-size: 1.0625rem; line-height: 1.4; }
-  .sh-melden[hidden] { display: none; }
+  .app-report { display: grid; gap: 0.5rem; margin: 0.5rem 0 1rem; font-size: 1.0625rem; line-height: 1.4; }
+  .app-report[hidden] { display: none; }
   fieldset { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; border: 0; }
   legend, label[for] { font-weight: 700; }
   legend { margin-bottom: 0.375rem; }
   fieldset[hidden] { display: none; }
-  .sh-melden-gruppe { overflow: hidden; background: var(--sh-flaeche); border-radius: var(--sh-radius-gruppe); box-shadow: var(--sh-schatten-karte); }
-  .sh-melden-art { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 1rem; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease; }
-  .sh-melden-art + .sh-melden-art { border-top: 1px solid var(--sh-trenner); }
-  .sh-melden-art :global(svg) { flex: none; width: 1.75rem; height: 1.75rem; color: var(--color-brand-blue); }
-  .sh-melden-art:has(:checked) { background: var(--sh-blau-hell); }
-  .sh-melden-art:has(:checked) span::before { content: '✓ ' / ''; color: var(--sh-blau); }
-  .sh-melden-art:has(:focus-visible) { outline: 3px solid var(--tfw-primary-active); outline-offset: -4px; }
-  .sh-melden-mehr { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; min-height: 44px; padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-brand-blue-dark); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .sh-melden-mehr[hidden], .sh-melden-details[hidden] { display: none; }
-  .sh-melden-details { display: grid; gap: 0.375rem; }
-  #sh-melden-hilfe { margin: 0; color: var(--sh-leise); }
-  textarea, input[type='email'] { width: 100%; min-height: 3rem; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--sh-linie); background: var(--sh-flaeche); color: var(--sh-tinte); font: inherit; border-radius: var(--sh-radius-klein); }
-  .sh-melden-fehler { margin: 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-danger-ink); background: var(--tfw-danger-bg); font-weight: 700; color: var(--tfw-danger-ink); border-radius: var(--sh-radius-klein); }
+  .app-report-group { overflow: hidden; background: var(--app-surface); border-radius: var(--app-radius-group); box-shadow: var(--app-shadow-card); }
+  .app-report-kind { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 1rem; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease; }
+  .app-report-kind + .app-report-kind { border-top: 1px solid var(--app-divider); }
+  .app-report-kind :global(svg) { flex: none; width: 1.75rem; height: 1.75rem; color: var(--color-brand-blue); }
+  .app-report-kind:has(:checked) { background: var(--app-blue-light); }
+  .app-report-kind:has(:checked) span::before { content: '✓ ' / ''; color: var(--app-blue); }
+  .app-report-kind:has(:focus-visible) { outline: 3px solid var(--tfw-primary-active); outline-offset: -4px; }
+  .app-report-more { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; min-height: 44px; padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-brand-blue-dark); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .app-report-more[hidden], .app-report-details[hidden] { display: none; }
+  .app-report-details { display: grid; gap: 0.375rem; }
+  #app-report-help { margin: 0; color: var(--app-quiet); }
+  textarea, input[type='email'] { width: 100%; min-height: 3rem; margin-bottom: 0.75rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--app-line); background: var(--app-surface); color: var(--app-ink); font: inherit; border-radius: var(--app-radius-small); }
+  .app-report-error { margin: 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-danger-ink); background: var(--tfw-danger-bg); font-weight: 700; color: var(--tfw-danger-ink); border-radius: var(--app-radius-small); }
   button[type='submit'] { min-height: 3.5rem; }
-  .sh-melden-recht { margin: 0; }
-  .sh-melden-recht a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; color: var(--sh-leise); }
-  .sh-melden-danke { margin: 1rem 0; padding: 0.875rem 1rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.1875rem; font-weight: 700; color: var(--tfw-success-ink); border-radius: var(--sh-radius-gruppe); }
-  .sh-melden fieldset { min-width: 0; }
-  .sh-melden-art span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .app-report-legal { margin: 0; }
+  .app-report-legal a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; color: var(--app-quiet); }
+  .app-report-thanks { margin: 1rem 0; padding: 0.875rem 1rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1.1875rem; font-weight: 700; color: var(--tfw-success-ink); border-radius: var(--app-radius-group); }
+  .app-report fieldset { min-width: 0; }
+  .app-report-kind span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 </style>

@@ -16,9 +16,9 @@ const load = async (path: string) => {
   vi.resetModules();
   await import('../client/app');
 };
-const notice = () => document.querySelector<HTMLElement>('.sh-spalte-ausprobieren');
-const root = () => document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
-const next = () => document.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
+const notice = () => document.querySelector<HTMLElement>('.app-column-try');
+const root = () => document.querySelector<HTMLElement>('[data-app-root]')!;
+const next = () => document.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
 
 describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
   beforeEach(() => {
@@ -46,8 +46,8 @@ describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
   it('hides the hint in arrange mode without giving up space', async () => {
     history.replaceState(null, '', '/de/#kacheln-anordnen');
     await load('');
-    await vi.waitFor(() => expect(root().dataset.shModus).toBe('anordnen'));
-    expect(notice()!.hasAttribute('data-leer')).toBe(true);
+    await vi.waitFor(() => expect(root().dataset.appMode).toBe('anordnen'));
+    expect(notice()!.hasAttribute('data-empty')).toBe(true);
   });
 
   it.each([['write/', f.desktop.tryOutWrite], ['draw/', f.desktop.tryOutDraw]])('shows its own hint on %s', async (path, text) => {

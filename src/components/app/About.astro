@@ -59,18 +59,18 @@ const jsonLd = {
   pagefindIgnore={foreign}
   ownStatisticsOnly
 >
-  <div class="sh-welt-seite" data-sprechhilfe-welt>
+  <div class="app-site-page" data-app-site>
     <AppHeader language={language} area="ueber" />
-    <div class="sh-welt-main">
+    <div class="app-site-main">
       <article>
         <header class="us-welt-kopf">
-          <h1 class="sh-welt-h1">{u.heading}</h1>
-          <p class="sh-welt-lede">{x.intro}</p>
+          <h1 class="app-site-h1">{u.heading}</h1>
+          <p class="app-site-lede">{x.intro}</p>
         </header>
 
         <div class="us-welt-raster">
           <section aria-labelledby="us-funktionen">
-            <h2 class="sh-welt-h2" id="us-funktionen">{x.makeTitle}</h2>
+            <h2 class="app-site-h2" id="us-funktionen">{x.makeTitle}</h2>
             <ul class="us-welt-liste" role="list">
               {entries.map((e) => (
                 <li>
@@ -86,33 +86,33 @@ const jsonLd = {
 
           <div class="us-welt-details">
             <section aria-labelledby="us-brauchen">
-              <h2 class="sh-welt-h2" id="us-brauchen">{x.brauchen[0]}</h2>
+              <h2 class="app-site-h2" id="us-brauchen">{x.brauchen[0]}</h2>
               <p>{x.brauchen[1]}</p>
               <p>{x.languagesOffline}</p>
             </section>
             <section aria-labelledby="us-daten">
-              <h2 class="sh-welt-h2" id="us-daten">{x.daten[0]}</h2>
+              <h2 class="app-site-h2" id="us-daten">{x.daten[0]}</h2>
               <p>{x.daten[1]}</p>
               {WORD_FIND_ACTIVE && <p>{fillProvider(x.dataWord)}</p>}
             </section>
             <section aria-labelledby="us-therapie">
-              <h2 class="sh-welt-h2" id="us-therapie">{x.therapie[0]}</h2>
+              <h2 class="app-site-h2" id="us-therapie">{x.therapie[0]}</h2>
               <p>{x.therapie[1]}</p>
             </section>
           </div>
         </div>
 
         <section class="us-welt-hinter" aria-labelledby="us-hinter">
-          <h2 class="sh-welt-h2" id="us-hinter">{x.behind[0]}</h2>
-          <p>{beforeName}<a class="sh-welt-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{byName}</p>
+          <h2 class="app-site-h2" id="us-hinter">{x.behind[0]}</h2>
+          <p>{beforeName}<a class="app-site-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{byName}</p>
           <p>{x.behind[2]}</p>
         </section>
 
         <div class="us-welt-abschluss">
-          <a class="sh-welt-knopf" href={w.pfade.anwendung}>{x.tryOut}</a>
+          <a class="app-site-button" href={w.pfade.anwendung}>{x.tryOut}</a>
           <p class="us-welt-links">
-            <a class="sh-welt-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{x.researchLink}</a>
-            <a class="sh-welt-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}</a>
+            <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{x.researchLink}</a>
+            <a class="app-site-link us-welt-quellcode" href="https://github.com/marcschraepler/tapforwords" target="_blank" rel="noopener">{x.sourceCode}</a>
           </p>
         </div>
       </article>

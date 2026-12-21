@@ -5,7 +5,7 @@ import { fill } from './texts';
 import { drag } from './drag';
 
 export const ARRANGE = '#kacheln-anordnen';
-const TILE = '.sh-anordnen-kachel';
+const TILE = '.app-arrange-tile';
 
 interface Visible {
   uid: string;
@@ -34,20 +34,20 @@ interface Services {
 
 /** “Anpassen”: choose the size and see all tiles at a glance; drag or tap two to swap. Saved only with “Fertig”, every other way out discards. */
 export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { start: (uid?: string) => void; draw: (updated?: boolean) => void } {
-  const field = root.querySelector<HTMLElement>('[data-sh-anordnen]');
-  const overview = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
-  const title = root.querySelector<HTMLElement>('.sh-titel');
+  const field = root.querySelector<HTMLElement>('[data-app-arrange]');
+  const overview = root.querySelector<HTMLElement>('[data-app-overview]');
+  const title = root.querySelector<HTMLElement>('.app-title');
   if (!field || !overview || !title) return { start: () => undefined, draw: () => undefined };
-  const text = root.querySelector<HTMLElement>('[data-sh-anordnen-text]')!;
+  const text = root.querySelector<HTMLElement>('[data-app-arrange-text]')!;
   const notice = text.parentElement!;
-  const hidden = root.querySelector<HTMLElement>('[data-sh-anordnen-ausgeblendete]')!;
-  const cancel = root.querySelector<HTMLElement>('[data-sh-anordnen-abbrechen]')!;
-  const updated = root.querySelector<HTMLElement>('.sh-anordnen-neu[data-sh-kachel-neu]');
-  const choice = root.querySelector<HTMLElement>('[data-sh-anpassen-groesse]')!;
-  const levels = [...choice.querySelectorAll<HTMLElement>('[data-sh-groesse-wahl]')];
-  const back = field.querySelector<HTMLElement>('[data-sh-anordnen-zurueck]')!;
-  const hook = field.querySelector<HTMLTemplateElement>('[data-sh-anordnen-haken]')!.content.firstElementChild!;
-  const handle = field.querySelector<HTMLTemplateElement>('[data-sh-anordnen-griff]')!.content.firstElementChild!;
+  const hidden = root.querySelector<HTMLElement>('[data-app-arrange-hidden]')!;
+  const cancel = root.querySelector<HTMLElement>('[data-app-arrange-cancel]')!;
+  const updated = root.querySelector<HTMLElement>('.app-arrange-new[data-app-tile-new]');
+  const choice = root.querySelector<HTMLElement>('[data-app-customize-size]')!;
+  const levels = [...choice.querySelectorAll<HTMLElement>('[data-app-size-choice]')];
+  const back = field.querySelector<HTMLElement>('[data-app-arrange-back]')!;
+  const hook = field.querySelector<HTMLTemplateElement>('[data-app-arrange-check]')!.content.firstElementChild!;
+  const handle = field.querySelector<HTMLTemplateElement>('[data-app-arrange-handle]')!.content.firstElementChild!;
   const mainTitle = title.textContent ?? '';
   const path = location.pathname;
   let active = false;
@@ -60,14 +60,14 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   let steps: Step[] = [];
   let drawn = '';
 
-  const tileFrom = (k: string) => overview.querySelector<HTMLElement>(`${TILE}[data-kennung="${CSS.escape(k)}"]`);
+  const tileFrom = (k: string) => overview.querySelector<HTMLElement>(`${TILE}[data-uid="${CSS.escape(k)}"]`);
 
   const buildTile = ({ uid, wort: word, li }: Visible) => {
     const el = Object.assign(document.createElement('button'), { type: 'button', className: TILE.slice(1) });
-    el.dataset.kennung = uid;
-    const image = [...li.querySelectorAll<HTMLElement | SVGElement>('.sh-bild, .sh-skala-feld, img')].find((b) => b.style.display !== 'none');
+    el.dataset.uid = uid;
+    const image = [...li.querySelectorAll<HTMLElement | SVGElement>('.app-image, .app-scale-field, img')].find((b) => b.style.display !== 'none');
     if (image) el.append(image.cloneNode(true));
-    el.append(Object.assign(document.createElement('span'), { className: 'sh-anordnen-wort', textContent: word }), handle.cloneNode(true));
+    el.append(Object.assign(document.createElement('span'), { className: 'app-arrange-word', textContent: word }), handle.cloneNode(true));
     const point = document.createElement('li');
     point.append(el);
     return point;
@@ -95,15 +95,15 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     const hiddenCount = d.ausgeblendet();
     if (!active) return;
     hidden.hidden = hiddenCount === 0;
-    hidden.querySelector('[data-sh-zahl]')!.textContent = `(${hiddenCount})`;
+    hidden.querySelector('[data-app-number]')!.textContent = `(${hiddenCount})`;
     const state = JSON.stringify(pages.map((s) => s.map((k) => [k.uid, k.wort])));
     if (updated || state !== drawn) {
       drawn = state;
       gesture.abbrechen();
-      const focus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(TILE)?.dataset.kennung;
+      const focus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(TILE)?.dataset.uid;
       overview.replaceChildren(
         ...pages.map((s, i) => {
-          const head = Object.assign(document.createElement('h2'), { textContent: i === 0 ? overview.dataset.startseite : fill(overview.dataset.seite ?? '', { n: String(i + 1) }) });
+          const head = Object.assign(document.createElement('h2'), { textContent: i === 0 ? overview.dataset.startpage : fill(overview.dataset.page ?? '', { n: String(i + 1) }) });
           const list = document.createElement('ul');
           list.setAttribute('role', 'list');
           list.append(...s.map(buildTile));
@@ -116,25 +116,25 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     }
     if (chosen && !tileFrom(chosen)) chosen = undefined;
     for (const el of overview.querySelectorAll<HTMLElement>(TILE)) {
-      const an = el.dataset.kennung === chosen;
+      const an = el.dataset.uid === chosen;
       el.setAttribute('aria-pressed', String(an));
-      const alt = el.querySelector('.sh-anordnen-haken');
+      const alt = el.querySelector('.app-arrange-check');
       if (an && !alt) el.append(hook.cloneNode(true));
       if (!an) alt?.remove();
     }
-    for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.shGroesseWahl === size()));
-    text.textContent = (count < 2 ? '' : chosen ? notice.dataset.zweite : notice.dataset.hinweis) ?? '';
+    for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.appSizeChoice === size()));
+    text.textContent = (count < 2 ? '' : chosen ? notice.dataset.second : notice.dataset.hint) ?? '';
     back.setAttribute('aria-disabled', String(steps.length === 0));
   };
 
   const setUpColumns = () => {
     if (!active) return;
     // The default size is always measured: otherwise the width of the tiles here would change with the level too.
-    const shown = d.grid.dataset.shGroesse;
-    delete d.grid.dataset.shGroesse;
+    const shown = d.grid.dataset.appSize;
+    delete d.grid.dataset.appSize;
     const columns = getComputedStyle(d.grid).gridTemplateColumns.split(' ').length;
-    if (shown) d.grid.dataset.shGroesse = shown;
-    overview.style.setProperty('--sh-spalten', String(size() === 'standard' ? columns : Math.min(2, columns)));
+    if (shown) d.grid.dataset.appSize = shown;
+    overview.style.setProperty('--app-columns', String(size() === 'standard' ? columns : Math.min(2, columns)));
   };
 
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -154,7 +154,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     glide(a, from);
     glide(b, other);
     haptics('erfolg');
-    const word = (k: string) => tileFrom(k)?.querySelector('.sh-anordnen-wort')?.textContent ?? '';
+    const word = (k: string) => tileFrom(k)?.querySelector('.app-arrange-word')?.textContent ?? '';
     announce(fill(d.swapped, { a: word(a), b: word(b) }));
   };
   const swapNew = (a: string, b: string, from?: DOMRect) => {
@@ -173,7 +173,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   };
 
   const tap = (el: HTMLElement) => {
-    const k = el.dataset.kennung!;
+    const k = el.dataset.uid!;
     if (chosen && chosen !== k) return swapNew(chosen, k);
     chosen = chosen === k ? undefined : k;
     haptics('leicht');
@@ -190,7 +190,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
       const frame = root.getBoundingClientRect();
       return { top: Math.max(0, frame.top, head?.bottom ?? 0), bottom: Math.min(window.innerHeight, frame.bottom, field.getBoundingClientRect().top) };
     },
-    atStore: (from, on, rect) => swapNew(from.dataset.kennung!, on.dataset.kennung!, rect),
+    atStore: (from, on, rect) => swapNew(from.dataset.uid!, on.dataset.uid!, rect),
     atTip: tap,
   });
 
@@ -206,10 +206,10 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     fallbackValue = undefined;
     steps = [];
     drawn = '';
-    root.dataset.shModus = 'anordnen';
+    root.dataset.appMode = 'anordnen';
     field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = false;
     if (updated) updated.hidden = false;
-    title.textContent = field.dataset.titel ?? '';
+    title.textContent = field.dataset.title ?? '';
     title.tabIndex = -1;
     d.closeBar();
     setUpColumns();
@@ -218,7 +218,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     title.focus({ preventScroll: true });
     if (chosen) tileFrom(chosen)?.scrollIntoView?.({ block: 'center' });
     announce(text.textContent ?? '');
-    root.dispatchEvent(new Event('sh-modus'));
+    root.dispatchEvent(new Event('app-mode'));
   };
 
   const end = () => {
@@ -227,15 +227,15 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     active = ownStep = false;
     chosen = fromSheet = undefined;
     steps = [];
-    delete root.dataset.shModus;
+    delete root.dataset.appMode;
     field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
     overview.replaceChildren();
     title.textContent = mainTitle;
     moveUp();
     if (target) d.highlight(target);
-    else root.querySelector<HTMLElement>('[data-sh-einstellungen-link]')?.focus({ preventScroll: true });
-    root.dispatchEvent(new Event('sh-modus'));
+    else root.querySelector<HTMLElement>('[data-app-settings-link]')?.focus({ preventScroll: true });
+    root.dispatchEvent(new Event('app-mode'));
   };
 
   const follow = () => {
@@ -274,15 +274,15 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
       }
       setSize(rest);
       moveUp();
-      announce(`${choice.dataset.titel}: ${perPage(size())}`);
+      announce(`${choice.dataset.title}: ${perPage(size())}`);
     },
     { signal },
   );
-  field.querySelector('[data-sh-anordnen-fertig]')!.addEventListener(
+  field.querySelector('[data-app-arrange-done]')!.addEventListener(
     'click',
     () => {
       if (!d.save(pairs(), newSize())) {
-        root.querySelector('[data-sh-speicherfehler]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
+        root.querySelector('[data-app-saveerror]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
         return;
       }
       steps = [];
@@ -296,7 +296,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     el.addEventListener(
       'click',
       () => {
-        const updated = checkSize(el.dataset.shGroesseWahl);
+        const updated = checkSize(el.dataset.appSizeChoice);
         if (updated !== size()) setSize([...steps, { groesse: updated }]);
       },
       { signal },
@@ -312,7 +312,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   window.addEventListener('hashchange', follow, { signal });
   window.addEventListener('popstate', follow, { signal });
   window.addEventListener('resize', setUpColumns, { signal });
-  root.addEventListener('sh-seite-gezeigt', () => draw(), { signal });
+  root.addEventListener('app-page-shown', () => draw(), { signal });
   setTimeout(() => !signal.aborted && follow(), 0);
 
   return {

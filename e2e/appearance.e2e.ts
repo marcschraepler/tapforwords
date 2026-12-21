@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 const KEY = 'navigator-sprechhilfe-darstellung';
 const DARK = 'rgb(18, 24, 32)';
-const reason = (page: Page) => page.locator('.sh').evaluate((e) => getComputedStyle(e).backgroundColor);
+const reason = (page: Page) => page.locator('.app').evaluate((e) => getComputedStyle(e).backgroundColor);
 const choose = (page: Page, choice: string) => page.addInitScript(([k, w]) => localStorage.getItem(k!) ?? localStorage.setItem(k!, w!), [KEY, choice]);
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -20,7 +20,7 @@ test('choice in the settings applies immediately, everywhere and after reloading
   await expect(page.getByRole('radio', { name: 'Dunkel' })).toHaveAttribute('aria-checked', 'true');
   await expect(page).toHaveURL(/\/help\/appearance\/$/);
   expect(await reason(page)).toBe(DARK);
-  await page.locator('a.sh-zurueck').click();
+  await page.locator('a.app-back').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
   await expect(page.getByRole('link', { name: /^Darstellung/ })).toContainText('Dunkel');
   expect(await reason(page)).toBe(DARK);
@@ -72,7 +72,7 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [768, 1024]] 
     await page.setViewportSize({ width: width, height: height });
     await page.goto('/de/');
     const position = () =>
-      page.locator('.sh-kachel:visible, .sh-jn-knopf, .sh-kachel:visible .sh-wort, .sh-aktion').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent!.trim(), r.x, r.y, r.width, r.height].map((z) => (typeof z === 'number' ? Math.round(z) : z)); }));
+      page.locator('.app-tile:visible, .app-yn-button, .app-tile:visible .app-word, .app-action').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent!.trim(), r.x, r.y, r.width, r.height].map((z) => (typeof z === 'number' ? Math.round(z) : z)); }));
     const light = await position();
     expect(light.length).toBeGreaterThan(10);
     await page.evaluate((k) => localStorage.setItem(k, 'dunkel'), KEY);
@@ -85,13 +85,13 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [768, 1024]] 
 test('images and photos keep their colours', async ({ page }) => {
   await choose(page, 'dunkel');
   await page.goto('/de/');
-  const image = page.locator('.sh-kachel .sh-bild:visible').first();
+  const image = page.locator('.app-tile .app-image:visible').first();
   expect(await image.evaluate((e) => { const s = getComputedStyle(e); return [s.filter, s.mixBlendMode, s.opacity, s.backgroundColor]; })).toEqual(['none', 'normal', '1', 'rgb(255, 255, 255)']);
   await tileManager(page);
   await page.getByRole('button', { name: 'Neue Kachel' }).click();
-  await page.locator('#sh-neuer-satz').fill('Mein Garten');
+  await page.locator('#app-new-sentence').fill('Mein Garten');
   await page.locator('input[type=file]').first().setInputFiles(PNG);
-  const photo = page.locator('[data-sprechhilfe] dialog[open] img:visible').first();
+  const photo = page.locator('[data-app-root] dialog[open] img:visible').first();
   await expect(photo).toBeVisible();
   expect(await photo.evaluate((e) => { const s = getComputedStyle(e); return [s.filter, s.mixBlendMode, s.opacity]; })).toEqual(['none', 'normal', '1']);
 });
@@ -121,7 +121,7 @@ test('the lock screen image is the same in both appearances', async ({ page }) =
   await page.addInitScript((k) => localStorage.setItem('navigator-sprechhilfe-karte', JSON.stringify(k)), card);
   const image = async () => {
     await page.goto('/de/aphasia-card/');
-    const link = page.locator('a[data-sh-bild-speichern]');
+    const link = page.locator('a[data-app-image-save]');
     await expect(link).toHaveAttribute('href', /^blob:/);
     return link.evaluate(async (a) => {
       const b = await crypto.subtle.digest('SHA-256', await (await fetch((a as HTMLAnchorElement).href)).arrayBuffer());

@@ -60,7 +60,7 @@ export function makeSheetClosable(dialog: HTMLDialogElement | null, close: () =>
 /** On desktop the sheet fills the phone frame like the screen on a phone; dialogs in the top layer need fixed dimensions for this. */
 export function alignSheet(dialog: HTMLDialogElement, root: HTMLElement): void {
   const asApp = window.matchMedia?.('(display-mode: standalone)').matches === true;
-  if (window.matchMedia?.(DESKTOP).matches !== true || asApp || root.closest('.sh-arbeitsplatz')) {
+  if (window.matchMedia?.(DESKTOP).matches !== true || asApp || root.closest('.app-workplace')) {
     dialog.style.left = '';
     dialog.style.bottom = '';
     dialog.style.width = '';

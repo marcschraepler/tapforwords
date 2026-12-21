@@ -12,10 +12,10 @@ import { remove, read, write } from './storage';
  * The draft stays only on this device (localStorage) until “Leeren”, not in the data backup, not in analytics.
  */
 export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
-  const surface = root.querySelector<HTMLCanvasElement>('[data-sh-zeichenflaeche]');
+  const surface = root.querySelector<HTMLCanvasElement>('[data-app-canvas]');
   const frame = surface?.parentElement;
-  const backButton = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-zurueck]');
-  const clearButton = root.querySelector<HTMLButtonElement>('[data-sh-zeichnen-leeren]');
+  const backButton = root.querySelector<HTMLButtonElement>('[data-app-draw-back]');
+  const clearButton = root.querySelector<HTMLButtonElement>('[data-app-draw-clear]');
   const ctx = surface?.getContext('2d');
   if (!surface || !frame || !backButton || !clearButton || !ctx) return;
 
@@ -49,7 +49,7 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
     ctx.clearRect(0, 0, surface.width, surface.height);
     if (!z) return;
     ctx.setTransform(dpr * mapping.scale, 0, 0, dpr * mapping.scale, dpr * mapping.x, dpr * mapping.y);
-    ctx.strokeStyle = colour('--sh-tinte', '#14283d');
+    ctx.strokeStyle = colour('--app-ink', '#14283d');
     ctx.lineWidth = z.breite;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -136,7 +136,7 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
       male();
       buttons();
       remember();
-      if (was === 'leeren') announce(backButton.dataset.shWieder ?? '');
+      if (was === 'leeren') announce(backButton.dataset.appAgain ?? '');
     },
     { signal },
   );
@@ -149,7 +149,7 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
       male();
       buttons();
       remember();
-      announce(clearButton.dataset.shGeleert ?? '');
+      announce(clearButton.dataset.appEmptied ?? '');
     },
     { signal },
   );

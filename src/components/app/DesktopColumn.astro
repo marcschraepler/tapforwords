@@ -31,59 +31,59 @@ const [domain, path] = cut < 0 ? [address, ''] : [address.slice(0, cut), address
 const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
 ---
 
-<aside class="sh-spalte" data-pagefind-ignore>
-  <h2 class="sh-spalte-titel">{d.titel}</h2>
-  <p class="sh-spalte-unterzeile">{d.subline}</p>
-  <p class="sh-spalte-beschreibung">{d.beschreibung}</p>
-  <p class="sh-spalte-aac">{d.aac}</p>
+<aside class="app-column" data-pagefind-ignore>
+  <h2 class="app-column-title">{d.titel}</h2>
+  <p class="app-column-subline">{d.subline}</p>
+  <p class="app-column-description">{d.beschreibung}</p>
+  <p class="app-column-aac">{d.aac}</p>
   {notice !== 'keiner' && (
-    <p class="sh-spalte-ausprobieren" data-sh-ausprobieren={notice === 'tafel' ? '' : undefined} data-durst={d.tryOut} data-allgemein={d.tryOutGeneral}>{noticeText}</p>
+    <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-thirst={d.tryOut} data-general={d.tryOutGeneral}>{noticeText}</p>
   )}
-  <ul class="sh-spalte-merkmale" role="list">
+  <ul class="app-column-features" role="list">
     {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
   </ul>
 
-  <section class="sh-spalte-qr" aria-labelledby="sh-spalte-qr-titel">
-    <span class="sh-spalte-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
-    <div class="sh-spalte-qr-info">
-      <h3 id="sh-spalte-qr-titel" class="sh-spalte-qr-titel">{d.qr}</h3>
-      <p class="sh-spalte-qr-hinweis">{d.qrNotice}</p>
-      <div class="sh-spalte-qr-aktion">
+  <section class="app-column-qr" aria-labelledby="app-column-qr-title">
+    <span class="app-column-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
+    <div class="app-column-qr-info">
+      <h3 id="app-column-qr-title" class="app-column-qr-title">{d.qr}</h3>
+      <p class="app-column-qr-hint">{d.qrNotice}</p>
+      <div class="app-column-qr-action">
         <button
           type="button"
-          class="sh-spalte-kopieren"
-          data-sh-kopieren={copyTarget}
-          data-sh-kopieren-label={d.copy}
-          data-sh-kopiert={d.copied}
-          data-kopiert="false"
+          class="app-column-copy"
+          data-app-copy={copyTarget}
+          data-app-copy-label={d.copy}
+          data-app-copied={d.copied}
+          data-copied="false"
         >
-          <span data-sh-kopieren-text>{d.copy}</span>
+          <span data-app-copy-text>{d.copy}</span>
         </button>
-        <span class="sh-voll" role="status" aria-live="polite" data-sh-kopieren-status></span>
+        <span class="app-full" role="status" aria-live="polite" data-app-copy-status></span>
       </div>
-      <p class="sh-spalte-adresse"><span>{domain}</span><wbr /><span>{path}</span></p>
+      <p class="app-column-address"><span>{domain}</span><wbr /><span>{path}</span></p>
     </div>
   </section>
 
-  <section class="sh-spalte-karte" aria-labelledby="sh-spalte-karte-titel">
-    <h3 id="sh-spalte-karte-titel" class="sh-spalte-karte-titel">{d.cardTitle}</h3>
-    <p class="sh-spalte-karte-text">{d.cardText}</p>
-    <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
+  <section class="app-column-card" aria-labelledby="app-column-card-title">
+    <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
+    <p class="app-column-card-text">{d.cardText}</p>
+    <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
   </section>
   {WORD_FIND_ACTIVE && (
-    <section class="sh-spalte-karte" aria-labelledby="sh-spalte-wort-titel">
-      <h3 id="sh-spalte-wort-titel" class="sh-spalte-karte-titel">{word.titel}</h3>
-      <p class="sh-spalte-karte-text">{fillProvider(word.text)}</p>
-      <p class="sh-spalte-weiter"><a class="sh-welt-link" href={f.pfade.wortFinden}>{word.hinweis}</a></p>
+    <section class="app-column-card" aria-labelledby="app-column-word-title">
+      <h3 id="app-column-word-title" class="app-column-card-title">{word.titel}</h3>
+      <p class="app-column-card-text">{fillProvider(word.text)}</p>
+      <p class="app-column-next"><a class="app-site-link" href={f.pfade.wortFinden}>{word.hinweis}</a></p>
     </section>
   )}
 </aside>
 
 <style is:global>
-  .sh-spalte { display: none; }
+  .app-column { display: none; }
 
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    html:root .sh-spalte {
+    html:root .app-column {
       display: block;
       box-sizing: border-box;
       width: 100%;
@@ -92,28 +92,28 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       line-height: 1.6;
     }
 
-    .sh-spalte-titel {
+    .app-column-title {
       margin: 0 0 0.75rem;
       font-size: 2.5rem;
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: -0.015em;
     }
-    .sh-spalte-unterzeile { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
-    .sh-spalte-beschreibung { margin: 0; font-size: 1.125rem; max-width: 34ch; }
-    .sh-spalte-aac { margin: 0.25rem 0 0; color: var(--tfw-muted); max-width: 40ch; }
-    .sh-spalte-ausprobieren {
+    .app-column-subline { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
+    .app-column-description { margin: 0; font-size: 1.125rem; max-width: 34ch; }
+    .app-column-aac { margin: 0.25rem 0 0; color: var(--tfw-muted); max-width: 40ch; }
+    .app-column-try {
       margin: 1rem 0;
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--color-brand-blue-dark);
       min-height: 3.75rem;
     }
-    .sh-spalte-ausprobieren[data-leer] { visibility: hidden; }
-    .sh-spalte-merkmale { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
-    .sh-spalte-merkmale li + li::before { content: "·"; margin-inline: 0.5rem; }
-    .sh-spalte-weiter { margin: 0.25rem 0 0; }
-    .sh-spalte-qr {
+    .app-column-try[data-empty] { visibility: hidden; }
+    .app-column-features { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
+    .app-column-features li + li::before { content: "·"; margin-inline: 0.5rem; }
+    .app-column-next { margin: 0.25rem 0 0; }
+    .app-column-qr {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       gap: 1rem 1.5rem;
@@ -122,29 +122,29 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       padding-top: 1.5rem;
       border-top: 1px solid var(--tfw-divider);
     }
-    .sh-spalte-code {
+    .app-column-code {
       flex: none;
       width: 8rem;
       height: 8rem;
       background: #fff;
       border: 1px solid #e2e5ea;
     }
-    .sh-spalte-code svg { display: block; width: 100%; height: 100%; }
-    .sh-spalte-qr-titel {
+    .app-column-code svg { display: block; width: 100%; height: 100%; }
+    .app-column-qr-title {
       margin: 0 0 0.25rem;
       font-size: 1.125rem;
       font-weight: 700;
       line-height: 1.3;
       color: #0f1419;
     }
-    .sh-spalte-qr-hinweis {
+    .app-column-qr-hint {
       margin: 0 0 0.875rem;
       color: var(--tfw-muted);
     }
-    .sh-spalte-qr-aktion {
+    .app-column-qr-action {
       margin-bottom: 0.5rem;
     }
-    .sh-spalte-kopieren {
+    .app-column-copy {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
@@ -158,22 +158,22 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       font-weight: 600;
       cursor: pointer;
     }
-    .sh-spalte-kopieren:hover {
+    .app-column-copy:hover {
       background: #eef4fb;
       border-color: var(--color-brand-blue-dark, #004a94);
     }
-    .sh-spalte-kopieren[data-kopiert='true'] {
+    .app-column-copy[data-copied='true'] {
       background: var(--color-brand-blue-dark, #004a94);
       border-color: var(--color-brand-blue-dark, #004a94);
       color: #fff;
     }
-    .sh-spalte-kopieren:focus-visible {
+    .app-column-copy:focus-visible {
       outline: 3px solid var(--tfw-primary-active, #063c70);
       outline-offset: 2px;
       box-shadow: 0 0 0 2px #ffffff;
     }
     /* Hyphenation and overflow-wrap from global.css cut up the address (“navi-gator”); it is only broken before the path. */
-    .sh-spalte-adresse {
+    .app-column-address {
       margin: 0;
       color: var(--color-brand-blue-dark, #004a94);
       text-decoration: underline;
@@ -181,22 +181,22 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       hyphens: manual;
       overflow-wrap: normal;
     }
-    .sh-spalte-adresse span { white-space: nowrap; }
+    .app-column-address span { white-space: nowrap; }
 
-    .sh-spalte-karte {
+    .app-column-card {
       margin-top: 1.5rem;
       padding-top: 1.5rem;
       border-top: 1px solid var(--tfw-divider);
     }
-    .sh-spalte-karte-titel { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
-    .sh-spalte-karte-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
+    .app-column-card-title { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+    .app-column-card-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
   }
 
   /* On low screens (1280 × 720) the QR code should stay visible without scrolling even with the longest texts. */
   @media screen and (max-height: 50rem) {
-    .sh-spalte-titel { margin-bottom: 0.5rem; font-size: 2rem; }
-    .sh-spalte-ausprobieren { margin: 0.5rem 0; min-height: 3.25rem; }
-    .sh-spalte-qr { margin-top: 1rem; padding-top: 1rem; }
-    .sh-spalte-code { width: 6.5rem; height: 6.5rem; }
+    .app-column-title { margin-bottom: 0.5rem; font-size: 2rem; }
+    .app-column-try { margin: 0.5rem 0; min-height: 3.25rem; }
+    .app-column-qr { margin-top: 1rem; padding-top: 1rem; }
+    .app-column-code { width: 6.5rem; height: 6.5rem; }
   }
 </style>

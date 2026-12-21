@@ -26,15 +26,15 @@ const languages = languagePaths
   : SITE_LANGUAGES_SORTED;
 ---
 
-<header class:list={['sh-welt-kopf', { 'sh-welt-nur-desktop': onlyDesktop }]} data-sh-welt-kopf data-pagefind-ignore>
-  <div class="sh-welt-kopf-innen">
-    <a href={ownName ? (languagePaths?.[language] ?? w.pfade.anwendung) : w.pfade.anwendung} class="sh-welt-marke">
+<header class:list={['app-site-header', { 'app-site-only-desktop': onlyDesktop }]} data-app-site-header data-pagefind-ignore>
+  <div class="app-site-header-inner">
+    <a href={ownName ? (languagePaths?.[language] ?? w.pfade.anwendung) : w.pfade.anwendung} class="app-site-brand">
       {!ownName && <img src="/sprechhilfe-bilder/brand-mark.svg" alt="" width="34" height="34" />}
       {ownName ?? w.productName}
     </a>
 
     {!ownName && (
-      <nav class="sh-welt-nav" aria-label={w.navLabel}>
+      <nav class="app-site-nav" aria-label={w.navLabel}>
         <a href={w.pfade.anwendung} aria-current={area === 'anwendung' ? 'page' : undefined}>
           {w.nav.anwendung}
         </a>
@@ -51,27 +51,27 @@ const languages = languagePaths
       </nav>
     )}
 
-    <div class="sh-welt-sprache">
+    <div class="app-site-language">
       <button
         type="button"
-        class="sh-welt-sprache-knopf"
-        popovertarget="sh-sprachwahl-desktop"
+        class="app-site-language-button"
+        popovertarget="app-languagechoice-desktop"
         aria-haspopup="menu"
         aria-label={`${w.languageLabel}: ${APP_NAMES[language]}`}
-        data-sh-sprachwahl-desktop-knopf
+        data-app-languagechoice-desktop-button
       >
         <Icon name="ph:globe-bold" aria-hidden="true" />
         <span>{APP_NAMES[language]}</span>
-        <Icon name="ph:caret-down" class="sh-welt-sprache-pfeil" aria-hidden="true" />
+        <Icon name="ph:caret-down" class="app-site-language-arrow" aria-hidden="true" />
       </button>
       <div
-        id="sh-sprachwahl-desktop"
-        class="sh-welt-sprache-menue"
-        data-spalten={languages.length >= 16 ? '3' : languages.length >= 7 ? '2' : '1'}
+        id="app-languagechoice-desktop"
+        class="app-site-language-menu"
+        data-columns={languages.length >= 16 ? '3' : languages.length >= 7 ? '2' : '1'}
         popover
-        data-sh-sprachwahl-desktop
+        data-app-languagechoice-desktop
       >
-        <ul role="list" class="sh-welt-sprache-liste">
+        <ul role="list" class="app-site-language-list">
           {languages.map((s) => {
             const target = languagePaths ? languagePaths[s] : sitePath(s, area ?? 'anwendung');
             // Languages without their own page point to the English version.
@@ -80,11 +80,11 @@ const languages = languagePaths
             <li>
               <a
                 href={target}
-                class="sh-welt-sprache-link"
+                class="app-site-language-link"
                 lang={s}
                 hreflang={targetLanguage}
                 aria-current={s === language ? 'page' : undefined}
-                data-sh-sprache={s}
+                data-app-language={s}
               >
                 <span>{APP_NAMES[s]}</span>
                 {s === language && <Icon name="ph:check-bold" aria-hidden="true" />}
@@ -99,34 +99,34 @@ const languages = languagePaths
 </header>
 
 <style is:global>
-  .sh-welt-nur-desktop { display: none; }
+  .app-site-only-desktop { display: none; }
 
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    html:root .sh-welt-nur-desktop { display: block; }
+    html:root .app-site-only-desktop { display: block; }
   }
 
-  .sh-welt-kopf {
+  .app-site-header {
     background: var(--color-surface-alt, #f7f6f3);
     border-bottom: 1px solid #e2e5ea;
   }
   @media (min-width: 48rem) {
-    .sh-welt-kopf {
+    .app-site-header {
       position: sticky;
       top: 0;
       z-index: 30;
     }
   }
-  .sh-welt-kopf-innen {
+  .app-site-header-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    max-width: var(--sh-welt-breite);
+    max-width: var(--app-site-width);
     margin: 0 auto;
     padding: 0.75rem 2rem;
   }
-  .sh-welt-marke {
+  .app-site-brand {
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
@@ -138,15 +138,15 @@ const languages = languagePaths
     color: var(--tfw-ink, #14283D);
     text-decoration: none;
   }
-  .sh-welt-marke:hover { color: var(--color-brand-blue-dark, #004a94); }
+  .app-site-brand:hover { color: var(--color-brand-blue-dark, #004a94); }
 
-  .sh-welt-nav {
+  .app-site-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 1.75rem;
   }
-  .sh-welt-nav a {
+  .app-site-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -157,16 +157,16 @@ const languages = languagePaths
     color: #364152;
     text-decoration: none;
   }
-  .sh-welt-nav a:hover {
+  .app-site-nav a:hover {
     color: var(--color-brand-blue-dark, #004a94);
   }
-  .sh-welt-nav a[aria-current='page'] {
+  .app-site-nav a[aria-current='page'] {
     color: var(--color-brand-blue-dark, #004a94);
     font-weight: 600;
     border-bottom-color: var(--color-brand-blue-dark, #004a94);
   }
 
-  .sh-welt-sprache-knopf {
+  .app-site-language-button {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -181,21 +181,21 @@ const languages = languagePaths
     font-weight: 500;
     cursor: pointer;
   }
-  .sh-welt-sprache-knopf:hover {
+  .app-site-language-button:hover {
     background: #eaecef;
     color: var(--color-brand-blue-dark, #004a94);
   }
-  .sh-welt-sprache-knopf svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: #364152; }
-  .sh-welt-sprache-pfeil { width: 0.875rem !important; height: 0.875rem !important; }
+  .app-site-language-button svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: #364152; }
+  .app-site-language-arrow { width: 0.875rem !important; height: 0.875rem !important; }
 
-  .sh-welt-kopf :is(a, button):focus-visible {
+  .app-site-header :is(a, button):focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  .sh-welt-sprache-menue {
+  .app-site-language-menu {
     inset: auto;
     margin: 0;
     padding: 0.375rem;
@@ -208,41 +208,41 @@ const languages = languagePaths
     border: 1px solid #cbd2d9;
     border-radius: 0.5rem;
   }
-  .sh-welt-sprache-menue[data-spalten='2'] {
+  .app-site-language-menu[data-columns='2'] {
     min-width: 24rem;
     max-width: min(30rem, calc(100vw - 2rem));
   }
-  .sh-welt-sprache-menue[data-spalten='3'] {
+  .app-site-language-menu[data-columns='3'] {
     min-width: 34rem;
     max-width: min(42rem, calc(100vw - 2rem));
   }
-  .sh-welt-sprache-liste {
+  .app-site-language-list {
     display: grid;
     gap: 0.125rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .sh-welt-sprache-menue[data-spalten='2'] .sh-welt-sprache-liste {
+  .app-site-language-menu[data-columns='2'] .app-site-language-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 0.25rem;
   }
-  .sh-welt-sprache-menue[data-spalten='3'] .sh-welt-sprache-liste {
+  .app-site-language-menu[data-columns='3'] .app-site-language-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 0.25rem;
   }
   @media (max-width: 640px) {
-    .sh-welt-sprache-menue[data-spalten='2'],
-    .sh-welt-sprache-menue[data-spalten='3'] {
+    .app-site-language-menu[data-columns='2'],
+    .app-site-language-menu[data-columns='3'] {
       min-width: 13.5rem;
       max-width: calc(100vw - 2rem);
     }
-    .sh-welt-sprache-menue[data-spalten='2'] .sh-welt-sprache-liste,
-    .sh-welt-sprache-menue[data-spalten='3'] .sh-welt-sprache-liste {
+    .app-site-language-menu[data-columns='2'] .app-site-language-list,
+    .app-site-language-menu[data-columns='3'] .app-site-language-list {
       grid-template-columns: 1fr;
     }
   }
-  .sh-welt-sprache-link {
+  .app-site-language-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -255,29 +255,29 @@ const languages = languagePaths
     color: #0f1419;
     text-decoration: none;
   }
-  .sh-welt-sprache-link:hover {
+  .app-site-language-link:hover {
     background: #eef4fb;
     color: var(--color-brand-blue-dark, #004a94);
   }
-  .sh-welt-sprache-link[aria-current='page'] {
+  .app-site-language-link[aria-current='page'] {
     background: #eef4fb;
     color: var(--color-brand-blue-dark, #004a94);
     font-weight: 600;
   }
-  .sh-welt-sprache-link:focus-visible {
+  .app-site-language-link:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: -2px;
   }
-  .sh-welt-sprache-link svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+  .app-site-language-link svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
   @media (max-width: 48rem) {
-    .sh-welt-kopf-innen { padding: 0.625rem 1rem; gap: 0.25rem 1rem; }
-    .sh-welt-marke { font-size: 1.375rem; }
-    .sh-welt-nav { order: 3; width: 100%; gap: 0.25rem 1.25rem; border-top: 1px solid #eceef1; padding-top: 0.25rem; }
+    .app-site-header-inner { padding: 0.625rem 1rem; gap: 0.25rem 1rem; }
+    .app-site-brand { font-size: 1.375rem; }
+    .app-site-nav { order: 3; width: 100%; gap: 0.25rem 1.25rem; border-top: 1px solid #eceef1; padding-top: 0.25rem; }
   }
   @media print {
-    .sh-welt-kopf { display: none !important; }
+    .app-site-header { display: none !important; }
   }
 </style>
 
@@ -287,9 +287,9 @@ const languages = languagePaths
   import { rememberLanguageChoice } from '../../lib/client/language';
   import type { Language } from '../../lib/bases';
 
-  onPage<HTMLElement>('[data-sh-welt-kopf]', (head, signal) => {
-    const button = head.querySelector<HTMLButtonElement>('[data-sh-sprachwahl-desktop-knopf]');
-    const menue = head.querySelector<HTMLElement>('[data-sh-sprachwahl-desktop]');
+  onPage<HTMLElement>('[data-app-site-header]', (head, signal) => {
+    const button = head.querySelector<HTMLButtonElement>('[data-app-languagechoice-desktop-button]');
+    const menue = head.querySelector<HTMLElement>('[data-app-languagechoice-desktop]');
 
     const ausrichten = () => {
       if (!button || !menue) return;
@@ -316,7 +316,7 @@ const languages = languagePaths
       'keydown',
       (e) => {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
-        const links = [...menue.querySelectorAll<HTMLElement>('a[data-sh-sprache]')];
+        const links = [...menue.querySelectorAll<HTMLElement>('a[data-app-language]')];
         if (!links.length) return;
         e.preventDefault();
         const idx = links.indexOf(document.activeElement as HTMLElement);
@@ -329,11 +329,11 @@ const languages = languagePaths
 
     window.addEventListener('resize', () => menue?.matches(':popover-open') && ausrichten(), { signal });
 
-    menue?.querySelectorAll<HTMLElement>('a[data-sh-sprache]:not([aria-current])').forEach((a) =>
+    menue?.querySelectorAll<HTMLElement>('a[data-app-language]:not([aria-current])').forEach((a) =>
       a.addEventListener(
         'click',
         () => {
-          const target = a.dataset.shSprache ?? '';
+          const target = a.dataset.appLanguage ?? '';
           rememberLanguageChoice(target);
           trackUmami('sprechhilfe-sprache', { ziel: target as Language });
         },

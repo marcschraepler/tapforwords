@@ -19,7 +19,7 @@ export function loadDefaultChanges(): Record<string, DefaultChange> {
 
 export function createImageSvg(href: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'sh-bild');
+  svg.setAttribute('class', 'app-image');
   svg.setAttribute('viewBox', '0 0 320 320');
   svg.setAttribute('aria-hidden', 'true');
   const image = document.createElementNS(SVG_NS, 'image');
@@ -32,10 +32,10 @@ export function createImageSvg(href: string): SVGSVGElement {
 
 export function createScaleSpan(level: number): HTMLSpanElement {
   const field = document.createElement('span');
-  field.className = 'sh-skala-feld';
+  field.className = 'app-scale-field';
   field.setAttribute('aria-hidden', 'true');
   const circle = document.createElement('span');
-  circle.className = `sh-skala-kreis sh-skala-kreis-${level}`;
+  circle.className = `app-scale-circle app-scale-circle-${level}`;
   field.append(circle);
   return field;
 }

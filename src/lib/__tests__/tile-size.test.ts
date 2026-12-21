@@ -18,7 +18,7 @@ const f = appContent('de');
 const page = (path: string) => resolve(process.cwd(), `dist${path}index.html`);
 const load = (path: string) => {
   const dok = new DOMParser().parseFromString(readFileSync(page(path), 'utf8'), 'text/html');
-  return document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+  return document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
 };
 
 describe('Tile size: values', () => {
@@ -90,14 +90,14 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
     root = load(f.pfade.tafel);
     document.body.append(root);
     from = new AbortController();
-    const grid = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
+    const grid = root.querySelector<HTMLElement>('[data-app-start] [data-app-tiles]')!;
     // The inline script does not run in jsdom; it sets this attribute before the first paint.
     const g = localStorage.getItem(STORAGE_KEYS.TILE_SIZE);
-    if (g === 'gross' || g === 'sehr-gross') grid.dataset.shGroesse = g;
+    if (g === 'gross' || g === 'sehr-gross') grid.dataset.appSize = g;
     tileGrid(root, from.signal);
     return grid;
   };
-  const visible = (grid: HTMLElement) => [...grid.querySelectorAll(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus')).length;
+  const visible = (grid: HTMLElement) => [...grid.querySelectorAll(':scope > li')].filter((li) => !li.hasAttribute('data-app-hidden') && !li.hasAttribute('data-app-off')).length;
 
   it.each([
     ['standard', 6, 'true'],
@@ -107,7 +107,7 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
     if (size !== 'standard') localStorage.setItem(STORAGE_KEYS.TILE_SIZE, size);
     const grid = mountStart();
     expect(visible(grid)).toBe(per);
-    const start = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
+    const start = root.querySelector<HTMLElement>('[data-app-first]')!;
     expect(start.hidden).toBe(false);
     expect(start.getAttribute('aria-disabled')).toBe('true');
     expect(start.getAttribute('aria-label')).toBe(appContent('de').boardTools.start);
@@ -120,27 +120,27 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
     [0, 'gross', '0'],
   ])('zeigt nach dem Größenwechsel von Seite %i auf %s dieselbe Stelle der Tafel', (next, size, expected) => {
     const grid = mountStart();
-    for (let i = 0; i < next; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    grid.dataset.shGroesse = size;
-    root.dispatchEvent(new Event('sh-groesse'));
+    for (let i = 0; i < next; i++) root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
+    grid.dataset.appSize = size;
+    root.dispatchEvent(new Event('app-size'));
     expect(visible(grid)).toBe(perPage(size));
-    expect(grid.dataset.shSeitennr).toBe(expected);
-    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
-    delete grid.dataset.shGroesse;
-    root.dispatchEvent(new Event('sh-groesse'));
+    expect(grid.dataset.appPagenumber).toBe(expected);
+    expect(root.querySelector<HTMLElement>('[data-app-first]')!.hidden).toBe(false);
+    delete grid.dataset.appSize;
+    root.dispatchEvent(new Event('app-size'));
     expect(visible(grid)).toBe(6);
-    expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-app-first]')!.hidden).toBe(false);
   });
 
   it('“Erste Seite” leads from a later page back to page 1', () => {
     localStorage.setItem(STORAGE_KEYS.TILE_SIZE, 'sehr-gross');
     const grid = mountStart();
-    const start = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
-    for (let i = 0; i < 3; i++) root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
-    expect(grid.dataset.shSeitennr).toBe('3');
+    const start = root.querySelector<HTMLElement>('[data-app-first]')!;
+    for (let i = 0; i < 3; i++) root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
+    expect(grid.dataset.appPagenumber).toBe('3');
     expect(start.getAttribute('aria-disabled')).toBe('false');
     start.click();
-    expect(grid.dataset.shSeitennr).toBe('0');
+    expect(grid.dataset.appPagenumber).toBe('0');
     expect(start.getAttribute('aria-disabled')).toBe('true');
   });
 });
@@ -152,7 +152,7 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: inline script in t
   });
   const run = () => {
     const dok = new DOMParser().parseFromString(readFileSync(page(f.pfade.tafel), 'utf8'), 'text/html');
-    const ul = dok.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
+    const ul = dok.querySelector<HTMLElement>('[data-app-start] [data-app-tiles]')!;
     const code = (ul.nextElementSibling as HTMLScriptElement).textContent!;
     document.body.append(ul);
     new Function('document', code)({ currentScript: { previousElementSibling: ul } });
@@ -164,9 +164,9 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: inline script in t
     ['standard', undefined],
     ['riesig', undefined],
     [null, undefined],
-  ])('Wert %s ergibt data-sh-groesse=%s', (value, expected) => {
+  ])('Wert %s ergibt data-app-size=%s', (value, expected) => {
     if (value !== null) localStorage.setItem(STORAGE_KEYS.TILE_SIZE, value);
-    expect(run().dataset.shGroesse).toBe(expected);
+    expect(run().dataset.appSize).toBe(expected);
   });
 });
 

@@ -17,7 +17,7 @@ interface AudioDirectory {
 let element: HTMLAudioElement | null = null;
 
 export function directory(): AudioDirectory | null {
-  const raw = typeof document === 'undefined' ? null : document.getElementById('sh-audio')?.textContent;
+  const raw = typeof document === 'undefined' ? null : document.getElementById('app-audio')?.textContent;
   return raw ? (JSON.parse(raw) as AudioDirectory) : null;
 }
 

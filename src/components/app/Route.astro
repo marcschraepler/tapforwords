@@ -21,44 +21,44 @@ interface Props {
 const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
 ---
 
-<a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['sh-einstieg', 'sh-weg-link', `sh-weg-${kind}`]} {...data}>
-  <span class="sh-einstieg-innen">
+<a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['app-entry', 'app-path-link', `app-path-${kind}`]} {...data}>
+  <span class="app-entry-inner">
     {symbol && <Icon name={symbol} aria-hidden="true" />}
-    {below ? <span class="sh-weg-text"><span>{label}</span><span class="sh-weg-unter">{below}</span></span> : <span>{label}</span>}
+    {below ? <span class="app-path-text"><span>{label}</span><span class="app-path-below">{below}</span></span> : <span>{label}</span>}
     {extern && externNotice && <span class="sr-only"> ({externNotice})</span>}
   </span>
   {value && (
     value.art === 'fest'
-      ? <span class="sh-weg-wert">{value.text}</span>
+      ? <span class="app-path-value">{value.text}</span>
       : value.art === 'stimme'
-        ? <span class="sh-weg-wert" data-sh-aktive-stimme></span>
+        ? <span class="app-path-value" data-app-active-voice></span>
         : value.art === 'geschlecht'
-          ? <span class="sh-weg-wert" data-sh-geschlecht-wert data-m={value.m} data-w={value.w}></span>
-          : <span class="sh-weg-wert" data-sh-wert={value.art} data-werte={JSON.stringify(value.values)}></span>
+          ? <span class="app-path-value" data-app-gender-value data-m={value.m} data-w={value.w}></span>
+          : <span class="app-path-value" data-app-value={value.art} data-values={JSON.stringify(value.values)}></span>
   )}
-  <Icon name={extern ? 'ph:arrow-square-out-bold' : 'ph:caret-right-bold'} class="sh-einstieg-pfeil" aria-hidden="true" />
+  <Icon name={extern ? 'ph:arrow-square-out-bold' : 'ph:caret-right-bold'} class="app-entry-arrow" aria-hidden="true" />
 </a>
 
 <style>
-  .sh-weg-link { margin-top: 0.75rem; hyphens: auto; }
-  .sh-weg-wert { margin-left: auto; color: var(--sh-leise); font-size: 1rem; font-weight: 500; text-align: right; }
-  .sh-weg-text { display: grid; gap: 0.125rem; min-width: 0; }
-  .sh-weg-unter { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--sh-leise); }
-  .sh-weg-haupt { min-height: 5rem; }
-  .sh-weg-neben { min-height: 3.5rem; }
-  .sh-weg-neben :global(.sh-einstieg-innen svg) {
+  .app-path-link { margin-top: 0.75rem; hyphens: auto; }
+  .app-path-value { margin-left: auto; color: var(--app-quiet); font-size: 1rem; font-weight: 500; text-align: right; }
+  .app-path-text { display: grid; gap: 0.125rem; min-width: 0; }
+  .app-path-below { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--app-quiet); }
+  .app-path-main { min-height: 5rem; }
+  .app-path-side { min-height: 3.5rem; }
+  .app-path-side :global(.app-entry-inner svg) {
     width: 1.875rem;
     height: 1.875rem;
     padding: 0.3125rem;
     border-radius: 0.5rem;
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau);
+    background: var(--app-blue-light);
+    color: var(--app-blue);
   }
-  .sh-weg-zeile { min-height: 3.25rem; }
+  .app-path-row { min-height: 3.25rem; }
   @media (max-height: 700px) {
-    .sh-weg-zeile { min-height: 2.75rem; margin-top: 0; }
-    .sh-weg-link { margin-top: 0.5rem; }
-    .sh-weg-haupt { min-height: 3.5rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
-    .sh-weg-haupt :global(.sh-einstieg-innen svg) { width: 2.25rem; height: 2.25rem; padding: 0.25rem; }
+    .app-path-row { min-height: 2.75rem; margin-top: 0; }
+    .app-path-link { margin-top: 0.5rem; }
+    .app-path-main { min-height: 3.5rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
+    .app-path-main :global(.app-entry-inner svg) { width: 2.25rem; height: 2.25rem; padding: 0.25rem; }
   }
 </style>

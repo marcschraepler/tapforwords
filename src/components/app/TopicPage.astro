@@ -37,13 +37,13 @@ const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence ===
   jaNein={false}
   gear={false}
 >
-  <div class="sh-thema">
+  <div class="app-topic">
     {sections.map((a) => (
       <>
-        {a.titel && <h2 class="sh-feldtitel">{a.titel}</h2>}
+        {a.titel && <h2 class="app-fieldtitle">{a.titel}</h2>}
         {a.steps && <ol>{a.steps.map((s) => <li>{s}</li>)}</ol>}
         {a.saetze?.map((sentence) => (
-          <p>{sentence}{withSign(sentence) && <Icon name="ph:gear-six-bold" class="sh-thema-zeichen" aria-hidden="true" />}</p>
+          <p>{sentence}{withSign(sentence) && <Icon name="ph:gear-six-bold" class="app-topic-sign" aria-hidden="true" />}</p>
         ))}
       </>
     ))}
@@ -51,8 +51,8 @@ const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence ===
 </AppLayout>
 
 <style>
-  .sh-thema { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-thema p { margin: 0.75rem 0 0; }
-  .sh-thema ol { margin: 0.75rem 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; }
-  .sh-thema :global(.sh-thema-zeichen) { display: inline-block; width: 1.25rem; height: 1.25rem; margin-left: 0.375rem; vertical-align: -0.2em; color: var(--sh-blau); }
+  .app-topic { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+  .app-topic p { margin: 0.75rem 0 0; }
+  .app-topic ol { margin: 0.75rem 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; }
+  .app-topic :global(.app-topic-sign) { display: inline-block; width: 1.25rem; height: 1.25rem; margin-left: 0.375rem; vertical-align: -0.2em; color: var(--app-blue); }
 </style>

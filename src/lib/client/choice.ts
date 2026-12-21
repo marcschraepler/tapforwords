@@ -27,8 +27,8 @@ export function arrowChoice(root: HTMLElement, signal: AbortSignal): void {
 
 /** The settings show on the right what currently applies; the static HTML does not know the storage. */
 export function settingsValues(root: HTMLElement, stored: () => string): void {
-  root.querySelectorAll<HTMLElement>('[data-sh-wert]').forEach((el) => {
-    const values = JSON.parse(el.dataset.werte ?? '{}') as Record<string, string>;
+  root.querySelectorAll<HTMLElement>('[data-app-value]').forEach((el) => {
+    const values = JSON.parse(el.dataset.values ?? '{}') as Record<string, string>;
     el.textContent = values[stored()] ?? '';
   });
 }

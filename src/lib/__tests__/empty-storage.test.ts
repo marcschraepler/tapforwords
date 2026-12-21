@@ -43,13 +43,13 @@ afterEach(() => {
 
 const load = (path: string) => {
   const dok = new DOMParser().parseFromString(readFileSync(path, 'utf8'), 'text/html');
-  const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+  const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
   document.body.append(root);
   return root;
 };
 const page1 = (root: HTMLElement) => {
-  const view = [...root.querySelectorAll<HTMLElement>('[data-sh-kacheln] > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hidden);
-  return view.slice(0, 6).map((li) => li.dataset.shId);
+  const view = [...root.querySelectorAll<HTMLElement>('[data-app-tiles] > li')].filter((li) => !li.hasAttribute('data-app-hidden') && !li.hidden);
+  return view.slice(0, 6).map((li) => li.dataset.appId);
 };
 
 describe('Empty storage: speichereNeuenSatz (write and “Wort speichern”)', () => {
@@ -65,12 +65,12 @@ describe.skipIf(!existsSync(startPage))('Empty storage: adding on the board', ()
   it('sentence: page 1 stays exactly the default page', () => {
     const root = load(startPage);
     homePage(root, from.signal, () => undefined);
-    root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
-    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Brille';
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    root.querySelector<HTMLElement>('[data-app-tile-new]')!.click();
+    root.querySelector<HTMLInputElement>('#app-new-sentence')!.value = 'Brille';
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
     expectDefaultFront();
     expect(page1(root)).toEqual(DEFAULT_START_IDS.slice(0, 6));
-    expect(root.querySelector('[data-sh-seitenstand], .sh-seitenstand')?.textContent ?? '').not.toMatch(/^1 von/);
+    expect(root.querySelector('[data-app-pagestate], .app-pagestate')?.textContent ?? '').not.toMatch(/^1 von/);
   });
 
   it('photo: page 1 stays exactly the default page', async () => {
@@ -79,13 +79,13 @@ describe.skipIf(!existsSync(startPage))('Empty storage: adding on the board', ()
     });
     const root = load(startPage);
     homePage(root, from.signal, () => undefined);
-    root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
-    const choice = root.querySelector<HTMLInputElement>('[data-sh-foto-wahl]')!;
+    root.querySelector<HTMLElement>('[data-app-tile-new]')!.click();
+    const choice = root.querySelector<HTMLInputElement>('[data-app-photo-choice]')!;
     Object.defineProperty(choice, 'files', { configurable: true, value: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] });
     choice.dispatchEvent(new Event('change'));
     await new Promise((r) => setTimeout(r, 20));
-    root.querySelector<HTMLInputElement>('#sh-neuer-satz')!.value = 'Hund';
-    root.querySelector<HTMLFormElement>('[data-sh-neu]')!.requestSubmit();
+    root.querySelector<HTMLInputElement>('#app-new-sentence')!.value = 'Hund';
+    root.querySelector<HTMLFormElement>('[data-app-new]')!.requestSubmit();
     await vi.waitFor(() => expect(newPhoto).toHaveBeenCalled());
     await vi.waitFor(() => expect(board()).toBeDefined());
     expectDefaultFront();
@@ -98,10 +98,10 @@ describe.skipIf(!existsSync(startPage))('Empty storage: further write paths', ()
   it('“Ausblenden” writes a complete order', () => {
     const root = load(startPage);
     homePage(root, from.signal, () => undefined);
-    const edit = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
-    edit.dataset.shKennung = 'durst';
+    const edit = root.querySelector<HTMLElement>('[data-app-large-edit]')!;
+    edit.dataset.appUid = 'durst';
     edit.click();
-    root.querySelector<HTMLElement>('[data-sh-kachel-ausblenden], [data-sh-ausblenden]')!.click();
+    root.querySelector<HTMLElement>('[data-app-tile-hide], [data-app-hide]')!.click();
     expect(board().r.slice(0, DEFAULT_START_IDS.length)).toEqual([...DEFAULT_START_IDS]);
     expect(board().aus).toEqual(['durst']);
   });

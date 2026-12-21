@@ -44,7 +44,7 @@ export const allPhotos = async () => (await withStore<Photo[]>('readonly', (s) =
 /** The native app then updates its recovery copy (native/web/bridge.ts). */
 async function change<T>(work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const result = await withStore('readwrite', work);
-  globalThis.window?.dispatchEvent(new Event('sh-fotos-neu'));
+  globalThis.window?.dispatchEvent(new Event('app-photos-new'));
   return result;
 }
 

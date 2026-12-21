@@ -7,7 +7,7 @@ import org.junit.Test;
 public class FileTypeTest {
 
     @Test
-    public void waehltDenDialogNachDemDateifeld() {
+    public void choosesTheDialogByFileInput() {
         assertEquals(FileType.PHOTO_WITH_CAMERA, FileType.of(new String[] { "image/*" }, true));
         assertEquals(FileType.PHOTO, FileType.of(new String[] { "image/*" }, false));
         assertEquals(FileType.BACKUP, FileType.of(new String[] { "application/json", ".json" }, true));

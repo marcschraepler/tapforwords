@@ -25,41 +25,41 @@ const d = DATA_TEXTS[language];
   jaNein={false}
   gear={false}
 >
-  <p class="sh-daten-info">{d.info}</p>
-  <div data-sh-sicherung>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+  <p class="app-data-info">{d.info}</p>
+  <div data-app-backup>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>
-        <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-speichern>
-          <span class="sh-einstieg-innen"><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{d.save}</span></span>
+        <button type="button" class="app-entry app-path-link" data-app-backup-save>
+          <span class="app-entry-inner"><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{d.save}</span></span>
         </button>
       </li>
       <li>
-        <button type="button" class="sh-einstieg sh-weg-link" data-sh-sicherung-laden>
-          <span class="sh-einstieg-innen"><Icon name="ph:upload-simple-bold" aria-hidden="true" /><span>{d.restore}</span></span>
+        <button type="button" class="app-entry app-path-link" data-app-backup-load>
+          <span class="app-entry-inner"><Icon name="ph:upload-simple-bold" aria-hidden="true" /><span>{d.restore}</span></span>
         </button>
       </li>
     </ul>
-    <input type="file" accept="application/json,.json" data-sh-sicherung-datei hidden tabindex="-1" aria-hidden="true" />
-    <p class="sh-hinweis" data-sh-sicherung-hinweis role="status" data-text={t.sicherung.loadText} hidden></p>
-    <p class="sh-meldung" data-sh-sicherung-meldung role="status" hidden></p>
+    <input type="file" accept="application/json,.json" data-app-backup-file hidden tabindex="-1" aria-hidden="true" />
+    <p class="app-hint" data-app-backup-hint role="status" data-text={t.sicherung.loadText} hidden></p>
+    <p class="app-message" data-app-backup-message role="status" hidden></p>
   </div>
-  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
+  <ul class="app-paths app-list-group app-with-symbol app-setapart" role="list">
     <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
   </ul>
-  <ul class="sh-wege sh-liste-gruppe sh-mit-symbol sh-abgesetzt" role="list">
+  <ul class="app-paths app-list-group app-with-symbol app-setapart" role="list">
     <li><Route href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
   </ul>
 </AppLayout>
 
 <style>
-  .sh-daten-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
-  .sh-wege { margin: 0; }
-  .sh-abgesetzt { margin-top: 1.25rem; }
-  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
-  .sh-wege :global(.sh-einstieg-innen svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }
-  .sh-hinweis { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
-  .sh-hinweis[hidden], .sh-meldung[hidden] { display: none; }
-  .sh-fehler { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
-  .sh-meldung { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--sh-radius-klein); }
+  .app-data-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
+  .app-paths { margin: 0; }
+  .app-setapart { margin-top: 1.25rem; }
+  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
+  .app-paths :global(.app-entry-inner svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }
+  .app-hint { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
+  .app-hint[hidden], .app-message[hidden] { display: none; }
+  .app-error { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
+  .app-message { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--app-radius-small); }
 </style>

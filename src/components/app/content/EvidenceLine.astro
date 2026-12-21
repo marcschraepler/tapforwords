@@ -20,6 +20,6 @@ const { label, evidence, newWindow } = Astro.props;
   a:hover { color: var(--color-brand-blue-dark, #004a94); }
   a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
   /* The component is also on the always-light website; only the app has the dark appearance. */
-  :global(.dark) :is(.uh-prinzip-belege, .uh-belege-label, a) { color: var(--sh-leise); }
-  :global(.dark) a:hover { color: var(--sh-blau-tief); }
+  :global(.dark) :is(.uh-prinzip-belege, .uh-belege-label, a) { color: var(--app-quiet); }
+  :global(.dark) a:hover { color: var(--app-blue-deep); }
 </style>

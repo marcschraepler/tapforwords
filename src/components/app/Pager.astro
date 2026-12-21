@@ -8,17 +8,17 @@ const t = f.frame;
 
 {/* Above the tiles: first page and back on the left, page number in the middle, next on the right; without a target the button stays greyed out.
     Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
-<div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
-  <div class="sh-davorgruppe">
-    <button type="button" data-sh-anfang aria-disabled="true" aria-label={f.boardTools.start} title={f.boardTools.start}>
+<div class="app-paging" data-app-paging hidden data-app-not-print data-pagefind-ignore>
+  <div class="app-beforegroup">
+    <button type="button" data-app-first aria-disabled="true" aria-label={f.boardTools.start} title={f.boardTools.start}>
       <Icon name="ph:caret-line-left-bold" aria-hidden="true" />
     </button>
-    <button type="button" data-sh-seite="-1" aria-label={t.beforeLang} title={t.beforeLang}>
+    <button type="button" data-app-page="-1" aria-label={t.beforeLang} title={t.beforeLang}>
       <Icon name="ph:caret-left-bold" aria-hidden="true" />
     </button>
   </div>
-  <span class="sh-stand" data-sh-stand data-vorlage={t.stand} role="status"></span>
-  <button type="button" data-sh-seite="1" aria-label={t.moreLang} title={t.moreLang}>
+  <span class="app-state" data-app-state data-template={t.stand} role="status"></span>
+  <button type="button" data-app-page="1" aria-label={t.moreLang} title={t.moreLang}>
     <Icon name="ph:caret-right-bold" aria-hidden="true" />
   </button>
 </div>

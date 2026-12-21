@@ -37,7 +37,7 @@ function cameBack(memo: Memo): boolean {
 /** „Zurück“ sometimes leads not to the link but to the previous page (`backToo`), e.g. from the card form to the board. */
 function targetFrom(back: HTMLAnchorElement): string {
   try {
-    const too = JSON.parse(back.dataset.shZurueckAuch ?? '[]') as string[];
+    const too = JSON.parse(back.dataset.appBackToo ?? '[]') as string[];
     const before = sessionStorage.getItem('sh-seite-vorher');
     if (before && too.includes(before)) return before;
   } catch {
@@ -46,7 +46,7 @@ function targetFrom(back: HTMLAnchorElement): string {
   return back.pathname;
 }
 
-const LINKS = 'a.sh-ordner, a.sh-weg-link';
+const LINKS = 'a.app-folder, a.app-path-link';
 /** „Meine Kacheln“ in the settings opens the board like „Zurück“: on the page that was open before. */
 const TO_BOARD = 'a[href$="#kacheln-anordnen"]';
 
@@ -64,9 +64,9 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
   let silent = false;
   const remember = (target: string) => {
     const state = load();
-    const grid = root.querySelector<HTMLElement>('[data-sh-kacheln][data-sh-seitennr]');
+    const grid = root.querySelector<HTMLElement>('[data-app-tiles][data-app-pagenumber]');
     delete state[path];
-    state[path] = { blatt: Number(grid?.dataset.shSeitennr ?? 0), ziel: target, ...(silent && { silent }) };
+    state[path] = { blatt: Number(grid?.dataset.appPagenumber ?? 0), ziel: target, ...(silent && { silent }) };
     save(state);
   };
 
@@ -75,11 +75,11 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
     if (!target) return;
     const attempts = () => {
       const link = [...root.querySelectorAll<HTMLAnchorElement>(LINKS)].find((a) => a.getAttribute('href') === target);
-      if (!link || link.closest('[data-sh-aus], [hidden]')) return false;
+      if (!link || link.closest('[data-app-off], [hidden]')) return false;
       if (withoutFrame) {
         // Only the ring of this one focus: as soon as a key is pressed it is back.
-        link.setAttribute('data-sh-fokus-still', '');
-        const show = () => link.removeAttribute('data-sh-fokus-still');
+        link.setAttribute('data-app-focus-silent', '');
+        const show = () => link.removeAttribute('data-app-focus-silent');
         link.addEventListener('blur', show, { once: true, signal });
         root.ownerDocument.addEventListener('keydown', show, { once: true, capture: true, signal });
       }
@@ -96,7 +96,7 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
       clearTimeout(deadline);
       from.abort();
     }
-    watchdog.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-sh-aus', 'hidden'] });
+    watchdog.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-app-off', 'hidden'] });
     // Whoever is already typing or paging keeps their focus.
     for (const kind of ['pointerdown', 'keydown'] as const) root.addEventListener(kind, end, { signal: from.signal });
     signal.addEventListener('abort', end, { signal: from.signal });
@@ -114,8 +114,8 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
         return;
       }
       // Settings, Schreiben and card editing: remember the board page so that „Zurück“ returns to it.
-      if (target.closest('a.sh-aktion, a.sh-gross-bearbeiten, a[data-sh-einstellungen-link]') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) remember(tapped);
-      const back = target.closest<HTMLAnchorElement>(`[data-sh-zurueck], ${TO_BOARD}`);
+      if (target.closest('a.app-action, a.app-large-edit, a[data-app-settings-link]') && root.querySelector('[data-app-tiles][data-app-pagenumber]')) remember(tapped);
+      const back = target.closest<HTMLAnchorElement>(`[data-app-back], ${TO_BOARD}`);
       const state = load();
       const ort = back && targetFrom(back);
       if (ort && state[ort]) {

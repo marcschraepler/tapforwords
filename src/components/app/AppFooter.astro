@@ -18,12 +18,12 @@ const w = siteTexts(language);
 const legal = legalPaths(language);
 ---
 
-<footer class:list={['sh-welt-fuss', { 'sh-welt-nur-desktop': onlyDesktop }]} data-pagefind-ignore>
-  <div class="sh-welt-fuss-innen">
-    <p class="sh-welt-fuss-links">
-      <span class="sh-welt-fuss-abgrenzung">{w.fuss.disclaimer}</span>
+<footer class:list={['app-site-footer', { 'app-site-only-desktop': onlyDesktop }]} data-pagefind-ignore>
+  <div class="app-site-footer-inner">
+    <p class="app-site-footer-left">
+      <span class="app-site-footer-separator">{w.fuss.disclaimer}</span>
     </p>
-    <nav class="sh-welt-fuss-rechts" aria-label={w.fuss.kontakt}>
+    <nav class="app-site-footer-right" aria-label={w.fuss.kontakt}>
       <a href={w.pfade.kontakt}>{w.fuss.kontakt}</a>
       <a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a>
       <a href={legal.impressum} hreflang={legal.fremd}>{w.fuss.impressum}</a>
@@ -32,36 +32,36 @@ const legal = legalPaths(language);
 </footer>
 
 <style is:global>
-  .sh-welt-fuss {
+  .app-site-footer {
     background: var(--color-surface-alt, #f7f6f3);
     border-top: 1px solid #e2e5ea;
     color: #46536a;
     font-size: 1rem;
     line-height: 1.6;
   }
-  .sh-welt-fuss-innen {
+  .app-site-footer-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    max-width: var(--sh-welt-breite);
+    max-width: var(--app-site-width);
     margin: 0 auto;
     padding: 0.875rem 2rem;
   }
-  .sh-welt-fuss-links {
+  .app-site-footer-left {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 1.25rem;
     margin: 0;
   }
-  .sh-welt-fuss-rechts {
+  .app-site-footer-right {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
   }
-  .sh-welt-fuss a {
+  .app-site-footer a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -69,21 +69,21 @@ const legal = legalPaths(language);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .sh-welt-fuss a:hover { color: var(--color-brand-blue-dark, #004a94); }
-  .sh-welt-fuss a:focus-visible {
+  .app-site-footer a:hover { color: var(--color-brand-blue-dark, #004a94); }
+  .app-site-footer a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
     box-shadow: 0 0 0 2px #ffffff;
     outline-offset: 2px;
     border-radius: 2px;
   }
-  .sh-welt-fuss-links span {
+  .app-site-footer-left span {
     display: inline;
   }
 
   @media (max-width: 48rem) {
-    .sh-welt-fuss-innen { padding: 0.75rem 1rem; }
+    .app-site-footer-inner { padding: 0.75rem 1rem; }
   }
   @media print {
-    .sh-welt-fuss { display: none !important; }
+    .app-site-footer { display: none !important; }
   }
 </style>

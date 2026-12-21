@@ -28,115 +28,115 @@ const questions = JSON.stringify({
 });
 ---
 
-<div class="sh-meine" data-sh-meine data-sh-meine-texte={mineTexts} data-pagefind-ignore>
-  <ul class="sh-druck-eigene" data-sh-eigene></ul>
+<div class="app-mine" data-app-mine data-app-mine-texts={mineTexts} data-pagefind-ignore>
+  <ul class="app-print-custom" data-app-custom></ul>
 
-  <div class="sh-leiste" data-sh-rueckgaengig hidden data-sh-nicht-drucken>
-    <span data-sh-rueck-text></span>
-    <div class="sh-leiste-knoepfe">
-      <button type="button" data-sh-rueck-knopf>{t.undo}</button>
-      <button type="button" class="sh-leiste-zu" data-sh-rueck-zu aria-label={t.close}>
+  <div class="app-bar" data-app-undo hidden data-app-not-print>
+    <span data-app-return-text></span>
+    <div class="app-bar-buttons">
+      <button type="button" data-app-return-button>{t.undo}</button>
+      <button type="button" class="app-bar-close" data-app-return-close aria-label={t.close}>
         <Icon name="ph:x-bold" aria-hidden="true" />
       </button>
     </div>
   </div>
 
-  <dialog class="sh-blatt" data-sh-blatt aria-labelledby="sh-blatt-titel">
-    <div class="sh-blatt-kopf">
-      <button type="button" class="sh-zurueck" data-sh-blatt-zu>
-        <Icon name="ph:x-bold" class="sh-zu-kreuz" aria-hidden="true" />
-        <Icon name="ph:caret-left-bold" class="sh-zu-zurueck" aria-hidden="true" />
-        <span data-sh-zu-text data-abbrechen={t.abbrechen} data-schliessen={t.close} data-zurueck={f.frame.zurueck}>{t.close}</span>
+  <dialog class="app-sheet" data-app-sheet aria-labelledby="app-sheet-title">
+    <div class="app-sheet-header">
+      <button type="button" class="app-back" data-app-sheet-close>
+        <Icon name="ph:x-bold" class="app-close-cross" aria-hidden="true" />
+        <Icon name="ph:caret-left-bold" class="app-close-back" aria-hidden="true" />
+        <span data-app-close-text data-cancel={t.abbrechen} data-close={t.close} data-back={f.frame.zurueck}>{t.close}</span>
       </button>
-      <h2 id="sh-blatt-titel" data-sh-blatt-titel tabindex="-1"></h2>
+      <h2 id="app-sheet-title" data-app-sheet-title tabindex="-1"></h2>
     </div>
-    <form data-sh-neu novalidate>
-      <label for="sh-neuer-satz">{t.whatToSay}</label>
-      <textarea id="sh-neuer-satz" rows="3" maxlength={CUSTOM_MAX_LENGTH} autocomplete="off" placeholder={t.sentencePlaceholder}></textarea>
-      <div class="sh-kachelfelder" data-sh-kachelfelder hidden>
-        <label for="sh-wort">{t.wordField}</label>
-        <input id="sh-wort" type="text" maxlength={WORD_MAX_LENGTH} autocomplete="off" enterkeyhint="done" />
+    <form data-app-new novalidate>
+      <label for="app-new-sentence">{t.whatToSay}</label>
+      <textarea id="app-new-sentence" rows="3" maxlength={CUSTOM_MAX_LENGTH} autocomplete="off" placeholder={t.sentencePlaceholder}></textarea>
+      <div class="app-tilefields" data-app-tilefields hidden>
+        <label for="app-word">{t.wordField}</label>
+        <input id="app-word" type="text" maxlength={WORD_MAX_LENGTH} autocomplete="off" enterkeyhint="done" />
       </div>
-      <div class="sh-bildteil" data-sh-bildteil>
-        <button type="button" class="sh-knopf sh-bild-aendern" data-sh-bild-hinzu>
+      <div class="app-imagepart" data-app-imagepart>
+        <button type="button" class="app-button app-image-change" data-app-image-add>
           <Icon name="ph:image-square-bold" aria-hidden="true" />
           <span>{t.imageAdd}</span>
           <Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button>
-        <div class="sh-bild-vorschau" data-sh-bild-vorschau role="group" aria-label={t.imagePreview} hidden>
-          <div class="sh-aktuelles-bild" data-sh-aktuelles-bild></div>
-          <div class="sh-vorschau-knoepfe">
-            <button type="button" class="sh-knopf" data-sh-bild-aendern>{t.imageChange}</button>
-            <button type="button" class="sh-knopf" data-sh-bild-entfernen>{t.imageRemove}</button>
+        <div class="app-image-preview" data-app-image-preview role="group" aria-label={t.imagePreview} hidden>
+          <div class="app-current-image" data-app-current-image></div>
+          <div class="app-preview-buttons">
+            <button type="button" class="app-button" data-app-image-change>{t.imageChange}</button>
+            <button type="button" class="app-button" data-app-image-remove>{t.imageRemove}</button>
           </div>
         </div>
-        <p class="sh-bild-laedt" data-sh-foto-laedt role="status" hidden>{t.photoLoads}</p>
-        <p class="sh-fehler" data-sh-bild-fehler role="alert" hidden></p>
+        <p class="app-image-loading" data-app-photo-loading role="status" hidden>{t.photoLoads}</p>
+        <p class="app-error" data-app-image-error role="alert" hidden></p>
       </div>
-      <button type="button" class="sh-knopf sh-bild-aendern" data-sh-position hidden>
+      <button type="button" class="app-button app-image-change" data-app-position hidden>
         <Icon name="ph:arrows-left-right-bold" aria-hidden="true" />
         <span>{t.positionChange}</span>
         <Icon name="ph:caret-right-bold" aria-hidden="true" />
       </button>
-      <button type="button" class="sh-knopf sh-ausblenden-knopf" data-sh-ausblenden hidden>{f.client.hide}</button>
-      <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.tileDelete}</button>
-      <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren data-stopp="false" aria-disabled="true">
-        <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
-        <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
-        <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
-        <span class="sh-n-sagen">{t.listen}</span>
-        <span class="sh-n-stopp">{f.frame.stopp}</span>
+      <button type="button" class="app-button app-hide-button" data-app-hide hidden>{f.client.hide}</button>
+      <button type="button" class="app-delete-text" data-app-tile-delete>{t.tileDelete}</button>
+      <button type="button" class="app-button app-listen-button" data-app-listen data-stop="false" aria-disabled="true">
+        <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+        <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+        <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+        <span class="app-n-say">{t.listen}</span>
+        <span class="app-n-stop">{f.frame.stopp}</span>
       </button>
-      <div class="sh-blatt-fuss">
-        <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
-        <div class="sh-blatt-aktionen">
-          <button type="submit" class="sh-knopf-haupt" data-sh-speichern aria-disabled="true"><span data-sh-neu-senden-text></span></button>
+      <div class="app-sheet-footer">
+        <p class="app-error" data-app-error role="alert" hidden></p>
+        <div class="app-sheet-actions">
+          <button type="submit" class="app-button-main" data-app-save aria-disabled="true"><span data-app-new-send-text></span></button>
         </div>
       </div>
     </form>
-    <div class="sh-bildquellen" data-sh-bildquellen hidden>
-      <ul class="sh-vorschlag-liste" role="list">
-        <li data-sh-kamera-zeile><button type="button" class="sh-knopf sh-bild-aendern" data-sh-foto-kamera-knopf>
+    <div class="app-imagesources" data-app-imagesources hidden>
+      <ul class="app-suggestion-list" role="list">
+        <li data-app-camera-row><button type="button" class="app-button app-image-change" data-app-photo-camera-button>
           <Icon name="ph:camera-bold" aria-hidden="true" /><span>{t.photoRecord}</span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
-        <li data-sh-galerie-zeile><button type="button" class="sh-knopf sh-bild-aendern" data-sh-foto-neu>
+        <li data-app-gallery-row><button type="button" class="app-button app-image-change" data-app-photo-new>
           <Icon name="ph:image-bold" aria-hidden="true" /><span>{t.photoChoose}<small>{t.photoChooseBelow}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
-        <li><button type="button" class="sh-knopf sh-bild-aendern" data-sh-symbol-wahl>
+        <li><button type="button" class="app-button app-image-change" data-app-symbol-choice>
           <Icon name="ph:squares-four-bold" aria-hidden="true" /><span>{t.symbolChoose}<small>{t.symbolChooseBelow}</small></span><Icon name="ph:caret-right-bold" aria-hidden="true" />
         </button></li>
       </ul>
-      <input type="file" accept="image/*" capture="environment" data-sh-foto-kamera hidden />
-      <input type="file" accept="image/*" data-sh-foto-wahl hidden />
+      <input type="file" accept="image/*" capture="environment" data-app-photo-camera hidden />
+      <input type="file" accept="image/*" data-app-photo-choice hidden />
     </div>
-    <div class="sh-bildwahl" data-sh-bildwahl role="group" aria-labelledby="sh-blatt-titel" hidden>
-      <div class="sh-bildwahl-leiste" data-sh-bildwahl-leiste>
+    <div class="app-imagechoice" data-app-imagechoice role="group" aria-labelledby="app-sheet-title" hidden>
+      <div class="app-imagechoice-bar" data-app-imagechoice-bar>
         {imageChoice(language).map((b) => (
-          <button type="button" data-sh-symbol={b.name} data-wort={b.wort} aria-label={b.wort} aria-pressed="false"><img src={tileImage(b.name)} alt="" width="64" height="64" loading="lazy" /></button>
+          <button type="button" data-app-symbol={b.name} data-word={b.wort} aria-label={b.wort} aria-pressed="false"><img src={tileImage(b.name)} alt="" width="64" height="64" loading="lazy" /></button>
         ))}
       </div>
-      <button type="button" class="sh-knopf sh-mehr-bilder" data-sh-mehr-bilder>{t.moreImages}</button>
+      <button type="button" class="app-button app-more-images" data-app-more-images>{t.moreImages}</button>
     </div>
   </dialog>
 
-  <dialog class="sh-blatt" data-sh-ausgeblendete-blatt aria-labelledby="sh-ausgeblendete-titel">
-    <div class="sh-blatt-kopf">
-      <button type="button" class="sh-zurueck" data-sh-ausgeblendete-zu>
+  <dialog class="app-sheet" data-app-hidden-sheet aria-labelledby="app-hidden-title">
+    <div class="app-sheet-header">
+      <button type="button" class="app-back" data-app-hidden-close>
         <Icon name="ph:x-bold" aria-hidden="true" />
         <span>{t.close}</span>
       </button>
-      <h2 id="sh-ausgeblendete-titel">{t.hiddenTiles}</h2>
+      <h2 id="app-hidden-title">{t.hiddenTiles}</h2>
     </div>
-    <ul class="sh-ausgeblendete-liste" role="list" data-sh-ausgeblendete-liste></ul>
+    <ul class="app-hidden-list" role="list" data-app-hidden-list></ul>
   </dialog>
 
   <!-- After the sheets: on “back”, the native apps close the last open dialog in the document. -->
-  <dialog class="sh-alarm" data-sh-alarm data-sh-alarm-texte={questions} role="alertdialog" aria-labelledby="sh-alarm-titel" aria-describedby="sh-alarm-text">
-    <div class="sh-alarm-karte">
-      <h2 id="sh-alarm-titel" data-sh-alarm-titel></h2>
-      <p id="sh-alarm-text" data-sh-alarm-text></p>
-      <button type="button" class="sh-knopf sh-knopf-blau" data-sh-alarm-bleiben></button>
-      <button type="button" class="sh-knopf" data-sh-alarm-ja></button>
+  <dialog class="app-alarm" data-app-alarm data-app-alarm-texts={questions} role="alertdialog" aria-labelledby="app-alarm-title" aria-describedby="app-alarm-text">
+    <div class="app-alarm-card">
+      <h2 id="app-alarm-title" data-app-alarm-title></h2>
+      <p id="app-alarm-text" data-app-alarm-text></p>
+      <button type="button" class="app-button app-button-blue" data-app-alarm-stay></button>
+      <button type="button" class="app-button" data-app-alarm-yes></button>
     </div>
   </dialog>
 
@@ -144,74 +144,74 @@ const questions = JSON.stringify({
 
 <style>
   /* The title receives focus on opening only as a starting point for screen reader and Tab; a ring there would look like a selection. */
-  .sh-blatt-kopf h2:focus { outline: none; }
-  .sh-bild-aendern { display: flex; gap: .75rem; text-align: start; }
+  .app-sheet-header h2:focus { outline: none; }
+  .app-image-change { display: flex; gap: .75rem; text-align: start; }
   /* With very large text even short words do not fit; better to split with a hyphen than break mid-word. */
-  .sh-bild-aendern > span:nth-child(2) { flex: 1; min-width: 0; hyphenate-limit-chars: 6 3 3; }
-  .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
-  .sh-anhoeren-knopf { justify-self: stretch; margin-top: .75rem; }
-  .sh-anhoeren-knopf:not([hidden]) + .sh-blatt-fuss { padding-top: .25rem; }
-  .sh-bild-aendern[hidden] { display: none; }
-  .sh-vorschlag-liste { display: grid; gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
-  .sh-vorschlag-liste :global(button) { width: 100%; min-height: 3.75rem; overflow-wrap: anywhere; }
-  .sh-blatt:not([data-ansicht]:not([data-ansicht='blatt'])) :global(.sh-zu-zurueck),
-  .sh-blatt[data-ansicht]:not([data-ansicht='blatt']) :global(.sh-zu-kreuz) { display: none; }
-  .sh-nur-leser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sh-druck-eigene { display: none; }
-  .sh-leiste { position: sticky; bottom: var(--sh-blaettern-unten, 0.5rem); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius-gruppe); background: var(--tfw-ink); color: var(--sh-flaeche); font-size: 1rem; box-shadow: 0 6px 18px rgb(15 20 25 / 0.25); }
-  .sh-leiste[hidden] { display: none; }
-  .sh-leiste span { min-width: 0; overflow-wrap: anywhere; }
-  .sh-leiste-knoepfe { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
-  .sh-leiste-knoepfe button { flex-shrink: 0; min-height: var(--tap-min); padding: 0 0.75rem; border: 0; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); color: var(--tfw-ink); font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .app-image-change > span:nth-child(2) { flex: 1; min-width: 0; hyphenate-limit-chars: 6 3 3; }
+  .app-image-change, .app-listen-button { width: 100%; min-height: 3.25rem; }
+  .app-listen-button { justify-self: stretch; margin-top: .75rem; }
+  .app-listen-button:not([hidden]) + .app-sheet-footer { padding-top: .25rem; }
+  .app-image-change[hidden] { display: none; }
+  .app-suggestion-list { display: grid; gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
+  .app-suggestion-list :global(button) { width: 100%; min-height: 3.75rem; overflow-wrap: anywhere; }
+  .app-sheet:not([data-view]:not([data-view='blatt'])) :global(.app-close-back),
+  .app-sheet[data-view]:not([data-view='blatt']) :global(.app-close-cross) { display: none; }
+  .app-only-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app-print-custom { display: none; }
+  .app-bar { position: sticky; bottom: var(--app-paging-bottom, 0.5rem); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: var(--app-radius-group); background: var(--tfw-ink); color: var(--app-surface); font-size: 1rem; box-shadow: 0 6px 18px rgb(15 20 25 / 0.25); }
+  .app-bar[hidden] { display: none; }
+  .app-bar span { min-width: 0; overflow-wrap: anywhere; }
+  .app-bar-buttons { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
+  .app-bar-buttons button { flex-shrink: 0; min-height: var(--tap-min); padding: 0 0.75rem; border: 0; border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--tfw-ink); font-size: 1rem; font-weight: 700; cursor: pointer; }
   /* The usual ring has too little contrast on this inversely coloured bar. */
-  .sh-leiste-knoepfe button:focus-visible { outline: 3px solid var(--sh-flaeche); outline-offset: 2px; box-shadow: none; }
-  .sh-leiste-knoepfe .sh-leiste-zu { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); padding: 0; background: rgb(255 255 255 / 0.16); color: var(--sh-flaeche); }
-  .sh-leiste button[hidden] { display: none; }
+  .app-bar-buttons button:focus-visible { outline: 3px solid var(--app-surface); outline-offset: 2px; box-shadow: none; }
+  .app-bar-buttons .app-bar-close { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); padding: 0; background: rgb(255 255 255 / 0.16); color: var(--app-surface); }
+  .app-bar button[hidden] { display: none; }
 
-  .sh-blatt form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  .sh-blatt form[hidden] { display: none; }
-  .sh-blatt form > label, .sh-kachelfelder > label { font-size: 1.0625rem; font-weight: 700; }
-  .sh-blatt textarea, .sh-blatt input[type='text'] { min-width: 0; min-height: 3.25rem; margin-bottom: 0.5rem; padding: 0 0.75rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1.125rem; }
-  .sh-bild-aendern small { display: block; margin-top: 0.125rem; font-size: 0.9375rem; font-weight: 500; color: var(--sh-leise); }
-  .sh-bild-vorschau { display: grid; gap: 0.5rem; }
-  .sh-aktuelles-bild { display: grid; place-items: center; height: 11rem; overflow: hidden; border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); }
-  .sh-aktuelles-bild :global(span:not(.sh-skala-feld, .sh-skala-kreis)) { display: none; }
-  .sh-aktuelles-bild :global(svg) { width: 8rem; height: 8rem; }
+  .app-sheet form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .app-sheet form[hidden] { display: none; }
+  .app-sheet form > label, .app-tilefields > label { font-size: 1.0625rem; font-weight: 700; }
+  .app-sheet textarea, .app-sheet input[type='text'] { min-width: 0; min-height: 3.25rem; margin-bottom: 0.5rem; padding: 0 0.75rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.125rem; }
+  .app-image-change small { display: block; margin-top: 0.125rem; font-size: 0.9375rem; font-weight: 500; color: var(--app-quiet); }
+  .app-image-preview { display: grid; gap: 0.5rem; }
+  .app-current-image { display: grid; place-items: center; height: 11rem; overflow: hidden; border-radius: var(--app-radius-group); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); }
+  .app-current-image :global(span:not(.app-scale-field, .app-scale-circle)) { display: none; }
+  .app-current-image :global(svg) { width: 8rem; height: 8rem; }
   /* A custom photo shows exactly the crop before saving that the tile will show. */
-  .sh-aktuelles-bild:has(> img) { justify-self: center; width: auto; max-width: 100%; aspect-ratio: var(--sh-kachel-format, 1); }
-  .sh-aktuelles-bild :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .sh-vorschau-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
-  .sh-bild-laedt { margin: 0; font-size: 1rem; font-weight: 600; }
+  .app-current-image:has(> img) { justify-self: center; width: auto; max-width: 100%; aspect-ratio: var(--app-tile-format, 1); }
+  .app-current-image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .app-preview-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
+  .app-image-loading { margin: 0; font-size: 1rem; font-weight: 600; }
   /* Disabled but in its place: the shape stays recognisable, only the colour recedes. */
-  .sh-blatt [aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; filter: none; transform: none; }
-  @media (forced-colors: active) { .sh-blatt [aria-disabled='true'] { color: GrayText; border-color: GrayText; opacity: 1; } }
-  .sh-bildquellen ul { padding-top: 0.25rem; }
-  .sh-bildwahl { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem; }
-  .sh-bildwahl-leiste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; padding: 0.125rem; }
-  .sh-bildwahl-leiste button { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; overflow: hidden; min-height: 5.5rem; padding: 0.375rem; border: 0; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); cursor: pointer; }
-  .sh-bildwahl-leiste img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-  .sh-bildwahl-leiste button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--sh-blau); background: var(--sh-blau-hell); }
-  @media (forced-colors: active) { .sh-bildwahl-leiste button[aria-pressed='true'] { outline: 3px solid Highlight; } }
-  .sh-loeschen-text[hidden] { display: none; }
-  .sh-mehr-bilder { width: 100%; margin-top: 0.5rem; min-height: 3.25rem; }
-  .sh-mehr-bilder[hidden] { display: none; }
-  .sh-ausblenden-knopf { width: 100%; min-height: 3.25rem; }
-  .sh-ausgeblendete-liste { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
-  .sh-ausgeblendete-liste :global(li) { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: inset 0 0 0 1px var(--sh-trenner); }
-  .sh-ausgeblendete-liste :global(svg.sh-bild) { flex: none; width: 3rem; height: 3rem; }
-  .sh-ausgeblendete-liste :global(.sh-ausgeblendet-wort) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 600; }
-  .sh-ausgeblendete-liste :global(.sh-knopf) { flex: none; min-height: 3rem; padding: 0 0.875rem; }
-  .sh-loeschen-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
-  .sh-blatt-fuss { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--sh-grund); }
-  .sh-blatt-aktionen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  .sh-blatt-aktionen button { width: 100%; min-height: 3.5rem; }
-  .sh-bildteil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
-  .sh-blatt textarea { padding: .75rem; resize: vertical; }
-  .sh-blatt [hidden] { display: none !important; }
-  .sh-kachelfelder { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .app-sheet [aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; filter: none; transform: none; }
+  @media (forced-colors: active) { .app-sheet [aria-disabled='true'] { color: GrayText; border-color: GrayText; opacity: 1; } }
+  .app-imagesources ul { padding-top: 0.25rem; }
+  .app-imagechoice { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem; }
+  .app-imagechoice-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; padding: 0.125rem; }
+  .app-imagechoice-bar button { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; overflow: hidden; min-height: 5.5rem; padding: 0.375rem; border: 0; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); cursor: pointer; }
+  .app-imagechoice-bar img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .app-imagechoice-bar button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--app-blue); background: var(--app-blue-light); }
+  @media (forced-colors: active) { .app-imagechoice-bar button[aria-pressed='true'] { outline: 3px solid Highlight; } }
+  .app-delete-text[hidden] { display: none; }
+  .app-more-images { width: 100%; margin-top: 0.5rem; min-height: 3.25rem; }
+  .app-more-images[hidden] { display: none; }
+  .app-hide-button { width: 100%; min-height: 3.25rem; }
+  .app-hidden-list { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .app-hidden-list :global(li) { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); }
+  .app-hidden-list :global(svg.app-image) { flex: none; width: 3rem; height: 3rem; }
+  .app-hidden-list :global(.app-hidden-word) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 600; }
+  .app-hidden-list :global(.app-button) { flex: none; min-height: 3rem; padding: 0 0.875rem; }
+  .app-delete-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+  .app-sheet-footer { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
+  .app-sheet-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .app-sheet-actions button { width: 100%; min-height: 3.5rem; }
+  .app-imagepart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
+  .app-sheet textarea { padding: .75rem; resize: vertical; }
+  .app-sheet [hidden] { display: none !important; }
+  .app-tilefields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
 
-  .sh-fehler { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
+  .app-error { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
   @media print {
-    .sh-druck-eigene { display: block; margin: 0; padding-left: 1.25rem; font-size: 1.25rem; line-height: 1.8; list-style: disc; }
+    .app-print-custom { display: block; margin: 0; padding-left: 1.25rem; font-size: 1.25rem; line-height: 1.8; list-style: disc; }
   }
 </style>

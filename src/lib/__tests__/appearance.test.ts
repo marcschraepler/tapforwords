@@ -22,7 +22,7 @@ const listener: (() => void)[] = [];
 let from: AbortController;
 
 function start(app = true): void {
-  document.head.innerHTML = `<meta name="theme-color" content="#F2F2F7"><meta name="color-scheme" content="only light">${app ? '<script data-sh-darstellung-skript type="text/plain"></script>' : ''}`;
+  document.head.innerHTML = `<meta name="theme-color" content="#F2F2F7"><meta name="color-scheme" content="only light">${app ? '<script data-app-appearance-script type="text/plain"></script>' : ''}`;
   new Function(APPEARANCE_SCRIPT)();
 }
 const dark = () => document.documentElement.classList.contains('dark');
@@ -49,7 +49,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
-  delete window.shDarstellung;
+  delete window.appAppearance;
   document.documentElement.className = '';
   document.head.innerHTML = '';
   document.body.innerHTML = '';
@@ -129,7 +129,7 @@ describe('Appearance: switching', () => {
       document.dispatchEvent(Object.assign(new Event('astro:before-swap'), { newDocument: updated }));
       return updated.documentElement.classList.contains('dark');
     };
-    expect(toggle('<script data-sh-darstellung-skript></script>')).toBe(true);
+    expect(toggle('<script data-app-appearance-script></script>')).toBe(true);
     expect(toggle('')).toBe(false);
   });
 });
@@ -161,7 +161,7 @@ describe('Appearance: saving and selection', () => {
   it.skipIf(!existsSync(file('/de/help/appearance/')))('a tap takes effect immediately, sets the checkmark and stays on the page', () => {
     start();
     const dok = new DOMParser().parseFromString(readFileSync(file('/de/help/appearance/'), 'utf8'), 'text/html');
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     appearanceChoice(root, from.signal);
     const radios = [...root.querySelectorAll<HTMLElement>('[role="radio"]')];
@@ -173,7 +173,7 @@ describe('Appearance: saving and selection', () => {
     expect(chosen()).toEqual(['Dunkel']);
     expect(dark()).toBe(true);
     expect(location.href).toBe(before);
-    expect(root.querySelector('.sh-zurueck')!.getAttribute('href')).toBe('/de/help/');
+    expect(root.querySelector('.app-back')!.getAttribute('href')).toBe('/de/help/');
   });
 });
 
@@ -206,8 +206,8 @@ describe('Appearance: pages', () => {
   });
 
   it.skipIf(!existsSync(file('/de/')))('is in the head of every app page, not on the website', () => {
-    for (const path of ['/', '/de/', '/de/write/', '/pl/help/appearance/', '/de/my-card/print/']) expect(readFileSync(file(path), 'utf8'), path).toContain('data-sh-darstellung-skript');
-    for (const path of ['/about/', '/de/background/', '/contact/', '/privacy/', '/de/legal-notice/']) expect(readFileSync(file(path), 'utf8'), path).not.toContain('data-sh-darstellung-skript');
+    for (const path of ['/', '/de/', '/de/write/', '/pl/help/appearance/', '/de/my-card/print/']) expect(readFileSync(file(path), 'utf8'), path).toContain('data-app-appearance-script');
+    for (const path of ['/about/', '/de/background/', '/contact/', '/privacy/', '/de/legal-notice/']) expect(readFileSync(file(path), 'utf8'), path).not.toContain('data-app-appearance-script');
   });
 });
 
@@ -219,8 +219,8 @@ const light = (hex: string) => {
 const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
 
 describe.each([
-  ['hell', css.slice(css.indexOf(':root {'), css.indexOf('.dark .sh {'))],
-  ['dunkel', css.slice(css.indexOf('html.dark .sh {'))],
+  ['hell', css.slice(css.indexOf(':root {'), css.indexOf('.dark .app {'))],
+  ['dunkel', css.slice(css.indexOf('html.dark .app {'))],
 ])('Darstellung: Kontrast %s', (mode, block) => {
   const w = (name: string) => block.match(new RegExp(`--tfw-${name}:\\s*(#[0-9A-Fa-f]{6})`))![1]!;
   const text: [string, string][] = [

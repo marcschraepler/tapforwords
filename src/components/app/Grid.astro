@@ -51,21 +51,21 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
 ---
 
 {!scale && <Paging language={language} />}
-<ul class:list={['sh-kacheln', { 'sh-kacheln-skala': scale }]} role="list" data-sh-kacheln={scale ? undefined : ''} data-sh-ordnung={key}>
+<ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key}>
   {tiles.map((k, i) => (
-    <li class:list={[{ 'sh-kachel-quer-li': k.landscape }]} data-sh-quer={k.landscape ? '2' : undefined} data-sh-bereich={k.area} data-sh-art={k.art} data-sh-stufe={k.level !== undefined ? String(k.level) : undefined} data-sh-standard-aus={k.defaultOff ? '' : undefined} data-sh-ausgeblendet={k.defaultOff ? '' : undefined} data-sh-untertitel={k.subtitle} data-sh-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-sh-nr={key ? i : undefined} data-sh-nicht-drucken={k.karte && !k.withPrint ? '' : undefined}>
+    <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined} data-app-not-print={k.karte && !k.withPrint ? '' : undefined}>
       {k.href ? (
-        <a href={k.href} class:list={['sh-kachel sh-ordner', { 'sh-kachel-quer': k.landscape }]}>
+        <a href={k.href} class:list={['app-tile app-folder', { 'app-tile-landscape': k.landscape }]}>
           {k.symbol && <AppIcon name={k.symbol} />}
-          <span class="sh-wort">{k.wort}</span>
-          <span class="sh-ordnerzeichen" aria-hidden="true"><Icon name={k.landscape ? 'ph:caret-right-bold' : 'ph:arrow-right-bold'} /></span>
+          <span class="app-word">{k.wort}</span>
+          <span class="app-foldersign" aria-hidden="true"><Icon name={k.landscape ? 'ph:caret-right-bold' : 'ph:arrow-right-bold'} /></span>
         </a>
       ) : (
-        <button type="button" class:list={['sh-kachel', { 'sh-kachel-karte': k.karte, 'sh-kachel-quer': k.landscape }]} data-satz={k.text} data-sh-karte={k.karte ? '' : undefined}>
+        <button type="button" class:list={['app-tile', { 'app-tile-card': k.karte, 'app-tile-landscape': k.landscape }]} data-sentence={k.text} data-app-card={k.karte ? '' : undefined}>
           {k.symbol && <AppIcon name={k.symbol} />}
-          {k.level !== undefined && <span class="sh-skala-feld" aria-hidden="true"><span class={`sh-skala-kreis sh-skala-kreis-${k.level}`}></span></span>}
-          <span class="sh-wort">{k.wort}</span>
-          <span class="sh-voll">{k.text}</span>
+          {k.level !== undefined && <span class="app-scale-field" aria-hidden="true"><span class={`app-scale-circle app-scale-circle-${k.level}`}></span></span>}
+          <span class="app-word">{k.wort}</span>
+          <span class="app-full">{k.text}</span>
         </button>
       )}
     </li>
@@ -79,22 +79,22 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
     (function () {
       const ul = document.currentScript.previousElementSibling;
       function raw() {
-        try { return JSON.stringify(JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung'))[ul.dataset.shOrdnung] || null); } catch (e) { return 'null'; }
+        try { return JSON.stringify(JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung'))[ul.dataset.appOrder] || null); } catch (e) { return 'null'; }
       }
       function size() {
         try { const g = localStorage.getItem('navigator-sprechhilfe-kachelgroesse'); return g === 'gross' || g === 'sehr-gross' ? g : ''; } catch (e) { return ''; }
       }
-      if (ul.dataset.shOrdnung === 'tafel' && size()) ul.dataset.shGroesse = size();
+      if (ul.dataset.appOrder === 'tafel' && size()) ul.dataset.appSize = size();
       try {
-        ul.dataset.shGemerkt = raw();
-        const entry = JSON.parse(ul.dataset.shGemerkt);
+        ul.dataset.appRemembered = raw();
+        const entry = JSON.parse(ul.dataset.appRemembered);
         if (entry) {
           const li = {};
-          const standard = Array.prototype.map.call(ul.children, function (el) { li[el.dataset.shId] = el; return el.dataset.shId; });
+          const standard = Array.prototype.map.call(ul.children, function (el) { li[el.dataset.appId] = el; return el.dataset.appId; });
           const r = (entry.r || []).slice();
           const off = (entry.aus || []).slice();
           const on = (entry.ein || []).slice();
-          const regular = standard.filter(function (k) { return !li[k].hasAttribute('data-sh-standard-aus'); });
+          const regular = standard.filter(function (k) { return !li[k].hasAttribute('data-app-default-off'); });
           const sequence = r.filter(function (k) { return standard.indexOf(k) >= 0; });
           regular.forEach(function (k, i) {
             if (sequence.indexOf(k) >= 0) return;
@@ -104,20 +104,20 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
           standard.forEach(function (k) { if (sequence.indexOf(k) < 0) sequence.push(k); });
           sequence.forEach(function (k) { ul.append(li[k]); });
           standard.forEach(function (k) {
-            const defaultHidden = li[k].hasAttribute('data-sh-standard-aus');
+            const defaultHidden = li[k].hasAttribute('data-app-default-off');
             const shouldHide = off.indexOf(k) >= 0 || (defaultHidden && on.indexOf(k) < 0);
-            if (shouldHide) li[k].setAttribute('data-sh-ausgeblendet', '');
-            else li[k].removeAttribute('data-sh-ausgeblendet');
+            if (shouldHide) li[k].setAttribute('data-app-hidden', '');
+            else li[k].removeAttribute('data-app-hidden');
           });
         } else {
           const alle = JSON.parse(localStorage.getItem('navigator-sprechhilfe-ordnung')) || {};
           if (alle.start || alle.phrases) {
-            ul.setAttribute('data-sh-wartet', '');
-            setTimeout(function () { ul.removeAttribute('data-sh-wartet'); }, 2000);
+            ul.setAttribute('data-app-waiting', '');
+            setTimeout(function () { ul.removeAttribute('data-app-waiting'); }, 2000);
           }
         }
       } catch (e) {}
-      addEventListener('pageshow', function (e) { if (e.persisted && (ul.dataset.shGemerkt !== raw() || (ul.dataset.shGroesse || '') !== size())) location.reload(); });
+      addEventListener('pageshow', function (e) { if (e.persisted && (ul.dataset.appRemembered !== raw() || (ul.dataset.appSize || '') !== size())) location.reload(); });
     })();
   </script>
 )}

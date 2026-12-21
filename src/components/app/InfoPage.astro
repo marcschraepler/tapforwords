@@ -28,15 +28,15 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
   jaNein={false}
   gear={false}
 >
-  <p class="sh-info-text">{u.paragraph1}</p>
-  <p class="sh-info-text">{u.paragraph2}</p>
+  <p class="app-info-text">{u.paragraph1}</p>
+  <p class="app-info-text">{u.paragraph2}</p>
 
-  <div data-sh-einstellungen>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
       <li><Route href={f.pfade.geschichte} label={u.nav.geschichte} symbol="ph:user-bold" /></li>
     </ul>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
       <li><Route href={legal.privacy} label={t.links.privacy} symbol="ph:shield-check-bold" {...extern} /></li>
       <li><Route href={legal.impressum} label={t.links.impressum} symbol="ph:file-text-bold" {...extern} /></li>
@@ -45,16 +45,16 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
 
   {/* In the store apps there would be nothing to load, and hidden features are not allowed there. */}
   {NATIVE ? (
-    <p class="sh-info-fuss">{versionsText(language)}</p>
+    <p class="app-info-footer">{versionsText(language)}</p>
   ) : (
     <>
-      <button type="button" class="sh-info-fuss" data-sh-version aria-haspopup="dialog">{versionsText(language)}</button>
+      <button type="button" class="app-info-footer" data-app-version aria-haspopup="dialog">{versionsText(language)}</button>
 
-      <dialog class="sh-update" data-sh-update aria-labelledby="sh-update-version" data-build={__BUILD_ID__} data-basis={f.basis} data-laeuft={a.running} data-aktuell={a.aktuell} data-offline={a.offline} data-fehler={a.fehler}>
-        <p class="sh-update-version" id="sh-update-version">{versionsText(language)} ({__BUILD_ID__})</p>
-        <p class="sh-update-meldung" data-sh-update-meldung role="status"></p>
-        <button type="button" class="sh-knopf sh-knopf-blau" data-sh-update-laden>{a.laden}</button>
-        <button type="button" class="sh-knopf" data-sh-update-zu>{t.zuruecksetzen.abbrechen}</button>
+      <dialog class="app-update" data-app-update aria-labelledby="app-update-version" data-build={__BUILD_ID__} data-base={f.basis} data-running={a.running} data-current={a.aktuell} data-offline={a.offline} data-error={a.fehler}>
+        <p class="app-update-version" id="app-update-version">{versionsText(language)} ({__BUILD_ID__})</p>
+        <p class="app-update-message" data-app-update-message role="status"></p>
+        <button type="button" class="app-button app-button-blue" data-app-update-load>{a.laden}</button>
+        <button type="button" class="app-button" data-app-update-close>{t.zuruecksetzen.abbrechen}</button>
       </dialog>
     </>
   )}
@@ -64,21 +64,21 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
   import { onPage } from '../../lib/client/lifecycle';
   import { hiddenUpdate } from '../../lib/client/update';
 
-  onPage<HTMLDialogElement>('[data-sh-update]', hiddenUpdate);
+  onPage<HTMLDialogElement>('[data-app-update]', hiddenUpdate);
 </script>
 
 <style>
-  .sh-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .sh-info-text + .sh-info-text { margin-top: 0.5rem; }
-  .sh-wege { margin: 1.5rem 0 0; }
-  .sh-wege + .sh-wege { margin-top: 1.25rem; }
-  .sh-wege :global(.sh-weg-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
-  .sh-info-fuss { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--sh-leise); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .sh-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--sh-radius-gruppe); background: var(--sh-grund); color: var(--sh-tinte); text-align: center; }
-  .sh-update[open] { display: grid; gap: 0.5rem; }
-  .sh-update::backdrop { background: rgb(15 20 25 / 0.62); }
-  .sh-update-version { margin: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
-  .sh-update-meldung { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
-  .sh-update-meldung:empty { position: absolute; }
+  .app-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+  .app-info-text + .app-info-text { margin-top: 0.5rem; }
+  .app-paths { margin: 1.5rem 0 0; }
+  .app-paths + .app-paths { margin-top: 1.25rem; }
+  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
+  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
+  .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .app-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--app-radius-group); background: var(--app-background); color: var(--app-ink); text-align: center; }
+  .app-update[open] { display: grid; gap: 0.5rem; }
+  .app-update::backdrop { background: rgb(15 20 25 / 0.62); }
+  .app-update-version { margin: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+  .app-update-message { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+  .app-update-message:empty { position: absolute; }
 </style>

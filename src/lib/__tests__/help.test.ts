@@ -10,9 +10,9 @@ import { WORD_PROVIDER } from '../word-provider';
 /** Settings > Help: nine topics, each with its own page. Sound additionally under “Stimme”. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const doc = (path: string) => new DOMParser().parseFromString(page(path), 'text/html');
-const mainPart = (path: string) => doc(path).querySelector('.sh-inhalt')!;
+const mainPart = (path: string) => doc(path).querySelector('.app-content')!;
 const title = (path: string) => doc(path).querySelector('h1')!.textContent!.trim();
-const back = (path: string) => doc(path).querySelector('a.sh-zurueck')!.getAttribute('href');
+const back = (path: string) => doc(path).querySelector('a.app-back')!.getAttribute('href');
 const sentences = (path: string, selection: string) => [...mainPart(path).querySelectorAll(selection)].map((e) => e.textContent!.trim());
 const allTexts = (value: unknown): string[] => (typeof value === 'string' ? [value] : Object.values(value as object).flatMap(allTexts));
 const form = (value: unknown): unknown => (typeof value === 'string' ? 'text' : Array.isArray(value) ? value.map(form) : Object.fromEntries(Object.entries(value as object).map(([k, w]) => [k, form(w)])));
@@ -20,7 +20,7 @@ const form = (value: unknown): unknown => (typeof value === 'string' ? 'text' : 
 describe('Sprechhilfe: help', () => {
   it.each(LANGUAGES)('lists seven entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
     const f = appContent(language);
-    const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
+    const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
     expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
@@ -29,13 +29,13 @@ describe('Sprechhilfe: help', () => {
     const n = helpTexts(language).nav;
     const dok = mainPart(f.pfade.anleitung);
     expect(dok.querySelectorAll('h2, p:not(.einschub), details, input')).toHaveLength(0);
-    expect([...dok.querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
+    expect([...dok.querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
       [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
       [[f.pfade.tonhilfe, n.ton], [f.pfade.install, n.install]],
       [[f.pfade.angehoerige, n.angehoerige]],
     ]);
     // Only “App installieren” disappears in the installed app.
-    expect([...dok.querySelectorAll('[data-sh-nur-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
+    expect([...dok.querySelectorAll('[data-app-only-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
     expect(title(f.pfade.anleitung)).toBe(n.hilfe);
     expect(back(f.pfade.anleitung)).toBe(f.pfade.hilfe);
   });
@@ -54,7 +54,7 @@ describe('Sprechhilfe: help', () => {
     ] as const;
     for (const [path, name, texts] of topics) {
       expect(title(path), path).toBe(name);
-      expect(sentences(path, '.sh-thema p, .sh-thema li'), path).toEqual(texts);
+      expect(sentences(path, '.app-topic p, .app-topic li'), path).toEqual(texts);
       expect(mainPart(path).querySelectorAll('a, button, details, img, iframe, video, input'), path).toHaveLength(0);
       expect(back(path), path).toBe(f.pfade.anleitung);
     }
@@ -67,7 +67,7 @@ describe('Sprechhilfe: help', () => {
     const w = helpTexts(language).wort;
     expect(title(f.pfade.wortFinden)).toBe(helpTexts(language).nav.wort);
     expect(sentences(f.pfade.wortFinden, 'h2')).toEqual([w.so, w.important]);
-    expect(sentences(f.pfade.wortFinden, '.sh-wf-text p')).toEqual([...w.steps, ...(WORD_PROVIDER.ruecklinks ? w.ruecklinks : []), ...w.notices]);
+    expect(sentences(f.pfade.wortFinden, '.app-fw-text p')).toEqual([...w.steps, ...(WORD_PROVIDER.ruecklinks ? w.ruecklinks : []), ...w.notices]);
     expect([...mainPart(f.pfade.wortFinden).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([WORD_PROVIDER.privacy]);
     expect(mainPart(f.pfade.wortFinden).querySelectorAll('button, details')).toHaveLength(0);
   });
@@ -76,28 +76,28 @@ describe('Sprechhilfe: help', () => {
     const f = appContent(language);
     const t = helpTexts(language);
     const dok = mainPart(f.pfade.tonhilfe);
-    expect(sentences(f.pfade.tonhilfe, '.sh-hinweise p:not([data-sh-stimmen-geraet])')).toEqual(t.ton.notices);
-    expect(dok.querySelector('.sh-hinweise p[data-sh-stimmen-geraet="iphone"]')!.textContent).toBe(f.helpPage.soundCheckIphone);
-    const test = dok.querySelector('[data-sh-stimme-testen]')!;
+    expect(sentences(f.pfade.tonhilfe, '.app-hints p:not([data-app-voices-device])')).toEqual(t.ton.notices);
+    expect(dok.querySelector('.app-hints p[data-app-voices-device="iphone"]')!.textContent).toBe(f.helpPage.soundCheckIphone);
+    const test = dok.querySelector('[data-app-voice-test]')!;
     expect(test.textContent).toContain(t.ton.testen);
-    expect(test.classList.contains('sh-knopf-haupt')).toBe(true);
+    expect(test.classList.contains('app-button-main')).toBe(true);
     expect([...dok.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.stimme]);
     expect(title(f.pfade.tonhilfe)).toBe(t.nav.ton);
     // One target for both paths; from both starting points “Zurück” leads back.
     expect(sentences(f.pfade.ton, `a[href="${f.pfade.tonhilfe}"]`)).toEqual([t.nav.ton]);
     expect(back(f.pfade.tonhilfe)).toBe(f.pfade.ton);
-    expect(JSON.parse(doc(f.pfade.tonhilfe).querySelector<HTMLElement>('a.sh-zurueck')!.dataset.shZurueckAuch!)).toContain(f.pfade.anleitung);
+    expect(JSON.parse(doc(f.pfade.tonhilfe).querySelector<HTMLElement>('a.app-back')!.dataset.appBackToo!)).toContain(f.pfade.anleitung);
   });
 
   it.each(LANGUAGES)('shows introduction, action, steps and the “installed” state under “App installieren” (%s)', (language) => {
     const f = appContent(language);
     const t = helpTexts(language).install;
     const dok = mainPart(f.pfade.install);
-    expect(sentences(f.pfade.install, '[data-sh-nur-browser] p')).toEqual(t.intro);
-    expect(dok.querySelector('[data-sh-install-knopf]')!.textContent).toContain(f.install.knopf);
-    expect([...dok.querySelectorAll('[data-sh-install-weg="iphone"] li')].map((li) => li.textContent)).toEqual(t.iphone);
-    expect([...dok.querySelectorAll('[data-sh-install-weg="android"] li')].map((li) => li.textContent)).toEqual(t.android);
-    expect(dok.querySelector('[data-sh-install-fertig]')!.textContent).toBe(t.fertig);
+    expect(sentences(f.pfade.install, '[data-app-only-browser] p')).toEqual(t.intro);
+    expect(dok.querySelector('[data-app-install-button]')!.textContent).toContain(f.install.knopf);
+    expect([...dok.querySelectorAll('[data-app-install-path="iphone"] li')].map((li) => li.textContent)).toEqual(t.iphone);
+    expect([...dok.querySelectorAll('[data-app-install-path="android"] li')].map((li) => li.textContent)).toEqual(t.android);
+    expect(dok.querySelector('[data-app-install-done]')!.textContent).toBe(t.fertig);
     expect(dok.querySelectorAll('details')).toHaveLength(0);
     expect(title(f.pfade.install)).toBe(helpTexts(language).nav.install);
   });

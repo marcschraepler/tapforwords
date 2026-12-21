@@ -9,7 +9,7 @@ export interface PageTexts {
   karte?: AppTexts['karte'];
 }
 
-export const pageTexts = (): PageTexts => JSON.parse(document.getElementById('sh-texte')?.textContent ?? '{}') as PageTexts;
+export const pageTexts = (): PageTexts => JSON.parse(document.getElementById('app-texts')?.textContent ?? '{}') as PageTexts;
 
 export const fill = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match));

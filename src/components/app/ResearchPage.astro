@@ -17,9 +17,9 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 <ProfessionalPage language={language} seite="forschung" title={h.title} description={h.description} heading={n.prinzipien}>
   {h.prinzipien.map((p) => (
-    <section class="sh-fach-prinzip" id={p.id} aria-labelledby={p.id ? `${p.id}-h` : undefined}>
+    <section class="app-professional-principle" id={p.id} aria-labelledby={p.id ? `${p.id}-h` : undefined}>
       <h2 id={p.id ? `${p.id}-h` : undefined}>{p.area}</h2>
-      {!same(p.area, p.titel) && <p class="sh-fach-fett">{p.titel}</p>}
+      {!same(p.area, p.titel) && <p class="app-professional-bold">{p.titel}</p>}
       {p.text.map((sentence) => <p>{sentence}</p>)}
       <EvidenceLine label={h.evidenceLabel} evidence={p.evidence} newWindow={f.frame.newWindow} />
     </section>

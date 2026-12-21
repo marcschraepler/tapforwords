@@ -102,26 +102,26 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, perso
   it.each(LANGUAGES)('shows the 18 direct default statements on the board without folders or tools (%s)', (language) => {
     const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8'), 'text/html');
-    const items = [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')];
-    const visible = items.filter((li) => !li.hasAttribute('data-sh-standard-aus'));
-    expect(visible.map((li) => li.dataset.shId)).toEqual([...DEFAULT_START_IDS]);
+    const items = [...dok.querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li')];
+    const visible = items.filter((li) => !li.hasAttribute('data-app-default-off'));
+    expect(visible.map((li) => li.dataset.appId)).toEqual([...DEFAULT_START_IDS]);
     for (const li of items) {
-      expect(li.querySelector('a.sh-ordner')).toBeNull();
-      expect(li.querySelector('button.sh-kachel[data-satz]')).not.toBeNull();
+      expect(li.querySelector('a.app-folder')).toBeNull();
+      expect(li.querySelector('button.app-tile[data-sentence]')).not.toBeNull();
     }
-    expect(dok.querySelector('.sh-ausweis-banner')).not.toBeNull();
-    expect(dok.querySelectorAll('.sh-jn-knopf')).toHaveLength(3);
+    expect(dok.querySelector('.app-idcard-banner')).not.toBeNull();
+    expect(dok.querySelectorAll('.app-yn-button')).toHaveLength(3);
   });
 
   it('no longer contains a regular template library in management', () => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     homePage(root, abort.signal, () => {});
-    expect(root.querySelector('[data-sh-weitere-seite]')).toBeNull();
-    expect(root.querySelector('[data-sh-weitere-suche]')).toBeNull();
-    expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
+    expect(root.querySelector('[data-app-more-page]')).toBeNull();
+    expect(root.querySelector('[data-app-more-search]')).toBeNull();
+    expect(root.querySelector('[data-app-more-category]')).toBeNull();
   });
 
   it('hides the paging buttons when at most 6 tiles are visible; “Anpassen” stays', () => {
@@ -135,14 +135,14 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, perso
       }),
     );
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
-    const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
+    const root = document.importNode(dok.querySelector<HTMLElement>('[data-app-root]')!, true);
     document.body.append(root);
     abort = new AbortController();
     homePage(root, abort.signal, () => {});
     tileGrid(root, abort.signal);
-    const bar = root.querySelector<HTMLElement>('[data-sh-blaettern]')!;
-    expect(bar.hasAttribute('data-eine')).toBe(true);
-    expect([...bar.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')].every((k) => k.disabled)).toBe(true);
+    const bar = root.querySelector<HTMLElement>('[data-app-paging]')!;
+    expect(bar.hasAttribute('data-one')).toBe(true);
+    expect([...bar.querySelectorAll<HTMLButtonElement>('[data-app-page]')].every((k) => k.disabled)).toBe(true);
     expect(bar.hidden).toBe(true);
   });
 });

@@ -7,7 +7,7 @@ describe('Post-processing for the native app', () => {
   const html =
     '<head><link rel="preconnect" href="https://stats.msvg.eu"><link rel="manifest" href="/manifest.webmanifest">' +
     '<style>@media (display-mode: standalone){a{}}</style></head>' +
-    '<script type="application/json" id="sh-audio">{"stimmen":{},"laden":{"w":{"mb":60}}}</script>';
+    '<script type="application/json" id="app-audio">{"stimmen":{},"laden":{"w":{"mb":60}}}</script>';
 
   it('puts the bridge first and removes statistics, manifest and voices for later download', () => {
     const app = forApp(html);

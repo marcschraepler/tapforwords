@@ -27,62 +27,62 @@ const t = f.helpPage.areas.sprache;
   backHref={f.pfade.hilfe}
   jaNein={false}
 >
-  <ul class="sh-sprachen-liste sh-liste-gruppe" role="list" aria-label={t.titel}>
+  <ul class="app-languages-list app-list-group" role="list" aria-label={t.titel}>
     {SITE_LANGUAGES_SORTED.map((s) => (
       <li>
         <a
           href={pagePath(s, 'hilfe')}
-          class="sh-sprache-zeile"
+          class="app-language-row"
           lang={s}
           hreflang={s}
           aria-current={s === language ? 'page' : undefined}
-          data-sh-sprache={s}
+          data-app-language={s}
         >
           <span>{APP_NAMES[s]}</span>
-          {s === language && <Icon name="ph:check-bold" class="sh-sprache-haken" aria-hidden="true" />}
+          {s === language && <Icon name="ph:check-bold" class="app-language-check" aria-hidden="true" />}
         </a>
       </li>
     ))}
   </ul>
-  <p class="sh-hinweis" data-sh-sprache-offline hidden>{f.frame.languageOffline}</p>
+  <p class="app-hint" data-app-language-offline hidden>{f.frame.languageOffline}</p>
 </AppLayout>
 
 <style>
-  .sh-sprache-zeile {
+  .app-language-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     min-height: 3.5rem;
     padding: 0.625rem 1rem;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 600;
     text-decoration: none;
   }
-  .sh-sprache-zeile[aria-current='page'] {
-    background: var(--sh-blau-hell);
+  .app-language-row[aria-current='page'] {
+    background: var(--app-blue-light);
     font-weight: 700;
-    color: var(--sh-blau-tief);
+    color: var(--app-blue-deep);
   }
-  .sh-sprache-zeile:focus-visible {
+  .app-language-row:focus-visible {
     outline-offset: -4px;
   }
   @media (hover: hover) and (pointer: fine) {
-    .sh-sprache-zeile:not([aria-current='page']):hover {
-      background: color-mix(in srgb, var(--sh-blau) 5%, transparent);
+    .app-language-row:not([aria-current='page']):hover {
+      background: color-mix(in srgb, var(--app-blue) 5%, transparent);
     }
   }
-  .sh-sprache-zeile > span { min-width: 0; overflow-wrap: anywhere; }
-  .sh-sprache-haken {
+  .app-language-row > span { min-width: 0; overflow-wrap: anywhere; }
+  .app-language-check {
     width: 1.25rem;
     height: 1.25rem;
-    color: var(--sh-blau);
+    color: var(--app-blue);
     flex-shrink: 0;
   }
 </style>
 
 <script>
-  const notice = document.querySelector<HTMLElement>('[data-sh-sprache-offline]');
+  const notice = document.querySelector<HTMLElement>('[data-app-language-offline]');
   if (notice) notice.hidden = navigator.onLine;
 </script>

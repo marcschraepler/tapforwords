@@ -14,11 +14,11 @@ export const BAR_DARK = '#121820';
  * If the browser refuses to store, `wahl` applies until reload.
  */
 export const APPEARANCE_SCRIPT = `(function () {
-  if (window.shDarstellung) return window.shDarstellung.apply();
+  if (window.appAppearance) return window.appAppearance.apply();
   var media = function (q) { return window.matchMedia ? matchMedia(q) : { matches: false }; };
   var system = media('(prefers-color-scheme: dark)');
   var desktop = media('${DESKTOP} and (not (display-mode: standalone))');
-  var state = window.shDarstellung = { wahl: null, read: read, apply: apply };
+  var state = window.appAppearance = { wahl: null, read: read, apply: apply };
   function read() {
     var w = state.wahl;
     try { w = w || localStorage.getItem('${STORAGE_KEYS.APPEARANCE}'); } catch (e) {}
@@ -26,7 +26,7 @@ export const APPEARANCE_SCRIPT = `(function () {
   }
   function apply(doc) {
     doc = doc || document;
-    if (!doc.querySelector('[data-sh-darstellung-skript]')) return;
+    if (!doc.querySelector('[data-app-appearance-script]')) return;
     var wahl = read();
     var dunkel = wahl === 'dunkel' || (wahl === 'system' && system.matches);
     doc.documentElement.classList.toggle('dark', dunkel);
@@ -39,7 +39,7 @@ export const APPEARANCE_SCRIPT = `(function () {
       bar.content = seite ? '${BAR_DARK}' : bar.dataset.hell;
     }
     if (schema) schema.content = seite ? 'dark' : 'only light';
-    if (doc === document) document.dispatchEvent(new CustomEvent('sh-darstellung', { detail: { wahl: wahl, dunkel: dunkel } }));
+    if (doc === document) document.dispatchEvent(new CustomEvent('app-appearance', { detail: { wahl: wahl, dunkel: dunkel } }));
   }
   apply();
   var refresh = function () { apply(); };

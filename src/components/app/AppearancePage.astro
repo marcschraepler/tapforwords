@@ -21,10 +21,10 @@ const t = APPEARANCE_TEXTS[language];
   backHref={f.pfade.hilfe}
   jaNein={false}
 >
-  <ul class="sh-liste-gruppe" role="radiogroup" aria-label={t.titel} data-sh-darstellung-wahl>
+  <ul class="app-list-group" role="radiogroup" aria-label={t.titel} data-app-appearance-choice>
     {APPEARANCES.map((d) => (
       <li role="none">
-        <button type="button" class="sh-darstellung-zeile" data-sh-darstellung={d} role="radio" aria-checked="false">
+        <button type="button" class="app-appearance-row" data-app-appearance={d} role="radio" aria-checked="false">
           <span>{t[d]}</span>
           <Icon name="ph:check-bold" aria-hidden="true" />
         </button>
@@ -35,7 +35,7 @@ const t = APPEARANCE_TEXTS[language];
 
 <style>
   /* Same row as on the “Sprache” and “Stimme” pages. */
-  .sh-darstellung-zeile {
+  .app-appearance-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -44,16 +44,16 @@ const t = APPEARANCE_TEXTS[language];
     min-height: 3.5rem;
     padding: 0.625rem 1rem;
     border: 0;
-    background: var(--sh-flaeche);
-    color: var(--sh-tinte);
+    background: var(--app-surface);
+    color: var(--app-ink);
     font-size: 1.0625rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
-  .sh-darstellung-zeile > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-darstellung-zeile > svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sh-blau); visibility: hidden; }
-  .sh-darstellung-zeile[aria-checked='true'] { background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-weight: 700; }
-  .sh-darstellung-zeile[aria-checked='true'] > svg { visibility: visible; }
-  .sh-darstellung-zeile:focus-visible { outline-offset: -4px; }
+  .app-appearance-row > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .app-appearance-row > svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-blue); visibility: hidden; }
+  .app-appearance-row[aria-checked='true'] { background: var(--app-blue-light); color: var(--app-blue-deep); font-weight: 700; }
+  .app-appearance-row[aria-checked='true'] > svg { visibility: visible; }
+  .app-appearance-row:focus-visible { outline-offset: -4px; }
 </style>

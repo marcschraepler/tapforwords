@@ -4,7 +4,7 @@ const MIN_REM = 1.5;
 /** Shrinks the font until the longest word fits on one line: whoever is looking for a word must see it in one piece. */
 export function adjustWordSize(el: HTMLElement): void {
   el.style.removeProperty('font-size');
-  el.removeAttribute('data-umbruch');
+  el.removeAttribute('data-wrap');
   const width = el.clientWidth;
   if (!width || el.scrollWidth <= width) return;
   const min = MIN_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -13,7 +13,7 @@ export function adjustWordSize(el: HTMLElement): void {
     size = Math.max(min, Math.min(size - 1, Math.floor((size * width) / el.scrollWidth)));
     el.style.fontSize = `${size}px`;
   }
-  el.toggleAttribute('data-umbruch', el.scrollWidth > width);
+  el.toggleAttribute('data-wrap', el.scrollWidth > width);
 }
 
 export function keepWordSize(el: HTMLElement, signal: AbortSignal): void {

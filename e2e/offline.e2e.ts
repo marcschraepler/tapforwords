@@ -3,7 +3,7 @@ import { test, expect, offlineReady, designed, thirst, close } from './helpers';
 test('1 tap a tile: large, spoken once, focus returns', async ({ page }) => {
   await page.goto('/de/');
   await thirst(page).click();
-  await expect(page.locator('[data-sh-gross-text]')).toHaveText('Ich habe Durst.');
+  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich habe Durst.');
   await close(page);
   await expect(thirst(page)).toBeFocused();
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Ich habe Durst.']);

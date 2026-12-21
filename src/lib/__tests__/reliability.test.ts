@@ -124,7 +124,7 @@ describe('Sprechhilfe: announcement that never happens', () => {
 
   it('falls back to the bundled recording when the device voice aborts silently', () => {
     resetAudio();
-    document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
     speak('Hilfe');
     expect(spoken).toHaveLength(1);
     spoken[0].onend();
@@ -142,7 +142,7 @@ describe('Sprechhilfe: announcement that never happens', () => {
   const customVoiceWithRecording = () => {
     resetAudio();
     localStorage.setItem(STORAGE_KEYS.VOICE, 'sprechhilfe:w');
-    document.body.innerHTML = `<script type="application/json" id="sh-texte">{"language":"de"}</script><script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="app-texts">{"language":"de"}</script><script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
   };
 
   it('speaks with the device voice when the recording has not started after 3 s', () => {
@@ -275,8 +275,8 @@ describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
 
   it('the full screen focuses the surface, not the way back', () => {
     const frame = read('src/components/AppLayout.astro');
-    expect(frame).toContain('<div class="sh-gross-innen" tabindex="-1" autofocus>');
-    expect(frame).not.toMatch(/data-sh-schliessen autofocus/);
+    expect(frame).toContain('<div class="app-large-inner" tabindex="-1" autofocus>');
+    expect(frame).not.toMatch(/data-app-close autofocus/);
   });
   it('a photo is not saved twice', () => {
     expect(read('src/lib/client/home.ts')).toContain('if (saves) return;');
@@ -361,7 +361,7 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
   it('haltOffline deduplicates hashes and loads at most 4 files at once', async () => {
     const w: Record<string, string> = { dup1: 'h0', dup2: 'h0' };
     for (let i = 1; i <= 9; i++) w[`satz-${i}`] = `h${i}`;
-    document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w, m: {}, laden: {} })}</script>`;
+    document.body.innerHTML = `<script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w, m: {}, laden: {} })}</script>`;
     let active = 0;
     let maxActive = 0;
     let calls = 0;

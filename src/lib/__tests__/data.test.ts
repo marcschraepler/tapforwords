@@ -8,14 +8,14 @@ import { DRAW_TEXTS } from '../draw-texts';
 
 /** Settings and „Meine Daten“: five entries in two groups without a visible heading; data, board printing and reset separate. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
-const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.sh-inhalt')!;
+const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const title = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: settings and Meine Daten', () => {
   it.each(LANGUAGES)('shows seven entries in four groups, „Meine Kacheln“ alone first, and no visible heading (%s)', (language) => {
     const f = appContent(language);
     const dok = mainPart(f.pfade.hilfe);
-    const groups = [...dok.querySelectorAll('.sh-wege')];
+    const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
       [`${f.pfade.tafel}#kacheln-anordnen`],
       [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
@@ -25,11 +25,11 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(dok.querySelectorAll('h2, h3')).toHaveLength(0);
     // The group names remain for screen readers.
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
-    const names = dok.querySelectorAll('.sh-wege a');
+    const names = dok.querySelectorAll('.app-paths a');
     expect(names[0]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
     expect(names[4]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
-    expect(names[1]!.querySelector('[data-sh-geschlecht-wert]')).not.toBeNull();
-    expect(names[2]!.querySelector('.sh-weg-wert')).not.toBeNull();
+    expect(names[1]!.querySelector('[data-app-gender-value]')).not.toBeNull();
+    expect(names[2]!.querySelector('.app-path-value')).not.toBeNull();
   });
 
   it('names the entries in German and English as specified', () => {
@@ -44,20 +44,20 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const f = appContent(language);
     const d = DATA_TEXTS[language];
     const dok = mainPart(f.pfade.sicherung);
-    expect(dok.querySelector('.sh-daten-info')!.textContent).toBe(d.info);
-    const groups = [...dok.querySelectorAll('.sh-wege')];
+    expect(dok.querySelector('.app-data-info')!.textContent).toBe(d.info);
+    const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups).toHaveLength(3);
     const actions = [...groups[0]!.querySelectorAll('button')];
     expect(actions.map((b) => b.textContent!.trim())).toEqual([d.save, d.restore]);
-    expect(actions.map((b) => b.hasAttribute('data-sh-sicherung-speichern') || b.hasAttribute('data-sh-sicherung-laden'))).toEqual([true, true]);
-    expect(groups[0]!.querySelectorAll('.sh-einstieg-pfeil, a')).toHaveLength(0);
+    expect(actions.map((b) => b.hasAttribute('data-app-backup-save') || b.hasAttribute('data-app-backup-load'))).toEqual([true, true]);
+    expect(groups[0]!.querySelectorAll('.app-entry-arrow, a')).toHaveLength(0);
     expect([...groups[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.tafelDrucken]);
     expect([...groups[2]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
     expect(groups[2]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
     // No second delete function and no blue primary buttons on the entry page.
-    expect(dok.querySelectorAll('[data-sh-reset], .sh-knopf-blau, .sh-knopf-haupt, details, h2')).toHaveLength(0);
+    expect(dok.querySelectorAll('[data-app-reset], .app-button-blue, .app-button-main, details, h2')).toHaveLength(0);
     // The note about loading is ready and only appears on tapping.
-    const notice = dok.querySelector<HTMLElement>('[data-sh-sicherung-hinweis]')!;
+    const notice = dok.querySelector<HTMLElement>('[data-app-backup-hint]')!;
     expect(notice.hasAttribute('hidden')).toBe(true);
     expect(notice.dataset.text).toBe(f.helpPage.sicherung.loadText);
     expect(title(f.pfade.sicherung)).toBe(d.titel);
@@ -68,15 +68,15 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const z = f.helpPage.zuruecksetzen;
     const dok = mainPart(f.pfade.zuruecksetzen);
     expect(title(f.pfade.zuruecksetzen)).toBe(z.titel);
-    expect(page(f.pfade.zuruecksetzen)).toContain(`href="${f.pfade.sicherung}" class="sh-zurueck"`);
+    expect(page(f.pfade.zuruecksetzen)).toContain(`href="${f.pfade.sicherung}" class="app-back"`);
     // Deleting stays behind the same confirmation (Keep is the main button) and is not triggered on opening.
-    expect(dok.querySelector('[data-sh-reset-eigenes]')!.textContent).toContain(z.own);
-    expect(dok.querySelector('[data-sh-reset-bestaetigen]')!.hasAttribute('hidden')).toBe(true);
-    expect(dok.querySelector('[data-sh-reset-behalten]')!.classList.contains('sh-knopf-blau')).toBe(true);
-    expect(dok.querySelector('[data-sh-reset-loeschen]')).not.toBeNull();
-    expect(dok.querySelector('[data-sh-reset-leer]')!.textContent).toBe(z.nichts);
-    expect(dok.querySelector('[data-sh-sicherung]')).toBeNull();
-    expect(page(f.pfade.zuruecksetzen)).not.toContain('class="sh-reiter"');
+    expect(dok.querySelector('[data-app-reset-custom]')!.textContent).toContain(z.own);
+    expect(dok.querySelector('[data-app-reset-confirm]')!.hasAttribute('hidden')).toBe(true);
+    expect(dok.querySelector('[data-app-reset-keep]')!.classList.contains('app-button-blue')).toBe(true);
+    expect(dok.querySelector('[data-app-reset-delete]')).not.toBeNull();
+    expect(dok.querySelector('[data-app-reset-empty]')!.textContent).toBe(z.nichts);
+    expect(dok.querySelector('[data-app-backup]')).toBeNull();
+    expect(page(f.pfade.zuruecksetzen)).not.toContain('class="app-tab"');
   });
 
   it('translates every text completely and without placeholders', () => {

@@ -29,90 +29,90 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
   heading={t.messageWrite}
   backHref={f.pfade.tafel}
 >
-  <button slot="kopf-links" type="button" class="sh-zurueck" data-sh-schreib-zurueck hidden>
+  <button slot="kopf-links" type="button" class="app-back" data-app-write-back hidden>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.frame.zurueck}</span>
   </button>
   <div
-    class="sh-schreiben"
-    data-sh-schreiben
-    data-sh-foto-label={f.client.foto}
+    class="app-write"
+    data-app-write
+    data-app-photo-label={f.client.foto}
   >
-    <div class="sh-tafel sh-schreib-ansicht" data-sh-tafel="schreiben" role="region" aria-label={t.messageWrite} tabindex="-1" data-sh-nicht-drucken>
-      <div class="sh-nachricht-pult">
-        <label class="sr-only" for="sh-schreibfeld">{t.nachricht}</label>
-        <div class="sh-schreibfeld-rahmen" data-sh-schreibfeld-rahmen>
+    <div class="app-board app-write-view" data-app-board="schreiben" role="region" aria-label={t.messageWrite} tabindex="-1" data-app-not-print>
+      <div class="app-message-desk">
+        <label class="sr-only" for="app-writefield">{t.nachricht}</label>
+        <div class="app-writefield-frame" data-app-writefield-frame>
           <textarea
-            id="sh-schreibfeld"
-            class="sh-schreibfeld"
+            id="app-writefield"
+            class="app-writefield"
             rows="3"
             maxlength="200"
             placeholder={t.placeholder}
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            data-sh-feld></textarea>
-          <div class="sh-schreib-meldung">
-            <p class="sh-hinweis sh-leer-hinweis" data-sh-leer hidden>{t.onlyWrite}</p>
-            <div class="sh-rueck" data-sh-schreib-rueck hidden>
+            data-app-field></textarea>
+          <div class="app-write-message">
+            <p class="app-hint app-empty-hint" data-app-empty hidden>{t.onlyWrite}</p>
+            <div class="app-return" data-app-write-return hidden>
               <span>{t.cleared}</span>
-              <button type="button" class="sh-klein" data-sh-schreib-rueck-knopf>{t.undo}</button>
+              <button type="button" class="app-small" data-app-write-return-button>{t.undo}</button>
             </div>
           </div>
         </div>
-        <button type="button" class="sh-knopf-haupt sh-zeigen-knopf" data-sh-zeigen data-spricht="false" data-sh-bereich="geschrieben">
-          <Icon name="ph:speaker-high-bold" class="sh-zeigen-icon-ton" aria-hidden="true" />
-          <Icon name="ph:eye-bold" class="sh-zeigen-icon-still" aria-hidden="true" />
-          <span data-sh-zeigen-text>{t.largeShow}</span>
+        <button type="button" class="app-button-main app-show-button" data-app-show data-speaking="false" data-app-area="geschrieben">
+          <Icon name="ph:speaker-high-bold" class="app-show-icon-sound" aria-hidden="true" />
+          <Icon name="ph:eye-bold" class="app-show-icon-silent" aria-hidden="true" />
+          <span data-app-show-text>{t.largeShow}</span>
         </button>
-        <div class="sh-schreib-aktionen">
+        <div class="app-write-actions">
           {wordActive && (
-            <button type="button" class="sh-knopf sh-wort-finden-knopf" data-sh-modus="wort-finden">
+            <button type="button" class="app-button app-word-find-button" data-app-mode="wort-finden">
               <Icon name="find-word" aria-hidden="true" />
               <span>{w.titel}</span>
             </button>
           )}
-          <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-leeren aria-disabled="true">
+          <button type="button" class="app-button app-clear-button" data-app-clear aria-disabled="true">
             <Icon name="ph:eraser-bold" aria-hidden="true" />
             <span>{t.leeren}</span>
           </button>
         </div>
       </div>
 
-      <button type="button" class="sh-knopf sh-tasten-schalter" data-sh-tasten-umschalten data-sh-tasten-an={t.normaleKeyboard} data-sh-tasten-aus={t.largeKeys} aria-expanded="false">
-        <Icon name="ph:squares-four-bold" class="sh-tasten-icon-auf" aria-hidden="true" />
-        <Icon name="ph:keyboard-bold" class="sh-tasten-icon-zu" aria-hidden="true" />
-        <span data-sh-tasten-text>{t.largeKeys}</span>
+      <button type="button" class="app-button app-keys-switch" data-app-keys-toggle data-app-keys-on={t.normaleKeyboard} data-app-keys-off={t.largeKeys} aria-expanded="false">
+        <Icon name="ph:squares-four-bold" class="app-keys-icon-open" aria-hidden="true" />
+        <Icon name="ph:keyboard-bold" class="app-keys-icon-close" aria-hidden="true" />
+        <span data-app-keys-text>{t.largeKeys}</span>
       </button>
 
-      <div class="sh-tasten-block" data-sh-tastenfeld hidden>
-        <div class="sh-tasten-seg" role="group" aria-label={t.keysKindLabel}>
-          <button type="button" data-sh-tasten-art="abc" aria-pressed="true">{t.abcShort}</button>
-          <button type="button" data-sh-tasten-art="123" aria-pressed="false">{t.numbersShort}</button>
+      <div class="app-keys-block" data-app-keypad hidden>
+        <div class="app-keys-segment" role="group" aria-label={t.keysKindLabel}>
+          <button type="button" data-app-keys-kind="abc" aria-pressed="true">{t.abcShort}</button>
+          <button type="button" data-app-keys-kind="123" aria-pressed="false">{t.numbersShort}</button>
         </div>
-        <div class="sh-tasten-felder">
-        <div data-sh-tasten-abc>
-          <ul class="sh-raster" role="list" aria-label={t.lettersLabel}>
+        <div class="app-keys-fields">
+        <div data-app-keys-abc>
+          <ul class="app-grid" role="list" aria-label={t.lettersLabel}>
             {f.buchstaben.map((b) => (
-              <li><button type="button" class="sh-zeichen" data-sh-taste={b.toLowerCase()} aria-label={b}>{b}</button></li>
+              <li><button type="button" class="app-sign" data-app-key={b.toLowerCase()} aria-label={b}>{b}</button></li>
             ))}
           </ul>
-          <div class="sh-abc-unten">
-            <button type="button" class="sh-zeichen sh-zeichen-leer" data-sh-taste=" " aria-label={t.space}>{t.space}</button>
-            <button type="button" class="sh-zeichen sh-zeichen-zurueck" data-sh-zeichen-zurueck aria-label={t.deleteSign}>
+          <div class="app-abc-bottom">
+            <button type="button" class="app-sign app-sign-empty" data-app-key=" " aria-label={t.space}>{t.space}</button>
+            <button type="button" class="app-sign app-sign-back" data-app-sign-back aria-label={t.deleteSign}>
               <Icon name="ph:backspace-bold" aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div data-sh-tasten-123 hidden>
-          <ul class="sh-raster sh-zahlen" role="list" aria-label={t.numbersLabel}>
+        <div data-app-keys-123 hidden>
+          <ul class="app-grid app-numbers" role="list" aria-label={t.numbersLabel}>
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((z) => (
-              <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste={z}>{z}</button></li>
+              <li><button type="button" class="app-sign app-number-key" data-app-key={z}>{z}</button></li>
             ))}
-            <li><button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-taste=" " aria-label={t.space}>{t.space}</button></li>
-            <li><button type="button" class="sh-zeichen sh-zahl-taste" data-sh-taste="0">0</button></li>
+            <li><button type="button" class="app-sign app-number-key app-number-side" data-app-key=" " aria-label={t.space}>{t.space}</button></li>
+            <li><button type="button" class="app-sign app-number-key" data-app-key="0">0</button></li>
             <li>
-              <button type="button" class="sh-zeichen sh-zahl-taste sh-zahl-neben" data-sh-zeichen-zurueck aria-label={t.deleteSign}>
+              <button type="button" class="app-sign app-number-key app-number-side" data-app-sign-back aria-label={t.deleteSign}>
                 <Icon name="ph:backspace-bold" aria-hidden="true" />
               </button>
             </li>
@@ -123,40 +123,40 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
     </div>
     {wordActive && (
       <div
-        class="sh-tafel sh-schreib-ansicht"
-        data-sh-tafel="wort-finden"
+        class="app-board app-write-view"
+        data-app-board="wort-finden"
         role="region"
         aria-label={w.titel}
         tabindex="-1"
         hidden
-        data-sh-nicht-drucken
-        data-sh-wort-prompt={chooseTemplate(w)}
-        data-sh-wort-basis={returnLinks ? backBase : undefined}
-        data-sh-wort-ungueltig={w.ungueltig}
-        data-sh-wort-leer={w.leer}
-        data-sh-wort-offline={w.offline}
-        data-sh-wort-fehler={w.fehler}
-        data-sh-wort-intern={intern ? '' : undefined}
-        data-sh-wort-sprache={intern ? language : undefined}
-        data-sh-wort-sucht={intern ? w.intern.searches : undefined}
-        data-sh-wort-kein={intern ? w.intern.noMatch : undefined}
-        data-sh-wort-fehler-intern={intern ? w.intern.fehler : undefined}
+        data-app-not-print
+        data-app-word-prompt={chooseTemplate(w)}
+        data-app-word-base={returnLinks ? backBase : undefined}
+        data-app-word-invalid={w.ungueltig}
+        data-app-word-empty={w.leer}
+        data-app-word-offline={w.offline}
+        data-app-word-error={w.fehler}
+        data-app-word-internal={intern ? '' : undefined}
+        data-app-word-language={intern ? language : undefined}
+        data-app-word-searching={intern ? w.intern.searches : undefined}
+        data-app-word-no={intern ? w.intern.noMatch : undefined}
+        data-app-word-error-internal={intern ? w.intern.fehler : undefined}
       >
-        <div class="sh-nachricht-pult sh-wort-pult">
-          <label class="sh-schreib-label" for="sh-wortfeld">{w.label}</label>
+        <div class="app-message-desk app-word-desk">
+          <label class="app-write-label" for="app-wordfield">{w.label}</label>
           <textarea
-            id="sh-wortfeld"
-            class="sh-schreibfeld"
+            id="app-wordfield"
+            class="app-writefield"
             rows="3"
             maxlength="200"
             placeholder={w.example}
             autocomplete="off"
             autocapitalize="sentences"
             enterkeyhint="done"
-            aria-describedby="sh-wort-datenhinweis"
-            data-sh-wort-feld></textarea>
-          <p class="sh-wort-text sh-wort-hinweis" id="sh-wort-datenhinweis">{intern ? w.intern.hinweis : fillProvider(w.hinweis)}</p>
-          <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-los aria-disabled="true" aria-describedby={intern ? undefined : 'sh-wort-danach'}>
+            aria-describedby="app-word-datanotice"
+            data-app-word-field></textarea>
+          <p class="app-word-text app-word-hint" id="app-word-datanotice">{intern ? w.intern.hinweis : fillProvider(w.hinweis)}</p>
+          <button type="button" class="app-button-main app-word-button" data-app-word-go aria-disabled="true" aria-describedby={intern ? undefined : 'app-word-after'}>
             {intern ? (
               <>
                 <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
@@ -170,18 +170,18 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
               </>
             )}
           </button>
-          <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-status role="status"></p>
-          {!intern && <p class="sh-wort-text sh-wort-danach" id="sh-wort-danach">{[fillProvider(w.send), returnLinks && w.returnLinkHelp].filter(Boolean).join(' ')}</p>}
+          <p class="app-hint app-empty-hint" data-app-word-status role="status"></p>
+          {!intern && <p class="app-word-text app-word-after" id="app-word-after">{[fillProvider(w.send), returnLinks && w.returnLinkHelp].filter(Boolean).join(' ')}</p>}
           {intern && (
-            <div class="sh-wort-vorschlaege" data-sh-wort-vorschlaege hidden>
-              <h2 class="sh-schreib-label" data-sh-wort-vorschlaege-titel tabindex="-1">{w.intern.heading}</h2>
-              <div class="sh-wort-liste" data-sh-wort-vorschlaege-liste></div>
+            <div class="app-word-suggestions" data-app-word-suggestions hidden>
+              <h2 class="app-write-label" data-app-word-suggestions-title tabindex="-1">{w.intern.heading}</h2>
+              <div class="app-word-list" data-app-word-suggestions-list></div>
             </div>
           )}
           {intern && chatgpt && (
-            <div class="sh-wort-extern" data-sh-wort-extern-block hidden>
-              <p class="sh-wort-text sh-wort-hinweis">{fillProvider(w.hinweis)}</p>
-              <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-extern>
+            <div class="app-word-external" data-app-word-external-block hidden>
+              <p class="app-word-text app-word-hint">{fillProvider(w.hinweis)}</p>
+              <button type="button" class="app-button app-word-button" data-app-word-external>
                 <span>{fillProvider(w.knopf)}</span>
                 <Icon name="ph:arrow-square-out-bold" aria-hidden="true" />
                 <span class="sr-only">({f.frame.newWindow})</span>
@@ -189,49 +189,49 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
             </div>
           )}
         </div>
-        <div class="sh-wort-tasten" data-sh-wort-tasten></div>
-        <button type="button" class="sh-knopf sh-leeren-knopf" data-sh-wort-leeren hidden>
+        <div class="app-word-keys" data-app-word-keys></div>
+        <button type="button" class="app-button app-clear-button" data-app-word-clear hidden>
           <Icon name="ph:eraser-bold" aria-hidden="true" />
           <span>{t.leeren}</span>
         </button>
-        <div class="sh-rueck" data-sh-wort-rueck hidden>
+        <div class="app-return" data-app-word-return hidden>
           <span>{t.cleared}</span>
-          <button type="button" class="sh-klein" data-sh-wort-rueck-knopf>{t.undo}</button>
+          <button type="button" class="app-small" data-app-word-return-button>{t.undo}</button>
         </div>
       </div>
     )}
     {wordActive && (
       <div
-        class="sh-tafel sh-schreib-ansicht sh-wort-ergebnis"
-        data-sh-tafel="wort-gefunden"
+        class="app-board app-write-view app-word-result"
+        data-app-board="wort-gefunden"
         role="region"
         aria-label={w.titel}
         tabindex="-1"
         hidden
-        data-sh-nicht-drucken
-        data-sh-text-speichern={w.speichern}
-        data-sh-text-gespeichert={w.gespeichert}
-        data-sh-text-schon={w.alreadyStored}
-        data-sh-text-vorlesen={f.frame.readAloud}
-        data-sh-text-stopp={f.frame.stopp}
-        data-sh-text-voll={f.client.voll}
-        data-sh-text-gesperrt={f.client.saveLocked}
-        data-sh-text-ton={f.client.soundError}
+        data-app-not-print
+        data-app-text-save={w.speichern}
+        data-app-text-saved={w.gespeichert}
+        data-app-text-already={w.alreadyStored}
+        data-app-text-read={f.frame.readAloud}
+        data-app-text-stop={f.frame.stopp}
+        data-app-text-full={f.client.voll}
+        data-app-text-locked={f.client.saveLocked}
+        data-app-text-sound={f.client.soundError}
       >
-        <div class="sh-wort-karte">
-          <h2 class="sh-wort-gefunden" data-sh-wort-ergebnis tabindex="-1"></h2>
+        <div class="app-word-card">
+          <h2 class="app-word-found" data-app-word-result tabindex="-1"></h2>
         </div>
-        <button type="button" class="sh-knopf-haupt sh-wort-knopf" data-sh-wort-vorlesen data-spricht="false">
+        <button type="button" class="app-button-main app-word-button" data-app-word-read data-speaking="false">
           <Icon name="ph:speaker-high-bold" aria-hidden="true" />
-          <span data-sh-wort-vorlesen-text>{f.frame.readAloud}</span>
+          <span data-app-word-read-text>{f.frame.readAloud}</span>
         </button>
-        <button type="button" class="sh-knopf sh-wort-knopf" data-sh-wort-sichern>
-          <Icon name="ph:plus-bold" aria-hidden="true" data-sh-wort-sichern-plus />
-          <Icon name="ph:check-bold" aria-hidden="true" data-sh-wort-sichern-haken />
-          <span data-sh-wort-sichern-text aria-live="polite">{w.speichern}</span>
+        <button type="button" class="app-button app-word-button" data-app-word-secure>
+          <Icon name="ph:plus-bold" aria-hidden="true" data-app-word-secure-plus />
+          <Icon name="ph:check-bold" aria-hidden="true" data-app-word-secure-check />
+          <span data-app-word-secure-text aria-live="polite">{w.speichern}</span>
         </button>
-        <p class="sh-hinweis sh-leer-hinweis" data-sh-wort-ergebnis-status role="status"></p>
-        <button type="button" class="sh-knopf sh-wort-knopf sh-wort-andere" data-sh-wort-anderes>
+        <p class="app-hint app-empty-hint" data-app-word-result-status role="status"></p>
+        <button type="button" class="app-button app-word-button app-word-other" data-app-word-other>
           <Icon name="ph:magnifying-glass-bold" aria-hidden="true" />
           <span>{w.anderes}</span>
         </button>
@@ -241,121 +241,121 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
 </AppLayout>
 
 <style>
-  .sh-schreiben {
+  .app-write {
     flex: 1;
     display: flex;
     flex-direction: column;
   }
-  .sh-tasten-block[hidden] { display: none; }
+  .app-keys-block[hidden] { display: none; }
 
   /* Write message */
-  .sh-tafel { margin-top: 0; }
-  .sh-tafel:focus { outline: none; }
-  .sh-schreib-ansicht {
+  .app-board { margin-top: 0; }
+  .app-board:focus { outline: none; }
+  .app-write-view {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
-  .sh-nachricht-pult {
+  .app-message-desk {
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
   }
-  .sh-schreib-label {
+  .app-write-label {
     display: block;
     margin: 0 0 -0.25rem 0.125rem;
     font-size: 1rem;
     font-weight: 600;
-    color: var(--sh-leise);
+    color: var(--app-quiet);
   }
-  .sh-schreibfeld {
+  .app-writefield {
     display: block;
     width: 100%;
     height: 6.5rem;
     min-height: 0;
     overflow-y: auto;
     padding: 0.75rem 0.875rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius-gruppe);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
-    color: var(--sh-tinte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius-group);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
+    color: var(--app-ink);
     font-size: 1.25rem;
     line-height: 1.35;
     font-family: inherit;
     resize: none;
   }
-  .sh-schreibfeld::placeholder { color: var(--sh-leise); font-weight: 500; }
+  .app-writefield::placeholder { color: var(--app-quiet); font-weight: 500; }
   /* The field takes the free space; the buttons follow directly below, as below the drawing area. */
-  .sh-schreib-ansicht[data-sh-tafel='schreiben'],
-  .sh-schreib-ansicht[data-sh-tafel='schreiben'] > .sh-nachricht-pult { flex: 1; min-height: 0; }
-  .sh-schreibfeld-rahmen {
+  .app-write-view[data-app-board='schreiben'],
+  .app-write-view[data-app-board='schreiben'] > .app-message-desk { flex: 1; min-height: 0; }
+  .app-writefield-frame {
     position: relative;
     display: flex;
     flex: 1 1 9rem;
     min-height: 9rem;
   }
-  .sh-schreibfeld-rahmen .sh-schreibfeld {
+  .app-writefield-frame .app-writefield {
     flex: 1;
     height: auto;
-    border-radius: var(--sh-radius);
+    border-radius: var(--app-radius);
   }
-  .sh-schreiben[data-tasten='abc'] .sh-schreibfeld,
-  .sh-schreiben[data-tasten='123'] .sh-schreibfeld {
+  .app-write[data-keys='abc'] .app-writefield,
+  .app-write[data-keys='123'] .app-writefield {
     height: 3.75rem;
     min-height: 0;
     font-size: 1.125rem;
   }
-  .sh-schreiben[data-tasten='abc'] .sh-schreibfeld-rahmen,
-  .sh-schreiben[data-tasten='123'] .sh-schreibfeld-rahmen { flex-basis: 4.5rem; min-height: 4.5rem; }
-  .sh-schreiben[data-tasten] .sh-schreibfeld-rahmen .sh-schreibfeld { height: auto; }
+  .app-write[data-keys='abc'] .app-writefield-frame,
+  .app-write[data-keys='123'] .app-writefield-frame { flex-basis: 4.5rem; min-height: 4.5rem; }
+  .app-write[data-keys] .app-writefield-frame .app-writefield { height: auto; }
   /* Both messages appear only when the field is empty: they sit inside the field so buttons and large keys do not jump. */
-  .sh-schreib-meldung {
+  .app-write-message {
     position: absolute;
     inset: auto 0.5rem 0.5rem;
     display: flex;
     flex-direction: column;
   }
-  .sh-schreib-meldung:not(:has(> :not([hidden]))) { display: none; }
-  .sh-schreib-meldung .sh-leer-hinweis { padding: 0 0.375rem; }
-  .sh-schreibfeld-rahmen:has(.sh-schreib-meldung > :not([hidden])) .sh-schreibfeld::placeholder { color: transparent; }
+  .app-write-message:not(:has(> :not([hidden]))) { display: none; }
+  .app-write-message .app-empty-hint { padding: 0 0.375rem; }
+  .app-writefield-frame:has(.app-write-message > :not([hidden])) .app-writefield::placeholder { color: transparent; }
 
-  .sh-zeigen-knopf,
-  .sh-wort-knopf { width: 100%; }
-  .sh-wort-vorschlaege { display: flex; flex-direction: column; gap: 0.75rem; }
-  .sh-wort-vorschlaege[hidden], .sh-wort-extern[hidden] { display: none; }
-  .sh-wort-vorschlaege h2:focus { outline: none; }
-  .sh-wort-liste, .sh-wort-extern { display: flex; flex-direction: column; gap: 0.75rem; }
-  .sh-wort-liste :global(.sh-wort-vorschlag) { min-height: 4rem; font-size: 1.5rem; }
-  .sh-wort-knopf { min-height: 3.5rem; }
-  .sh-wort-knopf[aria-disabled='true']:not([data-gespeichert='true']) { opacity: 0.42; box-shadow: none; }
-  .sh-wort-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--sh-tinte); }
-  .sh-wort-pult > .sh-schreib-label + .sh-wort-text { margin-top: -0.25rem; color: var(--sh-leise); }
-  .sh-wort-danach { color: var(--sh-leise); }
-  .sh-wort-hinweis { white-space: pre-line; font-weight: 600; }
-  .sh-wort-tasten { display: flex; flex-direction: column; gap: 0.75rem; }
-  .sh-wort-tasten:empty { display: none; }
-  .sh-leer-hinweis:empty { display: none; }
-  .sh-leer-hinweis { white-space: pre-line; }
-  .sh-wort-knopf :global(svg) { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
-  .sh-wort-knopf :global([data-sh-wort-sichern-haken]),
-  .sh-wort-knopf[data-gespeichert='true'] :global([data-sh-wort-sichern-plus]) { display: none; }
-  .sh-wort-knopf[data-gespeichert='true'] :global([data-sh-wort-sichern-haken]) { display: inline-block; }
-  .sh-wort-knopf[data-gespeichert='true'] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
-  .sh-wort-karte {
+  .app-show-button,
+  .app-word-button { width: 100%; }
+  .app-word-suggestions { display: flex; flex-direction: column; gap: 0.75rem; }
+  .app-word-suggestions[hidden], .app-word-external[hidden] { display: none; }
+  .app-word-suggestions h2:focus { outline: none; }
+  .app-word-list, .app-word-external { display: flex; flex-direction: column; gap: 0.75rem; }
+  .app-word-list :global(.app-word-suggestion) { min-height: 4rem; font-size: 1.5rem; }
+  .app-word-button { min-height: 3.5rem; }
+  .app-word-button[aria-disabled='true']:not([data-saved='true']) { opacity: 0.42; box-shadow: none; }
+  .app-word-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--app-ink); }
+  .app-word-desk > .app-write-label + .app-word-text { margin-top: -0.25rem; color: var(--app-quiet); }
+  .app-word-after { color: var(--app-quiet); }
+  .app-word-hint { white-space: pre-line; font-weight: 600; }
+  .app-word-keys { display: flex; flex-direction: column; gap: 0.75rem; }
+  .app-word-keys:empty { display: none; }
+  .app-empty-hint:empty { display: none; }
+  .app-empty-hint { white-space: pre-line; }
+  .app-word-button :global(svg) { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  .app-word-button :global([data-app-word-secure-check]),
+  .app-word-button[data-saved='true'] :global([data-app-word-secure-plus]) { display: none; }
+  .app-word-button[data-saved='true'] :global([data-app-word-secure-check]) { display: inline-block; }
+  .app-word-button[data-saved='true'] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
+  .app-word-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     min-height: clamp(8rem, 24dvh, 14rem);
     padding: 1.5rem 1rem;
-    border: 1.5px solid var(--sh-linie);
-    border-radius: var(--sh-radius);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
+    border: 1.5px solid var(--app-line);
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
   }
-  .sh-wort-gefunden {
+  .app-word-found {
     margin: 0;
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     font-size: clamp(2rem, 14vw, 4.5rem);
     font-weight: 700;
     line-height: 1.15;
@@ -363,85 +363,85 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
     overflow-wrap: normal;
     hyphens: manual;
   }
-  .sh-wort-gefunden[data-umbruch] { overflow-wrap: anywhere; hyphens: auto; }
-  .sh-wort-gefunden:focus { outline: none; }
-  .sh-zeigen-knopf[data-spricht='true'] .sh-zeigen-icon-still,
-  .sh-zeigen-knopf[data-spricht='false'] .sh-zeigen-icon-ton { display: none; }
-  .sh-zeigen-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
-  .sh-leer-hinweis { margin: 0; font-weight: 700; color: var(--sh-tinte); }
-  .sh-tasten-schalter { width: 100%; }
-  .sh-schreib-aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-  .sh-schreib-aktionen > button { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 0.5rem; line-height: 1.2; justify-content: center; overflow-wrap: anywhere; hyphens: auto; }
-  .sh-schreib-aktionen > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .sh-schreib-aktionen > button[aria-disabled='true'] { opacity: 0.42; cursor: default; box-shadow: none; }
-  .sh-tasten-felder { display: grid; }
-  .sh-tasten-felder > * { grid-area: 1 / 1; }
-  .sh-tasten-felder > [hidden] { display: block; visibility: hidden; }
-  .sh-nachricht-pult { container-type: inline-size; }
-  @container (max-width: 17rem) { .sh-schreib-aktionen { grid-template-columns: minmax(0, 1fr); } }
+  .app-word-found[data-wrap] { overflow-wrap: anywhere; hyphens: auto; }
+  .app-word-found:focus { outline: none; }
+  .app-show-button[data-speaking='true'] .app-show-icon-silent,
+  .app-show-button[data-speaking='false'] .app-show-icon-sound { display: none; }
+  .app-show-button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
+  .app-empty-hint { margin: 0; font-weight: 700; color: var(--app-ink); }
+  .app-keys-switch { width: 100%; }
+  .app-write-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .app-write-actions > button { width: 100%; min-width: 0; min-height: 3.25rem; padding-inline: 0.5rem; line-height: 1.2; justify-content: center; overflow-wrap: anywhere; hyphens: auto; }
+  .app-write-actions > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .app-write-actions > button[aria-disabled='true'] { opacity: 0.42; cursor: default; box-shadow: none; }
+  .app-keys-fields { display: grid; }
+  .app-keys-fields > * { grid-area: 1 / 1; }
+  .app-keys-fields > [hidden] { display: block; visibility: hidden; }
+  .app-message-desk { container-type: inline-size; }
+  @container (max-width: 17rem) { .app-write-actions { grid-template-columns: minmax(0, 1fr); } }
   @container (max-width: 21rem) {
-    .sh-schreib-aktionen > button { flex-direction: column; gap: 0.125rem; text-align: center; }
+    .app-write-actions > button { flex-direction: column; gap: 0.125rem; text-align: center; }
   }
-  .sh-tasten-schalter[aria-expanded='false'] .sh-tasten-icon-zu,
-  .sh-tasten-schalter[aria-expanded='true'] .sh-tasten-icon-auf { display: none; }
+  .app-keys-switch[aria-expanded='false'] .app-keys-icon-close,
+  .app-keys-switch[aria-expanded='true'] .app-keys-icon-open { display: none; }
 
-  .sh-rueck {
+  .app-return {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.5rem 0.75rem;
-    border: 1.5px solid var(--sh-blau);
-    background: var(--sh-flaeche);
-    box-shadow: var(--sh-schatten-karte);
+    border: 1.5px solid var(--app-blue);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
     font-size: 1rem;
-    border-radius: var(--sh-radius-klein);
+    border-radius: var(--app-radius-small);
   }
-  .sh-rueck[hidden] { display: none; }
-  .sh-rueck .sh-klein {
+  .app-return[hidden] { display: none; }
+  .app-return .app-small {
     min-height: var(--tap-min);
     padding: 0 0.75rem;
-    border: 1.5px solid var(--sh-linie);
-    background: var(--sh-blau-hell);
-    color: var(--sh-blau-tief);
+    border: 1.5px solid var(--app-line);
+    background: var(--app-blue-light);
+    color: var(--app-blue-deep);
     font-size: 1rem;
     font-weight: 700;
     flex-shrink: 0;
     cursor: pointer;
-    border-radius: var(--sh-radius-klein);
+    border-radius: var(--app-radius-small);
   }
 
   /* Integrated ABC & 123 keypad */
-  .sh-tasten-block {
+  .app-keys-block {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
-  .sh-tasten-seg {
+  .app-keys-segment {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0.25rem;
-    border-radius: var(--sh-radius-klein);
-    background: var(--sh-flaeche-sekundaer);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface-secondary);
     gap: 0.25rem;
   }
-  .sh-tasten-seg button {
+  .app-keys-segment button {
     min-height: var(--tap-min);
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
-    color: var(--sh-leise);
+    color: var(--app-quiet);
     font-family: inherit;
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
   }
-  .sh-tasten-seg button[aria-pressed='true'] {
-    background: var(--sh-flaeche);
-    color: var(--sh-blau-tief);
-    box-shadow: var(--sh-schatten-taste);
+  .app-keys-segment button[aria-pressed='true'] {
+    background: var(--app-surface);
+    color: var(--app-blue-deep);
+    box-shadow: var(--app-shadow-key);
   }
-  .sh-raster {
+  .app-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.375rem;
@@ -449,37 +449,37 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
     margin: 0;
     padding: 0;
   }
-  .sh-abc-unten {
+  .app-abc-bottom {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 0.375rem;
     margin-top: 0.375rem;
   }
-  .sh-zahlen {
+  .app-numbers {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
   }
-  .sh-zeichen {
+  .app-sign {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     min-height: 3rem;
-    border: 1px solid var(--sh-linie);
-    background: var(--sh-flaeche);
+    border: 1px solid var(--app-line);
+    background: var(--app-surface);
     box-shadow: 0 1px 0 rgba(15, 20, 25, 0.22);
-    color: var(--sh-tinte);
+    color: var(--app-ink);
     font-family: inherit;
     font-size: 1.375rem;
     font-weight: 600;
     cursor: pointer;
     border-radius: 0.625rem;
   }
-  .sh-zeichen:active { background: var(--sh-blau-hell); box-shadow: none; transform: translateY(1px); }
-  .sh-zeichen svg { width: 1.375rem; height: 1.375rem; }
-  .sh-zeichen-leer { font-size: 1rem; font-weight: 600; }
-  .sh-zeichen-zurueck,
-  .sh-zahl-neben { background: var(--sh-flaeche-sekundaer); }
-  .sh-zahl-taste { min-height: 3.5rem; font-size: 1.5rem; }
-  .sh-zahl-neben { font-size: 1rem; font-weight: 700; }
+  .app-sign:active { background: var(--app-blue-light); box-shadow: none; transform: translateY(1px); }
+  .app-sign svg { width: 1.375rem; height: 1.375rem; }
+  .app-sign-empty { font-size: 1rem; font-weight: 600; }
+  .app-sign-back,
+  .app-number-side { background: var(--app-surface-secondary); }
+  .app-number-key { min-height: 3.5rem; font-size: 1.5rem; }
+  .app-number-side { font-size: 1rem; font-weight: 700; }
 </style>

@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWordInternSearch, type WordInternSearch } from '../client/word-internal';
 
 const MARKUP = `
-  <div data-sh-tafel="wort-finden" data-sh-wort-intern data-sh-wort-sprache="de" data-sh-wort-sucht="Suche …" data-sh-wort-kein="Nichts gefunden." data-sh-wort-fehler-intern="Fehler.">
-    <textarea data-sh-wort-feld></textarea>
-    <div data-sh-wort-vorschlaege hidden><h2 data-sh-wort-vorschlaege-titel tabindex="-1">Meinen Sie?</h2><div data-sh-wort-vorschlaege-liste></div></div>
-    <div data-sh-wort-extern-block hidden><button data-sh-wort-extern>Mit ChatGPT</button></div>
+  <div data-app-board="wort-finden" data-app-word-internal data-app-word-language="de" data-app-word-searching="Suche …" data-app-word-no="Nichts gefunden." data-app-word-error-internal="Fehler.">
+    <textarea data-app-word-field></textarea>
+    <div data-app-word-suggestions hidden><h2 data-app-word-suggestions-title tabindex="-1">Meinen Sie?</h2><div data-app-word-suggestions-list></div></div>
+    <div data-app-word-external-block hidden><button data-app-word-external>Mit ChatGPT</button></div>
   </div>`;
 
 const response = (words: unknown, ok = true) => ({ ok, json: async () => ({ woerter: words }) }) as unknown as Response;
@@ -20,7 +20,7 @@ describe('In-app word search: flow in the DOM', () => {
   let fetchFn: ReturnType<typeof vi.fn>;
   let search: WordInternSearch;
   let abort: AbortController;
-  const list = () => [...board.querySelectorAll<HTMLElement>('[data-sh-wort-vorschlag]')].map((k) => k.textContent);
+  const list = () => [...board.querySelectorAll<HTMLElement>('[data-app-word-suggestion]')].map((k) => k.textContent);
   const visible = (s: string) => !board.querySelector<HTMLElement>(s)!.hidden;
 
   const start = (fn: typeof fetchFn) => {
@@ -30,8 +30,8 @@ describe('In-app word search: flow in the DOM', () => {
 
   beforeEach(() => {
     document.body.innerHTML = MARKUP;
-    board = document.querySelector('[data-sh-tafel]')!;
-    field = board.querySelector('[data-sh-wort-feld]')!;
+    board = document.querySelector('[data-app-board]')!;
+    field = board.querySelector('[data-app-word-field]')!;
     status = [];
     chosen = [];
     abort = new AbortController();
@@ -51,17 +51,17 @@ describe('In-app word search: flow in the DOM', () => {
     expect(opt.method).toBe('POST');
     expect(JSON.parse(opt.body as string)).toEqual({ sprache: 'de', beschreibung: 'Damit macht man Haare trocken.' });
     expect(list()).toEqual(['Föhn', 'Haartrockner']);
-    expect(visible('[data-sh-wort-vorschlaege]')).toBe(true);
-    expect(visible('[data-sh-wort-extern-block]')).toBe(true);
+    expect(visible('[data-app-word-suggestions]')).toBe(true);
+    expect(visible('[data-app-word-external-block]')).toBe(true);
     expect(status).toEqual(['Suche …', '']);
-    expect(document.activeElement).toBe(board.querySelector('[data-sh-wort-vorschlaege-titel]'));
+    expect(document.activeElement).toBe(board.querySelector('[data-app-word-suggestions-title]'));
   });
 
   it('selects a word only on tap and opens nothing by itself', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     await search.suche();
     expect(chosen).toEqual([]);
-    board.querySelectorAll<HTMLElement>('[data-sh-wort-vorschlag]')[1].click();
+    board.querySelectorAll<HTMLElement>('[data-app-word-suggestion]')[1].click();
     expect(chosen).toEqual(['Haartrockner']);
     expect(open).not.toHaveBeenCalled();
     open.mockRestore();
@@ -95,8 +95,8 @@ describe('In-app word search: flow in the DOM', () => {
     start(vi.fn(async () => response([])));
     await search.suche();
     expect(status.at(-1)).toBe('Nichts gefunden.');
-    expect(visible('[data-sh-wort-vorschlaege]')).toBe(false);
-    expect(visible('[data-sh-wort-extern-block]')).toBe(true);
+    expect(visible('[data-app-word-suggestions]')).toBe(false);
+    expect(visible('[data-app-word-external-block]')).toBe(true);
   });
 
   it.each([
@@ -106,7 +106,7 @@ describe('In-app word search: flow in the DOM', () => {
     start(vi.fn(async () => fn()));
     await search.suche();
     expect(status.at(-1)).toBe('Fehler.');
-    expect(visible('[data-sh-wort-extern-block]')).toBe(true);
+    expect(visible('[data-app-word-external-block]')).toBe(true);
     expect(list()).toEqual([]);
   });
 
@@ -129,7 +129,7 @@ describe('In-app word search: flow in the DOM', () => {
     await run;
     await free();
     expect(list()).toEqual([]);
-    expect(visible('[data-sh-wort-vorschlaege]')).toBe(false);
+    expect(visible('[data-app-word-suggestions]')).toBe(false);
   });
 
   it('removes suggestions as soon as the description changes, but not for the same content', async () => {
@@ -138,7 +138,7 @@ describe('In-app word search: flow in the DOM', () => {
     expect(list()).toHaveLength(2);
     search.checkChange('Damit macht man Haare');
     expect(list()).toEqual([]);
-    expect(visible('[data-sh-wort-extern-block]')).toBe(false);
+    expect(visible('[data-app-word-external-block]')).toBe(false);
   });
 
   it('stores nothing and writes nothing into the address', async () => {
@@ -146,7 +146,7 @@ describe('In-app word search: flow in the DOM', () => {
     sessionStorage.clear();
     history.replaceState(null, '', '/');
     await search.suche();
-    board.querySelector<HTMLElement>('[data-sh-wort-vorschlag]')!.click();
+    board.querySelector<HTMLElement>('[data-app-word-suggestion]')!.click();
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
     expect(location.hash).toBe('');
@@ -154,7 +154,7 @@ describe('In-app word search: flow in the DOM', () => {
   });
 
   it('returns null when the markup is missing', () => {
-    document.body.innerHTML = '<div data-sh-tafel="wort-finden"></div>';
-    expect(createWordInternSearch({ tafel: document.querySelector('[data-sh-tafel]')!, setStatus() {}, choose() {}, signal: abort.signal })).toBeNull();
+    document.body.innerHTML = '<div data-app-board="wort-finden"></div>';
+    expect(createWordInternSearch({ tafel: document.querySelector('[data-app-board]')!, setStatus() {}, choose() {}, signal: abort.signal })).toBeNull();
   });
 });

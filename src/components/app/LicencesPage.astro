@@ -26,10 +26,10 @@ const voices = voicesOf(language);
   gear={false}
   jaNein={false}
 >
-  <h2 class="sh-feldtitel">{t.groupCustom}</h2>
+  <h2 class="app-fieldtitle">{t.groupCustom}</h2>
   {voices.length > 0 ? (
     <>
-      <ul class="sh-info-stimmen" role="list">
+      <ul class="app-info-voices" role="list">
         {voices.map((s) => (
           <li>
             {s.art === 'w' ? t.weiblich : t.male}: {s.name}, {s.engine === 'piper' ? 'Piper' : 'Kokoro-82M'}.{' '}
@@ -42,8 +42,8 @@ const voices = voicesOf(language);
       {/* The apps contain only recordings, eSpeak NG is not in the package. */}
       {!NATIVE && (
         <>
-          <h2 class="sh-feldtitel">{t.licencePronunciation}</h2>
-          <p class="sh-lizenz-espeak">
+          <h2 class="app-fieldtitle">{t.licencePronunciation}</h2>
+          <p class="app-licence-espeak">
             {t.pronunciation} <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG<ExternalNotice text={f.frame.newWindow} /></a>{' '}
             (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0<ExternalNotice text={f.frame.newWindow} /></a>,{' '}
             <a href="https://github.com/ianmarmour/espeak-ng.js/tree/eec88dbcc1482b1a03a76cf9d2025a0acde8982e" target="_blank" rel="noopener">{t.sourceText}<ExternalNotice text={f.frame.newWindow} /></a>).
@@ -52,15 +52,15 @@ const voices = voicesOf(language);
       )}
     </>
   ) : (
-    <p class="sh-lizenz-geraet">{t.licencesDevice}</p>
+    <p class="app-licence-device">{t.licencesDevice}</p>
   )}
-  <h2 class="sh-feldtitel">{t.licenceImages}</h2>
-  <p class="sh-lizenz-geraet">{t.bilder}</p>
+  <h2 class="app-fieldtitle">{t.licenceImages}</h2>
+  <p class="app-licence-device">{t.bilder}</p>
   {NATIVE && (
     <>
-      <h2 class="sh-feldtitel">Software</h2>
+      <h2 class="app-fieldtitle">Software</h2>
       {software.map((s) => (
-        <details class="sh-lizenz-software">
+        <details class="app-licence-software">
           <summary>{s.name} ({s.lizenz})</summary>
           <pre lang="en">{s.text}</pre>
         </details>
@@ -70,10 +70,10 @@ const voices = voicesOf(language);
 </AppLayout>
 
 <style>
-  .sh-lizenz-software { margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; }
-  .sh-lizenz-software summary { min-height: var(--tap-min); display: flex; align-items: center; overflow-wrap: anywhere; cursor: pointer; }
-  .sh-lizenz-software pre { margin: 0; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .sh-lizenz-espeak, .sh-lizenz-geraet { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
-  .sh-lizenz-espeak a, .sh-info-stimmen a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand-blue-dark); }
-  .sh-info-stimmen { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .app-licence-software { margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; }
+  .app-licence-software summary { min-height: var(--tap-min); display: flex; align-items: center; overflow-wrap: anywhere; cursor: pointer; }
+  .app-licence-software pre { margin: 0; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .app-licence-espeak, .app-licence-device { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .app-licence-espeak a, .app-info-voices a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand-blue-dark); }
+  .app-info-voices { display: grid; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 </style>

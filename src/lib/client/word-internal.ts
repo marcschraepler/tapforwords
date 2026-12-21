@@ -22,12 +22,12 @@ interface Optionen {
  * not in storage, not in the address, not in the statistics. Nothing is spoken, saved or forwarded automatically.
  */
 export function createWordInternSearch({ tafel: board, setStatus, choose, signal, fetcher = (...a) => fetch(...a) }: Optionen): WordInternSearch | null {
-  const field = board.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]');
-  const block = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege]');
-  const title = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-titel]');
-  const list = board.querySelector<HTMLElement>('[data-sh-wort-vorschlaege-liste]');
+  const field = board.querySelector<HTMLTextAreaElement>('[data-app-word-field]');
+  const block = board.querySelector<HTMLElement>('[data-app-word-suggestions]');
+  const title = board.querySelector<HTMLElement>('[data-app-word-suggestions-title]');
+  const list = board.querySelector<HTMLElement>('[data-app-word-suggestions-list]');
   if (!field || !block || !title || !list) return null;
-  const extern = board.querySelector<HTMLElement>('[data-sh-wort-extern-block]');
+  const extern = board.querySelector<HTMLElement>('[data-app-word-external-block]');
   const d = board.dataset;
 
   let run = 0;
@@ -55,8 +55,8 @@ export function createWordInternSearch({ tafel: board, setStatus, choose, signal
       ...words.map((word) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'sh-knopf-haupt sh-wort-knopf sh-wort-vorschlag';
-        button.dataset.shWortVorschlag = '';
+        button.className = 'app-button-main app-word-button app-word-suggestion';
+        button.dataset.appWordSuggestion = '';
         button.textContent = word;
         return button;
       }),
@@ -72,7 +72,7 @@ export function createWordInternSearch({ tafel: board, setStatus, choose, signal
   list.addEventListener(
     'click',
     (e) => {
-      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-sh-wort-vorschlag]');
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-app-word-suggestion]');
       const word = button?.textContent ? checkWord(button.textContent) : null;
       if (word) choose(word);
     },
@@ -90,12 +90,12 @@ export function createWordInternSearch({ tafel: board, setStatus, choose, signal
     const controls = new AbortController();
     abort = controls;
     const timer = setTimeout(() => controls.abort(), TIME_LIMIT_MS);
-    setStatus(d.shWortSucht ?? '');
+    setStatus(d.appWordSearching ?? '');
     try {
       const response = await fetcher('/api/wort', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sprache: d.shWortSprache, beschreibung: description }),
+        body: JSON.stringify({ sprache: d.appWordLanguage, beschreibung: description }),
         cache: 'no-store',
         signal: controls.signal,
       });
@@ -109,12 +109,12 @@ export function createWordInternSearch({ tafel: board, setStatus, choose, signal
         .slice(0, WORD_LIST_MAX);
       running = false;
       show(words);
-      setStatus(words.length === 0 ? (d.shWortKein ?? '') : '');
+      setStatus(words.length === 0 ? (d.appWordNo ?? '') : '');
     } catch {
       if (my !== run) return;
       running = false;
       show([]);
-      setStatus(d.shWortFehlerIntern ?? '');
+      setStatus(d.appWordErrorInternal ?? '');
     } finally {
       clearTimeout(timer);
     }

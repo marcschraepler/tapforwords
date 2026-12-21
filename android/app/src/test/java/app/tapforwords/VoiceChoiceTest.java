@@ -10,7 +10,7 @@ import org.junit.Test;
 public class VoiceChoiceTest {
 
     @Test
-    public void nurInstallierteStimmenOhneNetz() {
+    public void onlyInstalledVoicesWithoutNetwork() {
         assertTrue(VoiceChoice.usable(false, Collections.emptySet()));
         assertTrue(VoiceChoice.usable(false, null));
         assertFalse(VoiceChoice.usable(true, Collections.emptySet()));

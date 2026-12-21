@@ -23,8 +23,8 @@ const n = t.nav;
   jaNein={false}
   gear={false}
 >
-  <div data-sh-einstellungen>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.hilfeKacheln} label={n.kacheln} symbol="ph:hand-tap-bold" /></li>
       <li><Route href={f.pfade.hilfeEigene} label={n.eigene} symbol="ph:plus-bold" /></li>
       <li><Route href={f.pfade.hilfeAnordnen} label={n.anordnen} symbol="ph:sliders-bold" /></li>
@@ -33,22 +33,22 @@ const n = t.nav;
       {WORD_FIND_ACTIVE && <li><Route href={f.pfade.wortFinden} label={n.wort} symbol="find-word" /></li>}
       <li><Route href={f.pfade.hilfeKarte} label={n.karte} symbol="ph:identification-card-bold" /></li>
     </ul>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.tonhilfe} label={n.ton} symbol="ph:speaker-slash-bold" /></li>
-      {!NATIVE && <li data-sh-nur-browser><Route href={f.pfade.install} label={n.install} symbol="ph:device-mobile-bold" /></li>}
+      {!NATIVE && <li data-app-only-browser><Route href={f.pfade.install} label={n.install} symbol="ph:device-mobile-bold" /></li>}
     </ul>
-    <ul class="sh-wege sh-liste-gruppe sh-mit-symbol" role="list">
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.angehoerige} label={n.angehoerige} symbol="ph:users-bold" /></li>
     </ul>
   </div>
 </AppLayout>
 
 <style>
-  .sh-wege { margin-top: 0.75rem; }
-  .sh-wege + .sh-wege { margin-top: 1.25rem; }
-  .sh-wege :global(.sh-weg-link) { min-height: 3.5rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  .sh-wege :global(.sh-weg-link:focus-visible) { outline-offset: -4px; }
+  .app-paths { margin-top: 0.75rem; }
+  .app-paths + .app-paths { margin-top: 1.25rem; }
+  .app-paths :global(.app-path-link) { min-height: 3.5rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
+  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   @media (display-mode: standalone) {
-    [data-sh-nur-browser] { display: none; }
+    [data-app-only-browser] { display: none; }
   }
 </style>

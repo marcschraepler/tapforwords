@@ -86,7 +86,7 @@
     --tap-primary: 56px;
     --measure:     66ch;
     /* Shared content width of the website (header, content, footer). */
-    --sh-welt-breite: 64rem;
+    --app-site-width: 64rem;
     --abstand-3: 0.5rem;
     --abstand-4: 1rem;
     --abstand-5: 1.5rem;
@@ -94,9 +94,9 @@
     --abstand-9: 3.5rem;
   }
 
-  /* Once more on `.dark .sh`, because an alias is resolved where it is declared. */
+  /* Once more on `.dark .app`, because an alias is resolved where it is declared. */
   :root,
-  .dark .sh {
+  .dark .app {
     --color-primary: var(--tfw-primary);
     --color-bg: var(--tfw-canvas);
 
@@ -221,7 +221,7 @@
 .einschub > .sr-only + * { margin-top: 0; }
 
 /* High-contrast two-colour focus ring (white separation + dark blue outer ring) on all backgrounds */
-:is(a, button, summary, [role="button"], [role="option"]):not([data-sprechhilfe] *):focus-visible {
+:is(a, button, summary, [role="button"], [role="option"]):not([data-app-root] *):focus-visible {
   outline: 3px solid var(--tfw-focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--tfw-focus-gap);
@@ -231,25 +231,25 @@
   outline-offset: 1px;
   box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
-[data-sprechhilfe] :is(a, button, summary, [role="button"], [role="option"]):focus-visible {
+[data-app-root] :is(a, button, summary, [role="button"], [role="option"]):focus-visible {
   outline: 3px solid var(--tfw-focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
-[data-sprechhilfe] :is(input, select, textarea):focus {
+[data-app-root] :is(input, select, textarea):focus {
   outline: 3px solid var(--tfw-focus);
   outline-offset: 1px;
   box-shadow: 0 0 0 2px var(--tfw-focus-gap);
 }
 
 /*
- * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); the values apply only within the `.sh` subtree,
+ * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); the values apply only within the `.app` subtree,
  * so that product header, side column and footer stay light on desktop. Printing is always light, hence only for `screen`.
  */
 @media screen {
   html.dark { color-scheme: dark; }
   html.dark body { background: #121820; }
-  html.dark .sh {
+  html.dark .app {
     color-scheme: dark;
     --tfw-primary: #60A5FA;
     --tfw-primary-active: #B3D6FD;
@@ -276,25 +276,25 @@
     --tfw-focus-gap: #121820;
     --color-brand-blue: var(--tfw-primary);
     --color-brand-blue-dark: var(--tfw-primary-active);
-    --sh-schatten-karte: none;
-    --sh-schatten-taste: none;
+    --app-shadow-card: none;
+    --app-shadow-key: none;
   }
 
   /* The pictograms have a white background that `multiply` makes disappear in light mode; in dark mode it stays as the image area. */
-  html.dark .sh .sh-bild,
-  html.dark .sh .sh-motiv .sh-gross-bild { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }
+  html.dark .app .app-image,
+  html.dark .app .app-picture .app-large-image { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }
   /* Square instead of tile-wide, otherwise the light area would stretch as a bar across large tiles. Height and text stay where they are. */
-  html.dark .sh .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: auto; aspect-ratio: 1; }
-  html.dark .sh ::placeholder { color: var(--tfw-muted); opacity: 1; }
+  html.dark .app .app-tiles:not(.app-tiles-scale) .app-tile .app-image { width: auto; aspect-ratio: 1; }
+  html.dark .app ::placeholder { color: var(--tfw-muted); opacity: 1; }
 
   /* Feedback via the surface instead of `filter`, which would also tint images and photos. */
-  html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):is(:hover, :active) { filter: none; }
-  html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { background-image: linear-gradient(rgb(255 255 255 / 0.12) 0 0); }
+  html.dark [data-app-root] :is(button:not(:disabled), a[href], summary, label:has(> input)):is(:hover, :active) { filter: none; }
+  html.dark [data-app-root] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { background-image: linear-gradient(rgb(255 255 255 / 0.12) 0 0); }
   @media (hover: hover) and (pointer: fine) {
-    html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
+    html.dark [data-app-root] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
   }
 }
-/* On desktop the app sits in a phone frame; the website around it stays light. Same condition as `.sh-buehne`. */
+/* On desktop the app sits in a phone frame; the website around it stays light. Same condition as `.app-stage`. */
 @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
   html.dark:root { color-scheme: only light; }
   html.dark:root body { background: var(--tfw-canvas); }
@@ -310,15 +310,15 @@
 }
 
 
-.sh-aussage-filter {
+.app-phrase-filter {
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
   margin-bottom: .75rem;
 }
-.sh-aussage-filter > :first-child { flex: 1 1 9rem; min-width: 0; }
-.sh-aussage-kategorie { position: relative; flex: 1 1 8rem; min-width: 0; }
-.sh-aussage-kategorie svg {
+.app-phrase-filter > :first-child { flex: 1 1 9rem; min-width: 0; }
+.app-phrase-category { position: relative; flex: 1 1 8rem; min-width: 0; }
+.app-phrase-category svg {
   position: absolute;
   inset-inline-start: .65rem;
   top: 50%;
@@ -326,17 +326,17 @@
   width: 1rem;
   pointer-events: none;
 }
-.sh-aussage-kategorie > select { padding-inline-start: 2rem; }
+.app-phrase-category > select { padding-inline-start: 2rem; }
 
 /* Website: one page frame, one button style and one link style. */
-.sh-welt-seite { display: flex; flex-direction: column; min-height: 100dvh; background: var(--tfw-canvas); color: var(--tfw-ink); line-height: 1.6; }
-.sh-welt-main { flex: 1; width: 100%; max-width: var(--sh-welt-breite); margin: 0 auto; padding: 3rem 2rem 4rem; box-sizing: border-box; }
-@media (max-width: 48rem) { .sh-welt-main { padding: 2rem 1rem 3rem; } }
-.sh-welt-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
-.sh-welt-h2 { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
-.sh-welt-lede { margin: 0 0 0.75rem; font-size: 1.125rem; }
-.sh-welt-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.sh-welt-knopf, .sh-welt-knopf-neben { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-min); padding: 0 1.5rem; border: 2px solid var(--tfw-primary); border-radius: 0.75rem; background: var(--tfw-primary); color: #fff; font-weight: 600; text-decoration: none; }
-.sh-welt-knopf:hover { background: var(--tfw-primary-active); border-color: var(--tfw-primary-active); }
-.sh-welt-knopf-neben { background: var(--tfw-surface); color: var(--color-brand-blue-dark); }
-.sh-welt-knopf-neben:hover { background: var(--tfw-soft-blue); }
+.app-site-page { display: flex; flex-direction: column; min-height: 100dvh; background: var(--tfw-canvas); color: var(--tfw-ink); line-height: 1.6; }
+.app-site-main { flex: 1; width: 100%; max-width: var(--app-site-width); margin: 0 auto; padding: 3rem 2rem 4rem; box-sizing: border-box; }
+@media (max-width: 48rem) { .app-site-main { padding: 2rem 1rem 3rem; } }
+.app-site-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.app-site-h2 { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+.app-site-lede { margin: 0 0 0.75rem; font-size: 1.125rem; }
+.app-site-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.app-site-button, .app-site-button-side { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-min); padding: 0 1.5rem; border: 2px solid var(--tfw-primary); border-radius: 0.75rem; background: var(--tfw-primary); color: #fff; font-weight: 600; text-decoration: none; }
+.app-site-button:hover { background: var(--tfw-primary-active); border-color: var(--tfw-primary-active); }
+.app-site-button-side { background: var(--tfw-surface); color: var(--color-brand-blue-dark); }
+.app-site-button-side:hover { background: var(--tfw-soft-blue); }

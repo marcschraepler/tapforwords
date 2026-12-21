@@ -28,51 +28,51 @@ const sheets = [
   backHref={f.pfade.karte}
   jaNein={false}
 >
-  <div class="aw" data-sh-karte-ausgabe data-mehr={t.more} data-kurzadresse={f.shortAddress} data-person={t.person} data-sh-nicht-drucken>
-    <figure class="aw-vorschau">
-      <img src={image.src} alt={t.lockAlt} width="1290" height="2796" decoding="async" data-sh-sperrbild />
-      <span class="aw-uhr" aria-hidden="true">09:41</span>
-      <span class="aw-punkt aw-punkt-links" aria-hidden="true"></span>
-      <span class="aw-punkt aw-punkt-rechts" aria-hidden="true"></span>
+  <div class="aw" data-app-card-output data-more={t.more} data-shorturl={f.shortAddress} data-person={t.person} data-app-not-print>
+    <figure class="aw-preview">
+      <img src={image.src} alt={t.lockAlt} width="1290" height="2796" decoding="async" data-app-lockscreen />
+      <span class="aw-clock" aria-hidden="true">09:41</span>
+      <span class="aw-dot aw-dot-left" aria-hidden="true"></span>
+      <span class="aw-dot aw-dot-right" aria-hidden="true"></span>
     </figure>
-    <p class="sh-hinweis aw-mitte" data-sh-bild-laedt hidden>{t.previewLoads}</p>
-    <p class="sh-fehler aw-mitte" data-sh-bild-fehler role="alert" hidden>{t.imageError}</p>
+    <p class="app-hint aw-middle" data-app-image-loading hidden>{t.previewLoads}</p>
+    <p class="app-error aw-middle" data-app-image-error role="alert" hidden>{t.imageError}</p>
 
-    <ul class="sh-liste-gruppe sh-mit-symbol aw-liste-gruppe" role="list" data-sh-anpassen-zeile hidden>
+    <ul class="app-list-group app-with-symbol aw-list-group" role="list" data-app-customize-row hidden>
       <li>
-        <button type="button" class="aw-zeile" data-sh-oeffne="anpassen">
+        <button type="button" class="aw-row" data-app-open="anpassen">
           <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
-          <span><span>{t.anpassen}</span><span class="aw-unter">{t.customiseNotice}</span></span>
-          <Icon name="ph:caret-right-bold" class="aw-pfeil" aria-hidden="true" />
+          <span><span>{t.anpassen}</span><span class="aw-below">{t.customiseNotice}</span></span>
+          <Icon name="ph:caret-right-bold" class="aw-arrow" aria-hidden="true" />
         </button>
       </li>
     </ul>
 
-    <a href={image.src} download={image.datei} class="sh-knopf sh-knopf-blau aw-speichern" data-sh-bild-speichern>
+    <a href={image.src} download={image.datei} class="app-button app-button-blue aw-save" data-app-image-save>
       <Icon name="ph:download-simple-bold" aria-hidden="true" />
       <span>{t.bildSpeichern}</span>
     </a>
-    <p class="sh-hinweis aw-mitte">{t.snapshot}</p>
+    <p class="app-hint aw-middle">{t.snapshot}</p>
 
-    <ul class="sh-liste-gruppe sh-mit-symbol aw-liste-gruppe" role="list">
+    <ul class="app-list-group app-with-symbol aw-list-group" role="list">
       {[
         { name: 'einrichten', text: t.einrichten, symbol: 'ph:question-bold' },
         { name: 'notfall', text: t.emergencyTitle, symbol: 'ph:heartbeat-bold' },
       ].map((z) => (
         <li>
-          <button type="button" class="aw-zeile" data-sh-oeffne={z.name}>
+          <button type="button" class="aw-row" data-app-open={z.name}>
             <Icon name={z.symbol} aria-hidden="true" />
             <span>{z.text}</span>
-            <Icon name="ph:caret-right-bold" class="aw-pfeil" aria-hidden="true" />
+            <Icon name="ph:caret-right-bold" class="aw-arrow" aria-hidden="true" />
           </button>
         </li>
       ))}
     </ul>
 
     {sheets.map((b) => (
-      <dialog class="sh-blatt aw-blatt" data-sh-name={b.name} aria-labelledby={`aw-${b.name}-titel`}>
-        <div class="sh-blatt-kopf">
-          <button type="button" class="sh-zurueck" data-sh-blatt-zu>
+      <dialog class="app-sheet aw-sheet" data-app-name={b.name} aria-labelledby={`aw-${b.name}-titel`}>
+        <div class="app-sheet-header">
+          <button type="button" class="app-back" data-app-sheet-close>
             <Icon name="ph:x-bold" aria-hidden="true" />
             <span>{close}</span>
           </button>
@@ -80,33 +80,33 @@ const sheets = [
         </div>
 
         {b.name === 'anpassen' && (
-          <fieldset class="aw-auswahl" data-sh-sperr-wahl hidden>
+          <fieldset class="aw-selection" data-app-lock-choice hidden>
             <legend class="sr-only">{t.choiceTitle}</legend>
-            <p class="sh-hinweis">{t.choiceText}</p>
-            <p class="sh-fehler aw-voll" data-sh-sperr-voll hidden>{t.choiceFull}</p>
-            <div class="aw-wahlen" data-sh-sperr-liste></div>
+            <p class="app-hint">{t.choiceText}</p>
+            <p class="app-error aw-full" data-app-lock-full hidden>{t.choiceFull}</p>
+            <div class="aw-choices" data-app-lock-list></div>
           </fieldset>
         )}
 
         {b.name === 'einrichten' && (
           <>
-            <section class="aw-mehr"><h3>iPhone</h3><p>{t.iphone}</p></section>
-            <section class="aw-mehr"><h3>Android</h3><p>{t.android}</p></section>
+            <section class="aw-more"><h3>iPhone</h3><p>{t.iphone}</p></section>
+            <section class="aw-more"><h3>Android</h3><p>{t.android}</p></section>
           </>
         )}
 
         {b.name === 'notfall' && (
           <>
-            <p class="sh-hinweis">{t.emergencyInfo}</p>
-            <p class="aw-notfall-text" data-sh-notfall-text></p>
-            <p class="sh-hinweis" data-sh-notfall-kurz hidden>{t.shortVersion}</p>
-            <button type="button" class="sh-knopf sh-knopf-blau aw-speichern" data-sh-notfall-kopieren data-kopiert={t.copied} data-fehler={t.copyError}>
+            <p class="app-hint">{t.emergencyInfo}</p>
+            <p class="aw-emergency-text" data-app-emergency-text></p>
+            <p class="app-hint" data-app-emergency-short hidden>{t.shortVersion}</p>
+            <button type="button" class="app-button app-button-blue aw-save" data-app-emergency-copy data-copied={t.copied} data-error={t.copyError}>
               <Icon name="ph:copy-bold" aria-hidden="true" />
               <span>{t.copy}</span>
             </button>
-            <p class="sh-hinweis aw-mitte" data-sh-notfall-status role="status"></p>
-            <section class="aw-mehr"><h3>iPhone</h3><p>{t.emergencyIphone}</p></section>
-            <section class="aw-mehr"><h3>Android</h3><p>{t.emergencyAndroid}</p></section>
+            <p class="app-hint aw-middle" data-app-emergency-status role="status"></p>
+            <section class="aw-more"><h3>iPhone</h3><p>{t.emergencyIphone}</p></section>
+            <section class="aw-more"><h3>Android</h3><p>{t.emergencyAndroid}</p></section>
           </>
         )}
       </dialog>
@@ -117,30 +117,30 @@ const sheets = [
 <style>
   .aw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   .aw [hidden] { display: none !important; }
-  .aw-vorschau { position: relative; justify-self: center; width: min(11.5rem, 100%); margin: 0; overflow: hidden; border-radius: 1.5rem; box-shadow: var(--sh-schatten-karte); container-type: inline-size; }
-  .aw-vorschau img { display: block; width: 100%; height: auto; aspect-ratio: 1290 / 2796; }
-  .aw-uhr { position: absolute; top: 24cqw; left: 0; right: 0; color: #fff; font-size: 20cqw; font-weight: 700; line-height: 1; text-align: center; }
-  .aw-punkt { position: absolute; bottom: 9cqw; width: 11cqw; height: 11cqw; border-radius: 50%; background: rgb(0 0 0 / 0.45); }
-  .aw-punkt-links { left: 10cqw; }
-  .aw-punkt-rechts { right: 10cqw; }
-  .aw-mitte { margin: 0; text-align: center; }
-  .aw-liste-gruppe { margin: 0; }
-  .aw-zeile { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 0; background: transparent; color: var(--sh-tinte); font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: left; cursor: pointer; }
-  .aw-zeile:focus-visible { outline-offset: -4px; }
-  .aw-zeile > svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--sh-blau); }
-  .aw-zeile > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .aw-zeile > .aw-pfeil { width: 1.125rem; height: 1.125rem; color: var(--sh-chevron); }
-  .aw-unter { font-size: 0.9375rem; font-weight: 400; color: var(--sh-leise); }
-  .aw-speichern { width: 100%; text-decoration: none; }
-  .aw-blatt [data-sh-notfall-kurz] { margin-bottom: 0.75rem; }
-  .aw-blatt { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
-  .aw-auswahl { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .aw-voll { position: sticky; top: 4rem; z-index: 1; margin: 0; padding: 0.5rem 0; background: var(--sh-grund); }
-  .aw-wahlen { display: grid; gap: 0.5rem; margin-top: 0.75rem; overflow-wrap: anywhere; }
-  .aw-wahlen :global(.aw-wahl) { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; cursor: pointer; }
-  .aw-wahlen :global(.aw-wahl input) { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
-  .aw-notfall-text { margin: 0.75rem 0; padding: 0.875rem 1rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); font-size: 1.0625rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-  .aw-mehr { margin-top: 0.5rem; padding: 0.875rem; border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); }
-  .aw-mehr h3 { margin: 0 0 0.25rem; font-size: 1.0625rem; font-weight: 700; }
-  .aw-mehr p { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .aw-preview { position: relative; justify-self: center; width: min(11.5rem, 100%); margin: 0; overflow: hidden; border-radius: 1.5rem; box-shadow: var(--app-shadow-card); container-type: inline-size; }
+  .aw-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1290 / 2796; }
+  .aw-clock { position: absolute; top: 24cqw; left: 0; right: 0; color: #fff; font-size: 20cqw; font-weight: 700; line-height: 1; text-align: center; }
+  .aw-dot { position: absolute; bottom: 9cqw; width: 11cqw; height: 11cqw; border-radius: 50%; background: rgb(0 0 0 / 0.45); }
+  .aw-dot-left { left: 10cqw; }
+  .aw-dot-right { right: 10cqw; }
+  .aw-middle { margin: 0; text-align: center; }
+  .aw-list-group { margin: 0; }
+  .aw-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 0; background: transparent; color: var(--app-ink); font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: left; cursor: pointer; }
+  .aw-row:focus-visible { outline-offset: -4px; }
+  .aw-row > svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--app-blue); }
+  .aw-row > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .aw-row > .aw-arrow { width: 1.125rem; height: 1.125rem; color: var(--app-chevron); }
+  .aw-below { font-size: 0.9375rem; font-weight: 400; color: var(--app-quiet); }
+  .aw-save { width: 100%; text-decoration: none; }
+  .aw-sheet [data-app-emergency-short] { margin-bottom: 0.75rem; }
+  .aw-sheet { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+  .aw-selection { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .aw-full { position: sticky; top: 4rem; z-index: 1; margin: 0; padding: 0.5rem 0; background: var(--app-background); }
+  .aw-choices { display: grid; gap: 0.5rem; margin-top: 0.75rem; overflow-wrap: anywhere; }
+  .aw-choices :global(.aw-choice) { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .aw-choices :global(.aw-choice input) { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
+  .aw-emergency-text { margin: 0.75rem 0; padding: 0.875rem 1rem; border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  .aw-more { margin-top: 0.5rem; padding: 0.875rem; border-radius: var(--app-radius-small); background: var(--app-surface); }
+  .aw-more h3 { margin: 0 0 0.25rem; font-size: 1.0625rem; font-weight: 700; }
+  .aw-more p { margin: 0; font-size: 1rem; line-height: 1.5; }
 </style>

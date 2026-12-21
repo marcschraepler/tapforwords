@@ -64,9 +64,9 @@ export async function retrieveLatestVersion(loaded: string, base: string): Promi
 }
 
 export function hiddenUpdate(dialog: HTMLDialogElement, signal: AbortSignal, newLoad: () => void = () => location.reload()): void {
-  const version = document.querySelector<HTMLElement>('[data-sh-version]');
-  const load = dialog.querySelector<HTMLButtonElement>('[data-sh-update-laden]');
-  const message = dialog.querySelector<HTMLElement>('[data-sh-update-meldung]');
+  const version = document.querySelector<HTMLElement>('[data-app-version]');
+  const load = dialog.querySelector<HTMLButtonElement>('[data-app-update-load]');
+  const message = dialog.querySelector<HTMLElement>('[data-app-update-message]');
   if (!version || !load || !message) return;
   const { build = '', basis: base = '/', running = '', aktuell: current = '', offline = '', fehler: error = '' } = dialog.dataset;
   let working = false;
@@ -97,7 +97,7 @@ export function hiddenUpdate(dialog: HTMLDialogElement, signal: AbortSignal, new
   // Keyboard and screen reader (detail 0) have no long press; a short tap with the finger has no effect.
   version.addEventListener('click', (e) => e.detail === 0 && !dialog.open && open(), { signal });
   signal.addEventListener('abort', cancel);
-  dialog.querySelector('[data-sh-update-zu]')?.addEventListener('click', () => dialog.close(), { signal });
+  dialog.querySelector('[data-app-update-close]')?.addEventListener('click', () => dialog.close(), { signal });
   dialog.addEventListener('close', () => pass++, { signal });
 
   load.addEventListener(

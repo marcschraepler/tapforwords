@@ -13,10 +13,10 @@ for (const [level, per] of LEVELS) {
       await page.setViewportSize({ width: width, height: height });
       if (level !== 'standard') await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), level);
       await page.goto('/de/');
-      const tiles = page.locator('[data-sh-start] [data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
+      const tiles = page.locator('[data-app-start] [data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])');
       await expect(tiles).toHaveCount(per);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      for (const w of await page.locator('[data-sh-start] [data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet]) .sh-wort').all()) {
+      for (const w of await page.locator('[data-app-start] [data-app-tiles] > li:not([data-app-off]):not([data-app-hidden]) .app-word').all()) {
         expect(await w.evaluate((e) => e.scrollWidth - e.clientWidth), await w.textContent() ?? '').toBeLessThanOrEqual(1);
       }
     });
@@ -26,14 +26,14 @@ for (const [level, per] of LEVELS) {
 test('“Anfang” leads from the last page back to page 1 with very large tiles', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'sehr-gross'));
   await page.goto('/de/');
-  const state = page.locator('[data-sh-stand]');
+  const state = page.locator('[data-app-state]');
   await expect(state).toContainText('1');
-  const next = page.locator('[data-sh-seite="1"]');
+  const next = page.locator('[data-app-page="1"]');
   while (await next.isEnabled()) await next.click();
-  await expect(page.locator('[data-sh-anfang]')).toHaveAttribute('aria-disabled', 'false');
-  await page.locator('[data-sh-anfang]').click();
-  await expect(page.locator('[data-sh-anfang]')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet]) .sh-wort').first()).toHaveText('Hilfe');
+  await expect(page.locator('[data-app-first]')).toHaveAttribute('aria-disabled', 'false');
+  await page.locator('[data-app-first]').click();
+  await expect(page.locator('[data-app-first]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden]) .app-word').first()).toHaveText('Hilfe');
 });
 
 test('Selection under “Anpassen” applies on the board after “Fertig”, also after reload', async ({ page }) => {
@@ -41,15 +41,15 @@ test('Selection under “Anpassen” applies on the board after “Fertig”, al
   await tileManager(page);
   await page.getByRole('radio', { name: '4 Groß' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
+  await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])')).toHaveCount(4);
   await page.reload();
-  await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
+  await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])')).toHaveCount(4);
 });
 
 test('My data: “Kommunikationstafel drucken” opens the print page and leads back', async ({ page }) => {
   await page.goto('/de/help/backup/');
   await page.getByRole('link', { name: 'Kommunikationstafel drucken' }).click();
   await expect(page).toHaveURL(/\/de\/help\/print-board\/$/);
-  await page.locator('a.sh-zurueck').click();
+  await page.locator('a.app-back').click();
   await expect(page).toHaveURL(/\/de\/help\/backup\/$/);
 });
