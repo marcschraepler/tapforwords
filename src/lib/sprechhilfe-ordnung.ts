@@ -10,10 +10,8 @@ export interface OrdnungEintrag {
   aus: string[];
   /** Standardmäßig ausgeblendete mitgelieferte Kacheln, die ausdrücklich aktiviert wurden. */
   ein?: string[];
-  /** Plätze frei belegt: `r` gilt auf allen Seiten, nicht nur auf Seite 1. */
+  /** `r` ist die eine Folge aller Seiten. Fehlt es, stammt die Tafel aus der Zeit vor `vereinheitliche()`. */
   fest?: true;
-  /** Vor dieser Kachel beginnt bei sechs je Seite eine neue Seite, auch wenn die vorige Lücken hat. */
-  umbruch?: string;
 }
 export type Ordnung = Record<string, OrdnungEintrag>;
 
@@ -76,10 +74,6 @@ const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
 const kennungen = (wert: unknown): string[] =>
   Array.isArray(wert) ? [...new Set(wert.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_JE_LISTE) : [];
 
-/** Nur die Tafel kennt feste Plätze; ein Umbruch ohne Platz in `r` ist wertlos. */
-const plaetze = (e: Record<string, unknown>, r: readonly string[]): Pick<OrdnungEintrag, 'fest' | 'umbruch'> =>
-  e.fest === true ? { fest: true, ...(typeof e.umbruch === 'string' && r.includes(e.umbruch) && { umbruch: e.umbruch }) } : {};
-
 export function pruefeOrdnung(daten: unknown): Ordnung {
   if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return {};
   return Object.fromEntries(
@@ -88,7 +82,7 @@ export function pruefeOrdnung(daten: unknown): Ordnung {
       .map(([seite, e]) => {
         const ein = kennungen(e.ein);
         const r = kennungen(e.r);
-        return [seite, { r, aus: kennungen(e.aus), ...(ein.length > 0 && { ein }), ...(seite === TAFEL && plaetze(e, r)) }] as const;
+        return [seite, { r, aus: kennungen(e.aus), ...(ein.length > 0 && { ein }), ...(seite === TAFEL && e.fest === true && { fest: true as const }) }] as const;
       })
       .filter(([seite, e]) => seite === PHRASES || seite === TAFEL || e.r.length > 0 || e.aus.length > 0 || (e.ein?.length ?? 0) > 0)
       .slice(0, MAX_SEITEN),
@@ -272,7 +266,7 @@ export function fuehreStartZusammen(lokal: OrdnungEintrag, datei: OrdnungEintrag
     r: [...new Set([...datei.r, ...lokal.r])],
     aus: [...new Set([...datei.aus, ...nurLokal(lokal.aus)])],
     ...(ein.length > 0 && { ein }),
-    ...(datei.fest && { fest: true as const, ...(datei.umbruch && { umbruch: datei.umbruch }) }),
+    ...(datei.fest && { fest: true as const }),
   };
 }
 

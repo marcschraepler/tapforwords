@@ -87,17 +87,17 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(folge()).toEqual([...STANDARD_START_IDS]);
   });
 
-  it('zeigt eigene Kacheln an ihrem Platz und lässt die Lücke ihrer Seite beim Tausch stehen', async () => {
+  it('zeigt eigene Kacheln an ihrem Platz und füllt die Seiten beim Tausch fortlaufend', async () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
     await starteImModus();
     const groessen = () => [...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length);
-    expect(groessen()).toEqual([6, 2, 6, 6]);
-    const eigene = folge()[6]!;
+    expect(groessen()).toEqual([6, 6, 6, 2]);
+    const eigene = folge()[18]!;
     antippen('hilfe');
     antippen(eigene);
-    expect(groessen()).toEqual([6, 2, 6, 6]);
+    expect(groessen()).toEqual([6, 6, 6, 2]);
     expect(folge()[0]).toBe(eigene);
-    expect(folge()[6]).toBe('hilfe');
+    expect(folge()[18]).toBe('hilfe');
   });
 
   it('markiert die Kachel, ohne zu sprechen, und hebt die Wahl beim erneuten Tippen auf', async () => {
@@ -277,10 +277,10 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(getauschte('hilfe', 'durst'));
     });
 
-    it('speichert Tausch, Größe und Tausch zusammen; eigene Kacheln und Lücken bleiben', async () => {
+    it('speichert Tausch, Größe und Tausch zusammen; eigene Kacheln bleiben, ohne Lücken', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
       await starteImModus();
-      const eigene = folge()[6]!;
+      const eigene = folge()[18]!;
       antippen('hilfe');
       antippen(eigene);
       stufe('gross').click();
@@ -298,7 +298,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(seitenzahl()).toBe(5);
       stufe('standard').click();
       expect(folge()).toEqual(gezeigt);
-      expect([...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length)).toEqual([6, 2, 6, 6]);
+      expect([...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length)).toEqual([6, 6, 6, 2]);
     });
 
     it('nimmt Größenwechsel und Tausche in umgekehrter Folge zurück; dieselbe Stufe ist kein Schritt', async () => {

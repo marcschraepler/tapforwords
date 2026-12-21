@@ -30,7 +30,7 @@ describe('Kachelgröße: Werte', () => {
 
   it('teilt dieselbe Reihenfolge in 3, 5 und 9 Seiten', () => {
     const ids = Array.from({ length: 18 }, (_, i) => `k${i}`);
-    const aus = (je: number) => bildeSeiten(ids, () => false, je, { r: ids, aus: [], fest: true });
+    const aus = (je: number) => bildeSeiten(ids, je);
     expect([aus(6).length, aus(4).length, aus(2).length]).toEqual([3, 5, 9]);
     for (const je of [6, 4, 2]) expect(aus(je).flat()).toEqual(ids);
   });

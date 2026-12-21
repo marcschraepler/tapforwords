@@ -8,7 +8,7 @@ import { sprechhilfe } from '../sprechhilfe';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
 import { satzKennung, type OrdnungEintrag } from '../sprechhilfe-ordnung';
 import { baueDruck, type DruckQuelle } from '../sprechhilfe-tafel-druck';
-import { folgeDerTafel, friereEin, istEigeneKennung, MITGELIEFERTE_IDS, tausche } from '../sprechhilfe-tafel';
+import { MITGELIEFERTE_IDS, tausche } from '../sprechhilfe-tafel';
 
 vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
@@ -28,20 +28,12 @@ describe('Tafeldruck: Inhalt', () => {
     expect(r.persoenlich).toBe(false);
   });
 
-  it('folgt der Reihenfolge der Tafel, auch mit festen Plätzen und Umbruch', () => {
+  it('folgt der einen Reihenfolge der Tafel', () => {
     const saetze = ['Mein Satz A.', 'Mein Satz B.'];
     const eigene = saetze.map(satzKennung);
-    let e: OrdnungEintrag = { r: [...STANDARD_START_IDS, ...eigene], aus: [STANDARD_START_IDS[3]] };
-    const sichtbar = [...STANDARD_START_IDS.filter((k) => k !== STANDARD_START_IDS[3]), ...eigene];
-    e = tausche(friereEin(e, sichtbar, istEigeneKennung), STANDARD_START_IDS[0], eigene[1]);
-    const erwartet = folgeDerTafel(
-      e.r.filter((k) => !e.aus.includes(k)),
-      istEigeneKennung,
-      e,
-    );
+    const e = tausche({ r: [...STANDARD_START_IDS, ...eigene], aus: [STANDARD_START_IDS[3]], fest: true }, STANDARD_START_IDS[0], eigene[1]);
     const r = bau({ eintrag: e, saetze });
-    expect(kennungen(r)).toEqual(erwartet);
-    expect(kennungen(r)).not.toContain(STANDARD_START_IDS[3]);
+    expect(kennungen(r)).toEqual(e.r.filter((k) => !e.aus.includes(k)));
     expect(kennungen(r)[0]).toBe(eigene[1]);
   });
 

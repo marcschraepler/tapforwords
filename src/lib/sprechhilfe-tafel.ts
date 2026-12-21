@@ -89,73 +89,37 @@ function teile<T>(liste: readonly T[], je: number): T[][] {
   return seiten;
 }
 
-/** Stelle des Umbruchs unter den sichtbaren Kacheln; ist er ausgeblendet, gilt die nächste sichtbare. */
-function umbruchStelle(sichtbar: readonly string[], eintrag?: OrdnungEintrag): number {
-  if (!eintrag?.fest || !eintrag.umbruch) return -1;
-  const ab = eintrag.r.indexOf(eintrag.umbruch);
-  if (ab < 0) return -1;
-  const kennung = eintrag.r.slice(ab).find((k) => sichtbar.includes(k));
-  return kennung === undefined ? -1 : sichtbar.indexOf(kennung);
-}
+/** Die eine Folge der sichtbaren Kacheln, fortlaufend auf Seiten verteilt; die Herkunft spielt keine Rolle. */
+export const bildeSeiten = (sichtbar: readonly string[], je = KACHELN_JE_SEITE): string[][] => teile(sichtbar, je);
 
 /**
- * Seitenaufteilung der sichtbaren Kennungen in Ordnungsreihenfolge: Seite 1 bleibt, wie gespeichert; danach alle
- * übrigen eigenen Kacheln, dann alle übrigen mitgelieferten. Hinzufügen verändert Seite 1 daher nie.
- * Mit `fest` gilt die gespeicherte Reihenfolge auf allen Seiten.
+ * Migration der Anordnungen ohne `fest`: Bis 1.4 standen ab Seite 2 erst die eigenen, dann die mitgelieferten Kacheln.
+ * Diese gezeigte Folge wird zur gespeicherten, damit keine Kachel ihren Platz in der Reihe verliert.
+ * `vollstaendig`: `eigene` enthält auch alle Fotos; sonst gelten die Fotos, die der Eintrag kennt.
  */
-export function bildeSeiten(
-  sichtbar: readonly string[],
-  istEigen: (kennung: string) => boolean,
-  je = KACHELN_JE_SEITE,
-  eintrag?: OrdnungEintrag,
-): string[][] {
-  // Andere Dichten teilen dieselbe Reihenfolge nur anders auf.
-  if (je !== KACHELN_JE_SEITE) return teile(folgeDerTafel(sichtbar, istEigen, eintrag), je);
-  if (eintrag?.fest) {
-    const i = umbruchStelle(sichtbar, eintrag);
-    return i > 0 ? [...teile(sichtbar.slice(0, i), je), ...teile(sichtbar.slice(i), je)] : teile(sichtbar, je);
-  }
-  const rest = sichtbar.slice(je);
-  return [sichtbar.slice(0, je), ...teile(rest.filter(istEigen), je), ...teile(rest.filter((k) => !istEigen(k)), je)].filter((s) => s.length > 0);
-}
-
-export const folgeDerTafel = (sichtbar: readonly string[], istEigen: (kennung: string) => boolean, eintrag?: OrdnungEintrag): string[] =>
-  bildeSeiten(sichtbar, istEigen, KACHELN_JE_SEITE, eintrag).flat();
-
-/** Sichtbare Kennungen allein aus dem Eintrag, für Seiten ohne Raster. */
-export const sichtbareKennungen = (e: OrdnungEintrag): string[] =>
-  e.r.filter((k) => !e.aus.includes(k) && (istEigeneKennung(k) || STANDARD_START_IDS.includes(k) || Boolean(e.ein?.includes(k))));
-
-/** Macht aus der heutigen Anzeige feste Plätze, ohne dass sich etwas bewegt. */
-export function friereEin(e: OrdnungEintrag, sichtbar: readonly string[], istEigen: (kennung: string) => boolean): OrdnungEintrag {
+export function vereinheitliche(e: OrdnungEintrag, eigene: readonly string[], vollstaendig = false): OrdnungEintrag {
   if (e.fest) return e;
-  const seiten = bildeSeiten(sichtbar, istEigen);
-  const luecke = seiten.findIndex((s, i) => i < seiten.length - 1 && s.length < KACHELN_JE_SEITE);
-  return { ...e, r: mischeOrdnung(seiten.flat(), e.r), fest: true, ...(luecke >= 0 && { umbruch: seiten[luecke + 1][0] }) };
+  const bekannt = [...new Set([...eigene, ...(vollstaendig ? [] : e.r.filter((k) => k.startsWith('f:')))])];
+  const standardAus = MITGELIEFERTE_IDS.filter((k) => !STANDARD_START_IDS.includes(k));
+  const { reihenfolge, aus } = ordneStart(MITGELIEFERTE_IDS, bekannt, e, standardAus);
+  const sichtbar = reihenfolge.filter((k) => !aus.has(k));
+  const rest = sichtbar.slice(KACHELN_JE_SEITE);
+  const folge = [...sichtbar.slice(0, KACHELN_JE_SEITE), ...rest.filter(istEigeneKennung), ...rest.filter((k) => !istEigeneKennung(k))];
+  return { ...e, r: mischeOrdnung(folge, e.r), fest: true };
 }
 
 export function tausche(e: OrdnungEintrag, a: string, b: string): OrdnungEintrag {
-  const um = (k: string) => (k === a ? b : k === b ? a : k);
-  return { ...e, r: e.r.map(um), ...(e.umbruch && { umbruch: um(e.umbruch) }) };
+  return { ...e, r: e.r.map((k) => (k === a ? b : k === b ? a : k)) };
 }
 
-export function fuegeEin(e: OrdnungEintrag, kennung: string, sichtbar: readonly string[]): OrdnungEintrag {
-  if (e.r.includes(kennung)) return e;
-  const i = umbruchStelle(sichtbar, e);
-  const r = [...e.r];
-  if (i > 0 && i % KACHELN_JE_SEITE !== 0) r.splice(r.indexOf(e.umbruch!), 0, kennung);
-  else r.push(kennung);
-  return { ...e, r };
-}
+export const fuegeEin = (e: OrdnungEintrag, kennung: string): OrdnungEintrag => (e.r.includes(kennung) ? e : { ...e, r: [...e.r, kennung] });
 
 export function ersetzeIn(e: OrdnungEintrag, alt: string, neu: string): OrdnungEintrag {
   const um = (k: string) => (k === alt ? neu : k);
-  return { ...e, r: e.r.map(um), aus: e.aus.map(um), ...(e.ein && { ein: e.ein.map(um) }), ...(e.umbruch && { umbruch: um(e.umbruch) }) };
+  return { ...e, r: e.r.map(um), aus: e.aus.map(um), ...(e.ein && { ein: e.ein.map(um) }) };
 }
 
 export function entferneAus(e: OrdnungEintrag, weg: (kennung: string) => boolean): OrdnungEintrag {
   const ohne = (liste: readonly string[]) => liste.filter((k) => !weg(k));
-  const { umbruch, ...rest } = e;
-  const nach = umbruch === undefined ? undefined : e.r.slice(Math.max(0, e.r.indexOf(umbruch))).find((k) => !weg(k));
-  return { ...rest, r: ohne(e.r), aus: ohne(e.aus), ...(e.ein && { ein: ohne(e.ein) }), ...(nach && { umbruch: nach }) };
+  return { ...e, r: ohne(e.r), aus: ohne(e.aus), ...(e.ein && { ein: ohne(e.ein) }) };
 }

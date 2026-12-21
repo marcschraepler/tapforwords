@@ -1,7 +1,7 @@
 import { ordneStart, satzKennung, type OrdnungEintrag } from './sprechhilfe-ordnung';
 import { bildVon, type Satzbilder } from './sprechhilfe-saetze';
 import type { StandardAenderung } from './sprechhilfe-sicherung';
-import { folgeDerTafel, istEigeneKennung, MITGELIEFERTE_IDS } from './sprechhilfe-tafel';
+import { MITGELIEFERTE_IDS } from './sprechhilfe-tafel';
 import { STANDARD_START_IDS } from './sprechhilfe-bibliothek';
 
 export interface DruckQuelle {
@@ -39,11 +39,7 @@ export function baueDruck(q: {
   const eigene = [...q.saetze.map(satzKennung), ...q.fotos.map((f) => f.kennung)];
   const standardAus = MITGELIEFERTE_IDS.filter((k) => !STANDARD_START_IDS.includes(k));
   const { reihenfolge, aus } = ordneStart(MITGELIEFERTE_IDS, eigene, q.eintrag, standardAus);
-  const folge = folgeDerTafel(
-    reihenfolge.filter((k) => !aus.has(k)),
-    istEigeneKennung,
-    q.eintrag,
-  );
+  const folge = reihenfolge.filter((k) => !aus.has(k));
   let persoenlich = false;
   const kacheln = folge.flatMap((kennung): DruckKachel[] => {
     const satz = q.saetze.find((s) => satzKennung(s) === kennung);

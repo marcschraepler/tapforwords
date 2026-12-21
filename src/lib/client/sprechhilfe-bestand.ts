@@ -1,6 +1,6 @@
 import { ladeOrdnung, TAFEL, type OrdnungEintrag } from '../sprechhilfe-ordnung';
 import { ladeEigene } from '../sprechhilfe-saetze';
-import { baueTafel, brauchtTafel, fuegeEin, sichtbareKennungen } from '../sprechhilfe-tafel';
+import { baueTafel, brauchtTafel, fuegeEin, vereinheitliche } from '../sprechhilfe-tafel';
 import { satzKennung } from '../sprechhilfe-ordnung';
 import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 
@@ -41,20 +41,29 @@ export function erstelleSkalaSpan(stufe: number): HTMLSpanElement {
 }
 
 /**
- * Die Ordnung der Tafel. Fehlt sie, entsteht sie einmal aus Start und „Worte“ und wird gespeichert; `start` und `phrases`
+ * Die Ordnung der Tafel, stets als eine Folge (`vereinheitliche`). Gespeichert wird diese Migration erst mit
+ * `vollstaendig`, also wenn die Fotos geladen sind. Fehlt die Tafel, entsteht sie einmal aus Start und „Worte“ und wird gespeichert; `start` und `phrases`
  * bleiben unberührt. Lässt sich nicht schreiben, rechnet jeder Aufruf dasselbe neu, ohne Meldung.
  */
-export function ladeTafel(eigene: readonly string[] = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung)): OrdnungEintrag | undefined {
+export function ladeTafel(
+  eigene: readonly string[] = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung),
+  vollstaendig = false,
+): OrdnungEintrag | undefined {
   const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  if (ordnung[TAFEL]) return ordnung[TAFEL];
-  if (!brauchtTafel(ordnung, eigene)) return undefined;
-  const tafel = baueTafel({
-    ordnung,
-    eigene,
-    geaendert: Object.keys(ladeStandardAenderungen()),
-    listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
-  });
-  schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: tafel }));
+  let roh = ordnung[TAFEL];
+  const speichere = (tafel: OrdnungEintrag) => schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: tafel }));
+  if (!roh) {
+    if (!brauchtTafel(ordnung, eigene)) return undefined;
+    roh = baueTafel({
+      ordnung,
+      eigene,
+      geaendert: Object.keys(ladeStandardAenderungen()),
+      listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste',
+    });
+    if (!vollstaendig) speichere(roh);
+  }
+  const tafel = vereinheitliche(roh, eigene, vollstaendig);
+  if (vollstaendig && tafel !== roh) speichere(tafel);
   return tafel;
 }
 
@@ -66,7 +75,10 @@ export function ladeTafelOderStandard(eigene?: readonly string[]): OrdnungEintra
   const bekannte = eigene ?? ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung);
   return (
     ladeTafel(bekannte) ??
-    baueTafel({ ordnung: ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), eigene: bekannte, geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: false })
+    vereinheitliche(
+      baueTafel({ ordnung: ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)), eigene: bekannte, geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: false }),
+      bekannte,
+    )
   );
 }
 
@@ -75,5 +87,5 @@ export function haengeAnTafel(kennung: string, eigene?: readonly string[]): bool
   const tafel = ladeTafelOderStandard(eigene);
   if (tafel.r.includes(kennung)) return true;
   const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-  return schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: { ...fuegeEin(tafel, kennung, sichtbareKennungen(tafel)), aus: tafel.aus.filter((k) => k !== kennung) } }));
+  return schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ ...ordnung, [TAFEL]: { ...fuegeEin(tafel, kennung), aus: tafel.aus.filter((k) => k !== kennung) } }));
 }

@@ -1,14 +1,13 @@
-import { ladeOrdnung, TAFEL } from '../sprechhilfe-ordnung';
+import { TAFEL } from '../sprechhilfe-ordnung';
 import { bildeSeiten, KACHELN_JE_SEITE } from '../sprechhilfe-tafel';
 import { jeSeite } from '../sprechhilfe-kachelgroesse';
-import { lies, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { NATIV } from '../nativ';
 import { haptik } from './haptik';
 
 /**
  * Sechs Kacheln je Seite (Marc, 05.12.2026). Weitere erreicht man durch Wischen oder über
  * „Vorherige“ und „Weitere“; Wischen allein wäre mit gelähmter Hand zu unsicher.
- * Wer die Seiten bildet, steht in `bildeSeiten`: Seite 1 bleibt, wie gespeichert, eigene Kacheln folgen vor den übrigen.
+ * Die Reihenfolge steht schon im Raster; hier wird sie nur fortlaufend auf Seiten verteilt.
  */
 export { KACHELN_JE_SEITE };
 const WISCHWEG = 50;
@@ -33,12 +32,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       const andereDichte = je !== jetzigeDichte();
       je = jetzigeDichte();
       const kacheln = [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet'));
-      const seiten = bildeSeiten(
-        kacheln.map((li) => li.dataset.shId ?? ''),
-        (k) => raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(k)}"]`)?.dataset.shEigen !== undefined,
-        je,
-        raster.dataset.shOrdnung === TAFEL ? ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] : undefined,
-      );
+      const seiten = bildeSeiten(kacheln.map((li) => li.dataset.shId ?? ''), je);
       const nachId = new Map(kacheln.map((li) => [li.dataset.shId ?? '', li]));
       blaetter = Math.max(1, seiten.length);
       // Nach einem Größenwechsel zählt der Platz: Die Seite, auf der die erste gezeigte Kachel nun liegt.

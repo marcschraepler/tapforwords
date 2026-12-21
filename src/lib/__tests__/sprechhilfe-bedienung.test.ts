@@ -135,12 +135,10 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     });
   });
 
-  it('zeigt mitgelieferte Kacheln in der Reihenfolge des Plans, eigene Sätze nach der zweiten Seite, ohne Sätze zu ändern', () => {
+  it('zeigt mitgelieferte Kacheln in der Reihenfolge des Plans, gespeicherte Sätze ohne Tafel auf ihrem bisher gezeigten Platz, ohne Sätze zu ändern', () => {
     starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     const ids = sichtbar();
-    expect(ids.slice(0, 12)).toEqual(STANDARD_START_IDS.slice(0, 12));
-    expect(ids.slice(12, 14)).toEqual([satzKennung('Ich heiße Anna.'), satzKennung('Ich trinke nur Tee.')]);
-    expect(ids.slice(14)).toEqual(STANDARD_START_IDS.slice(12));
+    expect(ids).toEqual([...STANDARD_START_IDS.slice(0, 6), satzKennung('Ich heiße Anna.'), satzKennung('Ich trinke nur Tee.'), ...STANDARD_START_IDS.slice(6)]);
     expect(alle()[0].querySelector<HTMLElement>('.sh-kachel')!.dataset.satz).toBe(f.bibliothek.nachId.get('hilfe')!.text);
     expect(gespeichert()).toEqual(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');

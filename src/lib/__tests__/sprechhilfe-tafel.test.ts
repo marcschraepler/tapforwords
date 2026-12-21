@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STANDARD_START_IDS } from '../sprechhilfe-bibliothek';
 import { PHRASES, START, STANDARD_PHRASES_IDS, type Ordnung } from '../sprechhilfe-ordnung';
-import { ALTE_START_IDS, baueTafel, bildeSeiten, brauchtTafel, istEigeneKennung } from '../sprechhilfe-tafel';
+import { ALTE_START_IDS, baueTafel, brauchtTafel, istEigeneKennung } from '../sprechhilfe-tafel';
 
 const bau = (ordnung: Ordnung, extra: Partial<Parameters<typeof baueTafel>[0]> = {}) =>
   baueTafel({ ordnung, eigene: [], geaendert: [], listenansicht: false, ...extra });
@@ -96,36 +96,5 @@ describe('Tafel: Übertragung, Sonderfälle', () => {
     const t = bau({ [START]: { r: [...ALTE_START_IDS, 'f:abc'], aus: [] } });
     expect(t.r).toContain('f:abc');
     expect(t.aus).not.toContain('f:abc');
-  });
-});
-
-describe('Tafel: Seitenaufteilung', () => {
-  const eigen = (n: number) => Array.from({ length: n }, (_, i) => `s:${i}`);
-  const std = [...STANDARD_START_IDS];
-  const ist = istEigeneKennung;
-
-  it('teilt 18 mitgelieferte in drei Seiten zu je sechs', () => {
-    const s = bildeSeiten(std, ist);
-    expect(s).toHaveLength(3);
-    expect(s[0]).toEqual(std.slice(0, 6));
-    expect(s[2]).toEqual(std.slice(12));
-  });
-
-  it.each([0, 1, 6, 7, 32])('stellt %i eigene Kacheln hinter Seite 1 und vor die übrigen mitgelieferten', (n) => {
-    const s = bildeSeiten([...std.slice(0, 6), ...eigen(n), ...std.slice(6)], ist);
-    expect(s[0]).toEqual(std.slice(0, 6));
-    const eigeneSeiten = Math.ceil(n / 6);
-    expect(s).toHaveLength(1 + eigeneSeiten + 2);
-    expect(s.slice(1, 1 + eigeneSeiten).flat()).toEqual(eigen(n));
-    expect(s.slice(1 + eigeneSeiten).flat()).toEqual(std.slice(6));
-    expect(Math.max(...s.map((x) => x.length))).toBeLessThanOrEqual(6);
-  });
-
-  it('kommt mit weniger als sechs mitgelieferten und eigenen innerhalb der ersten Seite zurecht', () => {
-    expect(bildeSeiten(['hilfe', 'durst'], ist)).toEqual([['hilfe', 'durst']]);
-    expect(bildeSeiten([], ist)).toEqual([]);
-    const s = bildeSeiten(['s:a', 'hilfe', 'durst', 'a', 'b', 'c', 'd', 's:b'], ist);
-    expect(s[0]).toEqual(['s:a', 'hilfe', 'durst', 'a', 'b', 'c']);
-    expect(s[1]).toEqual(['s:b', 'd'].sort((x) => (x === 's:b' ? -1 : 1)).slice(0, 1));
   });
 });

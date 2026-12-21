@@ -1,5 +1,5 @@
 import { sageAn } from './sprechhilfe-ansage';
-import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, friereEin, istEigeneKennung, tausche } from '../sprechhilfe-tafel';
+import { bildeSeiten, entferneAus, ersetzeIn, fuegeEin, tausche } from '../sprechhilfe-tafel';
 import { jeSeite, pruefeGroesse, type Kachelgroesse } from '../sprechhilfe-kachelgroesse';
 import { leseGroesse, speichereGroesse } from './sprechhilfe-kachelgroesse';
 import { anordnen } from './sprechhilfe-anordnen';
@@ -11,7 +11,7 @@ import { fotoKennung, ladeOrdnung, mischeOrdnung, satzKennung, TAFEL, type Ordnu
 import { bereinigeSatz, bereinigeWort, bildVon, ersetzeSatz, ladeEigene, ladeSatzbilder, setzeWiederEin, type Satzbild } from '../sprechhilfe-saetze';
 import { verkleinere } from './bild-verkleinern';
 import { haptik } from './haptik';
-import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, ladeTafelOderStandard, type StandardAenderung } from './sprechhilfe-bestand';
+import { erstelleBildSvg, erstelleSkalaSpan, ladeStandardAenderungen, ladeTafel, ladeTafelOderStandard, type StandardAenderung } from './sprechhilfe-bestand';
 import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
@@ -200,7 +200,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const mitReihenfolge = (e: OrdnungEintrag): OrdnungEintrag => ({ ...e, r: mischeOrdnung(kennungenImRaster(), e.r) });
   const haengeAn = (kennung: string) => {
     const e = tafel(kennung);
-    speichereTafel(fuegeEin(e, kennung, kacheln().filter((k) => !k.aus && k.kennung !== kennung).map((k) => k.kennung)));
+    speichereTafel(fuegeEin(e, kennung));
   };
   const ersetzeKennung = (alt: string, neu: string) => {
     speichereTafel(ersetzeIn(tafel(), alt, neu));
@@ -287,6 +287,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const ladeFotos = async () => {
     try {
       fotos = await alleFotos();
+      // Erst jetzt sind alle eigenen Kacheln bekannt; die Migration alter Anordnungen darf gespeichert werden.
+      ladeTafel(eigeneKennungen(), true);
+      bestand.uebernimm();
+      raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] ?? null);
       zeichneFotos();
       ordnen.zeichne(true);
       zeigeNeuVomSchreiben();
@@ -313,7 +317,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     if (!gueltig.length) return true;
     const vorher = mitReihenfolge(tafel());
     const schonVerweigert = verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
-    speichereTafel(gueltig.reduce((o, [a, b]) => tausche(o, a, b), friereEin(vorher, da.map((k) => k.kennung), istEigeneKennung)));
+    speichereTafel(gueltig.reduce((o, [a, b]) => tausche(o, a, b), vorher));
     if (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)) {
       tafelStand = vorher;
       if (!schonVerweigert) verweigert.delete(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
@@ -487,7 +491,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     groesse: () => pruefeGroesse(raster.dataset.shGroesse),
     seiten: (groesse) => {
       const da = new Map(kacheln().filter((k) => !k.aus).map((k) => [k.kennung, { kennung: k.kennung, wort: kurz(k.wort), li: k.li }]));
-      return bildeSeiten([...da.keys()], istEigeneKennung, jeSeite(groesse), tafel()).map((s) => s.map((k) => da.get(k)!));
+      return bildeSeiten([...da.keys()], jeSeite(groesse)).map((s) => s.map((k) => da.get(k)!));
     },
     speichere: speichereAnpassung,
     getauscht: t.getauscht,

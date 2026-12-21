@@ -4,7 +4,7 @@ import { eigeneBilder, speichereKarte } from './sprechhilfe-karte';
 import { EIGENE_MAX_ANZAHL } from '../sprechhilfe-grenzen';
 import { FOTO_MAX_ANZAHL } from '../sprechhilfe-fotos';
 import { fotoKennung, fuehreStartZusammen, ladeOrdnung, satzKennung } from '../sprechhilfe-ordnung';
-import { baueTafel, brauchtTafel } from '../sprechhilfe-tafel';
+import { baueTafel, brauchtTafel, vereinheitliche } from '../sprechhilfe-tafel';
 import { ladeStandardAenderungen } from './sprechhilfe-bestand';
 import { fuegeHinzuMitBericht, ladeEigene, ladeSatzbilder } from '../sprechhilfe-saetze';
 import { leseDarstellung, setzeDarstellung } from './sprechhilfe-darstellung';
@@ -154,7 +154,8 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         return ok;
       };
 
-      const b = fuegeHinzuMitBericht(ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)), inhalt.saetze);
+      const saetzeVorher = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
+      const b = fuegeHinzuMitBericht(saetzeVorher, inhalt.saetze);
       const saetzeNeu = b.uebernommen > 0 && merke(STORAGE_KEYS.SPRECHHILFE_SAETZE, b.liste.slice(0, EIGENE_MAX_ANZAHL)) ? b.uebernommen : 0;
 
       if (inhalt.satzbilder)
@@ -197,14 +198,18 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         const dateiTafel = inhalt.ordnung.tafel;
         const andere = Object.fromEntries(Object.entries(inhalt.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
         const eigene = [...inhalt.saetze.map(satzKennung), ...inhalt.fotos.map((f) => fotoKennung(f.id))];
-        const ausDatei =
+        const roheDatei =
           dateiTafel ??
           (inhalt.ordnung.start || inhalt.ordnung.phrases
             ? baueTafel({ ordnung: inhalt.ordnung, eigene, geaendert: Object.keys(inhalt.kacheln ?? {}), listenansicht: false })
             : undefined);
-        const lokalTafel =
+        const roheLokale =
           lokal.tafel ??
           (brauchtTafel(lokal, []) ? baueTafel({ ordnung: lokal, eigene: [], geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' }) : undefined);
+        // Trifft eine alte Anordnung auf eine neue, wird die alte zuerst zur einen Folge; zwei alte überträgt erst die Tafel.
+        const gemischt = roheDatei && roheLokale && roheDatei.fest !== roheLokale.fest;
+        const ausDatei = gemischt ? vereinheitliche(roheDatei, eigene, true) : roheDatei;
+        const lokalTafel = gemischt ? vereinheitliche(roheLokale, saetzeVorher.map(satzKennung)) : roheLokale;
         const neu = { ...lokal, ...andere };
         if (ausDatei) neu.tafel = lokalTafel ? fuehreStartZusammen(lokalTafel, ausDatei) : ausDatei;
         else if (lokalTafel) neu.tafel = lokalTafel;
