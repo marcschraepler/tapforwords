@@ -146,7 +146,7 @@ test('the appearance stays selectable offline', async ({ page, context }) => {
 
 test.describe('on desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
-  test('the page around the phone frame turns dark with the app, editorial pages stay light', async ({ page }) => {
+  test('the page around the phone frame and the editorial pages turn dark with the app', async ({ page }) => {
     await page.goto('/de/');
     const website = () => page.evaluate(() => [document.body, document.querySelector('header')!, document.querySelector('footer')!].map((e) => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }));
     const before = await website();
@@ -158,6 +158,6 @@ test.describe('on desktop', () => {
     expect(await page.locator('html').evaluate((e) => getComputedStyle(e).colorScheme)).toBe('dark');
     await page.getByRole('link', { name: 'Über die App' }).first().click();
     await expect(page).toHaveURL(/about/);
-    expect(await page.locator('html').evaluate((e) => [e.classList.contains('dark'), getComputedStyle(e).colorScheme])).toEqual([false, 'light only']);
+    expect(await page.locator('html').evaluate((e) => [e.classList.contains('dark'), getComputedStyle(e).colorScheme])).toEqual([true, 'dark']);
   });
 });

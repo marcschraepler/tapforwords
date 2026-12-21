@@ -41,8 +41,8 @@ import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--color-surface-alt, #f7f6f3);
-    color: #0f1419;
+    background: var(--color-surface-alt);
+    color: var(--tfw-ink);
   }
   .app-site-main {
     flex: 1;
@@ -53,9 +53,9 @@ import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
     box-sizing: border-box;
   }
   .app-404 { max-width: 38rem; }
-  .app-404-code { margin: 0 0 0.25rem; font-size: 0.9375rem; font-weight: 700; color: #46536a; }
+  .app-404-code { margin: 0 0 0.25rem; font-size: 0.9375rem; font-weight: 700; color: var(--tfw-muted); }
   .app-404 h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.2; }
-  .app-404 p { margin: 0 0 1.5rem; font-size: 1.125rem; line-height: 1.6; color: #364152; }
+  .app-404 p { margin: 0 0 1.5rem; font-size: 1.125rem; line-height: 1.6; color: var(--tfw-muted); }
   .app-404-languages {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
@@ -70,15 +70,15 @@ import { APP_BASES, APP_NAMES, LANGUAGES } from '../lib/bases';
     justify-content: center;
     min-height: 3rem;
     padding: 0.5rem 0.875rem;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--tfw-control-border-button);
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--tfw-surface);
     color: var(--color-brand-blue-dark, #004a94);
     font-size: 1.0625rem;
     font-weight: 600;
     text-decoration: none;
   }
-  .app-404-languages a:hover { border-color: var(--color-brand-blue, #005eb8); background: #eef5fc; }
+  .app-404-languages a:hover { border-color: var(--color-brand-blue, #005eb8); background: var(--tfw-soft-blue); }
   .app-404-languages a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; }
   @media (max-width: 48rem) {
     .app-site-main { padding: 2rem 1rem 3rem; }

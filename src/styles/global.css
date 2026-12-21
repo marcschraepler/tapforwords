@@ -245,8 +245,8 @@
 }
 
 /*
- * Dark appearance. Only the app sets `.dark` on <html> (`appearance.ts`); on desktop product header, side column and footer
- * follow it, a light page around a dark phone frame looked broken. Printing is always light, hence only for `screen`.
+ * Dark appearance. `appearance.ts` sets `.dark` on <html> for the app and the website alike, following the choice made in the app.
+ * Printing is always light, hence only for `screen`.
  */
 @media screen {
   html.dark body { background: #121820; }
@@ -296,7 +296,7 @@
     html.dark [data-app-root] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
   }
 
-  /* Desktop page around the phone frame (AppHeader, DesktopColumn, AppFooter): their fixed light greys, mapped to the tokens. */
+  /* Website header and footer, and the column next to the phone frame (AppHeader, DesktopColumn, AppFooter): their fixed light greys, mapped to the tokens. */
   html.dark :is(.app-site-header, .app-site-footer) { border-color: var(--tfw-divider); }
   html.dark :is(.app-site-nav a, .app-site-language-button svg, .app-site-footer, .app-site-footer a) { color: var(--tfw-muted); }
   html.dark :is(.app-site-language-button, .app-site-language-link, .app-column-qr-title) { color: var(--tfw-ink); }
@@ -345,7 +345,7 @@
 .app-site-h2 { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
 .app-site-lede { margin: 0 0 0.75rem; font-size: 1.125rem; }
 .app-site-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.app-site-button, .app-site-button-side { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-min); padding: 0 1.5rem; border: 2px solid var(--tfw-primary); border-radius: 0.75rem; background: var(--tfw-primary); color: #fff; font-weight: 600; text-decoration: none; }
-.app-site-button:hover { background: var(--tfw-primary-active); border-color: var(--tfw-primary-active); }
+.app-site-button, .app-site-button-side { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-min); padding: 0 1.5rem; border: 2px solid var(--tfw-fill); border-radius: 0.75rem; background: var(--tfw-fill); color: var(--tfw-on-fill); font-weight: 600; text-decoration: none; }
+.app-site-button:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
 .app-site-button-side { background: var(--tfw-surface); color: var(--color-brand-blue-dark); }
 .app-site-button-side:hover { background: var(--tfw-soft-blue); }

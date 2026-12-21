@@ -121,7 +121,7 @@ describe('Appearance: switching', () => {
     expect(dark()).toBe(true);
   });
 
-  it('on page change makes the new app page dark before the swap, but not a website page', () => {
+  it('on page change makes the new app page dark before the swap, but not a page without the script', () => {
     localStorage.setItem(KEY, 'dunkel');
     start();
     const toggle = (head: string) => {
@@ -207,7 +207,7 @@ describe('Appearance: pages', () => {
 
   it.skipIf(!existsSync(file('/de/')))('is in the head of every app page, not on the website', () => {
     for (const path of ['/', '/de/', '/de/write/', '/pl/help/appearance/', '/de/my-card/print/']) expect(readFileSync(file(path), 'utf8'), path).toContain('data-app-appearance-script');
-    for (const path of ['/about/', '/de/background/', '/contact/', '/privacy/', '/de/legal-notice/']) expect(readFileSync(file(path), 'utf8'), path).not.toContain('data-app-appearance-script');
+    for (const path of ['/about/', '/de/background/', '/contact/', '/privacy/', '/de/legal-notice/']) expect(readFileSync(file(path), 'utf8'), path).toContain('data-app-appearance-script');
   });
 });
 

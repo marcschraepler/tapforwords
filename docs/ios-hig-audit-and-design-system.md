@@ -267,9 +267,9 @@ A voluntary display option, not a redesign and not a therapeutic claim. Light st
 
 **Options and storage.** Settings has one row, “Appearance”, with its own page (`help/appearance/`): Light, Dark, System. A tap applies at once and the page stays open. The value is stored as plain text under `navigator-sprechhilfe-darstellung` (`dunkel` or `system`; Light removes the entry), for all languages. Missing, invalid or unreadable values mean Light. If the browser refuses to store, the choice lasts until the page reloads. The backup carries it as the optional field `darstellung` (still version 1). “Delete my data” keeps it, like tile size and voice.
 
-**Architecture.** `APPEARANCE_SCRIPT` (`src/lib/appearance.ts`) runs inline in the head of every app page before the first paint. It sets `.dark` on `<html>`, `theme-color` and `color-scheme`, and follows the device setting, other tabs, the back/forward cache and Astro page changes. It is the only place that decides. Website pages do not carry the script and therefore stay light.
+**Architecture.** `APPEARANCE_SCRIPT` (`src/lib/appearance.ts`) runs inline in the head of every page before the first paint (`BaseLayout.astro`). It sets `.dark` on `<html>`, `theme-color` and `color-scheme`, and follows the device setting, other tabs, the back/forward cache and Astro page changes. It is the only place that decides.
 
-**Scope.** Dark values apply on app pages only. On the computer the page around the phone frame (header, side column, footer) turns dark with it; editorial pages (About, Research & design, legal pages) stay light. There is no switch for the website.
+**Scope.** Dark values apply to the whole product: app, the page around the phone frame and the editorial pages (About, Research & design, contact, legal pages, 404). The website follows the choice made in the app and has no switch of its own.
 
 **Tokens** (`src/styles/global.css`). The existing `--tfw-*` tokens get a second set of values; components keep using the same names. The aliases (`--color-*`) are declared again on `.dark .sh`, because a custom property is resolved where it is declared.
 

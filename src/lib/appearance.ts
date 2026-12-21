@@ -8,8 +8,7 @@ export const checkAppearance = (value: unknown): Appearance => APPEARANCES.find(
 export const BAR_DARK = '#121820';
 
 /**
- * Runs in the head of every app page before the first paint, otherwise the light appearance would flash. The website does not carry it and
- * stays light. A page change replaces the attributes of <html>, so the new document gets the class beforehand.
+ * Runs in the head of every page before the first paint, otherwise the light appearance would flash. A page change replaces the attributes of <html>, so the new document gets the class beforehand.
  * If the browser refuses to store, `wahl` applies until reload.
  */
 export const APPEARANCE_SCRIPT = `(function () {

@@ -5,6 +5,7 @@ import { siteOriginFrom } from '../lib/site';
 import { seoDescription } from '../lib/seo';
 import { previewImage } from '../lib/app';
 import '../styles/global.css';
+import { APPEARANCE_SCRIPT } from '../lib/appearance';
 
 interface Props {
   title: string;
@@ -133,6 +134,7 @@ const ogLocale = OG_LOCALES[language] ?? 'de_DE';
     {hreflangAlternates.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
+    <script is:inline data-app-appearance-script set:html={APPEARANCE_SCRIPT} />
     <slot name="head" />
     <ClientRouter fallback="swap" />
     <script>

@@ -54,8 +54,8 @@ const fm = k.form;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    background: var(--color-surface-alt, #f7f6f3);
-    color: #0f1419;
+    background: var(--color-surface-alt);
+    color: var(--tfw-ink);
   }
   .app-site-main {
     flex: 1;
@@ -66,13 +66,13 @@ const fm = k.form;
     box-sizing: border-box;
   }
   .app-contact { max-width: 38rem; }
-  .app-contact-roof { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #46536a; }
+  .app-contact-roof { margin: 0 0 0.25rem; font-size: 0.9375rem; color: var(--tfw-muted); }
   .app-contact-h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.15; }
-  .app-contact-lede { margin: 0 0 2rem; font-size: 1.1875rem; line-height: 1.5; color: #364152; }
+  .app-contact-lede { margin: 0 0 2rem; font-size: 1.1875rem; line-height: 1.5; color: var(--tfw-muted); }
   .app-contact-form-box { margin: 0 0 2.5rem; }
   .app-contact-form-box h2,
   .app-contact-professional h2 { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 700; }
-  .app-contact-professional p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: #1c2430; }
+  .app-contact-professional p { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--tfw-ink); }
   .app-contact a {
     display: inline-flex;
     align-items: center;
@@ -84,7 +84,7 @@ const fm = k.form;
   }
   .app-contact a:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
-    box-shadow: 0 0 0 2px #ffffff;
+    box-shadow: 0 0 0 2px var(--tfw-focus-gap);
     outline-offset: 2px;
     border-radius: 2px;
   }

@@ -60,16 +60,16 @@ const legal = legalPaths(language);
   .app-contact-form { display: grid; gap: 1rem; }
   .app-contact-form[hidden] { display: none; }
   .app-contact-field { display: grid; gap: 0.375rem; }
-  .app-contact-field label { font-size: 1rem; font-weight: 600; color: #0f1419; }
+  .app-contact-field label { font-size: 1rem; font-weight: 600; color: var(--tfw-ink); }
   .app-contact-field input,
   .app-contact-field textarea {
     width: 100%;
     min-height: 3rem;
     padding: 0.625rem 0.75rem;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--tfw-control-border-button);
     border-radius: 6px;
-    background: #ffffff;
-    color: #0f1419;
+    background: var(--tfw-surface);
+    color: var(--tfw-ink);
     font: inherit;
     font-size: 1rem;
     box-sizing: border-box;
@@ -86,22 +86,22 @@ const legal = legalPaths(language);
     padding: 0.75rem 1.5rem;
     border: 0;
     border-radius: 6px;
-    background: var(--color-brand-blue-dark, #004a94);
-    color: #ffffff;
+    background: var(--tfw-fill-active);
+    color: var(--tfw-on-fill);
     font: inherit;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .app-contact-button:hover { background: #003875; }
+  .app-contact-button:hover { background: var(--tfw-fill); }
   .app-contact-button:disabled { opacity: 0.7; cursor: wait; }
   .app-contact-button:focus-visible {
     outline: 3px solid var(--tfw-primary-active, #063c70);
-    box-shadow: 0 0 0 2px #ffffff;
+    box-shadow: 0 0 0 2px var(--tfw-focus-gap);
     outline-offset: 2px;
   }
-  .app-contact-error { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid #b3261e; border-radius: 6px; background: #fef2f2; color: #b3261e; font-weight: 600; }
-  .app-contact-thanks { margin: 0; padding: 0.875rem 1rem; border: 2px solid #1b5e20; border-radius: 6px; background: #e7f4ea; color: #1b5e20; font-size: 1.0625rem; font-weight: 600; }
+  .app-contact-error { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid var(--tfw-danger-ink); border-radius: 6px; background: var(--tfw-danger-bg); color: var(--tfw-danger-ink); font-weight: 600; }
+  .app-contact-thanks { margin: 0; padding: 0.875rem 1rem; border: 2px solid var(--tfw-success-ink); border-radius: 6px; background: var(--tfw-success-bg); color: var(--tfw-success-ink); font-size: 1.0625rem; font-weight: 600; }
   .app-contact-legal { margin: 0; font-size: 0.9375rem; }
   [data-app-contact-thanks][hidden] { display: none; }
   .app-contact-legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

@@ -12,7 +12,6 @@ import AphasiaCard from './app/AphasiaCard.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
 import { LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
-import { APPEARANCE_SCRIPT } from '../lib/appearance';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
 import { audioDirectory } from '../lib/voice-data';
@@ -83,7 +82,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ownStatisticsOnly
   jsonLd={jsonLd}
 >
-  <script is:inline slot="head" data-app-appearance-script set:html={APPEARANCE_SCRIPT} />
   {/* Before every module: otherwise Chrome shows its own install bar on the first visit. */}
   <script is:inline slot="head" define:vars={{ autoLanguageActive: !own && language === 'en' && page === 'tafel', autoBases: APP_BASES }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.appInstallOffer = e; });

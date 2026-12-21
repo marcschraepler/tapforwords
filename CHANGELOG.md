@@ -4,6 +4,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Dark mode now also applies to all website pages (About, Research & design, contact, privacy, legal notice).
 - **Improved:** On a computer, dark mode now also darkens the page around the app (header, side text, footer) instead of showing a dark phone on a light page.
 - **Fixed:** In French and Italian, the button that takes back the last step now says “En arrière” and “Passo indietro” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
 - **Improved:** In “Draw”, “Clear” is now “Start over”, with a new-page symbol, on the left; “Undo” is on the right.
