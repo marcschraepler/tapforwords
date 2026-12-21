@@ -95,7 +95,6 @@ export const ICON_PH = [
   'bank-bold',
   'caret-down-bold',
   'caret-left-bold',
-  'caret-line-left-bold',
   'caret-right-bold',
   'chat-dots-bold',
   'clock-counter-clockwise-bold',

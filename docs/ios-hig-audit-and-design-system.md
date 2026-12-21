@@ -362,15 +362,17 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
 
 ## 25. Page navigation below Yes / No (21.12.2026)
 
-Replaces the pagination of section 24: the house button looked too dominant and arbitrarily placed, and the outlined buttons competed with the tiles.
+Replaces the pagination of section 24 and the earlier variants with a house symbol and a first-page symbol: both were abstract or looked arbitrary, three controls meant more decisions, and without borders the buttons were hard to recognise.
 
-- **Order:** `|<  <   n of N   >`. "To the first page" (`ph:caret-line-left-bold`) and "Back" form one group on the left, "Next" sits on the right. The asymmetry is intentional: both backward functions belong together.
-- **Centre:** grid `1fr auto 1fr`, so the page number stays in the middle of the board whatever the buttons measure. Plain status text in the quiet colour, regular weight.
-- **Quiet buttons:** no border, no surface; 44 × 44 px targets (56 px on tablets), 8 px between the two left ones. Hover, pressed and focus states remain.
-- **Disabled:** "First" and "Back" on page 1, "Next" on the last page. All stay visible and in place, much lighter (contrast difference, not hue). "First" uses `aria-disabled` and keeps the focus; "Back" and "Next" use `disabled` and hand the focus to the other button.
-- **Very large text:** below 17rem board width the page number takes its own line above the buttons.
+- **Order:** `[ < Previous ]   n of N   [ Next > ]`. Arrow and word together; the visible word is the accessible name.
+- **No jump to the first page** in the bar, by product decision: fewer decisions count for more than fewer taps on long boards. Swiping and the pointer shortcut on the app title remain.
+- **Layout:** grid `1fr auto 1fr`, so both buttons are equally wide and the page number stays in the middle of the board. Plain status text in the quiet colour, not interactive.
+- **Buttons:** thin neutral border on the surface colour, no shadow; at least 48 px high (56 px on tablets).
+- **Disabled:** "Previous" on page 1, "Next" on the last page: dashed border, no surface, lighter text. Both stay in place; `disabled` hands the focus to the other button.
+- **Narrow phones:** below 20rem board width the spacing and label size (1rem) shrink slightly so that "Précédent" fits.
+- **Very large text:** below 17rem the page number takes its own line; below 13rem the buttons stack. Labels are never cut off or replaced by icons.
 - **One page:** the row is hidden.
-- **Open:** that people with aphasia understand the first-page symbol is not yet confirmed by user tests.
+- **Open:** not yet tried with people with aphasia.
 
 ## Text size and zoom in the native apps
 

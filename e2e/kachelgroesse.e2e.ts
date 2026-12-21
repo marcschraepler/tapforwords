@@ -23,17 +23,25 @@ for (const [stufe, je] of STUFEN) {
   }
 }
 
-test('“Anfang” leads from the last page back to page 1 with very large tiles', async ({ page }) => {
+test('Keyboard: “Previous” and “Next” move one page at a time and stop at both ends', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'sehr-gross'));
   await page.goto('/de/');
-  const stand = page.locator('[data-sh-stand]');
-  await expect(stand).toContainText('1');
-  const weiter = page.locator('[data-sh-seite="1"]');
-  while (await weiter.isEnabled()) await weiter.click();
-  await expect(page.locator('[data-sh-anfang]')).toHaveAttribute('aria-disabled', 'false');
-  await page.locator('[data-sh-anfang]').click();
-  await expect(page.locator('[data-sh-anfang]')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet]) .sh-wort').first()).toHaveText('Hilfe');
+  const stand = page.locator('[data-sh-start] [data-sh-stand]');
+  const davor = page.getByRole('button', { name: 'Zurück', exact: true });
+  const weiter = page.getByRole('button', { name: 'Weiter', exact: true });
+  await expect(stand).toHaveText(/^1 von \d+$/);
+  const seiten = Number((await stand.textContent())!.split(' von ')[1]);
+  await expect(davor).toBeDisabled();
+  await weiter.focus();
+  for (let seite = 2; seite <= seiten; seite++) {
+    await page.keyboard.press('Enter');
+    await expect(stand).toHaveText(`${seite} von ${seiten}`);
+  }
+  await expect(weiter).toBeDisabled();
+  // The disabled button hands the focus to the other one.
+  await expect(davor).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(stand).toHaveText(`${seiten - 1} von ${seiten}`);
 });
 
 test('Selection under “Anpassen” applies on the board after “Fertig”, also after reload', async ({ page }) => {

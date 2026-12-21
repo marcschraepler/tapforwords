@@ -6,7 +6,7 @@ import { haptik } from './haptik';
 
 /**
  * Six tiles per page (Marc, 05.12.2026). More are reached by swiping or via
- * „Vorherige“ and „Weitere“; swiping alone would be too unreliable with a paralysed hand.
+ * “Previous” and “Next”; swiping alone would be too unreliable with a paralysed hand.
  * The order is already in the grid; here it is only distributed continuously over pages.
  */
 export { KACHELN_JE_SEITE };
@@ -19,7 +19,6 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     const knoepfe = [...leiste.querySelectorAll<HTMLButtonElement>('[data-sh-seite]')];
     const jetzigeDichte = () => (raster.dataset.shOrdnung === TAFEL ? jeSeite(raster.dataset.shGroesse) : KACHELN_JE_SEITE);
     let je = jetzigeDichte();
-    const anfang = leiste.querySelector<HTMLButtonElement>('[data-sh-anfang]');
     const stand = leiste.querySelector<HTMLElement>('[data-sh-stand]');
     // Own photos are only added after the first distribution; the wanted page is therefore remembered.
     let wunsch = startBlatt;
@@ -51,7 +50,6 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       seiten.forEach((gruppe, idx) => gruppe.forEach((k) => nachId.get(k)!.toggleAttribute('data-sh-aus', blaetter > 1 && idx !== blatt)));
       davor = seiten.slice(0, blatt).flat().length;
       raster.dataset.shSeitennr = String(blatt);
-      anfang?.setAttribute('aria-disabled', String(blatt === 0));
       const eine = blaetter === 1;
       leiste.hidden = eine;
       leiste.toggleAttribute('data-eine', eine);
@@ -84,8 +82,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       wunsch = 0;
       verteile();
     };
-    anfang?.addEventListener('click', zumAnfang, { signal });
-    // Additional shortcut for pointers; keyboard and read-aloud use “Erste Seite”, so the title stays a heading.
+    // Shortcut for pointers only, so the title stays a heading.
     if (raster.dataset.shOrdnung === TAFEL)
       root.querySelector('.sh-titel')?.addEventListener('click', () => root.dataset.shModus !== 'anordnen' && zumAnfang(), { signal });
 

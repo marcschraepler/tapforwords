@@ -716,13 +716,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: voice tiles in the build', () 
     expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
   });
 
-  /** The paging buttons sit above the tiles and show only arrows; they carry their name for screen readers. */
-  it.each(SPRACHEN)('%s: the start board has named back and forward arrows above the tiles', (sprache) => {
+  /** The paging buttons sit above the tiles with an arrow and a short word; the word is their accessible name. */
+  it.each(SPRACHEN)('%s: the start board has two labelled page buttons above the tiles', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = lade(f.pfade.tafel);
     const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button[data-sh-seite]')];
-    expect(knoepfe.map((k) => k.getAttribute('aria-label'))).toEqual([f.rahmen.davorLang, f.rahmen.mehrLang]);
-    expect(knoepfe.map((k) => k.textContent?.trim())).toEqual(['', '']);
+    expect(knoepfe.map((k) => k.textContent?.trim())).toEqual([f.rahmen.seiteDavor, f.rahmen.seiteWeiter]);
+    expect(knoepfe.map((k) => k.querySelector('svg')?.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    expect(dok.querySelectorAll('[data-sh-blaettern] button')).toHaveLength(2);
     expect(dok.querySelector('[data-sh-start] [data-sh-blaettern] + [data-sh-kacheln]')).not.toBeNull();
     expect(dok.querySelector('.sh-kacheln .sh-kachel-karte')).toBeNull();
     expect(dok.querySelector('.sh-ausweis-banner .sh-ausweis-banner-titel')?.textContent).toBe(f.tafelseite.karteTitel);

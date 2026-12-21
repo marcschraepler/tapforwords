@@ -206,15 +206,14 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: page number in the middle, page 1 with disabled “Zurück” and without slider; nothing jumps`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: page number in the middle, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const leiste = page.locator('[data-sh-start] [data-sh-blaettern]');
-        expect(await leiste.locator('button:visible').count(), pfad).toBe(3);
-        await expect(leiste.locator('[data-sh-anfang]'), pfad).toHaveAttribute('aria-disabled', 'true');
+        expect(await leiste.locator('button:visible').count(), pfad).toBe(2);
         await expect(page.locator('[data-sh-anordnen-start], .sh-seitengruppe'), pfad).toHaveCount(0);
         await expect(page.locator('[data-sh-start] [data-sh-seite="-1"]'), pfad).toBeDisabled();
         const lage = (s: string) => page.locator(`[data-sh-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
@@ -231,7 +230,8 @@ for (const breite of [320, 360, 375, 430])
         expect(await lage('[data-sh-stand]'), pfad).toEqual(stand);
         const zurueck = await lage('[data-sh-seite="-1"]');
         expect(zurueck[2], pfad).toBeCloseTo(weiter[2]!, 0);
-        expect((await lage('[data-sh-anfang]'))[0], pfad).toBeLessThan(zurueck[0]!);
+        expect(zurueck[0]! + zurueck[2]!, pfad).toBeLessThanOrEqual(stand[0]!);
+        expect(stand[0]! + stand[2]!, pfad).toBeLessThanOrEqual(weiter[0]!);
         const probleme = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
           const alle = [...leiste.querySelectorAll('button, .sh-stand')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const rand = leiste.getBoundingClientRect().right + 1;
@@ -299,7 +299,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         await page.goto(pfad);
         await page.evaluate(() => document.fonts.ready);
         const { seiten, abweichung, zuKlein } = await page.locator('[data-sh-start] [data-sh-blaettern]').evaluate((leiste) => {
-          const immer = ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
+          const immer = ['[data-sh-seite="-1"]', '[data-sh-seite="1"]', '.sh-stand'];
           const weiter = leiste.querySelector<HTMLButtonElement>('[data-sh-seite="1"]')!;
           const lagen: Record<string, number[]>[] = [];
           const miss = (w: string) => {
@@ -316,7 +316,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
           return {
             seiten: lagen.length,
             abweichung: immer.filter((w) => lagen.some((l) => l[w].some((v, i) => Math.abs(v - lagen[0][w][i]) > 0.5))),
-            zuKlein: ['[data-sh-anfang]', '[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
+            zuKlein: ['[data-sh-seite="-1"]', '[data-sh-seite="1"]'].filter((w) => erste[w][2] && Math.min(erste[w][2], erste[w][3]) < 44),
           };
         });
         expect(seiten, pfad).toBeGreaterThan(groesse === 'standard' ? 2 : 9);
@@ -399,7 +399,7 @@ test('Size and order: saved together, also after reloading; all tiles remain', a
   for (let i = 0; i < 2; i++) {
     await expect(sichtbar(page)).toHaveCount(4);
     await expect(page.locator('[data-sh-stand]')).toHaveText('1 von 5');
-    await expect(page.locator('[data-sh-anfang]')).toBeVisible();
+    await expect(page.locator('[data-sh-start] [data-sh-blaettern]')).toBeVisible();
     expect(await reihenfolge(page)).toEqual(getauscht(vorher, 'hilfe', 'durst'));
     await page.reload();
   }
