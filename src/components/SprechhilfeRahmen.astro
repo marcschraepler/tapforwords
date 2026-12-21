@@ -915,6 +915,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   /* Gegengewicht zu „Schließen“: hält den Titel mittig und gibt bei wenig Platz zuerst nach. */
   .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
   .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
+  .sh-blatt-kopf { container-type: inline-size; flex-wrap: wrap; }
+  /* Bei sehr großer Schrift bliebe neben dem Ausgang nur Platz für Silbenreste: Der Titel bekommt eine eigene Zeile. */
+  @container (max-width: 16rem) {
+    .sh-blatt-kopf h2 { flex-basis: 100%; }
+    .sh-blatt-kopf::after { display: none; }
+  }
   @media (max-width: 599px) {
     .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
     /* Der Abstand zur Statusleiste gehört in den haftenden Kopf: als Polster des Blatts liefe der Inhalt beim Scrollen sichtbar darüber. */
