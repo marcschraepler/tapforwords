@@ -1211,17 +1211,18 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-gross-nochmal:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
   .sh-gross-nochmal[hidden] { display: none; }
   .sh-gross-nochmal[aria-disabled='true'] { opacity: 0.6; cursor: default; }
-  .sh-gross-nochmal[data-stopp='false'] .sh-n-stopp,
-  .sh-gross-nochmal[data-stopp='false'] .sh-welle,
-  .sh-gross-nochmal[data-stopp='true'] .sh-n-sagen { display: none; }
+  /* Gleiche Wiedergabezustände in Großanzeige und Kachel-Editor. */
+  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-n-stopp,
+  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-welle,
+  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true'] .sh-n-sagen { display: none; }
   .sh-welle { display: inline-flex; align-items: center; gap: 3px; height: 1.25rem; }
   .sh-welle span { width: 3px; height: 0.5rem; border-radius: 2px; background: currentColor; }
-  .sh-gross-nochmal[data-rechnet='true'] .sh-welle span { opacity: 0.55; }
+  :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-rechnet='true'] .sh-welle span { opacity: 0.55; }
   @media (prefers-reduced-motion: no-preference) {
-    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span { animation: sh-welle-puls 0.9s ease-in-out infinite; }
-    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(2) { animation-delay: 0.18s; }
-    .sh-gross-nochmal[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(3) { animation-delay: 0.36s; }
-    .sh-gross-nochmal[data-rechnet='true'] .sh-welle span { animation: sh-welle-laden 1.1s ease-in-out infinite; }
+    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span { animation: sh-welle-puls 0.9s ease-in-out infinite; }
+    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(2) { animation-delay: 0.18s; }
+    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true']:not([data-rechnet='true']) .sh-welle span:nth-child(3) { animation-delay: 0.36s; }
+    :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-rechnet='true'] .sh-welle span { animation: sh-welle-laden 1.1s ease-in-out infinite; }
   }
   @keyframes sh-welle-puls {
     0%, 100% { height: 0.45rem; }

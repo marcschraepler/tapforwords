@@ -379,15 +379,6 @@ export const pl: SprechhilfeTexte = {
     startseite: 'Strona startowa',
     seite: 'Strona {n}',
     waehleZweite: 'Dotknij drugiego kafelka.',
-    themen: {
-      alltag: 'Codzienność i potrzeby',
-      familie: 'Rodzina i przyjaciele',
-      gespraech: 'Rozmowy',
-      arzt: 'Lekarz i opieka',
-      einkaufen: 'Zakupy',
-      unterwegs: 'W drodze',
-      selbst: 'Moje decyzje',
-    },
   },
   gespraechseite: {
     kurz: 'Rozmowa',
@@ -473,7 +464,6 @@ export const pl: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Zmień położenie',
-    satzvorschlaege: 'Propozycje zdań',
     sortieren: "Sortuj",
     editor: "Edytuj zdanie",
     bildHinzufuegen: "Dodaj obrazek",
@@ -791,7 +781,6 @@ export const pl: SprechhilfeTexte = {
   manifestBeschreibung: 'Wyświetlanie zdań dużymi literami i czytanie na głos przy afazji',
   client: {
     getauscht: 'Zamieniono: „{a}” i „{b}”',
-    textErsetzt: 'Twój tekst został zastąpiony.',
     textKopieren: 'Kopiuj tekst',
     textKopiert: 'Tekst skopiowany.',
     teilenFehler: 'Teraz to niemożliwe. Twój tekst nadal tu jest.',

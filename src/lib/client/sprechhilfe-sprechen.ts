@@ -50,6 +50,12 @@ export const sprichtGerade = (text?: string): boolean => gesprochen !== null && 
 export const rechnetGerade = (): boolean => rechnet;
 export const tonLaeuft = (): boolean => tonDa;
 
+/** Stellt einen Vorlese-Knopf auf den laufenden Stand: Zeichen, Welle und „Stoppen“ (CSS in SprechhilfeRahmen). */
+export function zeigeWiedergabe(knopf: HTMLElement): void {
+  knopf.dataset.stopp = String(tonDa);
+  knopf.dataset.rechnet = String(rechnet);
+}
+
 export function kannSprechen(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }

@@ -368,15 +368,6 @@ export const de = {
     startseite: 'Startseite',
     seite: 'Seite {n}',
     waehleZweite: 'Zweite Kachel antippen.',
-    themen: {
-      alltag: 'Alltag und Bedürfnisse',
-      familie: 'Familie und Freunde',
-      gespraech: 'Gespräche',
-      arzt: 'Arzt und Pflege',
-      einkaufen: 'Einkaufen',
-      unterwegs: 'Unterwegs',
-      selbst: 'Selbstbestimmung',
-    },
   },
   gespraechseite: {
     kurz: 'Gespräch',
@@ -462,7 +453,6 @@ export const de = {
   },
   meineseite: {
     positionAendern: 'Position ändern',
-    satzvorschlaege: 'Satzvorschläge',
     sortieren: "Sortieren",
     editor: "Satz bearbeiten",
     bildHinzufuegen: 'Bild hinzufügen',
@@ -804,7 +794,6 @@ export const de = {
   /** Meldungen, die erst im Browser entstehen; landen als JSON auf der Seite. */
   client: {
     getauscht: 'Getauscht: „{a}“ und „{b}“',
-    textErsetzt: 'Ihr Text wurde ersetzt.',
     textKopieren: 'Text kopieren',
     textKopiert: 'Text kopiert.',
     teilenFehler: 'Das geht gerade nicht. Ihr Text ist noch da.',

@@ -379,15 +379,6 @@ export const pt: SprechhilfeTexte = {
     startseite: 'Página inicial',
     seite: 'Página {n}',
     waehleZweite: 'Toque no segundo bloco.',
-    themen: {
-      alltag: 'Dia a dia e necessidades',
-      familie: 'Família e amigos',
-      gespraech: 'Conversas',
-      arzt: 'Médico e cuidados',
-      einkaufen: 'Compras',
-      unterwegs: 'Na rua',
-      selbst: 'Minhas escolhas',
-    },
   },
   gespraechseite: {
     kurz: 'Conversa',
@@ -473,7 +464,6 @@ export const pt: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Alterar posição',
-    satzvorschlaege: 'Sugestões de frases',
     sortieren: "Ordenar",
     editor: "Editar frase",
     bildHinzufuegen: "Adicionar imagem",
@@ -791,7 +781,6 @@ export const pt: SprechhilfeTexte = {
   manifestBeschreibung: 'Mostrar frases em tamanho grande e ouvir em voz alta na afasia',
   client: {
     getauscht: 'Trocados: «{a}» e «{b}»',
-    textErsetzt: 'Seu texto foi substituído.',
     textKopieren: 'Copiar texto',
     textKopiert: 'Texto copiado.',
     teilenFehler: 'Não é possível agora. Seu texto continua aqui.',

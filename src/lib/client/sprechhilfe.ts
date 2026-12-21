@@ -12,7 +12,7 @@ import { haptik } from './haptik';
 import { kopiereText } from './sprechhilfe-teilen';
 import { passeWortgroesseAn } from './sprechhilfe-wortgroesse';
 import { halteWachSolangeOffen } from './sprechhilfe-wakelock';
-import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, rechnetGerade, sprich, sprichtGerade, stimmenStand, stoppe, tonLaeuft } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, TONFEHLER_EREIGNIS, TONSTART_EREIGNIS, aktivesGeschlecht, hatStimme, initStimme, kannFreiSprechen, kannSprechen, sprich, sprichtGerade, stimmenStand, stoppe, tonLaeuft, zeigeWiedergabe } from './sprechhilfe-sprechen';
 import { sageAn } from './sprechhilfe-ansage';
 import { bleibtGespeichert, entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { ladeStandardAenderungen } from './sprechhilfe-bestand';
@@ -141,10 +141,8 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   // Im Vollbild wird „Nochmal sagen“ während der Ansage zu „Stopp“ (und zurück).
   const zeigeStopp = () => {
     if (!nochmal) return;
-    const laut = tonLaeuft();
-    nochmal.dataset.stopp = String(laut);
-    nochmal.dataset.rechnet = String(rechnetGerade());
-    nochmal.setAttribute('aria-disabled', String(sprichtGerade() && !laut));
+    zeigeWiedergabe(nochmal);
+    nochmal.setAttribute('aria-disabled', String(sprichtGerade() && !tonLaeuft()));
   };
   document.addEventListener(SPRECHEN_EREIGNIS, zeigeStopp, { signal });
   document.addEventListener(TONSTART_EREIGNIS, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });

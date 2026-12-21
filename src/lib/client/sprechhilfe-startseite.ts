@@ -16,7 +16,7 @@ import { ordneKacheln, setzeEigeneKacheln } from './sprechhilfe-eigene-kacheln';
 import { alleFotos, loescheFoto, neuesFoto, speichereFoto, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { macheBlattSchliessbar, richteBlattAus as richteBlattAmRahmenAus } from './sprechhilfe-blatt';
-import { sprich, sprichtGerade, stoppe, tonLaeuft } from './sprechhilfe-sprechen';
+import { SPRECHEN_EREIGNIS, sprich, sprichtGerade, stoppe, tonLaeuft, zeigeWiedergabe } from './sprechhilfe-sprechen';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 
 const zeige = (el: HTMLElement | null | undefined, text: string) => {
@@ -396,7 +396,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let symbol = '';
   /** Entfernt im Blatt: gilt auch für das gespeicherte Foto oder Bild der geöffneten Kachel. */
   let bildEntfernt = false;
-  const gewaehlt = () => symbol;
   const setzeSymbol = (name: string) => {
     symbol = name;
     symbolKnoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.shSymbol === name)));
@@ -448,7 +447,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     return offen.art === 'fest' ? offen.hatSatz && !satz : !satz && !fotoDa();
   };
   const pruefeKnoepfe = () => {
-    anhoerenKnopf.setAttribute('aria-disabled', String(!(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value))));
+    zeigeWiedergabe(anhoerenKnopf);
+    // Während der Ansage bleibt „Stoppen“ erreichbar, auch wenn das Feld inzwischen leer ist.
+    const gesperrt = sprichtGerade() ? !tonLaeuft() : !(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
+    anhoerenKnopf.setAttribute('aria-disabled', String(gesperrt));
     speichernKnopf.setAttribute('aria-disabled', String(nichtsZuSpeichern()));
   };
 
@@ -514,7 +516,9 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   window.addEventListener('resize', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { signal });
   window.addEventListener('scroll', () => alleDialoge.forEach((d) => d.open && richteBlattAus(d)), { passive: true, signal });
 
-  const vorschlagKurztext = () => {
+  document.addEventListener(SPRECHEN_EREIGNIS, pruefeKnoepfe, { signal });
+
+  const kurztext = () => {
     const text = satzFeld.value.trim().replace(/[.!?…]+$/u, '');
     const gekuerzt = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
     return bereinigeWort(gekuerzt || text);
@@ -530,17 +534,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     verkleinert = null;
     fotoLaedt.hidden = true;
   };
-  type Ansicht = 'blatt' | 'themen' | 'saetze' | 'bild' | 'symbole';
+  type Ansicht = 'blatt' | 'bild' | 'symbole';
   let ansicht: Ansicht = 'blatt';
-  let themaKnopf: HTMLElement | null = null;
-  let vorErsetzen: { satz: string; wort: string; bild: string; ohneWortfeld: boolean } | null = null;
-  const ersetzt = el('[data-sh-ersetzt]');
   const zeigeAnsicht = (neu: Ansicht, fokus?: HTMLElement | null) => {
     ansicht = neu;
     blatt.dataset.ansicht = neu;
     formular.hidden = neu !== 'blatt';
-    el('[data-sh-themen]').hidden = neu !== 'themen';
-    el('[data-sh-saetze]').hidden = neu !== 'saetze';
     el('[data-sh-bildquellen]').hidden = neu !== 'bild';
     el('[data-sh-bildwahl]').hidden = neu !== 'symbole';
     const zuText = el('[data-sh-zu-text]');
@@ -548,33 +547,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     zuText.textContent = (neu !== 'blatt' ? zuText.dataset.zurueck : neuBlatt ? zuText.dataset.abbrechen : zuText.dataset.schliessen) ?? '';
     const titel: Record<Ansicht, () => string> = {
       blatt: () => (neuBlatt ? m.neu : m.editor),
-      themen: () => m.satzvorschlaege,
-      saetze: () => themaKnopf?.textContent?.trim() ?? '',
       bild: () => (el('[data-sh-bild-vorschau]').hidden ? m.bildHinzufuegen : m.bildAendern),
       symbole: () => m.symbolAuswaehlen,
     };
     el('[data-sh-blatt-titel]').textContent = titel[neu]();
     blatt.scrollTop = 0;
     fokus?.focus();
-  };
-  const oeffneThema = (knopf: HTMLElement) => {
-    themaKnopf = knopf;
-    el('[data-sh-saetze]').replaceChildren(
-      ...(knopf.dataset.aussagen ?? '').split(' ').flatMap((id) => {
-        const v = standard.get(id);
-        if (!v?.satz) return [];
-        const zeile = Object.assign(document.createElement('button'), { type: 'button', className: 'sh-knopf sh-bild-aendern' });
-        zeile.dataset.shVorschlag = id;
-        zeile.append(
-          Object.assign(document.createElement('img'), { className: 'sh-vorschlag-bild', src: kachelbild(v.bild), alt: '' }),
-          Object.assign(document.createElement('span'), { textContent: v.satz }),
-        );
-        const li = document.createElement('li');
-        li.append(zeile);
-        return [li];
-      }),
-    );
-    zeigeAnsicht('saetze', el('[data-sh-saetze] button'));
   };
   /** Feste Kacheln haben nur Symbole; dann führt „Bild hinzufügen“ ohne Zwischenschritt dorthin. */
   const nurSymbole = () => offen.art === 'fest' || !fotosGehen;
@@ -588,28 +566,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     // Am Rechner ohne Touch öffnete „Foto aufnehmen“ nur denselben Dateidialog wie „Foto auswählen“.
     el('[data-sh-kamera-zeile]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
     zeigeAnsicht('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
-  };
-  const setzeFelder = (satz: string, wort: string, bild: string) => {
-    satzFeld.value = satz;
-    wortFeld.value = wort;
-    // Ein eigenes Foto hat Vorrang vor dem Bild des Vorschlags.
-    if (!neuesBild && !verkleinert) {
-      setzeSymbol(bild);
-      if (bild) bildEntfernt = false;
-    }
-    aktualisiereBild();
-  };
-  const uebernimmVorschlag = (id: string) => {
-    const v = standard.get(id);
-    if (!v?.satz) return;
-    const ueberschreibt = satzFeld.value.trim() !== '' && bereinigeSatz(satzFeld.value) !== v.satz;
-    vorErsetzen = ueberschreibt ? { satz: satzFeld.value, wort: wortFeld.value, bild: gewaehlt(), ohneWortfeld: Boolean(el('[data-sh-kachelfelder]').hidden) } : null;
-    setzeFelder(v.satz, v.wort.replace(/\u00ad/g, ''), v.bild);
-    el('[data-sh-kachelfelder]').hidden = false;
-    ersetzt.hidden = !ueberschreibt;
-    el('[data-sh-ersetzt-text]').textContent = ueberschreibt ? t.textErsetzt : '';
-    // Nicht ins Textfeld: Die Tastatur verdeckte sonst den übernommenen Satz und sein Bild.
-    zeigeAnsicht('blatt', anhoerenKnopf);
   };
   const oeffneBlatt = (was: Offen, vorgabe = '') => {
     verwirfWahl();
@@ -635,9 +591,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const satzLabel = formular.querySelector<HTMLElement>('label[for="sh-neuer-satz"]');
     el('[data-sh-kachelfelder]').hidden = was.art === 'neu';
     el('[data-sh-ausblenden]').hidden = was.art !== 'fest';
-    el('[data-sh-vorschlaege]').hidden = was.art !== 'neu';
-    ersetzt.hidden = true;
-    vorErsetzen = null;
     el('[data-sh-position]').hidden = was.art === 'neu' || kacheln().filter((k) => !k.aus).length < 2;
     anschluss = null;
     if (was.art === 'fest') {
@@ -689,8 +642,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   /** Ein getippter neuer Satz geht nicht durch einen Fehltipp verloren. */
   const verlasseBlatt = (dann: (() => void) | null = null) => {
-    if (ansicht === 'saetze') return zeigeAnsicht('themen', themaKnopf);
-    if (ansicht === 'themen') return zeigeAnsicht('blatt', el('[data-sh-vorschlaege]'));
     if (ansicht === 'symbole' && !nurSymbole()) return zeigeAnsicht('bild', el('[data-sh-symbol-wahl]'));
     if (ansicht === 'symbole' || ansicht === 'bild') return zeigeAnsicht('blatt', bildKnopf());
     anschluss = dann;
@@ -959,8 +910,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         setzeSymbol(symbolKnopf.dataset.shSymbol ?? '');
         // Ein Symbol allein ist kein Satz: Sein Wort steht sichtbar im Feld und lässt sich ändern.
         if (offen.art !== 'fest' && !satzFeld.value.trim()) satzFeld.value = (symbolKnopf.dataset.wort ?? '').replace(/\u00ad/g, '');
-        ersetzt.hidden = true;
-        vorErsetzen = null;
         aktualisiereBild();
         return zeigeAnsicht('blatt', el('[data-sh-bild-aendern]'));
       }
@@ -981,18 +930,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         return;
       }
       if (treffer('[data-sh-blatt-zu]')) return verlasseBlatt();
-      if (treffer('[data-sh-vorschlaege]')) return zeigeAnsicht('themen', el('[data-sh-themen] button'));
-      const thema = treffer('[data-sh-thema]');
-      if (thema) return oeffneThema(thema);
-      const vorschlag = treffer('[data-sh-vorschlag]');
-      if (vorschlag?.dataset.shVorschlag) return uebernimmVorschlag(vorschlag.dataset.shVorschlag);
-      if (treffer('[data-sh-ersetzt-zurueck]') && vorErsetzen) {
-        setzeFelder(vorErsetzen.satz, vorErsetzen.wort, vorErsetzen.bild);
-        el('[data-sh-kachelfelder]').hidden = vorErsetzen.ohneWortfeld;
-        vorErsetzen = null;
-        ersetzt.hidden = true;
-        return anhoerenKnopf.focus();
-      }
       if (treffer('[data-sh-position]') && offen.art !== 'neu') {
         const { kennung } = offen;
         return verlasseBlatt(() => ordnen.starte(kennung));
@@ -1025,8 +962,6 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     'input',
     () => {
       zeige(fehler, '');
-      ersetzt.hidden = true;
-      vorErsetzen = null;
       pruefeKnoepfe();
     },
     { signal },
@@ -1086,7 +1021,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const art = offen.art;
         const satz = bereinigeSatz(satzFeld.value);
         const mitBild = Boolean(neuesBild || aktuellesBildVonForm() || gespeichertesFoto());
-        const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? vorschlagKurztext() : '');
+        const wort = bereinigeWort(wortFeld.value) || (art !== 'fest' && mitBild ? kurztext() : '');
         const meldung =
           offen.art === 'fest'
             ? speichereStandard(satz, wort, aktuellesBildVonForm())

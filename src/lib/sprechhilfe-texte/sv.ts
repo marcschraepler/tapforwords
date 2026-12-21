@@ -331,15 +331,6 @@ export const sv: SprechhilfeTexte = {
     startseite: 'Startsida',
     seite: 'Sida {n}',
     waehleZweite: 'Tryck på den andra rutan.',
-    themen: {
-      alltag: 'Vardag och behov',
-      familie: 'Familj och vänner',
-      gespraech: 'Samtal',
-      arzt: 'Läkare och vård',
-      einkaufen: 'Handla',
-      unterwegs: 'På väg',
-      selbst: 'Mina val',
-    },
   },
   gespraechseite: {
     kurz: 'Samtal',
@@ -425,7 +416,6 @@ export const sv: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Ändra position',
-    satzvorschlaege: 'Förslag på fraser',
     sortieren: "Sortera",
     editor: "Redigera fras",
     bildHinzufuegen: "Lägg till bild",
@@ -763,7 +753,6 @@ export const sv: SprechhilfeTexte = {
   manifestBeschreibung: 'Visa meningar stort och få dem upplästa, för personer med afasi',
   client: {
     getauscht: 'Bytt plats: ”{a}” och ”{b}”',
-    textErsetzt: 'Din text har ersatts.',
     textKopieren: 'Kopiera text',
     textKopiert: 'Texten är kopierad.',
     teilenFehler: 'Det går inte just nu. Din text finns kvar.',

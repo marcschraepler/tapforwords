@@ -359,15 +359,6 @@ export const fr: SprechhilfeTexte = {
     startseite: 'Page d’accueil',
     seite: 'Page {n}',
     waehleZweite: 'Touchez la deuxième case.',
-    themen: {
-      alltag: 'Quotidien et besoins',
-      familie: 'Famille et amis',
-      gespraech: 'Conversations',
-      arzt: 'Médecin et soins',
-      einkaufen: 'Achats',
-      unterwegs: 'En déplacement',
-      selbst: 'Mes choix',
-    },
   },
   gespraechseite: {
     kurz: 'Dialogue',
@@ -453,7 +444,6 @@ export const fr: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Changer la position',
-    satzvorschlaege: 'Suggestions de phrases',
     sortieren: "Trier",
     editor: "Modifier la phrase",
     bildHinzufuegen: "Ajouter une image",
@@ -791,7 +781,6 @@ export const fr: SprechhilfeTexte = {
   manifestBeschreibung: 'Montrer des phrases en grand et les faire lire, en cas d’aphasie',
   client: {
     getauscht: 'Échangées : « {a} » et « {b} »',
-    textErsetzt: 'Votre texte a été remplacé.',
     textKopieren: 'Copier le texte',
     textKopiert: 'Texte copié.',
     teilenFehler: 'Ce n’est pas possible pour le moment. Votre texte est toujours là.',

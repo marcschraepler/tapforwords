@@ -66,8 +66,8 @@ Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywor
 
 ## D4a. Short texts for 1.2.0
 
-- en: “Arrange your tiles, choose larger tiles, share written messages, start from phrase suggestions and print your own board.”
-- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, Satzvorschläge nutzen und die eigene Tafel drucken.“
+- en: “Arrange your tiles, choose larger tiles, share written messages, and print your own board.”
+- de: „Kacheln anordnen, größere Kacheln wählen, Nachrichten teilen, und die eigene Tafel drucken.“
 
 ## D5. Questions for outside
 

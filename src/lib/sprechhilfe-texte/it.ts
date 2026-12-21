@@ -333,15 +333,6 @@ export const it: SprechhilfeTexte = {
     startseite: 'Pagina iniziale',
     seite: 'Pagina {n}',
     waehleZweite: 'Tocchi la seconda casella.',
-    themen: {
-      alltag: 'Vita quotidiana e bisogni',
-      familie: 'Famiglia e amici',
-      gespraech: 'Conversazioni',
-      arzt: 'Medico e assistenza',
-      einkaufen: 'Acquisti',
-      unterwegs: 'In giro',
-      selbst: 'Le mie scelte',
-    },
   },
   gespraechseite: {
     kurz: 'Dialogo',
@@ -427,7 +418,6 @@ export const it: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Cambia posizione',
-    satzvorschlaege: 'Suggerimenti di frasi',
     sortieren: "Ordina",
     editor: "Modifica frase",
     bildHinzufuegen: "Aggiungi immagine",
@@ -765,7 +755,6 @@ export const it: SprechhilfeTexte = {
   manifestBeschreibung: 'Mostrare le frasi in grande e farle pronunciare, per persone con afasia',
   client: {
     getauscht: 'Scambiate: «{a}» e «{b}»',
-    textErsetzt: 'Il suo testo è stato sostituito.',
     textKopieren: 'Copia testo',
     textKopiert: 'Testo copiato.',
     teilenFehler: 'Al momento non è possibile. Il suo testo è ancora qui.',

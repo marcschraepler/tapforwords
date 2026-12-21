@@ -379,15 +379,6 @@ export const nl: SprechhilfeTexte = {
     startseite: 'Startpagina',
     seite: 'Pagina {n}',
     waehleZweite: 'Tik op de tweede tegel.',
-    themen: {
-      alltag: 'Dagelijks leven en behoeften',
-      familie: 'Familie en vrienden',
-      gespraech: 'Gesprekken',
-      arzt: 'Arts en zorg',
-      einkaufen: 'Winkelen',
-      unterwegs: 'Onderweg',
-      selbst: 'Mijn keuzes',
-    },
   },
   gespraechseite: {
     kurz: 'Gesprek',
@@ -473,7 +464,6 @@ export const nl: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Positie wijzigen',
-    satzvorschlaege: 'Voorbeeldzinnen',
     sortieren: "Sorteren",
     editor: "Zin bewerken",
     bildHinzufuegen: "Afbeelding toevoegen",
@@ -791,7 +781,6 @@ export const nl: SprechhilfeTexte = {
   manifestBeschreibung: 'Zinnen groot tonen en laten voorlezen bij afasie',
   client: {
     getauscht: 'Gewisseld: ‘{a}’ en ‘{b}’',
-    textErsetzt: 'Uw tekst is vervangen.',
     textKopieren: 'Tekst kopiëren',
     textKopiert: 'Tekst gekopieerd.',
     teilenFehler: 'Dit lukt nu niet. Uw tekst is er nog.',

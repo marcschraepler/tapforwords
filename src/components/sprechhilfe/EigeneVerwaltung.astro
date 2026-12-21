@@ -7,7 +7,6 @@ import { Icon } from 'astro-icon/components';
 import { bildwahl, EIGENE_MAX_LAENGE, sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 import { WORT_MAX_LAENGE } from '../../lib/sprechhilfe-grenzen';
 import { kachelbild } from '../../lib/sprechhilfe-bilder';
-import { VORSCHLAG_THEMEN } from '../../lib/sprechhilfe-vorschlaege';
 interface Props { sprache: Sprache }
 const { sprache } = Astro.props;
 const f = sprechhilfe(sprache);
@@ -20,7 +19,6 @@ const meineTexte = JSON.stringify({
   bildHinzufuegen: t.bildHinzufuegen,
   bildAendern: t.bildAendern,
   symbolAuswaehlen: t.symbolAuswaehlen,
-  satzvorschlaege: t.satzvorschlaege,
 });
 ---
 
@@ -54,18 +52,6 @@ const meineTexte = JSON.stringify({
     <form data-sh-neu novalidate>
       <label for="sh-neuer-satz">{t.wasSagen}</label>
       <textarea id="sh-neuer-satz" rows="3" maxlength={EIGENE_MAX_LAENGE} autocomplete="off" placeholder={t.satzPlatzhalter}></textarea>
-      <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren aria-disabled="true">
-        <Icon name="ph:speaker-high-bold" aria-hidden="true" /><span>{t.anhoeren}</span>
-      </button>
-      <div class="sh-ersetzt" data-sh-ersetzt hidden>
-        <p role="status" data-sh-ersetzt-text></p>
-        <button type="button" class="sh-knopf" data-sh-ersetzt-zurueck>{t.rueckgaengig}</button>
-      </div>
-      <button type="button" class="sh-knopf sh-bild-aendern" data-sh-vorschlaege hidden>
-        <Icon name="ph:chat-circle-bold" aria-hidden="true" />
-        <span>{t.satzvorschlaege}</span>
-        <Icon name="ph:caret-right-bold" aria-hidden="true" />
-      </button>
       <div class="sh-kachelfelder" data-sh-kachelfelder hidden>
         <label for="sh-wort">{t.wortFeld}</label>
         <input id="sh-wort" type="text" maxlength={WORT_MAX_LAENGE} autocomplete="off" enterkeyhint="done" />
@@ -98,6 +84,13 @@ const meineTexte = JSON.stringify({
         <button type="button" class="sh-knopf sh-knopf-gefahr" data-sh-loeschen-ja>{t.kachelLoeschen}</button>
       </div>
       <button type="button" class="sh-loeschen-text" data-sh-kachel-loeschen>{t.kachelLoeschen}</button>
+      <button type="button" class="sh-knopf sh-anhoeren-knopf" data-sh-anhoeren data-stopp="false" aria-disabled="true">
+        <Icon name="ph:speaker-high-bold" class="sh-n-sagen" aria-hidden="true" />
+        <span class="sh-welle" aria-hidden="true"><span></span><span></span><span></span></span>
+        <Icon name="ph:stop-bold" class="sh-n-stopp" aria-hidden="true" />
+        <span class="sh-n-sagen">{t.anhoeren}</span>
+        <span class="sh-n-stopp">{f.rahmen.stopp}</span>
+      </button>
       <div class="sh-blatt-fuss">
         <p class="sh-fehler" data-sh-fehler role="alert" hidden></p>
         <div class="sh-blatt-aktionen">
@@ -128,14 +121,6 @@ const meineTexte = JSON.stringify({
       </div>
       <button type="button" class="sh-knopf sh-mehr-bilder" data-sh-mehr-bilder>{t.mehrBilder}</button>
     </div>
-    <ul class="sh-vorschlag-liste" role="list" data-sh-themen hidden>
-      {VORSCHLAG_THEMEN.map((th) => (
-        <li><button type="button" class="sh-knopf sh-bild-aendern" data-sh-thema={th.id} data-aussagen={th.aussagen.join(' ')}>
-          <span></span><span>{f.tafelwerkzeuge.themen[th.id]}</span><Icon name="ph:caret-right-bold" aria-hidden="true" />
-        </button></li>
-      ))}
-    </ul>
-    <ul class="sh-vorschlag-liste" role="list" data-sh-saetze hidden></ul>
   </dialog>
 
   <dialog class="sh-blatt" data-sh-ausgeblendete-blatt aria-labelledby="sh-ausgeblendete-titel">
@@ -155,17 +140,14 @@ const meineTexte = JSON.stringify({
   /* Der Titel bekommt beim Öffnen den Fokus nur als Startpunkt für Screenreader und Tab; ein Ring dort sähe aus wie eine Auswahl. */
   .sh-blatt-kopf h2:focus { outline: none; }
   .sh-bild-aendern { display: flex; gap: .75rem; text-align: start; }
-  /* Bei sehr großer Schrift passen auch kurze Wörter („Satzvorschläge“) nicht; lieber mit Strich trennen als mitten im Wort brechen. */
+  /* Bei sehr großer Schrift passen auch kurze Wörter nicht; lieber mit Strich trennen als mitten im Wort brechen. */
   .sh-bild-aendern > span:nth-child(2) { flex: 1; min-width: 0; hyphenate-limit-chars: 6 3 3; }
   .sh-bild-aendern, .sh-anhoeren-knopf { width: 100%; min-height: 3.25rem; }
-  .sh-anhoeren-knopf { justify-self: stretch; }
+  .sh-anhoeren-knopf { justify-self: stretch; margin-top: .75rem; }
+  .sh-anhoeren-knopf:not([hidden]) + .sh-blatt-fuss { padding-top: .25rem; }
   .sh-bild-aendern[hidden] { display: none; }
-  .sh-vorschlag-liste[hidden], .sh-ersetzt[hidden] { display: none; }
   .sh-vorschlag-liste { display: grid; gap: 0.5rem; margin: 0; padding: 0 0 1rem; list-style: none; }
   .sh-vorschlag-liste :global(button) { width: 100%; min-height: 3.75rem; overflow-wrap: anywhere; }
-  .sh-vorschlag-liste :global(.sh-vorschlag-bild) { width: 3rem; height: 3rem; flex: none; object-fit: contain; }
-  .sh-ersetzt { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
-  .sh-ersetzt p { margin: 0; font-weight: 600; }
   .sh-blatt:not([data-ansicht]:not([data-ansicht='blatt'])) :global(.sh-zu-zurueck),
   .sh-blatt[data-ansicht]:not([data-ansicht='blatt']) :global(.sh-zu-kreuz) { display: none; }
   .sh-frage { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; padding: 0.875rem; border: 1.5px solid var(--sh-blau); border-radius: var(--sh-radius-gruppe); background: var(--sh-flaeche); box-shadow: var(--sh-schatten-karte); }

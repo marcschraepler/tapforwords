@@ -111,15 +111,15 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       for (const kopf of root.querySelectorAll('.sh-blatt-kopf')) expect(kopf.firstElementChild!.matches('button.sh-zurueck')).toBe(true);
       const fuss = blatt.querySelector('.sh-blatt-fuss')!;
       expect([...fuss.querySelectorAll('button')].map((b) => b.type)).toEqual(['submit']);
-      const folge = ['#sh-neuer-satz', '[data-sh-anhoeren]', '#sh-wort', '[data-sh-bild-aendern]', '[data-sh-ausblenden]', '.sh-blatt-fuss button[type="submit"]'].map((s) => q(s));
+      const folge = ['#sh-neuer-satz', '#sh-wort', '[data-sh-bild-aendern]', '[data-sh-ausblenden]', '[data-sh-anhoeren]', '.sh-blatt-fuss button[type="submit"]'].map((s) => q(s));
       for (let i = 1; i < folge.length; i++) expect(vor(folge[i - 1], folge[i]), `${i}`).toBe(true);
     });
 
     it('stellt „Kachel löschen“ für Eigenes vor „Speichern“', () => {
       starte('', ['Eins.']);
       bearbeite(satzKennung('Eins.'));
-      expect(vor(q('[data-sh-anhoeren]'), q('[data-sh-kachel-loeschen]'))).toBe(true);
-      expect(vor(q('[data-sh-kachel-loeschen]'), q('.sh-blatt-fuss button[type="submit"]'))).toBe(true);
+      expect(vor(q('[data-sh-kachel-loeschen]'), q('[data-sh-blatt] [data-sh-anhoeren]'))).toBe(true);
+      expect(vor(q('[data-sh-blatt] [data-sh-anhoeren]'), q('.sh-blatt-fuss button[type="submit"]'))).toBe(true);
     });
 
     it('macht Titel und beide Labels gleich kräftig', () => {

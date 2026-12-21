@@ -29,7 +29,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Tippen Sie auf eine Kachel.', 'Die App zeigt den Inhalt groß an und liest den Text vor.', 'Sie können den Text noch einmal vorlesen lassen.', 'Sie können den Bildschirm auch jemandem zeigen.', 'Mit den Pfeilen über den Kacheln wechseln Sie zwischen den Seiten.', 'Das Haus neben der Seitenzahl bringt Sie mit einem Tipp zurück zur ersten Seite.'],
     eigene: {
       schritte: ['Tippen Sie oben rechts auf das Zahnrad „{einstellungen}“ und dann auf „{meineKacheln}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'],
-      danach: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Die „{vorschlaege}“ helfen Ihnen, passende Texte zu finden.'],
+      danach: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.'],
     },
     anordnen: ['Sie können Ihre Kacheln von jeder Seite aus anpassen.', 'Tippen Sie oben rechts auf das Zahnrad „{einstellungen}“.', 'Tippen Sie dann ganz oben auf „{meineKacheln}“.', 'Sie können Kacheln verschieben und wählen, wie groß sie sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'],
     schreiben: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.', '„{grosseTasten}“ zeigt große Buchstaben statt der normalen Tastatur.', '„{leeren}“ macht das Feld leer. Haben Sie aus Versehen geleert, tippen Sie auf „{rueckgaengig}“.'],
@@ -61,7 +61,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Tap a tile.', 'The app shows it large and reads the text aloud.', 'You can have the text read again.', 'You can also show the screen to someone.', 'Use the arrows above the tiles to move between your pages.', 'The house next to the page number takes you back to the first page with one tap.'],
     eigene: {
       schritte: ['Tap the gear “{einstellungen}” at the top right, then tap “{meineKacheln}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'],
-      danach: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', '“{vorschlaege}” help you find the right words.'],
+      danach: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.'],
     },
     anordnen: ['You can adjust your tiles from any page.', 'Tap the gear “{einstellungen}” at the top right.', 'Then tap “{meineKacheln}” at the very top.', 'You can move tiles and choose how large they are.', 'Put the tiles you use often where they are easy to reach.', 'Tap “{fertig}” to save your changes.'],
     schreiben: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.', '“{grosseTasten}” shows large letters instead of the standard keyboard.', '“{leeren}” empties the field. If you cleared it by mistake, tap “{rueckgaengig}”.'],
@@ -93,7 +93,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Touchez une case.', 'L’application l’affiche en grand et lit le texte.', 'Vous pouvez faire relire le texte.', 'Vous pouvez aussi montrer l’écran à quelqu’un.', 'Avec les flèches au-dessus des cases, vous changez de page.', 'La maison à côté du numéro de page vous ramène à la première page en un geste.'],
     eigene: {
       schritte: ['Touchez la roue dentée « {einstellungen} » en haut à droite, puis « {meineKacheln} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'],
-      danach: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Les « {vorschlaege} » vous aident à trouver le bon texte.'],
+      danach: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.'],
     },
     anordnen: ['Vous pouvez adapter vos cases depuis chaque page.', 'Touchez la roue dentée « {einstellungen} » en haut à droite.', 'Touchez ensuite « {meineKacheln} » tout en haut.', 'Vous pouvez déplacer les cases et choisir leur taille.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Touchez « {fertig} » pour enregistrer vos changements.'],
     schreiben: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.', '« {grosseTasten} » affiche de grandes lettres à la place du clavier normal.', '« {leeren} » vide le champ. Si vous l’avez vidé par erreur, touchez « {rueckgaengig} ».'],
@@ -125,7 +125,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Tocchi una casella.', 'L’app la mostra in grande e legge il testo.', 'Può far leggere di nuovo il testo.', 'Può anche mostrare lo schermo a qualcuno.', 'Con le frecce sopra le caselle cambia pagina.', 'La casa accanto al numero di pagina la riporta alla prima pagina con un tocco.'],
     eigene: {
       schritte: ['Tocchi in alto a destra l’ingranaggio «{einstellungen}» e poi «{meineKacheln}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'],
-      danach: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'I «{vorschlaege}» La aiutano a trovare il testo giusto.'],
+      danach: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.'],
     },
     anordnen: ['Può adattare le caselle da ogni pagina.', 'Tocchi in alto a destra l’ingranaggio «{einstellungen}».', 'Poi tocchi «{meineKacheln}» in alto.', 'Può spostare le caselle e scegliere quanto sono grandi.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Tocchi «{fertig}» per salvare le modifiche.'],
     schreiben: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.', '«{grosseTasten}» mostra lettere grandi al posto della tastiera normale.', '«{leeren}» svuota il campo. Se l’ha svuotato per errore, tocchi «{rueckgaengig}».'],
@@ -157,7 +157,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Toque una casilla.', 'La app la muestra en grande y lee el texto en voz alta.', 'Puede pedir que lea el texto otra vez.', 'También puede enseñar la pantalla a alguien.', 'Con las flechas encima de las casillas cambia de página.', 'La casa junto al número de página le lleva a la primera página con un toque.'],
     eigene: {
       schritte: ['Toque arriba a la derecha la rueda dentada «{einstellungen}» y luego «{meineKacheln}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'],
-      danach: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'Las «{vorschlaege}» le ayudan a encontrar el texto.'],
+      danach: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.'],
     },
     anordnen: ['Puede adaptar sus casillas desde cualquier página.', 'Toque arriba a la derecha la rueda dentada «{einstellungen}».', 'Luego toque «{meineKacheln}», arriba del todo.', 'Puede mover las casillas y elegir su tamaño.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Toque «{fertig}» para guardar los cambios.'],
     schreiben: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.', '«{grosseTasten}» muestra letras grandes en lugar del teclado normal.', '«{leeren}» vacía el campo. Si lo vació por error, toque «{rueckgaengig}».'],
@@ -189,7 +189,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Toque em um bloco.', 'O app mostra o conteúdo grande e lê o texto.', 'Você pode pedir para ler o texto de novo.', 'Você também pode mostrar a tela a alguém.', 'Com as setas acima dos blocos, você muda de página.', 'A casa ao lado do número da página leva você de volta à primeira página com um toque.'],
     eigene: {
       schritte: ['Toque na engrenagem «{einstellungen}» no alto à direita e depois em «{meineKacheln}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'],
-      danach: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'As «{vorschlaege}» ajudam a encontrar o texto.'],
+      danach: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.'],
     },
     anordnen: ['Você pode adaptar os blocos a partir de qualquer página.', 'Toque na engrenagem «{einstellungen}» no alto à direita.', 'Depois toque em «{meineKacheln}», bem no alto.', 'Você pode mover os blocos e escolher o tamanho.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Toque em «{fertig}» para salvar as mudanças.'],
     schreiben: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.', '«{grosseTasten}» mostra letras grandes no lugar do teclado normal.', '«{leeren}» limpa o campo. Se limpou por engano, toque em «{rueckgaengig}».'],
@@ -221,7 +221,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Tik op een tegel.', 'De app toont de inhoud groot en leest de tekst voor.', 'U kunt de tekst nog eens laten voorlezen.', 'U kunt het scherm ook aan iemand laten zien.', 'Met de pijlen boven de tegels gaat u naar een andere pagina.', 'Het huisje naast het paginanummer brengt u met één tik terug naar de eerste pagina.'],
     eigene: {
       schritte: ['Tik rechtsboven op het tandwiel ‘{einstellungen}’ en dan op ‘{meineKacheln}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'],
-      danach: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'De ‘{vorschlaege}’ helpen u een passende tekst te vinden.'],
+      danach: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.'],
     },
     anordnen: ['U kunt uw tegels vanaf elke pagina aanpassen.', 'Tik rechtsboven op het tandwiel ‘{einstellungen}’.', 'Tik dan helemaal bovenaan op ‘{meineKacheln}’.', 'U kunt tegels verplaatsen en kiezen hoe groot ze zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'],
     schreiben: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.', '‘{grosseTasten}’ toont grote letters in plaats van het gewone toetsenbord.', '‘{leeren}’ maakt het veld leeg. Per ongeluk leeggemaakt? Tik dan op ‘{rueckgaengig}’.'],
@@ -253,7 +253,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Tryck på en ruta.', 'Appen visar innehållet stort och läser upp texten.', 'Du kan få texten uppläst igen.', 'Du kan också visa skärmen för någon.', 'Med pilarna ovanför rutorna byter du sida.', 'Huset bredvid sidnumret tar dig tillbaka till första sidan med ett tryck.'],
     eigene: {
       schritte: ['Tryck på kugghjulet ”{einstellungen}” högst upp till höger och sedan på ”{meineKacheln}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'],
-      danach: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', '”{vorschlaege}” hjälper dig att hitta rätt text.'],
+      danach: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.'],
     },
     anordnen: ['Du kan anpassa dina rutor från varje sida.', 'Tryck på kugghjulet ”{einstellungen}” högst upp till höger.', 'Tryck sedan på ”{meineKacheln}” högst upp.', 'Du kan flytta rutor och välja hur stora de är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Tryck på ”{fertig}” för att spara ändringarna.'],
     schreiben: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.', '”{grosseTasten}” visar stora bokstäver i stället för det vanliga tangentbordet.', '”{leeren}” tömmer fältet. Har du tömt det av misstag, tryck på ”{rueckgaengig}”.'],
@@ -285,7 +285,7 @@ const ROH: Record<Sprache, HilfeTexte> = {
     kacheln: ['Dotknij kafelka.', 'Aplikacja pokazuje go dużym drukiem i czyta tekst.', 'Możesz odsłuchać tekst jeszcze raz.', 'Możesz też pokazać ekran innej osobie.', 'Strzałkami nad kafelkami zmieniasz strony.', 'Domek obok numeru strony jednym dotknięciem przenosi na pierwszą stronę.'],
     eigene: {
       schritte: ['Dotknij w prawym górnym rogu koła zębatego „{einstellungen}”, a potem „{meineKacheln}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'],
-      danach: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', '„{vorschlaege}” pomagają znaleźć odpowiedni tekst.'],
+      danach: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.'],
     },
     anordnen: ['Kafelki możesz dostosować z każdej strony.', 'Dotknij w prawym górnym rogu koła zębatego „{einstellungen}”.', 'Potem dotknij „{meineKacheln}” na samej górze.', 'Możesz przesuwać kafelki i wybrać ich wielkość.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', 'Dotknij „{fertig}”, aby zapisać zmiany.'],
     schreiben: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.', '„{grosseTasten}” pokazuje duże litery zamiast zwykłej klawiatury.', '„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{rueckgaengig}”.'],
@@ -325,7 +325,6 @@ export function hilfeTexte(sprache: Sprache): HilfeTexte {
   return fuelle(ROH[sprache], {
     neu: f.meineseite.hinzufuegen,
     speichern: f.client.speichern,
-    vorschlaege: f.meineseite.satzvorschlaege,
     einstellungen: f.reiter.hilfe,
     fertig: f.client.fertig,
     schreiben: z.schreiben,

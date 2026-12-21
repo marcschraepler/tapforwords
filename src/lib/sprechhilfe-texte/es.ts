@@ -379,15 +379,6 @@ export const es: SprechhilfeTexte = {
     startseite: 'Página de inicio',
     seite: 'Página {n}',
     waehleZweite: 'Toque la segunda casilla.',
-    themen: {
-      alltag: 'Día a día y necesidades',
-      familie: 'Familia y amigos',
-      gespraech: 'Conversaciones',
-      arzt: 'Médico y cuidados',
-      einkaufen: 'Compras',
-      unterwegs: 'En camino',
-      selbst: 'Mis decisiones',
-    },
   },
   gespraechseite: {
     kurz: 'Conversar',
@@ -473,7 +464,6 @@ export const es: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Cambiar posición',
-    satzvorschlaege: 'Sugerencias de frases',
     sortieren: "Ordenar",
     editor: "Editar frase",
     bildHinzufuegen: "Añadir imagen",
@@ -791,7 +781,6 @@ export const es: SprechhilfeTexte = {
   manifestBeschreibung: 'Mostrar frases en grande y escucharlas en voz alta en afasia',
   client: {
     getauscht: 'Intercambiadas: «{a}» y «{b}»',
-    textErsetzt: 'Su texto se ha reemplazado.',
     textKopieren: 'Copiar texto',
     textKopiert: 'Texto copiado.',
     teilenFehler: 'Ahora no es posible. Su texto sigue aquí.',

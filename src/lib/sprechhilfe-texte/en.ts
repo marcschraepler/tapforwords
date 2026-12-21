@@ -333,15 +333,6 @@ export const en: SprechhilfeTexte = {
     startseite: 'Start page',
     seite: 'Page {n}',
     waehleZweite: 'Tap the second tile.',
-    themen: {
-      alltag: 'Everyday needs',
-      familie: 'Family and friends',
-      gespraech: 'Conversations',
-      arzt: 'Doctor and care',
-      einkaufen: 'Shopping',
-      unterwegs: 'Out and about',
-      selbst: 'My choices',
-    },
   },
   gespraechseite: {
     kurz: 'Talk',
@@ -427,7 +418,6 @@ export const en: SprechhilfeTexte = {
   },
   meineseite: {
     positionAendern: 'Change position',
-    satzvorschlaege: 'Phrase suggestions',
     sortieren: "Sort",
     editor: "Edit phrase",
     bildHinzufuegen: "Add picture",
@@ -765,7 +755,6 @@ export const en: SprechhilfeTexte = {
   manifestBeschreibung: 'Show phrases large and have them spoken, for people with aphasia',
   client: {
     getauscht: 'Swapped: “{a}” and “{b}”',
-    textErsetzt: 'Your text was replaced.',
     textKopieren: 'Copy text',
     textKopiert: 'Text copied.',
     teilenFehler: 'This is not possible right now. Your text is still here.',

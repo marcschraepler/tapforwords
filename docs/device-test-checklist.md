@@ -78,13 +78,13 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 8. Print: „Karte drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
 9. Update from the previous version with a saved card: the card and backups are unchanged.
 
-## 8. Arranging, size, suggestions, sharing, printing (1.2.0)
+## 8. Arranging, size, sharing, printing (1.2.0)
 
 1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.
 2. “Adjust” below the tiles, left of the page buttons, in the same place on every page: swap two tiles on different pages by tapping, then hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge). Quick swiping only scrolls. “Undo” twice restores both. Swap again: “Cancel” and system back restore the old order, “Done” keeps the new one, also after restarting the app; all three return to the page shown before. Repeat with VoiceOver and TalkBack by tapping.
    Without help, ask a person with aphasia or a relative: “Bring ‘Hunger’ to the first place.”
 3. Tile size 4 and 2 under “Adjust”: the groups change at once and the order stays; change the size, swap two tiles, “Undo” takes both back in reverse order; “Cancel” and system back keep the old size. VoiceOver and TalkBack read “Tiles per page”, number, name and the selected state. After “Done”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
-4. “New tile” → “Phrase suggestions”: pick one, change it, save. Replacing typed text offers “Undo”.
+4. “New tile”: type text, add a picture, tap “Listen”, tap “Stop”, save. “Listen” and “Save” stay reachable with the keyboard open.
 5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted. Clear a text with a double tap: “Undo” stays, is read by VoiceOver and TalkBack, and restores all lines; after writing something new it is gone.
 6. “Share message”: send to another app, cancel, and (browser without sharing) copy.
 7. “Print communication board” with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable.
