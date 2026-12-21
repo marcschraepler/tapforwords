@@ -103,14 +103,12 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
     ['standard', 6, 'true'],
     ['gross', 4, 'false'],
     ['sehr-gross', 2, 'false'],
-  ])('%s zeigt %i Kacheln je Seite; „Erste Seite“ steht in jeder Stufe', (size, per) => {
+  ])('%s shows %i tiles per page; “Previous” is disabled on page 1', (size, per) => {
     if (size !== 'standard') localStorage.setItem(STORAGE_KEYS.TILE_SIZE, size);
     const grid = mountStart();
     expect(visible(grid)).toBe(per);
-    const start = root.querySelector<HTMLElement>('[data-app-first]')!;
-    expect(start.hidden).toBe(false);
-    expect(start.getAttribute('aria-disabled')).toBe('true');
-    expect(start.getAttribute('aria-label')).toBe(appContent('de').boardTools.start);
+    expect(root.querySelector<HTMLButtonElement>('[data-app-page="-1"]')!.disabled).toBe(true);
+    expect(root.querySelector<HTMLButtonElement>('[data-app-page="1"]')!.disabled).toBe(false);
   });
 
   it.each([
@@ -125,23 +123,18 @@ describe.skipIf(!existsSync(page(f.pfade.tafel)))('Tile size: board', () => {
     root.dispatchEvent(new Event('app-size'));
     expect(visible(grid)).toBe(perPage(size));
     expect(grid.dataset.appPagenumber).toBe(expected);
-    expect(root.querySelector<HTMLElement>('[data-app-first]')!.hidden).toBe(false);
     delete grid.dataset.appSize;
     root.dispatchEvent(new Event('app-size'));
     expect(visible(grid)).toBe(6);
-    expect(root.querySelector<HTMLElement>('[data-app-first]')!.hidden).toBe(false);
   });
 
-  it('“Erste Seite” leads from a later page back to page 1', () => {
+  it('“Previous” goes back exactly one page', () => {
     localStorage.setItem(STORAGE_KEYS.TILE_SIZE, 'sehr-gross');
     const grid = mountStart();
-    const start = root.querySelector<HTMLElement>('[data-app-first]')!;
     for (let i = 0; i < 3; i++) root.querySelector<HTMLElement>('[data-app-page="1"]')!.click();
     expect(grid.dataset.appPagenumber).toBe('3');
-    expect(start.getAttribute('aria-disabled')).toBe('false');
-    start.click();
-    expect(grid.dataset.appPagenumber).toBe('0');
-    expect(start.getAttribute('aria-disabled')).toBe('true');
+    root.querySelector<HTMLElement>('[data-app-page="-1"]')!.click();
+    expect(grid.dataset.appPagenumber).toBe('2');
   });
 });
 

@@ -716,13 +716,14 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     expect(load(f.pfade.stimme).querySelector('[data-app-speed]')).toBeNull();
   });
 
-  /** The paging buttons sit above the tiles and show only arrows; they carry their name for screen readers. */
-  it.each(LANGUAGES)('%s: the start board has named back and forward arrows above the tiles', (language) => {
+  /** The paging buttons sit above the tiles with an arrow and a short word; the word is their accessible name. */
+  it.each(LANGUAGES)('%s: the start board has two labelled page buttons above the tiles', (language) => {
     const f = appContent(language);
     const dok = load(f.pfade.tafel);
     const buttons = [...dok.querySelectorAll('[data-app-paging] button[data-app-page]')];
-    expect(buttons.map((k) => k.getAttribute('aria-label'))).toEqual([f.frame.beforeLang, f.frame.moreLang]);
-    expect(buttons.map((k) => k.textContent?.trim())).toEqual(['', '']);
+    expect(buttons.map((k) => k.textContent?.trim())).toEqual([f.frame.previousPage, f.frame.nextPage]);
+    expect(buttons.map((k) => k.querySelector('svg')?.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    expect(dok.querySelectorAll('[data-app-paging] button')).toHaveLength(2);
     expect(dok.querySelector('[data-app-start] [data-app-paging] + [data-app-tiles]')).not.toBeNull();
     expect(dok.querySelector('.app-tiles .app-tile-card')).toBeNull();
     expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardTitle);

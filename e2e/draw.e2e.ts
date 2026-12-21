@@ -166,29 +166,11 @@ test('New tile in the tile management, also reachable via „Meine Kacheln“ in
   await expect(page.locator('.app-actions [data-app-tile-new]')).toHaveCount(0);
 });
 
-for (const [width, height, dark] of [[320, 568, false], [390, 844, true]] as const)
-  test(`First page ${width} px${dark ? ', dark' : ''}: leads from every page directly to page 1 and is always in the same place`, async ({ page }) => {
-    await page.setViewportSize({ width: width, height: height });
-    if (dark) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
-    await page.goto('/de/');
-    const first = page.getByRole('button', { name: 'Zur ersten Seite' });
-    const state = page.locator('[data-app-start] [data-app-state]');
-    await expect(first).toBeVisible();
-    await expect(first).toHaveAttribute('aria-disabled', 'true');
-    const box = (await first.boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-    await first.click({ force: true });
-    await expect(state).toHaveText(/^1 von/);
-    const total = Number((await state.textContent())!.split(' ').at(-1));
-    for (let target = 2; target <= total; target++) {
-      for (let i = 1; i < target; i++) await page.locator('[data-app-start] [data-app-page="1"]').click();
-      await expect(state).toHaveText(`${target} von ${total}`);
-      expect(await first.boundingBox()).toEqual(box);
-      await expect(first).toHaveAttribute('aria-disabled', 'false');
-      await first.click();
-      await expect(state).toHaveText(`1 von ${total}`);
-    }
-    await page.locator('[data-app-start] [data-app-page="1"]').click();
-    await page.getByRole('heading', { level: 1 }).click();
-    await expect(state).toHaveText(`1 von ${total}`);
-  });
+test('Tapping the title above the tiles goes back to the first page', async ({ page }) => {
+  await page.goto('/de/');
+  const state = page.locator('[data-app-start] [data-app-state]');
+  await page.locator('[data-app-start] [data-app-page="1"]').click();
+  await expect(state).toHaveText(/^2 von/);
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(state).toHaveText(/^1 von/);
+});

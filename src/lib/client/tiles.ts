@@ -6,7 +6,7 @@ import { haptics } from './haptics';
 
 /**
  * Six tiles per page (Marc, 05.12.2026). More are reached by swiping or via
- * „Vorherige“ and „Weitere“; swiping alone would be too unreliable with a paralysed hand.
+ * “Previous” and “Next”; swiping alone would be too unreliable with a paralysed hand.
  * The order is already in the grid; here it is only distributed continuously over pages.
  */
 export { TILES_PER_PAGE };
@@ -19,7 +19,6 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-app-page]')];
     const currentDensity = () => (grid.dataset.appOrder === BOARD ? perPage(grid.dataset.appSize) : TILES_PER_PAGE);
     let per = currentDensity();
-    const firstButton = bar.querySelector<HTMLButtonElement>('[data-app-first]');
     const state = bar.querySelector<HTMLElement>('[data-app-state]');
     // Own photos are only added after the first distribution; the wanted page is therefore remembered.
     let wish = startSheet;
@@ -51,12 +50,12 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
       pages.forEach((group, idx) => group.forEach((k) => byId.get(k)!.toggleAttribute('data-app-off', sheets > 1 && idx !== sheet)));
       before = pages.slice(0, sheet).flat().length;
       grid.dataset.appPagenumber = String(sheet);
-      firstButton?.setAttribute('aria-disabled', String(sheet === 0));
       const one = sheets === 1;
       bar.hidden = one;
       bar.toggleAttribute('data-one', one);
       bar.toggleAttribute('data-later', sheet > 0);
       bar.toggleAttribute('data-two', sheets === 2);
+      bar.toggleAttribute('data-many', sheets > 9);
       const had = buttons.find((k) => k === document.activeElement);
       buttons.forEach((k) => (k.disabled = Number(k.dataset.appPage) < 0 ? sheet === 0 : sheet === sheets - 1));
       // A button that disables or hides itself would take the focus with it.
@@ -84,8 +83,7 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
       wish = 0;
       distribute();
     };
-    firstButton?.addEventListener('click', toStart, { signal });
-    // Additional shortcut for pointers; keyboard and read-aloud use “Erste Seite”, so the title stays a heading.
+    // Shortcut for pointers only, so the title stays a heading.
     if (grid.dataset.appOrder === BOARD)
       root.querySelector('.app-title')?.addEventListener('click', () => root.dataset.appMode !== 'anordnen' && toStart(), { signal });
 

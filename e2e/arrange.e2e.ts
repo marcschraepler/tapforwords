@@ -206,15 +206,14 @@ for (const width of [320, 360, 375])
 
 for (const width of [320, 360, 375, 430])
   for (const size of ['standard', 'gross'])
-    test(`${width} px, ${size}: page number in the middle, page 1 with disabled “Zurück” and without slider; nothing jumps`, async ({ page }) => {
+    test(`${width} px, ${size}: page number in the middle, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: width, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), size);
       for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         const bar = page.locator('[data-app-start] [data-app-paging]');
-        expect(await bar.locator('button:visible').count(), path).toBe(3);
-        await expect(bar.locator('[data-app-first]'), path).toHaveAttribute('aria-disabled', 'true');
+        expect(await bar.locator('button:visible').count(), path).toBe(2);
         await expect(page.locator('[data-app-arrange-start], .app-pagegroup'), path).toHaveCount(0);
         await expect(page.locator('[data-app-start] [data-app-page="-1"]'), path).toBeDisabled();
         const position = (s: string) => page.locator(`[data-app-start] ${s}`).evaluate((e) => [Math.round(e.getBoundingClientRect().x), Math.round(e.getBoundingClientRect().y), Math.round(e.getBoundingClientRect().width)]);
@@ -231,7 +230,8 @@ for (const width of [320, 360, 375, 430])
         expect(await position('[data-app-state]'), path).toEqual(state);
         const back = await position('[data-app-page="-1"]');
         expect(back[2], path).toBeCloseTo(next[2]!, 0);
-        expect((await position('[data-app-first]'))[0], path).toBeLessThan(back[0]!);
+        expect(back[0]! + back[2]!, path).toBeLessThanOrEqual(state[0]!);
+        expect(state[0]! + state[2]!, path).toBeLessThanOrEqual(next[0]!);
         const probleme = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
           const all = [...bar.querySelectorAll('button, .app-state')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const edge = bar.getBoundingClientRect().right + 1;
@@ -299,7 +299,7 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         const { pages, deviation, toSmall } = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
-          const always = ['[data-app-first]', '[data-app-page="-1"]', '[data-app-page="1"]', '.app-state'];
+          const always = ['[data-app-page="-1"]', '[data-app-page="1"]', '.app-state'];
           const next = bar.querySelector<HTMLButtonElement>('[data-app-page="1"]')!;
           const positions: Record<string, number[]>[] = [];
           const miss = (w: string) => {
@@ -316,7 +316,7 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
           return {
             pages: positions.length,
             deviation: always.filter((w) => positions.some((l) => l[w].some((v, i) => Math.abs(v - positions[0][w][i]) > 0.5))),
-            toSmall: ['[data-app-first]', '[data-app-page="-1"]', '[data-app-page="1"]'].filter((w) => first[w][2] && Math.min(first[w][2], first[w][3]) < 44),
+            toSmall: ['[data-app-page="-1"]', '[data-app-page="1"]'].filter((w) => first[w][2] && Math.min(first[w][2], first[w][3]) < 44),
           };
         });
         expect(pages, path).toBeGreaterThan(size === 'standard' ? 2 : 9);
@@ -399,7 +399,7 @@ test('Size and order: saved together, also after reloading; all tiles remain', a
   for (let i = 0; i < 2; i++) {
     await expect(visible(page)).toHaveCount(4);
     await expect(page.locator('[data-app-state]')).toHaveText('1 von 5');
-    await expect(page.locator('[data-app-first]')).toBeVisible();
+    await expect(page.locator('[data-app-start] [data-app-paging]')).toBeVisible();
     expect(await sequence(page)).toEqual(swapped(before, 'hilfe', 'durst'));
     await page.reload();
   }

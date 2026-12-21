@@ -614,18 +614,27 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-tiles:not(.app-tiles-scale) .app-tile svg { flex-shrink: 1; min-height: 0; }
     .app-tiles:not(.app-tiles-scale) .app-tile svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
   }
-  /* Directly above the changing tiles, without borders or fills. Equally wide edges keep the page number in the middle. */
-  .app-paging { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; margin-block: -0.25rem 0.25rem; }
+  /* Directly above the changing tiles. Equally wide outer columns give equal buttons and keep the page number in the middle. */
+  .app-paging { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.5rem; margin-block: 0 0.25rem; }
   .app:has(.app-actions) { --app-paging-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .app-paging[hidden] { display: none; }
-  .app-beforegroup { grid-area: davor; justify-self: start; display: flex; gap: 0.5rem; }
-  .app-paging button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--app-radius-small); background: transparent; color: var(--app-blue-deep); cursor: pointer; }
-  .app-paging button:is(:disabled, [aria-disabled='true']) { color: var(--app-quiet); opacity: 0.4; cursor: default; }
+  .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--app-line); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+  .app-paging button:disabled { border-style: dashed; border-color: var(--app-line-strong); background: transparent; color: var(--app-quiet); opacity: 0.7; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
-    .app-paging button:not(:disabled, [aria-disabled='true']):hover { background: var(--app-blue-light); }
+    .app-paging button:not(:disabled):hover { background: var(--app-blue-light); }
   }
-  .app-paging svg { width: 1.5rem; height: 1.5rem; }
-  .app-paging [data-app-page='1'] { grid-area: weiter; justify-self: end; }
+  .app-paging svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  .app-paging [data-app-page='-1'] { grid-area: davor; }
+  .app-paging [data-app-page='1'] { grid-area: weiter; }
+  /* A little more air below only where the tiles can give up the height without scrolling. */
+  @media screen and (min-height: 701px) {
+    .app-paging { margin-bottom: 0.5rem; }
+  }
+  /* Short screens: the row takes no more height than the tiles can spare; the buttons stay 44 px. */
+  @media screen and (max-height: 600px) {
+    .app-paging { margin-top: -0.25rem; }
+    .app-paging button { min-height: 2.75rem; }
+  }
   .app-state { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--app-quiet); }
   /* Keeps the space for the highest page number free, otherwise the width changes while paging. */
   .app-state::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; }
@@ -1388,8 +1397,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       font-size: 1.25rem;
     }
     .app-paging button {
-      width: 3.5rem;
-      height: 3.5rem;
+      min-height: 3.5rem;
+      font-size: 1.125rem;
     }
     .app-state {
       font-size: 1.25rem;
@@ -1646,10 +1655,22 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
     .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
-  /* Only at strongly enlarged text: the page number gets its own line. `rem` includes the system font of the apps here. */
+  /* Only at strongly enlarged text: the page number gets its own line, and the buttons stack once a label no longer fits half the width.
+     `rem` includes the system font of the apps here. */
   .app-start { container: app-start / inline-size; }
+  /* Narrow phones: less spacing so that the longest label (“Précédent”) still fits half the width. */
+  @container app-start (max-width: 20rem) {
+    .app-start .app-paging { column-gap: 0.25rem; }
+    .app-start .app-paging button { gap: 0; padding-inline: 0; font-size: 1rem; }
+    .app-start .app-paging svg { width: 1.125rem; height: 1.125rem; }
+    /* With ten or more pages the page number is too wide to sit between the two labels. */
+    .app-start .app-paging[data-many]:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
+  }
   @container app-start (max-width: 17rem) {
     .app-start .app-paging:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
+  }
+  @container app-start (max-width: 13rem) {
+    .app-start .app-paging:not([hidden]) { grid-template: 'stand' auto 'davor' auto 'weiter' auto / minmax(0, 1fr); row-gap: 0.5rem; }
   }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .app[data-app-mode='anordnen'] { padding-left: 0; }

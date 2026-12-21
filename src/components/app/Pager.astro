@@ -6,19 +6,16 @@ const f = appContent(Astro.props.language);
 const t = f.frame;
 ---
 
-{/* Above the tiles: first page and back on the left, page number in the middle, next on the right; without a target the button stays greyed out.
+{/* Above the tiles: two labelled buttons of equal width and the page number in the middle; without a target a button stays greyed out.
     Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
 <div class="app-paging" data-app-paging hidden data-app-not-print data-pagefind-ignore>
-  <div class="app-beforegroup">
-    <button type="button" data-app-first aria-disabled="true" aria-label={f.boardTools.start} title={f.boardTools.start}>
-      <Icon name="ph:caret-line-left-bold" aria-hidden="true" />
-    </button>
-    <button type="button" data-app-page="-1" aria-label={t.beforeLang} title={t.beforeLang}>
-      <Icon name="ph:caret-left-bold" aria-hidden="true" />
-    </button>
-  </div>
+  <button type="button" data-app-page="-1">
+    <Icon name="ph:caret-left-bold" aria-hidden="true" />
+    <span>{t.previousPage}</span>
+  </button>
   <span class="app-state" data-app-state data-template={t.stand} role="status"></span>
-  <button type="button" data-app-page="1" aria-label={t.moreLang} title={t.moreLang}>
+  <button type="button" data-app-page="1">
+    <span>{t.nextPage}</span>
     <Icon name="ph:caret-right-bold" aria-hidden="true" />
   </button>
 </div>
