@@ -7,6 +7,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** In French and Italian, the button that takes back the last step now says “En arrière” and “Passo indietro” instead of “Annuler” and “Annulla”, so it can no longer be mistaken for “Cancel”. This applies to “Draw”, “Write”, tile settings and arranging tiles.
 - **Improved:** In “Draw”, “Clear” is now “Start over”, with a new-page symbol, on the left; “Undo” is on the right.
 - **Improved:** The page number above the tiles now stands on its own line, with “Previous” and “Next” below it, lined up exactly with the tiles and with “Write” and “Draw”. In light mode all buttons, tiles, keys and input fields have a clearer outline (3:1 contrast).
+- **Improved:** On tablets, “My aphasia card” and “Write” and “Draw” now line up with the edges of the tiles.
 - **Improved:** The help for “Draw” now says that the drawing stays when you leave the page.
 - **Fixed:** French: the tile about the weather now says “De la météo” instead of “Du temps”, which could be read as “time”.
 

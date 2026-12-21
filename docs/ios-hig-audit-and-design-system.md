@@ -371,6 +371,7 @@ Replaces the pagination of section 24 and the earlier variants with a house symb
 - **Spacing:** 8 px above the row; 2 px between page number and buttons; 8 px below from 701 px screen height, otherwise 4 px. On screens up to 600 px high the number line is tighter (no gap, line height 1.05). The extra line costs the tiles about 8 px each on portrait phones.
 - **Disabled:** "Previous" on page 1, "Next" on the last page: stronger dashed border, no surface, lighter text. Both stay in place; `disabled` hands the focus to the other button.
 - **Narrow phones:** below 20rem board width the inner padding of the buttons shrinks so that "Précédent" fits; the gap stays that of the tiles and the text size stays.
+- **Tablet:** the aphasia card area, Yes / No, the tiles and the Write / Draw bar share the same width (`--app-tablet-max`) and side padding, so their outer edges line up in portrait and landscape. Phone landscape keeps Write / Draw as a side rail.
 - **Very large text:** below 13rem the buttons stack. Labels are never cut off or replaced by icons.
 - **One page:** the row is hidden.
 - **Open:** not yet tried with people with aphasia.

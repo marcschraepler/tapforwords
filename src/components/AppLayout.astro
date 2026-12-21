@@ -1349,7 +1349,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-bar-below .app-title {
       font-size: 1.25rem;
     }
-    .app-yn {
+    .app-yn,
+    .app-idcard-area {
       box-sizing: border-box;
       width: 100%;
       max-width: var(--app-tablet-max);
@@ -1410,7 +1411,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       font-size: 1.25rem;
     }
     .app-actions {
-      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-reading)) / 2));
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.5rem));
       padding-top: 0.5rem;
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
