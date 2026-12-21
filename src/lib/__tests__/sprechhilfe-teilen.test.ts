@@ -9,8 +9,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Text teilen', () => {
-  it('kennt kein Teilen ohne share und lehnt Text ab, wenn canShare ihn ablehnt', () => {
+describe('Share text', () => {
+  it('knows no sharing without share and rejects text if canShare rejects it', () => {
     expect(kannTextTeilen()).toBe(false);
     setze('share', async () => undefined);
     expect(kannTextTeilen()).toBe(true);
@@ -18,7 +18,7 @@ describe('Text teilen', () => {
     expect(kannTextTeilen()).toBe(false);
   });
 
-  it('übergibt genau den Text und unterscheidet Abbruch und Fehler', async () => {
+  it('passes exactly the text and distinguishes abort and error', async () => {
     const aufrufe: unknown[] = [];
     setze('share', async (d: unknown) => void aufrufe.push(d));
     expect(await teileText('Hallo')).toBe('geteilt');
@@ -29,12 +29,12 @@ describe('Text teilen', () => {
     expect(await teileText('Hallo')).toBe('fehler');
   });
 
-  it('kopiert über die Zwischenablage, sonst über execCommand, und meldet das Scheitern', async () => {
+  it('copies via the clipboard, otherwise via execCommand, and reports failure', async () => {
     const kopiert: string[] = [];
     setze('clipboard', { writeText: async (t: string) => void kopiert.push(t) });
     expect(await kopiereText('A')).toBe(true);
     expect(kopiert).toEqual(['A']);
-    setze('clipboard', { writeText: async () => { throw new Error('nein'); } });
+    setze('clipboard', { writeText: async () => { throw new Error('no'); } });
     const exec = vi.fn(() => true);
     (document as unknown as { execCommand: () => boolean }).execCommand = exec;
     expect(await kopiereText('B')).toBe(true);

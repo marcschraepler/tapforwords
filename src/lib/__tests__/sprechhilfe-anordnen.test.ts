@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     history.replaceState(null, '', '/');
   });
 
-  it('startet über den Anker mit Titel, Hinweis und allen Kacheln nach Seiten', async () => {
+  it('starts via the anchor with title, hint and all tiles by page', async () => {
     await starteImModus();
     expect(q('.sh-titel').textContent).toBe(w.kachelnAnpassen);
     expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
@@ -65,7 +65,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(root.querySelectorAll('.sh-anordnen-kachel > .sh-anordnen-griff[aria-hidden="true"]')).toHaveLength(18);
   });
 
-  it('blendet das Blättern bei nur einer Seite aus; die Tafel hat keinen eigenen Zugang zur Kachelverwaltung', () => {
+  it('hides paging with only one page; the board has no own entry to tile management', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.slice(3) } }));
     starte();
     kachelRaster(root, ab.signal);
@@ -79,7 +79,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   it.each([
     ['gross', 5],
     ['sehr-gross', 9],
-  ])('teilt die Übersicht bei „%s“ wie die Tafel', async (groesse, seiten) => {
+  ])('splits the overview for „%s“ like the board', async (groesse, seiten) => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, groesse);
     starte('#kacheln-anordnen', groesse);
     await vi.waitFor(() => expect(modus()).toBe('anordnen'));
@@ -87,7 +87,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(folge()).toEqual([...STANDARD_START_IDS]);
   });
 
-  it('zeigt eigene Kacheln an ihrem Platz und füllt die Seiten beim Tausch fortlaufend', async () => {
+  it('shows own tiles in their place and keeps filling pages continuously when swapping', async () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
     await starteImModus();
     const groessen = () => [...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length);
@@ -100,7 +100,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(folge()[18]).toBe('hilfe');
   });
 
-  it('markiert die Kachel, ohne zu sprechen, und hebt die Wahl beim erneuten Tippen auf', async () => {
+  it('marks the tile without speaking and clears the selection on tapping again', async () => {
     await starteImModus();
     antippen('hilfe');
     expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('true');
@@ -112,7 +112,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-sh-anordnen-text]').textContent).toBe(w.anordnenHinweis);
   });
 
-  it('tauscht beim zweiten Tipp nur die zwei Plätze, bleibt im Modus und speichert erst mit „Fertig“', async () => {
+  it('on the second tap swaps only the two places, stays in the mode and saves only with „Fertig“', async () => {
     await starteImModus();
     antippen('hilfe');
     antippen('durst');
@@ -128,7 +128,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(erwartet);
   });
 
-  it('speichert mehrere Tausche genau so, wie die Übersicht sie zeigt, auch mit eigenen Kacheln', async () => {
+  it('saves several swaps exactly as the overview shows them, also with own tiles', async () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
     await starteImModus();
     const seiten = () => [...root.querySelectorAll('.sh-uebersicht ul')].map((u) => [...u.querySelectorAll<HTMLElement>('.sh-anordnen-kachel')].map((k) => k.dataset.kennung));
@@ -146,9 +146,9 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
   });
 
   it.each([
-    ['ohne gespeicherte Reihenfolge', null],
-    ['mit gespeicherter Reihenfolge', JSON.stringify({ tafel: { r: [...STANDARD_START_IDS].reverse(), aus: ['hunger'], fest: true } })],
-  ])('„Abbrechen“ verwirft nach mehreren Tauschen und „Rückgängig“ alles (%s)', async (_, stand) => {
+    ['without stored order', null],
+    ['with stored order', JSON.stringify({ tafel: { r: [...STANDARD_START_IDS].reverse(), aus: ['hunger'], fest: true } })],
+  ])('„Abbrechen“ discards everything after several swaps and „Rückgängig“ (%s)', async (_, stand) => {
     if (stand) localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, stand);
     await starteImModus();
     const vorher = folge();
@@ -172,7 +172,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-sh-anordnen-zurueck]').getAttribute('aria-disabled')).toBe('true');
   });
 
-  it.each(SPRACHEN)('beschriftet „Abbrechen“ und „Rückgängig“ verschieden (%s)', (sprache) => {
+  it.each(SPRACHEN)('labels „Abbrechen“ and „Rückgängig“ differently (%s)', (sprache) => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${sprechhilfe(sprache).pfade.tafel}index.html`), 'utf8'), 'text/html');
     starte();
     const [a, b] = ['abbrechen', 'zurueck'].map((n) => dok.querySelector(`[data-sh-anordnen-${n}]`)!.textContent!.trim());
@@ -180,7 +180,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(a).not.toBe(b);
   });
 
-  it('nimmt mit „Rückgängig“ jeden Tausch einzeln zurück', async () => {
+  it('takes back each swap individually with „Rückgängig“', async () => {
     await starteImModus();
     const zurueck = q('[data-sh-anordnen-zurueck]');
     expect(zurueck.getAttribute('aria-disabled')).toBe('true');
@@ -199,7 +199,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(folge()).toEqual([...STANDARD_START_IDS]);
   });
 
-  it('zeigt den Speicherfehler bei „Fertig“ und behält den Entwurf, wenn der Browser das Speichern verweigert', async () => {
+  it('shows the storage error on „Fertig“ and keeps the draft when the browser refuses to store', async () => {
     await starteImModus();
     antippen('hilfe');
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -219,7 +219,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
 
   const nurDiese = (ids: string[]) => localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => !ids.includes(k)) } }));
 
-  it('startet auch ohne sichtbare Kachel, damit man ausgeblendete zurückholen kann', async () => {
+  it('starts even without a visible tile so that hidden ones can be brought back', async () => {
     nurDiese([]);
     await starteImModus();
     const zurueckholen = q('[data-sh-anordnen-ausgeblendete]');
@@ -233,12 +233,12 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(zurueckholen.hidden).toBe(true);
   });
 
-  it('zeigt ohne ausgeblendete Kacheln keinen Rückholknopf', async () => {
+  it('shows no restore button without hidden tiles', async () => {
     await starteImModus();
     expect(q('[data-sh-anordnen-ausgeblendete]').hidden).toBe(true);
   });
 
-  it('lässt auch bei einer einzigen Kachel die Größe wählen, ohne zum Tauschen aufzufordern', async () => {
+  it('lets the size be chosen even with a single tile, without asking to swap', async () => {
     nurDiese(['hilfe']);
     await starteImModus();
     expect(q('[data-sh-anordnen-text]').textContent).toBe('');
@@ -247,8 +247,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(gemerkteGroesse()).toBe('gross');
   });
 
-  describe('Größe und Reihenfolge zusammen', () => {
-    it('gruppiert sofort neu, behält die Reihenfolge und speichert erst mit „Fertig“', async () => {
+  describe('Size and order together', () => {
+    it('regroups at once, keeps the order and saves only with „Fertig“', async () => {
       await starteImModus();
       expect(gewaehlteStufe()).toEqual(['standard']);
       for (const [g, n] of [['gross', 5], ['sehr-gross', 9], ['standard', 3], ['gross', 5]] as const) {
@@ -266,7 +266,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
     });
 
-    it('lässt die Größe unberührt, wenn nur getauscht wurde', async () => {
+    it('leaves the size untouched when only swapping', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'gross');
       starte('#kacheln-anordnen', 'gross');
       await vi.waitFor(() => expect(modus()).toBe('anordnen'));
@@ -277,7 +277,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(gespeichert()!.r.filter((k) => STANDARD_START_IDS.includes(k))).toEqual(getauschte('hilfe', 'durst'));
     });
 
-    it('speichert Tausch, Größe und Tausch zusammen; eigene Kacheln bleiben, ohne Lücken', async () => {
+    it('saves swap, size and swap together; own tiles remain, without gaps', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Eins', 'Zwei']));
       await starteImModus();
       const eigene = folge()[18]!;
@@ -301,7 +301,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect([...root.querySelectorAll('.sh-uebersicht ul')].map((u) => u.children.length)).toEqual([6, 6, 6, 2]);
     });
 
-    it('nimmt Größenwechsel und Tausche in umgekehrter Folge zurück; dieselbe Stufe ist kein Schritt', async () => {
+    it('takes back size changes and swaps in reverse order; the same level is not a step', async () => {
       await starteImModus();
       const zurueck = q('[data-sh-anordnen-zurueck]');
       stufe('standard').click();
@@ -322,7 +322,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).toBeNull();
     });
 
-    it('verwirft mit „Abbrechen“ beides', async () => {
+    it('discards both with „Abbrechen“', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
       starte('#kacheln-anordnen', 'sehr-gross');
       await vi.waitFor(() => expect(modus()).toBe('anordnen'));
@@ -337,9 +337,9 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     });
 
     it.each([
-      ['Größe', STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE],
+      ['size', STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE],
       ['Reihenfolge', STORAGE_KEYS.SPRECHHILFE_ORDNUNG],
-    ])('speichert nichts, wenn nur die %s nicht gespeichert werden kann, und ein zweites „Fertig“ gelingt', async (_, gesperrt) => {
+    ])('saves nothing when only the %s cannot be stored, and a second „Fertig“ succeeds', async (_, gesperrt) => {
       await starteImModus();
       stufe('gross').click();
       antippen('hilfe');
@@ -363,7 +363,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     });
   });
 
-  it('beendet den Modus mit „Fertig“', async () => {
+  it('ends the mode with „Fertig“', async () => {
     await starteImModus();
     q('[data-sh-anordnen-fertig]').click();
     expect(modus()).toBeUndefined();
@@ -371,13 +371,13 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
     expect(location.hash).toBe('');
   });
 
-  describe('aus dem Blatt „Satz bearbeiten“', () => {
+  describe('from the „Satz bearbeiten“ sheet', () => {
     const oeffne = (k: string) => {
       q('[data-sh-gross-bearbeiten]').dataset.shKennung = k;
       q('[data-sh-gross-bearbeiten]').click();
     };
 
-    it('zeigt „Position ändern“ nur bei vorhandenen Kacheln und startet den Modus mit vorgewählter Kachel', async () => {
+    it('shows „Position ändern“ only for existing tiles and starts the mode with the tile preselected', async () => {
       starte();
       q('[data-sh-kachel-neu]').click();
       expect(q('[data-sh-position]').hidden).toBe(true);
@@ -389,7 +389,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Kacheln anordnen im DOM', () => {
       expect(kachel('hilfe').getAttribute('aria-pressed')).toBe('true');
     });
 
-    it('fragt bei ungespeicherten Änderungen erst nach: „Weiter bearbeiten“ bleibt, „Verwerfen“ startet den Modus', async () => {
+    it('asks first with unsaved changes: „Weiter bearbeiten“ stays, „Verwerfen“ starts the mode', async () => {
       starte();
       oeffne('hilfe');
       const wortFeld = q<HTMLInputElement>('#sh-wort');

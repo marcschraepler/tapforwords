@@ -1,6 +1,6 @@
 /**
- * Gemeinsame Konfiguration der eigenständigen Sprechhilfe-Produktwelt (DE, FR, IT, EN, SV):
- * einheitliche Navigation, Sprachpfade je Bereich, Footer und Kontaktseite.
+ * Shared configuration of the standalone Sprechhilfe product world (DE, FR, IT, EN, SV):
+ * uniform navigation, language paths per area, footer and contact page.
  */
 import { SPRECHHILFE_BASEN, SPRECHHILFE_NAMEN, SPRACHEN, type Sprache } from './sprechhilfe-basen';
 
@@ -417,12 +417,12 @@ export const SPRECHHILFE_WELT: Record<Sprache, WeltTexte> = {
 
 export const weltTexte = (sprache: Sprache): WeltTexte => SPRECHHILFE_WELT[sprache];
 
-/** Pfad desselben Bereichs in einer Zielsprache (für den globalen Sprachschalter). */
+/** Path of the same area in a target language (for the global language switcher). */
 export function weltPfad(sprache: Sprache, bereich: ProduktBereich): string {
   return SPRECHHILFE_WELT[sprache].pfade[bereich];
 }
 
-/** Sortierte Liste aller unterstützten Sprachen nach Eigenschreibweise. */
+/** Sorted list of all supported languages by their own spelling. */
 export const WELT_SPRACHEN_SORTIERT: Sprache[] = [...SPRACHEN].sort((a, b) =>
   SPRECHHILFE_NAMEN[a].localeCompare(SPRECHHILFE_NAMEN[b]),
 );

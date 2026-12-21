@@ -7,7 +7,7 @@ import { lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, seitenTexte } from './sprechhilfe-texte';
 import { markiere } from './sprechhilfe-wahl';
 
-/** Sprechtempo und Stimme in den Einstellungen. */
+/** Speaking rate and voice in the settings. */
 
 function probiere(): void {
   const probe = seitenTexte().t.stimmProbe;
@@ -17,7 +17,7 @@ function probiere(): void {
   } else sprich(probe);
 }
 
-/** Sagt, warum eine Probe stumm bleibt; leer, wenn etwas zu hören sein müsste. */
+/** Says why a sample stays silent; empty if something should be audible. */
 function meldeStumm(root: HTMLElement): void {
   const el = root.querySelector<HTMLElement>('[data-sh-test-stumm]');
   if (!el) return;
@@ -25,9 +25,9 @@ function meldeStumm(root: HTMLElement): void {
   el.textContent = keine ? seitenTexte().t.stimmeKeine : '';
 }
 
-/** Sprechtempo und Stimm-Test in den Einstellungen. */
+/** Speaking rate and voice test in the settings. */
 export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
-  // Während der Probe wird „Probesatz anhören“ zu „Stoppen“.
+  // During the sample, “Probesatz anhören” turns into “Stoppen”.
   document.addEventListener(
     SPRECHEN_EREIGNIS,
     () => root.querySelectorAll<HTMLElement>('[data-sh-stimme-testen]').forEach((k) => (k.dataset.stopp = String(sprichtGerade(seitenTexte().t.stimmProbe)))),
@@ -47,7 +47,7 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
   const zeigeWahl = () => {
     const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
     langsamerSchalter.setAttribute('aria-checked', String(aktiv === 'langsam'));
-    // Ein früher bewusst gewähltes Tempo „schneller“ wird nie still überschrieben, sondern benannt.
+    // A rate “schneller” that was deliberately chosen earlier is never silently overwritten, but named.
     if (sonder) sonder.hidden = aktiv !== 'schneller';
   };
   zeigeWahl();
@@ -67,7 +67,7 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
       const aktiv = tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO) ?? TEMPO_STANDARD);
       schreibe(STORAGE_KEYS.SPRECHHILFE_TEMPO, aktiv === 'langsam' ? 'normal' : 'langsam');
       zeigeWahl();
-      // Eine laufende Probe beginnt im neuen Tempo von vorn, statt nur zu enden.
+      // A running sample starts over at the new rate instead of just ending.
       stoppe();
       meldeStumm(root);
       probiere();
@@ -77,8 +77,8 @@ export function tempoWahl(root: HTMLElement, signal: AbortSignal): void {
 }
 
 /**
- * Stimmwahl: auf „Stimme“ zwei Zeilen für das Geschlecht, auf „Weitere Stimmen“ die
- * mitgelieferten Stimmen und die des Geräts zum Anhören und Wählen.
+ * Voice selection: on “Stimme” two rows for gender, on “Weitere Stimmen” the
+ * bundled voices and those of the device to listen to and choose.
  */
 export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void {
   const block = root.querySelector<HTMLElement>('[data-sh-stimmen]');
@@ -93,7 +93,7 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
   const nurEine = block.querySelector<HTMLElement>('[data-sh-nur-eine]');
   const weitere = block.querySelector<HTMLButtonElement>('[data-sh-weitere]');
   const weitereListe = block.querySelector<HTMLElement>('[data-sh-weitere-liste]');
-  /** „Weitere Stimmen zeigen“ klappt nicht wieder zu: einmal geöffnet, bleibt die ganze Liste stehen. */
+  /** “Weitere Stimmen zeigen” does not collapse again: once opened, the whole list stays. */
   let alleOffen = false;
   const regionen = new Intl.DisplayNames([seitenTexte().sprache], { type: 'region' });
   const regionName = (code?: string): string => {
@@ -138,7 +138,7 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
     markiere([...(wahl?.querySelectorAll<HTMLElement>('[data-sh-geschlecht]') ?? [])], (k) => art === k.dataset.shGeschlecht);
     if (gerade) {
       const name = stimmen.find((s) => s.voiceURI === aktiveStimme())?.name ?? '';
-      // „(premium)“ klingt nach Bezahlstimme; in der Liste aller Stimmen bleibt der Zusatz zur Unterscheidung.
+      // “(premium)” sounds like a paid voice; in the list of all voices the suffix stays for distinction.
       gerade.textContent = name.replace(/\s*\((premium|enhanced|erweitert|améliorée?)\)/i, '');
     }
     zeigeLaden();
@@ -158,7 +158,7 @@ export function stimmenWahl(root: HTMLElement, signal: AbortSignal): () => void 
     if (nurEine) nurEine.hidden = stimmen.length !== 1;
   };
 
-  // Nach einem Stimmwechsel spricht die neue Stimme sofort, auch wenn die alte Probe noch läuft.
+  // After a voice change, the new voice speaks immediately, even if the old sample is still running.
   const hoerprobe = () => {
     stoppe();
     meldeStumm(root);

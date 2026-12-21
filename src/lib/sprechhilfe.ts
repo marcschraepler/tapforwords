@@ -1,14 +1,14 @@
 /**
- * Sprechhilfe (/sprechhilfe/, 02.12.2026): Werkzeug im Vollbild für Menschen
- * mit Aphasie. Tippen zeigt einen Satz groß und spricht ihn auf Wunsch.
- * Discovery und Begründung im Notion-Roadmap-Eintrag „Aphasie: schlanke Hilfe
+ * Sprechhilfe (/sprechhilfe/, 02.12.2026): full-screen tool for people with
+ * aphasia. Tapping shows a phrase large and speaks it on request.
+ * Discovery and rationale in the Notion roadmap entry „Aphasie: schlanke Hilfe
  * beim Sprechen und Verstehen“.
  *
- * Zweckbestimmung: Alltagshilfe zur Verständigung. Keine Diagnose, keine
- * Therapie, keine Übung: deshalb nur Sätze, die eine Person selbst sagen will,
- * nie eine Frage nach Befinden oder Symptomen, die das Werkzeug auswertet.
+ * Intended purpose: everyday aid for communication. No diagnosis, no therapy,
+ * no exercise: hence only phrases a person wants to say themselves, never a
+ * question about condition or symptoms that the tool evaluates.
  *
- * Texte je Sprache in sprechhilfe-texte/, hier nur Symbole, Reihenfolge und Pfade.
+ * Texts per language are in sprechhilfe-texte/, here only symbols, order and paths.
  */
 import { ZAHLEN } from './kommunikationstafel';
 import { SPRACHEN, SPRECHHILFE_BASEN, type Sprache } from './sprechhilfe-basen';
@@ -27,9 +27,9 @@ export { SPRACHEN, SPRECHHILFE_BASEN, type Sprache, type SprechhilfeTexte };
 export { STANDARD_START_IDS, THEMA_IDS, SKALA_IDS, SITUATION_ZU_KATEGORIE, situationsAussagen, type AussagenBibliothek, type BibliothekAussage, type BibliothekKategorie, type KategorieId } from './sprechhilfe-bibliothek';
 
 export interface Satz {
-  /** Kurzes Wort auf dem Feld. */
+  /** Short word on the field. */
   wort?: string;
-  /** Was groß angezeigt und gesprochen wird. */
+  /** What is shown large and spoken. */
   text: string;
   symbol?: string;
 }
@@ -37,14 +37,14 @@ export interface Satz {
 const bild = (...namen: string[]) => namen.map((n) => `bild:${n}`);
 const AUSWEIS = 'bild:ausweis';
 
-/** Gemalte Piktogramme (public/sprechhilfe-bilder/kacheln/, Marc 05.12.2026), je Position gleich in jeder Sprache. */
+/** Painted pictograms (public/sprechhilfe-bilder/kacheln/, Marc 05.12.2026), the same per position in every language. */
 const SYMBOLE = {
   tafel: [...bild('schmerzen', 'durst'), 'bild:toilette', ...bild('hilfe')],
   esGehtUm: bild('person', 'ort', 'zeitpunkt', 'problem', 'frage', 'schoen'),
   gespraechshilfe: bild('verstehe', 'noch-einmal', 'langsamer', 'warten', 'zeit', 'nicht-das', 'fast-richtig', 'ja-oder-nein', 'zeigen', 'aufschreiben'),
 };
 
-/** Symbole je Ort; `felder` und `saetze` je Position, wo der Ort sie trägt. */
+/** Symbols per place; `felder` and `saetze` per position, where the place has them. */
 const ORTE: Record<SituationText['art'], { symbol: string; felder?: string[]; saetze?: string[] }> = {
   zuhause: {
     symbol: 'bild:zuhause',
@@ -103,29 +103,29 @@ function baue(sprache: Sprache, t: SprechhilfeTexte) {
     pfade,
     bibliothek,
     /**
-     * Ja, Nein und Weiß nicht stehen oben auf Start (Marc, 08.12.2026). Die dritte Antwort
-     * gehört dazu, weil Ja und Nein allein „Weiß nicht“ als Zustimmung oder Ablehnung
-     * erscheinen lassen (Supported Conversation, Kagan 2001, PMID 11407567).
-     * Ein Ja gilt nicht als belastbare Zustimmung: Die Hilfe fragt nichts ab.
+     * „Ja“, „Nein“ and „Weiß nicht“ sit at the top of Start (Marc, 08.12.2026). The third answer
+     * belongs there because Yes and No alone make „Weiß nicht“ look like agreement
+     * or refusal (Supported Conversation, Kagan 2001, PMID 11407567).
+     * A Yes does not count as reliable consent: the tool does not quiz anyone.
      */
     antworten: t.antworten as Satz[],
-    /** Was nicht warten kann, steht vor jeder Ortswahl. */
+    /** What cannot wait comes before any choice of place. */
     tafel: mitSymbol(t.tafel, SYMBOLE.tafel),
-    /** „Es geht um …“: damit das Gegenüber gezielt raten und nachfragen kann (Chat Help bei Aphasia Duo). */
+    /** „Es geht um …“: so that the other person can guess and ask in a targeted way (Chat Help in Aphasia Duo). */
     esGehtUm: mitSymbol(t.esGehtUm, SYMBOLE.esGehtUm),
-    /** Missverständnisse beheben: Verstehen sichern, Tempo steuern, Hilfen erbitten. */
+    /** Repairing misunderstandings: secure understanding, control the pace, ask for help. */
     gespraechshilfe: mitSymbol(t.gespraechshilfe, SYMBOLE.gespraechshilfe),
     /**
-     * Drei Stufen als wachsende Kreise mit Wort, ohne Zahlen: Wer Zahlen nicht sicher
-     * versteht, zeigt trotzdem „wenig“ oder „sehr“. Nichts wird gespeichert oder
-     * ausgewertet; die Skala ersetzt kein Schmerz- oder Befindensinstrument.
+     * Three levels as growing circles with a word, without numbers: someone unsure with numbers
+     * can still show „wenig“ or „sehr“. Nothing is stored or evaluated;
+     * the scale does not replace a pain or well-being instrument.
      */
     skala: t.skala.map((s, stufe) => ({ ...s, stufe })),
     /**
-     * Die Tafel ordnet nach Orten statt nach Wortarten (Fachrückmeldung 04.12.2026, nach dem
-     * Vorbild der schwedischen Aphasie-Vereinigung). Zuhause trägt Gefühle und
-     * Mitreden: Menschen mit Aphasie wollen nicht nur versorgt werden (Fried-Oken
-     * 2015); Gegenüber ist dort die Familie, deshalb „du“.
+     * The board is organised by places instead of parts of speech (professional feedback 04.12.2026,
+     * modelled on the Swedish aphasia association). „Zuhause“ carries feelings and
+     * joining in: people with aphasia do not only want to be cared for (Fried-Oken
+     * 2015); the other person there is the family, hence „du“.
      */
     situationen,
     buchstaben: t.buchstaben.split(''),
@@ -146,15 +146,15 @@ const FASSUNGEN = {
 };
 
 /**
- * Die Karte für das Gegenüber (`karte`) nutzt die gut belegten Griffe der
- * Gesprächspartner-Unterstützung (Kagan 2001, PMID 11407567; Simmons-Mackie
- * 2010, PMID 21112422; 2016, PMID 27117383): langsam, Fragen mit Ja
- * oder Nein, Zeit lassen; auf drei Bitten gekürzt (Marc, 05.12.2026). Satzanfänge mit wenigen
- * Ergänzungen: zwei Tipps statt eines Satzes (Aphasia Duo, Speech Assistant AAC).
+ * The card for the other person (`karte`) uses the well-evidenced techniques of
+ * conversation partner support (Kagan 2001, PMID 11407567; Simmons-Mackie
+ * 2010, PMID 21112422; 2016, PMID 27117383): speak slowly, ask yes-or-no
+ * questions, allow time; cut down to three requests (Marc, 05.12.2026). Sentence starters with
+ * few completions: two taps instead of one sentence (Aphasia Duo, Speech Assistant AAC).
  */
 export const sprechhilfe = (sprache: Sprache) => FASSUNGEN[sprache];
 
-/** Gemalte Bilder für eigene Kacheln, benannt nach dem Wort einer festen Kachel mit demselben Bild. */
+/** Painted pictures for own tiles, named after the word of a built-in tile with the same picture. */
 export function bildwahl(sprache: Sprache): { name: string; wort: string }[] {
   const f = sprechhilfe(sprache);
   const kacheln = [
@@ -171,7 +171,7 @@ export function bildwahl(sprache: Sprache): { name: string; wort: string }[] {
   return [...namen].map(([name, wort]) => ({ name, wort }));
 }
 
-/** Hintergrundbild für den Sperrbildschirm (scripts/generate-sprechhilfe-og.mjs). */
+/** Background picture for the lock screen (scripts/generate-sprechhilfe-og.mjs). */
 export function ausweisBild(sprache: Sprache) {
   const datei = `${sprechhilfe(sprache).ausweisseite.datei}.png`;
   return { src: `/sprechhilfe-bilder/sperrbildschirm-${sprache}.png?v=${SPRECHHILFE_OG_VERSION}`, datei };
@@ -181,7 +181,7 @@ export function seitenPfad(sprache: Sprache, seite: SeitenSchluessel): string {
   return sprechhilfe(sprache).pfade[seite];
 }
 
-/** Gegenstücke derselben Seite je Sprache für `hreflang`; Deutsch ist der Rückfall. */
+/** Counterparts of the same page per language for `hreflang`; German is the fallback. */
 export function hreflangPaar(seite: SeitenSchluessel) {
   const url = (s: Sprache) => `https://tapforwords.app${seitenPfad(s, seite)}`;
   return [
@@ -190,10 +190,10 @@ export function hreflangPaar(seite: SeitenSchluessel) {
   ];
 }
 
-/** Nach jedem Lauf von scripts/generate-sprechhilfe-og.mjs hochzählen: Messenger halten Vorschaubilder wochenlang. */
+/** Increment after every run of scripts/generate-sprechhilfe-og.mjs: messengers keep preview images for weeks. */
 export const SPRECHHILFE_OG_VERSION = '2026-12-17';
 
-/** Vorschaubild beim Teilen. */
+/** Preview image when sharing. */
 export function vorschaubild(sprache: Sprache) {
   const f = sprechhilfe(sprache);
   return {

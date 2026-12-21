@@ -1,4 +1,4 @@
-/** Einzelauswahl: Häkchen über `aria-checked`, ein Tabstopp je Gruppe, Pfeiltasten wählen. */
+/** Single choice: check mark via `aria-checked`, one tab stop per group, arrow keys select. */
 export function markiere(knoepfe: HTMLElement[], gewaehlt: (k: HTMLElement) => boolean): void {
   const aktiv = knoepfe.find(gewaehlt);
   knoepfe.forEach((k, i) => {
@@ -25,7 +25,7 @@ export function pfeilWahl(root: HTMLElement, signal: AbortSignal): void {
   );
 }
 
-/** Die Einstellungen zeigen rechts, was gerade gilt; das statische HTML kennt den Speicher nicht. */
+/** The settings show on the right what currently applies; the static HTML does not know the storage. */
 export function einstellungsWerte(root: HTMLElement, gespeichert: () => string): void {
   root.querySelectorAll<HTMLElement>('[data-sh-wert]').forEach((el) => {
     const werte = JSON.parse(el.dataset.werte ?? '{}') as Record<string, string>;

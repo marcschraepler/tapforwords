@@ -1,7 +1,7 @@
 /**
- * Sicherung der eigenen Sätze, Fotos, Karte und Ordnung als Datei: Safari löscht Website-Daten
- * nach sieben Tagen ohne Besuch, und ein neues Handy fängt leer an. Die Datei
- * entsteht und bleibt auf dem Gerät; der Server sieht sie nie.
+ * Backup of the custom sentences, photos, card and order as a file: Safari deletes website data
+ * after seven days without a visit, and a new phone starts out empty. The file
+ * is created and stays on the device; the server never sees it.
  */
 import { FOTO_MAX_ANZAHL, bereinigeFotoText } from './sprechhilfe-fotos';
 import { bereinigeSatz, bereinigeWort, pruefeSatzbilder, type Satzbilder } from './sprechhilfe-saetze';
@@ -17,7 +17,7 @@ export interface SicherungFoto {
   id: string;
   text: string;
   erstellt: number;
-  /** data:-URL; JSON trägt keine Binärdaten. */
+  /** data: URL; JSON carries no binary data. */
   bild: string;
   wort?: string;
 }
@@ -34,18 +34,18 @@ export interface Sicherung {
   erstellt: string;
   saetze: string[];
   fotos: SicherungFoto[];
-  /** Fehlt in Dateien von vor dem 07.12.2026; die Version bleibt 1, damit alte Stände sie weiter lesen. */
+  /** Missing in files from before 07.12.2026; the version stays 1 so that old versions keep reading them. */
   ordnung?: Ordnung;
   karte?: Karte;
   satzbilder?: Satzbilder;
   kacheln?: Record<string, StandardAenderung>;
-  /** Nur gesetzt, wenn nicht „standard“; ältere Dateien kennen sie nicht. */
+  /** Only set if not “standard”; older files do not know it. */
   groesse?: Exclude<Kachelgroesse, 'standard'>;
-  /** Nur gesetzt, wenn nicht „hell“. */
+  /** Only set if not “hell”. */
   darstellung?: Exclude<Darstellung, 'hell'>;
 }
 
-/** Ein verkleinertes Foto (1200 px, JPEG) hat rund 300 KB; das Zehnfache fängt fremde Dateien ab. */
+/** A downscaled photo (1200 px, JPEG) is around 300 KB; ten times that catches foreign files. */
 const BILD_MAX_ZEICHEN = 4_000_000;
 const BILD_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
@@ -96,7 +96,7 @@ export function baueSicherung(
   };
 }
 
-/** `null`, wenn die Datei keine Sicherung ist; sonst nur, was die Sprechhilfe selbst anlegen könnte. */
+/** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
 export function leseSicherung(text: string): { saetze: string[]; fotos: SicherungFoto[]; ordnung: Ordnung; satzbilder?: Satzbilder; karte?: Karte; kacheln?: Record<string, StandardAenderung>; groesse?: Exclude<Kachelgroesse, 'standard'>; darstellung?: Exclude<Darstellung, 'hell'> } | null {
   let roh: unknown;
   try {

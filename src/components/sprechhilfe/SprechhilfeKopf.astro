@@ -1,8 +1,8 @@
 ---
 /**
- * Einheitliche, flache Produktkopfzeile für alle Bereiche der Sprechhilfe-Produktwelt:
- * Produktname links, 3 Bereichslinks in der Mitte, skalierbarer Sprachschalter rechts.
- * Auf Anwendungsseiten nur am Desktop sichtbar (mobile App bleibt unverändert).
+ * Uniform, flat product header for all areas of the speech aid product world:
+ * product name on the left, 3 area links in the middle, scalable language switcher on the right.
+ * On application pages visible only on desktop (the mobile app stays unchanged).
  */
 import { Icon } from 'astro-icon/components';
 import { SPRECHHILFE_NAMEN, type Sprache } from '../../lib/sprechhilfe-basen';
@@ -11,11 +11,11 @@ import { WELT_SPRACHEN_SORTIERT, weltPfad, weltTexte, type ProduktBereich } from
 interface Props {
   sprache: Sprache;
   bereich?: ProduktBereich;
-  /** Auf Anwendungsseiten nur am Desktop anzeigen, damit die mobile App unverändert bleibt. */
+  /** Show on application pages only on desktop, so that the mobile app stays unchanged. */
   nurDesktop?: boolean;
-  /** Optionale abweichende Pfade für den Sprachschalter (z. B. Unterseiten der App oder Bildanleitung). */
+  /** Optional differing paths for the language switcher (e.g. subpages of the app or picture guide). */
   sprachPfade?: Partial<Record<Sprache, string>>;
-  /** Eigenes Werkzeug (Bildanleitung): nur Produktname und Sprachschalter, keine Sprechhilfe-Nav. */
+  /** Own tool (picture guide): only product name and language switcher, no speech aid nav. */
   eigenName?: string;
 }
 
@@ -74,7 +74,7 @@ const sprachen = sprachPfade
         <ul role="list" class="sh-welt-sprache-liste">
           {sprachen.map((s) => {
             const ziel = sprachPfade ? sprachPfade[s] : weltPfad(s, bereich ?? 'anwendung');
-            // Sprachen ohne eigene Seite verweisen auf die englische Fassung.
+            // Languages without their own page point to the English version.
             const zielSprache = s === 'en' || !ziel || ziel.startsWith(`/${s}/`) ? s : 'en';
             return (
             <li>

@@ -14,14 +14,14 @@ import { alleFotos, speichereFoto } from './sprechhilfe-fotos';
 import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
 
-/** Auf dem iPhone landet ein Download in „Dateien“, nicht in Fotos; das Teilen-Menü bietet beides an. */
+/** On the iPhone a download lands in “Dateien”, not in Photos; the share menu offers both. */
 const iphone = (): boolean =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-/** Native App (Android): dort teilt native/web/bruecke.ts. */
+/** Native app (Android): there native/web/bruecke.ts does the sharing. */
 const inApp = (): boolean => 'Capacitor' in globalThis;
 
-/** `false`, wenn die Person das Teilen-Menü abgebrochen hat: dann nichts als gesichert melden. */
+/** `false` if the person cancelled the share menu: then report nothing as saved. */
 async function teileOderLade(datei: File): Promise<boolean> {
   if ((iphone() || inApp()) && navigator.canShare?.({ files: [datei] })) {
     try {
@@ -29,7 +29,7 @@ async function teileOderLade(datei: File): Promise<boolean> {
       return true;
     } catch (e) {
       if ((e as DOMException).name === 'AbortError') return false;
-      // In der App führt der Download-Link auf denselben Weg und würde einen Erfolg vortäuschen.
+      // In the app the download link leads the same way and would fake a success.
       if (inApp()) throw e;
     }
   }
@@ -50,7 +50,7 @@ const alsDataUrl = (bild: Blob): Promise<string> =>
     leser.readAsDataURL(bild);
   });
 
-/** Ohne fetch(): data:-URLs sind in connect-src nicht erlaubt. */
+/** Without fetch(): data: URLs are not allowed in connect-src. */
 function alsBlob(dataUrl: string): Blob {
   const [kopf, daten] = dataUrl.split(',');
   const roh = atob(daten);
@@ -59,7 +59,7 @@ function alsBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: kopf.slice(5, kopf.indexOf(';')) });
 }
 
-/** Sätze, Fotos und Ordnung als Datei sichern und auf einem anderen Gerät wieder laden. */
+/** Save sentences, photos and order as a file and load them again on another device. */
 export function sicherung(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-sicherung]');
   if (!box) return;
@@ -82,7 +82,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       const saetze = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE));
       const fotos: SicherungFoto[] = [];
       let fotosFehlen = false;
-      // Ohne IndexedDB kann es keine Fotos geben; jeder andere Fehler heißt: Es fehlen welche.
+      // Without IndexedDB there can be no photos; any other error means some are missing.
       const vorhandene = await alleFotos().catch(() => {
         fotosFehlen = typeof indexedDB !== 'undefined';
         return [];
@@ -124,7 +124,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
   box.querySelector('[data-sh-sicherung-laden]')?.addEventListener(
     'click',
     () => {
-      // Was das Laden bewirkt, steht da, bevor etwas übernommen wird.
+      // What loading will do is shown before anything is taken over.
       if (hinweis) {
         hinweis.textContent = hinweis.dataset.text ?? '';
         hinweis.hidden = false;
@@ -178,7 +178,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
           try {
             bild = alsBlob(f.bild);
           } catch {
-            // Beschädigtes Foto in der Datei überspringen, statt es als „kein Platz“ zu melden.
+            // Skip a damaged photo in the file instead of reporting it as “no space”.
             fotosBeschaedigt = true;
             continue;
           }
@@ -194,7 +194,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
       let geordnet = Object.keys(inhalt.ordnung).length > 0;
       if (geordnet) {
         const lokal = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
-        // `start` und `phrases` der Datei fließen nur über die Tafel ein; lokal bleiben sie, wie sie sind.
+        // `start` and `phrases` of the file only flow in via the board; locally they stay as they are.
         const dateiTafel = inhalt.ordnung.tafel;
         const andere = Object.fromEntries(Object.entries(inhalt.ordnung).filter(([k]) => !['start', 'phrases', 'tafel'].includes(k)));
         const eigene = [...inhalt.saetze.map(satzKennung), ...inhalt.fotos.map((f) => fotoKennung(f.id))];
@@ -206,7 +206,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
         const roheLokale =
           lokal.tafel ??
           (brauchtTafel(lokal, []) ? baueTafel({ ordnung: lokal, eigene: [], geaendert: Object.keys(ladeStandardAenderungen()), listenansicht: lies(STORAGE_KEYS.SPRECHHILFE_ANSICHT) === 'liste' }) : undefined);
-        // Trifft eine alte Anordnung auf eine neue, wird die alte zuerst zur einen Folge; zwei alte überträgt erst die Tafel.
+        // If an old arrangement meets a new one, the old one is first turned into the single sequence; two old ones are only transferred by the board.
         const gemischt = roheDatei && roheLokale && roheDatei.fest !== roheLokale.fest;
         const ausDatei = gemischt ? vereinheitliche(roheDatei, eigene, true) : roheDatei;
         const lokalTafel = gemischt ? vereinheitliche(roheLokale, saetzeVorher.map(satzKennung)) : roheLokale;
@@ -247,7 +247,7 @@ export function sicherung(root: HTMLElement, signal: AbortSignal): void {
   );
 }
 
-/** Ausweisseite: auf dem iPhone über das Teilen-Menü, damit „Bild sichern“ in Fotos landet. */
+/** ID card page: on the iPhone via the share menu so that “Bild sichern” lands in Photos. */
 export function bildSpeichern(root: HTMLElement, signal: AbortSignal): void {
   root.querySelector<HTMLAnchorElement>('[data-sh-bild-speichern]')?.addEventListener(
     'click',

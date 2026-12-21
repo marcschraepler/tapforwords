@@ -19,7 +19,7 @@ vi.mock('../umami-track', async (original) => ({ ...(await original<typeof impor
 const f = sprechhilfe('de');
 const seiteSchreiben = resolve(process.cwd(), 'dist', `${f.pfade.schreiben.slice(1)}index.html`);
 
-/** Eigene Datei, weil der Suchzähler im Modul lebt und die erste Suche je geladener App zählt. */
+/** Separate file because the search counter lives in the module and counts the first search per loaded app. */
 describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
   let root: HTMLElement;
   let abbruch: AbortController;
@@ -60,7 +60,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     vi.unstubAllGlobals();
   });
 
-  it('zählt Suchen je geladener App grob als 1, 2 und 3plus', () => {
+  it('counts searches per loaded app roughly as 1, 2 and 3plus', () => {
     starte('#wort-finden');
     for (let i = 0; i < 4; i++) {
       schreibe('Damit macht man Haare trocken.');
@@ -75,7 +75,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     ]);
   });
 
-  it('meldet, ob „Wort finden“ über „Schreiben“ oder über einen Link geöffnet wurde', () => {
+  it('reports whether „Wort finden“ was opened via „Schreiben“ or via a link', () => {
     starte();
     q('[data-sh-modus="wort-finden"]').click();
     expect(nur('sprechhilfe-wort-offen')).toEqual([{ weg: 'schreiben', app: false }]);
@@ -85,7 +85,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     expect(nur('sprechhilfe-wort-offen')).toEqual([{ weg: 'link', app: false }]);
   });
 
-  it('meldet den Rücklink nur als gültig oder ungültig und öffnet nichts', () => {
+  it('reports the return link only as valid or invalid and opens nothing', () => {
     starte('#wort=F%C3%B6hn');
     expect(nur('sprechhilfe-wort-zurueck')).toEqual([{ ergebnis: 'gueltig', app: false }]);
     expect(nur('sprechhilfe-wort-offen')).toEqual([]);
@@ -95,7 +95,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     expect(nur('sprechhilfe-wort-zurueck')).toEqual([{ ergebnis: 'ungueltig', app: false }]);
   });
 
-  it('meldet Vorlesen und Speichern, aber kein Vorlesen ohne Ton', () => {
+  it('reports reading aloud and saving, but no reading aloud without sound', () => {
     starte('#wort=F%C3%B6hn');
     vi.mocked(sprich).mockReturnValueOnce(false);
     q('[data-sh-wort-vorlesen]').click();
@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     expect(nur('sprechhilfe-wort-genutzt')).toEqual([{ art: 'vorgelesen', app: false }, { art: 'gespeichert', app: false }]);
   });
 
-  it('meldet leere Beschreibung, fehlendes Netz und blockiertes Fenster ohne Suche', () => {
+  it('reports empty description, missing network and blocked window without a search', () => {
     starte('#wort-finden');
     schreibe('');
     q('[data-sh-wort-los]').click();
@@ -121,7 +121,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Statistik', () => {
     expect(nur('sprechhilfe-wort-suche')).toEqual([]);
   });
 
-  it('gibt weder Beschreibung noch gefundenes Wort an die Statistik', () => {
+  it('passes neither description nor found word to the statistics', () => {
     starte('#wort-finden');
     schreibe('Damit macht man Haare trocken.');
     q('[data-sh-wort-los]').click();

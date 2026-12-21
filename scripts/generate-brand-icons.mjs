@@ -6,9 +6,9 @@ const root = process.cwd();
 const masterSvg = readFileSync(resolve(root, 'src/assets/brand/tapforwords-icon-master.svg'));
 const master = masterSvg.toString();
 
-// Einzige gepflegte Quelle ist der Master; Vordergrund und Web-Bildmarke werden daraus abgeleitet.
+// The only maintained source is the master; foreground and web logo are derived from it.
 const fgSvg = Buffer.from(master.replace(/\s*<rect [^>]*\/>/, ''));
-// Im Web rundet kein Betriebssystem die Ecken.
+// On the web no operating system rounds the corners.
 const markSvg = Buffer.from(master.replace('<rect ', '<rect rx="224" '));
 
 function createIco(pngBuffers) {
@@ -61,7 +61,7 @@ async function run() {
     if (size === 180) writeFileSync(resolve(root, 'public/apple-touch-icon.png'), buf);
   }
 
-  // Maskable: das Motiv liegt schon innerhalb der Safe Zone (Radius 40 %), deshalb ungeschrumpft.
+  // Maskable: the motif is already inside the safe zone (radius 40 %), hence not shrunk.
   for (const size of [192, 512]) {
     await sharp(masterSvg)
       .resize(size, size)

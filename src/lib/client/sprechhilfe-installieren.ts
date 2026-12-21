@@ -8,8 +8,8 @@ interface InstallAngebot extends Event {
 }
 
 /**
- * Chrome bietet die Installation einmal an, oft bevor dieses Modul lädt. Das Skript im Kopf des Rahmens fängt es
- * vorher ab, damit beim ersten Aufruf keine Leiste aufspringt (Marc, 05.12.2026); angeboten wird nur über den Knopf.
+ * Chrome offers installation once, often before this module loads. The script in the frame's head catches it
+ * beforehand, so that no bar pops up on the first visit (Marc, 05.12.2026); it is offered only via the button.
  */
 let angebot: InstallAngebot | null = (window as Window & { shInstallAngebot?: InstallAngebot }).shInstallAngebot ?? null;
 let installiert = false;
@@ -45,7 +45,7 @@ export function installHilfe(root: HTMLElement, signal: AbortSignal, alsApp: () 
   const kaesten = [...root.querySelectorAll<HTMLElement>('[data-sh-install]')];
   const nurBrowser = [...root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]')];
   if (kaesten.length === 0 && nurBrowser.length === 0) return;
-  // Einstellungen: am Computer stehen beide Wege als Text da, in der App nur der Satz, dass sie schon liegt.
+  // Settings: on the computer both ways are there as text, in the app only the sentence that it is already installed.
   const ersatz = root.querySelector<HTMLElement>('[data-sh-install-ersatz]');
   const fertig = root.querySelector<HTMLElement>('[data-sh-install-fertig]');
   const { t } = seitenTexte();

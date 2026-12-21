@@ -2,15 +2,15 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // 'node', nicht 'jsdom'. Keine der 34 Testdateien nutzt DOM-APIs,
-    // aber 20+ importieren node:fs / node:path. Unter 'jsdom' werden diese
-    // Builtins "for browser compatibility" externalisiert, der Import bricht
-    // ab und die Datei wird uebersprungen: 21 Dateien liefen dadurch nie,
-    // waehrend die Suite 132 gruene Tests meldete. Korrigiert 04.09.2026.
-    // Falls spaeter ein Test doch DOM braucht: Docblock in der Datei setzen
-    // (// @vitest-environment jsdom), nicht global umstellen.
+    // 'node', not 'jsdom'. None of the 34 test files uses DOM APIs,
+    // but 20+ import node:fs / node:path. Under 'jsdom' these
+    // builtins are externalised "for browser compatibility", the import fails
+    // and the file is skipped: 21 files therefore never ran,
+    // while the suite reported 132 green tests. Fixed 04.09.2026.
+    // If a test does need the DOM later: set a docblock in the file
+    // (// @vitest-environment jsdom), do not switch globally.
     environment: 'node',
-    // Auf dem ausgelasteten Runner reißen datenlastige Tests die 5 s und stoppen den Deploy.
+    // On the loaded runner, data-heavy tests exceed the 5 s and stop the deploy.
     testTimeout: 30_000,
     exclude: ['**/node_modules/**', '**/dist/**', '**/.claude/**'],
   },

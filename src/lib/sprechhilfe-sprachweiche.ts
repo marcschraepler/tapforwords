@@ -2,11 +2,11 @@ import { SPRECHHILFE_BASEN } from './sprechhilfe-basen';
 import { parseAcceptLanguage, sprechhilfeZielFuerSprachen } from './sprechhilfe-sprache';
 
 /**
- * Serverseitige Sprachweiche für die Startseite `/` (Cloudflare-Middleware).
- * Gibt das Ziel zurück oder null, wenn die englische Startseite bleiben soll.
- * Eine eigene Sprachwahl (Cookie `sh_lang`) geht vor `Accept-Language`.
- * Keine Weiterleitung beim Start der installierten App (`?von=`), beim Wechsel innerhalb der Seite
- * (Safari löscht das Cookie nach 7 Tagen), ohne Sprachangabe (Suchmaschinen) und für Englisch.
+ * Server-side language switch for the start page `/` (Cloudflare middleware).
+ * Returns the target, or null if the English start page should remain.
+ * An own language choice (cookie `sh_lang`) takes precedence over `Accept-Language`.
+ * No redirect when the installed app starts (`?von=`), on navigation within the site
+ * (Safari deletes the cookie after 7 days), without a language header (search engines) and for English.
  */
 export function sprachweicheZiel(url: URL, methode: string, acceptLanguage: string | null, cookie: string | null, referer: string | null = null): string | null {
   if (methode !== 'GET' && methode !== 'HEAD') return null;

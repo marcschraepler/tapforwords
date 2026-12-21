@@ -17,22 +17,22 @@ type Schritt = { paar: [string, string] } | { groesse: Kachelgroesse };
 
 interface Dienste {
   raster: HTMLElement;
-  /** Ohne geladene Fotos wären Reihenfolge und Lücke falsch. */
+  /** Without loaded photos the order and gap would be wrong. */
   bereit: () => Promise<void>;
-  /** Größe, die die Tafel gerade zeigt. */
+  /** Size the board is currently showing. */
   groesse: () => Kachelgroesse;
-  /** Sichtbare Kacheln, aufgeteilt wie auf der Tafel in dieser Größe. */
+  /** Visible tiles, split as on the board in this size. */
   seiten: (groesse: Kachelgroesse) => Sichtbare[][];
-  /** Übernimmt alles oder nichts; `false`, wenn der Browser das Speichern verweigert. Ohne `groesse` bleibt sie unberührt. */
+  /** Takes all or nothing; `false` if the browser refuses to save. Without `groesse` it stays untouched. */
   speichere: (paare: [string, string][], groesse?: Kachelgroesse) => boolean;
   getauscht: string;
-  /** Zahl der zurückholbaren Kacheln. */
+  /** Number of tiles that can be brought back. */
   ausgeblendet: () => number;
   hebeHervor: (kennung: string) => void;
   schliesseLeiste: () => void;
 }
 
-/** „Anpassen“: Größe wählen und alle Kacheln auf einen Blick; ziehen oder zwei antippen tauscht. Gespeichert wird erst mit „Fertig“, jeder andere Weg hinaus verwirft. */
+/** “Anpassen”: choose the size and see all tiles at a glance; drag or tap two to swap. Saved only with “Fertig”, every other way out discards. */
 export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { starte: (kennung?: string) => void; zeichne: (neu?: boolean) => void } {
   const feld = root.querySelector<HTMLElement>('[data-sh-anordnen]');
   const uebersicht = root.querySelector<HTMLElement>('[data-sh-uebersicht]');
@@ -53,7 +53,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
   let aktiv = false;
   let startet = false;
   let vorgabe: string | undefined;
-  /** Nur ein Einstieg aus der App hat einen eigenen Schritt im Verlauf, den das Verlassen zurückgehen darf. */
+  /** Only an entry from within the app has its own history step that leaving may go back. */
   let eigenerSchritt = false;
   let ausBlatt: string | undefined;
   let gewaehlt: string | undefined;
@@ -129,7 +129,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
 
   const richteSpalten = () => {
     if (!aktiv) return;
-    // Gemessen wird immer die Standardgröße: Sonst änderte sich mit der Stufe auch die Breite der Kacheln hier.
+    // The default size is always measured: otherwise the width of the tiles here would change with the level too.
     const gezeigt = d.raster.dataset.shGroesse;
     delete d.raster.dataset.shGroesse;
     const spalten = getComputedStyle(d.raster).gridTemplateColumns.split(' ').length;
@@ -145,7 +145,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     el.animate?.([{ transform: `translate(${von.left - r.left}px, ${von.top - r.top}px)`, zIndex: 1 }, { transform: 'none', zIndex: 1 }], { duration: 220, easing: 'ease-out' });
   };
 
-  /** `von`: Wo die losgelassene Kachel gerade schwebt. */
+  /** `von`: where the released tile is currently hovering. */
   const setzeTausch = (neu: Schritt[], [a, b]: [string, string], von = kachelVon(a)?.getBoundingClientRect()) => {
     const andere = kachelVon(b)?.getBoundingClientRect();
     gewaehlt = undefined;
@@ -320,7 +320,7 @@ export function anordnen(root: HTMLElement, signal: AbortSignal, d: Dienste): { 
     starte: (kennung) => {
       vorgabe = kennung;
       eigenerSchritt = true;
-      // Nur über einen echten Link kennt Astros Router den Anker; sonst lädt Zurück die Tafel neu.
+      // Astro's router knows the anchor only via a real link; otherwise Back reloads the board.
       const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${ANORDNEN}` });
       document.body.append(link);
       link.click();

@@ -21,16 +21,16 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DruckenPlugin.class);
         registerPlugin(SpeichernPlugin.class);
         registerPlugin(SprachausgabePlugin.class);
-        // Nach Neustart oder aus der App-Liste liegt der alte Rücklink noch im Intent; das Wort erschiene erneut.
+        // After a restart or from the app list the old return link is still in the intent; the word would appear again.
         Intent start = getIntent();
         boolean alterLink = savedInstanceState != null || (start.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (Intent.ACTION_VIEW.equals(start.getAction()) && alterLink) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
-        // Ohne WebView zeigt Capacitor nur seinen Hinweis.
+        // Without a WebView, Capacitor only shows its notice.
         if (bridge == null) return;
         if (savedInstanceState == null) Dateiauswahl.leere(this);
         bridge.getWebView().setWebChromeClient(new Dateiauswahl(bridge));
-        // Die Seite skaliert selbst (`native/web/schriftgroesse.ts`), sonst bräche die Schrift aus ihren Flächen.
+        // The page scales itself (`native/web/schriftgroesse.ts`), otherwise the text would burst out of its boxes.
         bridge.getWebView().getSettings().setTextZoom(100);
         bridge.getWebView().addJavascriptInterface(new Schrift(), "TfwSchrift");
         bridge.setWebViewClient(
@@ -43,7 +43,7 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    /** Die Activity bleibt bei neuer Schriftgröße bestehen (Manifest); die Seite erfährt es nur hierüber. */
+    /** The activity persists on a new font size (manifest); the page learns of it only through this. */
     @Override
     public void onConfigurationChanged(Configuration neu) {
         super.onConfigurationChanged(neu);
@@ -58,7 +58,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Capacitor liefert für jeden Pfad ohne Dateiendung die Startseite; Astro hat je Seite eine eigene index.html. */
+    /** Capacitor serves the start page for every path without a file extension; Astro has its own index.html per page. */
     private WebResourceRequest mitIndex(WebResourceRequest request) {
         Uri url = request.getUrl();
         String pfad = Seiten.datei(url.getPath());

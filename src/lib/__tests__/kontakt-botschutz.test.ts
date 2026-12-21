@@ -18,48 +18,48 @@ function antworten(pruefung: object) {
   return holen;
 }
 
-describe('Bot-Pruefung im Kontaktformular', () => {
+describe('bot check in the contact form', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('weist ohne Token ab und sendet nichts', async () => {
+  it('rejects without a token and sends nothing', async () => {
     const holen = antworten({ success: true });
     expect((await onRequestPost({ request: anfrage(), env })).status).toBe(403);
     expect(holen).not.toHaveBeenCalled();
   });
 
-  it('weist ein Token fuer eine fremde Seite ab', async () => {
+  it('rejects a token for a foreign site', async () => {
     const holen = antworten({ success: true, action: 'kontakt', hostname: 'example.com' });
     expect((await onRequestPost({ request: anfrage('x'), env })).status).toBe(403);
     expect(holen).toHaveBeenCalledTimes(1);
   });
 
-  it('sendet nach bestandener Pruefung', async () => {
+  it('sends after a passed check', async () => {
     const holen = antworten({ success: true, action: 'kontakt', hostname: 'tapforwords.app' });
     expect((await onRequestPost({ request: anfrage('x'), env })).status).toBe(200);
     expect(holen).toHaveBeenCalledTimes(2);
   });
 });
 
-describe('Fehlendes Turnstile-Secret', () => {
+describe('missing Turnstile secret', () => {
   afterEach(() => vi.unstubAllGlobals());
   const ohne = { ...env, TURNSTILE_SECRET: undefined };
 
-  it('sperrt das Formular auf der Live-Domain und sendet nichts', async () => {
+  it('blocks the form on the live domain and sends nothing', async () => {
     const holen = antworten({});
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect((await onRequestPost({ request: anfrage(), env: ohne })).status).toBe(503);
     expect(holen).not.toHaveBeenCalled();
   });
 
-  it('lässt es lokal nutzbar', async () => {
+  it('keeps it usable locally', async () => {
     antworten({});
     const lokal = new Request('http://localhost/api/kontakt', anfrage());
     expect((await onRequestPost({ request: lokal, env: ohne })).status).toBe(200);
   });
 });
 
-describe('Functions-Routen', () => {
-  it('lassen Seiten und API durch die Middleware laufen', () => {
+describe('Functions routes', () => {
+  it('let pages and API run through the middleware', () => {
     const { include, exclude } = JSON.parse(readFileSync('public/_routes.json', 'utf8')) as { include: string[]; exclude: string[] };
     expect(include).toEqual(['/*']);
     for (const pfad of ['/', '/api/kontakt', '/api/kachel']) expect(exclude.some((m) => pfad.startsWith(m.replace('*', '')))).toBe(false);

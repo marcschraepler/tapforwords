@@ -1,10 +1,10 @@
 /**
- * Datenmodell der Zeichenfläche, ohne DOM: Striche, Verlauf für „Rückgängig“ und die Abbildung auf eine Fläche beliebiger Größe.
+ * Data model of the drawing surface, without DOM: strokes, history for „Rückgängig“ and the mapping onto a surface of any size.
  *
- * Gezeichnet wird in einem festen „Blatt“ (Breite × Höhe der Fläche beim ersten Strich). Bei Drehung oder anderer Größe wird das
- * ganze Blatt samt allem, was über seinen Rand hinausragt, gleichmäßig eingepasst: Nichts geht verloren, nichts wird verzerrt.
+ * Drawing happens on a fixed “sheet” (width × height of the surface at the first stroke). On rotation or a different size the
+ * whole sheet, including everything that sticks out over its edge, is fitted in uniformly: nothing is lost, nothing is distorted.
  *
- * Gespeichert werden nur Koordinaten; ein späteres „Als Kachel speichern“ kann daraus ein Bild rendern.
+ * Only coordinates are stored; a later “save as tile” can render an image from them.
  */
 
 export type Punkt = [x: number, y: number];
@@ -13,10 +13,10 @@ type Schritt = { art: 'strich' } | { art: 'leeren'; striche: Strich[] };
 
 export interface Zeichnung {
   v: 1;
-  /** Blattgröße in CSS-Pixeln beim ersten Strich. */
+  /** Sheet size in CSS pixels at the first stroke. */
   b: number;
   h: number;
-  /** Linienbreite im Blatt; bleibt im Verhältnis zur Zeichnung gleich, wenn diese kleiner gezeigt wird. */
+  /** Line width on the sheet; stays in proportion to the drawing when it is shown smaller. */
   breite: number;
   striche: Strich[];
   verlauf: Schritt[];
@@ -28,9 +28,9 @@ export interface Abbildung {
   y: number;
 }
 
-/** Feiner als ein halber Pixel löst kein Finger auf; spart Speicher bei langsamen Bewegungen. */
+/** No finger resolves finer than half a pixel; saves memory during slow movements. */
 const MIN_ABSTAND = 0.75;
-/** Obergrenze für Striche plus aufgehobene, geleerte Zeichnungen (etwa 0,5 MB als JSON). */
+/** Upper limit for strokes plus retained, cleared drawings (about 0.5 MB as JSON). */
 export const MAX_PUNKTE = 40_000;
 const runde = (n: number) => Math.round(n * 10) / 10;
 
@@ -50,7 +50,7 @@ export function beginneStrich(z: Zeichnung, p: Punkt): void {
   z.verlauf.push({ art: 'strich' });
 }
 
-/** `false`, wenn der Punkt zu nah am vorigen liegt und deshalb nicht gespeichert wurde. */
+/** `false` if the point is too close to the previous one and was therefore not stored. */
 export function setzeStrichFort(z: Zeichnung, p: Punkt): boolean {
   const strich = z.striche.at(-1);
   if (!strich) return false;
@@ -60,7 +60,7 @@ export function setzeStrichFort(z: Zeichnung, p: Punkt): boolean {
   return true;
 }
 
-/** Leert die Fläche; die Striche bleiben im Verlauf, damit „Rückgängig“ ein versehentliches Leeren aufhebt. */
+/** Clears the surface; the strokes stay in the history, so that „Rückgängig“ reverts an accidental clear. */
 export function leere(z: Zeichnung): boolean {
   if (istLeer(z)) return false;
   z.verlauf.push({ art: 'leeren', striche: z.striche });
@@ -80,19 +80,19 @@ export function rueckgaengig(z: Zeichnung): 'strich' | 'leeren' | null {
 const punkteVon = (striche: Strich[]) => striche.reduce((n, s) => n + s.length, 0);
 export const punkte = (z: Zeichnung): number => punkteVon(z.striche) + z.verlauf.reduce((n, s) => n + (s.art === 'leeren' ? punkteVon(s.striche) : 0), 0);
 
-/** Wird es zu viel, fallen zuerst die ältesten geleerten Zeichnungen weg; die sichtbare bleibt. */
+/** If it gets too much, the oldest cleared drawings are dropped first; the visible one stays. */
 export function kuerze(z: Zeichnung): void {
   while (punkte(z) > MAX_PUNKTE) {
     const i = z.verlauf.findIndex((s) => s.art === 'leeren');
     if (i < 0) return;
-    // Mit dem Leeren verlieren auch die Striche davor ihren Schritt: Sie liegen in der entfernten Zeichnung.
+    // With the clear, the strokes before it also lose their step: they are in the removed drawing.
     z.verlauf.splice(0, i + 1);
   }
 }
 
 export const voll = (z: Zeichnung): boolean => punkteVon(z.striche) >= MAX_PUNKTE;
 
-/** Blatt und alle Striche, auch die außerhalb des Blatts (in der Drehung dazugekommenen Ränder). */
+/** Sheet and all strokes, including those outside the sheet (margins added by rotation). */
 function umfang(z: Zeichnung): { x0: number; y0: number; x1: number; y1: number } {
   let x0 = 0;
   let y0 = 0;
@@ -109,7 +109,7 @@ function umfang(z: Zeichnung): { x0: number; y0: number; x1: number; y1: number 
   return { x0: x0 - (x0 < 0 ? r : 0), y0: y0 - (y0 < 0 ? r : 0), x1: x1 + (x1 > z.b ? r : 0), y1: y1 + (y1 > z.h ? r : 0) };
 }
 
-/** Passt das Blatt mittig und unverzerrt in eine Fläche `breite × hoehe`. Nie größer als beim Zeichnen. */
+/** Fits the sheet centred and undistorted into a surface `breite × hoehe`. Never larger than when drawing. */
 export function bildeAb(z: Zeichnung, breite: number, hoehe: number): Abbildung {
   const u = umfang(z);
   const w = u.x1 - u.x0;
@@ -124,7 +124,7 @@ const zahl = (n: unknown): n is number => typeof n === 'number' && Number.isFini
 const punktOk = (p: unknown): p is Punkt => Array.isArray(p) && p.length === 2 && zahl(p[0]) && zahl(p[1]);
 const strichOk = (s: unknown): s is Strich => Array.isArray(s) && s.length > 0 && s.every(punktOk);
 
-/** Liest einen gespeicherten Entwurf; alles Unlesbare ergibt `null` statt eines halben Bilds. */
+/** Reads a stored draft; anything unreadable yields `null` instead of half a picture. */
 export function ladeZeichnung(roh: string | null): Zeichnung | null {
   if (!roh) return null;
   try {
@@ -132,7 +132,7 @@ export function ladeZeichnung(roh: string | null): Zeichnung | null {
     if (z.v !== 1 || !zahl(z.b) || !zahl(z.h) || z.b <= 0 || z.h <= 0 || !zahl(z.breite) || !Array.isArray(z.striche) || !Array.isArray(z.verlauf)) return null;
     if (!z.striche.every(strichOk)) return null;
     const gueltig = z.verlauf.every((s: Schritt) => s?.art === 'strich' || (s?.art === 'leeren' && Array.isArray(s.striche) && s.striche.every(strichOk)));
-    // Ein Strich-Schritt ohne Strich würde beim Rückgängigmachen einen fremden entfernen: Dann lieber ohne Verlauf.
+    // A stroke step without a stroke would remove someone else's on undo: better without history then.
     const offen = gueltig ? z.verlauf.length - 1 - z.verlauf.map((s) => s.art).lastIndexOf('leeren') : Infinity;
     const verlauf = offen <= z.striche.length ? z.verlauf : [];
     return { v: 1, b: z.b, h: z.h, breite: z.breite, striche: z.striche, verlauf };

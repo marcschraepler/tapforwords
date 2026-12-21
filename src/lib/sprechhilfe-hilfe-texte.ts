@@ -1,6 +1,6 @@
 /**
- * Texte des Hilfebereichs (Einstellungen > Hilfe). Deutsch ist die inhaltliche Referenz.
- * Platzhalter in geschweiften Klammern sind Beschriftungen der App: So heißt ein Knopf in der Hilfe nie anders als auf dem Bildschirm.
+ * Texts of the help area (Settings > Help). German is the reference for content.
+ * Placeholders in curly braces are labels of the app: this way a button is never called differently in the help than on screen.
  */
 import type { Sprache } from './sprechhilfe-basen';
 import { sprechhilfe } from './sprechhilfe';

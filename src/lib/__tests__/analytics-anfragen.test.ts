@@ -5,11 +5,11 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { starteAnalytics, trackUmami } from '../umami-track';
 
-/** Der Tracker von stats.msvg.eu (MIT, Stand 14.12.2026); nach einem Umami-Update neu holen. */
+/** The tracker from stats.msvg.eu (MIT, as of 14.12.2026); fetch again after an Umami update. */
 const TRACKER = readFileSync(resolve(__dirname, 'fixtures/umami-tracker.txt'), 'utf8');
 
-describe('Analytics: tatsächlich ausgehende Anfragen', () => {
-  it('enthalten weder Titel noch Parameter, Fragmente oder freie Werte', async () => {
+describe('Analytics: requests actually sent', () => {
+  it('contain no titles, parameters, fragments or free values', async () => {
     const anfragen: string[] = [];
     vi.stubGlobal('fetch', async (url: string, init: { body: string }) => {
       expect(url).toBe('https://stats.msvg.eu/api/send');

@@ -1,4 +1,4 @@
-/** Schreibt die Lizenzhinweise für die Bibliotheken in den Store-Apps nach src/data/nativ-lizenzen.json. */
+/** Writes the licence notices for the libraries in the store apps to src/data/nativ-lizenzen.json. */
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -8,7 +8,7 @@ const PAKETE = {
   '@capacitor/core': 'Capacitor Core', '@capacitor/ios': 'Capacitor iOS', '@capacitor/android': 'Capacitor Android', '@capacitor/app': 'Capacitor App',
   '@capacitor/filesystem': 'Capacitor Filesystem', '@capacitor/share': 'Capacitor Share', '@fontsource/inter': 'Inter', qrcode: 'node-qrcode', tailwindcss: 'Tailwind CSS', astro: 'Astro',
 };
-/** Gradle-Gruppen im Release, je Eintrag unten. Eine neue Gruppe bricht ab, bis sie hier steht. */
+/** Gradle groups in the release, one entry each below. A new group aborts until it is listed here. */
 const GRADLE = /^(androidx\.|org\.apache\.cordova$|org\.jetbrains|org\.jspecify$|com\.google\.guava$|io\.ionic\.libs$)/;
 
 const env = { ...process.env, ANDROID_HOME: process.env.ANDROID_HOME ?? join(homedir(), 'Library/Android/sdk') };
@@ -16,7 +16,7 @@ env.JAVA_HOME ??= '/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Hom
 const baum = execFileSync('./gradlew', ['-q', 'app:dependencies', '--configuration', 'releaseRuntimeClasspath'], { cwd: 'android', env, encoding: 'utf8' });
 const gruppen = new Set([...baum.matchAll(/--- ([\w.-]+):[\w.-]+:/g)].map((t) => t[1]));
 const fremd = [...gruppen].filter((g) => !GRADLE.test(g));
-if (fremd.length) throw new Error(`Ohne Lizenzhinweis: ${fremd.join(', ')}`);
+if (fremd.length) throw new Error(`Missing licence notice: ${fremd.join(', ')}`);
 
 const lizenz = (paket) => readFileSync(join('node_modules', paket, readdirSync(join('node_modules', paket)).find((n) => /^licen[cs]e/i.test(n))), 'utf8').trim();
 const mit = lizenz('@capacitor/core').replace(/^[\s\S]*?(?=Permission is hereby granted)/, '');
@@ -27,4 +27,4 @@ eintraege.push(
   { name: 'Apache Cordova, AndroidX, Kotlin, kotlinx.coroutines, Guava, JSpecify', lizenz: 'Apache-2.0', text: lizenz('typescript') },
 );
 writeFileSync('src/data/nativ-lizenzen.json', `${JSON.stringify(eintraege.sort((a, b) => a.name.localeCompare(b.name)), null, 2)}\n`);
-console.log(`${eintraege.length} Lizenzhinweise geschrieben (Gradle-Gruppen: ${gruppen.size}).`);
+console.log(`${eintraege.length} licence notices written (Gradle groups: ${gruppen.size}).`);

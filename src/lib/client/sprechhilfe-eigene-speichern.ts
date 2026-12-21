@@ -6,8 +6,8 @@ import { bleibtGespeichert, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-s
 export type NeuerSatz = 'gespeichert' | 'nicht-gespeichert' | 'schon-da' | 'voll';
 
 /**
- * Legt einen neuen eigenen Satz an: in die Sammlung und ans Ende der Tafel. Gemeinsam für „Hinzufügen“ und
- * „Schreiben“, damit beide dieselben Schlüssel gleich beschreiben. `phrases` und `start` bleiben unberührt.
+ * Creates a new own sentence: in the collection and at the end of the board. Shared by „Hinzufügen“ and
+ * „Schreiben“ so that both write the same keys in the same way. `phrases` and `start` stay untouched.
  */
 export function speichereNeuenSatz(satz: string, vorhandene: readonly string[]): NeuerSatz {
   if (vorhandene.includes(satz)) return 'schon-da';

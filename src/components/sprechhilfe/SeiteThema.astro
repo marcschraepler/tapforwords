@@ -1,5 +1,5 @@
 ---
-/** Ein Hilfethema: kurze Sätze, bei Bedarf eine nummerierte Anleitung oder Zwischenüberschriften. Keine Aufklapper, keine Wege weiter. */
+/** A help topic: short sentences, if needed a numbered guide or subheadings. No disclosures, no onward paths. */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
@@ -23,7 +23,7 @@ const seiten: Record<Thema, { titel: string; abschnitte: Abschnitt[] }> = {
 };
 const { titel, abschnitte } = seiten[thema];
 const erster = abschnitte[0];
-/** Das Zeichen auf der Tafel hat keine sichtbare Beschriftung: Es steht neben seinem Namen. */
+/** The symbol on the board has no visible label: it stands next to its name. */
 const mitZeichen = (satz: string) => thema === 'hilfeAnordnen' && satz === t.anordnen[1];
 ---
 

@@ -1,6 +1,6 @@
 /**
- * Englische Sprechhilfe (britisches Englisch), Sätze aus der Schwesterseite stroke-navigator.com
- * übernommen (Marc, 05.12.2026). Sätze, die sie auch dort gibt, gemeinsam ändern.
+ * English Tap for Words (British English), sentences taken from the sister site stroke-navigator.com
+ * (Marc, 05.12.2026). Change sentences that also exist there together.
  */
 import type { SprechhilfeTexte } from './de';
 
@@ -53,10 +53,10 @@ export const en: SprechhilfeTexte = {
     titel: 'I have aphasia.',
     kurz: 'Aphasia affects my ability to use and understand language. Aphasia itself does not affect intelligence.',
     worteKurz: AUSWEIS_KURZ,
-    /** Wird zur Vollbildkarte gesprochen: Kopf und Bitten, ohne die zweite Zeile. */
+    /** Spoken for the full-screen card: heading and requests, without the second line. */
     text: 'I have aphasia. Please speak slowly, ask me yes or no questions and give me time.',
     bitte: 'Please:',
-    /** Je Position mit Piktogramm: zeit, langsamer, ja-oder-nein. */
+    /** One per position with pictogram: zeit, langsamer, ja-oder-nein. */
     hinweise: ['Give me time to respond', 'Speak slowly and clearly', 'Ask me yes or no questions'],
     koepfe: { worte: AUSWEIS_KURZ, person: 'I am a person with aphasia.', schlaganfall: 'I have had a stroke.' },
     schwerTitel: 'My communication difficulties',

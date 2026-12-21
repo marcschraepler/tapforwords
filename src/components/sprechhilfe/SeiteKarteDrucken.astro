@@ -1,8 +1,8 @@
 ---
 /**
- * Druckbare Aphasiekarte für das Portemonnaie (86 × 54 mm Kreditkartenformat).
- * Längere Karten werden auf Vorder- und Rückseite zum Falten verteilt; zusätzlich
- * steht eine größere Druckfassung zur Verfügung. Funktioniert ohne Hintergrunddruck.
+ * Printable aphasia card for the wallet (86 × 54 mm credit card format).
+ * Longer cards are split across front and back for folding; in addition
+ * a larger print version is available. Works without background printing.
  */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
@@ -205,7 +205,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     margin: 0.25rem 0 0;
   }
 
-  /* Größere Druckfassung */
+  /* Larger print version */
   .skd-wrap[data-gross='true'] .skd-karte {
     max-width: 100%;
   }
@@ -221,7 +221,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     font-size: 1rem;
   }
 
-  /* Standard: Kreditkartenformat 86 × 54 mm (Vorder- und Rückseite zum Falten/Ausschneiden) */
+  /* Default: credit card format 86 × 54 mm (front and back for folding/cutting out) */
   .skd-wrap[data-gross='false'] .skd-karte {
     width: 86mm;
     min-height: 54mm;
@@ -262,7 +262,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
       justify-items: start;
       gap: 4mm;
     }
-    /* Ohne Hintergrunddruck bleibt die Karte trotzdem lesbar und kontrastreich */
+    /* Without background printing the card still stays readable and high in contrast */
     .skd-kopf {
       background: #ffffff;
       color: #14283d;

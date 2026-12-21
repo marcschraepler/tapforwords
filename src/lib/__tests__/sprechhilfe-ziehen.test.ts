@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ziehen } from '../client/sprechhilfe-ziehen';
 
-describe('Zieh-Geste', () => {
+describe('Drag gesture', () => {
   let behaelter: HTMLElement;
   let ab: AbortController;
   const beiAblage = vi.fn();
@@ -41,7 +41,7 @@ describe('Zieh-Geste', () => {
   });
   const schatten = () => document.querySelector('.sh-anordnen-schatten');
 
-  it('hebt nach dem Halten an, hält das Scrollen an und legt auf der zweiten Kachel ab', () => {
+  it('lifts after holding, pauses scrolling and drops onto the second tile', () => {
     zeiger('pointerdown', a, 50, 130);
     expect(touchmove()).toBe(false);
     vi.advanceTimersByTime(200);
@@ -57,7 +57,7 @@ describe('Zieh-Geste', () => {
     expect(klick).not.toHaveBeenCalled();
   });
 
-  it('lässt scrollen, wer sich vor Ablauf des Haltens bewegt', () => {
+  it('lets someone scroll who moves before the hold time has passed', () => {
     zeiger('pointerdown', a, 50, 130);
     vi.advanceTimersByTime(100);
     zeiger('pointermove', a, 50, 150);
@@ -66,7 +66,7 @@ describe('Zieh-Geste', () => {
     expect(touchmove()).toBe(false);
   });
 
-  it('verzeiht Zittern beim Halten und wertet langes Halten ohne Weg als Tipp', () => {
+  it('forgives trembling while holding and treats a long hold without movement as a tap', () => {
     zeiger('pointerdown', a, 50, 130);
     zeiger('pointermove', a, 56, 134);
     vi.advanceTimersByTime(900);
@@ -75,7 +75,7 @@ describe('Zieh-Geste', () => {
     expect(beiTipp).toHaveBeenCalledTimes(1);
   });
 
-  it('meldet langsames Tippen genau einmal', () => {
+  it('reports slow tapping exactly once', () => {
     zeiger('pointerdown', a, 50, 130);
     vi.advanceTimersByTime(900);
     zeiger('pointerup', a, 50, 130);
@@ -84,7 +84,7 @@ describe('Zieh-Geste', () => {
     expect(klick).not.toHaveBeenCalled();
   });
 
-  it('zieht mit der Maus ohne Halten', () => {
+  it('drags with the mouse without holding', () => {
     zeiger('pointerdown', a, 50, 130, 'mouse');
     zeiger('pointermove', a, 50, 140, 'mouse');
     expect(schatten()).not.toBeNull();

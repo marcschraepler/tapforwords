@@ -3,13 +3,13 @@ import { alsInstalliert, fuerApp, RICHTLINIE, versionsNummer } from '../../../sc
 import { istWebseite } from '../../../native/web/seiten';
 import { sprachausgabe, type SprachPlugin } from '../../../native/web/sprache';
 
-describe('Nachbearbeitung für die native App', () => {
+describe('Post-processing for the native app', () => {
   const html =
     '<head><link rel="preconnect" href="https://stats.msvg.eu"><link rel="manifest" href="/manifest.webmanifest">' +
     '<style>@media (display-mode: standalone){a{}}</style></head>' +
     '<script type="application/json" id="sh-audio">{"stimmen":{},"laden":{"w":{"mb":60}}}</script>';
 
-  it('setzt die Brücke an den Anfang und entfernt Statistik, Manifest und Stimmen zum Nachladen', () => {
+  it('puts the bridge first and removes statistics, manifest and voices for later download', () => {
     const app = fuerApp(html);
     expect(app.startsWith(`<head>${RICHTLINIE}<script src="/bruecke.js"></script>`)).toBe(true);
     expect(app).not.toContain('stats.msvg.eu');
@@ -17,11 +17,11 @@ describe('Nachbearbeitung für die native App', () => {
     expect(app).toContain('"laden":{}}');
   });
 
-  it('wendet die Layouts der installierten App an', () => {
+  it('applies the layouts of the installed app', () => {
     expect(alsInstalliert('@media ( display-mode : standalone ){}')).toBe('@media (min-width:0px){}');
   });
 
-  it('leitet aus der Version eine aufsteigende Buildnummer ab', () => {
+  it('derives an ascending build number from the version', () => {
     expect(versionsNummer('1.1.1')).toBe(1010100);
     expect(versionsNummer('1.1.1', '7')).toBe(1010107);
     expect(versionsNummer('1.2.0')).toBe(1020000);
@@ -31,13 +31,13 @@ describe('Nachbearbeitung für die native App', () => {
     expect(() => versionsNummer('1.1.1', 'x')).toThrow();
   });
 
-  it('trennt Website-Seiten von den Seiten der App', () => {
+  it('separates website pages from the pages of the app', () => {
     for (const pfad of ['/privacy/', '/de/contact/', '/pl/help/feedback/']) expect(istWebseite(pfad)).toBe(true);
     for (const pfad of ['/', '/de/', '/help/licences/', '/write/']) expect(istWebseite(pfad)).toBe(false);
   });
 });
 
-describe('Sprachausgabe-Ersatz für Android', () => {
+describe('Speech output replacement for Android', () => {
   type Meldung = { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' };
   const starte = async (sprechen: () => Promise<void> = async () => {}) => {
     const hoerer: Record<string, (d: Meldung) => void> = {};
@@ -73,7 +73,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
-  it('meldet Beginn und Ende erst, wenn der Dienst sie meldet', async () => {
+  it('reports start and end only when the service reports them', async () => {
     const { plugin, synth, ansage, melde } = await starte();
     const a = ansage();
     await vi.advanceTimersByTimeAsync(100);
@@ -88,7 +88,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
     expect(plugin.stoppen).not.toHaveBeenCalled();
   });
 
-  it('meldet einen Fehler, wenn der Dienst ablehnt', async () => {
+  it('reports an error when the service refuses', async () => {
     const { synth, ansage } = await starte(async () => Promise.reject(new Error('no voice')));
     const a = ansage();
     await vi.advanceTimersByTimeAsync(0);
@@ -96,7 +96,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
     expect([synth.pending, synth.speaking]).toEqual([false, false]);
   });
 
-  it('gibt ohne Beginn nach 8 s auf', async () => {
+  it('gives up after 8 s without a start', async () => {
     const { plugin, ansage } = await starte();
     const a = ansage();
     await vi.advanceTimersByTimeAsync(8000);
@@ -104,7 +104,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
     expect(plugin.stoppen).toHaveBeenCalledOnce();
   });
 
-  it('beendet eine Ansage ohne gemeldetes Ende', async () => {
+  it('ends an announcement without a reported end', async () => {
     const { synth, ansage, melde } = await starte();
     const a = ansage();
     melde('beginn');
@@ -113,7 +113,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
     expect(synth.speaking).toBe(false);
   });
 
-  it('überhört nach dem Abbrechen und Ersetzen alte Meldungen', async () => {
+  it('ignores old messages after cancelling and replacing', async () => {
     const { synth, ansage, melde } = await starte();
     const a = ansage();
     synth.cancel();
@@ -127,7 +127,7 @@ describe('Sprachausgabe-Ersatz für Android', () => {
     expect(c.onerror).toHaveBeenCalledWith({ error: 'interrupted' });
   });
 
-  it('benennt Stimmen eindeutig, übernimmt Wahl und lädt neu', async () => {
+  it('names voices uniquely, adopts the choice and reloads', async () => {
     const { plugin, synth, neueStimmen } = await starte();
     expect(synth.getVoices().map((s) => [s.voiceURI, s.name])).toEqual([
       ['a', 'Deutsch 1'],

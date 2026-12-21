@@ -1,18 +1,18 @@
 ---
-/** Muster „Navigation“ der Sprechhilfe: ganze Fläche ist ein Link, Pfeil nach rechts. */
+/** “Navigation” pattern of the speech aid: the whole surface is a link, arrow to the right. */
 import { Icon } from 'astro-icon/components';
 interface Props {
   href: string;
   label: string;
-  /** Zweite Zeile unter dem Titel, in leiser Schrift. */
+  /** Second line below the title, in muted text. */
   unter?: string;
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
-  /** Aktueller Wert rechts in der Zeile; bei „darstellung“ füllt ihn der Browser aus dem Speicher, bei „fest“ steht er direkt fest. */
+  /** Current value on the right of the row; for „darstellung“ the browser fills it from storage, for „fest“ it is set directly. */
   wert?: { art: 'darstellung'; werte: Record<string, string> } | { art: 'fest'; text: string } | { art: 'stimme' } | { art: 'geschlecht'; m: string; w: string };
   hreflang?: string;
   target?: string;
-  /** Führt aus der App hinaus: Zeichen dafür statt Pfeil nach rechts. */
+  /** Leads out of the app: a symbol for that instead of the arrow to the right. */
   extern?: boolean;
   externHinweis?: string;
   rel?: string;

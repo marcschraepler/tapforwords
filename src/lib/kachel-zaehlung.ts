@@ -1,10 +1,10 @@
 /**
- * Anonyme Zählung der Startkacheln. Geht nicht über den Tracker, sondern über `functions/api/kachel.ts`,
- * damit die Zahl nicht am Besuch (IP, Land, Gerät) hängt. Regeln: docs/product-analytics.md.
+ * Anonymous counting of the start tiles. Does not go through the tracker but through `functions/api/kachel.ts`,
+ * so that the number is not tied to the visit (IP, country, device). Rules: docs/product-analytics.md.
  */
 export const KACHEL_PFAD = '/api/kachel';
 
-/** Nur fest eingebaute Kacheln; eigene Sätze und Fotos fehlen hier absichtlich. */
+/** Only built-in tiles; custom sentences and photos are deliberately missing here. */
 export const KACHELN = [
   'ja',
   'nein',

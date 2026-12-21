@@ -1,6 +1,6 @@
 import { test, expect, offlineBereit, gestaltet, durst, schliesse } from './hilfen';
 
-test('1 Kachel antippen: groß, einmal gesprochen, Fokus kehrt zurück', async ({ page }) => {
+test('1 tap a tile: large, spoken once, focus returns', async ({ page }) => {
   await page.goto('/de/');
   await durst(page).click();
   await expect(page.locator('[data-sh-gross-text]')).toHaveText('Ich habe Durst.');
@@ -9,14 +9,14 @@ test('1 Kachel antippen: groß, einmal gesprochen, Fokus kehrt zurück', async (
   expect(await page.evaluate(() => (window as unknown as { gesprochen: string[] }).gesprochen)).toEqual(['Ich habe Durst.']);
 });
 
-test('2 ohne Netz nach dem ersten Besuch', async ({ page, request }) => {
+test('2 offline after the first visit', async ({ page, request }) => {
   await page.goto('/de/');
   await offlineBereit(page);
   await request.post('/__stoerung', { data: { aus: true } });
   for (const pfad of ['/de/', '/de/write/', '/de/my-card/']) await gestaltet(page, pfad);
 });
 
-test('3 ein gestörtes Update lässt die App nutzbar', async ({ page, request }) => {
+test('3 a disrupted update leaves the app usable', async ({ page, request }) => {
   await page.goto('/de/');
   await offlineBereit(page);
   await request.post('/__stoerung', { data: { astro503: true, worker: 'neu' } });
@@ -33,7 +33,7 @@ test('3 ein gestörtes Update lässt die App nutzbar', async ({ page, request })
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((n) => n.endsWith('-neu')).length)).toBe(1);
 });
 
-test('4 Serverfehler zeigt die gespeicherte Seite', async ({ page, request }) => {
+test('4 server error shows the saved page', async ({ page, request }) => {
   await page.goto('/de/');
   await offlineBereit(page);
   await request.post('/__stoerung', { data: { seiten503: true } });

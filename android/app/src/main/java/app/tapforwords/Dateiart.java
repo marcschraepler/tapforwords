@@ -1,6 +1,6 @@
 package app.tapforwords;
 
-/** Welchen Auswahldialog ein Dateifeld braucht. */
+/** Which selection dialog a file input needs. */
 enum Dateiart {
     FOTO_MIT_KAMERA,
     FOTO,

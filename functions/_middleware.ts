@@ -8,12 +8,12 @@ interface MiddlewareContext {
 export async function onRequest(context: MiddlewareContext): Promise<Response> {
   const { request } = context;
   const url = new URL(request.url);
-  // www.tapforwords.app ist als Custom Domain verbunden; ohne Weiterleitung entstünde ein zweiter Auftritt mit gleichem Inhalt.
+  // www.tapforwords.app is connected as a custom domain; without a redirect there would be a second presence with the same content.
   if (url.hostname === 'www.tapforwords.app') {
     url.hostname = 'tapforwords.app';
     return Response.redirect(url.toString(), 301);
   }
-  // Erstbesuch auf / nach Browsersprache weiterleiten, bevor die englische Seite lädt.
+  // Redirect first visits to / according to the browser language before the English page loads.
   const ziel = sprachweicheZiel(url, request.method, request.headers.get('Accept-Language'), request.headers.get('Cookie'), request.headers.get('Referer'));
   if (ziel) {
     return new Response(null, {

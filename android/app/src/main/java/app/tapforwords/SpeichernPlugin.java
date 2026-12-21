@@ -18,7 +18,7 @@ import java.io.OutputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Das Teilen-Menü von Android bietet kein Ablegen auf dem Gerät; dafür braucht es den Speicherdialog. */
+/** Android's share sheet offers no saving to the device; the save dialog is needed for that. */
 @CapacitorPlugin(name = "Speichern")
 public class SpeichernPlugin extends Plugin {
 
@@ -66,12 +66,12 @@ public class SpeichernPlugin extends Plugin {
         }
     }
 
-    /** Ein halbes Dokument sähe wie eine gelungene Sicherung aus. */
+    /** Half a document would look like a successful backup. */
     private void loesche(Uri ziel) {
         try {
             DocumentsContract.deleteDocument(getContext().getContentResolver(), ziel);
         } catch (Exception ignoriert) {
-            // Nicht jeder Speicherort erlaubt das Löschen; gemeldet wird der Schreibfehler.
+            // Not every storage location allows deleting; the write error is what gets reported.
         }
     }
 }

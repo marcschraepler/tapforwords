@@ -5,11 +5,11 @@ import { sageAn } from './sprechhilfe-ansage';
 import { entferne, lies, schreibe } from './sprechhilfe-speicher';
 
 /**
- * Zeichenfläche: sofort mit dem Finger, Stift oder der Maus zeichnen. Eigene Pointer Events statt einer Bibliothek
- * (Vergleich in docs/ios-hig-audit-and-design-system.md, Abschnitt „Zeichnen“): feste Linienbreite, runde Enden,
- * nur leicht geglättet, damit Punkte, kurze Striche und zittrige Linien so bleiben, wie sie gezeichnet wurden.
+ * Drawing surface: draw immediately with finger, pen or mouse. Own Pointer Events instead of a library
+ * (comparison in docs/ios-hig-audit-and-design-system.md, section “Zeichnen”): fixed line width, round ends,
+ * only slightly smoothed, so that dots, short strokes and shaky lines stay as they were drawn.
  *
- * Der Entwurf bleibt nur auf diesem Gerät (localStorage) bis „Leeren“, nicht in der Datensicherung, nicht in der Statistik.
+ * The draft stays only on this device (localStorage) until “Leeren”, not in the data backup, not in analytics.
  */
 export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
   const flaeche = root.querySelector<HTMLCanvasElement>('[data-sh-zeichenflaeche]');
@@ -32,7 +32,7 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
     const p = new Path2D();
     const [x0, y0] = s[0];
     p.moveTo(x0, y0);
-    // Ein einzelner Punkt braucht eine winzige Strecke, sonst malt der Browser mit runden Enden nichts.
+    // A single point needs a tiny stretch, otherwise the browser paints nothing with round ends.
     if (s.length === 1) p.lineTo(x0 + 0.01, y0);
     for (let i = 1; i < s.length - 1; i++) {
       const [x, y] = s[i];
@@ -76,7 +76,7 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
     hoehe = r.height;
     flaeche.width = Math.round(breite * dpr);
     flaeche.height = Math.round(hoehe * dpr);
-    // Nur bei neuer Größe neu einpassen: Während des Zeichnens darf das Bild nicht unter dem Finger wandern.
+    // Refit only on a new size: while drawing, the picture must not move under the finger.
     if (z) abbildung = bildeAb(z, breite, hoehe);
     male();
   };
@@ -89,7 +89,7 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
   flaeche.addEventListener(
     'pointerdown',
     (e) => {
-      // Ein zweiter Finger zeichnet nicht und zoomt nicht: Die Fläche gehört dem ersten.
+      // A second finger does not draw and does not zoom: the surface belongs to the first.
       if (aktiv !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
       if (!z || (istLeer(z) && !kannRueckgaengig(z))) {
@@ -123,7 +123,7 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
   };
   flaeche.addEventListener('pointerup', beende, { signal });
   flaeche.addEventListener('pointercancel', beende, { signal });
-  // iOS Safari scrollt sonst trotz `touch-action` an den Rändern, und ein Doppeltipp zoomt.
+  // Otherwise iOS Safari scrolls at the edges despite `touch-action`, and a double tap zooms.
   flaeche.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false, signal });
 
   zurueckKnopf.addEventListener(
@@ -156,7 +156,7 @@ export function zeichenflaeche(root: HTMLElement, signal: AbortSignal): void {
 
   const groesse = new ResizeObserver(passeAn);
   groesse.observe(flaeche);
-  // Hell/dunkel wechselt die Tinte; ohne neues Malen bliebe die alte Farbe stehen.
+  // Light/dark changes the ink; without repainting the old colour would remain.
   const farbwechsel = new MutationObserver(male);
   farbwechsel.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', merke, { signal });

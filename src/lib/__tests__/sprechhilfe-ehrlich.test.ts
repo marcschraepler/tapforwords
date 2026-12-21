@@ -34,7 +34,7 @@ afterEach(() => {
 const texte = () => `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t })}</script>`;
 const bild = (ok = true) => (ok ? new Blob([new Uint8Array([1])], { type: 'image/jpeg' }) : (null as unknown as Blob));
 
-describe('Sprechhilfe: Sicherung mit unlesbaren Fotos', () => {
+describe('Sprechhilfe: backup with unreadable photos', () => {
   const sichere = async () => {
     document.body.innerHTML = `${texte()}<div id="root"><div data-sh-sicherung><button data-sh-sicherung-speichern></button><p data-sh-sicherung-meldung hidden></p></div></div>`;
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Ich trinke Tee.']));
@@ -47,35 +47,35 @@ describe('Sprechhilfe: Sicherung mit unlesbaren Fotos', () => {
     return meldung;
   };
 
-  it('warnt, wenn die Fotos nicht gelesen werden können', async () => {
-    vi.mocked(alleFotos).mockRejectedValue(new Error('kaputt'));
+  it('warns if the photos cannot be read', async () => {
+    vi.mocked(alleFotos).mockRejectedValue(new Error('broken'));
     const meldung = await sichere();
     expect(meldung.textContent!.startsWith(t.sicherungOhneFotos)).toBe(true);
     expect(meldung.classList.contains('sh-fehler')).toBe(true);
   });
 
-  it('warnt, wenn ein einzelnes Foto fehlt, und sichert das andere', async () => {
+  it('warns if a single photo is missing, and backs up the other', async () => {
     vi.mocked(alleFotos).mockResolvedValue([{ id: 'a', bild: bild(), text: '', erstellt: 1 }, { id: 'b', bild: bild(false), text: '', erstellt: 2 }]);
     const meldung = await sichere();
     expect(meldung.textContent).toContain(t.sicherungOhneFotos);
     expect(meldung.textContent).toContain('1 Foto');
   });
 
-  it('warnt nicht ohne Fotospeicher', async () => {
+  it('does not warn without photo storage', async () => {
     vi.stubGlobal('indexedDB', undefined);
-    vi.mocked(alleFotos).mockRejectedValue(new Error('kein IndexedDB'));
+    vi.mocked(alleFotos).mockRejectedValue(new Error('no IndexedDB'));
     const meldung = await sichere();
     expect(meldung.textContent).not.toContain(t.sicherungOhneFotos);
     expect(meldung.classList.contains('sh-meldung')).toBe(true);
   });
 });
 
-describe('Sprechhilfe: Laden bei scheiterndem Fotospeicher', () => {
-  it('meldet Unvollständigkeit statt „kein Platz“', async () => {
+describe('Sprechhilfe: loading with failing photo storage', () => {
+  it('reports incompleteness instead of “kein Platz”', async () => {
     document.body.innerHTML = `${texte()}<div id="root"><div data-sh-sicherung><input type="file" data-sh-sicherung-datei><p data-sh-sicherung-meldung hidden></p></div></div>`;
     const da: Foto = { id: 'a', bild: bild(), text: '', erstellt: 1 };
     vi.mocked(alleFotos).mockResolvedValue([da]);
-    vi.mocked(speichereFoto).mockRejectedValue(new Error('voll'));
+    vi.mocked(speichereFoto).mockRejectedValue(new Error('full'));
     const root = document.getElementById('root')!;
     sicherung(root, ab.signal);
     const wahl = root.querySelector('input')!;
@@ -91,11 +91,11 @@ describe('Sprechhilfe: Laden bei scheiterndem Fotospeicher', () => {
   });
 });
 
-describe('Sprechhilfe: Zurücksetzen bei unlesbarem Fotospeicher', () => {
-  it('bietet das Löschen an, löscht alle Fotos und meldet einen Fehler ehrlich', async () => {
+describe('Sprechhilfe: reset with unreadable photo storage', () => {
+  it('offers deletion, deletes all photos and reports an error honestly', async () => {
     document.body.innerHTML = `${texte()}<div id="root"><div data-sh-reset><div data-sh-reset-wahl><button data-sh-reset-eigenes></button><p data-sh-reset-bestand></p><p data-sh-reset-leer></p></div><div data-sh-reset-bestaetigen hidden><h2 data-sh-reset-titel tabindex="-1"></h2><span data-sh-reset-saetze></span><span data-sh-reset-fotos></span><button data-sh-reset-behalten></button><button data-sh-reset-loeschen></button></div><div data-sh-reset-meldung hidden tabindex="-1"><p data-sh-reset-text></p></div></div></div>`;
-    vi.mocked(alleFotos).mockRejectedValue(new Error('kaputt'));
-    vi.mocked(loescheAlleFotos).mockRejectedValue(new Error('kaputt'));
+    vi.mocked(alleFotos).mockRejectedValue(new Error('broken'));
+    vi.mocked(loescheAlleFotos).mockRejectedValue(new Error('broken'));
     let jetzt = 10_000;
     vi.spyOn(Date, 'now').mockImplementation(() => jetzt);
     const root = document.getElementById('root')!;
@@ -115,14 +115,14 @@ describe('Sprechhilfe: Zurücksetzen bei unlesbarem Fotospeicher', () => {
 });
 
 const seite = resolve(process.cwd(), 'dist/de/index.html');
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speichern', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: choose a photo and save immediately', () => {
   let fertig: (ok?: boolean) => void;
   let root: HTMLElement;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const eigene = (art: string) => root.querySelectorAll(`[data-sh-kacheln] > li[data-sh-eigen="${art}"]`).length;
 
   beforeEach(() => {
-    vi.stubGlobal('createImageBitmap', () => new Promise((ok, fehler) => (fertig = (gut = true) => (gut ? ok({ width: 10, height: 10, close: () => undefined }) : fehler(new Error('kaputt'))))));
+    vi.stubGlobal('createImageBitmap', () => new Promise((ok, fehler) => (fertig = (gut = true) => (gut ? ok({ width: 10, height: 10, close: () => undefined }) : fehler(new Error('broken'))))));
     HTMLCanvasElement.prototype.getContext = (() => ({ drawImage: () => undefined, fillRect: () => undefined })) as never;
     HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,AQ==';
     const gespeichert: Foto[] = [];
@@ -160,7 +160,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     knopf.click();
   };
 
-  it('speichert ein Foto ohne Text als Fotokachel ohne Text und ohne Ersatzwort', async () => {
+  it('saves a photo without text as a photo tile without text and without a substitute word', async () => {
     waehle('');
     expect(el('[data-sh-foto-laedt]').hidden).toBe(false);
     expect(el('[data-sh-anhoeren]').getAttribute('aria-disabled')).toBe('true');
@@ -180,7 +180,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(knopf.querySelector('.sh-fototext')).toBeNull();
   });
 
-  it('zeigt eine Fehlermeldung am Bild, wenn das Foto unbrauchbar ist', async () => {
+  it('shows an error message at the picture if the photo is unusable', async () => {
     waehle('');
     fertig(false);
     await tick();
@@ -189,7 +189,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(el('[data-sh-speichern]').getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('macht aus einer Fotokachel nach „Entfernen“ eine Satzkachel an derselben Stelle', async () => {
+  it('turns a photo tile into a sentence tile in the same place after “Entfernen”', async () => {
     const kennung = await fotoKachel('Mein Hund');
     bearbeite(kennung);
     expect(el('[data-sh-bild-vorschau]').hidden).toBe(false);
@@ -203,7 +203,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(root.querySelector(`[data-sh-kacheln] > li[data-sh-id="${kennung}"]`)).toBeNull();
   });
 
-  it('sperrt „Speichern“, wenn bei einer Fotokachel ohne Text das Foto entfernt wird, und ergänzt Text', async () => {
+  it('disables “Speichern” when the photo is removed from a photo tile without text, and adds text', async () => {
     const kennung = await fotoKachel('');
     bearbeite(kennung);
     el('[data-sh-bild-entfernen]').click();
@@ -219,7 +219,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     await vi.waitFor(() => expect(vi.mocked(speichereFoto).mock.calls.at(-1)?.[0].text).toBe('Mein Garten'));
   });
 
-  it('wartet auf das Foto und speichert genau eine Fotokachel', async () => {
+  it('waits for the photo and saves exactly one photo tile', async () => {
     waehle('Mein Hund');
     sende();
     await tick();
@@ -229,7 +229,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(eigene('satz')).toBe(0);
   });
 
-  it('legt ein spätes Foto nicht in das nächste Blatt', async () => {
+  it('does not put a late photo into the next sheet', async () => {
     waehle('Mein Hund');
     el('[data-sh-blatt-zu]').click();
     el('[data-sh-alarm-ja]').click();
@@ -239,7 +239,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(root.querySelector('[data-sh-aktuelles-bild] img')).toBeNull();
   });
 
-  it('behält ein Symbol, das während der Verarbeitung gewählt wurde', async () => {
+  it('keeps a symbol that was chosen during processing', async () => {
     waehle('Mein Hund');
     const symbol = el('[data-sh-symbol]');
     symbol.click();
@@ -252,7 +252,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Foto wählen und sofort speich
     expect(eigene('foto')).toBe(0);
   });
 
-  it('speichert nichts, wenn das Foto unbrauchbar ist, und erlaubt danach einen neuen Versuch', async () => {
+  it('saves nothing if the photo is unusable, and allows a new attempt afterwards', async () => {
     waehle('Mein Hund');
     sende();
     fertig(false);

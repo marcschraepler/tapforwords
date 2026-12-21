@@ -1,6 +1,6 @@
 /**
- * Italienische Sprechhilfe, Testfassung ohne muttersprachliche Prüfung (05.12.2026).
- * Anrede „Lei“; Sprechsätze in der Ich-Form ohne Wörter, die ein Geschlecht festlegen.
+ * Italian Sprechhilfe, test version without native-speaker review (05.12.2026).
+ * Form of address „Lei“; spoken phrases in the first person without words that fix a gender.
  */
 import type { SprechhilfeTexte } from './de';
 
@@ -53,10 +53,10 @@ export const it: SprechhilfeTexte = {
     titel: 'Ho un’afasia.',
     kurz: 'L’afasia influisce sulla mia capacità di usare e comprendere il linguaggio. L’afasia non influisce sull’intelligenza.',
     worteKurz: AUSWEIS_KURZ,
-    /** Wird zur Vollbildkarte gesprochen: Kopf und Bitten, ohne die zweite Zeile. */
+    /** Spoken with the full-screen card: heading and requests, without the second line. */
     text: 'Ho un’afasia. Per favore, parli lentamente, mi faccia domande da sì o no e mi dia tempo.',
     bitte: 'Per favore:',
-    /** Je Position mit Piktogramm: zeit, langsamer, ja-oder-nein. */
+    /** With a pictogram per position: zeit, langsamer, ja-oder-nein. */
     hinweise: ['Mi dia il tempo di rispondere', 'Parli lentamente e chiaramente', 'Mi faccia domande da sì o no'],
     koepfe: { worte: AUSWEIS_KURZ, person: 'Sono una persona con afasia.', schlaganfall: 'Ho avuto un ictus.' },
     schwerTitel: 'Le mie difficoltà di comunicazione',

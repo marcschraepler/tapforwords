@@ -1,6 +1,6 @@
 const PFAD = /^\/app(\/(?:(?:de|fr|it|sv|es|pt|nl|pl)\/)?write\/)$/;
 
-/** Nur der Rücklink der Wortsuche führt in die App. Das Wort selbst prüft die Schreibseite (`leseWortRuecklink`). */
+/** Only the word search return link leads into the app. The writing page checks the word itself (`leseWortRuecklink`). */
 export function rueckZiel(adresse: string): string | null {
   let url: URL;
   try {

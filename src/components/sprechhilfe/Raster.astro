@@ -1,7 +1,7 @@
 ---
 /**
- * Festes Kachelraster (Vorbild Proloquo2Go): eine Seite ist ein Raster ohne Scrollen,
- * jede Kachel hat ihren Platz. Satzkacheln zeigen ein Stichwort, gesprochen wird der Satz.
+ * Fixed tile grid (modelled on Proloquo2Go): a page is a grid without scrolling,
+ * every tile has its place. Phrase tiles show a keyword, the phrase is what gets spoken.
  */
 import { Icon } from 'astro-icon/components';
 import Blaettern from './Blaettern.astro';
@@ -10,29 +10,29 @@ import { type Sprache } from '../../lib/sprechhilfe';
 import { kennungVon } from '../../lib/sprechhilfe-ordnung';
 
 export interface Kachel {
-  /** Stabile, sprachunabhängige ID (z. B. aus der Aussagenbibliothek). */
+  /** Stable, language-independent ID (e.g. from the statement library). */
   id?: string;
   wort: string;
   symbol?: string;
-  /** Kacheltyp zur klaren Unterscheidung in Personalisierung und Screenreader. */
+  /** Tile type for clear distinction in personalisation and screen reader. */
   art?: 'aussage' | 'thema' | 'werkzeug';
-  /** Satzkachel: wird groß gezeigt und gesprochen. */
+  /** Phrase tile: shown large and spoken. */
   text?: string;
-  /** Ordner- oder Werkzeugkachel: öffnet das nächste Raster. */
+  /** Folder or tool tile: opens the next grid. */
   href?: string;
-  /** Herkunft für die Statistik. */
+  /** Source for the statistics. */
   bereich?: string;
-  /** Vollbild zeigt die Aphasie-Karte statt des gesprochenen Satzes. */
+  /** Full screen shows the aphasia card instead of the spoken phrase. */
   karte?: boolean;
-  /** Kartenkachel auf Ortsseiten: dort steht ihr Satz mit auf dem Ausdruck. */
+  /** Card tile on place pages: there its phrase is also on the printout. */
   mitDruck?: boolean;
-  /** Kreisskala 0 bis 2. */
+  /** Circle scale 0 to 2. */
   stufe?: number;
-  /** Kompakte horizontale Kachel über die volle Breite des 2-Spalten-Rasters. */
+  /** Compact horizontal tile across the full width of the 2-column grid. */
   quer?: boolean;
-  /** Mitgelieferte Aussage, die standardmäßig ausgeblendet ist und über „Weitere Aussagen auswählen“ aktiviert wird. */
+  /** Bundled statement that is hidden by default and enabled via „Weitere Aussagen auswählen“. */
   standardAus?: boolean;
-  /** Kurze Beschreibung für die Personalisierungsliste. */
+  /** Short description for the personalisation list. */
   untertitel?: string;
 }
 
@@ -40,14 +40,14 @@ interface Props {
   sprache: Sprache;
   kacheln: Kachel[];
   skala?: boolean;
-  /** Seitenschlüssel, unter dem Reihenfolge und Ausblendung gespeichert werden. */
+  /** Page key under which order and hiding are stored. */
   ordnung?: string;
 }
 
 const { sprache, kacheln, skala = false, ordnung } = Astro.props;
 const schluessel = ordnung;
 const maxKacheln = ordnung === 'tafel' ? 120 : 36;
-if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} Kacheln, ein Raster fasst ${maxKacheln}`);
+if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length} tiles, a grid holds ${maxKacheln}`);
 ---
 
 {!skala && <Blaettern sprache={sprache} />}
@@ -73,9 +73,9 @@ if (kacheln.length > maxKacheln) throw new Error(`Sprechhilfe: ${kacheln.length}
 </ul>
 {schluessel && (
   <script is:inline>
-    /* Vor dem ersten Paint, sonst springen die Kacheln nach dem Laden. Wiederholt ordneStart() aus sprechhilfe-ordnung.ts;
-       der Test hält beide zusammen. Gibt es noch keine Tafel, aber alte Daten, bleibt das Raster bis ordneKacheln() verborgen
-       (spätestens nach 2 s), damit nicht erst die Standardbelegung aufblitzt. */
+    /* Before the first paint, otherwise the tiles jump after loading. Repeats ordneStart() from sprechhilfe-ordnung.ts;
+       the test keeps both in step. If there is no board yet but old data, the grid stays hidden until ordneKacheln()
+       (at the latest after 2 s), so the default layout does not flash first. */
     (function () {
       const ul = document.currentScript.previousElementSibling;
       function roh() {

@@ -36,7 +36,7 @@ pnpm-debug.log*
 *.swp
 *.swo
 
-# Wrangler-Cache
+# Wrangler cache
 .wrangler/
 
 # pnpm
@@ -49,9 +49,9 @@ public/sprechhilfe-stimmen/
 # Temporary files
 .tmp/
 
-# Interner KI-Kontext, nicht fuer das oeffentliche Repo
+# Internal AI context, not for the public repo
 docs/ki-kontext-tapforwords.md
 
-# Browsertests
+# Browser tests
 test-results/
 playwright-report/

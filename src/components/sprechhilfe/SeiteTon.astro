@@ -47,7 +47,7 @@ const t = f.hilfeseite;
       <button type="button" class="sh-tempo-standard" data-sh-tempo-standard>{t.tempoStandard}</button>
     </p>
   </div>
-  {/* Außerhalb von data-sh-stimmen: ohne verfügbare Stimme werden diese Wege am dringendsten gebraucht. */}
+  {/* Outside data-sh-stimmen: without an available voice these paths are needed most urgently. */}
   <ul class="sh-ton-gruppe sh-liste-gruppe" role="list">
     <li><Weg href={f.pfade.stimme} label={t.weitereStimmen} art="zeile" wert={{ art: 'stimme' }} /></li>
     <li><Weg href={f.pfade.tonhilfe} label={hilfeTexte(sprache).nav.ton} art="zeile" /></li>
@@ -62,7 +62,7 @@ const t = f.hilfeseite;
   .sh-ton-gruppe :global(.sh-weg-link:focus-visible),
   .sh-ton-gruppe :global(.sh-switch-zeile:focus-visible),
   .sh-wahl-zeile:focus-visible { outline-offset: -4px; }
-  /* Gleiche Zeile wie auf der Seite „Sprache“. */
+  /* Same row as on the „Sprache“ page. */
   .sh-wahl-zeile {
     display: flex;
     align-items: center;
@@ -88,7 +88,7 @@ const t = f.hilfeseite;
   .sh-tempo-sonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 0; font-size: 1rem; }
   .sh-tempo-sonder[hidden] { display: none; }
   .sh-tempo-standard { min-height: var(--tap-min); padding: 0 0.5rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
-  /* Bei sehr großer Schrift rückt der Schalter unter die Beschriftung, statt abgeschnitten zu werden. */
+  /* With very large text the switch moves below the label instead of being cut off. */
   .sh-ton-gruppe { container-type: inline-size; }
   @container (max-width: 16rem) {
     .sh-ton-gruppe :global(.sh-switch-zeile),

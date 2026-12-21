@@ -1,11 +1,11 @@
-// Bilder der Sprechhilfe, lokal erzeugt und eingecheckt:
-// - Vorschaubilder (1200×630) für WhatsApp, Mail und soziale Netze, je Sprache eines für die
-//   Werkzeugseiten und eines je Ort mit dessen `bildSatz` (public/og/);
-// - Sperrbildschirm mit der Aphasiekarte und Symbole der Schnellzugriffe (public/sprechhilfe-bilder/).
+// Images of the Sprechhilfe, generated locally and checked in:
+// - preview images (1200×630) for WhatsApp, mail and social networks, per language one for the
+//   tool pages and one per place with its `bildSatz` (public/og/);
+// - lock screen with the aphasia card and shortcut icons (public/sprechhilfe-bilder/).
 //   node --experimental-strip-types scripts/generate-sprechhilfe-og.mjs
-// Danach SPRECHHILFE_OG_VERSION in src/lib/sprechhilfe.ts hochzählen, sonst zeigen Messenger wochenlang das alte Bild.
-// Vorschaubild: gemaltes Kachelbild zum Satz aus public/sprechhilfe-bilder/kacheln/ (Entwurf C, Marc 05.12.2026).
-// Symbole der Schnellzugriffe aus Phosphor (MIT).
+// Then increment SPRECHHILFE_OG_VERSION in src/lib/sprechhilfe.ts, otherwise messengers show the old image for weeks.
+// Preview image: painted tile picture for the phrase from public/sprechhilfe-bilder/kacheln/ (draft C, Marc 05.12.2026).
+// Shortcut icons from Phosphor (MIT).
 import sharp from 'sharp';
 import { mkdirSync } from 'fs';
 import { join } from 'path';
@@ -32,7 +32,7 @@ const PFADE = {
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// Grobe Breitenschätzung für Inter; reicht, um Schriftgrößen so zu wählen, dass nichts übersteht.
+// Rough width estimate for Inter; enough to choose font sizes so that nothing overflows.
 const breite = (text, groesse, gewicht = 400) => text.length * groesse * (gewicht >= 800 ? 0.58 : gewicht >= 700 ? 0.55 : 0.5);
 const passend = (zeilen, max, start, gewicht) => {
   let g = start;
@@ -51,11 +51,11 @@ const umbrechen = (text, maxZeichen) => {
 const symbol = (pfad, x, y, groesse, farbe) =>
   `<svg x="${x}" y="${y}" width="${groesse}" height="${groesse}" viewBox="0 0 256 256"><path fill="${farbe}" d="${pfad}"/></svg>`;
 
-// Bild der Kachel, auf der der Vorschausatz steht (Zuordnung wie ORTE in src/lib/sprechhilfe.ts).
+// Picture of the tile carrying the preview phrase (mapping as ORTE in src/lib/sprechhilfe.ts).
 const KACHEL = { tafel: 'durst', zuhause: 'mitreden', station: 'nicht-schlafen', arzt: 'rezept', amt: 'antrag', einkauf: 'preis', unterwegs: 'haltestelle' };
 const kachel = async (art) => (await sharp(join(zielBilder, 'kacheln', `${KACHEL[art]}.webp`)).png().toBuffer()).toString('base64');
 
-// Alles Wichtige steht im mittleren Quadrat: Kleine Vorschauen schneiden links und rechts ab.
+// Everything important is in the middle square: small previews crop left and right.
 function bild(t, satz, motiv) {
   const v = t.vorschaubild;
   const zitat = v.zitat.replace('{satz}', satz);
@@ -89,8 +89,8 @@ for (const [sprache, t] of SPRACHEN) {
   console.log(datei);
 }
 
-// Sperrbildschirm (iPhone Pro Max, 1290×2796): oben bleibt Platz für Uhrzeit und Datum,
-// unten für Taschenlampe und Kamera. Andere Handys schneiden am Rand ab, nicht in der Mitte.
+// Lock screen (iPhone Pro Max, 1290×2796): space stays free at the top for time and date,
+// at the bottom for torch and camera. Other phones crop at the edge, not in the middle.
 function sperrbildschirm(t) {
   const B = 1290;
   const innen = 970;

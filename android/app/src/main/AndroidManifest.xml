@@ -11,7 +11,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- fontScale und fontWeightAdjustment: Eine neue Schriftgröße in den Einstellungen verwarf sonst angefangene Eingaben; die Seite liest den Faktor beim Zurückkehren selbst neu. -->
+        <!-- fontScale and fontWeightAdjustment: otherwise a new font size in the settings discarded inputs in progress; the page re-reads the factor itself on return. -->
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density|fontScale|fontWeightAdjustment"
             android:name=".MainActivity"
@@ -25,7 +25,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Rücklink der Wortsuche; greift erst mit assetlinks.json auf der Website. -->
+            <!-- Return link of the word search; only takes effect with assetlinks.json on the website. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -51,7 +51,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Ab Android 11 nötig, um die Sprachausgabe des Geräts zu finden. -->
+    <!-- Required from Android 11 on to find the device's speech output. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

@@ -2,14 +2,14 @@ import type { Sprache } from './sprechhilfe-basen';
 import { ANDROID_NACH_KENNUNG, APPLE_NACH_KENNUNG, APPLE_NACH_NAME, MICROSOFT_NACH_NAME, type Geschlecht } from './sprechhilfe-stimmen-tabelle';
 
 /**
- * Stimme und Tempo der Sprechhilfe. Ohne DOM, damit Tests die Auswahl prüfen.
+ * Voice and speed of the Sprechhilfe. Without DOM so that tests can check the selection.
  *
- * Eine Stimme, die über das Netz spricht (etwa „Google Deutsch“ in Chrome am
- * Computer), schickt den Satz an einen Dienst. Das tut die Sprechhilfe nie:
- * Es zählen nur Stimmen, die das Gerät selbst mitbringt (`localService`).
+ * A voice that speaks over the network (such as “Google Deutsch” in Chrome on the
+ * computer) sends the sentence to a service. The Sprechhilfe never does that:
+ * only voices the device itself provides count (`localService`).
  */
 
-/** Etwa 150 Wörter pro Minute ist das bevorzugte Tempo (Hux et al. 2020, PMID 31689376); manche folgen langsamer besser. */
+/** About 150 words per minute is the preferred speed (Hux et al. 2020, PMID 31689376); some follow better when slower. */
 export const TEMPO = { langsam: 0.75, normal: 0.85, schneller: 1 } as const;
 export type TempoName = keyof typeof TEMPO;
 export const TEMPO_STANDARD: TempoName = 'normal';
@@ -40,22 +40,22 @@ const VORRANG: Record<Sprache, readonly string[]> = {
 };
 
 /**
- * Sprachen des Geräts (`navigator.languages`), klein geschrieben. Eine Stimme in genau der Region
- * des Geräts geht der festen Reihenfolge vor: Wer sein Telefon auf „English (US)“ stellt, hört
- * amerikanisches Englisch, auch wenn VORRANG britisches zuerst nennt.
+ * Languages of the device (`navigator.languages`), in lower case. A voice in exactly the region
+ * of the device takes precedence over the fixed order: whoever sets the phone to “English (US)” hears
+ * American English, even though VORRANG lists British first.
  */
 let geraeteSprachen: readonly string[] = [];
 export function setzeGeraeteSprachen(sprachen: readonly string[]): void {
   geraeteSprachen = sprachen.map((s) => sprache(s));
 }
 
-/** Apples Klang- und Scherzstimmen (Eloquence, Effekte): verständlich sprechen die übrigen. */
+/** Apple’s sound and novelty voices (Eloquence, effects): the others speak intelligibly. */
 const KUNSTSTIMME = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
-/** Chrome meldet dieselben Stimmen nur mit ihrem Namen, ohne Kennung. */
+/** Chrome reports the same voices only by name, without an identifier. */
 const KUNSTNAME =
   /^(Eddy|Flo|Grandma|Grandpa|Jacques|Monster|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Flüstern|Glocken|Gute Neuigkeiten|Katrin|Orgel|Schlechte Neuigkeiten|Seifenblasen|Spaßvogel)( \(|$)/;
 
-/** Lokale Stimmen der Seitensprache, die von VORRANG zuerst. Kunststimmen nur, wenn es sonst keine gibt. */
+/** Local voices of the page language, those from VORRANG first. Artificial voices only if there are no others. */
 export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de'): T[] {
   const lokal = stimmen.filter((s) => s.localService && sprache(s.lang).split('-')[0] === gewuenscht);
   const natuerlich = lokal.filter((s) => !KUNSTSTIMME.test(s.voiceURI ?? '') && !KUNSTNAME.test(s.name ?? ''));
@@ -69,7 +69,7 @@ export function lokaleStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewue
 
 export type { Geschlecht };
 
-/** Nur was Stimmname oder die Tabellen sicher sagen; sonst `null`. */
+/** Only what the voice name or the tables say for certain; otherwise `null`. */
 export function geschlecht(s: StimmeInfo): Geschlecht | null {
   const name = (s.name ?? '').toLowerCase();
   const voll = `${name} ${(s.voiceURI ?? '').toLowerCase()}`;
@@ -85,8 +85,8 @@ export function geschlecht(s: StimmeInfo): Geschlecht | null {
 }
 
 /**
- * Die gewählte Stimme, solange das Gerät sie noch hat und sie zum gewünschten Geschlecht passt,
- * sonst die erste passende, sonst die erste lokale; ohne lokale keine Sprachausgabe (`null`).
+ * The selected voice as long as the device still has it and it matches the desired gender,
+ * otherwise the first matching one, otherwise the first local one; without a local one no speech output (`null`).
  */
 export function waehleStimme<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de', gewaehlt: string | null = null, art: Geschlecht | null = null): T | null {
   const lokal = lokaleStimmen(stimmen, gewuenscht);
@@ -99,15 +99,15 @@ export function waehleStimme<T extends StimmeInfo>(stimmen: readonly T[], gewuen
   return eigene ?? lokal[0] ?? null;
 }
 
-/** Gespeicherter Wert für eine mitgelieferte Stimme statt einer `voiceURI` des Geräts. */
+/** Stored value for a bundled voice instead of a `voiceURI` of the device. */
 export const eigeneKennung = (art: Geschlecht) => `sprechhilfe:${art}` as const;
 const eigeneArt = (wert: string | null): Geschlecht | null => (wert === eigeneKennung('w') ? 'w' : wert === eigeneKennung('m') ? 'm' : null);
 
 export type Entscheidung<T> = { typ: 'geraet'; stimme: T } | { typ: 'sprechhilfe'; art: Geschlecht };
 
 /**
- * Das gewünschte Geschlecht geht allem vor (Marc, 07.12.2026): Kennt das Gerät keine Stimme sicher
- * in dieser Art, spricht die mitgelieferte. Ohne Wunsch bleibt es bei der Gerätestimme.
+ * The desired gender overrides everything (Marc, 07.12.2026): if the device knows no voice reliably
+ * of that kind, the bundled one speaks. Without a preference the device voice stays.
  */
 export function entscheideStimme<T extends StimmeInfo>(stimmen: readonly T[], gewuenscht: Sprache = 'de', gewaehlt: string | null = null, art: Geschlecht | null = null): Entscheidung<T> | null {
   const eigene = eigeneArt(gewaehlt);
@@ -117,13 +117,13 @@ export function entscheideStimme<T extends StimmeInfo>(stimmen: readonly T[], ge
   return geraet ? { typ: 'geraet', stimme: geraet } : null;
 }
 
-/** So viele Gerätestimmen stehen sichtbar in der Liste; die übrigen liegen hinter „Weitere Stimmen zeigen“. */
+/** This many device voices are visible in the list; the rest are behind “Weitere Stimmen zeigen”. */
 export const STIMMEN_VORN = 5;
 
 /**
- * Teilt die sortierten Gerätestimmen (siehe `lokaleStimmen`): vorn die Region der ersten Stimme,
- * also meist die des Geräts, höchstens `STIMMEN_VORN`, mindestens drei, wenn es so viele gibt.
- * Die gewählte Stimme steht immer vorn, damit niemand sie suchen muss.
+ * Splits the sorted device voices (see `lokaleStimmen`): first the region of the first voice,
+ * that is usually the device’s, at most `STIMMEN_VORN`, at least three if there are that many.
+ * The selected voice is always at the front so that nobody has to look for it.
  */
 export function teileStimmen<T extends StimmeInfo>(stimmen: readonly T[], gewaehlt: string | null = null): { vorn: T[]; rest: T[] } {
   if (stimmen.length <= STIMMEN_VORN) return { vorn: [...stimmen], rest: [] };

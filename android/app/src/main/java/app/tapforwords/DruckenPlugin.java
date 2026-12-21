@@ -15,7 +15,7 @@ public class DruckenPlugin extends Plugin {
     public void drucken(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             PrintManager druck = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
-            // Erledigt heißt: Der Druckdialog ist offen; was danach geschieht, meldet Android nicht.
+            // Done means: the print dialog is open; Android does not report what happens afterwards.
             if (druck == null) {
                 call.reject("unavailable");
                 return;

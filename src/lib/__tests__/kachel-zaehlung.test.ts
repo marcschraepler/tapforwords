@@ -25,13 +25,13 @@ async function sende(body: string, kopf: Record<string, string> = {}) {
   return antwort.status;
 }
 
-describe('Kachelzählung', () => {
-  it('kennt genau Ja, Nein, Weiß nicht und die vorgegebenen Startkacheln', () => {
+describe('Tile counting', () => {
+  it('knows exactly yes, no, don’t know and the predefined start tiles', () => {
     expect(KACHELN).toEqual(['ja', 'nein', 'weiss-nicht', ...ALTE_START_IDS]);
     expect(sprechhilfe('de').antworten).toHaveLength(3);
   });
 
-  it('reicht nur den Namen weiter, nichts vom Besucher', async () => {
+  it('passes on only the name, nothing about the visitor', async () => {
     expect(await sende('durst')).toBe(204);
     const [adresse, anfrage] = rufe.mock.calls[0] as [string, RequestInit];
     expect(adresse).toBe('https://stats.msvg.eu/api/send');
@@ -39,7 +39,7 @@ describe('Kachelzählung', () => {
     expect(JSON.stringify(anfrage)).not.toMatch(/203\.0\.113\.7|Besucher/);
   });
 
-  it('lehnt Unbekanntes, fremde Herkunft und Widerspruch ab', async () => {
+  it('rejects unknown values, foreign origin and opt-out', async () => {
     expect(await sende('Mir ist schlecht')).toBe(400);
     expect(await sende('ja', { Origin: 'https://example.com' })).toBe(403);
     expect(await sende('ja', { 'Sec-GPC': '1' })).toBe(204);
@@ -47,7 +47,7 @@ describe('Kachelzählung', () => {
     expect(rufe).not.toHaveBeenCalled();
   });
 
-  it('meldet im Browser jede Kachel höchstens einmal und nur auf der echten Adresse', async () => {
+  it('reports each tile in the browser at most once and only on the real address', async () => {
     vi.stubGlobal('location', { hostname: 'tapforwords.app' });
     vi.stubGlobal('navigator', {});
     const { zaehleKachel } = await import('../umami-track');

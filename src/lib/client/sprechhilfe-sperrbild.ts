@@ -1,14 +1,14 @@
 import { alsBlob } from './bild-verkleinern';
 import type { KarteInhalt } from '../sprechhilfe-karte';
 
-/** Dieselbe Gestaltung wie die festen Bilder aus scripts/generate-sprechhilfe-og.mjs, hier aus der eigenen Karte. */
+/** The same design as the fixed images from scripts/generate-sprechhilfe-og.mjs, here from the own card. */
 const B = 1290;
 const H = 2796;
 const INNEN = 970;
 const OBEN = 880;
-/** Kasten und Fußzeilen enden bei 2500 px: darunter liegen Taschenlampe, Kamera und Gestenleiste. */
+/** Box and footer lines end at 2500 px: below that are torch, camera and gesture bar. */
 const KASTEN_MAX = 1450;
-/** 48 px im 1290 px breiten Bild sind 16 pt auf dem iPhone; kleiner wird nie gesetzt. */
+/** 48 px in the 1290 px wide image are 16 pt on the iPhone; nothing is ever set smaller. */
 export const SCHRIFT_MIN = 48;
 const SKALA_MIN = SCHRIFT_MIN / 58;
 const SCHRIFT = 'Inter, "Inter Variable", system-ui, sans-serif';
@@ -84,7 +84,7 @@ function setze(ctx: CanvasRenderingContext2D, { inhalt: k, mitPerson }: Sperrbil
   return { zeilen: [...kopfZeilen, { abstand: g(64) }, ...koerperZeilen], kopfHoehe, hoehe: kopfHoehe + koerperHoehe };
 }
 
-/** Liefert die Prüfung, ob eine Auswahl in lesbarer Größe auf das Bild passt. */
+/** Returns the check whether a selection fits on the image at a legible size. */
 export async function sperrbildMass(): Promise<((angaben: SperrbildAngaben) => boolean) | null> {
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return null;

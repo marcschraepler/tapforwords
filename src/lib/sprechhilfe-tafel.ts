@@ -1,7 +1,7 @@
 /**
- * Die eine Tafel: Reihenfolge und Ausblendung der Kacheln stehen unter dem Schlüssel `tafel`
- * der Ordnung. `start` und `phrases` bleiben unverändert im Speicher liegen und werden nur
- * noch hier gelesen, wenn `tafel` fehlt. Ohne DOM, damit Tests es direkt prüfen.
+ * The one board: order and hiding of the tiles are stored under the key `tafel`
+ * of the ordering. `start` and `phrases` remain unchanged in storage and are only
+ * still read here when `tafel` is missing. No DOM, so tests can check it directly.
  */
 import { ALLE_AUSSAGEN_IDS, STANDARD_START_IDS } from './sprechhilfe-bibliothek';
 import {
@@ -20,14 +20,14 @@ import {
 
 export { TAFEL };
 
-/** Die zwölf Kacheln der Startseite vor der Tafel; nur die Migration und die Kachelzählung brauchen sie noch. */
+/** The twelve tiles of the start page before the board; only the migration and the tile count still need them. */
 export const ALTE_START_IDS: readonly string[] = STANDARD_START_IDS.slice(0, 12);
 
 export const KACHELN_JE_SEITE = 6;
 
 export const istEigeneKennung = (kennung: string): boolean => /^[sf]:/.test(kennung);
 
-/** Alle mitgelieferten Kachelkennungen in der Reihenfolge des Rasters: erst die 18 der Tafel, dann die übrigen. */
+/** All bundled tile IDs in grid order: first the 18 of the board, then the rest. */
 export const MITGELIEFERTE_IDS: readonly string[] = [
   ...STANDARD_START_IDS,
   ...ALLE_AUSSAGEN_IDS.filter((id) => !STANDARD_START_IDS.includes(id)),
@@ -35,29 +35,29 @@ export const MITGELIEFERTE_IDS: readonly string[] = [
 
 export interface TafelQuelle {
   ordnung: Ordnung;
-  /** Kennungen der eigenen Sätze und Fotos, soweit schon bekannt (Fotos laden erst später). */
+  /** IDs of own sentences and photos, as far as already known (photos load later). */
   eigene: readonly string[];
-  /** Mitgelieferte Kacheln mit eigenem Wort oder Bild. */
+  /** Bundled tiles with own word or image. */
   geaendert: readonly string[];
-  /** Frühere Listenansicht: „Worte“ übernahm dann die Startseite. */
+  /** Former list view: „Worte“ then took over the start page. */
   listenansicht: boolean;
   feste?: readonly string[];
 }
 
-/** Ob es etwas zu übertragen gibt; ohne Ordnung und ohne Eigenes wird nichts geschrieben. */
+/** Whether there is anything to transfer; without an ordering and without own content nothing is written. */
 export const brauchtTafel = (ordnung: Ordnung, eigene: readonly string[]): boolean =>
   ordnung[TAFEL] === undefined && (ordnung[START] !== undefined || ordnung[PHRASES] !== undefined || eigene.length > 0);
 
 /**
- * Überträgt die alte Startseite und „Worte“ auf die Tafel: sichtbar ist, was auf Start oder in „Worte“ sichtbar war;
- * was in beiden fehlte, bleibt ausgeblendet. Läuft nur, wenn `tafel` fehlt, und liefert immer dasselbe.
+ * Transfers the old start page and „Worte“ to the board: visible is what was visible on Start or in „Worte“;
+ * what was missing in both stays hidden. Runs only when `tafel` is missing and always returns the same.
  */
 export function baueTafel(quelle: TafelQuelle): OrdnungEintrag {
   const { ordnung, listenansicht } = quelle;
   const feste = quelle.feste ?? MITGELIEFERTE_IDS;
   const start = migriereStartOrdnung(ordnung).ordnung[START];
   const gespeichert = ordnung[PHRASES]?.r;
-  // Ein Foto, das noch nicht geladen ist, behält seinen Platz über die Kennung in der alten Ordnung.
+  // A photo not yet loaded keeps its place via the ID in the old ordering.
   const eigene = [
     ...new Set([
       ...quelle.eigene,
@@ -89,13 +89,13 @@ function teile<T>(liste: readonly T[], je: number): T[][] {
   return seiten;
 }
 
-/** Die eine Folge der sichtbaren Kacheln, fortlaufend auf Seiten verteilt; die Herkunft spielt keine Rolle. */
+/** The one sequence of visible tiles, distributed continuously over pages; the origin does not matter. */
 export const bildeSeiten = (sichtbar: readonly string[], je = KACHELN_JE_SEITE): string[][] => teile(sichtbar, je);
 
 /**
- * Migration der Anordnungen ohne `fest`: Bis 1.4 standen ab Seite 2 erst die eigenen, dann die mitgelieferten Kacheln.
- * Diese gezeigte Folge wird zur gespeicherten, damit keine Kachel ihren Platz in der Reihe verliert.
- * `vollstaendig`: `eigene` enthält auch alle Fotos; sonst gelten die Fotos, die der Eintrag kennt.
+ * Migration of arrangements without `fest`: up to 1.4, from page 2 on the own tiles came first, then the bundled ones.
+ * This displayed sequence becomes the stored one so that no tile loses its place in the row.
+ * `vollstaendig`: `eigene` also contains all photos; otherwise the photos known to the entry apply.
  */
 export function vereinheitliche(e: OrdnungEintrag, eigene: readonly string[], vollstaendig = false): OrdnungEintrag {
   if (e.fest) return e;

@@ -1,7 +1,7 @@
 /**
- * Französische Sprechhilfe, Test für Romandie und Frankreich (03.12.2026).
- * Alltagsfranzösisch; Sprechsätze in der Ich-Form ohne Wörter, die im
- * Französischen ein Geschlecht festlegen würden (fatigué, seul, content).
+ * French Sprechhilfe, test for Romandy and France (03.12.2026).
+ * Everyday French; spoken sentences in the first person without words that would fix a gender
+ * in French (fatigué, seul, content).
  */
 import type { SituationText, SprechhilfeTexte } from './de';
 
@@ -11,7 +11,7 @@ const AUSWEIS_SATZ = `J’ai une aphasie. ${AUSWEIS_KURZ}`;
 export const fr: SprechhilfeTexte = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/fr',
-  /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
+  /** Product page in the website frame, outside the tool (own bar, no dock). */
   vorschaubild: {
     marke: 'Tap for Words · Aide à la communication',
     titel: 'Aide pour parler',
@@ -55,10 +55,10 @@ export const fr: SprechhilfeTexte = {
     titel: 'J’ai une aphasie.',
     kurz: 'L’aphasie affecte ma capacité à utiliser et à comprendre le langage. L’aphasie n’affecte pas l’intelligence.',
     worteKurz: AUSWEIS_KURZ,
-    /** Wird zur Vollbildkarte gesprochen: Kopf und Bitten, ohne die zweite Zeile. */
+    /** Spoken for the full-screen card: header and requests, without the second line. */
     text: 'J’ai une aphasie. S’il vous plaît, parlez lentement, posez-moi des questions à répondre par oui ou non et laissez-moi du temps.',
     bitte: 'S’il vous plaît :',
-    /** Je Position mit Piktogramm: zeit, langsamer, ja-oder-nein. */
+    /** One per position with pictogram: time, slower, yes-or-no. */
     hinweise: ['Laissez-moi le temps de répondre', 'Parlez lentement et clairement', 'Posez-moi des questions par oui ou non'],
     koepfe: { worte: AUSWEIS_KURZ, person: 'Je suis une personne aphasique.', schlaganfall: 'J’ai eu un AVC.' },
     schwerTitel: 'Mes difficultés de communication',

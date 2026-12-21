@@ -20,38 +20,38 @@ const BEISPIEL = `# Changelog
 `;
 
 describe('Release-Management: Versionen', () => {
-  it('erhöht patch, minor und major', () => {
+  it('increments patch, minor and major', () => {
     expect(naechsteVersion('1.2.3', 'patch')).toBe('1.2.4');
     expect(naechsteVersion('1.2.3', 'minor')).toBe('1.3.0');
     expect(naechsteVersion('1.2.3', 'major')).toBe('2.0.0');
   });
 
-  it('übernimmt explizite Versionen und lehnt Unsinn ab', () => {
+  it('accepts explicit versions and rejects nonsense', () => {
     expect(naechsteVersion('1.0.0', '1.1.0-rc.1')).toBe('1.1.0-rc.1');
     expect(() => naechsteVersion('1.0.0', 'groß')).toThrow();
     expect(() => naechsteVersion('kaputt', 'patch')).toThrow();
   });
 
-  it('erkennt Vorabversionen', () => {
+  it('recognises pre-releases', () => {
     expect(istVorabversion('1.1.0-rc.1')).toBe(true);
     expect(istVorabversion('1.1.0')).toBe(false);
   });
 });
 
 describe('Release-Management: CHANGELOG.md', () => {
-  it('liest Abschnitte und erkennt Einträge', () => {
+  it('reads sections and recognises entries', () => {
     expect(hatEintraege(abschnitt(BEISPIEL, 'Unreleased'))).toBe(true);
     expect(abschnitt(BEISPIEL, '1.0.0')).toBe('- Erste Version.');
     expect(abschnitt(BEISPIEL, '9.9.9')).toBeNull();
     expect(hatEintraege('\n\n')).toBe(false);
   });
 
-  it('nutzt für Vorabversionen ohne eigenen Abschnitt [Unreleased]', () => {
+  it('uses [Unreleased] for pre-releases without their own section', () => {
     expect(releaseNotizen(BEISPIEL, '1.1.0-rc.1')).toContain('Something.');
     expect(releaseNotizen(BEISPIEL, '1.1.0')).toBeNull();
   });
 
-  it('schneidet ein Release und pflegt die Links', () => {
+  it('cuts a release and maintains the links', () => {
     const neu = schneideRelease(BEISPIEL, { version: '1.1.0', datum: '2027-01-05', vorherige: '1.0.0', repoUrl: REPO });
     expect(neu).toContain('## [Unreleased]\n\n## [1.1.0] - 2027-01-05\n\n- **New:** Something.');
     expect(abschnitt(neu, 'Unreleased')).toBe('');
@@ -61,13 +61,13 @@ describe('Release-Management: CHANGELOG.md', () => {
     expect(letzteVeroeffentlichung(neu)).toBe('1.1.0');
   });
 
-  it('verweigert doppelte Versionen', () => {
-    expect(() => schneideRelease(BEISPIEL, { version: '1.0.0', datum: '2027-01-05', vorherige: null, repoUrl: REPO })).toThrow(/bereits/);
+  it('refuses duplicate versions', () => {
+    expect(() => schneideRelease(BEISPIEL, { version: '1.0.0', datum: '2027-01-05', vorherige: null, repoUrl: REPO })).toThrow(/already/);
   });
 
-  it('das echte CHANGELOG.md ist schneidbar und englisch', () => {
+  it('the real CHANGELOG.md can be cut and is English', () => {
     const md = readFileSync(resolve(__dirname, '../../../CHANGELOG.md'), 'utf8');
-    // Vor einem Release stehen die Notizen unter [Unreleased], danach im Abschnitt der aktuellen Version.
+    // Before a release the notes are under [Unreleased], afterwards in the section of the current version.
     const unreleased = abschnitt(md, 'Unreleased');
     const neueste = hatEintraege(unreleased) ? unreleased : abschnitt(md, APP_VERSION);
     expect(hatEintraege(neueste)).toBe(true);
@@ -78,7 +78,7 @@ describe('Release-Management: CHANGELOG.md', () => {
 });
 
 describe('Release-Management: Versionsanzeige', () => {
-  it('zeigt die Version aus package.json in jeder Sprache', () => {
+  it('shows the version from package.json in every language', () => {
     expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+/);
     expect(versionsText('de')).toBe(`Version ${APP_VERSION}`);
     expect(versionsText('es')).toBe(`Versión ${APP_VERSION}`);

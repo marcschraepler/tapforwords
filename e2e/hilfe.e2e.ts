@@ -5,10 +5,10 @@ const titel = (page: Page) => page.locator('h1').first();
 const eintrag = (page: Page, href: string) => page.locator(`.sh-wege a[href="${href}"]`);
 const rahmen = (page: Page) => page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
 
-test.describe('Hilfe: Wege und Zurück', () => {
+test.describe('Help: paths and back', () => {
   test.use({ hasTouch: true });
 
-  test('Thema öffnen, zurück: Fokus auf dem Eintrag, per Finger ohne Rahmen', async ({ page }) => {
+  test('open a topic, go back: focus on the entry, without a ring when using a finger', async ({ page }) => {
     await page.goto('/de/help/');
     await eintrag(page, '/de/help/guide/').click();
     await eintrag(page, '/de/help/family/').click();
@@ -17,7 +17,7 @@ test.describe('Hilfe: Wege und Zurück', () => {
     await expect(page).toHaveURL(/\/de\/help\/guide\/$/);
     await expect(eintrag(page, '/de/help/family/')).toBeFocused();
     expect(await rahmen(page)).toBe('none');
-    // Sobald eine Taste fällt, ist der Rahmen wieder da.
+    // As soon as a key is pressed, the ring is back.
     await page.keyboard.press('Shift');
     expect(await rahmen(page)).not.toBe('none');
     await page.locator('.sh-zurueck').click();
@@ -25,7 +25,7 @@ test.describe('Hilfe: Wege und Zurück', () => {
     await expect(eintrag(page, '/de/help/guide/')).toBeFocused();
   });
 
-  test('„Zurück“ des Browsers führt Stufe für Stufe', async ({ page }) => {
+  test('the browser’s „Zurück“ goes back step by step', async ({ page }) => {
     await page.goto('/de/help/');
     await eintrag(page, '/de/help/guide/').click();
     await eintrag(page, '/de/help/guide-write/').click();
@@ -36,7 +36,7 @@ test.describe('Hilfe: Wege und Zurück', () => {
     await expect(page).toHaveURL(/\/de\/help\/$/);
   });
 
-  test('„Kein Ton?“ führt dorthin zurück, woher man kam', async ({ page }) => {
+  test('„Kein Ton?“ leads back to where you came from', async ({ page }) => {
     await page.goto('/de/help/guide/');
     await eintrag(page, '/de/help/sound-help/').click();
     await page.locator('.sh-zurueck').click();
@@ -57,9 +57,9 @@ const AGENTEN = {
 };
 
 for (const [geraet, userAgent] of Object.entries(AGENTEN)) {
-  test.describe(`App installieren: ${geraet}`, () => {
+  test.describe(`Install app: ${geraet}`, () => {
     test.use({ userAgent });
-    test('zeigt genau den passenden Weg', async ({ page }) => {
+    test('shows exactly the matching way', async ({ page }) => {
       await page.goto('/de/help/install/');
       await expect(page.locator(`[data-sh-install-weg="${geraet}"]`)).toBeVisible();
       await expect(page.locator('[data-sh-install-weg]:visible')).toHaveCount(1);
@@ -69,7 +69,7 @@ for (const [geraet, userAgent] of Object.entries(AGENTEN)) {
   });
 }
 
-test('Installierte Web-App: kein Eintrag in „Hilfe“, die Seite nennt nur, dass die App da ist', async ({ page }) => {
+test('Installed web app: no entry under „Hilfe“, the page only says that the app is there', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.goto('/de/help/guide/');
   await expect(eintrag(page, '/de/help/family/')).toBeVisible();

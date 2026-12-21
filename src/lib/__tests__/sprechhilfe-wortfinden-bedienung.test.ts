@@ -18,7 +18,7 @@ vi.mock('../client/sprechhilfe-sprechen', () => ({
   stoppe: vi.fn(),
 }));
 
-/** Markup stammt aus dem Build; ohne Build entfällt die Datei wie bei den übrigen DOM-Tests. */
+/** Markup comes from the build; without a build the file is skipped, like the other DOM tests. */
 const dist = (pfad: string) => resolve(process.cwd(), 'dist', pfad);
 const f = sprechhilfe('de');
 const seiteSchreiben = dist(`${f.pfade.schreiben.slice(1)}index.html`);
@@ -37,7 +37,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     abbruch = new AbortController();
     schreibseite(root, abbruch.signal, () => {});
   };
-  /** `history.back()` wirkt erst später; unter Last reicht eine feste Wartezeit nicht. */
+  /** `history.back()` only takes effect later; under load a fixed wait is not enough. */
   const nachWechsel = async (ausloesen: () => void) => {
     const gewechselt = new Promise((r) => window.addEventListener('hashchange', r, { once: true }));
     ausloesen();
@@ -67,7 +67,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     vi.unstubAllGlobals();
   });
 
-  it('zeigt „Wort finden“ als Knopf unter den Schreib-Aktionen, ohne Bibliotheksliste und Aphasiekarte', () => {
+  it('shows „Wort finden“ as a button below the writing actions, without library list and aphasia card', () => {
     const knopf = q('[data-sh-tafel="schreiben"] [data-sh-modus="wort-finden"]');
     expect(knopf.textContent).toContain(f.schreibseite.wortFinden.titel);
     expect(knopf.querySelector('svg')).not.toBeNull();
@@ -79,7 +79,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(zurueckLink.getAttribute('href')).toBe(f.pfade.tafel);
   });
 
-  it('öffnet die Unteransicht, blendet das Schreiben aus und kehrt zurück', async () => {
+  it('opens the sub-view, hides writing and returns', async () => {
     oeffneWort();
     expect(location.hash).toBe('#wort-finden');
     expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
@@ -98,7 +98,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(root.querySelector<HTMLElement>('a.sh-zurueck')!.hidden).toBe(false);
   });
 
-  it('führt bei direktem Einstieg über den Hash zurück zum Schreiben und lässt andere Hashes funktionieren', () => {
+  it('on direct entry via the hash leads back to writing and leaves other hashes working', () => {
     abbruch.abort();
     document.body.innerHTML = '';
     history.replaceState(null, '', '#wort-finden');
@@ -116,21 +116,21 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-tastenfeld]').hidden).toBe(false);
   });
 
-  it('zeigt „Schreiben“ bei leerem Hash und bei #schreiben', () => {
+  it('shows „Schreiben“ with an empty hash and with #schreiben', () => {
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     history.replaceState(null, '', '#schreiben');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
   });
 
-  it('folgt dem Zurück des Browsers', async () => {
+  it('follows the browser back button', async () => {
     oeffneWort();
     await nachWechsel(() => history.back());
     expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(true);
   });
 
-  it('übergibt nichts bei leerer Eingabe, zeigt den Hinweis und fokussiert das Feld', () => {
+  it('hands over nothing for empty input, shows the notice and focuses the field', () => {
     oeffneWort();
     expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('true');
     schreibe('   ');
@@ -143,7 +143,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-los]').getAttribute('aria-disabled')).toBe('false');
   });
 
-  it('öffnet bei gültiger Eingabe genau einmal den Anbieter, ohne vorher etwas zu senden', () => {
+  it('opens the provider exactly once for valid input, without sending anything beforehand', () => {
     oeffneWort();
     schreibe('Damit macht man Haare trocken.');
     expect(geoeffnet).not.toHaveBeenCalled();
@@ -161,7 +161,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-status]').textContent).toBe('');
   });
 
-  it('wertet den null-Rückgabewert von window.open nicht als Fehler und meldet echte Ausnahmen', () => {
+  it('does not treat the null return value of window.open as an error and reports real exceptions', () => {
     oeffneWort();
     schreibe('Uhr');
     q('[data-sh-wort-los]').click();
@@ -171,7 +171,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-status]').textContent).toBe(f.schreibseite.wortFinden.fehler);
   });
 
-  it('bleibt offline ohne Navigation, behält die Eingabe und räumt den Hinweis bei Rückkehr der Verbindung', () => {
+  it('stays without navigation when offline, keeps the input and clears the notice when the connection returns', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     oeffneWort();
     schreibe('Regenschirm');
@@ -184,7 +184,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(geoeffnet).not.toHaveBeenCalled();
   });
 
-  it('bedient dasselbe Tastenfeld für das aktive Feld und trennt es vom Nachrichtenfeld', async () => {
+  it('drives the same keypad for the active field and keeps it separate from the message field', async () => {
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
     window.dispatchEvent(new Event('pageshow'));
     const nachricht = q<HTMLTextAreaElement>('[data-sh-feld]');
@@ -212,7 +212,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(wort.value).toBe('');
   });
 
-  it('löscht und stellt nur die Wortbeschreibung wieder her', () => {
+  it('clears and restores only the word description', () => {
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
     window.dispatchEvent(new Event('pageshow'));
     oeffneWort();
@@ -226,7 +226,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
   });
 
-  it('speichert die Beschreibung nirgends und verwirft sie beim Verlassen', async () => {
+  it('stores the description nowhere and discards it on leaving', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     oeffneWort();
     schreibe('Geheime Beschreibung');
@@ -247,7 +247,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q('[data-sh-wort-rueck]').hidden).toBe(true);
   });
 
-  it('verwendet kein gespeichertes Material aus der App im Prompt', () => {
+  it('uses no stored material from the app in the prompt', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Ich heiße Anna Muster.']));
     oeffneWort();
     schreibe('Uhr');
@@ -256,7 +256,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(q2).not.toContain('Anna');
   });
 
-  it('verknüpft Feld, Label und Datenhinweis, zeigt das Beispiel nur im leeren Feld und kennzeichnet das externe Ziel', () => {
+  it('links field, label and data notice, shows the example only in the empty field and marks the external destination', () => {
     const feld = q<HTMLTextAreaElement>('[data-sh-wort-feld]');
     expect(root.querySelector(`label[for="${feld.id}"]`)!.textContent).toBe(f.schreibseite.wortFinden.label);
     const ids = feld.getAttribute('aria-describedby')!.split(' ');
@@ -273,7 +273,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     expect(root.textContent).toContain('Ihre Beschreibung wird an ChatGPT gesendet.');
   });
 
-  it('verhält sich mit abgeschaltetem Anbieter wie zuvor', () => {
+  it('behaves as before with the provider switched off', () => {
     abbruch.abort();
     document.body.innerHTML = '';
     history.replaceState(null, '', '#wort-finden');
@@ -286,7 +286,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     q('[data-sh-taste="a"]').click();
     expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('A');
   });
-  describe('Rücklink aus dem Anbieter', () => {
+  describe('Backlink from the provider', () => {
     const NAME = STORAGE_KEYS.SPRECHHILFE_SAETZE;
     const ordnung = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}');
     const eigene = () => JSON.parse(localStorage.getItem(NAME) ?? '[]') as string[];
@@ -299,7 +299,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
     const ergebnis = () => q('[data-sh-tafel="wort-gefunden"]');
     const wort = () => q('[data-sh-wort-ergebnis]').textContent;
 
-    it('zeigt ein gültiges Wort groß, bereinigt die Adresse und löst nichts von selbst aus', () => {
+    it('shows a valid word large, cleans the address and triggers nothing by itself', () => {
       const setItem = vi.spyOn(Storage.prototype, 'setItem');
       neuStarten('#wort=F%C3%B6hn');
       expect(ergebnis().hidden).toBe(false);
@@ -320,12 +320,12 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('Föhn');
     });
 
-    it.each([['Haartrockner', '#wort=Haartrockner'], ['Straße', '#wort=Stra%C3%9Fe'], ['crème solaire', '#wort=cr%C3%A8me%20solaire']])('zeigt „%s“', (erwartet, hash) => {
+    it.each([['Haartrockner', '#wort=Haartrockner'], ['Straße', '#wort=Stra%C3%9Fe'], ['crème solaire', '#wort=cr%C3%A8me%20solaire']])('shows „%s“', (erwartet, hash) => {
       neuStarten(hash);
       expect(wort()).toBe(erwartet);
     });
 
-    it('ersetzt ein schon gezeigtes Wort durch ein neu eingehendes', () => {
+    it('replaces a word already shown with a newly arriving one', () => {
       neuStarten('#wort=F%C3%B6hn');
       history.replaceState(null, '', '#wort=Handtuch');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -333,7 +333,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(location.hash).toBe('#wort-gefunden');
     });
 
-    it('öffnet bei ungültigem Wort die Wortsuche mit Hinweis, ohne Fokus, Sprache oder Speicherung', () => {
+    it('opens the word search with a notice for an invalid word, without focus, speech or storage', () => {
       for (const hash of ['#wort=', '#wort=%E0%A4%A', '#wort=%253Cb%253E', '#wort=<b>x</b>', '#wort=a%0Ab', '#wort=https%3A%2F%2Fa.de', '#wort=Föhn&x=1', `#wort=${'a'.repeat(31)}`]) {
         neuStarten(hash);
         expect(q('[data-sh-tafel="wort-finden"]').hidden, hash).toBe(false);
@@ -347,7 +347,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(localStorage.length).toBe(0);
     });
 
-    it('lässt andere Hashes unberührt und zeigt nach dem Neuladen der bereinigten Adresse die Wortsuche', () => {
+    it('leaves other hashes alone and shows the word search after reloading the cleaned address', () => {
       neuStarten('#wort-gefunden');
       expect(q('[data-sh-tafel="wort-finden"]').hidden).toBe(false);
       expect(ergebnis().hidden).toBe(true);
@@ -356,7 +356,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(q('[data-sh-tafel="schreiben"]').hidden).toBe(false);
     });
 
-    it('führt Zurück zum Schreiben und „Anderes Wort suchen“ in die Wortsuche, auch im frischen Tab', () => {
+    it('leads Back to writing and „Anderes Wort suchen“ into the word search, also in a fresh tab', () => {
       neuStarten('#wort=F%C3%B6hn');
       const knopf = q('[data-sh-schreib-zurueck]');
       expect(knopf.textContent!.trim()).toBe(f.schreibseite.nachrichtSchreiben);
@@ -374,7 +374,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(geoeffnet).not.toHaveBeenCalled();
     });
 
-    it('lässt einen Nachrichtenentwurf beim Anzeigen und Verlassen unberührt', () => {
+    it('leaves a message draft untouched when showing and leaving', () => {
       sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ENTWURF, 'Mein Entwurf');
       neuStarten('#wort=F%C3%B6hn');
       q('[data-sh-wort-anderes]').click();
@@ -382,7 +382,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(q<HTMLTextAreaElement>('[data-sh-feld]').value).toBe('Mein Entwurf');
     });
 
-    it('liest erst auf Antippen vor, wechselt zu „Stoppen“ und stoppt beim Verlassen', () => {
+    it('reads aloud only on tap, switches to „Stoppen“ and stops on leaving', () => {
       neuStarten('#wort=F%C3%B6hn');
       const knopf = q('[data-sh-wort-vorlesen]');
       expect(knopf.textContent).toContain(f.rahmen.vorlesen);
@@ -401,7 +401,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(stoppe).toHaveBeenCalled();
     });
 
-    it('meldet fehlenden Ton, lässt das Wort lesbar und das Speichern möglich', () => {
+    it('reports missing sound, keeps the word readable and saving possible', () => {
       neuStarten('#wort=F%C3%B6hn');
       vi.mocked(sprich).mockReturnValueOnce(false);
       q('[data-sh-wort-vorlesen]').click();
@@ -411,7 +411,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(eigene()).toEqual(['Föhn']);
     });
 
-    it('speichert erst auf Antippen, genau einmal und wie das Schnellhinzufügen', () => {
+    it('saves only on tap, exactly once and like quick add', () => {
       const bilder = JSON.stringify({ Hallo: { w: 'Hi' } });
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SATZBILDER, bilder);
       localStorage.setItem(NAME, JSON.stringify(['Hallo']));
@@ -433,7 +433,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(eigene()).toEqual(['Hallo', 'Föhn']);
     });
 
-    it('legt kein Duplikat an und ändert Vorhandenes nicht', () => {
+    it('creates no duplicate and does not change existing entries', () => {
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       const vorher = JSON.stringify(ordnung());
       neuStarten('#wort=F%C3%B6hn');
@@ -444,20 +444,20 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(JSON.stringify(ordnung())).toBe(vorher);
     });
 
-    it('legt das gespeicherte Wort für die Tafel ab, die die Seite beim nächsten Besuch zeigt und hervorhebt', () => {
+    it('files the saved word for the board, which shows and highlights the page on the next visit', () => {
       neuStarten('#wort=F%C3%B6hn');
       q('[data-sh-wort-sichern]').click();
       expect(sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ)).toBe(satzKennung('Föhn'));
     });
 
-    it('übernimmt Wörter aus einem anderen Tab', () => {
+    it('picks up words from another tab', () => {
       neuStarten('#wort=F%C3%B6hn');
       localStorage.setItem(NAME, JSON.stringify(['Föhn']));
       window.dispatchEvent(new StorageEvent('storage', { key: NAME }));
       expect(q('[data-sh-wort-sichern]').textContent).toContain(f.schreibseite.wortFinden.schonGespeichert);
     });
 
-    it('respektiert die Obergrenze der Sammlung und löscht nichts', () => {
+    it('respects the collection limit and deletes nothing', () => {
       const voll = Array.from({ length: 20 }, (_, i) => `Satz ${i}`);
       localStorage.setItem(NAME, JSON.stringify(voll));
       neuStarten('#wort=F%C3%B6hn');
@@ -468,7 +468,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(wort()).toBe('Föhn');
     });
 
-    it('zeigt bei Speicherfehlern keinen Erfolg und hinterlässt keine halbe Sammlung', () => {
+    it('shows no success on storage errors and leaves no partial collection', () => {
       localStorage.setItem(NAME, JSON.stringify(['Hallo']));
       neuStarten('#wort=F%C3%B6hn');
       const echt = Storage.prototype.setItem;
@@ -482,7 +482,7 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
       expect(eigene()).toEqual(['Hallo']);
     });
 
-    it('setzt die Wortsuche auch nach einem Rücklink mit dem Anbieter-Prompt fort', () => {
+    it('continues the word search with the provider prompt after a backlink too', () => {
       neuStarten('#wort=F%C3%B6hn');
       q('[data-sh-wort-anderes]').click();
       schreibe('Uhr');
@@ -494,10 +494,10 @@ describe.skipIf(!existsSync(seiteSchreiben))('Wort finden: Bedienung im DOM', ()
   });
 });
 
-describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten', () => {
+describe.skipIf(!existsSync(seiteHilfe))('Wort finden: settings and pages', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(pfad, 'utf8'), 'text/html');
 
-  it('führt den Eintrag aus „Hilfe“ in die Unterseite, nicht aus den Einstellungen oder „Über“', () => {
+  it('leads the entry from „Hilfe“ to the subpage, not from settings or „Über“', () => {
     const einstellungen = lade(seiteHilfe);
     expect([...einstellungen.querySelectorAll('.sh a')].some((a) => a.getAttribute('href') === f.pfade.wortFinden)).toBe(false);
     expect(lade(dist(`${f.pfade.info.slice(1)}index.html`)).querySelector(`.sh-wege a[href="${f.pfade.wortFinden}"]`)).toBeNull();
@@ -506,7 +506,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(eintrag.textContent).toContain(hilfeTexte('de').nav.wort);
   });
 
-  it('erklärt „Wort finden“ auf einer eigenen Seite mit Datenschutzlink', () => {
+  it('explains „Wort finden“ on its own page with a privacy link', () => {
     const dok = lade(dist(`${f.pfade.wortFinden.slice(1)}index.html`));
     const text = dok.querySelector('main')!.textContent!;
     expect(dok.title).toContain(hilfeTexte('de').nav.wort);
@@ -523,7 +523,7 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
     expect(dok.querySelector('.sh-zurueck')!.getAttribute('href')).toBe(f.pfade.anleitung);
   });
 
-  it('ergänzt die Datenschutzseiten und lädt vorab nichts vom Anbieter', () => {
+  it('extends the privacy pages and preloads nothing from the provider', () => {
     for (const p of ['de/privacy', 'privacy', 'fr/privacy']) {
       const html = readFileSync(dist(`${p}/index.html`), 'utf8');
       expect(html, p).toMatch(/ChatGPT/);
@@ -537,14 +537,14 @@ describe.skipIf(!existsSync(seiteHilfe))('Wort finden: Einstellungen und Seiten'
   });
 });
 
-describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
+describe('Shared save operation for new own phrases', () => {
   beforeEach(() => localStorage.clear());
   const lesen = () => ({
     saetze: JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') as string[],
     ordnung: JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}'),
   });
 
-  it('hängt den Satz ans Ende der Tafel und lässt „start“ und „phrases“ unberührt', () => {
+  it('appends the phrase to the end of the board and leaves „start“ and „phrases“ untouched', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: { r: ['durst'], aus: [] }, phrases: { r: ['a'], aus: [] } }));
     expect(speichereNeuenSatz('Föhn', ['Hallo'])).toBe('gespeichert');
     const { saetze, ordnung } = lesen();
@@ -555,13 +555,13 @@ describe('Gemeinsame Speicheroperation für neue eigene Sätze', () => {
     expect(ordnung.phrases).toEqual({ r: ['a'], aus: [] });
   });
 
-  it('erkennt Duplikate und die Obergrenze, ohne etwas zu schreiben', () => {
+  it('detects duplicates and the limit without writing anything', () => {
     expect(speichereNeuenSatz('Hallo', ['Hallo'])).toBe('schon-da');
     expect(speichereNeuenSatz('Neu', Array.from({ length: 20 }, (_, i) => `s${i}`))).toBe('voll');
     expect(localStorage.length).toBe(0);
   });
 
-  it('stellt die Sammlung bei einem Speicherfehler wieder her', () => {
+  it('restores the collection on a storage error', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Hallo']));
     const echt = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {

@@ -1,14 +1,14 @@
 /**
- * Wiederherstellungskopie der eigenen Daten im geschützten Bereich der App. Führend bleibt der
- * Web-Speicher; die Kopie wird nur gelesen, wenn er fehlt, und nie mit ihm vermischt.
+ * Recovery copy of the user's own data in the protected area of the app. Web storage remains
+ * authoritative; the copy is read only if that is missing, and is never mixed with it.
  */
 import type { Foto } from '../../src/lib/client/sprechhilfe-fotos';
 
 export interface Ablage {
-  /** Legt den Ordner an (falls nötig) und listet ihn; wirft, wenn die Ablage nicht arbeitet. */
+  /** Creates the folder (if needed) and lists it; throws if the storage does not work. */
   liste(): Promise<string[]>;
   lies(name: string): Promise<string>;
-  /** `text`: UTF-8, sonst Base64 (Fotodateien). */
+  /** `text`: UTF-8, otherwise Base64 (photo files). */
   schreibe(name: string, daten: string, art: 'text' | 'base64'): Promise<void>;
   liesBase64(name: string): Promise<string>;
   loesche(name: string): Promise<void>;
@@ -29,7 +29,7 @@ const STAENDE = ['stand-a.json', 'stand-b.json'] as const;
 const standDatei = (nr: number) => STAENDE[nr % 2]!;
 export const ZAEHLER = 'tfw-kopie-nr';
 export const OFFEN = 'tfw-kopie-offen';
-/** Solange eines davon einen Wert hat, gilt der Web-Speicher als vorhanden. */
+/** As long as one of these has a value, web storage counts as present. */
 const EIGENES = ['saetze', 'satzbilder', 'kacheln', 'ordnung', 'karte'].map((n) => `navigator-sprechhilfe-${n}`).concat('navigator-kommunikationskarte');
 
 export const gehoertZurKopie = (k: string): boolean =>
@@ -71,7 +71,7 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
         if (s.schema > SCHEMA) neuer = true;
         else if (s.schema === SCHEMA && Number.isInteger(s.nr) && s.eintraege && Array.isArray(s.fotos) && (!stand || s.nr > stand.nr)) stand = s;
       } catch {
-        /* abgebrochener Schreibvorgang: der andere Stand ist vollständig */
+        /* interrupted write: the other state is complete */
       }
     }
     return { stand, neuer };
@@ -86,7 +86,7 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
     return e;
   };
 
-  /** Markiert eine Änderung: `1` Einträge, `2` auch Fotos. */
+  /** Marks a change: `1` entries, `2` also photos. */
   function merke(stufe: 1 | 2): void {
     aenderung++;
     if (stufe === 2 || speicher.getItem(OFFEN) !== '2') speicher.setItem(OFFEN, String(stufe));
@@ -111,7 +111,7 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
     const geschrumpft = !!letzter && (liste.length < letzter.fotos.length || Object.keys(letzter.eintraege).some((k) => !(k in stand.eintraege)));
     await ablage.schreibe(standDatei(stand.nr), JSON.stringify(stand), 'text');
     let andere = letzter;
-    // Gelöschtes darf auch im älteren Stand nicht weiterleben.
+    // Deleted items must not live on in the older state either.
     if (geschrumpft) {
       andere = stand;
       stand.nr++;
@@ -140,8 +140,8 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
     merke,
     sichere: () => reihe(schreibeStand),
     /**
-     * Beim Seitenstart. `daten`: alles zurückgeholt, `fotos`: nur die Fotos; in beiden Fällen lädt die
-     * App neu. Sonst `nichts`.
+     * At page start. `daten`: everything restored, `fotos`: only the photos; in both cases the
+     * app reloads. Otherwise `nichts`.
      */
     start: (fotosPruefen: boolean) =>
       reihe(async (): Promise<'daten' | 'fotos' | 'nichts'> => {
@@ -151,7 +151,7 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
         letzter = stand;
         const leer = EIGENES.every((k) => speicher.getItem(k) === null);
         if (speicher.getItem(ZAEHLER) === null) {
-          // Ohne Unterschied nichts zurückholen: Ein Seitenwechsel mitten im ersten Schreiben lüde sonst neu.
+          // Restore nothing without a difference: a page change in the middle of the first write would otherwise reload.
           const fehlt = !!stand && (stand.fotos.length > 0 || Object.entries(stand.eintraege).some(([k, v]) => speicher.getItem(k) !== v));
           if (stand && leer && fehlt) {
             const vollstaendig = await holeFotos(stand);
@@ -162,7 +162,7 @@ export function erzeugeKopie({ ablage, speicher, fotos }: { ablage: Ablage; spei
           }
           merke(2);
         } else if (fotosPruefen && stand?.fotos.length && speicher.getItem(OFFEN) !== '2' && (await fotos.alle()).length === 0) {
-          // Fehlt ein Foto, bleibt die Kopie unangetastet.
+          // If a photo is missing, the copy is left untouched.
           if (!(await holeFotos(stand))) gesperrt = true;
           return 'fotos';
         }

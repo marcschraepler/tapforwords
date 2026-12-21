@@ -1,29 +1,29 @@
 /**
- * Offline-Worker und Manifest der Sprechhilfe, je Sprache eigener Bereich.
- * Der übrige Navigator bleibt ohne Worker (public/sw.js meldet alte ab).
- * Seiten: erst Netz, dann Zwischenspeicher, damit Korrekturen sofort ankommen; hängt das Netz, nach 3 s der Speicher.
- * /_astro/: Dateinamen tragen einen Hash, deshalb erst Zwischenspeicher.
- * Der Cache-Name trägt den Build-Stand: Jedes Deployment legt einen neuen Speicher an und entfernt den alten erst,
- * wenn der neue vollständig ist.
+ * Offline worker and manifest of Tap for Words, a separate scope per language.
+ * The rest of the Navigator stays without a worker (public/sw.js unregisters old ones).
+ * Pages: network first, then cache, so corrections arrive immediately; if the network hangs, the cache after 3 s.
+ * /_astro/: file names carry a hash, therefore cache first.
+ * The cache name carries the build stamp: every deployment creates a new cache and removes the old one only
+ * once the new one is complete.
  *
- * Beim Installieren wird alles vorgeladen, was eine Seite offline braucht:
- * ihre Skripte und Stile, deren Importe (Chunks) und die Schriften, die in den
- * Stilen stehen. Nur auf die Seite zu schauen reicht dafür nicht.
+ * On install everything a page needs offline is preloaded:
+ * its scripts and styles, their imports (chunks) and the fonts listed in the
+ * styles. Looking only at the page is not enough for that.
  */
 import { ausweisBild, sprechhilfe, SPRACHEN, type Sprache } from './sprechhilfe';
 import { WORT_FINDEN_AKTIV } from './sprechhilfe-wortanbieter';
 import { BITTE_BILD, EIGENE_BITTE_BILD } from './sprechhilfe-karte';
 import { kachelbild } from './sprechhilfe-bilder';
 
-/** Alles darunter liefert der Worker aus dem Zwischenspeicher, auch das Sperrbildschirm-Bild außerhalb der Kacheln. */
+/** The worker serves everything below this from the cache, including the lock screen image outside the tiles. */
 const BILDORDNER = '/sprechhilfe-bilder/';
 
 export const basisPfade = () => SPRACHEN.map((sprache) => ({ params: { sprechbasis: sprechhilfe(sprache).basis.slice(1, -1) || undefined }, props: { sprache } }));
 
-/** Statusleiste der installierten App in der Farbe der Kopfzeile (--tfw-canvas), damit beide eine Fläche bilden. */
+/** Status bar of the installed app in the header colour (--tfw-canvas), so that both form one surface. */
 export const SPRECHHILFE_LEISTE = '#F2F2F7';
 
-/** Cache-Namen gelten für die ganze Domain: kein Präfix darf Anfang eines anderen sein. */
+/** Cache names apply to the whole domain: no prefix may be the start of another. */
 const PRAEFIXE: Record<Sprache, string> = {
   de: 'sprechhilfe-',
   fr: 'aide-communication-',
@@ -37,7 +37,7 @@ const PRAEFIXE: Record<Sprache, string> = {
 };
 
 /* global __BUILD_ID__ */
-/** Vitest kennt den Wert aus astro.config.mjs nicht. */
+/** Vitest does not know the value from astro.config.mjs. */
 const BUILD_ID = typeof __BUILD_ID__ === 'undefined' ? 'test' : __BUILD_ID__;
 
 export function offlineSeiten(sprache: Sprache): string[] {
@@ -55,7 +55,7 @@ export function offlineBilder(sprache: Sprache): string[] {
   return [...new Set(namen.flatMap((n) => (n?.startsWith('bild:') ? [kachelbild(n)] : []))), ausweisBild(sprache).src, `${BILDORDNER}brand-mark.svg`];
 }
 
-const RUMPF = String.raw`/** Verweise in einer Datei: href/src im HTML, url() im CSS, import im Skript. Nur /_astro/ zählt. \x60 ist der Backtick, den der Build für import() schreibt. */
+const RUMPF = String.raw`/** References in a file: href/src in HTML, url() in CSS, import in scripts. Only /_astro/ counts. \x60 is the backtick the build writes for import(). */
 function verweise(text, pfad) {
   const treffer = [];
   if (/\.css$/.test(pfad)) for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) treffer.push(m[1]);
@@ -74,10 +74,10 @@ function verweise(text, pfad) {
     .filter((p) => p.startsWith('/_astro/') && !p.endsWith('.woff'));
 }
 
-/** Ein kurzer Aussetzer im Netz soll nicht die ganze Installation kosten. */
+/** A short network dropout should not cost the whole installation. */
 const hole = (cache, anfrage) => cache.add(anfrage).catch(() => cache.add(anfrage));
 
-/** Seiten und /_astro/ sind Pflicht, Bilder nicht. streng (manuelles Aktualisieren): am HTTP-Speicher vorbei. */
+/** Pages and /_astro/ are mandatory, images are not. streng (manual update): bypass the HTTP cache. */
 async function ladeAlles(cache, streng) {
   const frisch = (pfad) => (streng ? new Request(pfad, { cache: 'reload' }) : pfad);
   await Promise.all(SEITEN.map((pfad) => hole(cache, frisch(pfad))));
@@ -90,7 +90,7 @@ async function ladeAlles(cache, streng) {
         if (gesehen.has(pfad)) return;
         gesehen.add(pfad);
         if (pfad.startsWith('/_astro/')) {
-          // Der Hash im Namen macht eine schon gespeicherte Datei gültig; das spart Daten bei jedem Update.
+          // The hash in the name keeps an already stored file valid; that saves data on every update.
           const vorhanden = streng ? undefined : await caches.match(pfad, { ignoreVary: true });
           if (vorhanden) await cache.put(pfad, vorhanden);
           else await hole(cache, pfad);
@@ -105,7 +105,7 @@ async function ladeAlles(cache, streng) {
   await Promise.all(BILDER.map((pfad) => cache.add(frisch(pfad)).catch(() => {})));
 }
 
-/** Scheitert die Installation, bleiben Worker und Speicher von vorher; der Browser versucht es später erneut. */
+/** If installation fails, the previous worker and cache stay; the browser tries again later. */
 async function installiere() {
   const gabEsSchon = await caches.has(VERSION);
   try {
@@ -136,7 +136,7 @@ async function holeBuild() {
   return (await antwort.json()).build;
 }
 
-/** Erst vollständig in einen Zwischenstand laden, dann übernehmen: ein Abbruch lässt den bisherigen Stand unberührt. */
+/** First load completely into a staging state, then take over: an abort leaves the current state untouched. */
 async function auffrischen(erzwingen) {
   const build = await holeBuild();
   const cache = await caches.open(VERSION);
@@ -148,9 +148,9 @@ async function auffrischen(erzwingen) {
   try {
     const neu = await caches.open(zwischen);
     await ladeAlles(neu, true);
-    // Kam währenddessen ein weiteres Deployment, wären die Seiten gemischt.
-    if ((await holeBuild()) !== build) throw new Error('Build gewechselt');
-    // Dateien zuerst, Seiten zuletzt: Ein Abbruch lässt so nie eine Seite ohne ihre Dateien zurück.
+    // If another deployment arrived in the meantime, the pages would be mixed.
+    if ((await holeBuild()) !== build) throw new Error('Build changed');
+    // Files first, pages last: this way an abort never leaves a page without its files.
     const rang = (anfrage) => {
       const { pathname } = new URL(anfrage.url);
       return pathname.startsWith('/_astro/') ? 0 : SEITEN_SET.has(pathname) ? 2 : 1;
@@ -177,7 +177,7 @@ self.addEventListener('message', (event) => {
   );
 });
 
-/** Ein gestörter Speicher darf den Weg ins Netz nicht versperren. */
+/** A broken cache must not block the way to the network. */
 const ausSpeicher = (pfad) => caches.open(VERSION).then((cache) => cache.match(pfad)).catch(() => undefined);
 
 self.addEventListener('fetch', (event) => {
@@ -186,13 +186,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(anfrage.url);
   if (url.origin !== self.location.origin) return;
 
-  // Schwaches Klinik-WLAN: Hängt das Netz, nach WARTEZEIT die gespeicherte Seite zeigen; die frische landet trotzdem im Speicher.
+  // Weak clinic Wi-Fi: if the network hangs, show the stored page after WARTEZEIT; the fresh one still ends up in the cache.
   const akzeptiertHtml = anfrage.headers.get('accept')?.includes('text/html') === true;
   if ((anfrage.mode === 'navigate' || akzeptiertHtml) && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
     const netz = fetch(anfrage).then((antwort) => {
       if (antwort.ok) {
         const kopie = antwort.clone();
-        // Ein voller Speicher darf die geladene Seite nicht verhindern.
+        // A full storage must not prevent the loaded page.
         event.waitUntil(caches.open(VERSION).then((cache) => cache.put(url.pathname, kopie)).catch(() => {}));
       }
       return antwort;
@@ -206,7 +206,7 @@ self.addEventListener('fetch', (event) => {
             if (start) return start;
             throw fehler;
           });
-        // Weiterleitungen (Sprachweiche, www) kommen hier als opaqueredirect mit ok === false an.
+        // Redirects (language switch, www) arrive here as opaqueredirect with ok === false.
         const brauchbar = netz.then((a) => (a.ok || a.type === 'opaqueredirect' ? a : gespeichert), () => gespeichert);
         const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
         return Promise.race([brauchbar, frist]);
@@ -215,7 +215,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Safari fragt Audio in Teilstücken an und verwirft eine ganze Antwort aus dem Speicher.
+  // Safari requests audio in chunks and rejects a whole response from the cache.
   if (url.pathname.startsWith('/sprechhilfe-audio/') || url.pathname.startsWith('/sprechhilfe-stimmen/')) {
     const bereich = /bytes=(\d+)-(\d*)/.exec(anfrage.headers.get('range') || '');
     event.respondWith(
@@ -259,7 +259,7 @@ self.addEventListener('fetch', (event) => {
 });
 `;
 
-/** Gemeinsamer Worker beider Werkzeuge; die Werte unterscheiden sich nur in Bereich, Cache-Namen und Seitenliste. */
+/** Shared worker of both tools; the values differ only in scope, cache names and page list. */
 export function baueWorker(w: { basis: string; praefix: string; version: string; seiten: string[]; bilder: string[]; bildordner: string }): string {
   const kopf = [
     `const BASIS = ${JSON.stringify(w.basis)};`,
@@ -298,7 +298,7 @@ export function manifest(sprache: Sprache) {
       { src: '/sprechhilfe-bilder/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/sprechhilfe-bilder/app-icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-    /** Zeigt Android das große Installationsfenster mit Bildern statt nur Name und Symbol. */
+    /** Makes Android show the large install dialog with screenshots instead of just name and icon. */
     screenshots: ([['tafel', f.name], ['gross', f.rahmen.grossLabel], ['schreiben', f.schreibseite.nachrichtSchreiben]] as const).map(([datei, label]) => ({
       src: `/sprechhilfe-bilder/bildschirme/${sprache}-${datei}.jpg`,
       sizes: '780x1688',
@@ -306,7 +306,7 @@ export function manifest(sprache: Sprache) {
       form_factor: 'narrow',
       label,
     })),
-    /** Langes Drücken auf das Symbol (Android, Windows): direkt zu Schreiben. */
+    /** Long press on the icon (Android, Windows): straight to Schreiben. */
     shortcuts: [
       {
         name: f.schreibseite.nachrichtSchreiben,

@@ -6,13 +6,13 @@ const f = sprechhilfe(Astro.props.sprache);
 const t = f.rahmen;
 ---
 
-{/* Über den Kacheln: Zurück, Haus mit Seitenzahl, Weiter stehen auf jeder Seite gleich; ohne Ziel bleibt der Knopf ausgegraut.
-    Einstellungen und Kachelverwaltung erreicht man nur über das Zahnrad (Marc, 21.12.2026). */}
+{/* Above the tiles: back, house with page number, next are in the same place on every page; without a target the button stays greyed out.
+    Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
 <div class="sh-blaettern" data-sh-blaettern hidden data-sh-nicht-drucken data-pagefind-ignore>
   <button type="button" data-sh-seite="-1" aria-label={t.davorLang} title={t.davorLang}>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
   </button>
-  {/* Haus und Seitenzahl stehen nebeneinander, aber getrennt: Nur das Haus ist ein Knopf (Marc, 21.12.2026). */}
+  {/* House and page number are next to each other but separate: only the house is a button (Marc, 21.12.2026). */}
   <div class="sh-mitte">
     <button type="button" class="sh-anfang" data-sh-anfang aria-disabled="true" aria-label={f.tafelwerkzeuge.anfang} title={f.tafelwerkzeuge.anfang}>
       <Icon name="ph:house-bold" aria-hidden="true" />

@@ -1,7 +1,7 @@
 ---
 /**
- * „Wissenschaftliche Grundlagen“ (Navigation „Forschung & Gestaltung“): kompakte Produktseite mit
- * den Gestaltungsprinzipien, je mit anklickbaren Belegen, fachlichem Austausch und einem aufklappbaren Quellenverzeichnis.
+ * “Wissenschaftliche Grundlagen” (navigation “Forschung & Gestaltung”): compact product page with
+ * the design principles, each with clickable evidence, professional exchange and a collapsible list of sources.
  */
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -92,6 +92,6 @@ const symbole = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
   .uh-leitlinien-box > p { margin: 0 0 0.75rem; }
   .uh-austausch { padding-top: 2rem; border-top: 1px solid var(--tfw-divider); margin-bottom: 2rem; }
   .uh-austausch p { max-width: 44rem; margin: 0 0 0.75rem; }
-  /* Gemeinsame Bausteine mit der App: nur auf der Website in Fließtextgröße. */
+  /* Building blocks shared with the app: in body text size only on the website. */
   .uh-welt :global(:is(.uh-prinzip-belege, .uh-leitlinien, .uh-literatur, .uh-quellen-gruppe, .uh-grau)) { font-size: 1rem; line-height: 1.6; color: var(--tfw-muted); }
 </style>

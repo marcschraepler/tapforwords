@@ -12,8 +12,8 @@ import { STORAGE_KEYS } from '../constants';
 
 const dist = resolve(process.cwd(), 'dist');
 
-describe('Zentrale Aussagenbibliothek & Datenmodell', () => {
-  it.each(SPRACHEN)('stellt 107 eindeutige Aussagen (inkl. Thema, Intensität & Satzvorlagen) und alle 10 Kategorien bereit (%s)', (sprache) => {
+describe('Central statement library & data model', () => {
+  it.each(SPRACHEN)('provides 107 unique statements (incl. topic, intensity & sentence templates) and all 10 categories (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(f.bibliothek.aussagen).toHaveLength(107);
     expect(f.bibliothek.kategorien.map((k) => k.id)).toEqual([...KATEGORIE_IDS]);
@@ -32,23 +32,23 @@ describe('Zentrale Aussagenbibliothek & Datenmodell', () => {
       expect(eintrag?.bereich).toBe('skala');
       expect(eintrag?.stufe).toBeTypeOf('number');
     }
-    // Jede Vorlage hat ein kurzes Stichwort (<= 16 Zeichen) und einen vollständigen Satz
+    // Every template has a short keyword (<= 16 characters) and a full sentence
     for (const a of f.bibliothek.aussagen.filter((x) => x.bereich === 'satzanfang')) {
       expect(a.wort.length, `${sprache} ${a.id}: ${a.wort}`).toBeLessThanOrEqual(16);
       expect(a.text.length, `${sprache} ${a.id}`).toBeGreaterThan(5);
     }
-    // Kollisionsauflösung prüfen: unterschiedliche Aussagen haben unterschiedliche IDs
+    // Check collision resolution: different statements have different IDs
     expect(f.bibliothek.nachId.get('danke-familie')?.text).not.toBe(f.bibliothek.nachId.get('danke-geduld')?.text);
     expect(f.bibliothek.nachId.get('rezept-neu')?.text).not.toBe(f.bibliothek.nachId.get('rezept-haben')?.text);
     expect(f.bibliothek.nachId.get('langsamer')?.text).not.toBe(f.bibliothek.nachId.get('arzt-langsamer')?.text);
     expect(f.bibliothek.nachId.get('toilette')?.text).not.toBe(f.bibliothek.nachId.get('wo-toilette')?.text);
-    // Dedup: danke-geduld trägt beide Kategorien einkaufen & unterwegs
+    // Dedup: danke-geduld carries both categories einkaufen & unterwegs
     expect(f.bibliothek.nachId.get('danke-geduld')?.kategorien).toEqual(expect.arrayContaining(['einkaufen', 'unterwegs']));
   });
 });
 
-describe('Migration & ältere Sicherungen', () => {
-  it('migriert v2-Startkonfigurationen idempotent und bewahrt sichtbare v2-Aussagen (langsamer, aufschreiben, nicht-das)', () => {
+describe('Migration & older backups', () => {
+  it('migrates v2 start configurations idempotently and keeps visible v2 statements (langsamer, aufschreiben, nicht-das)', () => {
     const altV2 = {
       start: {
         r: ['hilfe', 'toilette', 'durst', 'schmerzen', 'verstehe', 'noch-einmal', 'zeit', 'langsamer', 'aufschreiben', 'nicht-das', 'thema', 'wie-sehr', 's:eigen'],
@@ -62,11 +62,11 @@ describe('Migration & ältere Sicherungen', () => {
     expect(res.ordnung.start.r).not.toContain('wie-sehr');
     expect(res.ordnung.start.r).toContain('s:eigen');
     expect(res.ordnung.start.ein).toEqual(['langsamer', 'aufschreiben']);
-    // Idempotenz
+    // Idempotency
     expect(migriereStartOrdnung(res.ordnung).geaendert).toBe(false);
   });
 
-  it('migriert ältere Sicherungsdateien (version: 1) mit Ordnern und kollidierenden Situations-IDs', () => {
+  it('migrates older backup files (version: 1) with folders and colliding situation IDs', () => {
     const altBackup = JSON.stringify({
       art: SICHERUNG_ART,
       version: 1,
@@ -90,7 +90,7 @@ describe('Migration & ältere Sicherungen', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Personalisierung & Mehr sagen im Build', () => {
+describe.skipIf(!existsSync(resolve(dist, 'index.html')))('New start page, personalisation & say more in the build', () => {
   let abbruch: AbortController;
 
   afterEach(() => {
@@ -99,7 +99,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     document.body.innerHTML = '';
   });
 
-  it.each(SPRACHEN)('zeigt auf der Tafel die 18 direkten Standardaussagen ohne Ordner oder Werkzeuge (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows the 18 direct default statements on the board without folders or tools (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, `.${f.basis}index.html`), 'utf8'), 'text/html');
     const items = [...dok.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li')];
@@ -113,7 +113,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(dok.querySelectorAll('.sh-jn-knopf')).toHaveLength(3);
   });
 
-  it('enthält keine reguläre Vorlagenbibliothek mehr in der Verwaltung', () => {
+  it('no longer contains a regular template library in management', () => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(dist, 'de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
     document.body.append(root);
@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Neue Startseite, Pers
     expect(root.querySelector('[data-sh-weitere-kategorie]')).toBeNull();
   });
 
-  it('blendet die Knöpfe zum Blättern aus, wenn höchstens 6 Kacheln sichtbar sind; „Anpassen“ bleibt', () => {
+  it('hides the paging buttons when at most 6 tiles are visible; “Anpassen” stays', () => {
     localStorage.setItem(
       STORAGE_KEYS.SPRECHHILFE_ORDNUNG,
       JSON.stringify({

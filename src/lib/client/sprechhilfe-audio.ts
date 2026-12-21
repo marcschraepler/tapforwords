@@ -2,15 +2,15 @@ import type { Geschlecht } from '../sprechhilfe-stimme';
 import type { Sprache } from '../sprechhilfe-basen';
 
 /**
- * Die mitgelieferten Stimmen: fertige Audiodateien je festem Satz. Ein wiederverwendetes
- * <audio>-Element statt Web Audio, weil das iPhone Web Audio im Stumm-Modus nicht ausgibt.
+ * The bundled voices: ready-made audio files per fixed sentence. A reused
+ * <audio> element instead of Web Audio, because the iPhone does not output Web Audio in silent mode.
  */
 
 interface Verzeichnis {
   sprache: Sprache;
   w: Record<string, string>;
   m: Record<string, string>;
-  /** Größe in MB je Stimme, die man ganz aufs Gerät laden kann. */
+  /** Size in MB per voice that can be downloaded completely to the device. */
   laden: Partial<Record<Geschlecht, number>>;
 }
 
@@ -37,13 +37,13 @@ export function hatMitgelieferteStimme(art: Geschlecht, sprache?: Sprache): bool
 let waechter: ReturnType<typeof setInterval> | undefined;
 let wiedergabe = 0;
 const WAECHTER_TAKT = 500;
-/** Takte, bis eine Aufnahme ohne Beginn als gescheitert gilt (hängendes Klinik-WLAN) und eine angehaltene als beendet (Anruf). */
+/** Ticks until a recording without a start counts as failed (hanging clinic Wi-Fi) and a paused one as ended (phone call). */
 const OHNE_BEGINN = 16;
 const ANGEHALTEN = 10;
 
 /**
- * Ein <audio> meldet nicht immer sein Ende: Ein hängender Abruf bleibt ohne Fehler, ein Anruf hält an, ohne
- * „ended“. Ohne diesen Blick bliebe „Stoppen“ stehen.
+ * An <audio> does not always report its end: a hanging request stays without an error, a call pauses without
+ * “ended”. Without this check “Stoppen” would stay on screen.
  */
 function bewache(a: HTMLAudioElement, fertig: () => void, fehler: () => void, ohneBeginn: number): void {
   let begonnen = false;
@@ -74,7 +74,7 @@ export function spieleAudio(quelle: string, tempo: number, fertig: () => void, f
   a.onplaying = begonnen ?? null;
   a.src = quelle;
   a.preservesPitch = true;
-  // Das Laden einer neuen Quelle setzt playbackRate auf defaultPlaybackRate zurück.
+  // Loading a new source resets playbackRate to defaultPlaybackRate.
   a.defaultPlaybackRate = tempo;
   a.playbackRate = tempo;
   const nr = ++wiedergabe;
@@ -94,7 +94,7 @@ export function stoppeAudio(): void {
   element.pause();
 }
 
-// iOS erlaubt play() nur direkt nach einem Tipp; ein kurzes stilles Stück hält das Element dafür offen.
+// iOS only allows play() directly after a tap; a short silent clip keeps the element open for it.
 const STILLE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 
 export function entsperreAudio(): void {
@@ -107,7 +107,7 @@ export function entsperreAudio(): void {
   void element.play().catch(() => {});
 }
 
-/** Nach der Wahl einer mitgelieferten Stimme alle ihre Sätze für den Betrieb ohne Netz holen (max. 4 parallel). */
+/** After choosing a bundled voice, fetch all its sentences for offline use (max. 4 in parallel). */
 export async function haltOffline(art: Geschlecht): Promise<void> {
   const v = verzeichnis();
   if (!v || typeof caches === 'undefined' || navigator.onLine === false) return;
@@ -120,7 +120,7 @@ export async function haltOffline(art: Geschlecht): Promise<void> {
       try {
         if (!(await cache.match(pfad))) await cache.add(pfad);
       } catch {
-        /* einzelne fehlende Datei blockiert die übrigen nicht */
+        /* a single missing file does not block the others */
       }
     }
   };

@@ -1,8 +1,8 @@
 ---
 /**
- * Rahmen der Sprechhilfe: Leiste mit Zurück, Überschrift, Sprache und Einstellungen,
- * Ja und Nein (nur auf Start, Marc 08.12.2026), Inhalt, Fußleiste (Slot `fuss`), Großanzeige und Druckfuß. Jede Seite unter /sprechhilfe/ nutzt ihn.
- * Muster „Werkzeug im Vollbild“ in docs/gestaltung.md.
+ * Frame of the speech aid: bar with back, heading, language and settings,
+ * yes and no (only on Start, Marc 08.12.2026), content, footer bar (slot `fuss`), large display and print footer. Every page under /sprechhilfe/ uses it.
+ * Pattern “full-screen tool” in docs/gestaltung.md.
  */
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
@@ -19,23 +19,23 @@ import { audioVerzeichnis } from '../lib/sprechhilfe-stimmen-daten';
 
 interface Props {
   sprache: Sprache;
-  /** Für das hreflang-Paar: Seitenschlüssel oder Nummer der Situation. */
+  /** For the hreflang pair: page key or number of the situation. */
   seite: SeitenSchluessel;
   title: string;
   description: string;
-  /** Überschrift der Seite, steht in der Leiste. */
+  /** Heading of the page, shown in the bar. */
   ueberschrift: string;
   jaNein?: boolean;
   drucken?: boolean;
-  /** Einstellungen und ihre Unterseiten brauchen kein Zahnrad. */
+  /** Settings and their subpages need no gear icon. */
   zahnrad?: boolean;
-  /** Rückweg innerhalb der Sprechhilfe (Unterseiten). */
+  /** Way back within the speech aid (subpages). */
   zurueckHref?: string;
   zurueckAuch?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** Werkzeug in Erprobung (Marc, 05.12.2026): noindex, nur über /experimente/ verlinkt. */
+  /** Tool on trial (Marc, 05.12.2026): noindex, linked only from /experimente/. */
   noindex?: boolean;
-  /** Anderes Werkzeug im selben Rahmen (Bildanleitung): eigene Adressen, eigenes Manifest, kein Sprechhilfe-Vorschaubild. */
+  /** Another tool in the same frame (picture guide): own addresses, own manifest, no speech aid preview image. */
   eigen?: {
     basis: string;
     url: string;
@@ -84,10 +84,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   jsonLd={jsonLd}
 >
   <script is:inline slot="head" data-sh-darstellung-skript set:html={DARSTELLUNG_SKRIPT} />
-  {/* Vor jedem Modul: sonst zeigt Chrome beim ersten Aufruf seine eigene Installationsleiste. */}
+  {/* Before every module: otherwise Chrome shows its own install bar on the first visit. */}
   <script is:inline slot="head" define:vars={{ autoSpracheAktiv: !eigen && sprache === 'en' && seite === 'tafel', autoBasen: SPRECHHILFE_BASEN }}>
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.shInstallAngebot = e; });
-    /* Client-Fallback zur Sprachweiche in functions/_middleware.ts (lokal ohne Cloudflare, Aufruf aus dem Cache). */
+    /* Client fallback for the language switch in functions/_middleware.ts (local without Cloudflare, visit served from the cache). */
     (function () {
       if (!autoSpracheAktiv || navigator.webdriver) return;
       if (location.pathname !== '/') return;
@@ -173,7 +173,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     <slot name="fuss" />
 
     <dialog class="sh-gross" data-sh-gross aria-label={t.grossLabel}>
-      {/* Fokus auf die Fläche statt auf „Zurück“: kein Rahmen um den Rückweg, nichts löst versehentlich per Enter aus. */}
+      {/* Focus on the surface instead of „Zurück“: no outline around the way back, nothing gets triggered by accident with Enter. */}
       <div class="sh-gross-innen" tabindex="-1" autofocus>
         <p class="sr-only" role="status" data-sh-ansage></p>
         <div class="sh-gross-buehne" data-sh-gross-buehne>
@@ -203,7 +203,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
             <span>{t.zurueck}</span>
           </button>
         </div>
-        {/* Steht zuletzt, damit Tastatur und Schaltersteuerung zuerst „Vorlesen“ und „Zurück“ erreichen. */}
+        {/* Comes last so that keyboard and switch control reach „Vorlesen“ and „Zurück“ first. */}
         <div class="sh-gross-kopf">
           {mitKarte && (
             <label class="sh-kartensprache" data-sh-kartensprache-feld hidden>
@@ -232,7 +232,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 </BaseLayout>
 
 <style is:global>
-  /* Gesamtrahmen: iOS System Grouped Canvas & Design Tokens */
+  /* Overall frame: iOS System Grouped Canvas & Design Tokens */
   .sh {
     display: flex;
     flex-direction: column;
@@ -240,7 +240,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     max-width: 44rem;
     width: 100%;
     margin: 0 auto;
-    /* --sh-rand gehört dem Handyrahmen am Rechner, die Tastenlinie heißt deshalb --sh-linie. */
+    /* --sh-rand belongs to the phone frame on the computer, so the key line is called --sh-linie. */
     --sh-grund: var(--tfw-canvas, #f2f2f7);
     --sh-flaeche: var(--tfw-surface, #ffffff);
     --sh-flaeche-sekundaer: var(--tfw-surface-secondary, #e9e9ef);
@@ -269,7 +269,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-druckfuss strong,
   .sh-adresse { display: block; hyphens: none; overflow-wrap: anywhere; }
 
-  /* 1. iOS Navigation Bar mit Safe-Area-Schutz */
+  /* 1. iOS Navigation Bar with safe area protection */
   .sh-leiste {
     position: sticky;
     top: 0;
@@ -291,7 +291,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   @media (max-height: 480px) {
     .sh-leiste { position: static; }
   }
-  /* Hauptbereiche: iOS Large Title; Unterseiten: zentrierter Inline-Titel */
+  /* Main areas: iOS Large Title; subpages: centred inline title */
   .sh-titel {
     flex: 1 1 6.5em;
     min-width: 0;
@@ -319,14 +319,14 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-leiste-unter .sh-zurueck { justify-self: start; }
   .sh-leiste-unter .sh-leiste-rechts { justify-self: end; margin-left: 0; }
-  /* rem im Container-Query folgt der Schriftgröße: Bei sehr großer Schrift bekommt der Titel eine eigene Zeile. */
+  /* rem in the container query follows the font size: at very large text the title gets its own line. */
   .sh-leiste-unter { container-type: inline-size; }
   @container (max-width: 16rem) {
     .sh-leiste-unter > .sh-zurueck { grid-column: 1 / -1; }
     .sh-leiste-unter .sh-titel { grid-column: 1 / -1; order: 2; text-align: left; }
   }
-  /* Unter der Leiste statt darin: Bei großer Schrift scrollt die Unterzeile weg, statt den festen Kopf zu vergrößern. */
-  /* Ohne flex-shrink staucht der Handyrahmen am Rechner (feste Höhe) die Leiste, und die Unterzeile liegt über dem Namen. */
+  /* Below the bar instead of inside it: at large text the subtitle scrolls away instead of enlarging the fixed header. */
+  /* Without flex-shrink the phone frame on the computer (fixed height) squashes the bar, and the subtitle overlaps the name. */
   .sh-leiste:has(+ .sh-unterzeile) { flex-shrink: 0; min-height: auto; padding-bottom: 0.125rem; }
   .sh-unterzeile { margin: 0; padding: 0 max(1rem, env(safe-area-inset-right, 0px)) 0.375rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 0.9375rem; line-height: 1.3; color: var(--sh-leise); }
   @media screen and (max-width: 374px) {
@@ -336,7 +336,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-unterzeile { display: none; }
   }
   .sh-leiste-rechts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
-  /* 44 pt Tippfläche, ohne den Kopf höher zu machen: Die negativen Ränder lassen nur eine Zeile des kleinsten Titels (1,25 rem) zählen. */
+  /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
   .sh-zahnrad { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -0.625rem -0.5rem -0.875rem 0; border-radius: var(--sh-radius-klein); color: var(--sh-leise); }
   .sh-zahnrad svg { width: 1.625rem; height: 1.625rem; }
   .sh[data-sh-modus='anordnen'] .sh-zahnrad { display: none; }
@@ -380,7 +380,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   [data-sh-fokus-still]:focus-visible { outline: none !important; }
 
-  /* Gemeinsame iOS Inset Grouped List & Switch Primitives */
+  /* Shared iOS Inset Grouped List & Switch Primitives */
   .sh-liste-gruppe {
     list-style: none;
     margin: 0.5rem 0 0;
@@ -405,7 +405,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-liste-gruppe.sh-mit-symbol > li + li::before { left: 3.5rem; }
   .sh-liste-gruppe > li:has(> [hidden]) { display: none; }
-  /* Bei sehr großer Schrift bekommt die Beschriftung die ganze Zeile; Zeichen und Pfeil weichen. */
+  /* At very large text the label gets the whole line; symbol and arrow give way. */
   .sh-wege { container-type: inline-size; }
   @container (max-width: 16rem) {
     .sh-wege .sh-weg-link { flex-wrap: wrap; padding-inline: 0.5rem; }
@@ -439,7 +439,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     background: var(--sh-switch-aus);
     transition: background-color 180ms ease;
   }
-  /* iOS-„Ein/Aus-Beschriftungen“: Zustand auch ohne Farbsehen erkennbar (WCAG 1.4.1). */
+  /* iOS “On/Off Labels”: state recognisable even without colour vision (WCAG 1.4.1). */
   .sh-switch-spur::before {
     content: '';
     position: absolute;
@@ -525,7 +525,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-sprachwahl [aria-current] { border-color: var(--color-brand-blue); background: var(--sh-blau-hell); }
   .sh-sprachwahl-zu { width: 100%; margin-top: 1rem; }
 
-  /* 2. Schnellantworten (Ja / Nein / Weiß nicht), nur auf Start */
+  /* 2. Quick answers (yes / no / don't know), only on Start */
   .sh-jn {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -586,12 +586,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-inhalt [id] { scroll-margin-top: 4.5rem; }
   .sh-inhalt :is(button, a, input, textarea, summary) { scroll-margin-bottom: 5.5rem; }
 
-  /* Auf sehr niedrigen Handys passt die dritte Kachelreihe sonst nicht ins Bild. */
+  /* On very short phones the third tile row otherwise does not fit on screen. */
   @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     .sh-inhalt:has(.sh-kachel-karte) .sh-kacheln { grid-template-rows: repeat(var(--sh-zeilen), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
-  /* Festes Kachelraster: 2 × 3 unter der Antwortzeile, ohne Scrollen */
+  /* Fixed tile grid: 2 × 3 below the answer row, without scrolling */
   .sh-kacheln {
     --sh-zeilen: 3;
     flex: 1;
@@ -606,15 +606,15 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     padding: 0;
   }
   .sh-kacheln li { display: flex; min-width: 0; }
-  /* Symbole wachsen mit der Kachel */
+  /* Symbols grow with the tile */
   @media screen {
     .sh-kacheln:not(.sh-kacheln-skala) li { container-type: size; }
-    /* Schrumpfen erlaubt: Bei großer Schrift braucht das Wort mehr als ein Drittel der Kachel. */
+    /* Allow shrinking: at large text the word needs more than a third of the tile. */
     .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: 90cqw; height: min(68cqh, 90cqw); flex-shrink: 1; min-height: 0; }
     .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { flex-shrink: 1; min-height: 0; }
     .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
   }
-  /* Direkt über den wechselnden Kacheln: drei Spalten mit gleich breiten Rändern, damit beim Blättern nichts wandert. */
+  /* Directly above the changing tiles: three columns with equally wide edges, so nothing moves while paging. */
   .sh-blaettern { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--sh-luecke); margin-block: -0.25rem 0.25rem; }
   .sh:has(.sh-aktionen) { --sh-blaettern-unten: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .sh-blaettern[hidden] { display: none; }
@@ -624,7 +624,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-blaettern [data-sh-seite='-1'] { grid-area: davor; justify-self: start; }
   .sh-blaettern [data-sh-seite='1'] { grid-area: weiter; justify-self: end; }
   .sh-stand { min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sh-leise); }
-  /* Hält den Platz der höchsten Seitenzahl frei, sonst rückt das Haus beim Blättern. */
+  /* Keeps the space for the highest page number free, otherwise the house shifts while paging. */
   .sh-stand::after { content: attr(data-breitester); display: block; height: 0; overflow: hidden; visibility: hidden; }
   .sh-kacheln li[hidden] { display: none; }
   @media screen {
@@ -657,12 +657,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-kachel svg { width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue); flex-shrink: 0; }
   .sh-kachel .sh-bild { width: 3.5rem; height: 3.5rem; object-fit: contain; mix-blend-mode: multiply; flex-shrink: 0; }
-  /* Ordner öffnen ein weiteres Raster: Pfeil statt der kaum erkennbaren Eckfalz; die Fläche bleibt weiß,
-     damit die Aphasiekarte die einzige farbige Kachel auf Start ist. */
+  /* Folders open another grid: an arrow instead of the barely recognisable corner fold; the surface stays white,
+     so that the aphasia card is the only coloured tile on Start. */
   .sh-ordnerzeichen { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); }
   .sh-kachel .sh-ordnerzeichen svg,
   .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-ordnerzeichen svg { width: 1.125rem; height: 1.125rem; margin: 0; color: var(--sh-flaeche); }
-  /* Eigene Sätze sind oft lang: die Kachel kürzt sichtbar, gezeigt und gesprochen wird der ganze Satz. */
+  /* Own sentences are often long: the tile truncates visibly, the whole sentence is shown and spoken. */
   .sh-kachel-satz { font-size: 1.25rem; font-weight: 700; line-height: 1.25; padding-inline: 0.75rem; }
   .sh-kachel-satz.sh-kachel-kurz { font-size: 1.625rem; line-height: 1.15; }
   .sh-kachel-satz.sh-kachel-lang { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
@@ -697,7 +697,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-ausweis-banner-titel { font-size: 1.125rem; }
   }
   .sh-ausweis-banner-pfeil { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--sh-blau-tief); }
-  /* rem folgt der Textgröße: Bei großem Text bleibt neben Bild und Pfeil keine Wortbreite übrig. */
+  /* rem follows the text size: at large text no word width remains next to picture and arrow. */
   .sh-ausweis-bereich { container-type: inline-size; }
   @container (max-width: 15rem) {
     .sh-ausweis-banner { flex-direction: column; text-align: center; }
@@ -745,7 +745,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   .sh-voll { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Kompakte Intensitätskreise auf Einzelkacheln und Listenzeilen */
+  /* Compact intensity circles on single tiles and list rows */
   .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-feld { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; }
   .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-0 { width: 1rem; }
   .sh-kachel:not(.sh-kacheln-skala *) .sh-skala-kreis-1 { width: 1.75rem; }
@@ -761,7 +761,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-skala-kreis-2 { width: min(7rem, 10dvh); }
   .sh-nur-druck { display: none; }
 
-  /* Kleine und niedrige Bildschirme: flacher, damit zwölf Kacheln ohne Scrollen Platz haben */
+  /* Small and short screens: flatter, so that twelve tiles fit without scrolling */
   @media screen and (max-height: 700px) {
     .sh-jn-knopf { min-height: 3.5rem; font-size: 1rem; gap: 0; }
     .sh-jn-knopf svg { width: 1.375rem; height: 1.375rem; }
@@ -777,15 +777,15 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-aktion { min-height: 3rem; }
     .sh:has(.sh-aktionen) { --sh-blaettern-unten: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
   }
-  /* Schmale Bildschirme: lange Ortsnamen brauchen höchstens drei Zeilen, sonst rutschen die Antworten */
+  /* Narrow screens: long place names need at most three lines, otherwise the answers slip */
   @media screen and (max-width: 374px) {
     .sh-titel { font-size: 1.125rem; line-height: 1.1; padding: 0; }
     .sh-leiste, .sh-leiste-rechts { gap: 0.25rem; }
-    /* Sonst reicht die Mitte nicht für „Einstellungen“, und das Wort bricht mitten durch. */
+    /* Otherwise the middle is not enough for „Einstellungen“, and the word breaks right through. */
     .sh-leiste-unter { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, auto); }
     .sh-jn-knopf { font-size: 1rem; line-height: 1.05; }
   }
-  /* Neben Zurück und Aktionen bleiben auf schmalen Bildschirmen sonst nur wenige Zeichen Platz. */
+  /* Next to back and actions, narrow screens otherwise leave room for only a few characters. */
   @media screen and (max-width: 429px) {
     .sh-leiste-unter:has(.sh-titel-lang) {
       grid-template-columns: auto 1fr;
@@ -808,7 +808,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     padding: 0;
   }
 
-  /* 4. Ein Zeilenstil für Sätze und Wege: großes Symbol, großer Text; Wege tragen zusätzlich das Chevron */
+  /* 4. One row style for sentences and ways: large symbol, large text; ways also carry the chevron */
   .sh-satz,
   .sh-einstieg {
     display: flex;
@@ -857,7 +857,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-wahl-kachel:hover { outline: 2px solid var(--color-brand-blue); outline-offset: -4px; }
     [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover { filter: brightness(0.96); }
   }
-  /* Jede Berührung antwortet sichtbar, ohne auf den Doppeltipp-Zoom zu warten. */
+  /* Every touch responds visibly without waiting for double-tap zoom. */
   [data-sprechhilfe] {
     user-select: none;
     -webkit-user-select: none;
@@ -872,7 +872,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Ruhige, kurze View Transitions speziell für Menschen mit kognitiver Ermüdung */
+  /* Calm, short view transitions especially for people with cognitive fatigue */
   ::view-transition-old(sh-inhalt),
   ::view-transition-new(sh-inhalt),
   ::view-transition-old(sh-geraet),
@@ -891,7 +891,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   [data-sprechhilfe] :is(.sh-sprache, .sh-zahnrad, .sh-kopfknopf, .sh-zurueck):active { background: var(--sh-blau-hell); }
   .sh-gross-innen:focus { outline: none; }
 
-  /* Bottom-Sheet für alle Seiten. */
+  /* Bottom sheet for all pages. */
   .sh-blatt { width: 100%; max-width: 32rem; max-height: 92dvh; margin: auto auto 0; padding: 0 1rem; border: 0; border-radius: 24px 24px 0 0; background: var(--sh-grund); color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .sh-blatt::backdrop { background: rgb(15 20 25 / 0.62); }
   @media (prefers-reduced-motion: no-preference) {
@@ -912,33 +912,33 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
   .sh-blatt-kopf { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0; background: inherit; }
-  /* Gegengewicht zu „Schließen“: hält den Titel mittig und gibt bei wenig Platz zuerst nach. */
+  /* Counterweight to „Schließen“: keeps the title centred and gives way first when space is short. */
   .sh-blatt-kopf::after { content: ''; flex: 0 99999 6.5rem; min-width: 0; }
   .sh-blatt-kopf h2 { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
   .sh-blatt-kopf { container-type: inline-size; flex-wrap: wrap; }
-  /* Bei sehr großer Schrift bliebe neben dem Ausgang nur Platz für Silbenreste: Der Titel bekommt eine eigene Zeile. */
+  /* At very large text only room for syllable fragments would remain next to the exit: the title gets its own line. */
   @container (max-width: 16rem) {
     .sh-blatt-kopf h2 { flex-basis: 100%; }
     .sh-blatt-kopf::after { display: none; }
   }
   @media (max-width: 599px) {
     .sh-blatt { max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; border-radius: 0; }
-    /* Der Abstand zur Statusleiste gehört in den haftenden Kopf: als Polster des Blatts liefe der Inhalt beim Scrollen sichtbar darüber. */
+    /* The distance to the status bar belongs in the sticky header: as padding of the sheet, content would visibly run over it while scrolling. */
     .sh-blatt-kopf { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   }
 
-  /* Bestätigung: eigener Dialog über dem Blatt. Er füllt den Schirm, damit ein Tipp daneben ins Leere geht. */
+  /* Confirmation: own dialog above the sheet. It fills the screen so that a tap beside it goes nowhere. */
   .sh-alarm { width: 100%; max-width: 100%; height: var(--sh-hoehe, 100dvh); max-height: var(--sh-hoehe, 100dvh); margin: var(--sh-oben, 0px) 0 auto; padding: max(min(1.25rem, 20px), env(safe-area-inset-top, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-right, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-bottom, 0px)) max(min(1.25rem, 20px), env(safe-area-inset-left, 0px)); border: 0; background: transparent; color: var(--sh-tinte); overflow-y: auto; overscroll-behavior: contain; }
   .sh-alarm[open] { display: flex; flex-direction: column; }
   .sh-alarm::backdrop { background: rgb(15 20 25 / 0.62); }
-  /* `margin: auto` mittet die Karte und lässt sie bei großer Schrift trotzdem ganz erreichbar. */
+  /* `margin: auto` centres the card and still keeps it fully reachable at large text. */
   .sh-alarm-karte { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; gap: 0.75rem; width: 100%; max-width: 20rem; margin: auto; padding: min(1.5rem, 24px) min(1.25rem, 20px) min(1.25rem, 20px); border: 1px solid var(--sh-linie); border-radius: var(--sh-radius); background: var(--sh-flaeche); text-align: center; box-shadow: 0 16px 40px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; hyphens: auto; }
   .sh-alarm-karte h2 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
   .sh-alarm-karte p { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
   .sh-alarm-karte .sh-knopf { width: 100%; min-height: 3.5rem; padding-inline: min(1rem, 12px); }
   .sh-alarm-karte .sh-knopf-gefahr { color: var(--color-danger); }
 
-  /* Gedrückt ohne Maßänderung, damit im Raster nichts springt. */
+  /* Pressed without a change in size, so nothing jumps in the grid. */
   :is(.sh-kachel, .sh-jn-knopf, .sh-satz, .sh-einstieg, .sh-aktion, .sh-knopf, .sh-knopf-haupt, .sh-gross-zurueck, .sh-gross-nochmal, .sh-blaettern button:not(:disabled)):active {
     filter: brightness(0.94);
     transform: scale(0.985);
@@ -952,7 +952,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     100% { box-shadow: 0 0 0 10px transparent; }
   }
 
-  /* 5. Einheitliche iOS-Button-Primitives */
+  /* 5. Uniform iOS button primitives */
   .sh-knopf,
   .sh-knopf-haupt,
   .sh-druckknopf {
@@ -984,7 +984,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-knopf-haupt svg,
   .sh-druckknopf svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
 
-  /* 6. Sekundärfunktion Drucken: ruhig und abgesetzt */
+  /* 6. Secondary function print: calm and set apart */
   .sh-druckzeile { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
   .sh-druckknopf {
     width: 100%;
@@ -1018,7 +1018,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     text-underline-offset: 3px;
   }
 
-  /* NHS Details: blauer Pfeil und unterstrichener Text, Inhalt mit grauer Linie links */
+  /* NHS Details: blue arrow and underlined text, content with a grey line on the left */
   .sh-details summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: 1.0625rem; color: var(--color-brand-blue-dark); cursor: pointer; list-style: none; }
   .sh-details summary::-webkit-details-marker { display: none; }
   .sh-details summary::before { content: ''; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent currentColor; }
@@ -1028,8 +1028,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-details-text p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
   .sh-details-text p + p { margin-top: 0.5rem; }
 
-  /* 7. Kommunikationsleiste unten: fest verankert, keine schwebenden Knöpfe (Marc, 21.12.2026).
-     Schreiben und Zeichnen gleich gewichtet, neutral wie Ja/Nein und so breit wie die Kachelspalten darüber. */
+  /* 7. Communication bar at the bottom: firmly anchored, no floating buttons (Marc, 21.12.2026).
+     Writing and drawing weighted equally, neutral like yes/no and as wide as the tile columns above. */
   .sh-aktionen {
     position: sticky;
     bottom: 0;
@@ -1043,14 +1043,14 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   @media (max-height: 460px) {
     .sh:has(input:focus, textarea:focus) .sh-aktionen { position: static; }
   }
-  /* em zählt hier die im Browser eingestellte Schrift: Bei großer Schrift nähmen feste Leisten den Platz für die Kacheln. */
+  /* em counts the font set in the browser here: at large text, fixed bars would take the space for the tiles. */
   @media screen and (max-width: 17em) {
     .sh-leiste, .sh-aktionen { position: static; }
   }
-  /* Nur in den Apps gesetzt. Wie bei iOS-Tab-Leisten wächst die Beschriftung unten nicht mit. */
+  /* Set only in the apps. As with iOS tab bars, the label at the bottom does not grow. */
   html.sh-grosse-schrift .sh .sh-aktion { font-size: 17px; }
   html.sh-grosse-schrift .sh .sh-aktion svg { width: 28px; height: 28px; }
-  /* Titel, Karte und Antworten geben Höhe ab, damit schon beim Start eine Kachel zu sehen ist. */
+  /* Title, card and answers give up height so that a tile is visible right at the start. */
   html.sh-grosse-schrift .sh .sh-leiste:not(.sh-leiste-unter) .sh-titel { font-size: 30px; }
   html.sh-grosse-schrift .sh .sh-ausweis-banner { flex-direction: row; min-height: 0; padding: 8px 12px; text-align: left; }
   html.sh-grosse-schrift .sh .sh-ausweis-banner .sh-bild { width: 48px; height: 48px; }
@@ -1086,7 +1086,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     overflow-wrap: break-word;
   }
   .sh-aktion svg { width: 1.625rem; height: 1.625rem; flex-shrink: 0; }
-  /* Schmal oder große Schrift: Zeichen über dem Wort, statt das Wort zu zerteilen (rem folgt der Schriftgröße). */
+  /* Narrow or large text: symbol above the word instead of splitting the word (rem follows the font size). */
   .sh-aktionen { container-type: inline-size; }
   @container (max-width: 20rem) {
     .sh-aktion { flex-direction: column; gap: 0.125rem; font-size: 0.9375rem; }
@@ -1097,7 +1097,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-aktion:hover { background: var(--sh-blau-hell); border-color: var(--sh-blau); }
   }
 
-  /* 8. Vollbild-Großanzeige: Bild & Text gemeinsam drehbar, Safe Areas geschützt */
+  /* 8. Full-screen large display: picture & text rotate together, safe areas protected */
   html:has(dialog[open]) { overflow: hidden; }
   .sh-gross {
     width: 100%;
@@ -1172,12 +1172,12 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-gross-innen.sh-motiv .sh-gross-bild { flex: none; width: 34%; max-height: 100%; }
   }
   .sh-gross-text.sh-gross-lang { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
-  /* Steht im Dokument zuletzt, damit Tastatur und Schaltersteuerung zuerst „Nochmal“ und „Zurück“ erreichen. */
+  /* Comes last in the document so that keyboard and switch control reach „Nochmal“ and „Zurück“ first. */
   .sh-gross-bearbeiten { margin-left: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: 3rem; padding: 0 0.25rem; border: 0; border-radius: var(--sh-radius-klein); background: transparent; color: var(--sh-blau-tief); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   .sh-gross-bearbeiten[hidden] { display: none; }
   .sh-gross-bearbeiten svg { width: 1.25rem; height: 1.25rem; flex: none; }
   .sh-gross-innen:has(.sh-gross-bearbeiten:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
-  /* Quer ist die Höhe knapp: Kopfzeile neben dem Inhalt statt darüber, Knöpfe nebeneinander. */
+  /* In landscape height is scarce: header beside the content instead of above it, buttons side by side. */
   @media screen and (orientation: landscape) and (max-height: 500px) {
     .sh-gross-innen { position: relative; overflow-y: auto; }
     .sh-gross-innen:has(.sh-gross-karte:not([hidden])) { max-width: 52rem; }
@@ -1188,7 +1188,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   }
   .sh-gross-karte { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
   .sh-gross-karte[hidden] { display: none; }
-  /* Ohne das staucht die Spalte die Karte (overflow: hidden) und schneidet unten ab, statt zu scrollen. */
+  /* Without this the column squashes the card (overflow: hidden) and cuts it off at the bottom instead of scrolling. */
   .sh-gross-karte > * { flex-shrink: 0; }
   .sh-gross-kopf { order: -1; display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
   .sh-gross-kopf:not(:has(> :not([hidden]))) { display: none; }
@@ -1196,7 +1196,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-kartensprache[hidden] { display: none; }
   .sh-kartensprache svg { width: 1.25rem; height: 1.25rem; flex: none; pointer-events: none; }
   .sh-kartensprache select { appearance: none; min-width: 0; min-height: 3rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
-  /* Der Fokus gehört dem ganzen Bedienelement, nicht dem Rechteck des Feldes darin. */
+  /* Focus belongs to the whole control, not to the rectangle of the field inside it. */
   .sh .sh-kartensprache select:focus-visible { outline: none; }
   .sh-kartensprache:has(select:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
   .sh-freitext-hinweis { margin-bottom: 0.5rem; }
@@ -1228,7 +1228,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-gross-nochmal:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
   .sh-gross-nochmal[hidden] { display: none; }
   .sh-gross-nochmal[aria-disabled='true'] { opacity: 0.6; cursor: default; }
-  /* Gleiche Wiedergabezustände in Großanzeige und Kachel-Editor. */
+  /* Same playback states in the large display and the tile editor. */
   :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-n-stopp,
   :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='false'] .sh-welle,
   :is(.sh-gross-nochmal, .sh-anhoeren-knopf)[data-stopp='true'] .sh-n-sagen { display: none; }
@@ -1258,8 +1258,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     font-size: 1.25rem;
   }
 
-  /* Flaches Querformat: Reiter als Leiste links, volle Breite. Die Breite in em
-     lässt bei groß gestellter Schrift die untere Leiste stehen. */
+  /* Short landscape: tabs as a bar on the left, full width. The width in em
+     keeps the bottom bar when the font is set large. */
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .sh {
       max-width: none;
@@ -1303,8 +1303,8 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-zwischen { margin-top: 1.25rem; }
   }
 
-  /* Tablet-Layout (iPadOS / Android-Tablets / PWA-Fenster): eigenständige Vollbild-App ohne Desktop-Rahmen.
-     Greift ab 45rem × 32rem ausschließlich außerhalb der Desktop-Landingpage. */
+  /* Tablet layout (iPadOS / Android tablets / PWA window): a full-screen app of its own without the desktop frame.
+     Applies from 45rem × 32rem exclusively outside the desktop landing page. */
   @media screen and (min-width: 45rem) and (min-height: 32rem) and (any-pointer: coarse),
          screen and (min-width: 45rem) and (min-height: 32rem) and (pointer: coarse),
          screen and (min-width: 45rem) and (min-height: 32rem) and (hover: none),
@@ -1426,7 +1426,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
 
-  /* Tablet im Querformat: 3 × 2 Kacheln ohne Scrollen, ausgewogene Proportionen */
+  /* Tablet in landscape: 3 × 2 tiles without scrolling, balanced proportions */
   @media screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (any-pointer: coarse),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (pointer: coarse),
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (hover: none),
@@ -1456,7 +1456,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
 
-  /* Desktop: die echte Sprechhilfe im Handyrahmen, daneben die reduzierte Begleitspalte, gerahmt von Produktkopf und -fuß. */
+  /* Desktop: the real speech aid in a phone frame, next to it the reduced companion column, framed by product header and footer. */
   .sh-welt-schale { display: contents; }
   .sh-buehne { display: contents; }
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
@@ -1495,20 +1495,20 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
       margin: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
-      /* Ein dauerhafter Scrollbalken ragt über die runden Ecken des Handyrahmens. */
+      /* A permanent scrollbar sticks out over the rounded corners of the phone frame. */
       scrollbar-width: none;
       border: var(--sh-rand) solid #1c2430;
       border-radius: 2.75rem;
       box-shadow: 0 1.5rem 3rem rgba(15, 20, 25, 0.25);
-      /* Seitenwechsel: Benannte Teile (Kopf, Inhalt, Reiter) malt der Browser als eigene Ebenen über der Seite,
-         ohne Clip durch overflow und runde Ecken. Dann ragten Liste und Ecken beim Tippen auf einen Reiter
-         über den Rahmen (Marc, 10.12.2026). Im Rahmen wechselt darum der ganze Bildschirm als eine Ebene. */
+      /* Page change: the browser paints named parts (header, content, tabs) as layers of their own above the page,
+         without clipping by overflow and rounded corners. Then list and corners stuck out over the frame
+         when tapping a tab (Marc, 10.12.2026). Inside the frame the whole screen therefore changes as one layer. */
       view-transition-name: sh-geraet;
     }
     html:root .sh :is(.sh-leiste, .sh-inhalt, .sh-aktionen) { view-transition-name: none; }
-    /* Im Handyrahmen: Wörter bleiben ganz; reicht die Breite nicht, steht das Zeichen über dem Wort (Container-Abfrage oben). */
+    /* In the phone frame: words stay whole; if the width is not enough, the symbol sits above the word (container query above). */
     html:root .sh .sh-aktion span { white-space: nowrap; }
-    /* Dialoge liegen im Top-Layer; sprechhilfe.ts setzt die genaue Position von .sh am Rechner. */
+    /* Dialogs live in the top layer; sprechhilfe.ts sets the exact position of .sh on the computer. */
     html:root .sh-gross {
       inset: auto;
       margin: 0;
@@ -1524,7 +1524,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     html:root .sh-blatt::backdrop { background: rgba(15, 20, 25, 0.35); }
     html:root .sh-alarm { inset: auto; margin: 0; max-width: none; border-radius: 2.125rem; background: rgb(15 20 25 / 0.62); }
     html:root .sh-alarm::backdrop { background: transparent; }
-    /* Das Blatt liegt im Top-Layer über der ganzen Seite; der Zuschnitt läuft im Takt der Verschiebung mit, sodass es nur innerhalb des Handyrahmens sichtbar ist. */
+    /* The sheet lives in the top layer above the whole page; the clipping runs in step with the movement, so it is visible only inside the phone frame. */
     @media (prefers-reduced-motion: no-preference) {
       html:root .sh-blatt {
         clip-path: inset(0 0 100% 0 round 2.125rem);
@@ -1537,7 +1537,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
   }
 
-  /* Bildanleitung am Rechner: Arbeitsplatz statt Handyrahmen. Angehörige bereiten dort vor; das Handy zeigt nur die Wiedergabe. */
+  /* Picture guide on the computer: a workspace instead of the phone frame. Relatives prepare there; the phone only shows the playback. */
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     html:root:has(.sh-arbeitsplatz) { overflow: auto; }
     html:root .sh-buehne.sh-arbeitsplatz {
@@ -1561,7 +1561,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
 
   .sh[data-sh-modus='anordnen'] :is(.sh-jn, .sh-ausweis-bereich, .sh-aktionen, .sh-unterzeile) { display: none; }
   .sh[data-sh-modus='anordnen'] .sh-blaettern { display: none !important; }
-  /* Unsichtbar statt entfernt: Die Übersicht liest hier ab, wie viele Spalten die Tafel gerade hat. */
+  /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
   .sh[data-sh-modus='anordnen'] [data-sh-start] .sh-kacheln { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
   .sh-groesse { margin: 0 -0.375rem 0.625rem; }
   .sh-groesse[hidden] { display: none; }
@@ -1571,13 +1571,13 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-groesse-stufen button[aria-checked='true'] { outline: 3px solid var(--sh-blau); outline-offset: -3px; background: var(--sh-blau-hell); color: var(--sh-blau-tief); font-weight: 700; }
   .sh-groesse-stufen button:focus-visible { box-shadow: 0 0 0 3px var(--sh-flaeche), 0 0 0 6px var(--sh-tinte); }
   .sh-groesse-zahl { display: flex; align-items: center; gap: 0.375rem; font-size: 1.25rem; font-weight: 700; }
-  /* Mit der Breite begrenzt, damit „Standaard“ und „Standard“ nie im Wort brechen. */
+  /* Limited with the width, so that „Standaard“ and „Standard“ never break inside the word. */
   .sh-groesse-name { max-width: 100%; font-size: min(1em, 4.3vw); overflow-wrap: break-word; }
   .sh-mini { display: grid; flex: none; gap: 2px; width: 1.25rem; height: 1.625rem; grid-template-columns: repeat(2, 1fr); }
   .sh-mini-sehr-gross { grid-template-columns: 1fr; }
   .sh-mini i { border: 1.5px solid var(--sh-blau); border-radius: 2px; background: var(--sh-flaeche); }
   .sh-groesse-stufen [aria-checked='true'] .sh-mini i { background: var(--sh-blau); }
-  /* „Neue Kachel“ ist Konfiguration: steht in der Kachelverwaltung über der Größe, nicht mehr in der Leiste der Tafel. */
+  /* „Neue Kachel“ is configuration: it sits in the tile management above the size, no longer in the board's bar. */
   .sh-anordnen-neu { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 3.25rem; margin-bottom: 0.625rem; color: var(--sh-blau-tief); }
   .sh-anordnen-neu[hidden] { display: none; }
   .sh-anordnen-neu svg { flex: none; width: 1.375rem; height: 1.375rem; }
@@ -1594,9 +1594,9 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-anordnen-kachel > img { border-radius: 0.375rem; object-fit: cover; }
   .sh-anordnen-kachel > .sh-bild { mix-blend-mode: multiply; }
   .sh-anordnen-kachel > .sh-skala-feld { display: grid; place-items: center; }
-  /* Passt das längste Wort nicht neben das Bild, rückt der Text darunter, statt mitten im Wort zu brechen. */
+  /* If the longest word does not fit next to the picture, the text moves below instead of breaking mid-word. */
   .sh-anordnen-wort { display: -webkit-box; flex: 1 1 min-content; min-width: 0; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
-  /* Neben dem Bild bliebe auf schmalen Geräten kein Platz für „Schmerzen“ in einem Stück. */
+  /* Next to the picture, narrow devices would leave no room for „Schmerzen“ in one piece. */
   @media screen and (max-width: 359px) {
     .sh-anordnen-kachel { padding-inline: 0.375rem; flex-flow: column nowrap; justify-content: center; gap: 0.125rem; text-align: center; }
     .sh-anordnen-wort { flex: none; max-width: 100%; }
@@ -1609,10 +1609,10 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-anordnen[hidden], .sh-uebersicht[hidden] { display: none; }
   .sh[data-sh-modus='anordnen'] .sh-leiste { position: sticky; }
   .sh[data-sh-modus='anordnen'] .sh-leiste-rechts { display: contents; }
-  /* Bei großer Schrift bricht der Titel um, damit „Abbrechen“ rechts daneben bleibt. */
+  /* At large text the title wraps, so that „Abbrechen“ stays to its right. */
   .sh[data-sh-modus='anordnen'] .sh-titel { flex-basis: 0; }
   @media screen and (min-width: 375px) { .sh[data-sh-modus='anordnen'] .sh-titel { font-size: min(1.5rem, 6.5vw); } }
-  /* Der längere Hinweis hält den Platz frei, sonst rutschen die Kacheln zwischen erstem und zweitem Tipp. */
+  /* The longer hint reserves the space, otherwise the tiles shift between the first and second tap. */
   .sh-anordnen-text::after { content: attr(data-hinweis); visibility: hidden; }
   .sh-anordnen-text > span, .sh-anordnen-text::after { grid-area: 1 / 1; }
   .sh-anordnen-text { display: grid; flex: 1 0 100%; text-align: left; box-sizing: border-box; margin: 0; padding-inline: 0.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
@@ -1624,7 +1624,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
   .sh-anordnen-griff svg { width: 1.125rem; height: 1.125rem; }
   .sh-anordnen-haken { position: absolute; top: 0.25rem; left: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--sh-blau); color: var(--sh-flaeche); pointer-events: none; }
   .sh-anordnen-haken svg { width: 1rem; height: 1rem; }
-  /* Wie die Reiter wächst die Leiste nicht mit: „Fertig“ muss erreichbar bleiben, ohne an allen Kacheln vorbei zu scrollen. */
+  /* Like the tabs, the bar does not grow: „Fertig“ must be reachable without scrolling past all tiles. */
   html.sh-grosse-schrift .sh .sh-anordnen { gap: 8px; min-height: 0; padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
   html.sh-grosse-schrift .sh :is(.sh-anordnen-text, .sh-anordnen button, [data-sh-anordnen-abbrechen], .sh-groesse h2) { font-size: 18px; }
   html.sh-grosse-schrift .sh .sh-groesse-name { font-size: min(18px, 4.3vw); }
@@ -1644,14 +1644,14 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     .sh-kacheln[data-sh-groesse='sehr-gross']:not(.sh-kacheln-skala) { --sh-zeilen: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
   .sh-mitte { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; }
-  /* Eigener, schlichter Knopf ohne Rahmen; auf Seite 1 sichtbar, aber ohne Wirkung. */
+  /* Own, plain button without a border; visible on page 1, but without effect. */
   .sh-blaettern .sh-anfang { width: 2.75rem; min-height: 2.75rem; height: 2.75rem; padding: 0; border: 1.5px solid var(--sh-linie); border-radius: var(--sh-radius-klein); background: var(--sh-flaeche); box-shadow: none; color: var(--sh-tinte); }
   .sh-blaettern .sh-anfang[aria-disabled='true'] { border-color: transparent; background: transparent; color: var(--sh-leise); opacity: 0.45; cursor: default; }
     @media (hover: hover) and (pointer: fine) {
     .sh-blaettern .sh-anfang:not([aria-disabled='true']):hover { background: var(--sh-blau-hell); }
   }
   .sh-blaettern .sh-mitte { grid-area: stand; }
-  /* Nur bei stark vergrößerter Schrift: Haus und Seitenzahl bekommen eine eigene Zeile. `rem` zählt hier die Systemschrift der Apps mit. */
+  /* Only at strongly enlarged text: house and page number get their own line. `rem` includes the system font of the apps here. */
   .sh-start { container: sh-start / inline-size; }
   @container sh-start (max-width: 17rem) {
     .sh-start .sh-blaettern:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 0.25rem; }
@@ -1710,7 +1710,7 @@ const qrSvg = await QRCode.toString(`${eigen?.url ?? f.url}?von=druck`, { type: 
     }
     .sh-druckfuss-qr svg { width: 24mm; height: 24mm; }
     .sh-druckfuss p { margin: 0; }
-    /* Ohne feste Größe: A4 in Europa, Letter in Nordamerika, je nach Drucker. */
+    /* Without a fixed size: A4 in Europe, Letter in North America, depending on the printer. */
     @page { margin: 14mm; }
   }
 </style>

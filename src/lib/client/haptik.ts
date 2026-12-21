@@ -10,10 +10,10 @@ const MUSTER: Record<HaptikMuster, number | number[]> = {
 };
 
 /**
- * Leise Zusatzrückmeldung ohne eigenen Schalter: Sie greift nur, wo der Browser
- * `navigator.vibrate` anbietet und das System kurze Vibrationen zulässt (Android mit
- * aktivem Berührungsfeedback). iOS Safari und Firefox bieten keine Vibration an.
- * Ein früher gespeichertes „aus“ bleibt gültig.
+ * Quiet additional feedback without its own switch: it only applies where the browser
+ * offers `navigator.vibrate` and the system allows short vibrations (Android with
+ * touch feedback enabled). iOS Safari and Firefox offer no vibration.
+ * A previously stored “off” stays valid.
  */
 export function haptikAktiv(): boolean {
   if (typeof window === 'undefined') return false;
@@ -30,6 +30,6 @@ export function haptik(art: HaptikMuster = 'leicht'): void {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(MUSTER[art]);
   } catch {
-    /* WebView blockiert vibrate */
+    /* WebView blocks vibrate */
   }
 }

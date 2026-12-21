@@ -13,18 +13,18 @@ import { satzKennung } from '../sprechhilfe-ordnung';
 import { geschlecht, waehleStimme } from '../sprechhilfe-stimme';
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
-// Das Turnstile-Skript lädt in jsdom nie; die Prüfung selbst testet kontakt-botschutz.test.ts.
+// The Turnstile script never loads in jsdom; the check itself is tested by kontakt-botschutz.test.ts.
 vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
 /**
- * Eigene Sätze auf Start (Marc, 08.12.2026) im DOM (nicht nur Datenstrukturen): hinzufügen, ändern,
- * löschen und zurücknehmen, Speicherfehler, Import-Meldung, Teilen mit Auswahl.
- * Das Markup stammt aus dem Build, damit die echten Seiten geprüft werden.
+ * Custom sentences on Start (Marc, 08.12.2026) in the DOM (not just data structures): add, change,
+ * delete and undo, storage errors, import message, sharing with selection.
+ * The markup comes from the build so that the real pages are tested.
  */
 const seite = resolve(process.cwd(), 'dist/de/index.html');
 
-describe('Sprechhilfe: Hooks von Skript und Seite', () => {
-  it('findet jeden data-sh-Haken der Skripte in Seiten oder Rahmen', () => {
+describe('Sprechhilfe: hooks of script and page', () => {
+  it('finds every data-sh hook of the scripts in pages or frames', () => {
     const lesen = (ordner: string) =>
       readdirSync(resolve(process.cwd(), ordner))
         .filter((d) => /^sprechhilfe.*\.ts$/.test(d) || d.endsWith('.astro'))
@@ -34,13 +34,13 @@ describe('Sprechhilfe: Hooks von Skript und Seite', () => {
     const seiten = lesen('src/components/sprechhilfe') + lesen('src/components/sprechhilfe/inhalt') + readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
     const haken = new Set([...client.matchAll(/\[(data-sh-[\w-]+)\]/g)].map((m) => m[1]));
     expect(haken.size).toBeGreaterThan(20);
-    // dynamisch im Skript erzeugt
+    // created dynamically in the script
     const dynamisch = new Set(['data-sh-ansage', 'data-sh-foto', 'data-sh-einblenden', 'data-sh-wort-vorschlag', 'data-sh-entfernen', 'data-sh-hinzufuegen', 'data-sh-griff', 'data-sh-zeile', 'data-sh-schalter', 'data-sh-seitennr', 'data-sh-ordnung-schritt', 'data-sh-ordnen-box', 'data-sh-ordnen-reset', 'data-sh-schritt', 'data-sh-auge', 'data-sh-ordnen-knoepfe', 'data-sh-ordnen-status']);
     for (const h of haken) if (!dynamisch.has(h)) expect(seiten, h).toContain(h);
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: board in the DOM', () => {
   let root: HTMLElement;
   let abbruch: AbortController;
   let gross: Mock<(satz: string, von: HTMLElement, bild?: string) => void>;
@@ -62,7 +62,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     sende(satz, wort, bild);
   };
   const kachel = (kennung: string) => root.querySelector<HTMLElement>(`[data-sh-kacheln] > li[data-sh-id="${kennung}"]`)!;
-  /** „Bearbeiten“ in der Großanzeige; die Kennung trägt dort sonst zeigeGross ein, das hier ersetzt ist. */
+  /** “Bearbeiten” in the large display; there the ID is otherwise entered by zeigeGross, which is replaced here. */
   const bearbeite = (kennung: string) => {
     const knopf = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;
     knopf.dataset.shKennung = kennung;
@@ -90,10 +90,10 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     history.replaceState(null, '', '/');
   });
 
-  describe('zwei offene Tabs', () => {
+  describe('two open tabs', () => {
     const fremd = () => speichereNeuenSatz('Handtuch', gespeichert());
 
-    it('überschreibt beim Hinzufügen kein Wort aus einem anderen Tab', () => {
+    it('does not overwrite a word from another tab when adding', () => {
       starte(['Brille']);
       fremd();
       tippe('Apfel');
@@ -101,7 +101,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
       expect(liste()).toEqual(['Brille', 'Handtuch', 'Apfel']);
     });
 
-    it('überschreibt beim Löschen kein Wort aus einem anderen Tab', async () => {
+    it('does not overwrite a word from another tab when deleting', async () => {
       starte(['Brille']);
       fremd();
       tippe('Apfel');
@@ -113,7 +113,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
       await vi.waitFor(() => expect(gespeichert()).toEqual(['Handtuch', 'Apfel', 'Seife']));
     });
 
-    it('zeigt fremde Wörter sofort und beim Wiederkehren in den Tab', () => {
+    it('shows words from elsewhere immediately and on returning to the tab', () => {
       starte();
       fremd();
       window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.SPRECHHILFE_SAETZE }));
@@ -123,7 +123,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
       expect(liste()).toEqual(['Handtuch', 'Seife']);
     });
 
-    it('behält Kacheln der Sitzung, wenn der Browser das Speichern verweigert', () => {
+    it('keeps tiles of the session when the browser refuses to save', () => {
       starte();
       const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('voll', 'QuotaExceededError'); });
       tippe('Apfel');
@@ -135,7 +135,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     });
   });
 
-  it('zeigt mitgelieferte Kacheln in der Reihenfolge des Plans, gespeicherte Sätze ohne Tafel auf ihrem bisher gezeigten Platz, ohne Sätze zu ändern', () => {
+  it('shows bundled tiles in the order of the plan, saved sentences without a board in the place shown so far, without changing sentences', () => {
     starte(['Ich heiße Anna.', 'Ich trinke nur Tee.']);
     const ids = sichtbar();
     expect(ids).toEqual([...STANDARD_START_IDS.slice(0, 6), satzKennung('Ich heiße Anna.'), satzKennung('Ich trinke nur Tee.'), ...STANDARD_START_IDS.slice(6)]);
@@ -144,7 +144,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(STORAGE_KEYS.SPRECHHILFE_SAETZE).toBe('navigator-sprechhilfe-saetze');
   });
 
-  it('führt die frühere Adresse #bearbeiten auf die normale Tafel', () => {
+  it('leads the former address #bearbeiten to the normal board', () => {
     starte([], '#bearbeiten');
     expect(location.hash).toBe('');
     expect(root.querySelector('dialog[open]')).toBeNull();
@@ -152,13 +152,13 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(false);
   });
 
-  it('öffnet #aussagen-hinzufuegen das Hinzufügen-Blatt und nimmt die Adresse zurück', () => {
+  it('opens the add sheet for #aussagen-hinzufuegen and takes the address back', () => {
     starte([], '#aussagen-hinzufuegen');
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
     expect(location.hash).toBe('');
   });
 
-  it('öffnet aus der Großanzeige das Blatt mit dem Satz der Kachel', () => {
+  it('opens the sheet with the sentence of the tile from the large display', () => {
     starte();
     bearbeite('durst');
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
@@ -166,7 +166,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(root.querySelector<HTMLElement>('[data-sh-ausblenden]')!.hidden).toBe(false);
   });
 
-  it('fügt hinzu, hebt die neue Kachel hervor, meldet es und lehnt Doppel ab', () => {
+  it('adds, highlights the new tile, announces it and rejects duplicates', () => {
     starte();
     tippe('Ich trinke nur Tee.');
     expect(liste()).toEqual(['Ich trinke nur Tee.']);
@@ -187,14 +187,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(liste()).toHaveLength(1);
   });
 
-  it('zeigt „Anhören“ immer, sperrt es ohne Text ohne Meldung und Fokuswechsel und gibt es mit Text frei', () => {
+  it('always shows “Anhören”, disables it without text without message or focus change and enables it with text', () => {
     starte();
     klick('[data-sh-kachel-neu]');
     const anhoeren = root.querySelector<HTMLElement>('[data-sh-anhoeren]')!;
     const feld = root.querySelector<HTMLTextAreaElement>('#sh-neuer-satz')!;
     expect(anhoeren.hidden).toBe(false);
     expect(anhoeren.getAttribute('aria-disabled')).toBe('true');
-    // Kein Autofokus: Die Tastatur verdeckte sonst die Bildwahl.
+    // No autofocus: the keyboard would otherwise cover the picture selection.
     expect(document.activeElement).toBe(root.querySelector('[data-sh-blatt-titel]'));
     const vorher = document.activeElement;
     anhoeren.click();
@@ -208,7 +208,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(anhoeren.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('sperrt „Speichern“ ohne Text und Foto und legt dann nichts an, auch nicht per Enter', () => {
+  it('disables “Speichern” without text and photo and then creates nothing, not even via Enter', () => {
     starte();
     klick('[data-sh-kachel-neu]');
     const speichern = root.querySelector<HTMLElement>('[data-sh-speichern]')!;
@@ -219,7 +219,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(gespeichert()).toEqual([]);
   });
 
-  it('füllt bei leerem Feld das Wort des Symbols ein, lässt einen getippten Text stehen und zeigt das Bild sofort', () => {
+  it('fills in the word of the symbol when the field is empty, leaves typed text in place and shows the picture immediately', () => {
     starte();
     klick('[data-sh-kachel-neu]');
     klick('[data-sh-bild-hinzu]');
@@ -242,7 +242,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(kachel(satzKennung('Ich brauche Wasser.')).querySelector('.sh-bild')).toBeNull();
   });
 
-  it('entfernt das Bild einer mitgelieferten Kachel', () => {
+  it('removes the picture of a bundled tile', () => {
     starte();
     bearbeite('durst');
     klick('[data-sh-bild-entfernen]');
@@ -250,7 +250,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELN) ?? '{}').durst).toEqual({ b: '' });
   });
 
-  it('vergibt beim Hinzufügen mit Bild das Wort selbst und zeigt Bildwahl ohne Wortfeld', () => {
+  it('assigns the word itself when adding with a picture and shows the picture selection without a word field', () => {
     starte();
     klick('[data-sh-kachel-neu]');
     expect(root.querySelector<HTMLElement>('[data-sh-kachelfelder]')!.hidden).toBe(true);
@@ -260,7 +260,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(li.querySelector('.sh-wort')!.textContent).toBeTruthy();
   });
 
-  it('löscht erst nach Rückfrage im Blatt und nimmt das Löschen an derselben Stelle zurück, mit Wort und Bild', () => {
+  it('deletes only after confirmation in the sheet and undoes the deletion in the same place, with word and picture', () => {
     starte(['Eins.']);
     tippe('Zwei.', 'Zwo', 'durst');
     tippe('Drei.');
@@ -283,7 +283,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(zwei.querySelector('image')!.getAttribute('href')).toContain('durst');
   });
 
-  it('blendet eine mitgelieferte Kachel aus und nimmt es zurück', () => {
+  it('hides a bundled tile and undoes it', () => {
     starte();
     bearbeite('schmerzen');
     expect(root.querySelector<HTMLElement>('[data-sh-kachel-loeschen]')!.hidden).toBe(true);
@@ -295,7 +295,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(kachel('schmerzen').hasAttribute('data-sh-ausgeblendet')).toBe(false);
   });
 
-  it('holt ausgeblendete Kacheln über #ausgeblendete-kacheln zurück', () => {
+  it('brings back hidden tiles via #ausgeblendete-kacheln', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: ['schmerzen'] } }));
     starte([], '#ausgeblendete-kacheln');
     expect(location.hash).toBe('');
@@ -307,12 +307,12 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(ordnung().tafel.aus).not.toContain('schmerzen');
   });
 
-  it('öffnet ohne ausgeblendete Kacheln kein leeres Blatt', () => {
+  it('does not open an empty sheet without hidden tiles', () => {
     starte([], '#ausgeblendete-kacheln');
     expect(root.querySelector('dialog[open]')).toBeNull();
   });
 
-  it('behält beim Speichern einer geänderten Kachel ihre Stelle', () => {
+  it('keeps the position of a changed tile when saving', () => {
     starte(['Eins.', 'Zwei.', 'Drei.']);
     const vorher = sichtbar();
     bearbeite(satzKennung('Zwei.'));
@@ -322,14 +322,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(gespeichert()).toEqual(['Eins.', 'Zwei geändert.', 'Drei.']);
   });
 
-  it('öffnet das Blatt auch, wenn das Kachelraster schon blättert', () => {
+  it('opens the sheet even when the tile grid is already paging', () => {
     starte();
     kachelRaster(root, abbruch.signal);
     klick('[data-sh-kachel-neu]');
     expect(root.querySelector('dialog[data-sh-blatt]')!.hasAttribute('open')).toBe(true);
   });
 
-  it('fragt vor dem Verwerfen und behält beim Weiterschreiben den Text', () => {
+  it('asks before discarding and keeps the text when you continue writing', () => {
     starte();
     const satz = root.querySelector<HTMLInputElement>('#sh-neuer-satz')!;
     klick('[data-sh-kachel-neu]');
@@ -342,7 +342,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(liste()).toEqual(['Ich möchte eine Pause.']);
   });
 
-  it('lässt „start“ und „phrases“ im Speicher unverändert und liest nur „tafel“', () => {
+  it('leaves “start” and “phrases” in storage unchanged and only reads “tafel”', () => {
     const alt = { start: { r: ['durst', 'hilfe'], aus: ['toilette'] }, phrases: { r: ['langsamer'], aus: [] } };
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(alt));
     starte();
@@ -353,13 +353,13 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     expect(o.tafel).toBeDefined();
   });
 
-  it('vereinfacht die Einstellungsübersicht und entfernt „Kacheln oder Liste“ aus „Startseite anpassen“', () => {
+  it('simplifies the settings overview and removes “Kacheln oder Liste” from “Startseite anpassen”', () => {
     const hilfeDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const wege = [...hilfeDok.querySelectorAll<HTMLAnchorElement>('[data-sh-einstellungen] a.sh-weg-link')].map((a) => a.getAttribute('href'));
     expect(wege).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
-  it('platziert die Aphasiekarte oberhalb der neutralen Antwortgruppe und zeigt Ja/Nein/Weiß nicht nur auf der Tafel', () => {
+  it('places the aphasia card above the neutral answer group and shows Ja/Nein/Weiß nicht only on the board', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
     const ausweis = startDok.querySelector('.sh-ausweis-bereich')!;
@@ -378,7 +378,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
     }
   });
 
-  it('meldet, wenn der Browser das Speichern verweigert, und arbeitet weiter', () => {
+  it('reports when the browser refuses to save, and keeps working', () => {
     starte();
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('voll', 'QuotaExceededError');
@@ -389,7 +389,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Tafel im DOM', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))('Sprechhilfe: Schreiben im DOM', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))('Sprechhilfe: writing in the DOM', () => {
   const abcSeite = resolve(process.cwd(), 'dist/de/write/index.html');
   let root: HTMLElement;
   let abbruch: AbortController;
@@ -414,7 +414,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     history.replaceState(null, '', location.pathname);
   });
 
-  it('zeigt direkt das Schreiben ohne Liste, Einstiegskacheln und Aphasiekarte', () => {
+  it('shows writing directly, without list, entry tiles and aphasia card', () => {
     const f = sprechhilfe('de');
     expect(root.querySelector<HTMLElement>('[data-sh-tafel="schreiben"]')!.hidden).toBe(false);
     for (const weg of ['[data-sh-einstieg]', '[data-sh-bib-ansicht]', '[data-sh-bib-liste]', '[data-sh-karte]', '.sh-schreiben-einstieg', '.sh-saetze-bearbeiten', '.sh-reiter']) {
@@ -429,7 +429,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect([...root.querySelectorAll('.sh-schreib-aktionen > button')].map((b) => b.textContent!.trim())).toEqual([f.schreibseite.wortFinden.titel, f.schreibseite.leeren]);
   });
 
-  it('schaltet große ABC- und 123-Tasten innerhalb von Schreiben um und behält den Text', () => {
+  it('toggles the large ABC and 123 keys within writing and keeps the text', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
     expect(root.querySelector<HTMLElement>('[data-sh-tastenfeld]')!.hidden).toBe(true);
     expect(root.querySelector('[data-sh-leeren]')!.getAttribute('aria-disabled')).toBe('true');
@@ -457,7 +457,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect(gezeigte).toEqual(['Hallo tee']);
   });
 
-  it('behält die begonnene Nachricht über einen Seitenwechsel', () => {
+  it('keeps the started message across a page change', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
     feld.value = 'Ich möchte morgen';
     window.dispatchEvent(new Event('pagehide'));
@@ -467,7 +467,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     sessionStorage.clear();
   });
 
-  it('macht ein versehentliches Leeren mit einem Klick rückgängig', () => {
+  it('undoes an accidental clearing with one click', () => {
     const feld = root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!;
     feld.value = 'Ich brauche meine Brille.';
     feld.dispatchEvent(new Event('input'));
@@ -479,7 +479,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
   });
 
-  describe('gelöschten Text wiederherstellen', () => {
+  describe('restore deleted text', () => {
     const TEXT = '  Liebe Zoë,\n\n„Çedille“ & <b>ß</b> – 3 €?\n👋🏽 ';
     const el = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const feld = () => el<HTMLTextAreaElement>('[data-sh-feld]');
@@ -490,7 +490,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       el('[data-sh-leeren]').click();
     };
 
-    it('stellt Zeilen, Leerzeichen und Sonderzeichen unverändert wieder her, auch als Entwurf', () => {
+    it('restores lines, spaces and special characters unchanged, also as a draft', () => {
       loesche();
       expect(feld().value).toBe('');
       el('[data-sh-schreib-rueck-knopf]').click();
@@ -501,7 +501,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     });
 
     it.each(['[data-sh-leeren]', '[data-sh-zeigen]', '[data-sh-zeichen-zurueck]', '[data-sh-taste=" "]'])(
-      'behält „Rückgängig“ bei einem weiteren Tipp auf %s',
+      'keeps “Rückgängig” after another tap on %s',
       (knopf) => {
         loesche();
         el(knopf).click();
@@ -512,7 +512,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       },
     );
 
-    it('überschreibt neu geschriebenen Text nie', () => {
+    it('never overwrites newly written text', () => {
       loesche();
       feld().value = 'Neu';
       feld().dispatchEvent(new Event('input'));
@@ -527,21 +527,21 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(feld().value).toBe('A');
     });
 
-    it('stellt nach zweimaligem Löschen den zuletzt gelöschten Text wieder her', () => {
+    it('restores the most recently deleted text after deleting twice', () => {
       loesche('Eins');
       loesche('Zwei');
       el('[data-sh-schreib-rueck-knopf]').click();
       expect(feld().value).toBe('Zwei');
     });
 
-    it('speichert den gelöschten Text nirgends', () => {
+    it('does not store the deleted text anywhere', () => {
       loesche('Geheimer Satz');
       window.dispatchEvent(new Event('pagehide'));
       for (const ort of [localStorage, sessionStorage]) expect(JSON.stringify({ ...ort })).not.toContain('Geheimer');
       expect(location.href + JSON.stringify(history.state)).not.toContain('Geheimer');
     });
 
-    it('nennt Meldung und Knopf in allen neun Sprachen', () => {
+    it('names message and button in all nine languages', () => {
       const texte = SPRACHEN.map((s) => sprechhilfe(s).schreibseite);
       expect(texte.map((t) => t.geleert)).toEqual(expect.arrayContaining(['Text gelöscht', 'Text cleared']));
       expect(new Set(texte.map((t) => t.geleert)).size).toBe(9);
@@ -549,7 +549,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
     });
   });
 
-  describe('feste Knöpfe und eine Meldung', () => {
+  describe('fixed buttons and one message', () => {
     const f = sprechhilfe('de');
     const meldungen = () =>
       ['[data-sh-leer]', '[data-sh-schreib-rueck]'].filter((sel) => !root.querySelector<HTMLElement>(sel)!.hidden).length;
@@ -559,7 +559,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       feld.dispatchEvent(new Event('input'));
     };
 
-    it.each(['[data-sh-zeigen]', '[data-sh-leeren]'])('zeigt bei leerem Feld über %s „Bitte zuerst etwas schreiben.“ und sonst nichts', (knopf) => {
+    it.each(['[data-sh-zeigen]', '[data-sh-leeren]'])('shows “Bitte zuerst etwas schreiben.” and nothing else for %s with an empty field', (knopf) => {
       const el = root.querySelector<HTMLElement>(knopf)!;
       expect(el.hidden).toBe(false);
       expect(el.getAttribute('aria-disabled')).toBe('true');
@@ -569,7 +569,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(meldungen()).toBe(1);
     });
 
-    it('leert ein Feld mit nur Leerzeichen und meldet, dass nichts da ist', () => {
+    it('empties a field containing only spaces and reports that there is nothing there', () => {
       schreibe('   ');
       root.querySelector<HTMLElement>('[data-sh-leeren]')!.click();
       expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value).toBe('');
@@ -577,7 +577,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(root.querySelector<HTMLElement>('[data-sh-schreib-rueck]')!.hidden).toBe(true);
     });
 
-    it('zeigt immer nur eine Meldung: nach Löschen verschwindet der Hinweis, nach Tippen die Rückgängig-Zeile', () => {
+    it('always shows only one message: after deleting the hint disappears, after typing the undo row', () => {
       root.querySelector<HTMLElement>('[data-sh-zeigen]')!.click();
       expect(meldungen()).toBe(1);
       schreibe('Ich brauche Hilfe.');
@@ -593,7 +593,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
 
 const frSeite = (name: string) => resolve(process.cwd(), `dist/fr/${name ? `${name}/` : ''}index.html`);
 
-describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedienung im DOM', () => {
+describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe French: operation in the DOM', () => {
   let abbruch: AbortController;
   const lade = (name: string) => {
     const dok = new DOMParser().parseFromString(readFileSync(frSeite(name), 'utf8'), 'text/html');
@@ -611,7 +611,7 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
     Reflect.deleteProperty(navigator, 'share');
   });
 
-  it('schreibt Akzentbuchstaben von der ABC-Tafel', () => {
+  it('writes accented letters from the ABC board', () => {
     const root = lade('write');
     schreibseite(root, abbruch.signal, () => {});
     root.querySelector<HTMLElement>('[data-sh-tasten-umschalten]')!.click();
@@ -619,7 +619,7 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
     expect(root.querySelector<HTMLTextAreaElement>('[data-sh-feld]')!.value.toLowerCase()).toBe('é');
   });
 
-  it('meldet auf Französisch beim Hinzufügen eines eigenen Satzes', () => {
+  it('reports in French when adding a custom sentence', () => {
     const root = lade('');
     startseite(root, abbruch.signal, () => {});
     root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
@@ -632,10 +632,10 @@ describe.skipIf(!existsSync(frSeite('write')))('Sprechhilfe französisch: Bedien
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Sprachwahl in den Einstellungen', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: language selection in the settings', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
 
-  it.each(SPRACHEN)('bietet die Sprachwahl ausschließlich unter Einstellungen → Sprache (%s)', (sprache) => {
+  it.each(SPRACHEN)('offers the language selection exclusively under Einstellungen → Sprache (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(lade(f.pfade.tafel).querySelector('.sh-leiste [popovertarget="sh-sprachwahl"]')).toBeNull();
     expect(lade(f.pfade.tafel).querySelector('.sh-leiste .sh-zahnrad')!.getAttribute('href')).toBe(f.pfade.hilfe);
@@ -649,8 +649,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Sprachwahl in den Einstellunge
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechhilfe: Kachelraster', () => {
-  it.each(SPRACHEN)('passt jedes Raster auf einen Bildschirm: kurze und eindeutige Wörter, voller Satz dabei (%s)', (sprache) => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechhilfe: tile grid', () => {
+  it.each(SPRACHEN)('fits every grid on one screen: short and unambiguous words, full sentence included (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
     const kacheln = [...dok.querySelectorAll('.sh-kacheln li .sh-kachel')];
@@ -661,11 +661,11 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechh
   });
 });
 
-/** Männliche oder weibliche Stimme (Marc, 07.12.2026). */
-describe('Sprechhilfe: Geschlecht der Stimme', () => {
+/** Male or female voice (Marc, 07.12.2026). */
+describe('Sprechhilfe: gender of the voice', () => {
   const s = (name: string, voiceURI = name, lang = 'de-DE') => ({ name, voiceURI, lang, localService: true });
 
-  it('nimmt das Geschlecht aus den Herstellerangaben', () => {
+  it('takes the gender from the vendor information', () => {
     for (const n of ['Anna', 'Anna (Erweitert)', 'Microsoft Hedda - German (Germany)', 'Google UK English Female']) expect(geschlecht(s(n)), n).toBe('w');
     for (const n of ['Microsoft Stefan - German (Germany)', 'Google UK English Male']) expect(geschlecht(s(n)), n).toBe('m');
     expect(geschlecht(s('Anna', 'com.apple.voice.compact.de-DE.Anna'))).toBe('w');
@@ -679,16 +679,16 @@ describe('Sprechhilfe: Geschlecht der Stimme', () => {
     expect(geschlecht(s('Oliver', 'x', 'en-GB'))).toBe('m');
   });
 
-  it('schließt aus einem unbekannten Vornamen nichts', () => {
+  it('infers nothing from an unknown first name', () => {
     for (const n of ['Gisela', 'Konrad', 'Microsoft Unbekannt - German (Germany)']) expect(geschlecht(s(n)), n).toBeNull();
   });
 
-  it('rät nicht, wenn Android nur die Sprache nennt', () => {
+  it('does not guess when Android only names the language', () => {
     expect(geschlecht(s('Deutsch Deutschland'))).toBeNull();
     expect(geschlecht(s('German (Germany)'))).toBeNull();
   });
 
-  it('wählt nach Geschlecht und fällt auf die vorhandene Stimme zurück', () => {
+  it('chooses by gender and falls back to the existing voice', () => {
     const stefan = 'Microsoft Stefan';
     const alle = [s('Anna'), s(stefan)];
     expect(waehleStimme(alle, 'de', null, 'm')?.name).toBe(stefan);
@@ -698,17 +698,17 @@ describe('Sprechhilfe: Geschlecht der Stimme', () => {
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: voice tiles in the build', () => {
   const lade = (pfad: string) => new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8'), 'text/html');
 
-  // Das gewünschte Geschlecht ist immer wählbar, dank der mitgelieferten Stimmen (Marc, 07.12.2026).
-  it.each(SPRACHEN)('%s: die Geschlechtskacheln stehen immer da', (sprache) => {
+  // The desired gender can always be chosen, thanks to the bundled voices (Marc, 07.12.2026).
+  it.each(SPRACHEN)('%s: the gender tiles are always there', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = lade(f.pfade.ton);
     expect([...dok.querySelectorAll('[data-sh-geschlecht]')].map((k) => k.textContent?.trim())).toEqual([f.hilfeseite.maennlich, f.hilfeseite.weiblich]);
     expect(dok.querySelector('[data-sh-geschlecht-wahl]')?.hasAttribute('hidden')).toBe(false);
     expect(dok.getElementById('sh-audio')?.textContent).toContain(`"sprache":"${sprache}"`);
-    // Ein Tipp auf die Stimme spricht die Probe; ein eigener Knopf dafür entfällt (Marc, 16.12.2026).
+    // A tap on the voice speaks the sample; a separate button for it is dropped (Marc, 16.12.2026).
     expect(dok.querySelector('[data-sh-stimme-testen], [data-sh-laden]')).toBeNull();
     expect(dok.querySelector('[data-sh-stimmen] [data-sh-test-stumm]')).not.toBeNull();
     expect(lade(f.pfade.stimme).querySelector('[data-sh-eigene-gruppe]')!.firstElementChild!.matches('[data-sh-laden]')).toBe(true);
@@ -716,8 +716,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
     expect(lade(f.pfade.stimme).querySelector('[data-sh-tempo]')).toBeNull();
   });
 
-  /** Die Blätterknöpfe stehen über den Kacheln und zeigen nur Pfeile; ihren Namen tragen sie für Vorlesen. */
-  it.each(SPRACHEN)('%s: die Starttafel hat über den Kacheln Zurück- und Weiter-Pfeile mit Namen', (sprache) => {
+  /** The paging buttons sit above the tiles and show only arrows; they carry their name for screen readers. */
+  it.each(SPRACHEN)('%s: the start board has named back and forward arrows above the tiles', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = lade(f.pfade.tafel);
     const knoepfe = [...dok.querySelectorAll('[data-sh-blaettern] button[data-sh-seite]')];
@@ -730,14 +730,14 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimmkacheln im Build', () => 
   });
 });
 
-describe('Sprechhilfe: Blättern', () => {
-  it('lässt ausgeblendete Kacheln auch gegen stärkere Seitenregeln ausgeblendet', () => {
+describe('Sprechhilfe: paging', () => {
+  it('keeps hidden tiles hidden even against stronger page rules', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/components/SprechhilfeRahmen.astro'), 'utf8');
     expect(css).toContain('.sh-kacheln li[data-sh-aus] { display: none !important; }');
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: choosing voice and sound in the DOM', () => {
   const f = sprechhilfe('de');
   const stimmen = ['Anna', 'Microsoft Stefan'].map((name) => ({ name, voiceURI: name, lang: 'de-DE', localService: true }));
   let abbruch: AbortController;
@@ -767,7 +767,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
     document.body.replaceChildren();
   });
 
-  it('sagt erst nach drei Sekunden ohne Stimmen, dass keine da ist', async () => {
+  it('says only after three seconds without voices that there is none', async () => {
     const { initStimme, stimmenStand } = await import('../client/sprechhilfe-sprechen');
     vi.useFakeTimers();
     stelle([]);
@@ -780,7 +780,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
     expect(stimmenStand()).toBe('keine');
   });
 
-  it('wechselt mit einem Tipp die Stimme, spricht die Probe und nennt die Gerätestimme', async () => {
+  it('switches the voice with one tap, speaks the sample and names the device voice', async () => {
     const { initStimme } = await import('../client/sprechhilfe-sprechen');
     const { stimmenWahl } = await import('../client/sprechhilfe-meine');
     stelle(stimmen);
@@ -798,7 +798,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
     expect(name()).toBe('Microsoft Stefan');
   });
 
-  it('spielt beim Anhören die Stimme, ohne die Wahl zu ändern', async () => {
+  it('plays the voice when listening without changing the choice', async () => {
     const { initStimme, aktiveStimme } = await import('../client/sprechhilfe-sprechen');
     const { stimmenWahl } = await import('../client/sprechhilfe-meine');
     stelle(stimmen);
@@ -812,7 +812,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Stimme wählen und Ton im DOM'
   });
 });
 
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückmeldung im DOM', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: feedback in the DOM', () => {
   const f = sprechhilfe('de');
   let abbruch: AbortController;
   const starte = async () => {
@@ -835,7 +835,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückmeldung im DOM', () => {
     document.body.replaceChildren();
   });
 
-  it('fragt nach dem Problem nur bei „Etwas klappt nicht“', async () => {
+  it('asks about the problem only for “Etwas klappt nicht”', async () => {
     const form = await starte();
     const feld = form.querySelector<HTMLElement>('[data-sh-melden-problem]')!;
     expect(feld.hidden).toBe(true);
@@ -847,7 +847,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückmeldung im DOM', () => {
     expect(new FormData(form).get('problem')).toBeNull();
   });
 
-  it('sendet ohne Text und unterscheidet Serverfehler von fehlender Verbindung', async () => {
+  it('sends without text and distinguishes server errors from a missing connection', async () => {
     const form = await starte();
     const fehler = () => form.querySelector('[data-sh-melden-fehler]')!.textContent;
     waehle(form, 'gefaellt');
@@ -864,8 +864,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückmeldung im DOM', () => {
   });
 });
 
-// Marc, 08.12.2026: Nach einem Ort führt „Zurück“ zur selben Kachelseite, ein neuer Aufruf beginnt vorn.
-describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', () => {
+// Marc, 08.12.2026: after a place, “Zurück” leads to the same tile page, a new visit starts at the beginning.
+describe.skipIf(!existsSync(seite))('Sprechhilfe: return to the tile page', () => {
   let abbruch: AbortController;
   const starte = () => {
     const dok = new DOMParser().parseFromString(readFileSync(seite, 'utf8'), 'text/html');
@@ -888,7 +888,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     document.body.innerHTML = '';
   });
 
-  it('merkt die aktuelle Seite beim Verlassen und stellt sie nach „Zurück“ wieder her', () => {
+  it('remembers the current page on leaving and restores it after “Zurück”', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
     expect(stand(root)).toBe('2 von 3');
@@ -905,7 +905,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     expect(merker().zurueck).toBeUndefined();
   });
 
-  it('stellt die Kachelseite nach dem Wechsel zu „Schreiben“ über „Zurück“ wieder her, nicht bei neuem Aufruf', () => {
+  it('restores the tile page via “Zurück” after switching to “Schreiben”, not on a new visit', () => {
     const root = starte();
     const aktion = document.createElement('a');
     aktion.className = 'sh-aktion';
@@ -928,7 +928,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
     expect(stand(starte())).toBe('1 von 3');
   });
 
-  it('hält beim Verlassen die aktuelle Seite fest, nicht die eines früheren Besuchs', () => {
+  it('records the current page on leaving, not that of an earlier visit', () => {
     let root = starte();
     root.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
     window.dispatchEvent(new Event('pagehide'));
@@ -940,8 +940,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: Rückkehr zur Kachelseite', ()
   });
 });
 
-describe('Sprechhilfe: Wischen lässt den Fokus, wo er ist', () => {
-  it('blättert, ohne den Fokus zu versetzen', () => {
+describe('Sprechhilfe: swiping leaves the focus where it is', () => {
+  it('pages without moving the focus', () => {
     const abbruch = new AbortController();
     const kacheln = Array.from({ length: 13 }, (_, i) => `<li data-sh-id="k${i}"><button class="sh-kachel">${i}</button></li>`).join('');
     document.body.innerHTML = `<div id="w"><button id="anderswo">x</button><div><ul data-sh-kacheln>${kacheln}</ul>

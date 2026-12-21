@@ -1,5 +1,5 @@
-// Isolierter Discovery-Prototyp mit erfundenen Daten: unsigniert, ohne Konto, nicht Teil der App.
-// Aufruf: node experiments/wallet/prototyp.mjs
+// Isolated discovery prototype with made-up data: unsigned, without an account, not part of the app.
+// Usage: node experiments/wallet/prototyp.mjs
 const karte = {
   titel: 'Ich habe eine Aphasie.',
   bitten: ['Bitte lassen Sie mir Zeit zum Antworten.', 'Bitte sprechen Sie langsam und deutlich.'],
@@ -7,7 +7,7 @@ const karte = {
 };
 const seriennummer = 'PROTOTYP-0001';
 
-/** Apple: Inhalt von pass.json. Zum Installieren fehlen Pass Type ID, Zertifikat, Manifest und Signatur. */
+/** Apple: content of pass.json. Installation still needs pass type ID, certificate, manifest and signature. */
 const apple = {
   formatVersion: 1,
   passTypeIdentifier: 'pass.example.prototyp',
@@ -24,7 +24,7 @@ const apple = {
 
 const de = (value) => ({ defaultValue: { language: 'de', value } });
 
-/** Google: Generic Object. Gesundheitsangaben brauchen laut Richtlinie eine Freigabe von Google. */
+/** Google: Generic Object. According to the policy, health information needs approval from Google. */
 const google = {
   id: `0000000000000000000.${seriennummer}`,
   classId: '0000000000000000000.prototyp',

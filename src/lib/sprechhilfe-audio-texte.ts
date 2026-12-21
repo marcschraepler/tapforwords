@@ -1,6 +1,6 @@
 import { satzVon, sprechhilfe, type Sprache } from './sprechhilfe';
 
-/** Alles, was die Sprechhilfe von sich aus spricht. Eigene Sätze und Freitext gehören nie dazu. */
+/** Everything the Sprechhilfe speaks on its own. Custom sentences and free text are never part of it. */
 export function festeTexte(sprache: Sprache): string[] {
   const f = sprechhilfe(sprache);
   const texte = [

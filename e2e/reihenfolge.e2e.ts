@@ -6,7 +6,7 @@ const gezeigt = (page: Page) => page.locator('[data-sh-start] [data-sh-kacheln] 
 const kennungen = (page: Page) => gezeigt(page).evaluateAll((l) => l.map((li) => (li as HTMLElement).dataset.shId!));
 const stand = (page: Page) => page.locator('[data-sh-start] .sh-stand');
 
-/** Anordnung aus der Zeit mit getrennter Seite: eine eigene Kachel hinter den 18 mitgelieferten. */
+/** Arrangement from the time with a separate page: one own tile after the 18 bundled ones. */
 const alt = async (page: Page, pfad: string) => {
   await page.goto(pfad);
   await page.evaluate((key) => {
@@ -20,7 +20,7 @@ const alt = async (page: Page, pfad: string) => {
 };
 
 for (const [pfad, name] of [['/fr/', 'fr'], ['/de/', 'de']] as const)
-  test(`${name}: alte Anordnung rückt auf, ein neues Foto steht am Ende und wird gezeigt`, async ({ page }) => {
+  test(`${name}: old arrangement moves up, a new photo is at the end and is shown`, async ({ page }) => {
     await alt(page, pfad);
     await expect(stand(page)).toContainText('4');
     const erste = await kennungen(page);
@@ -44,7 +44,7 @@ for (const [pfad, name] of [['/fr/', 'fr'], ['/de/', 'de']] as const)
     expect((await kennungen(page)).at(-1)).toMatch(/^f:/);
   });
 
-test('Die drei Größen teilen dieselbe Folge', async ({ page }) => {
+test('the three sizes share the same sequence', async ({ page }) => {
   await alt(page, '/fr/');
   const folgen: string[][] = [];
   for (const groesse of ['standard', 'gross', 'sehr-gross']) {

@@ -1,7 +1,7 @@
 name: CI
 
-# Qualitäts-Gates für jeden Pull Request und jeden Push auf main.
-# Dieselben vier Schritte wie in AGENTS.md und im Release-Workflow.
+# Quality gates for every pull request and every push to main.
+# The same four steps as in AGENTS.md and in the release workflow.
 on:
   pull_request:
   push:

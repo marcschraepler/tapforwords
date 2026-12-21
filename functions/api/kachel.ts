@@ -1,11 +1,11 @@
 import { istKachel } from '../../src/lib/kachel-zaehlung';
 
 const UMAMI = 'https://stats.msvg.eu/api/send';
-// Eigene Liste „Tap for Words – Kacheln“, getrennt von der Seitenstatistik.
+// Separate list „Tap for Words – Kacheln“, apart from the page statistics.
 const WEBSITE_ID = 'ad0e735d-ba08-46fa-b75e-579624bc11a7';
 /*
- * Feste Angaben statt der des Besuchers: So legt Umami alle Meldungen in denselben Sammeleintrag, ohne Land
- * oder Gerät. 192.0.2.1 ist für Dokumentation reserviert. Eine Browserkennung braucht es, weil Umami Bots verwirft.
+ * Fixed values instead of the visitor's: this way Umami puts all reports into the same collective entry, without
+ * country or device. 192.0.2.1 is reserved for documentation. A browser identifier is needed because Umami discards bots.
  */
 const IP = '192.0.2.1';
 const KENNUNG = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
@@ -32,8 +32,8 @@ export async function onRequestPost({ request, waitUntil }: PagesContext): Promi
       }),
       signal: AbortSignal.timeout(5_000),
     }).then(
-      (res) => void (res.ok || console.error('Kachelzählung:', res.status)),
-      (err) => console.error('Kachelzählung:', err),
+      (res) => void (res.ok || console.error('Tile count:', res.status)),
+      (err) => console.error('Tile count:', err),
     ),
   );
   return leer(204);

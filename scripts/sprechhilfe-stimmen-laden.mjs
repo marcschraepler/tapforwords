@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-// Cloudflare Pages nimmt höchstens 25 MiB je Datei, deshalb liegen die Modelle in Teilen.
+// Cloudflare Pages accepts at most 25 MiB per file, so the models are split into parts.
 const TEIL = 20 * 1024 * 1024;
 const ZIEL = 'public/sprechhilfe-stimmen';
 const daten = JSON.parse(readFileSync('src/data/sprechhilfe-stimmen.json', 'utf8'));
@@ -39,5 +39,5 @@ for (const s of daten.stimmen.filter((x) => x.ladbar && x.engine === 'piper')) {
   writeFileSync(join(ordner, 'konfig.json'), konfig);
   const sprecherId = s.sprecher ? JSON.parse(konfig).speaker_id_map[s.sprecher] : null;
   writeFileSync(index, JSON.stringify({ revision: daten.piperRevision, sprecherId, teile }));
-  console.log(`${s.sprache}-${s.art}: ${(modell.length / 1e6).toFixed(0)} MB in ${teile.length} Teilen`);
+  console.log(`${s.sprache}-${s.art}: ${(modell.length / 1e6).toFixed(0)} MB in ${teile.length} parts`);
 }

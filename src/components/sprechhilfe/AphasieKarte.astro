@@ -1,8 +1,8 @@
 ---
 /**
- * Einheitliche Darstellung der persönlichen Aphasiekarte:
- * flacher dunkelblauer Kartenkopf, weißer Kartenkörper, dezente Umrandung.
- * Wird im Vorzeige-Dialog (voll) und in den Einstellungen (kompakt) verwendet.
+ * Uniform rendering of the personal aphasia card:
+ * flat dark blue card header, white card body, subtle border.
+ * Used in the show dialog (full) and in the settings (compact).
  */
 import { Icon } from 'astro-icon/components';
 import SprechhilfeSymbol from '../SprechhilfeSymbol.astro';
@@ -256,7 +256,7 @@ const k = karteInhalt(f.karte, STANDARD_KARTE);
     flex-shrink: 0;
   }
 
-  /* Kompaktere Darstellung in den Karteneinstellungen */
+  /* More compact rendering in the card settings */
   .sk-ausweis-kompakt .sk-ausweis-kopf {
     padding: 0.875rem 1rem 1rem;
   }

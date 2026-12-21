@@ -1,4 +1,4 @@
-/** Texte rund um „Wort finden“ für Hilfeseite, Desktop-Spalte, „Über“ und „Forschung“. Der Anbieter steht nur als Platzhalter. */
+/** Texts around „Wort finden“ for the help page, desktop column, „Über“ and „Forschung“. The provider appears only as a placeholder. */
 import type { Sprache } from './sprechhilfe-basen';
 
 export interface WortSeitenTexte {

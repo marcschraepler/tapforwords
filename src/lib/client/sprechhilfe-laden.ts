@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 /**
- * Die Stimme fürs Gerät: laden, prüfen, entfernen und damit sprechen. Alles liegt im Speicher
- * `sh-stimmen-<sprache>`; gesendet wird nichts, der Satz bleibt im Browser.
+ * The voice for the device: load, verify, remove and speak with it. Everything is in the cache
+ * `sh-stimmen-<sprache>`; nothing is sent, the sentence stays in the browser.
  */
 import workerAdresse from './sprechhilfe-tts-worker?worker&url';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
@@ -17,8 +17,8 @@ const speicher = (sprache: Sprache) => caches.open(`sh-stimmen-${sprache}`);
 let laufzeitAbgleich: Promise<void> | null = null;
 
 /**
- * Hält die ~13 MB WASM-/Worker-Laufzeit einmalig in `sh-stimmen-laufzeit` statt je Sprache doppelt,
- * lädt nach einem Deploy neue Hashes still nach und räumt alte Hashes auf.
+ * Keeps the ~13 MB WASM/worker runtime once in `sh-stimmen-laufzeit` instead of twice per language,
+ * quietly loads new hashes after a deploy and cleans up old hashes.
  */
 export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
   if (typeof caches === 'undefined') return Promise.resolve();
@@ -35,7 +35,7 @@ export function aktualisiereLaufzeit(signal?: AbortSignal): Promise<void> {
         await cache.put(pfad, antwort);
       });
     }
-    // Erst jetzt: Ein abgebrochener Download lässt die alte Laufzeit nutzbar.
+    // Only now: an aborted download leaves the old runtime usable.
     for (const anfrage of await cache.keys()) {
       if (!aktuell.has(new URL(anfrage.url).pathname)) await cache.delete(anfrage);
     }
@@ -98,7 +98,7 @@ export async function entferne(sprache: Sprache, art: Geschlecht): Promise<void>
 
 const hex = (daten: ArrayBuffer) => [...new Uint8Array(daten)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Schwaches Klinik-WLAN bricht große Übertragungen ab. */
+/** Weak clinic Wi-Fi aborts large transfers. */
 async function dreimal<T>(signal: AbortSignal, versuch: () => Promise<T>): Promise<T> {
   for (let n = 1; ; n++) {
     try {
@@ -125,7 +125,7 @@ export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt:
     const index = (await antwort.clone().json()) as { teile: { datei: string; bytes: number; sha256: string }[] };
     const gesamt = index.teile.reduce((n, t) => n + t.bytes, 0);
     const platz = await navigator.storage?.estimate?.();
-    if (platz?.quota !== undefined && platz.quota - (platz.usage ?? 0) < gesamt * 1.5) throw new Error('zu wenig Speicher');
+    if (platz?.quota !== undefined && platz.quota - (platz.usage ?? 0) < gesamt * 1.5) throw new Error('not enough storage');
     await cache.put(`${ordner}index.json`, antwort);
     await cache.put(`${ordner}konfig.json`, await hole(`${ordner}konfig.json`));
     let da = 0;
@@ -133,7 +133,7 @@ export async function ladeStimme(sprache: Sprache, art: Geschlecht, fortschritt:
     fortschritt(0);
     for (const teil of index.teile) {
       const daten = await dreimal(signal, async () => (await hole(`${ordner}${teil.datei}`)).arrayBuffer());
-      if (hex(await crypto.subtle.digest('SHA-256', daten)) !== teil.sha256) throw new Error('Prüfsumme');
+      if (hex(await crypto.subtle.digest('SHA-256', daten)) !== teil.sha256) throw new Error('checksum');
       await cache.put(`${ordner}${teil.datei}`, new Response(daten));
       da += teil.bytes;
       fortschritt(Math.floor((da / gesamt) * 10) * 10);
@@ -178,7 +178,7 @@ function wav(pcm: Float32Array, rate: number): Blob {
   return new Blob([kopf.buffer, daten.buffer], { type: 'audio/wav' });
 }
 
-/** `null`, wenn die Stimme nicht rechtzeitig liefert; dann spricht das Gerät. */
+/** `null` if the voice does not deliver in time; then the device speaks. */
 export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist = 8000): Promise<Blob | null> {
   if (!arbeiter) {
     arbeiter = new Worker(workerAdresse, { type: 'module' });
@@ -190,7 +190,7 @@ export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist =
     arbeiter.onerror = beende;
   }
   clearTimeout(ruhe);
-  // Ein geladenes Modell belegt viel Arbeitsspeicher, den iOS sonst mit dem Tab zurückholt.
+  // A loaded model occupies a lot of memory, which iOS otherwise takes back together with the tab.
   ruhe = setTimeout(beende, 120_000);
   const nr = ++nummer;
   const aktiv = arbeiter;
@@ -201,7 +201,7 @@ export function erzeuge(sprache: Sprache, art: Geschlecht, text: string, frist =
     }, frist);
     offen.set(nr, (ton, teilFehlt) => {
       clearTimeout(wecker);
-      // Safari räumt Speicher von selbst: Fehlt ein Teil, gilt die Stimme wieder als nicht geladen.
+      // Safari clears storage on its own: if a part is missing, the voice counts as not loaded again.
       if (teilFehlt) void entferne(sprache, art);
       fertig(ton);
     });

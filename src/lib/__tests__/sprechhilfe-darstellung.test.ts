@@ -16,7 +16,7 @@ const KEY = STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG;
 const datei = (pfad: string) => resolve(process.cwd(), `dist${pfad}index.html`);
 const css = readFileSync(resolve(process.cwd(), 'src/styles/global.css'), 'utf8');
 
-/** Nachgebaute Medienabfragen: `system` ist das dunkle Gerät, `rechner` der Handyrahmen am Bildschirm. */
+/** Simulated media queries: `system` is the dark device, `rechner` the phone frame on the screen. */
 const medien = { system: false, rechner: false };
 const horcher: (() => void)[] = [];
 let ab: AbortController;
@@ -30,7 +30,7 @@ const meta = (name: string) => document.querySelector<HTMLMetaElement>(`meta[nam
 
 beforeEach(() => {
   ab = new AbortController();
-  // Das Skript bindet sich an Fenster und Dokument; ohne das Signal wirkten die Horcher in spätere Tests hinein.
+  // The script binds to window and document; without the signal the listeners would leak into later tests.
   for (const ziel of [window, document]) {
     const echt = ziel.addEventListener.bind(ziel) as (a: string, f: EventListener, o?: AddEventListenerOptions) => void;
     vi.spyOn(ziel, 'addEventListener').mockImplementation(((a: string, f: EventListener, o?: AddEventListenerOptions) => echt(a, f, { signal: ab.signal, ...o })) as never);
@@ -55,13 +55,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('Darstellung: Werte und Standard', () => {
-  it('kennt drei Werte und fällt sonst auf Hell', () => {
+describe('Appearance: values and default', () => {
+  it('knows three values and otherwise falls back to light', () => {
     for (const roh of [null, undefined, '', 'dark', 1, {}]) expect(pruefeDarstellung(roh)).toBe('hell');
     expect(DARSTELLUNGEN.map(pruefeDarstellung)).toEqual(['hell', 'dunkel', 'system']);
   });
 
-  it.each([null, '', 'dark', 'hell'])('bleibt bei gespeichertem Wert %s hell, auch auf einem dunklen Gerät', (wert) => {
+  it.each([null, '', 'dark', 'hell'])('stays light with saved value %s, even on a dark device', (wert) => {
     medien.system = true;
     if (wert !== null) localStorage.setItem(KEY, wert);
     starte();
@@ -69,7 +69,7 @@ describe('Darstellung: Werte und Standard', () => {
     expect([meta('theme-color'), meta('color-scheme')]).toEqual(['#F2F2F7', 'only light']);
   });
 
-  it('färbt bei Dunkel auch Browserleiste und Systemfelder, unabhängig vom Gerät', () => {
+  it('with dark also colors the browser bar and system fields, independent of the device', () => {
     localStorage.setItem(KEY, 'dunkel');
     starte();
     expect(dunkel()).toBe(true);
@@ -77,7 +77,7 @@ describe('Darstellung: Werte und Standard', () => {
     expect(css).toContain(`--tfw-canvas: ${LEISTE_DUNKEL};`);
   });
 
-  it('lässt am Rechner die Website um den Handyrahmen hell', () => {
+  it('keeps the website around the phone frame light on a computer', () => {
     medien.rechner = true;
     localStorage.setItem(KEY, 'dunkel');
     starte();
@@ -85,17 +85,17 @@ describe('Darstellung: Werte und Standard', () => {
     expect([meta('theme-color'), meta('color-scheme')]).toEqual(['#F2F2F7', 'only light']);
   });
 
-  it('bleibt ohne lesbaren Speicher hell', () => {
+  it('stays light without readable storage', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('gesperrt', 'SecurityError');
+      throw new DOMException('blocked', 'SecurityError');
     });
     expect(() => starte()).not.toThrow();
     expect(dunkel()).toBe(false);
   });
 });
 
-describe('Darstellung: Wechsel', () => {
-  it('folgt mit „Systemeinstellung“ dem Gerät sofort, mit fester Wahl nicht', () => {
+describe('Appearance: switching', () => {
+  it('follows the device immediately with “Systemeinstellung”, not with a fixed choice', () => {
     setzeDarstellung('system');
     starte();
     const geraet = (an: boolean) => {
@@ -114,14 +114,14 @@ describe('Darstellung: Wechsel', () => {
     expect(meta('theme-color')).toBe('#F2F2F7');
   });
 
-  it('übernimmt eine Änderung aus einem anderen Tab', () => {
+  it('takes over a change from another tab', () => {
     starte();
     localStorage.setItem(KEY, 'dunkel');
     window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
     expect(dunkel()).toBe(true);
   });
 
-  it('setzt beim Seitenwechsel die neue App-Seite vor dem Tausch dunkel, eine Seite der Website nicht', () => {
+  it('on page change makes the new app page dark before the swap, but not a website page', () => {
     localStorage.setItem(KEY, 'dunkel');
     starte();
     const wechsel = (kopf: string) => {
@@ -134,8 +134,8 @@ describe('Darstellung: Wechsel', () => {
   });
 });
 
-describe('Darstellung: Speichern und Auswahl', () => {
-  it('speichert die Wahl, entfernt sie bei Hell und lässt andere Daten unberührt', () => {
+describe('Appearance: saving and selection', () => {
+  it('saves the choice, removes it for light and leaves other data untouched', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'gross');
     starte();
     expect(setzeDarstellung('system')).toBe(true);
@@ -146,10 +146,10 @@ describe('Darstellung: Speichern und Auswahl', () => {
     expect(ZURUECK_EINSTELLUNGEN).toContain(KEY);
   });
 
-  it('gilt bis zum Neuladen, wenn der Browser das Speichern verweigert', () => {
+  it('applies until reload if the browser refuses to save', () => {
     starte();
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('voll', 'QuotaExceededError');
+      throw new DOMException('full', 'QuotaExceededError');
     });
     expect(setzeDarstellung('dunkel')).toBe(false);
     expect(leseDarstellung()).toBe('dunkel');
@@ -158,7 +158,7 @@ describe('Darstellung: Speichern und Auswahl', () => {
     expect(dunkel()).toBe(false);
   });
 
-  it.skipIf(!existsSync(datei('/de/help/appearance/')))('ein Tipp wirkt sofort, setzt den Haken und bleibt auf der Seite', () => {
+  it.skipIf(!existsSync(datei('/de/help/appearance/')))('a tap takes effect immediately, sets the checkmark and stays on the page', () => {
     starte();
     const dok = new DOMParser().parseFromString(readFileSync(datei('/de/help/appearance/'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
@@ -177,15 +177,15 @@ describe('Darstellung: Speichern und Auswahl', () => {
   });
 });
 
-describe('Darstellung: Sicherung', () => {
+describe('Appearance: backup', () => {
   const sichere = (d?: 'hell' | 'dunkel' | 'system') => baueSicherung(['Hallo.'], [], {}, new Date(), undefined, {}, undefined, 'standard', d);
-  it('schreibt die Wahl nur, wenn sie nicht Hell ist, und liest sie zurück', () => {
+  it('writes the choice only if it is not light, and reads it back', () => {
     expect(sichere()).not.toHaveProperty('darstellung');
     expect(sichere('hell')).not.toHaveProperty('darstellung');
     for (const d of ['dunkel', 'system'] as const) expect(leseSicherung(JSON.stringify(sichere(d)))!.darstellung).toBe(d);
   });
 
-  it('liest ältere und fehlerhafte Sicherungen weiter', () => {
+  it('keeps reading older and faulty backups', () => {
     for (const darstellung of [undefined, 'hell', 'schwarz', 1]) {
       const inhalt = leseSicherung(JSON.stringify({ ...sichere(), darstellung }))!;
       expect(inhalt.saetze).toEqual(['Hallo.']);
@@ -194,8 +194,8 @@ describe('Darstellung: Sicherung', () => {
   });
 });
 
-describe('Darstellung: Seiten', () => {
-  it('hat in jeder Sprache eigene Texte und liegt im Offline-Speicher', () => {
+describe('Appearance: pages', () => {
+  it('has its own texts in every language and is in the offline cache', () => {
     for (const s of SPRACHEN) {
       const t = DARSTELLUNG_TEXTE[s];
       expect(new Set([t.titel, t.hell, t.dunkel, t.system]).size, s).toBe(4);
@@ -205,13 +205,13 @@ describe('Darstellung: Seiten', () => {
     expect(saubererPfad('/de/help/appearance/')).toBe('/de/help/appearance/');
   });
 
-  it.skipIf(!existsSync(datei('/de/')))('steht auf jeder App-Seite im Kopf, auf der Website nicht', () => {
+  it.skipIf(!existsSync(datei('/de/')))('is in the head of every app page, not on the website', () => {
     for (const pfad of ['/', '/de/', '/de/write/', '/pl/help/appearance/', '/de/my-card/print/']) expect(readFileSync(datei(pfad), 'utf8'), pfad).toContain('data-sh-darstellung-skript');
     for (const pfad of ['/about/', '/de/background/', '/contact/', '/privacy/', '/de/legal-notice/']) expect(readFileSync(datei(pfad), 'utf8'), pfad).not.toContain('data-sh-darstellung-skript');
   });
 });
 
-/** Relative Leuchtdichte nach WCAG 2.2. */
+/** Relative luminance according to WCAG 2.2. */
 const licht = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -227,13 +227,13 @@ describe.each([
     ...['canvas', 'surface', 'surface-secondary'].flatMap((g): [string, string][] => [['ink', g], ['muted', g], ['primary', g], ['primary-active', g], ['danger-ink', g]]),
     ['ink', 'soft-blue'], ['primary-active', 'soft-blue'], ['success-ink', 'success-bg'], ['danger-ink', 'danger-bg'],
   ];
-  it.each(text)('Text %s auf %s erreicht 4,5:1', (a, b) => expect(kontrast(w(a), w(b))).toBeGreaterThanOrEqual(4.5));
-  it.each(['fill', 'fill-active', 'card-header'])('weiße Schrift auf %s erreicht 4,5:1', (a) => expect(kontrast('#FFFFFF', w(a))).toBeGreaterThanOrEqual(4.5));
-  it('der Fokusring erreicht 3:1 auf jeder Fläche', () => {
+  it.each(text)('text %s on %s reaches 4.5:1', (a, b) => expect(kontrast(w(a), w(b))).toBeGreaterThanOrEqual(4.5));
+  it.each(['fill', 'fill-active', 'card-header'])('white text on %s reaches 4.5:1', (a) => expect(kontrast('#FFFFFF', w(a))).toBeGreaterThanOrEqual(4.5));
+  it('the focus ring reaches 3:1 on every surface', () => {
     for (const g of ['canvas', 'surface', 'surface-secondary', 'soft-blue']) expect(kontrast(w('focus'), w(g)), g).toBeGreaterThanOrEqual(3);
   });
-  it.runIf(modus === 'dunkel')('Rahmen und Schalter erreichen 3:1', () => {
-    for (const r of ['control-border', 'control-border-strong', 'chevron', 'switch-on', 'switch-off']) for (const g of ['canvas', 'surface']) expect(kontrast(w(r), w(g)), `${r} auf ${g}`).toBeGreaterThanOrEqual(3);
+  it.runIf(modus === 'dunkel')('borders and switches reach 3:1', () => {
+    for (const r of ['control-border', 'control-border-strong', 'chevron', 'switch-on', 'switch-off']) for (const g of ['canvas', 'surface']) expect(kontrast(w(r), w(g)), `${r} on ${g}`).toBeGreaterThanOrEqual(3);
     for (const s of ['switch-on', 'switch-off']) expect(kontrast('#FFFFFF', w(s)), s).toBeGreaterThanOrEqual(3);
   });
 });

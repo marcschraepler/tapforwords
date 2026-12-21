@@ -10,8 +10,8 @@ import { SPRACHEN, sprechhilfe } from '../sprechhilfe';
 const t = sprechhilfe('de').karte;
 const voll: Karte = { ...STANDARD_KARTE, bitten: [...BITTE_IDS], schwer: [...SCHWER_IDS], eigeneBitte: 'Bitte warten.', dank: true, name: 'Erika', kontaktName: 'Jo', kontaktTelefon: '0170 000' };
 
-describe('Sperrbild-Auswahl', () => {
-  it('bietet jede Angabe an und schlägt Erklärung, eigene und zwei weitere Bitten vor', () => {
+describe('Lock screen picture selection', () => {
+  it('offers every item and suggests explanation, own request and two further requests', () => {
     const inhalt = karteInhalt(t, voll);
     expect(sperrPosten(voll, inhalt).map((p) => p.id)).toEqual(['kurz', ...BITTE_IDS, 'eigen', 'schwer', 'dank']);
     expect(sperrVorschlag(voll)).toEqual(['kurz', 'eigen', 'zeit', 'langsam']);
@@ -20,21 +20,21 @@ describe('Sperrbild-Auswahl', () => {
     expect([kurz.schwer, kurz.dank]).toEqual([[], '']);
   });
 
-  it('bleibt mit der Sicherung erhalten; Karten ohne Auswahl bekommen kein neues Feld', () => {
+  it('is preserved with the backup; cards without a selection get no new field', () => {
     const karte = { ...voll, sperrWahl: ['zeit' as const] };
     expect(leseSicherung(JSON.stringify(baueSicherung([], [], {}, new Date(), karte)))?.karte).toEqual(karte);
     expect(bereinigeKarte(voll)).not.toHaveProperty('sperrWahl');
     expect(bereinigeKarte({ ...voll, sperrWahl: ['zeit', 'x'] })?.sperrWahl).toEqual(['zeit']);
   });
 
-  it('trennt Wörter, die breiter als die Zeile sind, ohne Zeichen zu verlieren', () => {
+  it('splits words wider than the line without losing characters', () => {
     const zeilen = umbrechen(`Ja ${'x'.repeat(25)} nein`, (z) => z.length <= 10);
     expect(zeilen.every((z) => z.length <= 10)).toBe(true);
     expect(zeilen.join('').replace(/ /g, '')).toBe(`Ja${'x'.repeat(25)}nein`);
   });
 });
 
-describe('Text für Notfallinformationen', () => {
+describe('Text for emergency information', () => {
   it.each(SPRACHEN)('nennt Überschrift und höchstens drei Bitten, weder Namen noch Telefon (%s)', (sprache) => {
     const texte = sprechhilfe(sprache).karte;
     const text = notfallText(texte, voll);
@@ -42,21 +42,21 @@ describe('Text für Notfallinformationen', () => {
     expect(text).not.toMatch(/Erika|Jo\b|0170/);
   });
 
-  it('stellt die eigene Bitte voran, auch wenn die gespeicherte Auswahl sie hinten führt', () => {
+  it('puts the own request first even if the stored selection lists it last', () => {
     const karte: Karte = { ...voll, sperrWahl: ['zeit', 'langsam', 'jaNein', 'eigen'] };
     expect(notfallText(t, karte).split('\n')[1]).toBe('Bitte warten.');
   });
 
-  it('folgt der Auswahl des Sperrbilds, soweit die Karte die Bitten noch hat', () => {
+  it('follows the lock screen selection as far as the card still has the requests', () => {
     const karte: Karte = { ...STANDARD_KARTE, bitten: ['zeit', 'tempo'], sperrWahl: ['kurz', 'jaNein', 'tempo'] };
     expect(notfallText(t, karte).split('\n')).toEqual([t.titel, t.gesprochen.tempo]);
   });
 });
 
-describe('Kartensprache', () => {
+describe('Card language', () => {
   afterEach(() => localStorage.clear());
 
-  it('wechselt nur die Karte, lässt eigene Texte stehen und weist darauf hin', () => {
+  it('changes only the card, leaves own texts as they are and points this out', () => {
     const fr = sprechhilfe('fr').karte;
     document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', karte: t })}</script>
       <script type="application/json" id="sh-karten">${JSON.stringify({ fr })}</script>

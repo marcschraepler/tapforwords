@@ -7,7 +7,7 @@ final class Stimmwahl {
 
     private Stimmwahl() {}
 
-    /** Netzstimmen und nicht installierte Stimmen blieben ohne Ton. */
+    /** Network voices and voices not installed stayed silent. */
     static boolean nutzbar(boolean netz, Set<String> merkmale) {
         return !netz && (merkmale == null || !merkmale.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED));
     }

@@ -1,9 +1,9 @@
-/** Ein zweiter, ungewollter Tipp auf die Kachel träfe sonst „Stoppen“ oder „Zurück“ der Großanzeige. */
+/** A second, unintended tap on the tile would otherwise hit “Stoppen” or “Zurück” of the large display. */
 export const SPERRE_NACH_OEFFNEN_MS = 500;
 
 /**
- * Schluckt Zeigerklicks im Dialog kurz nach dem Öffnen. Tastatur, Schaltersteuerung und Screenreader lösen
- * Klicks mit `detail` 0 aus und bleiben frei. Gibt zurück, was beim Öffnen aufzurufen ist.
+ * Swallows pointer clicks in the dialog shortly after it opens. Keyboard, switch control and screen readers trigger
+ * clicks with `detail` 0 and stay free. Returns what has to be called on opening.
  */
 export function sperreNachOeffnen(dialog: HTMLElement, signal: AbortSignal): () => void {
   let offenSeit = -Infinity;

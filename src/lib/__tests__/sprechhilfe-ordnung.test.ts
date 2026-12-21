@@ -10,19 +10,19 @@ import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 import { ALTE_START_IDS } from '../sprechhilfe-tafel';
 import { fuehreStartZusammen, initialeAussagen, PHRASES, STANDARD_PHRASES_IDS, kennungVon, ladeOrdnung, migriereStartOrdnung, mischeOrdnung, ordne, ordneStart, satzKennung, schalteAus, verschiebe, ZURUECK_EIGENES, ZURUECK_EINSTELLUNGEN } from '../sprechhilfe-ordnung';
 
-describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
-  it('übersteht kaputte Speicherstände', () => {
+describe('Sprechhilfe: order of the bundled sentences', () => {
+  it('survives broken saved states', () => {
     for (const roh of [null, 'kein json', '[]', '3', 'null', '{"arzt":3}', '{"arzt":{"r":"a","aus":{}}}']) expect(ladeOrdnung(roh), String(roh)).toEqual({});
     expect(ladeOrdnung('{"arzt":{"r":["a",3,"","a"]},"amt":null}')).toEqual({ arzt: { r: ['a'], aus: [] } });
   });
 
-  it('lässt entfernte Kennungen still wegfallen', () => {
+  it('silently drops removed IDs', () => {
     const o = ordne(['a', 'b'], { r: ['weg', 'b', 'a'], aus: ['weg', 'a'] });
     expect(o.reihenfolge).toEqual(['b', 'a']);
     expect([...o.aus]).toEqual(['a']);
   });
 
-  it('stellt neue Sätze hinter ihren Vorgänger, ohne Vorgänger ans Ende, immer sichtbar', () => {
+  it('places new sentences after their predecessor, without a predecessor at the end, always visible', () => {
     expect(ordne(['a', 'neu', 'b'], { r: ['b', 'a'], aus: [] }).reihenfolge).toEqual(['b', 'a', 'neu']);
     expect(ordne(['a', 'neu', 'b'], { r: ['a', 'b'], aus: [] }).reihenfolge).toEqual(['a', 'neu', 'b']);
     expect(ordne(['neu', 'a', 'b'], { r: ['b', 'a'], aus: [] }).reihenfolge).toEqual(['b', 'a', 'neu']);
@@ -30,24 +30,24 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect(ordne(['a', 'b']).reihenfolge).toEqual(['a', 'b']);
   });
 
-  it('verschiebt um eine Stelle und an den Rändern gar nicht', () => {
+  it('moves by one position and not at all at the edges', () => {
     expect(verschiebe(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
     expect(verschiebe(['a', 'b', 'c'], 'a', -1)).toEqual(['a', 'b', 'c']);
     expect(verschiebe(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c']);
   });
 
-  it('stellt auf Start neue feste Kacheln hinter den Vorgänger und neue eigene ans Ende', () => {
+  it('on Start places new fixed tiles after the predecessor and new custom ones at the end', () => {
     const eintrag = { r: ['b', 's:1', 'a'], aus: ['a', 'weg'] };
     expect(ordneStart(['a', 'neu', 'b'], ['s:1', 's:2'], eintrag)).toEqual({ reihenfolge: ['b', 's:1', 'a', 'neu', 's:2'], aus: new Set(['a']) });
     expect(ordneStart(['a', 'b'], ['s:1']).reihenfolge).toEqual(['a', 'b', 's:1']);
   });
 
-  it('hält gerade fehlenden Kennungen ihren Platz frei', () => {
+  it('keeps the places of currently missing IDs free', () => {
     expect(mischeOrdnung(['c', 'a'], ['a', 's:weg', 'c'])).toEqual(['c', 'a', 's:weg']);
     expect(satzKennung('Ich heiße Anna.')).toMatch(/^s:[a-z0-9]+$/);
   });
 
-  it('kennt die festen Kacheln auf Start in jeder Sprache unter denselben Kennungen', () => {
+  it('knows the fixed tiles on Start under the same IDs in every language', () => {
     const kennungen = SPRACHEN.map((s) => {
       const datei = resolve(process.cwd(), 'dist', `.${sprechhilfe(s).basis}`, 'index.html');
       if (!existsSync(datei)) return null;
@@ -58,12 +58,12 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     if (kennungen[0]) expect(new Set(kennungen[0]).size).toBe(107);
   });
 
-  it('migriert alte Startseiten-Einstellungen mit Ordnern/Werkzeugen idempotent und erhält direkte Aussagen sowie eigene Inhalte', () => {
-    // Fall A: Unveränderter Standard (kein start-Eintrag)
+  it('migrates old start page settings with folders/tools idempotently and keeps direct statements as well as custom content', () => {
+    // Case A: unchanged default (no start entry)
     expect(migriereStartOrdnung({})).toEqual({ ordnung: {}, geaendert: false, kachelnGeaendert: false });
 
-    // Fall B1: Alte Ordner/Werkzeuge werden entfernt, direkte Aussagen & eigene Positionen bleiben;
-    // vormals standardmäßige Aussagen („langsamer“, „aufschreiben“, „nicht-das“) bleiben über „ein“ sichtbar.
+    // Case B1: old folders/tools are removed, direct statements and own positions stay;
+    // formerly default statements (“langsamer”, “aufschreiben”, “nicht-das”) stay visible via “ein”.
     const sichtbar = migriereStartOrdnung(
       {
         start: { r: ['s:eigen', 'durst', 'gespraech', 'arzt', 'langsamer', 'thema', 'wie-sehr'], aus: ['schmerzen'] },
@@ -76,10 +76,10 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect(sichtbar.ordnung.start.ein).toEqual(['langsamer']);
     expect(sichtbar.ordnung.start.aus).toEqual(['schmerzen']);
 
-    // Idempotenz: zweiter Lauf ändert nichts mehr
+    // Idempotence: a second run changes nothing
     expect(migriereStartOrdnung(sichtbar.ordnung).geaendert).toBe(false);
 
-    // Fall B2: Ausgeblendete Ordner führen nicht zum Einblenden neuer Kacheln
+    // Case B2: hidden folders do not cause new tiles to be shown
     const ausgeblendet = migriereStartOrdnung({
       start: { r: ['hilfe', 'gespraech', 'zuhause'], aus: ['gespraech', 'zuhause'] },
     });
@@ -87,7 +87,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect(ausgeblendet.ordnung.start.aus).toEqual([]);
   });
 
-  it('behandelt standardAus-Kacheln in ordneStart() erst nach explizitem Aktivieren über „ein“ als sichtbar', () => {
+  it('treats standardAus tiles in ordneStart() as visible only after explicit activation via “ein”', () => {
     const std = ['hilfe', 'durst', 'warten', 'zeigen'];
     const stdAus = ['warten', 'zeigen'];
     const ohneEin = ordneStart(std, ['s:1'], undefined, stdAus);
@@ -98,13 +98,13 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect([...mitEin.aus]).toEqual(['zeigen']);
   });
 
-  it('blendet aus und wieder ein', () => {
+  it('hides and shows again', () => {
     const aus = schalteAus({ r: [], aus: [] }, 'a');
     expect(aus.aus).toEqual(['a']);
     expect(schalteAus(aus, 'a').aus).toEqual([]);
   });
 
-  it.each(SPRACHEN)('hat auf jeder Satzseite eindeutige Kennungen, gleich wie im Deutschen (%s)', (sprache) => {
+  it.each(SPRACHEN)('has unique IDs on every sentence page, the same as in German (%s)', (sprache) => {
     const seiten = (f: ReturnType<typeof sprechhilfe>) => [
       ...f.situationen.map((s) => [...s.felder, ...s.saetze]),
       f.gespraechshilfe,
@@ -114,7 +114,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
     expect(seiten(sprechhilfe(sprache))).toEqual(seiten(sprechhilfe('de')));
   });
 
-  it('rührt beim Zurücksetzen von Ordnung und Einstellungen nichts Eigenes an', () => {
+  it("does not touch anything of the user's own when resetting order and settings", () => {
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_SAETZE);
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_ORDNUNG);
     expect(ZURUECK_EINSTELLUNGEN).not.toContain(STORAGE_KEYS.SPRECHHILFE_EINSTELLUNGEN);
@@ -124,7 +124,7 @@ describe('Sprechhilfe: Ordnung der mitgelieferten Sätze', () => {
   });
 });
 
-describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Sprechhilfe: Ordnen im Build', () => {
+describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Sprechhilfe: ordering in the build', () => {
   const lade = () => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), 'dist/de/index.html'), 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
@@ -144,7 +144,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
     document.body.replaceChildren();
   });
 
-  it('ordnet vor dem ersten Paint genauso wie ordneStart()', () => {
+  it('orders before the first paint exactly like ordneStart()', () => {
     const standard = folge(lade());
     const standardAus = [...lade().querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-ordnung="tafel"] > li[data-sh-standard-aus]')].map((li) => li.dataset.shId!);
     const eintrag = { r: ['weg', ...standard.slice(0, 12).reverse()], aus: [standard[2], 'weg'], ein: ['warten'] };
@@ -156,19 +156,19 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/index.html')))('Spre
     expect([...root.querySelectorAll<HTMLElement>('[data-sh-ausgeblendet]')].map((li) => li.dataset.shId)).toEqual([...soll.aus]);
   });
 
-  it('bietet auf aktiven Kommunikationsseiten keinen Ordnen-Knopf mehr', () => {
+  it('no longer offers an arrange button on active communication pages', () => {
     const root = lade();
     expect(root.querySelector('[data-sh-ordnen-knopf]')).toBeNull();
   });
 });
 
-describe('Sprechhilfe: Sicherung laden', () => {
+describe('Sprechhilfe: loading a backup', () => {
   afterEach(() => {
     localStorage.clear();
     document.body.replaceChildren();
   });
 
-  it('überschreibt die Ordnung nur für Seiten, die in der Datei stehen', async () => {
+  it('overwrites the order only for pages that are in the file', async () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ arzt: { r: ['a'], aus: [] }, amt: { r: [], aus: ['b'] } }));
     document.body.innerHTML = '<script type="application/json" id="sh-texte">{"t":{"sicherungGeladen":"","sicherungOrdnungGeladen":"ok","saetzeViele":"","fotosViele":""}}</script><div data-sh-sicherung><p data-sh-sicherung-meldung></p><input type="file" data-sh-sicherung-datei></div>';
     const abbruch = new AbortController();
@@ -195,7 +195,7 @@ describe('Sprechhilfe: Sicherung laden', () => {
     return ladeOrdnung(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)).tafel;
   };
 
-  it('lässt auf Start ausgeblendet, was die Datei nicht kennt', async () => {
+  it('on Start keeps hidden what the file does not know', async () => {
     const start = await ladeDatei(
       { tafel: { r: ['durst', 's:neu'], aus: ['s:neu'] } },
       { tafel: { r: ['schmerzen', 'durst'], aus: ['schmerzen'] } },
@@ -203,7 +203,7 @@ describe('Sprechhilfe: Sicherung laden', () => {
     expect(start).toEqual({ r: ['schmerzen', 'durst', 's:neu'], aus: ['schmerzen', 's:neu'] });
   });
 
-  it('überträgt eine ältere Sicherung mit Start und Worte auf die Tafel, ohne lokal „start“ oder „phrases“ anzufassen', async () => {
+  it('transfers an older backup with Start and words to the board without touching “start” or “phrases” locally', async () => {
     const lokal = { start: { r: ['durst'], aus: [] }, phrases: { r: ['langsamer'], aus: [] } };
     const tafel = await ladeDatei(lokal, { start: { r: [...ALTE_START_IDS], aus: ['toilette'] }, phrases: { r: ['hilfe'], aus: [] } });
     expect(tafel?.aus).toContain('toilette');
@@ -212,17 +212,17 @@ describe('Sprechhilfe: Sicherung laden', () => {
     expect(o.phrases).toEqual(lokal.phrases);
   });
 
-  it('legt aus einer Sicherung ohne Ordnung der Tafel nichts an und lässt die lokale Tafel stehen', async () => {
+  it('creates nothing from a backup without a board order and leaves the local board as it is', async () => {
     const tafel = await ladeDatei({ tafel: { r: ['hilfe', 'durst'], aus: ['durst'] } }, { arzt: { r: ['a'], aus: [] } });
     expect(tafel).toEqual({ r: ['hilfe', 'durst'], aus: ['durst'] });
   });
 
-  it('behält lokal Aktiviertes, wenn die Datei kein „ein“ hat', () => {
+  it('keeps locally activated items if the file has no “ein”', () => {
     expect(fuehreStartZusammen({ r: [], aus: [], ein: ['warten'] }, { r: ['durst'], aus: [] })).toEqual({ r: ['durst'], aus: [], ein: ['warten'] });
     expect(fuehreStartZusammen({ r: [], aus: [] }, { r: ['durst'], aus: [], ein: [] })).toEqual({ r: ['durst'], aus: [] });
   });
 
-  it('nimmt für bekannte Kacheln den Stand der Datei', async () => {
+  it('uses the state from the file for known tiles', async () => {
     const start = await ladeDatei(
       { tafel: { r: ['durst', 'warten'], aus: ['durst'], ein: ['warten'] } },
       { tafel: { r: ['warten', 'durst'], aus: [] } },
@@ -234,7 +234,7 @@ describe('Sprechhilfe: Sicherung laden', () => {
 const VERWALTUNG = resolve(process.cwd(), 'dist/de/help/backup/index.html');
 const ZURUECKSETZEN = resolve(process.cwd(), 'dist/de/help/reset/index.html');
 
-describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhilfe: Sichern und zurücksetzen', () => {
+describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhilfe: back up and reset', () => {
   const eigene = '["Mein Satz"]';
   const ordnung = '{"arzt":{"r":[],"aus":["rezept"]}}';
   let abbruch: AbortController;
@@ -242,7 +242,7 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
   const lade = async () => {
     const dok = new DOMParser().parseFromString(readFileSync(VERWALTUNG, 'utf8'), 'text/html');
     const root = document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
-    // Seit 15.12.2026 liegen Sichern und Zurücksetzen auf zwei Seiten; die Client-Logik arbeitet auf beiden Teilen gemeinsam.
+    // Since 15.12.2026, backing up and resetting are on two pages; the client logic works on both parts together.
     const reset = new DOMParser().parseFromString(readFileSync(ZURUECKSETZEN, 'utf8'), 'text/html');
     root.append(document.importNode(reset.querySelector<HTMLElement>('[data-sh-reset]')!, true));
     const texte = dok.getElementById('sh-texte')!;
@@ -267,7 +267,7 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     document.body.replaceChildren();
   });
 
-  it('bietet beim Zurücksetzen keinen allgemeinen Reset an und blendet Löschen ohne Eigenes aus', async () => {
+  it("offers no general reset and hides deletion when there is nothing of the user's own", async () => {
     const el = await lade();
     expect(document.querySelector('[data-sh-reset-ordnung]')).toBeNull();
     expect(document.querySelector('[data-sh-reset-einstellungen]')).toBeNull();
@@ -275,7 +275,7 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     expect(stand()).toEqual([eigene, ordnung, 'langsam']);
   });
 
-  it('ändert bei „Behalten“ nichts und löscht erst nach einer kurzen Sperre', async () => {
+  it('changes nothing on “Behalten” and deletes only after a short lock', async () => {
     const el = await lade();
     el('[data-sh-reset-eigenes]').click();
     el('[data-sh-reset-behalten]').click();
@@ -289,7 +289,7 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     expect(stand()).toEqual([null, ordnung, 'langsam']);
   });
 
-  it('behält beim Löschen die hinzugenommenen mitgelieferten Kacheln', async () => {
+  it('keeps the added bundled tiles when deleting', async () => {
     const el = await lade();
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ start: { r: ['durst'], aus: [], ein: ['ruhe', 's:abc'] } }));
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -299,7 +299,7 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG)!).start.ein).toEqual(['ruhe']);
   });
 
-  it('löscht auch, wenn nur ein mitgelieferter Kacheltext geändert ist', async () => {
+  it('also deletes when only one bundled tile text has been changed', async () => {
     const el = await lade();
     localStorage.clear();
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ durst: { w: 'Wasser' } }));
@@ -327,13 +327,13 @@ describe.skipIf(!existsSync(VERWALTUNG) || !existsSync(ZURUECKSETZEN))('Sprechhi
   });
 });
 
-describe('Persönliche Aussagen', () => {
-  it('übernimmt die alte Listenreihenfolge einmal und ergänzt persönliche Einträge ohne Duplikate', () => {
+describe('Personal statements', () => {
+  it('takes over the old list order once and adds personal entries without duplicates', () => {
     const ids = initialeAussagen(undefined, true, ['toilette', 'hilfe'], ['hilfe', 'f:foto']);
     expect(ids).toEqual(['toilette', 'hilfe', 'f:foto']);
     expect(initialeAussagen(ids, true, ['hilfe', 'toilette'], [])).toEqual(ids);
   });
-  it('unterscheidet eine leere Auswahl von der Startbelegung', () => {
+  it('distinguishes an empty selection from the initial set', () => {
     expect(initialeAussagen(undefined, false, [], [])).toEqual(STANDARD_PHRASES_IDS);
     const stand = ladeOrdnung(JSON.stringify({ [PHRASES]: { r: [], aus: [] } }));
     expect(initialeAussagen(stand[PHRASES].r, false, [], [])).toEqual([]);

@@ -1,10 +1,10 @@
 /**
- * Zentrale Aussagenbibliothek von Tap for Words:
- * Entkoppelt alle 107 regulären Kommunikationsaussagen (inkl. Themen, Intensität und
- * vollständiger Satzvorlagen) von Orts- und Seitenstrukturen.
- * Jede Aussage besitzt eine stabile, sprachunabhängige ID, ein Piktogramm oder eine
- * visuelle Intensitätsstufe, einen Herkunftsbereich für die datensparsame Statistik sowie
- * beliebig viele Kategorien.
+ * Central statement library of Tap for Words:
+ * Decouples all 107 regular communication statements (incl. topics, intensity and
+ * complete sentence templates) from place and page structures.
+ * Every statement has a stable, language-independent ID, a pictogram or a
+ * visual intensity level, an area of origin for data-minimal statistics and
+ * any number of categories.
  */
 import type { Sprache } from './sprechhilfe-basen';
 import type { SituationText, SprechhilfeTexte } from './sprechhilfe-texte/de';
@@ -47,10 +47,10 @@ export interface AussagenBibliothek {
 }
 
 /**
- * Verbindliche Standardbelegung der Tafel (3 × 6 Kacheln, nur direkte Aussagen).
- * Seite 1: Unmittelbare Verständigung & Grundbedürfnisse
- * Seite 2: Bedürfnisse, Zeit & Gefühle/Bewertung
- * Seite 3: Gesprächssätze
+ * Binding default layout of the board (3 × 6 tiles, direct statements only).
+ * Page 1: immediate communication & basic needs
+ * Page 2: needs, time & feelings/rating
+ * Page 3: conversation sentences
  */
 export const STANDARD_START_IDS: readonly string[] = [
   'hilfe',
@@ -104,7 +104,7 @@ export const SKALA_IDS: readonly string[] = ['skala-wenig', 'skala-mittel', 'ska
 const STANDARD_START_SET = new Set(STANDARD_START_IDS);
 
 const AUSSAGEN_META: readonly AussageMeta[] = [
-  // --- Start-Standard & unmittelbare Verständigung ---
+  // --- Start default & immediate communication ---
   { id: 'hilfe', symbol: 'bild:hilfe', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'unterwegs'], quelle: { herkunft: 'tafel', index: 3 } },
   { id: 'toilette', symbol: 'bild:toilette', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'tafel', index: 2 } },
   { id: 'durst', symbol: 'bild:durst', bereich: 'dringend', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'tafel', index: 1 } },
@@ -118,7 +118,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'gefaellt', symbol: 'bild:gefaellt', bereich: 'zuhause', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 4 } },
   { id: 'gefaellt-nicht', symbol: 'bild:gefaellt-nicht', bereich: 'zuhause', kategorien: ['gefuehle', 'miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 5 } },
 
-  // --- Weitere Verständigung & Gespräch ---
+  // --- Further communication & conversation ---
   { id: 'langsamer', symbol: 'bild:langsamer', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 2 } },
   { id: 'warten', symbol: 'bild:warten', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'miteinander'], quelle: { herkunft: 'gespraechshilfe', index: 3 } },
   { id: 'nicht-das', symbol: 'bild:nicht-das', bereich: 'gespraechshilfe', kategorien: ['verstaendigung'], quelle: { herkunft: 'gespraechshilfe', index: 5 } },
@@ -127,7 +127,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'zeigen', symbol: 'bild:zeigen', bereich: 'gespraechshilfe', kategorien: ['verstaendigung'], quelle: { herkunft: 'gespraechshilfe', index: 8 } },
   { id: 'aufschreiben', symbol: 'bild:aufschreiben', bereich: 'gespraechshilfe', kategorien: ['verstaendigung', 'amt'], quelle: { herkunft: 'gespraechshilfe', index: 9 } },
 
-  // --- Gefühle & Miteinander (ehemals Zuhause) ---
+  // --- Feelings & togetherness (formerly Home) ---
   { id: 'wuetend', symbol: 'bild:wuetend', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 2 } },
   { id: 'angst', symbol: 'bild:angst', bereich: 'zuhause', kategorien: ['gefuehle', 'zuhause', 'pflege'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'felder', index: 3 } },
   { id: 'mitreden', symbol: 'bild:mitreden', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 0 } },
@@ -137,7 +137,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'danke-familie', symbol: 'bild:danke', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 4 } },
   { id: 'zusammen', symbol: 'bild:zusammen', bereich: 'zuhause', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'situation', ort: 'zuhause', gruppe: 'saetze', index: 5 } },
 
-  // --- Körperliche Bedürfnisse, Gesundheit & Pflege (ehemals Station) ---
+  // --- Physical needs, health & care (formerly Ward) ---
   { id: 'kalt', symbol: 'bild:kalt', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 1 } },
   { id: 'warm', symbol: 'bild:warm', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 2 } },
   { id: 'muede', symbol: 'bild:muede', bereich: 'station', kategorien: ['beduerfnisse', 'gefuehle', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'felder', index: 3 } },
@@ -150,7 +150,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'erklaeren', symbol: 'bild:erklaeren', bereich: 'station', kategorien: ['pflege', 'verstaendigung', 'arzt'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 6 } },
   { id: 'ruhe', symbol: 'bild:ruhe', bereich: 'station', kategorien: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { herkunft: 'situation', ort: 'station', gruppe: 'saetze', index: 7 } },
 
-  // --- Beim Arzt ---
+  // --- At the doctor ---
   { id: 'arzt-langsamer', symbol: 'bild:langsamer', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 1 } },
   { id: 'arzt-aufschreiben', symbol: 'bild:aufschreiben', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 2 } },
   { id: 'mit-mir-reden', symbol: 'bild:mit-mir-reden', bereich: 'arzt', kategorien: ['arzt', 'miteinander', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 3 } },
@@ -159,7 +159,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'therapie', symbol: 'bild:therapie', bereich: 'arzt', kategorien: ['arzt', 'pflege'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 6 } },
   { id: 'was-nun', symbol: 'bild:was-nun', bereich: 'arzt', kategorien: ['arzt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'arzt', gruppe: 'saetze', index: 7 } },
 
-  // --- Beim Amt ---
+  // --- At a public office ---
   { id: 'amt-zeit', symbol: 'bild:zeit', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 1 } },
   { id: 'einfach', symbol: 'bild:einfach', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 2 } },
   { id: 'schriftlich', symbol: 'bild:schriftlich', bereich: 'amt', kategorien: ['amt', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 3 } },
@@ -168,7 +168,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'begleitung', symbol: 'bild:begleitung', bereich: 'amt', kategorien: ['amt', 'miteinander'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 6 } },
   { id: 'termin', symbol: 'bild:termin', bereich: 'amt', kategorien: ['amt', 'arzt'], quelle: { herkunft: 'situation', ort: 'amt', gruppe: 'saetze', index: 7 } },
 
-  // --- Einkaufen & Apotheke ---
+  // --- Shopping & pharmacy ---
   { id: 'rezept-haben', symbol: 'bild:rezept', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 1 } },
   { id: 'abholen', symbol: 'bild:abholen', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 2 } },
   { id: 'suche', symbol: 'bild:suche', bereich: 'einkauf', kategorien: ['einkaufen'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 3 } },
@@ -177,7 +177,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'betrag', symbol: 'bild:betrag', bereich: 'einkauf', kategorien: ['einkaufen', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 6 } },
   { id: 'danke-geduld', symbol: 'bild:danke', bereich: 'einkauf', kategorien: ['miteinander', 'einkaufen', 'unterwegs'], quelle: { herkunft: 'situation', ort: 'einkauf', gruppe: 'saetze', index: 7 } },
 
-  // --- Unterwegs ---
+  // --- Out and about ---
   { id: 'verlaufen', symbol: 'bild:verlaufen', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 1 } },
   { id: 'weg-zeigen', symbol: 'bild:weg-zeigen', bereich: 'unterwegs', kategorien: ['unterwegs', 'verstaendigung'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 2 } },
   { id: 'haltestelle', symbol: 'bild:haltestelle', bereich: 'unterwegs', kategorien: ['unterwegs'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 3 } },
@@ -185,7 +185,7 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'nach-hause', symbol: 'bild:zuhause', bereich: 'unterwegs', kategorien: ['unterwegs', 'beduerfnisse'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 5 } },
   { id: 'taxi', symbol: 'bild:taxi', bereich: 'unterwegs', kategorien: ['unterwegs'], quelle: { herkunft: 'situation', ort: 'unterwegs', gruppe: 'saetze', index: 6 } },
 
-  // --- Thema („Es geht um …“) ---
+  // --- Topic („Es geht um …“) ---
   { id: 'thema-person', symbol: 'bild:person', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 0 } },
   { id: 'thema-ort', symbol: 'bild:ort', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 1 } },
   { id: 'thema-zeit', symbol: 'bild:zeitpunkt', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 2 } },
@@ -193,12 +193,12 @@ const AUSSAGEN_META: readonly AussageMeta[] = [
   { id: 'thema-frage', symbol: 'bild:frage', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 4 } },
   { id: 'thema-schoen', symbol: 'bild:schoen', bereich: 'es-geht-um', kategorien: ['verstaendigung'], quelle: { herkunft: 'esGehtUm', index: 5 } },
 
-  // --- Intensität („Wie sehr?“) ---
+  // --- Intensity („Wie sehr?“) ---
   { id: 'skala-wenig', stufe: 0, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 0 } },
   { id: 'skala-mittel', stufe: 1, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 1 } },
   { id: 'skala-viel', stufe: 2, bereich: 'skala', kategorien: ['verstaendigung', 'beduerfnisse'], quelle: { herkunft: 'skala', stufe: 2 } },
 
-  // --- Satzvorlagen (deduplizierte vollständige Alltagssätze) ---
+  // --- Sentence templates (deduplicated complete everyday sentences) ---
   { id: 'vorlage-spazieren', symbol: 'bild:unterwegs', bereich: 'satzanfang', kategorien: ['unterwegs', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 3 } },
   { id: 'vorlage-telefonieren', symbol: 'bild:familie-anrufen', bereich: 'satzanfang', kategorien: ['miteinander', 'zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 4 } },
   { id: 'vorlage-fernsehen', symbol: 'bild:zuhause', bereich: 'satzanfang', kategorien: ['zuhause'], quelle: { herkunft: 'vorlage', gruppe: 0, index: 5 } },
@@ -268,7 +268,7 @@ function leseQuelle(t: SprechhilfeTexte, sprache: Sprache, id: string, q: Quelle
   return liste[q.index];
 }
 
-/** Alle mitgelieferten Kennungen in Bibliotheksreihenfolge, ohne Texte; der Browser braucht nur diese Liste. */
+/** All built-in identifiers in library order, without texts; the browser needs only this list. */
 export const ALLE_AUSSAGEN_IDS: readonly string[] = AUSSAGEN_META.map((m) => m.id);
 
 export function baueBibliothek(t: SprechhilfeTexte, sprache: Sprache): AussagenBibliothek {
@@ -291,15 +291,15 @@ export function baueBibliothek(t: SprechhilfeTexte, sprache: Sprache): AussagenB
   });
   const nachId = new Map<string, BibliothekAussage>();
   for (const a of aussagen) {
-    if (nachId.has(a.id)) throw new Error(`Doppelte Bibliotheks-ID: ${a.id}`);
+    if (nachId.has(a.id)) throw new Error(`Duplicate library ID: ${a.id}`);
     nachId.set(a.id, a);
   }
   return { kategorien, aussagen, nachId };
 }
 
 /**
- * Liefert alle Aussagen einer Alltagssituation direkt aus der zentralen Bibliothek,
- * damit Situationen keine redundanten Wortschatzbestände pflegen müssen.
+ * Returns all statements of an everyday situation directly from the central library,
+ * so that situations do not have to maintain redundant vocabularies.
  */
 export function situationsAussagen(bibliothek: AussagenBibliothek, art: SituationText['art']): readonly BibliothekAussage[] {
   const kat = SITUATION_ZU_KATEGORIE[art];

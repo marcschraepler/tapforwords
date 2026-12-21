@@ -2,7 +2,7 @@ import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../kontakt';
 import { trackUmami } from '../umami-track';
 import { botSchutz } from './turnstile';
 
-/** Sendet das Kontaktformular der Produktwelt ohne Seitenwechsel. */
+/** Sends the product world's contact form without a page change. */
 export function kontaktFormular(form: HTMLFormElement, signal: AbortSignal): void {
   const knopf = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const meldung = form.querySelector<HTMLElement>('[data-sh-kontakt-fehler]')!;

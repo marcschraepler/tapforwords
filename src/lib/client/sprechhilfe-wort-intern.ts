@@ -4,7 +4,7 @@ const ZEITGRENZE_MS = 10_000;
 
 export interface WortInternSuche {
   suche(): Promise<void>;
-  /** Eine geänderte Beschreibung macht die gezeigten Vorschläge ungültig. */
+  /** A changed description invalidates the suggestions shown. */
   pruefeAenderung(wert: string): void;
   zuruecksetzen(): void;
 }
@@ -18,8 +18,8 @@ interface Optionen {
 }
 
 /**
- * Wortsuche über die eigene Funktion `/api/wort`. Beschreibung und Wörter leben nur in diesem Speicher der Ansicht:
- * nicht im Storage, nicht in der Adresse, nicht in der Statistik. Nichts wird automatisch gesprochen, gespeichert oder weitergeleitet.
+ * Word search via our own function `/api/wort`. Description and words live only in this view's memory:
+ * not in storage, not in the address, not in the statistics. Nothing is spoken, saved or forwarded automatically.
  */
 export function erzeugeWortInternSuche({ tafel, setzeStatus, waehle, signal, abrufen = (...a) => fetch(...a) }: Optionen): WortInternSuche | null {
   const feld = tafel.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]');

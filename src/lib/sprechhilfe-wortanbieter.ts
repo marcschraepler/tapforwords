@@ -1,9 +1,9 @@
 /**
- * Einzige Stelle, die den externen Dienst für „Wort finden“ festlegt (Texte, Datenschutzhinweise und Übergabe lesen nur hier).
- * Wechsel: name, betreiber, datenschutz, temporaererChat und urlErstellen ändern. Abschalten: aktiv auf false. Beides braucht einen neuen Build.
- * ruecklinks: false lässt die Wortsuche wie bisher, bittet den Anbieter aber nicht mehr um Links zurück in die App.
- * temporaererChat: nur true, wenn urlErstellen wirklich einen temporären Chat anfordert (steuert den Hinweis in den Einstellungen).
- * Abhängig vom URL-Verhalten des Anbieters (?q=; temporary-chat=true ist getestet und verhindert bei Nutzern ohne Konto die sofortige Antwort), das dort jederzeit enden kann; nach jedem Wechsel manuell prüfen.
+ * The only place that defines the external service for „Wort finden“ (texts, privacy notices and handover read only here).
+ * Switching: change name, betreiber, datenschutz, temporaererChat and urlErstellen. Switching off: aktiv to false. Both need a new build.
+ * ruecklinks: false leaves the word search as before, but no longer asks the provider for links back into the app.
+ * temporaererChat: only true if urlErstellen really requests a temporary chat (controls the notice in the settings).
+ * Depends on the provider's URL behaviour (?q=; temporary-chat=true is tested and prevents the immediate answer for users without an account), which can end there at any time; check manually after every change.
  */
 export interface Wortanbieter {
   aktiv: boolean;
@@ -38,10 +38,10 @@ export interface WortsucheIntern {
 }
 
 /**
- * Wortsuche direkt in der App über die eigene Funktion `functions/api/wort.ts` (Cloudflare Workers AI).
- * Einziger Schalter für App und Server; `aktiv: false` lässt die ChatGPT-Übergabe unverändert, und `/api/wort` antwortet mit 404.
- * Einschalten erst nach der Checkliste in docs/ios-hig-audit-and-design-system.md. Wirkt erst nach neuem Build und Veröffentlichung.
- * Modell wechseln: `modell` ändern und den Modelltest (scripts/wortsuche-modelltest-faelle.json) wiederholen; Cloudflare schaltet Modelle ab.
+ * Word search directly in the app via our own function `functions/api/wort.ts` (Cloudflare Workers AI).
+ * The only switch for app and server; `aktiv: false` leaves the ChatGPT handover unchanged, and `/api/wort` answers with 404.
+ * Switch on only after the checklist in docs/ios-hig-audit-and-design-system.md. Takes effect only after a new build and release.
+ * Changing the model: change `modell` and repeat the model test (scripts/wortsuche-modelltest-faelle.json); Cloudflare shuts models down.
  */
 export const WORTSUCHE_INTERN: WortsucheIntern = {
   aktiv: false,
@@ -50,5 +50,5 @@ export const WORTSUCHE_INTERN: WortsucheIntern = {
   datenschutz: 'https://www.cloudflare.com/privacypolicy/',
 };
 
-/** Steht „Wort finden“ in irgendeiner Form zur Verfügung? Steuert Hilfeseite und alle Erwähnungen. */
+/** Is „Wort finden“ available in any form? Controls the help page and all mentions. */
 export const WORT_FINDEN_AKTIV: boolean = WORTANBIETER.aktiv || WORTSUCHE_INTERN.aktiv;

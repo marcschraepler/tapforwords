@@ -1,6 +1,6 @@
 # Tap for Words – Project Instructions for Agents
 
-Development language: all development material (this file, `CHANGELOG.md`, `README.md`, `docs/`) is written in English. German is only for the product itself: app texts, the German website pages and everything users read in German (Marc, 15.12.2026).
+Development language: everything in the repository is written in English, including docs, code comments, identifiers, file names, test titles, script and log messages, CI steps and commit messages. German is only for the product itself: app texts, the German website pages and everything users read in German. Existing German identifiers, file names, storage keys and published URLs stay as they are until Marc asks for a rename; storage keys and published URLs must never be renamed without a migration (Marc, 21.12.2026).
 
 ## Binding design and development guideline: Apple Human Interface Guidelines
 

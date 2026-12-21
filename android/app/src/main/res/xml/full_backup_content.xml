@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7 bis 8.1 kennt keine Verschlüsselungsbedingung; der Ordner existiert nie, also wird nichts gesichert. -->
+<!-- Android 7 to 8.1 has no encryption condition; the folder never exists, so nothing is backed up. -->
 <full-backup-content>
     <include domain="file" path="keine-sicherung/" />
 </full-backup-content>

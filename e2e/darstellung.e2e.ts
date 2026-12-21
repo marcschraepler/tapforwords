@@ -8,7 +8,7 @@ const waehle = (page: Page, wahl: string) => page.addInitScript(([k, w]) => loca
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-test('Wahl in den Einstellungen gilt sofort, überall und nach dem Neuladen', async ({ page }) => {
+test('choice in the settings applies immediately, everywhere and after reloading', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/de/help/');
   const hell = await grund(page);
@@ -33,7 +33,7 @@ test('Wahl in den Einstellungen gilt sofort, überall und nach dem Neuladen', as
   expect(await grund(page)).toBe(hell);
 });
 
-test('„Systemeinstellung“ folgt dem Gerät ohne Neuladen', async ({ page }) => {
+test('„Systemeinstellung“ follows the device without reloading', async ({ page }) => {
   await waehle(page, 'system');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/de/');
@@ -44,7 +44,7 @@ test('„Systemeinstellung“ folgt dem Gerät ohne Neuladen', async ({ page }) 
   await expect.poll(() => grund(page)).not.toBe(DUNKEL);
 });
 
-test('Auswahl per Tastatur', async ({ page }) => {
+test('selection by keyboard', async ({ page }) => {
   await page.goto('/de/help/appearance/');
   await page.getByRole('radio', { name: 'Hell' }).focus();
   await page.keyboard.press('ArrowDown');
@@ -53,7 +53,7 @@ test('Auswahl per Tastatur', async ({ page }) => {
   expect(await grund(page)).toBe(DUNKEL);
 });
 
-test('die Seite ist schon beim ersten Zeichnen dunkel', async ({ page }) => {
+test('the page is already dark on first paint', async ({ page }) => {
   await waehle(page, 'dunkel');
   await page.addInitScript(() => {
     const w = window as unknown as { erste?: boolean };
@@ -68,7 +68,7 @@ test('die Seite ist schon beim ersten Zeichnen dunkel', async ({ page }) => {
 });
 
 for (const [breite, hoehe] of [[320, 568], [390, 844], [667, 375], [768, 1024]] as const) {
-  test(`Kacheln stehen dunkel genau dort, wo sie hell stehen (${breite}×${hoehe})`, async ({ page }) => {
+  test(`tiles are in exactly the same place in dark as in light (${breite}×${hoehe})`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await page.goto('/de/');
     const lage = () =>
@@ -82,7 +82,7 @@ for (const [breite, hoehe] of [[320, 568], [390, 844], [667, 375], [768, 1024]] 
   });
 }
 
-test('Bilder und Fotos behalten ihre Farben', async ({ page }) => {
+test('images and photos keep their colours', async ({ page }) => {
   await waehle(page, 'dunkel');
   await page.goto('/de/');
   const bild = page.locator('.sh-kachel .sh-bild:visible').first();
@@ -96,7 +96,7 @@ test('Bilder und Fotos behalten ihre Farben', async ({ page }) => {
   expect(await foto.evaluate((e) => { const s = getComputedStyle(e); return [s.filter, s.mixBlendMode, s.opacity]; })).toEqual(['none', 'normal', '1']);
 });
 
-test('gedruckt wird immer hell', async ({ page }) => {
+test('printing is always light', async ({ page }) => {
   const farben = () =>
     page.evaluate(() =>
       [...document.querySelectorAll('.sh, .sh *, body')].filter((e) => e.getClientRects().length).map((e) => { const s = getComputedStyle(e); return [e.tagName, s.color, s.backgroundColor, s.borderTopColor].join(' '); }),
@@ -116,7 +116,7 @@ test('gedruckt wird immer hell', async ({ page }) => {
   }
 });
 
-test('das Sperrbild ist in beiden Darstellungen dasselbe', async ({ page }) => {
+test('the lock screen image is the same in both appearances', async ({ page }) => {
   const karte = { kopf: 'aphasie', eigen: '', schwer: [], bitten: ['zeit'], eigeneBitte: '', dank: false, name: 'Erika Muster', kontaktName: '', kontaktTelefon: '', aufSperrbild: true };
   await page.addInitScript((k) => localStorage.setItem('navigator-sprechhilfe-karte', JSON.stringify(k)), karte);
   const bild = async () => {
@@ -133,7 +133,7 @@ test('das Sperrbild ist in beiden Darstellungen dasselbe', async ({ page }) => {
   expect(await bild()).toBe(hell);
 });
 
-test('offline bleibt die Darstellung wählbar', async ({ page, context }) => {
+test('the appearance stays selectable offline', async ({ page, context }) => {
   await page.goto('/de/');
   await offlineBereit(page);
   await context.setOffline(true);
@@ -144,9 +144,9 @@ test('offline bleibt die Darstellung wählbar', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-test.describe('am Rechner', () => {
+test.describe('on desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false });
-  test('nur die App im Handyrahmen wird dunkel, nicht die Website', async ({ page }) => {
+  test('only the app in the phone frame turns dark, not the website', async ({ page }) => {
     await page.goto('/de/');
     const website = () => page.evaluate(() => [document.body, document.querySelector('header')!, document.querySelector('footer')!].map((e) => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }));
     const vorher = await website();

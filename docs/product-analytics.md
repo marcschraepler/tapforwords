@@ -6,7 +6,7 @@ Guiding principle: as much insight as makes sense, as little information about p
 
 ## Technology and rules
 
-The only browser interface is `src/lib/umami-track.ts`. Alongside it there is only the anonymous tile count (section „Kachelzählung“ (Tile count)).
+The only browser interface is `src/lib/umami-track.ts`. Alongside it there is only the anonymous tile count (section "Tile count").
 
 - **Never collected:** sentence texts (predefined or custom), written messages, tile IDs, answers, needs or complaints (in the page statistics; the exception is the tile count below), photos and file names, names, contact details, phone numbers, aphasia card, form input, keystrokes, contents of LocalStorage or IndexedDB, click positions, screen recordings, custom user identifiers.
 - **Allowlist:** event name, key and value must be listed in `EREIGNISSE`. Anything else is not sent.
@@ -89,7 +89,7 @@ What the numbers answer:
 
 Numbers from 14.12.2026 onward are therefore not comparable with earlier ones. Old data in Umami was not deleted.
 
-## Kachelzählung (Tile count)
+## Tile count
 
 Built in on 14.12.2026 on Marc's decision, to see whether the start tiles and „Ja“, „Nein“, „Weiß nicht“ (Yes, No, Don't know) are used.
 

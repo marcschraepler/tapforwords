@@ -4,7 +4,7 @@ import { haptik, haptikAktiv } from '../client/haptik';
 import { STORAGE_KEYS } from '../constants';
 import { halteWachSolangeOffen } from '../client/sprechhilfe-wakelock';
 
-describe('haptik', () => {
+describe('haptics', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal('navigator', { vibrate: vi.fn(() => true) });
@@ -15,7 +15,7 @@ describe('haptik', () => {
     vi.unstubAllGlobals();
   });
 
-  it('ist standardmäßig aktiv und respektiert ein früher gespeichertes „aus“', () => {
+  it('is active by default and respects a previously stored "aus"', () => {
     expect(haptikAktiv()).toBe(true);
     haptik('leicht');
     expect(navigator.vibrate).toHaveBeenCalledWith(10);
@@ -27,7 +27,7 @@ describe('haptik', () => {
     expect(navigator.vibrate).not.toHaveBeenCalled();
   });
 
-  it('respektiert prefers-reduced-motion: reduce', () => {
+  it('respects prefers-reduced-motion: reduce', () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
     expect(haptikAktiv()).toBe(false);
     haptik('mittel');
@@ -41,7 +41,7 @@ describe('sprechhilfe-wakelock', () => {
     document.body.innerHTML = '';
   });
 
-  it('fordert Wake Lock beim Öffnen an und gibt ihn beim Schließen frei', async () => {
+  it('requests a wake lock on open and releases it on close', async () => {
     const release = vi.fn().mockResolvedValue(undefined);
     const request = vi.fn().mockResolvedValue({ release, addEventListener: vi.fn() });
 

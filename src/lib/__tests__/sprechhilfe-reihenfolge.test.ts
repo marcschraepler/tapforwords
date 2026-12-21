@@ -22,18 +22,18 @@ const lege = (tafel: object, saetze: string[] = []) => {
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
-describe('Migration der Anordnungen aus der Zeit mit getrennter Seite für Eigenes', () => {
-  it('lässt eine Tafel ohne Eigenes in ihrer Reihenfolge', () => {
+describe('migration of arrangements from the time with a separate page for own items', () => {
+  it('leaves a board without own items in its order', () => {
     const e = vereinheitliche({ r: [...S], aus: [] }, []);
     expect(e).toEqual({ r: [...S], aus: [], fest: true });
   });
 
-  it('übernimmt die gezeigte Folge: die eigene Kachel bleibt auf Platz sieben, die Lücke schließt sich', () => {
+  it('adopts the displayed sequence: the own tile stays in position seven, the gap closes', () => {
     const e = vereinheitliche({ r: [...S, X], aus: [] }, [X]);
     expect(seiten(e)).toEqual([S.slice(0, 6), [X, ...S.slice(6, 11)], S.slice(11, 17), S.slice(17)]);
   });
 
-  it('erhält mehrere eigene Sätze und Fotos samt Ausgeblendetem', () => {
+  it('keeps several own sentences and photos including hidden ones', () => {
     const e = vereinheitliche({ r: [...S, X, Y, Z], aus: [S[7]!] }, [X, Z, Y], true);
     expect(seiten(e).flat()).toEqual([...S.slice(0, 6), X, Y, Z, ...S.slice(6).filter((k) => k !== S[7])]);
     expect(e.aus).toEqual([S[7]]);
@@ -41,19 +41,19 @@ describe('Migration der Anordnungen aus der Zeit mit getrennter Seite für Eigen
     expect(e.r).toHaveLength(S.length + 3);
   });
 
-  it('behält eine selbst gewählte Stelle auf Seite 1', () => {
+  it('keeps a self-chosen position on page 1', () => {
     const e = vereinheitliche({ r: [X, ...S], aus: [] }, [X]);
     expect(seiten(e).flat()).toEqual([X, ...S]);
   });
 
-  it.each([{}, { umbruch: S[6] }])('lässt bei `fest` die Folge und verwirft den Umbruch (%o)', (mehr) => {
+  it.each([{}, { umbruch: S[6] }])('keeps the sequence with `fest` and discards the page break (%o)', (mehr) => {
     lege({ r: [...S.slice(0, 6), X, ...S.slice(6)], aus: [], fest: true, ...mehr }, ['Mama']);
     const e = ladeTafel([X], true)!;
     expect(seiten(e).map((s) => s.length)).toEqual([6, 6, 6, 1]);
     expect(e).not.toHaveProperty('umbruch');
   });
 
-  it('läuft wiederholt ohne Unterschied und speichert erst, wenn die Fotos geladen sind', () => {
+  it('runs repeatedly without difference and only saves once the photos are loaded', () => {
     lege({ r: [...S, X, Y], aus: [] }, ['Mama']);
     const vorher = roh();
     const ohneFotos = ladeTafel()!;
@@ -67,23 +67,23 @@ describe('Migration der Anordnungen aus der Zeit mit getrennter Seite für Eigen
     expect(roh()).toBe(gespeichert);
   });
 
-  it('ordnet ein Foto ohne gespeicherte Stelle erst beim Laden ein', () => {
+  it('places a photo without a stored position only when it loads', () => {
     lege({ r: [...S], aus: [] });
     expect(seiten(ladeTafel([Y], true)!).flat()[6]).toBe(Y);
   });
 
-  it('zeigt die Folge auch, wenn der Browser das Speichern verweigert', () => {
+  it('shows the sequence even if the browser refuses to save', () => {
     lege({ r: [...S, X], aus: [] }, ['Mama']);
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('voll');
+      throw new Error('full');
     });
     expect(seiten(ladeTafel([X], true)!).flat()[6]).toBe(X);
     expect(speichereNeuenSatz('Papa', ['Mama'])).toBe('nicht-gespeichert');
   });
 });
 
-describe('neue Kacheln', () => {
-  it('stehen am Ende und bleiben dort nach dem Neuladen', () => {
+describe('new tiles', () => {
+  it('are at the end and stay there after reloading', () => {
     const texte: string[] = [];
     let vorher = seiten(ladeTafelOderStandard([])).flat();
     for (const satz of ['Mama', 'Papa', 'Oma']) {
@@ -95,7 +95,7 @@ describe('neue Kacheln', () => {
     }
   });
 
-  it('steht nach der Migration am Ende', () => {
+  it('is at the end after the migration', () => {
     lege({ r: [...S, X], aus: [] }, ['Mama']);
     speichereNeuenSatz('Papa', ['Mama']);
     const flach = seiten(ladeTafel([X, Z], true)!).flat();

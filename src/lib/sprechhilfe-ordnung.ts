@@ -1,16 +1,16 @@
 /**
- * Reihenfolge und Ausblendung der mitgelieferten Sätze je Satzseite, dazu die Schlüssel,
- * die „Zurücksetzen“ entfernt. Ohne DOM, damit Tests sie direkt prüfen können.
- * Raster.astro wiederholt `ordne()` knapp vor dem ersten Paint; der Test hält beide zusammen.
+ * Order and hiding of the built-in sentences per sentence page, plus the keys
+ * that „Zurücksetzen“ removes. Without DOM so that tests can check them directly.
+ * Raster.astro repeats `ordne()` just before the first paint; the test keeps the two in step.
  */
 import { STORAGE_KEYS } from './constants';
 
 export interface OrdnungEintrag {
   r: string[];
   aus: string[];
-  /** Standardmäßig ausgeblendete mitgelieferte Kacheln, die ausdrücklich aktiviert wurden. */
+  /** Built-in tiles hidden by default that were explicitly activated. */
   ein?: string[];
-  /** `r` ist die eine Folge aller Seiten. Fehlt es, stammt die Tafel aus der Zeit vor `vereinheitliche()`. */
+  /** `r` is the one sequence of all pages. If it is missing, the board dates from before `vereinheitliche()`. */
   fest?: true;
 }
 export type Ordnung = Record<string, OrdnungEintrag>;
@@ -19,7 +19,7 @@ const MAX_JE_LISTE = 160;
 const MAX_SEITEN = 20;
 
 export const PHRASES = 'phrases';
-/** Die eine Ordnung der Tafel; sie bleibt auch leer erhalten, sonst liefe die Übertragung aus `start` und `phrases` erneut. */
+/** The one order of the board; it is kept even when empty, otherwise the transfer from `start` and `phrases` would run again. */
 export const TAFEL = 'tafel';
 const VORHERIGE_STANDARD_PHRASES_IDS = [
   'langsamer', 'ja-oder-nein', 'nicht-das', 'entscheiden',
@@ -34,7 +34,7 @@ export function unveraenderteAussagen(ids: readonly string[]): boolean {
     VORHERIGE_STANDARD_PHRASES_IDS.every((id, index) => ids[index] === id);
 }
 
-/** Eine gespeicherte leere Auswahl ist bereits eingerichtet. */
+/** A stored empty selection counts as already set up. */
 export function initialeAussagen(
   gespeichert: readonly string[] | undefined,
   listenansicht: boolean,
@@ -46,7 +46,7 @@ export function initialeAussagen(
   return [...new Set([...grundlage, ...persoenlich])];
 }
 
-/** Alte Ordner- und Werkzeugkennungen auf Start, die in der neuen Architektur entfallen. */
+/** Old folder and tool identifiers on Start that are dropped in the new architecture. */
 export const ALTE_START_ORDNER: readonly string[] = [
   'gespraech',
   'zuhause',
@@ -59,10 +59,10 @@ export const ALTE_START_ORDNER: readonly string[] = [
   'wie-sehr',
 ];
 
-/** Ehemals standardmäßig auf Start sichtbare direkte Aussagen, die nun optional über die Bibliothek wählbar sind. */
+/** Direct statements formerly visible on Start by default that can now be chosen optionally from the library. */
 const VORMALS_STANDARD_AUF_START: readonly string[] = ['langsamer', 'aufschreiben', 'nicht-das'];
 
-/** Zuordnung alter per-Situation-Symbolkennungen auf die eindeutigen Bibliotheks-IDs. */
+/** Mapping of old per-situation symbol identifiers to the unique library IDs. */
 const SITUATIONS_ID_MIGRATION: Record<string, Record<string, string>> = {
   zuhause: { danke: 'danke-familie' },
   arzt: { langsamer: 'arzt-langsamer', aufschreiben: 'arzt-aufschreiben', rezept: 'rezept-neu' },
@@ -100,7 +100,7 @@ export function ladeOrdnung(roh: string | null): Ordnung {
 
 export const kennungVon = (symbol: string | undefined, index: number): string => (symbol ? symbol.replace(/^bild:/, '') : `i${index}`);
 
-/** Neue mitgelieferte Sätze stehen hinter ihrem Vorgänger, entfernte fallen weg. */
+/** New built-in sentences go after their predecessor, removed ones drop out. */
 export function ordne(standard: readonly string[], eintrag?: OrdnungEintrag): { reihenfolge: string[]; aus: Set<string> } {
   const reihenfolge = [...new Set(eintrag?.r ?? [])].filter((k) => standard.includes(k));
   standard.forEach((kennung, i) => {
@@ -125,7 +125,7 @@ export function schalteAus(eintrag: OrdnungEintrag, kennung: string): OrdnungEin
   return { ...eintrag, r: [...eintrag.r], aus };
 }
 
-/** Seitenschlüssel der Startseite: feste Kacheln (Name des Bilds), eigene Sätze und Fotos. */
+/** Page keys of the start page: fixed tiles (name of the picture), own sentences and photos. */
 export const START = 'start';
 
 function kurz(text: string): string {
@@ -136,7 +136,7 @@ function kurz(text: string): string {
 export const satzKennung = (satz: string): string => `s:${kurz(satz)}`;
 export const fotoKennung = (id: string): string => `f:${kurz(id)}`;
 
-/** Anders als `ordne()`: neue eigene Kacheln und optionale Aussagen stehen immer am Ende, damit sie keine gewohnte verschieben. */
+/** Unlike `ordne()`: new own tiles and optional statements always go to the end, so they do not move a familiar one. */
 export function ordneStart(
   feste: readonly string[],
   eigene: readonly string[],
@@ -163,13 +163,13 @@ export function ordneStart(
 }
 
 /**
- * Idempotente Migration von älteren Startseiten- und Situations-Ordnungen:
- * - Unveränderter Standard (kein start-Eintrag): übernimmt direkt die neue 2×6-Standardbelegung.
- * - Persönliche Ordnung mit alten Ordnern/Werkzeugen (z. B. „gespraech“, „zuhause“, „thema“, „wie-sehr“):
- *   entfernt die Ordner-/Werkzeugkacheln ohne große Mengen neuer Kacheln einzublenden, erhält alle direkten
- *   Aussagen, eigenen Sätze und Fotos in ihrer relativen Reihenfolge und hält zuvor sichtbare v2-Aussagen
- *   („langsamer“, „aufschreiben“, „nicht-das“) über `ein` sichtbar.
- * - Situations-Ordnungen: migriert alte kollidierende Symbol-IDs auf die neuen eindeutigen Bibliotheks-IDs.
+ * Idempotent migration of older start page and situation orders:
+ * - Unchanged default (no start entry): takes over the new 2×6 default layout directly.
+ * - Personal order with old folders/tools (e.g. „gespraech“, „zuhause“, „thema“, „wie-sehr“):
+ *   removes the folder/tool tiles without showing large numbers of new tiles, keeps all direct
+ *   statements, own sentences and photos in their relative order and keeps previously visible v2 statements
+ *   („langsamer“, „aufschreiben“, „nicht-das“) visible via `ein`.
+ * - Situation orders: migrates old colliding symbol IDs to the new unique library IDs.
  */
 export function migriereStartOrdnung(
   ordnung: Ordnung,
@@ -188,7 +188,7 @@ export function migriereStartOrdnung(
   let geaendert = false;
   const neuOrdnung: Ordnung = { ...ordnung };
 
-  // 1. Situations-Ordnungen auf eindeutige Bibliotheks-IDs migrieren (nur wenn noch keine neuen Ziel-IDs enthalten sind)
+  // 1. Migrate situation orders to unique library IDs (only if they contain no new target IDs yet)
   for (const [seite, karte] of Object.entries(SITUATIONS_ID_MIGRATION)) {
     const eintrag = neuOrdnung[seite];
     if (!eintrag) continue;
@@ -218,7 +218,7 @@ export function migriereStartOrdnung(
     }
   }
 
-  // 2. Start-Ordnung migrieren
+  // 2. Migrate the start order
   const start = neuOrdnung[START];
   if (!start) return { ordnung: neuOrdnung, geaendert, kachelnGeaendert };
 
@@ -246,7 +246,7 @@ export function migriereStartOrdnung(
   return { ordnung: neuOrdnung, geaendert: true, kachelnGeaendert };
 }
 
-/** Gerade fehlende Kennungen (gelöscht mit Rückgängig, Foto noch nicht geladen) behalten ihren Platz. */
+/** Identifiers missing right now (deleted with undo, photo not loaded yet) keep their place. */
 export function mischeOrdnung(neu: readonly string[], alt: readonly string[]): string[] {
   const ergebnis = [...neu];
   alt.forEach((kennung, i) => {
@@ -257,7 +257,7 @@ export function mischeOrdnung(neu: readonly string[], alt: readonly string[]): s
   return ergebnis;
 }
 
-/** Die Datei gilt nur für Kacheln, die sie kennt; was nur dieses Gerät hat, bleibt wie eingestellt. */
+/** The file applies only to tiles it knows; whatever only this device has stays as set. */
 export function fuehreStartZusammen(lokal: OrdnungEintrag, datei: OrdnungEintrag): OrdnungEintrag {
   const bekannt = new Set([...datei.r, ...datei.aus, ...(datei.ein ?? [])]);
   const nurLokal = (liste: readonly string[] = []) => liste.filter((k) => !bekannt.has(k));
@@ -287,5 +287,5 @@ export const ZURUECK_EINSTELLUNGEN: readonly string[] = [
   STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG,
 ];
 
-/** Entwurf, Zeichnung und ein Satz auf dem Weg nach Start liegen im Sitzungsspeicher, die anderen im localStorage. */
+/** Draft, drawing and a sentence on its way to Start live in session storage, the others in localStorage. */
 export const ZURUECK_EIGENES: readonly string[] = [STORAGE_KEYS.SPRECHHILFE_SAETZE, STORAGE_KEYS.SPRECHHILFE_SATZBILDER, STORAGE_KEYS.SPRECHHILFE_KARTE, STORAGE_KEYS.SPRECHHILFE_VERLAUF, STORAGE_KEYS.SPRECHHILFE_ENTWURF, STORAGE_KEYS.SPRECHHILFE_ZEICHNUNG, STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, STORAGE_KEYS.SPRECHHILFE_KACHELN, STORAGE_KEYS.KOMMUNIKATIONSKARTE, STORAGE_KEYS.SPRECHHILFE_RUECKKEHR];

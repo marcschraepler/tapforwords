@@ -1,6 +1,6 @@
 /**
- * Läuft nur im nativen Build, als klassisches Skript vor allen Modulen der App. Es gleicht aus, was
- * WKWebView und Android-WebView anders machen als der Browser, damit der Code der PWA unverändert bleibt.
+ * Runs only in the native build, as a classic script before all modules of the app. It evens out what
+ * WKWebView and Android WebView do differently from the browser, so that the PWA's code stays unchanged.
  */
 import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App } from '@capacitor/app';
@@ -24,10 +24,10 @@ const Sprachausgabe = registerPlugin<SprachPlugin>('Sprachausgabe');
 
 const AUSGABE = 'ausgabe';
 
-/** Exporte enthalten Persönliches und bleiben nicht im Zwischenspeicher liegen. */
+/** Exports contain personal data and do not stay in the cache. */
 const raeumeAuf = () => Filesystem.rmdir({ path: AUSGABE, directory: Directory.Cache, recursive: true }).catch(() => {});
 
-/** Gibt eine Datei nach außen: auf iOS über das Teilen-Menü, auf Android über den Speicherdialog. */
+/** Hands a file to the outside: on iOS via the share menu, on Android via the save dialog. */
 async function gibAus(name: string, inhalt: Blob): Promise<void> {
   const daten = await new Promise<string>((fertig, fehler) => {
     const leser = new FileReader();
@@ -45,7 +45,7 @@ async function gibAus(name: string, inhalt: Blob): Promise<void> {
   } catch (fehler) {
     throw /cancel/i.test(String(fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
   } finally {
-    // Auf iOS liest die empfangende App die Datei womöglich noch; dort räumt erst der nächste Export oder Start auf.
+    // On iOS the receiving app may still be reading the file; there only the next export or start cleans up.
     if (android) await raeumeAuf();
   }
 }
@@ -85,7 +85,7 @@ function sichereDaten(): void {
       },
     },
   });
-  const warne = (fehler: unknown) => console.warn('Kopie', fehler);
+  const warne = (fehler: unknown) => console.warn('Backup copy', fehler);
   let spaeter: ReturnType<typeof setTimeout> | undefined;
   const sichere = () => {
     clearTimeout(spaeter);
@@ -117,7 +117,7 @@ function sichereDaten(): void {
   const zeige = () => (document.documentElement.style.visibility = '');
   if (localStorage.getItem(ZAEHLER) === null) {
     document.documentElement.style.visibility = 'hidden';
-    // Antwortet die Ablage nicht, bleibt die App trotzdem benutzbar.
+    // If the storage does not respond, the app stays usable anyway.
     setTimeout(zeige, 5000);
   }
   const fotosPruefen = !sessionStorage.getItem('tfw-fotos-geprueft');
@@ -137,7 +137,7 @@ function sichereDaten(): void {
   );
 }
 
-/** Statusleiste, Dialoge und Tastatur folgen der Darstellung der Seite. */
+/** Status bar, dialogs and keyboard follow the appearance of the page. */
 function folgeDarstellung(): void {
   let zuletzt = '';
   document.addEventListener('sh-darstellung', (e) => {
@@ -146,7 +146,7 @@ function folgeDarstellung(): void {
     zuletzt = `${wahl} ${dunkel}`;
     void Darstellung.setze({ wahl })
       .then(() => SystemBars.setStyle({ style: dunkel ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
-      .catch((fehler) => console.warn('Darstellung', fehler));
+      .catch((fehler) => console.warn('Appearance', fehler));
   });
 }
 
@@ -154,18 +154,18 @@ function start(): void {
   sichereDaten();
   folgeDarstellung();
   folgeSchriftgroesse(Capacitor.getPlatform() === 'ios' ? iosSchriftPx : androidSchriftPx);
-  // Capacitor liefert auch die Adresse eines Kaltstarts über dieses Ereignis.
+  // Capacitor also delivers the address of a cold start via this event.
   void App.addListener('appUrlOpen', ({ url }) => {
     const ziel = rueckZiel(url);
     if (ziel) location.assign(ziel);
   });
-  // Die App ist installiert: keine Installationshinweise; und ohne Statistik, damit die Store-Angabe „keine Daten“ stimmt.
+  // The app is installed: no install hints; and no statistics, so that the store statement “no data” is true.
   setze(navigator, 'standalone', true);
   setze(navigator, 'globalPrivacyControl', true);
-  // Alle Dateien liegen im Paket; ein zweiter Speicher für Aufnahmen würde sie nur verdoppeln.
+  // All files are in the package; a second store for recordings would only duplicate them.
   setze(window, 'caches', undefined);
 
-  // Unter capacitor:// speichert WKWebView keine Cookies; die Sprachwahl muss den Neustart überstehen.
+  // Under capacitor:// WKWebView stores no cookies; the language choice must survive a restart.
   setzeCookieErsatz();
 
   window.print = () => void Drucken.drucken().catch(() => alert(text('druckFehler')));
@@ -177,7 +177,7 @@ function start(): void {
 
   if (Capacitor.getPlatform() === 'android') {
     sprachausgabe(Sprachausgabe);
-    // Die Android-WebView kennt kein Teilen; Sicherung und Sperrbild nutzen damit denselben Weg wie auf dem iPhone.
+    // Android WebView has no sharing; backup and lock screen picture thus use the same way as on the iPhone.
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d?: ShareData) => Boolean(d?.files?.length || d?.text) });
     Object.defineProperty(navigator, 'share', {
       configurable: true,
@@ -186,7 +186,7 @@ function start(): void {
         try {
           await Share.share({ text: d.text });
         } catch (fehler) {
-          // Das Plugin meldet den Abbruch nur als Text; die Seite unterscheidet ihn wie im Browser am Namen.
+          // The plugin reports cancellation only as text; the page distinguishes it by name, as in the browser.
           throw /cancel/i.test(String((fehler as Error)?.message ?? fehler)) ? new DOMException('cancelled', 'AbortError') : fehler;
         }
       },
@@ -205,7 +205,7 @@ function start(): void {
     (e) => {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
       if (!link) return;
-      // Das Sperrbild teilt die Seite selbst (`bildSpeichern`); sonst öffneten sich zwei Menüs.
+      // The page shares the lock screen picture itself (`bildSpeichern`); otherwise two menus would open.
       if (link.hasAttribute('data-sh-bild-speichern')) return;
       if (link.hasAttribute('download')) {
         e.preventDefault();
@@ -222,7 +222,7 @@ function start(): void {
         e.stopImmediatePropagation();
         window.open(WEBSITE + link.pathname + link.search + link.hash, '_blank');
       } else {
-        // Ein neues Fenster gibt es in der App nicht; die PWA setzt target für Seiten außerhalb ihrer Sprache.
+        // There is no new window in the app; the PWA sets target for pages outside its language.
         link.removeAttribute('target');
       }
     },

@@ -1,4 +1,4 @@
-# Entwicklungsprotokoll (bis 2026-12-10)
+# Development log (until 2026-12-10)
 
 Archive of the detailed development notes from the first two project days. From version 1.0.0 onward, `CHANGELOG.md` holds the user-facing release history.
 

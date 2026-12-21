@@ -9,7 +9,7 @@ const STUFEN = [
 
 for (const [stufe, je] of STUFEN) {
   for (const [breite, hoehe] of GROESSEN) {
-    test(`Kachelgröße ${stufe} bei ${breite}×${hoehe}: nichts läuft über, Wörter bleiben ganz`, async ({ page }) => {
+    test(`Tile size ${stufe} at ${breite}×${hoehe}: nothing overflows, words stay whole`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       if (stufe !== 'standard') await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), stufe);
       await page.goto('/de/');
@@ -23,7 +23,7 @@ for (const [stufe, je] of STUFEN) {
   }
 }
 
-test('„Anfang“ führt bei sehr großen Kacheln von der letzten Seite zurück auf Seite 1', async ({ page }) => {
+test('“Anfang” leads from the last page back to page 1 with very large tiles', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'sehr-gross'));
   await page.goto('/de/');
   const stand = page.locator('[data-sh-stand]');
@@ -36,7 +36,7 @@ test('„Anfang“ führt bei sehr großen Kacheln von der letzten Seite zurück
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet]) .sh-wort').first()).toHaveText('Hilfe');
 });
 
-test('Auswahl unter „Anpassen“ gilt nach „Fertig“ auf der Tafel, auch nach dem Neuladen', async ({ page }) => {
+test('Selection under “Anpassen” applies on the board after “Fertig”, also after reload', async ({ page }) => {
   await page.goto('/de/');
   await kachelverwaltung(page);
   await page.getByRole('radio', { name: '4 Groß' }).click();
@@ -46,7 +46,7 @@ test('Auswahl unter „Anpassen“ gilt nach „Fertig“ auf der Tafel, auch na
   await expect(page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])')).toHaveCount(4);
 });
 
-test('Meine Daten: „Kommunikationstafel drucken“ öffnet die Druckseite und führt zurück', async ({ page }) => {
+test('My data: “Kommunikationstafel drucken” opens the print page and leads back', async ({ page }) => {
   await page.goto('/de/help/backup/');
   await page.getByRole('link', { name: 'Kommunikationstafel drucken' }).click();
   await expect(page).toHaveURL(/\/de\/help\/print-board\/$/);

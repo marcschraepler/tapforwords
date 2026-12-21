@@ -1,8 +1,8 @@
 const WACH_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
- * Hält das Display während der Vollbild-Anzeige oder beim Zeichnen aktiv,
- * gibt die Sperre beim Schließen, Tab-Wechsel oder nach 5 Minuten jedoch zuverlässig wieder frei.
+ * Keeps the display awake during the full-screen view or while drawing,
+ * but reliably releases the lock on close, tab change or after 5 minutes.
  */
 export function halteWachSolangeOffen(dialog: HTMLDialogElement | null, signal: AbortSignal): void {
   if (!dialog || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
@@ -27,7 +27,7 @@ export function halteWachSolangeOffen(dialog: HTMLDialogElement | null, signal: 
       clearTimeout(timer);
       timer = setTimeout(gibFrei, WACH_TIMEOUT_MS);
     } catch {
-      /* Energiesparmodus oder nicht erlaubt */
+      /* power saving mode or not allowed */
     }
   };
 

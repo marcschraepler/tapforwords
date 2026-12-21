@@ -20,7 +20,7 @@ const hinweis = () => document.querySelector<HTMLElement>('.sh-spalte-ausprobier
 const root = () => document.querySelector<HTMLElement>('[data-sprechhilfe]')!;
 const naechste = () => document.querySelector<HTMLElement>('[data-sh-seite="1"]')!.click();
 
-describe.skipIf(!existsSync(seite('')))('Desktop-Hinweis', () => {
+describe.skipIf(!existsSync(seite('')))('Desktop hint', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -30,32 +30,32 @@ describe.skipIf(!existsSync(seite('')))('Desktop-Hinweis', () => {
     document.body.innerHTML = '';
   });
 
-  it('zeigt auf Seite 1 der Tafel den Durst-Hinweis und auf Seite 2 den allgemeinen', async () => {
+  it('shows the Durst hint on page 1 of the board and the general one on page 2', async () => {
     await lade('');
     expect(hinweis()!.textContent).toBe(f.desktop.ausprobieren);
     naechste();
     expect(hinweis()!.textContent).toBe(f.desktop.ausprobierenAllgemein);
   });
 
-  it('zeigt den allgemeinen Hinweis, wenn Durst ausgeblendet oder geändert ist', async () => {
+  it('shows the general hint if Durst is hidden or changed', async () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELN, JSON.stringify({ durst: { w: 'Trinken' } }));
     await lade('');
     expect(hinweis()!.textContent).toBe(f.desktop.ausprobierenAllgemein);
   });
 
-  it('blendet den Hinweis im Anordnen-Modus aus, ohne Platz zu räumen', async () => {
+  it('hides the hint in arrange mode without giving up space', async () => {
     history.replaceState(null, '', '/de/#kacheln-anordnen');
     await lade('');
     await vi.waitFor(() => expect(root().dataset.shModus).toBe('anordnen'));
     expect(hinweis()!.hasAttribute('data-leer')).toBe(true);
   });
 
-  it.each([['write/', f.desktop.ausprobierenSchreiben], ['draw/', f.desktop.ausprobierenZeichnen]])('zeigt auf %s den eigenen Hinweis', async (pfad, text) => {
+  it.each([['write/', f.desktop.ausprobierenSchreiben], ['draw/', f.desktop.ausprobierenZeichnen]])('shows its own hint on %s', async (pfad, text) => {
     await lade(pfad);
     expect(hinweis()!.textContent).toBe(text);
   });
 
-  it('kennt in der Hilfe keinen Hinweis', async () => {
+  it('has no hint in the help', async () => {
     await lade('help/');
     expect(hinweis()).toBeNull();
   });

@@ -38,7 +38,7 @@ function baue() {
     return {
       add: async (a: unknown) => {
         const r = await netz(a);
-        if (!r.ok) throw new Error('nicht ok');
+        if (!r.ok) throw new Error('not ok');
         m.set(pfadVon(a), r);
       },
       put: async (a: unknown, r: Antwort) => {
@@ -52,7 +52,7 @@ function baue() {
   };
   const caches = {
     open: async (name: string) => {
-      if (openScheitert) throw new Error('kaputt');
+      if (openScheitert) throw new Error('broken');
       return cacheVon(name);
     },
     has: async (name: string) => speicher.has(name),
@@ -102,7 +102,7 @@ describe('Sprechhilfe-Worker: Installation', () => {
     w.netz.mockImplementation(async (a) => (pfadVon(a) === datei && fehler++ < male ? antwort('', false) : echt(a)));
   };
 
-  it('behält den alten Speicher, wenn eine Datei fehlt', async () => {
+  it('keeps the old cache when a file is missing', async () => {
     const w = baue();
     w.merke('/de/', 'alt', 'sprechhilfe-alt');
     stoere(w, '/_astro/b.js', 2);
@@ -112,7 +112,7 @@ describe('Sprechhilfe-Worker: Installation', () => {
     expect(w.self.skipWaiting).not.toHaveBeenCalled();
   });
 
-  it('übersteht einen einzelnen Aussetzer und ein fehlendes Bild', async () => {
+  it('survives a single dropout and a missing picture', async () => {
     const w = baue();
     stoere(w, '/_astro/b.js', 1);
     stoere(w, '/sprechhilfe-bilder/brand-mark.svg', 9);
@@ -121,7 +121,7 @@ describe('Sprechhilfe-Worker: Installation', () => {
     expect(w.self.skipWaiting).toHaveBeenCalled();
   });
 
-  it('löscht keinen Speicher, den es schon vor der Installation gab', async () => {
+  it('deletes no cache that existed before installation', async () => {
     const w = baue();
     w.merke('/de/', 'alt');
     stoere(w, w.seiten[1], 2);
@@ -129,7 +129,7 @@ describe('Sprechhilfe-Worker: Installation', () => {
     expect(w.speicher.has(w.version)).toBe(true);
   });
 
-  it('holt eine schon gespeicherte Datei nicht noch einmal aus dem Netz', async () => {
+  it('does not fetch an already cached file from the network again', async () => {
     const w = baue();
     w.merke('/_astro/b.js', 'x', 'sprechhilfe-alt');
     await w.installiere();
@@ -145,19 +145,19 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     return w;
   };
 
-  it.each([503, 404])('zeigt statt Fehler %i die gespeicherte Seite', async () => {
+  it.each([503, 404])('shows the cached page instead of error %i', async () => {
     const w = mitSeite();
     w.netz.mockResolvedValue(antwort('Fehler', false));
     expect((await w.hole('/de/')).inhalt).toBe('gespeichert');
   });
 
-  it('reicht eine Weiterleitung durch', async () => {
+  it('passes a redirect through', async () => {
     const w = mitSeite();
     w.netz.mockResolvedValue(antwort('', false, 'opaqueredirect'));
     expect((await w.hole('/de/')).type).toBe('opaqueredirect');
   });
 
-  it('zeigt nach 3 s die gespeicherte Seite, wenn das Netz hängt', async () => {
+  it('shows the cached page after 3 s when the network stalls', async () => {
     vi.useFakeTimers();
     const w = mitSeite();
     w.netz.mockImplementation(() => new Promise<Antwort>(() => {}));
@@ -166,7 +166,7 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     expect((await lauf).inhalt).toBe('gespeichert');
   });
 
-  it('liefert die Seite auch, wenn der Speicher voll oder gestört ist', async () => {
+  it('delivers the page even when storage is full or faulty', async () => {
     const voll = mitSeite();
     voll.sperrePut();
     expect((await voll.hole('/de/')).inhalt).toContain('_astro');
@@ -175,7 +175,7 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     expect((await kaputt.hole('/de/')).inhalt).toContain('_astro');
   });
 
-  it('fällt ohne gespeicherte Seite auf die Startseite zurück, sonst scheitert der Abruf', async () => {
+  it('falls back to the start page without a cached page, otherwise the request fails', async () => {
     const w = mitSeite();
     w.netz.mockRejectedValue(new Error('offline'));
     expect((await w.hole(w.seiten[1])).inhalt).toBe('gespeichert');
@@ -186,7 +186,7 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
 });
 
 describe('Sprechhilfe-Worker: Auffrischen', () => {
-  it('übernimmt alle Dateien vor der ersten Seite', async () => {
+  it('takes over all files before the first page', async () => {
     const w = baue();
     let lauf!: Promise<unknown>;
     const stand: unknown[] = [];

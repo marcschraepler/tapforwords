@@ -1,6 +1,6 @@
-/** Von Lauten zu den Zahlen, die ein Piper-Modell erwartet; ohne DOM, damit Tests es prüfen. */
+/** From phonemes to the numbers a Piper model expects; no DOM, so tests can check it. */
 
-/** Satzzeichen trennen die Stücke, die eSpeak einzeln umschreibt, und gehen selbst ins Modell. */
+/** Punctuation separates the chunks that eSpeak transcribes individually, and goes into the model itself. */
 export function zerlege(text: string): { stueck: string; zeichen: string }[] {
   return [...text.matchAll(/([^.,;:!?…]*)([.,;:!?…]*)/g)]
     .map(([, stueck, zeichen]) => ({ stueck: stueck.trim(), zeichen: zeichen.slice(0, 1) }))

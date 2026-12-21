@@ -2,7 +2,7 @@ import { KONTAKT_ENDPUNKT, pruefeKontakt } from '../kontakt';
 import { trackUmami, type Daten } from '../umami-track';
 import { botSchutz } from './turnstile';
 
-/** Sendet ohne Seitenwechsel; ohne Netz bleibt alles Getippte stehen. */
+/** Sends without a page change; without a network, everything typed stays. */
 export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
   const knopf = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const meldung = form.querySelector<HTMLElement>('[data-sh-melden-fehler]')!;
@@ -38,13 +38,13 @@ export function rueckmeldung(form: HTMLFormElement, signal: AbortSignal): void {
       { signal },
     );
   }
-  // Ohne das stünde bei jeder Rückmeldung nur die Formularseite; so ist sie der Seite zuzuordnen, von der die Person kam.
+  // Without this, every feedback would only show the form page; this way it can be attributed to the page the person came from.
   const seitenFeld = form.querySelector<HTMLInputElement>('input[name="seite"]');
   try {
     const von = new URL(document.referrer);
     if (seitenFeld && von.origin === location.origin && von.pathname !== location.pathname) seitenFeld.value = von.pathname;
   } catch {
-    /* ohne Herkunft bleibt die Formularseite stehen */
+    /* without an origin the form page stays */
   }
   const nochmal = (text?: string) => {
     melde(text);

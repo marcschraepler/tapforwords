@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
 const nativ = process.argv.some((a) => a === '--project=nativ');
-if (nativ && !existsSync('dist-native/index.html')) throw new Error('dist-native fehlt: erst `npm run native:web` ausführen.');
-// Der Umzug aus der Web-App braucht beide Builds.
-if (nativ && !existsSync('dist/index.html')) throw new Error('dist fehlt: erst `npm run build` ausführen.');
+if (nativ && !existsSync('dist-native/index.html')) throw new Error('dist-native is missing: run `npm run native:web` first.');
+// The move from the web app needs both builds.
+if (nativ && !existsSync('dist/index.html')) throw new Error('dist is missing: run `npm run build` first.');
 
 export default defineConfig({
   testDir: 'e2e',

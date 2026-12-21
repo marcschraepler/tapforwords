@@ -1,5 +1,5 @@
 ---
-/** Ausführliches Kontaktformular, auf der Website und in der App dasselbe. */
+/** Detailed contact form, the same on the website and in the app. */
 import { weltTexte } from '../../../lib/sprechhilfe-welt';
 import { rechtlichePfade } from '../../../lib/rechtliches';
 import { FALLE, KONTAKT_ENDPUNKT, MAX_KURZ, MAX_NACHRICHT } from '../../../lib/kontakt';
@@ -112,7 +112,7 @@ const recht = rechtlichePfade(sprache);
   .sh-kontakt-app .sh-kontakt-knopf { justify-self: stretch; min-height: 3.5rem; border-radius: var(--sh-radius-gruppe); font-size: 1.0625rem; }
   .sh-kontakt-app { grid-template-columns: minmax(0, 1fr); }
   .sh-kontakt-app .sh-kontakt-feld { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; hyphens: auto; }
-  /* Der Baustein steht auch auf der immer hellen Website; nur in der App gibt es die dunkle Darstellung. */
+  /* The component is also on the always-light website; only the app has the dark appearance. */
   :global(.dark) .sh-kontakt-knopf, :global(.dark) .sh-kontakt-knopf:hover { background: var(--tfw-fill); }
   :global(.dark) .sh-kontakt-fehler { border-color: var(--tfw-danger-ink); background: var(--tfw-danger-bg); color: var(--tfw-danger-ink); }
   :global(.dark) .sh-kontakt-danke { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }

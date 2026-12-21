@@ -1,6 +1,6 @@
 import { expect, test } from './hilfen';
 
-test('gelöschter Web-Speicher wird aus der Kopie wiederhergestellt', async ({ page, dateien }) => {
+test('deleted web storage is restored from the copy', async ({ page, dateien }) => {
   await page.goto('/de/');
   await expect.poll(() => Object.keys(dateien).filter((p) => p.startsWith('tfw-daten/stand')).length).toBeGreaterThan(0);
   await page.evaluate(async () => {
@@ -9,7 +9,7 @@ test('gelöschter Web-Speicher wird aus der Kopie wiederhergestellt', async ({ p
   });
   await expect.poll(() => Object.values(dateien).join('')).toContain('Mein Testsatz.');
   await page.evaluate(() => localStorage.clear());
-  // `clear` selbst wäre eine Änderung; das Verschwinden durch das System ist keine.
+  // `clear` itself would be a change; removal by the system is not one.
   await page.evaluate(() => localStorage.removeItem('tfw-kopie-offen'));
   await page.goto('/');
   await expect(page).toHaveURL(/\/de\/$/);

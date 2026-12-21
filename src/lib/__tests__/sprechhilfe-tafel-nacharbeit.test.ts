@@ -11,11 +11,11 @@ import { ZEICHNEN_TEXTE } from '../sprechhilfe-zeichnen-texte';
 
 vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
-/** Nacharbeit zur Tafel: Reihenfolge im Blatt, Fokus, Beschriftung und Meldungen (Plan D, E, F). */
+/** Board follow-up: order in the sheet, focus, labelling and messages (plan D, E, F). */
 const seite = resolve(process.cwd(), 'dist/de/index.html');
 const quelle = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
 
-describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
+describe.skipIf(!existsSync(seite))('Board: follow-up in the DOM', () => {
   let root: HTMLElement;
   let ab: AbortController;
   const f = sprechhilfe('de');
@@ -56,11 +56,11 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     history.replaceState(null, '', '/');
   });
 
-  describe('verweigerter Speicher', () => {
-    it('meldet kein „Hinzugefügt.“ und zeigt die Fehlerzeile über dem Raster', () => {
+  describe('refused storage', () => {
+    it('reports no “Hinzugefügt.” and shows the error line above the grid', () => {
       starte();
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new DOMException('voll', 'QuotaExceededError');
+        throw new DOMException('full', 'QuotaExceededError');
       });
       klick('[data-sh-kachel-neu]');
       sende('Ich heiße Anna.');
@@ -71,9 +71,9 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Live-Region „Hinzugefügt.“', () => {
-    // Sichtbar zeigt die hervorgehobene Kachel das Neue; eine sichtbare Zeile über dem Raster machte alle Kacheln niedriger.
-    it('bleibt im DOM, wird nur vorgelesen und nimmt dem Raster keinen Platz', () => {
+  describe('live region “Hinzugefügt.”', () => {
+    // Visibly, the highlighted tile shows what is new; a visible line above the grid made all tiles shorter.
+    it('stays in the DOM, is only read aloud and takes no space from the grid', () => {
       starte();
       const status = q('[data-sh-hinzugefuegt]');
       expect(status.getAttribute('role')).toBe('status');
@@ -82,8 +82,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Blatt „Ausgeblendete Kacheln“', () => {
-    it('zeigt je Zeile Bild, Wort und einen Knopf, und „Schließen“ steht im Kopf', () => {
+  describe('sheet “Ausgeblendete Kacheln”', () => {
+    it('shows image, word and one button per row, and “Schließen” is in the header', () => {
       blendeAus('durst');
       starte('#ausgeblendete-kacheln');
       const zeile = q('[data-sh-ausgeblendete-liste] li');
@@ -95,19 +95,19 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(blatt.querySelector('.sh-blatt-fuss')).toBeNull();
     });
 
-    it('stylt die per Skript erzeugten Zeilen global', () => {
+    it('styles the script-generated rows globally', () => {
       expect(quelle('src/components/sprechhilfe/EigeneVerwaltung.astro')).toMatch(/\.sh-ausgeblendete-liste\s*:global\(li\)/);
     });
   });
 
-  describe('Kopf und Fuß des Editorblatts', () => {
-    it('hat „Schließen“ als Text im Kopf und nur „Speichern“ im Fuß, in der Reihenfolge des Wireframes', () => {
+  describe('header and footer of the editor sheet', () => {
+    it('has “Schließen” as text in the header and only “Speichern” in the footer, in the wireframe order', () => {
       starte();
       bearbeite('durst');
       const blatt = q('dialog[data-sh-blatt]');
       const zu = blatt.querySelector<HTMLElement>('.sh-blatt-kopf [data-sh-blatt-zu]')!;
       expect(zu.textContent!.trim()).toBe(f.meineseite.schliessen);
-      // Der Ausgang steht überall oben links: „Zurück“ auf Seiten, „Schließen“ in Blättern.
+      // The exit is top left everywhere: “Zurück” on pages, “Schließen” in sheets.
       for (const kopf of root.querySelectorAll('.sh-blatt-kopf')) expect(kopf.firstElementChild!.matches('button.sh-zurueck')).toBe(true);
       const fuss = blatt.querySelector('.sh-blatt-fuss')!;
       expect([...fuss.querySelectorAll('button')].map((b) => b.type)).toEqual(['submit']);
@@ -115,22 +115,22 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       for (let i = 1; i < folge.length; i++) expect(vor(folge[i - 1], folge[i]), `${i}`).toBe(true);
     });
 
-    it('stellt „Kachel löschen“ für Eigenes vor „Speichern“', () => {
+    it('puts “Kachel löschen” for own items before “Speichern”', () => {
       starte('', ['Eins.']);
       bearbeite(satzKennung('Eins.'));
       expect(vor(q('[data-sh-kachel-loeschen]'), q('[data-sh-blatt] [data-sh-anhoeren]'))).toBe(true);
       expect(vor(q('[data-sh-blatt] [data-sh-anhoeren]'), q('.sh-blatt-fuss button[type="submit"]'))).toBe(true);
     });
 
-    it('macht Titel und beide Labels gleich kräftig', () => {
+    it('makes title and both labels equally bold', () => {
       const css = quelle('src/components/sprechhilfe/EigeneVerwaltung.astro');
       expect(quelle('src/components/SprechhilfeRahmen.astro')).toMatch(/\.sh-blatt-kopf h2\s*\{[^}]*font-weight:\s*700/);
       expect(css).toMatch(/\.sh-blatt form > label, \.sh-kachelfelder > label\s*\{[^}]*font-weight:\s*700/);
     });
   });
 
-  describe('Bildwahl', () => {
-    it('zeigt im Blatt keine Symbole; die Wahl führt über eigene Ansichten zurück und setzt den Fokus auf „Bild ändern“', () => {
+  describe('image choice', () => {
+    it('shows no symbols in the sheet; the choice leads back via own views and sets focus on “Bild ändern”', () => {
       starte();
       klick('[data-sh-kachel-neu]');
       expect(q('[data-sh-bildwahl]').hidden).toBe(true);
@@ -157,7 +157,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(q('[data-sh-bild-aendern]'));
     });
 
-    it('führt bei mitgelieferten Kacheln ohne Zwischenschritt zu den Symbolen', () => {
+    it('goes to the symbols without an intermediate step for bundled tiles', () => {
       starte();
       bearbeite('durst');
       klick('[data-sh-bild-aendern]');
@@ -169,8 +169,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Fokus nach Änderungen', () => {
-    it('geht nach „Ausblenden“ auf die Kachel am selben Platz', async () => {
+  describe('focus after changes', () => {
+    it('moves to the tile in the same place after “Ausblenden”', async () => {
       starte();
       bearbeite('durst');
       klick('[data-sh-ausblenden]');
@@ -178,7 +178,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(kachel('schmerzen').querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Ausblenden“ der letzten Kachel auf die davor', async () => {
+    it('moves to the previous tile after “Ausblenden” of the last tile', async () => {
       starte();
       bearbeite('mit-mir-reden');
       klick('[data-sh-ausblenden]');
@@ -186,10 +186,10 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(kachel('mitreden').querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Ausblenden“ der einzigen Kachel auf das Zahnrad', async () => {
+    it('moves to the gear after “Ausblenden” of the only tile', async () => {
       localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify({ tafel: { r: [...STANDARD_START_IDS], aus: STANDARD_START_IDS.filter((k) => k !== 'hilfe') } }));
       starte();
-      // Das Blättern zeigt sonst erst die Verteilung der Kacheln, die hier nicht läuft.
+      // Otherwise paging first shows the distribution of tiles, which does not run here.
       q('.sh-blaettern').hidden = false;
       bearbeite('hilfe');
       klick('[data-sh-ausblenden]');
@@ -197,7 +197,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(q('[data-sh-einstellungen-link]'));
     });
 
-    it('geht nach dem Löschen auf die Kachel am selben Platz', async () => {
+    it('moves to the tile in the same place after deleting', async () => {
       starte('', ['Eins.', 'Zwei.']);
       const k = satzKennung('Eins.');
       bearbeite(k);
@@ -207,7 +207,7 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
       expect(document.activeElement).toBe(kachel(satzKennung('Zwei.')).querySelector('.sh-kachel'));
     });
 
-    it('geht nach „Einblenden“ auf die nächste Zeile und bei leerer Liste auf die zurückgeholte Kachel', async () => {
+    it('moves to the next row after “Einblenden”, and to the restored tile when the list is empty', async () => {
       blendeAus('durst', 'schmerzen');
       starte('#ausgeblendete-kacheln');
       const blatt = q<HTMLDialogElement>('dialog[data-sh-ausgeblendete-blatt]');
@@ -223,8 +223,8 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Kopf und Leiste der Tafel', () => {
-    it('zeigt oben Name, Zahnrad und Unterzeile und unten nur Schreiben und Zeichnen', () => {
+  describe('header and bar of the board', () => {
+    it('shows name, gear and subtitle at the top and only write and draw at the bottom', () => {
       starte();
       expect(q('.sh-leiste').querySelectorAll('a, button:not([hidden])')).toHaveLength(1);
       expect(q('.sh-leiste .sh-titel').textContent!.trim()).toBe(f.name);
@@ -237,12 +237,12 @@ describe.skipIf(!existsSync(seite))('Tafel: Nacharbeit im DOM', () => {
     });
   });
 
-  describe('Gestaltung (Quelltext der Stile)', () => {
+  describe('design (style source code)', () => {
     const rahmen = quelle('src/components/SprechhilfeRahmen.astro');
-    it('macht „Speichern“ in Schreiben im deaktivierten Zustand sichtbar', () => {
+    it('makes “Speichern” visible in the disabled state in write', () => {
       expect(quelle('src/components/sprechhilfe/SeiteSchreiben.astro')).toMatch(/sh-schreib-aktionen > button\[aria-disabled='true'\]\s*\{[^}]*opacity/);
     });
-    it('bricht „Schreiben“ und „Zeichnen“ in der linken Schiene nicht mitten im Wort', () => {
+    it('does not break “Schreiben” and “Zeichnen” mid-word in the left rail', () => {
       expect(rahmen).toMatch(/orientation: landscape[\s\S]*\.sh-aktion\s*\{[^}]*hyphens:\s*none/);
     });
   });

@@ -12,7 +12,7 @@ export function lies(schluessel: string): string | null {
   }
 }
 
-/** `false`, wenn der Browser das Speichern verweigert (privater Modus, voll). */
+/** `false` if the browser refuses to save (private mode, full). */
 export function schreibe(schluessel: string, wert: string): boolean {
   try {
     localStorage.setItem(schluessel, wert);
@@ -27,13 +27,13 @@ export function entferne(schluessel: string): void {
   try {
     localStorage.removeItem(schluessel);
   } catch {
-    /* ohne Speicher gibt es nichts zu entfernen */
+    /* without storage there is nothing to remove */
   }
 }
 
 /**
- * Bittet den Browser, die Daten der Sprechhilfe nicht bei Platzmangel zu löschen.
- * Nur, wenn es eigene Inhalte gibt: Firefox fragt dafür am Computer nach.
+ * Asks the browser not to delete the Sprechhilfe's data when space runs low.
+ * Only if there is custom content: Firefox prompts the user for this on the computer.
  */
 export function bleibtGespeichert(): void {
   const speicher = navigator.storage;
@@ -47,9 +47,9 @@ export function bleibtGespeichert(): void {
 const BESTAND = [STORAGE_KEYS.SPRECHHILFE_SAETZE, STORAGE_KEYS.SPRECHHILFE_SATZBILDER, STORAGE_KEYS.SPRECHHILFE_KACHELN, STORAGE_KEYS.SPRECHHILFE_ORDNUNG];
 
 /**
- * Meldet, wenn ein anderer Tab den Bestand geändert hat: Der Rücklink der Wortsuche öffnet oft einen zweiten Tab, und wer dann
- * mit einem alten Stand speichert, überschreibt dessen Wörter. `storage` erreicht eingefrorene Tabs nicht, deshalb auch beim
- * Sichtbarwerden und über `pruefe()` unmittelbar vor jeder Änderung.
+ * Reports when another tab has changed the data: the backlink of the word search often opens a second tab, and whoever then
+ * saves with an old state overwrites its words. `storage` does not reach frozen tabs, therefore also when
+ * becoming visible and via `pruefe()` immediately before every change.
  */
 export function beobachteBestand(signal: AbortSignal, neuLaden: () => void): { pruefe: () => void; uebernimm: () => void } {
   const roh = () => JSON.stringify(BESTAND.map(lies));

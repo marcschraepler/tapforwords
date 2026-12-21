@@ -1,23 +1,23 @@
 /**
- * Texte der unteren Kommunikationsleiste (Schreiben, Zeichnen, Einstellungen), der Zeichenfläche und der Kachelverwaltung.
- * „Rückgängig“ ist das vorhandene Wort der App (`meineseite.rueckgaengig`); hier steht nur, was neu ist.
+ * Texts of the lower communication bar (writing, drawing, settings), the drawing area and tile management.
+ * “Rückgängig” is the existing word of the app (`meineseite.rueckgaengig`); only what is new is listed here.
  */
 import type { Sprache } from './sprechhilfe-basen';
 
 export interface ZeichnenTexte {
-  /** Kurze Beschriftung unten, öffnet den bestehenden Texteditor. */
+  /** Short label at the bottom, opens the existing text editor. */
   schreiben: string;
-  /** Beschriftung unten und Seitentitel. */
+  /** Label at the bottom and page title. */
   zeichnen: string;
   description: string;
-  /** Name der Fläche für Screenreader. */
+  /** Name of the area for screen readers. */
   flaeche: string;
   leeren: string;
-  /** Wird nach „Leeren“ angesagt. */
+  /** Announced after “Leeren”. */
   geleert: string;
-  /** Wird nach „Rückgängig“ angesagt, wenn eine geleerte Zeichnung zurückkommt. */
+  /** Announced after “Rückgängig” when a cleared drawing comes back. */
   zurueckgeholt: string;
-  /** Eintrag in den Einstellungen, öffnet die Kachelverwaltung. */
+  /** Entry in the settings, opens tile management. */
   meineKacheln: string;
 }
 

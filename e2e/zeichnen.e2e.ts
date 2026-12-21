@@ -23,19 +23,19 @@ async function strich(page: Page, punkte: [number, number][]): Promise<void> {
   await page.mouse.up();
 }
 
-test('Zeichnen: Strich, Punkt, Rückgängig, Leeren und Zurückholen, bleibt nach Neuladen und Drehen', async ({ page }) => {
+test('Drawing: stroke, dot, undo, clear and bring back, persists after reload and rotation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
   await page.locator('[data-sh-zeichnen-link]').click();
   await expect(page).toHaveURL(/\/de\/draw\/$/);
   await expect(page.locator('h1')).toHaveText('Zeichnen');
-  // Nach dem Seitenwechsel richtet sich die Fläche erst ein (Standardgröße eines Canvas: 300 × 150).
+  // After the page change the surface first sets itself up (default size of a canvas: 300 × 150).
   await expect.poll(() => flaeche(page).evaluate((c: HTMLCanvasElement) => c.height)).toBeGreaterThan(150);
-  // Solange der Seitenübergang läuft, liegt sein Bild über der Seite.
+  // While the page transition is running, its image lies over the page.
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await expect(rueckgaengig(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(leeren(page)).toHaveAttribute('aria-disabled', 'true');
-  // Die Fläche füllt den Platz zwischen Kopf und Knöpfen; nichts scrollt.
+  // The surface fills the space between header and buttons; nothing scrolls.
   const r = (await flaeche(page).boundingBox())!;
   expect(r.height).toBeGreaterThan(450);
   await expect(rueckgaengig(page)).toBeInViewport();
@@ -72,7 +72,7 @@ test('Zeichnen: Strich, Punkt, Rückgängig, Leeren und Zurückholen, bleibt nac
   expect((await gespeichert(page))?.striche.length).toBe(1);
 });
 
-test('Zeichnen: Zurück führt auf das zuvor offene Blatt der Tafel', async ({ page }) => {
+test('Drawing: back leads to the previously open sheet of the board', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
   const stand = page.locator('[data-sh-stand]');
@@ -85,7 +85,7 @@ test('Zeichnen: Zurück führt auf das zuvor offene Blatt der Tafel', async ({ p
   await expect(stand).toHaveText(/^3 /);
 });
 
-test('Zeichnen: ein zweiter Finger zeichnet nicht und zoomt nicht', async ({ page }) => {
+test('Drawing: a second finger neither draws nor zooms', async ({ page }) => {
   await page.goto('/de/draw/');
   expect(await flaeche(page).evaluate((c) => getComputedStyle(c).touchAction)).toBe('none');
   await flaeche(page).evaluate((c) => {
@@ -101,7 +101,7 @@ test('Zeichnen: ein zweiter Finger zeichnet nicht und zoomt nicht', async ({ pag
   await expect.poll(async () => (await gespeichert(page))?.striche.length).toBe(1);
 });
 
-test('Zeichnen ist ohne Netz erreichbar und schickt keine Inhalte weg', async ({ page }) => {
+test('Drawing is reachable without a network and sends no content away', async ({ page }) => {
   const anfragen: string[] = [];
   page.on('request', (a) => a.method() !== 'GET' && anfragen.push(a.url()));
   await page.goto('/de/draw/');
@@ -112,7 +112,7 @@ test('Zeichnen ist ohne Netz erreichbar und schickt keine Inhalte weg', async ({
 
 for (const [breite, hoehe] of [[320, 568], [390, 844], [844, 390]] as const) {
   for (const sprache of ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'sv']) {
-    test(`Leiste und Zeichnen ${sprache} ${breite}×${hoehe}: nichts abgeschnitten`, async ({ page }) => {
+    test(`Bar and drawing ${sprache} ${breite}×${hoehe}: nothing cut off`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.goto(sprache === 'en' ? '/' : `/${sprache}/`);
       const ueberlauf = (auswahl: string) =>
@@ -130,7 +130,7 @@ for (const [breite, hoehe] of [[320, 568], [390, 844], [844, 390]] as const) {
   }
 }
 
-test('Blättern: Seite 1 ohne „Zurück“, ab Seite 2 mit; Seitenzahl, „Weiter“ und Leiste bleiben an ihrem Platz', async ({ page }) => {
+test('Paging: page 1 without „Zurück“, from page 2 with it; page number, „Weiter“ and bar stay in place', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
   const weiter = page.locator('[data-sh-seite="1"]');
@@ -142,7 +142,7 @@ test('Blättern: Seite 1 ohne „Zurück“, ab Seite 2 mit; Seitenzahl, „Weit
   await weiter.click();
   await expect(page.locator('[data-sh-seite="-1"]')).toBeEnabled();
   expect(await lage()).toEqual(eins);
-  // Je Größe 2, 4 oder 6 Kacheln auf einem Blatt: Leiste und „Weiter“ springen nicht.
+  // 2, 4 or 6 tiles per size on one sheet: bar and „Weiter“ do not jump.
   for (const groesse of ['2', '4', '6']) {
     await page.evaluate((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
     await page.goto('/de/');
@@ -150,7 +150,7 @@ test('Blättern: Seite 1 ohne „Zurück“, ab Seite 2 mit; Seitenzahl, „Weit
   }
 });
 
-test('Neue Kachel in der Kachelverwaltung, erreichbar auch über „Meine Kacheln“ in den Einstellungen', async ({ page }) => {
+test('New tile in the tile management, also reachable via „Meine Kacheln“ in the settings', async ({ page }) => {
   await page.goto('/de/help/');
   await page.getByRole('link', { name: 'Meine Kacheln' }).click();
   await expect(page.locator('[data-sprechhilfe]')).toHaveAttribute('data-sh-modus', 'anordnen');
@@ -167,7 +167,7 @@ test('Neue Kachel in der Kachelverwaltung, erreichbar auch über „Meine Kachel
 });
 
 for (const [breite, hoehe, dunkel] of [[320, 568, false], [390, 844, true]] as const)
-  test(`Haus ${breite} px${dunkel ? ', dunkel' : ''}: führt von jeder Seite direkt zu Seite 1 und steht immer am selben Platz`, async ({ page }) => {
+  test(`House ${breite} px${dunkel ? ', dark' : ''}: leads from every page directly to page 1 and is always in the same place`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     if (dunkel) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
     await page.goto('/de/');

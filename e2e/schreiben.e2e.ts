@@ -4,7 +4,7 @@ const GROESSEN = [[320, 568], [375, 667], [390, 844]] as const;
 
 for (const sprache of ['de', 'pl']) {
   for (const [breite, hoehe] of GROESSEN) {
-    test(`Schreiben ${sprache} ${breite}×${hoehe}: die Taste „A“ bleibt in jedem Zustand an ihrem Platz`, async ({ page }) => {
+    test(`Write ${sprache} ${breite}×${hoehe}: the „A“ key stays in its place in every state`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
@@ -36,7 +36,7 @@ for (const sprache of ['de', 'pl']) {
   }
 }
 
-test('Schreiben: leere Knöpfe bleiben sichtbar und melden, dass zuerst etwas geschrieben werden muss', async ({ page }) => {
+test('Write: empty buttons stay visible and report that something has to be written first', async ({ page }) => {
   await page.goto('/de/write/');
   for (const sel of ['[data-sh-zeigen]', '[data-sh-leeren]']) {
     await expect(page.locator(sel)).toBeVisible();
@@ -47,7 +47,7 @@ test('Schreiben: leere Knöpfe bleiben sichtbar und melden, dass zuerst etwas ge
 });
 
 for (const dunkel of [false, true]) {
-  test(`Schreiben ${dunkel ? 'dunkel' : 'hell'}, offline: gelöschten Text wiederherstellen, auch nach doppeltem Tippen`, async ({ page, context }) => {
+  test(`Write ${dunkel ? 'dark' : 'light'}, offline: restore cleared text, even after a double tap`, async ({ page, context }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     if (dunkel) await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-darstellung', 'dunkel'));
     await page.goto('/de/write/');

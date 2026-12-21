@@ -5,7 +5,7 @@ const reihenfolge = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-sh-start] [data-sh-kacheln] > li[data-sh-id]:not([data-sh-ausgeblendet])')].map((li) => li.dataset.shId ?? ''));
 const getauscht = (r: string[], a: string, b: string) => r.map((k) => (k === a ? b : k === b ? a : k));
 
-/** Vorläufige Reihenfolge in der Übersicht; die Tafel selbst ändert sich erst mit „Fertig“. */
+/** Provisional order in the overview; the board itself only changes with “Fertig”. */
 const entwurf = (page: Page) => page.locator('.sh-anordnen-kachel').evaluateAll((alle) => alle.map((k) => (k as HTMLElement).dataset.kennung ?? ''));
 
 const kachel = (page: Page, id: string) => page.locator(`.sh-anordnen-kachel[data-kennung="${id}"]`);
@@ -23,7 +23,7 @@ async function oeffne(page: Page) {
   await expect(sh(page)).toHaveAttribute('data-sh-modus', 'anordnen');
 }
 
-/** Echte Berührungen über das DevTools-Protokoll: Nur sie scrollen und lösen `pointercancel` aus wie ein Finger. */
+/** Real touches via the DevTools protocol: only they scroll and trigger `pointercancel` like a finger. */
 async function finger(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -38,7 +38,7 @@ async function finger(page: Page) {
   };
 }
 
-/** Die Großansicht nimmt Tipps in den ersten Momenten nicht an, damit der Tipp auf die Kachel nicht durchschlägt. */
+/** The large view ignores taps in the first moments so that the tap on the tile does not carry through. */
 async function oeffneBlatt(page: Page, id: string) {
   await page.locator(`[data-sh-kacheln] > li[data-sh-id="${id}"] .sh-kachel`).click();
   await expect(page.locator('dialog.sh-gross[open]')).toBeVisible();
@@ -47,7 +47,7 @@ async function oeffneBlatt(page: Page, id: string) {
   await expect(page.locator('dialog.sh-blatt[open]')).toBeVisible();
 }
 
-test('Maus: Ziehen tauscht nur zwei Plätze, nach „Fertig“ bleibt es auch nach dem Neuladen', async ({ page }) => {
+test('Mouse: dragging swaps only two places, after “Fertig” it stays, also after reloading', async ({ page }) => {
   await oeffne(page);
   const vorher = await reihenfolge(page);
   expect(vorher).toHaveLength(18);
@@ -69,7 +69,7 @@ test('Maus: Ziehen tauscht nur zwei Plätze, nach „Fertig“ bleibt es auch na
   expect(await reihenfolge(page)).toEqual(erwartet);
 });
 
-test('Finger: halten, von Seite 3 nach Seite 1 ziehen, die Ansicht scrollt am Rand mit', async ({ page }) => {
+test('Finger: hold, drag from page 3 to page 1, the view scrolls along at the edge', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await oeffne(page);
   const vorher = await reihenfolge(page);
@@ -88,7 +88,7 @@ test('Finger: halten, von Seite 3 nach Seite 1 ziehen, die Ansicht scrollt am Ra
   expect(await entwurf(page)).toEqual(getauscht(vorher, a, b));
 });
 
-test('Finger: zügiges Wischen scrollt und verschiebt nichts, langsames Tippen wählt', async ({ page }) => {
+test('Finger: a quick swipe scrolls and moves nothing, a slow tap selects', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await oeffne(page);
   const vorher = await reihenfolge(page);
@@ -106,7 +106,7 @@ test('Finger: zügiges Wischen scrollt und verschiebt nichts, langsames Tippen w
   await expect(kachel(page, vorher[9])).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Antippen: zwei Kacheln tauschen sofort, „Rückgängig“ nimmt jeden Schritt zurück', async ({ page }) => {
+test('Tapping: two tiles swap immediately, “Rückgängig” takes back each step', async ({ page }) => {
   await oeffne(page);
   const vorher = await reihenfolge(page);
   await kachel(page, 'hilfe').click();
@@ -124,7 +124,7 @@ test('Antippen: zwei Kacheln tauschen sofort, „Rückgängig“ nimmt jeden Sch
   await expect(page.locator('[data-sh-einstellungen-link]')).toBeFocused();
 });
 
-test('Zurück im Anordnen-Modus verwirft die Änderungen und lädt die Tafel nicht neu', async ({ page }) => {
+test('Back in arrange mode discards the changes and does not reload the board', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
   const vorher = await reihenfolge(page);
@@ -139,7 +139,7 @@ test('Zurück im Anordnen-Modus verwirft die Änderungen und lädt die Tafel nic
   expect(await page.evaluate(() => (window as unknown as { __marke?: number }).__marke)).toBe(1);
 });
 
-test('Aus dem Blatt: Kachel ist vorgewählt, nach „Fertig“ zeigt die Tafel sie am neuen Platz', async ({ page }) => {
+test('From the sheet: tile is preselected, after “Fertig” the board shows it in the new place', async ({ page }) => {
   await page.goto('/de/');
   await oeffneBlatt(page, 'hilfe');
   await page.locator('[data-sh-position]').click();
@@ -152,7 +152,7 @@ test('Aus dem Blatt: Kachel ist vorgewählt, nach „Fertig“ zeigt die Tafel s
   await expect(page.locator('[data-sh-kacheln] > li[data-sh-id="hilfe"] .sh-kachel')).toBeFocused();
 });
 
-test('Nur mit der Tastatur: wählen, tauschen, Escape verwirft', async ({ page }) => {
+test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
   await oeffne(page);
   await kachel(page, 'hilfe').focus();
   await page.keyboard.press('Enter');
@@ -167,10 +167,10 @@ test('Nur mit der Tastatur: wählen, tauschen, Escape verwirft', async ({ page }
 
 for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], [1440, 900]] as const)
   for (const pfad of ['/de/', '/pl/'])
-    test(`${breite}×${hoehe} ${pfad}: nichts ragt seitlich heraus, Knöpfe stehen im Bild`, async ({ page }) => {
+    test(`${breite}×${hoehe} ${pfad}: nothing sticks out sideways, buttons are on screen`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.goto(pfad);
-      // Im Querformat steht die Zeile zum Blättern unter den Kacheln und scrollt mit.
+      // In landscape the paging row sits below the tiles and scrolls along.
       if (hoehe > 400) await expect(page.locator('[data-sh-einstellungen-link]')).toBeInViewport({ ratio: 1 });
       await kachelverwaltung(page);
       await expect(page.locator('.sh-anordnen-kachel')).toHaveCount(18);
@@ -182,7 +182,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
     });
 
 for (const breite of [320, 360, 375])
-  test(`${breite} px: kein Wort bricht mittendrin um, in keiner Sprache`, async ({ page }) => {
+  test(`${breite} px: no word breaks in the middle, in any language`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: 812 });
     for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
       await page.goto(pfad);
@@ -206,7 +206,7 @@ for (const breite of [320, 360, 375])
 
 for (const breite of [320, 360, 375, 430])
   for (const groesse of ['standard', 'gross'])
-    test(`${breite} px, ${groesse}: Seitenzahl in der Mitte, Seite 1 mit gesperrtem „Zurück“ und ohne Regler; nichts springt`, async ({ page }) => {
+    test(`${breite} px, ${groesse}: page number in the middle, page 1 with disabled “Zurück” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), groesse);
       for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
@@ -247,7 +247,7 @@ for (const breite of [320, 360, 375, 430])
       }
     });
 
-test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async ({ page }) => {
+test('Only one page: “Anpassen” stays reachable, paging is absent', async ({ page }) => {
   await page.goto('/de/');
   const alle = await reihenfolge(page);
   await page.evaluate((r) => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r, aus: r.slice(4) } })), alle);
@@ -258,7 +258,7 @@ test('Nur eine Seite: „Anpassen“ bleibt erreichbar, Blättern fehlt', async 
   await expect(page.locator('[data-sh-blaettern]')).toBeHidden();
 });
 
-test('Ausgeblendete Kacheln holt „Kacheln anpassen“ zurück, auch wenn alle ausgeblendet sind', async ({ page }) => {
+test('Hidden tiles are brought back by “Kacheln anpassen”, even when all are hidden', async ({ page }) => {
   await oeffne(page);
   await page.locator('[data-sh-anordnen-abbrechen]').click();
   await page.evaluate(() => {
@@ -275,7 +275,7 @@ test('Ausgeblendete Kacheln holt „Kacheln anpassen“ zurück, auch wenn alle 
   await expect(zurueckholen).toBeVisible();
 });
 
-test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', async ({ page }) => {
+test('The hint changes after the first tap without tiles shifting', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await oeffne(page);
   const hinweis = page.locator('[data-sh-anordnen-text]');
@@ -288,7 +288,7 @@ test('Der Hinweis wechselt nach dem ersten Tipp, ohne dass Kacheln rutschen', as
 
 for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
   for (const groesse of ['standard', 'sehr-gross'])
-    test(`${breite}×${hoehe}, ${groesse}: Beim Blättern bleiben „Weiter“ und ab Seite 2 „Zurück“ und Seitenzahl stehen`, async ({ page }) => {
+    test(`${breite}×${hoehe}, ${groesse}: when paging, “Weiter” and, from page 2, “Zurück” and page number stay in place`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await page.addInitScript((g) => {
         localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
@@ -329,7 +329,7 @@ for (const [breite, hoehe] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
       }
     });
 
-test('Große Schrift und große Kacheln: Die Seitennavigation ragt in keiner Sprache heraus', async ({ page }) => {
+test('Large text and large tiles: the page navigation sticks out in no language', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'gross');
@@ -345,7 +345,7 @@ test('Große Schrift und große Kacheln: Die Seitennavigation ragt in keiner Spr
 });
 
 for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
-  test(`Ausgang „${ausgang}“ führt auf die vorher gezeigte Kachelseite`, async ({ page }) => {
+  test(`Exit “${ausgang}” leads to the previously shown tile page`, async ({ page }) => {
     await page.goto('/de/');
     await page.locator('[data-sh-start] [data-sh-seite="1"]').click();
     const stand = page.locator('[data-sh-start] [data-sh-stand]');
@@ -354,7 +354,7 @@ for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
     await kachelverwaltung(page);
     await kachel(page, 'hilfe').click();
     await kachel(page, vorher[15]).click();
-    // Die Zurück-Taste führt erst in die Einstellungen, deren „Zurück“ dann auf die Tafel.
+    // The back button first leads to the settings, whose “Zurück” then leads to the board.
     if (ausgang === 'zurueck-taste') {
       await page.goBack();
       await expect(page).toHaveURL(/\/de\/help\/$/);
@@ -370,7 +370,7 @@ for (const ausgang of ['abbrechen', 'fertig', 'zurueck-taste'])
   });
 
 for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${breite}×${hoehe}, Schrift ${schrift}: „Abbrechen“ steht rechts neben der Überschrift und bleibt beim Scrollen sichtbar`, async ({ page }) => {
+  test(`${breite}×${hoehe}, font size ${schrift}: “Abbrechen” sits to the right of the heading and stays visible when scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
     for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
@@ -391,7 +391,7 @@ for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 84
 const groesse = (page: Page, wert: string) => page.locator(`[data-sh-groesse-wahl="${wert}"]`);
 const sichtbar = (page: Page) => page.locator('[data-sh-kacheln] > li:not([data-sh-aus]):not([data-sh-ausgeblendet])');
 
-test('Größe und Reihenfolge: gemeinsam gespeichert, auch nach dem Neuladen; alle Kacheln bleiben', async ({ page }) => {
+test('Size and order: saved together, also after reloading; all tiles remain', async ({ page }) => {
   await oeffne(page);
   const vorher = await reihenfolge(page);
   await groesse(page, 'gross').click();
@@ -410,7 +410,7 @@ test('Größe und Reihenfolge: gemeinsam gespeichert, auch nach dem Neuladen; al
 });
 
 for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
-  test(`${weg} verwirft Größe und Reihenfolge`, async ({ page }) => {
+  test(`${weg} discards size and order`, async ({ page }) => {
     await oeffne(page);
     const vorher = await reihenfolge(page);
     await groesse(page, 'sehr-gross').click();
@@ -418,7 +418,7 @@ for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
     await kachel(page, 'durst').click();
     if (weg === 'Abbrechen') await page.getByRole('button', { name: weg }).click();
     else if (weg === 'Zurück') {
-      // Zurück führt in die Einstellungen, aus denen die Kachelverwaltung geöffnet wurde; deren „Zurück“ auf die Tafel.
+      // Back leads to the settings from which tile management was opened; their “Zurück” leads to the board.
       await page.goBack();
       await page.locator('[data-sh-zurueck]').click();
     } else await page.keyboard.press('Escape');
@@ -428,7 +428,7 @@ for (const weg of ['Abbrechen', 'Zurück', 'Escape'])
     expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-kachelgroesse'))).toBeNull();
   });
 
-test('Größe mit den Pfeiltasten wählen; Screenreader hören Gruppe, Zahl und Name', async ({ page }) => {
+test('Choose size with the arrow keys; screen readers hear group, number and name', async ({ page }) => {
   await oeffne(page);
   const gruppe = page.getByRole('radiogroup', { name: 'Kacheln pro Seite' });
   await gruppe.getByRole('radio', { name: '6 Standard' }).focus();
@@ -438,7 +438,7 @@ test('Größe mit den Pfeiltasten wählen; Screenreader hören Gruppe, Zahl und 
   await expect(page.locator('.sh-uebersicht section')).toHaveCount(5);
 });
 
-test('Die Kacheln der Übersicht behalten bei jeder Größe ihre Maße', async ({ page }) => {
+test('The tiles of the overview keep their dimensions at every size', async ({ page }) => {
   for (const [breite, hoehe] of [[375, 812], [768, 1024]]) {
     await page.setViewportSize({ width: breite, height: hoehe });
     await oeffne(page);
@@ -455,7 +455,7 @@ test('Die Kacheln der Übersicht behalten bei jeder Größe ihre Maße', async (
 });
 
 for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${breite}×${hoehe}, Schrift ${schrift}: Die Größenauswahl bleibt in allen Sprachen kompakt und lesbar`, async ({ page }) => {
+  test(`${breite}×${hoehe}, font size ${schrift}: the size selection stays compact and readable in all languages`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), schrift);
     for (const pfad of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
@@ -480,7 +480,7 @@ for (const [breite, hoehe, schrift] of [[320, 568, 16], [375, 812, 16], [390, 84
   });
 
 for (const [breite, hoehe] of [[320, 568], [390, 844], [768, 1024]])
-  test(`${breite}×${hoehe}: Schreiben und Zeichnen fluchten mit den Kachelspalten, das Zahnrad steht oben`, async ({ page }) => {
+  test(`${breite}×${hoehe}: writing and drawing align with the tile columns, the gear sits at the top`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     for (const pfad of ['/de/', '/', '/fr/', '/pl/']) {
       await page.goto(pfad);

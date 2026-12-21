@@ -13,7 +13,7 @@ vi.mock('../client/turnstile', () => ({ botSchutz: () => async () => {} }));
 
 const seite = resolve(process.cwd(), 'dist/de/index.html');
 
-describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern', () => {
+describe.skipIf(!existsSync(seite))('Tile editor: content, listen, save', () => {
   let root: HTMLElement;
   let ab: AbortController;
   let ansagen: { text: string; onstart?: () => void; onend?: () => void }[];
@@ -50,14 +50,14 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     vi.unstubAllGlobals();
   });
 
-  it('hat keine Satzvorschläge mehr und stellt „Anhören“ nach den Inhalten direkt vor „Speichern“', () => {
+  it('no longer has sentence suggestions and puts “Anhören” after the content directly before “Speichern”', () => {
     starte();
     expect(root.querySelector('[data-sh-vorschlaege], [data-sh-themen], [data-sh-saetze]')).toBeNull();
     expect(q('[data-sh-bildteil]').compareDocumentPosition(knopf()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(knopf().nextElementSibling!.matches('.sh-blatt-fuss')).toBe(true);
   });
 
-  it('startet, stoppt, kehrt nach dem Ende zurück und liest beim nächsten Mal den geänderten Text', async () => {
+  it('starts, stops, returns after the end and reads the changed text next time', async () => {
     starte();
     knopf().click();
     expect(ansagen).toHaveLength(0);
@@ -67,7 +67,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     await vi.waitFor(() => expect(ansagen).toHaveLength(1));
     ansagen[0].onstart!();
     expect(knopf().dataset.stopp).toBe('true');
-    // Stoppen bleibt erreichbar, auch wenn das Feld währenddessen geleert wird.
+    // Stopping stays reachable even if the field is cleared meanwhile.
     tippe('');
     expect(knopf().getAttribute('aria-disabled')).toBe('false');
     knopf().click();
@@ -83,7 +83,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     expect(knopf().getAttribute('aria-disabled')).toBe('false');
   });
 
-  it('beendet die Ansage beim Schließen des Editors', async () => {
+  it('ends the announcement when the editor is closed', async () => {
     starte();
     tippe('Hallo');
     knopf().click();
@@ -94,7 +94,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     expect(knopf().dataset.stopp).toBe('false');
   });
 
-  it('hält eine früher aus einem Vorschlag entstandene Kachel bearbeitbar', () => {
+  it('keeps a tile created earlier from a suggestion editable', () => {
     const satz = sprechhilfe('de').bibliothek.nachId.get('preis')!.text;
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify([satz]));
     starte();
@@ -109,7 +109,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
 
   const offen = (s: string) => q(s).hasAttribute('open');
 
-  it('fragt nur bei ungespeicherten Änderungen und behält bei „Weiter bearbeiten“ alles', () => {
+  it('asks only for unsaved changes and keeps everything on “Weiter bearbeiten”', () => {
     starte();
     klick('[data-sh-blatt-zu]');
     expect([offen('[data-sh-alarm]'), offen('[data-sh-blatt]')]).toEqual([false, false]);
@@ -134,7 +134,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     expect(offen('[data-sh-blatt]')).toBe(false);
   });
 
-  it('verwirft an gespeicherten Kacheln nur die Änderungen und löscht erst nach der Rückfrage', () => {
+  it('discards only the changes on saved tiles and deletes only after confirmation', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_SAETZE, JSON.stringify(['Brille']));
     starte();
     klick('[data-sh-blatt-zu]');
@@ -167,7 +167,7 @@ describe.skipIf(!existsSync(seite))('Kachel-Editor: Inhalt, Anhören, Speichern'
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_SAETZE)!)).toEqual([]);
   });
 
-  it.each(SPRACHEN)('%s: der Knopf hat „Anhören“ und „Stoppen“ in der Seitensprache', (sprache) => {
+  it.each(SPRACHEN)('%s: the button has “Anhören” and “Stoppen” in the page language', (sprache) => {
     const f = sprechhilfe(sprache);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
     const spans = [...dok.querySelectorAll('[data-sh-blatt] .sh-anhoeren-knopf span:not(.sh-welle, .sh-welle span)')].map((s) => s.textContent);

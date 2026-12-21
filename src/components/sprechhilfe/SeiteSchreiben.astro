@@ -17,7 +17,7 @@ const chatgpt = WORTANBIETER.aktiv;
 const wortAktiv = chatgpt || intern;
 const w = t.wortFinden;
 const ruecklinks = chatgpt && WORTANBIETER.ruecklinks && !intern;
-// Die Apps beanspruchen nur /app/…, damit Nutzende der Web-App im Browser bleiben.
+// The apps claim only /app/…, so that web app users stay in the browser.
 const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.pfade.schreiben}` : f.pfade.schreiben);
 ---
 
@@ -248,7 +248,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
   }
   .sh-tasten-block[hidden] { display: none; }
 
-  /* Nachricht schreiben */
+  /* Write message */
   .sh-tafel { margin-top: 0; }
   .sh-tafel:focus { outline: none; }
   .sh-schreib-ansicht {
@@ -286,7 +286,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
     resize: none;
   }
   .sh-schreibfeld::placeholder { color: var(--sh-leise); font-weight: 500; }
-  /* Das Feld nimmt den freien Platz; die Knöpfe folgen direkt darunter wie unter der Zeichenfläche. */
+  /* The field takes the free space; the buttons follow directly below, as below the drawing area. */
   .sh-schreib-ansicht[data-sh-tafel='schreiben'],
   .sh-schreib-ansicht[data-sh-tafel='schreiben'] > .sh-nachricht-pult { flex: 1; min-height: 0; }
   .sh-schreibfeld-rahmen {
@@ -309,7 +309,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
   .sh-schreiben[data-tasten='abc'] .sh-schreibfeld-rahmen,
   .sh-schreiben[data-tasten='123'] .sh-schreibfeld-rahmen { flex-basis: 4.5rem; min-height: 4.5rem; }
   .sh-schreiben[data-tasten] .sh-schreibfeld-rahmen .sh-schreibfeld { height: auto; }
-  /* Beide Meldungen erscheinen nur bei leerem Feld: Sie liegen im Feld, damit Knöpfe und große Tasten nicht springen. */
+  /* Both messages appear only when the field is empty: they sit inside the field so buttons and large keys do not jump. */
   .sh-schreib-meldung {
     position: absolute;
     inset: auto 0.5rem 0.5rem;
@@ -411,7 +411,7 @@ const rueckBasis = ruecklinkBasis(siteOriginFrom(Astro.site), NATIV ? `/app${f.p
     border-radius: var(--sh-radius-klein);
   }
 
-  /* Integriertes ABC & 123 Tastenfeld */
+  /* Integrated ABC & 123 keypad */
   .sh-tasten-block {
     display: flex;
     flex-direction: column;

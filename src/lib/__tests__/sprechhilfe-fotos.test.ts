@@ -19,7 +19,7 @@ const warte = () => new Promise((r) => setTimeout(r, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Sprechhilfe: Foto speichern', () => {
-  it('gilt erst mit dem Abschluss der Transaktion als gespeichert', async () => {
+  it('counts as saved only once the transaction completes', async () => {
     const { tx, db } = fakeIndexedDB();
     const fertig = vi.fn();
     const lauf = speichereFoto(foto).then(fertig);
@@ -30,7 +30,7 @@ describe('Sprechhilfe: Foto speichern', () => {
     expect(db.close).toHaveBeenCalled();
   });
 
-  it('meldet den Abbruch beim Abschluss, etwa bei vollem Speicher', async () => {
+  it('reports the abort on completion, e.g. with full storage', async () => {
     const { tx, db } = fakeIndexedDB();
     const lauf = speichereFoto(foto);
     await warte();

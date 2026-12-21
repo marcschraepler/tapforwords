@@ -6,18 +6,18 @@ import { SPRECHEN_EREIGNIS, initStimme, sprich, sprichtGerade, stoppe, tonLaeuft
 import { sprechhilfe, SPRACHEN } from '../sprechhilfe';
 
 /**
- * Jede Ansage lässt sich per Klick unterbrechen (Marc, 06.12.2026): im Vollbild wird „Nochmal sagen“
- * während der Ansage zu „Stopp“, besonders für den langen Satz „Ich habe eine Aphasie …“.
+ * Every announcement can be interrupted with a click (Marc, 06.12.2026): in full screen, “Nochmal sagen”
+ * becomes “Stopp” during speech, especially for the long sentence “Ich habe eine Aphasie …”.
  */
-describe('Sprechhilfe: Stopp-Text in jeder Sprache', () => {
-  it.each(SPRACHEN)('%s hat Stopp, verschieden von „Noch einmal vorlesen“', (sprache) => {
+describe('Sprechhilfe: stop text in every language', () => {
+  it.each(SPRACHEN)('%s has Stop, different from “Noch einmal vorlesen”', (sprache) => {
     const t = sprechhilfe(sprache).rahmen;
     expect(t.stopp.trim().length).toBeGreaterThan(0);
     expect(t.stopp).not.toBe(t.nochmal);
   });
 
-  describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('im gebauten Vollbild', () => {
-    it.each(SPRACHEN)('der Knopf trägt Stopp- und Nochmal-Text samt Symbol (%s)', (sprache) => {
+  describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('in the built full screen', () => {
+    it.each(SPRACHEN)('the button carries stop and again text including the symbol (%s)', (sprache) => {
       const f = sprechhilfe(sprache);
       const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
       const knopf = dok.querySelector('.sh-gross [data-sh-nochmal]')!;
@@ -29,7 +29,7 @@ describe('Sprechhilfe: Stopp-Text in jeder Sprache', () => {
   });
 });
 
-describe('Sprechhilfe: Ansage und Stopp', () => {
+describe('Sprechhilfe: speech and stop', () => {
   type Aeusserung = { text: string; onend: () => void; onerror: () => void };
   let gesprochen: Aeusserung[];
   let cancel: ReturnType<typeof vi.fn>;
@@ -71,7 +71,7 @@ describe('Sprechhilfe: Ansage und Stopp', () => {
     vi.unstubAllGlobals();
   });
 
-  it('meldet Beginn und Ende der Ansage und kennt den sprechenden Satz', () => {
+  it('reports the start and end of speech and knows the sentence being spoken', () => {
     const meldungen = vi.fn();
     const ab = new AbortController();
     document.addEventListener(SPRECHEN_EREIGNIS, meldungen, { signal: ab.signal });
@@ -86,7 +86,7 @@ describe('Sprechhilfe: Ansage und Stopp', () => {
     ab.abort();
   });
 
-  it('Stopp bricht ab, meldet es und ignoriert das späte Ende der abgebrochenen Äußerung', () => {
+  it('Stop aborts, reports it and ignores the late end of the aborted utterance', () => {
     sprich('Ich habe eine Aphasie. Mir fehlen Worte, nicht der Verstand.');
     const alt = gesprochen[0];
     stoppe();
@@ -97,7 +97,7 @@ describe('Sprechhilfe: Ansage und Stopp', () => {
     expect(sprichtGerade('Neuer Satz')).toBe(true);
   });
 
-  it('„Stopp“ gilt erst, wenn der Ton wirklich läuft, und nie nach Stopp oder Ende', () => {
+  it('“Stopp” only applies once the sound is actually playing, and never after stop or end', () => {
     sprich('Hilfe');
     expect(sprichtGerade()).toBe(true);
     expect(tonLaeuft()).toBe(false);
@@ -112,23 +112,23 @@ describe('Sprechhilfe: Ansage und Stopp', () => {
     expect(sprichtGerade()).toBe(false);
   });
 
-  it('ein Fehler der Stimme gibt den Knopf wieder frei', () => {
+  it('a voice error releases the button again', () => {
     sprich('Hilfe');
     gesprochen[0].onerror();
     expect(sprichtGerade()).toBe(false);
   });
 });
 
-describe('Sprechhilfe: Stopp im Skript verdrahtet', () => {
+describe('Sprechhilfe: stop wired up in the script', () => {
   const lies = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
-  it('das Vollbild stoppt statt neu zu starten, Seitenwechsel und Schließen stoppen', () => {
+  it('full screen stops instead of restarting, page change and closing stop', () => {
     const skript = lies('src/lib/client/sprechhilfe.ts');
     expect(skript).toMatch(/tonLaeuft\(\)\) \{[^}]*stoppe\(\);/);
     expect(skript).toContain("'astro:before-swap', stoppe");
     expect(skript).toContain("'pagehide', stoppe");
     expect(skript).toMatch(/'close',\s*\(\) => \{\s*stoppe\(\);/);
   });
-  it('Stimm-Test und Ablauf stoppen bei erneutem Tipp', () => {
+  it('voice test and sequence stop on another tap', () => {
     expect(lies('src/lib/client/sprechhilfe-meine.ts')).toMatch(/sprichtGerade\(probe\)\) \{\s*stoppe\(\);/);
   });
 });

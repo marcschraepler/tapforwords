@@ -25,7 +25,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
+describe('Sprechhilfe: device without its own voice', () => {
   let gespielt: string[];
   const stelleSeite = (sprache: (typeof SPRACHEN)[number]) => {
     document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache })}</script><script type="application/json" id="sh-audio">${audioVerzeichnis(sprache)}</script>`;
@@ -41,7 +41,7 @@ describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
   });
   afterEach(() => stoppe());
 
-  it.each(SPRACHEN)('spielt ohne vorherige Wahl die Aufnahme (%s)', (sprache) => {
+  it.each(SPRACHEN)('plays the recording without a previous choice (%s)', (sprache) => {
     stelleSeite(sprache);
     initStimme(ab.signal, () => undefined);
     const satz = sprechhilfe(sprache).tafel[3].text;
@@ -50,14 +50,14 @@ describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
     expect(gespielt.at(-1)).toMatch(new RegExp(`^/sprechhilfe-audio/${sprache}/${sprache === 'pt' ? 'm' : 'w'}/`));
   });
 
-  it('spielt auch dann eine Aufnahme, wenn es die gewählte Art in dieser Sprache nicht gibt', () => {
+  it('plays a recording even when the chosen kind does not exist in this language', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, 'w');
     stelleSeite('pt');
     expect(sprich(sprechhilfe('pt').tafel[3].text)).toBe(true);
     expect(gespielt.at(-1)).toContain('/pt/m/');
   });
 
-  it('verspricht für selbst geschriebene Sätze und andere Sprachen nichts', () => {
+  it('promises nothing for self-written sentences and other languages', () => {
     stelleSeite('de');
     initStimme(ab.signal, () => undefined);
     expect(kannFreiSprechen()).toBe(false);
@@ -66,7 +66,7 @@ describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
     expect(gespielt).toEqual([]);
   });
 
-  it('spielt bei leerer Gerätestimmen-Liste sofort die Aufnahme, ohne die 3-s-Frist abzuwarten', () => {
+  it('plays the recording immediately with an empty device voice list, without waiting for the 3 s deadline', () => {
     vi.useFakeTimers();
     try {
       Object.defineProperty(window, 'speechSynthesis', {
@@ -95,7 +95,7 @@ describe('Sprechhilfe: Gerät ohne eigene Stimme', () => {
   });
 });
 
-describe('Sprechhilfe: Laden einer Sicherung bei vollem Speicher', () => {
+describe('Sprechhilfe: loading a backup with full storage', () => {
   const lade = async () => {
     const t = sprechhilfe('de').client;
     document.body.innerHTML = `<script type="application/json" id="sh-texte">${JSON.stringify({ sprache: 'de', t })}</script>
@@ -111,7 +111,7 @@ describe('Sprechhilfe: Laden einer Sicherung bei vollem Speicher', () => {
     return { t, meldung };
   };
 
-  it('meldet den Fehler statt eines Erfolgs', async () => {
+  it('reports the error instead of a success', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('voll', 'QuotaExceededError');
     });
@@ -122,23 +122,23 @@ describe('Sprechhilfe: Laden einer Sicherung bei vollem Speicher', () => {
     expect(meldung.classList.contains('sh-fehler')).toBe(true);
   });
 
-  it('meldet sonst wie bisher, was dazukam', async () => {
+  it('otherwise reports what was added, as before', async () => {
     const { t, meldung } = await lade();
     expect(meldung.textContent).toBe(`Sicherung geladen: 1 Satz und 0 Fotos dazu. ${t.sicherungOrdnungGeladen}`);
     expect(meldung.classList.contains('sh-fehler')).toBe(false);
   });
 });
 
-describe('Sprechhilfe: Offline-Vorrat', () => {
-  it('findet nachgeladene Skripte in jeder Schreibweise des Builds', () => {
+describe('Sprechhilfe: offline cache', () => {
+  it('finds lazily loaded scripts in every notation of the build', () => {
     const verweise = new Function('self', `${workerQuelle('de').match(/function verweise[\s\S]*?\n}\n/)![0]} return verweise;`)({ location: { origin: 'https://tapforwords.app' } }) as (text: string, pfad: string) => string[];
     expect(verweise('import"./a.js";import(`./b.js`);import("./c.js")', '/_astro/x.js')).toEqual(['/_astro/a.js', '/_astro/b.js', '/_astro/c.js']);
   });
 });
 
 const seite = resolve(process.cwd(), 'dist/de/index.html');
-describe.skipIf(!existsSync(seite))('Sprechhilfe: gelöschtes Foto zurückholen', () => {
-  it('speichert eine Kopie, weil der Browser das gelöschte Bild nicht mehr herausgibt', async () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: bringing back a deleted photo', () => {
+  it('saves a copy because the browser no longer hands out the deleted picture', async () => {
     const original = { type: 'image/jpeg', arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer } as unknown as Blob;
     const foto: Foto = { id: 'f1', bild: original, text: 'Mein Hund', erstellt: 1 };
     vi.mocked(alleFotos).mockResolvedValue([foto]);

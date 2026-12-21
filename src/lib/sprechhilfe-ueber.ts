@@ -1,6 +1,6 @@
 /**
- * Inhalte für „Über Tap for Words“ und „Forschung & Gestaltung“, gemeinsam für Website und App.
- * Mitwirkende werden erst mit Namen genannt, wenn sie zugestimmt haben.
+ * Content for “Über Tap for Words” and “Forschung & Gestaltung”, shared by website and app.
+ * Contributors are only named once they have consented.
  */
 import type { Sprache } from './sprechhilfe-basen';
 import { WORT_FINDEN_AKTIV } from './sprechhilfe-wortanbieter';
@@ -8,7 +8,7 @@ import { fuelleAnbieter } from './sprechhilfe-wortfinden';
 import { WORT_SEITEN } from './sprechhilfe-wort-seiten';
 
 
-/** Eintrag im Literaturverzeichnis: Zitat in Originalsprache, nur die Kennung am Ende ist Link. */
+/** Entry in the bibliography: citation in the original language, only the identifier at the end is a link. */
 export interface Literatur { id?: string; kurz?: string; zitat: string; quelle?: string; kennung: string; href: string }
 
 export interface UeberSeiteTexte {
@@ -16,14 +16,14 @@ export interface UeberSeiteTexte {
   description: string;
   ueberschrift: string;
   einleitung: string;
-  /** Kurzfassungen für die App; die Website zeigt die langen Texte. */
+  /** Short versions for the app; the website shows the long texts. */
   einleitungKurz: string;
   funktionenTitel: string;
   funktionen: { titel: string; text: string; kurz: string }[];
   zurAnwendung: string;
   zugangTitel: string;
   zugangText: string;
-  /** App: ohne die Merkmale, die dort direkt darüber stehen. */
+  /** App: without the features that are listed directly above there. */
   zugangKurz: string;
   stimmeHinweis: string;
   zweckTitel: string;
@@ -52,7 +52,7 @@ export interface HintergrundTexte {
     leitlinien: [string, string, string, string];
   austauschTitel: string;
   austausch: string[];
-  /** Erster Teil von austausch[0], für die Quellen in der App. */
+  /** First part of austausch[0], for the sources in the app. */
   studienHinweis: string;
   austauschKurz: string;
   leitlinienTitel: string;
@@ -73,7 +73,7 @@ const APHASIA_INSTITUTE = 'https://www.aphasia.ca/';
 const ASHA_APHASIA = 'https://www.asha.org/practice-portal/clinical-topics/aphasia/';
 const ASHA_AAC = 'https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/';
 
-/** Literaturverzeichnis für alle Sprachen, alphabetisch; Kurzzitate im Fließtext verweisen hierauf. */
+/** Bibliography for all languages, alphabetical; short citations in the running text refer to it. */
 export const STUDIEN: Literatur[] = [
   { id: 'adikari2025', kurz: 'Adikari et al. 2025', zitat: 'Adikari A. et al. (2025). Reconstructing impaired language using generative AI for people with aphasia.', quelle: 'Sci Rep', kennung: 'DOI', href: DOI('10.1038/s41598-025-24725-x') },
   { id: 'altamimi2026', kurz: 'R-SPEAK, Al-Tamimi et al. 2026', zitat: 'Al-Tamimi et al. (2026). R-SPEAK, an AI-based smartphone app to enhance communication in people with expressive aphasia: qualitative acceptability and usability study.', quelle: 'J Med Internet Res', kennung: 'DOI', href: DOI('10.2196/93518') },
@@ -213,7 +213,7 @@ const en: HintergrundTexte = {
   stand: 'As of December 2026',
 };
 
-/** Sprachen mit eigener Landingpage und Hintergrundseite. */
+/** Languages with their own landing page and background page. */
 type UrspruenglicheSprache = 'de' | 'fr' | 'en';
 
 const HINTERGRUND_WEITERE: Record<Exclude<Sprache, UrspruenglicheSprache>, HintergrundTexte> = {
@@ -670,11 +670,11 @@ export const ueberWeltTexte = (sprache: Sprache): UeberSeiteTexte => {
   };
 };
 
-/** Kompakte Texte der App-Ansichten „Über Tap for Words“ und „Für Fachkräfte“; die Website nutzt sie nicht. */
+/** Compact texts of the app views “Über Tap for Words” and “Für Fachkräfte”; the website does not use them. */
 export interface UeberAppTexte {
   absatz1: string;
   absatz2: string;
-  /** Bezeichnungen der Zeilen und Seitentitel im Bereich „Für Fachkräfte“ sowie der kurze Titel der Rückmeldung. */
+  /** Labels of the rows and page titles in the “Für Fachkräfte” area as well as the short title of the feedback. */
   nav: Record<'fachkraefte' | 'grundlagen' | 'prinzipien' | 'einsatz' | 'technik' | 'entstehung' | 'austausch' | 'rueckmeldung' | 'datenschutzerklaerung' | 'geschichte', string>;
 }
 

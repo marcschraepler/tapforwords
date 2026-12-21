@@ -41,9 +41,9 @@ export function erstelleSkalaSpan(stufe: number): HTMLSpanElement {
 }
 
 /**
- * Die Ordnung der Tafel, stets als eine Folge (`vereinheitliche`). Gespeichert wird diese Migration erst mit
- * `vollstaendig`, also wenn die Fotos geladen sind. Fehlt die Tafel, entsteht sie einmal aus Start und „Worte“ und wird gespeichert; `start` und `phrases`
- * bleiben unberührt. Lässt sich nicht schreiben, rechnet jeder Aufruf dasselbe neu, ohne Meldung.
+ * The order of the board, always as one sequence (`vereinheitliche`). This migration is only stored with
+ * `vollstaendig`, i.e. once the photos are loaded. If the board is missing, it is built once from Start and „Worte“ and stored; `start` and `phrases`
+ * stay untouched. If writing fails, every call computes the same again, without a message.
  */
 export function ladeTafel(
   eigene: readonly string[] = ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung),
@@ -68,8 +68,8 @@ export function ladeTafel(
 }
 
 /**
- * Die Tafel als Grundlage für jede Änderung: auch auf einem frischen Gerät die vollständige Standardordnung, nie eine leere Liste,
- * denn eine nur teilweise gespeicherte Reihenfolge würde Eigenes vor die Standardkacheln setzen.
+ * The board as the basis for every change: the complete default order even on a fresh device, never an empty list,
+ * because an only partly stored order would put own items before the default tiles.
  */
 export function ladeTafelOderStandard(eigene?: readonly string[]): OrdnungEintrag {
   const bekannte = eigene ?? ladeEigene(lies(STORAGE_KEYS.SPRECHHILFE_SAETZE)).map(satzKennung);
@@ -82,7 +82,7 @@ export function ladeTafelOderStandard(eigene?: readonly string[]): OrdnungEintra
   );
 }
 
-/** Hängt eine neue eigene Kennung an das Ende der Tafel, ohne etwas auszublenden. */
+/** Appends a new own identifier to the end of the board without hiding anything. */
 export function haengeAnTafel(kennung: string, eigene?: readonly string[]): boolean {
   const tafel = ladeTafelOderStandard(eigene);
   if (tafel.r.includes(kennung)) return true;

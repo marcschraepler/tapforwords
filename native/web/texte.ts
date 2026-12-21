@@ -1,4 +1,4 @@
-/** Meldungen, die nur die App braucht; in der Sprache der Seite. */
+/** Messages that only the app needs; in the page language. */
 const TEXTE = {
   de: { dateiFehler: 'Die Datei konnte nicht gespeichert werden.', druckFehler: 'Drucken ist gerade nicht möglich.' },
   en: { dateiFehler: 'The file could not be saved.', druckFehler: 'Printing is not possible right now.' },

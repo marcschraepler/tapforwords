@@ -1,7 +1,7 @@
 /**
- * Persönliche Aphasie-Karte (07.12.2026). Gespeichert werden Kennungen statt Texte, damit die Karte
- * der gewählten Sprache folgt; frei sind nur eigener Satz, eigene Bitte und die Angaben zur Person.
- * „Mir fällt schwer“ folgt Punkt für Punkt der Karte von Aphasie Québec:
+ * Personal aphasia card (07.12.2026). IDs are stored instead of texts so that the card
+ * follows the chosen language; only own sentence, own request and personal details are free text.
+ * „Mir fällt schwer“ follows the card of Aphasie Québec point by point:
  * https://aphasiequebec.com/wp-content/uploads/2026/07/Carte-Aphasie-fr.pdf
  */
 import type { SprechhilfeTexte } from './sprechhilfe-texte/de';
@@ -53,7 +53,7 @@ export interface Karte {
   kontaktName: string;
   kontaktTelefon: string;
   aufSperrbild: boolean;
-  /** Nur gesetzt, wenn nicht alles lesbar aufs Sperrbild passt: was dort stehen soll. */
+  /** Only set if not everything fits legibly on the lock screen: what should be on it. */
   sperrWahl?: string[];
 }
 
@@ -104,7 +104,7 @@ export const ladeKarte = (roh: string | null): Karte => bereinigeKarte(liesJson(
 
 export const istStandard = (karte: Karte): boolean => JSON.stringify(bereinigeKarte(karte)) === JSON.stringify(bereinigeKarte(STANDARD_KARTE));
 
-/** Vorgaben der früheren Seite /kommunikationskarte/: Wer sie nicht geändert hat, bekommt die passende Kennung. */
+/** Defaults of the former page /kommunikationskarte/: whoever did not change them gets the matching ID. */
 const ALTE_BITTEN: Record<string, BitteId> = {
   'Bitte sprechen Sie langsam und in kurzen Sätzen.': 'langsam',
   'Bitte geben Sie mir Zeit zum Antworten.': 'zeit',
@@ -144,9 +144,9 @@ export interface KarteInhalt {
   kontaktName: string;
   kontaktTelefon: string;
   anrufen: string;
-  /** Wählbare Nummer der Vertrauensperson für den Anruf-Link der Vollbildkarte; leer ohne Ziffern. */
+  /** Dialable number of the trusted person for the call link of the full-screen card; empty without digits. */
   tel: string;
-  /** Was zur Vollbildkarte vorgelesen wird; ohne Name und Telefon. */
+  /** What is read aloud for the full-screen card; without name and phone. */
   gesprochen: string;
 }
 
@@ -192,7 +192,7 @@ export function karteInhalt(t: SprechhilfeTexte['karte'], karte: Karte): KarteIn
   };
 }
 
-/** Wählbare Angaben des Sperrbilds in Kartenreihenfolge; die Überschrift steht immer darauf. */
+/** Selectable details of the lock screen image in card order; the heading is always on it. */
 export function sperrPosten(karte: Karte, k: KarteInhalt): { id: SperrId; text: string }[] {
   const posten: { id: SperrId; text: string }[] = [
     { id: 'kurz', text: k.kurz },
@@ -204,7 +204,7 @@ export function sperrPosten(karte: Karte, k: KarteInhalt): { id: SperrId; text: 
   return posten.filter((p) => p.text);
 }
 
-/** Erste Auswahl: Erklärung und drei Bitten, die selbst geschriebene zuerst. Sichtbar abwählbar. */
+/** Initial selection: explanation and three requests, the self-written one first. Visibly deselectable. */
 export function sperrVorschlag(karte: Karte): SperrId[] {
   const bitten: SperrId[] = [...(karte.eigeneBitte ? ['eigen' as const] : []), ...karte.bitten];
   return ['kurz', ...bitten.slice(0, 3)];
@@ -221,7 +221,7 @@ export function sperrInhalt(k: KarteInhalt, karte: Karte, wahl: readonly string[
   };
 }
 
-/** Höchstens drei Bitten: die für das Sperrbild gewählten, sonst der Vorschlag. */
+/** At most three requests: those chosen for the lock screen, otherwise the suggestion. */
 export function notfallBitten(karte: Karte): SperrId[] {
   const vorhanden = (id: SperrId) => (id === 'eigen' ? karte.eigeneBitte !== '' : (karte.bitten as string[]).includes(id));
   const gewaehlt = ((karte.sperrWahl ?? []) as SperrId[]).filter(vorhanden);
@@ -229,7 +229,7 @@ export function notfallBitten(karte: Karte): SperrId[] {
   return [...bitten].sort((a, b) => Number(b === 'eigen') - Number(a === 'eigen')).slice(0, 3);
 }
 
-/** Kurztext für die Notfallinformationen des Handys: ohne Namen und Telefonnummern. */
+/** Short text for the phone’s emergency information: without names and phone numbers. */
 export function notfallText(t: SprechhilfeTexte['karte'], karte: Karte): string {
   const saetze = notfallBitten(karte).map((id) => (id === 'eigen' ? karte.eigeneBitte : t.gesprochen[id as BitteId]));
   return [karteInhalt(t, karte).titel, ...saetze].join('\n');

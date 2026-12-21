@@ -1,6 +1,6 @@
 /**
- * Kurztexte nur für die Website („Über die App“, „Forschung & Gestaltung“).
- * Die App-Ansichten behalten ihre Texte aus sprechhilfe-ueber.ts.
+ * Short texts only for the website („Über die App“, „Forschung & Gestaltung“).
+ * The app views keep their texts from sprechhilfe-ueber.ts.
  */
 import type { Sprache } from './sprechhilfe-basen';
 
@@ -10,7 +10,7 @@ export interface WebTexte {
   ueber: {
     einleitung: string;
     machenTitel: string;
-    /** Sätze, Schreiben, Zeichnen, Wort finden, Aphasiekarte, Anpassen. */
+    /** Phrases, writing, drawing, find a word, aphasia card, adjusting. */
     eintraege: [Eintrag, Eintrag, Eintrag, Eintrag, Eintrag, Eintrag];
     brauchen: Eintrag;
     sprachenOffline: string;
@@ -26,7 +26,7 @@ export interface WebTexte {
     ueberschrift: string;
     einleitung: string;
     quellen: string;
-    /** Kürzere Fassung der ersten vier Gestaltungsprinzipien. */
+    /** Shorter version of the first four design principles. */
     kurz: [string[], string[], string[], string[]];
     austausch: [string, string];
   };

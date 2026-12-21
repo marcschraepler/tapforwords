@@ -1,6 +1,6 @@
 /**
- * Schwedische Sprechhilfe (08.12.2026), ohne muttersprachliche Prüfung. Geduzt wird, weil
- * „du“ im Schwedischen die neutrale höfliche Anrede ist.
+ * Swedish Sprechhilfe (08.12.2026), without native-speaker review. It uses the informal address because
+ * „du“ is the neutral polite form of address in Swedish.
  */
 import type { SprechhilfeTexte } from './de';
 

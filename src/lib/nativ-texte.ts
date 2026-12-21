@@ -1,4 +1,4 @@
-/** Texte, die in den Apps anders lauten als im Browser. */
+/** Texts that read differently in the apps than in the browser. */
 import type { Sprache } from './sprechhilfe';
 
 export const SPEICHERFEHLER_APP: Record<Sprache, string> = {

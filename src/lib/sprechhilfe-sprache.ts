@@ -2,7 +2,7 @@ import { SPRACHEN, type Sprache } from './sprechhilfe-basen';
 
 const UNTERSTUETZT = new Set<string>(SPRACHEN);
 
-/** Parst den HTTP-Header `Accept-Language` nach absteigender Gewichtung (`q`). */
+/** Parses the HTTP header `Accept-Language` by descending weight (`q`). */
 export function parseAcceptLanguage(header: string | null | undefined): string[] {
   if (!header) return [];
   return header
@@ -23,8 +23,8 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
 }
 
 /**
- * Ermittelt aus einer priorisierten Sprachliste (`Accept-Language` oder `navigator.languages`)
- * die passende unterstützte Sprechhilfe-Sprache; unbekannte Sprachen fallen auf Englisch (`en`) zurück.
+ * Determines the matching supported Tap for Words language from a prioritised language list
+ * (`Accept-Language` or `navigator.languages`); unknown languages fall back to English (`en`).
  */
 export function sprechhilfeZielFuerSprachen(sprachen: readonly string[]): Sprache {
   for (const eintrag of sprachen) {

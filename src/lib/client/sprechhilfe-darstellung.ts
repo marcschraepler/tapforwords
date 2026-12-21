@@ -2,7 +2,7 @@ import { pruefeDarstellung, type Darstellung } from '../sprechhilfe-darstellung'
 import { entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { markiere } from './sprechhilfe-wahl';
 
-/** Aus `DARSTELLUNG_SKRIPT`; `wahl` überbrückt einen Browser, der das Speichern verweigert. */
+/** From `DARSTELLUNG_SKRIPT`; `wahl` bridges a browser that refuses to save. */
 declare global {
   interface Window {
     shDarstellung?: { wahl: Darstellung | null; lies: () => Darstellung; wende: () => void };
@@ -11,7 +11,7 @@ declare global {
 
 export const leseDarstellung = (): Darstellung => window.shDarstellung?.lies() ?? pruefeDarstellung(lies(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG));
 
-/** Wirkt sofort; `false`, wenn der Browser das Speichern verweigert. */
+/** Takes effect immediately; `false` if the browser refuses to save. */
 export function setzeDarstellung(wahl: Darstellung): boolean {
   if (wahl === 'hell') entferne(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG);
   else schreibe(STORAGE_KEYS.SPRECHHILFE_DARSTELLUNG, wahl);

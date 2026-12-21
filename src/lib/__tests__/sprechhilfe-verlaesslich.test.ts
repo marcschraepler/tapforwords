@@ -10,7 +10,7 @@ import { STORAGE_KEYS } from '../constants';
 
 type Aeusserung = { onend: () => void; onerror: (e?: { error: string }) => void; onstart?: () => void };
 
-// Das Audio-Modul hält ein einziges <audio> für alle Ansagen; deshalb dasselbe Objekt in allen Tests nutzen.
+// The audio module keeps a single <audio> for all announcements; therefore use the same object in all tests.
 const audio = {
   src: '',
   paused: true,
@@ -33,7 +33,7 @@ function resetAudio() {
   });
 }
 
-describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
+describe('Sprechhilfe: announcement that never happens', () => {
   let gesprochen: Aeusserung[];
   let synth: { speaking: boolean; pending: boolean; getVoices: () => unknown[] };
   let fehler: ReturnType<typeof vi.fn<(e: Event) => void>>;
@@ -69,7 +69,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     vi.unstubAllGlobals();
   });
 
-  it('gibt „Stoppen“ frei und meldet den Fehler, wenn nichts zu hören beginnt', () => {
+  it('releases „Stoppen“ and reports the error when nothing starts to be heard', () => {
     sprich('Hilfe');
     vi.advanceTimersByTime(6000);
     expect(sprichtGerade()).toBe(true);
@@ -78,7 +78,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(fehler).toHaveBeenCalledTimes(1);
   });
 
-  it('gibt „Stoppen“ ohne Fehlermeldung frei, wenn das Ende nicht gemeldet wird', () => {
+  it('releases „Stoppen“ without an error message when the end is not reported', () => {
     sprich('Hilfe');
     synth.speaking = true;
     vi.advanceTimersByTime(20000);
@@ -89,7 +89,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(fehler).not.toHaveBeenCalled();
   });
 
-  it('wartet auf eine Gerätestimme, die erst lädt, statt einen Fehler zu melden', () => {
+  it('waits for a device voice that is still loading instead of reporting an error', () => {
     sprich('Hilfe');
     synth.pending = true;
     vi.advanceTimersByTime(30000);
@@ -103,7 +103,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(fehler).not.toHaveBeenCalled();
   });
 
-  it('zählt im Hintergrund nicht als Stille', () => {
+  it('does not count as silence in the background', () => {
     const versteckt = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     sprich('Hilfe');
     vi.advanceTimersByTime(60000);
@@ -113,7 +113,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(fehler).toHaveBeenCalledTimes(1);
   });
 
-  it('meldet einen Fehler der Stimme, aber keinen Abbruch durch den Menschen', () => {
+  it('reports a voice error, but not a cancellation by the person', () => {
     sprich('Hilfe');
     gesprochen[0].onerror({ error: 'interrupted' });
     expect(fehler).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(fehler).toHaveBeenCalledTimes(1);
   });
 
-  it('weicht auf die mitgelieferte Aufnahme aus, wenn die Gerätestimme stumm abbricht', () => {
+  it('falls back to the bundled recording when the device voice aborts silently', () => {
     resetAudio();
     document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
     sprich('Hilfe');
@@ -131,7 +131,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     expect(audio.src).toBe('/sprechhilfe-audio/de/w/hilfe123.m4a');
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(fehler).not.toHaveBeenCalled();
-    // Beim nächsten Satz derselben stummen Gerätestimme direkt über die Aufnahme sprechen.
+    // For the next phrase of the same silent device voice, speak via the recording directly.
     stoppe();
     sprich('Hilfe');
     expect(gesprochen).toHaveLength(1);
@@ -145,7 +145,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     document.body.innerHTML = `<script type="application/json" id="sh-texte">{"sprache":"de"}</script><script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w: { Hilfe: 'hilfe123' }, m: {}, laden: {} })}</script>`;
   };
 
-  it('spricht mit der Gerätestimme, wenn die Aufnahme nach 3 s noch nicht beginnt', () => {
+  it('speaks with the device voice when the recording has not started after 3 s', () => {
     eigeneStimmeMitAufnahme();
     sprich('Hilfe');
     expect(audio.src).toBe('/sprechhilfe-audio/de/w/hilfe123.m4a');
@@ -158,7 +158,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     document.body.innerHTML = '';
   });
 
-  it('wartet ohne Gerätestimme 8 s auf die Aufnahme, bevor sie den Fehler meldet', () => {
+  it('without a device voice waits 8 s for the recording before reporting the error', () => {
     eigeneStimmeMitAufnahme();
     synth.getVoices = () => [];
     sprich('Hilfe');
@@ -170,7 +170,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
     document.body.innerHTML = '';
   });
 
-  it('wartet nach stoppe() einer laufenden Ansage kurz, bevor die nächste startet', () => {
+  it('waits briefly after stoppe() of a running announcement before the next one starts', () => {
     sprich('Hilfe');
     expect(gesprochen).toHaveLength(1);
     synth.speaking = true;
@@ -183,7 +183,7 @@ describe('Sprechhilfe: Ansage, die nicht zustande kommt', () => {
   });
 });
 
-describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
+describe('Sprechhilfe: bundled recording without feedback', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     resetAudio();
@@ -194,7 +194,7 @@ describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
     vi.unstubAllGlobals();
   });
 
-  it('meldet einen Fehler, wenn die Aufnahme nie beginnt (hängendes Netz)', () => {
+  it('reports an error when the recording never starts (stalled network)', () => {
     const fertig = vi.fn();
     const fehler = vi.fn();
     spieleAudio('/x.m4a', 1, fertig, fehler);
@@ -203,7 +203,7 @@ describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
     expect(fertig).not.toHaveBeenCalled();
   });
 
-  it('gilt als beendet, wenn das System sie anhält, ohne „ended“ zu melden', () => {
+  it('counts as finished when the system halts it without reporting „ended“', () => {
     const fertig = vi.fn();
     const fehler = vi.fn();
     spieleAudio('/x.m4a', 1, fertig, fehler);
@@ -216,7 +216,7 @@ describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
     expect(fehler).not.toHaveBeenCalled();
   });
 
-  it('meldet nichts mehr nach „Stoppen“', () => {
+  it('reports nothing more after „Stoppen“', () => {
     const fertig = vi.fn();
     const fehler = vi.fn();
     spieleAudio('/x.m4a', 1, fertig, fehler);
@@ -230,7 +230,7 @@ describe('Sprechhilfe: mitgelieferte Aufnahme ohne Rückmeldung', () => {
 describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
   const lies = (pfad: string) => readFileSync(resolve(process.cwd(), pfad), 'utf8');
 
-  describe('Sperre nach dem Öffnen der Großanzeige', () => {
+  describe('Lock after opening the large view', () => {
     let ab: AbortController;
     let dialog: HTMLElement;
     let knopf: HTMLButtonElement;
@@ -253,18 +253,18 @@ describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
     });
     const tipp = (detail: number) => knopf.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
 
-    it('schluckt einen Fingertipp in den ersten 500 ms', () => {
+    it('swallows a finger tap in the first 500 ms', () => {
       tipp(1);
       expect(getroffen).not.toHaveBeenCalled();
       vi.advanceTimersByTime(500);
       tipp(1);
       expect(getroffen).toHaveBeenCalledTimes(1);
     });
-    it('lässt Tastatur, Schaltersteuerung und Screenreader (detail 0) sofort durch', () => {
+    it('lets keyboard, switch control and screen reader (detail 0) through at once', () => {
       tipp(0);
       expect(getroffen).toHaveBeenCalledTimes(1);
     });
-    it('sperrt nichts, solange der Dialog nie geöffnet wurde', () => {
+    it('locks nothing as long as the dialog was never opened', () => {
       ab.abort();
       ab = new AbortController();
       sperreNachOeffnen(dialog, ab.signal);
@@ -273,15 +273,15 @@ describe('Sprechhilfe: Schutz vor ungewollten Eingaben', () => {
     });
   });
 
-  it('das Vollbild fokussiert die Fläche, nicht den Rückweg', () => {
+  it('the full screen focuses the surface, not the way back', () => {
     const rahmen = lies('src/components/SprechhilfeRahmen.astro');
     expect(rahmen).toContain('<div class="sh-gross-innen" tabindex="-1" autofocus>');
     expect(rahmen).not.toMatch(/data-sh-schliessen autofocus/);
   });
-  it('ein Foto wird nicht doppelt gespeichert', () => {
+  it('a photo is not saved twice', () => {
     expect(lies('src/lib/client/sprechhilfe-startseite.ts')).toContain('if (speichert) return;');
   });
-  it('ein Tempowechsel startet die laufende Probe neu, statt sie nur zu beenden', () => {
+  it('a speed change restarts the running sample instead of only ending it', () => {
     expect(lies('src/lib/client/sprechhilfe-meine.ts')).toMatch(/zeigeWahl\(\);\s*\/\/[^\n]*\s*stoppe\(\);/);
   });
 });
@@ -328,7 +328,7 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     document.body.innerHTML = '';
   });
 
-  it('aktualisiereLaufzeit entfernt veraltete Hashes und lädt fehlende in sh-stimmen-laufzeit', async () => {
+  it('aktualisiereLaufzeit removes outdated hashes and loads missing ones into sh-stimmen-laufzeit', async () => {
     const store = mockCaches({ 'sh-stimmen-laufzeit': ['/assets/veraltet.wasm'] });
     const fetchMock = vi.fn(async () => new Response('wasm'));
     vi.stubGlobal('fetch', fetchMock);
@@ -339,14 +339,14 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('aktualisiereLaufzeit behält die alte Laufzeit, wenn das Laden scheitert', async () => {
+  it('aktualisiereLaufzeit keeps the old runtime when loading fails', async () => {
     const store = mockCaches({ 'sh-stimmen-laufzeit': ['/assets/veraltet.wasm'] });
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
     await expect(aktualisiereLaufzeit()).rejects.toThrow();
     expect(store.get('sh-stimmen-laufzeit')!.has('https://tapforwords.app/assets/veraltet.wasm')).toBe(true);
   });
 
-  it('entferne löscht sh-stimmen-laufzeit erst, wenn keine Stimme anderer Sprachen mehr geladen ist', async () => {
+  it('entferne deletes sh-stimmen-laufzeit only once no voice of another language is loaded', async () => {
     const store = mockCaches({
       'sh-stimmen-de': ['/sprechhilfe-stimmen/de-w/fertig', '/sprechhilfe-stimmen/de-w/teil-0.bin'],
       'sh-stimmen-en': ['/sprechhilfe-stimmen/en-w/fertig'],
@@ -358,7 +358,7 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     expect(store.has('sh-stimmen-laufzeit')).toBe(false);
   });
 
-  it('haltOffline dedupliziert Hashes und lädt höchstens 4 Dateien gleichzeitig', async () => {
+  it('haltOffline deduplicates hashes and loads at most 4 files at once', async () => {
     const w: Record<string, string> = { dup1: 'h0', dup2: 'h0' };
     for (let i = 1; i <= 9; i++) w[`satz-${i}`] = `h${i}`;
     document.body.innerHTML = `<script type="application/json" id="sh-audio">${JSON.stringify({ sprache: 'de', w, m: {}, laden: {} })}</script>`;
@@ -382,7 +382,7 @@ describe('Sprechhilfe: Cache-Hygiene & Drosselung', () => {
     expect(maxAktiv).toBeLessThanOrEqual(4);
   });
 
-  it('bereinigeWaisen löscht unvollständige Stimmen-Ordner ohne fertig-Marker', async () => {
+  it('bereinigeWaisen deletes incomplete voice folders without the fertig marker', async () => {
     const store = mockCaches({
       'sh-stimmen-de': [
         '/sprechhilfe-stimmen/de-w/index.json',

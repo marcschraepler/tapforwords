@@ -1,6 +1,6 @@
 /**
- * Erzeugt eigene Sätze auf dem Gerät: eSpeak NG (GPL-3.0) schreibt sie in Laute um, das geladene
- * Piper-Modell macht daraus Ton. Eigener Worker, damit die Seite bedienbar bleibt.
+ * Generates own sentences on the device: eSpeak NG (GPL-3.0) transcribes them into phonemes, the loaded
+ * Piper model turns them into audio. Own worker so the page stays usable.
  */
 import * as ort from 'onnxruntime-web/wasm';
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
@@ -17,7 +17,7 @@ interface Konfig {
 
 export type Auftrag = { nr: number; ordner: string; text: string };
 
-// Mehrere Threads bräuchten Cross-Origin-Isolation für die ganze Seite.
+// Multiple threads would require cross-origin isolation for the whole page.
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = { wasm: ortWasm };
 
@@ -25,7 +25,7 @@ let geladen: { ordner: string; sitzung: ort.InferenceSession; konfig: Konfig; sp
 
 async function aus(pfad: string): Promise<Response> {
   const treffer = await caches.match(pfad);
-  if (!treffer) throw new Error(`fehlt: ${pfad}`);
+  if (!treffer) throw new Error(`missing: ${pfad}`);
   return treffer;
 }
 

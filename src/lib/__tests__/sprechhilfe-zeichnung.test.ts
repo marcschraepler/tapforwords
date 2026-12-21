@@ -23,14 +23,14 @@ const zeichne = (z: ReturnType<typeof neueZeichnung>, ...punkteListe: Punkt[]) =
   for (const p of punkteListe.slice(1)) setzeStrichFort(z, p);
 };
 
-describe('Zeichnung: Modell', () => {
-  it('hält die Linie zwischen 5 und 10 Pixeln, je nach Fläche', () => {
+describe('Drawing: model', () => {
+  it('keeps the line between 5 and 10 pixels, depending on the surface', () => {
     expect(linienbreite(200, 300)).toBe(5);
     expect(linienbreite(390, 600)).toBeCloseTo(7.8);
     expect(linienbreite(1200, 900)).toBe(10);
   });
 
-  it('nimmt einen einzelnen Punkt als Strich (i-Punkt) und ignoriert Zittern unter einem Pixel', () => {
+  it('takes a single point as a stroke (i dot) and ignores tremor below one pixel', () => {
     const z = neueZeichnung(300, 400);
     zeichne(z, [10, 10]);
     expect(z.striche).toEqual([[[10, 10]]]);
@@ -38,7 +38,7 @@ describe('Zeichnung: Modell', () => {
     expect(z.striche[1]).toEqual([[50, 50], [52, 50]]);
   });
 
-  it('macht Strich für Strich rückgängig', () => {
+  it('undoes stroke by stroke', () => {
     const z = neueZeichnung(300, 400);
     zeichne(z, [1, 1], [20, 20]);
     zeichne(z, [5, 5]);
@@ -49,7 +49,7 @@ describe('Zeichnung: Modell', () => {
     expect(rueckgaengig(z)).toBeNull();
   });
 
-  it('holt eine geleerte Zeichnung mit „Rückgängig“ zurück, ohne Rückfrage beim Leeren', () => {
+  it('brings back a cleared drawing with „Rückgängig“, without a confirmation on clearing', () => {
     const z = neueZeichnung(300, 400);
     zeichne(z, [1, 1], [20, 20]);
     zeichne(z, [5, 5]);
@@ -65,13 +65,13 @@ describe('Zeichnung: Modell', () => {
     expect(z.striche).toHaveLength(1);
   });
 
-  it('leert eine leere Fläche nicht und legt dafür keinen Schritt an', () => {
+  it('does not clear an empty surface and creates no step for it', () => {
     const z = neueZeichnung(300, 400);
     expect(leere(z)).toBe(false);
     expect(kannRueckgaengig(z)).toBe(false);
   });
 
-  it('übersteht Speichern und Laden mit Verlauf', () => {
+  it('survives saving and loading with history', () => {
     const z = neueZeichnung(300, 400);
     zeichne(z, [1, 1], [20, 20]);
     leere(z);
@@ -83,7 +83,7 @@ describe('Zeichnung: Modell', () => {
     expect(geladen.striche).toEqual([[[1, 1], [20, 20]]]);
   });
 
-  it('verwirft Unlesbares ganz und einen unpassenden Verlauf allein', () => {
+  it('discards unreadable data entirely and a mismatched history on its own', () => {
     for (const roh of [null, '', '{', '[]', '{"v":2}', JSON.stringify({ ...neueZeichnung(0, 10) }), JSON.stringify({ ...neueZeichnung(10, 10), striche: [[['a', 1]]] })]) {
       expect(ladeZeichnung(roh), String(roh)).toBeNull();
     }
@@ -94,7 +94,7 @@ describe('Zeichnung: Modell', () => {
     expect(kaputt.verlauf).toEqual([]);
   });
 
-  it('passt das Blatt bei Drehung unverzerrt und mittig ein, ohne zu vergrößern', () => {
+  it('fits the sheet undistorted and centred on rotation, without enlarging', () => {
     const z = neueZeichnung(400, 800);
     zeichne(z, [0, 0], [400, 800]);
     expect(bildeAb(z, 400, 800)).toEqual({ massstab: 1, x: 0, y: 0 });
@@ -108,7 +108,7 @@ describe('Zeichnung: Modell', () => {
     expect(insBlatt(quer, 500, 400)).toEqual([400, 800]);
   });
 
-  it('zeigt auch Striche, die nach einer Drehung außerhalb des Blatts gezeichnet wurden', () => {
+  it('also shows strokes drawn outside the sheet after a rotation', () => {
     const z = neueZeichnung(400, 800);
     zeichne(z, [-200, 100], [600, 100]);
     const a = bildeAb(z, 400, 800);
@@ -118,7 +118,7 @@ describe('Zeichnung: Modell', () => {
     expect(rechts).toBeLessThanOrEqual(400);
   });
 
-  it('begrenzt den Speicher: alte geleerte Zeichnungen fallen weg, die sichtbare bleibt', () => {
+  it('limits memory: old cleared drawings are dropped, the visible one stays', () => {
     const z = neueZeichnung(1000, 1000);
     const langerStrich = (start: number) => {
       beginneStrich(z, [0, start]);

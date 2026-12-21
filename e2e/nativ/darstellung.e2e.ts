@@ -1,6 +1,6 @@
 import { aufrufe, expect, test } from './hilfen';
 
-test('Statusleiste, Dialoge und Tastatur folgen der Wahl', async ({ page }) => {
+test('status bar, dialogs and keyboard follow the choice', async ({ page }) => {
   await page.goto('/de/help/appearance/');
   const letzte = async (plugin: string) => (await aufrufe(page, plugin)).filter((a) => a.methode !== 'addListener').at(-1)?.optionen;
   await expect.poll(() => letzte('Darstellung')).toEqual({ wahl: 'hell' });

@@ -42,7 +42,7 @@ const starte = () => erzeugeKopie({ ablage, speicher, fotos });
 const foto = (id: string): Foto => ({ id, text: `Bild ${id}`, erstellt: 1, bild: new Blob([`inhalt-${id}`], { type: 'image/webp' }) });
 const staende = () => [...dateien].filter(([n]) => n.endsWith('.json'));
 const bilder = () => [...dateien.keys()].filter((n) => n.endsWith('.bin'));
-/** Web-Speicher weg, wie nach einem Aufräumen durch das System. */
+/** Web storage gone, as after a clean-up by the system. */
 const verliere = () => {
   speicher = neuerSpeicher();
   galerie = [];
@@ -64,8 +64,8 @@ beforeEach(() => {
   verliere();
 });
 
-describe('Wiederherstellungskopie', () => {
-  it('holt Einträge und Fotos zurück, ohne den Verlauf', async () => {
+describe('Recovery copy', () => {
+  it('brings back entries and photos, without the history', async () => {
     await mitDaten();
     verliere();
     expect(await starte().start(true)).toBe('daten');
@@ -77,7 +77,7 @@ describe('Wiederherstellungskopie', () => {
     expect(speicher.getItem(ZAEHLER)).not.toBeNull();
   });
 
-  it('wechselt die Dateien und fällt bei beschädigtem neuestem Stand auf den älteren zurück', async () => {
+  it('alternates the files and falls back to the older state if the newest is damaged', async () => {
     const kopie = await mitDaten();
     speicher.setItem(SAETZE, '["Neu."]');
     kopie.merke(1);
@@ -90,13 +90,13 @@ describe('Wiederherstellungskopie', () => {
     expect(speicher.getItem(SAETZE)).toBe('["Hallo."]');
   });
 
-  it('startet normal, wenn beide Stände kaputt sind', async () => {
+  it('starts normally if both states are broken', async () => {
     dateien.set('stand-a.json', 'x').set('stand-b.json', 'y');
     expect(await starte().start(true)).toBe('nichts');
     expect(speicher.getItem(SAETZE)).toBeNull();
   });
 
-  it('rührt ein neueres Schema nicht an', async () => {
+  it('does not touch a newer schema', async () => {
     const neu = '{"schema":2,"nr":9,"eintraege":{},"fotos":[]}';
     dateien.set('stand-b.json', neu);
     speicher.setItem(SAETZE, '["a"]');
@@ -106,7 +106,7 @@ describe('Wiederherstellungskopie', () => {
     expect([...dateien]).toEqual([['stand-b.json', neu]]);
   });
 
-  it('behält vorhandene Daten, wenn nur der Zähler fehlt', async () => {
+  it('keeps existing data if only the counter is missing', async () => {
     await mitDaten();
     verliere();
     speicher.setItem(SAETZE, '["Lokal."]');
@@ -115,21 +115,21 @@ describe('Wiederherstellungskopie', () => {
     expect(staende().some(([, s]) => s.includes('Lokal.'))).toBe(true);
   });
 
-  it('lädt nicht neu, wenn die Kopie nichts Zusätzliches enthält', async () => {
+  it('does not reload if the copy contains nothing additional', async () => {
     speicher.setItem('sh_lang', 'de');
     await starte().start(true);
     speicher.removeItem(ZAEHLER);
     expect(await starte().start(true)).toBe('nichts');
   });
 
-  it('holt nur verlorene Fotos zurück', async () => {
+  it('brings back only lost photos', async () => {
     await mitDaten();
     galerie = [];
     expect(await starte().start(true)).toBe('fotos');
     expect(galerie).toHaveLength(2);
   });
 
-  it('belebt gelöschte Fotos nicht wieder und entfernt sie aus beiden Ständen', async () => {
+  it('does not revive deleted photos and removes them from both states', async () => {
     const kopie = await mitDaten();
     galerie = [];
     kopie.merke(2);
@@ -140,7 +140,7 @@ describe('Wiederherstellungskopie', () => {
     expect(galerie).toEqual([]);
   });
 
-  it('lässt nach dem Löschen aller Daten nichts Persönliches übrig', async () => {
+  it('leaves nothing personal behind after deleting all data', async () => {
     const kopie = await mitDaten();
     speicher.removeItem(SAETZE);
     galerie = [];
@@ -149,7 +149,7 @@ describe('Wiederherstellungskopie', () => {
     expect([...dateien.values()].join('')).not.toMatch(/Hallo|Bild/);
   });
 
-  it('behält die Markierung, wenn das Schreiben scheitert, und holt es nach', async () => {
+  it('keeps the marker if writing fails and catches up later', async () => {
     const kopie = await mitDaten();
     speicher.setItem(SAETZE, '["Spät."]');
     kopie.merke(1);

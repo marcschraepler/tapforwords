@@ -12,13 +12,13 @@ async function neueFotoKachel(page: Page, satz: string): Promise<void> {
   await expect(fotos(page)).toHaveCount(1);
 }
 
-test('verlorener Web-Speicher samt Fotos kommt aus der Kopie zurück', async ({ page, dateien }) => {
+test('lost web storage including photos comes back from the copy', async ({ page, dateien }) => {
   await page.goto('/de/');
   await neueFotoKachel(page, 'Mein Hund');
   await expect.poll(() => Object.keys(dateien).some((p) => p.startsWith('tfw-daten/foto-'))).toBe(true);
   await expect.poll(() => Object.values(dateien).join('')).toContain('"text":"Mein Hund"');
 
-  // Eine Datei ohne Skripte, damit beim Löschen nichts von der App läuft.
+  // A file without scripts, so that nothing of the app runs while deleting.
   await page.goto('/bruecke.js');
   await page.evaluate(
     () =>
@@ -32,7 +32,7 @@ test('verlorener Web-Speicher samt Fotos kommt aus der Kopie zurück', async ({ 
   await expect(fotos(page)).toHaveCount(1);
 });
 
-test('Sicherung aus der Web-App lässt sich laden', async ({ page, browser }) => {
+test('a backup from the web app can be loaded', async ({ page, browser }) => {
   const web = await browser.newContext({ baseURL: 'http://localhost:4173', serviceWorkers: 'block', acceptDownloads: true });
   await web.addInitScript(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
   const alt = await web.newPage();
@@ -53,7 +53,7 @@ test('Sicherung aus der Web-App lässt sich laden', async ({ page, browser }) =>
   await web.close();
 });
 
-test('ohne Stimme und Aufnahme erscheint eine Meldung', async ({ page }) => {
+test('without voice and recording a message appears', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('navigator-sprechhilfe-saetze', '["Mein ganz eigener Satz"]');
     const w = window as unknown as { nativ: { scheitern: Record<string, string> } };

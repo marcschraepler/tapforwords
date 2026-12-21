@@ -12,12 +12,12 @@ class ViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(DarstellungPlugin())
         bridge?.webView?.backgroundColor = Darstellung.grund
         bridge?.webView?.scrollView.backgroundColor = Darstellung.grund
-        // Wie in der installierten Web-App: Wischen vom Rand geht zurück.
+        // As in the installed web app: swiping from the edge goes back.
         bridge?.webView?.allowsBackForwardNavigationGestures = true
     }
 }
 
-/// Capacitor liefert für jeden Pfad ohne Dateiendung die Startseite; Astro hat je Seite eine eigene index.html.
+/// Capacitor serves the start page for every path without a file extension; Astro has its own index.html per page.
 struct Seitenrouter: Router {
     var basePath: String = ""
 
@@ -30,7 +30,7 @@ struct Seitenrouter: Router {
     }
 }
 
-/// Dialoge, Tastatur und `prefers-color-scheme` folgen der Wahl in der App. Sie liegt zusätzlich hier, weil das Fenster vor der Seite steht.
+/// Dialogs, keyboard and `prefers-color-scheme` follow the choice in the app. It is also stored here because the window exists before the page.
 enum Darstellung {
     private static let schluessel = "darstellung"
     static let grund = UIColor { merkmale in
@@ -82,7 +82,7 @@ class DruckenPlugin: CAPPlugin, CAPBridgedPlugin {
             info.jobName = "Tap for Words"
             druck.printInfo = info
             druck.printFormatter = webView.viewPrintFormatter()
-            // Abbrechen gilt als erledigt. Ohne Anzeige ruft das System den Abschluss nicht auf.
+            // Cancelling counts as done. Without presentation the system does not call the completion handler.
             let offen = druck.present(animated: true) { _, _, fehler in
                 if let fehler { call.reject("print failed", nil, fehler) } else { call.resolve() }
             }

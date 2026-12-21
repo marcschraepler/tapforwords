@@ -27,7 +27,7 @@ export interface DruckKachel {
 const ohneTrennung = (text: string) => text.replace(/\u00ad/g, '');
 const ohnePraefix = (bild: string) => bild.replace(/^bild:/, '');
 
-/** Die Kacheln der Tafel in ihrer Reihenfolge, so wie sie auf dem Papier stehen sollen; Ausgeblendetes und Gelöschtes fehlt. */
+/** The tiles of the board in their order, as they should appear on paper; hidden and deleted ones are absent. */
 export function baueDruck(q: {
   mitgeliefert: Record<string, DruckQuelle>;
   eintrag: OrdnungEintrag;

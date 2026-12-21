@@ -1,4 +1,4 @@
-/** Kurze Texte von „Meine Daten“: Bezeichnung, ein Satz zur lokalen Speicherung und die zwei Aktionen. */
+/** Short texts of „Meine Daten“: label, one sentence on local storage and the two actions. */
 import type { Sprache } from './sprechhilfe-basen';
 
 export interface DatenTexte { titel: string; info: string; sichern: string; wiederherstellen: string }

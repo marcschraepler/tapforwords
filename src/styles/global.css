@@ -1,7 +1,7 @@
-/* Inter self-hosted via @fontsource: keine externen Font-Requests (Klinik-WLAN),
-   Dateien landen fingerprinted in /_astro und sind damit vom Service Worker cachebar */
-/* Nur latin + latin-ext: die Voll-Imports ziehen 7 Subsets (cyrillic, greek,
-   vietnamese …) in den SW-Precache, deutschsprachige Inhalte brauchen sie nicht */
+/* Inter self-hosted via @fontsource: no external font requests (clinic Wi-Fi),
+   Files end up fingerprinted in /_astro and can therefore be cached by the service worker */
+/* Only latin + latin-ext: the full imports pull 7 subsets (cyrillic, greek,
+   vietnamese …) into the SW precache, German-language content does not need them */
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-500.css";
 @import "@fontsource/inter/latin-600.css";
@@ -30,7 +30,7 @@
   --color-brand-badge-bg:   #DCECF8;
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
 
-  /* Semantische Farb-Tokens: Tap for Words */
+  /* Semantic colour tokens: Tap for Words */
   --color-surface:          #FFFFFF;
   --color-surface-alt:      #F2F2F7;
   --color-karte:            #E8F2FC;
@@ -50,7 +50,7 @@
   :root {
     color-scheme: only light;
     scrollbar-gutter: stable;
-    /* Tap for Words Design Tokens (iOS HIG & WCAG 2.2 AA) */
+    /* Tap for Words design tokens (iOS HIG & WCAG 2.2 AA) */
     --tfw-primary: #07549A;
     --tfw-primary-active: #063C70;
     --tfw-ink: #14283D;
@@ -73,7 +73,7 @@
     --tfw-danger-ink: #A32932;
     --tfw-danger-bg: #FBE9EB;
 
-    /* Gefüllte Flächen brauchen eigene Werte: Im Dunkeln ist das Vordergrundblau für weiße Schrift zu hell. */
+    /* Filled surfaces need their own values: in dark mode the foreground blue is too light for white text. */
     --tfw-fill: #07549A;
     --tfw-fill-active: #063C70;
     --tfw-on-fill: #FFFFFF;
@@ -81,11 +81,11 @@
     --tfw-switch-thumb: #FFFFFF;
     --tfw-focus: #063C70;
     --tfw-focus-gap: #FFFFFF;
-    /* Tap-Ziele: 44px ist das Limit, nicht das Ziel */
+    /* Tap targets: 44px is the limit, not the goal */
     --tap-min:     48px;
     --tap-primary: 56px;
     --measure:     66ch;
-    /* Gemeinsame Inhaltsbreite der Website (Kopf, Inhalt, Fuß). */
+    /* Shared content width of the website (header, content, footer). */
     --sh-welt-breite: 64rem;
     --abstand-3: 0.5rem;
     --abstand-4: 1rem;
@@ -94,7 +94,7 @@
     --abstand-9: 3.5rem;
   }
 
-  /* Auf `.dark .sh` noch einmal, weil ein Alias dort aufgelöst wird, wo er steht. */
+  /* Once more on `.dark .sh`, because an alias is resolved where it is declared. */
   :root,
   .dark .sh {
     --color-primary: var(--tfw-primary);
@@ -129,22 +129,22 @@
     --color-danger-text:     var(--tfw-danger-ink);
   }
 
-  /* App-Feeling: Overscroll-Bounce unterdrücken (iOS + Android) */
+  /* App feel: suppress overscroll bounce (iOS + Android) */
   html, body {
     overscroll-behavior: none;
   }
 
-  /* App-Feeling: iOS Tap-Highlight entfernen */
+  /* App feel: remove the iOS tap highlight */
   * {
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* App-Feeling: 300ms Tap-Delay verhindern */
+  /* App feel: prevent the 300ms tap delay */
   a, button, [role="button"] {
     touch-action: manipulation;
   }
 
-  /* App-Feeling: Text-Selection auf UI-Elementen verhindern */
+  /* App feel: prevent text selection on UI elements */
   nav, .tab-item, .filter-chip {
     user-select: none;
     -webkit-user-select: none;
@@ -193,12 +193,12 @@
     scroll-padding-top: var(--kleb-oben);
   }
 
-  /* Safe-Area: Header oben (für iPhone Notch / Dynamic Island) */
+  /* Safe area: header at the top (for iPhone notch / Dynamic Island) */
   header {
     padding-top: env(safe-area-inset-top, 0px);
   }
 
-  /* Reduced Motion: Alle Transitions/Animationen respektieren */
+  /* Reduced motion: respect for all transitions/animations */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -220,7 +220,7 @@
 .einschub > * + * { margin-top: 0.5rem; }
 .einschub > .sr-only + * { margin-top: 0; }
 
-/* Kontrastreicher zweifarbiger Fokusring (weiße Trennung + dunkelblauer Außenring) auf allen Hintergründen */
+/* High-contrast two-colour focus ring (white separation + dark blue outer ring) on all backgrounds */
 :is(a, button, summary, [role="button"], [role="option"]):not([data-sprechhilfe] *):focus-visible {
   outline: 3px solid var(--tfw-focus);
   outline-offset: 2px;
@@ -243,8 +243,8 @@
 }
 
 /*
- * Dunkle Darstellung. `.dark` auf <html> setzt nur die App (`sprechhilfe-darstellung.ts`); die Werte gelten allein im Teilbaum `.sh`,
- * damit Produktkopf, Begleitspalte und Fuß am Rechner hell bleiben. Gedruckt wird immer hell, deshalb nur für `screen`.
+ * Dark appearance. Only the app sets `.dark` on <html> (`sprechhilfe-darstellung.ts`); the values apply only within the `.sh` subtree,
+ * so that product header, side column and footer stay light on desktop. Printing is always light, hence only for `screen`.
  */
 @media screen {
   html.dark { color-scheme: dark; }
@@ -280,27 +280,27 @@
     --sh-schatten-taste: none;
   }
 
-  /* Die Piktogramme haben einen weißen Grund, den im Hellen `multiply` verschwinden lässt; im Dunkeln bleibt er als Bildfläche stehen. */
+  /* The pictograms have a white background that `multiply` makes disappear in light mode; in dark mode it stays as the image area. */
   html.dark .sh .sh-bild,
   html.dark .sh .sh-motiv .sh-gross-bild { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }
-  /* Quadratisch statt kachelbreit, sonst zöge sich die helle Fläche als Balken durch große Kacheln. Höhe und Schrift bleiben, wo sie sind. */
+  /* Square instead of tile-wide, otherwise the light area would stretch as a bar across large tiles. Height and text stay where they are. */
   html.dark .sh .sh-kacheln:not(.sh-kacheln-skala) .sh-kachel .sh-bild { width: auto; aspect-ratio: 1; }
   html.dark .sh ::placeholder { color: var(--tfw-muted); opacity: 1; }
 
-  /* Rückmeldung über die Fläche statt über `filter`, der auch Bilder und Fotos verfärbt. */
+  /* Feedback via the surface instead of `filter`, which would also tint images and photos. */
   html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):is(:hover, :active) { filter: none; }
   html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary, label:has(> input)):active { background-image: linear-gradient(rgb(255 255 255 / 0.12) 0 0); }
   @media (hover: hover) and (pointer: fine) {
     html.dark [data-sprechhilfe] :is(button:not(:disabled), a[href], summary):hover:not(:active) { background-image: linear-gradient(rgb(255 255 255 / 0.06) 0 0); }
   }
 }
-/* Am Rechner steht die App im Handyrahmen; die Website darum herum bleibt hell. Gleiche Bedingung wie `.sh-buehne`. */
+/* On desktop the app sits in a phone frame; the website around it stays light. Same condition as `.sh-buehne`. */
 @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
   html.dark:root { color-scheme: only light; }
   html.dark:root body { background: var(--tfw-canvas); }
 }
 
-/* Mit „Hintergrund drucken“ käme sonst das Grau der App unter das Blatt. */
+/* With "print backgrounds" the app’s grey would otherwise end up under the sheet. */
 @media print {
   html:root body { background: #FFFFFF; }
 }
@@ -328,7 +328,7 @@
 }
 .sh-aussage-kategorie > select { padding-inline-start: 2rem; }
 
-/* Website: ein Seitenrahmen, eine Schaltflächen- und eine Linkform. */
+/* Website: one page frame, one button style and one link style. */
 .sh-welt-seite { display: flex; flex-direction: column; min-height: 100dvh; background: var(--tfw-canvas); color: var(--tfw-ink); line-height: 1.6; }
 .sh-welt-main { flex: 1; width: 100%; max-width: var(--sh-welt-breite); margin: 0 auto; padding: 3rem 2rem 4rem; box-sizing: border-box; }
 @media (max-width: 48rem) { .sh-welt-main { padding: 2rem 1rem 3rem; } }

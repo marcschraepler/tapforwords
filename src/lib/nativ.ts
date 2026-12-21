@@ -1,2 +1,2 @@
-/** Build für die Stores (scripts/native.mjs). Wird beim Bauen ersetzt, damit der andere Zweig entfällt. */
+/** Build for the stores (scripts/native.mjs). Replaced at build time so that the other branch is dropped. */
 export const NATIV: boolean = import.meta.env.PUBLIC_TFW_NATIV === '1';

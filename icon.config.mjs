@@ -1,60 +1,60 @@
-// Welche Icons astro-icon laden darf.
+// Which icons astro-icon may load.
 //
-// Warum das explizit sein muss: `icon()` ohne `include` laedt jede installierte
-// @iconify-json-Sammlung **vollstaendig** in das virtuelle Modul
-// `virtual:astro-icon`. Bei ph (9161 Icons), circle-flags (731) und flagpack
-// (256) waren das 5,61 MB Quelltext in einem einzigen Modul.
+// Why this has to be explicit: `icon()` without `include` loads every installed
+// @iconify-json collection **completely** into the virtual module
+// `virtual:astro-icon`. With ph (9161 icons), circle-flags (731) and flagpack
+// (256) that was 5.61 MB of source code in a single module.
 //
-// Das hat den Dev-Server bis zum 18.08.2026 komplett lahmgelegt: jede Route
-// lieferte nur noch eine Fehlerseite. Vites Import-Analyse meldete dabei
+// This had completely paralysed the dev server until 18.08.2026: every route
+// returned only an error page. Vite's import analysis reported
 // "Failed to parse source for import analysis because the content contains
-// invalid JS syntax" an `virtual:astro-icon`.
+// invalid JS syntax" on `virtual:astro-icon`.
 //
-// ⚠️ Diese Meldung ist irrefuehrend. Es gab keinen Syntaxfehler: derselbe
-// Quelltext parst mit es-module-lexer einwandfrei. Vite umschliesst den
-// Lexer-Aufruf mit einem try/catch, das *jeden* Fehler als Syntaxfehler
-// ausgibt. Ausschlaggebend ist allein die Modulgroesse. Gemessen am
-// laufenden Dev-Server (Astro 7.0.4, Vite 8.1.1):
+// ⚠️ This message is misleading. There was no syntax error: the same
+// source parses perfectly with es-module-lexer. Vite wraps the
+// lexer call in a try/catch that reports *every* error as a syntax
+// error. Only the module size is decisive. Measured on the
+// running dev server (Astro 7.0.4, Vite 8.1.1):
 //
-//   101 KB (diese Liste)              -> 200
-//   1,27 MB (erste 3000 ph-Icons)     -> 200
-//   1,45 MB (letzte 3000 ph-Icons)    -> 200
-//   2,72 MB (erste 6000 ph-Icons)     -> 200
-//   4,74 MB (ph + circle-flags ganz)  -> 500
-//   5,61 MB (alle drei Sammlungen)    -> 500
+//   101 KB (this list)                -> 200
+//   1.27 MB (first 3000 ph icons)     -> 200
+//   1.45 MB (last 3000 ph icons)      -> 200
+//   2.72 MB (first 6000 ph icons)     -> 200
+//   4.74 MB (all of ph + circle-flags) -> 500
+//   5.61 MB (all three collections)   -> 500
 //
-// Erste und letzte 3000 Icons funktionieren beide, ein einzelnes defektes Icon
-// scheidet damit aus. Die Grenze liegt zwischen 2,7 und 4,7 MB, was zur
-// Speicheranforderung des WASM-Lexers passt (er waechst um 4 Byte je Zeichen,
-// bei 4,74 MB also rund 19 MB). Der Produktionsbuild war nie betroffen, er
-// durchlaeuft die Import-Analyse des Dev-Servers nicht.
+// The first and the last 3000 icons both work, so a single broken icon
+// is ruled out. The limit lies between 2.7 and 4.7 MB, which fits the
+// memory request of the WASM lexer (it grows by 4 bytes per character,
+// so around 19 MB for 4.74 MB). The production build was never affected, it
+// does not go through the dev server's import analysis.
 //
-// ⚠️ Zweite Falle: astro-icon ergaenzt jede installierte Sammlung, die in
-// `include` FEHLT, stillschweigend als `["*"]` (loadIconifyCollections.js).
-// Eine neue @iconify-json-Abhaengigkeit, die hier nicht eingetragen wird,
-// bringt den Dev-Server also erneut zum Erliegen. Beim Hinzufuegen eines
-// Icon-Pakets deshalb immer auch hier eintragen.
+// ⚠️ Second trap: astro-icon silently adds every installed collection that is
+// MISSING from `include` as `["*"]` (loadIconifyCollections.js).
+// So a new @iconify-json dependency that is not entered here
+// brings the dev server down again. When adding an
+// icon package, therefore always enter it here as well.
 //
-// ⚠️ Diese Liste ist die vollstaendige Menge der im Projekt verwendbaren Icons.
-// Ein `<Icon name="ph:...">` mit einem Namen, der hier fehlt, rendert nicht.
-// `src/lib/__tests__/icon-include.test.ts` faengt genau das ab: der Test liest
-// alle Icon-Namen aus `src/` und vergleicht sie gegen diese Datei. Beim
-// Ergaenzen eines Icons also hier eintragen, sonst schlaegt der Test fehl.
+// ⚠️ This list is the complete set of icons usable in the project.
+// An `<Icon name="ph:...">` with a name that is missing here does not render.
+// `src/lib/__tests__/icon-include.test.ts` catches exactly that: the test reads
+// all icon names from `src/` and compares them against this file. So when
+// adding an icon, enter it here, otherwise the test fails.
 
-/** Icons aus @iconify-json/ph (Phosphor). */
+/** Icons from @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
-  // Zeichenfläche: Leeren (21.12.2026)
+  // Drawing surface: clear (21.12.2026)
   'eraser-bold',
-  // Aktionen der Merkliste (07.12.2026)
+  // Actions of the saved list (07.12.2026)
   'arrows-down-up',
   'trash',
   'arrow-up',
   'arrow-down',
-  // Anordnen, Tafeldruck (1.2.0)
+  // Arranging, board printing (1.2.0)
   'arrows-left-right-bold',
   'dots-six-vertical-bold',
   'arrow-line-left-bold',
-  // Sprechhilfe (/sprechhilfe/, 02.12.2026 & UX-Redesign 03.12.2026)
+  // Speech aid (/sprechhilfe/, 02.12.2026 & UX redesign 03.12.2026)
   'arrow-counter-clockwise-bold',
   'arrow-fat-up-bold',
   'arrow-line-up-bold',
@@ -152,7 +152,7 @@ export const ICON_PH = [
   'backspace-bold',
   'eye-bold',
   'camera-bold',
-  // Kachel-Editor: Bild hinzufügen (21.12.2026)
+  // Tile editor: add picture (21.12.2026)
   'image-square-bold',
   'arrows-clockwise-bold',
   'share-network-bold',
@@ -178,7 +178,7 @@ export const ICON_PH = [
   'bed-bold',
   'hand-waving-bold',
   'book-open-bold',
-  // Informationsseiten in der App (11.12.2026)
+  // Information pages in the app (11.12.2026)
   'brain-bold',
   'hand-bold',
   'waveform-bold',
@@ -260,7 +260,7 @@ export const ICON_PH = [
   'users-three-bold',
   'warning',
   'x-circle-bold',
-  // Alltagskompass-Kacheln (06.12.2026): flächige Variante, schneller wiederzuerkennen als Linien
+  // Alltagskompass tiles (06.12.2026): filled variant, recognised faster than lines
   'fork-knife-fill',
   'jar-fill',
   'knife-fill',
@@ -280,7 +280,7 @@ export const ICON_PH = [
   'chats-circle-fill',
   'pencil-simple-fill',
   'arrow-counter-clockwise',
-  // Merkliste (07.12.2026): Typ-Symbole der Eintragszeilen, Teilen und Drucken
+  // Saved list (07.12.2026): type symbols of the entry rows, share and print
   'book-open',
   'currency-eur',
   'file-text',
@@ -293,17 +293,17 @@ export const ICON_PH = [
 ];
 
 /**
- * Laenderflaggen aus @iconify-json/circle-flags.
- * Nur die drei Zielmaerkte; die Sammlung enthaelt 731 Flaggen.
+ * Country flags from @iconify-json/circle-flags.
+ * Only the three target markets; the collection contains 731 flags.
  */
 export const ICON_CIRCLE_FLAGS = ['at', 'ch', 'de'];
 
 /**
- * Wird als `include` an `icon()` in astro.config.mjs uebergeben.
+ * Passed as `include` to `icon()` in astro.config.mjs.
  *
- * @iconify-json/flagpack ist bewusst nicht enthalten und am 18.08.2026 auch
- * als Abhaengigkeit entfernt worden: es wurde an keiner Stelle in `src/`
- * verwendet, brachte aber 256 Icons und 0,87 MB in das virtuelle Modul ein.
+ * @iconify-json/flagpack is deliberately not included and was also removed as a
+ * dependency on 18.08.2026: it was not used anywhere in `src/`,
+ * but brought 256 icons and 0.87 MB into the virtual module.
  */
 export const ICON_INCLUDE = {
   ph: ICON_PH,

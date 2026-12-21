@@ -1,11 +1,11 @@
-// ESLint, hinzugefuegt 19.08.2026. Bewusst Report-only: der CI-Schritt laeuft
-// mit continue-on-error, blockiert also keinen Merge. Erst wenn die
-// bestehenden Verstoesse gesichtet und bereinigt sind, sollte die Sperre
-// scharf geschaltet werden (continue-on-error in ci.yml entfernen).
+// ESLint, added 19.08.2026. Deliberately report-only: the CI step runs
+// with continue-on-error, so it blocks no merge. Only once the
+// existing violations have been reviewed and cleaned up should the gate
+// be armed (remove continue-on-error in ci.yml).
 //
-// Kein Prettier/Stil-Ruleset absichtlich: astro check + die Testsuite decken
-// Korrektheit bereits ab, und ein zweites Format-Werkzeug ohne vorherige
-// Formatierungs-Entscheidung wuerde nur Diff-Rauschen erzeugen.
+// No Prettier/style ruleset on purpose: astro check + the test suite already
+// cover correctness, and a second formatting tool without a prior
+// formatting decision would only produce diff noise.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
@@ -23,15 +23,15 @@ export default tseslint.config(
       '.astro/**',
       '.wrangler/**',
       'public/**',
-      // Unveraendert uebernommener Fremdcode (workers/anmeldung/README.md).
+      // Third-party code adopted unchanged (workers/anmeldung/README.md).
       'workers/anmeldung/index.js',
       'docs/**',
       '.tmp/**',
-      // Eigenständiges React-Paket für Claude Design (/design-sync), eigene
-      // Toolchain/Konventionen — siehe design-system/package.json.
+      // Standalone React package for Claude Design (/design-sync), own
+      // toolchain/conventions — see design-system/package.json.
       'design-system/**',
-      // Claude-Code-Worktrees sind vollstaendige Repo-Kopien; am 19.09.2026 kamen
-      // 363 von 771 Meldungen allein aus zwei verwaisten Kopien.
+      // Claude Code worktrees are complete repo copies; on 19.09.2026
+      // 363 of 771 messages came from two orphaned copies alone.
       '.claude/**',
     ],
   },
@@ -43,26 +43,26 @@ export default tseslint.config(
       globals: { ...globals.browser, ...globals.node },
     },
     rules: {
-      // Astro-Frontmatter und Client-Scripts nutzen bewusst unbenutzte
-      // Props/Destructures als Doku (z.B. `const { title, description } = Astro.props`
-      // fuer Typinferenz). Nur echte tote Variablen sollen auffallen.
-      // caughtErrors: 'none' und allowEmptyCatch: localStorage-Zugriffe werden
-      // bewusst in try/catch gekapselt und scheitern still (privates Fenster,
-      // blockierte Website-Daten); ein leerer catch ist dort die Absicht.
+      // Astro frontmatter and client scripts deliberately use unused
+      // props/destructures as documentation (e.g. `const { title, description } = Astro.props`
+      // for type inference). Only real dead variables should stand out.
+      // caughtErrors: 'none' and allowEmptyCatch: localStorage accesses are
+      // deliberately wrapped in try/catch and fail silently (private window,
+      // blocked website data); an empty catch is intended there.
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
   {
-    // Kommandozeilen-Skripte: Konsolenausgabe ist ihr Zweck.
+    // Command-line scripts: console output is their purpose.
     files: ['scripts/**'],
     rules: { 'no-console': 'off' },
   },
   {
     files: ['**/*.astro/*.js', '*.astro/*.js'],
     rules: {
-      // Inline-Scripts in .astro-Dateien laufen im Browser ohne Typinfo.
+      // Inline scripts in .astro files run in the browser without type info.
       '@typescript-eslint/no-unused-vars': 'off',
     },
   },

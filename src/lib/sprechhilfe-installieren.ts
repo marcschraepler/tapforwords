@@ -1,8 +1,8 @@
 /**
- * Welcher Weg auf den Startbildschirm passt zu diesem Gerät. iPhones kennen keine
- * Installationsabfrage; eingebaute Browser anderer Apps (Instagram, Facebook)
- * bieten „Zum Home-Bildschirm“ gar nicht an. Der WhatsApp-Browser auf dem iPhone
- * meldet sich wie Safari, deshalb nennt der iPhone-Weg Safari als Ausweg.
+ * Which way onto the home screen suits this device. iPhones have no
+ * install prompt; in-app browsers of other apps (Instagram, Facebook)
+ * do not offer “Zum Home-Bildschirm” at all. The WhatsApp browser on the iPhone
+ * identifies itself like Safari, so the iPhone path names Safari as a way out.
  */
 export type InstallWeg = 'knopf' | 'iphone' | 'android' | 'app' | 'computer';
 
@@ -12,7 +12,7 @@ export function installWeg(ua: string, o: { alsApp: boolean; angebot: boolean; t
   if (o.alsApp) return null;
   if (o.angebot) return 'knopf';
   const android = /Android/i.test(ua);
-  // iPads melden sich als Mac; Android-Geräte mit Desktop-Kennung nie.
+  // iPads identify themselves as Mac; Android devices with a desktop identifier never do.
   const ios = /iPhone|iPad|iPod/.test(ua) || (Boolean(o.touchMac) && !android);
   if (ANDERE_APP.test(ua)) return ios || android ? 'app' : 'computer';
   if (android) return 'android';
@@ -20,7 +20,7 @@ export function installWeg(ua: string, o: { alsApp: boolean; angebot: boolean; t
   return 'computer';
 }
 
-/** Wo man auf diesem Gerät weitere Stimmen lädt; unbekannt heißt: alle Wege zeigen. */
+/** Where to download further voices on this device; unknown means: show all ways. */
 export type StimmenGeraet = 'iphone' | 'android' | 'mac' | 'windows';
 
 export function stimmenGeraet(ua: string, touchMac = false): StimmenGeraet | null {

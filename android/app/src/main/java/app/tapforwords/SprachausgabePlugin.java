@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Ersetzt die im Android-WebView fehlende Sprachausgabe. Meldet nur, was der Dienst wirklich tut. */
+/** Replaces the speech output missing in Android WebView. Reports only what the service really does. */
 @CapacitorPlugin(name = "Sprachausgabe")
 public class SprachausgabePlugin extends Plugin {
 
@@ -52,7 +52,7 @@ public class SprachausgabePlugin extends Plugin {
         fertig = false;
         nutzbar = false;
         final int meiner = ++lauf;
-        // Scheitert der Dienst, ruft Android den Listener noch im Konstruktor auf; erst danach ist `tts` gesetzt.
+        // If the service fails, Android calls the listener while still in the constructor; `tts` is set only afterwards.
         tts = new TextToSpeech(getContext(), status -> haupt.post(() -> {
             if (meiner != lauf) return;
             fertig = true;
@@ -171,7 +171,7 @@ public class SprachausgabePlugin extends Plugin {
         if (!nutzbar) return liste;
         Set<Voice> alle;
         try {
-            // Manche Dienste werfen hier oder liefern null.
+            // Some services throw here or return null.
             alle = tts.getVoices();
         } catch (RuntimeException fehler) {
             return liste;
@@ -209,7 +209,7 @@ public class SprachausgabePlugin extends Plugin {
         }
     }
 
-    /** Nach dem Wechsel in die Einstellungen kann der Dienst oder die Stimmenliste ein anderer sein. */
+    /** After a switch to the settings, the service or the voice list may be a different one. */
     @Override
     protected void handleOnResume() {
         super.handleOnResume();

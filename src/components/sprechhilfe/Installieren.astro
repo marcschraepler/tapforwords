@@ -1,7 +1,7 @@
 ---
 /**
- * Weg auf den Startbildschirm, je Gerät genau einer (sprechhilfe-installieren.ts).
- * Steht auf der Seite „App installieren“ im Hilfebereich; startet verborgen: Ohne Skript und in der App erscheint nichts.
+ * Way to the home screen, exactly one per device (sprechhilfe-installieren.ts).
+ * Sits on the „App installieren“ page in the help area; starts hidden: without script and in the app nothing appears.
  */
 import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
@@ -50,7 +50,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
   .sh-install-qr { width: min(10rem, 100%); margin: 0.75rem 0 0; }
   .sh-install-qr :global(svg) { display: block; width: 100%; height: auto; }
   .sh-mit-spalte { display: none; }
-  /* Dieselbe Bedingung wie die Begleitspalte: Dann steht der Code schon rechts daneben. */
+  /* Same condition as the side column: then the code is already shown to the right. */
   @media screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     .sh-mit-spalte { display: block; }
     .sh-ohne-spalte { display: none; }
@@ -62,6 +62,6 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
   :global(.dark) .sh-install-schritte { color: var(--sh-tinte); }
   :global(.dark) .sh-install-zusatz { color: var(--sh-leise); }
   :global(.dark) .sh-install [data-sh-install-meldung] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
-  /* Der Code hat keinen eigenen Rand; ohne hellen Streifen darum erkennt ihn die Kamera auf dunklem Grund nicht. */
+  /* The code has no margin of its own; without a light strip around it the camera does not recognise it on a dark background. */
   :global(.dark) .sh-install-qr :global(svg) { box-sizing: border-box; padding: 0.75rem; border-radius: 0.5rem; background: #ffffff; }
 </style>

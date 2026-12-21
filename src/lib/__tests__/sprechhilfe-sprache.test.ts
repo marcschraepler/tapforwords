@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { parseAcceptLanguage, sprechhilfeZielFuerSprachen } from '../sprechhilfe-sprache';
 
-describe('Sprechhilfe Spracherkennung', () => {
-  it('parst Accept-Language nach absteigender Priorität', () => {
+describe('Speech aid language detection', () => {
+  it('parses Accept-Language by descending priority', () => {
     expect(parseAcceptLanguage('de-CH;q=0.7, fr-CH, en;q=0.8')).toEqual(['fr-ch', 'en', 'de-ch']);
     expect(parseAcceptLanguage('*')).toEqual([]);
     expect(parseAcceptLanguage(null)).toEqual([]);
   });
 
-  it('erkennt Schweizer und internationale Sprachen und fällt bei unbekannten Sprachen auf Englisch zurück', () => {
+  it('recognises Swiss and international languages and falls back to English for unknown ones', () => {
     expect(sprechhilfeZielFuerSprachen(['fr-ch', 'de-ch'])).toBe('fr');
     expect(sprechhilfeZielFuerSprachen(['it-ch'])).toBe('it');
     expect(sprechhilfeZielFuerSprachen(['de-ch'])).toBe('de');

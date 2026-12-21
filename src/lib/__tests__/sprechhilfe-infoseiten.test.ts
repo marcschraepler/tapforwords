@@ -7,13 +7,13 @@ import { rechtlichePfade } from '../rechtliches';
 import { versionsText } from '../version';
 import { hintergrundTexte, ueberAppTexte, ueberWeltTexte, STUDIEN, PRAXIS, quelleNachId } from '../sprechhilfe-ueber';
 
-/** Informationsseiten in der App (Auftrag 15.12.2026): Über Tap for Words ist kurz, die Fachinformationen liegen unter „Für Fachpersonen“. */
+/** Information pages in the app (work order 15.12.2026): „Über Tap for Words“ is short, the specialist information is under „Für Fachpersonen“. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
 const hauptteil = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html').querySelector('.sh-inhalt')!;
 const wegeVon = (pfad: string) => [...hauptteil(pfad).querySelectorAll('.sh-wege a')].map((a) => a.getAttribute('href'));
 
-describe('Sprechhilfe: Informationsseiten in der App', () => {
-  it.each(SPRACHEN)('zeigt unter „Über“ nur zwei Absätze, zwei Gruppen und die Version (%s)', (sprache) => {
+describe('Tap for Words: information pages in the app', () => {
+  it.each(SPRACHEN)('shows only two paragraphs, two groups and the version under „Über“ (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const u = ueberAppTexte(sprache);
     const recht = rechtlichePfade(sprache);
@@ -26,7 +26,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect([...info.querySelectorAll('.sh-wege a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
   });
 
-  it.each(SPRACHEN)('zeigt unter „Für Fachpersonen“ genau sechs Zeilen ohne weiteren Text (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows exactly six rows without further text under „Für Fachpersonen“ (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const n = ueberAppTexte(sprache).nav;
     const fach = hauptteil(f.pfade.fachkraefte);
@@ -36,7 +36,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
 
-  it.each(SPRACHEN)('führt „Wissenschaftliche Grundlagen“ in fester Reihenfolge mit allen Quellen (%s)', (sprache) => {
+  it.each(SPRACHEN)('lists „Wissenschaftliche Grundlagen“ in a fixed order with all sources (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const h = hintergrundTexte(sprache);
     const grundlagen = hauptteil(f.pfade.grundlagen);
@@ -49,7 +49,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     for (const q of [...STUDIEN, ...PRAXIS]) expect(links, q.zitat).toContain(q.href);
   });
 
-  it.each(SPRACHEN)('zeigt unter „Gestaltungsprinzipien“ alle Prinzipien mit Text und Belegen (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows all principles with text and evidence under „Gestaltungsprinzipien“ (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const h = hintergrundTexte(sprache);
     const seite_ = hauptteil(f.pfade.forschung);
@@ -65,7 +65,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     for (const id of h.prinzipien.flatMap((p) => p.belege)) expect(links, id).toContain(quelleNachId(id)!.href);
   });
 
-  it.each(SPRACHEN)('trägt Einsatz, Technik und Entstehung aus den gemeinsamen Inhaltsdaten (%s)', (sprache) => {
+  it.each(SPRACHEN)('takes use, technology and origin from the shared content data (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const u = ueberWeltTexte(sprache);
     const n = ueberAppTexte(sprache).nav;
@@ -82,7 +82,7 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
     expect([...entstehung.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPfad);
   });
 
-  it.each(SPRACHEN)('legt den fachlichen Austausch hinter „Für Fachpersonen“ und lässt ihn aus der Rückmeldung (%s)', (sprache) => {
+  it.each(SPRACHEN)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     expect(seite(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="sh-zurueck"`);
     expect(hauptteil(f.pfade.kontakt).querySelector('form')).not.toBeNull();
@@ -95,14 +95,14 @@ describe('Sprechhilfe: Informationsseiten in der App', () => {
 });
 
 describe('_redirects', () => {
-  it('hat alle festen Regeln vor den Platzhalter-Regeln, sonst wertet Cloudflare sie nicht aus', () => {
+  it('has all static rules before the placeholder rules, otherwise Cloudflare does not evaluate them', () => {
     const regeln = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);
     const platzhalter = regeln.map((q) => /\*|\/:/.test(q));
     expect(platzhalter.slice(platzhalter.indexOf(true)).every(Boolean)).toBe(true);
   });
 });
 
-describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
+describe('Design principles: name only what the app offers', () => {
   it.each(Object.entries({
     de: 'Jede Kachel lässt sich dort bearbeiten, wo sie groß erscheint.',
     en: 'Each tile can be edited where it is shown large.',
@@ -113,7 +113,7 @@ describe('Gestaltungsprinzipien: nennen nur, was die App anbietet', () => {
     pt: 'Cada bloco pode ser editado onde aparece em tamanho grande.',
     nl: 'Elke tegel is te bewerken waar hij groot verschijnt.',
     pl: 'Każdy kafelek można edytować tam, gdzie wyświetla się w powiększeniu.',
-  }))('%s: Bearbeiten in der Großanzeige', (sprache, satz) => {
+  }))('%s: editing in the large display', (sprache, satz) => {
     const prinzip = hintergrundTexte(sprache as Parameters<typeof hintergrundTexte>[0]).prinzipien.find((p) => p.belege.includes('ireadmore2022'))!;
     expect(prinzip.text[1]).toBe(satz);
   });

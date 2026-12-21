@@ -7,10 +7,10 @@ import { alleFotos, type Foto } from './sprechhilfe-fotos';
 import { beobachteBestand, lies, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { seitenTexte } from './sprechhilfe-texte';
 
-/** Ohne diese Grenze bliebe „Drucken“ bei einem hängenden Bild für immer gesperrt. */
+/** Without this limit „Drucken“ would stay disabled forever with a stalled picture. */
 const WARTE_MS = 5000;
 
-/** „Kommunikationstafel drucken“: baut das Blatt im Browser aus dem eigenen Bestand; nichts wird hochgeladen oder zwischengespeichert. */
+/** „Kommunikationstafel drucken“: builds the sheet in the browser from the person's own inventory; nothing is uploaded or cached. */
 export function tafelDrucken(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-tafel-druck]');
   const daten = document.getElementById('sh-druck-daten');
@@ -79,7 +79,7 @@ export function tafelDrucken(root: HTMLElement, signal: AbortSignal): void {
     const geladen = Promise.all(
       bilder.map((b) =>
         b.decode().catch(() => {
-          // Ein Bild, das nicht lädt, fällt weg; Wort und Satz bleiben.
+          // A picture that does not load is dropped; word and phrase remain.
           b.remove();
         }),
       ),
@@ -90,7 +90,7 @@ export function tafelDrucken(root: HTMLElement, signal: AbortSignal): void {
   };
 
   signal.addEventListener('abort', gibFrei);
-  // Ein zweiter Tab darf keine alte Tafel drucken.
+  // A second tab must not print an old board.
   beobachteBestand(signal, () => void zeichne());
   window.addEventListener('pageshow', (e) => e.persisted && void zeichne(), { signal });
   void zeichne();

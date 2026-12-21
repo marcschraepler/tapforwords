@@ -4,12 +4,12 @@ interface Merker {
   blatt: number;
   ziel: string;
   zurueck?: boolean;
-  /** Mit dem Finger oder der Maus geöffnet: Der wiederhergestellte Fokus bleibt ohne Rahmen. */
+  /** Opened with finger or mouse: the restored focus stays without a ring. */
   still?: boolean;
 }
 
 const MAX_PFADE = 20;
-/** So lange wartet der Fokus auf eine Kachel, die erst mit den Fotos aus der Datenbank auf ihre Seite rückt. */
+/** How long the focus waits for a tile that only moves to its page once the photos arrive from the database. */
 const FOKUS_FRIST = 3000;
 
 function lade(): Record<string, Merker> {
@@ -24,30 +24,30 @@ function speichere(alles: Record<string, Merker>): void {
   try {
     sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_RUECKKEHR, JSON.stringify(Object.fromEntries(Object.entries(alles).slice(-MAX_PFADE))));
   } catch {
-    /* ohne Speicher beginnt die Seite vorn */
+    /* without storage the page starts at the beginning */
   }
 }
 
-/** „Zurück“ führt an die alte Stelle der Tafel; ein neuer Aufruf beginnt auf Seite 1. */
+/** „Zurück“ leads to the old spot on the board; a new visit starts on page 1. */
 function kamZurueck(merker: Merker): boolean {
   const art = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
   return merker.zurueck === true || art === 'back_forward';
 }
 
-/** „Zurück“ führt manchmal nicht zum Link, sondern zur vorigen Seite (`zurueckAuch`), etwa vom Kartenformular zur Tafel. */
+/** „Zurück“ sometimes leads not to the link but to the previous page (`zurueckAuch`), e.g. from the card form to the board. */
 function zielVon(zurueck: HTMLAnchorElement): string {
   try {
     const auch = JSON.parse(zurueck.dataset.shZurueckAuch ?? '[]') as string[];
     const vorher = sessionStorage.getItem('sh-seite-vorher');
     if (vorher && auch.includes(vorher)) return vorher;
   } catch {
-    /* ohne Sitzungsspeicher gilt der Link */
+    /* without session storage the link applies */
   }
   return zurueck.pathname;
 }
 
 const LINKS = 'a.sh-ordner, a.sh-weg-link';
-/** „Meine Kacheln“ in den Einstellungen öffnet die Tafel wie „Zurück“: auf der Seite, die vorher offen war. */
+/** „Meine Kacheln“ in the settings opens the board like „Zurück“: on the page that was open before. */
 const ZUR_TAFEL = 'a[href$="#kacheln-anordnen"]';
 
 export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: number; fokus: () => void } {
@@ -59,7 +59,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     delete merker.zurueck;
     speichere(alles);
   }
-  /** Was in diesem Besuch angetippt wurde; ein älterer Besuch derselben Seite zählt nicht. */
+  /** What was tapped during this visit; an older visit of the same page does not count. */
   let angetippt = '';
   let still = false;
   const merke = (ziel: string) => {
@@ -77,7 +77,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
       const link = [...root.querySelectorAll<HTMLAnchorElement>(LINKS)].find((a) => a.getAttribute('href') === ziel);
       if (!link || link.closest('[data-sh-aus], [hidden]')) return false;
       if (ohneRahmen) {
-        // Nur der Rahmen dieses einen Fokus: Sobald eine Taste fällt, ist er wieder da.
+        // Only the ring of this one focus: as soon as a key is pressed it is back.
         link.setAttribute('data-sh-fokus-still', '');
         const zeige = () => link.removeAttribute('data-sh-fokus-still');
         link.addEventListener('blur', zeige, { once: true, signal });
@@ -97,7 +97,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
       ab.abort();
     }
     waechter.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-sh-aus', 'hidden'] });
-    // Wer schon selbst tippt oder blättert, behält seinen Fokus.
+    // Whoever is already typing or paging keeps their focus.
     for (const art of ['pointerdown', 'keydown'] as const) root.addEventListener(art, ende, { signal: ab.signal });
     signal.addEventListener('abort', ende, { signal: ab.signal });
   };
@@ -113,7 +113,7 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
         merke(angetippt);
         return;
       }
-      // Einstellungen, Schreiben und Karte bearbeiten: Die Seite der Tafel merken, damit „Zurück“ dorthin zurückführt.
+      // Settings, Schreiben and card editing: remember the board page so that „Zurück“ returns to it.
       if (ziel.closest('a.sh-aktion, a.sh-gross-bearbeiten, a[data-sh-einstellungen-link]') && root.querySelector('[data-sh-kacheln][data-sh-seitennr]')) merke(angetippt);
       const zurueck = ziel.closest<HTMLAnchorElement>(`[data-sh-zurueck], ${ZUR_TAFEL}`);
       const stand = lade();
@@ -125,10 +125,10 @@ export function rueckkehr(root: HTMLElement, signal: AbortSignal): { blatt: numb
     },
     { capture: true, signal },
   );
-  // Beim Verlassen über einen Link oder den Browser die aktuelle Seite festhalten, sonst stellte „Zurück“ den Stand eines früheren Besuchs her.
+  // When leaving via a link or the browser, record the current page, otherwise „Zurück“ would restore the state of an earlier visit.
   window.addEventListener('pagehide', () => merke(angetippt), { signal });
-  // Aus dem bfcache läuft das Skript nicht neu: den „Zurück“-Vermerk trotzdem verbrauchen,
-  // sonst öffnete auch der nächste Aufruf über die Tafel die alte Seite.
+  // From the bfcache the script does not run again: still consume the „Zurück“ marker,
+  // otherwise the next visit via the board would also open the old page.
   window.addEventListener(
     'pageshow',
     (e) => {

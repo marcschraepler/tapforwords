@@ -1,10 +1,10 @@
 /**
- * Eigene Sätze der Sprechhilfe: bereinigen, laden, in einen Link packen.
- * Ohne DOM, damit Tests sie direkt prüfen können (client/sprechhilfe.ts nutzt sie).
+ * Own sentences of Tap for Words: sanitise, load, pack into a link.
+ * No DOM, so tests can check them directly (client/sprechhilfe.ts uses them).
  */
 import { EIGENE_MAX_ANZAHL, EIGENE_MAX_LAENGE, WORT_MAX_LAENGE } from './sprechhilfe-grenzen';
 
-/** Wort und gemaltes Bild zu einem eigenen Satz. Getrennt von der Satzliste, damit Link und alte Stände gleich bleiben. */
+/** Word and painted image for an own sentence. Separate from the sentence list so that links and old states stay the same. */
 export interface Satzbild {
   w?: string;
   b?: string;
@@ -91,13 +91,13 @@ export function fuegeHinzu(liste: readonly string[], neu: readonly string[]): st
 
 export interface ImportErgebnis {
   saetze: string[];
-  /** Sätze im Link, auch jene über der Höchstzahl. */
+  /** Sentences in the link, including those above the maximum number. */
   gesamt: number;
-  /** Sätze, die länger als erlaubt waren und gekürzt wurden. */
+  /** Sentences that were longer than allowed and were shortened. */
   gekuerzt: number;
 }
 
-/** Liest einen geteilten Link und meldet, was dabei verändert wurde, damit nichts still verschwindet. */
+/** Reads a shared link and reports what was changed so that nothing disappears silently. */
 export function leseImport(kodiert: string): ImportErgebnis {
   let roh: unknown;
   try {
@@ -138,7 +138,7 @@ export function fuegeHinzuMitBericht(liste: readonly string[], neu: readonly str
   return { liste: ergebnis, uebernommen, schonDa, keinPlatz };
 }
 
-/** Ein Satz an anderer Stelle ersetzen; `null`, wenn der neue Text schon vorkommt. */
+/** Replace a sentence in another position; `null` if the new text already exists. */
 export function ersetzeSatz(liste: readonly string[], index: number, neu: string): string[] | null {
   const satz = bereinigeSatz(neu);
   if (!satz || index < 0 || index >= liste.length) return null;
@@ -146,7 +146,7 @@ export function ersetzeSatz(liste: readonly string[], index: number, neu: string
   return liste.map((s, i) => (i === index ? satz : s));
 }
 
-/** Gelöschten Satz an seine alte Stelle zurücksetzen. */
+/** Put a deleted sentence back in its old position. */
 export function setzeWiederEin(liste: readonly string[], satz: string, index: number): string[] {
   if (liste.includes(satz) || liste.length >= EIGENE_MAX_ANZAHL) return [...liste];
   const kopie = [...liste];

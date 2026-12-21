@@ -1,6 +1,6 @@
 /**
- * Einzige Schnittstelle zur Umami-Statistik. Alles, was das Gerät verlässt, läuft durch `filtere()`:
- * nur Ereignisse und Werte aus EREIGNISSE, nur bekannte Adressen. Regeln: docs/product-analytics.md.
+ * The only interface to the Umami analytics. Everything that leaves the device passes through `filtere()`:
+ * only events and values from EREIGNISSE, only known addresses. Rules: docs/product-analytics.md.
  */
 import { KACHEL_PFAD, istKachel } from './kachel-zaehlung';
 import { SPRACHEN } from './sprechhilfe-basen';
@@ -37,7 +37,7 @@ export const EREIGNISSE = {
   'sprechhilfe-stimme': { art: ['sprechhilfe', 'geraet'] },
   'sprechhilfe-rueckmeldung': { art: ['gefaellt', 'problem', 'idee', 'ohne'] },
   'sprechhilfe-kontakt-formular': {},
-  // Für data-umami-event im Markup vorgesehen; derzeit löst nichts es aus.
+  // Intended for data-umami-event in markup; currently nothing triggers it.
   'sprechhilfe-navigator': {},
   'sprechhilfe-audio-start': {},
   'sprechhilfe-audio-wiederholt': {},
@@ -50,7 +50,7 @@ export type Ereignis = keyof typeof EREIGNISSE;
 export type Daten<E extends Ereignis> = { [K in keyof (typeof EREIGNISSE)[E]]: (typeof EREIGNISSE)[E][K] extends Werte ? (typeof EREIGNISSE)[E][K][number] : never };
 type Argumente<E extends Ereignis> = keyof (typeof EREIGNISSE)[E] extends never ? [] : [daten: Daten<E>];
 
-/** `null`, sobald Name, Schlüssel oder Wert nicht ausdrücklich erlaubt sind. */
+/** `null` as soon as name, key or value are not explicitly allowed. */
 export function pruefeEreignis(name: unknown, daten: unknown): { name: Ereignis; data?: Record<string, string | boolean> } | null {
   if (typeof name !== 'string' || !Object.hasOwn(EREIGNISSE, name)) return null;
   const schema = EREIGNISSE[name as Ereignis] as Record<string, Werte>;
@@ -67,7 +67,7 @@ export function pruefeEreignis(name: unknown, daten: unknown): { name: Ereignis;
   return { name: name as Ereignis, ...(schluessel.length > 0 && { data }) };
 }
 
-/** Grobe Funktionsgruppe statt Ort oder Kachelart: „Apotheke“ oder „Antwort“ sagt mehr über die Person als nötig. */
+/** Coarse function group instead of place or tile type: “Apotheke” or “Antwort” says more about the person than necessary. */
 export function bereichsGruppe(bereich: string | undefined): (typeof BEREICHE)[number] {
   switch (bereich) {
     case 'dringend':
@@ -105,7 +105,7 @@ const SEITEN = new Set([
   ...['about', 'add-voices', 'appearance', 'backup', 'board', 'choose-voice', 'contact', 'display', 'feedback', 'find-word', 'family', 'guide', 'guide-arrange', 'guide-card', 'guide-own-tiles', 'guide-tiles', 'guide-write', 'guide-draw', 'install', 'language', 'licences', 'origin', 'story', 'print', 'professionals', 'reset', 'research', 'science', 'scope', 'sound', 'sound-help', 'technology', 'tile-size', 'print-board'].map((s) => `help/${s}`),
 ]);
 
-/** Nur Adressen der App; alles andere (Tippfehler, eingefügter Text) ist `null`. */
+/** Only addresses of the app; everything else (typos, pasted text) is `null`. */
 export function saubererPfad(pfad: string): string | null {
   const teile = pfad.split('/').filter(Boolean);
   const sprache = teile[0] !== 'en' && (SPRACHEN as readonly string[]).includes(teile[0]) ? `${teile.shift()}/` : '';
@@ -127,7 +127,7 @@ function saubereAdresse(adresse: unknown, basis: string): string {
   if (typeof adresse !== 'string' || !adresse) return '';
   const u = new URL(adresse, basis);
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
-  // Von fremden Seiten genügt für die Herkunft die Domain.
+  // For foreign pages the domain is enough as referrer.
   if (u.origin !== new URL(basis).origin) return `${u.protocol}//${u.host}/`;
   const pfad = saubererPfad(u.pathname);
   if (pfad === null) return '';
@@ -138,7 +138,7 @@ function saubereAdresse(adresse: unknown, basis: string): string {
 
 const passt = (wert: unknown, muster: RegExp): string | undefined => (typeof wert === 'string' && muster.test(wert) ? wert : undefined);
 
-/** Baut den Payload neu auf, statt ihn zu säubern: Unbekannte Felder kommen so nie mit. */
+/** Rebuilds the payload instead of cleaning it: this way unknown fields never come along. */
 export function filtere(art: string, payload: unknown, basis: string): Record<string, unknown> | null {
   try {
     if (art !== 'event' || !payload || typeof payload !== 'object') return null;
@@ -156,7 +156,7 @@ export function filtere(art: string, payload: unknown, basis: string): Record<st
       hostname: p.hostname,
       screen: passt(p.screen, /^\d{1,5}x\d{1,5}$/),
       language: passt(p.language, /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/),
-      // Seitentitel können künftig Eigenes enthalten; die Adresse genügt.
+      // Page titles may contain the user's own content in future; the address is enough.
       title: '',
       url,
       referrer: saubereAdresse(p.referrer, basis),
@@ -171,7 +171,7 @@ type Umami = { track: (event: string, data?: Record<string, unknown>) => unknown
 type Fenster = typeof globalThis & { umami?: Umami; tfwBeforeSend?: (art: string, payload: unknown) => unknown };
 
 const gemeldet = new Set<string>();
-/** Ereignisse aus den ersten Augenblicken, bevor der Tracker geladen ist. */
+/** Events from the first moments, before the tracker has loaded. */
 let wartend: [string, Record<string, unknown> | undefined][] = [];
 
 function sende(name: string, data: Record<string, unknown> | undefined): void {
@@ -184,8 +184,8 @@ function sende(name: string, data: Record<string, unknown> | undefined): void {
 }
 
 /**
- * Jedes Ereignis (mit gleichen Werten) höchstens einmal je geladener App: So entsteht kein Protokoll
- * darüber, wann und wie oft jemand etwas gesagt hat.
+ * Every event (with the same values) at most once per loaded app: this way no log arises
+ * of when and how often someone said something.
  */
 export function trackUmami<E extends Ereignis>(name: E, ...[daten]: Argumente<E>): void {
   try {
@@ -196,7 +196,7 @@ export function trackUmami<E extends Ereignis>(name: E, ...[daten]: Argumente<E>
     gemeldet.add(schluessel);
     sende(e.name, e.data);
   } catch {
-    /* Statistik darf ausfallen, die Sprechhilfe nicht */
+    /* Analytics may fail, Sprechhilfe must not */
   }
 }
 
@@ -207,20 +207,20 @@ const widersprochen = (): boolean => {
 
 const gezaehlt = new Set<string>();
 
-/** Höchstens einmal je Kachel und geladener App, ohne Cookies und ohne Adresse der Seite. */
+/** At most once per tile and loaded app, without cookies and without the page address. */
 export function zaehleKachel(id: string | undefined): void {
   try {
     if (!istKachel(id) || gezaehlt.has(id) || !HOSTS.includes(location.hostname) || widersprochen()) return;
     gezaehlt.add(id);
     void fetch(KACHEL_PFAD, { method: 'POST', body: id, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
   } catch {
-    /* Statistik darf ausfallen, die Sprechhilfe nicht */
+    /* Analytics may fail, Sprechhilfe must not */
   }
 }
 
 /**
- * Lädt den Tracker erst, nachdem der Filter steht: Umami sendet ungefiltert, wenn die Funktion aus
- * `data-before-send` fehlt.
+ * Loads the tracker only once the filter is in place: Umami sends unfiltered if the function from
+ * `data-before-send` is missing.
  */
 export function starteAnalytics(): void {
   const w = globalThis as Fenster;
@@ -229,7 +229,7 @@ export function starteAnalytics(): void {
   w.tfwBeforeSend = (art, payload) => {
     const p = filtere(art, payload, location.origin);
     if (!p || p.name !== undefined) return p;
-    // `#`-Wechsel innerhalb einer Seite sind kein neuer Seitenaufruf.
+    // `#` changes within a page are not a new page view.
     const seite = new URL(String((payload as { url: string }).url), location.origin).pathname;
     if (seite === letzteSeite) return null;
     letzteSeite = seite;
@@ -239,7 +239,7 @@ export function starteAnalytics(): void {
   skript.src = SKRIPT;
   skript.dataset.websiteId = WEBSITE_ID;
   skript.dataset.beforeSend = 'tfwBeforeSend';
-  // Zweites Netz, falls die Filterfunktion fehlt.
+  // Second safety net in case the filter function is missing.
   skript.dataset.excludeHash = 'true';
   skript.dataset.doNotTrack = 'true';
   skript.onload = () => {

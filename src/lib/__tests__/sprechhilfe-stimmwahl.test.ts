@@ -5,11 +5,11 @@ import { aktivesGeschlecht, hatStimme, initStimme, setzeGeschlecht, setzeStimme,
 import { stimmenWahl } from '../client/sprechhilfe-meine';
 
 /**
- * Kette Einstellung → Speicher → Ansage. Fehler vom 07.12.2026: Nach dem Wechsel auf eine männliche
- * Stimme sprach der Startbildschirm weiter weiblich, weil „Zurück“ ihn aus dem bfcache mit der alten,
- * im Modul gehaltenen Stimme zurückholte.
+ * Chain setting → storage → announcement. Bug of 07.12.2026: after switching to a male
+ * voice the start screen kept speaking female, because „Zurück“ brought it back from the bfcache with the old
+ * voice held in the module.
  */
-describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
+describe('Tap for Words: the chosen voice applies to the next sentence', () => {
   const frau = { voiceURI: 'de-frau', lang: 'de-DE', localService: true, name: 'Test Female', default: true } as SpeechSynthesisVoice;
   const mann = { voiceURI: 'de-mann', lang: 'de-DE', localService: true, name: 'Test Male', default: false } as SpeechSynthesisVoice;
   const franzoesin = { voiceURI: 'fr-frau', lang: 'fr-FR', localService: true, name: 'Essai Female', default: false } as SpeechSynthesisVoice;
@@ -51,7 +51,7 @@ describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
 
   const letzteStimme = () => gesprochen.at(-1)?.voice?.voiceURI;
 
-  it('Geschlecht wählen speichert und gilt sofort', () => {
+  it('choosing a gender saves and applies immediately', () => {
     sprich('Hallo');
     expect(letzteStimme()).toBe('de-frau');
     setzeGeschlecht('m');
@@ -62,7 +62,7 @@ describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
     expect(aktivesGeschlecht()).toBe('m');
   });
 
-  it('eine auf einer anderen Seite gespeicherte Wahl gilt ohne neues Laden (bfcache)', () => {
+  it('a choice saved on another page applies without reloading (bfcache)', () => {
     sprich('Hallo');
     expect(letzteStimme()).toBe('de-frau');
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT, 'm');
@@ -71,7 +71,7 @@ describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
     expect(letzteStimme()).toBe('de-mann');
   });
 
-  it('eine namentlich gewählte Stimme bestimmt das Geschlecht auch für Sätze in anderer Sprache', () => {
+  it('a voice chosen by name determines the gender for sentences in other languages too', () => {
     setzeStimme('de-mann');
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_GESCHLECHT)).toBe('m');
     sprich('Merci', 'fr');
@@ -81,7 +81,7 @@ describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
     expect(letzteStimme()).toBe('fr-frau');
   });
 
-  it('meldet für Sprachen ohne mitgelieferte Audios ohne Gerätestimme keine Stimme und blendet die Gruppe aus', () => {
+  it('reports no voice for languages without bundled audio and without a device voice and hides the group', () => {
     Object.defineProperty(window, 'speechSynthesis', {
       value: {
         speaking: false,
@@ -118,7 +118,7 @@ describe('Sprechhilfe: gewählte Stimme gilt beim nächsten Satz', () => {
     ab.abort();
   });
 
-  it('stürzt bei ungewöhnlichen Regions-Subtags in voice.lang nicht ab', () => {
+  it('does not crash on unusual region subtags in voice.lang', () => {
     const sonder = { voiceURI: 'de-sonder', lang: 'de-1996', localService: true, name: 'Sonder', default: false } as SpeechSynthesisVoice;
     Object.defineProperty(window, 'speechSynthesis', {
       value: {

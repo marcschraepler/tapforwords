@@ -7,7 +7,7 @@ import { hilfeTexte } from '../sprechhilfe-hilfe-texte';
 import { offlineSeiten } from '../sprechhilfe-worker';
 import { WORTANBIETER } from '../sprechhilfe-wortanbieter';
 
-/** Einstellungen > Hilfe: neun Themen, je eine eigene Seite. Ton zusätzlich bei „Stimme“. */
+/** Settings > Help: nine topics, each with its own page. Sound additionally under “Stimme”. */
 const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}index.html`), 'utf8');
 const dokument = (pfad: string) => new DOMParser().parseFromString(seite(pfad), 'text/html');
 const hauptteil = (pfad: string) => dokument(pfad).querySelector('.sh-inhalt')!;
@@ -17,14 +17,14 @@ const saetze = (pfad: string, auswahl: string) => [...hauptteil(pfad).querySelec
 const alleTexte = (wert: unknown): string[] => (typeof wert === 'string' ? [wert] : Object.values(wert as object).flatMap(alleTexte));
 const form = (wert: unknown): unknown => (typeof wert === 'string' ? 'text' : Array.isArray(wert) ? wert.map(form) : Object.fromEntries(Object.entries(wert as object).map(([k, w]) => [k, form(w)])));
 
-describe('Sprechhilfe: Hilfe', () => {
-  it.each(SPRACHEN)('führt in den Einstellungen sieben Einträge, „Hilfe“ vor „Über“ (%s)', (sprache) => {
+describe('Sprechhilfe: help', () => {
+  it.each(SPRACHEN)('lists seven entries in the settings, “Hilfe” before “Über” (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const gruppen = [...hauptteil(f.pfade.hilfe).querySelectorAll('.sh-wege')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
     expect(gruppen).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
-  it.each(SPRACHEN)('listet unter „Hilfe“ alle Themen in drei Gruppen ohne sichtbare Überschrift (%s)', (sprache) => {
+  it.each(SPRACHEN)('lists all topics under “Hilfe” in three groups without a visible heading (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const n = hilfeTexte(sprache).nav;
     const dok = hauptteil(f.pfade.anleitung);
@@ -34,13 +34,13 @@ describe('Sprechhilfe: Hilfe', () => {
       [[f.pfade.tonhilfe, n.ton], [f.pfade.install, n.install]],
       [[f.pfade.angehoerige, n.angehoerige]],
     ]);
-    // Nur „App installieren“ verschwindet in der installierten App.
+    // Only “App installieren” disappears in the installed app.
     expect([...dok.querySelectorAll('[data-sh-nur-browser] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.install]);
     expect(titel(f.pfade.anleitung)).toBe(n.hilfe);
     expect(zurueck(f.pfade.anleitung)).toBe(f.pfade.hilfe);
   });
 
-  it.each(SPRACHEN)('zeigt jedes Thema auf eigener Seite, ohne Aufklapper, externe Inhalte oder Weg weiter (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows every topic on its own page, without disclosures, external content or onward paths (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const t = hilfeTexte(sprache);
     const themen = [
@@ -62,7 +62,7 @@ describe('Sprechhilfe: Hilfe', () => {
     for (const pfad of [f.pfade.wortFinden, f.pfade.install]) expect(zurueck(pfad), pfad).toBe(f.pfade.anleitung);
   });
 
-  it.each(SPRACHEN)('zeigt unter „Ein Wort finden“ Schritte und Hinweise mit nur dem Anbieterlink (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows steps and notes under “Ein Wort finden” with only the provider link (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const w = hilfeTexte(sprache).wort;
     expect(titel(f.pfade.wortFinden)).toBe(hilfeTexte(sprache).nav.wort);
@@ -72,7 +72,7 @@ describe('Sprechhilfe: Hilfe', () => {
     expect(hauptteil(f.pfade.wortFinden).querySelectorAll('button, details')).toHaveLength(0);
   });
 
-  it.each(SPRACHEN)('zeigt unter „Kein Ton?“ die Hinweise, den Stimmtest und den Weg zur Stimmwahl (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows the notes, voice test and path to voice choice under “Kein Ton?” (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const t = hilfeTexte(sprache);
     const dok = hauptteil(f.pfade.tonhilfe);
@@ -83,13 +83,13 @@ describe('Sprechhilfe: Hilfe', () => {
     expect(test.classList.contains('sh-knopf-haupt')).toBe(true);
     expect([...dok.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.stimme]);
     expect(titel(f.pfade.tonhilfe)).toBe(t.nav.ton);
-    // Ein Ziel für beide Wege; von beiden Ausgangspunkten führt „Zurück“ zurück.
+    // One target for both paths; from both starting points “Zurück” leads back.
     expect(saetze(f.pfade.ton, `a[href="${f.pfade.tonhilfe}"]`)).toEqual([t.nav.ton]);
     expect(zurueck(f.pfade.tonhilfe)).toBe(f.pfade.ton);
     expect(JSON.parse(dokument(f.pfade.tonhilfe).querySelector<HTMLElement>('a.sh-zurueck')!.dataset.shZurueckAuch!)).toContain(f.pfade.anleitung);
   });
 
-  it.each(SPRACHEN)('zeigt unter „App installieren“ Einleitung, Aktion, Schritte und den Stand „installiert“ (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows introduction, action, steps and the “installed” state under “App installieren” (%s)', (sprache) => {
     const f = sprechhilfe(sprache);
     const t = hilfeTexte(sprache).install;
     const dok = hauptteil(f.pfade.install);
@@ -102,12 +102,12 @@ describe('Sprechhilfe: Hilfe', () => {
     expect(titel(f.pfade.install)).toBe(hilfeTexte(sprache).nav.install);
   });
 
-  it.each(SPRACHEN)('hält alle Hilfeseiten offline vor (%s)', (sprache) => {
+  it.each(SPRACHEN)('keeps all help pages available offline (%s)', (sprache) => {
     const p = sprechhilfe(sprache).pfade;
     expect(offlineSeiten(sprache)).toEqual(expect.arrayContaining([p.anleitung, p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige, p.wortFinden, p.tonhilfe, p.install]));
   });
 
-  it('übersetzt jeden Text in derselben Gliederung, ohne offene Platzhalter oder Gedankenstriche', () => {
+  it('translates every text with the same structure, without open placeholders or dashes', () => {
     for (const sprache of SPRACHEN) {
       const t = hilfeTexte(sprache);
       expect(form(t), sprache).toEqual(form(hilfeTexte('de')));

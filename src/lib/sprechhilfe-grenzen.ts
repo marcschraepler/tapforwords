@@ -1,4 +1,4 @@
-/** Grenzen für eigene Sätze der Sprechhilfe: genug für einen Termin, klein genug für einen Link. Eigene Datei, damit das Client-Bundle keine Tafeldaten lädt. */
+/** Limits for custom sentences of the Sprechhilfe: enough for an appointment, small enough for a link. Separate file so that the client bundle does not load board data. */
 export const EIGENE_MAX_ANZAHL = 20;
 export const EIGENE_MAX_LAENGE = 200;
 export const WORT_MAX_LAENGE = 30;

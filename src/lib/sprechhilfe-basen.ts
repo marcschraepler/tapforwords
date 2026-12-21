@@ -1,7 +1,7 @@
-/** Eigene Datei, damit Layout und Client-Skripte die Bereiche kennen, ohne die Texte zu laden. */
+/** Separate file so that layout and client scripts know the areas without loading the texts. */
 export type Sprache = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl';
 
-/** Die Bildanleitung gibt es in vier Sprachen. */
+/** The picture instructions exist in four languages. */
 export type BildSprache = Exclude<Sprache, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
 
 export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
@@ -16,7 +16,7 @@ export const SPRECHHILFE_BASEN: Record<Sprache, string> = {
   pl: '/pl/',
 };
 
-/** Jede Sprache heißt in der Auswahl so, wie sie sich selbst nennt. */
+/** In the selection every language is called what it calls itself. */
 export const SPRECHHILFE_NAMEN: Record<Sprache, string> = {
   de: 'Deutsch',
   fr: 'Français',
@@ -34,7 +34,7 @@ export const SPRACHEN = Object.keys(SPRECHHILFE_BASEN) as Sprache[];
 export const spracheDerSprechhilfe = (pfad: string): Sprache | null =>
   (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => pfad.startsWith(SPRECHHILFE_BASEN[s])) ?? (pfad.startsWith('/') ? 'en' : null);
 
-/** Bildanleitung (06.12.2026): eigenes Werkzeug mit eigener Adresse, eigenem Manifest und Offline-Cache. */
+/** Picture instructions (06.12.2026): own tool with its own address, own manifest and offline cache. */
 export const BILDANLEITUNG_BASEN: Record<BildSprache, string> = {
   de: '/bildanleitung/',
   fr: '/fr/guide-en-images/',

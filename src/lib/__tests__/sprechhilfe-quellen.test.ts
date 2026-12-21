@@ -10,14 +10,14 @@ const seite = (pfad: string) => readFileSync(resolve(process.cwd(), `dist${pfad}
 const hintergrundPfad = (sprache: string) => (sprache === 'en' ? '/background/' : `/${sprache}/background/`);
 
 describe('Quellenverzeichnis', () => {
-  it('führt Kennungen und Adressen nur einmal', () => {
+  it('lists identifiers and addresses only once', () => {
     const ids = [...STUDIEN, ...PRAXIS].flatMap((q) => (q.id ? [q.id] : []));
     expect(new Set(ids).size).toBe(ids.length);
     const hrefs = [...STUDIEN, ...PRAXIS].map((q) => q.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it('findet die neuen Quellen in Studien und Praxis, nicht aber die interne Pilotstudie', () => {
+  it('finds the new sources under studies and practice, but not the internal pilot study', () => {
     expect(quelleNachId('petroi2014')?.href).toContain('24575783');
     expect(quelleNachId('russo2017')?.href).toContain('28446056');
     expect(quelleNachId('ashaAac')?.href).toBe('https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/');
@@ -25,20 +25,20 @@ describe('Quellenverzeichnis', () => {
     expect(STUDIEN.some((q) => /big cactus/i.test(q.zitat))).toBe(false);
   });
 
-  it.each(SPRACHEN)('belegt jedes Prinzip nur mit auffindbaren Quellen (%s)', (sprache) => {
+  it.each(SPRACHEN)('backs every principle only with findable sources (%s)', (sprache) => {
     for (const p of hintergrundTexte(sprache).prinzipien) {
       for (const id of p.belege) expect(quelleNachId(id), `${sprache} ${p.titel} ${id}`).toBeDefined();
     }
   });
 
-  it.each(SPRACHEN)('stützt Prinzip 1, 3 und 4 auf die neuen Quellen (%s)', (sprache) => {
+  it.each(SPRACHEN)('bases principles 1, 3 and 4 on the new sources (%s)', (sprache) => {
     const [p1, , p3, p4] = hintergrundTexte(sprache).prinzipien;
     expect(p1!.belege).toEqual(['petroi2014', 'gomez2023', 'rose2011']);
     expect(p3!.belege).toEqual(['ashaAac', 'sacchett1999', 'brown2019', 'hux2020', 'knollman2022']);
     expect(p4!.belege).toEqual(['light2019', 'ireadmore2022', 'ashaAac']);
   });
 
-  it('gibt Prinzip 3 und 4 in jeder Sprache neue, voneinander verschiedene Titel', () => {
+  it('gives principles 3 and 4 new, distinct titles in every language', () => {
     const alt = ['Sehen, hören und zeigen', 'See, hear and show', 'Eigene Sätze und Bilder', 'Own phrases and pictures'];
     for (const sprache of SPRACHEN) {
       const titel = hintergrundTexte(sprache).prinzipien.map((p) => p.titel);
@@ -48,12 +48,12 @@ describe('Quellenverzeichnis', () => {
   });
 });
 
-describe('Aussagen zu Forschung und Wirkung', () => {
+describe('Statements on research and effect', () => {
   const SPERRE: Record<'de' | 'en', RegExp> = {
     de: /klinisch|nachweislich|bewiesen|wirksam|zertifiziert|validiert|Gütesiegel|besser als/i,
     en: /clinically|proven|proves|effective|certified|validated|superior|better than/i,
   };
-  it.each(['de', 'en'] as const)('verspricht in den geänderten Texten keine Wirkung (%s)', (sprache) => {
+  it.each(['de', 'en'] as const)('promises no effect in the changed texts (%s)', (sprache) => {
     const w = WEB_TEXTE[sprache];
     const h = hintergrundTexte(sprache);
     const texte = [
@@ -66,7 +66,7 @@ describe('Aussagen zu Forschung und Wirkung', () => {
     for (const t of texte) expect(t, t).not.toMatch(SPERRE[sprache]);
   });
 
-  it.each(SPRACHEN)('nennt in der Begleitspalte die Wissenschaft ohne Wirkungsaussage (%s)', (sprache) => {
+  it.each(SPRACHEN)('names the science in the side column without a claim of effect (%s)', (sprache) => {
     const aac = sprechhilfe(sprache).desktop.aac;
     expect(aac.length).toBeGreaterThan(60);
     expect(aac).not.toMatch(/\d/);
@@ -74,22 +74,22 @@ describe('Aussagen zu Forschung und Wirkung', () => {
 });
 
 describe('Website: Forschungsseite', () => {
-  it('hat Symbole für alle sieben Prinzipien', () => {
+  it('has symbols for all seven principles', () => {
     const quelle = readFileSync(resolve(process.cwd(), 'src/components/sprechhilfe/HintergrundSprechhilfe.astro'), 'utf8');
     const liste = /const symbole = \[([^\]]*)\]/.exec(quelle)![1]!;
     expect((liste.match(/'ph:/g) ?? []).length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(SPRACHEN)('zeigt je Prinzip Titel und Kurztext in dieser Reihenfolge (%s)', (sprache) => {
+  it.each(SPRACHEN)('shows title and short text per principle in this order (%s)', (sprache) => {
     const text = new DOMParser().parseFromString(seite(hintergrundPfad(sprache)), 'text/html').querySelector('main')!.textContent!.replace(/\s+/g, ' ');
     const h = hintergrundTexte(sprache);
     const kurz = WEB_TEXTE[sprache].forschung.kurz;
     let ab = 0;
     for (let i = 0; i < 4; i++) {
       const t = text.indexOf(h.prinzipien[i]!.titel.replace(/\u00ad/g, ''), ab);
-      expect(t, `${sprache} Titel ${i}`).toBeGreaterThanOrEqual(ab);
+      expect(t, `${sprache} title ${i}`).toBeGreaterThanOrEqual(ab);
       const k = text.indexOf(kurz[i]!.join(' ').replace(/\s+/g, ' '), t);
-      expect(k, `${sprache} Kurztext ${i}`).toBeGreaterThan(t);
+      expect(k, `${sprache} short text ${i}`).toBeGreaterThan(t);
       ab = k;
     }
   });

@@ -9,8 +9,8 @@ import { baueSicherung, leseSicherung } from '../sprechhilfe-sicherung';
 import { kachelbild } from '../sprechhilfe-bilder';
 import { SPRACHEN, sprechhilfe } from '../sprechhilfe';
 
-describe('Aphasie-Karte', () => {
-  it('begrenzt Längen und Kennungen, behält aber alle gewählten Bitten ohne stille Kürzung', () => {
+describe('Aphasia card', () => {
+  it('limits lengths and IDs, but keeps all chosen requests without silent truncation', () => {
     const k = bereinigeKarte({ kopf: 'x', name: 'a'.repeat(99), schwer: ['lesen', 'x'], bitten: [...BITTE_IDS], eigeneBitte: 'Bitte warten' })!;
     expect(k.kopf).toBe('aphasie');
     expect(k.name).toHaveLength(KARTE_MAX.name);
@@ -21,7 +21,7 @@ describe('Aphasie-Karte', () => {
     expect(istStandard(ladeKarte('kaputt'))).toBe(true);
   });
 
-  it.each(SPRACHEN)('bleibt ohne Angaben die feste Karte (%s)', (sprache) => {
+  it.each(SPRACHEN)('stays the fixed card without any input (%s)', (sprache) => {
     const t = sprechhilfe(sprache).karte;
     const inhalt = karteInhalt(t, { ...STANDARD_KARTE });
     expect([inhalt.ausweisTitel, inhalt.titel, inhalt.kurz, inhalt.bitte]).toEqual([t.ausweisTitel, t.titel, t.kurz, t.bitte]);
@@ -33,7 +33,7 @@ describe('Aphasie-Karte', () => {
     expect(BITTE_IDS.every((id) => t.bitten[id] && t.gesprochen[id])).toBe(true);
   });
 
-  it('berücksichtigt Kommunikationsschwierigkeiten und eigene Bitte im Vorlesetext, aber liest Name und Telefon nie vor', () => {
+  it('includes communication difficulties and a custom request in the read-aloud text, but never reads out name and phone', () => {
     const t = sprechhilfe('de').karte;
     const inhalt = karteInhalt(t, {
       ...STANDARD_KARTE,
@@ -56,18 +56,18 @@ describe('Aphasie-Karte', () => {
     expect(inhalt.anrufen).toContain('Jo, 00\u00a000');
   });
 
-  it('hat zu jeder Bitte ein vorhandenes Piktogramm', () => {
+  it('has an existing pictogram for every request', () => {
     for (const name of [...Object.values(BITTE_BILD), EIGENE_BITTE_BILD])
       expect(existsSync(resolve(process.cwd(), 'public', kachelbild(name).split('?')[0].slice(1))), name).toBe(true);
   });
 
-  it('reist in der Sicherung mit und fehlt dort ohne Anpassung', () => {
+  it('travels in the backup and is absent there without customisation', () => {
     const karte = { ...STANDARD_KARTE, name: 'Erika' };
     expect(leseSicherung(JSON.stringify(baueSicherung([], [], {}, new Date(), karte)))?.karte).toEqual(karte);
     expect(leseSicherung(JSON.stringify(baueSicherung([], [])))).not.toHaveProperty('karte');
   });
 
-  it('macht aus dem Telefon der Vertrauensperson eine wählbare Nummer, sonst keine', () => {
+  it('turns the trusted person’s phone number into a dialable number, otherwise none', () => {
     const t = sprechhilfe('de').karte;
     const tel = (kontaktTelefon: string) => karteInhalt(t, { ...STANDARD_KARTE, kontaktName: 'Hans', kontaktTelefon }).tel;
     expect(tel('+49 (170) 123-45 67')).toBe('+491701234567');
@@ -75,7 +75,7 @@ describe('Aphasie-Karte', () => {
     expect(tel('zu Hause')).toBe('');
   });
 
-  it('übernimmt die frühere Kommunikationskarte', () => {
+  it('takes over the former communication card', () => {
     const neu = ausAlterKarte(JSON.stringify({ name: 'Erika', bitte3: 'Bitte nicht drängen.', kontaktTelefon: '0000' }))!;
     expect(neu.kopf).toBe('eigen');
     expect(neu.bitten).toEqual(['zeit', 'langsam']);

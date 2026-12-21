@@ -12,7 +12,7 @@ const MARKUP = `
 const antwort = (woerter: unknown, ok = true) => ({ ok, json: async () => ({ woerter }) }) as unknown as Response;
 const frei = () => new Promise((r) => setTimeout(r, 0));
 
-describe('Wortsuche in der App: Ablauf im DOM', () => {
+describe('In-app word search: flow in the DOM', () => {
   let tafel: HTMLElement;
   let feld: HTMLTextAreaElement;
   let status: string[];
@@ -44,7 +44,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     document.body.innerHTML = '';
   });
 
-  it('sendet Sprache und bereinigte Beschreibung an die eigene Adresse und zeigt die Wörter', async () => {
+  it('sends language and cleaned description to the own address and shows the words', async () => {
     await suche.suche();
     const [url, opt] = abruf.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/wort');
@@ -57,7 +57,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(document.activeElement).toBe(tafel.querySelector('[data-sh-wort-vorschlaege-titel]'));
   });
 
-  it('wählt ein Wort erst auf Antippen und öffnet nichts von selbst', async () => {
+  it('selects a word only on tap and opens nothing by itself', async () => {
     const offen = vi.spyOn(window, 'open').mockReturnValue(null);
     await suche.suche();
     expect(gewaehlt).toEqual([]);
@@ -67,14 +67,14 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     offen.mockRestore();
   });
 
-  it('übergibt Wörter nur als Text und verwirft ungültige', async () => {
+  it('passes words on as text only and discards invalid ones', async () => {
     starte(vi.fn(async () => antwort(['<img src=x onerror=alert(1)>', 'Föhn', 5, 'https://a.de', 'Uhr', 'Brille', 'Tasse'])));
     await suche.suche();
     expect(liste()).toEqual(['Föhn', 'Uhr', 'Brille']);
     expect(tafel.querySelector('img')).toBeNull();
   });
 
-  it('ignoriert einen zweiten Tipp, solange gesucht wird', async () => {
+  it('ignores a second tap while searching', async () => {
     let fertig!: (r: Response) => void;
     starte(vi.fn(() => new Promise<Response>((r) => (fertig = r))));
     const erste = suche.suche();
@@ -85,13 +85,13 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(liste()).toEqual(['Uhr']);
   });
 
-  it('sendet bei leerer Beschreibung nichts', async () => {
+  it('sends nothing when the description is empty', async () => {
     feld.value = '   ';
     await suche.suche();
     expect(abruf).not.toHaveBeenCalled();
   });
 
-  it('zeigt bei leerer Liste den Hinweis und den Ausweichweg, aber keine Vorschläge', async () => {
+  it('shows the hint and the fallback for an empty list, but no suggestions', async () => {
     starte(vi.fn(async () => antwort([])));
     await suche.suche();
     expect(status.at(-1)).toBe('Nichts gefunden.');
@@ -101,7 +101,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
 
   it.each([
     ['Serverfehler', () => antwort([], false)],
-    ['Netzwerkfehler', () => Promise.reject(new Error('offline'))],
+    ['network error', () => Promise.reject(new Error('offline'))],
   ])('meldet bei %s den Fehler und bietet den Ausweichweg an', async (_n, fn) => {
     starte(vi.fn(async () => fn()));
     await suche.suche();
@@ -110,7 +110,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(liste()).toEqual([]);
   });
 
-  it('bricht nach der Zeitgrenze ab und meldet den Fehler', async () => {
+  it('aborts after the time limit and reports the error', async () => {
     vi.useFakeTimers();
     starte(vi.fn((_u: string, o: RequestInit) => new Promise<Response>((_r, nein) => o.signal!.addEventListener('abort', () => nein(new Error('abort'))))));
     const lauf = suche.suche();
@@ -119,7 +119,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(status.at(-1)).toBe('Fehler.');
   });
 
-  it('verwirft eine verspätete Antwort nach einer Änderung der Beschreibung', async () => {
+  it('discards a late response after the description has changed', async () => {
     let fertig!: (r: Response) => void;
     starte(vi.fn(() => new Promise<Response>((r) => (fertig = r))));
     const lauf = suche.suche();
@@ -132,7 +132,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(sichtbar('[data-sh-wort-vorschlaege]')).toBe(false);
   });
 
-  it('entfernt Vorschläge, sobald sich die Beschreibung ändert, nicht aber bei gleichem Inhalt', async () => {
+  it('removes suggestions as soon as the description changes, but not for the same content', async () => {
     await suche.suche();
     suche.pruefeAenderung('Damit macht man Haare trocken.  ');
     expect(liste()).toHaveLength(2);
@@ -141,7 +141,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(sichtbar('[data-sh-wort-extern-block]')).toBe(false);
   });
 
-  it('speichert nichts und schreibt nichts in die Adresse', async () => {
+  it('stores nothing and writes nothing into the address', async () => {
     localStorage.clear();
     sessionStorage.clear();
     history.replaceState(null, '', '/');
@@ -153,7 +153,7 @@ describe('Wortsuche in der App: Ablauf im DOM', () => {
     expect(location.search).toBe('');
   });
 
-  it('liefert null, wenn das Markup fehlt', () => {
+  it('returns null when the markup is missing', () => {
     document.body.innerHTML = '<div data-sh-tafel="wort-finden"></div>';
     expect(erzeugeWortInternSuche({ tafel: document.querySelector('[data-sh-tafel]')!, setzeStatus() {}, waehle() {}, signal: abbruch.signal })).toBeNull();
   });

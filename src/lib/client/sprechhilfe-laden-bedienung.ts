@@ -15,7 +15,7 @@ interface Texte {
   fehler: string;
 }
 
-/** Ein Satz und ein Knopf unter der Stimmwahl; liefert die Funktion, die beides neu zeichnet. */
+/** One sentence and one button below the voice choice; returns the function that redraws both. */
 export function stimmeLaden(block: HTMLElement, signal: AbortSignal): () => void {
   const feld = block.querySelector<HTMLElement>('[data-sh-laden]');
   const satz = feld?.querySelector<HTMLElement>('[data-sh-laden-text]');

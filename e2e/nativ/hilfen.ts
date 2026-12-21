@@ -1,4 +1,4 @@
-/** Spielt im Browser die native Seite: `@capacitor/core` liest beide Globalen und ruft statt der Plugins diese Funktionen. */
+/** Plays the native side in the browser: `@capacitor/core` reads both globals and calls these functions instead of the plugins. */
 import { test as basis, expect, type Page } from '@playwright/test';
 
 export type Aufruf = { plugin: string; methode: string; optionen: Record<string, unknown> };
@@ -75,7 +75,7 @@ function plattform({ name, plugins }: { name: string; plugins: Record<string, st
 
 export const test = basis.extend<{ plattformName: 'android' | 'ios'; dateien: Record<string, string> }>({
   plattformName: ['android', { option: true }],
-  // Playwright verlangt hier ein Objektmuster, auch ohne Abhängigkeiten.
+  // Playwright requires an object pattern here, even without dependencies.
   // eslint-disable-next-line no-empty-pattern
   dateien: async ({}, use) => use({}),
   page: async ({ page, context, plattformName, dateien }, use) => {
@@ -85,7 +85,7 @@ export const test = basis.extend<{ plattformName: 'android' | 'ios'; dateien: Re
       fremd.push(route.request().url());
       return route.abort();
     });
-    // Die Dateien liegen außerhalb der Seite und überstehen wie auf dem Gerät Neuladen und gelöschten Web-Speicher.
+    // The files live outside the page and, as on the device, survive reload and deleted web storage.
     await context.exposeFunction('dateien', (neu?: Record<string, string>) => {
       if (neu) {
         for (const k of Object.keys(dateien)) delete dateien[k];

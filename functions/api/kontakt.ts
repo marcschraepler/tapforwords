@@ -4,7 +4,7 @@ interface Env {
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_EMAIL_TOKEN?: string;
   TURNSTILE_SECRET?: string;
-  // Secret, damit die private Adresse nicht im öffentlichen Repo steht.
+  // Secret, so that the private address is not in the public repo.
   KONTAKT_EMPFAENGER?: string;
 }
 
@@ -64,7 +64,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Invalid request.' }] }, 400);
   }
 
-  // Honeypot: Bots still bestätigen, ohne eine E-Mail zu senden.
+  // Honeypot: silently acknowledge bots without sending an e-mail.
   const falle = daten.get(FALLE);
   if (typeof falle === 'string' && falle.trim().length > 0) {
     return json({ ok: true, danke: 'Vielen Dank!' });
@@ -78,9 +78,9 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, fehler }, 400);
   }
 
-  // Ohne Secret (Preview, lokal) bleibt das Formular nutzbar.
+  // Without the secret (preview, local) the form stays usable.
   const secret = context.env.TURNSTILE_SECRET;
-  // Live darf ein fehlendes Secret den Botschutz nicht stillschweigend abschalten.
+  // Live, a missing secret must not silently switch off bot protection.
   if (!secret && new URL(context.request.url).hostname === HOSTNAME) {
     console.error('TURNSTILE_SECRET missing.');
     return json({ ok: false, fehler: [{ feld: 'nachricht', text: 'Could not send message.' }] }, 503);

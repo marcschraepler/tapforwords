@@ -5,7 +5,7 @@ import icon from 'astro-icon';
 import { execSync } from 'node:child_process';
 import { ICON_INCLUDE } from './icon.config.mjs';
 
-// Die Versionsnummer ändert sich nicht mit jedem Deployment; der Commit schon, ein unsauberer Stand bekommt zusätzlich die Bauzeit.
+// The version number does not change with every deployment; the commit does, and a dirty state additionally gets the build time.
 function buildId() {
   const git = (befehl) => execSync(`git ${befehl}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   try {
@@ -23,9 +23,9 @@ export default defineConfig({
   vite: {
     define: { __BUILD_ID__: JSON.stringify(buildId()) },
     plugins: [tailwindcss()],
-    // Werbeblocker sperren Dateien mit „umami“ oder „track“ im Namen; die Kacheln importieren dieses Modul und blieben sonst ohne Funktion.
+    // Ad blockers block files with “umami” or “track” in their name; the tiles import this module and would otherwise stop working.
     environments: { client: { build: { rolldownOptions: { output: { chunkFileNames: ({ name }) => (name === 'umami-track' ? '_astro/ereignisse.[hash].js' : '_astro/[name].[hash].js') } } } } },
-    // Gleiche Dateinamen wie im Hauptbuild: sonst speichert die Sprechhilfe fürs Offline-Sprechen andere Dateien, als ihr Worker lädt.
+    // Same file names as in the main build: otherwise the Sprechhilfe stores different files for offline speech than its worker loads.
     worker: { format: 'es', rollupOptions: { output: { assetFileNames: '_astro/[name].[hash][extname]' } } },
   },
   integrations: [

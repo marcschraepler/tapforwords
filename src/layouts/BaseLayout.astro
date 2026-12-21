@@ -51,7 +51,7 @@ const {
   sprache = 'en',
 } = Astro.props;
 
-// App-Bildschirme sind keine Suchergebnisse; dieselbe Liste filtert die Sitemap in astro.config.mjs.
+// App screens are not search results; astro.config.mjs filters the sitemap with the same list.
 const noindex = noindexProp || /\/(help|write|my-card|aphasia-card)\//.test(Astro.url.pathname);
 const ogTitleMitMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
 const siteOrigin = siteOriginFrom(Astro.site);

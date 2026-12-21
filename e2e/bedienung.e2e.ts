@@ -1,13 +1,13 @@
 import { test, expect, durst, neueKachel } from './hilfen';
 
 for (const [breite, hoehe] of [[333, 187], [667, 375], [844, 390]] as const) {
-  test(`8 Querformat ${breite}×${hoehe}: der große Text hat Platz`, async ({ page }) => {
+  test(`8 Landscape ${breite}×${hoehe}: the large text has room`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await page.goto('/de/');
     await durst(page).click();
     const text = page.locator('[data-sh-gross-text]');
     await expect(text).toHaveText('Ich habe Durst.');
-    // Die Bühne zählt: Wie breit der Text darin ist, bestimmt sein Wortlaut neben dem Bild.
+    // The stage is what counts: how wide the text in it is depends on its wording next to the picture.
     const inhalt = await page.locator('[data-sh-gross-buehne]').evaluate((e) => e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) - parseFloat(getComputedStyle(e).paddingRight));
     expect(inhalt).toBeGreaterThanOrEqual((await page.locator('.sh-gross-innen').boundingBox())!.width * 0.8);
     expect(await page.locator('.sh-gross-innen').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
@@ -19,7 +19,7 @@ for (const [breite, hoehe] of [[333, 187], [667, 375], [844, 390]] as const) {
   });
 }
 
-test('abgebrochene Fotoauswahl fragt nicht nach dem Verwerfen', async ({ page }) => {
+test('cancelled photo selection does not ask about discarding', async ({ page }) => {
   await page.goto('/de/');
   await neueKachel(page);
   await page.locator('dialog[open] textarea').fill('Brille');
@@ -29,7 +29,7 @@ test('abgebrochene Fotoauswahl fragt nicht nach dem Verwerfen', async ({ page })
   await expect(page.locator('[data-sh-alarm]')).toBeVisible();
 });
 
-test('9 nur Tastatur: blättern, schreiben, speichern, leeren', async ({ page }) => {
+test('9 keyboard only: page, write, save, clear', async ({ page }) => {
   const imLeeren = () => page.evaluate(() => document.activeElement === document.body || document.activeElement === null);
   const druecke = async (auswahl: string) => {
     await page.locator(auswahl).first().focus();

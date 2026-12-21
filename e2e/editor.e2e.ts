@@ -11,7 +11,7 @@ async function waehleFoto(page: Page): Promise<void> {
   await expect(page.locator('[data-sh-aktuelles-bild] img')).toBeVisible();
 }
 
-test('Neue Kachel öffnet ohne Tastatur; Anhören und Speichern sind ohne Text gesperrt, ohne Meldung', async ({ page }) => {
+test('New tile opens without keyboard; listen and save are locked without text, without a message', async ({ page }) => {
   await page.goto('/de/');
   await neueKachel(page);
   await expect(blatt(page)).toBeVisible();
@@ -21,7 +21,7 @@ test('Neue Kachel öffnet ohne Tastatur; Anhören und Speichern sind ohne Text g
   await expect(anhoeren).toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('[data-sh-speichern]')).toHaveAttribute('aria-disabled', 'true');
   const oben = await blatt(page).evaluate((d) => d.scrollTop);
-  // Playwright wartet sonst, bis der gesperrte Knopf frei wird; der Tipp soll aber ins Leere gehen.
+  // Otherwise Playwright waits until the locked button is free; the tap should go nowhere though.
   await expect(anhoeren).toBeInViewport();
   await anhoeren.click({ force: true });
   await expect(page.locator('[data-sh-fehler]')).toBeHidden();
@@ -32,7 +32,7 @@ test('Neue Kachel öffnet ohne Tastatur; Anhören und Speichern sind ohne Text g
   await expect.poll(() => gesprochen(page)).toEqual(['Ich brauche meine Brille.']);
 });
 
-test('Kachel nur mit Foto: ohne Text gespeichert, nach Neuladen da, groß gezeigt und stumm', async ({ page }) => {
+test('Tile with photo only: saved without text, present after reload, shown large and silent', async ({ page }) => {
   await page.goto('/de/');
   await neueKachel(page);
   await waehleFoto(page);
@@ -56,7 +56,7 @@ test('Kachel nur mit Foto: ohne Text gespeichert, nach Neuladen da, groß gezeig
 
 for (const sprache of ['de', 'pl'] as const) {
   for (const farbe of ['light', 'dark'] as const) {
-    test(`Editor ${sprache} ${farbe} 320×568: nichts läuft über, Speichern bleibt sichtbar`, async ({ page }) => {
+    test(`Editor ${sprache} ${farbe} 320×568: nothing overflows, save stays visible`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: farbe });
       await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(`/${sprache}/`);
@@ -79,7 +79,7 @@ for (const sprache of ['de', 'pl'] as const) {
   }
 }
 
-test('Bestätigung liegt über dem Editor; Escape und ein Tipp daneben verwerfen nichts', async ({ page }) => {
+test('Confirmation lies above the editor; Escape and a tap outside discard nothing', async ({ page }) => {
   await page.goto('/de/');
   await neueKachel(page);
   const alarm = page.getByRole('alertdialog');
@@ -89,14 +89,14 @@ test('Bestätigung liegt über dem Editor; Escape und ein Tipp daneben verwerfen
   await expect(alarm).toHaveAccessibleName('Kachel verwerfen?');
   await expect(alarm).toHaveAccessibleDescription('Ihre Änderungen werden nicht gespeichert.');
   await expect(page.getByRole('button', { name: 'Weiter bearbeiten' })).toBeFocused();
-  // Der Editor dahinter ist gesperrt: Der Fokus kommt auch mit Tab nicht hinein.
+  // The editor behind is locked: focus does not get in, not even with Tab.
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => document.activeElement?.closest('[data-sh-blatt]') === null)).toBe(true);
   }
   await page.mouse.click(5, 5);
   await expect(alarm).toBeVisible();
-  // Mehrfach: Chrome darf beim zweiten Mal schließen, ohne zu fragen; der Entwurf muss trotzdem bleiben.
+  // Repeated: Chrome may close without asking the second time; the draft must still remain.
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Escape');
     await expect(blatt(page)).toBeVisible();

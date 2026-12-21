@@ -1,7 +1,7 @@
 import type { Sprache } from '../sprechhilfe-basen';
 import type { SprechhilfeTexte } from '../sprechhilfe-texte/de';
 
-/** Der Rahmen legt nur die Meldungen der Seitensprache als JSON ab: ein Skript für beide Fassungen. */
+/** The frame only emits the messages of the page language as JSON: one script for both versions. */
 export interface SeitenTexte {
   sprache: Sprache;
   basis: string;

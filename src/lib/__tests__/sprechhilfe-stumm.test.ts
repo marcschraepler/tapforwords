@@ -19,7 +19,7 @@ function fakeSynth() {
 }
 
 const seite = resolve(process.cwd(), 'dist/de/index.html');
-describe.skipIf(!existsSync(seite))('Sprechhilfe: nichts bleibt ohne Rückmeldung stumm', () => {
+describe.skipIf(!existsSync(seite))('Sprechhilfe: nothing stays silent without feedback', () => {
   afterEach(() => {
     stoppe();
     vi.useRealTimers();
@@ -27,7 +27,7 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: nichts bleibt ohne Rückmeldun
     document.body.innerHTML = '';
   });
 
-  it('spricht einen vor dem Laden der Stimmen angetippten Satz, sobald sie da sind', async () => {
+  it('speaks a phrase tapped before the voices loaded as soon as they are there', async () => {
     stimmen = [];
     gesprochen = [];
     hoerer = [];
@@ -53,8 +53,8 @@ describe.skipIf(!existsSync(seite))('Sprechhilfe: nichts bleibt ohne Rückmeldun
   });
 });
 
-describe('Sprechhilfe: „rechnet“ endet mit der nächsten Ansage', () => {
-  it('bleibt nicht stehen', () => {
+describe('Sprechhilfe: „rechnet“ ends with the next announcement', () => {
+  it('does not get stuck', () => {
     stimmen = [stimme];
     fakeSynth();
     document.body.innerHTML = `<script type="application/json" id="sh-texte">{"sprache":"de"}</script>`;

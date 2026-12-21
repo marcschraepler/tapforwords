@@ -1,4 +1,4 @@
-/** Liefert dist aus und spielt auf Wunsch Ausfälle: Störungen am Netz erreichen den Service Worker nur vom Server aus. */
+/** Serves dist and simulates outages on request: network faults reach the service worker only from the server side. */
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';

@@ -1,10 +1,10 @@
 import { haptik } from './haptik';
 
 const HALTEN_MS = 200;
-/** So weit darf ein Finger beim Halten zittern; mehr gilt als Scrollen. */
+/** This far a finger may tremble while holding; more counts as scrolling. */
 const RUHE = 10;
 const MAUSWEG = 6;
-/** Neben der Kachel losgelassen zählt noch die nächste. */
+/** Released beside the tile still counts as the next one. */
 const FANG = 24;
 const RAND = 56;
 
@@ -12,10 +12,10 @@ interface Wirkung {
   signal: AbortSignal;
   behaelter: HTMLElement;
   auswahl: string;
-  /** Sichtbarer Streifen zwischen den festen Leisten; an seinen Rändern scrollt die Ansicht mit. */
+  /** Visible strip between the fixed bars; at its edges the view scrolls along. */
   streifen: () => { oben: number; unten: number };
   beiAblage: (von: HTMLElement, auf: HTMLElement, rect: DOMRect) => void;
-  /** Langes Halten ohne Bewegung: Android meldet dann keinen Klick, langsames Tippen soll trotzdem zählen. */
+  /** Long hold without movement: Android then reports no click, slow tapping should still count. */
   beiTipp: (el: HTMLElement) => void;
 }
 
@@ -25,7 +25,7 @@ function scroller(el: HTMLElement): Element {
   return document.scrollingElement ?? document.documentElement;
 }
 
-/** Ziehen mit Finger, Stift oder Maus. Kennt nur Elemente, keine Kacheln. */
+/** Dragging with finger, pen or mouse. Knows only elements, no tiles. */
 export function ziehen(w: Wirkung): { abbrechen: () => boolean } {
   const { signal, behaelter } = w;
   let von: HTMLElement | null = null;
@@ -158,7 +158,7 @@ export function ziehen(w: Wirkung): { abbrechen: () => boolean } {
   );
   window.addEventListener('pointercancel', (e) => e.pointerId === zeiger && abbrechen(), { signal });
   window.addEventListener('blur', () => abbrechen(), { signal });
-  // Nicht passiv und schon vor der Berührung da: Nur so lässt sich das Scrollen nach dem Halten noch anhalten.
+  // Not passive and in place before the touch: only this way can scrolling still be stopped after holding.
   behaelter.addEventListener('touchmove', (e) => schatten && e.cancelable && e.preventDefault(), { passive: false, signal });
   behaelter.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
   behaelter.addEventListener('dragstart', (e) => e.preventDefault(), { signal });

@@ -1,7 +1,7 @@
-/** Unter dieser Größe (in rem) bricht ein überlanges Einzelwort lieber um, als unlesbar klein zu werden. */
+/** Below this size (in rem), an overlong single word should rather wrap than become unreadably small. */
 const MIN_REM = 1.5;
 
-/** Verkleinert die Schrift, bis das längste Wort in eine Zeile passt: Wer ein Wort sucht, muss es am Stück sehen. */
+/** Shrinks the font until the longest word fits on one line: whoever is looking for a word must see it in one piece. */
 export function passeWortgroesseAn(el: HTMLElement): void {
   el.style.removeProperty('font-size');
   el.removeAttribute('data-umbruch');

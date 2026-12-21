@@ -8,13 +8,13 @@ import type { Sprache } from '../sprechhilfe-basen';
 if (typeof navigator !== 'undefined') setzeGeraeteSprachen(navigator.languages?.length ? navigator.languages : [navigator.language ?? '']);
 
 /**
- * Sprachausgabe der Sprechhilfe: mit einer Stimme des Geräts oder, für das gewünschte Geschlecht,
- * mit den mitgelieferten Audiodateien. Nichts spricht über das Netz. Gibt es keinen Weg, bleibt der
- * Satz stumm und die Großanzeige sagt es.
+ * Speech output of Tap for Words: with a voice of the device or, for the desired gender,
+ * with the bundled audio files. Nothing speaks over the network. If there is no way, the
+ * sentence stays silent and the large display says so.
  *
- * Die gewählte Stimme steht nur im localStorage und wird bei jeder Ansage dort gelesen, nie in einer
- * Modulvariable gehalten: Die Sprechhilfe lädt Seiten ohne ClientRouter, und „Zurück“ holt den
- * Startbildschirm samt eingefrorenem Skriptstand aus dem bfcache, also vor der neuen Wahl.
+ * The chosen voice is only in localStorage and is read there for every announcement, never held in a
+ * module variable: Tap for Words loads pages without ClientRouter, and „Zurück“ brings back the
+ * start screen including its frozen script state from the bfcache, i.e. from before the new choice.
  */
 
 export type StimmenStand = 'laedt' | 'bereit' | 'keine';
@@ -23,34 +23,34 @@ let stand: StimmenStand = 'laedt';
 let auftrag = 0;
 let gesprochen: string | null = null;
 let rechnet = false;
-/** Es ist wirklich etwas zu hören; solange nur angefordert wurde, bleibt „Stopp“ weg. */
+/** Something is really audible; while it has only been requested, „Stopp“ stays away. */
 let tonDa = false;
 let abgebrochenUm = 0;
-/** Gerätestimmen, die in dieser Sitzung ohne Ton abbrachen (z. B. in In-App-Browsern / WebViews). */
+/** Device voices that ended without sound in this session (e.g. in in-app browsers / WebViews). */
 const stummeStimmen = new Set<string>();
 
-/** Meldet Beginn und Ende einer Ansage, damit Knöpfe zwischen „Nochmal sagen“ und „Stopp“ wechseln können. */
+/** Reports start and end of an announcement so buttons can switch between „Nochmal sagen“ and „Stopp“. */
 export const SPRECHEN_EREIGNIS = 'sprechhilfe-sprechen';
 const melde = () => document.dispatchEvent(new CustomEvent(SPRECHEN_EREIGNIS));
-/** Eine Ansage kam nicht zustande; die Oberfläche sagt es, statt stumm zu bleiben. */
+/** An announcement did not happen; the interface says so instead of staying silent. */
 export const TONFEHLER_EREIGNIS = 'sprechhilfe-tonfehler';
-/** Es ist wirklich etwas zu hören (nicht nur angefordert). */
+/** Something is really audible (not just requested). */
 export const TONSTART_EREIGNIS = 'sprechhilfe-tonstart';
 const meldeTonstart = () => {
   document.dispatchEvent(new CustomEvent(TONSTART_EREIGNIS));
-  // Ein verspäteter Start nach `stoppe()` darf nicht wieder „Stopp“ zeigen.
+  // A late start after `stoppe()` must not show „Stopp“ again.
   if (gesprochen !== null) {
     tonDa = true;
     melde();
   }
 };
 
-/** Ohne `text`: spricht irgendetwas; mit `text`: genau dieser Satz. */
+/** Without `text`: is anything speaking; with `text`: exactly this sentence. */
 export const sprichtGerade = (text?: string): boolean => gesprochen !== null && (text === undefined || text === gesprochen);
 export const rechnetGerade = (): boolean => rechnet;
 export const tonLaeuft = (): boolean => tonDa;
 
-/** Stellt einen Vorlese-Knopf auf den laufenden Stand: Zeichen, Welle und „Stoppen“ (CSS in SprechhilfeRahmen). */
+/** Sets a read-aloud button to the current state: icon, wave and „Stoppen“ (CSS in SprechhilfeRahmen). */
 export function zeigeWiedergabe(knopf: HTMLElement): void {
   knopf.dataset.stopp = String(tonDa);
   knopf.dataset.rechnet = String(rechnet);
@@ -86,7 +86,7 @@ const gewuenschtesGeschlecht = (): Geschlecht | null => {
   return roh === 'w' || roh === 'm' ? roh : null;
 };
 
-/** Welche Stimme ganz auf dem Gerät liegt; sprich() muss das ohne Warten wissen. */
+/** Which voice lives entirely on the device; sprich() must know this without waiting. */
 const aufGeraet = new Set<Geschlecht>();
 
 export async function pruefeGeladen(): Promise<void> {
@@ -107,7 +107,7 @@ function bereiteVor(): void {
   if (v && e?.typ === 'sprechhilfe' && aufGeraet.has(e.art)) void erzeuge(v.sprache, e.art, '');
 }
 
-/** Stimmen werden oft erst nach dem Laden gemeldet (`voiceschanged`). */
+/** Voices are often only reported after loading (`voiceschanged`). */
 export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenStand) => void): void {
   stummeStimmen.clear();
   abgebrochenUm = 0;
@@ -123,7 +123,7 @@ export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenSta
     (window.requestIdleCallback ?? setTimeout)(bereiteVor);
   });
   window.addEventListener('pageshow', (e) => e.persisted && void pruefeGeladen(), { signal });
-  // Alle Sätze auf einmal holen: einzeln abgerufen, verriete jede Anfrage dem Server den angetippten Satz.
+  // Fetch all sentences at once: fetched one by one, each request would reveal the tapped sentence to the server.
   const holeStimme = () => {
     const e = entscheidung();
     if (e?.typ === 'sprechhilfe') void haltOffline(e.art);
@@ -134,7 +134,7 @@ export function initStimme(signal: AbortSignal, beiAenderung: (stand: StimmenSta
   if (!synth) return;
   synth.addEventListener('voiceschanged', pruefe, { signal });
   if (gemeldet()) return;
-  // iOS meldet `voiceschanged` nicht immer: nachsehen, und erst nach 3 s „keine Stimme“ sagen.
+  // iOS does not always fire `voiceschanged`: check again, and only say „keine Stimme“ after 3 s.
   let versuche = 0;
   const nachsehen = setInterval(() => {
     if (gemeldet()) {
@@ -157,10 +157,10 @@ const geraeteStimmen = (): SpeechSynthesisVoice[] => (kannSprechen() ? window.sp
 
 export const verfuegbareStimmen = (): SpeechSynthesisVoice[] => lokaleStimmen(geraeteStimmen(), seitenTexte().sprache);
 
-/** Erst nach Ablauf der Wartezeit in `initStimme` gilt eine leere Stimmenliste als endgültig. */
+/** Only after the waiting time in `initStimme` has passed is an empty voice list considered final. */
 let abgewartet = false;
 
-/** Ohne Gerätestimme (etwa im Facebook-Browser auf Android) sprechen die Aufnahmen, auch ohne vorherige Wahl. */
+/** Without a device voice (e.g. in the Facebook browser on Android) the recordings speak, even without a prior choice. */
 function aufnahmenStattStille(sprache: Sprache): Entscheidung<SpeechSynthesisVoice> | null {
   if (kannSprechen() && !abgewartet && geraeteStimmen().length === 0) return null;
   const art = (['w', 'm'] as const).find((a) => hatMitgelieferteStimme(a, sprache));
@@ -169,7 +169,7 @@ function aufnahmenStattStille(sprache: Sprache): Entscheidung<SpeechSynthesisVoi
 
 function entscheidung(sprache: Sprache = seitenTexte().sprache): Entscheidung<SpeechSynthesisVoice> | null {
   const e = entscheideStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
-  // Sprachen ohne Aufnahmen (es, pt, nl, pl): Die mitgelieferte Stimme gibt es dort nicht, also spricht und gilt die Gerätestimme.
+  // Languages without recordings (es, pt, nl, pl): there is no bundled voice there, so the device voice speaks and counts.
   if (e?.typ === 'sprechhilfe' && !hatMitgelieferteStimme(e.art, sprache)) {
     const geraet = waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)));
     return geraet ? { typ: 'geraet', stimme: geraet } : aufnahmenStattStille(sprache);
@@ -177,7 +177,7 @@ function entscheidung(sprache: Sprache = seitenTexte().sprache): Entscheidung<Sp
   return e ?? aufnahmenStattStille(sprache);
 }
 
-/** Die Gerätestimme, die einspringt, wo die mitgelieferte Stimme keinen fertigen Satz hat. */
+/** The device voice that steps in where the bundled voice has no finished sentence. */
 const ersatzStimme = (sprache: Sprache = seitenTexte().sprache): SpeechSynthesisVoice | null =>
   waehleStimme(geraeteStimmen(), sprache, lies(stimmenSchluessel(sprache)), gewuenschtesGeschlecht());
 
@@ -189,7 +189,7 @@ function kannAusgeben(sprache?: Sprache): boolean {
 
 export const hatStimme = (sprache?: Sprache): boolean => kannAusgeben(sprache);
 
-/** Selbst geschriebene Sätze haben keine Aufnahme: Sie brauchen eine Gerätestimme oder eine geladene Stimme. */
+/** Self-written sentences have no recording: they need a device voice or a downloaded voice. */
 export function kannFreiSprechen(): boolean {
   if (ersatzStimme()) return true;
   const e = entscheidung();
@@ -211,11 +211,11 @@ function merke(schluessel: string, wert: string | null): void {
     if (wert === null) localStorage.removeItem(schluessel);
     else localStorage.setItem(schluessel, wert);
   } catch {
-    /* ohne Speichern gilt die Wahl bis zum Verlassen der Seite */
+    /* without storage the choice lasts until the page is left */
   }
 }
 
-/** Eine namentlich gewählte Stimme bestimmt auch das Geschlecht für die anderen Sprachen. */
+/** A voice chosen by name also determines the gender for the other languages. */
 export function setzeStimme(voiceURI: string): void {
   const art = (['w', 'm'] as const).find((a) => voiceURI === eigeneKennung(a));
   const gewaehlt = art ? null : waehleStimme(verfuegbareStimmen(), seitenTexte().sprache, voiceURI);
@@ -237,7 +237,7 @@ export function setzeGeschlecht(art: Geschlecht): void {
 
 const tempo = (): number => TEMPO[tempoName(lies(STORAGE_KEYS.SPRECHHILFE_TEMPO))];
 
-/** Hörprobe mit genau dieser Stimme, ohne die Wahl zu ändern. */
+/** Sample with exactly this voice, without changing the choice. */
 export function probeMit(voiceURI: string, text: string): boolean {
   const art = (['w', 'm'] as const).find((a) => voiceURI === eigeneKennung(a));
   if (art) {
@@ -248,11 +248,11 @@ export function probeMit(voiceURI: string, text: string): boolean {
   return wahl ? ansage(text, wahl) : false;
 }
 
-/** `true`, wenn tatsächlich gesprochen wird. `sprache` nur, wenn der Satz nicht aus der Seitensprache stammen kann. */
+/** `true` if speech actually happens. `sprache` only if the sentence may not be in the page language. */
 export function sprich(text: string, sprache?: Sprache): boolean {
   const e = entscheidung(sprache);
   if (!e) {
-    // Während initStimme noch auf verzögerte Gerätestimmen wartet, sofort die Aufnahme spielen statt stumm zu bleiben.
+    // While initStimme is still waiting for delayed device voices, play the recording right away instead of staying silent.
     const wunsch = gewuenschtesGeschlecht();
     const reihenfolge: readonly Geschlecht[] = wunsch === 'm' ? ['m', 'w'] : ['w', 'm'];
     for (const art of reihenfolge) {
@@ -274,7 +274,7 @@ export function sprich(text: string, sprache?: Sprache): boolean {
   return ersatz ? ansage(text, ersatz) : false;
 }
 
-/** Meldet den Beginn und liefert den Abschluss genau dieser Ansage. */
+/** Reports the start and returns the completion of exactly this announcement. */
 function beginne(text: string): { mein: number; beendet: () => void; gescheitert: () => void } {
   const mein = ++auftrag;
   gesprochen = text;
@@ -311,7 +311,7 @@ function spiele(text: string, quelle: string, ersatz: SpeechSynthesisVoice | nul
       else gescheitert();
     },
     meldeTonstart,
-    // Mit Gerätestimme als Ersatz lohnt das lange Warten nicht: dieselbe Geduld wie der Offline-Worker.
+    // With a device voice as fallback the long wait is not worth it: the same patience as the offline worker.
     ersatz ? 6 : undefined,
   );
   return true;
@@ -358,7 +358,7 @@ function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | 
   aeusserung.lang = wahl.lang;
   aeusserung.voice = wahl;
   aeusserung.rate = tempo();
-  // Chrome verwirft eine Äußerung, die im selben Moment wie cancel() gestartet wird, oder hängt in „pausiert“.
+  // Chrome drops an utterance started at the same moment as cancel(), or gets stuck in "paused".
   const belegt = synth.speaking || synth.pending || synth.paused;
   if (belegt) {
     synth.cancel();
@@ -384,7 +384,7 @@ function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | 
   aeusserung.onstart = markiereBegonnen;
   aeusserung.onend = () => {
     if (mein !== auftrag) return;
-    // In WebViews / In-App-Browsern endet speechSynthesis teils sofort ohne onstart und ohne Ton.
+    // In WebViews / in-app browsers speechSynthesis sometimes ends immediately without onstart and without sound.
     if (!begonnen && ersatzAudio && Date.now() - gestartetUm < 250) {
       notweg();
       return;
@@ -412,15 +412,15 @@ function ansage(text: string, wahl: SpeechSynthesisVoice, ersatzAudio: string | 
 }
 
 const TAKT = 500;
-/** Takte ohne Ton, bevor „Stoppen“ frei wird: 5 s nach dem Sprechen, 10 s, solange nie etwas begann. */
+/** Ticks without sound before „Stoppen“ is released: 5 s after speaking, 10 s as long as nothing ever started. */
 const GEDULD = 10;
 const GEDULD_VOR_BEGINN = 20;
 
 /**
- * Manche Browser melden weder Ende noch Fehler (Chrome räumt die Äußerung weg, iOS bleibt stumm).
- * Ohne diesen Blick bliebe „Stoppen“ stehen. `aeusserung` bleibt hier festgehalten.
- * Still zählt nur, was weder spricht noch in der Warteschlange steht: Eine Gerätestimme, die erst ihre
- * Daten lädt, meldet `pending`. Im Hintergrund hält das System die Ansage an; das zählt nicht.
+ * Some browsers report neither end nor error (Chrome clears the utterance away, iOS stays silent).
+ * Without this check „Stoppen“ would stay on screen. `aeusserung` is retained here.
+ * Only what is neither speaking nor queued counts as silent: a device voice that first loads its
+ * data reports `pending`. In the background the system pauses the announcement; that does not count.
  */
 function bewache(
   synth: SpeechSynthesis,

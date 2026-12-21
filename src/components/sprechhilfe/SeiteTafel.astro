@@ -20,8 +20,8 @@ const groessenNamen = { standard: w.groesseStandard, gross: w.groesseGross, 'seh
 
 const standardAussagen = STANDARD_START_IDS.map((id) => f.bibliothek.nachId.get(id)!);
 const weitereAussagen = f.bibliothek.aussagen.filter((a) => !a.standardAufStart);
-// Seite 1: Unmittelbare Verständigung & Bedürfnisse; Seite 2: Bedürfnisse, Zeit & Gefühle/Bewertung.
-// Alle Kacheln auf Start lösen unmittelbar eine Aussage aus (keine Ordner, keine Werkzeuge).
+// Page 1: immediate communication & needs; page 2: needs, time & feelings/assessment.
+// All tiles on Start trigger a statement immediately (no folders, no tools).
 const kacheln: Kachel[] = [
   ...standardAussagen.map((a) => ({
     id: a.id,
@@ -76,7 +76,7 @@ const appLd = {
   jaNein
   jsonLd={appLd}
 >
-  {/* Französisch und Italienisch haben für „Abbrechen“ und „Rückgängig“ dasselbe Wort. */}
+  {/* French and Italian have the same word for “Abbrechen” and “Rückgängig”. */}
   <button slot="kopf" type="button" class="sh-kopfknopf" data-sh-anordnen-abbrechen hidden data-pagefind-ignore data-sh-nicht-drucken>{f.meineseite.abbrechen === f.meineseite.rueckgaengig ? f.meineseite.verwerfen : f.meineseite.abbrechen}</button>
   <p slot="kopf" class="sh-anordnen-text" data-hinweis={w.anordnenHinweis} data-zweite={w.waehleZweite} hidden data-pagefind-ignore data-sh-nicht-drucken><span data-sh-anordnen-text></span></p>
   <a slot="kopf" href={f.pfade.hilfe} class="sh-zahnrad" data-sh-einstellungen-link data-pagefind-ignore data-sh-nicht-drucken aria-label={f.reiter.hilfe} title={f.reiter.hilfe}>
@@ -123,7 +123,7 @@ const appLd = {
   <script type="application/json" id="sh-bibliothek" is:inline set:html={bibliothekJson} />
   <EigeneVerwaltung sprache={sprache} />
   <Fragment slot="fuss">
-    {/* Feste zweite Leiste statt schwebender Knöpfe (Marc, 21.12.2026): nur Verständigung; die Einstellungen stehen oben neben dem Namen. */}
+    {/* Fixed second bar instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
     <nav class="sh-aktionen" aria-label={f.rahmen.bereiche} data-sh-aktionen data-pagefind-ignore>
       <a href={f.pfade.schreiben} class="sh-aktion" data-sh-schreiben-link>
         <Icon name="ph:keyboard-bold" aria-hidden="true" />

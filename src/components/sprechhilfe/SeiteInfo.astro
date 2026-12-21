@@ -1,5 +1,5 @@
 ---
-/** „Über Tap for Words“ in der App: zwei Zeilen Text, die Einträge in zwei Gruppen und die Version. Alles Vertiefende steht unter „Für Fachkräfte“. */
+/** „Über Tap for Words“ in the app: two lines of text, the entries in two groups and the version. Everything in depth is under „Für Fachkräfte“. */
 import SprechhilfeRahmen from '../SprechhilfeRahmen.astro';
 import Weg from './Weg.astro';
 import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
@@ -43,7 +43,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externHinweis:
     </ul>
   </div>
 
-  {/* In den Store-Apps gäbe es nichts zu laden, und versteckte Funktionen sind dort nicht erlaubt. */}
+  {/* In the store apps there would be nothing to load, and hidden features are not allowed there. */}
   {NATIV ? (
     <p class="sh-info-fuss">{versionsText(sprache)}</p>
   ) : (

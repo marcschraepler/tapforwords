@@ -5,9 +5,9 @@ import { NATIV } from '../nativ';
 import { haptik } from './haptik';
 
 /**
- * Sechs Kacheln je Seite (Marc, 05.12.2026). Weitere erreicht man durch Wischen oder über
- * „Vorherige“ und „Weitere“; Wischen allein wäre mit gelähmter Hand zu unsicher.
- * Die Reihenfolge steht schon im Raster; hier wird sie nur fortlaufend auf Seiten verteilt.
+ * Six tiles per page (Marc, 05.12.2026). More are reached by swiping or via
+ * „Vorherige“ and „Weitere“; swiping alone would be too unreliable with a paralysed hand.
+ * The order is already in the grid; here it is only distributed continuously over pages.
  */
 export { KACHELN_JE_SEITE };
 const WISCHWEG = 50;
@@ -21,7 +21,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
     let je = jetzigeDichte();
     const anfang = leiste.querySelector<HTMLButtonElement>('[data-sh-anfang]');
     const stand = leiste.querySelector<HTMLElement>('[data-sh-stand]');
-    // Eigene Fotos kommen erst nach dem ersten Verteilen dazu; die gewünschte Seite bleibt deshalb gemerkt.
+    // Own photos are only added after the first distribution; the wanted page is therefore remembered.
     let wunsch = startBlatt;
     let zeigeKennung: string | undefined;
     let blatt = 0;
@@ -35,7 +35,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       const seiten = bildeSeiten(kacheln.map((li) => li.dataset.shId ?? ''), je);
       const nachId = new Map(kacheln.map((li) => [li.dataset.shId ?? '', li]));
       blaetter = Math.max(1, seiten.length);
-      // Nach einem Größenwechsel zählt der Platz: Die Seite, auf der die erste gezeigte Kachel nun liegt.
+      // After a size change the position counts: the page on which the first shown tile now lies.
       if (andereDichte) {
         let bis = 0;
         wunsch = Math.max(0, seiten.findIndex((s) => (bis += s.length) > davor));
@@ -59,7 +59,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       leiste.toggleAttribute('data-zwei', blaetter === 2);
       const hatte = knoepfe.find((k) => k === document.activeElement);
       knoepfe.forEach((k) => (k.disabled = Number(k.dataset.shSeite) < 0 ? blatt === 0 : blatt === blaetter - 1));
-      // Ein Knopf, der sich selbst sperrt oder ausblendet, nähme den Fokus mit.
+      // A button that disables or hides itself would take the focus with it.
       if (hatte?.disabled || (hatte && eine))
         (eine ? raster.querySelector<HTMLElement>(':scope > li:not([data-sh-aus]) .sh-kachel') : knoepfe.find((k) => !k.disabled))?.focus();
       const standText = (n: number) => (stand?.dataset.vorlage ?? '{n} / {max}').replace('{n}', String(n)).replace('{max}', String(blaetter));
@@ -85,7 +85,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       verteile();
     };
     anfang?.addEventListener('click', zumAnfang, { signal });
-    // Zusätzliche Abkürzung für Zeiger; Tastatur und Vorlesen nutzen das Haus, deshalb bleibt der Titel eine Überschrift.
+    // Additional shortcut for pointers; keyboard and read-aloud use the house button, so the title stays a heading.
     if (raster.dataset.shOrdnung === TAFEL)
       root.querySelector('.sh-titel')?.addEventListener('click', () => root.dataset.shModus !== 'anordnen' && zumAnfang(), { signal });
 
@@ -104,7 +104,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       (e) => {
         if (!start || blaetter === 1) return;
         const x = e.clientX - start.x;
-        // In der App ist Zoomen erlaubt; vergrößert verschiebt der Finger den Ausschnitt statt zu blättern.
+        // Zooming is allowed in the app; when zoomed in, the finger pans the view instead of paging.
         if (NATIV && (window.visualViewport?.scale ?? 1) > 1) return;
         gewischt = Math.abs(x) > WISCHWEG && Math.abs(x) > Math.abs(e.clientY - start.y);
         if (gewischt) blaettere(x < 0 ? 1 : -1);
@@ -112,7 +112,7 @@ export function kachelRaster(root: HTMLElement, signal: AbortSignal, startBlatt 
       },
       { signal },
     );
-    // Ein Wischen darf nicht zugleich die Kachel darunter auslösen.
+    // A swipe must not also trigger the tile underneath.
     raster.addEventListener(
       'click',
       (e) => {

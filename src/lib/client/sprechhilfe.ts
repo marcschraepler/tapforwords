@@ -30,24 +30,24 @@ import { karteInSprache, karteAnzeigen, karteAusgeben, karteBearbeiten, karteDru
 import type { Sprache } from '../sprechhilfe-basen';
 
 /**
- * Sprechhilfe: Tippen zeigt einen Satz groß und spricht ihn mit einer Stimme
- * des Geräts. Nichts verlässt das Gerät: eigene Sätze liegen im localStorage,
- * ein geteilter Link trägt sie hinter `#`, den der Browser nie an den Server
- * schickt. An Umami geht nur, was `umami-track.ts` ausdrücklich erlaubt, nie ein Satz.
+ * Tap for Words: tapping shows a sentence large and speaks it with a voice
+ * of the device. Nothing leaves the device: own sentences live in localStorage,
+ * a shared link carries them after `#`, which the browser never sends to the
+ * server. Umami only receives what `umami-track.ts` explicitly allows, never a sentence.
  */
 
-/** Woher ein gezeigter Satz kam (Bereich der Seite), nie der Satz selbst. */
+/** Where a shown sentence came from (area of the page), never the sentence itself. */
 const quelleVon = (el: HTMLElement): string => (el.hasAttribute('data-sh-karte') ? 'karte' : (el.closest<HTMLElement>('[data-sh-bereich]')?.dataset.shBereich ?? 'sonst'));
 
 function registriereOffline(): void {
   if (NATIV || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const basis = seitenTexte().basis;
   navigator.serviceWorker.register(`${basis}sw.js`, { scope: basis }).catch(() => {
-    /* ohne Worker geht alles, nur nicht ohne Netz */
+    /* without a worker everything works, just not without a network */
   });
 }
 
-/** Pfad der zuletzt geöffneten Seite dieser Sitzung; ein Neuladen derselben Seite zählt nicht als Wechsel. */
+/** Path of the page last opened in this session; reloading the same page does not count as a change. */
 function merkeVorherigeSeite(): string | null {
   try {
     const jetzt = sessionStorage.getItem('sh-seite-jetzt');
@@ -87,10 +87,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   };
 
   const zeigeStimmen = stimmenWahl(root, signal);
-  // iOS Safari zeigt :active nur, wenn ein Touch-Listener existiert.
+  // iOS Safari only shows :active if a touch listener exists.
   root.addEventListener('touchstart', () => {}, { passive: true, signal });
 
-  // Frage der Empfehlungsmail: Wo bricht es ab? Einmal je Seitenaufruf, ohne Satz.
+  // Question of the recommendation mail: where do people drop off? Once per page view, without a sentence.
   const meldeStimmeFehlt = (grund: 'keine-stimme' | 'nicht-unterstuetzt' | 'ansage-fehlgeschlagen') => {
     if (stimmeFehltGemeldet) return;
     stimmeFehltGemeldet = true;
@@ -101,10 +101,10 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   };
 
   const geschlechtWert = root.querySelector<HTMLElement>('[data-sh-geschlecht-wert]');
-  /** Vor dem Ende der Stimmensuche angetippt: Sobald eine Stimme da ist, wird er gesprochen. */
+  /** Tapped before the voice search ended: spoken as soon as a voice is there. */
   let wartend: { satz: string; sprache: Sprache | undefined } | null = null;
   const kannWiederholen = () => stimmenStand() === 'bereit' && Boolean(grossText?.textContent);
-  /** Sichtbar machen und, nur beim Erscheinen, ansagen. */
+  /** Make visible and, only when it appears, announce. */
   const zeigeKeineStimme = (sichtbar: boolean) => {
     if (!keineStimme) return;
     if (sichtbar && keineStimme.hidden) sageAn(keineStimme.textContent ?? '');
@@ -138,7 +138,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   initStimme(signal, stimmeGeaendert);
   stimmeGeaendert();
 
-  // Im Vollbild wird „Nochmal sagen“ während der Ansage zu „Stopp“ (und zurück).
+  // In full screen „Nochmal sagen“ turns into „Stopp“ during the announcement (and back).
   const zeigeStopp = () => {
     if (!nochmal) return;
     zeigeWiedergabe(nochmal);
@@ -161,12 +161,12 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     },
     { signal },
   );
-  // Eine Ansage endet mit der Seite; Safari lässt sie sonst über den Wechsel hinaus laufen.
+  // An announcement ends with the page; otherwise Safari lets it keep running past the page change.
   document.addEventListener('astro:before-swap', stoppe, { signal });
   window.addEventListener('pagehide', stoppe, { signal });
 
-  // Zurück führt wie der Browser zur vorherigen Ansicht, damit deren Stand erhalten bleibt; sonst gilt der Link.
-  // Der ClientRouter lässt document.referrer auf dem ersten Aufruf stehen: die vorige Seite selbst merken.
+  // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
+  // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
   const vorherigeSeite = merkeVorherigeSeite();
   const zurueck = root.querySelector<HTMLAnchorElement>('[data-sh-zurueck]');
   zurueck?.addEventListener(
@@ -212,7 +212,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   window.addEventListener('resize', () => dialog?.open && richteDialogAus(), { signal });
   window.addEventListener('scroll', () => dialog?.open && richteDialogAus(), { passive: true, signal });
 
-  /** Auch bei bereiter Stimme bleibt ein Satz ohne Aufnahme still, wenn das Gerät selbst nicht spricht. */
+  /** Even with a ready voice, a sentence without a recording stays silent if the device itself does not speak. */
   const meldeStill = (spricht: boolean) => {
     if (spricht) {
       if (nochmal) nochmal.hidden = false;
@@ -238,7 +238,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
     von.classList.add('sh-tipp-impuls');
     ausloeser = von;
     if (grossBearbeiten) {
-      // Ja, Nein und Weiß nicht bleiben fest; die Karte hat ihren eigenen Link zum Formular.
+      // „Ja“, „Nein“ and „Weiß nicht“ stay fixed; the card has its own link to the form.
       const kennung = von.closest<HTMLElement>('[data-sh-kacheln] > li')?.dataset.shId;
       grossBearbeiten.hidden = !kennung;
       grossBearbeiten.dataset.shKennung = kennung ?? '';
@@ -307,7 +307,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       const ziel = e.target as HTMLElement;
       const satzKnopf = ziel.closest<HTMLElement>('[data-satz], [data-sh-karte]');
       if (satzKnopf && !satzKnopf.closest('[data-sh-gross]')) {
-        // Eine Kachel ohne Bild behält ihr früheres Symbol versteckt im Dokument.
+        // A tile without an image keeps its former symbol hidden in the document.
         const symbol = satzKnopf.hasAttribute('data-sh-karte') ? null : satzKnopf.querySelector<SVGSVGElement>('.sh-bild');
         const motiv = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
         zeigeGross(satzKnopf.dataset.satz ?? '', satzKnopf, motiv ?? undefined, Boolean(motiv));
@@ -320,7 +320,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
           stoppe();
           trackUmami('sprechhilfe-stopp', { quelle: 'gross' });
         } else if (sprichtGerade()) {
-          // Angefordert, noch kein Ton: ein zweiter Tipp würde die Ansage doppeln.
+          // Requested, no sound yet: a second tap would double the announcement.
         } else {
           haptik('leicht');
           if (keineStimme && stimmenStand() !== 'keine') keineStimme.hidden = true;
@@ -392,7 +392,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   );
 
   uebernimmAlteKarte();
-  /* Bis 1.1.1 gespeichert, ohne dass man es sehen konnte. */
+  /* Stored up to 1.1.1 without any way to see it. */
   entferne(STORAGE_KEYS.SPRECHHILFE_VERLAUF);
   karteAnzeigen(root, signal);
   karteBearbeiten(root, signal);
@@ -448,11 +448,11 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
   }
   zuruecksetzen(root, signal);
   installHilfe(root, signal, alsApp);
-  // „Zurück“ holt die Seite im alten Stand; nach „Zurücksetzen“ oder einer geladenen Sicherung würde er sonst wieder gespeichert.
+  // „Zurück“ brings the page back in its old state; after „Zurücksetzen“ or a loaded backup it would otherwise be saved again.
   window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('sh-meine-neu')), { signal });
   if (alsApp()) {
     root.querySelectorAll<HTMLElement>('[data-sh-nur-browser]').forEach((el) => (el.hidden = true));
-    // Rechtstexte / Website-Seiten im Standalone-Fenster im System-Browser öffnen, statt aus der App-Shell zu fallen.
+    // Open legal texts / website pages from the standalone window in the system browser instead of dropping out of the app shell.
     const appBasis = seitenTexte().basis;
     root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
       if (a.origin === location.origin && !a.pathname.startsWith(appBasis)) {
@@ -461,7 +461,7 @@ onPage<HTMLElement>('[data-sprechhilfe]', (root, signal) => {
       }
     });
   }
-  // Start vom Startbildschirm oder über einen Schnellzugriff (start_url und shortcuts im Manifest tragen ?von=).
+  // Launch from the home screen or via a shortcut (start_url and shortcuts in the manifest carry ?von=).
   const von = new URLSearchParams(location.search).get('von');
   if (alsApp() && (von === 'startbildschirm' || von === 'kurzbefehl')) trackUmami('sprechhilfe-app-start', { weg: von });
   if (alsApp() || (lies(STORAGE_KEYS.SPRECHHILFE_SAETZE) ?? '[]') !== '[]') bleibtGespeichert();

@@ -13,7 +13,7 @@ interface PagesContext {
 }
 
 const MAX_BODY = 2048;
-// Die Rate-Limiting-Regel hängt an der Zone tapforwords.app; über *.pages.dev würde sie nicht greifen.
+// The rate limiting rule is attached to the tapforwords.app zone; it would not apply via *.pages.dev.
 const ERLAUBTE_HERKUNFT = new Set(['https://tapforwords.app', 'https://www.tapforwords.app']);
 const LOKAL = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 const ZEITGRENZE_MS = 8_000;
@@ -25,8 +25,8 @@ const antwort = (status: number, daten?: unknown): Response =>
   });
 
 /*
- * Beschreibung und Wörter dürfen nirgends landen: kein Log, keine Statistik, kein Cache.
- * Fehler melden nur die Art, nie den Inhalt.
+ * Description and words must not end up anywhere: no log, no statistics, no cache.
+ * Errors report only the kind, never the content.
  */
 export async function onRequestPost({ request, env }: PagesContext): Promise<Response> {
   if (!WORTSUCHE_INTERN.aktiv) return antwort(404);
@@ -57,17 +57,17 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
       ],
       max_tokens: 60,
       temperature: 0.2,
-      // Ohne diese Angabe denkt Gemma 4 zuerst und die 60 Tokens sind aufgebraucht, bevor ein Wort kommt.
+      // Without this setting Gemma 4 thinks first and the 60 tokens are used up before a word arrives.
       chat_template_kwargs: { enable_thinking: false },
     });
     const zeit = new Promise<never>((_, nein) => {
-      zeitgeber = setTimeout(() => nein(new Error('zeit')), ZEITGRENZE_MS);
+      zeitgeber = setTimeout(() => nein(new Error('timeout')), ZEITGRENZE_MS);
     });
     const ergebnis = (await Promise.race([lauf, zeit])) as { choices?: { message?: { content?: unknown } }[]; response?: unknown };
     const inhalt = ergebnis?.choices?.[0]?.message?.content ?? ergebnis?.response;
     return antwort(200, { woerter: leseWortliste(inhalt) });
   } catch (fehler) {
-    console.error('Wortsuche:', fehler instanceof Error && fehler.message === 'zeit' ? 'zeitgrenze' : 'modellfehler');
+    console.error('Word search:', fehler instanceof Error && fehler.message === 'timeout' ? 'timeout' : 'model error');
     return antwort(503);
   } finally {
     clearTimeout(zeitgeber);

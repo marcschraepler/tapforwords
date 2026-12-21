@@ -1,9 +1,9 @@
 /**
- * Manuelles Aktualisieren der installierten App, versteckt hinter langem Drücken auf die Version.
- * Das Laden selbst übernimmt der Offline-Worker (`sprechhilfe-worker.ts`); Eigenes bleibt unberührt.
+ * Manual update of the installed app, hidden behind a long press on the version.
+ * The loading itself is done by the offline worker (`sprechhilfe-worker.ts`); own content stays untouched.
  */
 const DRUCKDAUER = 600;
-/** So weit darf der Finger beim Halten wandern, ohne dass es als Wischen gilt. */
+/** How far the finger may wander while holding before it counts as a swipe. */
 const SPIELRAUM = 10;
 
 type Stand = 'neu' | 'aktuell';
@@ -12,7 +12,7 @@ class Offline extends Error {}
 
 function innerhalb<T>(ms: number, versprechen: Promise<T>): Promise<T> {
   return new Promise((fertig, fehler) => {
-    const uhr = setTimeout(() => fehler(new Error('Zeit abgelaufen')), ms);
+    const uhr = setTimeout(() => fehler(new Error('Timed out')), ms);
     versprechen.then(fertig, fehler).finally(() => clearTimeout(uhr));
   });
 }
@@ -21,7 +21,7 @@ const aktiviert = (worker: ServiceWorker) =>
   new Promise<void>((fertig, fehler) => {
     const pruefe = () => {
       if (worker.state === 'activated') fertig();
-      if (worker.state === 'redundant') fehler(new Error('Installation gescheitert'));
+      if (worker.state === 'redundant') fehler(new Error('Installation failed'));
     };
     worker.addEventListener('statechange', pruefe);
     pruefe();
@@ -52,14 +52,14 @@ export async function holeNeuesteVersion(geladen: string, basis: string): Promis
   if (!registrierung) return stand;
   const vorher = registrierung.active;
   await innerhalb(30_000, registrierung.update());
-  // Der Worker aktiviert sich selbst (skipWaiting), auch wenn er gerade noch wartet.
+  // The worker activates itself (skipWaiting), even if it is still waiting right now.
   const kommend = registrierung.installing ?? registrierung.waiting;
   if (kommend) await innerhalb(90_000, aktiviert(kommend));
   const aktiv = registrierung.active;
-  if (!aktiv) throw new Error('Kein Worker');
+  if (!aktiv) throw new Error('No worker');
   const gewechselt = aktiv !== vorher;
   const antwort = await innerhalb(90_000, frage(aktiv, gewechselt));
-  if (antwort === 'fehler') throw new Error('Auffrischen gescheitert');
+  if (antwort === 'fehler') throw new Error('Refresh failed');
   return gewechselt || antwort === 'neu' ? 'neu' : stand;
 }
 
@@ -70,7 +70,7 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
   if (!version || !laden || !meldung) return;
   const { build = '', basis = '/', laeuft = '', aktuell = '', offline = '', fehler = '' } = dialog.dataset;
   let arbeitet = false;
-  // Jedes Öffnen zählt neu: Nach „Abbrechen“ lädt auch ein noch laufender Vorgang nicht neu.
+  // Every opening counts anew: after „Abbrechen“ a still running process does not reload either.
   let durchgang = 0;
 
   const oeffne = () => {
@@ -94,7 +94,7 @@ export function versteckteAktualisierung(dialog: HTMLDialogElement, signal: Abor
   for (const art of ['pointerup', 'pointercancel', 'pointerleave']) version.addEventListener(art, abbrechen, { signal });
   window.addEventListener('scroll', abbrechen, { capture: true, passive: true, signal });
   version.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
-  // Tastatur und Screenreader (detail 0) kennen kein langes Drücken; ein kurzer Tipp mit dem Finger bleibt ohne Wirkung.
+  // Keyboard and screen reader (detail 0) have no long press; a short tap with the finger has no effect.
   version.addEventListener('click', (e) => e.detail === 0 && !dialog.open && oeffne(), { signal });
   signal.addEventListener('abort', abbrechen);
   dialog.querySelector('[data-sh-update-zu]')?.addEventListener('click', () => dialog.close(), { signal });

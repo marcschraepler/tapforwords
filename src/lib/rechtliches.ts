@@ -1,8 +1,8 @@
 import type { Sprache } from './sprechhilfe-basen';
 
 /**
- * Minimale Pflichtangaben für Impressum (§ 5 ECG / § 5 DDG) und Datenschutzerklärung (Art. 13 DSGVO)
- * der eigenständigen App Tap for Words.
+ * Minimum mandatory information for the legal notice (§ 5 ECG / § 5 DDG) and privacy policy (Art. 13 GDPR)
+ * of the standalone app Tap for Words.
  */
 export const RECHTLICHES_ANBIETER = {
   name: 'Marc Schraepler',
@@ -24,8 +24,8 @@ export const RECHTLICHES_PFADE = {
   fr: { impressum: '/fr/legal-notice/', datenschutz: '/fr/privacy/' },
 } as const;
 
-// Rechtstexte gibt es auf Deutsch, Englisch und Französisch. Die übrigen Sprachen führen im Sprachschalter
-// zurück zur eigenen App-Startseite, sonst bliebe man nach einem Klick im Footer im Englischen hängen.
+// Legal texts exist in German, English and French. In the language switcher the other languages lead
+// back to their own app start page, otherwise one would stay stuck in English after a click in the footer.
 const APP_STARTSEITEN = {
   es: '/es/',
   it: '/it/',

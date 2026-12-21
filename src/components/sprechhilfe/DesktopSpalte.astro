@@ -1,8 +1,8 @@
 ---
 /**
- * Radikal verschlankte Desktop-Begleitspalte (Flat Design, gemäß Referenz-HTML):
- * Produkt erkennen, direkt ausprobieren („Durst“), auf dem Handy öffnen oder weitergeben.
- * Vertiefende Informationen liegen in der Produktnavigation („Über die Sprechhilfe“, „Forschung & Erprobung“).
+ * Radically slimmed-down desktop companion column (flat design, according to the reference HTML):
+ * recognize the product, try it out directly (“Durst”), open it on the phone or pass it on.
+ * In-depth information is in the product navigation (“Über die Sprechhilfe”, “Forschung & Erprobung”).
  */
 import QRCode from 'qrcode';
 import { WORT_FINDEN_AKTIV } from '../../lib/sprechhilfe-wortanbieter';
@@ -12,9 +12,9 @@ import { sprechhilfe, type Sprache } from '../../lib/sprechhilfe';
 
 interface Props {
   sprache: Sprache;
-  /** Ziel des QR-Codes; aus den Einstellungen holt niemand die Einstellungsseite aufs Handy. */
+  /** Target of the QR code; nobody gets the settings page onto the phone from the settings. */
   qrPfad?: string;
-  /** Auf der Tafel hängt der Hinweis an der sichtbaren Kachel „Durst“, Schreiben und Zeichnen haben einen eigenen; sonst entfällt er. */
+  /** On the board the hint hangs on the visible tile “Durst”, writing and drawing have their own; otherwise it is omitted. */
   hinweis?: 'tafel' | 'fest' | 'schreiben' | 'zeichnen' | 'keiner';
 }
 const { sprache, qrPfad = Astro.url.pathname, hinweis = 'fest' } = Astro.props;
@@ -172,7 +172,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
       outline-offset: 2px;
       box-shadow: 0 0 0 2px #ffffff;
     }
-    /* Silbentrennung und overflow-wrap aus global.css zerschnitten die Adresse („navi-gator“); getrennt wird nur vor dem Pfad. */
+    /* Hyphenation and overflow-wrap from global.css cut up the address (“navi-gator”); it is only broken before the path. */
     .sh-spalte-adresse {
       margin: 0;
       color: var(--color-brand-blue-dark, #004a94);
@@ -192,7 +192,7 @@ const qrSvg = await QRCode.toString(qrZiel, { type: 'svg', margin: 2, errorCorre
     .sh-spalte-karte-text { margin: 0; color: var(--tfw-muted); max-width: 48ch; }
   }
 
-  /* Auf niedrigen Bildschirmen (1280 × 720) soll der QR-Code auch bei den längsten Texten ohne Scrollen sichtbar bleiben. */
+  /* On low screens (1280 × 720) the QR code should stay visible without scrolling even with the longest texts. */
   @media screen and (max-height: 50rem) {
     .sh-spalte-titel { margin-bottom: 0.5rem; font-size: 2rem; }
     .sh-spalte-ausprobieren { margin: 0.5rem 0; min-height: 3.25rem; }

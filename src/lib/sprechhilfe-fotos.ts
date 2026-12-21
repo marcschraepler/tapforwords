@@ -1,7 +1,7 @@
 /**
- * Meine Fotos der Sprechhilfe. Persönlich bedeutsame Fotos sind der am besten
- * untersuchte Weg, Gespräche bei Aphasie zu tragen (McKelvey 2010, PMID 20139353;
- * Thiessen 2022, PMID 35858268). Sie bleiben auf dem Gerät und gehen nie in einen Link.
+ * My photos in Sprechhilfe. Personally meaningful photos are the best
+ * studied way to support conversations in aphasia (McKelvey 2010, PMID 20139353;
+ * Thiessen 2022, PMID 35858268). They stay on the device and never go into a link.
  */
 export const FOTO_MAX_ANZAHL = 12;
 export const FOTO_MAX_KANTE = 1200;

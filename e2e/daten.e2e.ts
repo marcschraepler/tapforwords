@@ -12,7 +12,7 @@ async function neueFotoKachel(page: import('@playwright/test').Page, satz: strin
   await expect(fotos(page)).toHaveCount(1);
 }
 
-test('5 Foto wählen und sofort speichern', async ({ page }) => {
+test('5 choose a photo and save immediately', async ({ page }) => {
   await page.addInitScript(() => {
     const echt = window.createImageBitmap;
     window.createImageBitmap = (async (bild: ImageBitmapSource) => {
@@ -28,10 +28,10 @@ test('5 Foto wählen und sofort speichern', async ({ page }) => {
   await expect(page.locator('[data-sh-aktuelles-bild] img')).toHaveCount(0);
 });
 
-test.describe('späte Stimmen', () => {
+test.describe('late voices', () => {
   test.use({ stimmenSpaet: true });
 
-  test('6 eigener Satz und Foto nur mit Beschriftung werden gesprochen', async ({ page }) => {
+  test('6 own sentence and photo with caption only are spoken', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-saetze', '["Mein ganz eigener Satz"]'));
     await page.goto('/de/');
     await blaettereBis(page, 'li[data-sh-eigen="satz"] .sh-kachel');
@@ -60,14 +60,14 @@ test.describe('späte Stimmen', () => {
   });
 });
 
-test('7 sichern, zurücksetzen, wiederherstellen; unlesbare Fotos werden nicht verschwiegen', async ({ page }) => {
+test('7 back up, reset, restore; unreadable photos are not concealed', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => {
     localStorage.setItem('navigator-sprechhilfe-saetze', '["Mein ganz eigener Satz"]');
     localStorage.setItem('navigator-sprechhilfe-karte', JSON.stringify({ kopf: 'aphasie', eigen: '', schwer: [], bitten: ['zeit'], eigeneBitte: '', dank: false, name: 'Erika Muster', kontaktName: '', kontaktTelefon: '', aufSperrbild: false }));
   });
   await page.reload();
-  // Ein Foto ohne Text muss die Sicherung genauso überstehen.
+  // A photo without text must survive the backup just the same.
   await neueFotoKachel(page, '');
 
   await page.goto('/de/help/backup/');
@@ -92,10 +92,10 @@ test('7 sichern, zurücksetzen, wiederherstellen; unlesbare Fotos werden nicht v
 
   await page.addInitScript(() => {
     IDBObjectStore.prototype.getAll = () => {
-      throw new Error('kaputt');
+      throw new Error('broken');
     };
     IDBObjectStore.prototype.clear = () => {
-      throw new Error('kaputt');
+      throw new Error('broken');
     };
   });
   await page.goto('/de/help/backup/');

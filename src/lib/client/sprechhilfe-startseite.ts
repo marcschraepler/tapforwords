@@ -26,11 +26,11 @@ const zeige = (el: HTMLElement | null | undefined, text: string) => {
   el.hidden = !text;
 };
 
-/** Frühere Adresse des Bearbeitungsmodus; sie führt auf die normale Tafel. */
+/** Former address of edit mode; it leads to the normal board. */
 const BEARBEITEN = '#bearbeiten';
 const HINZUFUEGEN = '#aussagen-hinzufuegen';
 const AUSGEBLENDETE = '#ausgeblendete-kacheln';
-/** So viele Symbole zeigt die Symbolwahl zuerst; „Mehr Bilder“ legt je Tipp weitere dazu. */
+/** This many symbols the symbol picker shows first; “Mehr Bilder” adds further ones with each tap. */
 const BILDER_ZUERST = 12;
 const BILDER_MEHR = 12;
 type KachelArt = 'aussage' | 'thema' | 'werkzeug';
@@ -48,12 +48,12 @@ function bildElement(href: string): SVGSVGElement {
   return erstelleBildSvg(href);
 }
 
-/** Ein eigener Satz ohne Kurzwort kann 200 Zeichen lang sein; Fragen und Meldungen brauchen nur den Anfang. */
+/** A custom sentence without a short word can be 200 characters long; questions and messages only need the beginning. */
 const kurz = (wort: string) => (wort.length > 24 ? `${wort.slice(0, 23).trimEnd()}…` : wort);
 
 const spanne = (klasse: string, text: string) => Object.assign(document.createElement('span'), { className: klasse, textContent: text });
 
-/** Mit Bild oder Wort sieht ein eigener Satz aus wie eine feste Kachel; gezeigt und gesprochen wird der ganze Satz. */
+/** With a picture or word, a custom sentence looks like a fixed tile; the whole sentence is shown and spoken. */
 function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
   const knopf = document.createElement('button');
   knopf.type = 'button';
@@ -76,7 +76,7 @@ function satzKachel(satz: string, extra?: Satzbild): HTMLButtonElement {
   return knopf;
 }
 
-/** Die Tafel: Kacheln hinzufügen, aus der Großanzeige heraus ändern, ausblenden und löschen. */
+/** The board: add tiles, change them from the large display, hide and delete them. */
 export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (satz: string, von: HTMLElement, bild?: string) => void): void {
   const box = root.querySelector<HTMLElement>('[data-sh-meine]');
   const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]');
@@ -162,7 +162,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   let fotosGehen = true;
   let zuletztGespeichert = '';
   let tafelStand: OrdnungEintrag | undefined;
-  /** Verweigert der Browser das Speichern, gilt der Stand dieser Sitzung; sonst immer der gespeicherte. */
+  /** If the browser refuses to save, the state of this session applies; otherwise always the saved one. */
   const verweigert = new Set<string>();
 
   const merke = (schluessel: string, wert: unknown) => {
@@ -183,10 +183,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
 
   const eigeneKennungen = () => [...saetze.map(satzKennung), ...fotos.map((f) => fotoKennung(f.id))];
   const kennungenImRaster = () => ([...raster.children] as HTMLElement[]).map((li) => li.dataset.shId!);
-  /** `ohne`: eine eben angelegte Kennung, die beim ersten Aufbau der Tafel noch nicht mitzählt, damit sie ans Ende kommt. */
+  /** `ohne`: a just-created ID that does not yet count in the first build of the board, so that it goes to the end. */
   const tafel = (ohne?: string): OrdnungEintrag =>
     (verweigert.has(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) && tafelStand) || ladeTafelOderStandard(eigeneKennungen().filter((k) => k !== ohne));
-  /** Schreibt die Tafel und gleicht die Ausblendung der Kacheln sofort ab, auch wenn der Browser das Speichern verweigert. */
+  /** Writes the board and syncs the hiding of the tiles immediately, even if the browser refuses to save. */
   const speichereTafel = (neu: OrdnungEintrag) => {
     tafelStand = neu;
     const alles = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
@@ -250,7 +250,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   }
 
   const fokusKachel = (kennung: string) => {
-    // In der Kachelverwaltung ist die Tafel verborgen: Dort zählt die Kachel der Übersicht, die erst nach dem Neuzeichnen da ist.
+    // In tile management the board is hidden: what counts there is the tile in the overview, which only exists after re-rendering.
     if (root.dataset.shModus === 'anordnen')
       return requestAnimationFrame(() => {
         const el = root.querySelector<HTMLElement>(`.sh-anordnen-kachel[data-kennung="${CSS.escape(kennung)}"]`);
@@ -259,7 +259,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       });
     raster.querySelector<HTMLElement>(`li[data-sh-id="${CSS.escape(kennung)}"] .sh-kachel`)?.focus({ preventScroll: false });
   };
-  /** „Neue Kachel“ liegt in der Kachelverwaltung; außerhalb übernimmt das Zahnrad den Fokus. */
+  /** “Neue Kachel” is in tile management; outside it, the gear takes the focus. */
   const ersatzFokus = () => (neuKnopf && !neuKnopf.hidden ? neuKnopf : root.querySelector<HTMLElement>('[data-sh-einstellungen-link]'));
 
   const zeichneSaetze = () => {
@@ -289,7 +289,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const ladeFotos = async () => {
     try {
       fotos = await alleFotos();
-      // Erst jetzt sind alle eigenen Kacheln bekannt; die Migration alter Anordnungen darf gespeichert werden.
+      // Only now are all custom tiles known; the migration of old arrangements may be saved.
       ladeTafel(eigeneKennungen(), true);
       bestand.uebernimm();
       raster.dataset.shGemerkt = JSON.stringify(ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG))[TAFEL] ?? null);
@@ -301,7 +301,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
   };
 
-  /* Status und Hervorhebung nach dem Hinzufügen: enden beim nächsten Tipp oder Seitenwechsel, nicht nach einer Zeit. */
+  /* Status and highlight after adding: they end with the next tap or page change, not after a time. */
   const beendeNeu = () => {
     raster.querySelectorAll('.sh-neu-da').forEach((li) => li.classList.remove('sh-neu-da'));
     zeige(status, '');
@@ -328,7 +328,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     alles();
     return true;
   };
-  /** Größe und Reihenfolge gelten nur zusammen: Bliebe eine Hälfte stehen, tauschte ein zweites „Fertig“ die Kacheln zurück. */
+  /** Size and order only apply together: if one half stayed, a second “Fertig” would swap the tiles back. */
   const speichereAnpassung = (paare: [string, string][], groesse?: Kachelgroesse): boolean => {
     const vorher = leseGroesse();
     if ((groesse && !speichereGroesse(groesse)) || !speichereTausche(paare)) {
@@ -343,32 +343,32 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
     return true;
   };
-  // Nach „Abbrechen“ ist nichts mehr ungespeichert, die Meldung wäre falsch.
+  // After “Abbrechen” nothing is unsaved any more, so the message would be wrong.
   root.addEventListener('sh-modus', () => speicherfehler && (speicherfehler.hidden = verweigert.size === 0), { signal });
   const zeigeNeu = (kennung: string) => {
     hebeHervor(kennung);
     if (verweigert.size === 0) zeige(status, m.hinzugefuegt);
   };
-  /** „Schreiben“ legt die Kennung ab; beim nächsten Wechsel zur Tafel öffnet sie die Seite der neuen Kachel. */
+  /** “Schreiben” stores the ID; on the next switch to the board, it opens the page of the new tile. */
   const zeigeNeuVomSchreiben = () => {
     let kennung: string | null = null;
     try {
       kennung = sessionStorage.getItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
     } catch {
-      /* ohne Sitzungsspeicher bleibt es bei Seite 1 */
+      /* without session storage it stays on page 1 */
     }
     if (!kennung || !raster.querySelector(`li[data-sh-id="${CSS.escape(kennung)}"]`)) return;
     try {
       sessionStorage.removeItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ);
     } catch {
-      /* siehe oben */
+      /* see above */
     }
     zeigeNeu(kennung);
   };
   for (const art of ['pointerdown', 'keydown'] as const)
     root.addEventListener(art, (e) => !(e.target as HTMLElement).closest('[data-sh-blatt]') && beendeNeu(), { capture: true, signal });
 
-  /* Ausgeblendete Kacheln: nur mitgelieferte, die man selbst ausgeblendet hat. */
+  /* Hidden tiles: only bundled ones that the user has hidden. */
   const ausgeblendete = () => {
     const aus = new Set(tafel().aus);
     return kacheln().filter((k) => !k.eigen && k.aus && aus.has(k.kennung));
@@ -396,7 +396,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const mehrBilder = el<HTMLButtonElement>('[data-sh-mehr-bilder]');
   let bilderGezeigt = BILDER_ZUERST;
   let symbol = '';
-  /** Entfernt im Blatt: gilt auch für das gespeicherte Foto oder Bild der geöffneten Kachel. */
+  /** Removed in the sheet: also applies to the saved photo or picture of the opened tile. */
   let bildEntfernt = false;
   const setzeSymbol = (name: string) => {
     symbol = name;
@@ -406,7 +406,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     symbolKnoepfe.forEach((k, i) => (k.hidden = i >= bilderGezeigt && k.dataset.shSymbol !== symbol));
     mehrBilder.hidden = bilderGezeigt >= symbolKnoepfe.length;
   };
-  /** Einmal beim Öffnen der Symbolwahl: Während man wählt, bleibt jedes Symbol an seinem Platz. */
+  /** Once when the symbol picker opens: while choosing, every symbol stays in its place. */
   const sortiereBilder = () => {
     const woerter = `${wortFeld.value} ${satzFeld.value}`
       .toLowerCase()
@@ -431,7 +431,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const bisher = bilderGezeigt;
       bilderGezeigt += BILDER_MEHR;
       zeigeBilder();
-      // Der Knopf verschwindet mit dem letzten Symbol; der Fokus geht auf das erste neue.
+      // The button disappears with the last symbol; focus goes to the first new one.
       symbolKnoepfe[bisher]?.focus();
     },
     { signal },
@@ -443,14 +443,14 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const gespeichertesFoto = () => (offen.art === 'foto' && !bildEntfernt ? offen.foto.bild : null);
   const fotoDa = () => Boolean(neuesBild || verkleinert || gespeichertesFoto());
 
-  /** Anhören braucht Text, Speichern Text oder ein Foto. Gesperrt bleiben beide an ihrem Platz, statt eine Fehlermeldung zu erzeugen. */
+  /** Listening needs text, saving needs text or a photo. Both stay disabled in their place instead of producing an error message. */
   const nichtsZuSpeichern = () => {
     const satz = bereinigeSatz(satzFeld.value);
     return offen.art === 'fest' ? offen.hatSatz && !satz : !satz && !fotoDa();
   };
   const pruefeKnoepfe = () => {
     zeigeWiedergabe(anhoerenKnopf);
-    // Während der Ansage bleibt „Stoppen“ erreichbar, auch wenn das Feld inzwischen leer ist.
+    // During speech, “Stoppen” stays reachable even if the field is now empty.
     const gesperrt = sprichtGerade() ? !tonLaeuft() : !(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
     anhoerenKnopf.setAttribute('aria-disabled', String(gesperrt));
     speichernKnopf.setAttribute('aria-disabled', String(nichtsZuSpeichern()));
@@ -528,7 +528,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   const entwurf = () => JSON.stringify([bereinigeSatz(satzFeld.value), bereinigeWort(wortFeld.value), aktuellesBildVonForm(), offen.art === 'foto' && bildEntfernt]);
   let originalEntwurf = '';
   let sheetAusloeser: HTMLElement | null = null;
-  /** Läuft noch eine Verkleinerung, wartet „Speichern“ darauf; ein Ergebnis für ein früheres Blatt verfällt. */
+  /** If a downscaling is still running, “Speichern” waits for it; a result for an earlier sheet is discarded. */
   let verkleinert: Promise<boolean> | null = null;
   let wahlNr = 0;
   const verwirfWahl = () => {
@@ -556,7 +556,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     blatt.scrollTop = 0;
     fokus?.focus();
   };
-  /** Feste Kacheln haben nur Symbole; dann führt „Bild hinzufügen“ ohne Zwischenschritt dorthin. */
+  /** Fixed tiles only have symbols; there “Bild hinzufügen” leads to them without an intermediate step. */
   const nurSymbole = () => offen.art === 'fest' || !fotosGehen;
   const oeffneSymbole = () => {
     bilderGezeigt = BILDER_ZUERST;
@@ -565,7 +565,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   };
   const oeffneBildwahl = () => {
     if (nurSymbole()) return oeffneSymbole();
-    // Am Rechner ohne Touch öffnete „Foto aufnehmen“ nur denselben Dateidialog wie „Foto auswählen“.
+    // On a computer without touch, “Foto aufnehmen” would only open the same file dialog as “Foto auswählen”.
     el('[data-sh-kamera-zeile]').hidden = window.matchMedia?.('(pointer: coarse)').matches !== true;
     zeigeAnsicht('bild', el('[data-sh-bildquellen] li:not([hidden]) button'));
   };
@@ -622,7 +622,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     zeigeAnsicht('blatt');
     oeffneDialog(blatt);
     sollOffen = true;
-    // Nicht ins Textfeld (die Tastatur verdeckte „Bild hinzufügen“) und nicht auf „Abbrechen“ (WebKit zeigt dort einen Ring).
+    // Not into the text field (the keyboard would cover “Bild hinzufügen”) and not on “Abbrechen” (WebKit shows a ring there).
     el('[data-sh-blatt-titel]').focus();
   };
   const schliesseBlatt = () => {
@@ -632,12 +632,12 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     schliesseDialog(blatt);
   };
 
-  /** Was nach dem Schließen folgt, wenn jemand das Blatt über „Position ändern“ verlässt. */
+  /** What follows after closing when someone leaves the sheet via “Position ändern”. */
   let anschluss: (() => void) | null = null;
   const fuehreFort = () => {
     const dann = anschluss;
     anschluss = null;
-    // Das Ereignis `close` kommt später und nähme dem Anordnen-Modus den Fokus.
+    // The `close` event comes later and would take the focus away from arrange mode.
     if (dann) sheetAusloeser = null;
     schliesseBlatt();
     dann?.();
@@ -663,17 +663,17 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     const jaKnopf = el('[data-sh-alarm-ja]');
     jaKnopf.textContent = weg;
     jaKnopf.classList.toggle('sh-knopf-gefahr', anlass === 'loeschen');
-    // Nie zurück in ein Textfeld: Dort ginge die Tastatur ungefragt auf.
+    // Never back into a text field: the keyboard would open there unasked.
     const von = document.activeElement;
     alarmZurueck = von instanceof HTMLElement && blatt.contains(von) && !von.matches('input, textarea') ? von : el('[data-sh-blatt-titel]');
     beiJa = ja;
     sperreAlarm();
     oeffneDialog(alarm);
-    // Bei großer Schrift steht die Frage oben, nicht der Knopf.
+    // With large text, the question is at the top, not the button.
     el('[data-sh-alarm-bleiben]').focus({ preventScroll: true });
     alarm.scrollTop = 0;
   };
-  /** Alles außer der verlierenden Handlung heißt: bleiben, nichts ändern. */
+  /** Everything except the destructive action means: stay, change nothing. */
   const bleibe = () => {
     anschluss = null;
     schliesseAlarm();
@@ -687,10 +687,10 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     },
     { signal },
   );
-  // Manche Browser schließen beim zweiten „Zurück“ ohne abbrechbares Ereignis.
+  // Some browsers close on the second “back” without a cancelable event.
   alarm.addEventListener('close', () => beiJa && !alarm.open && bleibe(), { signal });
 
-  /** Ungespeicherte Eingaben gehen nicht durch einen Fehltipp verloren. */
+  /** Unsaved input is not lost through a mistaken tap. */
   const verlasseBlatt = (dann: (() => void) | null = null) => {
     if (ansicht === 'symbole' && !nurSymbole()) return zeigeAnsicht('bild', el('[data-sh-symbol-wahl]'));
     if (ansicht === 'symbole' || ansicht === 'bild') return zeigeAnsicht('blatt', bildKnopf());
@@ -702,7 +702,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   blatt.addEventListener(
     'cancel',
     (e) => {
-      // Auch eine abgebrochene Dateiauswahl meldet `cancel`, das bis hierher aufsteigt.
+      // An aborted file selection also reports `cancel`, which bubbles up to here.
       if (e.target !== blatt) return;
       e.preventDefault();
       verlasseBlatt();
@@ -725,7 +725,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     'close',
     () => {
       if (blatt.open) return;
-      // Vom Browser geschlossen statt von uns: Der Entwurf ist noch da, also zurückholen und fragen.
+      // Closed by the browser instead of by us: the draft is still there, so bring it back and ask.
       if (sollOffen && ungespeichert()) {
         oeffneDialog(blatt);
         return verlasseBlatt();
@@ -785,7 +785,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     return '';
   };
 
-  /** Foto entfernt oder durch ein Symbol ersetzt: Aus der Fotokachel wird an ihrem Platz eine Satzkachel. */
+  /** Photo removed or replaced by a symbol: the photo tile becomes a sentence tile in its place. */
   const fotoWirdSatz = async (satz: string, wort: string, bild: string): Promise<string> => {
     if (offen.art !== 'foto') return '';
     if (!satz) return t.leerFeld;
@@ -844,8 +844,8 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       fokusAmPlatz(platz);
     } else if (offen.art === 'foto') {
       const { foto, kennung } = offen;
-      // Firefox und Safari können ein Bild aus der Datenbank nicht neu speichern, wenn sein Eintrag gelöscht ist.
-      // Lässt es sich nicht lesen, bleibt das Löschen trotzdem möglich.
+      // Firefox and Safari cannot re-save a picture from the database once its entry has been deleted.
+      // If it cannot be read, deleting is still possible.
       const bild = await foto.bild
         .arrayBuffer()
         .then((daten) => new Blob([daten], { type: foto.bild.type }))
@@ -911,7 +911,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     }
   };
 
-  /** Nach dem Ausblenden oder Löschen: die Kachel am selben Platz, sonst die letzte der Seite, sonst „Hinzufügen“. */
+  /** After hiding or deleting: the tile in the same place, otherwise the last one on the page, otherwise “Hinzufügen”. */
   const seitenKacheln = () => [...raster.querySelectorAll<HTMLElement>(':scope > li')].filter((li) => !li.hasAttribute('data-sh-ausgeblendet') && !li.hasAttribute('data-sh-aus'));
   const platzVon = (kennung: string) => seitenKacheln().findIndex((li) => li.dataset.shId === kennung);
   const fokusAmPlatz = (platz: number) =>
@@ -920,7 +920,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       const ziel = rest.length > 0 ? rest[Math.min(Math.max(platz, 0), rest.length - 1)].querySelector<HTMLElement>('.sh-kachel') : ersatzFokus();
       (ziel ?? ersatzFokus())?.focus();
     });
-  /** „Bearbeiten“ in der Großanzeige: schließt sie und öffnet das Blatt der gezeigten Kachel. */
+  /** “Bearbeiten” in the large display: closes it and opens the sheet of the shown tile. */
   const bearbeite = (kennung: string) => {
     const li = raster.querySelector<HTMLElement>(`:scope > li[data-sh-id="${CSS.escape(kennung)}"]`);
     if (!li) return;
@@ -952,7 +952,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         const rest = knoepfe();
         if (rest.length === 0) {
           schliesseDialog(versteckt);
-          // Im Anordnen-Modus verschwindet mit dem letzten Eintrag auch der Knopf, der das Blatt geöffnet hat.
+          // In arrange mode, the button that opened the sheet also disappears with the last entry.
           if (root.dataset.shModus === 'anordnen') root.querySelector<HTMLElement>('.sh-titel')?.focus({ preventScroll: true });
         }
         else rest[Math.min(index, rest.length - 1)].focus();
@@ -969,7 +969,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
         bildEntfernt = false;
         zeige(bildFehler, '');
         setzeSymbol(symbolKnopf.dataset.shSymbol ?? '');
-        // Ein Symbol allein ist kein Satz: Sein Wort steht sichtbar im Feld und lässt sich ändern.
+        // A symbol alone is not a sentence: its word is visible in the field and can be changed.
         if (offen.art !== 'fest' && !satzFeld.value.trim()) satzFeld.value = (symbolKnopf.dataset.wort ?? '').replace(/\u00ad/g, '');
         aktualisiereBild();
         return zeigeAnsicht('blatt', el('[data-sh-bild-aendern]'));
@@ -985,7 +985,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
       }
       if (treffer('[data-sh-blatt] [data-sh-anhoeren]')) {
         if (anhoerenKnopf.getAttribute('aria-disabled') === 'true') return;
-        // Ein zweiter Tipp hält an, statt den Satz doppelt zu sprechen.
+        // A second tap stops instead of speaking the sentence twice.
         if (tonLaeuft()) stoppe();
         else if (!sprichtGerade()) sprich(bereinigeSatz(satzFeld.value) || bereinigeWort(wortFeld.value));
         return;
@@ -1027,7 +1027,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     zeige(bildFehler, '');
     zeige(fehler, '');
     fotoLaedt.hidden = false;
-    // Zurück zum Blatt, noch während das Foto verkleinert wird: Man sieht, dass etwas geschieht.
+    // Back to the sheet while the photo is still being downscaled: one can see that something is happening.
     zeigeAnsicht('blatt', bildKnopf());
     verkleinert = (async () => {
       try {
@@ -1061,13 +1061,13 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
     'submit',
     async (e) => {
       e.preventDefault();
-      // Ein Foto zu speichern dauert; ein zweiter Tipp legte es doppelt an.
+      // Saving a photo takes a while; a second tap would create it twice.
       if (speichert) return;
       speichert = true;
       try {
-        // Scheitert das Foto, steht die Meldung schon da; ohne Foto zu speichern wäre nicht, was der Mensch wollte.
+        // If the photo fails, the message is already there; saving without a photo would not be what the person wanted.
         if (verkleinert && !(await verkleinert)) return;
-        // Auch Enter im Wortfeld sendet; ohne Inhalt gibt es nichts zu speichern und keine Meldung.
+        // Enter in the word field also submits; without content there is nothing to save and no message.
         if (nichtsZuSpeichern()) return;
         bestand.pruefe();
         const art = offen.art;
@@ -1140,7 +1140,7 @@ export function startseite(root: HTMLElement, signal: AbortSignal, zeigeGross: (
   zeichneAusgeblendete();
   const pfad = location.pathname;
   const folgeAdresse = () => {
-    // Beim Zurück-Wechsel auf eine andere Seite ändert sich location.pathname bereits vor dem Seitenwechsel.
+    // When navigating back to another page, location.pathname already changes before the page swap.
     const { hash } = location;
     if (location.pathname !== pfad || ![BEARBEITEN, HINZUFUEGEN, AUSGEBLENDETE].includes(hash)) return;
     history.replaceState(history.state, '', `${location.pathname}${location.search}`);

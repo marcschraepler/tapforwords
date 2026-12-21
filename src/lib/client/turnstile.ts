@@ -27,8 +27,8 @@ function lade(): Promise<Turnstile> {
 }
 
 /**
- * Unsichtbare Bot-Prüfung. Das Skript lädt erst, wenn jemand das Formular benutzt.
- * Die zurückgegebene Funktion legt vor dem Senden ein frisches Token in die Daten.
+ * Invisible bot check. The script loads only when someone uses the form.
+ * The returned function puts a fresh token into the data before sending.
  */
 export function botSchutz(form: HTMLFormElement, signal: AbortSignal): (daten: FormData) => Promise<void> {
   if (!TURNSTILE_SITEKEY) return async () => {};
@@ -37,7 +37,7 @@ export function botSchutz(form: HTMLFormElement, signal: AbortSignal): (daten: F
   return async (daten) => {
     let turnstile: Turnstile;
     try {
-      // Ohne Frist bliebe der Knopf bei einer hängenden Verbindung auf „Wird gesendet“.
+      // Without a deadline the button would stay on „Wird gesendet“ with a hanging connection.
       turnstile = await Promise.race([
         lade(),
         new Promise<never>((_, fehler) => setTimeout(() => fehler(new Error('turnstile')), WARTEN_MS)),
@@ -48,7 +48,7 @@ export function botSchutz(form: HTMLFormElement, signal: AbortSignal): (daten: F
     const ziel = document.createElement('div');
     form.append(ziel);
     let id = '';
-    // Jedes Token gilt nur einmal, deshalb je Versuch ein neues Widget.
+    // Each token is valid only once, hence a new widget per attempt.
     const token = await new Promise<string>((fertig) => {
       const uhr = setTimeout(() => fertig(''), WARTEN_MS);
       const ende = (wert: string) => {

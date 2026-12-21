@@ -18,7 +18,7 @@ import { halteWortgroesse, passeWortgroesseAn } from './sprechhilfe-wortgroesse'
 
 type TastenModus = 'system' | 'abc' | '123';
 
-/** Suchen seit dem Laden der App, nur für die grobe Stufe in der Statistik; nie gespeichert. */
+/** Searches since the app was loaded, only for the coarse bucket in the statistics; never stored. */
 let wortSuchen = 0;
 const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
   wortSuchen++;
@@ -26,8 +26,8 @@ const meldeWortSuche = (ziel: 'anbieter' | 'intern') => {
 };
 
 /**
- * „Schreiben“: eine Nachricht tippen, groß zeigen oder vorlesen lassen.
- * Dazu die Ansichten für „Wort finden“ und das gefundene Wort.
+ * “Schreiben”: type a message, show it large or have it read aloud.
+ * Plus the views for “Wort finden” and the found word.
  */
 export function schreibseite(
   root: HTMLElement,
@@ -57,7 +57,7 @@ export function schreibseite(
   const tasten123 = bereich.querySelector<HTMLElement>('[data-sh-tasten-123]');
   const tastenArtKnoepfe = [...bereich.querySelectorAll<HTMLElement>('[data-sh-tasten-art]')];
 
-  // „Wort finden“: eigenes Feld, nur im Speicher der Ansicht; fehlt es, ist die Funktion abgeschaltet.
+  // “Wort finden”: own field, only in the memory of the view; if it is missing, the function is switched off.
   const wortTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-finden"]');
   const wortFeld = wortTafel?.querySelector<HTMLTextAreaElement>('[data-sh-wort-feld]') ?? null;
   const wortKnopf = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-los]');
@@ -66,10 +66,10 @@ export function schreibseite(
   const wortRueck = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-rueck]');
   const wortTastenPlatz = wortTafel?.querySelector<HTMLElement>('[data-sh-wort-tasten]');
   const wortAktiv = !!(wortTafel && wortFeld);
-  // Wortsuche direkt in der App: nur wenn der Build sie eingeschaltet hat (`data-sh-wort-intern`).
+  // Word search directly in the app: only if the build has switched it on (`data-sh-wort-intern`).
   let internSuche: WortInternSuche | null = null;
 
-  // Ergebnis eines Rücklinks: das Wort lebt nur in dieser Variable, nie in Speicher, URL oder History-State.
+  // Result of a return link: the word lives only in this variable, never in storage, URL or history state.
   const ergebnisTafel = bereich.querySelector<HTMLElement>('[data-sh-tafel="wort-gefunden"]');
   const ergWort = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-ergebnis]');
   const vorlesenKnopf = ergebnisTafel?.querySelector<HTMLElement>('[data-sh-wort-vorlesen]');
@@ -99,9 +99,9 @@ export function schreibseite(
     balken.hidden = !sichtbar;
   };
   const zeigeRueck = (sichtbar: boolean) => zeigeUndSage(rueck, sichtbar);
-  /** Eine einzige Stelle für alle Meldungen unter den Knöpfen: es steht immer höchstens eine da. */
+  /** A single place for all messages below the buttons: there is never more than one. */
   const zeigeMeldung = (art: 'leer' | 'rueck' | null) => {
-    // Ein zweiter, versehentlicher Tipp darf den Weg zum gelöschten Text nicht verdecken.
+    // A second, accidental tap must not hide the way back to the deleted text.
     if (geleert !== null) art = 'rueck';
     if (leer) {
       if (art === 'leer' && leer.hidden) sageAn(leer.textContent ?? '');
@@ -121,7 +121,7 @@ export function schreibseite(
   };
 
   const zeigeWortRueck = (sichtbar: boolean) => zeigeUndSage(wortRueck, sichtbar);
-  /** Mit den großen Tasten bliebe das Textfeld ohne Nutzen: auf den nächsten sichtbaren Knopf. */
+  /** With the large keys the text field would be useless: move to the next visible button. */
   const fokusNach = (...ziele: (HTMLElement | null | undefined)[]) => ziele.find((z) => z && !z.closest('[hidden]'))?.focus();
 
   const aktualisiereWortLeer = () => {
@@ -186,8 +186,8 @@ export function schreibseite(
   window.addEventListener('pagehide', () => merkeEntwurf(feld.value), { signal });
 
   /*
-   * iOS legt die Bildschirmtastatur über die Seite, statt sie zu verkleinern: Das große Feld schrumpft dann so weit,
-   * dass „Zeigen und sprechen“ über der Tastatur sichtbar bleibt. Android verkleinert die Seite selbst.
+   * iOS lays the on-screen keyboard over the page instead of shrinking it: the large field then shrinks far enough
+   * that “Zeigen und sprechen” stays visible above the keyboard. Android shrinks the page itself.
    */
   const feldRahmen = bereich.querySelector<HTMLElement>('[data-sh-schreibfeld-rahmen]');
   const passeFeldAnTastatur = () => {
@@ -213,7 +213,7 @@ export function schreibseite(
   const normalisiereHash = (rawHash: string): { modus: Bereich; autoAbc?: boolean } => {
     if (rawHash === 'schreiben' || rawHash === '') return { modus: 'schreiben' };
     if (rawHash === 'wort-finden' && wortAktiv) return { modus: 'wort-finden' };
-    // Ohne Ergebnis im Speicher (etwa nach dem Neuladen) bleibt nur die Wortsuche.
+    // Without a result in memory (e.g. after reloading) only the word search remains.
     if (rawHash === 'wort-gefunden' && wortAktiv) return { modus: gefunden !== null ? 'wort-gefunden' : 'wort-finden' };
     if (rawHash === 'abc') return { modus: 'schreiben', autoAbc: true };
     return { modus: 'schreiben' };
@@ -246,7 +246,7 @@ export function schreibseite(
     zeigeVorlesen();
   };
 
-  /** Ein eingehendes `#wort=…` ist nur Transport: sofort aus der Adresse nehmen, prüfen, im Speicher der Ansicht halten. */
+  /** An incoming `#wort=…` is transport only: remove it from the address at once, check it, keep it in the memory of the view. */
   const nimmRuecklink = (): 'gueltig' | 'ungueltig' | null => {
     if (!istWortRuecklink(location.hash)) return null;
     const wort = wortAktiv ? leseWortRuecklink(location.hash) : null;
@@ -266,7 +266,7 @@ export function schreibseite(
     }
     const hash = location.hash.slice(1);
     const { modus, autoAbc } = normalisiereHash(hash);
-    // Ein neu eingehendes Wort ersetzt ein schon gezeigtes, auch wenn der Bereich derselbe bleibt.
+    // A newly incoming word replaces one already shown, even if the area stays the same.
     if (modus === offen && !autoAbc && !rucklink) return;
     const vorher = offen;
     offen = modus;
@@ -275,7 +275,7 @@ export function schreibseite(
     const imWortModus = modus === 'wort-finden';
     const imErgebnis = modus === 'wort-gefunden';
     const unten = imWortModus || imErgebnis;
-    // Mit der eigenen Wortsuche bleiben Beschreibung und Vorschläge, solange man zwischen Suche und Wortkarte wechselt.
+    // With the own word search, description and suggestions are kept while switching between search and word card.
     const bleibtImWort = internSuche !== null && (imWortModus || imErgebnis);
     if ((vorher === 'wort-finden' || (internSuche !== null && vorher === 'wort-gefunden')) && !bleibtImWort && !imWortModus) verwerfeWort();
     if (vorher === 'wort-gefunden' || imErgebnis) stoppe();
@@ -289,7 +289,7 @@ export function schreibseite(
     if (wortTafel) wortTafel.hidden = !imWortModus;
     if (ergebnisTafel) ergebnisTafel.hidden = !imErgebnis;
     if (imErgebnis && ergWort) passeWortgroesseAn(ergWort);
-    // Die eine Tastatur wandert in die geöffnete Ansicht, statt dupliziert zu werden.
+    // The single keyboard moves into the opened view instead of being duplicated.
     if (wortTastenPlatz && schreibTafel && tastenSchalter && tastenFeld) {
       if (imWortModus) wortTastenPlatz.append(tastenSchalter, tastenFeld);
       else schreibTafel.append(tastenSchalter, tastenFeld);
@@ -391,7 +391,7 @@ export function schreibseite(
       return;
     }
     try {
-      // window.open mit noopener liefert auch bei Erfolg null; der Rückgabewert sagt nichts über Erfolg.
+      // window.open with noopener returns null even on success; the return value says nothing about success.
       window.open(uebergabe.url, '_blank', 'noopener,noreferrer');
       meldeWortSuche('anbieter');
     } catch {
@@ -400,7 +400,7 @@ export function schreibseite(
     }
   };
 
-  // Erst die ausdrückliche Aktion legt das Wort an, über dieselbe Operation wie „Speichern“ beim Schreiben.
+  // Only the explicit action creates the word, via the same operation as “Speichern” when writing.
   const sichereWort = () => {
     if (gefunden === null || !ergebnisTafel || sichernKnopf?.dataset.gespeichert === 'true') return;
     const satz = bereinigeSatz(gefunden);
@@ -422,12 +422,12 @@ export function schreibseite(
     }
   };
 
-  /** Die Tafel öffnet beim nächsten Besuch die Seite dieser Kachel und hebt sie hervor. */
+  /** On the next visit the board opens the page of this tile and highlights it. */
   const merkeNeueKachel = (kennung: string) => {
     try {
       sessionStorage.setItem(STORAGE_KEYS.SPRECHHILFE_NEUER_SATZ, kennung);
     } catch {
-      /* ohne Sitzungsspeicher bleibt die Tafel auf Seite 1 */
+      /* without session storage the board stays on page 1 */
     }
   };
 
@@ -499,7 +499,7 @@ export function schreibseite(
         return;
       }
       if (ziel.closest('[data-sh-schreib-zurueck]')) {
-        // Ein Rücklink öffnet oft einen frischen Tab: nie blind zurück, sondern zu „Schreiben“. Nur die eigene Wortsuche hat noch ihre Vorschläge.
+        // A return link often opens a fresh tab: never go back blindly, but to “Schreiben”. Only the own word search still has its suggestions.
         if (offen === 'wort-gefunden' && internSuche) {
           verlasseErgebnis();
           return;

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { rueckZiel } from '../../../native/web/ruecklink';
 import { schriftfaktor } from '../../../native/web/schriftgroesse';
 
-describe('Rücklink in die App', () => {
-  it.each(['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/'])('führt /app/%swrite/ zur Schreibseite', (sprache) => {
+describe('Return link into the app', () => {
+  it.each(['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/'])('leads /app/%swrite/ to the write page', (sprache) => {
     expect(rueckZiel(`https://tapforwords.app/app/${sprache}write/#wort=Apfel`)).toBe(`/${sprache}write/#wort=Apfel`);
   });
 
@@ -16,15 +16,15 @@ describe('Rücklink in die App', () => {
     `https://tapforwords.app/app/de/write/#wort=${'a'.repeat(400)}`,
     'javascript:alert(1)',
     'kein Link',
-  ])('lehnt %s ab', (adresse) => expect(rueckZiel(adresse)).toBeNull());
+  ])('rejects %s', (adresse) => expect(rueckZiel(adresse)).toBeNull());
 });
 
-describe('Textgröße des iPhones', () => {
+describe('iPhone text size', () => {
   it.each([
     [17, 100],
     [25.5, 150],
     [53, 200],
     [14, 100],
     [NaN, 100],
-  ])('%s px ergibt %s %%', (px, faktor) => expect(schriftfaktor(px!)).toBe(faktor));
+  ])('%s px gives %s %%', (px, faktor) => expect(schriftfaktor(px!)).toBe(faktor));
 });

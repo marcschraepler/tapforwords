@@ -15,7 +15,7 @@ async function sichere(page: Page): Promise<string[]> {
 
 const exportDateien = (dateien: Record<string, string>) => Object.keys(dateien).filter((p) => p.startsWith('ausgabe/'));
 
-test('Sicherung geht an den Speicherdialog und bleibt nicht liegen', async ({ page, dateien }) => {
+test('backup goes to the save dialog and does not stay behind', async ({ page, dateien }) => {
   await mitSatz(page);
   await page.goto('/de/help/backup/');
   const dialoge = await sichere(page);
@@ -38,7 +38,7 @@ test('Abbrechen meldet nichts', async ({ page }) => {
   expect(dialoge).toEqual([]);
 });
 
-test('Fehler meldet keinen Erfolg und öffnet keinen zweiten Dialog', async ({ page }) => {
+test('error reports no success and opens no second dialog', async ({ page }) => {
   await mitSatz(page);
   await page.goto('/de/help/backup/');
   await scheitere(page, 'Speichern.speichern', 'write failed');
@@ -47,7 +47,7 @@ test('Fehler meldet keinen Erfolg und öffnet keinen zweiten Dialog', async ({ p
   expect(await aufrufe(page, 'Speichern')).toHaveLength(1);
 });
 
-test('Druckfehler wird gemeldet', async ({ page }) => {
+test('print error is reported', async ({ page }) => {
   await page.goto('/de/my-card/print/');
   await scheitere(page, 'Drucken.drucken');
   const meldung = page.waitForEvent('dialog');
@@ -60,7 +60,7 @@ test('Druckfehler wird gemeldet', async ({ page }) => {
 test.describe('iOS', () => {
   test.use({ plattformName: 'ios' });
 
-  test('Druckfehler wird gemeldet', async ({ page }) => {
+  test('print error is reported', async ({ page }) => {
     await page.goto('/de/my-card/print/');
     await scheitere(page, 'Drucken.drucken');
     const meldung = page.waitForEvent('dialog');

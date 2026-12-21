@@ -1,14 +1,14 @@
 /**
- * Geschlecht bekannter Systemstimmen, nur aus Angaben der Hersteller. Die Web Speech API
- * nennt keines, und aus einem Vornamen wird nichts geschlossen.
+ * Gender of known system voices, only from the vendors' information. The Web Speech API
+ * states none, and nothing is inferred from a first name.
  *
- * Apple: `AVSpeechSynthesisVoice.gender` und Apples Stimmenkataloge (`/System/Library/AssetsV2`,
- * auch nicht geladene Stimmen), ausgelesen am 07.12.2026 unter macOS 27.2.1 mit
- * `swift scripts/sprechhilfe-stimmen.swift`. Nach einem macOS-Update neu ausführen.
+ * Apple: `AVSpeechSynthesisVoice.gender` and Apple's voice catalogues (`/System/Library/AssetsV2`,
+ * including voices not downloaded), read on 07.12.2026 under macOS 27.2.1 with
+ * `swift scripts/sprechhilfe-stimmen.swift`. Run again after a macOS update.
  *
- * Microsoft: „Appendix A: Supported languages and voices“, abgerufen am 07.12.2026,
+ * Microsoft: „Appendix A: Supported languages and voices“, retrieved on 07.12.2026,
  * https://support.microsoft.com/en-us/windows/appendix-a-supported-languages-and-voices-4486e345-7730-53da-fcfe-55cc64300f01
- * (die Seite schreibt „Hortence“, die Stimme heißt in Windows „Hortense“).
+ * (the page writes „Hortence“, the voice is called „Hortense“ in Windows).
  */
 export type Geschlecht = 'w' | 'm';
 
@@ -18,7 +18,7 @@ const aus = (w: string, m: string): Record<string, Geschlecht> =>
     ...m.split(',').map((k) => [k.trim(), 'm'] as const),
   ]);
 
-/** Apple-Kennung (`voiceURI` in Safari). */
+/** Apple identifier (`voiceURI` in Safari). */
 export const APPLE_NACH_KENNUNG = aus(
   `com.apple.voice.compact.de-DE.Anna, com.apple.voice.super-compact.de-DE.Anna, com.apple.siri.natural.Helena,
    com.apple.voice.enhanced.de-DE.Anna, com.apple.voice.premium.de-DE.Anna, com.apple.voice.compact.de-DE.Petra,
@@ -37,7 +37,7 @@ export const APPLE_NACH_KENNUNG = aus(
    com.apple.voice.compact.sv-SE.Oskar, com.apple.voice.enhanced.sv-SE.Oskar, com.apple.ttsbundle.Oskar`,
 );
 
-/** Apple-Name je Sprache, klein und ohne Akzente, weil Chrome am Mac keine Kennung meldet. */
+/** Apple name per language, lower case and without accents, because Chrome on the Mac reports no identifier. */
 export const APPLE_NACH_NAME = aus(
   `de-de|anna, de-de|helena, de-de|petra, de-de|stimme 2, en-au|catherine, en-au|karen,
    en-au|matilda, en-gb|fiona, en-gb|kate, en-gb|martha, en-gb|serena, en-gb|stephanie,
@@ -55,7 +55,7 @@ export const APPLE_NACH_NAME = aus(
    nl-nl|xander, pl-pl|krzysztof`,
 );
 
-/** Vorname hinter „Microsoft “ im Stimmnamen von Windows. */
+/** First name after „Microsoft “ in the Windows voice name. */
 export const MICROSOFT_NACH_NAME = aus(
   `hedda, katja, caroline, hortense, julie, elsa, catherine, linda, hazel, susan, heera, zira, jenny, aria, sonia, neerja, denise, helena, laura, elvira, dalia, maria,
    francisca, raquel, fenna, colette, hanna, paulina, agnieszka, zofia`,
@@ -64,9 +64,9 @@ export const MICROSOFT_NACH_NAME = aus(
 );
 
 /**
- * Stimmen von „Speech Services by Google“: Android nennt kein Geschlecht. Gemessen an der Tonhöhe
- * auf einem Pixel 9 Pro XL (17.12.2026; männlich bis 143 Hz, weiblich ab 160 Hz). Für die übrigen
- * Sprachen waren dort keine Stimmen installiert.
+ * Voices of „Speech Services by Google“: Android states no gender. Measured by pitch
+ * on a Pixel 9 Pro XL (17.12.2026; male up to 143 Hz, female from 160 Hz). For the other
+ * languages no voices were installed there.
  */
 export const ANDROID_NACH_KENNUNG: Readonly<Record<string, Geschlecht>> = Object.fromEntries([
   ...'de-DE-language de-de-x-dea-local de-de-x-nfh-local de-de-x-star02-local de-de-x-star08-local de-de-x-star12-local de-de-x-star16-local en-GB-language en-US-language en-gb-x-gba-local en-gb-x-gbc-local en-gb-x-gbg-local en-us-x-iob-local en-us-x-iog-local en-us-x-msm00013-local en-us-x-sfg-local en-us-x-star02-local en-us-x-star08-local en-us-x-star12-local en-us-x-star16-local en-us-x-tpc-local en-us-x-tpf-local fr-CA-language fr-FR-language fr-ca-x-caa-local fr-ca-x-cac-local fr-fr-x-fra-local fr-fr-x-frc-local fr-fr-x-vlf-local'.split(' ').map((k) => [k, 'w'] as const),

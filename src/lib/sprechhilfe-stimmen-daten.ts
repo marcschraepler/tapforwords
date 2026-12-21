@@ -9,7 +9,7 @@ const AUDIO = ladeDaten('sprechhilfe-audio.json', SprechhilfeAudioSchema, audioD
 
 export const stimmenDer = (sprache: Sprache) => STIMMEN.stimmen.filter((s) => s.sprache === sprache);
 
-/** Als JSON in die Seite eingebettet; `<` maskiert, damit kein Satz das Skript-Element beenden kann. */
+/** Embedded in the page as JSON; `<` is escaped so that no sentence can end the script element. */
 export const audioVerzeichnis = (sprache: Sprache): string => {
   const laden = Object.fromEntries(STIMMEN.ladenAktiv ? stimmenDer(sprache).filter((s) => s.ladbar).map((s) => [s.art, (s.groesseMb ?? 0) + STIMMEN.laufzeitMb]) : []);
   return JSON.stringify({ sprache, ...(AUDIO[sprache] ?? { w: {}, m: {} }), laden }).replace(/</g, '\\u003c');

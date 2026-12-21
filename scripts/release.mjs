@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Schneidet ein Release: Version erhöhen, [Unreleased] in einen Versionsabschnitt verschieben, committen, taggen.
- * Pusht nichts: Der Tag-Push startet den Release-Workflow (.github/workflows/release.yml).
+ * Cuts a release: raise the version, move [Unreleased] into a version section, commit, tag.
+ * Pushes nothing: the tag push starts the release workflow (.github/workflows/release.yml).
  *
- * Aufruf: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]
+ * Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const art = args.find((a) => !a.startsWith('--'));
 if (!art) {
-  console.error('Aufruf: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]');
+  console.error('Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]');
   process.exit(2);
 }
 const trocken = flags.has('--dry-run');
@@ -22,7 +22,7 @@ const wurzel = new URL('../', import.meta.url);
 const pfad = (p) => new URL(p, wurzel);
 const sh = (cmd, a, opt = {}) => (execFileSync(cmd, a, { cwd: wurzel, encoding: 'utf8', stdio: opt.stdio ?? ['ignore', 'pipe', 'inherit'], env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } }) ?? '').trim();
 const abbruch = (text) => {
-  console.error(`Abbruch: ${text}`);
+  console.error(`Aborted: ${text}`);
   process.exit(1);
 };
 
@@ -31,26 +31,26 @@ const version = naechsteVersion(pkg.version, art);
 const vorabversion = istVorabversion(version);
 const tag = `v${version}`;
 const repoUrl = String(pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
-if (!repoUrl) abbruch('package.json hat kein repository.url.');
+if (!repoUrl) abbruch('package.json has no repository.url.');
 
 const branch = sh('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
-if (branch !== 'main' && !flags.has('--allow-branch')) abbruch(`Releases entstehen auf main (aktuell: ${branch}). Mit --allow-branch übergehen.`);
-if (sh('git', ['status', '--porcelain'])) abbruch('Arbeitsverzeichnis ist nicht sauber.');
-if (sh('git', ['tag', '--list', tag])) abbruch(`Tag ${tag} existiert bereits.`);
+if (branch !== 'main' && !flags.has('--allow-branch')) abbruch(`Releases are cut on main (current: ${branch}). Override with --allow-branch.`);
+if (sh('git', ['status', '--porcelain'])) abbruch('Working directory is not clean.');
+if (sh('git', ['tag', '--list', tag])) abbruch(`Tag ${tag} already exists.`);
 
 const changelog = readFileSync(pfad('CHANGELOG.md'), 'utf8');
 if (!hatEintraege(abschnitt(changelog, 'Unreleased'))) {
-  abbruch('Unter [Unreleased] stehen keine Einträge. Ohne nutzerverständliche Notizen gibt es kein Release.');
+  abbruch('There are no entries under [Unreleased]. There is no release without notes users can understand.');
 }
 
-console.log(`Release ${pkg.version} → ${version}${vorabversion ? ' (Vorabversion)' : ''}${trocken ? ' [Probelauf]' : ''}`);
+console.log(`Release ${pkg.version} → ${version}${vorabversion ? ' (pre-release)' : ''}${trocken ? ' [dry run]' : ''}`);
 if (trocken) {
-  console.log('\nNotizen:\n' + (abschnitt(changelog, 'Unreleased') ?? ''));
+  console.log('\nNotes:\n' + (abschnitt(changelog, 'Unreleased') ?? ''));
   process.exit(0);
 }
 
-// Erst Version und Changelog schreiben, dann die Gates auf genau diesem Stand laufen lassen.
-// Schlägt ein Gate fehl, kehrt das Arbeitsverzeichnis in den sauberen Ausgangszustand zurück.
+// Write version and changelog first, then run the gates on exactly this state.
+// If a gate fails, the working directory returns to the clean initial state.
 if (version !== pkg.version) sh('npm', ['version', version, '--no-git-tag-version']);
 const dateien = ['package.json', 'package-lock.json'];
 if (!vorabversion) {
@@ -67,7 +67,7 @@ if (!flags.has('--skip-checks')) {
     }
   } catch {
     sh('git', ['checkout', '--', ...dateien]);
-    abbruch('Ein Gate ist fehlgeschlagen. Version und Changelog sind zurückgesetzt; es wurde nichts committet oder getaggt.');
+    abbruch('A gate failed. Version and changelog have been reset; nothing was committed or tagged.');
   }
 }
 
@@ -75,4 +75,4 @@ sh('git', ['add', ...dateien]);
 sh('git', ['commit', '-m', `Release ${tag}`]);
 sh('git', ['tag', '-a', tag, '-m', `Tap for Words ${version}`]);
 
-console.log(`\n${tag} ist lokal erstellt. Zum Veröffentlichen:\n  git push origin ${branch} ${tag}`);
+console.log(`\n${tag} has been created locally. To publish:\n  git push origin ${branch} ${tag}`);

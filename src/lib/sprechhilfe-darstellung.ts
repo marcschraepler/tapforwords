@@ -5,13 +5,13 @@ export const DARSTELLUNGEN = ['hell', 'dunkel', 'system'] as const;
 export type Darstellung = (typeof DARSTELLUNGEN)[number];
 export const pruefeDarstellung = (wert: unknown): Darstellung => DARSTELLUNGEN.find((d) => d === wert) ?? 'hell';
 
-/** Grund der App im Dunkeln (`--tfw-canvas` in global.css) für Browser- und Statusleiste. */
+/** App background in dark mode (`--tfw-canvas` in global.css) for browser and status bar. */
 export const LEISTE_DUNKEL = '#121820';
 
 /**
- * Läuft im Kopf jeder App-Seite vor dem ersten Zeichnen, sonst blitzte die helle Darstellung auf. Die Website trägt es nicht und
- * bleibt hell. Der Seitenwechsel ersetzt die Attribute von <html>, deshalb bekommt das neue Dokument die Klasse schon vorher.
- * Verweigert der Browser das Speichern, gilt `wahl` bis zum Neuladen.
+ * Runs in the head of every app page before the first paint, otherwise the light appearance would flash. The website does not carry it and
+ * stays light. A page change replaces the attributes of <html>, so the new document gets the class beforehand.
+ * If the browser refuses to store, `wahl` applies until reload.
  */
 export const DARSTELLUNG_SKRIPT = `(function () {
   if (window.shDarstellung) return window.shDarstellung.wende();
@@ -30,7 +30,7 @@ export const DARSTELLUNG_SKRIPT = `(function () {
     var wahl = lies();
     var dunkel = wahl === 'dunkel' || (wahl === 'system' && system.matches);
     dok.documentElement.classList.toggle('dark', dunkel);
-    /* Am Rechner steht die App im Handyrahmen auf der hellen Website. */
+    /* On the computer the app sits in the phone frame on the light website. */
     var seite = dunkel && !rechner.matches;
     var leiste = dok.querySelector('meta[name="theme-color"]');
     var schema = dok.querySelector('meta[name="color-scheme"]');

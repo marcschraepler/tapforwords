@@ -20,7 +20,7 @@ import com.getcapacitor.BridgeWebChromeClient;
 import java.io.File;
 import java.io.IOException;
 
-/** Capacitor bietet die Kamera nur statt der Galerie an und graut Sicherungsdateien ohne bekannten Typ aus. */
+/** Capacitor offers the camera only instead of the gallery and greys out backup files without a known type. */
 public class Dateiauswahl extends BridgeWebChromeClient {
 
     private final Activity activity;
@@ -44,7 +44,7 @@ public class Dateiauswahl extends BridgeWebChromeClient {
         boolean kamera = activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
         Dateiart art = Dateiart.aus(params.getAcceptTypes(), kamera);
         if (art == Dateiart.STANDARD) return super.onShowFileChooser(view, antwort, params);
-        // Eine unbeantwortete Anfrage sperrt jede weitere.
+        // An unanswered request blocks every further one.
         beantworte(null);
         offen = antwort;
         aufnahme = null;
@@ -58,7 +58,7 @@ public class Dateiauswahl extends BridgeWebChromeClient {
 
     private Intent absicht(Dateiart art, FileChooserParams params) throws IOException {
         if (art == Dateiart.SICHERUNG) return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-        // „Foto auswählen“ zeigt direkt die Fotos des Systems, ohne Umweg über Dateien und ohne Berechtigung.
+        // „Foto auswählen“ shows the system photos directly, without a detour via files and without a permission.
         if (!(art == Dateiart.FOTO_MIT_KAMERA && params.isCaptureEnabled())) return fotoauswahl();
         leere(activity);
         File ordner = new File(activity.getCacheDir(), "aufnahmen");
@@ -83,7 +83,7 @@ public class Dateiauswahl extends BridgeWebChromeClient {
         Uri[] dateien = null;
         if (ergebnis.getResultCode() == Activity.RESULT_OK) {
             dateien = FileChooserParams.parseResult(ergebnis.getResultCode(), ergebnis.getData());
-            // Die Kamera meldet keine Adresse; das Foto liegt in der vorbereiteten Datei.
+            // The camera returns no address; the photo is in the prepared file.
             if (dateien == null && aufnahme != null && aufnahme.length() > 0) {
                 dateien = new Uri[] { FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", aufnahme) };
             }

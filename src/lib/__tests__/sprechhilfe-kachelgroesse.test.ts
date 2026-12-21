@@ -21,14 +21,14 @@ const lade = (pfad: string) => {
   return document.importNode(dok.querySelector<HTMLElement>('[data-sprechhilfe]')!, true);
 };
 
-describe('Kachelgröße: Werte', () => {
-  it('kennt nur drei Stufen und fällt sonst auf Standard', () => {
+describe('Tile size: values', () => {
+  it('knows only three levels and otherwise falls back to standard', () => {
     for (const roh of [null, undefined, '', 'riesig', 3, {}]) expect(pruefeGroesse(roh)).toBe('standard');
     expect([pruefeGroesse('gross'), pruefeGroesse('sehr-gross')]).toEqual(['gross', 'sehr-gross']);
     expect([jeSeite('standard'), jeSeite('gross'), jeSeite('sehr-gross'), jeSeite('x')]).toEqual([6, 4, 2, 6]);
   });
 
-  it('teilt dieselbe Reihenfolge in 3, 5 und 9 Seiten', () => {
+  it('splits the same order into 3, 5 and 9 pages', () => {
     const ids = Array.from({ length: 18 }, (_, i) => `k${i}`);
     const aus = (je: number) => bildeSeiten(ids, je);
     expect([aus(6).length, aus(4).length, aus(2).length]).toEqual([3, 5, 9]);
@@ -36,15 +36,15 @@ describe('Kachelgröße: Werte', () => {
   });
 });
 
-describe('Kachelgröße: Sicherung', () => {
-  it('schreibt die Größe nur, wenn sie nicht Standard ist, und liest sie zurück', () => {
+describe('Tile size: backup', () => {
+  it('writes the size only if it is not standard, and reads it back', () => {
     expect(baueSicherung([], []).groesse).toBeUndefined();
     expect(baueSicherung([], [], {}, new Date(), undefined, {}, undefined, 'standard')).not.toHaveProperty('groesse');
     const datei = JSON.stringify(baueSicherung(['Hallo.'], [], {}, new Date(), undefined, {}, undefined, 'sehr-gross'));
     expect(leseSicherung(datei)!.groesse).toBe('sehr-gross');
   });
 
-  it('ignoriert eine fehlende oder ungültige Größe', () => {
+  it('ignores a missing or invalid size', () => {
     const roh = JSON.parse(JSON.stringify(baueSicherung(['Hallo.'], [])));
     expect(leseSicherung(JSON.stringify(roh))!.groesse).toBeUndefined();
     expect(leseSicherung(JSON.stringify({ ...roh, groesse: 'riesig' }))!.groesse).toBeUndefined();
@@ -52,13 +52,13 @@ describe('Kachelgröße: Sicherung', () => {
   });
 });
 
-describe('Kachelgröße: Speichern', () => {
+describe('Tile size: saving', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
   });
 
-  it('speichert die Wahl und entfernt den Schlüssel bei Standard', () => {
+  it('saves the choice and removes the key for standard', () => {
     expect(leseGroesse()).toBe('standard');
     expect(speichereGroesse('gross')).toBe(true);
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBe('gross');
@@ -66,16 +66,16 @@ describe('Kachelgröße: Speichern', () => {
     expect(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE)).toBeNull();
   });
 
-  it('meldet, wenn das Speichern scheitert, und lässt die alte Stufe stehen', () => {
+  it('reports if saving fails, and keeps the old level', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('voll', 'QuotaExceededError');
+      throw new DOMException('full', 'QuotaExceededError');
     });
     expect(speichereGroesse('gross')).toBe(false);
     expect(leseGroesse()).toBe('standard');
   });
 });
 
-describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () => {
+describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: board', () => {
   let root: HTMLElement;
   let ab: AbortController;
   beforeEach(() => {
@@ -91,7 +91,7 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
     document.body.append(root);
     ab = new AbortController();
     const raster = root.querySelector<HTMLElement>('[data-sh-start] [data-sh-kacheln]')!;
-    // Das Inline-Skript läuft in jsdom nicht; es setzt dieses Attribut vor dem ersten Paint.
+    // The inline script does not run in jsdom; it sets this attribute before the first paint.
     const g = localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE);
     if (g === 'gross' || g === 'sehr-gross') raster.dataset.shGroesse = g;
     kachelRaster(root, ab.signal);
@@ -132,7 +132,7 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
     expect(root.querySelector<HTMLElement>('[data-sh-anfang]')!.hidden).toBe(false);
   });
 
-  it('Das Haus führt von einer späteren Seite auf Seite 1 zurück', () => {
+  it('the house leads from a later page back to page 1', () => {
     localStorage.setItem(STORAGE_KEYS.SPRECHHILFE_KACHELGROESSE, 'sehr-gross');
     const raster = starte();
     const anfang = root.querySelector<HTMLElement>('[data-sh-anfang]')!;
@@ -145,7 +145,7 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Tafel', () =>
   });
 });
 
-describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Inline-Skript im Raster', () => {
+describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Tile size: inline script in the grid', () => {
   afterEach(() => {
     localStorage.clear();
     document.body.innerHTML = '';
@@ -170,8 +170,8 @@ describe.skipIf(!existsSync(seite(f.pfade.tafel)))('Kachelgröße: Inline-Skript
   });
 });
 
-describe('Kachelgröße: Registrierung der Seiten', () => {
-  it('nimmt die Druckseite in den Offline-Cache und in die Seitenstatistik auf', () => {
+describe('Tile size: registration of the pages', () => {
+  it('includes the print page in the offline cache and the page statistics', () => {
     for (const sprache of ['de', 'en'] as const) {
       const pfade = sprechhilfe(sprache).pfade;
       expect(offlineSeiten(sprache)).toContain(pfade.tafelDrucken);

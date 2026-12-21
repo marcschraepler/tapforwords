@@ -8,7 +8,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Eine Kommunikationshilfe muss auch mit dem Stummschalter des iPhones zu hören sein.
+        // A communication aid must be audible even with the iPhone's silent switch on.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         return true
     }

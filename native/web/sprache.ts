@@ -1,6 +1,6 @@
 /**
- * Die Android-WebView hat kein `speechSynthesis`. Dieser Ersatz bietet den Teil der Web-Schnittstelle,
- * den die Sprechhilfe nutzt, auf der Sprachausgabe des Geräts (`SprachausgabePlugin`).
+ * The Android WebView has no `speechSynthesis`. This substitute provides the part of the web interface
+ * that Sprechhilfe uses, on top of the device's speech output (`SprachausgabePlugin`).
  */
 export interface SprachPlugin {
   stimmen(): Promise<{ bereit: boolean; stimmen: { id: string; sprache: string; qualitaet: number }[] }>;
@@ -9,7 +9,7 @@ export interface SprachPlugin {
   addListener(name: 'sprache' | 'bereit', f: (daten: { id: string; art: 'beginn' | 'ende' | 'fehler' | 'gestoppt' }) => void): unknown;
 }
 
-/** Manche Dienste melden nichts: ohne diese Grenzen bliebe „Stoppen“ stehen. */
+/** Some services report nothing: without these limits “Stoppen” would stay stuck. */
 const BEGINN_FRIST = 8_000;
 const endeFrist = (text: string, tempo: number) => Math.max(15_000, (text.length * 250) / tempo);
 

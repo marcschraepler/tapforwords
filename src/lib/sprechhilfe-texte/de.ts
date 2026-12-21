@@ -1,8 +1,8 @@
-/** Alle sichtbaren Texte der deutschen Sprechhilfe. Symbole und Reihenfolge stehen in ../sprechhilfe.ts. */
+/** All visible texts of the German Sprechhilfe. Symbols and order are in ../sprechhilfe.ts. */
 const AUSWEIS_KURZ = 'Mir fehlen Worte, nicht der Verstand.';
 const AUSWEIS_SATZ = `Ich habe eine Aphasie. ${AUSWEIS_KURZ}`;
 
-/** Ein Ort auf der Tafel. `art` ist in jeder Sprache gleich und trägt Symbole und Statistik; `slug` ist die Adresse. */
+/** A place on the board. `art` is the same in every language and carries symbols and analytics; `slug` is the address. */
 export interface SituationText {
   art: 'zuhause' | 'station' | 'arzt' | 'amt' | 'einkauf' | 'unterwegs';
   slug: string;
@@ -12,15 +12,15 @@ export interface SituationText {
   beschreibung: string;
   felder?: { wort: string; text: string }[];
   saetze: { wort: string; text: string }[];
-  /** Der Satz, den das Vorschaubild beim Teilen dieser Seite im Handy zeigt; muss auf der Seite vorkommen. */
+  /** The sentence the preview image shows on a phone when this page is shared; must occur on the page. */
   bildSatz: string;
 }
 
 export const de = {
   name: 'Tap for Words',
   kurzadresse: 'tapforwords.app/de',
-  /** Produktseite im Website-Rahmen, außerhalb des Werkzeugs (eigene Leiste, kein Dock). */
-  /** Vorschaubild beim Teilen (scripts/generate-sprechhilfe-og.mjs). */
+  /** Product page in the website frame, outside the tool (own bar, no dock). */
+  /** Preview image when sharing (scripts/generate-sprechhilfe-og.mjs). */
   vorschaubild: {
     marke: 'Tap for Words · Sprechhilfe bei Aphasie',
     titel: 'Hilfe beim Sprechen',
@@ -64,10 +64,10 @@ export const de = {
     titel: 'Ich habe eine Aphasie.',
     kurz: 'Aphasie erschwert es mir, Sprache zu verwenden und zu verstehen. Aphasie selbst beeinträchtigt nicht die Intelligenz.',
     worteKurz: AUSWEIS_KURZ,
-    /** Wird zur Vollbildkarte gesprochen: Kopf und Bitten, ohne die zweite Zeile. */
+    /** Spoken for the full-screen card: header and requests, without the second line. */
     text: 'Ich habe eine Aphasie. Bitte sprechen Sie langsam, fragen Sie mich mit Ja oder Nein und lassen Sie mir Zeit.',
     bitte: 'Bitte:',
-    /** Je Position mit Piktogramm: zeit, langsamer, ja-oder-nein. */
+    /** Per position with pictogram: time, slower, yes-or-no. */
     hinweise: ['Mir Zeit zum Antworten lassen', 'Langsam und deutlich sprechen', 'Mir Ja- oder Nein-Fragen stellen'],
     koepfe: { worte: AUSWEIS_KURZ, person: 'Ich bin ein Mensch mit Aphasie.', schlaganfall: 'Ich hatte einen Schlaganfall.' },
     schwerTitel: 'Meine Kommunikationsschwierigkeiten',
@@ -669,7 +669,7 @@ export const de = {
       iphone: { name: 'iPhone und iPad', schritte: ['Öffnen Sie „Einstellungen“, dann „Bedienungshilfen“.', 'Tippen Sie auf „Lesen & Sprechen“ (auf älteren Geräten „Gesprochene Inhalte“), dann auf „Stimmen“.', 'Wählen Sie Deutsch und tippen Sie auf eine Stimme.', 'Tippen Sie auf das Wolkensymbol.'] },
       android: { name: 'Android', schritte: ['Öffnen Sie die Einstellungen.', 'Suchen Sie nach „Sprachdaten installieren“.', 'Wählen Sie Deutsch.'] },
       mac: { name: 'Mac', schritte: ['Öffnen Sie „Systemeinstellungen“, dann „Bedienungshilfen“.', 'Öffnen Sie „Lesen & Sprechen“.', 'Klicken Sie neben „Systemstimme“ auf die Info-Taste.', 'Wählen Sie eine deutsche Stimme. Fehlt sie noch, wird sie geladen.'] },
-      // Microsoft-Support „Herunterladen von Sprachen und Stimmen …“ (4c83a8d8-7486-42f7-8e46-2b0fdf753130), geprüft 05.12.2026.
+      // Microsoft Support “Herunterladen von Sprachen und Stimmen …” (4c83a8d8-7486-42f7-8e46-2b0fdf753130), checked 05.12.2026.
       windows: { name: 'Windows', schritte: ['Öffnen Sie die Einstellungen, dann „Zeit & Sprache“.', 'Öffnen Sie „Sprache & Region“.', 'Fügen Sie Deutsch hinzu und installieren Sie dabei „Text-zu-Sprache“.', 'Steht Deutsch schon in der Liste: Klicken Sie dort auf „Optionen“ und laden Sie „Text-zu-Sprache“ herunter.'] },
     },
     neuOeffnen: 'Öffnen Sie Tap for Words danach neu.',
@@ -712,7 +712,7 @@ export const de = {
       karte: 'Wenn Sie etwas erklären müssen',
     },
   },
-  /** Hinweis auf der Tafel, solange die Sprechhilfe nicht auf dem Startbildschirm liegt; je Gerät nur ein Weg. */
+  /** Hint on the board as long as Sprechhilfe is not on the home screen; only one path per device. */
   installieren: {
     knopf: 'Zum Startbildschirm hinzufügen',
     knopfHinweis: 'Tippen Sie auf den Knopf. Ihr Browser fragt dann kurz nach, ob Tap for Words hinzugefügt werden soll.',
@@ -794,9 +794,9 @@ export const de = {
     format: 'Format',
   },
   appKurzname: 'Tap for Words',
-  /** Projektseite in der Seitensprache; leer, wo die Startseite genügt. */
+  /** Project page in the page language; empty where the start page is enough. */
   manifestBeschreibung: 'Sätze groß zeigen und vorsprechen lassen, bei Aphasie',
-  /** Meldungen, die erst im Browser entstehen; landen als JSON auf der Seite. */
+  /** Messages that only arise in the browser; end up as JSON on the page. */
   client: {
     getauscht: 'Getauscht: „{a}“ und „{b}“',
     textKopieren: 'Text kopieren',
@@ -893,6 +893,6 @@ export const de = {
 };
 
 export type SprechhilfeTexte = Omit<typeof de, 'client'> & {
-  /** `…Einige`: eigene Mehrzahlform für 2–4, 22–24 … (Intl.PluralRules „few“), z. B. Polnisch. */
+  /** `…Einige`: own plural form for 2–4, 22–24 … (Intl.PluralRules “few”), e.g. Polish. */
   client: (typeof de)['client'] & { saetzeEinige?: string; fotosEinige?: string };
 };

@@ -24,24 +24,24 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(ordner, { recursive: true, force: true }));
 
-describe('Prüfung des Web-Teils der App', () => {
-  it('lässt einen vollständigen Stand durch', () => {
+describe('Check of the web part of the app', () => {
+  it('lets a complete state through', () => {
     expect(pruefeNativ(ordner)).toEqual([]);
   });
 
   it.each([
-    ['extra/index.html', '<html><head></head>', 'Brücke'],
-    ['extra.html', `${KOPF}<link rel="manifest" href="/bruecke.js">`, 'Manifest'],
-    ['extra.html', `${KOPF}<!-- https://stats.msvg.eu -->`, 'Statistik'],
+    ['extra/index.html', '<html><head></head>', 'bridge'],
+    ['extra.html', `${KOPF}<link rel="manifest" href="/bruecke.js">`, 'manifest'],
+    ['extra.html', `${KOPF}<!-- https://stats.msvg.eu -->`, 'analytics'],
     ['extra.css', '@media (display-mode: standalone){}', 'standalone'],
-    ['extra.html', `${KOPF}<script type="application/json" id="sh-audio">{"laden":{"w":1}}</script>`, 'Nachladen'],
+    ['extra.html', `${KOPF}<script type="application/json" id="sh-audio">{"laden":{"w":1}}</script>`, 'download'],
     ['extra.html', `${KOPF}<script type="application/json" id="sh-audio">{</script>`, 'JSON'],
-    ['extra.html', `${KOPF}<img src="/fehlt.webp">`, 'ins Leere'],
-    ['extra.html', `${KOPF}<script src="https://example.com/x.js"></script>`, 'fremdem'],
-    ['de/sw.js', '', 'gehört nicht'],
-    ['extra.html', `${KOPF}<dialog data-sh-update></dialog>`, 'versteckte'],
-    ['extra.js', 'fetch("/api/wort")', 'Wortsuche'],
-  ])('meldet %s: %#', (pfad, inhalt, wort) => {
+    ['extra.html', `${KOPF}<img src="/fehlt.webp">`, 'broken reference'],
+    ['extra.html', `${KOPF}<script src="https://example.com/x.js"></script>`, 'third-party'],
+    ['de/sw.js', '', 'does not belong'],
+    ['extra.html', `${KOPF}<dialog data-sh-update></dialog>`, 'hidden'],
+    ['extra.js', 'fetch("/api/wort")', 'word search'],
+  ])('reports %s: %#', (pfad, inhalt, wort) => {
     schreibe(pfad, inhalt);
     const probleme = pruefeNativ(ordner);
     expect(probleme).toHaveLength(1);
@@ -49,13 +49,13 @@ describe('Prüfung des Web-Teils der App', () => {
     expect(probleme[0]).toContain(wort);
   });
 
-  it('meldet einen Rücklink, der an der App vorbeiführt', () => {
+  it('reports a return link that bypasses the app', () => {
     schreibe('de/write/index.html', `${KOPF}<div data-sh-wort-basis="https://tapforwords.app/de/write/#wort="></div>`);
-    expect(pruefeNativ(ordner)).toEqual([expect.stringContaining('de/write/index.html: Rücklink')]);
+    expect(pruefeNativ(ordner)).toEqual([expect.stringContaining('de/write/index.html: return link')]);
   });
 
-  it('meldet eine fehlende Seite', () => {
+  it('reports a missing page', () => {
     rmSync(join(ordner, 'pl/my-card/index.html'));
-    expect(pruefeNativ(ordner)).toEqual(['pl/my-card/index.html: Seite fehlt']);
+    expect(pruefeNativ(ordner)).toEqual(['pl/my-card/index.html: page missing']);
   });
 });

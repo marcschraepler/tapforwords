@@ -8,7 +8,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** Dialoge, Tastatur und `prefers-color-scheme` folgen der Wahl in der App. Sie liegt zusätzlich hier, weil das Fenster vor der Seite steht. */
+/** Dialogs, keyboard and `prefers-color-scheme` follow the choice in the app. It is also stored here because the window exists before the page. */
 @CapacitorPlugin(name = "Darstellung")
 public class DarstellungPlugin extends Plugin {
 

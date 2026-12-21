@@ -1,14 +1,14 @@
 import { writeFileSync } from 'node:fs';
 import { test, expect } from './hilfen';
 
-/** Mit TFW_PDF_DIR landen die PDFs zur Sichtprüfung in diesem Ordner. */
+/** With TFW_PDF_DIR the PDFs land in this folder for visual inspection. */
 const ORDNER = process.env.TFW_PDF_DIR;
 
 for (const anzahl of [18, 30, 50]) {
-  test(`Tafeldruck mit ${anzahl} Kacheln: Reihen bleiben ganz, die Seitenzahl passt`, async ({ page }) => {
+  test(`board printing with ${anzahl} tiles: rows stay whole, the page count fits`, async ({ page }) => {
     await page.goto('/de/help/print-board/');
     if (anzahl > 18) {
-      // Eingeblendete Bibliothekskacheln machen aus den 18 Standardkacheln die größere Tafel.
+      // Unhidden library tiles turn the 18 default tiles into the larger board.
       await page.evaluate((n) => {
         const alle = Object.keys(JSON.parse(document.getElementById('sh-druck-daten')!.textContent ?? '{}'));
         const standard = [...document.querySelectorAll('.std-feld')].length;
@@ -25,14 +25,14 @@ for (const anzahl of [18, 30, 50]) {
     const pdf = await page.pdf({ preferCSSPageSize: true, format: 'A4' });
     const seiten = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
     const reihen = Math.ceil(anzahl / 3);
-    // Antworten 22 mm plus je Reihe mindestens 55 mm auf 269 mm nutzbarer Höhe.
+    // Answers 22 mm plus at least 55 mm per row on 269 mm usable height.
     expect(seiten).toBeGreaterThanOrEqual(Math.ceil((22 + reihen * 55) / 269));
     expect(seiten).toBeLessThanOrEqual(Math.ceil((22 + reihen * 75) / 269) + 1);
     if (ORDNER) writeFileSync(`${ORDNER}/tafel-${anzahl}.pdf`, pdf);
   });
 }
 
-test('Tafeldruck: Kopfzeile der App fehlt im Druck, die Herkunftszeile steht', async ({ page }) => {
+test('board printing: the app header is absent in print, the source line is there', async ({ page }) => {
   await page.goto('/de/help/print-board/');
   await expect(page.locator('[data-sh-drucken]')).toHaveAttribute('aria-disabled', 'false');
   await page.emulateMedia({ media: 'print' });

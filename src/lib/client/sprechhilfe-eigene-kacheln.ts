@@ -1,11 +1,11 @@
 import { ordneStart } from '../sprechhilfe-ordnung';
 import { ladeTafel } from './sprechhilfe-bestand';
 
-/** Weit über der Zahl der mitgelieferten Kacheln, damit deren Nummern nie mit denen eigener Kacheln zusammenfallen. */
+/** Far above the number of bundled tiles, so their numbers never coincide with those of own tiles. */
 const AB = { satz: 1000, foto: 2000 } as const;
 
 /**
- * Eigene Sätze und Fotos als Kacheln der Tafel. Ohne gespeicherte Stelle kommen sie hinter die festen; die Seitenaufteilung übernimmt `kachelRaster`.
+ * Own sentences and photos as tiles on the board. Without a saved position they come after the fixed ones; `kachelRaster` handles the pagination.
  */
 export function setzeEigeneKacheln(root: HTMLElement, art: 'satz' | 'foto', kacheln: { kennung: string; kachel: HTMLElement }[]): void {
   const raster = root.querySelector<HTMLElement>('[data-sh-kacheln]');

@@ -18,7 +18,7 @@ vi.mock('../client/sprechhilfe-fotos', () => ({
   neuesFoto: vi.fn(async () => undefined),
 }));
 
-/** Frisches Gerät: Der erste eigene Eintrag darf Seite 1 nie berühren, er steht auf Seite 2. */
+/** Fresh device: the first own entry must never touch page 1, it goes on page 2. */
 const startSeite = resolve(process.cwd(), 'dist/de/index.html');
 const tafel = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.SPRECHHILFE_ORDNUNG) ?? '{}').tafel as { r: string[]; aus: string[] };
 const erwarteStandardVorn = () => {
@@ -52,8 +52,8 @@ const seite1 = (root: HTMLElement) => {
   return sicht.slice(0, 6).map((li) => li.dataset.shId);
 };
 
-describe('Leerer Speicher: speichereNeuenSatz (Schreiben und „Wort speichern“)', () => {
-  it('lässt die Standardordnung vorn und hängt den Satz hinten an', () => {
+describe('Empty storage: speichereNeuenSatz (write and “Wort speichern”)', () => {
+  it('keeps the default order in front and appends the sentence at the end', () => {
     expect(speichereNeuenSatz('Brille', [])).toBe('gespeichert');
     erwarteStandardVorn();
     expect(tafel().r.at(-1)).toBe(satzKennung('Brille'));
@@ -61,8 +61,8 @@ describe('Leerer Speicher: speichereNeuenSatz (Schreiben und „Wort speichern�
   });
 });
 
-describe.skipIf(!existsSync(startSeite))('Leerer Speicher: Hinzufügen auf der Tafel', () => {
-  it('Satz: Seite 1 bleibt exakt die Standardseite', () => {
+describe.skipIf(!existsSync(startSeite))('Empty storage: adding on the board', () => {
+  it('sentence: page 1 stays exactly the default page', () => {
     const root = lade(startSeite);
     startseite(root, ab.signal, () => undefined);
     root.querySelector<HTMLElement>('[data-sh-kachel-neu]')!.click();
@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(startSeite))('Leerer Speicher: Hinzufügen auf der T
     expect(root.querySelector('[data-sh-seitenstand], .sh-seitenstand')?.textContent ?? '').not.toMatch(/^1 von/);
   });
 
-  it('Foto: Seite 1 bleibt exakt die Standardseite', async () => {
+  it('photo: page 1 stays exactly the default page', async () => {
     vi.mocked(neuesFoto).mockImplementation(async (foto: Foto) => {
       vi.mocked(alleFotos).mockResolvedValue([foto]);
     });
@@ -94,8 +94,8 @@ describe.skipIf(!existsSync(startSeite))('Leerer Speicher: Hinzufügen auf der T
   });
 });
 
-describe.skipIf(!existsSync(startSeite))('Leerer Speicher: weitere Schreibwege', () => {
-  it('„Ausblenden“ schreibt eine vollständige Ordnung', () => {
+describe.skipIf(!existsSync(startSeite))('Empty storage: further write paths', () => {
+  it('“Ausblenden” writes a complete order', () => {
     const root = lade(startSeite);
     startseite(root, ab.signal, () => undefined);
     const bearbeiten = root.querySelector<HTMLElement>('[data-sh-gross-bearbeiten]')!;

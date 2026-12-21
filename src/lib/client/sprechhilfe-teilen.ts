@@ -5,7 +5,7 @@ export function kannTextTeilen(): boolean {
   return typeof navigator.canShare !== 'function' || navigator.canShare({ text: 'a' });
 }
 
-/** Ohne vorheriges `await` aufrufen: Teilen braucht den unmittelbaren Tipp. */
+/** Call without a preceding `await`: sharing needs the immediate tap. */
 export async function teileText(text: string): Promise<TeilErgebnis> {
   try {
     await navigator.share({ text });

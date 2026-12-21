@@ -11,14 +11,14 @@ import { seitenTexte } from './sprechhilfe-texte';
 
 export const eigeneKarte = (): Karte => ladeKarte(lies(STORAGE_KEYS.SPRECHHILFE_KARTE));
 
-/** Die Standardkarte wird nicht gespeichert: So heißt „Schlüssel vorhanden“ immer „angepasst“. */
+/** The default card is not stored: that way "key present" always means "customised". */
 export function speichereKarte(karte: Karte): boolean {
   if (!istStandard(karte)) return schreibe(STORAGE_KEYS.SPRECHHILFE_KARTE, JSON.stringify(karte));
   entferne(STORAGE_KEYS.SPRECHHILFE_KARTE);
   return true;
 }
 
-/** Eingaben der früheren Seite /kommunikationskarte/ ziehen einmal um; eine schon angepasste Karte bleibt. */
+/** Input from the former page /kommunikationskarte/ moves over once; an already customised card stays. */
 export function uebernimmAlteKarte(): void {
   const alt = ausAlterKarte(lies(STORAGE_KEYS.KOMMUNIKATIONSKARTE));
   if (!alt) return;
@@ -86,7 +86,7 @@ export function fuelleKarte(box: ParentNode, k: KarteInhalt): void {
   });
 }
 
-/** Vollbildkarte in der gewählten Kartensprache; liefert den Vorlesetext. Die App-Sprache bleibt. */
+/** Full-screen card in the chosen card language; returns the read-aloud text. The app language stays. */
 export function karteInSprache(box: HTMLElement, sprache: Sprache): string {
   const { sprache: seite, karte: eigeneTexte } = seitenTexte();
   const alle = JSON.parse(document.getElementById('sh-karten')?.textContent ?? '{}') as Partial<Record<Sprache, SprechhilfeTexte['karte']>>;
@@ -104,7 +104,7 @@ export function karteInSprache(box: HTMLElement, sprache: Sprache): string {
   return inhalt.gesprochen;
 }
 
-/** Seite „Meine Aphasiekarte“: zeigt direkt die aktuelle persönliche Karte. */
+/** Page „Meine Aphasiekarte“: shows the current personal card directly. */
 export function karteAnzeigen(root: HTMLElement, signal: AbortSignal): void {
   const ansicht = root.querySelector<HTMLElement>('[data-sh-karte-ansicht]');
   const texte = seitenTexte().karte;
@@ -114,7 +114,7 @@ export function karteAnzeigen(root: HTMLElement, signal: AbortSignal): void {
   zeige();
 }
 
-/** Seite „Meine Karte bearbeiten“: jede Änderung wird sofort lokal gespeichert. */
+/** Page „Meine Karte bearbeiten“: every change is saved locally right away. */
 export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
   const form = root.querySelector<HTMLFormElement>('[data-sh-karte-form]');
   const texte = seitenTexte().karte;
@@ -192,10 +192,10 @@ export function karteBearbeiten(root: HTMLElement, signal: AbortSignal): void {
   lade();
 }
 
-/** Die Bilder zu den Speichern-Links: `fetch` auf blob:-Adressen verbietet die Content-Security-Policy. */
+/** The images for the save links: the Content Security Policy forbids `fetch` on blob: addresses. */
 export const eigeneBilder = new WeakMap<HTMLAnchorElement, Blob>();
 
-/** Ausweisseite: Sperrbild aus der eigenen Karte; ohne Anpassung bleibt das feste Bild. */
+/** ID card page: lock screen image from the own card; without customisation the fixed image stays. */
 export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-karte-ausgabe]');
   const texte = seitenTexte().karte;
@@ -248,7 +248,7 @@ export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
     const mein = ++lauf;
     const karte = eigeneKarte();
     const angepasst = !istStandard(karte);
-    // Solange das eigene Bild entsteht, darf weder das Standardbild erscheinen noch gespeichert werden.
+    // While the own image is being created, the default image must neither appear nor be saved.
     if (angepasst && !adresse) {
       laedt.hidden = false;
       sageAn(laedt.textContent ?? '');
@@ -271,7 +271,7 @@ export function karteAusgeben(root: HTMLElement, signal: AbortSignal): void {
     adresse = blob ? URL.createObjectURL(blob) : '';
     if (blob) eigeneBilder.set(link, blob);
     else eigeneBilder.delete(link);
-    // Schlägt das eigene Bild fehl, darf nicht unbemerkt das Standardbild gespeichert werden.
+    // If the own image fails, the default image must not be saved unnoticed.
     zeigeFehler(angepasst && !blob);
     if (angepasst && !blob) return;
     bild.src = adresse || fest.src;
@@ -353,7 +353,7 @@ function notfallKopieren(box: HTMLElement, texte: SprechhilfeTexte['karte'], sig
         await navigator.clipboard.writeText(feld.textContent ?? '');
         status.textContent = knopf.dataset.kopiert ?? '';
       } catch {
-        // Ohne Zwischenablage bleibt der Text markiert, zum Kopieren über das Menü des Geräts.
+        // Without clipboard access the text stays selected, to be copied via the device menu.
         window.getSelection()?.selectAllChildren(feld);
         status.textContent = knopf.dataset.fehler ?? '';
       }
@@ -363,10 +363,10 @@ function notfallKopieren(box: HTMLElement, texte: SprechhilfeTexte['karte'], sig
   return zeige;
 }
 
-/** 54 mm bei 96 CSS-Pixeln je Zoll. */
+/** 54 mm at 96 CSS pixels per inch. */
 const HOEHE_PORTEMONNAIE = (54 / 25.4) * 96;
 
-/** Misst jede Seite in ihrer echten Druckbreite; nichts wird verkleinert, um zu passen. */
+/** Measures each side at its real print width; nothing is shrunk to make it fit. */
 export function passtNichtInsPortemonnaie(box: HTMLElement): boolean {
   const vorher = box.dataset.gross;
   box.dataset.gross = 'false';
@@ -380,7 +380,7 @@ export function passtNichtInsPortemonnaie(box: HTMLElement): boolean {
   return zuVoll;
 }
 
-/** Druckseite für das Portemonnaie: befüllt Vorder- und Rückseite (bzw. große Fassung) aus derselben Karte. */
+/** Print page for the wallet: fills front and back (or large version) from the same card. */
 export function karteDrucken(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-karte-druck]');
   const texte = seitenTexte().karte;

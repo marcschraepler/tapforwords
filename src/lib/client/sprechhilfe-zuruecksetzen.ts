@@ -6,10 +6,10 @@ import { alleFotos, loescheAlleFotos, type Foto } from './sprechhilfe-fotos';
 import { entferne, lies, schreibe, STORAGE_KEYS } from './sprechhilfe-speicher';
 import { fuelle, mengen, seitenTexte } from './sprechhilfe-texte';
 
-/** Ein zittriger Doppeltipp auf den roten Einstieg darf nicht gleich löschen. */
+/** A shaky double tap on the red entry point must not delete right away. */
 const SPERRE_MS = 800;
 
-/** „Zurücksetzen“: Eigenes löschen erst nach Bestätigung, nur sichtbar, wenn es etwas zu löschen gibt. */
+/** “Zurücksetzen”: delete the user's own content only after confirmation, only visible if there is something to delete. */
 export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-sh-reset]');
   if (!box) return;
@@ -31,7 +31,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
     return { n, m, ...mengen(t, n, m, sprache) };
   };
 
-  /** Reste ohne eigene Anzeige: ein begonnener Text oder die Karte einer früheren Fassung. */
+  /** Leftovers without their own display: a text in progress or the card of an earlier version. */
   const hatRest = (k: string) => {
     try {
       return Boolean(lies(k) || sessionStorage.getItem(k));
@@ -101,7 +101,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
         try {
           sessionStorage.removeItem(k);
         } catch {
-          /* ohne Sitzungsspeicher gibt es keinen Entwurf */
+          /* without session storage there is no draft */
         }
       });
       const ordnung = ladeOrdnung(lies(STORAGE_KEYS.SPRECHHILFE_ORDNUNG));
@@ -114,7 +114,7 @@ export function zuruecksetzen(root: HTMLElement, signal: AbortSignal): void {
       }
       if (geaendert) schreibe(STORAGE_KEYS.SPRECHHILFE_ORDNUNG, JSON.stringify(ordnung));
       let text = t.eigenesWeg;
-      // Auch bei unlesbarem Speicher löschen: Die Anzahl 0 heißt dann nicht, dass nichts da ist.
+      // Delete even with unreadable storage: the count 0 then does not mean that there is nothing.
       if (fotos.length > 0 || typeof indexedDB !== 'undefined') await loescheAlleFotos().catch(() => (text = t.eigenesFehler));
       window.dispatchEvent(new Event('sh-alles-geloescht'));
       zurWahl();

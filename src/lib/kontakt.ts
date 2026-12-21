@@ -1,6 +1,6 @@
 /**
- * Kontakt- und Rueckmeldeformular von Tap for Words. Formular, Pruefung (Browser und
- * functions/api/kontakt.ts) und Mail lesen dieselbe Konfiguration.
+ * Contact and feedback form of Tap for Words. Form, validation (browser and
+ * functions/api/kontakt.ts) and e-mail read the same configuration.
  */
 
 export type FeldTyp = 'text' | 'textarea' | 'radio' | 'email' | 'checkbox';
@@ -9,28 +9,28 @@ export interface Feld {
   name: string;
   label: string;
   typ: FeldTyp;
-  /** Text der Fehlermeldung, wenn das Feld leer bleibt. Ohne: freiwillig. */
+  /** Text of the error message if the field is left empty. Without it: optional. */
   fehlt?: string;
   hilfe?: string;
   optionen?: readonly { wert: string; text: string; kurz?: string }[];
   autocomplete?: string;
   zeilen?: number;
-  /** Kurzer Titel in der Mail statt des Labels. */
+  /** Short title in the e-mail instead of the label. */
   mail?: string;
-  /** Checkbox: Text in der Mail, wenn sie nicht angekreuzt ist. Ohne: Zeile entfaellt. */
+  /** Checkbox: text in the e-mail if it is not ticked. Without it: the line is omitted. */
   nein?: string;
-  /** Nur sichtbar und gesendet, wenn diese Auswahl getroffen ist (NHS „conditional reveal“). */
+  /** Only visible and sent if this option is selected (NHS “conditional reveal”). */
   nurWenn?: { feld: string; wert: string };
 }
 
 export interface Anliegen {
-  /** Seitenueberschrift. */
+  /** Page heading. */
   titel: string;
-  /** Satz unter der Ueberschrift; nennt ein Link die Ressource, ersetzt `einleitungMitRessource` ihn. */
+  /** Sentence below the heading; if a link names the resource, `einleitungMitRessource` replaces it. */
   einleitung?: string;
   einleitungMitRessource?: string;
   felder: readonly Feld[];
-  /** Alle Felder freiwillig, aber eines muss gefuellt sein; der Fehler steht am genannten Feld. */
+  /** All fields optional, but one must be filled in; the error appears at the named field. */
   mindestensEins?: { feld: string; text: string };
   danke: string;
   betreff: (w: Werte) => string;
@@ -44,7 +44,7 @@ function kuerze(text: string, max = 60): string {
 }
 
 export const ANLIEGEN = {
-  // Formular nur in der Sprechhilfe (Marc, 05.12.2026): Antippen genügt, Text ist freiwillig.
+  // Form only in the Sprechhilfe (Marc, 05.12.2026): tapping is enough, text is optional.
   sprechhilfe: {
     titel: 'Rückmeldung zur Sprechhilfe',
     felder: [
@@ -91,16 +91,16 @@ export type Anlass = keyof typeof ANLIEGEN;
 
 export const KONTAKT_ENDPUNKT = '/api/kontakt';
 
-/** Öffentlicher Schlüssel des Turnstile-Widgets; leer = Bot-Prüfung im Browser aus. */
+/** Public key of the Turnstile widget; empty = bot check in the browser off. */
 export const TURNSTILE_SITEKEY: string = '0x4AAAAAAGrBlv5t0vMUZxDq';
 export const TURNSTILE_AKTION = 'kontakt';
 export const TURNSTILE_FELD = 'cf-turnstile-response';
 
 export const MAX_NACHRICHT = 2000;
 export const MAX_KURZ = 300;
-/** Verstecktes Feld, das nur Skripte ausfuellen. */
+/** Hidden field that only scripts fill in. */
 export const FALLE = 'webseite';
-/** Ueber den Link mitgegeben, nie vom Besucher getippt. */
+/** Passed along via the link, never typed by the visitor. */
 export const KONTEXT = ['ressource', 'seite', 'eintrag'] as const;
 
 export const NAME_FELD: Feld = { name: 'name', label: 'Ihr Name (freiwillig)', typ: 'text', autocomplete: 'name' };
@@ -119,7 +119,7 @@ export interface KontaktFehler {
 
 const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]{2,}$/;
 
-/** Eine Zeile ohne Steuerzeichen: Alles Kurze kann in einem Mailkopf landen. */
+/** One line without control characters: anything short can end up in a mail header. */
 function einzeilig(wert: unknown): string {
   return typeof wert === 'string' ? wert.replace(/\p{Cc}+/gu, ' ').trim().slice(0, MAX_KURZ) : '';
 }
@@ -152,7 +152,7 @@ export function pruefeKontakt(anlass: Anlass, lies: (feld: string) => unknown): 
   return { werte, fehler };
 }
 
-/** Text der Danke-Meldung; nennt die Adresse, an die geantwortet wird. */
+/** Text of the thank-you message; names the address the reply goes to. */
 export function dankeText(anlass: Anlass, email: string): string {
   return `${ANLIEGEN[anlass].danke}${email ? ` Wir antworten Ihnen an ${email}.` : ''}`;
 }
