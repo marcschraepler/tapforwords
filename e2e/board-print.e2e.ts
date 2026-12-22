@@ -8,6 +8,8 @@ for (const count of [18, 30, 50]) {
   test(`board printing with ${count} tiles: rows stay whole, the page count fits`, async ({ page }) => {
     await page.goto('/de/help/print-board/');
     if (count > 18) {
+      // Counted below: on a slow machine the page may not have drawn its tiles yet.
+      await expect(page.locator('.std-feld')).toHaveCount(18);
       // Unhidden library tiles turn the 18 default tiles into the larger board.
       await page.evaluate((n) => {
         const all = Object.keys(JSON.parse(document.getElementById('app-print-data')!.textContent ?? '{}'));
