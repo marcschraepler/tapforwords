@@ -6,7 +6,7 @@ Findings and recommendations, not a roadmap and no approval to build. The bindin
 
 | Candidate | Evidence for aphasia | Accessibility and interface cost | Technical effort, offline, privacy | Recommendation |
 |---|---|---|---|---|
-| Personal recordings on own tiles | Weak and indirect; none for the feature itself | Playing: no extra step. Recording: about four extra steps, usually with a helper | M to L; fully offline; voices are sensitive data | **Test with the phone's own recorder first**, then a narrow version after approval |
+| Personal recordings on own tiles | Weak and indirect; none for the feature itself | Playing: no extra step. Recording: about four extra steps, usually with a helper | M to L; fully offline; voices are sensitive data | **Built** in the narrow version on Marc's order of 22.12.2026, part of 1.7.0; benefit still unproven |
 | Supported first setup | Moderate for training in self-chosen situations; none for a wizard | A wizard would stand before the first tap | S as a sheet; nothing stored | **Test on paper** |
 | Partner support | Strong for training people; none for a sheet or in-app hint | None on paper or on the card; high between tap and speech | S as a sheet; nothing stored | **Test on paper** (hypothesis H1) |
 | Repeat last utterance | None | A permanent button competes with tiles and may replay something private | S; memory only | **Observe**: “Nochmal” exists in the large view |
