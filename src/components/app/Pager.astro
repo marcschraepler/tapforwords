@@ -8,7 +8,7 @@ const t = f.frame;
 
 {/* Above the tiles: the page number, below it two labelled buttons on the tile grid; without a target a button stays greyed out.
     Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
-<div class="app-paging" data-app-paging hidden data-app-not-print data-pagefind-ignore>
+<div class="app-paging" data-app-paging data-app-waiting data-app-not-print data-pagefind-ignore>
   <span class="app-state" data-app-state data-template={t.stand} role="status"></span>
   <button type="button" data-app-page="-1">
     <Icon name="ph:caret-left-bold" aria-hidden="true" />

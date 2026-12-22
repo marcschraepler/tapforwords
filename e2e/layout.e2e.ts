@@ -1,0 +1,189 @@
+import { readdirSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { expect, newTile, PNG, test, tileManager } from './helpers';
+import { layoutFaults, show, type View } from './layout-audit';
+
+test.use({
+  permissions: ['microphone'],
+  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+});
+
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl'];
+const base = (language: string) => (language === 'en' ? '/' : `/${language}/`);
+
+const VIEWS: View[] = [
+  { width: 320, height: 568 },
+  { width: 320, height: 568, text: 200 },
+  { width: 390, height: 844, dark: true },
+  { width: 390, height: 844, text: 150 },
+  { width: 667, height: 375 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+];
+
+/** For the other languages: the sizes at which a longer word runs out of space first. */
+const BRIEF = [VIEWS[0]!, VIEWS[1]!, VIEWS[4]!];
+
+/** Long words and a long sentence, as people write them; nothing about them can be shortened by the app. */
+const LONG = 'Donaudampfschifffahrtsgesellschaft: Ich möchte heute Nachmittag mit meiner Tochter in die Stadt fahren und dort in Ruhe einen Kaffee trinken.';
+
+const tap = (page: Page, selector: string) => page.locator(selector).first().evaluate((e: HTMLElement) => e.click());
+
+/** Everything a person can have in front of them that has no address of its own. */
+const STATES: Record<string, (page: Page) => Promise<void>> = {
+  board: async () => undefined,
+  'large view': async (page) => tap(page, '[data-app-start] .app-tile'),
+  'large view with a long own sentence': async (page) => tap(page, `[data-app-start] [data-sentence="${LONG}"]`),
+  'arranging tiles': tileManager,
+  'new tile, empty': newTile,
+  'new tile with photo and long text': async (page) => {
+    await newTile(page);
+    await page.locator('#app-new-sentence').fill(LONG);
+    await page.locator('input[type=file]').first().setInputFiles(PNG);
+    await expect(page.locator('[data-app-current-image] img')).toBeVisible();
+  },
+  'choosing a picture': async (page) => {
+    await newTile(page);
+    await tap(page, '[data-app-image-add]');
+  },
+  'choosing a symbol': async (page) => {
+    await newTile(page);
+    await tap(page, '[data-app-image-add]');
+    await tap(page, '[data-app-symbol-choice]');
+  },
+  recording: async (page) => {
+    await newTile(page);
+    await tap(page, '[data-app-recording-open]');
+    await tap(page, '[data-app-record]');
+    await expect(page.locator('[data-app-record]')).toHaveAttribute('data-running', 'true');
+    await page.waitForTimeout(1200);
+    await tap(page, '[data-app-record]');
+    await expect(page.locator('[data-app-recording-listen]')).toBeVisible();
+  },
+  'recording refused': async (page) => {
+    await page.evaluate(() => (navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotAllowedError'))));
+    await newTile(page);
+    await tap(page, '[data-app-recording-open]');
+    await tap(page, '[data-app-record]');
+    await expect(page.locator('[data-app-record]')).toHaveAttribute('data-running', 'false');
+  },
+  'question before discarding': async (page) => {
+    await newTile(page);
+    await page.locator('#app-new-sentence').fill(LONG);
+    await tap(page, '[data-app-sheet-close]');
+    await expect(page.locator('dialog[data-app-alarm]')).toBeVisible();
+  },
+  'editing a saved tile': async (page) => {
+    await tap(page, `[data-app-start] [data-sentence="${LONG}"]`);
+    await tap(page, '[data-app-large-edit]');
+    await expect(page.locator('dialog[data-app-sheet]')).toBeVisible();
+  },
+  'writing with the message that text is missing': async (page) => {
+    await tap(page, '[data-app-write-link]');
+    await tap(page, '[data-app-show]');
+    await expect(page.locator('[data-app-empty]')).toBeVisible();
+  },
+};
+
+/** Faults with the views in which they occur, so that one report shows everything. */
+async function look(page: Page, where: string, views = VIEWS, ignore?: RegExp): Promise<void> {
+  const found = new Map<string, string[]>();
+  for (const view of views) {
+    await show(page, view);
+    // Known and open, see “Automated layout check” in docs/ios-hig-audit-and-design-system.md.
+    const torn = view.text === 200 && !where.endsWith('first visit') ? /^word torn/ : undefined;
+    for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %`]);
+  }
+  expect.soft([...found].map(([fault, at]) => `${fault} [${at.join(', ')}]`), where).toEqual([]);
+}
+
+for (const language of LANGUAGES) {
+  test(`${language}: nothing is cut, covered or too small in any state of the board`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.addInitScript((text) => {
+      localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen');
+      localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify([text]));
+    }, LONG);
+    for (const [name, open] of Object.entries(STATES)) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('about:blank');
+      await page.goto(base(language));
+      await open(page);
+      await look(page, `${language}, ${name}`);
+    }
+  });
+}
+
+/** Every built page, so that a new one is checked without anybody adding it here. */
+const PAGES = readdirSync('dist', { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('index.html'))
+  .map((file) => `/${file.slice(0, -'index.html'.length)}`)
+  .sort();
+const languageOf = (path: string) => /^\/(de|fr|it|es|pt|nl|sv|pl)\//.exec(path)?.[1] ?? 'en';
+
+for (const language of LANGUAGES) {
+  test(`${language}: every page fits, and nothing jumps while it loads`, async ({ page }) => {
+    test.setTimeout(180_000);
+    const pages = PAGES.filter((path) => languageOf(path) === language);
+    expect(pages.length).toBeGreaterThan(40);
+    await page.addInitScript(() => {
+      localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen');
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.shift += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    for (const path of pages) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+      // Up to 0.1 counts as good (Core Web Vitals). The page with instructions per device picks one of four only with the
+      // script; without it all four must stay readable, and nothing that can be tapped moves.
+      if (!path.endsWith('/add-voices/'))
+        expect.soft(await page.evaluate(() => (window as unknown as { shift: number }).shift), `${path} jumps while loading`).toBeLessThan(path === base(language) ? 0.02 : 0.1);
+      await look(page, path, language === 'de' ? VIEWS : BRIEF);
+    }
+  });
+}
+
+test('first visit: the guidance is complete and can be closed at every size', async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const language of LANGUAGES) {
+    await page.goto(base(language));
+    await expect(page.locator('[data-app-firstuse][data-app-placed]')).toBeVisible();
+    // It lies over the board on purpose until the first tap.
+    await look(page, `${language}, first visit`, VIEWS, /^(controls overlap|cannot be reached: (?!<button data-app-firstuse-close))/);
+  }
+});
+
+for (const path of ['help/print-board/', 'my-card/print/']) {
+  test(`print view ${path}: nothing is cut on A4 in any language`, async ({ page }) => {
+    await page.addInitScript((text) => localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify([text])), LONG);
+    for (const language of LANGUAGES) {
+      await page.emulateMedia({ media: 'screen' });
+      await page.goto(base(language) + path);
+      await page.waitForTimeout(300);
+      await page.emulateMedia({ media: 'print' });
+      // A4 less the usual margins, at 96 dpi. Paper has no controls.
+      await look(page, `${language}, ${path}`, [{ width: 718, height: 1047 }], /^(control|cannot)/);
+    }
+  });
+}
+
+test('the check itself notices every kind of fault', async ({ page }) => {
+  const faults = async (html: string) => {
+    await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif">${html}`);
+    return (await layoutFaults(page)).join('\n');
+  };
+  await page.setViewportSize({ width: 320, height: 568 });
+  const button = (style: string, text = 'Weiter') => `<button style="${style}">${text}</button>`;
+  expect(await faults(`<p>Text</p>${button('width:80px;height:48px')}`)).toBe('');
+  expect(await faults('<div style="width:400px;height:20px"></div>')).toContain('80 px too wide');
+  expect(await faults('<p style="width:60px;overflow:hidden;white-space:nowrap">Aphasiekarte zeigen</p>')).toContain('text cut at the side');
+  expect(await faults('<p style="width:90px;height:20px;overflow:hidden">Aphasiekarte zeigen und lesen</p>')).toContain('text cut in height');
+  expect(await faults('<p style="width:20px;overflow-wrap:anywhere">Tippen</p>')).toContain('word torn apart');
+  expect(await faults(button('width:80px;height:30px'))).toContain('control only 80 × 30 px');
+  expect(await faults(button('width:80px;height:48px') + button('width:80px;height:48px;margin-left:-20px', 'Zurück'))).toContain('controls overlap');
+  expect(await faults(`${button('width:80px;height:48px')}<div style="position:fixed;inset:0;background:#fff">Hinweis</div>`)).toContain('cannot be reached');
+});

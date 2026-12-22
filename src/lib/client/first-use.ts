@@ -24,10 +24,12 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
     const start = tiles.parentElement!.getBoundingClientRect().top;
     const overCard = landscape.matches && card !== null;
     panel.toggleAttribute('data-app-over-card', overCard);
+    // At strongly enlarged text the panel is taller than the room above the tiles; its × must not end up under the title.
+    const highest = (root.querySelector('.app-bar')?.getBoundingClientRect().bottom ?? 0) - start;
     const pointer = parseFloat(getComputedStyle(panel, '::after').borderTopWidth) || 12;
     panel.style.top = overCard
       ? `${card.getBoundingClientRect().top - start}px`
-      : `${tiles.getBoundingClientRect().top - start - panel.offsetHeight - pointer - 6}px`;
+      : `${Math.max(tiles.getBoundingClientRect().top - start - panel.offsetHeight - pointer - 6, highest)}px`;
     panel.setAttribute('data-app-placed', '');
   };
   landscape.addEventListener('change', place, { signal });

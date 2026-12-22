@@ -390,3 +390,13 @@ Convention and measurement, not evidence of benefit for people with aphasia.
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.
+
+## Automated layout check
+
+`e2e/layout.e2e.ts` opens every built page and every state of the board in nine languages, from 320 px to desktop, in portrait and landscape, light and dark, with text up to 200 %. `e2e/layout-audit.ts` measures instead of comparing screenshots: text cut off, words torn apart, page too wide, controls smaller than 44 px, overlapping or unreachable controls, tiles that jump while loading. There are no reference images to maintain. One test feeds it deliberately broken pages, so that the check itself cannot silently stop working.
+
+- A new page is included by itself. A new dialog or state needs one line in `STATES`.
+- A fault that is intended is an exception in the check, with the reason beside it.
+- It cannot judge whether something looks good, and it runs in Chromium only. Safari and real devices stay on the list in `device-test-checklist.md`.
+
+Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor, print preview. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects such words everywhere.

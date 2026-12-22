@@ -93,6 +93,8 @@ const w = siteTexts(language);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* Room to tap that does not move the lines apart. */
+  .app-legal-content :global(p > a:only-child) { padding-block: 0.75rem; }
   .app-legal-content :global(p a),
   .app-legal-content :global(li a) {
     display: inline;

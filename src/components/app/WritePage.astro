@@ -315,7 +315,9 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
     inset: auto 0.5rem 0.5rem;
     display: flex;
     flex-direction: column;
+    pointer-events: none;
   }
+  .app-write-message button { pointer-events: auto; }
   .app-write-message:not(:has(> :not([hidden]))) { display: none; }
   .app-write-message .app-empty-hint { padding: 0 0.375rem; }
   .app-writefield-frame:has(.app-write-message > :not([hidden])) .app-writefield::placeholder { color: transparent; }

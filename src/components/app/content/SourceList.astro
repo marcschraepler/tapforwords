@@ -46,6 +46,8 @@ const Wrapper = open ? 'div' : 'details';
 
   .uh-literatur a { color: var(--color-brand-blue-dark, #004a94); font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .uh-literatur a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  /* At strongly enlarged text an address is longer than the line. */
+  @media (max-width: 17em) { .uh-literatur a { white-space: normal; overflow-wrap: anywhere; } }
   @media (max-width: 30rem) { .uh-details-inhalt { padding-left: 0; } }
   /* The component is also used on the always light website; only the app has the dark appearance. */
   :global(.dark) .uh-quellen { border-color: var(--app-divider); }

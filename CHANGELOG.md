@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** With very large text on a small phone, tiles can be arranged again, buttons keep their full label, and the note on the first visit stays readable
+- **Fixed:** The tiles no longer jump down while the app opens
+- **Fixed:** The preview for printing the aphasia card fits on small phones
+
 ## [1.7.0] - 2026-12-22
 
 - **New:** Tiles you made yourself can now speak with a real voice. When you add or edit such a tile, “Record your own voice” lets you or someone close to you speak the text, listen to it, record it again or delete it. It is optional and changes nothing on the board. The recording also plays offline and on devices without a voice; if it ever cannot be played, the device voice speaks the text as before. The microphone is only used while you record.

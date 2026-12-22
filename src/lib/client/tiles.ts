@@ -52,6 +52,7 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
       grid.dataset.appPagenumber = String(sheet);
       const one = sheets === 1;
       bar.hidden = one;
+      bar.removeAttribute('data-app-waiting');
       bar.toggleAttribute('data-one', one);
       bar.toggleAttribute('data-later', sheet > 0);
       bar.toggleAttribute('data-two', sheets === 2);

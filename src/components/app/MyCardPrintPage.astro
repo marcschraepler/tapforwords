@@ -92,6 +92,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
 <style>
   .skd-wrap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .skd-hint {
@@ -186,11 +187,12 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-small {
     color: #52606d;
   }
-  .skd-format { display: grid; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .skd-format { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
   .skd-format legend { margin-bottom: 0.375rem; padding: 0; font-size: 1.0625rem; font-weight: 700; }
   .skd-format label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   .skd-format label:has(:checked) { border-color: var(--app-blue); background: var(--app-blue-light); }
   .skd-format label:has(:disabled) { color: var(--app-quiet); cursor: default; }
+  .skd-format span { min-width: 0; overflow-wrap: anywhere; }
   .skd-format input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
   .skd-hint[hidden] { display: none; }
   .skd-actions {
@@ -229,6 +231,10 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     border: 0.6pt solid #14283d;
     border-radius: 2.5mm;
     break-inside: avoid;
+  }
+  /* The preview has the real size of the card, which is wider than the smallest phones. */
+  @media screen and (max-width: 389px) {
+    .skd-wrap[data-large='false'] .skd-card { zoom: 0.76; }
   }
   .skd-wrap[data-large='false'] .skd-header {
     padding: 2.5mm 3.5mm;

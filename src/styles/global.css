@@ -349,3 +349,5 @@
 .app-site-button:hover { background: var(--tfw-fill-active); border-color: var(--tfw-fill-active); }
 .app-site-button-side { background: var(--tfw-surface); color: var(--color-brand-blue-dark); }
 .app-site-button-side:hover { background: var(--tfw-soft-blue); }
+/* At strongly enlarged text a label is wider than the screen. */
+@media (max-width: 17em) { :is(.app-site-button, .app-site-button-side, .app-site-link) { max-width: 100%; padding-inline: 0.5rem; overflow-wrap: anywhere; text-align: center; } }

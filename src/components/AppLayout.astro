@@ -691,6 +691,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-paging { display: grid; grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--app-gap); row-gap: 0.125rem; margin-block: 0 0.25rem; }
   .app:has(.app-actions) { --app-paging-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .app-paging[hidden] { display: none; }
+  /* Until the script has divided the tiles into pages, the bar keeps its place: otherwise the tiles jump down under the finger. */
+  .app-paging[data-app-waiting] { visibility: hidden; }
+  .app-paging[data-app-waiting] .app-state::before { content: '1'; }
+  @media (scripting: none) { .app-paging { display: none; } }
   .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
   .app-paging button:disabled { border-style: dashed; border-color: var(--app-line-strong); background: transparent; color: var(--app-quiet); opacity: 0.7; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
@@ -1731,6 +1735,20 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-arrange-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   .app-arrange-buttons button { min-height: 3.25rem; }
   .app-arrange-buttons button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
+  /* Heading, hint and buttons would otherwise leave no strip in which a tile can be tapped. „Fertig“ stays in place. */
+  @media screen and (max-width: 17em) {
+    .app[data-app-mode='anordnen'] .app-bar { position: static; }
+    .app[data-app-mode='anordnen'] .app-title { flex-basis: 100%; }
+    .app-arrange-buttons button { font-size: min(1.125rem, 5.6vw); }
+    .app-sheet-header { position: static; }
+    .app-gear { margin-block: 0; }
+    /* Beside the hand only single letters would fit. */
+    .app-firstuse-hand { display: none; }
+    .app-firstuse .app-firstuse-text, .app-firstuse .app-firstuse-text strong, .app-firstuse .app-firstuse-result { font-size: min(1.25rem, 7vw); }
+    /* Longest words in one piece: „Aphasiekarte“, „Toilette“. */
+    .app-idcard-banner .app-idcard-banner-title { font-size: min(2.375rem, 9vw); }
+    .app-arrange-tile .app-arrange-word { font-size: min(1.125rem, 6vw); }
+  }
   .app-arrange-handle { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 1.125rem; color: var(--app-quiet); pointer-events: none; }
   .app-arrange-handle svg { width: 1.125rem; height: 1.125rem; }
   .app-arrange-check { position: absolute; top: 0.25rem; left: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--app-blue); color: var(--app-surface); pointer-events: none; }
