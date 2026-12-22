@@ -327,6 +327,27 @@ function play(text: string, source: string, replacement: SpeechSynthesisVoice | 
   return true;
 }
 
+/**
+ * A personal recording, at its natural speed. If it is damaged, the voice of the device says the text instead, so that a tile
+ * never stays silent because of its recording.
+ */
+export function speakRecording(text: string, source: string, language?: Language): boolean {
+  if (canSpeak()) window.speechSynthesis.cancel();
+  const { mein, ended, failed } = begin(text);
+  playAudio(
+    source,
+    1,
+    ended,
+    () => {
+      if (mein !== job) return;
+      if (!text || !speak(text, language)) failed();
+    },
+    reportSoundStart,
+    6,
+  );
+  return true;
+}
+
 let soundAddress: string | null = null;
 
 function compute(text: string, language: Language, kind: Gender, replacement: SpeechSynthesisVoice | null): boolean {

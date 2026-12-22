@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Tiles you made yourself can now speak with a real voice. When you add or edit such a tile, “Record your own voice” lets you or someone close to you speak the text, listen to it, record it again or delete it. It is optional and changes nothing on the board. The recording also plays offline and on devices without a voice; if it ever cannot be played, the device voice speaks the text as before. The microphone is only used while you record.
+- **Data:** Recordings are stored on your device and are included in “Back up data”. Older backup files still work. Loading a backup never replaces a recording that is already on the device, and “Reset” deletes the recordings too. Your existing phrases, photos and settings are not changed.
+- **Improved:** On the printed communication board, the full sentences are now larger and easier to read.
+
 ## [1.6.0] - 2026-12-22
 
 - **Improved:** On a computer, the text next to the app now says first what Tap for Words helps with, introduces “Draw” with a link to try it, and shows a short tip that fits the screen you are on. Next to the pictures it now just says “Try it now.”, because the app itself shows what to tap. The separate “Find a word” block there is gone; “Find a word” stays in “Write” and in the help.

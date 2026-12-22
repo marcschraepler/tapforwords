@@ -36,8 +36,8 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(DATA_TEXTS.de.titel).toBe('Meine Daten');
     expect(DATA_TEXTS.en.titel).toBe('My data');
     expect(appContent('de').cardPage.bearbeiten).toBe('Meine Karte bearbeiten');
-    expect(DATA_TEXTS.de.info).toBe('Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.');
-    expect(DATA_TEXTS.en.info).toBe('Your personal phrases and photos stay on your device.');
+    expect(DATA_TEXTS.de.info).toBe('Ihre persönlichen Sätze, Fotos und Aufnahmen bleiben auf Ihrem Gerät.');
+    expect(DATA_TEXTS.en.info).toBe('Your personal phrases, photos and recordings stay on your device.');
   });
 
   it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, two actions without chevron, board printing and reset (%s)', (language) => {

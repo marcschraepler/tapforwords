@@ -7,10 +7,12 @@ import { Icon } from 'astro-icon/components';
 import { imageChoice, CUSTOM_MAX_LENGTH, appContent, type Language } from '../../lib/app';
 import { WORD_MAX_LENGTH } from '../../lib/limits';
 import { tileImage } from '../../lib/images';
+import { RECORDING_TEXTS } from '../../lib/recording-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = f.myPage;
+const recording = RECORDING_TEXTS[language];
 const mineTexts = JSON.stringify({
   editor: t.editor,
   neu: t.add,
@@ -73,6 +75,12 @@ const questions = JSON.stringify({
         <p class="app-image-loading" data-app-photo-loading role="status" hidden>{t.photoLoads}</p>
         <p class="app-error" data-app-image-error role="alert" hidden></p>
       </div>
+      <button type="button" class="app-button app-image-change" data-app-recording-open hidden>
+        <Icon name="ph:microphone-bold" aria-hidden="true" />
+        <span data-app-recording-label>{recording.add}</span>
+        <Icon name="ph:caret-right-bold" aria-hidden="true" />
+      </button>
+      <p class="app-recording-hint" data-app-recording-hint role="status" hidden></p>
       <button type="button" class="app-button app-image-change" data-app-position hidden>
         <Icon name="ph:arrows-left-right-bold" aria-hidden="true" />
         <span>{t.positionChange}</span>
@@ -108,6 +116,22 @@ const questions = JSON.stringify({
       </ul>
       <input type="file" accept="image/*" capture="environment" data-app-photo-camera hidden />
       <input type="file" accept="image/*" data-app-photo-choice hidden />
+    </div>
+    <div class="app-recording" data-app-recording data-app-recording-texts={JSON.stringify(recording)} hidden>
+      <p class="app-recording-status" data-app-recording-status tabindex="-1"></p>
+      <button type="button" class="app-button-main app-record-button" data-app-record data-running="false">
+        <Icon name="ph:microphone-bold" class="app-n-record" aria-hidden="true" />
+        <Icon name="ph:stop-bold" class="app-n-recorded" aria-hidden="true" />
+        <span data-app-record-text>{recording.record}</span>
+      </button>
+      <button type="button" class="app-button app-listen-button" data-app-recording-listen data-stop="false" hidden>
+        <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
+        <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
+        <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
+        <span class="app-n-say">{t.listen}</span>
+        <span class="app-n-stop">{f.frame.stopp}</span>
+      </button>
+      <button type="button" class="app-delete-text" data-app-recording-remove hidden>{recording.remove}</button>
     </div>
     <div class="app-imagechoice" data-app-imagechoice role="group" aria-labelledby="app-sheet-title" hidden>
       <div class="app-imagechoice-bar" data-app-imagechoice-bar>
@@ -180,6 +204,11 @@ const questions = JSON.stringify({
   /* A custom photo shows exactly the crop before saving that the tile will show. */
   .app-current-image:has(> img) { justify-self: center; width: auto; max-width: 100%; aspect-ratio: var(--app-tile-format, 1); }
   .app-current-image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* “Listen” stays in view on small phones, although the recording row stands before it. */
+  @media (max-height: 700px) {
+    .app-current-image { height: 7rem; }
+    .app-current-image :global(svg) { width: 6rem; height: 6rem; }
+  }
   .app-preview-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
   .app-image-loading { margin: 0; font-size: 1rem; font-weight: 600; }
   /* Disabled but in its place: the shape stays recognisable, only the colour recedes. */
@@ -194,6 +223,13 @@ const questions = JSON.stringify({
   .app-imagechoice-bar button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--app-blue); background: var(--app-blue-light); }
   @media (forced-colors: active) { .app-imagechoice-bar button[aria-pressed='true'] { outline: 3px solid Highlight; } }
   .app-delete-text[hidden] { display: none; }
+  .app-recording { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0.25rem 0 1rem; }
+  .app-recording-status { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+  .app-recording-status:focus { outline: none; }
+  .app-recording-running { color: var(--color-danger); }
+  .app-recording-hint { margin: 0; font-size: 1rem; font-weight: 600; }
+  .app-record-button { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; min-height: 4.5rem; }
+  .app-record-button[data-running='true'] .app-n-record, .app-record-button[data-running='false'] .app-n-recorded { display: none; }
   .app-more-images { width: 100%; margin-top: 0.5rem; min-height: 3.25rem; }
   .app-more-images[hidden] { display: none; }
   .app-hide-button { width: 100%; min-height: 3.25rem; }

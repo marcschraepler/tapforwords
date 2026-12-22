@@ -28,6 +28,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo for a tile. Photos stay on your device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a voice for a tile. We do not receive the recording.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your lock screen picture to Photos.</string>
 	<key>CFBundleName</key>

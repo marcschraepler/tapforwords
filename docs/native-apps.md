@@ -33,7 +33,7 @@ Capacitor 8 rather than 9: 9 needs iOS 16 and Android 8 and solves nothing here.
 
 ## Personal data
 
-The WebView storage is the source of truth. A recovery copy lives in `Library/tfw-daten` (Android `files/tfw-daten`): two state files written in turn plus one file per photo. It is read only when the web storage is missing; nothing is merged. Deleting data removes it from both state files. iOS includes the folder in the device backup. Android includes only this folder, in the cloud only with client-side encryption, and in device-to-device transfer; Android 7 to 8.1 back up nothing.
+The WebView storage is the source of truth. A recovery copy lives in `Library/tfw-daten` (Android `files/tfw-daten`): two state files written in turn plus one file per photo and per own recording. It is read only when the web storage is missing; nothing is merged. Deleting data removes it from both state files. iOS includes the folder in the device backup. Android includes only this folder, in the cloud only with client-side encryption, and in device-to-device transfer; Android 7 to 8.1 back up nothing.
 
 ## Speech
 

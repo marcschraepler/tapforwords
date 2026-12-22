@@ -6,6 +6,7 @@
 import { PHOTO_MAX_COUNT, cleanPhotoText } from './photos';
 import { cleanSentence, cleanWord, checkSentenceImages, type SentenceImages } from './sentences';
 import { CUSTOM_MAX_COUNT } from './limits';
+import { isRecordingUrl } from './recording';
 import { migrateStartOrder, checkOrder, type Order } from './order';
 import { cleanCard, type Card } from './card';
 import { checkAppearance, type Appearance } from './appearance';
@@ -48,6 +49,8 @@ export interface Backup {
   tempo?: TempoName;
   geschlecht?: Gender;
   haptik?: 'aus';
+  /** Own recordings (data: URL) under the identifier of their tile; older versions of the app ignore the field. */
+  aufnahmen?: Record<string, string>;
 }
 
 export type SpeechChoice = Pick<Backup, 'tempo' | 'geschlecht' | 'haptik'>;
@@ -87,6 +90,13 @@ function checkTiles(raw: unknown): Record<string, DefaultChange> | undefined {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+function checkRecordings(raw: unknown): { recordings: Record<string, string>; damaged: boolean } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { recordings: {}, damaged: raw !== undefined };
+  const all = Object.entries(raw as Record<string, unknown>);
+  const valid = all.filter((e): e is [string, string] => /^[sf]:/.test(e[0]) && e[0].length <= 250 && isRecordingUrl(e[1])).slice(0, CUSTOM_MAX_COUNT + PHOTO_MAX_COUNT);
+  return { recordings: Object.fromEntries(valid), damaged: valid.length < all.length };
+}
+
 export function buildBackup(
   sentences: readonly string[],
   photos: readonly BackupPhoto[],
@@ -98,6 +108,7 @@ export function buildBackup(
   size: TileSize = 'standard',
   appearance: Appearance = 'hell',
   speech: SpeechChoice = {},
+  recordings: Record<string, string> = {},
 ): Backup {
   return {
     art: BACKUP_KIND,
@@ -112,11 +123,12 @@ export function buildBackup(
     ...(size !== 'standard' && { groesse: size }),
     ...(appearance !== 'hell' && { darstellung: appearance }),
     ...speech,
+    ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }),
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'>; sprechen?: SpeechChoice; fotosFehlen?: true } | null {
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -161,8 +173,9 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const size = checkSize(s.groesse);
   const appearance = checkAppearance(s.darstellung);
   const speech = checkSpeechChoice(s);
+  const { recordings, damaged } = checkRecordings(s.aufnahmen);
   const missing = photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
-  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(missing && { fotosFehlen: true as const }) };
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }) };
 }
 
 export function fileName(prefix: string, now = new Date()): string {

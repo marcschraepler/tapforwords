@@ -7,6 +7,7 @@ import { App } from '@capacitor/app';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { allPhotos, savePhoto } from '../../src/lib/client/photos';
+import { allRecordings, saveRecording } from '../../src/lib/client/recordings';
 import { createCopy, belongsToCopy, OPEN, COUNTER, type Store } from './copy';
 import { backTarget } from './return-link';
 import { androidFontPx, followFontSize, iosFontPx } from './font-size';
@@ -70,20 +71,22 @@ const store: Store = {
 
 function saveData(): void {
   let fetchingPhotos = false;
+  const restoring = async (work: () => Promise<unknown>) => {
+    fetchingPhotos = true;
+    try {
+      await work();
+    } finally {
+      fetchingPhotos = false;
+    }
+  };
   const copy = createCopy({
     store,
     storage: localStorage,
     fotos: {
       all: allPhotos,
-      save: async (photo) => {
-        fetchingPhotos = true;
-        try {
-          await savePhoto(photo);
-        } finally {
-          fetchingPhotos = false;
-        }
-      },
+      save: (photo) => restoring(() => savePhoto(photo)),
     },
+    recordings: { all: allRecordings, save: async (r) => restoring(() => saveRecording(r.uid, r.audio)) },
   });
   const warn = (error: unknown) => console.warn('Backup copy', error);
   let later: ReturnType<typeof setTimeout> | undefined;
@@ -110,7 +113,7 @@ function saveData(): void {
     clear.call(this);
     if (this === localStorage) changed(1);
   };
-  window.addEventListener('app-photos-new', () => !fetchingPhotos && changed(2));
+  for (const kind of ['app-photos-new', 'app-recordings-new']) window.addEventListener(kind, () => !fetchingPhotos && changed(2));
   window.addEventListener('app-all-deleted', () => void copy.everythingDeleted().catch(warn));
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
 

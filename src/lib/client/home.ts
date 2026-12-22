@@ -14,10 +14,12 @@ import { haptics } from './haptics';
 import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
 import { orderTiles, setCustomTiles } from './custom-tiles';
 import { allPhotos, deletePhoto, newPhoto, savePhoto, type Photo } from './photos';
+import { recordingSheet } from './recording-sheet';
+import { deleteRecording, loadRecordings, recordingOf, saveRecording, storedRecording } from './recordings';
 import { observeInventory, staysStored, read, write, STORAGE_KEYS } from './storage';
 import { makeSheetClosable, alignSheet as alignSheetToFrame } from './sheet';
 import { lockAfterOpen } from './lock';
-import { SPEAK_EVENT, speak, speaksCurrent, stop, soundRunning, showPlayback } from './speak';
+import { SPEAK_EVENT, speak, speakRecording, speaksCurrent, stop, soundRunning, showPlayback } from './speak';
 import { fill, pageTexts } from './texts';
 
 const show = (el: HTMLElement | null | undefined, text: string) => {
@@ -40,8 +42,8 @@ type Open =
   | { art: 'satz'; uid: string; satz: string }
   | { art: 'foto'; uid: string; foto: Photo };
 type Back =
-  | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry }
-  | { art: 'foto'; foto: Photo; tafel: OrderEntry }
+  | { art: 'satz'; satz: string; index: number; bild?: SentenceImage; tafel: OrderEntry; ton: Blob | null }
+  | { art: 'foto'; foto: Photo; tafel: OrderEntry; ton: Blob | null }
   | { art: 'aus'; uid: string };
 
 function imageElement(href: string): SVGSVGElement {
@@ -285,6 +287,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     );
   };
 
+  // Without a readable recording the voice of the device speaks.
+  const readRecordings = () => void loadRecordings().catch(() => undefined);
   let photosReady: Promise<void> = Promise.resolve();
   const loadPhotos = async () => {
     try {
@@ -458,10 +462,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const sentence = cleanSentence(sentenceField.value);
     return open.art === 'fest' ? open.hasSentence && !sentence : !sentence && !photoThere();
   };
+  const recording = recordingSheet(box, signal, () => checkButtons());
   const checkButtons = () => {
     showPlayback(listenButton);
+    recording.textIs(cleanSentence(sentenceField.value));
     // During speech, “Stoppen” stays reachable even if the field is now empty.
-    const locked = speaksCurrent() ? !soundRunning() : !(cleanSentence(sentenceField.value) || cleanWord(wordField.value));
+    const locked = speaksCurrent() ? !soundRunning() : !(recording.current() || cleanSentence(sentenceField.value) || cleanWord(wordField.value));
     listenButton.setAttribute('aria-disabled', String(locked));
     saveButton.setAttribute('aria-disabled', String(nothingToSave()));
   };
@@ -546,7 +552,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     shrunk = null;
     photoLoads.hidden = true;
   };
-  type View = 'blatt' | 'bild' | 'symbole';
+  type View = 'blatt' | 'bild' | 'symbole' | 'aufnahme';
   let view: View = 'blatt';
   const showView = (updated: View, focus?: HTMLElement | null) => {
     view = updated;
@@ -554,6 +560,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     form.hidden = updated !== 'blatt';
     el('[data-app-imagesources]').hidden = updated !== 'bild';
     el('[data-app-imagechoice]').hidden = updated !== 'symbole';
+    el('[data-app-recording]').hidden = updated !== 'aufnahme';
     const toText = el('[data-app-close-text]');
     const newSheet = sheet.hasAttribute('data-new');
     toText.textContent = (updated !== 'blatt' ? toText.dataset.back : newSheet ? toText.dataset.cancel : toText.dataset.close) ?? '';
@@ -561,6 +568,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       blatt: () => (newSheet ? m.neu : m.editor),
       bild: () => (el('[data-app-image-preview]').hidden ? m.imageAdd : m.imageChange),
       symbole: () => m.symbolChoose,
+      aufnahme: recording.label,
     };
     el('[data-app-sheet-title]').textContent = title[updated]();
     sheet.scrollTop = 0;
@@ -629,6 +637,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       el('[data-app-new-send-text]').textContent = t.speichern;
       el('[data-app-tile-delete]').hidden = was.art === 'neu';
     }
+    leftover = null;
+    recording.open(was.art === 'neu' || was.art === 'fest' ? null : recordingOf(was.uid), cleanSentence(sentenceField.value), was.art !== 'fest');
     updateImage();
     originalDraft = draft();
     showView('blatt');
@@ -640,6 +650,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const closeSheet = () => {
     shouldOpen = false;
     discardChoice();
+    recording.cancel();
     closeAlarm();
     closeDialog(sheet);
   };
@@ -654,7 +665,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     closeSheet();
     then?.();
   };
-  const unsaved = () => Boolean(newImage || shrunk) || draft() !== originalDraft;
+  const unsaved = () => Boolean(newImage || shrunk) || recording.changed() || draft() !== originalDraft;
 
   let shouldOpen = false;
   let atJa: (() => void) | null = null;
@@ -705,6 +716,11 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   /** Unsaved input is not lost through a mistaken tap. */
   const leaveSheet = (then: (() => void) | null = null) => {
     if (view === 'symbole' && !onlySymbols()) return showView('bild', el('[data-app-symbol-choice]'));
+    if (view === 'aufnahme') {
+      stop();
+      recording.leave();
+      return showView('blatt', recording.row);
+    }
     if (view === 'symbole' || view === 'bild') return showView('blatt', imageButton());
     connection = then;
     if (!unsaved()) return resume();
@@ -840,15 +856,47 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     return '';
   };
 
+  /** Firefox and Safari can no longer read a blob from the database once its entry is deleted; “Rückgängig” needs it. */
+  const inMemory = async (uid: string): Promise<Blob | null> => {
+    try {
+      const audio = await storedRecording(uid).catch(() => recordingOf(uid));
+      return audio && new Blob([await audio.arrayBuffer()], { type: audio.type });
+    } catch {
+      // An unreadable recording must not keep the tile from being deleted.
+      return null;
+    }
+  };
+  /** If the browser refused to store the sentences, the old tile is back after a restart and still needs its recording. */
+  const removeRecording = async (uid: string) => {
+    if (typeof indexedDB !== 'undefined' && !denied.has(STORAGE_KEYS.SENTENCES)) await deleteRecording(uid).catch(() => undefined);
+  };
+  /** Left under the old identifier because moving it failed. */
+  let leftover: string | null = null;
+  /** The recording follows its tile, also when a new text or photo gives the tile a new identifier. */
+  const keepRecording = async (from: string | null, to: string): Promise<void> => {
+    // Untouched in this sheet: what is stored counts, another tab may have replaced it.
+    const audio = recording.changed() || !from ? recording.current() : await storedRecording(from);
+    if (audio) {
+      await saveRecording(to, audio);
+      staysStored();
+    } else if (recording.changed()) await deleteRecording(to);
+    // A recording left over from an earlier tile with the same text must not speak for this one.
+    else await removeRecording(to);
+    for (const uid of [from, leftover]) if (uid && uid !== to) await removeRecording(uid);
+    leftover = null;
+    recording.kept();
+  };
+
   const removal = async () => {
     inventory.check();
     const before = withSequence(board());
     if (open.art === 'satz') {
       const { satz: sentence, uid } = open;
-      const was: Back = { art: 'satz', satz: sentence, index: sentences.indexOf(sentence), bild: imageFrom(images, sentence), tafel: before };
+      const was: Back = { art: 'satz', satz: sentence, index: sentences.indexOf(sentence), bild: imageFrom(images, sentence), tafel: before, ton: typeof indexedDB === 'undefined' ? null : await inMemory(uid) };
       const slot = slotFrom(uid);
       removeUid(uid);
       saveSentences(sentences.filter((s) => s !== sentence));
+      void removeRecording(uid);
       closeSheet();
       drawSentences();
       sheetTrigger = null;
@@ -862,7 +910,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         .arrayBuffer()
         .then((data) => new Blob([data], { type: photo.bild.type }))
         .catch(() => photo.bild);
-      const was: Back = { art: 'foto', foto: { ...photo, bild: image }, tafel: before };
+      const was: Back = { art: 'foto', foto: { ...photo, bild: image }, tafel: before, ton: await inMemory(uid) };
       try {
         await deletePhoto(photo.id);
       } catch {
@@ -872,6 +920,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       const slot = slotFrom(uid);
       removeUid(uid);
       photos = photos.filter((f) => f.id !== photo.id);
+      void removeRecording(uid);
       closeSheet();
       drawPhotos();
       const name = photo.wort || photo.text;
@@ -909,6 +958,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       saveBoard(was.tafel);
       everything();
       focusTile(sentenceUid(was.satz));
+      if (was.ton) void saveRecording(sentenceUid(was.satz), was.ton).catch(() => showBar(recording.notStored, null));
     } else {
       try {
         await savePhoto(was.foto);
@@ -917,6 +967,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         saveBoard(was.tafel);
         everything();
         focusTile(photoUid(was.foto.id));
+        if (was.ton) void saveRecording(photoUid(was.foto.id), was.ton).catch(() => showBar(recording.notStored, null));
       } catch {
         showBar(t.photoNotBack, null);
       }
@@ -973,6 +1024,10 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       if (match('[data-app-hidden-close]')) return closeDialog(hiddenSheet);
       if (match('[data-app-image-add], [data-app-image-change]')) return openImageChoice();
       if (match('[data-app-symbol-choice]')) return openSymbols();
+      if (match('[data-app-recording-open]')) {
+        stop();
+        return showView('aufnahme', recording.first());
+      }
       if (match('[data-app-photo-camera-button]')) return kamera.click();
       const symbolButton = match('[data-app-symbol]');
       if (symbolButton && box.contains(symbolButton)) {
@@ -1002,7 +1057,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         if (listenButton.getAttribute('aria-disabled') === 'true') return;
         // A second tap stops instead of speaking the sentence twice.
         if (soundRunning()) stop();
-        else if (!speaksCurrent()) speak(cleanSentence(sentenceField.value) || cleanWord(wordField.value));
+        else if (!speaksCurrent()) {
+          const said = cleanSentence(sentenceField.value) || cleanWord(wordField.value);
+          const own = recording.url();
+          if (own) speakRecording(said, own);
+          else speak(said);
+        }
         return;
       }
       if (match('[data-app-sheet-close]')) return leaveSheet();
@@ -1084,6 +1144,11 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       try {
         // If the photo fails, the message is already there; saving without a photo would not be what the person wanted.
         if (shrunk && !(await shrunk)) return;
+        const recorded = recording.busy();
+        if (recorded && !(await recorded)) {
+          show(error, recording.problem());
+          return;
+        }
         // Enter in the word field also submits; without content there is nothing to save and no message.
         if (nothingToSave()) return;
         inventory.check();
@@ -1103,6 +1168,25 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         if (message) {
           haptics('warnung');
           return;
+        }
+        const from = open.art === 'satz' || open.art === 'foto' ? open.uid : null;
+        if (kind !== 'fest' && typeof indexedDB !== 'undefined' && (recording.changed() || from !== lastStored)) {
+          const expected = recording.current() !== null || recording.changed();
+          const failed = await keepRecording(from, lastStored).then(() => false, () => expected);
+          if (failed) {
+            recording.notKept();
+            if (from !== lastStored) leftover = from;
+            // The tile is already on the board; from here on the sheet edits it, so that a second “Speichern” does not create another one.
+            const uid = lastStored;
+            const photo = photos.find((f) => photoUid(f.id) === uid);
+            open = photo ? { art: 'foto', uid, foto: photo } : { art: 'satz', uid, satz: sentence };
+            newImage = null;
+            originalDraft = draft();
+            everything();
+            show(error, recording.notStored);
+            haptics('warnung');
+            return;
+          }
         }
         haptics('erfolg');
         sheetTrigger = null;
@@ -1136,7 +1220,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     images = loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES));
     drawSentences();
     photosReady = loadPhotos();
+    readRecordings();
   };
+  // A backup loaded on another page: “back” brings the board with its old state.
+  window.addEventListener('pageshow', (e) => e.persisted && readRecordings(), { signal });
+  // Another tab may have recorded something meanwhile.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && readRecordings(), { signal });
   root.addEventListener('app-mine-new', loadNew, { signal });
   const inventory = observeInventory(signal, () => {
     if (denied.size > 0) return;
@@ -1154,6 +1243,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   drawSentences();
   order.draw();
   photosReady = loadPhotos();
+  readRecordings();
   drawHidden();
   const path = location.pathname;
   const followAddress = () => {

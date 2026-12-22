@@ -3,6 +3,7 @@ import { removeOff } from '../board';
 import { loadCustom } from '../sentences';
 import { loadDefaultChanges } from './inventory';
 import { allPhotos, deleteAllPhotos, type Photo } from './photos';
+import { allRecordings, deleteAllRecordings } from './recordings';
 import { remove, read, write, STORAGE_KEYS } from './storage';
 import { fill, quantities, pageTexts } from './texts';
 
@@ -23,6 +24,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
   const { t, language } = pageTexts();
   let photos: Photo[] = [];
   let photosUnclear = false;
+  let recordings = 0;
   let askedAt = 0;
 
   const numbers = () => {
@@ -46,9 +48,10 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       photosUnclear = typeof indexedDB !== 'undefined';
       return [];
     });
+    recordings = await allRecordings().then((all) => all.length, () => 0);
     const z = numbers();
     const card = read(STORAGE_KEYS.APP_CARD) !== null;
-    const content = z.n > 0 || z.m > 0 || card;
+    const content = z.n > 0 || z.m > 0 || recordings > 0 || card;
     const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest);
     const empty = !content && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
     own.hidden = empty;
@@ -74,6 +77,10 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       const z = numbers();
       el('[data-app-reset-sentences]').textContent = String(z.n);
       el('[data-app-reset-photos]').textContent = photosUnclear ? '?' : String(z.m);
+      const row = box.querySelector<HTMLElement>('[data-app-reset-recordings-row]');
+      if (row) row.hidden = recordings === 0;
+      const count = box.querySelector('[data-app-reset-recordings]');
+      if (count) count.textContent = String(recordings);
       message.hidden = true;
       choice.hidden = true;
       question.hidden = false;
@@ -116,6 +123,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       let text = t.ownRoute;
       // Delete even with unreadable storage: the count 0 then does not mean that there is nothing.
       if (photos.length > 0 || typeof indexedDB !== 'undefined') await deleteAllPhotos().catch(() => (text = t.ownError));
+      if (typeof indexedDB !== 'undefined') await deleteAllRecordings().catch(() => (text = t.ownError));
       window.dispatchEvent(new Event('app-all-deleted'));
       toChoice();
       await showInventory();

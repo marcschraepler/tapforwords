@@ -25,7 +25,7 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-fr-resume">
     <h2 id="ds-fr-resume">En bref</h2>
     <ul>
-      <li>Vos phrases, photos, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil. Ils ne le quittent que si vous partagez, sauvegardez ou imprimez vous-même quelque chose.</li>
+      <li>Vos phrases, photos, enregistrements de voix, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil. Ils ne le quittent que si vous partagez, sauvegardez ou imprimez vous-même quelque chose.</li>
       <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
       <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
       {intern && <li>Votre description n’est envoyée à un service d’IA chez Cloudflare que si vous appuyez expressément sur « Trouver le mot » dans « Trouver un mot ».</li>}
@@ -62,10 +62,10 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-fr-local">
     <h2 id="ds-fr-local">3. Stockage local et utilisation hors ligne</h2>
     <p>
-      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs. Elles ne quittent votre appareil que si vous transmettez vous-même un texte à une autre application avec « Partager le message » ou si vous imprimez le tableau de communication avec « Imprimer ». Le partage et l’impression sont gérés par votre appareil ; nous ne recevons rien.
+      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, vos enregistrements de voix, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs. Elles ne quittent votre appareil que si vous transmettez vous-même un texte à une autre application avec « Partager le message » ou si vous imprimez le tableau de communication avec « Imprimer ». Le partage et l’impression sont gérés par votre appareil ; nous ne recevons rien. L’application n’utilise le micro que lorsque vous touchez « Enregistrer la voix » pour une case personnelle, et seulement jusqu’à la fin de l’enregistrement.
     </p>
     <p>
-      Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Réinitialiser » supprime vos phrases, vos photos et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.
+      Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Réinitialiser » supprime vos phrases, vos photos, vos enregistrements de voix et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.
     </p>
     <p>
       <strong>Remarque pour iOS/Safari :</strong> selon la documentation du navigateur, Safari peut supprimer les données locales d’un site après sept jours d’utilisation du navigateur sans aucune action de votre part dans l’application. Les applications sur l’écran d’accueil sont exemptées de cette règle et ont leurs propres données, séparées. Des données peuvent aussi être perdues pour d’autres raisons, par exemple si l’espace de stockage est insuffisant. Vous pouvez sauvegarder et restaurer vos données localement dans les réglages de l’application.
@@ -84,7 +84,7 @@ const wordNr = wordActive ? 1 : 0;
       Sont transmis : la page de l’application consultée, le domaine du site d’où vous venez, le cas échéant une indication fixe de la voie d’accès (par exemple un code QR), la taille de l’écran et la langue du navigateur, ainsi que des événements sur les fonctions utilisées ou en panne (par exemple qu’une phrase a été affichée en grand, depuis quelle grande rubrique, {wordActive && 'si « Trouver un mot » a été ouvert ou utilisé et s’il s’agissait de la première, de la deuxième ou d’une autre recherche, '}ou qu’aucune voix n’était disponible ou que l’enregistrement a échoué). Un même événement est envoyé au plus une fois à chaque ouverture de l’application.
     </p>
     <p>
-      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. {wordActive && 'Votre description et le mot trouvé dans « Trouver un mot » ne font pas non plus partie de cette mesure.'} La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.
+      <strong>Ne sont pas transmis</strong> : vos phrases ou messages, les photos, les enregistrements de voix, les informations de la carte d’aphasie ni ce que vous saisissez dans les formulaires. {wordActive && 'Votre description et le mot trouvé dans « Trouver un mot » ne font pas non plus partie de cette mesure.'} La case ou la réponse touchée ne fait pas partie de cette mesure d’audience ; seul le comptage décrit ci-dessous la concerne.
     </p>
     <p>
       <strong>Comptage anonyme des cases de l’accueil :</strong> pour savoir lesquelles des cases intégrées de l’accueil sont utiles (Oui, Non, Je ne sais pas et les douze cases prédéfinies comme « Aide » ou « Soif »), l’application signale le nom de la case à notre serveur chez Cloudflare, au plus une fois par case à chaque ouverture de l’application. Seul ce nom est transmis à Umami, sans votre adresse IP, identification du navigateur, lieu ni identifiant de session ; Umami l’enregistre avec l’heure. Vos propres phrases et photos ne sont pas comptées.
@@ -112,7 +112,7 @@ const wordNr = wordActive ? 1 : 0;
         <>
         <p>{fillProvider('Si vous utilisez la fonction « Trouver un mot » et appuyez sur « Trouver avec {anbieter} », le service externe {anbieter} de {betreiber} s’ouvre.')}</p>
         <p>{fillProvider('Votre description est transmise au fournisseur avec une requête préparée, via l’adresse web. Cette adresse peut être enregistrée dans l’historique du navigateur.')}</p>
-        <p>{fillProvider('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
+        <p>{fillProvider('Tap for Words n’enregistre pas durablement votre description. Vos phrases enregistrées, vos photos, vos enregistrements de voix et la carte d’aphasie ne sont pas envoyées avec la recherche de mot.')}</p>
         <p>{fillProvider('N’indiquez pas de données personnelles ni de données de santé.')}</p>
         <p>{fillProvider('Le traitement chez le fournisseur externe est soumis à sa propre politique de confidentialité.')}</p>
         {WORD_PROVIDER.temporaryChat && <p>{fillProvider('Tap for Words demande à {anbieter} une conversation temporaire. Tap for Words ne peut pas vérifier si {anbieter} utilise réellement ce mode.')}</p>}
@@ -126,8 +126,8 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-fr-applications">
     <h2 id="ds-fr-applications">{5 + wordNr}. Applications pour iPhone, iPad et Android</h2>
     <p>Les applications contiennent tous les contenus et fonctionnent sans Internet. Elles n’envoient aucune statistique d’utilisation.</p>
-    <p>Vos phrases, photos, votre carte d’aphasie et vos réglages sont enregistrés sur l’appareil, avec en plus une copie de récupération dans la zone protégée de l’application. Si vous utilisez la sauvegarde de votre système, cette copie peut en faire partie : sur iPhone et iPad dans la sauvegarde de l’appareil, sur Android dans la sauvegarde Google uniquement avec un chiffrement de bout en bout, ainsi que lors d’un transfert direct vers un nouvel appareil. Nous n’y avons pas accès.</p>
-    <p>L’application n’utilise l’appareil photo et les photos que lorsque vous prenez ou choisissez une image. « Trouver un mot » ouvre ChatGPT dans le navigateur ou dans l’application ChatGPT, seulement après que vous avez touché le bouton. « Supprimer mes données » et la suppression de l’application effacent les données de l’appareil ; les copies dans les sauvegardes dépendent des réglages de votre système.</p>
+    <p>Vos phrases, photos, enregistrements de voix, votre carte d’aphasie et vos réglages sont enregistrés sur l’appareil, avec en plus une copie de récupération dans la zone protégée de l’application. Si vous utilisez la sauvegarde de votre système, cette copie peut en faire partie : sur iPhone et iPad dans la sauvegarde de l’appareil, sur Android dans la sauvegarde Google uniquement avec un chiffrement de bout en bout, ainsi que lors d’un transfert direct vers un nouvel appareil. Nous n’y avons pas accès.</p>
+    <p>L’application n’utilise l’appareil photo et les photos que lorsque vous prenez ou choisissez une image, et le micro que lorsque vous touchez « Enregistrer la voix ». « Trouver un mot » ouvre ChatGPT dans le navigateur ou dans l’application ChatGPT, seulement après que vous avez touché le bouton. « Supprimer mes données » et la suppression de l’application effacent les données de l’appareil ; les copies dans les sauvegardes dépendent des réglages de votre système.</p>
   </section>
 
   <section aria-labelledby="ds-fr-contact">

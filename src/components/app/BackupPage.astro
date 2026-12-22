@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { DATA_TEXTS } from '../../lib/data-texts';
+import { RECORDING_TEXTS } from '../../lib/recording-texts';
 import { NATIVE } from '../../lib/native';
 import { appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
@@ -14,6 +15,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const d = DATA_TEXTS[language];
+const { backupMissing, backupWith } = RECORDING_TEXTS[language];
 ---
 
 <AppLayout
@@ -27,7 +29,7 @@ const d = DATA_TEXTS[language];
   gear={false}
 >
   <p class="app-data-info" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
-  <div data-app-backup>
+  <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith })}>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>
         <button type="button" class="app-entry app-path-link" data-app-backup-save>

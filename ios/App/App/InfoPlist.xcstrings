@@ -59,6 +59,64 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record a voice for a tile. We do not receive the recording."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme für eine Kachel aufnehmen. Wir erhalten die Aufnahme nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer une voix pour une case. Nous ne recevons pas l’enregistrement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrare una voce per una casella. Noi non riceviamo la registrazione."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela in en röst till en ruta. Vi får inte inspelningen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabar una voz para una casilla. Nosotros no recibimos la grabación."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gravar uma voz para um bloco. Nós não recebemos a gravação."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een stem opnemen voor een tegel. Wij ontvangen de opname niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagranie głosu do kafelka. My nie otrzymujemy nagrania."
+          }
+        }
+      }
+    },
     "NSPhotoLibraryAddUsageDescription": {
       "localizations": {
         "en": {

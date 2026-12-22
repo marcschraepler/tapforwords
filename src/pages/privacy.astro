@@ -25,7 +25,7 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-en-summary">
     <h2 id="ds-en-summary">At a glance</h2>
     <ul>
-      <li>Your custom phrases, photos, aphasia card, and settings stay exclusively local in the browser on your device. They leave it only when you yourself share, back up or print something.</li>
+      <li>Your custom phrases, photos, voice recordings, aphasia card, and settings stay exclusively local in the browser on your device. They leave it only when you yourself share, back up or print something.</li>
       <li>No user accounts are created and no advertising or tracking cookies are set.</li>
       <li>Speech output runs directly on your device; after the initial load, the app also works offline.</li>
       {intern && <li>Only if you expressly tap “Find word” in “Find a word” is your description sent to an AI service at Cloudflare.</li>}
@@ -62,10 +62,10 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-en-local">
     <h2 id="ds-en-local">3. Local browser storage and offline use</h2>
     <p>
-      All content you create or customize in Tap for Words — custom phrases, added photos, drawings, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers. It leaves your device only when you yourself share, back up or print something. Your device handles sharing and printing; we receive nothing.
+      All content you create or customize in Tap for Words — custom phrases, added photos, your own voice recordings, drawings, details on your aphasia card, language and display settings, and optional downloaded offline voice models — is stored exclusively locally in your browser storage (e.g. LocalStorage, IndexedDB, and Cache API via the Service Worker). This data is never transmitted to our servers. It leaves your device only when you yourself share, back up or print something. Your device handles sharing and printing; we receive nothing. The app uses the microphone only when you tap “Record” for a tile of your own, and only until the recording ends.
     </p>
     <p>
-      If you choose a language, a cookie (<code>sh_lang</code>) remembers this choice for one year. It is sent to our server at Cloudflare when you open the website and is only used to show your language. A text you have started and the page you opened last are only kept until you close the app. “Reset” deletes your phrases, photos, drawing and aphasia card; settings such as voice and speed remain.
+      If you choose a language, a cookie (<code>sh_lang</code>) remembers this choice for one year. It is sent to our server at Cloudflare when you open the website and is only used to show your language. A text you have started and the page you opened last are only kept until you close the app. “Reset” deletes your phrases, photos, voice recordings, drawing and aphasia card; settings such as voice and speed remain.
     </p>
     <p>
       <strong>Note for iOS/Safari:</strong> According to the browser’s documentation, Safari may delete local website data after seven days of browser use in which you did not tap anything in the app. Apps on the home screen are exempt from this rule and keep their own separate data. Data can also be lost for other reasons, for example when storage runs low. You can back up and restore your data locally in the app settings.
@@ -84,7 +84,7 @@ const wordNr = wordActive ? 1 : 0;
       What is sent: the app page you open, the domain of the site you came from, where applicable a fixed label for how you reached the app (e.g. a QR code), screen size and browser language, and individual events about which functions were used or did not work technically (for example that a phrase was shown large, from which broad area, {wordActive && 'whether “Find a word” was opened or used and whether it was the first, second or a later search, '}or that no voice was available or saving failed). Each identical event is sent at most once each time the app is opened.
     </p>
     <p>
-      <strong>Not sent</strong> are your phrases or messages, photos, details on your aphasia card, or anything you type into forms. {wordActive && 'Your description and the word found in “Find a word” are not part of these analytics either.'} Which tile or answer you tap is not part of these analytics; only the count described below applies to it.
+      <strong>Not sent</strong> are your phrases or messages, photos, voice recordings, details on your aphasia card, or anything you type into forms. {wordActive && 'Your description and the word found in “Find a word” are not part of these analytics either.'} Which tile or answer you tap is not part of these analytics; only the count described below applies to it.
     </p>
     <p>
       <strong>Anonymous count of start page tiles:</strong> to see which of the built-in tiles on the start page are needed (Yes, No, Don’t know and the twelve default tiles such as “Help” or “Thirst”), the app reports the tile’s name to our server at Cloudflare, at most once per tile each time the app is opened. Only that name is passed on to Umami, without your IP address, browser identification, location or any session identifier of yours; Umami stores it with the time. Your own phrases and photos are not counted.
@@ -112,7 +112,7 @@ const wordNr = wordActive ? 1 : 0;
         <>
         <p>{fillProvider('If you use the “Find a word” feature and tap “Find with {anbieter}”, the external service {anbieter} from {betreiber} opens.')}</p>
         <p>{fillProvider('Your description is transmitted to the provider together with a prepared request via the web address. The web address may be stored in your browser history.')}</p>
-        <p>{fillProvider('Tap for Words does not store your word description permanently. Your saved phrases, photos and aphasia card are not sent along with the word search.')}</p>
+        <p>{fillProvider('Tap for Words does not store your word description permanently. Your saved phrases, photos, voice recordings and aphasia card are not sent along with the word search.')}</p>
         <p>{fillProvider('Please do not enter personal or health data.')}</p>
         <p>{fillProvider('The provider’s own privacy terms apply to processing on its side.')}</p>
         {WORD_PROVIDER.temporaryChat && <p>{fillProvider('Tap for Words requests a temporary chat from {anbieter}. Tap for Words cannot check whether {anbieter} actually uses that mode.')}</p>}
@@ -126,8 +126,8 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-en-apps">
     <h2 id="ds-en-apps">{5 + wordNr}. Apps for iPhone, iPad and Android</h2>
     <p>The apps contain all content and work without internet. They send no usage statistics.</p>
-    <p>Your own phrases, photos, aphasia card and settings are stored on your device, plus a recovery copy in the app’s protected area. If you use your system’s device backup, this copy may be part of it: on iPhone and iPad in the device backup, on Android in the Google backup only with end-to-end encryption, and when you transfer directly to a new device. We have no access to it.</p>
-    <p>The app uses the camera and photos only when you take or choose a picture. “Find a word” opens ChatGPT in the browser or the ChatGPT app, only after you tap. “Delete my data” and removing the app delete the data on the device; copies in device backups follow your system’s settings.</p>
+    <p>Your own phrases, photos, voice recordings, aphasia card and settings are stored on your device, plus a recovery copy in the app’s protected area. If you use your system’s device backup, this copy may be part of it: on iPhone and iPad in the device backup, on Android in the Google backup only with end-to-end encryption, and when you transfer directly to a new device. We have no access to it.</p>
+    <p>The app uses the camera and photos only when you take or choose a picture, and the microphone only when you tap “Record”. “Find a word” opens ChatGPT in the browser or the ChatGPT app, only after you tap. “Delete my data” and removing the app delete the data on the device; copies in device backups follow your system’s settings.</p>
   </section>
 
   <section aria-labelledby="ds-en-contact">

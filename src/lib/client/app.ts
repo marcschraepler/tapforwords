@@ -12,7 +12,8 @@ import { haptics } from './haptics';
 import { copyText } from './share';
 import { adjustWordSize } from './word-size';
 import { keepAwakeWhileOpen } from './wakelock';
-import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speaksCurrent, voicesState, stop, soundRunning, showPlayback } from './speak';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback } from './speak';
+import { recordingUrl } from './recordings';
 import { announce } from './announcement';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
 import { settingsValues, arrowChoice } from './choice';
@@ -86,6 +87,9 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   let voiceMissingReported = false;
   let trigger: HTMLElement | null = null;
   let sentenceLanguage: Language | undefined;
+  let shownTile: string | undefined;
+  /** Own recording of the tile shown large; it also speaks without any voice on the device. Looked up each time, because the address changes when recordings are read again. */
+  const recording = () => recordingUrl(shownTile);
   const cardsChoice = root.querySelector<HTMLSelectElement>('[data-app-cardlanguage]');
   const noVoiceText = noVoice?.textContent ?? '';
 
@@ -112,7 +116,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const genderValue = root.querySelector<HTMLElement>('[data-app-gender-value]');
   /** Tapped before the voice search ended: spoken as soon as a voice is there. */
   let waiting: { satz: string; sprache: Language | undefined } | null = null;
-  const canRepeat = () => voicesState() === 'bereit' && Boolean(largeText?.textContent);
+  const canRepeat = () => recording() !== undefined || (voicesState() === 'bereit' && Boolean(largeText?.textContent));
   /** Make visible and, only when it appears, announce. */
   const showNoVoice = (visible: boolean) => {
     if (!noVoice) return;
@@ -135,7 +139,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     }
     if (replayed) replayed.hidden = !canRepeat();
     if (no && noVoice) noVoice.textContent = noVoiceText;
-    showNoVoice(no);
+    showNoVoice(no && !recording());
     showSound();
     if (waiting && state !== 'laedt') {
       const { satz: sentence, sprache: language } = waiting;
@@ -233,7 +237,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     showNoVoice(true);
   };
   const say = (sentence: string, language?: Language) => {
-    const speaks = speak(sentence, language);
+    const own = recording();
+    const speaks = own ? speakRecording(sentence, own, language) : speak(sentence, language);
     waiting = !speaks && voicesState() === 'laedt' ? { satz: sentence, sprache: language } : null;
     reportSilent(speaks);
   };
@@ -246,6 +251,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     void from.offsetWidth;
     from.classList.add('app-tap-prompt');
     trigger = from;
+    shownTile = from.closest<HTMLElement>('[data-app-tiles] > li')?.dataset.appId;
     if (largeEdit) {
       // „Ja“, „Nein“ and „Weiß nicht“ stay fixed; the card has its own link to the form.
       const uid = from.closest<HTMLElement>('[data-app-tiles] > li')?.dataset.appId;
@@ -289,7 +295,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       endFirstUse(root);
     }
     if (!asCard) adjustWordSize(largeText);
-    if (sentence && !asCard) say(sentence, sentenceLanguage);
+    if ((sentence || recording()) && !asCard) say(sentence, sentenceLanguage);
     else if (replayed) replayed.hidden = !canRepeat();
     trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
     countTile(from.dataset.appCount ?? from.closest<HTMLElement>('[data-app-start] li')?.dataset.appId);
@@ -300,7 +306,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (!noVoice) return;
     const missing = language !== undefined && language !== pageTexts().language && !hasVoice(language);
     noVoice.textContent = missing ? t.voiceMissingSentence : noVoiceText;
-    showNoVoice(missing || voicesState() === 'keine');
+    showNoVoice(!recording() && (missing || voicesState() === 'keine'));
   };
 
   cardsChoice?.addEventListener(
@@ -331,7 +337,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         return;
       }
       if (target.closest('[data-app-close]')) dialog?.close();
-      if (target.closest('[data-app-replay]') && largeText?.textContent) {
+      if (target.closest('[data-app-replay]') && largeText && (largeText.textContent || recording())) {
         if (soundRunning()) {
           haptics('mittel');
           stop();
@@ -341,7 +347,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         } else {
           haptics('leicht');
           if (noVoice && voicesState() !== 'keine') noVoice.hidden = true;
-          say(largeText.textContent, sentenceLanguage);
+          say(largeText.textContent ?? '', sentenceLanguage);
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }

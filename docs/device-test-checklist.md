@@ -106,6 +106,20 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 
 **Before a release, ten minutes on one phone:** 1, 3, 7, 9 and 10.
 
+## 10. Own recordings (1.7.0)
+
+Once each: Safari and Home Screen app on iPhone, Chrome and installed app on Android, later both store apps.
+
+1. „Neue Kachel“ → text → „Eigene Stimme aufnehmen“: no question about the microphone yet. „Aufnehmen“: one question, allow. Speak, „Fertig“, „Anhören“, „Zurück“, „Speichern“. Tap the tile: own voice, loud enough, from the loudspeaker.
+2. Right after recording tap a standard tile, also with the iPhone's silent switch on: volume and loudspeaker as before.
+3. Refuse the microphone: the message is understood, the tile can be saved. Allow it again in the settings of the device: recording works.
+4. Airplane mode, app closed and reopened: the recording plays.
+5. During a recording: lock the phone, take a call, switch the app. No recording continues in the background; what was spoken up to then or a clear message is there.
+6. Speak softly, with a pause, and for longer than 15 seconds: nothing important is cut off before that limit.
+7. Back up, load the file on a second device (iPhone to Android and back): the recording plays there.
+8. Change the text of the tile: the question whether the recording still fits appears. Delete the tile, „Rückgängig“: the recording is back.
+9. VoiceOver and TalkBack: start, end and result of the recording are announced; the screen reader does not talk into the recording.
+
 ## Native apps
 
 Setups E to H add to those above. S = simulator or emulator is enough for a first result, D = real device, X = signed app.

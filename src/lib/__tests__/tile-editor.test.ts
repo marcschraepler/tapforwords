@@ -170,7 +170,7 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
   it.each(LANGUAGES)('%s: the button has “Anhören” and “Stoppen” in the page language', (language) => {
     const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
-    const spans = [...dok.querySelectorAll('[data-app-sheet] .app-listen-button span:not(.app-wave, .app-wave span)')].map((s) => s.textContent);
+    const spans = [...dok.querySelectorAll('[data-app-sheet] [data-app-listen] span:not(.app-wave, .app-wave span)')].map((s) => s.textContent);
     expect(spans).toEqual([f.myPage.listen, f.frame.stopp]);
   });
 });

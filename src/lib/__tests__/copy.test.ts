@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCopy, OPEN, COUNTER, type Store } from '../../../native/web/copy';
 import type { Photo } from '../client/photos';
+import type { Recording } from '../client/recordings';
 
 const SENTENCES = 'navigator-sprechhilfe-saetze';
 
@@ -37,8 +38,11 @@ const store: Store = {
 
 let storage = newStorage();
 let gallery: Photo[] = [];
-const photos = { all: async () => [...gallery], save: async (f: Photo) => void gallery.push(f) };
-const start = () => createCopy({ store, storage, fotos: photos });
+const photos = { all: async () => [...gallery], save: async (f: Photo) => void (gallery = [...gallery.filter((g) => g.id !== f.id), f]) };
+let voices: Recording[] = [];
+const recordings = { all: async () => [...voices], save: async (r: Recording) => void (voices = [...voices.filter((v) => v.uid !== r.uid), r]) };
+const voice = (uid: string): Recording => ({ uid, audio: new Blob([`stimme-${uid}`], { type: 'audio/wav' }) });
+const start = () => createCopy({ store, storage, fotos: photos, recordings });
 const photo = (id: string): Photo => ({ id, text: `Bild ${id}`, erstellt: 1, bild: new Blob([`inhalt-${id}`], { type: 'image/webp' }) });
 const states = () => [...files].filter(([n]) => n.endsWith('.json'));
 const images = () => [...files.keys()].filter((n) => n.endsWith('.bin'));
@@ -46,6 +50,7 @@ const images = () => [...files.keys()].filter((n) => n.endsWith('.bin'));
 const lose = () => {
   storage = newStorage();
   gallery = [];
+  voices = [];
 };
 
 async function withData() {
@@ -65,6 +70,36 @@ beforeEach(() => {
 });
 
 describe('Recovery copy', () => {
+  it('brings back own recordings', async () => {
+    voices = [voice('s:moin')];
+    await withData();
+    lose();
+    expect(await start().start(true)).toBe('daten');
+    expect(voices.map((r) => r.uid)).toEqual(['s:moin']);
+    expect(await voices[0]!.audio.text()).toBe('stimme-s:moin');
+    expect(voices[0]!.audio.type).toBe('audio/wav');
+  });
+
+  it('brings back whichever database is lost alone', async () => {
+    voices = [voice('s:moin')];
+    await withData();
+    voices = [];
+    expect(await start().start(true)).toBe('fotos');
+    expect(voices.map((r) => r.uid)).toEqual(['s:moin']);
+    gallery = [];
+    expect(await start().start(true)).toBe('fotos');
+    expect(gallery.map((f) => f.id)).toEqual(['1', '2']);
+  });
+
+  it('reads a copy from before there were recordings', async () => {
+    await withData();
+    expect(JSON.parse(states()[0]![1])).not.toHaveProperty('aufnahmen');
+    lose();
+    expect(await start().start(true)).toBe('daten');
+    expect(voices).toEqual([]);
+    expect(gallery).toHaveLength(2);
+  });
+
   it('brings back entries and photos, without the history', async () => {
     await withData();
     lose();

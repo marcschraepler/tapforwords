@@ -3,6 +3,7 @@
  * authoritative; the copy is read only if that is missing, and is never mixed with it.
  */
 import type { Photo } from '../../src/lib/client/photos';
+import type { Recording } from '../../src/lib/client/recordings';
 
 export interface Store {
   /** Creates the folder (if needed) and lists it; throws if the storage does not work. */
@@ -21,8 +22,14 @@ export interface PhotoAccess {
   save(photo: Photo): Promise<unknown>;
 }
 
+export interface RecordingAccess {
+  all(): Promise<Recording[]>;
+  save(recording: Recording): Promise<unknown>;
+}
+
+type RecordingEntry = { uid: string; typ: string; datei: string };
 type PhotoEntry = { id: string; text: string; erstellt: number; wort?: string; typ: string; datei: string };
-type State = { schema: number; nr: number; zeit: number; eintraege: Record<string, string>; fotos: PhotoEntry[] };
+type State = { schema: number; nr: number; zeit: number; eintraege: Record<string, string>; fotos: PhotoEntry[]; aufnahmen?: RecordingEntry[] };
 
 const SCHEMA = 1;
 const STATES = ['stand-a.json', 'stand-b.json'] as const;
@@ -50,7 +57,7 @@ async function asBase64(image: Blob): Promise<string> {
 
 const asBlob = (data: string, typ: string) => new Blob([Uint8Array.from(atob(data), (z) => z.charCodeAt(0))], { type: typ });
 
-export function createCopy({ store, storage, fotos: photos }: { store: Store; storage: KeyValueStorage; fotos: PhotoAccess }) {
+export function createCopy({ store, storage, fotos: photos, recordings }: { store: Store; storage: KeyValueStorage; fotos: PhotoAccess; recordings?: RecordingAccess }) {
   let last: State | null = null;
   let locked = true;
   let change = 0;
@@ -86,7 +93,7 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
     return e;
   };
 
-  /** Marks a change: `1` entries, `2` also photos. */
+  /** Marks a change: `1` entries, `2` also photos and recordings. */
   function remember(level: 1 | 2): void {
     change++;
     if (level === 2 || storage.getItem(OPEN) !== '2') storage.setItem(OPEN, String(level));
@@ -97,6 +104,7 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
     const before = change;
     const withPhotos = storage.getItem(OPEN) === '2' || !last;
     let list: PhotoEntry[] = last?.fotos ?? [];
+    let sounds: RecordingEntry[] = last?.aufnahmen ?? [];
     if (withPhotos) {
       const present = new Set(await store.liste());
       list = [];
@@ -106,9 +114,18 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
         if (!present.has(file)) await store.write(file, data, 'base64');
         list.push({ id: f.id, text: f.text, erstellt: f.erstellt, ...(f.wort && { wort: f.wort }), typ: f.bild.type, datei: file });
       }
+      // Unreadable recordings must not stop the copy of texts and photos; the last known ones stay.
+      const voices = await recordings?.all().catch(() => null);
+      if (voices) sounds = [];
+      for (const r of voices ?? []) {
+        const data = await asBase64(r.audio);
+        const file = uid(data);
+        if (!present.has(file)) await store.write(file, data, 'base64');
+        sounds.push({ uid: r.uid, typ: r.audio.type, datei: file });
+      }
     }
-    const state: State = { schema: SCHEMA, nr: (last?.nr ?? 0) + 1, zeit: Date.now(), eintraege: entries(), fotos: list };
-    const shrunk = !!last && (list.length < last.fotos.length || Object.keys(last.eintraege).some((k) => !(k in state.eintraege)));
+    const state: State = { schema: SCHEMA, nr: (last?.nr ?? 0) + 1, zeit: Date.now(), eintraege: entries(), fotos: list, ...(sounds.length > 0 && { aufnahmen: sounds }) };
+    const shrunk = !!last && (list.length < last.fotos.length || sounds.length < (last.aufnahmen?.length ?? 0) || Object.keys(last.eintraege).some((k) => !(k in state.eintraege)));
     await store.write(stateFile(state.nr), JSON.stringify(state), 'text');
     let other = last;
     // Deleted items must not live on in the older state either.
@@ -120,8 +137,14 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
     last = state;
     storage.setItem(COUNTER, String(state.nr));
     if (change === before) storage.removeItem(OPEN);
-    const needed = new Set([...state.fotos, ...(other?.fotos ?? [])].map((f) => f.datei));
+    const needed = new Set([...state.fotos, ...(state.aufnahmen ?? []), ...(other?.fotos ?? []), ...(other?.aufnahmen ?? [])].map((f) => f.datei));
     for (const name of await store.liste()) if (name.endsWith('.bin') && !needed.has(name)) await store.delete(name);
+  }
+
+  /** Photos and recordings live in databases of their own; the system can lose either alone. */
+  async function databaseLost(state: State): Promise<boolean> {
+    if (state.fotos.length > 0 && (await photos.all()).length === 0) return true;
+    return !!state.aufnahmen?.length && (await recordings?.all().catch(() => null))?.length === 0;
   }
 
   async function retrievePhotos(state: State): Promise<boolean> {
@@ -129,6 +152,13 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
     for (const f of state.fotos) {
       try {
         await photos.save({ id: f.id, text: f.text, erstellt: f.erstellt, ...(f.wort && { wort: f.wort }), bild: asBlob(await store.readBase64(f.datei), f.typ) });
+      } catch {
+        all = false;
+      }
+    }
+    for (const r of state.aufnahmen ?? []) {
+      try {
+        await recordings?.save({ uid: r.uid, audio: asBlob(await store.readBase64(r.datei), r.typ) });
       } catch {
         all = false;
       }
@@ -152,7 +182,7 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
         const empty = OWN.every((k) => storage.getItem(k) === null);
         if (storage.getItem(COUNTER) === null) {
           // Restore nothing without a difference: a page change in the middle of the first write would otherwise reload.
-          const missing = !!state && (state.fotos.length > 0 || Object.entries(state.eintraege).some(([k, v]) => storage.getItem(k) !== v));
+          const missing = !!state && (state.fotos.length > 0 || !!state.aufnahmen?.length || Object.entries(state.eintraege).some(([k, v]) => storage.getItem(k) !== v));
           if (state && empty && missing) {
             const complete = await retrievePhotos(state);
             for (const [k, v] of Object.entries(state.eintraege)) if (belongsToCopy(k)) storage.setItem(k, v);
@@ -161,7 +191,7 @@ export function createCopy({ store, storage, fotos: photos }: { store: Store; st
             return 'daten';
           }
           remember(2);
-        } else if (photosCheck && state?.fotos.length && storage.getItem(OPEN) !== '2' && (await photos.all()).length === 0) {
+        } else if (photosCheck && state && storage.getItem(OPEN) !== '2' && (await databaseLost(state))) {
           // If a photo is missing, the copy is left untouched.
           if (!(await retrievePhotos(state))) locked = true;
           return 'fotos';

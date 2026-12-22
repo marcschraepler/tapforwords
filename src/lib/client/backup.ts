@@ -11,6 +11,8 @@ import { readAppearance, setAppearance } from './appearance';
 import { readSize } from './tile-size';
 import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
 import { allPhotos, savePhoto } from './photos';
+import { allRecordings, saveRecording, uidsOfTiles } from './recordings';
+import type { RecordingTexts } from '../recording-texts';
 import { staysStored, read, write, STORAGE_KEYS } from './storage';
 import { fill, quantities, pageTexts } from './texts';
 
@@ -64,6 +66,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-app-backup]');
   if (!box) return;
   const { t, language } = pageTexts();
+  const r = JSON.parse(box.dataset.appRecordingTexts ?? '{}') as Partial<RecordingTexts>;
   const message = box.querySelector<HTMLElement>('[data-app-backup-message]');
   const choice = box.querySelector<HTMLInputElement>('[data-app-backup-file]');
   const notice = box.querySelector<HTMLElement>('[data-app-backup-hint]');
@@ -94,6 +97,21 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
           photosMissing = true;
         }
       }
+      const recordings: Record<string, string> = {};
+      let recordingsMissing = false;
+      const tilesThere = uidsOfTiles(sentences, existing.map((f) => f.id));
+      for (const { uid, audio } of await allRecordings().catch(() => {
+        recordingsMissing = typeof indexedDB !== 'undefined';
+        return [];
+      })) {
+        if (!tilesThere.has(uid)) continue;
+        try {
+          recordings[uid] = await asDataUrl(audio);
+        } catch {
+          recordingsMissing = true;
+        }
+      }
+      const recorded = Object.keys(recordings).length;
       const order = loadOrder(read(STORAGE_KEYS.ORDER));
       const ordered = Object.keys(order).length > 0;
       const cardRaw = read(STORAGE_KEYS.APP_CARD);
@@ -109,7 +127,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       const appearance = readAppearance();
       const speech = checkSpeechChoice({ tempo: read(STORAGE_KEYS.TEMPO), geschlecht: read(STORAGE_KEYS.GENDER), haptik: read(STORAGE_KEYS.HAPTICS) });
       if (sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'hell' && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
-      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech))], fileName(t.backupFile), { type: 'application/json' });
+      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech, recordings))], fileName(t.backupFile), { type: 'application/json' });
       try {
         if (!(await partsOrLoad(file))) return;
       } catch {
@@ -117,7 +135,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         return notify(t.backupIncomplete, true);
       }
       const stored = fill(t.backupStored, quantities(t, sentences.length, photos.length, language));
-      notify([photosMissing ? t.backupWithoutPhotos : '', stored, ordered ? t.backupOrderWith : '', card ? t.backupCardWith : ''].filter(Boolean).join(' '), photosMissing);
+      notify([photosMissing ? t.backupWithoutPhotos : '', recordingsMissing ? r.backupMissing : '', stored, recorded ? fill(r.backupWith ?? '', { n: recorded }) : '', ordered ? t.backupOrderWith : '', card ? t.backupCardWith : ''].filter(Boolean).join(' '), photosMissing || recordingsMissing);
     },
     { signal },
   );
@@ -163,11 +181,13 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         remember(STORAGE_KEYS.SENTENCE_IMAGES, { ...loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), ...content.satzbilder });
 
       let photosNew = 0;
+      let photosBefore: string[] = [];
       let photosDamaged = content.fotosFehlen === true;
       let withoutSlot = b.noSlot;
       try {
         const inventory = await allPhotos();
-        const present = new Set(inventory.map((f) => f.id));
+        photosBefore = inventory.map((f) => f.id);
+        const present = new Set(photosBefore);
         let slot = PHOTO_MAX_COUNT - inventory.length;
         for (const f of content.fotos) {
           if (present.has(f.id)) continue;
@@ -190,6 +210,32 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       } catch (e) {
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
         complete = false;
+      }
+
+      let recordingsNew = 0;
+      let recordingsDamaged = content.aufnahmenFehlen === true;
+      if (content.aufnahmen) {
+        try {
+          // One left over without a tile does not count: it must not take the place of the recording in the file.
+          const tilesBefore = uidsOfTiles(sentencesBefore, photosBefore);
+          const existing = new Set((await allRecordings()).map((x) => x.uid).filter((uid) => tilesBefore.has(uid)));
+          const tilesThere = uidsOfTiles(loadCustom(read(STORAGE_KEYS.SENTENCES)), (await allPhotos()).map((f) => f.id));
+          for (const [uid, url] of Object.entries(content.aufnahmen)) {
+            // A recording already on this device is never replaced by the one from the file.
+            if (existing.has(uid) || !tilesThere.has(uid)) continue;
+            let audio: Blob;
+            try {
+              audio = asBlob(url);
+            } catch {
+              recordingsDamaged = true;
+              continue;
+            }
+            await saveRecording(uid, audio);
+            recordingsNew++;
+          }
+        } catch {
+          complete = false;
+        }
       }
 
       let ordered = Object.keys(content.ordnung).length > 0;
@@ -239,12 +285,14 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       if (haptik && !write(STORAGE_KEYS.HAPTICS, haptik)) complete = false;
 
       const report = [fill(t.sicherungGeladen, quantities(t, sentencesNew, photosNew, language))];
+      if (recordingsNew > 0) report.push(fill(r.backupWith ?? '', { n: recordingsNew }));
       if (withoutSlot > 0) report.push(fill(t.backupWithoutSlot, { n: withoutSlot }));
       if (ordered) report.push(t.sicherungOrdnungGeladen);
       if (cardNew) report.push(t.backupCardLoaded);
       if (photosDamaged) report.push(t.backupWithoutPhotos);
+      if (recordingsDamaged) report.push(r.backupMissing ?? '');
       if (!complete) report.unshift(t.backupIncomplete);
-      notify(report.join(' '), !complete || photosDamaged);
+      notify(report.join(' '), !complete || photosDamaged || recordingsDamaged);
       root.dispatchEvent(new CustomEvent('app-mine-new'));
       staysStored();
     },

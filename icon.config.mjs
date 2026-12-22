@@ -43,6 +43,8 @@
 
 /** Icons from @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
+  // Own recording of a tile (22.12.2026)
+  'microphone-bold',
   // Write: clear (21.12.2026)
   'eraser-bold',
   // Drawing surface: start over (21.12.2026)

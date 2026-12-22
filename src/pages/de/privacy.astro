@@ -21,7 +21,7 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-kurz">
     <h2 id="ds-kurz">Auf einen Blick</h2>
     <ul>
-      <li>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.</li>
+      <li>Eigene Sätze, Fotos, Sprachaufnahmen, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.</li>
       <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
       <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
       {intern && <li>Nur wenn Sie in „Wort finden“ ausdrücklich auf „Wort finden“ tippen, wird Ihre Beschreibung an einen KI-Dienst bei Cloudflare gesendet.</li>}
@@ -58,10 +58,10 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-lokal">
     <h2 id="ds-lokal">3. Lokale Speicherung im Browser und Offline-Nutzung</h2>
     <p>
-      Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, Zeichnungen, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen. Sie verlassen Ihr Gerät nur, wenn Sie selbst etwas teilen, sichern oder drucken. Das Teilen und Drucken übernimmt Ihr Gerät; wir erhalten dabei nichts.
+      Alle Inhalte, die Sie in Tap for Words selbst anlegen oder anpassen — eigene Sätze, hinzugefügte Fotos, eigene Sprachaufnahmen, Zeichnungen, Angaben auf Ihrer Aphasiekarte, Spracheinstellungen, Anzeigeoptionen sowie optional geladene Offline-Sprachmodelle — werden ausschließlich lokal im Speicher Ihres Browsers (z. B. LocalStorage, IndexedDB und Cache API über den Service Worker) gesichert. Diese Daten werden nicht an unsere Server übertragen. Sie verlassen Ihr Gerät nur, wenn Sie selbst etwas teilen, sichern oder drucken. Das Teilen und Drucken übernimmt Ihr Gerät; wir erhalten dabei nichts. Das Mikrofon nutzt die App nur, wenn Sie bei einer eigenen Kachel auf „Aufnehmen“ tippen, und nur bis zum Ende der Aufnahme.
     </p>
     <p>
-      Wenn Sie eine Sprache wählen, merkt sich ein Cookie (<code>sh_lang</code>) diese Wahl ein Jahr lang. Es wird beim Aufruf der Website an unseren Server bei Cloudflare übertragen und nur für die Anzeige in Ihrer Sprache genutzt. Ein begonnener Text und die zuletzt geöffnete Seite bleiben nur gespeichert, bis Sie die App schließen. „Zurücksetzen“ löscht Ihre Sätze, Fotos, Ihre Zeichnung und Ihre Aphasiekarte; Einstellungen wie Stimme und Tempo bleiben.
+      Wenn Sie eine Sprache wählen, merkt sich ein Cookie (<code>sh_lang</code>) diese Wahl ein Jahr lang. Es wird beim Aufruf der Website an unseren Server bei Cloudflare übertragen und nur für die Anzeige in Ihrer Sprache genutzt. Ein begonnener Text und die zuletzt geöffnete Seite bleiben nur gespeichert, bis Sie die App schließen. „Zurücksetzen“ löscht Ihre Sätze, Fotos, Sprachaufnahmen, Ihre Zeichnung und Ihre Aphasiekarte; Einstellungen wie Stimme und Tempo bleiben.
     </p>
     <p>
       <strong>Hinweis für iOS/Safari:</strong> Laut Dokumentation des Browsers kann Safari lokale Website-Daten nach sieben Tagen Browser-Nutzung löschen, an denen Sie in der App nichts angetippt haben. Apps auf dem Startbildschirm sind von dieser Regel ausgenommen und haben eigene, getrennte Daten. Auch aus anderen Gründen können Daten verloren gehen, etwa bei wenig Speicherplatz. Sie können Ihre Daten in den Einstellungen der App lokal sichern und wiederherstellen.
@@ -80,7 +80,7 @@ const wordNr = wordActive ? 1 : 0;
       Übermittelt werden: die aufgerufene Seite der App, die Domain der Seite, von der Sie kommen, gegebenenfalls eine feste Kennzeichnung des Zugangswegs (z. B. QR-Code), Bildschirmgröße und Browsersprache sowie einzelne Ereignisse dazu, welche Funktionen benutzt wurden oder technisch nicht funktioniert haben (z. B. dass ein Satz groß angezeigt wurde, aus welchem groben Bereich, {wordActive && 'ob „Wort finden“ geöffnet oder benutzt wurde und ob es die erste, zweite oder eine weitere Suche war, '}oder dass keine Stimme verfügbar war oder das Speichern scheiterte). Jedes gleiche Ereignis wird je geöffneter App höchstens einmal gesendet.
     </p>
     <p>
-      <strong>Nicht übermittelt</strong> werden Ihre Sätze oder Nachrichten, Fotos, Angaben auf der Aphasiekarte oder Eingaben in Formularen. {wordActive && 'Auch Ihre Beschreibung und das gefundene Wort bei „Wort finden“ gehören nicht zur Statistik.'} Welche Kachel oder Antwort Sie antippen, gehört nicht zu dieser Statistik; dafür gilt allein die folgende Zählung.
+      <strong>Nicht übermittelt</strong> werden Ihre Sätze oder Nachrichten, Fotos, Sprachaufnahmen, Angaben auf der Aphasiekarte oder Eingaben in Formularen. {wordActive && 'Auch Ihre Beschreibung und das gefundene Wort bei „Wort finden“ gehören nicht zur Statistik.'} Welche Kachel oder Antwort Sie antippen, gehört nicht zu dieser Statistik; dafür gilt allein die folgende Zählung.
     </p>
     <p>
       <strong>Anonyme Zählung der Startkacheln:</strong> Um zu erkennen, welche fest eingebauten Kacheln der Startseite gebraucht werden (Ja, Nein, Weiß nicht sowie die zwölf vorgegebenen Kacheln wie „Hilfe“ oder „Durst“), meldet die App den Namen der Kachel an unseren Server bei Cloudflare, je geöffneter App höchstens einmal je Kachel. Von dort geht nur dieser Name an Umami, ohne Ihre IP-Adresse, Browserkennung, Ort oder eine Sitzungskennung von Ihnen; Umami speichert ihn mit dem Zeitpunkt. Eigene Sätze und Fotos werden nicht gezählt.
@@ -108,7 +108,7 @@ const wordNr = wordActive ? 1 : 0;
         <>
         <p>{fillProvider('Wenn Sie die Funktion „Wort finden“ verwenden und auf „Mit {anbieter} finden“ tippen, öffnet sich der externe Dienst {anbieter} von {betreiber}.')}</p>
         <p>{fillProvider('Ihre Beschreibung wird zusammen mit einer vorbereiteten Anfrage über die Internetadresse an den Anbieter übermittelt. Die Internetadresse kann im Browserverlauf gespeichert werden.')}</p>
-        <p>{fillProvider('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
+        <p>{fillProvider('Tap for Words speichert Ihre Wortbeschreibung nicht dauerhaft. Ihre gespeicherten Sätze, Fotos, Sprachaufnahmen und die Aphasiekarte werden bei der Wortsuche nicht mitgesendet.')}</p>
         <p>{fillProvider('Bitte geben Sie keine persönlichen Daten oder Gesundheitsdaten ein.')}</p>
         <p>{fillProvider('Für die Verarbeitung beim externen Anbieter gelten dessen Datenschutzbestimmungen.')}</p>
         {WORD_PROVIDER.temporaryChat && <p>{fillProvider('Tap for Words fordert bei {anbieter} einen temporären Chat an. Ob {anbieter} diesen Modus tatsächlich verwendet, kann Tap for Words nicht prüfen.')}</p>}
@@ -122,8 +122,8 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-apps">
     <h2 id="ds-apps">{5 + wordNr}. Apps für iPhone, iPad und Android</h2>
     <p>Die Apps enthalten alle Inhalte und funktionieren ohne Internet. Sie senden keine Nutzungsstatistik.</p>
-    <p>Eigene Sätze, Fotos, Aphasiekarte und Einstellungen werden auf dem Gerät gespeichert, zusätzlich als Wiederherstellungskopie im geschützten Bereich der App. Wenn Sie die Gerätesicherung Ihres Systems nutzen, kann diese Kopie darin enthalten sein: auf iPhone und iPad im Geräte-Backup, auf Android in der Google-Sicherung nur mit Ende-zu-Ende-Verschlüsselung sowie beim direkten Umzug auf ein neues Gerät. Wir haben darauf keinen Zugriff.</p>
-    <p>Kamera und Fotos nutzt die App nur, wenn Sie ein Bild aufnehmen oder auswählen. „Wort finden“ öffnet ChatGPT im Browser oder in der ChatGPT-App, erst nach Ihrem Tippen. „Eigene Daten löschen“ und das Entfernen der App löschen die Daten auf dem Gerät; für Kopien in Gerätesicherungen gelten die Einstellungen Ihres Systems.</p>
+    <p>Eigene Sätze, Fotos, Sprachaufnahmen, Aphasiekarte und Einstellungen werden auf dem Gerät gespeichert, zusätzlich als Wiederherstellungskopie im geschützten Bereich der App. Wenn Sie die Gerätesicherung Ihres Systems nutzen, kann diese Kopie darin enthalten sein: auf iPhone und iPad im Geräte-Backup, auf Android in der Google-Sicherung nur mit Ende-zu-Ende-Verschlüsselung sowie beim direkten Umzug auf ein neues Gerät. Wir haben darauf keinen Zugriff.</p>
+    <p>Kamera und Fotos nutzt die App nur, wenn Sie ein Bild aufnehmen oder auswählen, das Mikrofon nur, wenn Sie auf „Aufnehmen“ tippen. „Wort finden“ öffnet ChatGPT im Browser oder in der ChatGPT-App, erst nach Ihrem Tippen. „Eigene Daten löschen“ und das Entfernen der App löschen die Daten auf dem Gerät; für Kopien in Gerätesicherungen gelten die Einstellungen Ihres Systems.</p>
   </section>
 
   <section aria-labelledby="ds-kontakt">

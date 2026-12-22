@@ -125,6 +125,6 @@ for (const [name, userAgent, device] of [['iPhone', IPHONE, 'touch'], ['Safari o
       test('stays calm in the app on the home screen', async ({ page }) => {
         await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
         await page.goto('/de/help/backup/');
-        await expect(page.locator('[data-app-data-info]')).toHaveText('Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.');
+        await expect(page.locator('[data-app-data-info]')).toHaveText('Ihre persönlichen Sätze, Fotos und Aufnahmen bleiben auf Ihrem Gerät.');
       });
   });
