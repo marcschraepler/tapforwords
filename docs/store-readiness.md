@@ -1,6 +1,6 @@
 # Store readiness
 
-Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
+Official pages read on 2026-12-17; microphone, deadlines and D7 on 2026-12-22. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
 
 ## D1. Apple
 
@@ -11,18 +11,19 @@ Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory asse
 | 4.2 more than a repackaged website | yes | Arguments: bundled, offline, speech, camera, print, card | Review notes (D4) | Marc / yes / no |
 | 2.5.19 no hidden features | yes | Done | – | – |
 | 5.1.1(i) privacy policy in the app and in App Store Connect | yes | Link exists; app section approved by Marc and published on 17.12.2026 | Enter the address in App Store Connect | Marc / yes / yes |
-| 5.1.1(ii) purpose texts, localised | yes | Done | – | – |
+| 5.1.1(ii) purpose texts, localised | yes | Done, microphone included | – | – |
+| [2.5.14](https://developer.apple.com/app-store/review/guidelines/) consent and clear sign while recording | yes, own recordings | Starts only with „Aufnehmen“; red text and changed button while recording; the system shows its own indicator | See it on a device | Marc |
 | 5.1.2(i) tell people before sending data to third-party AI | treat as yes | The page names ChatGPT and OpenAI and sends only after a tap | Question 2 | Marc / no / no |
 | 5.1.3 no personal health data in iCloud | unclear for device backups | Copy is in the device backup (Marc's decision) | Question 3 | Marc |
 | 1.4.1 medical apps | only with such claims | None made | Keep it so | Marc |
 | [Device status](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status/) | only for category Medical or Health & Fitness, or frequent medical content | Open | Choose category; legal question separate | Marc / yes / yes |
-| [SDK](https://developer.apple.com/support/upcoming-requirements/): iOS 26 now, iOS 27 from April 2027 with scenes and launch screen | yes | Done: Xcode 27.3, scene delegate and launch screen present | – | – |
+| [SDK](https://developer.apple.com/app-store/submissions/): iOS 26 now, iOS 27 and minimum target iOS 15 from April 2027 | yes | Done: Xcode 27.3, scene delegate and launch screen present, target iOS 16.4 | – | – |
 | [Privacy manifest](https://developer.apple.com/support/third-party-SDK-requirements/) | yes, Capacitor and Cordova are on the list | Done for app and both frameworks | Privacy report on the archive; recheck reasons for the recovery copy | Marc |
 | [App privacy](https://developer.apple.com/app-store/app-privacy-details/) | yes | Recommendation: "Data Not Collected"; proof C3 N1 | Enter | Marc / yes / yes |
 | [EU trader status](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) | everyone | Open, legal | Declare | Marc / yes / yes |
 | [Encryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) | yes | App contains no own encryption | Answer, or set the key to `NO` once Marc confirms | Marc / yes / yes |
 | [Age rating](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/) | yes | A phrase board gives no medical guidance (own reading) | Questionnaire | Marc / yes / no |
-| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Drafts from the web build: `node scripts/store-screenshots.mjs` (nine languages, five motifs) | Retake on devices or simulators. iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
+| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Drafts from the web build: `node scripts/store-screenshots.mjs` (nine languages, six motifs) | Retake on devices or simulators. iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
 | [Accessibility labels](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels/) | voluntary | Open | Only after A1 to A4 on devices | Marc |
 
 ## D2. Google Play
@@ -32,18 +33,19 @@ Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory asse
 | [Registration](https://support.google.com/googleplay/android-developer/answer/6112435) 25 USD once | yes | Open | – | Marc / – / yes |
 | [Organisation account](https://support.google.com/googleplay/android-developer/answer/13634885) for health apps | unclear | External | Question 4 before paying | Marc / no / yes |
 | [12 testers, 14 days](https://support.google.com/googleplay/android-developer/answer/14151465) | personal accounts created after 13 Nov 2023 | Open | Recruit testers | Marc / yes / no |
-| [Trader status](https://support.google.com/googleplay/android-developer/answer/17594752) | yes | Open, legal | Declare | Marc / yes / yes |
+| [Trader status](https://support.google.com/googleplay/android-developer/answer/18100766) | yes, declaration required since November 2026 | Open, legal | Declare | Marc / yes / yes |
 | [Package name registration](https://developer.android.com/developer-verification/guides/faq) | yes | Normally automatic with Play signing; name never distributed | Check | Marc / yes / no |
-| [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | every app | No category for AAC. Closest: "Physical Therapy and Rehabilitation"; alternative: no health features | Questions 4 and 5 | Marc / yes / yes |
+| [Health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | every app, from the closed test on | No category for AAC. Closest: "Physical Therapy and Rehabilitation"; alternative: no health features | Questions 4 and 5 | Marc / yes / yes |
 | [Health policy](https://support.google.com/googleplay/android-developer/answer/16679511): "not a medical device" sentence | if declared as health app | Not added | Decide wording | Marc / no / yes |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | yes | Recommendation: nothing collected, nothing shared; proof C3 N1. Auto Backup is not mentioned there | Question 6 | Marc / yes / yes |
 | [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) in app and console | yes | Published 17.12.2026 | – | Marc / yes / yes |
-| [Target API 36](https://developer.android.com/google/play/requirements/target-sdk); API 37 from August 2027 | yes | Done | Plan for 2027 | – |
+| [Target API 36](https://developer.android.com/google/play/requirements/target-sdk); API 37 from [August 2027](https://developer.android.com/blog/posts/prepare-your-app-for-the-resizability-and-orientation-changes-in-android-17) | yes | Done | Plan for 2027 | – |
 | [App bundle and Play signing](https://support.google.com/googleplay/android-developer/answer/9842756) | yes | Release command ready | Upload key | Marc / yes / no |
-| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | yes | Done: no `.so` in the debug APK | Recheck in the AAB | – |
+| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | yes, updates without it are blocked from 1 Feb 2027 | Done: no `.so` in the debug APK | Recheck in the AAB | – |
 | [Memory and DEX](https://support.google.com/googleplay/android-developer/answer/18852573) from 15 Feb 2027 | yes | Debug DEX about 9.1 MB, limit 10 MB | Measure release | – |
 | [Large screens](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) from April 2027 | yes | Not tested | C3 T1, T2; three foldable screenshots | Marc |
 | [Photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) | no, none used | Checked in the manifest | – | – |
+| Microphone | yes, own recordings | `RECORD_AUDIO` asked only on „Aufnehmen“, microphone not required; no declaration form found | Play Console decides | Marc / yes / no |
 | [Listing](https://support.google.com/googleplay/android-developer/answer/9866151) | yes | Icon 512 present; phone and tablet drafts as for Apple | Feature graphic 1024 × 500, 4 phone and 4 tablet screenshots per language | Prepare, Marc |
 | [App content](https://support.google.com/googleplay/android-developer/answer/9859455) | yes | Suggested: no ads, no login, adults, no finance, no government; rating questionnaire | Enter | Marc / yes / no |
 
@@ -62,7 +64,7 @@ Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory asse
 
 Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Basis: existing `appDescription` in `sprechhilfe-texte`.
 
-**Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
+**Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, record your own voice for it (the only use of the microphone; recordings are not sent to us), open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
 
 ## D4a. Short texts for 1.2.0
 
@@ -73,7 +75,7 @@ Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywor
 
 1. Apple: does a local-only AAC app fall under 5.1.1(ix), or may an individual submit it? (Apple offers appointments with App Review.)
 2. Apple: is the notice before opening ChatGPT enough for 5.1.2(i)?
-3. Apple: does a device backup of the aphasia card conflict with 5.1.3(ii)? If yes: one constant in `native/web/bridge.ts`.
+3. Apple: does a device backup of the aphasia card or of recorded voices conflict with 5.1.3(ii)? If yes: one constant in `native/web/bridge.ts`.
 4. Google: does this app need an organisation account?
 5. Google: which health declaration is right, and is the disclaimer needed without one?
 6. Google: does Android backup count as collection?
@@ -102,3 +104,35 @@ Settle this **before** choosing categories, health declarations or a disclaimer.
 - USA: [21 CFR 890.3710](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-890/subpart-D/section-890.3710) covers powered communication systems for *physical* impairment; whether it covers software for aphasia is open.
 - Google's sentence "not a medical device" is for unregulated health apps. It must not be used if the app is one.
 - The question concerns the website too, not only the store apps.
+
+## D8. What is still missing (2026-12-22)
+
+In this order within each group. Details in the sections named.
+
+**Accounts and people outside (Marc)**
+
+- [ ] Answers to questions 1 and 4 (D5): who may publish the app at each store.
+- [ ] Apple membership paid; Google account usable again.
+- [ ] Trader status declared in both stores.
+- [ ] 12 testers for 14 days, only for a new personal Google account.
+
+**Legal questions, before category and declarations**
+
+- [ ] Medical-device classification (D7), for the website as well.
+- [ ] Health declaration and disclaimer (questions 5 and 7).
+- [ ] Device backup with the aphasia card and voices (questions 3 and 6).
+- [ ] CC BY-SA for the French male voice; rights in the AI-generated tile pictures; licence of the project (D3).
+
+**Technical**
+
+- [ ] Xcode and Android SDK on the building Mac; native builds with the microphone (built last before that change).
+- [ ] Device tests: `device-test-checklist.md`, sections 9 and 10 first.
+- [ ] Upload key, signing, association files (D6).
+- [ ] Release bundle: 16 KB pages, DEX size, privacy report.
+- [ ] Screenshots on devices or simulators, including iPhone 1206 × 2622, Android tablets, foldables; Google graphic 1024 × 500.
+
+**Texts**
+
+- [ ] Descriptions in seven more languages (German and English are drafted).
+- [ ] Native-speaker check of names, short texts and descriptions.
+- [ ] Marc's approval of names and texts.

@@ -40,6 +40,14 @@ async function shoot(language, name, { width, height, scale }) {
   mkdirSync(folder, { recursive: true });
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
+  // Speech ends at once, so that every language shows the same button instead of a random moment of playback.
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, 'speechSynthesis');
+    HTMLMediaElement.prototype.play = async function () {
+      this.dispatchEvent(new Event('playing'));
+      setTimeout(() => this.dispatchEvent(new Event('ended')), 20);
+    };
+  });
   const base = `${BASE}/${language === 'en' ? '' : `${language}/`}`;
   const save = async (file) => {
     await page.evaluate(() => document.fonts.ready);
@@ -56,12 +64,33 @@ async function shoot(language, name, { width, height, scale }) {
   const sentence = await tile.getAttribute('data-sentence');
   await tile.click();
   await page.locator('dialog[data-app-large][open]').waitFor();
+  await page.waitForTimeout(700);
   await save('2-large-view');
+
+  await page.goto(base);
+  await page.locator('[data-app-settings-link]').click();
+  await page.locator('[data-app-settings] a[href$="#kacheln-anordnen"]').click();
+  // Within a second a tap in the same place counts as a double tap.
+  const pause = () => page.waitForTimeout(1000);
+  await pause();
+  await page.locator('[data-app-tile-new]').click();
+  await page.locator('[data-app-image-add]').click();
+  await pause();
+  await page.locator('[data-app-symbol-choice]').click();
+  await pause();
+  const tired = page.locator('[data-app-symbol="muede"]');
+  const more = page.locator('[data-app-more-images]');
+  await page.locator('[data-app-symbol]:visible').first().waitFor();
+  while (!(await tired.isVisible()) && (await more.isVisible())) await more.click();
+  await tired.click();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.waitForTimeout(500);
+  await save('3-own-tile');
 
   await page.goto(`${base}write/`);
   await page.locator('textarea').first().fill(sentence);
   await page.locator('textarea').first().blur();
-  await save('3-write');
+  await save('4-write');
 
   await page.goto(`${base}draw/`);
   const area = await page.locator('[data-app-canvas]').boundingBox();
@@ -72,9 +101,9 @@ async function shoot(language, name, { width, height, scale }) {
     for (const p of line.slice(1)) await page.mouse.move(...at(...p), { steps: 40 });
     await page.mouse.up();
   }
-  await save('4-draw');
+  await save('5-draw');
 
   await page.goto(`${base}my-card/`);
-  await save('5-aphasia-card');
+  await save('6-aphasia-card');
   await context.close();
 }
