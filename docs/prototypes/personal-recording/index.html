@@ -1,0 +1,61 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P4 Aufnahme (Prototyp)</title>
+<style>body{font:20px system-ui;max-width:24rem;margin:1rem auto;padding:0 1rem}button{display:block;width:100%;min-height:64px;margin:.75rem 0;font:inherit;border:2px solid #14283d;border-radius:14px;background:#fff}button[aria-pressed=true]{background:#14283d;color:#fff}[hidden]{display:none}</style>
+<h1>Eigene Aufnahme</h1><p id="msg" role="status">Noch keine Aufnahme</p>
+<button id="rec" aria-pressed="false">Aufnehmen</button><button id="play" hidden>Anhören</button><button id="del" hidden>Aufnahme löschen</button>
+<script type="module">
+// Isolated prototype. Own database, no connection to the app, nothing leaves the page.
+export const MAX_MS = 15000;
+const RATE = 16000;
+const $ = (id) => document.getElementById(id);
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('p4-recording', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = async (mode, f) => { const d = await db(); try { return await new Promise((ok, no) => { const t = d.transaction('a', mode); const q = f(t.objectStore('a')); t.oncomplete = () => ok(q.result); t.onabort = () => no(t.error); }); } finally { d.close(); } };
+export const save = (blob) => tx('readwrite', (s) => s.put(blob, 'tile'));
+export const load = () => tx('readonly', (s) => s.get('tile'));
+export const clear = () => tx('readwrite', (s) => s.delete('tile'));
+
+/** One format every device can play: mono WAV, 16 kHz. Silence at both ends removed, quiet recordings raised. */
+export async function toWav(blob) {
+  const ctx = new OfflineAudioContext(1, 1, RATE);
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const mix = new Float32Array(buf.length);
+  for (let c = 0; c < buf.numberOfChannels; c++) buf.getChannelData(c).forEach((v, i) => (mix[i] += v / buf.numberOfChannels));
+  let peak = 0; for (const v of mix) peak = Math.max(peak, Math.abs(v));
+  const limit = Math.max(0.01, peak * 0.05), pad = RATE * 0.15;
+  let a = mix.findIndex((v) => Math.abs(v) > limit), b = mix.findLastIndex((v) => Math.abs(v) > limit);
+  if (a < 0) return null; // only silence
+  a = Math.max(0, a - pad | 0); b = Math.min(mix.length, b + pad | 0);
+  const gain = Math.min(8, 0.9 / peak), n = b - a, v = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, mix[a + i] * gain)) * 32767, true);
+  return new Blob([v], { type: 'audio/wav' });
+}
+export const toBackup = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+export function fromBackup(url) { const m = /^data:(audio\/wav);base64,([A-Za-z0-9+/]+=*)$/.exec(url); if (!m) return null; return new Blob([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], { type: m[1] }); }
+export function play(blob) { return new Promise((ok, no) => { const u = URL.createObjectURL(blob), a = new Audio(u); a.onended = () => { URL.revokeObjectURL(u); ok(a.duration); }; a.onerror = () => no(a.error); a.play().catch(no); }); }
+
+let running = null;
+export async function start() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true } });
+  const r = new MediaRecorder(stream), parts = [];
+  r.ondataavailable = (e) => parts.push(e.data);
+  const done = new Promise((ok) => (r.onstop = () => { stream.getTracks().forEach((t) => t.stop()); ok(new Blob(parts, { type: r.mimeType })); }));
+  r.start();
+  const limit = setTimeout(() => r.state !== 'inactive' && r.stop(), MAX_MS);
+  return { stop: () => { clearTimeout(limit); if (r.state !== 'inactive') r.stop(); return done; }, done };
+}
+const show = async () => { const b = await load(); $('play').hidden = $('del').hidden = !b; if (!running) $('msg').textContent = b ? 'Aufnahme gespeichert' : 'Noch keine Aufnahme'; };
+$('rec').onclick = async () => {
+  if (running) return void running.stop();
+  try { running = await start(); } catch (e) { $('msg').textContent = e.name === 'NotAllowedError' ? 'Das Mikrofon ist nicht erlaubt.' : 'Kein Mikrofon gefunden.'; return; }
+  $('rec').textContent = 'Fertig'; $('rec').ariaPressed = 'true'; $('msg').textContent = 'Aufnahme läuft';
+  const raw = await running.done; running = null; $('rec').textContent = 'Neu aufnehmen'; $('rec').ariaPressed = 'false';
+  const wav = await toWav(raw);
+  if (wav) await save(wav); // silence never replaces a good recording
+  await show(); if (!wav) $('msg').textContent = 'Nichts zu hören. Bitte noch einmal.';
+};
+$('play').onclick = async () => play(await load());
+$('del').onclick = async () => { await clear(); await show(); };
+await show();
+window.p4 = { start, toWav, save, load, clear, toBackup, fromBackup, play };
+</script></html>
