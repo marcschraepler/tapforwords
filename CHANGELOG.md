@@ -5,7 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** On a computer, the text next to the app now says first what Tap for Words helps with, introduces “Draw” with a link to try it, and shows a short tip that fits the screen you are on. Next to the pictures it now just says “Try it now.”, because the app itself shows what to tap. The separate “Find a word” block there is gone; “Find a word” stays in “Write” and in the help.
-- **New:** On your first visit, a note floats above the pictures: “Tap a picture. The app speaks for you.” The pictures are outlined in blue and the rest of the screen is slightly dimmed; for about three seconds the outline pulses gently (still, if you have reduced motion turned on). Everything stays usable: your first tap works as usual and ends the note, or close it with ×. It does not come back, and the pictures do not move or shrink.
+- **New:** On your first visit, a note floats above the pictures: “Tap a picture. The app speaks for you.” The pictures are outlined in blue and the rest of the screen is slightly dimmed; for about three seconds the outline pulses gently (still, if you have reduced motion turned on). Everything stays usable: your first tap on a picture works as usual and ends the note, or tap the note itself to close it. It does not come back, and the pictures do not move or shrink.
 - **Improved:** The research page and the design principles in the app explain how the first visit was designed and that this has not yet been tested with people with aphasia.
 - **Improved:** Dark mode now also applies to all website pages (About, Research & design, contact, privacy, legal notice).
 - **Improved:** On a computer, dark mode now also darkens the page around the app (header, side text, footer) instead of showing a dark phone on a light page.
@@ -14,6 +14,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The page number above the tiles now stands on its own line, with “Previous” and “Next” below it, lined up exactly with the tiles and with “Write” and “Draw”. In light mode all buttons, tiles, keys and input fields have a clearer outline (3:1 contrast).
 - **Improved:** On tablets, “My aphasia card” and “Write” and “Draw” now line up with the edges of the tiles.
 - **Improved:** The help for “Draw” now says that the drawing stays when you leave the page.
+- **Fixed:** If the internet connection dropped right after an update, the app could stop working offline until the next connection. The last complete version now always stays usable.
+- **Improved:** The board, “Write”, “Draw” and the aphasia card now become available offline even if a help page cannot be loaded at that moment.
+- **Improved:** The app no longer opens a connection to the usage statistics server when your browser asks not to be tracked.
 - **Fixed:** French: the tile about the weather now says “De la météo” instead of “Du temps”, which could be read as “time”.
 
 ## [1.5.0] - 2026-12-21

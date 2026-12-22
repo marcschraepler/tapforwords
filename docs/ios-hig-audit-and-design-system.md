@@ -237,7 +237,8 @@ Limits: the app cannot set the wallpaper or write into emergency information; iP
 | Decision | Reason | Rejected |
 |---|---|---|
 | The offline cache version comes from the build ID, no longer raised by hand | A forgotten version left installed apps on old files | Manual version table |
-| A worker install needs every page and `/_astro/` file; pictures are optional; a failed install keeps the previous version | An interrupted update must never break offline use | Installing whatever could be loaded |
+| A worker install needs the board, “Write”, “Draw” and the aphasia card with all their `/_astro/` files; other pages and pictures are optional and added on a later visit; a failed install keeps the previous version (22.12.2026) | One failing help page must not prevent offline use; an interrupted update must never break it | Every page mandatory (until 22.12.2026) |
+| A page loaded while browsing is never stored (22.12.2026) | After a deployment it refers to files the stored version does not have; a dropout then left an unstyled board that did not react | Network page overwrites the stored one |
 | A stored page wins over a server error | The person needs the board, not an error page | Showing every server answer |
 | The list of sentences shown last is removed and deleted on devices | It was stored without any view to see or delete it | Building the view now |
 | Controls that would hide or disable themselves pass focus on; the save button uses `aria-disabled` | Keyboard and switch users lost their place | Removing the disabled look |

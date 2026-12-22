@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../app';
-import { offlinePages, workerSource } from '../worker';
+import { offlineCore, offlinePages, workerSource } from '../worker';
 
 const ORIGIN = 'https://tapforwords.app';
 const pathFrom = (a: unknown) => new URL(typeof a === 'string' ? a : (a as { url: string }).url, ORIGIN).pathname;
@@ -30,7 +30,6 @@ function build() {
     return response('x');
   });
   const puts: string[] = [];
-  let putFails = false;
   let openFails = false;
   const cacheFrom = (name: string) => {
     if (!storage.has(name)) storage.set(name, new Map());
@@ -42,7 +41,6 @@ function build() {
         m.set(pathFrom(a), r);
       },
       put: async (a: unknown, r: Reply) => {
-        if (putFails) throw new DOMException('voll', 'QuotaExceededError');
         puts.push(`${name} ${pathFrom(a)}`);
         m.set(pathFrom(a), r);
       },
@@ -90,7 +88,7 @@ function build() {
     cacheFrom(name);
     storage.get(name)!.set(path, response(content));
   };
-  return { version, pages, storage, netz: network, self, handler, install, retrieve, remember, puts, lockPut: () => (putFails = true), lockOpen: () => (openFails = true) };
+  return { version, pages, storage, netz: network, self, handler, install, retrieve, remember, puts, lockOpen: () => (openFails = true) };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -129,6 +127,29 @@ describe('Sprechhilfe-Worker: Installation', () => {
     expect(w.storage.has(w.version)).toBe(true);
   });
 
+  it('installs without an optional page and adds it on the next visit with a network', async () => {
+    const w = build();
+    const help = w.pages.find((p) => !offlineCore('de').includes(p))!;
+    disturb(w, help, 4);
+    await w.install();
+    const stored = w.storage.get(w.version)!;
+    expect(w.self.skipWaiting).toHaveBeenCalled();
+    expect(offlineCore('de').every((p) => stored.has(p))).toBe(true);
+    expect(stored.has(help)).toBe(false);
+    await w.retrieve('/de/');
+    await vi.waitFor(() => expect(stored.has(help)).toBe(true));
+  });
+
+  it('stores no page whose files are missing', async () => {
+    const w = build();
+    const help = w.pages.find((p) => !offlineCore('de').includes(p))!;
+    const real = w.netz.getMockImplementation()!;
+    w.netz.mockImplementation(async (a) => (pathFrom(a) === help ? response('<script src="/_astro/c.js"></script>') : pathFrom(a) === '/_astro/c.js' ? response('', false) : real(a)));
+    await w.install();
+    expect(w.storage.get(w.version)!.has(help)).toBe(false);
+    expect(w.storage.get(w.version)!.has(w.pages.at(-1)!)).toBe(true);
+  });
+
   it('does not fetch an already cached file from the network again', async () => {
     const w = build();
     w.remember('/_astro/b.js', 'x', 'sprechhilfe-alt');
@@ -151,6 +172,13 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     expect((await w.retrieve('/de/')).content).toBe('gespeichert');
   });
 
+  it('does not store the page from the network: it may already belong to the next deployment', async () => {
+    const w = withPage();
+    expect((await w.retrieve('/de/')).content).toContain('_astro');
+    await new Promise((done) => setTimeout(done));
+    expect(w.storage.get(w.version)!.get('/de/')!.content).toBe('gespeichert');
+  });
+
   it('passes a redirect through', async () => {
     const w = withPage();
     w.netz.mockResolvedValue(response('', false, 'opaqueredirect'));
@@ -166,10 +194,7 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     expect((await run).content).toBe('gespeichert');
   });
 
-  it('delivers the page even when storage is full or faulty', async () => {
-    const full = withPage();
-    full.lockPut();
-    expect((await full.retrieve('/de/')).content).toContain('_astro');
+  it('delivers the page even when storage is faulty', async () => {
     const broken = withPage();
     broken.lockOpen();
     expect((await broken.retrieve('/de/')).content).toContain('_astro');

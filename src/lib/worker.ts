@@ -6,6 +6,9 @@
  * The cache name carries the build stamp: every deployment creates a new cache and removes the old one only
  * once the new one is complete.
  *
+ * The cache of a version is filled only on install, by the manual update and with what was missing then; a page
+ * loaded while browsing is never stored, it may already belong to the next deployment.
+ *
  * On install everything a page needs offline is preloaded:
  * its scripts and styles, their imports (chunks) and the fonts listed in the
  * styles. Looking only at the page is not enough for that.
@@ -45,6 +48,12 @@ export function offlinePages(language: Language): string[] {
   return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken];
 }
 
+/** Without these there is no offline use; everything else may fail and is added later. */
+export function offlineCore(language: Language): string[] {
+  const { pfade } = appContent(language);
+  return [pfade.tafel, pfade.schreiben, pfade.zeichnen, pfade.ausweis, pfade.karte];
+}
+
 export function offlineImages(language: Language): string[] {
   const f = appContent(language);
   const names = [
@@ -74,27 +83,42 @@ function verweise(text, pfad) {
     .filter((p) => p.startsWith('/_astro/') && !p.endsWith('.woff'));
 }
 
-/** A short network dropout should not cost the whole installation. */
-const hole = (cache, anfrage) => cache.add(anfrage).catch(() => cache.add(anfrage));
+/** Generous, because weak Wi-Fi is slow, but a hanging request must not block the installation for ever. */
+const frist = () => (AbortSignal.timeout ? AbortSignal.timeout(LADEFRIST) : undefined);
 
-/** Pages and /_astro/ are mandatory, images are not. streng (manual update): bypass the HTTP cache. */
-async function ladeAlles(cache, streng) {
-  const frisch = (pfad) => (streng ? new Request(pfad, { cache: 'reload' }) : pfad);
-  await Promise.all(SEITEN.map((pfad) => hole(cache, frisch(pfad))));
+/** A short network dropout should not cost the whole installation. streng (manual update): bypass the HTTP cache. */
+async function hole(pfad, streng) {
+  const lade = async () => {
+    const antwort = await fetch(new Request(pfad, streng ? { cache: 'reload', signal: frist() } : { signal: frist() }));
+    if (!antwort.ok) throw new Error(pfad + ' ' + antwort.status);
+    return antwort;
+  };
+  return lade().catch(lade);
+}
+
+/** Stores the pages with everything they refer to. Files first, pages last: no page is ever stored without its files. */
+async function ladeSeiten(cache, seiten, streng) {
+  const antworten = [];
   const gesehen = new Set();
-  let offen = SEITEN;
+  // Read each page at once: unread answers keep their connection, and with more pages than connections all would wait for ever.
+  let offen = (
+    await Promise.all(
+      seiten.map(async (pfad) => {
+        const antwort = await hole(pfad, streng);
+        antworten.push([pfad, antwort]);
+        return verweise(await antwort.clone().text(), pfad);
+      }),
+    )
+  ).flat();
   while (offen.length > 0) {
     const naechste = [];
     await Promise.all(
       offen.map(async (pfad) => {
         if (gesehen.has(pfad)) return;
         gesehen.add(pfad);
-        if (pfad.startsWith('/_astro/')) {
-          // The hash in the name keeps an already stored file valid; that saves data on every update.
-          const vorhanden = streng ? undefined : await caches.match(pfad, { ignoreVary: true });
-          if (vorhanden) await cache.put(pfad, vorhanden);
-          else await hole(cache, pfad);
-        }
+        // The hash in the name keeps an already stored file valid; that saves data on every update.
+        const vorhanden = await (streng ? cache : caches).match(pfad, { ignoreVary: true });
+        await cache.put(pfad, vorhanden || (await hole(pfad, streng)));
         if (/\.(woff2?|ttf|png|svg|webp)$/.test(pfad)) return;
         const antwort = await cache.match(pfad);
         naechste.push(...verweise(await antwort.text(), pfad));
@@ -102,7 +126,38 @@ async function ladeAlles(cache, streng) {
     );
     offen = naechste.filter((p) => !gesehen.has(p));
   }
-  await Promise.all(BILDER.map((pfad) => cache.add(frisch(pfad)).catch(() => {})));
+  await Promise.all(antworten.map(([pfad, antwort]) => cache.put(pfad, antwort)));
+}
+
+/** Optional pages: together, because they share files; if one of them fails, each on its own. */
+const ladeWeitere = (cache, seiten, streng) =>
+  ladeSeiten(cache, seiten, streng).catch(() => Promise.all(seiten.map((pfad) => ladeSeiten(cache, [pfad], streng).catch(() => {}))));
+
+const ladeBilder = (cache, bilder, streng) => Promise.all(bilder.map((pfad) => hole(pfad, streng).then((antwort) => cache.put(pfad, antwort)).catch(() => {})));
+
+/** The pages for communicating are mandatory; help, settings and images are not and must not prevent offline use. */
+async function ladeAlles(cache, streng) {
+  await ladeSeiten(cache, PFLICHT, streng);
+  await Promise.all([ladeBilder(cache, BILDER, streng), ladeWeitere(cache, SEITEN.filter((p) => !PFLICHT.includes(p)), streng)]);
+}
+
+let ergaenzung = null;
+
+/** Adds what was missing at installation as soon as the network works again. */
+function ergaenze() {
+  ergaenzung =
+    ergaenzung ||
+    (async () => {
+      const cache = await caches.open(VERSION);
+      const da = new Set((await cache.keys()).map((anfrage) => new URL(anfrage.url).pathname));
+      // Without the mandatory pages the installation is still running or was never complete.
+      if (!PFLICHT.every((p) => da.has(p))) return;
+      const fehlt = (pfad) => !da.has(pfad);
+      await Promise.all([ladeBilder(cache, BILDER.filter(fehlt), false), ladeWeitere(cache, SEITEN.filter(fehlt), false)]);
+    })()
+      .catch(() => {})
+      .finally(() => (ergaenzung = null));
+  return ergaenzung;
 }
 
 /** If installation fails, the previous worker and cache stay; the browser tries again later. */
@@ -186,18 +241,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(anfrage.url);
   if (url.origin !== self.location.origin) return;
 
-  // Weak clinic Wi-Fi: if the network hangs, show the stored page after WARTEZEIT; the fresh one still ends up in the cache.
+  // Weak clinic Wi-Fi: if the network hangs, show the stored page after WARTEZEIT.
+  // The page from the network is never stored here: after a deployment it refers to files this version does not have,
+  // and a dropout would leave an unusable board. A new version arrives only complete, with its own worker.
   const akzeptiertHtml = anfrage.headers.get('accept')?.includes('text/html') === true;
   if ((anfrage.mode === 'navigate' || akzeptiertHtml) && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
-    const netz = fetch(anfrage).then((antwort) => {
-      if (antwort.ok) {
-        const kopie = antwort.clone();
-        // A full storage must not prevent the loaded page.
-        event.waitUntil(caches.open(VERSION).then((cache) => cache.put(url.pathname, kopie)).catch(() => {}));
-      }
-      return antwort;
-    });
-    event.waitUntil(netz.catch(() => {}));
+    const netz = fetch(anfrage);
+    event.waitUntil(netz.then((antwort) => (antwort.ok ? ergaenze() : undefined)).catch(() => {}));
     event.respondWith(
       ausSpeicher(url.pathname).then((gespeichert) => {
         if (!gespeichert)
@@ -208,8 +258,8 @@ self.addEventListener('fetch', (event) => {
           });
         // Redirects (language switch, www) arrive here as opaqueredirect with ok === false.
         const brauchbar = netz.then((a) => (a.ok || a.type === 'opaqueredirect' ? a : gespeichert), () => gespeichert);
-        const frist = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
-        return Promise.race([brauchbar, frist]);
+        const ablauf = new Promise((fertig) => setTimeout(() => fertig(gespeichert), WARTEZEIT));
+        return Promise.race([brauchbar, ablauf]);
       }),
     );
     return;
@@ -260,23 +310,25 @@ self.addEventListener('fetch', (event) => {
 `;
 
 /** Shared worker of both tools; the values differ only in scope, cache names and page list. */
-export function buildWorker(w: { basis: string; prefix: string; version: string; pages: string[]; bilder: string[]; imageFolder: string }): string {
+export function buildWorker(w: { basis: string; prefix: string; version: string; pages: string[]; core: string[]; bilder: string[]; imageFolder: string }): string {
   const head = [
     `const BASIS = ${JSON.stringify(w.basis)};`,
     `const PRAEFIX = ${JSON.stringify(w.prefix)};`,
     `const VERSION = ${JSON.stringify(w.prefix + w.version)};`,
     `const SEITEN = ${JSON.stringify(w.pages)};`,
     'const SEITEN_SET = new Set(SEITEN);',
+    `const PFLICHT = ${JSON.stringify(w.core)};`,
     `const BILDER = ${JSON.stringify(w.bilder)};`,
     `const BILDORDNER = ${JSON.stringify(w.imageFolder)};`,
     'const WARTEZEIT = 3000;',
+    'const LADEFRIST = 60000;',
     "const BUILD = '/build.json';",
   ];
   return `${head.join('\n')}\n\n${BODY}`;
 }
 
 export function workerSource(language: Language): string {
-  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER });
+  return buildWorker({ basis: appContent(language).basis, prefix: PREFIXES[language], version: BUILD_ID, pages: offlinePages(language), core: offlineCore(language), bilder: offlineImages(language), imageFolder: IMAGE_FOLDER });
 }
 
 export function manifest(language: Language) {

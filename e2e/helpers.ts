@@ -80,6 +80,9 @@ export async function designed(page: Page, path: string): Promise<void> {
 
 export const thirst = (page: Page) => page.locator('[data-sentence="Ich habe Durst."]').first();
 
+/** The first-visit note covers “Previous” and “Next” until it is tapped. */
+export const closeFirstUse = (page: Page) => page.locator('[data-app-firstuse] p').click();
+
 /** Custom tiles are on a later sheet. */
 export async function pageUntil(page: Page, selection: string): Promise<void> {
   const target = page.locator(selection).first();

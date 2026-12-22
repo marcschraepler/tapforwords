@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"https://tapforwords.app/de/write/?von=startbildschirm&fbclid=geheim#Erika","referrer":"https://suche.example/q?wort=Erika"}
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { startAnalytics, trackUmami } from '../umami-track';
@@ -44,5 +44,12 @@ describe('Analytics: requests actually sent', () => {
       ]),
     );
     expect(sent).toHaveLength(3);
+  });
+});
+
+// A preconnect would contact the server before the script asks whether counting is allowed.
+describe.skipIf(!existsSync('dist/index.html'))('Analytics: no connection from the markup', () => {
+  it.each(['index.html', 'de/index.html', 'de/privacy/index.html'])('%s', (page) => {
+    expect(readFileSync(`dist/${page}`, 'utf8')).not.toMatch(/<(?:link|script|img)[^>]*stats\.msvg\.eu/);
   });
 });

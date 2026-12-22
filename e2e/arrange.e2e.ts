@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, tileManager } from './helpers';
+import { closeFirstUse, test, expect, tileManager } from './helpers';
 
 const sequence = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li[data-app-id]:not([data-app-hidden])')].map((li) => li.dataset.appId ?? ''));
@@ -351,6 +351,7 @@ test('Large text and large tiles: the page navigation sticks out in no language'
 for (const exit of ['cancel', 'done', 'back-button'])
   test(`Exit “${exit}” leads to the previously shown tile page`, async ({ page }) => {
     await page.goto('/de/');
+    await closeFirstUse(page);
     await page.locator('[data-app-start] [data-app-page="1"]').click();
     const state = page.locator('[data-app-start] [data-app-state]');
     await expect(state).toHaveText('2 von 3');

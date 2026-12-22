@@ -346,10 +346,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   /* First visit only: guidance that floats above the board and takes no space of its own, so nothing moves when it
      appears or goes. The tiles sit in a lit, outlined area, the rest is dimmed; everything stays tappable (the dimming
      and the outline ignore pointers) and the first tap does what it always does. The panel covers only the page buttons,
-     which a first-time visitor does not need before the first tap; first-use.ts places it above the tiles. */
+     and a tap anywhere on it closes it, so “Next” is at most one tap away; first-use.ts places it above the tiles. */
   .app-firstuse { display: none; }
   .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-start { position: relative; }
-  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-firstuse { position: absolute; z-index: 22; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; visibility: hidden; padding: 0.625rem 0.375rem 0.625rem 0.75rem; border-radius: 1rem; background: var(--app-surface); box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.35), 0 0 0 1px rgba(15, 20, 25, 0.08); color: var(--app-ink); }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-firstuse { position: absolute; z-index: 22; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; visibility: hidden; padding: 0.625rem 0.375rem 0.625rem 0.75rem; border-radius: 1rem; background: var(--app-surface); box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.35), 0 0 0 1px rgba(15, 20, 25, 0.08); color: var(--app-ink); cursor: pointer; }
   .app[data-app-firstvisit] .app-firstuse[data-app-placed] { visibility: visible; }
   /* The pointer joins the panel to the tiles below it. */
   .app-firstuse::after { content: ''; position: absolute; top: 100%; left: 50%; width: 0; height: 0; border: 0.75rem solid transparent; border-top-color: var(--app-surface); border-bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 0.25rem 0.25rem rgba(15, 20, 25, 0.2)); }

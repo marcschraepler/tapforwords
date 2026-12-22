@@ -51,6 +51,18 @@ test('the close button ends it without a tile, has a 48 px target and hands focu
   await expect(line(page)).toHaveCount(0);
 });
 
+test('a tap on a covered “Next” is never without effect: the first closes the note, the second pages', async ({ page }) => {
+  await page.goto('/de/');
+  const next = (await page.locator('[data-app-start] [data-app-page="1"]').boundingBox())!;
+  const tap = () => page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
+  await tap();
+  await expect(line(page)).toHaveCount(0);
+  await expect(page.locator('[data-app-start] [data-app-state]')).toHaveText('1 von 3');
+  await tap();
+  await expect(page.locator('[data-app-start] [data-app-state]')).toHaveText('2 von 3');
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([]);
+});
+
 test('Escape ends it as well', async ({ page }) => {
   await page.goto('/de/');
   await page.keyboard.press('Escape');

@@ -7,8 +7,12 @@ const ROOT = resolve(process.env.E2E_DIST ?? 'dist');
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.m4a': 'audio/mp4' };
 let fault = {};
 
-createServer((request, response) => {
-  const { pathname } = new URL(request.url, 'http://localhost');
+/** A later deployment: same content, but every script and style has a new hashed name and the old names are gone. */
+const NEW = '.neu.';
+const renamed = (text) => text.replace(/(\/_astro\/|["'`]\.\/)([\w.@-]+?)\.(js|css)(?=["'`)])/g, `$1$2${NEW}$3`);
+
+createServer(async (request, response) => {
+  let { pathname } = new URL(request.url, 'http://localhost');
   if (pathname === '/__stoerung') {
     let data = '';
     request.on('data', (part) => (data += part));
@@ -18,7 +22,20 @@ createServer((request, response) => {
     });
     return;
   }
-  if (fault.aus) return void request.socket.destroy();
+  if (fault.aus || fault.abort?.some((part) => pathname.includes(part))) return void request.socket.destroy();
+  if (fault.slow === pathname) await new Promise((done) => setTimeout(done, 4000));
+  if (fault.foreign && pathname.endsWith('/')) {
+    response.writeHead(200, { 'Content-Type': TYPEN['.html'] });
+    return void response.end('<h1>Wi-Fi sign-in</h1>');
+  }
+  const script = /^\/_astro\/.*\.(js|css)$/.test(pathname);
+  if (fault.deployed && script) {
+    if (!pathname.includes(NEW)) {
+      response.writeHead(404);
+      return void response.end();
+    }
+    pathname = pathname.replace(NEW, '.');
+  }
   const page = pathname.endsWith('/');
   if ((fault.astro503 && pathname.startsWith('/_astro/')) || (fault.page503 && page)) {
     response.writeHead(503, { 'Content-Type': TYPEN['.html'] });
@@ -33,5 +50,6 @@ createServer((request, response) => {
   if (fault.worker && pathname.endsWith('/sw.js')) {
     return void response.end(readFileSync(file, 'utf8').replace(/(const VERSION = ['"][^'"]+)/, `$1-${fault.worker}`));
   }
+  if (fault.deployed && (page || script)) return void response.end(renamed(readFileSync(file, 'utf8')));
   createReadStream(file).pipe(response);
 }).listen(Number(process.env.E2E_PORT ?? 4173), '127.0.0.1');

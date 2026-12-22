@@ -3,7 +3,7 @@ import { read, write, STORAGE_KEYS } from './storage';
 let done = false;
 
 /**
- * Places the first-visit guidance just above the tiles and wires its close button. The animation is a demonstration,
+ * Places the first-visit guidance just above the tiles and lets a tap on it close it. The animation is a demonstration,
  * not a task: the first touch or key press anywhere stops it.
  */
 export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
@@ -42,7 +42,8 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
     // The button disappears with the panel; focus goes where the guidance pointed.
     if (focusTiles) tiles.querySelector<HTMLElement>('li:not([hidden]) .app-tile')?.focus();
   };
-  panel.querySelector('[data-app-firstuse-close]')?.addEventListener('click', () => close(true), { signal });
+  // The whole panel closes, not only the ×: it covers “Previous” and “Next”, and a tap there must not stay without effect.
+  panel.addEventListener('click', () => close(true), { signal });
   document.addEventListener(
     'keydown',
     (e) => {
@@ -52,7 +53,7 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
   );
 }
 
-/** The first large view or the close button ends the guidance for good. */
+/** The first large view or a tap on the panel ends the guidance for good. */
 export function endFirstUse(root: HTMLElement): void {
   root.removeAttribute('data-app-firstvisit');
   // Without storage the guidance comes back on the next visit; one try per page load avoids repeated storage error reports.
