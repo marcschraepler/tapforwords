@@ -189,6 +189,8 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   form.addEventListener('input', adopt, { signal });
   form.addEventListener('submit', (e) => e.preventDefault(), { signal });
   window.addEventListener('pageshow', (e) => e.persisted && load(), { signal });
+  // Edited in a second window: without this, the next letter here would write the old form over the newer details.
+  window.addEventListener('storage', (e) => e.key === STORAGE_KEYS.APP_CARD && load(), { signal });
   load();
 }
 

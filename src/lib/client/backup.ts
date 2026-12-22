@@ -9,7 +9,7 @@ import { loadDefaultChanges } from './inventory';
 import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
 import { readAppearance, setAppearance } from './appearance';
 import { readSize } from './tile-size';
-import { buildBackup, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
+import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
 import { allPhotos, savePhoto } from './photos';
 import { staysStored, read, write, STORAGE_KEYS } from './storage';
 import { fill, quantities, pageTexts } from './texts';
@@ -107,8 +107,9 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       }
       const size = readSize();
       const appearance = readAppearance();
-      if (sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'hell') return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
-      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance))], fileName(t.backupFile), { type: 'application/json' });
+      const speech = checkSpeechChoice({ tempo: read(STORAGE_KEYS.TEMPO), geschlecht: read(STORAGE_KEYS.GENDER), haptik: read(STORAGE_KEYS.HAPTICS) });
+      if (sentences.length === 0 && photos.length === 0 && !ordered && !card && Object.keys(tiles).length === 0 && size === 'standard' && appearance === 'hell' && Object.keys(speech).length === 0) return notify(photosMissing ? t.backupWithoutPhotos : t.backupEmpty, photosMissing);
+      const file = new File([JSON.stringify(buildBackup(sentences, photos, order, new Date(), card, loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), tiles, size, appearance, speech))], fileName(t.backupFile), { type: 'application/json' });
       try {
         if (!(await partsOrLoad(file))) return;
       } catch {
@@ -162,7 +163,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         remember(STORAGE_KEYS.SENTENCE_IMAGES, { ...loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), ...content.satzbilder });
 
       let photosNew = 0;
-      let photosDamaged = false;
+      let photosDamaged = content.fotosFehlen === true;
       let withoutSlot = b.noSlot;
       try {
         const inventory = await allPhotos();
@@ -232,6 +233,10 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
 
       if (content.groesse && !write(STORAGE_KEYS.TILE_SIZE, content.groesse)) complete = false;
       if (content.darstellung && !setAppearance(content.darstellung)) complete = false;
+      const { tempo, geschlecht, haptik } = content.sprechen ?? {};
+      if (tempo && !write(STORAGE_KEYS.TEMPO, tempo)) complete = false;
+      if (geschlecht && !write(STORAGE_KEYS.GENDER, geschlecht)) complete = false;
+      if (haptik && !write(STORAGE_KEYS.HAPTICS, haptik)) complete = false;
 
       const report = [fill(t.sicherungGeladen, quantities(t, sentencesNew, photosNew, language))];
       if (withoutSlot > 0) report.push(fill(t.backupWithoutSlot, { n: withoutSlot }));

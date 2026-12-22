@@ -28,6 +28,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** In French and Italian, the phrases for “lonely”, “unsure” and “calm” now say what the picture means.
 - **New:** When you create a tile and choose a symbol, the app now fills in the whole sentence: “Tired” becomes “I am tired.” You can save it without typing, and it is read aloud even if your device has no voice. You can still change the sentence, and text you have typed yourself stays as it is.
 - **Improved:** Every symbol now has its word below it, and symbols that are not on your board yet come first.
+- **Fixed:** With enlarged text, the sentence in the large view is no longer covered by the buttons. The picture gets smaller first; very long sentences can be scrolled.
+- **Fixed:** If your device's own voice stays silent, the recording now also plays without an internet connection. The app stores the recordings for this in the background (about 1 MB), unless your browser is set to save data.
+- **Data:** A backup now also contains speech speed, the choice between a female and a male voice, and vibration. If a photo in a backup file is damaged, the app tells you when loading it. Older backups still work.
+- **Data:** If your aphasia card is open in two windows, newer details are no longer overwritten.
+- **Improved:** Before you delete your own content, there is now a direct way to back it up.
 
 ## [1.5.0] - 2026-12-21
 

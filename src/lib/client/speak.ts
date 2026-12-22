@@ -86,6 +86,9 @@ const wantedGender = (): Gender | null => {
   return raw === 'w' || raw === 'm' ? raw : null;
 };
 
+/** The recording that steps in when this device voice stays silent. */
+const replacementKind = (voice: SpeechSynthesisVoice): Gender => wantedGender() ?? gender(voice) ?? 'w';
+
 /** Which voice lives entirely on the device; sprich() must know this without waiting. */
 const onDevice = new Set<Gender>();
 
@@ -127,6 +130,8 @@ export function initVoice(signal: AbortSignal, atChange: (state: VoicesState) =>
   const retrieveVoice = () => {
     const e = decision();
     if (e?.typ === 'sprechhilfe') void keepOffline(e.art);
+    // A device voice can turn out to be silent; without a connection only a stored recording then helps.
+    else if (e && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void keepOffline(replacementKind(e.stimme));
   };
   if (!synth || reported()) retrieveVoice();
   else synth.addEventListener('voiceschanged', retrieveVoice, { once: true, signal });
@@ -262,7 +267,7 @@ export function speak(text: string, language?: Language): boolean {
     return false;
   }
   if (e.typ === 'geraet') {
-    const replacementAudio = audioAddress(text, wantedGender() ?? gender(e.stimme) ?? 'w', language);
+    const replacementAudio = audioAddress(text, replacementKind(e.stimme), language);
     if (replacementAudio && mutedVoices.has(e.stimme.voiceURI)) return play(text, replacementAudio, null);
     return announcement(text, e.stimme, replacementAudio);
   }

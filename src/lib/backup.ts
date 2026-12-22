@@ -10,6 +10,7 @@ import { migrateStartOrder, checkOrder, type Order } from './order';
 import { cleanCard, type Card } from './card';
 import { checkAppearance, type Appearance } from './appearance';
 import { checkSize, type TileSize } from './tile-size';
+import { TEMPO_DEFAULT, tempoName, type Gender, type TempoName } from './voice';
 
 export const BACKUP_KIND = 'sprechhilfe-sicherung';
 
@@ -43,6 +44,22 @@ export interface Backup {
   groesse?: Exclude<TileSize, 'standard'>;
   /** Only set if not “hell”. */
   darstellung?: Exclude<Appearance, 'hell'>;
+  /** The voice itself is missing on purpose: its name only exists on the old device. */
+  tempo?: TempoName;
+  geschlecht?: Gender;
+  haptik?: 'aus';
+}
+
+export type SpeechChoice = Pick<Backup, 'tempo' | 'geschlecht' | 'haptik'>;
+
+/** Only what differs from the default, so that loading never resets a choice on the new device. */
+export function checkSpeechChoice(raw: { tempo?: unknown; geschlecht?: unknown; haptik?: unknown }): SpeechChoice {
+  const tempo = tempoName(typeof raw.tempo === 'string' ? raw.tempo : null);
+  return {
+    ...(tempo !== TEMPO_DEFAULT && { tempo }),
+    ...((raw.geschlecht === 'w' || raw.geschlecht === 'm') && { geschlecht: raw.geschlecht }),
+    ...(raw.haptik === 'aus' && { haptik: 'aus' as const }),
+  };
 }
 
 /** A downscaled photo (1200 px, JPEG) is around 300 KB; ten times that catches foreign files. */
@@ -80,6 +97,7 @@ export function buildBackup(
   tiles?: Record<string, DefaultChange>,
   size: TileSize = 'standard',
   appearance: Appearance = 'hell',
+  speech: SpeechChoice = {},
 ): Backup {
   return {
     art: BACKUP_KIND,
@@ -93,11 +111,12 @@ export function buildBackup(
     ...(tiles && Object.keys(tiles).length > 0 && { kacheln: tiles }),
     ...(size !== 'standard' && { groesse: size }),
     ...(appearance !== 'hell' && { darstellung: appearance }),
+    ...speech,
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'> } | null {
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'>; sprechen?: SpeechChoice; fotosFehlen?: true } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -112,7 +131,8 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
     .map(cleanSentence)
     .filter(Boolean)
     .slice(0, CUSTOM_MAX_COUNT);
-  const photos = (Array.isArray(s.fotos) ? s.fotos : [])
+  const rawPhotos: unknown[] = Array.isArray(s.fotos) ? s.fotos : [];
+  const photos = rawPhotos
     .filter((f): f is BackupPhoto => {
       if (!f || typeof f !== 'object') return false;
       const x = f as Record<string, unknown>;
@@ -140,7 +160,9 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const cleanedTiles = tiles && Object.keys(tiles).length > 0 ? tiles : undefined;
   const size = checkSize(s.groesse);
   const appearance = checkAppearance(s.darstellung);
-  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }) };
+  const speech = checkSpeechChoice(s);
+  const missing = photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(missing && { fotosFehlen: true as const }) };
 }
 
 export function fileName(prefix: string, now = new Date()): string {
