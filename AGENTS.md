@@ -39,6 +39,8 @@ Marc works alone on this project.
 - `ASTRO_TELEMETRY_DISABLED=1 npm run build`
 - `npm run test`
 
+Before a release or an upload, `npm run verify` runs all of these plus the browser tests of the web and native versions (offline operation included) and stops at the first failure.
+
 ## Deployment
 
 A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand; the command is in `README.md`, section “Deployment”.

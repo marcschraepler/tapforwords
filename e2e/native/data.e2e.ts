@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { pageUntil, newTile, PNG } from '../helpers';
 import { expect, test } from './helpers';
+import { webPort } from '../ports';
 
 const photos = (page: Page) => page.locator('[data-app-tiles] > li[data-app-own="foto"]');
 
@@ -32,8 +33,8 @@ test('lost web storage including photos comes back from the copy', async ({ page
   await expect(photos(page)).toHaveCount(1);
 });
 
-test('a backup from the web app can be loaded', async ({ page, browser }) => {
-  const web = await browser.newContext({ baseURL: 'http://localhost:4173', serviceWorkers: 'block', acceptDownloads: true });
+test('a backup from the web app can be loaded', async ({ page, browser }, info) => {
+  const web = await browser.newContext({ baseURL: `http://localhost:${webPort(info.parallelIndex)}`, serviceWorkers: 'block', acceptDownloads: true });
   await web.addInitScript(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
   const alt = await web.newPage();
   await alt.goto('/de/');

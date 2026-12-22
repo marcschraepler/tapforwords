@@ -34,7 +34,7 @@ Browser tests for the essential journeys (offline, updates, photos, backup, land
 npm run test:e2e
 ```
 
-Pull requests run these four checks automatically (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
+`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. Pushes to `main`, pull requests and `npm run release` run the same command (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Deployment
 
@@ -43,8 +43,11 @@ A push to `main` does not publish the site. Production on Cloudflare Pages is up
 ```sh
 npm run voices:fetch
 npm run build
+npm run deploy:check
 npx wrangler pages deploy dist --project-name tapforwords --branch main
 ```
+
+`npm run deploy:check` stops if the voice models are missing, something is not committed or the current commit is not the tagged release; it uploads nothing.
 
 Every build renews the offline caches, so there is no version to raise by hand. Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
 

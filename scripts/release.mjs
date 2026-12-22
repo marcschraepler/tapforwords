@@ -61,10 +61,7 @@ if (!prerelease) {
 
 if (!flags.has('--skip-checks')) {
   try {
-    for (const step of [['run', 'check'], ['run', 'lint'], ['run', 'build'], ['run', 'test']]) {
-      console.log(`\n$ npm ${step.join(' ')}`);
-      sh('npm', step, { stdio: 'inherit' });
-    }
+    sh('npm', ['run', 'verify'], { stdio: 'inherit' });
   } catch {
     sh('git', ['checkout', '--', ...files]);
     abort('A gate failed. Version and changelog have been reset; nothing was committed or tagged.');

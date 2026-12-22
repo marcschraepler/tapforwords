@@ -35,10 +35,8 @@ jobs:
         run: node scripts/release-notes.mjs "${GITHUB_REF_NAME}" > "${RUNNER_TEMP}/notes.md"
 
       - run: npm ci
-      - run: npm run check
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run test
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run verify
 
       - name: Create GitHub Release
         env:

@@ -32,11 +32,11 @@ No file names, no test counts, no developer terms. Development details belong in
 ## Cutting a release (Marc only)
 
 1. `main` is current, clean and green; `[Unreleased]` is filled and proofread.
-2. Dry run: `npm run release -- minor --dry-run`
+2. Once per machine: `npx playwright install chromium`. Dry run: `npm run release -- minor --dry-run`
 3. Release: `npm run release -- minor` (or `patch`, `major`, `1.1.0-rc.1`)
    - raises the version in `package.json` and `package-lock.json`,
    - moves `[Unreleased]` into the new version section with date and comparison links,
-   - runs check, lint, build and test on that state (`--skip-checks` skips this); if a gate fails, version and changelog are reset,
+   - runs `npm run verify` on that state: check, lint, build, the web part of the native apps, unit tests and all browser tests including offline and updates (`--skip-checks` skips this); if a gate fails, version and changelog are reset,
    - commits “Release vX.Y.Z” and sets the tag `vX.Y.Z`.
 4. Publish: `git push origin main vX.Y.Z`
 5. The workflow `.github/workflows/release.yml` checks the tag against `package.json`, runs the quality gates and creates the GitHub Release with the notes from the changelog.
@@ -49,7 +49,7 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 ## Checks before the release
 
-`.github/workflows/ci.yml` runs check, lint, build and test for every pull request and every push to `main`. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to this check (“gates”) in the repository settings.
+`.github/workflows/ci.yml` runs `npm run verify` (the same gates as the release script) for every pull request and every push to `main`. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to this check (“gates”) in the repository settings.
 
 ## Open
 

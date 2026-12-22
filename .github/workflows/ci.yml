@@ -1,7 +1,7 @@
 name: CI
 
 # Quality gates for every pull request and every push to main.
-# The same four steps as in AGENTS.md and in the release workflow.
+# The same gates as locally and in the release workflow: scripts/verify.mjs.
 on:
   pull_request:
   push:
@@ -28,8 +28,5 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run check
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run native:web
-      - run: npm run test
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run verify

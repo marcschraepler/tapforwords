@@ -1,5 +1,6 @@
 /** Plays the native side in the browser: `@capacitor/core` reads both globals and calls these functions instead of the plugins. */
 import { test as base, expect, type Page } from '@playwright/test';
+import { nativePort } from '../ports';
 
 export type Call = { plugin: string; method: string; optionen: Record<string, unknown> };
 
@@ -78,10 +79,12 @@ export const test = base.extend<{ plattformName: 'android' | 'ios'; dateien: Rec
   // Playwright requires an object pattern here, even without dependencies.
   // eslint-disable-next-line no-empty-pattern
   dateien: async ({}, use) => use({}),
-  page: async ({ page, context, plattformName, dateien: files }, use) => {
+  // eslint-disable-next-line no-empty-pattern
+  baseURL: async ({}, use, info) => use(`http://localhost:${nativePort(info.parallelIndex)}`),
+  page: async ({ page, context, baseURL, plattformName, dateien: files }, use) => {
     const foreign: string[] = [];
     const error: string[] = [];
-    await context.route(/^(?!http:\/\/localhost:4174)https?:/, (route) => {
+    await context.route((url) => url.protocol.startsWith('http') && url.origin !== baseURL, (route) => {
       foreign.push(route.request().url());
       return route.abort();
     });

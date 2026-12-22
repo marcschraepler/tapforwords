@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { section, hasEntries, isPrerelease, lastPublication, nextVersion, releaseNotes, cutRelease } from '../../../scripts/lib/changelog.mjs';
+import { missingInBuild } from '../../../scripts/lib/deploy-ready.mjs';
 import { APP_VERSION, versionsText } from '../version';
 
 const REPO = 'https://github.com/marcschraepler/tapforwords';
@@ -82,5 +84,37 @@ describe('Release-Management: Versionsanzeige', () => {
     expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+/);
     expect(versionsText('de')).toBe(`Version ${APP_VERSION}`);
     expect(versionsText('es')).toBe(`Versión ${APP_VERSION}`);
+  });
+});
+
+describe('Release-Management: one version everywhere, nothing missing in the upload', () => {
+  const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+
+  it('package.json, package-lock.json and changelog agree', () => {
+    const { version } = json('package.json');
+    const lock = json('package-lock.json');
+    expect([lock.version, lock.packages[''].version, APP_VERSION]).toEqual([version, version, version]);
+    if (!isPrerelease(version)) expect(section(readFileSync('CHANGELOG.md', 'utf8'), version)).not.toBeNull();
+  });
+
+  it('a red gate stops the release and CI, browser tests included', () => {
+    const verify = readFileSync('scripts/verify.mjs', 'utf8');
+    for (const gate of ['check', 'lint', 'build', 'test', 'test:e2e', 'test:e2e:native']) expect(verify).toContain(`'${gate}'`);
+    for (const file of ['scripts/release.mjs', '.github/workflows/ci.yml', '.github/workflows/release.yml']) expect(readFileSync(file, 'utf8'), file).toContain('verify');
+  });
+
+  it('notices missing and cut-off voice models in the build', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'dist-'));
+    const voices = { piperRevision: 'r1', stimmen: [{ sprache: 'de', art: 'w', engine: 'piper', ladbar: true }, { sprache: 'sv', art: 'w', engine: 'piper', ladbar: false }] };
+    expect(missingInBuild(dist, voices)).toHaveLength(1);
+    for (const f of ['index.html', 'sw.js', '_headers', '_redirects', 'sitemap-index.xml', 'robots.txt']) writeFileSync(join(dist, f), '');
+    expect(missingInBuild(dist, voices)).toEqual(['voice model de-w is missing']);
+    const folder = join(dist, 'sprechhilfe-stimmen/de-w');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'index.json'), JSON.stringify({ revision: 'r1', teile: [{ datei: 'teil-0.bin', bytes: 3 }] }));
+    writeFileSync(join(folder, 'teil-0.bin'), 'ab');
+    expect(missingInBuild(dist, voices)).toEqual(['voice model de-w: teil-0.bin is incomplete']);
+    writeFileSync(join(folder, 'teil-0.bin'), 'abc');
+    expect(missingInBuild(dist, voices)).toEqual([]);
   });
 });

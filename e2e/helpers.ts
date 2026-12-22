@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { webPort } from './ports';
 
 /** A speech output that records. Its voices can be held back, as on slow devices. */
 function fakeVoice(late: boolean): void {
@@ -39,8 +40,11 @@ function fakeVoice(late: boolean): void {
 
 export const test = base.extend<{ voicesLate: boolean }>({
   voicesLate: [false, { option: true }],
-  page: async ({ page, context, voicesLate, request }, use) => {
-    await context.route(/^(?!http:\/\/localhost:4173)https?:/, (route) => route.abort());
+  // Playwright requires an object pattern here, even without dependencies.
+  // eslint-disable-next-line no-empty-pattern
+  baseURL: async ({}, use, info) => use(`http://localhost:${webPort(info.parallelIndex)}`),
+  page: async ({ page, context, baseURL, voicesLate, request }, use) => {
+    await context.route((url) => url.protocol.startsWith('http') && url.origin !== baseURL, (route) => route.abort());
     await context.addInitScript(fakeVoice, voicesLate);
     // Without a share menu, the backup is downloaded as a file.
     await context.addInitScript(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
@@ -102,6 +106,8 @@ export async function tileManager(page: Page): Promise<void> {
 /** “Neue Kachel” is in tile management above the size selection. */
 export async function newTile(page: Page): Promise<void> {
   await tileManager(page);
+  // “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  await page.waitForTimeout(1000);
   await page.locator('[data-app-tile-new]').click();
 }
 
