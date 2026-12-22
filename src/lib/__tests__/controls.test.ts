@@ -219,14 +219,18 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     expect(stored()).toEqual([]);
   });
 
-  it('fills in the word of the symbol when the field is empty, leaves typed text in place and shows the picture immediately', () => {
+  it('fills in the sentence of the symbol when the field is empty, leaves typed text in place and shows the picture immediately', () => {
     start();
     click('[data-app-tile-new]');
     click('[data-app-image-add]');
     click('[data-app-symbol="durst"]');
     const field = root.querySelector<HTMLTextAreaElement>('#app-new-sentence')!;
-    const word = root.querySelector<HTMLElement>('[data-app-symbol="durst"]')!.dataset.word!.replace(/\u00ad/g, '');
-    expect(field.value).toBe(word);
+    expect(field.value).toBe('Ich habe Durst.');
+    // Untouched, the sentence follows the next symbol.
+    click('[data-app-image-change]');
+    click('[data-app-symbol-choice]');
+    click('[data-app-symbol="muede"]');
+    expect(field.value).toBe('Ich bin müde.');
     expect(root.querySelector<HTMLElement>('[data-app-image-preview]')!.hidden).toBe(false);
     expect(root.querySelector<HTMLElement>('[data-app-image-add]')!.hidden).toBe(true);
     expect(root.querySelector<HTMLElement>('[data-app-save]')!.getAttribute('aria-disabled')).toBe('false');

@@ -396,6 +396,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const moreImages = el<HTMLButtonElement>('[data-app-more-images]');
   let imagesShown = IMAGES_FIRST;
   let symbol = '';
+  /** What a symbol has written into the field. Untouched, it follows the next symbol; anything typed stays. */
+  let filledText = '';
   /** Removed in the sheet: also applies to the saved photo or picture of the opened tile. */
   let imageRemoved = false;
   const setSymbol = (name: string) => {
@@ -406,9 +408,13 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     symbolButtons.forEach((k, i) => (k.hidden = i >= imagesShown && k.dataset.appSymbol !== symbol));
     moreImages.hidden = imagesShown >= symbolButtons.length;
   };
-  /** Once when the symbol picker opens: while choosing, every symbol stays in its place. */
+  /**
+   * Once when the symbol picker opens: while choosing, every symbol stays in its place. What the board does not show yet
+   * comes first, both parts in the usual sequence.
+   */
   const sortImages = () => {
-    const words = `${wordField.value} ${sentenceField.value}`
+    const typed = sentenceField.value === filledText ? '' : sentenceField.value;
+    const words = `${wordField.value} ${typed}`
       .toLowerCase()
       .split(/[\s.,!?;:„“"()]+/)
       .filter((w) => w.length >= 2);
@@ -420,7 +426,9 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       if (words.some((w) => alt.includes(w) || w.includes(alt))) return 1;
       return 0;
     };
-    const ordered = [...symbolOriginal].sort((a, b) => matchValue(b) - matchValue(a));
+    const onBoard = new Set(tiles().filter((k) => !k.aus).map((k) => imageNameFromHref(k.li.querySelector('.app-image image')?.getAttribute('href') ?? '')));
+    const rank = (button: HTMLElement) => matchValue(button) * 2 + (onBoard.has(button.dataset.appSymbol ?? '') ? 0 : 1);
+    const ordered = [...symbolOriginal].sort((a, b) => rank(b) - rank(a));
     imageBar.replaceChildren(...ordered);
     symbolButtons.splice(0, symbolButtons.length, ...ordered);
     showImages();
@@ -575,6 +583,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     open = was;
     newImage = null;
     imageRemoved = false;
+    filledText = '';
     defaultImageFallback = '';
     imagesShown = IMAGES_FIRST;
     choice.value = '';
@@ -969,8 +978,9 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         imageRemoved = false;
         show(imageError, '');
         setSymbol(symbolButton.dataset.appSymbol ?? '');
-        // A symbol alone is not a sentence: its word is visible in the field and can be changed.
-        if (open.art !== 'fest' && !sentenceField.value.trim()) sentenceField.value = (symbolButton.dataset.word ?? '').replace(/\u00ad/g, '');
+        // The full sentence has a recording and also speaks without a device voice; the word alone does not.
+        if (open.art !== 'fest' && (!sentenceField.value.trim() || sentenceField.value === filledText))
+          sentenceField.value = filledText = symbolButton.dataset.phrase ?? (symbolButton.dataset.word ?? '').replace(/\u00ad/g, '');
         updateImage();
         return showView('blatt', el('[data-app-image-change]'));
       }

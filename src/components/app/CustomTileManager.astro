@@ -112,7 +112,7 @@ const questions = JSON.stringify({
     <div class="app-imagechoice" data-app-imagechoice role="group" aria-labelledby="app-sheet-title" hidden>
       <div class="app-imagechoice-bar" data-app-imagechoice-bar>
         {imageChoice(language).map((b) => (
-          <button type="button" data-app-symbol={b.name} data-word={b.wort} aria-label={b.wort} aria-pressed="false"><img src={tileImage(b.name)} alt="" width="64" height="64" loading="lazy" /></button>
+          <button type="button" data-app-symbol={b.name} data-word={b.wort} data-phrase={b.text} aria-pressed="false"><img src={tileImage(b.name)} alt="" width="64" height="64" loading="lazy" /><span>{b.wort}</span></button>
         ))}
       </div>
       <button type="button" class="app-button app-more-images" data-app-more-images>{t.moreImages}</button>
@@ -187,9 +187,10 @@ const questions = JSON.stringify({
   @media (forced-colors: active) { .app-sheet [aria-disabled='true'] { color: GrayText; border-color: GrayText; opacity: 1; } }
   .app-imagesources ul { padding-top: 0.25rem; }
   .app-imagechoice { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem; }
-  .app-imagechoice-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; padding: 0.125rem; }
-  .app-imagechoice-bar button { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; overflow: hidden; min-height: 5.5rem; padding: 0.375rem; border: 0; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); cursor: pointer; }
-  .app-imagechoice-bar img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .app-imagechoice-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.25rem), 1fr)); gap: 0.5rem; padding: 0.125rem; }
+  .app-imagechoice-bar button { display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 0.25rem; justify-items: center; align-items: center; min-height: 5.5rem; padding: 0.375rem 0.25rem 0.5rem; color: var(--app-ink); font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; hyphens: auto; overflow-wrap: anywhere; border: 0; border-radius: var(--app-radius-small); background: var(--app-surface); box-shadow: inset 0 0 0 1px var(--app-divider); cursor: pointer; }
+  .app-imagechoice-bar button[hidden] { display: none; }
+  .app-imagechoice-bar img { width: min(100%, 6rem); height: auto; aspect-ratio: 1; object-fit: contain; pointer-events: none; }
   .app-imagechoice-bar button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--app-blue); background: var(--app-blue-light); }
   @media (forced-colors: active) { .app-imagechoice-bar button[aria-pressed='true'] { outline: 3px solid Highlight; } }
   .app-delete-text[hidden] { display: none; }

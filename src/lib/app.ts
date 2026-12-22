@@ -24,6 +24,7 @@ import { es } from './texts/es';
 import { sv } from './texts/sv';
 
 export { LANGUAGES, APP_BASES, type Language, type AppTexts };
+import type { LibraryPhrase } from './library';
 export { DEFAULT_START_IDS, TOPIC_IDS, SCALE_IDS, SITUATION_TO_CATEGORY, situationsPhrases, type PhrasesLibrary, type LibraryPhrase, type LibraryCategory, type CategoryId } from './library';
 
 export interface Sentence {
@@ -154,8 +155,20 @@ const VERSIONS = {
  */
 export const appContent = (language: Language) => VERSIONS[language];
 
+/**
+ * The sentence a picture stands for, by ID and never by its text. Sentence templates (`vorlage-…`) mostly borrow a
+ * picture drawn for another sentence, so they only count where nothing else uses it. Pictures shared by equals, such as
+ * “Rezept” (needing or having one), get no sentence: the person decides what they mean.
+ */
+export function phraseOfSymbol(phrases: readonly LibraryPhrase[], name: string): LibraryPhrase | undefined {
+  const all = phrases.filter((p) => p.symbol === `bild:${name}`);
+  const own = all.filter((p) => !p.id.startsWith('vorlage-'));
+  const candidates = own.length > 0 ? own : all;
+  return candidates.find((p) => p.id === name) ?? (candidates.length === 1 ? candidates[0] : undefined);
+}
+
 /** Painted pictures for own tiles, named after the word of a built-in tile with the same picture. */
-export function imageChoice(language: Language): { name: string; wort: string }[] {
+export function imageChoice(language: Language): { name: string; wort: string; text?: string }[] {
   const f = appContent(language);
   const tiles = [
     ...f.library.phrases,
@@ -168,7 +181,10 @@ export function imageChoice(language: Language): { name: string; wort: string }[
     const name = symbol.replace(/^bild:/, '');
     if (!names.has(name)) names.set(name, word);
   }
-  return [...names].map(([name, word]) => ({ name, wort: word }));
+  // The template word is telegraphic (“Wo ist Arzt”); under the picture, the name of the place reads better.
+  const doctor = f.situationen.find((s) => s.art === 'arzt');
+  if (doctor && names.has('arzt')) names.set('arzt', doctor.kurz);
+  return [...names].map(([name, word]) => ({ name, wort: word, text: phraseOfSymbol(f.library.phrases, name)?.text }));
 }
 
 /** Background picture for the lock screen (scripts/generate-og.mjs). */

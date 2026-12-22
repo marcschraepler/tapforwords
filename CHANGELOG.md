@@ -26,6 +26,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The app and the research page now say more clearly that Tap for Words has not yet been systematically studied with people with aphasia. A study that did not support our visual design has been removed from the sources.
 - **Fixed:** In Spanish, Portuguese and Polish, several phrases spoke of the person as a man, for example “I am happy” and “I want to decide for myself”. They now fit everyone, with new recordings.
 - **Fixed:** In French and Italian, the phrases for “lonely”, “unsure” and “calm” now say what the picture means.
+- **New:** When you create a tile and choose a symbol, the app now fills in the whole sentence: “Tired” becomes “I am tired.” You can save it without typing, and it is read aloud even if your device has no voice. You can still change the sentence, and text you have typed yourself stays as it is.
+- **Improved:** Every symbol now has its word below it, and symbols that are not on your board yet come first.
 
 ## [1.5.0] - 2026-12-21
 
