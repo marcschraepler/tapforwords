@@ -86,6 +86,34 @@ test('Drawing: back leads to the previously open sheet of the board', async ({ p
   await expect(state).toHaveText(/^3 /);
 });
 
+for (const target of ['draw', 'write'])
+  test(`Back button of the device leads from ${target} to the previously open sheet of the board`, async ({ page }) => {
+    await page.goto('/de/');
+    await closeFirstUse(page);
+    const state = page.locator('[data-app-state]');
+    await page.locator('[data-app-page="1"]').click();
+    await expect(state).toHaveText(/^2 /);
+    await page.locator(`a.app-action[href$="/${target}/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/${target}/$`));
+    await page.goBack();
+    await expect(state).toHaveText(/^2 /);
+  });
+
+test('Drawing: the first stroke right after opening is not lost to the page transition', async ({ page }) => {
+  // Longer than in reality, so that a cross-fade would certainly swallow the stroke. Adopted sheets survive the change of page.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 3s !important; }');
+    document.adoptedStyleSheets = [sheet];
+  });
+  await page.goto('/de/');
+  await closeFirstUse(page);
+  await page.locator('[data-app-draw-link]').click();
+  await expect.poll(() => surface(page).evaluate((c: HTMLCanvasElement) => c.height)).toBeGreaterThan(150);
+  await stroke(page, [[40, 60], [120, 140]]);
+  await expect.poll(async () => (await stored(page))?.striche.length, { timeout: 1500 }).toBe(1);
+});
+
 test('Drawing: a second finger neither draws nor zooms', async ({ page }) => {
   await page.goto('/de/draw/');
   expect(await surface(page).evaluate((c) => getComputedStyle(c).touchAction)).toBe('none');

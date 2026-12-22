@@ -101,6 +101,10 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 6. Backup, reset, restore: speed, voice choice and vibration come back.
 7. Text size 200 % (iPhone: accessibility sizes): the sentence in the large view is not covered, both buttons can be reached.
 8. „Aphasiekarte“ open in two windows: change it in one, the other shows the change.
+9. Page 2 → „Schreiben“ or „Zeichnen“ → back button or back gesture of the phone (Android app and browser, iPhone swipe): page 2 is shown again.
+10. „Zeichnen“: draw immediately after opening; the stroke is there. Draw a dot, turn the phone: the dot stays visible.
+
+**Before a release, ten minutes on one phone:** 1, 3, 7, 9 and 10.
 
 ## Native apps
 

@@ -38,6 +38,10 @@ export function lineWidth(b: number, h: number): number {
   return Math.min(10, Math.max(5, Math.min(b, h) * 0.02));
 }
 
+/** After rotation the sheet is shown much smaller; thinner than this, a dot would hardly be visible. */
+const MIN_SHOWN_WIDTH = 4;
+export const shownWidth = (z: Drawing, scale: number): number => Math.max(z.breite, MIN_SHOWN_WIDTH / scale);
+
 export function newDrawing(b: number, h: number): Drawing {
   return { v: 1, b, h, breite: lineWidth(b, h), striche: [], verlauf: [] };
 }

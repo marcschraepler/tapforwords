@@ -32,6 +32,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** If your device's own voice stays silent, the recording now also plays without an internet connection, in Portuguese too. The app stores the recordings for this in the background (about 1 MB), unless your browser is set to save data.
 - **Data:** A backup now also contains speech speed, the choice between a female and a male voice, and vibration. If a photo in a backup file is damaged, the app tells you when loading it. Older backups still work.
 - **Data:** If your aphasia card is open in two windows, newer details are no longer overwritten.
+- **Fixed:** The back button or back gesture of your phone now returns from “Write” and “Draw” to the page of tiles that was open before, not always to page 1.
+- **Fixed:** In “Draw”, a line you draw right after opening is no longer lost, and dots and thin lines stay clearly visible when you turn the phone.
 - **Improved:** Before you delete your own content, there is now a direct way to back it up.
 - **Improved:** Under “For professionals”, “Use and limits” now says whom the app may suit, what it is not suitable for, what has not been studied yet, and how to set it up together.
 

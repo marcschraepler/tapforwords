@@ -967,6 +967,11 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     animation-duration: 140ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* While views cross-fade the page takes no input; on the drawing surface the first stroke would be lost. */
+  :root:has([data-app-canvas])::view-transition-group(*),
+  :root:has([data-app-canvas])::view-transition-image-pair(*),
+  :root:has([data-app-canvas])::view-transition-old(*),
+  :root:has([data-app-canvas])::view-transition-new(*) { animation: none; }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),
     ::view-transition-old(*),

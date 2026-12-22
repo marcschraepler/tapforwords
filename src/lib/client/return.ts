@@ -28,10 +28,19 @@ function save(everything: Record<string, Memo>): void {
   }
 }
 
-/** „Zurück“ leads to the old spot on the board; a new visit starts on page 1. */
+/** Under the ClientRouter the browser's navigation entry stays that of the first load, so later visits are only known from here. */
+let routed: string | null = null;
+if (typeof document !== 'undefined')
+  document.addEventListener('astro:before-preparation', (e) => {
+    routed = (e as Event & { navigationType?: string }).navigationType ?? 'push';
+  });
+
+/** „Zurück“ leads to the old spot on the board; a new visit starts on page 1. The back button or gesture of the device counts too. */
 function cameBack(memo: Memo): boolean {
+  if (memo.zurueck) return true;
+  if (routed) return routed === 'traverse';
   const kind = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
-  return memo.zurueck === true || kind === 'back_forward';
+  return kind === 'back_forward';
 }
 
 /** „Zurück“ sometimes leads not to the link but to the previous page (`backToo`), e.g. from the card form to the board. */

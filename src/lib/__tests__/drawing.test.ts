@@ -15,6 +15,7 @@ import {
   setStrokeContinue,
   serialized,
   full,
+  shownWidth,
   type Point,
 } from '../drawing';
 
@@ -28,6 +29,12 @@ describe('Drawing: model', () => {
     expect(lineWidth(200, 300)).toBe(5);
     expect(lineWidth(390, 600)).toBeCloseTo(7.8);
     expect(lineWidth(1200, 900)).toBe(10);
+  });
+
+  it('never shows the line thinner than 4 pixels, for example after rotation', () => {
+    const z = newDrawing(364, 699);
+    expect(shownWidth(z, 1)).toBe(z.breite);
+    expect(shownWidth(z, 0.35) * 0.35).toBeCloseTo(4);
   });
 
   it('takes a single point as a stroke (i dot) and ignores tremor below one pixel', () => {

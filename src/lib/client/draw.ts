@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from '../constants';
-import { beginStroke, mapImage, insSheet, isEmpty, canUndo, loadDrawing, clear, newDrawing, undo, setStrokeContinue, serialized, full, type Mapping, type Stroke, type Drawing } from '../drawing';
+import { beginStroke, mapImage, insSheet, isEmpty, canUndo, loadDrawing, clear, newDrawing, undo, setStrokeContinue, serialized, full, shownWidth, type Mapping, type Stroke, type Drawing } from '../drawing';
 import { haptics } from './haptics';
 import { announce } from './announcement';
 import { remove, read, write } from './storage';
@@ -50,7 +50,7 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
     if (!z) return;
     ctx.setTransform(dpr * mapping.scale, 0, 0, dpr * mapping.scale, dpr * mapping.x, dpr * mapping.y);
     ctx.strokeStyle = colour('--app-ink', '#14283d');
-    ctx.lineWidth = z.breite;
+    ctx.lineWidth = shownWidth(z, mapping.scale);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const s of z.striche) ctx.stroke(path(s));
