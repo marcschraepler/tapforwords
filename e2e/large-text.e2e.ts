@@ -2,13 +2,15 @@ import { test, expect } from './helpers';
 
 const LONG = 'Ich möchte heute Nachmittag mit meiner Tochter in die Stadt fahren und dort in Ruhe einen Kaffee trinken, bevor wir gemeinsam einkaufen gehen.';
 
-for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [667, 375]] as const) {
-  test(`${width}×${height}: enlarged text never lies under a button in the large view`, async ({ page }) => {
+for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [667, 375]] as const)
+  // The system font differs per device; Android and Linux run wider than the iPhone.
+  for (const font of ['', 'Inter', 'Verdana']) {
+  test(`${width}×${height} ${font || 'system font'}: enlarged text never lies under a button in the large view`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const path of ['/de/', '/pl/'])
       for (const size of [100, 130, 160, 200]) {
         await page.goto(path);
-        await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
+        await page.addStyleTag({ content: `html { font-size: ${size}% !important; } ${font && `html, body, .app { font-family: ${font}, sans-serif !important; }`}` });
         for (const [index, own] of [[0, ''], [1, ''], [4, ''], [0, LONG]] as const) {
           await page.locator('[data-app-start] .app-tile').nth(index).evaluate((b: HTMLElement) => b.click());
           if (own) await page.locator('[data-app-large-text]').evaluate((e, text) => { e.textContent = text; e.classList.add('app-large-long'); }, own);
@@ -41,7 +43,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
             // The sentence is the message: it must be there without scrolling, the picture gives way.
             const area = stage.getBoundingClientRect();
             const last = [...range.getClientRects()].at(-1)!;
-            if (!text.classList.contains('app-large-long') && last.bottom > Math.min(area.bottom, innerHeight) + 2) problems.push('sentence needs scrolling');
+            if (!text.classList.contains('app-large-long') && last.bottom > Math.min(area.bottom, innerHeight) + 2) problems.push(`sentence needs scrolling by ${Math.round(last.bottom - Math.min(area.bottom, innerHeight))} of ${Math.round(area.height)}`);
             const wide = [...document.querySelectorAll<HTMLElement>('.app-large-buttons button')].filter((b) => b.offsetParent && b.getBoundingClientRect().right > innerWidth - 4);
             if (wide.length) problems.push('button sticks out');
             if (text.scrollWidth > text.clientWidth + 1) problems.push('too wide');
