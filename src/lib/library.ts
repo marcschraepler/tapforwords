@@ -223,9 +223,9 @@ const PHRASES_META: readonly PhraseMeta[] = [
 
   { id: 'vorlage-fuehle-gut', symbol: 'bild:freude', area: 'satzanfang', categories: ['gefuehle', 'pflege', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 0 } },
   { id: 'vorlage-fuehle-nicht-gut', symbol: 'bild:schmerzen', area: 'satzanfang', categories: ['gefuehle', 'pflege', 'arzt'], quelle: { origin: 'vorlage', group: 4, index: 1 } },
-  { id: 'vorlage-fuehle-allein', symbol: 'bild:traurig', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 3, indexByLanguage: { fr: 2, it: 3 } } },
+  { id: 'vorlage-fuehle-allein', symbol: 'bild:traurig', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 3 } },
   { id: 'vorlage-fuehle-unsicher', symbol: 'bild:angst', area: 'satzanfang', categories: ['gefuehle', 'verstaendigung'], quelle: { origin: 'vorlage', group: 4, index: 4 } },
-  { id: 'vorlage-fuehle-ruhig', symbol: 'bild:schoen', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 5, indexByLanguage: { fr: 3, it: 2 } } },
+  { id: 'vorlage-fuehle-ruhig', symbol: 'bild:schoen', area: 'satzanfang', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'vorlage', group: 4, index: 5 } },
 
   { id: 'vorlage-wo-tochter', symbol: 'bild:person', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 5, index: 1, indexByLanguage: { fr: 0 } } },
   { id: 'vorlage-wo-sohn', symbol: 'bild:person', area: 'satzanfang', categories: ['miteinander', 'zuhause'], quelle: { origin: 'vorlage', group: 5, index: 2, indexByLanguage: { fr: 1 } } },

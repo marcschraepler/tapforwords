@@ -24,6 +24,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** With the tile sizes “Large” and “Very large”, the pictures are now clearly larger as well.
 - **Data:** On iPhone, iPad and in Safari on a Mac, “My data” now says that the browser can delete your phrases and photos if you do not use the app for a while, and what you can do about it. Your stored data is not changed.
 - **Improved:** The app and the research page now say more clearly that Tap for Words has not yet been systematically studied with people with aphasia. A study that did not support our visual design has been removed from the sources.
+- **Fixed:** In Spanish, Portuguese and Polish, several phrases spoke of the person as a man, for example “I am happy” and “I want to decide for myself”. They now fit everyone, with new recordings.
+- **Fixed:** In French and Italian, the phrases for “lonely”, “unsure” and “calm” now say what the picture means.
 
 ## [1.5.0] - 2026-12-21
 

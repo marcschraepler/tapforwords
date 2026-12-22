@@ -115,7 +115,7 @@ export const nl: AppTexts = {
   esGehtUm: [
     { wort: 'Persoon', text: 'Het gaat om een persoon.' },
     { wort: 'Plaats', text: 'Het gaat om een plaats.' },
-    { wort: 'Tijd', text: 'Het gaat om een tijd of moment.' },
+    { wort: 'Moment', text: 'Het gaat om een tijd of moment.' },
     { wort: 'Probleem', text: 'Het gaat om een probleem.' },
     { wort: 'Vraag', text: 'Ik heb een vraag.' },
     { wort: 'Iets leuks', text: 'Het gaat om iets leuks.' },

@@ -115,7 +115,7 @@ export const pl: AppTexts = {
   esGehtUm: [
     { wort: 'Osoba', text: 'Chodzi o osobę.' },
     { wort: 'Miejsce', text: 'Chodzi o miejsce.' },
-    { wort: 'Czas', text: 'Chodzi o godzinę lub czas.' },
+    { wort: 'Godzina', text: 'Chodzi o godzinę lub czas.' },
     { wort: 'Problem', text: 'Chodzi o problem.' },
     { wort: 'Pytanie', text: 'Mam pytanie.' },
     { wort: 'Coś miłego', text: 'Chodzi o coś miłego.' },
@@ -140,9 +140,9 @@ export const pl: AppTexts = {
   satzanfaenge: [
     { label: 'Chcę …', start: 'Chcę', ende: '.', additions: ['coś zjeść', 'coś wypić', 'iść do domu', 'wyjść na spacer', 'zadzwonić', 'obejrzeć telewizję', 'spać', 'pobyć w spokoju'] },
     { label: 'Potrzebuję …', start: 'Potrzebuję', ende: '.', additions: ['pomocy', 'spokoju', 'czasu', 'wody', 'okularów', 'telefonu', 'przerwy', 'długopisu'] },
-    { label: 'Nie chcę …', start: 'Nie chcę', ende: '.', additions: ['jeść', 'pić', 'dzwonić', 'być sam', 'o tym mówić', 'by mi przeszkadzano'] },
+    { label: 'Nie chcę …', start: 'Nie chcę', ende: '.', additions: ['jeść', 'pić', 'dzwonić', 'być bez towarzystwa', 'o tym mówić', 'by mi przeszkadzano'] },
     { label: 'Szukam …', start: 'Szukam', ende: '.', additions: ['okularów', 'telefonu', 'kluczy', 'torby', 'toalety', 'rodziny'] },
-    { label: 'Czuję się …', start: 'Czuję się', ende: '.', additions: ['dobrze', 'źle', 'zmęczony', 'samotnie', 'niepewnie', 'spokojnie'] },
+    { label: 'Czuję się …', start: 'Czuję się', ende: '.', additions: ['dobrze', 'źle', 'bez sił', 'samotnie', 'niepewnie', 'spokojnie'] },
     { label: 'Gdzie jest …?', start: 'Gdzie jest', ende: '?', additions: ['toaleta', 'moja córka', 'mój syn', 'lekarz', 'mój telefon', 'wyjście'] },
     { label: 'Chcę porozmawiać o …', start: 'Chcę porozmawiać o', ende: '.', additions: ['rodzinie', 'moim hobby', 'pogodzie', 'pracy', 'urlopie', 'jedzeniu'] },
   ],
@@ -159,7 +159,7 @@ export const pl: AppTexts = {
     'vorlage-nicht-essen': 'Nie jeść',
     'vorlage-nicht-trinken': 'Nie pić',
     'vorlage-nicht-telefonieren': 'Nie dzwonić',
-    'vorlage-nicht-allein': 'Nie sam',
+    'vorlage-nicht-allein': 'Z kimś',
     'vorlage-nicht-sprechen': 'Nie mówić',
     'vorlage-nicht-stoeren': 'Nie przeszkadzać',
     'vorlage-suche-schluessel': 'Klucze',
@@ -200,7 +200,7 @@ export const pl: AppTexts = {
       ],
       saetze: [
         { wort: 'Rozmawiać', text: 'Chcę uczestniczyć w rozmowie.' },
-        { wort: 'Decydować', text: 'Chcę sam decydować.' },
+        { wort: 'Decydować', text: 'Chcę decydować o sobie.' },
         { wort: 'Opowiedzieć', text: 'Chcę Ci coś opowiedzieć.' },
         { wort: 'Miło widzieć', text: 'Cieszę się, że Cię widzę.' },
         { wort: 'Dziękuję', text: 'Dziękuję, to bardzo miłe.' },
