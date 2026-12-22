@@ -1,6 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CUSTOM_MAX_LENGTH, LANGUAGES, appContent, imageChoice, phraseOfSymbol } from '../app';
-import { fixedTexts } from '../audio-texts';
 
 const idOf = (language: (typeof LANGUAGES)[number], name: string) => phraseOfSymbol(appContent(language).library.phrases, name)?.id;
 
@@ -17,7 +17,8 @@ describe('symbol choice', () => {
   });
 
   it.each(LANGUAGES)('labels every symbol, with a sentence that fits the field and has a recording (%s)', (language) => {
-    const recorded = new Set(fixedTexts(language));
+    const { w, m } = (JSON.parse(readFileSync('src/data/audio.json', 'utf8')) as Record<string, Record<'w' | 'm', Record<string, string>>>)[language];
+    const recorded = new Set(Object.keys({ ...w, ...m }));
     const labels = imageChoice(language).map((b) => b.wort);
     expect(new Set(labels).size, labels.join(', ')).toBe(labels.length);
     for (const b of imageChoice(language)) {

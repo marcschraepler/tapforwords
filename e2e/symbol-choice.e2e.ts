@@ -1,4 +1,4 @@
-import { test, expect, close, done, newTile, offlineReady, pageUntil } from './helpers';
+import { test, expect, PNG, close, done, newTile, offlineReady, pageUntil } from './helpers';
 import type { Page } from '@playwright/test';
 
 const field = (page: Page) => page.locator('#app-new-sentence');
@@ -82,6 +82,36 @@ test('own text is never replaced, an untouched sentence follows the next symbol'
   await page.locator('[data-app-symbol-choice]').click();
   await choose(page, 'warm');
   await expect(field(page)).toHaveValue('Mir ist sehr kalt.');
+});
+
+test('the tile shows the word of the symbol, not the beginning of a long sentence', async ({ page }) => {
+  await page.goto('/fr/');
+  await openSymbols(page);
+  await choose(page, 'ja-oder-nein');
+  const word = await page.locator('[data-app-symbol="ja-oder-nein"]').getAttribute('data-word');
+  expect((await field(page).inputValue()).length).toBeGreaterThan(30);
+  await page.locator('[data-app-save]').click();
+  await done(page);
+  const tile = '[data-app-tiles] > li[data-app-own] .app-tile';
+  await pageUntil(page, tile);
+  await expect(page.locator(`${tile} .app-word`)).toHaveText(word!);
+});
+
+test('a photo instead of the symbol takes the sentence of the symbol with it, own text stays', async ({ page }) => {
+  await page.goto('/de/');
+  await openSymbols(page);
+  await choose(page, 'muede');
+  const photo = async () => {
+    await page.locator('[data-app-image-change]').click();
+    const [choice] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-app-photo-new]').click()]);
+    await choice.setFiles(PNG);
+    await expect(page.locator('[data-app-image-change]')).toBeFocused();
+  };
+  await photo();
+  await expect(field(page)).toHaveValue('');
+  await field(page).fill('Das ist Paul.');
+  await photo();
+  await expect(field(page)).toHaveValue('Das ist Paul.');
 });
 
 test('a symbol with two meanings only gives its word', async ({ page }) => {

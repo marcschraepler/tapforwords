@@ -633,7 +633,10 @@
    "Éteignez la lumière, s’il vous plaît.": "09d0f48399bab039",
    "Je me sens solitaire.": "faa99bd5b72c17d3",
    "Je me sens mal à l’aise.": "c8b1dcf771268db4",
-   "Je me sens sans énergie.": "fbb4f0bb8a920561"
+   "Je me sens sans énergie.": "fbb4f0bb8a920561",
+   "Je me sens faible.": "cb4f9fabb990e53d",
+   "Je me sens fragile.": "18d1928072f5ffc1",
+   "Je me sens triste.": "7359c877f293dcfa"
   },
   "w": {
    "Aidez-moi à me lever, s’il vous plaît.": "ae64887fff091160",
@@ -760,7 +763,10 @@
    "Éteignez la lumière, s’il vous plaît.": "2600c5e112048503",
    "Je me sens solitaire.": "5b3e1caa88e563b3",
    "Je me sens mal à l’aise.": "0ce18536217dc6bf",
-   "Je me sens sans énergie.": "12febeba5b39a993"
+   "Je me sens sans énergie.": "12febeba5b39a993",
+   "Je me sens faible.": "a305ca630d0593ee",
+   "Je me sens fragile.": "555cfc96b7d90afc",
+   "Je me sens triste.": "0efbcd27d45ff28c"
   }
  },
  "it": {
@@ -887,7 +893,9 @@
    "Vorrei telefonare.": "39651127fb1418e3",
    "È quasi giusto.": "a70fa5ec7461f29b",
    "Mi sento in solitudine.": "fba2cae73eaf5292",
-   "Mi sento in pace.": "bb7ae097e45befa5"
+   "Mi sento in pace.": "bb7ae097e45befa5",
+   "Mi sento in ansia.": "eaa55a3121fcd362",
+   "Mi sento triste.": "097dd12ba4322dec"
   },
   "w": {
    "Aspetti, per favore.": "975727fb40c70d52",
@@ -1012,7 +1020,9 @@
    "Vorrei telefonare.": "6e421b49740fe1a0",
    "È quasi giusto.": "a35d11a58dc6fed9",
    "Mi sento in solitudine.": "8489e16bf85b989e",
-   "Mi sento in pace.": "9fa1c4d9684e6197"
+   "Mi sento in pace.": "9fa1c4d9684e6197",
+   "Mi sento in ansia.": "5e293faec774b914",
+   "Mi sento triste.": "7ed6ddaaa833fc77"
   }
  },
  "sv": {
@@ -1391,7 +1401,19 @@
    "Me siento en soledad.": "55f1eeb2efaa655a",
    "Me siento con inseguridad.": "d597fabf219ae8dd",
    "Me siento en calma.": "dd2ae49d72cc5fb5",
-   "Me siento sin energía.": "68efb426ae92d952"
+   "Me siento sin energía.": "68efb426ae92d952",
+   "Estoy cansado.": "33733e5d13d0a0d9",
+   "Estoy contento.": "33c3664603535fb3",
+   "Estoy enfadado.": "4dfafecca05dc3df",
+   "Hagamos algo juntos.": "56856ad6d146d8b0",
+   "Me siento cansado.": "ddb5c6c9452580e5",
+   "Me siento inseguro.": "b44dc87ce8afc4ad",
+   "Me siento solo.": "5ba074816410345e",
+   "Me siento tranquilo.": "848841af535705b8",
+   "No quiero estar solo.": "0c6d75d7a2c84e1e",
+   "Quiero decidir por mí mismo.": "3c50c32bb196c9a4",
+   "Quiero estar solo.": "572c7dcf833211bc",
+   "Quiero un poco de calma.": "5b83ceb5b9591640"
   },
   "m": {
    "Apague la luz, por favor.": "25783f7482acffea",
@@ -1516,7 +1538,19 @@
    "Me siento en soledad.": "2df90b6a25b48495",
    "Me siento con inseguridad.": "a521e519d48ec517",
    "Me siento en calma.": "f772f87b7ef562e9",
-   "Me siento sin energía.": "7af2b3ee84d1de13"
+   "Me siento sin energía.": "7af2b3ee84d1de13",
+   "Estoy cansado.": "81cf379725c6def0",
+   "Estoy contento.": "5274621fbf4f9a5f",
+   "Estoy enfadado.": "6ca7f443db26db8b",
+   "Hagamos algo juntos.": "677020ac10e43ace",
+   "Me siento cansado.": "12027fa9ed79a70c",
+   "Me siento inseguro.": "b8bd0cb5be77f4fe",
+   "Me siento solo.": "7b7f8d005495bc09",
+   "Me siento tranquilo.": "5b27695a51005528",
+   "No quiero estar solo.": "d3bd21943032e945",
+   "Quiero decidir por mí mismo.": "063ee2f4c3809f86",
+   "Quiero estar solo.": "4cf05943f56bdd89",
+   "Quiero un poco de calma.": "ec0a1c67c017692a"
   }
  },
  "pt": {
@@ -1644,7 +1678,18 @@
    "Estou me sentindo em solidão.": "eaefbc90feea86a2",
    "Estou me sentindo com insegurança.": "01af1a7d28f1b879",
    "Estou me sentindo em paz.": "086d04fdc737aa93",
-   "Estou me sentindo sem energia.": "65af57e8eae8347c"
+   "Estou me sentindo sem energia.": "65af57e8eae8347c",
+   "Estou cansado.": "0b7e98828398f75c",
+   "Estou me sentindo calmo.": "9e4be6b279df466c",
+   "Estou me sentindo cansado.": "7145b8879e8fa37d",
+   "Estou me sentindo inseguro.": "bc6cedbd416028a5",
+   "Estou me sentindo sozinho.": "e0bc038ff2d3a4df",
+   "Não quero ficar sozinho.": "6f3424d791f00fe6",
+   "Não quero ser incomodado.": "1ba73a6ea82a1bb8",
+   "Obrigado pela atenção.": "cd6e4e574731195f",
+   "Obrigado pela paciência.": "e82647fca52af320",
+   "Quero ficar sozinho.": "d258b25ada120315",
+   "Vamos fazer algo juntos.": "b75b7305e599c439"
   }
  },
  "nl": {
@@ -2024,7 +2069,10 @@
    "Średnio.": "6235bc0a951d7e38",
    "Chcę decydować o sobie.": "a33cc963d7c3cdd7",
    "Nie chcę być bez towarzystwa.": "9e00856c7aeb96cf",
-   "Czuję się bez sił.": "cb9500fe6e723512"
+   "Czuję się bez sił.": "cb9500fe6e723512",
+   "Chcę sam decydować.": "8bb65fe1bda6d316",
+   "Czuję się zmęczony.": "57cc382cce0840c4",
+   "Nie chcę być sam.": "e43b78d7e052440a"
   },
   "m": {
    "Bardzo.": "9165e8f0818268d9",
@@ -2150,7 +2198,10 @@
    "Średnio.": "1e79015d0547b1c5",
    "Chcę decydować o sobie.": "4db94bb4b7557e2b",
    "Nie chcę być bez towarzystwa.": "935760d748242099",
-   "Czuję się bez sił.": "2fa2fedbc979b4ca"
+   "Czuję się bez sił.": "2fa2fedbc979b4ca",
+   "Chcę sam decydować.": "77d29e009c78ccfc",
+   "Czuję się zmęczony.": "19f9e05b01bcaa65",
+   "Nie chcę być sam.": "eb6a262d66cd21ec"
   }
  }
 }

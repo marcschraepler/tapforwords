@@ -14,3 +14,24 @@ export function fixedTexts(language: Language): string[] {
   texts.push(...f.satzanfaenge.flatMap((a) => a.additions.map((e) => sentenceFrom(a, e))));
   return [...new Set(texts)];
 }
+
+/**
+ * Former wording of sentences whose text has changed. People may have saved them as their own tiles, and without a
+ * device voice only the recording makes those audible. Never offered any more, only kept.
+ */
+export const EARLIER_TEXTS: Partial<Record<Language, readonly string[]>> = {
+  es: [
+    'Estoy cansado.', 'Estoy contento.', 'Estoy enfadado.', 'Hagamos algo juntos.', 'Me siento cansado.', 'Me siento inseguro.', 'Me siento solo.',
+    'Me siento tranquilo.', 'Necesito descansar tranquilo.', 'No quiero estar solo.', 'Quiero decidir por mí mismo.', 'Quiero estar solo.',
+  ],
+  fr: ['Je me sens faible.', 'Je me sens fragile.', 'Je me sens triste.'],
+  it: ['Mi sento in ansia.', 'Mi sento triste.'],
+  pt: [
+    'Estou cansado.', 'Estou me sentindo calmo.', 'Estou me sentindo cansado.', 'Estou me sentindo inseguro.', 'Estou me sentindo sozinho.', 'Não quero ficar sozinho.',
+    'Não quero ser incomodado.', 'Obrigado pela atenção.', 'Obrigado pela paciência.', 'Quero ficar sozinho.', 'Vamos fazer algo juntos.',
+  ],
+  pl: ['Chcę sam decydować.', 'Czuję się zmęczony.', 'Nie chcę być sam.'],
+};
+
+/** Every sentence that has a recording. */
+export const recordedTexts = (language: Language): string[] => [...fixedTexts(language), ...(EARLIER_TEXTS[language] ?? [])];

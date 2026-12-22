@@ -398,6 +398,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   let symbol = '';
   /** What a symbol has written into the field. Untouched, it follows the next symbol; anything typed stays. */
   let filledText = '';
+  /** The word of that symbol: the beginning of a long sentence would be cut off on the tile. */
+  let filledWord = '';
   /** Removed in the sheet: also applies to the saved photo or picture of the opened tile. */
   let imageRemoved = false;
   const setSymbol = (name: string) => {
@@ -584,6 +586,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     newImage = null;
     imageRemoved = false;
     filledText = '';
+    filledWord = '';
     defaultImageFallback = '';
     imagesShown = IMAGES_FIRST;
     choice.value = '';
@@ -979,8 +982,10 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         show(imageError, '');
         setSymbol(symbolButton.dataset.appSymbol ?? '');
         // The full sentence has a recording and also speaks without a device voice; the word alone does not.
-        if (open.art !== 'fest' && (!sentenceField.value.trim() || sentenceField.value === filledText))
-          sentenceField.value = filledText = symbolButton.dataset.phrase ?? (symbolButton.dataset.word ?? '').replace(/\u00ad/g, '');
+        if (open.art !== 'fest' && (!sentenceField.value.trim() || sentenceField.value === filledText)) {
+          filledWord = (symbolButton.dataset.word ?? '').replace(/\u00ad/g, '');
+          sentenceField.value = filledText = symbolButton.dataset.phrase ?? filledWord;
+        }
         updateImage();
         return showView('blatt', el('[data-app-image-change]'));
       }
@@ -1046,6 +1051,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         newImage = image;
         imageRemoved = false;
         setSymbol('');
+        // The sentence came with the symbol; it would not fit the photo of a person or a place.
+        if (filledText && sentenceField.value === filledText) sentenceField.value = filledText = '';
         updateImage();
         el('[data-app-image-change]').focus();
         return true;
@@ -1083,7 +1090,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         const kind = open.art;
         const sentence = cleanSentence(sentenceField.value);
         const withImage = Boolean(newImage || currentImageFromForm() || storedPhoto());
-        const word = cleanWord(wordField.value) || (kind !== 'fest' && withImage ? shortText() : '');
+        const word = cleanWord(wordField.value) || (kind !== 'fest' && withImage ? (filledText && sentenceField.value === filledText ? cleanWord(filledWord) : shortText()) : '');
         const message =
           open.art === 'fest'
             ? saveDefault(sentence, word, currentImageFromForm())

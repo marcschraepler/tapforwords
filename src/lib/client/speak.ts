@@ -87,7 +87,19 @@ const wantedGender = (): Gender | null => {
 };
 
 /** The recording that steps in when this device voice stays silent. */
-const replacementKind = (voice: SpeechSynthesisVoice): Gender => wantedGender() ?? gender(voice) ?? 'w';
+const replacementKind = (voice: SpeechSynthesisVoice, language?: Language): Gender => {
+  const kind = wantedGender() ?? gender(voice) ?? 'w';
+  // Portuguese only has male recordings: the other voice is better than silence.
+  return hasBundledVoice(kind, language) ? kind : kind === 'w' ? 'm' : 'w';
+};
+
+/** Fetches all sentences at once: fetched one by one, each request would reveal the tapped sentence to the server. */
+function storeRecordings(): void {
+  const e = decision();
+  if (e?.typ === 'sprechhilfe') void keepOffline(e.art);
+  // A device voice can turn out to be silent; without a connection only a stored recording then helps.
+  else if (e && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void keepOffline(replacementKind(e.stimme));
+}
 
 /** Which voice lives entirely on the device; sprich() must know this without waiting. */
 const onDevice = new Set<Gender>();
@@ -126,15 +138,8 @@ export function initVoice(signal: AbortSignal, atChange: (state: VoicesState) =>
     (window.requestIdleCallback ?? setTimeout)(prepare);
   });
   window.addEventListener('pageshow', (e) => e.persisted && void checkLoaded(), { signal });
-  // Fetch all sentences at once: fetched one by one, each request would reveal the tapped sentence to the server.
-  const retrieveVoice = () => {
-    const e = decision();
-    if (e?.typ === 'sprechhilfe') void keepOffline(e.art);
-    // A device voice can turn out to be silent; without a connection only a stored recording then helps.
-    else if (e && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void keepOffline(replacementKind(e.stimme));
-  };
-  if (!synth || reported()) retrieveVoice();
-  else synth.addEventListener('voiceschanged', retrieveVoice, { once: true, signal });
+  if (!synth || reported()) storeRecordings();
+  else synth.addEventListener('voiceschanged', storeRecordings, { once: true, signal });
   window.addEventListener('pageshow', (e) => e.persisted && check(), { signal });
   if (!synth) return;
   synth.addEventListener('voiceschanged', check, { signal });
@@ -149,7 +154,7 @@ export function initVoice(signal: AbortSignal, atChange: (state: VoicesState) =>
       clearInterval(lookUp);
       awaited = true;
       state = canOutput() ? 'bereit' : 'keine';
-      retrieveVoice();
+      storeRecordings();
       atChange(state);
     }
   }, 250);
@@ -226,7 +231,7 @@ export function setVoice(voiceURI: string): void {
   const chosen = kind ? null : chooseVoice(availableVoices(), pageTexts().language, voiceURI);
   remember(voicesKey(), voiceURI);
   remember(STORAGE_KEYS.GENDER, kind ?? (chosen ? gender(chosen) : null));
-  if (kind) void keepOffline(kind);
+  storeRecordings();
 }
 
 export function setGender(kind: Gender): void {
@@ -237,7 +242,7 @@ export function setGender(kind: Gender): void {
     if (matching && gender(matching) === kind) remember(voicesKey(), matching.voiceURI);
     else if (previous?.startsWith('sprechhilfe:')) remember(voicesKey(), null);
   }
-  if (decision()?.typ === 'sprechhilfe') void keepOffline(kind);
+  storeRecordings();
 }
 
 const tempo = (): number => TEMPO[tempoName(read(STORAGE_KEYS.TEMPO))];
@@ -267,7 +272,7 @@ export function speak(text: string, language?: Language): boolean {
     return false;
   }
   if (e.typ === 'geraet') {
-    const replacementAudio = audioAddress(text, replacementKind(e.stimme), language);
+    const replacementAudio = audioAddress(text, replacementKind(e.stimme, language), language);
     if (replacementAudio && mutedVoices.has(e.stimme.voiceURI)) return play(text, replacementAudio, null);
     return announcement(text, e.stimme, replacementAudio);
   }

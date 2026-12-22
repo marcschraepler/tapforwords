@@ -229,7 +229,7 @@ export const es: AppTexts = {
         { wort: 'No duermo', text: 'No puedo dormir.' },
         { wort: 'Familia', text: 'Llame a mi familia, por favor.' },
         { wort: 'Explicar', text: 'Por favor, explíqueme qué está haciendo.' },
-        { wort: 'Descanso', text: 'Necesito descansar tranquilo.' },
+        { wort: 'Calma', text: 'Quiero un poco de calma.' },
       ],
     },
     {
@@ -299,7 +299,7 @@ export const es: AppTexts = {
       beschreibung: 'Frases listas para fuera de casa cuando cuesta hablar: preguntar el camino, pedir ayuda o un taxi. Mostrar en grande o escuchar. Gratuita.',
       saetze: [
         { wort: 'Afasia', text: APHASIA_CARD_SENTENCE },
-        { wort: 'Perdido', text: 'No encuentro el camino.' },
+        { wort: 'Camino', text: 'No encuentro el camino.' },
         { wort: 'Mostrar ruta', text: 'Por favor, muéstreme el camino.' },
         { wort: 'Parada', text: '¿Dónde está la parada?' },
         { wort: 'Baño', text: '¿Dónde está el baño?' },

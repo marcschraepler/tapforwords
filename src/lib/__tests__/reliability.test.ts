@@ -139,6 +139,16 @@ describe('Sprechhilfe: announcement that never happens', () => {
     document.body.innerHTML = '';
   });
 
+  it('uses the only recording there is when the matching voice type has none (Portuguese)', () => {
+    resetAudio();
+    document.body.innerHTML = `<script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: {}, m: { Hilfe: 'hilfe456' }, laden: {} })}</script>`;
+    speak('Hilfe');
+    spoken[0].onend();
+    expect(audio.src).toBe('/sprechhilfe-audio/de/m/hilfe456.m4a');
+    expect(error).not.toHaveBeenCalled();
+    document.body.innerHTML = '';
+  });
+
   const customVoiceWithRecording = () => {
     resetAudio();
     localStorage.setItem(STORAGE_KEYS.VOICE, 'sprechhilfe:w');

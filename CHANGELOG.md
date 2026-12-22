@@ -18,18 +18,18 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The board, “Write”, “Draw” and the aphasia card now become available offline even if a help page cannot be loaded at that moment.
 - **Improved:** The app no longer opens a connection to the usage statistics server when your browser asks not to be tracked.
 - **Fixed:** French: the tile about the weather now says “De la météo” instead of “Du temps”, which could be read as “time”.
-- **Fixed:** An unintended second tap no longer triggers something else. If you tap “Back” or “Done” twice, for example with a tremor, “Write” or “Draw” no longer opens, and opening “Draw” with a double tap no longer removes a line from your drawing. Typing the same letter twice and paging quickly work as before.
+- **Fixed:** If you tap “Back” or “Done” twice by accident, for example with a tremor, “Write” or “Draw” no longer opens, and opening “Draw” with a double tap no longer removes a line from your drawing. Typing the same letter twice and paging quickly work as before.
 - **Fixed:** On small phones, all six words under the pictures are visible again, in every language. To make room, the line below the app name is hidden there.
 - **Improved:** “Yes”, “No” and “Don't know” now show their symbol in the large view too.
 - **Improved:** With the tile sizes “Large” and “Very large”, the pictures are now clearly larger as well.
 - **Data:** On iPhone, iPad and in Safari on a Mac, “My data” now says that the browser can delete your phrases and photos if you do not use the app for a while, and what you can do about it. Your stored data is not changed.
 - **Improved:** The app and the research page now say more clearly that Tap for Words has not yet been systematically studied with people with aphasia. A study that did not support our visual design has been removed from the sources.
-- **Fixed:** In Spanish, Portuguese and Polish, several phrases spoke of the person as a man, for example “I am happy” and “I want to decide for myself”. They now fit everyone, with new recordings.
-- **Fixed:** In French and Italian, the phrases for “lonely”, “unsure” and “calm” now say what the picture means.
-- **New:** When you create a tile and choose a symbol, the app now fills in the whole sentence: “Tired” becomes “I am tired.” You can save it without typing, and it is read aloud even if your device has no voice. You can still change the sentence, and text you have typed yourself stays as it is.
+- **Fixed:** In Spanish, Portuguese and Polish, several phrases spoke of the person as a man, for example “I am happy” and “I want to decide for myself”. They now fit everyone, with new recordings. If such a tile is on your board, its words change too; tiles you made or changed yourself stay as they are.
+- **Fixed:** In French and Italian, the phrases for “lonely”, “unsure” and “calm” now say what the picture means, also on boards that already show these tiles.
+- **New:** When you create a tile and choose a symbol, the app now fills in the whole sentence: “Tired” becomes “I am tired.” You can save it without typing, and it is read aloud even if your device has no voice. You can still change the sentence, and text you have typed yourself stays as it is. If you then take a photo instead, the sentence of the symbol disappears again.
 - **Improved:** Every symbol now has its word below it, and symbols that are not on your board yet come first.
 - **Fixed:** With enlarged text, the sentence in the large view is no longer covered by the buttons. The picture gets smaller first; very long sentences can be scrolled.
-- **Fixed:** If your device's own voice stays silent, the recording now also plays without an internet connection. The app stores the recordings for this in the background (about 1 MB), unless your browser is set to save data.
+- **Fixed:** If your device's own voice stays silent, the recording now also plays without an internet connection, in Portuguese too. The app stores the recordings for this in the background (about 1 MB), unless your browser is set to save data.
 - **Data:** A backup now also contains speech speed, the choice between a female and a male voice, and vibration. If a photo in a backup file is damaged, the app tells you when loading it. Older backups still work.
 - **Data:** If your aphasia card is open in two windows, newer details are no longer overwritten.
 - **Improved:** Before you delete your own content, there is now a direct way to back it up.

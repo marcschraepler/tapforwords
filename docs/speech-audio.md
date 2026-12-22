@@ -12,6 +12,10 @@ Only new or changed sentences are spoken; recordings nobody needs any more are d
 
 Listen to every new recording before a release. The tools cannot tell whether a word is pronounced correctly.
 
+## When a sentence changes its wording
+
+Add the former wording to `EARLIER_TEXTS` in `src/lib/audio-texts.ts` before running the command. People may have saved that sentence as their own tile; without a device voice, only the kept recording makes it audible.
+
 ## What it needs
 
 | Part | Pinned in | Version | Licence |

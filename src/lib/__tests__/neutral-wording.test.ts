@@ -3,7 +3,7 @@ import { LANGUAGES, appContent } from '../app';
 
 /** Forms that make the speaking person a man. Not a grammar check: it guards the cases found in the audit (TW-10). */
 const MALE: Partial<Record<(typeof LANGUAGES)[number], RegExp>> = {
-  es: /(?:estoy|me siento) (?:contento|enfadado|cansado|solo|inseguro|tranquilo)|mí mismo|estar solo|juntos/i,
+  es: /(?:estoy|me siento) (?:contento|enfadado|cansado|solo|inseguro|tranquilo)|descansar tranquilo|mí mismo|estar solo|juntos|perdido/i,
   pt: /obrigado|juntos|sozinho|incomodado|perdido|(?:estou|sentindo) (?:cansado|inseguro|calmo)/i,
   pl: /(?:^|\s)(?:sam|zmęczony|pewny)(?=[\s.])/i,
   fr: /me sens (?:seul|fatigué)(?=[\s.])|rester seul(?=[\s.])/i,
