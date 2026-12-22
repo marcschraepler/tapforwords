@@ -644,7 +644,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const sitemap = readFileSync(resolve(dist, 'sitemap-0.xml'), 'utf8');
     for (const language of LANGUAGES) {
       const base = appContent(language).pfade.tafel;
-      for (const [view, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
+      for (const [view, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['draw/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
         const path = `${base}${view}`;
         expect(page(path).includes('content="noindex'), path).toBe(!indexiert);
         expect(sitemap.includes(`<loc>https://tapforwords.app${path}</loc>`), path).toBe(indexiert);

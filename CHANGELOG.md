@@ -33,6 +33,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Data:** A backup now also contains speech speed, the choice between a female and a male voice, and vibration. If a photo in a backup file is damaged, the app tells you when loading it. Older backups still work.
 - **Data:** If your aphasia card is open in two windows, newer details are no longer overwritten.
 - **Improved:** Before you delete your own content, there is now a direct way to back it up.
+- **Improved:** Under “For professionals”, “Use and limits” now says whom the app may suit, what it is not suitable for, what has not been studied yet, and how to set it up together.
 
 ## [1.5.0] - 2026-12-21
 

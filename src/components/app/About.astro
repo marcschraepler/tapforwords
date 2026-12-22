@@ -32,10 +32,10 @@ const entries = x.eintraege
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: f.previewImage.marke,
+  name: f.name,
   url: `${origin}${f.basis}`,
   applicationCategory: 'HealthApplication',
-  operatingSystem: 'iOS, Android, Web',
+  operatingSystem: f.boardPage.operatingSystem,
   inLanguage: language,
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

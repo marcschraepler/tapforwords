@@ -8,8 +8,8 @@ interface MiddlewareContext {
 export async function onRequest(context: MiddlewareContext): Promise<Response> {
   const { request } = context;
   const url = new URL(request.url);
-  // www.tapforwords.app is connected as a custom domain; without a redirect there would be a second presence with the same content.
-  if (url.hostname === 'www.tapforwords.app') {
+  // Without a redirect, these hosts would be a second presence with the same content. Preview addresses (`<hash>.tapforwords.pages.dev`) stay reachable.
+  if (url.hostname === 'www.tapforwords.app' || url.hostname === 'tapforwords.pages.dev') {
     url.hostname = 'tapforwords.app';
     return Response.redirect(url.toString(), 301);
   }
