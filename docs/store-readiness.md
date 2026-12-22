@@ -22,7 +22,7 @@ Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory asse
 | [EU trader status](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) | everyone | Open, legal | Declare | Marc / yes / yes |
 | [Encryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) | yes | App contains no own encryption | Answer, or set the key to `NO` once Marc confirms | Marc / yes / yes |
 | [Age rating](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/) | yes | A phrase board gives no medical guidance (own reading) | Questionnaire | Marc / yes / no |
-| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Open | iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
+| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Drafts from the web build: `node scripts/store-screenshots.mjs` (nine languages, five motifs) | Retake on devices or simulators. iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
 | [Accessibility labels](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels/) | voluntary | Open | Only after A1 to A4 on devices | Marc |
 
 ## D2. Google Play
@@ -44,7 +44,7 @@ Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory asse
 | [Memory and DEX](https://support.google.com/googleplay/android-developer/answer/18852573) from 15 Feb 2027 | yes | Debug DEX about 9.1 MB, limit 10 MB | Measure release | – |
 | [Large screens](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards) from April 2027 | yes | Not tested | C3 T1, T2; three foldable screenshots | Marc |
 | [Photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) | no, none used | Checked in the manifest | – | – |
-| [Listing](https://support.google.com/googleplay/android-developer/answer/9866151) | yes | Icon 512 present | Feature graphic 1024 × 500, 4 phone and 4 tablet screenshots per language | Prepare, Marc |
+| [Listing](https://support.google.com/googleplay/android-developer/answer/9866151) | yes | Icon 512 present; phone and tablet drafts as for Apple | Feature graphic 1024 × 500, 4 phone and 4 tablet screenshots per language | Prepare, Marc |
 | [App content](https://support.google.com/googleplay/android-developer/answer/9859455) | yes | Suggested: no ads, no login, adults, no finance, no government; rating questionnaire | Enter | Marc / yes / no |
 
 ## D3. Licences
