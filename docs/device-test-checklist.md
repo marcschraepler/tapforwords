@@ -91,7 +91,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.
 9. Backup and restore keep order and tile size; an older backup leaves both untouched.
 
-## 9. Changes after 1.5.0
+## 9. Changes in 1.6.0
 
 1. Double tap on a tile, then on „Zurück“ in the large view, slowly and quickly, also with a long press: nothing else opens. Open „Zeichnen“ with a double tap: an existing drawing stays. Then page and write quickly on purpose: no tap is lost.
 2. Small phone (iPhone SE or similar), browser bars visible and hidden: every tile label is complete.
