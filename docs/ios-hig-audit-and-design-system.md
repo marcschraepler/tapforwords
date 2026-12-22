@@ -187,7 +187,7 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About Tap for Words* (regular row, no badge, no mode).
 
 - **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group: Feedback, How Tap for Words began. Second group: For professionals, Help with “Find a word”, Privacy, Legal notice and, in the browser only, Add app (`data-app-only-browser`, hidden in an installed web app and not built into the store apps). No accordions.
-- **For professionals** (`ProfessionalsPage.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
+- **For professionals** (`ProfessionalsPage.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`; since 22.12.2026 whom the app may suit, what it does not suit, what is not studied, setting up together and costs, from `scope-texts.ts`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
 - Text pages share `ProfessionalPage.astro` (plain left-aligned text, no cards, no accordions). Content comes from `about.ts` and is not duplicated; app-specific labels live in `AboutAppTexts.nav`.
 - Back navigation: detail page → *For professionals* → *About* → Settings; Licences → Technology and privacy; Feedback and Add app → About.
 - The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
@@ -315,8 +315,8 @@ Goal: create a personal tile with fewer decisions and without having to write. T
 - *No phrase suggestions* (removed 21.12.2026): an extra decision and two extra levels in a simple task, with no specific evidence for the feature. The library phrases themselves are unchanged.
 - *Save*: `aria-disabled` while there is neither text nor a photo; Enter in the word field is ignored then. `aria-disabled` instead of `disabled` keeps the button focusable and announced as dimmed. The blue main button stays (the sketch's orange was not adopted).
 - *No autofocus* when opening: the keyboard would cover the picture options, and text is no longer required. After a symbol or a photo, focus goes to a button, never into the text field.
-- *Symbols* are sorted by the typed text once when the view opens, not while choosing, so positions stay stable. Choosing returns to the editor at once; no confirmation.
-- *Symbol without text*: the data model keys own phrases by their text. Choosing a symbol with an empty field writes the symbol's word visibly into the field instead of introducing a silent symbol-only tile.
+- *Symbols* carry their word visibly (22.12.2026). They are sorted once when the view opens, not while choosing, so positions stay stable: matches for the typed text first, then symbols not on the board yet, then those already used. Choosing returns to the editor at once; no confirmation.
+- *Symbol without text*: the data model keys own phrases by their text. Choosing a symbol with an empty field writes its whole standard sentence into the field (“I am tired.”), or only its word where no single standard sentence belongs to it (22.12.2026). The assignment uses the phrase ID, not the text. Text typed by the person is never replaced; a sentence filled in by a symbol is replaced by the next symbol as long as it is unchanged. An unchanged standard sentence uses the bundled recording, so it is audible without a device voice. This is not a return of the phrase suggestions: no list, no extra step.
 - *Photo only*: stored as a photo with `text: ''` and no word. No replacement text is invented: the tile shows only the photo, is labelled “Show photo” for screen readers, and the large view stays silent. Known limit: several text-less photo tiles share that label; adding a word on the tile fixes it.
 - *Photo becomes phrase*: removing the photo of a photo tile or picking a symbol for it turns it into a phrase tile in the same place (`photoBecomesSentence`). The phrase → photo direction existed already.
 - *Errors* sit where they arise: an unreadable photo is reported under the picture, saving errors in the footer.
@@ -376,6 +376,16 @@ Replaces the pagination of section 24 and the earlier variants with a house symb
 - **Very large text:** below 13rem the buttons stack. Labels are never cut off or replaced by icons.
 - **One page:** the row is hidden.
 - **Open:** not yet tried with people with aphasia.
+
+## 26. Large view, repeated taps and pictures (22.12.2026)
+
+- **Repeated taps** (`stray-tap.ts`). After a change of view, a second tap at the same place within one second is discarded if it would hit a different control. Position and target decide, not a global lock: the same control (paging, writing, Back) keeps accepting quick taps. Known cost: a deliberate quick tap on another control at the same place needs a second try. Whether one second suits people with tremor is an assumption; observe it in the user test.
+- **Enlarged text in the large view.** Order of giving way: the picture shrinks, then the sentence scrolls; the buttons never cover the sentence. Checked at 5 screen sizes and 4 text sizes in German and Polish.
+- **Small phones.** The redundant subtitle gives way before tile text or tap targets get smaller.
+- **Familiar symbols** for Yes, No and Don't know also appear in the large view, in neutral colours.
+- **Larger tiles** also enlarge the picture inside.
+
+Convention and measurement, not evidence of benefit for people with aphasia.
 
 ## Text size and zoom in the native apps
 

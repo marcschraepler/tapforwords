@@ -49,6 +49,8 @@ npx wrangler pages deploy dist --project-name tapforwords --branch main
 
 `npm run deploy:check` stops if the voice models are missing, something is not committed or the current commit is not the tagged release; it uploads nothing.
 
+Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
+
 Every build renews the offline caches, so there is no version to raise by hand. Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
 
 ## Security

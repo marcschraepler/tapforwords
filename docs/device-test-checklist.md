@@ -91,6 +91,17 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.
 9. Backup and restore keep order and tile size; an older backup leaves both untouched.
 
+## 9. Changes after 1.5.0
+
+1. Double tap on a tile, then on „Zurück“ in the large view, slowly and quickly, also with a long press: nothing else opens. Open „Zeichnen“ with a double tap: an existing drawing stays. Then page and write quickly on purpose: no tap is lost.
+2. Small phone (iPhone SE or similar), browser bars visible and hidden: every tile label is complete.
+3. „Neue Kachel“ → symbol „Müde“ → „Speichern“ without typing. Remove or silence the device voice, switch to airplane mode: „Ich bin müde.“ is heard.
+4. Device voice silent, airplane mode, app opened once online before: a standard tile plays its recording.
+5. Safari on iPhone: the note under „Daten sichern“ is understood. Do sentences saved in Safari appear in the Home Screen app? Expected: no.
+6. Backup, reset, restore: speed, voice choice and vibration come back.
+7. Text size 200 % (iPhone: accessibility sizes): the sentence in the large view is not covered, both buttons can be reached.
+8. „Aphasiekarte“ open in two windows: change it in one, the other shows the change.
+
 ## Native apps
 
 Setups E to H add to those above. S = simulator or emulator is enough for a first result, D = real device, X = signed app.

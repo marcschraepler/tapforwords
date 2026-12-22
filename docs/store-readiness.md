@@ -1,6 +1,6 @@
 # Store readiness
 
-Official pages read on 2026-12-17. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
+Official pages read on 2026-12-17, D7 on 2026-12-22. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
 
 ## D1. Apple
 
@@ -92,3 +92,13 @@ Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywor
 9. Closed Google test if it applies, then the production application.
 10. Fill in all D1 and D2 answers, metadata and screenshots. Submit. Start with a staged rollout on Google and phased release on Apple.
 11. Afterwards: changelog announcement, store links on the website (separate task).
+
+## D7. Medical device boundary (read 2026-12-22, no classification)
+
+Settle this **before** choosing categories, health declarations or a disclaimer.
+
+- EU: [MDCG 2019-11 rev. 1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf) (June 2025, not legally binding), Annex IV, names an app that helps people with a communication disorder such as aphasia to talk by turning selected symbols into speech as an example of class I medical device software. That is close to this app's stated purpose.
+- UK: the MHRA lists [communication aids](https://www.gov.uk/government/publications/assistive-technology-definition-and-safe-use/assistive-technology-definition-and-safe-use) among examples of medical devices; the claims made decide.
+- USA: [21 CFR 890.3710](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-890/subpart-D/section-890.3710) covers powered communication systems for *physical* impairment; whether it covers software for aphasia is open.
+- Google's sentence "not a medical device" is for unregulated health apps. It must not be used if the app is one.
+- The question concerns the website too, not only the store apps.

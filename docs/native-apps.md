@@ -99,6 +99,10 @@ Both require a clean working tree and the live redirect, and neither uploads. No
 
 Not checked: anything on a physical device (audible speech, silent switch, camera, printer, real iCloud or Google backup), settings and card screens and landscape on simulators, VoiceOver and TalkBack, iOS below 27, Android below 17, pinch zoom by hand, signed builds. See `device-test-checklist.md`.
 
+## Status of the changes after 1.5.0 (22.12.2026)
+
+The web part of the native build contains all changes and passes the build check and the native browser tests. No simulator, emulator or device run was made with them: Xcode and the Android SDK are not installed on the machine used. The Xcode project still carries 1.4.0; `native:sync` writes the current version with the next release.
+
 ## Store readiness
 
 See `store-readiness.md`.
