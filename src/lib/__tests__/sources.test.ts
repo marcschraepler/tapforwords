@@ -94,3 +94,7 @@ describe('Website: Forschungsseite', () => {
     }
   });
 });
+
+it('no principle cites a study that speaks against it (Urbano 2020: older adults did worse with flat design)', () => {
+  expect(readFileSync('src/lib/about.ts', 'utf8')).not.toMatch(/urbano/i);
+});

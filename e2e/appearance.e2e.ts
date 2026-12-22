@@ -90,6 +90,8 @@ test('images and photos keep their colours', async ({ page }) => {
   const image = page.locator('.app-tile .app-image:visible').first();
   expect(await image.evaluate((e) => { const s = getComputedStyle(e); return [s.filter, s.mixBlendMode, s.opacity, s.backgroundColor]; })).toEqual(['none', 'normal', '1', 'rgb(255, 255, 255)']);
   await tileManager(page);
+  // “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  await page.waitForTimeout(1000);
   await page.getByRole('button', { name: 'Neue Kachel' }).click();
   await page.locator('#app-new-sentence').fill('Mein Garten');
   await page.locator('input[type=file]').first().setInputFiles(PNG);

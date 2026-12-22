@@ -320,7 +320,7 @@ export const fr: AppTexts = {
     titel: 'Communiquer quand les mots manquent.',
     subline: 'Aide gratuite à la communication pour l’aphasie.',
     beschreibung: 'Touchez une image pour l’entendre, écrivez un message ou dessinez ce que vous voulez dire.',
-    aac: 'Conçue pour les adultes aphasiques. Fondée sur des connaissances scientifiques.',
+    aac: 'Conçue pour les adultes aphasiques. Inspirée de la recherche, mais pas encore étudiée avec des personnes aphasiques.',
     features: 'Sans publicité · Sans inscription · Hors ligne',
     tryOut: '← Essayez dès maintenant.',
     tryOutWrite: '← Écrivez un message à montrer ou à faire lire.',

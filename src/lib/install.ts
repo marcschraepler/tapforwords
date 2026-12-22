@@ -30,3 +30,13 @@ export function voicesDevice(ua: string, touchMac = false): VoicesDevice | null 
   if (/Windows/.test(ua)) return 'windows';
   return null;
 }
+
+/**
+ * Browser tabs whose engine deletes website data of its own accord. On iPhone and iPad every browser is built on WebKit,
+ * on the Mac only Safari; `touch` also decides whether there is a home screen that is exempt from it.
+ */
+export function deletesUnusedData(ua: string, touchMac = false): 'touch' | 'mac' | null {
+  const device = voicesDevice(ua, touchMac);
+  if (device === 'iphone') return 'touch';
+  return device === 'mac' && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox/.test(ua) ? 'mac' : null;
+}

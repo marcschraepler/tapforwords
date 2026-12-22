@@ -294,7 +294,7 @@ export const en: AppTexts = {
     titel: 'Communicate when words are hard to find.',
     subline: 'Free communication aid for aphasia.',
     beschreibung: 'Tap a picture to hear it spoken, write a message or draw what you mean.',
-    aac: 'Designed for adults with aphasia. Informed by scientific research.',
+    aac: 'Designed for adults with aphasia. Informed by research, but not yet studied with people with aphasia.',
     features: 'Ad-free · No sign-up · Works offline',
     tryOut: '← Try it now.',
     tryOutWrite: '← Write a message to show or speak.',

@@ -22,9 +22,10 @@ import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
 import { comeBack } from './return';
 import { lockAfterOpen } from './lock';
+import { discardStrayTaps } from './stray-tap';
 import { showFirstUse, endFirstUse } from './first-use';
 import { installHelp } from './install';
-import { voicesDevice } from '../install';
+import { deletesUnusedData, voicesDevice } from '../install';
 import { pageTexts } from './texts';
 import { cardInLanguage, cardShow, cardOutput, cardEdit, cardPrint, adoptOldCard } from './card';
 import type { Language } from '../bases';
@@ -59,11 +60,15 @@ function rememberPreviousPage(): string | null {
   }
 }
 
+// Once per session and not per page: the first tap and its unwanted second one often lie on two different pages.
+discardStrayTaps();
+
 onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   showFirstUse(root, signal);
   const dialog = root.querySelector<HTMLDialogElement>('[data-app-large]');
   const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
   const largeImage = root.querySelector<HTMLImageElement>('[data-app-large-image]');
+  const largeSign = root.querySelector<HTMLElement>('[data-app-large-sign]');
   const largeCard = root.querySelector<HTMLElement>('[data-app-large-card]');
   const largeEdit = root.querySelector<HTMLElement>('[data-app-large-edit]');
   const cardEditLink = root.querySelector<HTMLElement>('[data-app-large-card-edit]');
@@ -74,6 +79,9 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const noVoice = root.querySelector<HTMLElement>('[data-app-no-voice]');
   const device = voicesDevice(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (device) root.querySelectorAll<HTMLElement>('[data-app-voices-device]').forEach((el) => (el.hidden = el.dataset.appVoicesDevice !== device));
+  const dataInfo = root.querySelector<HTMLElement>('[data-app-data-info][data-may-delete]');
+  const deletes = asApp() ? null : deletesUnusedData(navigator.userAgent, navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (dataInfo && deletes) dataInfo.textContent = [dataInfo.dataset.mayDelete, deletes === 'touch' ? dataInfo.dataset.homeScreen : ''].join(' ').trim();
   const { t } = pageTexts();
   let voiceMissingReported = false;
   let trigger: HTMLElement | null = null;
@@ -262,6 +270,13 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       largeImage.alt = motif ? '' : photoAlt;
       largeImage.closest('.app-large-inner')?.classList.toggle('app-with-image', Boolean(imageUrl) && !motif);
       largeImage.closest('.app-large-inner')?.classList.toggle('app-picture', motif);
+    }
+    if (largeSign) {
+      const sign = from.closest('.app-yn') ? from.querySelector('svg')?.cloneNode(true) : undefined;
+      // The first icon of its kind on a page also carries the definition; copying it would double its id.
+      if (sign instanceof Element) sign.querySelector('symbol')?.remove();
+      largeSign.replaceChildren(...(sign ? [sign] : []));
+      largeSign.hidden = !sign;
     }
     sentenceLanguage = undefined;
     largeText.removeAttribute('lang');

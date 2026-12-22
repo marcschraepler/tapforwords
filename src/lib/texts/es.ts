@@ -340,7 +340,7 @@ export const es: AppTexts = {
     titel: 'Comunicarse cuando faltan las palabras.',
     subline: 'Ayuda gratuita de comunicación para la afasia.',
     beschreibung: 'Toque una imagen para escucharla, escriba un mensaje o dibuje lo que quiere decir.',
-    aac: 'Diseñada para adultos con afasia. Basada en conocimientos científicos.',
+    aac: 'Diseñada para adultos con afasia. Se orienta en la investigación, pero aún no se ha estudiado con personas con afasia.',
     features: 'Sin anuncios · Sin registro · Funciona offline',
     tryOut: '← Pruébelo ahora.',
     tryOutWrite: '← Escriba un mensaje para mostrar o escuchar.',

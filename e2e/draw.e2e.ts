@@ -158,6 +158,8 @@ test('New tile in the tile management, also reachable via „Meine Kacheln“ in
   await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
   const updated = page.locator('[data-app-tile-new]');
   await expect(updated).toBeVisible();
+  // “Neue Kachel” can lie where “Meine Kacheln” was tapped; within a second that counts as a double tap.
+  await page.waitForTimeout(1000);
   await updated.click();
   await page.locator('#app-new-sentence').fill('Mein Garten');
   await page.locator('[data-app-new] [type="submit"]').click();

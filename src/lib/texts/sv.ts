@@ -292,7 +292,7 @@ export const sv: AppTexts = {
     titel: 'Kommunicera när orden inte kommer.',
     subline: 'Gratis kommunikationsstöd vid afasi.',
     beschreibung: 'Tryck på en bild för att höra den, skriv ett meddelande eller rita det du menar.',
-    aac: 'Utvecklad för vuxna med afasi. Bygger på vetenskapliga insikter.',
+    aac: 'Utvecklad för vuxna med afasi. Tar stöd i forskning, men är ännu inte undersökt tillsammans med personer med afasi.',
     features: 'Utan reklam · Utan konto · Fungerar offline',
     tryOut: '← Prova direkt.',
     tryOutWrite: '← Skriv ett meddelande att visa eller spela upp.',

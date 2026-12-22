@@ -1,16 +1,20 @@
-/** Short texts of „Meine Daten“: label, one sentence on local storage and the two actions. */
+/**
+ * Short texts of „Meine Daten“: label, one sentence on local storage and the two actions. `mayDelete` and `homeScreen`
+ * replace `info` in a WebKit browser tab: WebKit documents that it deletes website data after seven days of browser use
+ * without a tap on the page, exempts home screen apps and keeps their storage apart from the browser's.
+ */
 import type { Language } from './bases';
 
-export interface DataTexts { titel: string; info: string; save: string; restore: string }
+export interface DataTexts { titel: string; info: string; mayDelete: string; homeScreen: string; save: string; restore: string }
 
 export const DATA_TEXTS: Record<Language, DataTexts> = {
-  de: { titel: 'Meine Daten', info: 'Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.', save: 'Daten sichern', restore: 'Daten wiederherstellen' },
-  en: { titel: 'My data', info: 'Your personal phrases and photos stay on your device.', save: 'Back up data', restore: 'Restore data' },
-  fr: { titel: 'Mes données', info: 'Vos phrases et photos personnelles restent sur votre appareil.', save: 'Sauvegarder les données', restore: 'Restaurer les données' },
-  it: { titel: 'I miei dati', info: 'Le sue frasi e foto personali restano sul suo dispositivo.', save: 'Salva i dati', restore: 'Recupera i dati' },
-  sv: { titel: 'Mina data', info: 'Dina egna meningar och foton stannar på din enhet.', save: 'Säkerhetskopiera data', restore: 'Återskapa data' },
-  es: { titel: 'Mis datos', info: 'Sus frases y fotos personales se quedan en su dispositivo.', save: 'Guardar datos', restore: 'Restaurar datos' },
-  pt: { titel: 'Meus dados', info: 'Suas frases e fotos pessoais ficam no seu dispositivo.', save: 'Fazer backup dos dados', restore: 'Restaurar dados' },
-  nl: { titel: 'Mijn gegevens', info: 'Uw persoonlijke zinnen en foto’s blijven op uw apparaat.', save: 'Gegevens opslaan', restore: 'Gegevens terugzetten' },
-  pl: { titel: 'Moje dane', info: 'Twoje zdania i zdjęcia zostają na Twoim urządzeniu.', save: 'Utwórz kopię danych', restore: 'Przywróć dane' },
+  de: { titel: 'Meine Daten', info: 'Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.', mayDelete: 'Ihre Sätze und Fotos sind nur auf diesem Gerät. Ihr Browser kann sie löschen, wenn Sie die App länger nicht benutzen. Sichern Sie deshalb Ihre Daten.', homeScreen: 'Auf dem Startbildschirm ist die App besser geschützt. Sie beginnt dort leer: Öffnen Sie sie und tippen Sie auf „Daten wiederherstellen“.', save: 'Daten sichern', restore: 'Daten wiederherstellen' },
+  en: { titel: 'My data', info: 'Your personal phrases and photos stay on your device.', mayDelete: 'Your phrases and photos are only on this device. Your browser can delete them if you do not use the app for a while. So please back up your data.', homeScreen: 'On the home screen, the app is better protected. It starts empty there: open it and tap “Restore data”.', save: 'Back up data', restore: 'Restore data' },
+  fr: { titel: 'Mes données', info: 'Vos phrases et photos personnelles restent sur votre appareil.', mayDelete: 'Vos phrases et photos sont uniquement sur cet appareil. Votre navigateur peut les supprimer si vous n’utilisez pas l’application pendant un certain temps. Sauvegardez donc vos données.', homeScreen: 'Sur l’écran d’accueil, l’application est mieux protégée. Elle y est vide au départ : ouvrez-la et touchez « Restaurer les données ».', save: 'Sauvegarder les données', restore: 'Restaurer les données' },
+  it: { titel: 'I miei dati', info: 'Le sue frasi e foto personali restano sul suo dispositivo.', mayDelete: 'Le sue frasi e foto sono solo su questo dispositivo. Il browser può cancellarle se non usa l’app per un po’ di tempo. Salvi quindi i dati.', homeScreen: 'Nella schermata Home l’app è più protetta. All’inizio lì è vuota: la apra e tocchi «Recupera i dati».', save: 'Salva i dati', restore: 'Recupera i dati' },
+  sv: { titel: 'Mina data', info: 'Dina egna meningar och foton stannar på din enhet.', mayDelete: 'Dina meningar och foton finns bara på den här enheten. Webbläsaren kan radera dem om du inte använder appen på ett tag. Säkerhetskopiera därför dina data.', homeScreen: 'På hemskärmen är appen bättre skyddad. Där är den tom från början: öppna den och tryck på ”Återskapa data”.', save: 'Säkerhetskopiera data', restore: 'Återskapa data' },
+  es: { titel: 'Mis datos', info: 'Sus frases y fotos personales se quedan en su dispositivo.', mayDelete: 'Sus frases y fotos están solo en este dispositivo. El navegador puede borrarlas si no usa la aplicación durante un tiempo. Por eso, guarde sus datos.', homeScreen: 'En la pantalla de inicio, la aplicación está mejor protegida. Allí empieza vacía: ábrala y toque «Restaurar datos».', save: 'Guardar datos', restore: 'Restaurar datos' },
+  pt: { titel: 'Meus dados', info: 'Suas frases e fotos pessoais ficam no seu dispositivo.', mayDelete: 'Suas frases e fotos estão somente neste dispositivo. O navegador pode apagá-las se você ficar um tempo sem usar o aplicativo. Por isso, faça backup dos dados.', homeScreen: 'Na Tela de Início, o aplicativo fica mais protegido. Lá ele começa vazio: abra-o e toque em «Restaurar dados».', save: 'Fazer backup dos dados', restore: 'Restaurar dados' },
+  nl: { titel: 'Mijn gegevens', info: 'Uw persoonlijke zinnen en foto’s blijven op uw apparaat.', mayDelete: 'Uw zinnen en foto’s staan alleen op dit apparaat. Uw browser kan ze wissen als u de app een tijd niet gebruikt. Sla uw gegevens daarom op.', homeScreen: 'Op het beginscherm is de app beter beschermd. Daar begint hij leeg: open hem en tik op ‘Gegevens terugzetten’.', save: 'Gegevens opslaan', restore: 'Gegevens terugzetten' },
+  pl: { titel: 'Moje dane', info: 'Twoje zdania i zdjęcia zostają na Twoim urządzeniu.', mayDelete: 'Twoje zdania i zdjęcia są tylko na tym urządzeniu. Przeglądarka może je usunąć, jeśli przez dłuższy czas nie używasz aplikacji. Dlatego utwórz kopię danych.', homeScreen: 'Na ekranie początkowym aplikacja jest lepiej chroniona. Na początku jest tam pusta: otwórz ją i dotknij „Przywróć dane”.', save: 'Utwórz kopię danych', restore: 'Przywróć dane' },
 };

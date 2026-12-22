@@ -340,7 +340,7 @@ export const nl: AppTexts = {
     titel: 'Iets vertellen als woorden moeilijk komen.',
     subline: 'Gratis communicatiehulp bij afasie.',
     beschreibung: 'Tik op een afbeelding om die te horen, schrijf een bericht of teken wat u bedoelt.',
-    aac: 'Ontwikkeld voor volwassenen met afasie. Gebaseerd op wetenschappelijke inzichten.',
+    aac: 'Ontwikkeld voor volwassenen met afasie. Geïnspireerd door onderzoek, maar nog niet onderzocht met mensen met afasie.',
     features: 'Zonder reclame · Zonder registratie · Werkt offline',
     tryOut: '← Probeer het meteen uit.',
     tryOutWrite: '← Schrijf een bericht om te tonen of te laten horen.',

@@ -23,7 +23,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hilfe, wenn ein Wort fehlt',
       text: [
         'Wer ein Wort nicht findet, kann beschreiben, was gemeint ist. Das Umschreiben wird auch in der Aphasietherapie als Strategie genutzt.',
-        '„Wort finden“ übergibt die Beschreibung an {anbieter} und bekommt bis zu drei Vorschläge zurück. Die Auswahl trifft die Person selbst. Zum Einsatz von KI-Sprachmodellen bei Aphasie gibt es erste Studien.',
+        '„Wort finden“ übergibt die Beschreibung an {anbieter} und bekommt bis zu drei Vorschläge zurück. Die Auswahl trifft die Person selbst.',
       ],
     },
   },
@@ -41,7 +41,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Help when a word is missing',
       text: [
         'People who cannot find a word can describe what they mean. Describing is also used as a strategy in aphasia therapy.',
-        '“Find a word” passes the description to {anbieter} and gets up to three suggestions back. The person makes the choice. First studies exist on the use of AI language models in aphasia.',
+        '“Find a word” passes the description to {anbieter} and gets up to three suggestions back. The person makes the choice.',
       ],
     },
   },
@@ -59,7 +59,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'De l’aide quand un mot manque',
       text: [
         'Une personne qui ne trouve pas un mot peut décrire ce qu’elle veut dire. Cette stratégie est aussi utilisée dans la thérapie de l’aphasie.',
-        '« Trouver un mot » transmet la description à {anbieter} et reçoit jusqu’à trois propositions. C’est la personne qui choisit. Il existe de premières études sur l’usage des modèles de langage d’IA dans l’aphasie.',
+        '« Trouver un mot » transmet la description à {anbieter} et reçoit jusqu’à trois propositions. C’est la personne qui choisit.',
       ],
     },
   },
@@ -77,7 +77,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Aiuto quando manca una parola',
       text: [
         'Chi non trova una parola può descrivere che cosa intende. Questa strategia è usata anche nella terapia dell’afasia.',
-        '«Trovare una parola» passa la descrizione a {anbieter} e riceve fino a tre proposte. È la persona a scegliere. Esistono primi studi sull’uso dei modelli linguistici di IA nell’afasia.',
+        '«Trovare una parola» passa la descrizione a {anbieter} e riceve fino a tre proposte. È la persona a scegliere.',
       ],
     },
   },
@@ -95,7 +95,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Ayuda cuando falta una palabra',
       text: [
         'Quien no encuentra una palabra puede describir lo que quiere decir. Esta estrategia también se utiliza en la terapia de la afasia.',
-        '«Encontrar una palabra» pasa la descripción a {anbieter} y recibe hasta tres propuestas. La persona elige. Existen primeros estudios sobre el uso de modelos de lenguaje de IA en la afasia.',
+        '«Encontrar una palabra» pasa la descripción a {anbieter} y recibe hasta tres propuestas. La persona elige.',
       ],
     },
   },
@@ -113,7 +113,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Ajuda quando falta uma palavra',
       text: [
         'Quem não encontra uma palavra pode descrever o que quer dizer. Essa estratégia também é usada na terapia da afasia.',
-        '“Encontrar uma palavra” passa a descrição para {anbieter} e recebe até três sugestões. A escolha é da própria pessoa. Existem primeiros estudos sobre o uso de modelos de linguagem de IA na afasia.',
+        '“Encontrar uma palavra” passa a descrição para {anbieter} e recebe até três sugestões. A escolha é da própria pessoa.',
       ],
     },
   },
@@ -131,7 +131,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hulp als een woord ontbreekt',
       text: [
         'Wie een woord niet kan vinden, kan beschrijven wat hij of zij bedoelt. Omschrijven wordt ook in de afasietherapie als strategie gebruikt.',
-        '“Woord zoeken” geeft de beschrijving door aan {anbieter} en krijgt maximaal drie suggesties terug. De persoon kiest zelf. Er zijn eerste studies naar het gebruik van AI-taalmodellen bij afasie.',
+        '“Woord zoeken” geeft de beschrijving door aan {anbieter} en krijgt maximaal drie suggesties terug. De persoon kiest zelf.',
       ],
     },
   },
@@ -149,7 +149,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Pomoc, gdy brakuje słowa',
       text: [
         'Osoba, która nie może znaleźć słowa, może opisać, co ma na myśli. Opisywanie jest też stosowane jako strategia w terapii afazji.',
-        '„Znajdź słowo” przekazuje opis do {anbieter} i otrzymuje do trzech propozycji. Wyboru dokonuje sama osoba. Istnieją pierwsze badania nad użyciem modeli językowych AI w afazji.',
+        '„Znajdź słowo” przekazuje opis do {anbieter} i otrzymuje do trzech propozycji. Wyboru dokonuje sama osoba.',
       ],
     },
   },
@@ -167,7 +167,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hjälp när ett ord saknas',
       text: [
         'Den som inte hittar ett ord kan beskriva vad som menas. Att beskriva används också som strategi i afasiterapi.',
-        '”Hitta ett ord” skickar beskrivningen till {anbieter} och får upp till tre förslag tillbaka. Personen väljer själv. Det finns första studier om användningen av AI-språkmodeller vid afasi.',
+        '”Hitta ett ord” skickar beskrivningen till {anbieter} och får upp till tre förslag tillbaka. Personen väljer själv.',
       ],
     },
   },

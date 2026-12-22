@@ -18,6 +18,12 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Improved:** The board, “Write”, “Draw” and the aphasia card now become available offline even if a help page cannot be loaded at that moment.
 - **Improved:** The app no longer opens a connection to the usage statistics server when your browser asks not to be tracked.
 - **Fixed:** French: the tile about the weather now says “De la météo” instead of “Du temps”, which could be read as “time”.
+- **Fixed:** An unintended second tap no longer triggers something else. If you tap “Back” or “Done” twice, for example with a tremor, “Write” or “Draw” no longer opens, and opening “Draw” with a double tap no longer removes a line from your drawing. Typing the same letter twice and paging quickly work as before.
+- **Fixed:** On small phones, all six words under the pictures are visible again, in every language. To make room, the line below the app name is hidden there.
+- **Improved:** “Yes”, “No” and “Don't know” now show their symbol in the large view too.
+- **Improved:** With the tile sizes “Large” and “Very large”, the pictures are now clearly larger as well.
+- **Data:** On iPhone, iPad and in Safari on a Mac, “My data” now says that the browser can delete your phrases and photos if you do not use the app for a while, and what you can do about it. Your stored data is not changed.
+- **Improved:** The app and the research page now say more clearly that Tap for Words has not yet been systematically studied with people with aphasia. A study that did not support our visual design has been removed from the sources.
 
 ## [1.5.0] - 2026-12-21
 

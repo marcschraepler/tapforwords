@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { DATA_TEXTS } from '../../lib/data-texts';
+import { NATIVE } from '../../lib/native';
 import { appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -25,7 +26,7 @@ const d = DATA_TEXTS[language];
   jaNein={false}
   gear={false}
 >
-  <p class="app-data-info">{d.info}</p>
+  <p class="app-data-info" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
   <div data-app-backup>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>

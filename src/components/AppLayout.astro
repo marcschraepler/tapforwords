@@ -185,6 +185,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
         <p class="sr-only" role="status" data-app-announcement></p>
         <div class="app-large-stage" data-app-large-stage>
           <img class="app-large-image" data-app-large-image alt={t.photoAlt} hidden />
+          <span class="app-large-sign" data-app-large-sign aria-hidden="true" hidden></span>
           <p class="app-large-text" data-app-large-text></p>
           {(page === 'tafel' || page === 'schreiben' || page === 'karte') && (
             <div class="app-large-card" data-app-large-card hidden>
@@ -340,7 +341,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media screen and (max-width: 374px) {
     .app-subline { font-size: 0.875rem; padding-bottom: 0.25rem; }
   }
-  @media screen and (max-height: 480px) {
+  /* On short screens the line repeats what the board shows anyway and would push the third tile row under the bottom bar. */
+  @media screen and (max-height: 600px) {
     .app-subline { display: none; }
   }
   /* First visit only: guidance that floats above the board and takes no space of its own, so nothing moves when it
@@ -1250,10 +1252,15 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-large-inner.app-with-image .app-large-text { font-size: clamp(1.5rem, 6vw, 2.25rem); }
   .app-large-inner.app-with-image .app-large-text:empty { display: none; }
   .app-large-inner.app-picture .app-large-image { width: 62%; max-height: 38dvh; }
+  .app-large-sign { display: flex; flex: 0 1 auto; justify-content: center; min-height: 0; }
+  .app-large-sign[hidden] { display: none; }
+  .app-large-sign svg { width: auto; height: min(30dvh, 50vw, 14rem); max-height: 100%; aspect-ratio: 1; color: var(--app-ink); }
   .app-large-inner.app-picture .app-large-text:not(.app-large-long) { font-size: clamp(2rem, 9vw, 2.75rem); }
   @media screen and (orientation: landscape) and (max-height: 500px) {
     .app-large-inner.app-picture .app-large-stage { flex-direction: row; gap: 1.5rem; }
     .app-large-inner.app-picture .app-large-image { flex: none; width: 34%; max-height: 100%; }
+    .app-large-inner:has(.app-large-sign:not([hidden])) .app-large-stage { flex-direction: row; gap: 1.5rem; }
+    .app-large-inner:has(.app-large-sign:not([hidden])) .app-large-text { width: auto; }
   }
   .app-large-text.app-large-long { font-size: clamp(1.375rem, 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
   /* Comes last in the document so that keyboard and switch control reach „Nochmal“ and „Zurück“ first. */
@@ -1721,8 +1728,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media screen {
     .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
     .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
-    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile .app-image { width: 90cqw; height: min(45cqh, 90cqw); }
-    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile svg:not(.app-image) { width: min(45cqh, 65cqw); height: min(45cqh, 65cqw); }
+    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile .app-image { width: 90cqw; height: min(72cqh, 90cqw); }
+    .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile svg:not(.app-image) { width: min(60cqh, 65cqw); height: min(60cqh, 65cqw); }
     .app-tiles[data-app-size='gross'] .app-tile, .app-tiles[data-app-size='gross'] .app-tile-sentence { font-size: 1.375rem; overflow-wrap: anywhere; hyphens: auto; }
     .app-tiles[data-app-size='sehr-gross'] .app-tile, .app-tiles[data-app-size='sehr-gross'] .app-tile-sentence { font-size: 1.75rem; overflow-wrap: anywhere; hyphens: auto; }
     .app-tiles[data-app-size] .app-tile-sentence .app-sentencetext { -webkit-line-clamp: 6; line-clamp: 6; }

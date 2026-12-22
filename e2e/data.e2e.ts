@@ -105,3 +105,26 @@ test('7 back up, reset, restore; unreadable photos are not concealed', async ({ 
   await expect(page.locator('[data-app-reset-text]')).not.toHaveText('Gelöscht.');
 });
 
+
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15';
+
+for (const [name, userAgent, device] of [['iPhone', IPHONE, 'touch'], ['Safari on the Mac', MAC, 'mac'], ['other browsers', undefined, null]] as const)
+  test.describe(`“Meine Daten” in ${name}`, () => {
+    if (userAgent) test.use({ userAgent });
+    test('says what can happen to the data, in every language', async ({ page }) => {
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/']) {
+        await page.goto(`${path}help/backup/`);
+        const info = page.locator('[data-app-data-info]');
+        const { mayDelete, homeScreen } = await info.evaluate((e) => ({ ...e.dataset }));
+        if (device === null) await expect(info).not.toContainText(mayDelete!);
+        else await expect(info).toHaveText(device === 'touch' ? `${mayDelete} ${homeScreen}` : mayDelete!);
+      }
+    });
+    if (device === 'touch')
+      test('stays calm in the app on the home screen', async ({ page }) => {
+        await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+        await page.goto('/de/help/backup/');
+        await expect(page.locator('[data-app-data-info]')).toHaveText('Ihre persönlichen Sätze und Fotos bleiben auf Ihrem Gerät.');
+      });
+  });

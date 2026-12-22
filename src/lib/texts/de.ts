@@ -329,7 +329,7 @@ export const de = {
     titel: 'Sich mitteilen, wenn Worte fehlen.',
     subline: 'Kostenlose Kommunikationshilfe bei Aphasie.',
     beschreibung: 'Tippen Sie auf ein Bild, um es vorlesen zu lassen. Schreiben oder zeichnen Sie, was Sie mitteilen möchten.',
-    aac: 'Entwickelt für Erwachsene mit Aphasie. Orientiert an wissenschaftlichen Erkenntnissen.',
+    aac: 'Entwickelt für Erwachsene mit Aphasie. An Forschung orientiert, aber noch nicht mit Betroffenen untersucht.',
     features: 'Werbefrei · Ohne Anmeldung · Auch offline',
     tryOut: '← Probieren Sie es gleich aus.',
     tryOutWrite: '← Schreiben Sie eine Nachricht.',
