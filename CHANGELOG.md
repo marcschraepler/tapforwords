@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
 - **Improved:** On a computer, the text next to the app now says first what Tap for Words helps with, introduces “Draw” with a link to try it, and shows a short tip that fits the screen you are on. Next to the pictures it now just says “Try it now.”, because the app itself shows what to tap. The separate “Find a word” block there is gone; “Find a word” stays in “Write” and in the help.
 - **New:** On your first visit, a note floats above the pictures: “Tap a picture. The app speaks for you.” The pictures are outlined in blue and the rest of the screen is slightly dimmed; for about three seconds the outline pulses gently (still, if you have reduced motion turned on). Everything stays usable: your first tap on a picture works as usual and ends the note, or tap the note itself to close it. It does not come back, and the pictures do not move or shrink.
 - **Improved:** The research page and the design principles in the app explain how the first visit was designed and that this has not yet been tested with people with aphasia.
@@ -230,7 +232,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/marcschraepler/tapforwords/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/marcschraepler/tapforwords/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/marcschraepler/tapforwords/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/marcschraepler/tapforwords/compare/v1.2.0...v1.3.0
