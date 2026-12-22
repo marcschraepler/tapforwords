@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-22
+
 - **New:** Tiles you made yourself can now speak with a real voice. When you add or edit such a tile, “Record your own voice” lets you or someone close to you speak the text, listen to it, record it again or delete it. It is optional and changes nothing on the board. The recording also plays offline and on devices without a voice; if it ever cannot be played, the device voice speaks the text as before. The microphone is only used while you record.
 - **Data:** Recordings are stored on your device and are included in “Back up data”. Older backup files still work. Loading a backup never replaces a recording that is already on the device, and “Reset” deletes the recordings too. Your existing phrases, photos and settings are not changed.
 - **Improved:** On the printed communication board, the full sentences are now larger and easier to read.
@@ -236,7 +238,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/marcschraepler/tapforwords/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/marcschraepler/tapforwords/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/marcschraepler/tapforwords/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/marcschraepler/tapforwords/compare/v1.3.0...v1.4.0
