@@ -568,7 +568,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       blatt: () => (newSheet ? m.neu : m.editor),
       bild: () => (el('[data-app-image-preview]').hidden ? m.imageAdd : m.imageChange),
       symbole: () => m.symbolChoose,
-      aufnahme: recording.label,
+      aufnahme: recording.title,
     };
     el('[data-app-sheet-title]').textContent = title[updated]();
     sheet.scrollTop = 0;
@@ -1027,6 +1027,10 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       if (match('[data-app-recording-open]')) {
         stop();
         return showView('aufnahme', recording.first());
+      }
+      if (match('[data-app-recording-confirm]')) {
+        stop();
+        return showView('blatt', recording.row);
       }
       if (match('[data-app-photo-camera-button]')) return kamera.click();
       const symbolButton = match('[data-app-symbol]');

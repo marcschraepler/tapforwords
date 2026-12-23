@@ -4,6 +4,8 @@ export interface Running {
   /** The finished recording, `null` if nothing could be heard; rejects if recording failed. */
   done: Promise<Blob | null>;
   stop: () => void;
+  /** Loudest moment since a few milliseconds ago, 0 to 1; `null` if it cannot be measured. */
+  level: () => number | null;
 }
 
 export const canRecord = (): boolean =>
@@ -24,10 +26,35 @@ async function toWav(raw: Blob): Promise<Blob | null> {
 /** After a phone call iOS sometimes never reports the end. */
 const PATIENCE = 4000;
 
+/** Only for the display: whatever goes wrong here must never cost the recording. */
+function meter(stream: MediaStream): { level: () => number | null; close: () => void } {
+  try {
+    const context = new AudioContext();
+    const analyser = context.createAnalyser();
+    context.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Uint8Array(analyser.fftSize);
+    void context.resume().catch(() => undefined);
+    return {
+      level: () => {
+        if (context.state !== 'running') return null;
+        analyser.getByteTimeDomainData(samples);
+        return samples.reduce((peak, v) => Math.max(peak, Math.abs(v - 128) / 128), 0);
+      },
+      close: () => void context.close().catch(() => undefined),
+    };
+  } catch {
+    return { level: () => null, close: () => undefined };
+  }
+}
+
 /** Opens the microphone; only ever called directly from a tap. The microphone is released as soon as recording ends. */
 export async function startRecording(): Promise<Running> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true } });
-  const release = () => stream.getTracks().forEach((track) => track.stop());
+  let closeMeter = () => undefined as void;
+  const release = () => {
+    closeMeter();
+    stream.getTracks().forEach((track) => track.stop());
+  };
   try {
     const recorder = new MediaRecorder(stream);
     const parts: Blob[] = [];
@@ -53,7 +80,9 @@ export async function startRecording(): Promise<Running> {
         release();
       })
       .then(toWav);
-    return { stop, done };
+    const { level, close } = meter(stream);
+    closeMeter = close;
+    return { stop, done, level };
   } catch (e) {
     release();
     throw e;

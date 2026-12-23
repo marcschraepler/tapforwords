@@ -6,6 +6,7 @@ import { canRecord, startRecording, type Running } from './recorder';
 import { SPEAK_EVENT, showPlayback, soundRunning, speakRecording, speaksCurrent, stop as silence } from './speak';
 
 const LOCK_MS = 800;
+const TICK_MS = 100;
 
 /**
  * The recording in the tile sheet. Like text and image it is part of the draft: only “Speichern” keeps it, and
@@ -20,6 +21,11 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
   const recordButton = el('[data-app-record]');
   const listen = el('[data-app-recording-listen]');
   const remove = el('[data-app-recording-remove]');
+  const use = el('[data-app-recording-use]');
+  const sentenceLine = el('[data-app-recording-words]');
+  const live = el('[data-app-recording-live]');
+  const time = el('[data-app-recording-time]');
+  const levelBox = el('[data-app-recording-level]');
 
   let before: Blob | null = null;
   let current: Blob | null = null;
@@ -37,6 +43,22 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
   /** A tap that arrives while the permission question is open or for an earlier sheet does not count any more. */
   let attempt = 0;
   let startedAt = 0;
+  /** Recorded in this sheet and not yet confirmed. */
+  let fresh = false;
+  let ticker: ReturnType<typeof setInterval> | undefined;
+
+  const tick = () => {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    time.textContent = `0:${String(seconds).padStart(2, '0')}`;
+    const level = running?.level() ?? null;
+    levelBox.hidden = level === null;
+    // The root makes quiet speech visible as well.
+    levelBox.style.setProperty('--app-level', String(Math.min(1, Math.sqrt(level ?? 0) * 1.2)));
+  };
+  const stopTicker = () => {
+    clearInterval(ticker);
+    ticker = undefined;
+  };
 
   const drawHint = () => {
     hint.textContent = problem || t.textChanged;
@@ -46,12 +68,23 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
     const records = running !== null;
     recordButton.dataset.running = String(records);
     recordButton.setAttribute('aria-disabled', String(busy !== null && !records));
-    el('[data-app-record-text]').textContent = records ? t.done : current ? t.again : t.record;
+    el('[data-app-record-text]').textContent = records ? recordButton.dataset.stopText! : current ? t.again : t.record;
     recordButton.hidden = !canRecord();
-    listen.hidden = remove.hidden = !current || busy !== null;
-    status.textContent = problem || (records ? t.running : current ? t.ready : t.intro);
+    const there = current !== null && busy === null;
+    listen.hidden = remove.hidden = use.hidden = !there;
+    // One main button per step: first record, then use.
+    recordButton.classList.toggle('app-button-main', !there);
+    recordButton.classList.toggle('app-button', there);
+    status.textContent = problem || (records ? t.running : current ? (fresh ? t.check : t.ready) : t.intro);
+    el('[data-app-recording-line]').dataset.there = String(there && !problem);
+    sentenceLine.textContent = text;
+    sentenceLine.hidden = !text;
+    live.hidden = !records;
+    if (!records) stopTicker();
     status.classList.toggle('app-recording-running', records);
-    el('[data-app-recording-label]').textContent = current ? t.change : t.add;
+    el('[data-app-recording-label]').textContent = current ? t.added : t.add;
+    el('[data-app-recording-below]').hidden = !current;
+    row.dataset.there = String(current !== null);
     drawHint();
     showPlayback(listen);
   };
@@ -76,6 +109,8 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
       }
       running = started;
       startedAt = Date.now();
+      tick();
+      ticker = setInterval(tick, TICK_MS);
       draw();
       announce(t.running);
       haptics('mittel');
@@ -84,6 +119,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
       // Silence never replaces a good recording.
       if (audio) {
         setCurrent(audio);
+        fresh = true;
         words = text;
       } else problem = t.silent;
     } catch (e) {
@@ -94,7 +130,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
     running = null;
     busy = null;
     draw();
-    announce(problem || t.ready);
+    announce(problem || t.check);
     haptics(problem ? 'warnung' : 'erfolg');
     onChange();
     return !problem;
@@ -138,6 +174,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
   const cancel = () => {
     attempt++;
     running?.stop();
+    stopTicker();
     running = null;
     busy = null;
   };
@@ -152,6 +189,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
       cancel();
       problem = '';
       unsaved = false;
+      fresh = false;
       before = stored;
       setCurrent(stored);
       words = text = sentence;
@@ -160,6 +198,8 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
     },
     textIs(sentence: string) {
       text = sentence;
+      sentenceLine.textContent = text;
+      sentenceLine.hidden = !text;
       drawHint();
     },
     /** Leaving the view ends a running recording like “Fertig”; one still waiting for permission is dropped. */
@@ -182,9 +222,9 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
       unsaved = false;
     },
     notKept: () => void (unsaved = true),
-    label: () => (current ? t.change : t.add),
+    title: () => (current ? t.change : t.add),
     notStored: t.notStored,
     row,
-    first: () => (recordButton.hidden ? listen : recordButton),
+    first: () => (current ? listen : recordButton),
   };
 }

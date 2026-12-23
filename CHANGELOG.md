@@ -5,6 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** Light or dark appearance now follows your device setting by default. You can still choose Light or Dark in Settings.
+- **Improved:** Recording your own voice for a tile is now clearer. The text to read stays in view, a red dot, the time and a level bar show that the microphone hears you, and after listening you confirm with “Use recording”. The tile then shows a check mark; “Save” keeps it as before.
 - **Data:** If you had not chosen Dark or System before, including if you chose Light, the app now follows your device. To keep it light, choose Light once more in Settings.
 
 ## [1.7.1] - 2026-12-23

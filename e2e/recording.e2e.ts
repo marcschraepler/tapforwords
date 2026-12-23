@@ -35,9 +35,10 @@ async function record(page: Page, ms = 1300): Promise<void> {
   await expect(recordButton(page)).toHaveAttribute('data-running', 'true');
   await page.waitForTimeout(ms);
   await recordButton(page).click();
-  await expect(status(page)).toHaveText('Aufnahme ist da.');
+  await expect(status(page)).toHaveText('Aufnahme fertig. Bitte anhören.');
 }
 const back = (page: Page) => page.locator('[data-app-sheet-close]').click();
+const use = (page: Page) => page.locator('[data-app-recording-confirm]').click();
 const save = async (page: Page) => {
   await page.locator('[data-app-save]').click();
   await expect(sheet(page)).toBeHidden();
@@ -52,7 +53,7 @@ async function tileWithRecording(page: Page, text: string): Promise<void> {
   await field(page).fill(text);
   await row(page).click();
   await record(page);
-  await back(page);
+  await use(page);
   await save(page);
 }
 async function editTile(page: Page, text: string): Promise<void> {
@@ -126,7 +127,7 @@ test('a second tap right after “Aufnehmen” does not end the recording', asyn
   await page.waitForTimeout(900);
   await expect(recordButton(page)).toHaveAttribute('data-running', 'true');
   await recordButton(page).click();
-  await expect(status(page)).toHaveText('Aufnahme ist da.');
+  await expect(status(page)).toHaveText('Aufnahme fertig. Bitte anhören.');
 });
 
 test('a refused microphone is explained, the tile can still be saved', async ({ page }) => {
@@ -362,12 +363,43 @@ test('recording first and typing later asks nothing; a failed recording is repor
   await expect(page.locator('[data-app-recording-hint]')).toBeHidden();
   await row(page).click();
   await page.evaluate(() => (OfflineAudioContext.prototype.decodeAudioData = () => Promise.reject(new Error('broken'))));
+  // “Neu aufnehmen” lies where the row was tapped; within a second that counts as a double tap.
+  await page.waitForTimeout(1000);
   await recordButton(page).click();
   await expect(recordButton(page)).toHaveAttribute('data-running', 'true');
   await page.waitForTimeout(500);
   await back(page);
   await expect(page.locator('[data-app-recording-hint]')).toHaveText('Die Aufnahme hat nicht geklappt. Bitte noch einmal.');
   // The recording made before is still there.
+  await save(page);
+  expect(await stored(page)).toHaveLength(1);
+});
+
+test('recording shows that it hears something, and “Aufnahme verwenden” leads back to a confirmed row', async ({ page }) => {
+  await page.goto('/de/');
+  await newTile(page);
+  await field(page).fill('Moin!');
+  await expect(row(page)).toHaveText(/^\s*Eigene Stimme aufnehmen/);
+  await row(page).click();
+  const confirm = page.locator('[data-app-recording-confirm]');
+  const live = page.locator('[data-app-recording-live]');
+  await expect(page.locator('[data-app-recording-words]')).toHaveText('Moin!');
+  await expect(live).toBeHidden();
+  await expect(confirm).toBeHidden();
+  await recordButton(page).click();
+  await expect(recordButton(page)).toHaveText('Stoppen');
+  await expect(live).toBeVisible();
+  await expect(page.locator('[data-app-recording-time]')).toHaveText('0:01');
+  await expect.poll(() => page.locator('[data-app-recording-level]').evaluate((e) => Number(e.style.getPropertyValue('--app-level')))).toBeGreaterThan(0.1);
+  await recordButton(page).click();
+  await expect(status(page)).toHaveText('Aufnahme fertig. Bitte anhören.');
+  await expect(live).toBeHidden();
+  // One main button per step.
+  await expect(page.locator('[data-app-recording] .app-button-main:visible')).toHaveText(['Aufnahme verwenden']);
+  await confirm.click();
+  await expect(row(page)).toBeFocused();
+  await expect(row(page)).toContainText('Eigene Stimme aufgenommen');
+  expect(await stored(page)).toEqual([]);
   await save(page);
   expect(await stored(page)).toHaveLength(1);
 });

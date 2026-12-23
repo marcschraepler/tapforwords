@@ -110,7 +110,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 
 Once each: Safari and Home Screen app on iPhone, Chrome and installed app on Android, later both store apps.
 
-1. „Neue Kachel“ → text → „Eigene Stimme aufnehmen“: no question about the microphone yet. „Aufnehmen“: one question, allow. Speak, „Fertig“, „Anhören“, „Zurück“, „Speichern“. Tap the tile: own voice, loud enough, from the loudspeaker.
+1. „Neue Kachel“ → text → „Eigene Stimme aufnehmen“: no question about the microphone yet. „Aufnehmen“: one question, allow. Speak (the level bar moves, the time runs), „Stoppen“, „Anhören“, „Aufnahme verwenden“, the row shows a check mark, „Speichern“. Tap the tile: own voice, loud enough, from the loudspeaker.
 2. Right after recording tap a standard tile, also with the iPhone's silent switch on: volume and loudspeaker as before.
 3. Refuse the microphone: the message is understood, the tile can be saved. Allow it again in the settings of the device: recording works.
 4. Airplane mode, app closed and reopened: the recording plays.
