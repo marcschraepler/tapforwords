@@ -6,12 +6,14 @@ export interface View {
   /** Root font size in percent, as with enlarged text in the browser. */
   text?: number;
   dark?: boolean;
-  /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. The spacing covers the fonts of the CI machine. */
+  /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. */
   wide?: boolean;
 }
 
 /** Smallest height and width of a control. The design system asks for 48 px; 44 is the limit of the Human Interface Guidelines. */
 const TARGET = 44;
+/** Average width of a bold letter in em for `wide`: Verdana plus some reserve. */
+const WIDE_WIDTH = 0.64;
 
 /**
  * Looks for layout faults by geometry instead of comparing screenshots: no reference images, nothing to renew after an
@@ -119,12 +121,20 @@ export async function show(page: Page, { width, height, text = 100, dark = false
   sessions.set(page, browser);
   await browser.send('Page.setFontSizes', { fontSizes: { standard: (16 * text) / 100, fixed: Math.round((13 * text) / 100) } });
   await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
-  await page.evaluate(async ([night, broad]) => {
+  await page.evaluate(async ([night, broad, wideWidth]) => {
     document.documentElement.classList.toggle('dark', night);
     const sheet = new CSSStyleSheet();
-    if (broad) sheet.replaceSync('* { font-family: Verdana, "DejaVu Sans", sans-serif !important; letter-spacing: 0.05em !important; }');
+    if (broad) {
+      // Every machine has other fonts. The spacing brings them to one width, so that the result is the same everywhere.
+      const family = 'Verdana, "DejaVu Sans", sans-serif';
+      const sample = 'Bearbeiten Schmerzen Pragnienie Don’t understand';
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = `700 100px ${family}`;
+      const spacing = wideWidth - pen.measureText(sample).width / sample.length / 100;
+      sheet.replaceSync(`* { font-family: ${family} !important; letter-spacing: ${spacing.toFixed(4)}em !important; }`);
+    }
     document.adoptedStyleSheets = [sheet];
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
-  }, [dark, wide] as const);
+  }, [dark, wide, WIDE_WIDTH] as const);
 }

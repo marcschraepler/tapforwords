@@ -276,10 +276,11 @@ const languages = languagePaths
   @media (max-width: 48rem) {
     .app-site-header-inner { padding: 0.625rem 1rem; gap: 0.25rem 1rem; }
     /* At strongly enlarged text the name would be wider than the screen. */
-    .app-site-brand { font-size: min(1.375rem, 8.4vw); }
+    .app-site-brand { font-size: min(1.375rem, 8vw); }
     .app-site-language-button { font-size: min(1rem, 8vw); }
     .app-site-nav { order: 3; width: 100%; gap: 0.25rem 1.25rem; border-top: 1px solid #eceef1; padding-top: 0.25rem; }
   }
+  @media screen and (max-width: 17em) { .app-site-header-inner { padding-inline: 0.5rem; } }
   @media print {
     .app-site-header { display: none !important; }
   }

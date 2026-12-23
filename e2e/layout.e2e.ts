@@ -91,7 +91,8 @@ async function look(page: Page, where: string, views = VIEWS, ignore?: RegExp): 
   for (const view of views) {
     await show(page, view);
     // Known and open, see “Automated layout check” in docs/ios-hig-audit-and-design-system.md.
-    const torn = view.text === 200 && !where.endsWith('first visit') ? /^word torn/ : undefined;
+    // On the first visit only the note itself has to stay in one piece.
+    const torn = view.text !== 200 ? undefined : where.endsWith('first visit') ? /^word torn apart: <span (app-word)?>/ : /^word torn/;
     for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %`]);
   }
   expect.soft([...found].map(([fault, at]) => `${fault} [${at.join(', ')}]`), where).toEqual([]);
