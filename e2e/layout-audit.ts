@@ -6,6 +6,8 @@ export interface View {
   /** Root font size in percent, as with enlarged text in the browser. */
   text?: number;
   dark?: boolean;
+  /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. */
+  wide?: boolean;
 }
 
 /** Smallest height and width of a control. The design system asks for 48 px; 44 is the limit of the Human Interface Guidelines. */
@@ -110,16 +112,19 @@ export const layoutFaults = (page: Page): Promise<string[]> =>
 const sessions = new WeakMap<Page, CDPSession>();
 
 /** Sets size, text size and appearance without reloading, so that one opened state can be looked at in many ways. */
-export async function show(page: Page, { width, height, text = 100, dark = false }: View): Promise<void> {
+export async function show(page: Page, { width, height, text = 100, dark = false, wide = false }: View): Promise<void> {
   await page.setViewportSize({ width, height });
   // The setting of the browser, not a style: only then do media queries in `em` see the enlarged text as well.
   const browser = sessions.get(page) ?? (await page.context().newCDPSession(page));
   sessions.set(page, browser);
   await browser.send('Page.setFontSizes', { fontSizes: { standard: (16 * text) / 100, fixed: Math.round((13 * text) / 100) } });
   await page.waitForFunction((px) => parseFloat(getComputedStyle(document.documentElement).fontSize) === px, (16 * text) / 100, { timeout: 5000 });
-  await page.evaluate(async (night) => {
+  await page.evaluate(async ([night, broad]) => {
     document.documentElement.classList.toggle('dark', night);
+    const sheet = new CSSStyleSheet();
+    if (broad) sheet.replaceSync('* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }');
+    document.adoptedStyleSheets = [sheet];
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
-  }, dark);
+  }, [dark, wide] as const);
 }

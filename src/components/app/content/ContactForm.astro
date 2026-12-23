@@ -57,9 +57,9 @@ const legal = legalPaths(language);
 </script>
 
 <style>
-  .app-contact-form { display: grid; gap: 1rem; }
+  .app-contact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .app-contact-form[hidden] { display: none; }
-  .app-contact-field { display: grid; gap: 0.375rem; }
+  .app-contact-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }
   .app-contact-field label { font-size: 1rem; font-weight: 600; color: var(--tfw-ink); }
   .app-contact-field input,
   .app-contact-field textarea {

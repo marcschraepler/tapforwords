@@ -52,7 +52,7 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
 </AppLayout>
 
 <style>
-  .std { display: grid; gap: 0.75rem; }
+  .std { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   .std-knopf { width: 100%; }
   .std-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
   .std-blatt { padding: 0.75rem; border: 1px solid var(--app-line); border-radius: var(--app-radius-group); background: #fff; color: #0f1419; }
@@ -68,6 +68,12 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-bold'];
   .std-kacheln :global(.app-scale-field) { display: grid; place-items: center; width: 100%; height: 4rem; }
   .std-kacheln :global(.app-scale-circle) { background: #0f1419; print-color-adjust: exact; }
   .std-herkunft { margin: 0.5rem 0 0; font-size: 0.875rem; }
+  /* At strongly enlarged text symbol and word share the third of the width one above the other. */
+  @media screen and (max-width: 17em) {
+    .std-antworten > div { flex-direction: column; gap: 0; text-align: center; font-size: min(1rem, 6.5vw); }
+    .std-antworten span { max-width: 100%; }
+    .std-herkunft { overflow-wrap: anywhere; }
+  }
   @media screen and (max-width: 30rem) { .std-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media print {
     .std-blatt { padding: 0; border: 0; }
