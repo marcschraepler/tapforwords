@@ -6,7 +6,7 @@ export interface View {
   /** Root font size in percent, as with enlarged text in the browser. */
   text?: number;
   dark?: boolean;
-  /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. */
+  /** A wide font, as on Linux and many Android phones; the fonts of the Mac need less room. The spacing covers the fonts of the CI machine. */
   wide?: boolean;
 }
 
@@ -122,7 +122,7 @@ export async function show(page: Page, { width, height, text = 100, dark = false
   await page.evaluate(async ([night, broad]) => {
     document.documentElement.classList.toggle('dark', night);
     const sheet = new CSSStyleSheet();
-    if (broad) sheet.replaceSync('* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }');
+    if (broad) sheet.replaceSync('* { font-family: Verdana, "DejaVu Sans", sans-serif !important; letter-spacing: 0.05em !important; }');
     document.adoptedStyleSheets = [sheet];
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));

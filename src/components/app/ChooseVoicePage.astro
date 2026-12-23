@@ -47,6 +47,7 @@ const t = f.helpPage;
   .app-voices :global(.app-speed-button[aria-checked='true']) { border-color: var(--app-blue); background: var(--app-blue-light); box-shadow: inset 0 0 0 1px var(--app-blue); }
   .app-voices :global(small) { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--app-quiet); }
   .app-voices :global([data-app-listen]) { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 3.5rem; border: 1.5px solid var(--app-blue); background: var(--app-surface); box-shadow: var(--app-shadow-key); color: var(--app-blue-deep); font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: var(--app-radius-small); }
+  @media screen and (max-width: 17em) { .app-voices :global(li) { grid-template-columns: minmax(0, 1fr); } }
   .app-device-hint { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--app-quiet); }
   .app-more { display: flex; align-items: center; min-height: 3.25rem; margin-top: 0.25rem; padding: 0 0.25rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1.0625rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .app-more[hidden], .app-voices[hidden] { display: none; }

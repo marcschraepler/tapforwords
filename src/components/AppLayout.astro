@@ -1748,6 +1748,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     /* Longest words in one piece: „Aphasiekarte“, „Toilette“. */
     .app-idcard-banner .app-idcard-banner-title { font-size: min(2.375rem, 9vw); }
     .app-arrange-tile .app-arrange-word { font-size: min(1.125rem, 6vw); }
+    /* The widest system fonts of Linux and Android need some reserve. */
+    .app-tile .app-word { font-size: min(1em, 10vw); }
+    .app-action span { font-size: min(1em, 8.2vw); }
   }
   .app-arrange-handle { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 1.125rem; color: var(--app-quiet); pointer-events: none; }
   .app-arrange-handle svg { width: 1.125rem; height: 1.125rem; }
