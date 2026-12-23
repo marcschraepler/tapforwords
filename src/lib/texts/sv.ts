@@ -323,8 +323,10 @@ export const sv: AppTexts = {
     cardTitle: 'Mitt afasikort',
   },
   boardTools: {
+    tafel: 'Kommunikationstavla',
     tilesCustomise: 'Anpassa rutor',
     tafelDrucken: 'Skriv ut kommunikationstavlan',
+    printPurpose: 'Använd din kommunikationstavla även utan telefon. Skriv ut den så att du kan peka på bilder och fraser.',
     drucken: 'Skriv ut',
     printNotice: 'Utskriften kan innehålla personliga fraser och foton.',
     sizeDefault: 'Standard',

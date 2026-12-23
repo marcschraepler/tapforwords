@@ -87,7 +87,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 4. “New tile”: type text, add a picture, tap “Listen”, tap “Stop”, save. “Listen” and “Save” stay reachable with the keyboard open.
 5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted. Clear a text with a double tap: “Undo” stays, is read by VoiceOver and TalkBack, and restores all lines; after writing something new it is gone.
 6. “Share message”: send to another app, cancel, and (browser without sharing) copy.
-7. “Print communication board” with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable.
+7. „Einstellungen“ → „Kommunikationstafel drucken“ with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable, and the tiles stand where the preview shows them. Android print dialog, iPhone (Safari and installed app) and a computer.
 8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.
 9. Backup and restore keep order and tile size; an older backup leaves both untouched.
 
@@ -119,6 +119,8 @@ Once each: Safari and Home Screen app on iPhone, Chrome and installed app on And
 7. Back up, load the file on a second device (iPhone to Android and back): the recording plays there.
 8. Change the text of the tile: the question whether the recording still fits appears. Delete the tile, „Rückgängig“: the recording is back.
 9. VoiceOver and TalkBack: start, end and result of the recording are announced; the screen reader does not talk into the recording.
+
+**Accepted by Marc on his Android phone, 23.12.2026:** recording your own voice works, the recording is saved, and it plays from the personal tile. This covers the core of step 1 only (browser or installed app not recorded). Still open: iPhone and Safari, playback offline, backup and restore, microphone permission in every setup, keeping recordings over a long time, screen readers.
 
 ## Native apps
 

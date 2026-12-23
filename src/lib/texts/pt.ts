@@ -143,7 +143,7 @@ export const pt: AppTexts = {
     { label: 'Não quero …', start: 'Não quero', ende: '.', additions: ['comer', 'beber', 'ligar', 'ficar sem companhia', 'falar disso', 'que me incomodem'] },
     { label: 'Procuro …', start: 'Estou procurando', ende: '.', additions: ['meus óculos', 'meu celular', 'minhas chaves', 'minha bolsa', 'o banheiro', 'minha família'] },
     { label: 'Estou me sentindo …', start: 'Estou me sentindo', ende: '.', additions: ['bem', 'mal', 'sem energia', 'em solidão', 'com insegurança', 'em paz'] },
-    { label: 'Onde fica …?', start: 'Onde fica', ende: '?', additions: ['o banheiro', 'minha filha', 'meu filho', 'o médico', 'meu celular', 'a saída'] },
+    { label: 'Onde está …?', start: 'Onde está', ende: '?', additions: ['o banheiro', 'minha filha', 'meu filho', 'o médico', 'meu celular', 'a saída'] },
     { label: 'Quero falar sobre …', start: 'Quero falar sobre', ende: '.', additions: ['minha família', 'meu passatempo', 'o tempo', 'o trabalho', 'as férias', 'a comida'] },
   ],
   templatesWords: {
@@ -371,8 +371,10 @@ export const pt: AppTexts = {
     cardTitle: 'Meu cartão de afasia',
   },
   boardTools: {
+    tafel: 'Prancha de comunicação',
     tilesCustomise: 'Adaptar os blocos',
     tafelDrucken: 'Imprimir a prancha de comunicação',
+    printPurpose: 'Use sua prancha de comunicação também sem o celular. Imprima a prancha para poder apontar para as imagens e as frases.',
     drucken: 'Imprimir',
     printNotice: 'A impressão pode conter frases e fotos pessoais.',
     sizeDefault: 'Padrão',
@@ -415,7 +417,7 @@ export const pt: AppTexts = {
     onlyWrite: 'Escreva algo primeiro.',
     undo: 'Desfazer',
     findSentence: 'Encontrar uma frase',
-    findSentenceBelow: 'Eu gostaria …, Eu preciso …, Onde fica …?',
+    findSentenceBelow: 'Eu gostaria …, Eu preciso …, Onde está …?',
     morePhrases: 'Mais frases',
     morePhrasesBelow: 'Encontrar frases adicionais',
     selfWrite: 'Escrever mensagem',

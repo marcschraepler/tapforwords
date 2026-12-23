@@ -24,13 +24,13 @@ export const EARLIER_TEXTS: Partial<Record<Language, readonly string[]>> = {
     'Estoy cansado.', 'Estoy contento.', 'Estoy enfadado.', 'Hagamos algo juntos.', 'Me siento cansado.', 'Me siento inseguro.', 'Me siento solo.',
     'Me siento tranquilo.', 'Necesito descansar tranquilo.', 'No quiero estar solo.', 'Quiero decidir por mí mismo.', 'Quiero estar solo.',
   ],
-  fr: ['Je me sens faible.', 'Je me sens fragile.', 'Je me sens triste.'],
+  fr: ['Je me réjouis.', 'Je me sens faible.', 'Je me sens fragile.', 'Je me sens triste.'],
   it: ['Mi sento in ansia.', 'Mi sento triste.'],
   pt: [
     'Estou cansado.', 'Estou me sentindo calmo.', 'Estou me sentindo cansado.', 'Estou me sentindo inseguro.', 'Estou me sentindo sozinho.', 'Não quero ficar sozinho.',
-    'Não quero ser incomodado.', 'Obrigado pela atenção.', 'Obrigado pela paciência.', 'Quero ficar sozinho.', 'Vamos fazer algo juntos.',
+    'Não quero ser incomodado.', 'Onde fica a saída?', 'Onde fica meu celular?', 'Onde fica meu filho?', 'Onde fica minha filha?', 'Onde fica o médico?', 'Obrigado pela atenção.', 'Obrigado pela paciência.', 'Quero ficar sozinho.', 'Vamos fazer algo juntos.',
   ],
-  pl: ['Chcę sam decydować.', 'Czuję się zmęczony.', 'Nie chcę być sam.'],
+  pl: ['Chcę sam decydować.', 'Czuję się zmęczony.', 'Nie chcę być sam.', 'Otrzymałem lub otrzymałam pismo i go nie rozumiem.'],
 };
 
 /** Every sentence that has a recording. */

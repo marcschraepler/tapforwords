@@ -18,10 +18,10 @@ const allTexts = (value: unknown): string[] => (typeof value === 'string' ? [val
 const form = (value: unknown): unknown => (typeof value === 'string' ? 'text' : Array.isArray(value) ? value.map(form) : Object.fromEntries(Object.entries(value as object).map(([k, w]) => [k, form(w)])));
 
 describe('Sprechhilfe: help', () => {
-  it.each(LANGUAGES)('lists seven entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
+  it.each(LANGUAGES)('lists eight entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
     const f = appContent(language);
     const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(LANGUAGES)('lists all topics under “Hilfe” in three groups without a visible heading (%s)', (language) => {

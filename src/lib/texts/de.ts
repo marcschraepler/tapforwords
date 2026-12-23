@@ -361,8 +361,10 @@ export const de = {
     cardTitle: 'Meine Aphasiekarte',
   },
   boardTools: {
+    tafel: 'Kommunikationstafel',
     tilesCustomise: 'Kacheln anpassen',
     tafelDrucken: 'Kommunikationstafel drucken',
+    printPurpose: 'Nutzen Sie Ihre Kommunikationstafel auch ohne Smartphone. Drucken Sie sie aus, um auf Bilder und Aussagen zeigen zu können.',
     drucken: 'Drucken',
     printNotice: 'Der Ausdruck kann persönliche Sätze und Fotos enthalten.',
     sizeDefault: 'Standard',

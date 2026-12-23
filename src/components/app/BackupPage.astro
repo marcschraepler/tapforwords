@@ -1,6 +1,6 @@
 ---
 /**
- * „Meine Daten“: one sentence, a group with two actions (they trigger immediately, hence no arrow), then one row each for printing the board and for resetting.
+ * „Meine Daten“: one sentence, a group with two actions (they trigger immediately, hence no arrow), then one row for resetting.
  * What happens on loading is only shown on tapping, not in advance (task of 15.12.2026).
  */
 import { Icon } from 'astro-icon/components';
@@ -46,9 +46,6 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
     <p class="app-hint" data-app-backup-hint role="status" data-text={t.sicherung.loadText} hidden></p>
     <p class="app-message" data-app-backup-message role="status" hidden></p>
   </div>
-  <ul class="app-paths app-list-group app-with-symbol app-setapart" role="list">
-    <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
-  </ul>
   <ul class="app-paths app-list-group app-with-symbol app-setapart" role="list">
     <li><Route href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
   </ul>

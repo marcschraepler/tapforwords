@@ -42,3 +42,34 @@ test('board printing: the app header is absent in print, the source line is ther
   await expect(page.locator('.std-herkunft')).toBeVisible();
   await expect(page.locator('[data-app-print]')).toBeHidden();
 });
+
+test('board printing: preview and paper put every tile in the same place, on every width', async ({ page }) => {
+  await page.goto('/de/help/print-board/');
+  await expect(page.locator('[data-app-print]')).toHaveAttribute('aria-disabled', 'false');
+  /** Column and row of each tile, read from where it lies. */
+  const places = () =>
+    page.locator('.std-feld').evaluateAll((tiles) => {
+      const boxes = tiles.map((e) => e.getBoundingClientRect());
+      const steps = (values: number[]) => [...new Set(values.map(Math.round))].sort((a, b) => a - b);
+      const [columns, rows] = [steps(boxes.map((b) => b.left)), steps(boxes.map((b) => b.top))];
+      return tiles.map((e, i) => `${rows.indexOf(Math.round(boxes[i]!.top))}/${columns.indexOf(Math.round(boxes[i]!.left))} ${e.querySelector('strong')!.textContent}`);
+    });
+  await page.emulateMedia({ media: 'print' });
+  await page.setViewportSize({ width: 718, height: 1047 });
+  const paper = await places();
+  expect(paper[17]).toMatch(/^5\/2 /);
+  await page.emulateMedia({ media: 'screen' });
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await places(), `${width} px`).toEqual(paper);
+  }
+});
+
+test('board printing: the purpose is explained on the screen only, with one button', async ({ page }) => {
+  await page.goto('/de/help/print-board/');
+  const purpose = page.getByText('Nutzen Sie Ihre Kommunikationstafel auch ohne Smartphone.');
+  await expect(purpose).toBeVisible();
+  await expect(page.locator('main button:visible')).toHaveCount(1);
+  await page.emulateMedia({ media: 'print' });
+  await expect(purpose).toBeHidden();
+});

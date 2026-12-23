@@ -196,7 +196,7 @@ export const pl: AppTexts = {
         { wort: 'Złość', text: 'Czuję złość.' },
         { wort: 'Strach', text: 'Boję się.' },
         { wort: 'Podoba się', text: 'To mi się podoba.' },
-        { wort: 'Nie podoba', text: 'To mi się nie podoba.' },
+        { wort: 'Nie podoba się', text: 'To mi się nie podoba.' },
       ],
       saetze: [
         { wort: 'Rozmawiać', text: 'Chcę uczestniczyć w rozmowie.' },
@@ -265,7 +265,7 @@ export const pl: AppTexts = {
         { wort: 'Prościej', text: 'Proszę wyjaśnić to prostymi słowami.' },
         { wort: 'Na piśmie', text: 'Proszę przekazać mi dokumenty na piśmie.' },
         { wort: 'Wniosek', text: 'Chcę złożyć wniosek.' },
-        { wort: 'Pismo', text: 'Otrzymałem lub otrzymałam pismo i go nie rozumiem.' },
+        { wort: 'Pismo', text: 'Mam pismo i go nie rozumiem.' },
         { wort: 'Opiekun', text: 'Osoba towarzysząca może mówić w moim imieniu.' },
         { wort: 'Nowy termin', text: 'Proszę wyznaczyć nowy termin.' },
       ],
@@ -371,8 +371,10 @@ export const pl: AppTexts = {
     cardTitle: 'Moja karta afazji',
   },
   boardTools: {
+    tafel: 'Tablica komunikacyjna',
     tilesCustomise: 'Dostosuj kafelki',
     tafelDrucken: 'Wydrukuj tablicę komunikacyjną',
+    printPurpose: 'Korzystaj z tablicy komunikacyjnej także bez telefonu. Wydrukuj ją, aby móc wskazywać obrazki i zdania.',
     drucken: 'Drukuj',
     printNotice: 'Wydruk może zawierać osobiste zdania i zdjęcia.',
     sizeDefault: 'Standard',

@@ -171,12 +171,12 @@ export const fr: AppTexts = {
       pageTitle: 'Aphasie : phrases pour la maison et la famille, à montrer ou à écouter',
       beschreibung: 'Montrer ses émotions et participer en famille quand parler est difficile : toucher une phrase, l’afficher en grand ou la faire lire par le téléphone. Gratuit, sans inscription.',
       felder: [
-      { wort: 'Joie', text: 'Je me réjouis.' },
+      { wort: 'Joie', text: 'Ça me fait plaisir.' },
       { wort: 'Tristesse', text: 'J’ai de la peine.' },
       { wort: 'Colère', text: 'Je suis en colère.' },
       { wort: 'Peur', text: 'J’ai peur.' },
-      { wort: 'Ça me plaît', text: 'Ça me plaît.' },
-      { wort: 'Ça déplaît', text: 'Ça ne me plaît pas.' },
+      { wort: 'J’aime', text: 'Ça me plaît.' },
+      { wort: 'Je n’aime pas', text: 'Ça ne me plaît pas.' },
       ],
       saetze: [
         { wort: 'Participer', text: 'Je veux participer à la discussion.' },
@@ -351,8 +351,10 @@ export const fr: AppTexts = {
     cardTitle: 'Ma carte d’aphasie',
   },
   boardTools: {
+    tafel: 'Tableau de communication',
     tilesCustomise: 'Adapter les cases',
     tafelDrucken: 'Imprimer le tableau de communication',
+    printPurpose: 'Utilisez votre tableau de communication même sans téléphone. Imprimez-le pour pouvoir montrer les images et les phrases.',
     drucken: 'Imprimer',
     printNotice: 'L’impression peut contenir des phrases et des photos personnelles.',
     sizeDefault: 'Standard',

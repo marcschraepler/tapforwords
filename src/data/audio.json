@@ -636,7 +636,8 @@
    "Je me sens sans énergie.": "fbb4f0bb8a920561",
    "Je me sens faible.": "cb4f9fabb990e53d",
    "Je me sens fragile.": "18d1928072f5ffc1",
-   "Je me sens triste.": "7359c877f293dcfa"
+   "Je me sens triste.": "7359c877f293dcfa",
+   "Ça me fait plaisir.": "35794407c28fcfb4"
   },
   "w": {
    "Aidez-moi à me lever, s’il vous plaît.": "ae64887fff091160",
@@ -766,7 +767,8 @@
    "Je me sens sans énergie.": "12febeba5b39a993",
    "Je me sens faible.": "a305ca630d0593ee",
    "Je me sens fragile.": "555cfc96b7d90afc",
-   "Je me sens triste.": "0efbcd27d45ff28c"
+   "Je me sens triste.": "0efbcd27d45ff28c",
+   "Ça me fait plaisir.": "d0c3bd52ff3592b3"
   }
  },
  "it": {
@@ -1689,7 +1691,13 @@
    "Obrigado pela atenção.": "cd6e4e574731195f",
    "Obrigado pela paciência.": "e82647fca52af320",
    "Quero ficar sozinho.": "d258b25ada120315",
-   "Vamos fazer algo juntos.": "b75b7305e599c439"
+   "Vamos fazer algo juntos.": "b75b7305e599c439",
+   "Onde está minha filha?": "510afb407d56154b",
+   "Onde está meu filho?": "ea85e99bea3b5d4a",
+   "Onde está o médico?": "93f9c2c131566f99",
+   "Onde está a saída?": "6c3e763ac521d50c",
+   "Onde está o banheiro?": "5cc734e6b45155f1",
+   "Onde está meu celular?": "790297f474c0e9b0"
   }
  },
  "nl": {
@@ -2072,7 +2080,8 @@
    "Czuję się bez sił.": "cb9500fe6e723512",
    "Chcę sam decydować.": "8bb65fe1bda6d316",
    "Czuję się zmęczony.": "57cc382cce0840c4",
-   "Nie chcę być sam.": "e43b78d7e052440a"
+   "Nie chcę być sam.": "e43b78d7e052440a",
+   "Mam pismo i go nie rozumiem.": "d64780faf5d065e7"
   },
   "m": {
    "Bardzo.": "9165e8f0818268d9",
@@ -2201,7 +2210,8 @@
    "Czuję się bez sił.": "2fa2fedbc979b4ca",
    "Chcę sam decydować.": "77d29e009c78ccfc",
    "Czuję się zmęczony.": "19f9e05b01bcaa65",
-   "Nie chcę być sam.": "eb6a262d66cd21ec"
+   "Nie chcę być sam.": "eb6a262d66cd21ec",
+   "Mam pismo i go nie rozumiem.": "db94c04784af5bd6"
   }
  }
 }

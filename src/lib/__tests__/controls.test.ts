@@ -360,7 +360,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
   it('simplifies the settings overview and removes “Kacheln oder Liste” from “Startseite anpassen”', () => {
     const helpDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const routes = [...helpDok.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a.app-path-link')].map((a) => a.getAttribute('href'));
-    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
   it('places the aphasia card above the neutral answer group and shows Ja/Nein/Weiß nicht only on the board', () => {

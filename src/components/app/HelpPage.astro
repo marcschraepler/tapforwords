@@ -1,10 +1,11 @@
 ---
 /**
- * Settings, reached via the gear at the top of the board (back leads there): seven entries in four groups.
+ * Settings, reached via the gear at the top of the board (back leads there): eight entries in four groups.
  * The groups carry only an invisible name for screen readers, no visible heading.
- * The gear is the only way to configuration (Marc, 21.12.2026): “Meine Kacheln” therefore stands alone at the very top
- * and opens tile management, where new tiles are also created.
- * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, print board under “Meine Daten”, “App installieren” under “Hilfe”.
+ * The gear is the only way to configuration (Marc, 21.12.2026): “Meine Kacheln” therefore stands at the very top
+ * and opens tile management, where new tiles are also created. Printing the board belongs next to it: the same board on
+ * paper, not a backup (Marc, 23.12.2026).
+ * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, “App installieren” under “Hilfe”.
  */
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
@@ -31,8 +32,9 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
   backHref={f.pfade.tafel}
 >
   <div data-app-settings>
-    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={DRAW_TEXTS[language].mineTiles}>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
       <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
+      <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>

@@ -5,6 +5,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** Light or dark appearance now follows your device setting by default. You can still choose Light or Dark in Settings.
+- **Improved:** Printing your communication board is easier to find: it is now directly in Settings, below “My tiles”. A short text explains what the printed board is for, and the preview shows the tiles in the same places as on paper.
+- **Improved:** Settings are easier to read on small phones: long words are no longer broken apart.
+- **Fixed:** Some phrases in French, Dutch, Polish and Portuguese sound more natural, with matching voice recordings. On your board, only the standard tiles change their words; your own tiles stay as they are.
 - **Improved:** Recording your own voice for a tile is now clearer. The text to read stays in view, a red dot, the time and a level bar show that the microphone hears you, and after listening you confirm with “Use recording”. The tile then shows a check mark; “Save” keeps it as before.
 - **Data:** If you had not chosen Dark or System before, including if you chose Light, the app now follows your device. To keep it light, choose Light once more in Settings.
 

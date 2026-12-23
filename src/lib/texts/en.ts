@@ -325,8 +325,10 @@ export const en: AppTexts = {
     cardTitle: 'My aphasia card',
   },
   boardTools: {
+    tafel: 'Communication board',
     tilesCustomise: 'Adjust tiles',
     tafelDrucken: 'Print communication board',
+    printPurpose: 'Use your communication board without a phone, too. Print it so that you can point to the pictures and phrases.',
     drucken: 'Print',
     printNotice: 'The printout may contain personal phrases and photos.',
     sizeDefault: 'Standard',

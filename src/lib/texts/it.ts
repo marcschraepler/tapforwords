@@ -325,8 +325,10 @@ export const it: AppTexts = {
     cardTitle: 'La mia scheda afasia',
   },
   boardTools: {
+    tafel: 'Tavola di comunicazione',
     tilesCustomise: 'Adatta le caselle',
     tafelDrucken: 'Stampa la tavola di comunicazione',
+    printPurpose: 'Usi la Sua tavola di comunicazione anche senza telefono. La stampi per poter indicare le immagini e le frasi.',
     drucken: 'Stampa',
     printNotice: 'La stampa può contenere frasi e foto personali.',
     sizeDefault: 'Standard',

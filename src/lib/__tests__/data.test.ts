@@ -6,18 +6,18 @@ import { appContent, LANGUAGES } from '../app';
 import { DATA_TEXTS } from '../data-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 
-/** Settings and „Meine Daten“: five entries in two groups without a visible heading; data, board printing and reset separate. */
+/** Settings: the board (tiles, printing) first, then voice, language and appearance; „Meine Daten“ holds only backup, restore and reset. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const title = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: settings and Meine Daten', () => {
-  it.each(LANGUAGES)('shows seven entries in four groups, „Meine Kacheln“ alone first, and no visible heading (%s)', (language) => {
+  it.each(LANGUAGES)('shows eight entries in four groups, „Meine Kacheln“ and printing the board first, and no visible heading (%s)', (language) => {
     const f = appContent(language);
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [`${f.pfade.tafel}#kacheln-anordnen`],
+      [`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken],
       [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
       [f.pfade.sicherung],
       [f.pfade.anleitung, f.pfade.info],
@@ -27,9 +27,10 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const names = dok.querySelectorAll('.app-paths a');
     expect(names[0]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
-    expect(names[4]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
-    expect(names[1]!.querySelector('[data-app-gender-value]')).not.toBeNull();
-    expect(names[2]!.querySelector('.app-path-value')).not.toBeNull();
+    expect(names[1]!.textContent!.trim()).toBe(f.boardTools.tafelDrucken);
+    expect(names[5]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
+    expect(names[2]!.querySelector('[data-app-gender-value]')).not.toBeNull();
+    expect(names[3]!.querySelector('.app-path-value')).not.toBeNull();
   });
 
   it('names the entries in German and English as specified', () => {
@@ -40,20 +41,20 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(DATA_TEXTS.en.info).toBe('Your personal phrases, photos and recordings stay on your device.');
   });
 
-  it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, two actions without chevron, board printing and reset (%s)', (language) => {
+  it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, two actions without chevron and reset, nothing about printing (%s)', (language) => {
     const f = appContent(language);
     const d = DATA_TEXTS[language];
     const dok = mainPart(f.pfade.sicherung);
     expect(dok.querySelector('.app-data-info')!.textContent).toBe(d.info);
     const groups = [...dok.querySelectorAll('.app-paths')];
-    expect(groups).toHaveLength(3);
+    expect(groups).toHaveLength(2);
     const actions = [...groups[0]!.querySelectorAll('button')];
     expect(actions.map((b) => b.textContent!.trim())).toEqual([d.save, d.restore]);
     expect(actions.map((b) => b.hasAttribute('data-app-backup-save') || b.hasAttribute('data-app-backup-load'))).toEqual([true, true]);
     expect(groups[0]!.querySelectorAll('.app-entry-arrow, a')).toHaveLength(0);
-    expect([...groups[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.tafelDrucken]);
-    expect([...groups[2]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
-    expect(groups[2]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
+    expect([...groups[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
+    expect(dok.innerHTML).not.toContain(f.pfade.tafelDrucken);
+    expect(groups[1]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
     // No second delete function and no blue primary buttons on the entry page.
     expect(dok.querySelectorAll('[data-app-reset], .app-button-blue, .app-button-main, details, h2')).toHaveLength(0);
     // The note about loading is ready and only appears on tapping.

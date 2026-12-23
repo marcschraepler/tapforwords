@@ -5,7 +5,7 @@ import { LANGUAGES, appContent } from '../app';
 const MALE: Partial<Record<(typeof LANGUAGES)[number], RegExp>> = {
   es: /(?:estoy|me siento) (?:contento|enfadado|cansado|solo|inseguro|tranquilo)|descansar tranquilo|mí mismo|estar solo|juntos|perdido/i,
   pt: /obrigado|juntos|sozinho|incomodado|perdido|(?:estou|sentindo) (?:cansado|inseguro|calmo)/i,
-  pl: /(?:^|\s)(?:sam|zmęczony|pewny)(?=[\s.])/i,
+  pl: /(?:^|\s)(?:sam|zmęczony|pewny|otrzymałem)(?=[\s.])/i,
   fr: /me sens (?:seul|fatigué)(?=[\s.])|rester seul(?=[\s.])/i,
   it: /mi sento (?:solo|stanco|insicuro|tranquillo)|restare solo/i,
 };

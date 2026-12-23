@@ -47,7 +47,7 @@ A push to `main` does not publish the site. Production on Cloudflare Pages is up
 
 ## Release management
 
-Tap for Words is published like a store app. Full rules: `docs/release-management.md`.
+Tap for Words is published like a store app. Full rules, and the product principles that decide what gets built at all: `docs/release-management.md`. Read the principles before proposing or building a feature.
 
 - Every **user-visible** change adds an entry to `CHANGELOG.md` under `## [Unreleased]`, in English: one short item in plain user language with a bold prefix (**New**, **Improved**, **Fixed**, **Data**). No file names, test counts or developer terms.
 - Purely technical work (refactoring, tests, dependencies, documentation) gets no entry.

@@ -2,6 +2,18 @@
 
 Tap for Words is published like a store app: a version is a deliberately assembled package that users can understand. Single commits are not releases.
 
+## Product principles (Marc, 23.12.2026)
+
+- Simplicity is a product feature in its own right.
+- Reliability comes before range of functions.
+- Existing ways to communicate come before new ones.
+- That something is technically possible does not justify building it in.
+- A new feature needs a plausible additional benefit in everyday life.
+- A stable version may stay unchanged for a long time.
+- The pace of development and the pace of releases are independent.
+- Commits document technical work, releases bundle tested states of the product, and the public changelog describes what matters to users.
+- Experiments and research prototypes stay out of productive releases until their integration is approved.
+
 ## Levels
 
 | Level | Who | Visible |
@@ -19,7 +31,7 @@ Rule of thumb: if there is no sentence that a user or a relative understands and
 - **PATCH (`1.0.1`):** bug fix, text correction, translation.
 - **Pre-release (`1.1.0-rc.1`):** release candidate; appears as a GitHub pre-release.
 
-Cadence: minor releases every 1 to 3 weeks, patch releases as needed.
+There is no fixed cadence; see the product principles above.
 
 ## Writing the changelog
 

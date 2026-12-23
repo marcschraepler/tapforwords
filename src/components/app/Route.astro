@@ -24,25 +24,29 @@ const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['app-entry', 'app-path-link', `app-path-${kind}`]} {...data}>
   <span class="app-entry-inner">
     {symbol && <Icon name={symbol} aria-hidden="true" />}
-    {below ? <span class="app-path-text"><span>{label}</span><span class="app-path-below">{below}</span></span> : <span>{label}</span>}
+    {below ? <span class="app-path-text"><span>{label}</span><span class="app-path-below">{below}</span></span> : value ? (
+      <span class="app-path-pair">
+        <span>{label}</span>
+        {value.art === 'fest'
+          ? <span class="app-path-value">{value.text}</span>
+          : value.art === 'stimme'
+            ? <span class="app-path-value" data-app-active-voice></span>
+            : value.art === 'geschlecht'
+              ? <span class="app-path-value" data-app-gender-value data-m={value.m} data-w={value.w}></span>
+              : <span class="app-path-value" data-app-value={value.art} data-values={JSON.stringify(value.values)}></span>}
+      </span>
+    ) : <span>{label}</span>}
     {extern && externNotice && <span class="sr-only"> ({externNotice})</span>}
   </span>
-  {value && (
-    value.art === 'fest'
-      ? <span class="app-path-value">{value.text}</span>
-      : value.art === 'stimme'
-        ? <span class="app-path-value" data-app-active-voice></span>
-        : value.art === 'geschlecht'
-          ? <span class="app-path-value" data-app-gender-value data-m={value.m} data-w={value.w}></span>
-          : <span class="app-path-value" data-app-value={value.art} data-values={JSON.stringify(value.values)}></span>
-  )}
   <Icon name={extern ? 'ph:arrow-square-out-bold' : 'ph:caret-right-bold'} class="app-entry-arrow" aria-hidden="true" />
 </a>
 
 <style>
   .app-path-link { margin-top: 0.75rem; hyphens: auto; }
-  /* A long value wraps between its words before the row title has to give up any width. */
-  .app-path-value { flex: 1 1 0; min-width: min-content; color: var(--app-quiet); font-size: 1rem; font-weight: 500; text-align: right; }
+  /* Title and value share a line; a value that does not fit goes below the title, so that small phones tear neither apart. */
+  .app-entry-inner:has(> .app-path-pair) { flex: 1; }
+  .app-path-pair { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.875rem; min-width: 0; }
+  .app-path-value { min-width: 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-path-text { display: grid; gap: 0.125rem; min-width: 0; }
   .app-path-below { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--app-quiet); }
   .app-path-main { min-height: 5rem; }

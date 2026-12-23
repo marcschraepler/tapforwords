@@ -716,8 +716,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const overview = page(f.pfade.hilfe);
     const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     const routes = allRoutes;
-    // Seven entries; “Meine Kacheln” opens the board’s tile management, the card is on the board, board printing under “Meine Daten”, installing under “Hilfe”.
-    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    // Eight entries; “Meine Kacheln” opens the board’s tile management, printing the board follows it, the card is on the board, installing under “Hilfe”.
+    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
     for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
     const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(infoRoutes.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
@@ -729,7 +729,6 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="app-back"[^>]*data-app-back-too="([^"]*)"/)!;
     expect(soundBack[1]).toBe(f.pfade.ton);
     expect(JSON.parse(soundBack[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
-    expect(page(f.pfade.tafelDrucken)).toContain(`href="${f.pfade.sicherung}" class="app-back"`);
     expect(page(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="app-back"`);
     const professionalRoutes = [...page(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(professionalRoutes).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
@@ -738,7 +737,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(overview).not.toContain('class="app-tab"');
     expect(overview).toContain(`href="${f.pfade.tafel}" class="app-back"`);
     expect(overview).not.toContain('class="app-gear"');
-    for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.tafelDrucken, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(page(path), path).not.toContain('class="app-tab"');
       expect(page(path), path).not.toContain('class="app-gear"');
     }
