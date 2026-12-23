@@ -2,7 +2,7 @@
 
 [tapforwords.app](https://tapforwords.app)
 
-A free, ad-free speech aid for people with aphasia. Tapping shows a sentence in large type and speaks it aloud. You can also write a message or draw with a finger. No sign-up; your own phrases, photos and settings stay on your device. Available in nine languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish).
+A free, ad-free communication aid for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings. No sign-up; your personal content is stored on your device. Available in nine languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish).
 
 <p align="center">
   <img src="docs/screenshots/start.png" alt="The board: aphasia card, the answers Yes, No and Don't know, picture tiles, and the bar with Write, Draw and Settings" width="200">

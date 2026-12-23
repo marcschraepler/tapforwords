@@ -21,9 +21,9 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-kurz">
     <h2 id="ds-kurz">Auf einen Blick</h2>
     <ul>
-      <li>Eigene Sätze, Fotos, Sprachaufnahmen, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.</li>
+      <li>Eigene Sätze, Fotos, Sprachaufnahmen, Zeichnungen, Aphasiekarte und Einstellungen bleiben ausschließlich lokal auf Ihrem Gerät im Browser. Sie verlassen es nur, wenn Sie selbst etwas teilen, sichern oder drucken.</li>
       <li>Es werden keine Nutzerkonten angelegt und keine Werbe- oder Tracking-Cookies gesetzt.</li>
-      <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden funktioniert die App auch offline.</li>
+      <li>Die Sprachausgabe läuft direkt auf Ihrem Gerät; nach dem ersten Laden sind viele Funktionen auch offline nutzbar.</li>
       {intern && <li>Nur wenn Sie in „Wort finden“ ausdrücklich auf „Wort finden“ tippen, wird Ihre Beschreibung an einen KI-Dienst bei Cloudflare gesendet.</li>}
       {WORD_PROVIDER.active && <li>{fillProvider('Nur wenn Sie in „Wort finden“ ausdrücklich auf „Mit {anbieter} finden“ tippen, wird Ihre Beschreibung an den externen Dienst {anbieter} übermittelt.')}</li>}
     </ul>
@@ -121,6 +121,7 @@ const wordNr = wordActive ? 1 : 0;
 
   <section aria-labelledby="ds-apps">
     <h2 id="ds-apps">{5 + wordNr}. Apps für iPhone, iPad und Android</h2>
+    <p>Dieser Abschnitt gilt nur für die eigenen App-Versionen, nicht für die Nutzung im Browser. Sie sind noch nicht in den App-Stores erhältlich.</p>
     <p>Die Apps enthalten alle Inhalte und funktionieren ohne Internet. Sie senden keine Nutzungsstatistik.</p>
     <p>Eigene Sätze, Fotos, Sprachaufnahmen, Aphasiekarte und Einstellungen werden auf dem Gerät gespeichert, zusätzlich als Wiederherstellungskopie im geschützten Bereich der App. Wenn Sie die Gerätesicherung Ihres Systems nutzen, kann diese Kopie darin enthalten sein: auf iPhone und iPad im Geräte-Backup, auf Android in der Google-Sicherung nur mit Ende-zu-Ende-Verschlüsselung sowie beim direkten Umzug auf ein neues Gerät. Wir haben darauf keinen Zugriff.</p>
     <p>Kamera und Fotos nutzt die App nur, wenn Sie ein Bild aufnehmen oder auswählen, das Mikrofon nur, wenn Sie auf „Aufnehmen“ tippen. „Wort finden“ öffnet ChatGPT im Browser oder in der ChatGPT-App, erst nach Ihrem Tippen. „Eigene Daten löschen“ und das Entfernen der App löschen die Daten auf dem Gerät; für Kopien in Gerätesicherungen gelten die Einstellungen Ihres Systems.</p>

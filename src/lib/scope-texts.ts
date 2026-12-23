@@ -22,7 +22,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Noch nicht untersucht',
     unknownText: 'Offen ist auch, wie gut die einzelnen Bilder verstanden werden. Bisher prüfen automatische Tests Funktionen, Darstellung und Nutzung ohne Internet. Sie ersetzen keine Erprobung mit Menschen.',
     setUp: 'Gemeinsam einrichten',
-    setUpText: 'Probieren Sie die App zuerst gemeinsam aus. Angehörige können beim Anlegen von Kacheln und Fotos helfen. Die Person entscheidet selbst, was auf ihre Tafel kommt.',
+    setUpText: 'Probieren Sie die App zuerst gemeinsam aus. Angehörige können beim Anlegen von Kacheln, Fotos und Sprachaufnahmen helfen. Die Person entscheidet selbst, was auf ihre Tafel kommt.',
     costs: 'Kosten und Daten',
   },
   en: {
@@ -33,7 +33,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Not yet studied',
     unknownText: 'It is also not known how well each picture is understood. So far, automated tests check the functions, the display and offline use. They do not replace trials with people.',
     setUp: 'Setting up together',
-    setUpText: 'Try the app together first. Family and friends can help create tiles and add photos. The person decides what goes on their board.',
+    setUpText: 'Try the app together first. Family and friends can help create tiles and add photos and voice recordings. The person decides what goes on their board.',
     costs: 'Costs and data',
   },
   fr: {
@@ -44,7 +44,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Pas encore étudié',
     unknownText: 'On ne sait pas non plus si chaque image est bien comprise. Pour l’instant, des tests automatiques vérifient les fonctions, l’affichage et l’usage hors ligne. Ils ne remplacent pas des essais avec des personnes.',
     setUp: 'Configurer ensemble',
-    setUpText: 'Essayez d’abord l’application ensemble. Les proches peuvent aider à créer des cases et à ajouter des photos. La personne décide elle-même de ce qui figure sur son tableau.',
+    setUpText: 'Essayez d’abord l’application ensemble. Les proches peuvent aider à créer des cases et à ajouter des photos et des enregistrements de voix. La personne décide elle-même de ce qui figure sur son tableau.',
     costs: 'Coûts et données',
   },
   it: {
@@ -55,7 +55,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Non ancora studiato',
     unknownText: 'Non si sa nemmeno quanto siano comprese le singole immagini. Finora test automatici verificano funzioni, visualizzazione e uso offline. Non sostituiscono le prove con le persone.',
     setUp: 'Configurare insieme',
-    setUpText: 'Provate prima l’app insieme. I familiari possono aiutare a creare caselle e ad aggiungere foto. È la persona a decidere che cosa mettere sulla propria tavola.',
+    setUpText: 'Provate prima l’app insieme. I familiari possono aiutare a creare caselle e ad aggiungere foto e registrazioni della voce. È la persona a decidere che cosa mettere sulla propria tavola.',
     costs: 'Costi e dati',
   },
   sv: {
@@ -66,7 +66,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Ännu inte undersökt',
     unknownText: 'Det är inte heller känt hur väl varje bild förstås. Hittills kontrollerar automatiska tester funktioner, visning och användning offline. De ersätter inte tester med människor.',
     setUp: 'Ställa in tillsammans',
-    setUpText: 'Prova appen tillsammans först. Närstående kan hjälpa till att skapa rutor och lägga till foton. Personen bestämmer själv vad som ska finnas på tavlan.',
+    setUpText: 'Prova appen tillsammans först. Närstående kan hjälpa till att skapa rutor och lägga till foton och röstinspelningar. Personen bestämmer själv vad som ska finnas på tavlan.',
     costs: 'Kostnader och data',
   },
   es: {
@@ -77,7 +77,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Aún sin estudiar',
     unknownText: 'Tampoco se sabe en qué medida se comprende cada imagen. Hasta ahora, pruebas automáticas revisan las funciones, la presentación y el uso sin conexión. No sustituyen las pruebas con personas.',
     setUp: 'Configurar en compañía',
-    setUpText: 'Prueben primero la aplicación en compañía. La familia puede ayudar a crear casillas y añadir fotos. La persona decide qué aparece en su tablero.',
+    setUpText: 'Prueben primero la aplicación en compañía. La familia puede ayudar a crear casillas y añadir fotos y grabaciones de voz. La persona decide qué aparece en su tablero.',
     costs: 'Costes y datos',
   },
   pt: {
@@ -88,7 +88,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Ainda não estudado',
     unknownText: 'Também não se sabe o quanto cada imagem é compreendida. Até agora, testes automáticos verificam as funções, a exibição e o uso sem internet. Eles não substituem testes com pessoas.',
     setUp: 'Configurar em conjunto',
-    setUpText: 'Experimentem primeiro o aplicativo em conjunto. A família pode ajudar a criar blocos e adicionar fotos. A pessoa decide o que entra na sua prancha.',
+    setUpText: 'Experimentem primeiro o aplicativo em conjunto. A família pode ajudar a criar blocos e adicionar fotos e gravações de voz. A pessoa decide o que entra na sua prancha.',
     costs: 'Custos e dados',
   },
   nl: {
@@ -99,7 +99,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Nog niet onderzocht',
     unknownText: 'Ook is niet bekend hoe goed elk plaatje wordt begrepen. Tot nu toe controleren automatische tests de functies, de weergave en het gebruik zonder internet. Ze vervangen geen test met mensen.',
     setUp: 'Samen instellen',
-    setUpText: 'Probeer de app eerst samen uit. Naasten kunnen helpen bij het maken van tegels en het toevoegen van foto’s. De persoon beslist zelf wat er op het bord komt.',
+    setUpText: 'Probeer de app eerst samen uit. Naasten kunnen helpen bij het maken van tegels en het toevoegen van foto’s en stemopnamen. De persoon beslist zelf wat er op het bord komt.',
     costs: 'Kosten en gegevens',
   },
   pl: {
@@ -110,7 +110,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     unknown: 'Jeszcze niezbadane',
     unknownText: 'Nie wiadomo też, jak dobrze rozumiane są poszczególne obrazki. Dotąd testy automatyczne sprawdzają funkcje, wygląd i działanie bez internetu. Nie zastępują prób z udziałem ludzi.',
     setUp: 'Wspólne przygotowanie',
-    setUpText: 'Najpierw wypróbujcie aplikację razem. Bliscy mogą pomóc w tworzeniu kafelków i dodawaniu zdjęć. Osoba z afazją sama decyduje, co znajdzie się na jej tablicy.',
+    setUpText: 'Najpierw wypróbujcie aplikację razem. Bliscy mogą pomóc w tworzeniu kafelków oraz dodawaniu zdjęć i nagrań głosu. Osoba z afazją sama decyduje, co znajdzie się na jej tablicy.',
     costs: 'Koszty i dane',
   },
 };

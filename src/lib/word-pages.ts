@@ -23,7 +23,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hilfe, wenn ein Wort fehlt',
       text: [
         'Wer ein Wort nicht findet, kann beschreiben, was gemeint ist. Das Umschreiben wird auch in der Aphasietherapie als Strategie genutzt.',
-        '„Wort finden“ übergibt die Beschreibung an {anbieter} und bekommt bis zu drei Vorschläge zurück. Die Auswahl trifft die Person selbst.',
+        'Bei der optionalen Wortsuche öffnet sich {anbieter} mit der eingegebenen Beschreibung. Dort können Wortvorschläge erscheinen. Die Person entscheidet selbst, welches Wort passt. {anbieter} ist ein externer Dienst, braucht Internet und kann eine Anmeldung verlangen.',
       ],
     },
   },
@@ -41,7 +41,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Help when a word is missing',
       text: [
         'People who cannot find a word can describe what they mean. Describing is also used as a strategy in aphasia therapy.',
-        '“Find a word” passes the description to {anbieter} and gets up to three suggestions back. The person makes the choice.',
+        'The optional word search opens {anbieter} with the description that was entered. Word suggestions may appear there. The person decides which word fits. {anbieter} is an external service, needs the internet and may ask for a sign-in.',
       ],
     },
   },
@@ -59,7 +59,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'De l’aide quand un mot manque',
       text: [
         'Une personne qui ne trouve pas un mot peut décrire ce qu’elle veut dire. Cette stratégie est aussi utilisée dans la thérapie de l’aphasie.',
-        '« Trouver un mot » transmet la description à {anbieter} et reçoit jusqu’à trois propositions. C’est la personne qui choisit.',
+        'La recherche de mots facultative ouvre {anbieter} avec la description saisie. Des propositions de mots peuvent y apparaître. C’est la personne qui décide quel mot convient. {anbieter} est un service externe, nécessite Internet et peut demander une connexion à un compte.',
       ],
     },
   },
@@ -77,7 +77,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Aiuto quando manca una parola',
       text: [
         'Chi non trova una parola può descrivere che cosa intende. Questa strategia è usata anche nella terapia dell’afasia.',
-        '«Trovare una parola» passa la descrizione a {anbieter} e riceve fino a tre proposte. È la persona a scegliere.',
+        'La ricerca facoltativa di parole apre {anbieter} con la descrizione inserita. Lì possono comparire delle proposte. È la persona a decidere quale parola è giusta. {anbieter} è un servizio esterno, richiede Internet e può chiedere di accedere con un account.',
       ],
     },
   },
@@ -95,7 +95,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Ayuda cuando falta una palabra',
       text: [
         'Quien no encuentra una palabra puede describir lo que quiere decir. Esta estrategia también se utiliza en la terapia de la afasia.',
-        '«Encontrar una palabra» pasa la descripción a {anbieter} y recibe hasta tres propuestas. La persona elige.',
+        'La búsqueda opcional de palabras abre {anbieter} con la descripción introducida. Allí pueden aparecer propuestas de palabras. La persona decide qué palabra es la adecuada. {anbieter} es un servicio externo, necesita Internet y puede pedir que se inicie sesión.',
       ],
     },
   },
@@ -113,7 +113,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Ajuda quando falta uma palavra',
       text: [
         'Quem não encontra uma palavra pode descrever o que quer dizer. Essa estratégia também é usada na terapia da afasia.',
-        '“Encontrar uma palavra” passa a descrição para {anbieter} e recebe até três sugestões. A escolha é da própria pessoa.',
+        'A busca opcional de palavras abre o {anbieter} com a descrição digitada. Lá podem aparecer sugestões de palavras. A própria pessoa decide qual palavra é a certa. O {anbieter} é um serviço externo, precisa de internet e pode pedir login.',
       ],
     },
   },
@@ -131,7 +131,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hulp als een woord ontbreekt',
       text: [
         'Wie een woord niet kan vinden, kan beschrijven wat hij of zij bedoelt. Omschrijven wordt ook in de afasietherapie als strategie gebruikt.',
-        '“Woord zoeken” geeft de beschrijving door aan {anbieter} en krijgt maximaal drie suggesties terug. De persoon kiest zelf.',
+        'Het optionele zoeken naar woorden opent {anbieter} met de ingevoerde beschrijving. Daar kunnen woordsuggesties verschijnen. De persoon beslist zelf welk woord past. {anbieter} is een externe dienst, heeft internet nodig en kan om aanmelding vragen.',
       ],
     },
   },
@@ -149,7 +149,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Pomoc, gdy brakuje słowa',
       text: [
         'Osoba, która nie może znaleźć słowa, może opisać, co ma na myśli. Opisywanie jest też stosowane jako strategia w terapii afazji.',
-        '„Znajdź słowo” przekazuje opis do {anbieter} i otrzymuje do trzech propozycji. Wyboru dokonuje sama osoba.',
+        'Opcjonalne wyszukiwanie słów otwiera {anbieter} z wpisanym opisem. Mogą się tam pojawić propozycje słów. Osoba sama decyduje, które słowo pasuje. {anbieter} to zewnętrzna usługa, wymaga internetu i może poprosić o zalogowanie.',
       ],
     },
   },
@@ -167,7 +167,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Hjälp när ett ord saknas',
       text: [
         'Den som inte hittar ett ord kan beskriva vad som menas. Att beskriva används också som strategi i afasiterapi.',
-        '”Hitta ett ord” skickar beskrivningen till {anbieter} och får upp till tre förslag tillbaka. Personen väljer själv.',
+        'Den valfria ordsökningen öppnar {anbieter} med beskrivningen som skrivits in. Där kan ordförslag visas. Personen avgör själv vilket ord som passar. {anbieter} är en extern tjänst, kräver internet och kan be om inloggning.',
       ],
     },
   },

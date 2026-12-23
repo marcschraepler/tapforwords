@@ -52,7 +52,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words ist bereits installiert.',
     },
     angehoerige: [
-      { titel: 'Gemeinsam einrichten', paragraphs: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
+      { titel: 'Gemeinsam einrichten', paragraphs: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
       { titel: 'Im Gespräch', paragraphs: ['Geben Sie der Person Zeit.', 'Stellen Sie eine Frage nach der anderen.', 'Lassen Sie die Person selbst entscheiden, was sie zeigen oder sagen möchte.', 'Auch Schreiben, Zeichnen, ein Foto oder eine Geste können helfen, sich zu verständigen.'] },
       { titel: 'Wichtig', paragraphs: ['Jeder Mensch mit Aphasie hat unterschiedliche Fähigkeiten und Bedürfnisse.', 'Passen Sie die App gemeinsam an diese Bedürfnisse an.', 'Tap for Words unterstützt die Kommunikation im Alltag. Die App ersetzt keine Sprachtherapie.'] },
     ],
@@ -84,7 +84,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words is already installed.',
     },
     angehoerige: [
-      { titel: 'Set it up together', paragraphs: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
+      { titel: 'Set it up together', paragraphs: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'You can also make voice recordings for personal tiles together.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
       { titel: 'In conversation', paragraphs: ['Give the person time.', 'Ask one question at a time.', 'Let the person decide what to show or say.', 'Writing, drawing, a photo or a gesture can also help you understand each other.'] },
       { titel: 'Important', paragraphs: ['Every person with aphasia has different abilities and needs.', 'Adapt the app to these needs together.', 'Tap for Words supports everyday communication. The app does not replace speech therapy.'] },
     ],
@@ -116,7 +116,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words est déjà installé.',
     },
     angehoerige: [
-      { titel: 'Préparer ensemble', paragraphs: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
+      { titel: 'Préparer ensemble', paragraphs: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Vous pouvez aussi enregistrer ensemble des voix pour les cases personnelles.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
       { titel: 'Dans la conversation', paragraphs: ['Laissez du temps à la personne.', 'Posez une seule question à la fois.', 'Laissez la personne décider ce qu’elle veut montrer ou dire.', 'Écrire, dessiner, une photo ou un geste peuvent aussi aider à se comprendre.'] },
       { titel: 'Important', paragraphs: ['Chaque personne aphasique a des capacités et des besoins différents.', 'Adaptez ensemble l’application à ces besoins.', 'Tap for Words aide à communiquer au quotidien. L’application ne remplace pas l’orthophonie.'] },
     ],
@@ -148,7 +148,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words è già installata.',
     },
     angehoerige: [
-      { titel: 'Preparare insieme', paragraphs: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
+      { titel: 'Preparare insieme', paragraphs: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Potete anche registrare insieme la voce per le caselle personali.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
       { titel: 'Nella conversazione', paragraphs: ['Dia tempo alla persona.', 'Faccia una domanda alla volta.', 'Lasci che la persona decida cosa mostrare o dire.', 'Anche scrivere, disegnare, una foto o un gesto aiutano a capirsi.'] },
       { titel: 'Importante', paragraphs: ['Ogni persona con afasia ha capacità e bisogni diversi.', 'Adattate insieme l’app a questi bisogni.', 'Tap for Words aiuta a comunicare ogni giorno. L’app non sostituisce la logopedia.'] },
     ],
@@ -180,7 +180,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words ya está instalada.',
     },
     angehoerige: [
-      { titel: 'Prepararlo juntos', paragraphs: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
+      { titel: 'Prepararlo juntos', paragraphs: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'También pueden hacer juntos grabaciones de voz para casillas personales.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
       { titel: 'En la conversación', paragraphs: ['Dé tiempo a la persona.', 'Haga una pregunta cada vez.', 'Deje que la persona decida qué quiere mostrar o decir.', 'Escribir, dibujar, una foto o un gesto también ayudan a entenderse.'] },
       { titel: 'Importante', paragraphs: ['Cada persona con afasia tiene capacidades y necesidades distintas.', 'Adapten juntos la app a estas necesidades.', 'Tap for Words apoya la comunicación diaria. La app no sustituye a la terapia del lenguaje.'] },
     ],
@@ -212,7 +212,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'O Tap for Words já está instalado.',
     },
     angehoerige: [
-      { titel: 'Preparar juntos', paragraphs: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
+      { titel: 'Preparar juntos', paragraphs: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Vocês também podem fazer juntos gravações de voz para blocos pessoais.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
       { titel: 'Na conversa', paragraphs: ['Dê tempo à pessoa.', 'Faça uma pergunta de cada vez.', 'Deixe a pessoa decidir o que quer mostrar ou dizer.', 'Escrever, desenhar, uma foto ou um gesto também ajudam a se entender.'] },
       { titel: 'Importante', paragraphs: ['Cada pessoa com afasia tem capacidades e necessidades diferentes.', 'Adaptem juntos o app a essas necessidades.', 'O Tap for Words apoia a comunicação diária. O app não substitui a fonoterapia.'] },
     ],
@@ -244,7 +244,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words is al geïnstalleerd.',
     },
     angehoerige: [
-      { titel: 'Samen instellen', paragraphs: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
+      { titel: 'Samen instellen', paragraphs: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'U kunt ook samen stemopnamen maken voor persoonlijke tegels.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
       { titel: 'In het gesprek', paragraphs: ['Geef de persoon tijd.', 'Stel één vraag tegelijk.', 'Laat de persoon zelf kiezen wat hij of zij wil laten zien of zeggen.', 'Ook schrijven, tekenen, een foto of een gebaar kan helpen om elkaar te begrijpen.'] },
       { titel: 'Belangrijk', paragraphs: ['Ieder mens met afasie heeft andere mogelijkheden en behoeften.', 'Pas de app samen aan die behoeften aan.', 'Tap for Words helpt bij het dagelijkse contact. De app vervangt geen logopedie.'] },
     ],
@@ -276,7 +276,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words är redan installerad.',
     },
     angehoerige: [
-      { titel: 'Ställ in tillsammans', paragraphs: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
+      { titel: 'Ställ in tillsammans', paragraphs: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Ni kan också spela in röster till personliga rutor tillsammans.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
       { titel: 'I samtalet', paragraphs: ['Ge personen tid.', 'Ställ en fråga i taget.', 'Låt personen själv bestämma vad hen vill visa eller säga.', 'Att skriva, rita, visa ett foto eller en gest kan också hjälpa er att förstå varandra.'] },
       { titel: 'Viktigt', paragraphs: ['Alla med afasi har olika förmågor och behov.', 'Anpassa appen tillsammans efter de behoven.', 'Tap for Words stödjer kommunikationen i vardagen. Appen ersätter inte logopedi.'] },
     ],
@@ -308,7 +308,7 @@ const RAW: Record<Language, HelpTexts> = {
       fertig: 'Tap for Words jest już zainstalowana.',
     },
     angehoerige: [
-      { titel: 'Ustawcie razem', paragraphs: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
+      { titel: 'Ustawcie razem', paragraphs: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Możecie też razem nagrać głos do własnych kafelków.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
       { titel: 'W rozmowie', paragraphs: ['Daj tej osobie czas.', 'Zadawaj po jednym pytaniu.', 'Pozwól, by sama zdecydowała, co chce pokazać lub powiedzieć.', 'Pisanie, rysowanie, zdjęcie lub gest też pomagają się porozumieć.'] },
       { titel: 'Ważne', paragraphs: ['Każda osoba z afazją ma inne możliwości i potrzeby.', 'Razem dopasujcie aplikację do tych potrzeb.', 'Tap for Words wspiera codzienną komunikację. Aplikacja nie zastępuje terapii logopedycznej.'] },
     ],

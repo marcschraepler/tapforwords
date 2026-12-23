@@ -68,7 +68,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Kontakt und Rückmeldung',
       intro: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
       professionalTitle: 'Für Fachleute und Einrichtungen',
-      professionalText: 'Wir freuen uns über Hinweise zur Gebrauchstauglichkeit, fachliche Einschätzungen, Ideen zur Erprobung und Beiträge zu weiteren Sprachfassungen.',
+      professionalText: 'Sie arbeiten in der Logopädie, Rehabilitation oder Unterstützten Kommunikation? Wir freuen uns über Ihre Erfahrungen mit Tap for Words, insbesondere zur Verständlichkeit, Bedienbarkeit und Nutzung im Alltag.',
       professionalShort: 'Hinweise zu Gebrauchstauglichkeit, Erprobung und Sprachfassungen sind willkommen.',
       zurueck: 'Zurück zu Tap for Words',
       form: {
@@ -109,7 +109,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contact and feedback',
       intro: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
       professionalTitle: 'For clinicians and organizations',
-      professionalText: 'We welcome usability observations, clinical feedback, testing ideas and contributions to additional language versions.',
+      professionalText: 'Do you work in speech and language therapy, rehabilitation or augmentative and alternative communication (AAC)? We welcome your experience with Tap for Words, especially how easy it is to understand and operate and how it is used in everyday life.',
       professionalShort: 'We welcome input on usability, testing and language versions.',
       zurueck: 'Back to Tap for Words',
       form: {
@@ -150,7 +150,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contact et avis',
       intro: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
       professionalTitle: 'Pour les professionnels et les structures',
-      professionalText: 'Nous accueillons volontiers les retours sur l’ergonomie, les avis cliniques, les propositions d’expérimentation et les contributions à d’autres langues.',
+      professionalText: 'Vous travaillez en orthophonie, en rééducation ou en communication alternative et améliorée ? Partagez avec nous votre expérience de Tap for Words, en particulier sur la compréhension, la facilité d’utilisation et l’usage au quotidien.',
       professionalShort: 'Vos retours sur l’ergonomie, les essais et les langues sont les bienvenus.',
       zurueck: 'Retour à Tap for Words',
       form: {
@@ -191,7 +191,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contatto e feedback',
       intro: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
       professionalTitle: 'Per professionisti ed enti',
-      professionalText: 'Accogliamo con piacere segnalazioni sull’usabilità, pareri clinici, idee per la sperimentazione e contributi per altre lingue.',
+      professionalText: 'Lavora nella logopedia, nella riabilitazione o nella Comunicazione Aumentativa Alternativa? Ci farebbe piacere conoscere la Sua esperienza con Tap for Words, soprattutto su comprensibilità, facilità d’uso e impiego nella vita di ogni giorno.',
       professionalShort: 'Sono benvenuti pareri su usabilità, sperimentazione e lingue.',
       zurueck: 'Torna a Tap for Words',
       form: {
@@ -232,7 +232,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Kontakt och synpunkter',
       intro: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
       professionalTitle: 'För vårdpersonal och föreningar',
-      professionalText: 'Vi välkomnar synpunkter på användbarhet, klinisk bedömning, förslag på utprovning och bidrag till fler språkversioner.',
+      professionalText: 'Arbetar du med logopedi, rehabilitering eller alternativ och kompletterande kommunikation? Vi tar gärna emot dina erfarenheter av Tap for Words, särskilt om hur begriplig och lättanvänd appen är och hur den används i vardagen.',
       professionalShort: 'Vi välkomnar synpunkter om användbarhet, utprovning och språk.',
       zurueck: 'Tillbaka till Tap for Words',
       form: {
@@ -273,7 +273,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contacto y comentarios',
       intro: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
       professionalTitle: 'Para profesionales y asociaciones',
-      professionalText: 'Agradecemos comentarios sobre usabilidad, valoración clínica, propuestas de evaluación y colaboración en la revisión lingüística de nuevas versiones.',
+      professionalText: '¿Trabaja en logopedia, rehabilitación o comunicación aumentativa y alternativa? Nos gustaría conocer su experiencia con Tap for Words, sobre todo en cuanto a la comprensión, la facilidad de uso y la utilización en el día a día.',
       professionalShort: 'Agradecemos aportaciones sobre usabilidad, pruebas e idiomas.',
       zurueck: 'Volver a Tap for Words',
       form: {
@@ -314,7 +314,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contato e retorno',
       intro: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
       professionalTitle: 'Para profissionais e associações',
-      professionalText: 'Recebemos com satisfação comentários sobre usabilidade, avaliação fonoaudiológica ou clínica, propostas de teste e revisão linguística (pt-BR e pt-PT).',
+      professionalText: 'Você trabalha com fonoaudiologia, reabilitação ou comunicação aumentativa e alternativa? Gostaríamos de conhecer sua experiência com o Tap for Words, principalmente sobre compreensão, facilidade de uso e utilização no dia a dia.',
       professionalShort: 'Comentários sobre usabilidade, testes e idiomas são bem-vindos.',
       zurueck: 'Voltar para Tap for Words',
       form: {
@@ -355,7 +355,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Contact en feedback',
       intro: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
       professionalTitle: 'Voor zorgprofessionals en verenigingen',
-      professionalText: 'Wij verwelkomen opmerkingen over bruikbaarheid, klinische beoordeling, ideeën voor praktijktoetsing en taalrevisie.',
+      professionalText: 'Werkt u in de logopedie, de revalidatie of de ondersteunde communicatie? Wij horen graag uw ervaringen met Tap for Words, vooral over begrijpelijkheid, bedieningsgemak en gebruik in het dagelijks leven.',
       professionalShort: 'Opmerkingen over bruikbaarheid, praktijktoetsing en taal zijn welkom.',
       zurueck: 'Terug naar Tap for Words',
       form: {
@@ -396,7 +396,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       heading: 'Kontakt i opinie',
       intro: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
       professionalTitle: 'Dla specjalistów i stowarzyszeń',
-      professionalText: 'Zapraszamy do zgłaszania uwag dotyczących użyteczności, oceny klinicznej lub logopedycznej, prób z grupami oraz korekty językowej.',
+      professionalText: 'Pracujesz w logopedii, rehabilitacji lub komunikacji wspomagającej i alternatywnej? Chętnie poznamy Twoje doświadczenia z Tap for Words, zwłaszcza dotyczące zrozumiałości, łatwości obsługi i użycia na co dzień.',
       professionalShort: 'Zapraszamy do uwag o użyteczności, próbach i wersjach językowych.',
       zurueck: 'Powrót do Tap for Words',
       form: {

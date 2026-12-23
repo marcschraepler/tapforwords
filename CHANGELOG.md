@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The website and app information now explain more clearly how you can personalize Tap for Words with your own phrases, photos and voice recordings.
+- **Improved:** Information for families and professionals is easier to find, and descriptions of offline use and data storage are clearer.
+
 ## [1.7.2] - 2026-12-23
 
 - **Improved:** Recording your own voice for a tile is clearer. You see that the microphone hears you, listen to the recording and confirm it with “Use recording”.

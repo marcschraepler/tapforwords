@@ -24,11 +24,13 @@ const foreign = language !== 'de';
 const og = previewImage(language);
 const origin = siteOriginFrom(Astro.site);
 const x = WEB_TEXTS[language].ueber;
+const [dataTitle, ...dataParagraphs] = x.daten;
+const [guidanceTitle, guidanceText, forProfessionals, forFamily] = x.begleitung;
 const NAME = 'Marc Schraepler von Gerlach';
 const [beforeName, byName] = x.behind[1].split(NAME);
 const entries = x.eintraege
-  .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:chat-circle-bold', 'ph:identification-card-bold', 'ph:image-bold'][i]! }))
-  .filter((_, i) => i !== 3 || WORD_FIND_ACTIVE);
+  .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
+  .filter((_, i) => i !== 5 || WORD_FIND_ACTIVE);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -88,16 +90,24 @@ const jsonLd = {
             <section aria-labelledby="us-brauchen">
               <h2 class="app-site-h2" id="us-brauchen">{x.brauchen[0]}</h2>
               <p>{x.brauchen[1]}</p>
-              <p>{x.languagesOffline}</p>
+              <p>{x.languagesOffline}{WORD_FIND_ACTIVE && ` ${fillProvider(x.wordOffline)}`}</p>
             </section>
             <section aria-labelledby="us-daten">
-              <h2 class="app-site-h2" id="us-daten">{x.daten[0]}</h2>
-              <p>{x.daten[1]}</p>
+              <h2 class="app-site-h2" id="us-daten">{dataTitle}</h2>
+              {dataParagraphs.map((text) => <p>{text}</p>)}
               {WORD_FIND_ACTIVE && <p>{fillProvider(x.dataWord)}</p>}
             </section>
             <section aria-labelledby="us-therapie">
               <h2 class="app-site-h2" id="us-therapie">{x.therapie[0]}</h2>
               <p>{x.therapie[1]}</p>
+            </section>
+            <section aria-labelledby="us-begleitung">
+              <h2 class="app-site-h2" id="us-begleitung">{guidanceTitle}</h2>
+              <p>{guidanceText}</p>
+              <p class="us-welt-links">
+                <a class="app-site-link" href={f.pfade.einsatz}>{forProfessionals}</a>
+                <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>
+              </p>
             </section>
           </div>
         </div>

@@ -25,9 +25,9 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-fr-resume">
     <h2 id="ds-fr-resume">En bref</h2>
     <ul>
-      <li>Vos phrases, photos, enregistrements de voix, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil. Ils ne le quittent que si vous partagez, sauvegardez ou imprimez vous-même quelque chose.</li>
+      <li>Vos phrases, photos, enregistrements de voix, dessins, votre carte d’aphasie et vos réglages restent uniquement dans le navigateur de votre appareil. Ils ne le quittent que si vous partagez, sauvegardez ou imprimez vous-même quelque chose.</li>
       <li>Aucun compte utilisateur n’est créé et aucun cookie publicitaire ou de suivi n’est utilisé.</li>
-      <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, l’application fonctionne aussi hors ligne.</li>
+      <li>La lecture vocale fonctionne directement sur votre appareil ; après le premier chargement, de nombreuses fonctions sont aussi utilisables hors ligne.</li>
       {intern && <li>Votre description n’est envoyée à un service d’IA chez Cloudflare que si vous appuyez expressément sur « Trouver le mot » dans « Trouver un mot ».</li>}
       {WORD_PROVIDER.active && <li>{fillProvider('Votre description n’est transmise au service externe {anbieter} que si vous appuyez expressément sur « Trouver avec {anbieter} » dans « Trouver un mot ».')}</li>}
     </ul>
@@ -62,7 +62,7 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-fr-local">
     <h2 id="ds-fr-local">3. Stockage local et utilisation hors ligne</h2>
     <p>
-      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, vos enregistrements de voix, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs. Elles ne quittent votre appareil que si vous transmettez vous-même un texte à une autre application avec « Partager le message » ou si vous imprimez le tableau de communication avec « Imprimer ». Le partage et l’impression sont gérés par votre appareil ; nous ne recevons rien. L’application n’utilise le micro que lorsque vous touchez « Enregistrer la voix » pour une case personnelle, et seulement jusqu’à la fin de l’enregistrement.
+      Tout ce que vous créez ou adaptez dans Tap for Words (phrases personnelles, photos ajoutées, vos enregistrements de voix, dessins, informations de votre carte d’aphasie, réglages de langue et d’affichage, voix téléchargées en option) est enregistré uniquement dans le stockage local de votre navigateur (par exemple LocalStorage, IndexedDB et Cache API via le Service Worker). Ces données ne sont jamais transmises à nos serveurs. Elles ne quittent votre appareil que si vous transmettez vous-même un texte à une autre application avec « Partager le message » ou si vous imprimez le tableau de communication avec « Imprimer ». Le partage et l’impression sont gérés par votre appareil ; nous ne recevons rien. L’application n’utilise le micro que lorsque vous touchez « Enregistrer la voix » pour une case personnelle, et seulement jusqu’à la fin de l’enregistrement.
     </p>
     <p>
       Si vous choisissez une langue, un cookie (<code>sh_lang</code>) garde ce choix pendant un an. Il est transmis à notre serveur chez Cloudflare à l’ouverture du site et sert uniquement à afficher votre langue. Un texte commencé et la dernière page ouverte ne sont conservés que jusqu’à la fermeture de l’application. « Réinitialiser » supprime vos phrases, vos photos, vos enregistrements de voix et votre carte d’aphasie ; les réglages comme la voix et la vitesse restent.
@@ -125,6 +125,7 @@ const wordNr = wordActive ? 1 : 0;
 
   <section aria-labelledby="ds-fr-applications">
     <h2 id="ds-fr-applications">{5 + wordNr}. Applications pour iPhone, iPad et Android</h2>
+    <p>Cette section concerne uniquement les versions sous forme d’application, et non l’utilisation dans le navigateur. Elles ne sont pas encore disponibles dans les boutiques d’applications.</p>
     <p>Les applications contiennent tous les contenus et fonctionnent sans Internet. Elles n’envoient aucune statistique d’utilisation.</p>
     <p>Vos phrases, photos, enregistrements de voix, votre carte d’aphasie et vos réglages sont enregistrés sur l’appareil, avec en plus une copie de récupération dans la zone protégée de l’application. Si vous utilisez la sauvegarde de votre système, cette copie peut en faire partie : sur iPhone et iPad dans la sauvegarde de l’appareil, sur Android dans la sauvegarde Google uniquement avec un chiffrement de bout en bout, ainsi que lors d’un transfert direct vers un nouvel appareil. Nous n’y avons pas accès.</p>
     <p>L’application n’utilise l’appareil photo et les photos que lorsque vous prenez ou choisissez une image, et le micro que lorsque vous touchez « Enregistrer la voix ». « Trouver un mot » ouvre ChatGPT dans le navigateur ou dans l’application ChatGPT, seulement après que vous avez touché le bouton. « Supprimer mes données » et la suppression de l’application effacent les données de l’appareil ; les copies dans les sauvegardes dépendent des réglages de votre système.</p>

@@ -2,6 +2,8 @@
 
 Official pages read on 2026-12-17; microphone, deadlines and D7 on 2026-12-22. No legal or regulatory assessment. Status: Done, In plan, Open, Marc, External. "Account" = needs an active account.
 
+Before the first store release: the privacy policy (German, English, French) says that the app versions are not yet in the stores. Remove that sentence.
+
 ## D1. Apple
 
 | Requirement | Applies | Status and evidence | Remaining | Who / account / decision |

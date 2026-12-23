@@ -663,6 +663,17 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     for (const path of [f.pfade.schreiben, f.pfade.hilfe, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.ausweis, f.pfade.info]) expect(page(path), path).not.toContain(line);
   });
 
+  it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, with the word search last (%s)', (language) => {
+    const f = appContent(language);
+    const about = page(siteTexts(language).pfade.ueber);
+    const [title, , professionals, family] = WEB_TEXTS[language].ueber.begleitung;
+    const section = about.match(/<section aria-labelledby="us-begleitung"[\s\S]*?<\/section>/)![0];
+    expect(section).toContain(`>${title}</h2>`);
+    expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[f.pfade.einsatz, professionals], [f.pfade.angehoerige, family]]);
+    const list = about.match(/<ul class="us-welt-liste"[\s\S]*?<\/ul>/)![0];
+    expect([...list.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1])).toEqual(WEB_TEXTS[language].ueber.eintraege.map(([t]) => t));
+  });
+
   it.each(LANGUAGES)('invites speech therapists and AAC professionals on “Research & design” (%s)', (language) => {
     const html = page(`${appContent(language).pfade.tafel}background/`);
     const section = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];

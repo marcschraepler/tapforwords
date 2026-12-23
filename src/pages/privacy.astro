@@ -25,9 +25,9 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-en-summary">
     <h2 id="ds-en-summary">At a glance</h2>
     <ul>
-      <li>Your custom phrases, photos, voice recordings, aphasia card, and settings stay exclusively local in the browser on your device. They leave it only when you yourself share, back up or print something.</li>
+      <li>Your custom phrases, photos, voice recordings, drawings, aphasia card, and settings stay exclusively local in the browser on your device. They leave it only when you yourself share, back up or print something.</li>
       <li>No user accounts are created and no advertising or tracking cookies are set.</li>
-      <li>Speech output runs directly on your device; after the initial load, the app also works offline.</li>
+      <li>Speech output runs directly on your device; after the initial load, many features also work offline.</li>
       {intern && <li>Only if you expressly tap “Find word” in “Find a word” is your description sent to an AI service at Cloudflare.</li>}
       {WORD_PROVIDER.active && <li>{fillProvider('Only if you expressly tap “Find with {anbieter}” in “Find a word” is your description sent to the external service {anbieter}.')}</li>}
     </ul>
@@ -125,6 +125,7 @@ const wordNr = wordActive ? 1 : 0;
 
   <section aria-labelledby="ds-en-apps">
     <h2 id="ds-en-apps">{5 + wordNr}. Apps for iPhone, iPad and Android</h2>
+    <p>This section applies only to the separate app versions, not to use in the browser. They are not yet available in the app stores.</p>
     <p>The apps contain all content and work without internet. They send no usage statistics.</p>
     <p>Your own phrases, photos, voice recordings, aphasia card and settings are stored on your device, plus a recovery copy in the app’s protected area. If you use your system’s device backup, this copy may be part of it: on iPhone and iPad in the device backup, on Android in the Google backup only with end-to-end encryption, and when you transfer directly to a new device. We have no access to it.</p>
     <p>The app uses the camera and photos only when you take or choose a picture, and the microphone only when you tap “Record”. “Find a word” opens ChatGPT in the browser or the ChatGPT app, only after you tap. “Delete my data” and removing the app delete the data on the device; copies in device backups follow your system’s settings.</p>
