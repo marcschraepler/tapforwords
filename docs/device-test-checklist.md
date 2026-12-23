@@ -13,6 +13,22 @@ Run each section on every setup:
 
 Note a failure as `setup, number, what happened` under Findings.
 
+## Order for the real devices (as of 23.12.2026)
+
+Everything here is open until someone has done it on a real device; automated tests do not count as done.
+
+| Priority | What | Where |
+|---|---|---|
+| 1 | Back up, reset, restore: own tiles, photos and recordings come back | section 5 (1, 2), section 10 (7) |
+| 2 | iPhone, Safari and Home Screen app: tiles speak, recording works with the new steps, microphone refused and allowed again | section 3 (1, 2), section 10 (1 to 3) |
+| 3 | Android: the new recording steps (the acceptance of 23.12.2026 covers only the core) | section 10 (1, 3) |
+| 4 | After an update, in airplane mode: every page opens, own recordings play | section 2 (5), section 10 (4) |
+| 5 | Print the board from the iPhone and from Android | section 8 (7) |
+| 6 | VoiceOver and TalkBack: board, settings, recording | section 6 (1), section 10 (9) |
+| 7 | After four weeks without use: is everything still there? | section 2 (4) |
+
+Priorities 1 to 3 are worth doing before a release; the others can follow during use.
+
 ## 1. Saved data and return from ChatGPT (most important)
 
 Before you start: in every setup, save one test sentence and add one photo tile. On iPhone, Safari and the installed app are expected to have separate storage.

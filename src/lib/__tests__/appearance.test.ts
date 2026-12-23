@@ -103,7 +103,7 @@ describe('Appearance: values and default', () => {
 });
 
 describe('Appearance: switching', () => {
-  it('follows the device immediately with “Systemeinstellung”, not with a fixed choice', () => {
+  it('follows the device immediately with “Wie mein Gerät”, not with a fixed choice', () => {
     setAppearance('system');
     start();
     const device = (an: boolean) => {
@@ -174,8 +174,8 @@ describe('Appearance: saving and selection', () => {
     appearanceChoice(root, from.signal);
     const radios = [...root.querySelectorAll<HTMLElement>('[role="radio"]')];
     const chosen = () => radios.filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent!.trim());
-    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Hell', 'Dunkel', 'Systemeinstellung']);
-    expect(chosen()).toEqual(['Systemeinstellung']);
+    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Hell', 'Dunkel', 'Wie mein Gerät']);
+    expect(chosen()).toEqual(['Wie mein Gerät']);
     const before = location.href;
     radios[1]!.click();
     expect(chosen()).toEqual(['Dunkel']);

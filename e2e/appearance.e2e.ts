@@ -16,7 +16,7 @@ test('choice in the settings applies immediately, everywhere and after reloading
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => reason(page)).toBe(DARK);
   const line = page.getByRole('link', { name: /^Darstellung/ });
-  await expect(line).toContainText('Systemeinstellung');
+  await expect(line).toContainText('Wie mein Gerät');
   await line.click();
   await page.getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.getByRole('radio', { name: 'Dunkel' })).toHaveAttribute('aria-checked', 'true');
@@ -35,7 +35,7 @@ test('choice in the settings applies immediately, everywhere and after reloading
   expect(await reason(page)).toBe(light);
 });
 
-test('„Systemeinstellung“ follows the device without reloading', async ({ page }) => {
+test('„Wie mein Gerät“ follows the device without reloading', async ({ page }) => {
   await choose(page, 'system');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/de/');

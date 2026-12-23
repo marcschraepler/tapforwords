@@ -43,11 +43,10 @@ A push to `main` does not publish the site. Production on Cloudflare Pages is up
 ```sh
 npm run voices:fetch
 npm run build
-npm run deploy:check
-npx wrangler pages deploy dist --project-name tapforwords --branch main
+npm run deploy
 ```
 
-`npm run deploy:check` stops if the voice models are missing, something is not committed or the current commit is not the tagged release; it uploads nothing.
+`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models are missing, something is not committed or the current commit is not the tagged release. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
 
 Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
 

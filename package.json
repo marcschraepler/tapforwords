@@ -23,6 +23,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "verify": "node scripts/verify.mjs",
+    "deploy": "npm run deploy:check && npx wrangler pages deploy dist --project-name tapforwords --branch main",
     "deploy:check": "node scripts/deploy-check.mjs",
     "maintenance": "node scripts/maintenance-check.mjs",
     "release": "node scripts/release.mjs",

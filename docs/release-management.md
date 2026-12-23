@@ -63,7 +63,13 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 `.github/workflows/ci.yml` runs `npm run verify` (the same gates as the release script) for every pull request and every push to `main`. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to this check (“gates”) in the repository settings.
 
+### Recording tests that hang on one computer
+
+The recording tests use the simulated microphone of Chromium. `node scripts/microphone-probe.mjs` asks for it on a blank page, without any code of the app. If “audio” gets no answer there, these tests cannot pass on that computer: this is neither a fault of the app nor of the tests, and only CI can judge them. Do not skip or loosen them.
+
+Seen and solved on 23.12.2026 on the Mac Studio (macOS 27.3, Playwright 1.65.2, Chromium 159). The camera worked, the microphone never answered: headless, with a window, with installed Chrome and from two different terminals. 24 tests failed there (23 web, 1 native) while the same commit passed in CI on Linux. Chromium had granted the request and waited for the audio system of macOS, which listed the microphone permission of the starting program as undecided. After Marc had seen to the microphone access on that computer (which setting was not recorded), the probe and all 24 tests passed without any change to the app or the tests. The permission is therefore the likely cause; look first at System Settings > Privacy & Security > Microphone, for the program that starts the tests.
+
 ## Open
 
 - **License:** Without a license file, “all rights reserved” applies. The choice is open (GPL-3.0 was considered; dependencies such as espeak-ng have to be checked). Decide before the first public release.
-- **Production only from tags:** Cloudflare Pages currently deploys independently of releases. Coupling the two (production only at a release tag, `main` as preview only) is planned as a second step.
+- **Live state on 23.12.2026:** the site shows “Version 1.7.1” but was built from `1d4250e`, three commits after the tag `v1.7.1`. It already contains the appearance that follows the device and the new recording steps, which are listed only under `[Unreleased]`. `deploy:check` rejects such a state, so the upload was made without it or despite it; `npm run deploy` now joins the two. Uploading the next release removes the difference. The commit behind the live site is in the page source of “Über Tap for Words” (`data-build`).

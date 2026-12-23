@@ -333,7 +333,7 @@ Replaces the settings list and the placement of installation and word-finding he
 
 - **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026). A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
-- **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Arrange tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
+- **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
 - **About:** Feedback, story, For professionals | Privacy, Legal notice, version.
 - **Texts:** all topic texts for the nine languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
 - **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
