@@ -41,7 +41,8 @@ const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, 
 
 <style>
   .app-path-link { margin-top: 0.75rem; hyphens: auto; }
-  .app-path-value { margin-left: auto; color: var(--app-quiet); font-size: 1rem; font-weight: 500; text-align: right; }
+  /* A long value wraps between its words before the row title has to give up any width. */
+  .app-path-value { flex: 1 1 0; min-width: min-content; color: var(--app-quiet); font-size: 1rem; font-weight: 500; text-align: right; }
   .app-path-text { display: grid; gap: 0.125rem; min-width: 0; }
   .app-path-below { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--app-quiet); }
   .app-path-main { min-height: 5rem; }
