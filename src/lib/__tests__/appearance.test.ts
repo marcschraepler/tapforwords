@@ -57,13 +57,21 @@ afterEach(() => {
 
 describe('Appearance: values and default', () => {
   it('knows three values and otherwise falls back to light', () => {
-    for (const raw of [null, undefined, '', 'dark', 1, {}]) expect(checkAppearance(raw)).toBe('hell');
+    for (const raw of [null, undefined, '', 'dark', 1, {}]) expect(checkAppearance(raw)).toBe('system');
     expect(APPEARANCES.map(checkAppearance)).toEqual(['hell', 'dunkel', 'system']);
   });
 
-  it.each([null, '', 'dark', 'hell'])('stays light with saved value %s, even on a dark device', (value) => {
+  it.each([null, '', 'dark', 'system'])('follows a dark device with saved value %s', (value) => {
     medien.system = true;
     if (value !== null) localStorage.setItem(KEY, value);
+    start();
+    expect(dark()).toBe(true);
+    expect([meta('theme-color'), meta('color-scheme')]).toEqual([BAR_DARK, 'dark']);
+  });
+
+  it('stays light on a dark device when light was chosen', () => {
+    medien.system = true;
+    localStorage.setItem(KEY, 'hell');
     start();
     expect(dark()).toBe(false);
     expect([meta('theme-color'), meta('color-scheme')]).toEqual(['#F2F2F7', 'only light']);
@@ -135,12 +143,12 @@ describe('Appearance: switching', () => {
 });
 
 describe('Appearance: saving and selection', () => {
-  it('saves the choice, removes it for light and leaves other data untouched', () => {
+  it('saves the choice, removes it for system and leaves other data untouched', () => {
     localStorage.setItem(STORAGE_KEYS.TILE_SIZE, 'gross');
     start();
-    expect(setAppearance('system')).toBe(true);
-    expect(localStorage.getItem(KEY)).toBe('system');
     expect(setAppearance('hell')).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe('hell');
+    expect(setAppearance('system')).toBe(true);
     expect(localStorage.getItem(KEY)).toBeNull();
     expect(localStorage.getItem(STORAGE_KEYS.TILE_SIZE)).toBe('gross');
     expect(BACK_SETTINGS).toContain(KEY);
@@ -154,7 +162,7 @@ describe('Appearance: saving and selection', () => {
     expect(setAppearance('dunkel')).toBe(false);
     expect(readAppearance()).toBe('dunkel');
     expect(dark()).toBe(true);
-    expect(setAppearance('hell')).toBe(true);
+    expect(setAppearance('system')).toBe(true);
     expect(dark()).toBe(false);
   });
 
@@ -167,7 +175,7 @@ describe('Appearance: saving and selection', () => {
     const radios = [...root.querySelectorAll<HTMLElement>('[role="radio"]')];
     const chosen = () => radios.filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent!.trim());
     expect(radios.map((r) => r.textContent!.trim())).toEqual(['Hell', 'Dunkel', 'Systemeinstellung']);
-    expect(chosen()).toEqual(['Hell']);
+    expect(chosen()).toEqual(['Systemeinstellung']);
     const before = location.href;
     radios[1]!.click();
     expect(chosen()).toEqual(['Dunkel']);
@@ -179,14 +187,14 @@ describe('Appearance: saving and selection', () => {
 
 describe('Appearance: backup', () => {
   const save = (d?: 'hell' | 'dunkel' | 'system') => buildBackup(['Hallo.'], [], {}, new Date(), undefined, {}, undefined, 'standard', d);
-  it('writes the choice only if it is not light, and reads it back', () => {
+  it('writes the choice only if it is not system, and reads it back', () => {
     expect(save()).not.toHaveProperty('darstellung');
-    expect(save('hell')).not.toHaveProperty('darstellung');
-    for (const d of ['dunkel', 'system'] as const) expect(readBackup(JSON.stringify(save(d)))!.darstellung).toBe(d);
+    expect(save('system')).not.toHaveProperty('darstellung');
+    for (const d of ['dunkel', 'hell'] as const) expect(readBackup(JSON.stringify(save(d)))!.darstellung).toBe(d);
   });
 
   it('keeps reading older and faulty backups', () => {
-    for (const appearance of [undefined, 'hell', 'schwarz', 1]) {
+    for (const appearance of [undefined, 'system', 'schwarz', 1]) {
       const content = readBackup(JSON.stringify({ ...save(), darstellung: appearance }))!;
       expect(content.saetze).toEqual(['Hallo.']);
       expect(content).not.toHaveProperty('darstellung');

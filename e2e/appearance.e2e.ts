@@ -9,12 +9,14 @@ const choose = (page: Page, choice: string) => page.addInitScript(([k, w]) => lo
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 test('choice in the settings applies immediately, everywhere and after reloading', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/de/help/');
   const light = await reason(page);
   expect(light).not.toBe(DARK);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => reason(page)).toBe(DARK);
   const line = page.getByRole('link', { name: /^Darstellung/ });
-  await expect(line).toContainText('Hell');
+  await expect(line).toContainText('Systemeinstellung');
   await line.click();
   await page.getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.getByRole('radio', { name: 'Dunkel' })).toHaveAttribute('aria-checked', 'true');

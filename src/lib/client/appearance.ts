@@ -13,7 +13,7 @@ export const readAppearance = (): Appearance => window.appAppearance?.read() ?? 
 
 /** Takes effect immediately; `false` if the browser refuses to save. */
 export function setAppearance(choice: Appearance): boolean {
-  if (choice === 'hell') remove(STORAGE_KEYS.APPEARANCE);
+  if (choice === 'system') remove(STORAGE_KEYS.APPEARANCE);
   else write(STORAGE_KEYS.APPEARANCE, choice);
   const stored = checkAppearance(read(STORAGE_KEYS.APPEARANCE)) === choice;
   if (window.appAppearance) {

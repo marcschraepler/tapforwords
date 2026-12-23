@@ -2,7 +2,7 @@ import { STORAGE_KEYS } from './constants';
 
 export const APPEARANCES = ['hell', 'dunkel', 'system'] as const;
 export type Appearance = (typeof APPEARANCES)[number];
-export const checkAppearance = (value: unknown): Appearance => APPEARANCES.find((d) => d === value) ?? 'hell';
+export const checkAppearance = (value: unknown): Appearance => APPEARANCES.find((d) => d === value) ?? 'system';
 
 /** App background in dark mode (`--tfw-canvas` in global.css) for browser and status bar. */
 export const BAR_DARK = '#121820';
@@ -19,7 +19,7 @@ export const APPEARANCE_SCRIPT = `(function () {
   function read() {
     var w = state.wahl;
     try { w = w || localStorage.getItem('${STORAGE_KEYS.APPEARANCE}'); } catch (e) {}
-    return w === 'dunkel' || w === 'system' ? w : 'hell';
+    return w === 'dunkel' || w === 'hell' ? w : 'system';
   }
   function apply(doc) {
     doc = doc || document;

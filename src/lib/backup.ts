@@ -44,7 +44,7 @@ export interface Backup {
   /** Only set if not “standard”; older files do not know it. */
   groesse?: Exclude<TileSize, 'standard'>;
   /** Only set if not “hell”. */
-  darstellung?: Exclude<Appearance, 'hell'>;
+  darstellung?: Exclude<Appearance, 'system'>;
   /** The voice itself is missing on purpose: its name only exists on the old device. */
   tempo?: TempoName;
   geschlecht?: Gender;
@@ -106,7 +106,7 @@ export function buildBackup(
   sentenceImages: SentenceImages = {},
   tiles?: Record<string, DefaultChange>,
   size: TileSize = 'standard',
-  appearance: Appearance = 'hell',
+  appearance: Appearance = 'system',
   speech: SpeechChoice = {},
   recordings: Record<string, string> = {},
 ): Backup {
@@ -121,14 +121,14 @@ export function buildBackup(
     ...(card && { karte: card }),
     ...(tiles && Object.keys(tiles).length > 0 && { kacheln: tiles }),
     ...(size !== 'standard' && { groesse: size }),
-    ...(appearance !== 'hell' && { darstellung: appearance }),
+    ...(appearance !== 'system' && { darstellung: appearance }),
     ...speech,
     ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }),
   };
 }
 
 /** `null` if the file is not a backup; otherwise only what the Sprechhilfe itself could create. */
-export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'hell'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true } | null {
+export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto[]; ordnung: Order; satzbilder?: SentenceImages; karte?: Card; kacheln?: Record<string, DefaultChange>; groesse?: Exclude<TileSize, 'standard'>; darstellung?: Exclude<Appearance, 'system'>; sprechen?: SpeechChoice; aufnahmen?: Record<string, string>; aufnahmenFehlen?: true; fotosFehlen?: true } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -175,7 +175,7 @@ export function readBackup(text: string): { saetze: string[]; fotos: BackupPhoto
   const speech = checkSpeechChoice(s);
   const { recordings, damaged } = checkRecordings(s.aufnahmen);
   const missing = photos.length < Math.min(rawPhotos.length, PHOTO_MAX_COUNT);
-  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'hell' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }) };
+  return { saetze: sentences, fotos: photos, ordnung: migrated.ordnung, ...(Object.keys(sentenceImages).length > 0 && { satzbilder: sentenceImages }), ...(card && { karte: card }), ...(cleanedTiles && { kacheln: cleanedTiles }), ...(size !== 'standard' && { groesse: size }), ...(appearance !== 'system' && { darstellung: appearance }), ...(Object.keys(speech).length > 0 && { sprechen: speech }), ...(Object.keys(recordings).length > 0 && { aufnahmen: recordings }), ...(damaged && { aufnahmenFehlen: true as const }), ...(missing && { fotosFehlen: true as const }) };
 }
 
 export function fileName(prefix: string, now = new Date()): string {

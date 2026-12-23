@@ -19,18 +19,18 @@ public class AppearancePlugin extends Plugin {
     }
 
     static void applySaved(Context context) {
-        AppCompatDelegate.setDefaultNightMode(nightMode(preferences(context).getString(KEY, "hell")));
+        AppCompatDelegate.setDefaultNightMode(nightMode(preferences(context).getString(KEY, "system")));
     }
 
     static int nightMode(String choice) {
         if ("dunkel".equals(choice)) return AppCompatDelegate.MODE_NIGHT_YES;
-        if ("system".equals(choice)) return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-        return AppCompatDelegate.MODE_NIGHT_NO;
+        if ("hell".equals(choice)) return AppCompatDelegate.MODE_NIGHT_NO;
+        return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     }
 
     @PluginMethod
     public void set(PluginCall call) {
-        preferences(getContext()).edit().putString(KEY, call.getString("choice", "hell")).apply();
+        preferences(getContext()).edit().putString(KEY, call.getString("choice", "system")).apply();
         getActivity().runOnUiThread(() -> {
             applySaved(getContext());
             call.resolve();

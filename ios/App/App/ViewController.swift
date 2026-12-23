@@ -42,8 +42,8 @@ enum AppearanceSetting {
     static var style: UIUserInterfaceStyle {
         switch UserDefaults.standard.string(forKey: key) {
         case "dunkel": return .dark
-        case "system": return .unspecified
-        default: return .light
+        case "hell": return .light
+        default: return .unspecified
         }
     }
 
@@ -59,7 +59,7 @@ class AppearancePlugin: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)]
 
     @objc func set(_ call: CAPPluginCall) {
-        AppearanceSetting.remember(call.getString("choice") ?? "hell")
+        AppearanceSetting.remember(call.getString("choice") ?? "system")
         DispatchQueue.main.async {
             self.bridge?.webView?.window?.overrideUserInterfaceStyle = AppearanceSetting.style
             call.resolve()
