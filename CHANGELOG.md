@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-23
+
 - **Improved:** Recording your own voice for a tile is clearer. You see that the microphone hears you, listen to the recording and confirm it with “Use recording”.
 - **Improved:** Printing your communication board is easier to find: it is now directly in Settings, below “My tiles”. The preview shows the tiles in the same places as on paper.
 - **Improved:** Light or dark appearance follows your device by default. You can still choose Light or Dark in Settings.
@@ -252,7 +254,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/marcschraepler/tapforwords/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/marcschraepler/tapforwords/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/marcschraepler/tapforwords/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/marcschraepler/tapforwords/compare/v1.5.0...v1.6.0
