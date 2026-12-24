@@ -37,6 +37,8 @@ const PREFIXES: Record<Language, string> = {
   pt: 'ajuda-falar-',
   nl: 'praathulp-',
   pl: 'pomoc-mowieniu-',
+  tr: 'iletisim-yardimi-',
+  uk: 'dopomoha-movlennia-',
 };
 
 /* global __BUILD_ID__ */

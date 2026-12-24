@@ -394,7 +394,7 @@ Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 
 
 ## Automated layout check
 
-`e2e/layout.e2e.ts` opens every built page and every state of the board in nine languages, from 320 px to desktop, in portrait and landscape, light and dark, with text up to 200 %. `e2e/layout-audit.ts` measures instead of comparing screenshots: text cut off, words torn apart, page too wide, controls smaller than 44 px, overlapping or unreachable controls, tiles that jump while loading. There are no reference images to maintain. One test feeds it deliberately broken pages, so that the check itself cannot silently stop working.
+`e2e/layout.e2e.ts` opens every built page and every state of the board in all languages, from 320 px to desktop, in portrait and landscape, light and dark, with text up to 200 %. `e2e/layout-audit.ts` measures instead of comparing screenshots: text cut off, words torn apart, page too wide, controls smaller than 44 px, overlapping or unreachable controls, tiles that jump while loading. There are no reference images to maintain. One test feeds it deliberately broken pages, so that the check itself cannot silently stop working.
 
 - A new page is included by itself. A new dialog or state needs one line in `STATES`.
 - A fault that is intended is an exception in the check, with the reason beside it.

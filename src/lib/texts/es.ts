@@ -341,7 +341,7 @@ export const es: AppTexts = {
     subline: 'Ayuda gratuita para comunicarse, para adultos con afasia.',
     beschreibung: 'Toque una imagen para escuchar una frase en voz alta. Escriba o dibuje lo que quiere decir.',
     aac: 'El diseño se orienta en conocimientos científicos. Tap for Words todavía no se ha estudiado de forma sistemática con personas con afasia.',
-    features: 'Sin anuncios · Sin registro · En 9 idiomas',
+    features: 'Sin anuncios · Sin registro · En 11 idiomas',
     tryOut: '← Pruébelo ahora.',
     tryOutWrite: '← Escriba un mensaje para mostrar o escuchar.',
     tryOutDraw: '← Dibuje lo que quiere decir.',

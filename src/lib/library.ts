@@ -260,7 +260,7 @@ function readSource(t: AppTexts, language: Language, id: string, q: Source): { w
     const addition = group.additions[index];
     return {
       wort: t.templatesWords[id as keyof typeof t.templatesWords],
-      text: `${group.start} ${addition}${group.ende}`,
+      text: `${group.start} ${addition}${group.ende}`.trimStart(),
     };
   }
   const ort = t.situationen.find((s) => s.art === q.ort)!;

@@ -1316,6 +1316,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-large-buttons { display: grid; gap: 0.5rem; }
   .app-large-helper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem; }
   .app-large-hint { margin: 0; font-size: 1.125rem; line-height: 1.4; text-align: center; color: var(--app-ink); }
+  /* With very large text on a small phone the note would push the sentence itself out of view. */
+  .app-large-hint[data-app-no-voice] { font-size: min(1.125rem, 7vw); }
   .app-large-replay,
   .app-large-back {
     display: flex;

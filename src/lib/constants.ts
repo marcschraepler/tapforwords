@@ -14,6 +14,8 @@ export const STORAGE_KEYS = {
   VOICE_PT: 'navigator-sprechhilfe-stimme-pt',
   VOICE_NL: 'navigator-sprechhilfe-stimme-nl',
   VOICE_PL: 'navigator-sprechhilfe-stimme-pl',
+  VOICE_TR: 'navigator-sprechhilfe-stimme-tr',
+  VOICE_UK: 'navigator-sprechhilfe-stimme-uk',
   GENDER: 'navigator-sprechhilfe-geschlecht',
   HISTORY: 'navigator-sprechhilfe-verlauf',
   DRAFT: 'navigator-sprechhilfe-entwurf',

@@ -330,7 +330,7 @@ export const de = {
     subline: 'Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie.',
     beschreibung: 'Tippen Sie auf ein Bild, um einen Satz vorlesen zu lassen. Schreiben oder zeichnen Sie, was Sie mitteilen möchten.',
     aac: 'Die Gestaltung orientiert sich an wissenschaftlichen Erkenntnissen. Tap for Words wurde noch nicht systematisch mit Menschen mit Aphasie untersucht.',
-    features: 'Werbefrei · Ohne Anmeldung · In 9 Sprachen',
+    features: 'Werbefrei · Ohne Anmeldung · In 11 Sprachen',
     tryOut: '← Probieren Sie es gleich aus.',
     tryOutWrite: '← Schreiben Sie eine Nachricht.',
     tryOutDraw: '← Zeichnen Sie, was Sie meinen.',

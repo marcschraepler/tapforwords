@@ -120,7 +120,7 @@ const PAGES = readdirSync('dist', { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('index.html'))
   .map((file) => `/${file.slice(0, -'index.html'.length)}`)
   .sort();
-const languageOf = (path: string) => /^\/(de|fr|it|es|pt|nl|sv|pl)\//.exec(path)?.[1] ?? 'en';
+const languageOf = (path: string) => /^\/(de|fr|it|es|pt|nl|sv|pl|tr|uk)\//.exec(path)?.[1] ?? 'en';
 
 for (const language of LANGUAGES) {
   test(`${language}: every page fits, and the board does not jump while it loads`, async ({ page }) => {

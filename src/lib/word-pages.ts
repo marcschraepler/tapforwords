@@ -153,6 +153,42 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       ],
     },
   },
+  tr: {
+    entry: 'Ne demek istediğinizi biliyorsunuz ama kelime mi eksik?',
+    steps: { describe: 'Tarif edin', tap: 'Kelimeye dokunun', zeigen: 'Gösterin ve dinleyin' },
+    ueber: {
+      titel: 'Eksik kelimeyi bulmak',
+      text: 'Ne demek istediğinizi tarif edin: {anbieter} en fazla üç kelime önerir. Doğru kelimeyi gösterin, sesli okutun ve kaydedin.',
+      kurz: 'Tarif edin ve uygun kelimeleri alın.',
+      access: '“Kelime bul” için internet gerekir. Tarifiniz {anbieter} hizmetine gönderilir.',
+    },
+    forschung: {
+      area: 'Kelime bulma',
+      titel: 'Bir kelime eksik olduğunda yardım',
+      text: [
+        'Bir kelimeyi bulamayan kişi ne demek istediğini tarif edebilir. Tarif etmek afazi terapisinde de bir strateji olarak kullanılır.',
+        'İsteğe bağlı kelime araması, yazılan tarifle {anbieter} hizmetini açar. Orada kelime önerileri çıkabilir. Hangi kelimenin uyduğuna kişi kendisi karar verir. {anbieter} dış bir hizmettir, internet gerektirir ve oturum açmanızı isteyebilir.',
+      ],
+    },
+  },
+  uk: {
+    entry: 'Ви знаєте, що хочете сказати, але бракує слова?',
+    steps: { describe: 'Опишіть', tap: 'Торкніться слова', zeigen: 'Покажіть і послухайте' },
+    ueber: {
+      titel: 'Знайти потрібне слово',
+      text: 'Опишіть, що Ви маєте на увазі: {anbieter} запропонує до трьох слів. Покажіть потрібне слово, озвучте його і збережіть.',
+      kurz: 'Опишіть і отримайте відповідні слова.',
+      access: 'Для «Знайти слово» потрібен інтернет. Ваш опис буде надіслано до {anbieter}.',
+    },
+    forschung: {
+      area: 'Пошук слів',
+      titel: 'Допомога, коли бракує слова',
+      text: [
+        'Хто не може знайти слово, може описати, що має на увазі. Опис використовують і як стратегію в терапії афазії.',
+        'Необов’язковий пошук слова відкриває {anbieter} із введеним описом. Там можуть з’явитися пропозиції слів. Яке слово підходить, вирішує сама людина. {anbieter} є зовнішнім сервісом, потребує інтернету й може попросити увійти.',
+      ],
+    },
+  },
   sv: {
     entry: 'Vet du vad du menar, men ordet saknas?',
     steps: { describe: 'Beskriv', tap: 'Tryck på ordet', zeigen: 'Visa och lyssna' },

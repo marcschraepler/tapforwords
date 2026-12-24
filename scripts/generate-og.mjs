@@ -19,7 +19,9 @@ const { es } = await import('../src/lib/texts/es.ts');
 const { pt } = await import('../src/lib/texts/pt.ts');
 const { nl } = await import('../src/lib/texts/nl.ts');
 const { pl } = await import('../src/lib/texts/pl.ts');
-const LANGUAGES = [['de', de], ['fr', fr], ['it', it], ['en', en], ['sv', sv], ['es', es], ['pt', pt], ['nl', nl], ['pl', pl]];
+const { tr } = await import('../src/lib/texts/tr.ts');
+const { uk } = await import('../src/lib/texts/uk.ts');
+const LANGUAGES = [['de', de], ['fr', fr], ['it', it], ['en', en], ['sv', sv], ['es', es], ['pt', pt], ['nl', nl], ['pl', pl], ['tr', tr], ['uk', uk]];
 
 const target = join(process.cwd(), 'public/og');
 const targetImages = join(process.cwd(), 'public/sprechhilfe-bilder');

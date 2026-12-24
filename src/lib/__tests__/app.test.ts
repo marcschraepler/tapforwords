@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
+import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -202,10 +203,10 @@ describe('Sprechhilfe: writing', () => {
     expect(prepareForShow('IŞIK İSTİYORUM', 'tr')).toBe('Işık istiyorum');
   });
 
-  it.each(LANGUAGES)('cases every letter of the board as before (%s)', (language) => {
+  it.each(LANGUAGES)('cases every letter of the board by the rules of the language (%s)', (language) => {
     for (const b of appContent(language).buchstaben) {
-      expect(append('', b, language), b).toBe(b.toUpperCase());
-      expect(append('x', b, language), b).toBe(`x${b.toLowerCase()}`);
+      expect(append('', b, language), b).toBe(b.toLocaleUpperCase(language));
+      expect(append('x', b, language), b).toBe(`x${b.toLocaleLowerCase(language)}`);
     }
   });
 
@@ -317,7 +318,7 @@ describe('Sprechhilfe: further languages', () => {
     const { tabs, situationen, ...all } = f;
     const rest = Object.fromEntries(Object.entries(all).filter(([k]) => !['buchstaben', 'url', 'basis', 'pfade'].includes(k)));
     const texts = JSON.stringify([rest, situationen, tabs]);
-    expect(texts).not.toMatch(language === 'sv' ? /[üÜß—–]/ : /[äöüÄÖÜß—–]/);
+    expect(texts).not.toMatch(language === 'sv' ? /[üÜß—–]/ : language === 'tr' ? /[äÄß—–]/ : /[äöüÄÖÜß—–]/);
     expect(texts).not.toMatch(/\w[·]\w|\(e\)/);
   });
 
@@ -501,7 +502,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(info).not.toContain(`href="${f.pfade.forschung}"`);
     expect(page(f.pfade.technik)).toContain(`href="${f.pfade.lizenzen}"`);
     expect(info).not.toContain('eSpeak NG');
-    expect(page(f.pfade.lizenzen)).toContain('eSpeak NG');
+    // Without recordings of its own a language names no voices: the device speaks.
+    if (voicesOf(language).length > 0) expect(page(f.pfade.lizenzen)).toContain('eSpeak NG');
+    else expect(page(f.pfade.lizenzen)).toContain(f.helpPage.licencesDevice);
     expect(background).toContain(`href="${f.basis}"`);
   });
 
@@ -517,7 +520,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     }
   });
 
-  it.each(LANGUAGES)('redirects removed pages (%s)', (language) => {
+  /** Turkish and Ukrainian came after these pages were removed: nobody has an old address. */
+  const FORMER: Language[] = LANGUAGES.filter((s) => s !== 'tr' && s !== 'uk');
+
+  it.each(FORMER)('redirects removed pages (%s)', (language) => {
     const f = appContent(language);
     const rules = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
     const targets: [string, string][] = [
@@ -536,7 +542,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const f = appContent(language);
     const rules = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8').split('\n');
     const alt = `${f.basis}help/information/`;
-    for (const [from, after] of [[alt, f.pfade.hilfe], [`${f.basis}help/how-to/`, f.pfade.hilfe], [`${f.basis}help/how-it-works/`, f.basis], [`${f.basis}help/board/`, f.pfade.hilfe], [`${f.basis}help/tile-size/`, f.basis]]) {
+    if (FORMER.includes(language)) for (const [from, after] of [[alt, f.pfade.hilfe], [`${f.basis}help/how-to/`, f.pfade.hilfe], [`${f.basis}help/how-it-works/`, f.basis], [`${f.basis}help/board/`, f.pfade.hilfe], [`${f.basis}help/tile-size/`, f.basis]]) {
       expect(rules).toContain(`${from} ${after} 301`);
       expect(rules).toContain(`${from.slice(0, -1)} ${after} 301`);
     }
@@ -634,7 +640,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   });
 
   it('names start, about and research with UK/AAC in every language, unique and indexable', () => {
-    const ABBREVIATION: Record<Language, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC' };
+    const ABBREVIATION: Record<Language, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC', tr: 'ADİ', uk: 'АДК' };
     const title: string[] = [];
     const descriptions: string[] = [];
     for (const language of LANGUAGES) {

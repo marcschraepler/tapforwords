@@ -1,8 +1,8 @@
 /** Separate file so that layout and client scripts know the areas without loading the texts. */
-export type Language = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl';
+export type Language = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl' | 'tr' | 'uk';
 
 /** The picture instructions exist in four languages. */
-export type ImageLanguage = Exclude<Language, 'sv' | 'es' | 'pt' | 'nl' | 'pl'>;
+export type ImageLanguage = Exclude<Language, 'sv' | 'es' | 'pt' | 'nl' | 'pl' | 'tr' | 'uk'>;
 
 export const APP_BASES: Record<Language, string> = {
   en: '/',
@@ -14,6 +14,8 @@ export const APP_BASES: Record<Language, string> = {
   pt: '/pt/',
   nl: '/nl/',
   pl: '/pl/',
+  tr: '/tr/',
+  uk: '/uk/',
 };
 
 /** In the selection every language is called what it calls itself. */
@@ -27,12 +29,14 @@ export const APP_NAMES: Record<Language, string> = {
   pt: 'Português',
   nl: 'Nederlands',
   pl: 'Polski',
+  tr: 'Türkçe',
+  uk: 'Українська',
 };
 
 export const LANGUAGES = Object.keys(APP_BASES) as Language[];
 
 export const appLanguage = (path: string): Language | null =>
-  (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'] as const).find((s) => path.startsWith(APP_BASES[s])) ?? (path.startsWith('/') ? 'en' : null);
+  (['de', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl', 'tr', 'uk'] as const).find((s) => path.startsWith(APP_BASES[s])) ?? (path.startsWith('/') ? 'en' : null);
 
 /** Picture instructions (06.12.2026): own tool with its own address, own manifest and offline cache. */
 export const PICTURE_GUIDE_BASES: Record<ImageLanguage, string> = {

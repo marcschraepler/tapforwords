@@ -15,7 +15,7 @@ const write = (path: string, content: string) => {
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'tfw-nativ-'));
   write('bridge.js', '');
-  for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/']) {
+  for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/']) {
     for (const page of ['', 'write/', 'help/', 'my-card/']) {
       const base = page === 'write/' ? '<div data-app-word-base="https://tapforwords.app/app/write/#wort="></div>' : '';
       write(`${language}${page}index.html`, `${HEAD}<a href="/de/?v=1#x">x</a><a href="/de/privacy/">y</a>${base}`);

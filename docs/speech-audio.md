@@ -37,3 +37,7 @@ The model cards were read on 22.12.2026 for the pinned revision. The script chec
 The first version of the script was in the repository of the Schlaganfall-Navigator and was lost when Tap for Words moved out (audit TW-09). This version reads the paths of this repository and keeps existing recordings: ten of the seventeen voices were replaced after the first run, so their file names no longer follow from the current data.
 
 Portuguese has no female recordings, because no freely licensed female voice was found.
+
+Turkish has no recordings at all (checked 24.12.2026): the Piper voice `dfki` is non-commercial and descends from lessac, and the origin of the MIT voice “Cem” is not documented. Until a native speaker has recorded the sentences with written consent, only the device voice speaks; without one the app says so. Unit tests name this exception, remove it there once `audio.json` has a `tr` entry.
+
+The Ukrainian male voice (`ukrainian_tts`) reads letters, not phonemes. It silently drops characters it does not know, capitals included, so the script writes its sentences in lower case and stops at any other unknown character.

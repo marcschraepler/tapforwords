@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './helpers';
 
-const PATHS = ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
+const PATHS = ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/'];
 const SIZE = 'navigator-sprechhilfe-kachelgroesse';
 
 /** Every tile on every sheet whose label sticks out of the tile, is cut or lies partly under the fixed bar at the bottom. */

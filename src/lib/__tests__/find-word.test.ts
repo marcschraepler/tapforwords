@@ -75,7 +75,7 @@ describe('Find a word: prompt and address', () => {
   });
 
   it('starts every prompt in the interface language', () => {
-    const start: Record<string, string> = { de: 'Ich suche ein Wort auf Deutsch.', en: 'I am looking for a word in English.', fr: 'Je cherche un mot en français.', es: 'Busco una palabra en español.', it: 'Cerco una parola in italiano.', nl: 'Ik zoek een woord in het Nederlands.', pl: 'Szukam słowa po polsku.', pt: 'Procuro uma palavra em português.', sv: 'Jag söker ett ord på svenska.' };
+    const start: Record<string, string> = { de: 'Ich suche ein Wort auf Deutsch.', en: 'I am looking for a word in English.', fr: 'Je cherche un mot en français.', es: 'Busco una palabra en español.', it: 'Cerco una parola in italiano.', nl: 'Ik zoek een woord in het Nederlands.', pl: 'Szukam słowa po polsku.', pt: 'Procuro uma palavra em português.', sv: 'Jag söker ett ord på svenska.', tr: 'Türkçe bir kelime arıyorum.', uk: 'Я шукаю слово українською мовою.' };
     for (const s of LANGUAGES) expect(appContent(s).writePage.wortFinden.prompt.startsWith(start[s]), s).toBe(true);
   });
 

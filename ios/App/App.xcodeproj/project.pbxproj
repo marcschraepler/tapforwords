@@ -140,6 +140,8 @@
 				pt,
 				nl,
 				pl,
+				tr,
+				uk,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (

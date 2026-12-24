@@ -22,6 +22,8 @@ import { pl } from './texts/pl';
 import { pt } from './texts/pt';
 import { es } from './texts/es';
 import { sv } from './texts/sv';
+import { tr } from './texts/tr';
+import { uk } from './texts/uk';
 
 export { LANGUAGES, APP_BASES, type Language, type AppTexts };
 import type { LibraryPhrase } from './library';
@@ -64,7 +66,8 @@ const PLACES: Record<SituationText['art'], { symbol: string; felder?: string[]; 
 };
 
 export type SentenceStarter = AppTexts['satzanfaenge'][number];
-export const sentenceFrom = (a: SentenceStarter, addition: string) => `${a.start} ${addition}${a.ende}`;
+/** `start` is empty where the verb comes last (Turkish) or the form changes with the noun. */
+export const sentenceFrom = (a: SentenceStarter, addition: string) => `${a.start} ${addition}${a.ende}`.trimStart();
 
 export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
@@ -144,6 +147,8 @@ const VERSIONS = {
   pt: build('pt', pt),
   nl: build('nl', nl),
   pl: build('pl', pl),
+  tr: build('tr', tr),
+  uk: build('uk', uk),
 };
 
 /**

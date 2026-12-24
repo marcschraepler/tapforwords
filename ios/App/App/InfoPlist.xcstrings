@@ -56,6 +56,18 @@
             "state": "translated",
             "value": "Zrobienie zdjęcia do kafelka. Zdjęcia zostają na urządzeniu."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kutucuk için fotoğraf çekmek. Fotoğraflar cihazınızda kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зробити фото для плитки. Фото залишаються на Вашому пристрої."
+          }
         }
       }
     },
@@ -114,6 +126,18 @@
             "state": "translated",
             "value": "Nagranie głosu do kafelka. My nie otrzymujemy nagrania."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kutucuk için ses kaydetmek. Kayıt bize ulaşmaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записати голос для плитки. Ми не отримуємо цей запис."
+          }
         }
       }
     },
@@ -171,6 +195,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zapisanie obrazu ekranu blokady w Zdjęciach."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilit ekranı resminizi Fotoğraflar’a kaydetmek."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти картинку для екрана блокування у Фото."
           }
         }
       }

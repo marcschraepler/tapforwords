@@ -341,7 +341,7 @@ export const nl: AppTexts = {
     subline: 'Gratis communicatiehulp voor volwassenen met afasie.',
     beschreibung: 'Tik op een afbeelding om een zin te laten voorlezen. Schrijf of teken wat u wilt zeggen.',
     aac: 'Het ontwerp sluit aan bij wetenschappelijke inzichten. Tap for Words is nog niet systematisch onderzocht met mensen met afasie.',
-    features: 'Zonder reclame · Zonder registratie · In 9 talen',
+    features: 'Zonder reclame · Zonder registratie · In 11 talen',
     tryOut: '← Probeer het meteen uit.',
     tryOutWrite: '← Schrijf een bericht om te tonen of te laten horen.',
     tryOutDraw: '← Teken wat u bedoelt.',

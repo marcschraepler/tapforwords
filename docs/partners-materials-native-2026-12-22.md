@@ -39,7 +39,7 @@ No wizard. The existing functions are enough: choose two situations together, �
 
 The existing board print was checked on A4 in German and Polish: rows stay whole, long own sentences fit. The full sentences were 10.5 pt; they are now 12 pt.
 
-Two prototypes from existing pictures and texts, not part of the app: small cards (10 per A4, 85 × 54 mm) and a bilingual sheet (German and Polish; any pair of the nine languages works, because phrases share their identifiers). Both also work with an empty battery. Before publishing: native-speaker check of each language pair.
+Two prototypes from existing pictures and texts, not part of the app: small cards (10 per A4, 85 × 54 mm) and a bilingual sheet (German and Polish; any pair of languages works, because phrases share their identifiers). Both also work with an empty battery. Before publishing: native-speaker check of each language pair.
 
 Rights: sentences and layout are the project's own. The pictures were generated with ChatGPT; whether copyright exists in them and which licence others would get is open and belongs to the legal questions in `store-readiness.md`. Phosphor icons are MIT.
 

@@ -1,6 +1,6 @@
 import { expect, test } from './helpers';
 
-const BASES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
+const BASES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/'];
 
 for (const base of BASES) {
   test(`Start page ${base}: a tile shows the sentence large`, async ({ page }) => {

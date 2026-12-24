@@ -545,10 +545,10 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/de/write/index.html')))
       expect(location.href + JSON.stringify(history.state)).not.toContain('Geheimer');
     });
 
-    it('names message and button in all nine languages', () => {
+    it('names message and button in every language', () => {
       const texts = LANGUAGES.map((s) => appContent(s).writePage);
       expect(texts.map((t) => t.cleared)).toEqual(expect.arrayContaining(['Text gelöscht', 'Text cleared']));
-      expect(new Set(texts.map((t) => t.cleared)).size).toBe(9);
+      expect(new Set(texts.map((t) => t.cleared)).size).toBe(LANGUAGES.length);
       for (const t of texts) expect(t.undo).toBeTruthy();
     });
   });

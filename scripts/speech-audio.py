@@ -53,9 +53,15 @@ def piper(voice, revision):
     config = fetch(f"{base}{model}.onnx.json", folder / f"{model}.onnx.json")
     loaded = PiperVoice.load(onnx)
     speaker = voice.get("sprecher")
-    settings = SynthesisConfig(speaker_id=json.loads(config.read_text())["speaker_id_map"][speaker] if speaker else None)
+    details = json.loads(config.read_text())
+    settings = SynthesisConfig(speaker_id=details["speaker_id_map"][speaker] if speaker else None)
 
     def say(text, target):
+        # Such a voice reads letters instead of phonemes and silently drops every character it does not know, capitals included.
+        if details.get("phoneme_type") == "text":
+            text = text.lower().replace("’", "'").replace("«", "").replace("»", "")
+            if unknown := set(text) - set(details["phoneme_id_map"]):
+                sys.exit(f"{model}: cannot speak {sorted(unknown)} in “{text}”")
         with wave.open(str(target), "wb") as file:
             loaded.synthesize_wav(text, file, syn_config=settings)
 

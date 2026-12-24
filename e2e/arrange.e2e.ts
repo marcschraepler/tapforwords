@@ -184,7 +184,7 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024], 
 for (const width of [320, 360, 375])
   test(`${width} px: no word breaks in the middle, in any language`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: 812 });
-    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       await tileManager(page);
@@ -209,7 +209,7 @@ for (const width of [320, 360, 375, 430])
     test(`${width} px, ${size}: page number centred above, buttons on the tile grid, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: width, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), size);
-      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         const bar = page.locator('[data-app-start] [data-app-paging]');
@@ -303,7 +303,7 @@ for (const [width, height] of [[320, 568], [375, 812], [667, 375], [768, 1024]])
         localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g);
         localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(Array.from({ length: 6 }, (_, i) => `Eigener Satz ${i}`)));
       }, size);
-      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         const { pages, deviation, toSmall } = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
@@ -339,7 +339,7 @@ test('Large text and large tiles: the page navigation sticks out in no language'
     localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'gross');
     addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '24px'));
   });
-  for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+  for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const toWide = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) =>
@@ -378,7 +378,7 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
   test(`${width}×${height}, font size ${font}: “Abbrechen” sits to the right of the heading and stays visible when scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
-    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
       await page.goto(`${path}#kacheln-anordnen`);
       await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
       const button = page.locator('[data-app-arrange-cancel]');
@@ -463,7 +463,7 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
   test(`${width}×${height}, font size ${font}: the size selection stays compact and readable in all languages`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
-    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/']) {
+    for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
       await page.goto(`${path}#kacheln-anordnen`);
       await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
       await page.evaluate(() => document.fonts.ready);

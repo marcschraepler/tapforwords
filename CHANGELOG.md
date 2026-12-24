@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Tap for Words is available in Turkish and Ukrainian. Ukrainian comes with a female and a male voice; Turkish uses the voice of your device.
+
 ## [1.7.3] - 2026-12-23
 
 - **Improved:** The website and app information now explain more clearly how you can personalize Tap for Words with your own phrases, photos and voice recordings.

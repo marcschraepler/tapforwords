@@ -113,7 +113,7 @@ for (const [name, userAgent, device] of [['iPhone', IPHONE, 'touch'], ['Safari o
   test.describe(`“Meine Daten” in ${name}`, () => {
     if (userAgent) test.use({ userAgent });
     test('says what can happen to the data, in every language', async ({ page }) => {
-      for (const path of ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/']) {
+      for (const path of ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/']) {
         await page.goto(`${path}help/backup/`);
         const info = page.locator('[data-app-data-info]');
         const { mayDelete, homeScreen } = await info.evaluate((e) => ({ ...e.dataset }));

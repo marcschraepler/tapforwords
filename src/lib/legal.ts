@@ -33,6 +33,8 @@ const APP_HOME_PAGES = {
   pl: '/pl/',
   pt: '/pt/',
   sv: '/sv/',
+  tr: '/tr/',
+  uk: '/uk/',
 } as const;
 
 export const IMPRESSUM_LANGUAGE_PATHS = {

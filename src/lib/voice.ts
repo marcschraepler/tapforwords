@@ -37,6 +37,8 @@ const PRECEDENCE: Record<Language, readonly string[]> = {
   pt: ['pt-br', 'pt-pt'],
   nl: ['nl-nl', 'nl-be'],
   pl: ['pl-pl'],
+  tr: ['tr-tr'],
+  uk: ['uk-ua'],
 };
 
 /**

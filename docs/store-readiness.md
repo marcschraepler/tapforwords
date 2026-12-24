@@ -25,7 +25,7 @@ Before the first store release: the privacy policy (German, English, French) say
 | [EU trader status](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) | everyone | Open, legal | Declare | Marc / yes / yes |
 | [Encryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) | yes | App contains no own encryption | Answer, or set the key to `NO` once Marc confirms | Marc / yes / yes |
 | [Age rating](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/) | yes | A phrase board gives no medical guidance (own reading) | Questionnaire | Marc / yes / no |
-| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Drafts from the web build: `node scripts/store-screenshots.mjs` (nine languages, six motifs) | Retake on devices or simulators. iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
+| [Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) | yes | Drafts from the web build: `node scripts/store-screenshots.mjs` (eleven languages, six motifs) | Retake on devices or simulators. iPhone 1320 × 2868 and 1206 × 2622, iPad 2064 × 2752; iPhone Duo from April 2027 | Prepare, Marc |
 | [Accessibility labels](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels/) | voluntary | Open | Only after A1 to A4 on devices | Marc |
 
 ## D2. Google Play
@@ -64,7 +64,7 @@ Before the first store release: the privacy policy (German, English, French) say
 
 ## D4. Metadata to prepare
 
-Nine languages. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Basis: existing `appDescription` in `sprechhilfe-texte`.
+Eleven languages in the app; check which of them each store offers for its listing. Apple: name 30 characters, subtitle 30, description 4000, keywords 100 bytes, support address `/contact/`, privacy address. Google: name 30, short text 80, full text 4000. Portuguese as Portuguese (Brazil), because the texts are Brazilian. No prices, no other platforms, no therapy claims. Basis: existing `appDescription` in `sprechhilfe-texte`.
 
 **Draft review note:** "Tap for Words is a communication aid (AAC) for adults with aphasia. All content is bundled and works offline. No account is needed. Try: tap a tile, write a sentence, add a photo tile, record your own voice for it (the only use of the microphone; recordings are not sent to us), open the aphasia card, print it, save a backup. 'Find a word' opens ChatGPT only after the user taps; the text to be sent is the user's own description."
 

@@ -129,7 +129,7 @@ function saveData(): void {
     (result) => {
       if (result === 'daten') {
         const language = localStorage.getItem('sh_lang') ?? '';
-        location.replace(/^(de|fr|it|sv|es|pt|nl|pl)$/.test(language) ? `/${language}/` : '/');
+        location.replace(/^(de|fr|it|sv|es|pt|nl|pl|tr|uk)$/.test(language) ? `/${language}/` : '/');
       } else if (result === 'fotos') location.reload();
       else show();
     },

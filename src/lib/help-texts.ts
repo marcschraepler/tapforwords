@@ -313,6 +313,70 @@ const RAW: Record<Language, HelpTexts> = {
       { titel: 'Ważne', paragraphs: ['Każda osoba z afazją ma inne możliwości i potrzeby.', 'Razem dopasujcie aplikację do tych potrzeb.', 'Tap for Words wspiera codzienną komunikację. Aplikacja nie zastępuje terapii logopedycznej.'] },
     ],
   },
+  tr: {
+    nav: { hilfe: 'Yardım', kacheln: 'Kutucuklarla iletişim', eigene: 'Kendi kutucuklarınızı oluşturun', anordnen: 'Kutucukları düzenleyin', schreiben: 'Yazmak', zeichnen: 'Çizmek', wort: 'Kelime bul', karte: 'Afazi kartım', ton: 'Ses yok mu?', install: 'Uygulamayı kur', angehoerige: 'Yakınlar için' },
+    beschreibung: 'Tap for Words için yardım: kutucuklar, yazmak, kelime bulmak, afazi kartı ve ses.',
+    kacheln: ['Bir kutucuğa dokunun.', 'Uygulama onu büyük gösterir ve yazıyı sesli okur.', 'Yazıyı tekrar okutabilirsiniz.', 'Ekranı birine de gösterebilirsiniz.', 'Sayfalar arasında geçmek için kutucukların üstündeki “Önceki” ve “Sonraki” düğmelerini kullanın.'],
+    eigene: {
+      steps: ['Sağ üstteki dişliye (“{settings}”), sonra “{mineTiles}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'],
+      after: ['Kendi fotoğraflarınızı ya da uygulamadaki resimleri kullanabilirsiniz.', 'Bir fotoğrafı yazı olmadan da kutucuk olarak kaydedebilirsiniz.', '“{aufnehmen}” ile yazıyı siz ya da bir yakınınız kendi sesinizle okuyabilirsiniz.', 'Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'],
+    },
+    anordnen: ['Kutucuklarınızı her sayfadan düzenleyebilirsiniz.', 'Sağ üstteki dişliye (“{settings}”) dokunun.', 'Sonra en üstteki “{mineTiles}” satırına dokunun.', 'Kutucukları taşıyabilir ve büyüklüklerini seçebilirsiniz.', 'Sık kullandığınız kutucukları kolay ulaşılan yerlere koyun.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.', 'Kutucuklarınızı yazdırmak için ayarlarda “{printBoard}” satırına dokunun.'],
+    schreiben: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', 'Yazıyı sesli okutabilir ya da birine gösterebilirsiniz.', '“{largeKeys}” standart klavye yerine büyük harfler gösterir.', '“{leeren}” alanı boşaltır. Yanlışlıkla olduysa “{undo}” düğmesine dokunun.'],
+    zeichnen: ['Aşağıdaki “{zeichnen}” düğmesine dokunun.', 'Alana parmağınızla çizin ya da yazın.', 'Çizimi karşınızdaki kişiye gösterin.', '“{undo}” son çizgiyi siler.', '“{restart}” size boş bir alan verir. Yanlışlıkla olduysa “{undo}” düğmesine dokunun.', 'Sayfadan çıksanız da çizim kalır.', 'Çizim yalnızca bu cihazda kayıtlıdır.'],
+    karte: ['Afazi kartı, başkalarına afaziniz olduğunu anlatır.', 'Kartı ekranınızda gösterebilirsiniz.', '“{bearbeiten}” ile kişisel bilgilerinizi ekleyebilirsiniz.', 'Kartı yazdırabilir (“{drucken}”) ya da resim olarak kaydedebilirsiniz (“{lockScreen}”).', 'Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'],
+    wort: {
+      so: 'Nasıl çalışır',
+      steps: ['“{schreiben}”, sonra “{wort}” düğmesine dokunun.', 'Aradığınız kelimeyi tarif edin.', '“{wordButton}” düğmesine dokunun.', '{anbieter} uygun kelimeler önerir.'],
+      ruecklinks: ['Bir kelime bağlantı olarak görünüyorsa ona dokunabilirsiniz.', 'O zaman Tap for Words bu kelimeyle açılır.', 'Kelimeyi sesli okutabilir ya da kutucuk olarak kaydedebilirsiniz.'],
+      important: 'Önemli',
+      notices: ['Bunun için internet gerekir.', '“{wordButton}” düğmesine dokunduğunuzda tarifiniz {anbieter} hizmetine gönderilir.', 'Tarif, tarayıcı geçmişinizde de görünebilir.', 'Ad, adres ya da sağlık bilgisi yazmayın.', 'Öneriler yanlış olabilir.', '{anbieter} oturum açmanızı ya da çerezleri kabul etmenizi isteyebilir.', 'Tap for Words uygulamasının diğer tüm özelliklerini bu yapay zekâ hizmeti olmadan kullanabilirsiniz.'],
+    },
+    ton: { notices: ['Cihazınızın ses düzeyini kontrol edin.', 'Kulaklık ya da başka bir ses cihazı bağlı mı, kontrol edin.', 'Ayarlarda “{stimme}” bölümünü açın.', 'Başka bir ses seçin ve tekrar deneyin.'], testen: 'Sesi dene' },
+    install: {
+      intro: ['Tap for Words uygulamasını ana ekranınızdaki bir simgeyle açabilirsiniz.', 'Böylece uygulamayı daha hızlı bulursunuz.'],
+      iphone: ['Tap for Words sayfasını Safari ile açın.', '“Paylaş” düğmesine dokunun. Yeni iPhone’larda önce üç noktaya dokunun.', '“Ana Ekrana Ekle” seçeneğini seçin.', '“Ekle” düğmesine dokunun.'],
+      android: ['Tap for Words sayfasını tarayıcınızda açın.', 'Tarayıcı menüsünü açın.', '“Uygulamayı yükle” ya da “Ana ekrana ekle” seçeneğini seçin.'],
+      fertig: 'Tap for Words zaten kurulu.',
+    },
+    angehoerige: [
+      { titel: 'Birlikte hazırlayın', paragraphs: ['Günlük hayatta önemli olan kelimeleri ve cümleleri birlikte seçin.', 'Kişisel fotoğraflar kullanın, örneğin kişilerin, yerlerin ya da eşyaların fotoğraflarını.', 'Kişisel kutucuklar için birlikte ses kaydı da yapabilirsiniz.', 'Sık kullanılan kutucukları kolay ulaşılan yerlere koyun.', 'Hangi kutucuk boyunun ve hangi sesin iyi geldiğini birlikte deneyin.'] },
+      { titel: 'Konuşurken', paragraphs: ['Kişiye zaman tanıyın.', 'Her seferinde tek bir soru sorun.', 'Ne göstereceğine ya da söyleyeceğine kişi kendisi karar versin.', 'Yazmak, çizmek, bir fotoğraf ya da el hareketi de anlaşmaya yardım edebilir.'] },
+      { titel: 'Önemli', paragraphs: ['Afazisi olan her kişinin becerileri ve ihtiyaçları farklıdır.', 'Uygulamayı bu ihtiyaçlara göre birlikte düzenleyin.', 'Tap for Words günlük iletişimi destekler. Uygulama, dil ve konuşma terapisinin yerini tutmaz.'] },
+    ],
+  },
+  uk: {
+    nav: { hilfe: 'Довідка', kacheln: 'Спілкуватися за допомогою плиток', eigene: 'Створити власні плитки', anordnen: 'Змінити плитки', schreiben: 'Писати', zeichnen: 'Малювати', wort: 'Знайти слово', karte: 'Моя картка афазії', ton: 'Немає звуку?', install: 'Установити застосунок', angehoerige: 'Для близьких' },
+    beschreibung: 'Довідка для Tap for Words: плитки, письмо, пошук слів, картка афазії та звук.',
+    kacheln: ['Торкніться плитки.', 'Застосунок покаже її великою й озвучить текст.', 'Текст можна озвучити ще раз.', 'Екран можна комусь показати.', 'Кнопки «Назад» і «Далі» над плитками відкривають інші сторінки.'],
+    eigene: {
+      steps: ['Торкніться шестерні «{settings}» угорі праворуч, потім «{mineTiles}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'],
+      after: ['Можна використовувати власні фото або малюнки із застосунку.', 'Фото можна зберегти як плитку і без тексту.', 'За допомогою «{aufnehmen}» Ви або хтось із близьких можете самі озвучити текст.', 'Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'],
+    },
+    anordnen: ['Плитки можна змінити з будь-якої сторінки.', 'Торкніться шестерні «{settings}» угорі праворуч.', 'Потім торкніться «{mineTiles}» на самому верху.', 'Плитки можна пересувати, а також вибрати їхній розмір.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Торкніться «{fertig}», щоб зберегти зміни.', 'Щоб надрукувати плитки, торкніться в налаштуваннях «{printBoard}».'],
+    schreiben: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Текст можна озвучити або комусь показати.', '«{largeKeys}» показує великі літери замість звичайної клавіатури.', '«{leeren}» очищає поле. Якщо це сталося випадково, торкніться «{undo}».'],
+    zeichnen: ['Торкніться «{zeichnen}» унизу.', 'Малюйте або пишіть пальцем на полі.', 'Покажіть малюнок співрозмовнику.', '«{undo}» прибирає останню лінію.', '«{restart}» дає порожнє поле. Якщо це сталося випадково, торкніться «{undo}».', 'Малюнок залишиться, навіть якщо Ви закриєте сторінку.', 'Малюнок збережено лише на цьому пристрої.'],
+    karte: ['Картка афазії пояснює іншим, що у Вас афазія.', 'Картку можна показати на екрані.', 'За допомогою «{bearbeiten}» можна додати особисті дані.', 'Картку можна також надрукувати («{drucken}») або зберегти як зображення («{lockScreen}»).', 'Вказуйте лише те, що можуть бачити інші.'],
+    wort: {
+      so: 'Як це працює',
+      steps: ['Торкніться «{schreiben}», потім «{wort}».', 'Опишіть слово, яке шукаєте.', 'Торкніться «{wordButton}».', '{anbieter} запропонує відповідні слова.'],
+      ruecklinks: ['Якщо слово показано як посилання, його можна торкнутися.', 'Тоді Tap for Words відкриється з цим словом.', 'Його можна озвучити або зберегти як плитку.'],
+      important: 'Важливо',
+      notices: ['Для цього потрібен інтернет.', 'Ваш опис буде надіслано до {anbieter}, коли Ви торкнетеся «{wordButton}».', 'Він може залишитися і в історії браузера.', 'Не вводьте імен, адрес чи даних про здоров’я.', 'Пропозиції можуть бути хибними.', '{anbieter} може попросити увійти або прийняти файли cookie.', 'Усіма іншими функціями Tap for Words можна користуватися без цього сервісу.'],
+    },
+    ton: { notices: ['Перевірте гучність пристрою.', 'Перевірте, чи не підключено навушники або інший аудіопристрій.', 'Відкрийте «{stimme}» у налаштуваннях.', 'Виберіть інший голос і спробуйте ще раз.'], testen: 'Перевірити голос' },
+    install: {
+      intro: ['Tap for Words можна відкривати значком на початковому екрані.', 'Так Ви швидше знайдете застосунок.'],
+      iphone: ['Відкрийте Tap for Words у Safari.', 'Торкніться «Поширити». На новіших iPhone спершу торкніться трьох крапок.', 'Виберіть «На Початковий екран».', 'Торкніться «Додати».'],
+      android: ['Відкрийте Tap for Words у браузері.', 'Відкрийте меню браузера.', 'Виберіть «Установити додаток» або «Додати на головний екран».'],
+      fertig: 'Tap for Words уже встановлено.',
+    },
+    angehoerige: [
+      { titel: 'Налаштуйте разом', paragraphs: ['Разом виберіть слова й речення, важливі у щоденному житті.', 'Використовуйте особисті фото, наприклад людей, місць або речей.', 'Для власних плиток можна разом записати голос.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Разом спробуйте, який розмір плиток і який голос підходять.'] },
+      { titel: 'У розмові', paragraphs: ['Дайте людині час.', 'Ставте по одному запитанню.', 'Нехай людина сама вирішує, що показати чи сказати.', 'Письмо, малюнок, фото або жест теж можуть допомогти порозумітися.'] },
+      { titel: 'Важливо', paragraphs: ['Кожна людина з афазією має свої можливості й потреби.', 'Разом пристосуйте застосунок до цих потреб.', 'Tap for Words підтримує щоденне спілкування. Застосунок не замінює логопедичної терапії.'] },
+    ],
+  },
 };
 
 function fill<T>(value: T, values: Record<string, string>): T {

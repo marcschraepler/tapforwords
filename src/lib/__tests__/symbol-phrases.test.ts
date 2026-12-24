@@ -17,15 +17,17 @@ describe('symbol choice', () => {
   });
 
   it.each(LANGUAGES)('labels every symbol, with a sentence that fits the field and has a recording (%s)', (language) => {
-    const { w, m } = (JSON.parse(readFileSync('src/data/audio.json', 'utf8')) as Record<string, Record<'w' | 'm', Record<string, string>>>)[language];
-    const recorded = new Set(Object.keys({ ...w, ...m }));
+    const recordings = (JSON.parse(readFileSync('src/data/audio.json', 'utf8')) as Record<string, Record<'w' | 'm', Record<string, string>> | undefined>)[language];
+    // Turkish has no recordings yet (docs/speech-audio.md): the voice of the device speaks.
+    expect(recordings === undefined).toBe(language === 'tr');
+    const recorded = new Set(Object.keys({ ...recordings?.w, ...recordings?.m }));
     const labels = imageChoice(language).map((b) => b.wort);
     expect(new Set(labels).size, labels.join(', ')).toBe(labels.length);
     for (const b of imageChoice(language)) {
       expect(b.wort.trim(), b.name).not.toBe('');
       if (b.text) {
         expect(b.text.length, b.name).toBeLessThanOrEqual(CUSTOM_MAX_LENGTH);
-        expect(recorded.has(b.text), b.text).toBe(true);
+        if (recordings) expect(recorded.has(b.text), b.text).toBe(true);
       }
     }
   });

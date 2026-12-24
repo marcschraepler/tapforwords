@@ -1,5 +1,5 @@
 /**
- * Draft screenshots for App Store and Google Play in all nine languages, from the native web build (`npm run native:web` first).
+ * Draft screenshots for App Store and Google Play in all languages, from the native web build (`npm run native:web` first).
  * Rendered in Chromium at the sizes the stores ask for: fine for choosing motifs and texts, not proof of how a device looks.
  * Usage: node scripts/store-screenshots.mjs [target folder]
  */
@@ -13,7 +13,7 @@ if (!existsSync('dist-native/index.html')) throw new Error('dist-native is missi
 
 const PORT = 4960;
 const BASE = `http://localhost:${PORT}`;
-const LANGUAGES = ['de', 'en', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl'];
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl', 'tr', 'uk'];
 /** Pixel sizes: docs/store-readiness.md, D1 and D2. */
 const DEVICES = {
   'iphone-6.9': { width: 440, height: 956, scale: 3 },

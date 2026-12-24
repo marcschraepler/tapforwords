@@ -123,7 +123,7 @@ test('a symbol with two meanings only gives its word', async ({ page }) => {
 
 test('the words fit on a small phone and with large text, in every language', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'])
+  for (const path of ['/de/', '/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/'])
     for (const size of ['100%', '200%']) {
       await page.goto(path);
       await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });

@@ -2,7 +2,7 @@ import { expect, test, close } from './helpers';
 import type { Page } from '@playwright/test';
 
 const FIRST_USE = 'navigator-sprechhilfe-erstinfo';
-const LANGUAGES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/'];
+const LANGUAGES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/'];
 const line = (page: Page) => page.locator('[data-app-firstuse]:visible');
 const tiles = (page: Page) => page.locator('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile');
 const ring = (page: Page, pseudo: '::before' | '::after') =>
@@ -114,7 +114,7 @@ test('without local storage the board still works', async ({ page }) => {
 // The guidance takes no space: every tile sits exactly where a returning visitor has it, before and after closing,
 // and the panel never covers a tile. The two widest sizes are the phone frame on the computer page.
 for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390], [820, 1180], [1280, 800], [1440, 900]] as const)
-  test(`${w}×${h}: in all nine languages the tiles do not move and stay uncovered`, async ({ page }) => {
+  test(`${w}×${h}: in every language the tiles do not move and stay uncovered`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     for (const path of LANGUAGES) {
       await page.goto(path);

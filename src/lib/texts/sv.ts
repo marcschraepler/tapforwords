@@ -293,7 +293,7 @@ export const sv: AppTexts = {
     subline: 'Gratis kommunikationsstöd för vuxna med afasi.',
     beschreibung: 'Tryck på en bild för att få en mening uppläst. Skriv eller rita det du vill säga.',
     aac: 'Utformningen tar stöd i vetenskaplig kunskap. Tap for Words har ännu inte undersökts systematiskt tillsammans med personer med afasi.',
-    features: 'Utan reklam · Utan konto · På 9 språk',
+    features: 'Utan reklam · Utan konto · På 11 språk',
     tryOut: '← Prova direkt.',
     tryOutWrite: '← Skriv ett meddelande att visa eller spela upp.',
     tryOutDraw: '← Rita det du menar.',

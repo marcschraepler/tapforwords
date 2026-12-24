@@ -107,5 +107,29 @@
     ["Utan det ser jag dalit, sitter på nasan.", ["glasögon"]],
     ["För att klippa papper, två blad.", ["sax"]],
     ["Kall maskin i köket för mjölken.", ["kylskåp"]]
+  ],
+  "tr": [
+    ["Onunla saç kurutulur.", ["saç kurutma makinesi", "fön makinesi"]],
+    ["Mutfak, ekmek, sıcak, kahverengi.", ["ekmek kızartma makinesi", "tost makinesi"]],
+    ["Yuvarlak, saati gösterir.", ["saat", "duvar saati", "kol saati"]],
+    ["Onunla şarap şişesi açılır.", ["tirbuşon", "şişe açacağı"]],
+    ["Yağmur yağınca başımın üstünde tutarım ve", ["şemsiye"]],
+    ["Sabahları onunla diş fırçalanır.", ["diş fırçası"]],
+    ["Onunla evin kapısı açılır.", ["anahtar"]],
+    ["O olmadan kötü görüyrum, burnumun üstünde.", ["gözlük"]],
+    ["Kâğıt kesmek için, iki ağızlı.", ["makas"]],
+    ["Mutfakta süt için soğuk alet.", ["buzdolabı"]]
+  ],
+  "uk": [
+    ["Цим сушать волосся.", ["фен"]],
+    ["Кухня, хліб, гаряче, коричневе.", ["тостер"]],
+    ["Круглий, показує час.", ["годинник"]],
+    ["Цим відкривають пляшку вина.", ["штопор", "коркотяг", "відкривачка"]],
+    ["Коли йде дощ, я тримаю це над головою і", ["парасолька", "парасоля"]],
+    ["Цим уранці чистять зуби.", ["зубна щітка"]],
+    ["Цим відчиняють двері будинку.", ["ключ", "ключі"]],
+    ["Без цього я погано баччу, воно на носі.", ["окуляри"]],
+    ["Щоб різати папір, два леза.", ["ножиці"]],
+    ["Холодний прилад на кухні для молока.", ["холодильник"]]
   ]
 }

@@ -5,7 +5,7 @@ import type { Language } from './bases';
 export const APP_VERSION: string = pkg.version;
 
 const DESIGNATION: Record<Language, string> = {
-  de: 'Version', en: 'Version', fr: 'Version', es: 'Versión', it: 'Versione', nl: 'Versie', pl: 'Wersja', pt: 'Versão', sv: 'Version',
+  de: 'Version', en: 'Version', fr: 'Version', es: 'Versión', it: 'Versione', nl: 'Versie', pl: 'Wersja', pt: 'Versão', sv: 'Version', tr: 'Sürüm', uk: 'Версія',
 };
 
 /** “Version 1.0.0” in the language of the interface. */

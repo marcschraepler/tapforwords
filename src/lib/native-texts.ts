@@ -11,4 +11,6 @@ export const STORAGE_ERROR_APP: Record<Language, string> = {
   pt: 'Não é possível salvar agora. Talvez o espaço do aparelho esteja cheio.',
   nl: 'Opslaan is nu niet mogelijk. Mogelijk is het geheugen vol.',
   pl: 'Teraz nie można zapisać. Pamięć urządzenia może być pełna.',
+  tr: 'Şu anda kaydedilemiyor. Cihazın belleği dolu olabilir.',
+  uk: 'Зараз не вдається зберегти. Можливо, пам’ять пристрою заповнена.',
 };

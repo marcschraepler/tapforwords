@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 
-const LanguageField = z.enum(['de', 'fr', 'it', 'en', 'sv', 'es', 'pt', 'nl', 'pl']);
+const LanguageField = z.enum(['de', 'fr', 'it', 'en', 'sv', 'es', 'pt', 'nl', 'pl', 'tr', 'uk']);
 const Names = z.record(z.string().min(1), z.string().regex(/^[0-9a-f]{16}$/));
 
 /** voices.json: the bundled voices including attribution. Maintained by hand, not in the CMS. */

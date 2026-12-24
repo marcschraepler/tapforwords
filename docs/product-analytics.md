@@ -27,7 +27,7 @@ All names begin with `sprechhilfe-`. Each number means "in this many app loads t
 | `stopp` | Announcement aborted | `quelle`: gross, probe | Hint at announcements that are too long or unwanted | Aborting has many reasons |
 | `stimme-fehlt` | Announcement not possible | `grund`: keine-stimme, nicht-unterstuetzt, ansage-fehlgeschlagen | Technical reliability of speech output | Muted devices are not detected |
 | `stimme` | Voice type chosen | `art`: sprechhilfe, geraet | Is the bundled voice worthwhile | Only those who change the setting |
-| `sprache` | Language switched | `ziel`: one of the nine languages | Which language versions are in demand | The distribution of all users is shown by the page paths |
+| `sprache` | Language switched | `ziel`: one of the eleven languages | Which language versions are in demand | The distribution of all users is shown by the page paths |
 | `satz-neu` | Custom sentence created | – | Is personalization used | Says nothing about quantity or content |
 | `foto-neu` | Custom photo created | – | As above | As above |
 | `karte-angepasst` | Aphasia card changed | – | Is the card used personally | As above |

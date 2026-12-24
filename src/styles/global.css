@@ -1,7 +1,7 @@
 /* Inter self-hosted via @fontsource: no external font requests (clinic Wi-Fi),
    Files end up fingerprinted in /_astro and can therefore be cached by the service worker */
-/* Only latin + latin-ext: the full imports pull 7 subsets (cyrillic, greek,
-   vietnamese …) into the SW precache, German-language content does not need them */
+/* Only the subsets the languages need: latin, latin-ext and, for Ukrainian, cyrillic with cyrillic-ext (Ґ).
+   The full imports would also pull greek and vietnamese */
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-500.css";
 @import "@fontsource/inter/latin-600.css";
@@ -10,6 +10,14 @@
 @import "@fontsource/inter/latin-ext-500.css";
 @import "@fontsource/inter/latin-ext-600.css";
 @import "@fontsource/inter/latin-ext-700.css";
+@import "@fontsource/inter/cyrillic-400.css";
+@import "@fontsource/inter/cyrillic-500.css";
+@import "@fontsource/inter/cyrillic-600.css";
+@import "@fontsource/inter/cyrillic-700.css";
+@import "@fontsource/inter/cyrillic-ext-400.css";
+@import "@fontsource/inter/cyrillic-ext-500.css";
+@import "@fontsource/inter/cyrillic-ext-600.css";
+@import "@fontsource/inter/cyrillic-ext-700.css";
 @import "tailwindcss";
 
 @theme {

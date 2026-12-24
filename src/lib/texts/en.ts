@@ -295,7 +295,7 @@ export const en: AppTexts = {
     subline: 'Free communication aid for adults with aphasia.',
     beschreibung: 'Tap a picture to hear a phrase read aloud. Write or draw what you want to say.',
     aac: 'Research-informed design. Tap for Words has not yet been systematically evaluated with people with aphasia.',
-    features: 'Ad-free · No sign-up · In 9 languages',
+    features: 'Ad-free · No sign-up · In 11 languages',
     tryOut: '← Try it now.',
     tryOutWrite: '← Write a message to show or speak.',
     tryOutDraw: '← Draw what you mean.',

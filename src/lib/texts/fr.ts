@@ -321,7 +321,7 @@ export const fr: AppTexts = {
     subline: 'Aide à la communication gratuite pour les adultes avec aphasie.',
     beschreibung: 'Touchez une image pour faire lire une phrase à voix haute. Écrivez ou dessinez ce que vous voulez dire.',
     aac: 'La conception s’appuie sur des connaissances scientifiques. Tap for Words n’a pas encore été étudié de façon systématique avec des personnes aphasiques.',
-    features: 'Sans publicité · Sans inscription · En 9 langues',
+    features: 'Sans publicité · Sans inscription · En 11 langues',
     tryOut: '← Essayez dès maintenant.',
     tryOutWrite: '← Écrivez un message à montrer ou à faire lire.',
     tryOutDraw: '← Dessinez ce que vous voulez dire.',

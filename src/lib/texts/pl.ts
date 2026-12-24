@@ -341,7 +341,7 @@ export const pl: AppTexts = {
     subline: 'Bezpłatna pomoc w komunikacji dla dorosłych z afazją.',
     beschreibung: 'Dotknij obrazka, aby usłyszeć zdanie. Napisz lub narysuj, co chcesz powiedzieć.',
     aac: 'Projekt opiera się na wiedzy naukowej. Tap for Words nie było jeszcze systematycznie badane z udziałem osób z afazją.',
-    features: 'Bez reklam · Bez rejestracji · W 9 językach',
+    features: 'Bez reklam · Bez rejestracji · W 11 językach',
     tryOut: '← Wypróbuj od razu.',
     tryOutWrite: '← Napisz wiadomość, by ją pokazać lub odczytać.',
     tryOutDraw: '← Narysuj, co chcesz powiedzieć.',

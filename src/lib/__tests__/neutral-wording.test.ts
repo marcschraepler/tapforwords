@@ -7,6 +7,8 @@ const MALE: Partial<Record<(typeof LANGUAGES)[number], RegExp>> = {
   pt: /obrigado|juntos|sozinho|incomodado|perdido|(?:estou|sentindo) (?:cansado|inseguro|calmo)/i,
   pl: /(?:^|\s)(?:sam|zmęczony|pewny|otrzymałem)(?=[\s.])/i,
   fr: /me sens (?:seul|fatigué)(?=[\s.])|rester seul(?=[\s.])/i,
+  // A preceding letter would make it part of another word; \b does not know Cyrillic.
+  uk: /(?<!\p{L})(?:сам|самотній|втомлений|впевнений|невпевнений|голодний|радий|спокійний|сумний|злий|заблукав|загубився|отримав)(?!\p{L})/iu,
   it: /mi sento (?:solo|stanco|insicuro|tranquillo)|restare solo/i,
 };
 
