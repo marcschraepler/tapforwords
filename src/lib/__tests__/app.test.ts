@@ -624,10 +624,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     }
   });
 
-  it('uses the ClientRouter and intercepts HTML fetches in the offline worker', () => {
+  // That the worker answers the page requests of the ClientRouter is checked in worker.test.ts.
+  it('uses the ClientRouter on every page', () => {
     for (const path of LANGUAGES.flatMap(pathsFrom)) expect(page(path), path).toContain('astro-view-transitions-enabled');
-    const sw = workerSource('de');
-    expect(sw).toContain("accept')?.includes('text/html')");
   });
 
   it('connects all versions reciprocally via hreflang', () => {

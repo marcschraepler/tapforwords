@@ -10,12 +10,13 @@ const pathFrom = (a: unknown) => new URL(typeof a === 'string' ? a : (a as { url
 interface Reply {
   ok: boolean;
   type?: string;
+  headers: { get: () => string };
   content: string;
   text: () => Promise<string>;
   json: () => Promise<unknown>;
   clone: () => Reply;
 }
-const response = (content: string, ok = true, type = 'basic'): Reply => ({ ok, type, content, text: async () => content, json: async () => JSON.parse(content), clone: () => response(content, ok, type) });
+const response = (content: string, ok = true, type = 'basic'): Reply => ({ ok, type, headers: { get: () => '' }, content, text: async () => content, json: async () => JSON.parse(content), clone: () => response(content, ok, type) });
 
 function build() {
   const source = workerSource('de');
@@ -79,9 +80,9 @@ function build() {
     handler.install({ waitUntil: (p: Promise<unknown>) => (run = p) });
     await run;
   };
-  const retrieve = (path: string) => {
+  const retrieve = (path: string, mode = 'navigate', accept = 'text/html') => {
     let result!: Promise<Reply>;
-    handler.fetch({ request: { method: 'GET', mode: 'navigate', url: ORIGIN + path, headers: { get: () => 'text/html' } }, waitUntil: (p: Promise<unknown>) => void p.catch(() => {}), respondWith: (p: Promise<Reply>) => (result = p) });
+    handler.fetch({ request: { method: 'GET', mode, url: ORIGIN + path, headers: { get: () => accept } }, waitUntil: (p: Promise<unknown>) => void p.catch(() => {}), respondWith: (p: Promise<Reply>) => (result = p) });
     return result;
   };
   const remember = (path: string, content: string, name = version) => {
@@ -140,6 +141,15 @@ describe('Sprechhilfe-Worker: Installation', () => {
     await vi.waitFor(() => expect(stored.has(help)).toBe(true));
   });
 
+  it('refuses a foreign page in place of the board and keeps the old cache', async () => {
+    const w = build();
+    w.remember('/de/', 'alt', 'sprechhilfe-alt');
+    w.netz.mockImplementation(async () => response('<h1>Wi-Fi sign-in</h1>'));
+    await expect(w.install()).rejects.toThrow();
+    expect(w.storage.has(w.version)).toBe(false);
+    expect(w.storage.get('sprechhilfe-alt')!.get('/de/')!.content).toBe('alt');
+  });
+
   it('stores no page whose files are missing', async () => {
     const w = build();
     const help = w.pages.find((p) => !offlineCore('de').includes(p))!;
@@ -170,6 +180,15 @@ describe('Sprechhilfe-Worker: Seitenabruf', () => {
     const w = withPage();
     w.netz.mockResolvedValue(response('Fehler', false));
     expect((await w.retrieve('/de/')).content).toBe('gespeichert');
+  });
+
+  it('answers the page requests of the ClientRouter as well, which carry no mode and no accept header of their own', async () => {
+    vi.useFakeTimers();
+    const w = withPage();
+    w.netz.mockImplementation(() => new Promise<Reply>(() => {}));
+    const run = w.retrieve('/de/', 'cors', '*/*');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((await run).content).toBe('gespeichert');
   });
 
   it('does not store the page from the network: it may already belong to the next deployment', async () => {

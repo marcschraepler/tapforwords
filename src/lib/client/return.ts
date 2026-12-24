@@ -14,7 +14,7 @@ const FOCUS_DEADLINE = 3000;
 
 function load(): Record<string, Memo> {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEYS.RETURN) ?? '{}') as Record<string, Memo>;
+    return (JSON.parse(sessionStorage.getItem(STORAGE_KEYS.RETURN) ?? '{}') ?? {}) as Record<string, Memo>;
   } catch {
     return {};
   }

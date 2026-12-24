@@ -107,6 +107,9 @@ export function unlockAudio(): void {
   void element.play().catch(() => {});
 }
 
+/** A sign-in page that answered in place of a recording; it would stay silent for good. */
+const foreign = (r: Response | undefined): boolean => r?.headers.get('content-type')?.includes('text/html') ?? false;
+
 /** After choosing a bundled voice, fetch all its sentences for offline use (max. 4 in parallel). */
 export async function keepOffline(kind: Gender): Promise<void> {
   const v = directory();
@@ -118,7 +121,10 @@ export async function keepOffline(kind: Gender): Promise<void> {
     while (next < paths.length) {
       const path = paths[next++];
       try {
-        if (!(await cache.match(path))) await cache.add(path);
+        const there = await cache.match(path);
+        if (there && !foreign(there)) continue;
+        await cache.add(path);
+        if (foreign(await cache.match(path))) await cache.delete(path);
       } catch {
         /* a single missing file does not block the others */
       }

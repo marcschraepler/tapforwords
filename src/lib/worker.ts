@@ -90,11 +90,14 @@ function verweise(text, pfad) {
 /** Generous, because weak Wi-Fi is slow, but a hanging request must not block the installation for ever. */
 const frist = () => (AbortSignal.timeout ? AbortSignal.timeout(LADEFRIST) : undefined);
 
+/** A sign-in or error page can answer in place of a file and still report success. Stored, it would break the app for good. */
+const fremd = (pfad, antwort) => !pfad.endsWith('/') && (antwort.headers.get('content-type') || '').includes('text/html');
+
 /** A short network dropout should not cost the whole installation. streng (manual update): bypass the HTTP cache. */
 async function hole(pfad, streng) {
   const lade = async () => {
     const antwort = await fetch(new Request(pfad, streng ? { cache: 'reload', signal: frist() } : { signal: frist() }));
-    if (!antwort.ok) throw new Error(pfad + ' ' + antwort.status);
+    if (!antwort.ok || fremd(pfad, antwort)) throw new Error(pfad + ' ' + antwort.status);
     return antwort;
   };
   return lade().catch(lade);
@@ -110,7 +113,10 @@ async function ladeSeiten(cache, seiten, streng) {
       seiten.map(async (pfad) => {
         const antwort = await hole(pfad, streng);
         antworten.push([pfad, antwort]);
-        return verweise(await antwort.clone().text(), pfad);
+        const dateien = verweise(await antwort.clone().text(), pfad);
+        // Every page of the app needs scripts and styles; one without them comes from somebody else.
+        if (dateien.length === 0) throw new Error(pfad + ' is not a page of the app');
+        return dateien;
       }),
     )
   ).flat();
@@ -122,7 +128,7 @@ async function ladeSeiten(cache, seiten, streng) {
         gesehen.add(pfad);
         // The hash in the name keeps an already stored file valid; that saves data on every update.
         const vorhanden = await (streng ? cache : caches).match(pfad, { ignoreVary: true });
-        await cache.put(pfad, vorhanden || (await hole(pfad, streng)));
+        await cache.put(pfad, vorhanden && !fremd(pfad, vorhanden) ? vorhanden : await hole(pfad, streng));
         if (/\.(woff2?|ttf|png|svg|webp)$/.test(pfad)) return;
         const antwort = await cache.match(pfad);
         naechste.push(...verweise(await antwort.text(), pfad));
@@ -140,9 +146,10 @@ const ladeWeitere = (cache, seiten, streng) =>
 const ladeBilder = (cache, bilder, streng) => Promise.all(bilder.map((pfad) => hole(pfad, streng).then((antwort) => cache.put(pfad, antwort)).catch(() => {})));
 
 /** The pages for communicating are mandatory; help, settings and images are not and must not prevent offline use. */
-async function ladeAlles(cache, streng) {
+async function ladeAlles(cache, streng, frueh) {
   await ladeSeiten(cache, PFLICHT, streng);
-  await Promise.all([ladeBilder(cache, BILDER, streng), ladeWeitere(cache, SEITEN.filter((p) => !PFLICHT.includes(p)), streng)]);
+  const weitere = Promise.all([ladeBilder(cache, BILDER, streng), ladeWeitere(cache, SEITEN.filter((p) => !PFLICHT.includes(p)), streng)]);
+  await (frueh ? Promise.race([weitere, new Promise((fertig) => setTimeout(fertig, ERSTFRIST))]) : weitere);
 }
 
 let ergaenzung = null;
@@ -168,9 +175,12 @@ function ergaenze() {
 async function installiere() {
   const gabEsSchon = await caches.has(VERSION);
   try {
+    // Without an earlier version nothing works offline yet: then one hanging help page must not hold up the board.
+    // With one, the old version stays until the new one has everything it can get.
+    const erste = !(await caches.keys()).some((n) => n.startsWith(PRAEFIX) && n !== VERSION);
     const cache = await caches.open(VERSION);
-    await ladeAlles(cache, false);
-    await cache.add(BUILD).catch(() => {});
+    await ladeAlles(cache, false, erste);
+    await hole(BUILD, false).then((antwort) => cache.put(BUILD, antwort)).catch(() => {});
   } catch (fehler) {
     if (!gabEsSchon) await caches.delete(VERSION);
     throw fehler;
@@ -248,8 +258,8 @@ self.addEventListener('fetch', (event) => {
   // Weak clinic Wi-Fi: if the network hangs, show the stored page after WARTEZEIT.
   // The page from the network is never stored here: after a deployment it refers to files this version does not have,
   // and a dropout would leave an unusable board. A new version arrives only complete, with its own worker.
-  const akzeptiertHtml = anfrage.headers.get('accept')?.includes('text/html') === true;
-  if ((anfrage.mode === 'navigate' || akzeptiertHtml) && url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
+  // Changing pages inside the app fetches the page by script (ClientRouter), so neither the mode nor “accept” tells it apart.
+  if (url.pathname.startsWith(BASIS) && SEITEN_SET.has(url.pathname)) {
     const netz = fetch(anfrage);
     event.waitUntil(netz.then((antwort) => (antwort.ok ? ergaenze() : undefined)).catch(() => {}));
     event.respondWith(
@@ -301,7 +311,7 @@ self.addEventListener('fetch', (event) => {
         (treffer) =>
           treffer ||
           fetch(anfrage).then((antwort) => {
-            if (antwort.ok && !url.pathname.endsWith('.wasm')) {
+            if (antwort.ok && !fremd(url.pathname, antwort) && !url.pathname.endsWith('.wasm')) {
               const kopie = antwort.clone();
               caches.open(VERSION).then((cache) => cache.put(anfrage, kopie)).catch(() => {});
             }
@@ -326,6 +336,7 @@ export function buildWorker(w: { basis: string; prefix: string; version: string;
     `const BILDORDNER = ${JSON.stringify(w.imageFolder)};`,
     'const WARTEZEIT = 3000;',
     'const LADEFRIST = 60000;',
+    'const ERSTFRIST = 15000;',
     "const BUILD = '/build.json';",
   ];
   return `${head.join('\n')}\n\n${BODY}`;

@@ -31,7 +31,7 @@ export function updateRuntime(signal?: AbortSignal): Promise<void> {
       if (await cache.match(path)) continue;
       await threeTimes(signal ?? new AbortController().signal, async () => {
         const response = await fetch(path, { signal, cache: 'no-cache' });
-        if (!response.ok) throw new Error(`${path}: ${response.status}`);
+        if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error(`${path}: ${response.status}`);
         await cache.put(path, response);
       });
     }
@@ -117,7 +117,7 @@ export async function loadVoice(language: Language, kind: Gender, progress: (per
   void navigator.storage?.persist?.();
   const retrieve = async (path: string) => {
     const response = await fetch(path, { signal, cache: 'no-cache' });
-    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error(`${path}: ${response.status}`);
     return response;
   };
   try {
