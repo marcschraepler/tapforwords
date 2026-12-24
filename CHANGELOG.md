@@ -4,6 +4,15 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** In “Draw”, you can choose your own photo and draw on it to show someone what you mean.
+- **Data:** The photo you draw on stays only on your device, together with your drawing. After “Start over” it is kept so that “Undo” can bring it back; at most the last three photos are kept, and “Reset” deletes them all. They are not part of “Back up data”. Your original photo is not changed, and drawings you already have are kept.
+- **Improved:** A second, unintended tap right after “Read again” or “Listen” no longer silences the sentence that has just started.
+- **Improved:** On the first visit, a single page that loads badly no longer delays offline use of the board.
+- **Fixed:** With a connection that hangs, “Write”, “Draw” and the other pages now open from your device after a few seconds instead of not at all.
+- **Fixed:** A sign-in or error page of a Wi-Fi network can no longer replace the stored app, its pictures or its voice recordings.
+- **Fixed:** On a computer, selecting text in a tile and letting go of the mouse beside the window no longer closes it.
+- **Fixed:** When you use the keyboard on your first visit, the note no longer hides the button you have reached.
+
 ## [1.9.3] - 2026-12-24
 
 - **Fixed:** If a photo or recording cannot be saved because the browser tab is private, the app now says so and suggests a normal tab instead of blaming full storage.

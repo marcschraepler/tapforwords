@@ -23,8 +23,15 @@ createServer(async (request, response) => {
     return;
   }
   if (fault.aus || fault.abort?.some((part) => pathname.includes(part))) return void request.socket.destroy();
+  // Connected, but nothing ever arrives, as in an overloaded clinic network.
+  if (fault.hang?.some((part) => pathname.includes(part))) return;
   if (fault.slow === pathname) await new Promise((done) => setTimeout(done, 4000));
   if (fault.foreign && pathname.endsWith('/')) {
+    response.writeHead(200, { 'Content-Type': TYPEN['.html'] });
+    return void response.end('<h1>Wi-Fi sign-in</h1>');
+  }
+  // Something between the device and the site answers everything with its own page and calls it a success.
+  if ((fault.intercepted === true && !pathname.endsWith('/sw.js')) || (Array.isArray(fault.intercepted) && fault.intercepted.some((part) => pathname.includes(part)))) {
     response.writeHead(200, { 'Content-Type': TYPEN['.html'] });
     return void response.end('<h1>Wi-Fi sign-in</h1>');
   }
