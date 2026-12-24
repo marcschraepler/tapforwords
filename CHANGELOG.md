@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-24
+
 - **Fixed:** On narrow phones, “Don't know” stays on one line in most languages, and the pictures no longer shift slightly while the board is loading.
 
 ## [1.9.0] - 2026-12-24
@@ -281,7 +283,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/marcschraepler/tapforwords/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/marcschraepler/tapforwords/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/marcschraepler/tapforwords/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/marcschraepler/tapforwords/compare/v1.7.3...v1.8.0
