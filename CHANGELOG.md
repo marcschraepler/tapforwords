@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-24
+
 - **New:** In “Draw”, you can choose your own photo and draw on it to show someone what you mean.
 - **Data:** The photo you draw on stays only on your device, together with your drawing. After “Start over” it is kept so that “Undo” can bring it back; at most the last three photos are kept, and “Reset” deletes them all. They are not part of “Back up data”. Your original photo is not changed, and drawings you already have are kept.
 - **Improved:** A second, unintended tap right after “Read again” or “Listen” no longer silences the sentence that has just started.
@@ -300,7 +302,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/marcschraepler/tapforwords/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/marcschraepler/tapforwords/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/marcschraepler/tapforwords/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/marcschraepler/tapforwords/compare/v1.9.0...v1.9.1
