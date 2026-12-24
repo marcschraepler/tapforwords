@@ -24,6 +24,8 @@ export const ABOUT_HREFLANG = [
   { hreflang: 'pl', href: 'https://tapforwords.app/pl/about/' },
   { hreflang: 'tr', href: 'https://tapforwords.app/tr/about/' },
   { hreflang: 'uk', href: 'https://tapforwords.app/uk/about/' },
+  { hreflang: 'ru', href: 'https://tapforwords.app/ru/about/' },
+  { hreflang: 'zh-CN', href: 'https://tapforwords.app/zh/about/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/about/' },
 ];
 
@@ -39,6 +41,8 @@ export const CONTACT_HREFLANG = [
   { hreflang: 'pl', href: 'https://tapforwords.app/pl/contact/' },
   { hreflang: 'tr', href: 'https://tapforwords.app/tr/contact/' },
   { hreflang: 'uk', href: 'https://tapforwords.app/uk/contact/' },
+  { hreflang: 'ru', href: 'https://tapforwords.app/ru/contact/' },
+  { hreflang: 'zh-CN', href: 'https://tapforwords.app/zh/contact/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/contact/' },
 ];
 
@@ -54,6 +58,8 @@ export const BACKGROUND_HREFLANG = [
   { hreflang: 'pl', href: 'https://tapforwords.app/pl/background/' },
   { hreflang: 'tr', href: 'https://tapforwords.app/tr/background/' },
   { hreflang: 'uk', href: 'https://tapforwords.app/uk/background/' },
+  { hreflang: 'ru', href: 'https://tapforwords.app/ru/background/' },
+  { hreflang: 'zh-CN', href: 'https://tapforwords.app/zh/background/' },
   { hreflang: 'x-default', href: 'https://tapforwords.app/background/' },
 ];
 

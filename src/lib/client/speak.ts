@@ -73,6 +73,8 @@ const voicesKey = (language: Language = pageTexts().language) =>
     pl: STORAGE_KEYS.VOICE_PL,
     tr: STORAGE_KEYS.VOICE_TR,
     uk: STORAGE_KEYS.VOICE_UK,
+    ru: STORAGE_KEYS.VOICE_RU,
+    zh: STORAGE_KEYS.VOICE_ZH,
   })[language];
 
 function read(key: string): string | null {

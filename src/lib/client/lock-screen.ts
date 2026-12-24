@@ -22,6 +22,9 @@ export interface LockScreenDetails {
   shortAddress: string;
 }
 
+/** Punctuation that must not start a line, in Chinese texts without spaces. */
+const CLOSING = /^[，。、：；？！”）]/;
+
 export function wrap(text: string, fits: (line: string) => boolean): string[] {
   const lines: string[] = [];
   let line = '';
@@ -34,6 +37,7 @@ export function wrap(text: string, fits: (line: string) => boolean): string[] {
       while (line.length > 1 && !fits(line)) {
         let n = line.length - 1;
         while (n > 1 && !fits(line.slice(0, n))) n--;
+        if (n > 1 && CLOSING.test(line.slice(n))) n--;
         lines.push(line.slice(0, n));
         line = line.slice(n);
       }

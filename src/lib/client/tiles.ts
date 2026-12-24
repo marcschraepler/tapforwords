@@ -79,15 +79,6 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
     };
 
     buttons.forEach((k) => k.addEventListener('click', () => page(Number(k.dataset.appPage)), { signal }));
-    const toStart = () => {
-      if (sheet === 0) return;
-      haptics('leicht');
-      wish = 0;
-      distribute();
-    };
-    // Shortcut for pointers only, so the title stays a heading.
-    if (grid.dataset.appOrder === BOARD)
-      root.querySelector('.app-title')?.addEventListener('click', () => root.dataset.appMode !== 'anordnen' && toStart(), { signal });
 
     let start: { x: number; y: number } | null = null;
     let swiped = false;

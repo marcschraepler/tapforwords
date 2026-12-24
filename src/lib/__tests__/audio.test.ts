@@ -40,7 +40,7 @@ describe('Sprechhilfe: audio of the fixed sentences', () => {
       const known = new Set(fixedTexts(language));
       const root = join('dist', appContent(language).basis);
       const pages = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
-        (p) => p.endsWith('index.html') && (language !== 'en' || !/^(?:de|fr|it|sv|es|pt|nl|pl|tr|uk)\//.test(p)),
+        (p) => p.endsWith('index.html') && (language !== 'en' || !/^(?:de|fr|it|sv|es|pt|nl|pl|tr|uk|ru|zh)\//.test(p)),
       );
       for (const page of pages)
         for (const match of readFileSync(join(root, page), 'utf8').matchAll(/ data-sentence="([^"]+)"/g))

@@ -1,4 +1,4 @@
-const PATH = /^\/app(\/(?:(?:de|fr|it|sv|es|pt|nl|pl|tr|uk)\/)?write\/)$/;
+const PATH = /^\/app(\/(?:(?:de|fr|it|sv|es|pt|nl|pl|tr|uk|ru|zh)\/)?write\/)$/;
 
 /** Only the word search return link leads into the app. The writing page checks the word itself (`readWordReturnLink`). */
 export function backTarget(address: string): string | null {

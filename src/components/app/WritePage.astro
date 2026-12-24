@@ -79,6 +79,7 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
         </div>
       </div>
 
+      {f.buchstaben.length > 0 && (<>
       <button type="button" class="app-button app-keys-switch" data-app-keys-toggle data-app-keys-on={t.normaleKeyboard} data-app-keys-off={t.largeKeys} aria-expanded="false">
         <Icon name="ph:squares-four-bold" class="app-keys-icon-open" aria-hidden="true" />
         <Icon name="ph:keyboard-bold" class="app-keys-icon-close" aria-hidden="true" />
@@ -120,6 +121,7 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
         </div>
         </div>
       </div>
+      </>)}
     </div>
     {wordActive && (
       <div

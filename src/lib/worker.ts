@@ -39,6 +39,8 @@ const PREFIXES: Record<Language, string> = {
   pl: 'pomoc-mowieniu-',
   tr: 'iletisim-yardimi-',
   uk: 'dopomoha-movlennia-',
+  ru: 'pomoshch-obshcheniya-',
+  zh: 'goutong-gongju-',
 };
 
 /* global __BUILD_ID__ */

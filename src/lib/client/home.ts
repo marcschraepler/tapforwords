@@ -422,7 +422,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     const typed = sentenceField.value === filledText ? '' : sentenceField.value;
     const words = `${wordField.value} ${typed}`
       .toLocaleLowerCase(language)
-      .split(/[\s.,!?;:„“"()]+/)
+      .split(/[\s.,!?;:„“"()，。？！]+/)
       .filter((w) => w.length >= 2);
     const matchValue = (button: HTMLElement) => {
       if (symbol && button.dataset.appSymbol === symbol) return 3;
@@ -537,7 +537,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   document.addEventListener(SPEAK_EVENT, checkButtons, { signal });
 
   const shortText = () => {
-    const text = sentenceField.value.trim().replace(/[.!?…]+$/u, '');
+    const text = sentenceField.value.trim().replace(/[.!?…。？！]+$/u, '');
     const shortened = document.documentElement.lang === 'de' ? text.replace(/^(?:Ich (?:möchte|brauche|hätte gern)\s+(?:(?:einen?|eine|etwas)\s+)?|Bitte\s+)/iu, '') : text;
     return cleanWord(shortened || text);
   };

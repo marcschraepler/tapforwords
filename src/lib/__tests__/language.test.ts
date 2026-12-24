@@ -20,6 +20,8 @@ describe('Speech aid language detection', () => {
     expect(appTargetForLanguages(['ko', 'de'])).toBe('de');
     expect(appTargetForLanguages(['uk-UA', 'de'])).toBe('uk');
     expect(appTargetForLanguages(['tr-TR', 'de'])).toBe('tr');
+    expect(appTargetForLanguages(['ru-RU', 'de'])).toBe('ru');
+    expect(appTargetForLanguages(['zh-Hans-CN', 'de'])).toBe('zh');
     expect(appTargetForLanguages([])).toBe('de');
   });
 });

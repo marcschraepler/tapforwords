@@ -1,6 +1,6 @@
 /* Inter self-hosted via @fontsource: no external font requests (clinic Wi-Fi),
    Files end up fingerprinted in /_astro and can therefore be cached by the service worker */
-/* Only the subsets the languages need: latin, latin-ext and, for Ukrainian, cyrillic with cyrillic-ext (Ґ).
+/* Only the subsets the languages need: latin, latin-ext and, for Ukrainian and Russian, cyrillic with cyrillic-ext (Ґ).
    The full imports would also pull greek and vietnamese */
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-500.css";

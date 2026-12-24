@@ -2,7 +2,7 @@ import { expect, test, close } from './helpers';
 import type { Page } from '@playwright/test';
 
 const FIRST_USE = 'navigator-sprechhilfe-erstinfo';
-const LANGUAGES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/'];
+const LANGUAGES = ['/', '/de/', '/fr/', '/it/', '/sv/', '/es/', '/pt/', '/nl/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/'];
 const line = (page: Page) => page.locator('[data-app-firstuse]:visible');
 const tiles = (page: Page) => page.locator('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile');
 const ring = (page: Page, pseudo: '::before' | '::after') =>

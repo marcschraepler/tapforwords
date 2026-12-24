@@ -7,6 +7,7 @@ import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
 import Paging from './Pager.astro';
 import { TILE_SIZES } from '../../lib/tile-size';
+import { languageTag } from '../../lib/bases';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
 interface Props { language: Language }
@@ -59,7 +60,7 @@ const appLd = {
   url: f.url,
   applicationCategory: 'HealthApplication',
   operatingSystem: t.operatingSystem,
-  inLanguage: language,
+  inLanguage: languageTag(language),
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description: t.appDescription,

@@ -41,20 +41,20 @@ describe('Sprechhilfe: device without its own voice', () => {
   });
   afterEach(() => stop());
 
-  it.each(LANGUAGES.filter((s) => s !== 'tr'))('plays the recording without a previous choice (%s)', (language) => {
+  it.each(LANGUAGES.filter((s) => s !== 'tr' && s !== 'zh'))('plays the recording without a previous choice (%s)', (language) => {
     placePage(language);
     initVoice(from.signal, () => undefined);
     const sentence = appContent(language).tafel[3].text;
     expect(voicesState()).toBe('bereit');
     expect(speak(sentence)).toBe(true);
-    expect(played.at(-1)).toMatch(new RegExp(`^/sprechhilfe-audio/${language}/${language === 'pt' ? 'm' : 'w'}/`));
+    expect(played.at(-1)).toMatch(new RegExp(`^/sprechhilfe-audio/${language}/${language === 'pt' || language === 'ru' ? 'm' : 'w'}/`));
   });
 
-  it('says that nothing can be read aloud in Turkish, which has no recordings yet', () => {
-    placePage('tr');
+  it.each(['tr', 'zh'] as const)('says that nothing can be read aloud without recordings and without a voice (%s)', (language) => {
+    placePage(language);
     initVoice(from.signal, () => undefined);
     expect(voicesState()).toBe('keine');
-    expect(speak(appContent('tr').tafel[3].text)).toBe(false);
+    expect(speak(appContent(language).tafel[3].text)).toBe(false);
     expect(played).toEqual([]);
   });
 

@@ -13,7 +13,7 @@ if (!existsSync('dist-native/index.html')) throw new Error('dist-native is missi
 
 const PORT = 4960;
 const BASE = `http://localhost:${PORT}`;
-const LANGUAGES = ['de', 'en', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl', 'tr', 'uk'];
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'sv', 'es', 'pt', 'nl', 'pl', 'tr', 'uk', 'ru', 'zh'];
 /** Pixel sizes: docs/store-readiness.md, D1 and D2. */
 const DEVICES = {
   'iphone-6.9': { width: 440, height: 956, scale: 3 },

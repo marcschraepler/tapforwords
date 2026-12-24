@@ -296,7 +296,7 @@ export const tr: AppTexts = {
     titel: 'Kelimeler zor geldiğinde iletişim kurun.',
     subline: 'Afazili yetişkinler için ücretsiz iletişim yardımcısı.',
     beschreibung: 'Bir resme dokunun ve cümleyi sesli dinleyin. Söylemek istediğinizi yazın ya da çizin.',
-    features: 'Reklamsız · Kayıt yok · 11 dilde',
+    features: 'Reklamsız · Kayıt yok · 13 dilde',
     tryOut: '← Şimdi deneyin.',
     tryOutWrite: '← Göstermek ya da okutmak için bir mesaj yazın.',
     tryOutDraw: '← Ne demek istediğinizi çizin.',

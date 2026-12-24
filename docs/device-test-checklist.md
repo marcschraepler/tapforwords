@@ -178,7 +178,7 @@ S = simulator or emulator is enough for a first result, D = real device, X = sig
 
 | ID | Check | Pass | Where |
 |---|---|---|---|
-| S1 | Tile, own sentence, card, in eleven languages (Turkish: device voice only) | Audible, or the message appears | D |
+| S1 | Tile, own sentence, card, in 13 languages (Turkish and Chinese: device voice only) | Audible, or the message appears | D |
 | S2 | Remove the speech data for one language | Recording for tiles, message for own sentences | S, D |
 | S3 | Disable the speech service | Same; "Stoppen" disappears within 10 s | S, D |
 | S4 | Silent switch on (iPhone), media volume 0 (Android) | iPhone audible. Android silent, as the system intends; note it | D |

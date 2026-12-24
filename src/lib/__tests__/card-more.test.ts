@@ -27,6 +27,18 @@ describe('Lock screen picture selection', () => {
     expect(cleanCard({ ...full, sperrWahl: ['zeit', 'x'] })?.sperrWahl).toEqual(['zeit']);
   });
 
+  it('wraps Chinese without spaces and never starts a line with punctuation', () => {
+    const text = '失语症让我说话和听懂别人的话有困难。失语症本身不影响智力。';
+    for (let n = 4; n < 20; n++) {
+      const lines = wrap(text, (z) => z.length <= n);
+      expect(lines.join('')).toBe(text);
+      for (const line of lines) {
+        expect(line.length).toBeLessThanOrEqual(n);
+        expect(line).not.toMatch(/^[，。]/);
+      }
+    }
+  });
+
   it('splits words wider than the line without losing characters', () => {
     const lines = wrap(`Ja ${'x'.repeat(25)} nein`, (z) => z.length <= 10);
     expect(lines.every((z) => z.length <= 10)).toBe(true);

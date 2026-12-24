@@ -13,4 +13,6 @@ export const STORAGE_ERROR_APP: Record<Language, string> = {
   pl: 'Teraz nie można zapisać. Pamięć urządzenia może być pełna.',
   tr: 'Şu anda kaydedilemiyor. Cihazın belleği dolu olabilir.',
   uk: 'Зараз не вдається зберегти. Можливо, пам’ять пристрою заповнена.',
+  ru: 'Сейчас не удаётся сохранить. Возможно, память устройства заполнена.',
+  zh: '现在无法保存。设备的空间可能满了。',
 };

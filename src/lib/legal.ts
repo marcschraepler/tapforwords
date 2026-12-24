@@ -35,6 +35,8 @@ const APP_HOME_PAGES = {
   sv: '/sv/',
   tr: '/tr/',
   uk: '/uk/',
+  ru: '/ru/',
+  zh: '/zh/',
 } as const;
 
 export const IMPRESSUM_LANGUAGE_PATHS = {

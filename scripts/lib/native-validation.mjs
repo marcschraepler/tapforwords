@@ -4,7 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { isWebsite } from '../../native/web/pages.ts';
 import { POLICY } from './native.mjs';
 
-const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/'];
+const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
 const REQUIRED_PAGES = ['', 'write/', 'help/', 'my-card/'];
 const MAX_SIZE = 60 * 1024 * 1024;
 const BRIDGE = '<script src="/bridge.js"></script>';

@@ -85,7 +85,7 @@ describe('personal recording: texts and permissions', () => {
     expect(readFileSync('public/_headers', 'utf8')).toContain('camera=(), microphone=(self), geolocation=()');
     expect(readFileSync('ios/App/App/Info.plist', 'utf8')).toContain('NSMicrophoneUsageDescription');
     const strings = JSON.parse(readFileSync('ios/App/App/InfoPlist.xcstrings', 'utf8')) as { strings: Record<string, { localizations: object }> };
-    expect(Object.keys(strings.strings.NSMicrophoneUsageDescription.localizations).sort()).toEqual([...LANGUAGES].sort());
+    expect(Object.keys(strings.strings.NSMicrophoneUsageDescription.localizations).sort()).toEqual(LANGUAGES.map((l) => (l === 'zh' ? 'zh-Hans' : l)).sort());
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     for (const right of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS']) expect(manifest).toContain(`android.permission.${right}`);
   });

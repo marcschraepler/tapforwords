@@ -69,7 +69,7 @@ test('320 px with ten or more pages: both labels fit their buttons in every lang
     localStorage.setItem('navigator-sprechhilfe-kachelgroesse', 'sehr-gross');
     localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(Array.from({ length: 20 }, (_, i) => `Sentence ${i}`)));
   });
-  for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
+  for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/']) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const next = page.locator('[data-app-start] [data-app-page="1"]');

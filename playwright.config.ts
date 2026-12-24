@@ -13,6 +13,8 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
   workers: WORKERS,
+  // Tests that walk through every language take several times longer on the CI machine.
+  timeout: process.env.CI ? 120_000 : 30_000,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   use: { viewport: { width: 390, height: 844 } },

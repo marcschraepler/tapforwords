@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { type Language } from '../lib/bases';
+import { languageTag, type Language } from '../lib/bases';
 import { siteOriginFrom } from '../lib/site';
 import { seoDescription } from '../lib/seo';
 import { previewImage } from '../lib/app';
@@ -71,7 +71,7 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const metaDescription = seoDescription(description);
 const withNames = `${title} – Tap for Words`;
 const pageTitle = !title.toLowerCase().includes('tap for words') && withNames.length <= 65 ? withNames : title;
-const htmlLang = language;
+const htmlLang = languageTag(language);
 const OG_LOCALES: Record<Language, string> = {
   de: 'de_DE',
   en: 'en_US',
@@ -84,6 +84,8 @@ const OG_LOCALES: Record<Language, string> = {
   pl: 'pl_PL',
   tr: 'tr_TR',
   uk: 'uk_UA',
+  ru: 'ru_RU',
+  zh: 'zh_CN',
 };
 const ogLocale = OG_LOCALES[language] ?? 'de_DE';
 ---

@@ -18,8 +18,8 @@ describe('symbol choice', () => {
 
   it.each(LANGUAGES)('labels every symbol, with a sentence that fits the field and has a recording (%s)', (language) => {
     const recordings = (JSON.parse(readFileSync('src/data/audio.json', 'utf8')) as Record<string, Record<'w' | 'm', Record<string, string>> | undefined>)[language];
-    // Turkish has no recordings yet (docs/speech-audio.md): the voice of the device speaks.
-    expect(recordings === undefined).toBe(language === 'tr');
+    // Turkish and Chinese have no recordings yet (docs/speech-audio.md): the voice of the device speaks.
+    expect(recordings === undefined).toBe(language === 'tr' || language === 'zh');
     const recorded = new Set(Object.keys({ ...recordings?.w, ...recordings?.m }));
     const labels = imageChoice(language).map((b) => b.wort);
     expect(new Set(labels).size, labels.join(', ')).toBe(labels.length);

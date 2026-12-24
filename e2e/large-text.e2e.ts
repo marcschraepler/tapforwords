@@ -6,8 +6,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], 
   // The system font differs per device; Android and Linux run wider than the iPhone.
   for (const font of ['', 'Inter', 'Verdana']) {
   test(`${width}×${height} ${font || 'system font'}: enlarged text never lies under a button in the large view`, async ({ page }) => {
+    // Every language at several text sizes: slow machines need longer than the default.
+    test.setTimeout(180_000);
     await page.setViewportSize({ width, height });
-    for (const path of ['/de/', '/pl/', '/tr/', '/uk/'])
+    for (const path of ['/de/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/'])
       for (const size of [100, 130, 160, 200]) {
         await page.goto(path);
         await page.addStyleTag({ content: `html { font-size: ${size}% !important; } ${font && `html, body, .app { font-family: ${font}, sans-serif !important; }`}` });

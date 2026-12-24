@@ -293,7 +293,7 @@ export const sv: AppTexts = {
     titel: 'Kommunicera när orden inte kommer.',
     subline: 'Gratis kommunikationsstöd för vuxna med afasi.',
     beschreibung: 'Tryck på en bild för att få en mening uppläst. Skriv eller rita det du vill säga.',
-    features: 'Utan reklam · Utan konto · På 11 språk',
+    features: 'Utan reklam · Utan konto · På 13 språk',
     tryOut: '← Prova direkt.',
     tryOutWrite: '← Skriv ett meddelande att visa eller spela upp.',
     tryOutDraw: '← Rita det du menar.',

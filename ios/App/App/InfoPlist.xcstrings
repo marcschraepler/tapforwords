@@ -68,6 +68,18 @@
             "state": "translated",
             "value": "Зробити фото для плитки. Фото залишаються на Вашому пристрої."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать фото для плитки. Фото остаются на вашем устройстве."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为图卡拍照。照片只留在您的设备上。"
+          }
         }
       }
     },
@@ -138,6 +150,18 @@
             "state": "translated",
             "value": "Записати голос для плитки. Ми не отримуємо цей запис."
           }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать голос для плитки. Мы не получаем эту запись."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为图卡录音。我们不会收到这段录音。"
+          }
         }
       }
     },
@@ -207,6 +231,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зберегти картинку для екрана блокування у Фото."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить картинку для экрана блокировки в Фото."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把锁屏图片保存到“照片”。"
           }
         }
       }

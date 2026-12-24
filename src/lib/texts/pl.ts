@@ -341,7 +341,7 @@ export const pl: AppTexts = {
     titel: 'Porozumiewaj się, gdy brakuje słów.',
     subline: 'Bezpłatna pomoc w komunikacji dla dorosłych z afazją.',
     beschreibung: 'Dotknij obrazka, aby usłyszeć zdanie. Napisz lub narysuj, co chcesz powiedzieć.',
-    features: 'Bez reklam · Bez rejestracji · W 11 językach',
+    features: 'Bez reklam · Bez rejestracji · W 13 językach',
     tryOut: '← Wypróbuj od razu.',
     tryOutWrite: '← Napisz wiadomość, by ją pokazać lub odczytać.',
     tryOutDraw: '← Narysuj, co chcesz powiedzieć.',

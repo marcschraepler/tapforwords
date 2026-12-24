@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { maintenanceProblems } from './lib/maintenance.mjs';
 
 const SITE = process.argv[2] ?? 'https://tapforwords.app';
-const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'es/', 'pt/', 'nl/', 'sv/', 'pl/', 'tr/', 'uk/'];
+const LANGUAGES = ['', 'de/', 'fr/', 'it/', 'es/', 'pt/', 'nl/', 'sv/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/'];
 const voices = JSON.parse(readFileSync('src/data/voices.json', 'utf8'));
 const models = voices.stimmen.filter((v) => v.ladbar && v.engine === 'piper');
 /** One recording per voice is enough: they are uploaded together. */

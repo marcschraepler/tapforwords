@@ -25,7 +25,7 @@ export interface VoiceInfo {
   voiceURI?: string;
 }
 
-const language = (lang: string) => lang.toLowerCase().replace('_', '-');
+const language = (lang: string) => lang.toLowerCase().replaceAll('_', '-');
 
 const PRECEDENCE: Record<Language, readonly string[]> = {
   de: ['de-de'],
@@ -39,6 +39,8 @@ const PRECEDENCE: Record<Language, readonly string[]> = {
   pl: ['pl-pl'],
   tr: ['tr-tr'],
   uk: ['uk-ua'],
+  ru: ['ru-ru'],
+  zh: ['zh-cn'],
 };
 
 /**
@@ -57,9 +59,14 @@ const SYNTHETIC_VOICE = /^com\.apple\.(eloquence|speech\.synthesis\.voice)\./;
 const ARTIFICIAL_NAME =
   /^(Eddy|Flo|Grandma|Grandpa|Jacques|Monster|Reed|Rocko|Sandy|Shelley|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Flüstern|Glocken|Gute Neuigkeiten|Katrin|Orgel|Schlechte Neuigkeiten|Seifenblasen|Spaßvogel)( \(|$)/;
 
+/** Chinese voices also speak Cantonese or Taiwanese Mandarin; the texts are for Mainland Mandarin. Android writes `cmn` or adds the script. */
+const MAINLAND_MANDARIN = /^(?:zh|cmn)(?:-#?hans)?(?:-cn)?(?:-#?hans)?$/;
+const speaks = (lang: string, wanted: Language) =>
+  wanted === 'zh' ? MAINLAND_MANDARIN.test(language(lang)) : language(lang).split('-')[0] === wanted;
+
 /** Local voices of the page language, those from VORRANG first. Artificial voices only if there are no others. */
 export function localVoices<T extends VoiceInfo>(voices: readonly T[], wanted: Language = 'de'): T[] {
-  const local = voices.filter((s) => s.localService && language(s.lang).split('-')[0] === wanted);
+  const local = voices.filter((s) => s.localService && speaks(s.lang, wanted));
   const natural = local.filter((s) => !SYNTHETIC_VOICE.test(s.voiceURI ?? '') && !ARTIFICIAL_NAME.test(s.name ?? ''));
   const rank = (s: T) => {
     if (devicesLanguages.includes(language(s.lang))) return -1;

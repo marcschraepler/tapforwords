@@ -21,7 +21,9 @@ const { nl } = await import('../src/lib/texts/nl.ts');
 const { pl } = await import('../src/lib/texts/pl.ts');
 const { tr } = await import('../src/lib/texts/tr.ts');
 const { uk } = await import('../src/lib/texts/uk.ts');
-const LANGUAGES = [['de', de], ['fr', fr], ['it', it], ['en', en], ['sv', sv], ['es', es], ['pt', pt], ['nl', nl], ['pl', pl], ['tr', tr], ['uk', uk]];
+const { ru } = await import('../src/lib/texts/ru.ts');
+const { zh } = await import('../src/lib/texts/zh.ts');
+const LANGUAGES = [['de', de], ['fr', fr], ['it', it], ['en', en], ['sv', sv], ['es', es], ['pt', pt], ['nl', nl], ['pl', pl], ['tr', tr], ['uk', uk], ['ru', ru], ['zh', zh]];
 
 const target = join(process.cwd(), 'public/og');
 const targetImages = join(process.cwd(), 'public/sprechhilfe-bilder');
@@ -35,7 +37,9 @@ const PATHS = {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Rough width estimate for Inter; enough to choose font sizes so that nothing overflows.
-const width = (text, size, weight = 400) => text.length * size * (weight >= 800 ? 0.58 : weight >= 700 ? 0.55 : 0.5);
+// A Chinese character is about as wide as two Latin letters.
+const units = (text) => text.length + (text.match(/[\u3000-\u9fff\uff00-\uffef]/g)?.length ?? 0);
+const width = (text, size, weight = 400) => units(text) * size * (weight >= 800 ? 0.58 : weight >= 700 ? 0.55 : 0.5);
 const matching = (lines, max, start, weight) => {
   let g = start;
   while (g > 12 && Math.max(...lines.map((z) => width(z, g, weight))) > max) g -= 1;
@@ -43,9 +47,13 @@ const matching = (lines, max, start, weight) => {
 };
 const wrap = (text, maxChars) => {
   const lines = [];
-  for (const word of text.split(' ')) {
+  // Chinese has no spaces: every character may start a line, except closing punctuation.
+  const chinese = units(text) > text.length;
+  const words = chinese ? text.match(/.[，。、：；？！”）]*/gu) : text.split(' ');
+  const gap = chinese ? '' : ' ';
+  for (const word of words) {
     const last = lines.at(-1);
-    if (last && (last + ' ' + word).length <= maxChars) lines[lines.length - 1] = `${last} ${word}`;
+    if (last && units(last + gap + word) <= maxChars) lines[lines.length - 1] = last + gap + word;
     else lines.push(word);
   }
   return lines;

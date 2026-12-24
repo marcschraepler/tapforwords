@@ -35,7 +35,8 @@ describe('Central statement library & data model', () => {
     // Every template has a short keyword (<= 16 characters) and a full sentence
     for (const a of f.library.phrases.filter((x) => x.area === 'satzanfang')) {
       expect(a.wort.length, `${language} ${a.id}: ${a.wort}`).toBeLessThanOrEqual(16);
-      expect(a.text.length, `${language} ${a.id}`).toBeGreaterThan(5);
+      // Chinese needs fewer characters for a whole sentence.
+      expect(a.text.length, `${language} ${a.id}`).toBeGreaterThan(language === 'zh' ? 3 : 5);
     }
     // Check collision resolution: different statements have different IDs
     expect(f.library.byId.get('danke-familie')?.text).not.toBe(f.library.byId.get('danke-geduld')?.text);

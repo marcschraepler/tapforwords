@@ -197,13 +197,3 @@ test('New tile in the tile management, also reachable via „Meine Kacheln“ in
   await expect(updated).toBeHidden();
   await expect(page.locator('.app-actions [data-app-tile-new]')).toHaveCount(0);
 });
-
-test('Tapping the title above the tiles goes back to the first page', async ({ page }) => {
-  await page.goto('/de/');
-  await closeFirstUse(page);
-  const state = page.locator('[data-app-start] [data-app-state]');
-  await page.locator('[data-app-start] [data-app-page="1"]').click();
-  await expect(state).toHaveText(/^2 von/);
-  await page.getByRole('heading', { level: 1 }).click();
-  await expect(state).toHaveText(/^1 von/);
-});

@@ -5,7 +5,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
-import { APP_NAMES } from '../../lib/bases';
+import { languageTag, APP_NAMES } from '../../lib/bases';
 import { SITE_LANGUAGES_SORTED } from '../../lib/site-shell';
 import { pagePath, appContent, type Language } from '../../lib/app';
 
@@ -33,8 +33,8 @@ const t = f.helpPage.areas.sprache;
         <a
           href={pagePath(s, 'hilfe')}
           class="app-language-row"
-          lang={s}
-          hreflang={s}
+          lang={languageTag(s)}
+          hreflang={languageTag(s)}
           aria-current={s === language ? 'page' : undefined}
           data-app-language={s}
         >

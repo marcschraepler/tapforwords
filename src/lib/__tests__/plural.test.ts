@@ -18,6 +18,14 @@ describe('Sprechhilfe: plurals', () => {
     expect(quantities(t, 21, 21, 'uk')).toEqual({ saetze: '21 фраза', fotos: '21 фото' });
   });
 
+  it('uses the forms for 2–4 and for 21 in Russian', () => {
+    const t = appContent('ru').client;
+    expect(quantities(t, 1, 1, 'ru')).toEqual({ saetze: '1 фраза', fotos: '1 фото' });
+    expect(quantities(t, 3, 2, 'ru')).toEqual({ saetze: '3 фразы', fotos: '2 фото' });
+    expect(quantities(t, 5, 12, 'ru')).toEqual({ saetze: '5 фраз', fotos: '12 фото' });
+    expect(quantities(t, 21, 21, 'ru')).toEqual({ saetze: '21 фраза', fotos: '21 фото' });
+  });
+
   it('stays with “viele” in languages without their own form', () => {
     expect(quantities(appContent('de').client, 3, 2, 'de').saetze).toBe('3 Sätze');
   });

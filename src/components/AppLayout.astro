@@ -11,7 +11,7 @@ import DesktopColumn from './app/DesktopColumn.astro';
 import AphasiaCard from './app/AphasiaCard.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
-import { LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
+import { languageTag, LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
 import { audioDirectory } from '../lib/voice-data';
@@ -195,7 +195,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
               <Icon name="ph:globe-bold" aria-hidden="true" />
               <span class="sr-only">{f.cardPage.cardLanguage}</span>
               <select data-app-cardlanguage>
-                {LANGUAGES.map((s) => <option value={s} lang={s} selected={s === language}>{APP_NAMES[s]}</option>)}
+                {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)} selected={s === language}>{APP_NAMES[s]}</option>)}
               </select>
               <Icon name="ph:caret-down-bold" aria-hidden="true" />
             </label>
@@ -335,12 +335,14 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-bar-below > .app-back { grid-column: 1 / -1; }
     .app-bar-below .app-title { grid-column: 1 / -1; order: 2; text-align: left; }
   }
-  /* The board: name, aphasia card and gear in one row. If they do not fit (narrow screen, long word, large text), card and
-     gear move to a row of their own by themselves; the huge flex-grow then gives them its full width. Both bases are fixed
-     widths, not text widths: otherwise a stand-in font a few pixels wider wraps the row until the web font arrives. */
+  /* The board: aphasia card on the left, gear on the right. The app name is only read out here: beside it, longer languages
+     and wider fonts wrapped the row. At very large text the gear may still move to a second row; nothing is ever cut off. */
   .app-bar:has(.app-idcard-banner) { flex-shrink: 0; gap: 0.375rem 0.5rem; min-height: 0; padding-block: calc(env(safe-area-inset-top, 0px) + 0.5rem) 0.25rem; }
-  .app-bar:has(.app-idcard-banner) .app-title { flex: 1 1 8.3rem; padding: 0; font-size: 1.25rem; }
-  .app-bar:has(.app-idcard-banner) .app-bar-right { flex: 999 1 11.9rem; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .app-bar:has(.app-idcard-banner) .app-title { padding: 0; font-size: 1.25rem; }
+  @media screen {
+    .app:not([data-app-mode='anordnen']) .app-bar:has(.app-idcard-banner) .app-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  .app-bar:has(.app-idcard-banner) .app-bar-right { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   /* First visit only: guidance that floats above the board and takes no space of its own, so nothing moves when it
      appears or goes. The tiles sit in a lit, outlined area, the rest is dimmed; everything stays tappable (the dimming
      and the outline ignore pointers) and the first tap does what it always does. The panel covers only the page
@@ -759,7 +761,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
   /* Never narrower than its longest word: before that the symbol goes above the word, then the gear to the next row.
      Both arrangements are 48 px high, so the tiles stay put when the web font arrives and the word no longer fits beside the symbol. */
-  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.25rem; max-width: 20rem; min-height: var(--tap-min); margin-left: auto; padding: calc(0.1875rem - 1.5px) calc(0.375rem - 1.5px); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue); font-family: inherit; text-align: center; cursor: pointer; }
+  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.25rem; max-width: max-content; min-height: var(--tap-min); margin-right: auto; padding: calc(0.1875rem - 1.5px) calc(0.875rem - 1.5px); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue); font-family: inherit; text-align: center; cursor: pointer; }
   .app-idcard-banner:active { background: var(--app-blue-light); color: var(--app-blue-deep); }
   @media (hover: hover) and (pointer: fine) {
     .app-idcard-banner:hover { background: var(--app-blue-light); }

@@ -7,6 +7,8 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
+import { SCOPE_TEXTS } from '../../lib/scope-texts';
+import { languageTag } from '../../lib/bases';
 import { appContent, previewImage, type Language } from '../../lib/app';
 import { aboutSiteTexts } from '../../lib/about';
 import { siteTexts } from '../../lib/site-shell';
@@ -38,7 +40,7 @@ const jsonLd = {
   url: `${origin}${f.basis}`,
   applicationCategory: 'HealthApplication',
   operatingSystem: f.boardPage.operatingSystem,
-  inLanguage: language,
+  inLanguage: languageTag(language),
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description: u.description,
@@ -104,6 +106,7 @@ const jsonLd = {
             <section aria-labelledby="us-begleitung">
               <h2 class="app-site-h2" id="us-begleitung">{guidanceTitle}</h2>
               <p>{guidanceText}</p>
+              <p>{SCOPE_TEXTS[language].languagesText}</p>
               <p class="us-welt-links">
                 <a class="app-site-link" href={f.pfade.einsatz}>{forProfessionals}</a>
                 <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>

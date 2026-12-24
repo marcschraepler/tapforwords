@@ -5,7 +5,7 @@
  * On application pages visible only on desktop (the mobile app stays unchanged).
  */
 import { Icon } from 'astro-icon/components';
-import { APP_NAMES, type Language } from '../../lib/bases';
+import { languageTag, APP_NAMES, type Language } from '../../lib/bases';
 import { SITE_LANGUAGES_SORTED, sitePath, siteTexts, type ProductArea } from '../../lib/site-shell';
 
 interface Props {
@@ -81,8 +81,8 @@ const languages = languagePaths
               <a
                 href={target}
                 class="app-site-language-link"
-                lang={s}
-                hreflang={targetLanguage}
+                lang={languageTag(s)}
+                hreflang={languageTag(targetLanguage)}
                 aria-current={s === language ? 'page' : undefined}
                 data-app-language={s}
               >

@@ -1,3 +1,4 @@
+import { languageTag } from '../bases';
 import { describe, expect, it } from 'vitest';
 import { backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
@@ -62,7 +63,7 @@ describe('Sprechhilfe: content', () => {
 
   it('writes every sentence as a full sentence, without dash or slash forms', () => {
     for (const sentence of allSentences) {
-      expect(sentence, sentence).toMatch(/[.?!]$/);
+      expect(sentence, sentence).toMatch(/[.?!。？！]$/);
       expect(sentence, sentence).not.toMatch(/[—–]/);
       expect(sentence, sentence).not.toMatch(/\w\/\w/);
       expect(sentence.length, sentence).toBeLessThanOrEqual(CUSTOM_MAX_LENGTH);
@@ -521,8 +522,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     }
   });
 
-  /** Turkish and Ukrainian came after these pages were removed: nobody has an old address. */
-  const FORMER: Language[] = LANGUAGES.filter((s) => s !== 'tr' && s !== 'uk');
+  /** Turkish, Ukrainian, Russian and Chinese came after these pages were removed: nobody has an old address. */
+  const FORMER: Language[] = LANGUAGES.filter((s) => !['tr', 'uk', 'ru', 'zh'].includes(s));
 
   it.each(FORMER)('redirects removed pages (%s)', (language) => {
     const f = appContent(language);
@@ -600,7 +601,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       const head = html.slice(0, html.indexOf('</head>'));
       expect(head, path).toContain('beforeinstallprompt');
       expect(head.indexOf('beforeinstallprompt'), path).toBeLessThan(head.search(/<script type="module"/) === -1 ? Infinity : head.search(/<script type="module"/));
-      expect(html, path).toContain(`<html lang="${language}"`);
+      expect(html, path).toContain(`<html lang="${languageTag(language)}"`);
     }
   });
 
@@ -641,7 +642,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   });
 
   it('names start, about and research with UK/AAC in every language, unique and indexable', () => {
-    const ABBREVIATION: Record<Language, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC', tr: 'ADİ', uk: 'АДК' };
+    const ABBREVIATION: Record<Language, string> = { de: 'Unterstützt|UK', en: 'AAC', fr: 'CAA', it: 'CAA', es: 'CAA', pt: 'CAA', nl: 'OC', sv: 'AKK', pl: 'AAC', tr: 'ADİ', uk: 'АДК', ru: 'АДК', zh: 'AAC' };
     const title: string[] = [];
     const descriptions: string[] = [];
     for (const language of LANGUAGES) {

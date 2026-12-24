@@ -11,7 +11,7 @@
  * Texts per language are in texts/, here only symbols, order and paths.
  */
 import { NUMBERS } from './communication-board';
-import { LANGUAGES, APP_BASES, type Language } from './bases';
+import { languageTag, LANGUAGES, APP_BASES, type Language } from './bases';
 import { buildLibrary } from './library';
 import { de, type SituationText, type AppTexts } from './texts/de';
 import { en } from './texts/en';
@@ -24,6 +24,8 @@ import { es } from './texts/es';
 import { sv } from './texts/sv';
 import { tr } from './texts/tr';
 import { uk } from './texts/uk';
+import { ru } from './texts/ru';
+import { zh } from './texts/zh';
 
 export { LANGUAGES, APP_BASES, type Language, type AppTexts };
 import type { LibraryPhrase } from './library';
@@ -149,6 +151,8 @@ const VERSIONS = {
   pl: build('pl', pl),
   tr: build('tr', tr),
   uk: build('uk', uk),
+  ru: build('ru', ru),
+  zh: build('zh', zh),
 };
 
 /**
@@ -206,7 +210,7 @@ export function pagePath(language: Language, page: PageKey): string {
 export function hreflangPair(page: PageKey) {
   const url = (s: Language) => `https://tapforwords.app${pagePath(s, page)}`;
   return [
-    ...LANGUAGES.map((s) => ({ hreflang: s as string, href: url(s) })),
+    ...LANGUAGES.map((s) => ({ hreflang: languageTag(s), href: url(s) })),
     { hreflang: 'x-default', href: url('en') },
   ];
 }

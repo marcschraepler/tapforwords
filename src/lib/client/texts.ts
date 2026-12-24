@@ -17,7 +17,7 @@ export const fill = (template: string, values: Record<string, string | number>):
 export function quantities(t: ReturnType<typeof pageTexts>['t'], n: number, m: number, language?: Language): { saetze: string; fotos: string } {
   const rule = new Intl.PluralRules(language ?? 'en');
   const form = (k: number, one: string, some: string | undefined, many: string) =>
-    // Ukrainian uses the singular for 21, 31 … too.
+    // Ukrainian and Russian use the singular for 21, 31 … too.
     k === 1 ? one : k > 1 && rule.select(k) === 'one' ? one.replace('1', String(k)) : fill(rule.select(k) === 'few' && some ? some : many, { n: k });
   return {
     saetze: form(n, t.sentenceOne, t.saetzeEinige, t.saetzeViele),

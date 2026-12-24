@@ -15,4 +15,6 @@ export const APPEARANCE_TEXTS: Record<Language, Texts> = {
   pl: { titel: 'Wygląd', title: 'Tap for Words: Wygląd', description: 'Wybór jasnego lub ciemnego wyglądu albo ustawienia urządzenia.', hell: 'Jasny', dunkel: 'Ciemny', system: 'Jak moje urządzenie' },
   tr: { titel: 'Görünüm', title: 'Tap for Words: Görünüm', description: 'Açık ya da koyu görünümü seçin ya da cihazınızın ayarını kullanın.', hell: 'Açık', dunkel: 'Koyu', system: 'Cihazımla aynı' },
   uk: { titel: 'Вигляд', title: 'Tap for Words: Вигляд', description: 'Виберіть світлий або темний вигляд чи налаштування Вашого пристрою.', hell: 'Світлий', dunkel: 'Темний', system: 'Як на моєму пристрої' },
+  ru: { titel: 'Вид', title: 'Tap for Words: Вид', description: 'Выберите светлый или тёмный вид или настройку вашего устройства.', hell: 'Светлый', dunkel: 'Тёмный', system: 'Как на моём устройстве' },
+  zh: { titel: '外观', title: 'Tap for Words：外观', description: '选择浅色或深色外观，或跟随设备设置。', hell: '浅色', dunkel: '深色', system: '跟随我的设备' },
 };

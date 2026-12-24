@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Tap for Words is available in Russian and Simplified Chinese. Russian comes with a male voice; Chinese uses the voice of your device.
+- **Improved:** The information for professionals explains how to use the app in several languages.
+- **Improved:** The top of the board shows only the aphasia card and Settings, so that both have more room.
 - **Improved:** The aphasia card button at the top is calmer: it now has an outline instead of a blue fill, so that the pictures stand out first.
 - **Fixed:** On devices without Apple’s system font, the pictures no longer move while the board is loading.
 
