@@ -5,6 +5,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **Improved:** The aphasia card button at the top is calmer: it now has an outline instead of a blue fill, so that the pictures stand out first.
+- **Fixed:** On devices without Apple’s system font, the pictures no longer move while the board is loading.
 
 ## [1.8.1] - 2026-12-24
 

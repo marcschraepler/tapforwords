@@ -20,6 +20,23 @@
 @import "@fontsource/inter/cyrillic-ext-700.css";
 @import "tailwindcss";
 
+/* Until Inter has loaded (Android, Windows, Linux) an installed font stands in with Inter's widths and line height.
+   Without this the header wraps differently for a moment and the tiles jump under the finger.
+   Values measured against Arial; Liberation Sans has the same widths, Roboto nearly. Bold is a touch narrower than
+   measured, so that a word that fits in Inter never wraps before. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Roboto'), local('Roboto-Regular');
+  size-adjust: 106.5%; ascent-override: 90.96%; descent-override: 22.65%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 99.5%; ascent-override: 97.36%; descent-override: 24.23%; line-gap-override: 0%;
+}
+
 @theme {
   --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0;
   --radius-xl: 0; --radius-2xl: 0; --radius-3xl: 0; --radius-4xl: 0;
@@ -36,7 +53,7 @@
   --color-brand-text:       #14283D;
   --color-brand-soft-blue:  #DCECF8;
   --color-brand-badge-bg:   #DCECF8;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Inter Fallback', system-ui, sans-serif;
 
   /* Semantic colour tokens: Tap for Words */
   --color-surface:          #FFFFFF;
@@ -180,7 +197,7 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Inter Fallback', system-ui, sans-serif;
   }
 
   main > * {
