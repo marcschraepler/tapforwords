@@ -272,6 +272,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     --app-radius-group: 0.875rem;
     --app-radius-small: 0.75rem;
     --app-gap: 0.625rem;
+    /* Width of the first tile column, set beside every rule that changes the columns of the board; the aphasia card follows it. */
+    --app-first-column: calc((100% - var(--app-gap)) / 2);
     background: var(--app-background);
     color: var(--app-ink);
   }
@@ -764,9 +766,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-tile-photo img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
   .app-phototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
-  /* Never narrower than its longest word: before that the symbol goes above the word, then the gear to the next row.
+  /* As wide as the tile below it; a longer label may use the room up to the gear. Never narrower than its longest word: before that the symbol goes above the word, then the gear to the next row.
      Both arrangements are 48 px high, so the tiles stay put when the web font arrives and the word no longer fits beside the symbol. */
-  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.25rem; max-width: max-content; min-height: var(--tap-min); margin-right: auto; padding: calc(0.1875rem - 1.5px) calc(0.875rem - 1.5px); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue); font-family: inherit; text-align: center; cursor: pointer; }
+  .app-idcard-banner { display: flex; flex: 1 0 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.25rem; max-width: max-content; min-width: var(--app-first-column); min-height: var(--tap-min); margin-right: auto; padding: calc(0.1875rem - 1.5px) calc(0.5rem - 1.5px); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue); font-family: inherit; text-align: center; cursor: pointer; }
   .app-idcard-banner:active { background: var(--app-blue-light); color: var(--app-blue-deep); }
   @media (hover: hover) and (pointer: fine) {
     .app-idcard-banner:hover { background: var(--app-blue-light); }
@@ -1128,6 +1130,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   html.app-large-font .app .app-yn-button svg { width: 24px; height: 24px; }
   @media (max-width: 599px) {
     html.app-large-font .app .app-tiles { grid-template-columns: minmax(0, 1fr); }
+    html.app-large-font .app { --app-first-column: 0px; }
   }
   .app-action {
     appearance: none;
@@ -1378,6 +1381,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-yn-button { flex-direction: row; min-height: var(--tap-min); }
     .app-content { padding-block: 0.25rem 0.375rem; }
     .app-content :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
+    .app { --app-first-column: calc((100% - 2 * var(--app-gap)) / 3); }
     .app-tiles { --app-rows: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--app-rows), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
     /* Three tile columns: the page number takes the middle one. */
     .app-paging { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1522,6 +1526,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
          screen and (min-width: 56rem) and (min-height: 32rem) and (orientation: landscape) and (max-height: 39.9375rem) {
     .app {
       --app-tablet-max: 68rem;
+      --app-first-column: calc((100% - 2 * var(--app-gap)) / 3);
     }
     .app-paging { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .app-tiles:not(.app-tiles-scale) {
@@ -1736,6 +1741,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   html.app-large-font .app .app-arrange-buttons { gap: 8px; }
   html.app-large-font .app .app-arrange-buttons button { min-height: 52px; padding: 4px 8px; }
   @media screen {
+    .app:has([data-app-start] .app-tiles[data-app-size='gross']) { --app-first-column: calc((100% - var(--app-gap)) / 2); }
+    /* One column over the full width: there the card keeps the width of its label beside the gear. */
+    .app:has([data-app-start] .app-tiles[data-app-size='sehr-gross']) { --app-first-column: 0px; }
     .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
     .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(8rem, 1fr)); grid-auto-rows: minmax(8rem, 1fr); }
     .app-tiles[data-app-size]:not(.app-tiles-scale) .app-tile .app-image { width: 90cqw; height: min(72cqh, 90cqw); }
@@ -1746,6 +1754,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .app-tiles[data-app-size='gross']:not(.app-tiles-scale) { grid-template-rows: repeat(2, minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
+    .app:has([data-app-start] .app-tiles[data-app-size='sehr-gross']) { --app-first-column: calc((100% - var(--app-gap)) / 2); }
     .app-tiles[data-app-size='sehr-gross']:not(.app-tiles-scale) { --app-rows: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(9rem, 1fr); grid-auto-rows: minmax(9rem, 1fr); }
   }
   /* Only at strongly enlarged text: the buttons stack once a label no longer fits half the width.

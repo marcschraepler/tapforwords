@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The aphasia card button is now as wide as the picture below it, so that the board looks calmer.
+
 ## [1.9.1] - 2026-12-24
 
 - **Fixed:** On narrow phones, “Don't know” stays on one line in most languages, and the pictures no longer shift slightly while the board is loading.

@@ -399,7 +399,7 @@ Goal: fewer things between the person and the tiles. No new function, no change 
 
 | Zone | Content |
 |---|---|
-| 1 Header | App name · aphasia card (symbol and word) · gear, in one row |
+| 1 Header | Aphasia card (symbol and word, as wide as the first tile column; a longer label may grow to the right) · gear, in one row; the app name is only read out |
 | 2 Communication | Tiles, directly below them `Previous · 1 of 3 · Next` |
 | 3 Dock | Yes · No · Don't know, below them Write · Draw |
 

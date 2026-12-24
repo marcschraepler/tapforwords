@@ -75,8 +75,11 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375], [768, 1024]] 
     // Choosing an appearance ends the first-use line; without it the light board would have it and the dark one not.
     await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen'));
     await page.goto('/de/');
-    const position = () =>
-      page.locator('.app-tile:visible, .app-yn-button, .app-tile:visible .app-word, .app-action').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent!.trim(), r.x, r.y, r.width, r.height].map((z) => (typeof z === 'number' ? Math.round(z) : z)); }));
+    const position = async () => {
+      // Where Apple's font is missing, the web font arrives late and changes the width of the words.
+      await page.evaluate(async () => { await document.fonts.ready; });
+      return page.locator('.app-tile:visible, .app-yn-button, .app-tile:visible .app-word, .app-action').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent!.trim(), r.x, r.y, r.width, r.height].map((z) => (typeof z === 'number' ? Math.round(z) : z)); }));
+    };
     const light = await position();
     expect(light.length).toBeGreaterThan(10);
     await page.evaluate((k) => localStorage.setItem(k, 'dunkel'), KEY);
