@@ -13,7 +13,7 @@ import { shrink } from './shrink-image';
 import { haptics } from './haptics';
 import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
 import { orderTiles, setCustomTiles } from './custom-tiles';
-import { allPhotos, deletePhoto, newPhoto, savePhoto, type Photo } from './photos';
+import { allPhotos, deletePhoto, newPhoto, refusesFiles, savePhoto, type Photo } from './photos';
 import { recordingSheet } from './recording-sheet';
 import { deleteRecording, loadRecordings, recordingOf, saveRecording, storedRecording } from './recordings';
 import { observeInventory, staysStored, read, write, STORAGE_KEYS } from './storage';
@@ -841,7 +841,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       else await newPhoto(photo);
       photos = await allPhotos();
     } catch {
-      return t.photoNotStored;
+      return (await refusesFiles()) ? t.privateTab : t.photoNotStored;
     }
     staysStored();
     if (open.art === 'neu') append(photoUid(photo.id));
@@ -1187,7 +1187,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
             newImage = null;
             originalDraft = draft();
             everything();
-            show(error, recording.notStored);
+            show(error, (await refusesFiles()) ? `${recording.tileOnly} ${t.privateTab}` : recording.notStored);
             haptics('warnung');
             return;
           }

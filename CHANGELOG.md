@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** If a photo or recording cannot be saved because the browser tab is private, the app now says so and suggests a normal tab instead of blaming full storage.
+
 ## [1.9.2] - 2026-12-24
 
 - **Improved:** The aphasia card button is now as wide as the picture below it, so that the board looks calmer.

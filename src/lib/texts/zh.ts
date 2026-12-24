@@ -829,6 +829,7 @@ export const zh: AppTexts = {
     photosLocked: '这个浏览器不能在设备上保存照片，例如在无痕模式下。',
     photoBroken: '无法打开这张照片。请换一张试试。',
     photoNotStored: '无法保存照片。设备的空间可能满了。',
+    privateTab: '在无痕模式下，浏览器无法保存照片和录音。请在普通标签页中打开 Tap for Words。',
     photoDeleted: '照片已删除。',
     photoNotDeleted: '无法删除照片。',
     photoNotBack: '无法恢复照片。',

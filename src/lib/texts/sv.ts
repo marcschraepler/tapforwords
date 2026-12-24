@@ -823,6 +823,7 @@ export const sv: AppTexts = {
     photosLocked: 'Den här webbläsaren kan inte spara foton på enheten, till exempel i privat läge.',
     photoBroken: 'Fotot kan inte öppnas. Försök med ett annat.',
     photoNotStored: 'Fotot kunde inte sparas. Enhetens lagring kan vara full.',
+    privateTab: 'I privat läge kan webbläsaren inte spara foton och inspelningar. Öppna Tap for Words i en vanlig flik.',
     photoDeleted: 'Foto raderat.',
     photoNotDeleted: 'Fotot kunde inte raderas.',
     photoNotBack: 'Fotot kunde inte hämtas tillbaka.',

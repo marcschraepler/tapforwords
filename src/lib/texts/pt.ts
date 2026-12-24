@@ -851,6 +851,7 @@ export const pt: AppTexts = {
     photosLocked: 'Este navegador não permite salvar fotos no dispositivo (por exemplo, no modo privado).',
     photoBroken: 'Não foi possível abrir esta foto. Tente outra.',
     photoNotStored: 'Não foi possível salvar a foto. Talvez o espaço do aparelho esteja cheio.',
+    privateTab: 'No modo privado, o navegador não pode salvar fotos nem gravações. Abra o Tap for Words em uma aba normal.',
     photoDeleted: 'Foto apagada.',
     photoNotDeleted: 'Não foi possível apagar a foto.',
     photoNotBack: 'Não foi possível recuperar a foto.',

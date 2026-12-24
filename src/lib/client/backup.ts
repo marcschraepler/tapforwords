@@ -10,7 +10,7 @@ import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
 import { readAppearance, setAppearance } from './appearance';
 import { readSize } from './tile-size';
 import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
-import { allPhotos, savePhoto } from './photos';
+import { allPhotos, refusesFiles, savePhoto } from './photos';
 import { allRecordings, saveRecording, uidsOfTiles } from './recordings';
 import type { RecordingTexts } from '../recording-texts';
 import { staysStored, read, write, STORAGE_KEYS } from './storage';
@@ -167,6 +167,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       }
 
       let complete = true;
+      let filesFailed = false;
       const remember = (key: string, value: unknown): boolean => {
         const ok = write(key, JSON.stringify(value));
         if (!ok) complete = false;
@@ -210,6 +211,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       } catch (e) {
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: (e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'quota' : 'unknown' });
         complete = false;
+        filesFailed = true;
       }
 
       let recordingsNew = 0;
@@ -235,6 +237,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
           }
         } catch {
           complete = false;
+          filesFailed = true;
         }
       }
 
@@ -291,7 +294,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       if (cardNew) report.push(t.backupCardLoaded);
       if (photosDamaged) report.push(t.backupWithoutPhotos);
       if (recordingsDamaged) report.push(r.backupMissing ?? '');
-      if (!complete) report.unshift(t.backupIncomplete);
+      if (!complete) report.unshift(filesFailed && (await refusesFiles()) ? t.privateTab : t.backupIncomplete);
       notify(report.join(' '), !complete || photosDamaged || recordingsDamaged);
       root.dispatchEvent(new CustomEvent('app-mine-new'));
       staysStored();

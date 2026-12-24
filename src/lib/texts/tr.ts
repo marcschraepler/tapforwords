@@ -826,6 +826,7 @@ export const tr: AppTexts = {
     photosLocked: 'Bu tarayıcı cihaza fotoğraf kaydedemiyor, örneğin gizli modda.',
     photoBroken: 'Bu fotoğraf açılamıyor. Başka birini deneyin.',
     photoNotStored: 'Fotoğraf kaydedilemedi. Cihazın belleği dolu olabilir.',
+    privateTab: 'Tarayıcı, gizli modda fotoğraf ve ses kaydı saklayamaz. Tap for Words’ü normal bir sekmede açın.',
     photoDeleted: 'Fotoğraf silindi.',
     photoNotDeleted: 'Fotoğraf silinemedi.',
     photoNotBack: 'Fotoğraf geri getirilemedi.',

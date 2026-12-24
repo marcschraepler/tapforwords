@@ -865,6 +865,7 @@ export const de = {
     photosLocked: 'In diesem Browser lassen sich keine Fotos auf dem Gerät speichern, etwa im privaten Modus.',
     photoBroken: 'Dieses Foto lässt sich nicht öffnen. Versuchen Sie ein anderes.',
     photoNotStored: 'Das Foto konnte nicht gespeichert werden. Möglicherweise ist der Speicher des Geräts voll.',
+    privateTab: 'Im privaten Modus kann der Browser keine Fotos und Aufnahmen speichern. Öffnen Sie Tap for Words in einem normalen Tab.',
     photoDeleted: 'Foto gelöscht.',
     photoNotDeleted: 'Das Foto konnte nicht gelöscht werden.',
     photoNotBack: 'Das Foto konnte nicht zurückgeholt werden.',

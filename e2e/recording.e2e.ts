@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, PNG, close, closeFirstUse, newTile, offlineReady, pageUntil } from './helpers';
+import { test, expect, PNG, close, closeFirstUse, newTile, offlineReady, pageUntil, PRIVATE_TAB, refuseFiles } from './helpers';
 import type { Page } from '@playwright/test';
 
 test.use({
@@ -258,6 +258,18 @@ test('a photo without text can speak with a recording', async ({ page }) => {
   await page.locator('[data-app-photo]').click();
   await expect.poll(() => heard(page)).toEqual(['own']);
   await expect(page.locator('[data-app-replay]')).toBeVisible();
+});
+
+test('a recording refused by a private tab is explained, and the tile stays', async ({ page }) => {
+  await page.goto('/de/');
+  await newTile(page);
+  await field(page).fill('Moin!');
+  await row(page).click();
+  await record(page);
+  await back(page);
+  await refuseFiles(page);
+  await page.locator('[data-app-save]').click();
+  await expect(page.locator('[data-app-error]')).toHaveText(`Die Kachel ist gespeichert, die Aufnahme nicht. ${PRIVATE_TAB}`);
 });
 
 test('if the recording cannot be stored, the tile stays and nothing is created twice', async ({ page }) => {

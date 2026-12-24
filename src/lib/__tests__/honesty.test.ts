@@ -11,7 +11,7 @@ import { reset } from '../client/reset';
 import { allPhotos, deleteAllPhotos, deletePhoto, newPhoto, savePhoto, type Photo } from '../client/photos';
 import { sentenceUid } from '../order';
 
-vi.mock('../client/photos', () => ({ allPhotos: vi.fn(async () => []), deletePhoto: vi.fn(async () => undefined), deleteAllPhotos: vi.fn(async () => undefined), savePhoto: vi.fn(async () => undefined), newPhoto: vi.fn(async () => undefined) }));
+vi.mock('../client/photos', () => ({ refusesFiles: async () => false, allPhotos: vi.fn(async () => []), deletePhoto: vi.fn(async () => undefined), deleteAllPhotos: vi.fn(async () => undefined), savePhoto: vi.fn(async () => undefined), newPhoto: vi.fn(async () => undefined) }));
 
 const t = appContent('de').client;
 let from: AbortController;

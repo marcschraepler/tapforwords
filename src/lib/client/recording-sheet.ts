@@ -225,6 +225,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
     notKept: () => void (unsaved = true),
     title: () => (current ? t.change : t.add),
     notStored: t.notStored,
+    tileOnly: t.tileOnly,
     row,
     first: () => (current ? listen : recordButton),
   };

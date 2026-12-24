@@ -851,6 +851,7 @@ export const fr: AppTexts = {
     photosLocked: 'Ce navigateur ne permet pas d’enregistrer des photos sur l’appareil, par exemple en navigation privée.',
     photoBroken: 'Impossible d’ouvrir cette photo. Essayez-en une autre.',
     photoNotStored: 'La photo n’a pas pu être enregistrée. La mémoire de l’appareil est peut-être pleine.',
+    privateTab: 'En navigation privée, le navigateur ne peut pas enregistrer de photos ni de voix. Ouvrez Tap for Words dans un onglet normal.',
     photoDeleted: 'Photo effacée.',
     photoNotDeleted: 'La photo n’a pas pu être effacée.',
     photoNotBack: 'La photo n’a pas pu être récupérée.',

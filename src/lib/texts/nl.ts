@@ -851,6 +851,7 @@ export const nl: AppTexts = {
     photosLocked: 'In deze browser kunnen geen foto’s worden opgeslagen (bijvoorbeeld in privémodus).',
     photoBroken: 'Deze foto kan niet worden geopend. Probeer een andere.',
     photoNotStored: 'De foto kon niet worden opgeslagen. Mogelijk is het geheugen vol.',
+    privateTab: 'In de privémodus kan de browser geen foto’s en opnamen opslaan. Open Tap for Words in een gewoon tabblad.',
     photoDeleted: 'Foto verwijderd.',
     photoNotDeleted: 'De foto kon niet worden verwijderd.',
     photoNotBack: 'De foto kon niet worden teruggehaald.',

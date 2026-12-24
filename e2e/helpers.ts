@@ -116,3 +116,14 @@ export async function done(page: Page): Promise<void> {
   await page.locator('[data-app-arrange-done]').click();
   await expect(page.locator('[data-app-root]')).not.toHaveAttribute('data-app-mode', 'anordnen');
 }
+
+/** Safari's private mode: IndexedDB takes text, but no files. */
+export const refuseFiles = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...a) {
+      if (Object.values(a[0] as object).some((v) => v instanceof Blob)) throw new DOMException('Error preparing Blob/File data to be stored in object store', 'UnknownError');
+      return put.apply(this, a);
+    };
+  });
+export const PRIVATE_TAB = 'Im privaten Modus kann der Browser keine Fotos und Aufnahmen speichern. Öffnen Sie Tap for Words in einem normalen Tab.';

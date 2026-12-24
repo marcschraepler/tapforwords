@@ -825,6 +825,7 @@ export const en: AppTexts = {
     photosLocked: 'This browser cannot save photos on the device, for example in private mode.',
     photoBroken: 'This photo cannot be opened. Try another one.',
     photoNotStored: 'The photo could not be saved. The device storage may be full.',
+    privateTab: 'In private mode, the browser cannot save photos or recordings. Open Tap for Words in a normal tab.',
     photoDeleted: 'Photo deleted.',
     photoNotDeleted: 'The photo could not be deleted.',
     photoNotBack: 'The photo could not be brought back.',

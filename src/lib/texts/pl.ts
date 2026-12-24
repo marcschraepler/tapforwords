@@ -853,6 +853,7 @@ export const pl: AppTexts = {
     photosLocked: 'Ta przeglądarka nie pozwala zapisywać zdjęć na urządzeniu (np. w trybie prywatnym).',
     photoBroken: 'Nie udało się otworzyć tego zdjęcia. Wybierz inne.',
     photoNotStored: 'Nie udało się zapisać zdjęcia. Pamięć urządzenia może być pełna.',
+    privateTab: 'W trybie prywatnym przeglądarka nie może zapisywać zdjęć ani nagrań. Proszę otworzyć Tap for Words w zwykłej karcie.',
     photoDeleted: 'Zdjęcie usunięte.',
     photoNotDeleted: 'Nie udało się usunąć zdjęcia.',
     photoNotBack: 'Nie udało się przywrócić zdjęcia.',

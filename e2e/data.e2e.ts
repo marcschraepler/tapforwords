@@ -1,4 +1,4 @@
-import { test, expect, spoken, close, pageUntil, newTile, PNG } from './helpers';
+import { test, expect, spoken, close, pageUntil, newTile, PNG, PRIVATE_TAB, refuseFiles } from './helpers';
 
 const photos = (page: import('@playwright/test').Page) => page.locator('[data-app-tiles] > li[data-app-own="foto"]');
 
@@ -26,6 +26,28 @@ test('5 choose a photo and save immediately', async ({ page }) => {
   await page.locator('[data-app-tile-new]').click();
   await page.waitForTimeout(1000);
   await expect(page.locator('[data-app-current-image] img')).toHaveCount(0);
+});
+
+test('a photo refused by a private tab is explained; full storage is still called full', async ({ page }) => {
+  await page.goto('/de/');
+  await newTile(page);
+  await page.locator('#app-new-sentence').fill('Mein Hund');
+  await page.locator('[data-app-image-add]').click();
+  const [choice] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-app-photo-new]').click()]);
+  await choice.setFiles(PNG);
+  await refuseFiles(page);
+  await page.locator('[data-app-save]').click();
+  await expect(page.locator('[data-app-error]')).toHaveText(PRIVATE_TAB);
+
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await page.locator('[data-app-save]').click();
+  await expect(page.locator('[data-app-error]')).toContainText('Speicher des Geräts voll');
+  await page.reload();
+  await expect(photos(page)).toHaveCount(0);
 });
 
 test.describe('late voices', () => {
@@ -83,6 +105,10 @@ test('7 back up, reset, restore; unreadable photos are not concealed', async ({ 
   };
   await removal();
   await page.goto('/de/help/backup/');
+  await refuseFiles(page);
+  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await expect(page.locator('[data-app-backup-message]')).toContainText(PRIVATE_TAB);
+  await page.reload();
   await page.locator('[data-app-backup-file]').setInputFiles(file);
   await expect(page.locator('[data-app-backup-message]')).toBeVisible();
   await page.goto('/de/');

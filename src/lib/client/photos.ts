@@ -52,6 +52,36 @@ export const savePhoto = (photo: Photo) => change((s) => s.put(photo));
 export const deletePhoto = (id: string) => change((s) => s.delete(id));
 export const deleteAllPhotos = () => change((s) => s.clear());
 
+/**
+ * Safari's private mode stores text but refuses files, and its error does not say so. After a failed save this tells that
+ * apart from full storage. Every trial is aborted, so nothing is left behind.
+ */
+export async function refusesFiles(): Promise<boolean> {
+  const accepts = async (value: object): Promise<boolean> => {
+    const db = await open();
+    try {
+      return await new Promise<boolean>((ok) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.onabort = () => ok(false);
+        const request = tx.objectStore(STORE).put({ id: 'trial', ...value });
+        request.onsuccess = () => {
+          ok(true);
+          tx.abort();
+        };
+      });
+    } catch {
+      return false;
+    } finally {
+      db.close();
+    }
+  };
+  try {
+    return !(await accepts({ bild: new Blob(['x']) })) && (await accepts({}));
+  } catch {
+    return false;
+  }
+}
+
 /** Save a new photo; analytics only learns that one was added. */
 export async function newPhoto(photo: Photo): Promise<void> {
   await savePhoto(photo);
