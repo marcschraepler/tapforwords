@@ -19,7 +19,7 @@ import { deleteRecording, loadRecordings, recordingOf, saveRecording, storedReco
 import { observeInventory, staysStored, read, write, STORAGE_KEYS } from './storage';
 import { makeSheetClosable, alignSheet as alignSheetToFrame } from './sheet';
 import { lockAfterOpen } from './lock';
-import { SPEAK_EVENT, speak, speakRecording, speaksCurrent, stop, soundRunning, showPlayback } from './speak';
+import { SPEAK_EVENT, speak, speakRecording, speaksCurrent, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { fill, pageTexts } from './texts';
 
 const show = (el: HTMLElement | null | undefined, text: string) => {
@@ -1060,8 +1060,9 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       if (match('[data-app-sheet] [data-app-listen]')) {
         if (listenButton.getAttribute('aria-disabled') === 'true') return;
         // A second tap stops instead of speaking the sentence twice.
-        if (soundRunning()) stop();
-        else if (!speaksCurrent()) {
+        if (soundRunning()) {
+          if (stopMeant(e)) stop();
+        } else if (!speaksCurrent()) {
           const said = cleanSentence(sentenceField.value) || cleanWord(wordField.value);
           const own = recording.url();
           if (own) speakRecording(said, own);

@@ -11,7 +11,7 @@ import { haptics } from './haptics';
 import { saveNewSentence } from './custom-save';
 import { createWordInternSearch, type WordInternSearch } from './word-internal';
 import { retrieveDraft, rememberDraft } from './draft';
-import { SPEAK_EVENT, SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from './speak';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, speak, speaksCurrent, stop, stopMeant } from './speak';
 import { observeInventory, read, STORAGE_KEYS } from './storage';
 import { fill, pageTexts } from './texts';
 import { keepWordSize, adjustWordSize } from './word-size';
@@ -443,7 +443,7 @@ export function writePage(
       if (resultBoard && target.closest('[data-app-word-read]')) {
         if (found === null) return;
         if (speaksCurrent(found)) {
-          stop();
+          if (stopMeant(e)) stop();
           return;
         }
         if (!speak(found)) setResultStatus(resultBoard.dataset.appTextSound ?? '');

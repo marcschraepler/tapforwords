@@ -4,7 +4,7 @@ import { announce } from './announcement';
 import { haptics } from './haptics';
 import { pageTexts } from './texts';
 import { canRecord, startRecording, type Running } from './recorder';
-import { SPEAK_EVENT, showPlayback, soundRunning, speakRecording, speaksCurrent, stop as silence } from './speak';
+import { SPEAK_EVENT, showPlayback, soundRunning, speakRecording, speaksCurrent, stop as silence, stopMeant } from './speak';
 
 const LOCK_MS = 800;
 const TICK_MS = 100;
@@ -150,9 +150,10 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
   );
   listen.addEventListener(
     'click',
-    () => {
-      if (soundRunning()) silence();
-      else if (!speaksCurrent() && current) speakRecording(text, url);
+    (e) => {
+      if (soundRunning()) {
+        if (stopMeant(e)) silence();
+      } else if (!speaksCurrent() && current) speakRecording(text, url);
     },
     { signal },
   );

@@ -12,7 +12,7 @@ import { haptics } from './haptics';
 import { copyText } from './share';
 import { adjustWordSize } from './word-size';
 import { keepAwakeWhileOpen } from './wakelock';
-import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback } from './speak';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { recordingUrl } from './recordings';
 import { announce } from './announcement';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
@@ -339,6 +339,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       if (target.closest('[data-app-close]')) dialog?.close();
       if (target.closest('[data-app-replay]') && largeText && (largeText.textContent || recording())) {
         if (soundRunning()) {
+          if (!stopMeant(e)) return;
           haptics('mittel');
           stop();
           trackUmami('sprechhilfe-stopp', { quelle: 'gross' });

@@ -8,16 +8,15 @@ import { DESKTOP } from '../desktop';
 export function makeSheetClosable(dialog: HTMLDialogElement | null, close: () => void, signal: AbortSignal): void {
   if (!dialog) return;
 
-  dialog.addEventListener(
-    'click',
-    (e) => {
-      if (e.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      const outside = e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right;
-      if (outside) close();
-    },
-    { signal },
-  );
+  const beside = (e: MouseEvent): boolean => {
+    if (e.target !== dialog) return false;
+    const r = dialog.getBoundingClientRect();
+    return e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right;
+  };
+  // Selecting text and letting go beside the sheet also counts as a click there, but was not meant to close it.
+  let pressedBeside = true;
+  dialog.addEventListener('pointerdown', (e) => (pressedBeside = beside(e)), { signal });
+  dialog.addEventListener('click', (e) => pressedBeside && beside(e) && close(), { signal });
 
   let startY: number | null = null;
   dialog.addEventListener(

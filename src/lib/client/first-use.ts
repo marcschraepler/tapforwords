@@ -46,6 +46,17 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
   };
   // The whole panel closes, not only the ×: it covers the page buttons, and a tap there must not stay without effect.
   panel.addEventListener('click', () => close(true), { signal });
+  // With the keyboard nobody taps the panel away, and the focus must never sit on something it hides.
+  root.addEventListener(
+    'focusin',
+    (e) => {
+      const control = e.target as HTMLElement;
+      if (!root.hasAttribute('data-app-firstvisit') || panel.contains(control)) return;
+      const [a, b] = [control.getBoundingClientRect(), panel.getBoundingClientRect()];
+      if (control.matches('[data-app-page]') && a.top < b.bottom && a.bottom > b.top) close(false);
+    },
+    { signal },
+  );
   document.addEventListener(
     'keydown',
     (e) => {

@@ -26,6 +26,9 @@ let computes = false;
 /** Something is really audible; while it has only been requested, „Stopp“ stays away. */
 let soundThere = false;
 let cancelledAt = 0;
+let begunAt = -Infinity;
+/** As for recordings: the second tap of a trembling hand must not end what the first one started. */
+const STOP_LOCK_MS = 800;
 /** Device voices that ended without sound in this session (e.g. in in-app browsers / WebViews). */
 const mutedVoices = new Set<string>();
 
@@ -49,6 +52,8 @@ const reportSoundStart = () => {
 export const speaksCurrent = (text?: string): boolean => spoken !== null && (text === undefined || text === spoken);
 export const computesCurrent = (): boolean => computes;
 export const soundRunning = (): boolean => soundThere;
+/** Whether this tap on “Stoppen” is meant. Keyboard, switch control and screen readers (`detail` 0) stop at any time. */
+export const stopMeant = (e: MouseEvent): boolean => e.detail === 0 || performance.now() - begunAt >= STOP_LOCK_MS;
 
 /** Sets a read-aloud button to the current state: icon, wave and „Stoppen“ (CSS in AppLayout). */
 export function showPlayback(button: HTMLElement): void {
@@ -291,6 +296,7 @@ export function speak(text: string, language?: Language): boolean {
 /** Reports the start and returns the completion of exactly this announcement. */
 function begin(text: string): { mein: number; ended: () => void; failed: () => void } {
   const mein = ++job;
+  begunAt = performance.now();
   spoken = text;
   computes = false;
   soundThere = false;

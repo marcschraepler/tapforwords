@@ -16,6 +16,7 @@ vi.mock('../client/speak', () => ({
   speak: vi.fn(() => true),
   speaksCurrent: vi.fn(() => false),
   stop: vi.fn(),
+  stopMeant: vi.fn(() => true),
 }));
 
 /** Markup comes from the build; without a build the file is skipped, like the other DOM tests. */

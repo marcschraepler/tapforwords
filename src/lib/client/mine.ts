@@ -2,15 +2,16 @@ import { trackUmami } from '../umami-track';
 import { hasBundledVoice } from './audio';
 import { voiceLoad } from './download-controls';
 import { TEMPO_DEFAULT, customUid, gender, partsVoices, tempoName } from '../voice';
-import { SPEAK_EVENT, activeVoice, activeGender, testWith, setGender, setVoice, speak, speaksCurrent, voicesState, stop, availableVoices } from './speak';
+import { SPEAK_EVENT, activeVoice, activeGender, testWith, setGender, setVoice, speak, speaksCurrent, voicesState, stop, stopMeant, availableVoices } from './speak';
 import { read, write, STORAGE_KEYS } from './storage';
 import { fill, pageTexts } from './texts';
 import { mark } from './choice';
 
 /** Speaking rate and voice in the settings. */
 
-function attempt(): void {
+function attempt(e?: MouseEvent): void {
   const test = pageTexts().t.voiceTest;
+  if (speaksCurrent(test) && e && !stopMeant(e)) return;
   if (speaksCurrent(test)) {
     stop();
     trackUmami('sprechhilfe-stopp', { quelle: 'probe' });
@@ -35,9 +36,9 @@ export function tempoChoice(root: HTMLElement, signal: AbortSignal): void {
   );
   root.querySelector('[data-app-voice-test]')?.addEventListener(
     'click',
-    () => {
+    (e) => {
       reportMuted(root);
-      attempt();
+      attempt(e as MouseEvent);
     },
     { signal },
   );
