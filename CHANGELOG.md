@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-24
+
 - **Improved:** The board is calmer and leaves more room for the pictures. The aphasia card is now at the top next to Settings, and Yes, No, Don't know, Write and Draw stay together at the bottom.
 - **Improved:** “Previous” and “Next” are directly below the pictures they belong to.
 - **Improved:** The large view has “Back” at the top and “Read again” across the full width at the bottom, and leaves long sentences more room when you hold the phone sideways.
@@ -269,7 +271,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/marcschraepler/tapforwords/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/marcschraepler/tapforwords/compare/v1.7.3...v1.8.0
 [1.7.3]: https://github.com/marcschraepler/tapforwords/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/marcschraepler/tapforwords/compare/v1.7.1...v1.7.2
