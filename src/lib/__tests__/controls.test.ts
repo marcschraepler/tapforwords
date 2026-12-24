@@ -363,14 +363,19 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
-  it('places the aphasia card above the neutral answer group and shows Ja/Nein/Weiß nicht only on the board', () => {
+  it('orders the board as header with card, tiles with paging, dock with answers and tools; answers only on the board', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
-    const aphasiaCard = startDok.querySelector('.app-idcard-area')!;
-    const jn = startDok.querySelector('.app-yn')!;
-    const content = startDok.querySelector('.app-content')!;
-    expect(Boolean(aphasiaCard.compareDocumentPosition(jn) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-    expect(Boolean(jn.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    // Reading and focus order are the visible order.
+    const zones = ['.app-bar .app-title', '.app-bar .app-idcard-banner', '.app-bar [data-app-settings-link]', '.app-content [data-app-tiles]', '.app-content [data-app-paging]', '.app-dock .app-yn', '.app-dock [data-app-actions]'].map((s) => startDok.querySelector(s)!);
+    for (const [i, zone] of zones.entries()) {
+      expect(zone, String(i)).not.toBeNull();
+      if (i) expect(Boolean(zones[i - 1]!.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING), String(i)).toBe(true);
+    }
+    // Writing and drawing are tools, not tabs: no third entry for the board and no selected state.
+    const tools = startDok.querySelector('[data-app-actions]')!;
+    expect(tools.querySelectorAll('a, button')).toHaveLength(2);
+    expect(tools.querySelector('[aria-current], [role="tab"], [aria-selected]')).toBeNull();
 
     const frameCss = readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');
     expect(frameCss).not.toContain('.app-yes { background:');
@@ -720,17 +725,21 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     expect(load(f.pfade.stimme).querySelector('[data-app-speed]')).toBeNull();
   });
 
-  /** The paging buttons sit above the tiles with an arrow and a short word; the word is their accessible name. */
-  it.each(LANGUAGES)('%s: the start board has two labelled page buttons above the tiles', (language) => {
+  /** The paging buttons sit below the tiles with an arrow and a short word; the word is their accessible name. */
+  it.each(LANGUAGES)('%s: the start board has two labelled page buttons below the tiles, the number between them, spoken in full', (language) => {
     const f = appContent(language);
     const dok = load(f.pfade.tafel);
     const buttons = [...dok.querySelectorAll('[data-app-paging] button[data-app-page]')];
     expect(buttons.map((k) => k.textContent?.trim())).toEqual([f.frame.previousPage, f.frame.nextPage]);
     expect(buttons.map((k) => k.querySelector('svg')?.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
     expect(dok.querySelectorAll('[data-app-paging] button')).toHaveLength(2);
-    expect(dok.querySelector('[data-app-start] [data-app-paging] + [data-app-firstuse] + [data-app-tiles]')).not.toBeNull();
+    const order = [...dok.querySelectorAll('[data-app-start] [data-app-tiles], [data-app-start] [data-app-paging] > *')].map((e) => (e.matches('[data-app-tiles]') ? 'tiles' : (e.getAttribute('data-app-page') ?? 'number')));
+    expect(order).toEqual(['tiles', '-1', 'number', '1']);
+    const status = dok.querySelector('[data-app-paging] [role="status"]')!;
+    expect(status.querySelector('[data-app-state]')!.getAttribute('aria-hidden')).toBe('true');
+    expect(status.querySelector('[data-app-state-full]')!.getAttribute('data-template')).toBe(f.frame.stateFull);
     expect(dok.querySelector('.app-tiles .app-tile-card')).toBeNull();
-    expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardTitle);
+    expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardShort);
     expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-below')).toBeNull();
   });
 });

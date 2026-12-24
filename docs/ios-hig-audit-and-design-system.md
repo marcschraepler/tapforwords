@@ -292,7 +292,7 @@ A voluntary display option, not a redesign and not a therapeutic claim. System i
 
 Blue text and filled buttons need separate tokens: a blue light enough to read on a dark surface is too light to carry white text. The border from the first draft (#526174) reached only 2.1:1 on tiles and was replaced.
 
-**Pictures and photos.** No inversion, no filter, no dimming. The pictograms have a white background that `multiply` hides in Light. In Dark that background stays as a square light area with rounded corners, the same for every pictogram, because the dark blue outlines would disappear on the dark tile. Size and position of pictures and words are identical in both appearances. Press and hover feedback uses a flat overlay instead of `filter`, which would also tint photos.
+**Pictures and photos.** No inversion, no filter, no dimming. The pictograms have a white background that `multiply` hides in Light. In Dark the whole tile of the board is light with dark text since 24.12.2026 (section 27); before, only a square area behind the pictogram was. The reason is the same: the dark blue outlines would disappear on a dark tile. Size and position of pictures and words are identical in both appearances. Press and hover feedback uses a flat overlay instead of `filter`, which would also tint photos.
 
 **Large view** follows the appearance, with the pictogram on its light area. No reason for a light exception was found.
 
@@ -342,6 +342,8 @@ Replaces the settings list and the placement of installation and word-finding he
 
 ## 24. Drawing, communication bar and tile management (21.12.2026)
 
+The communication bar described here is superseded by section 27.
+
 Replaces the bottom bar of section 23 and the "New tile" entry on the board. All earlier proposals for floating action buttons (FAB, extended FAB, FAB menu) are dropped (Marc, 21.12.2026).
 
 - **Communication bar:** fixed at the bottom of every board page, part of the layout, no floating position, no animation. Order: **Write** (keyboard), **Draw** (pencil), gear (icon only, accessible name "Settings"). Write and Draw are equal neutral buttons (white surface, 1.5 px border, dark text, icon left of the label); the gear is a square in the quiet colour. When width or text size is tight, the icon moves above the label instead of truncating the word.
@@ -364,6 +366,8 @@ Replaces the bottom bar of section 23 and the "New tile" entry on the board. All
 
 ## 25. Page navigation below Yes / No (21.12.2026)
 
+Superseded by section 27 (order, position, look of the buttons). Still valid: no jump to the first page, words with arrows, one page hides the row.
+
 Replaces the pagination of section 24 and the earlier variants with a house symbol and a first-page symbol: both were abstract or looked arbitrary, three controls meant more decisions, and without borders the buttons were hard to recognise.
 
 - **Order:** `n of N` centred on its own line, below it `[ < Previous ] [ Next > ]` (since 21.12.2026, before in one row with the number between the buttons). Arrow and word together; the visible word is the accessible name. The page number comes first in the reading order too.
@@ -382,11 +386,50 @@ Replaces the pagination of section 24 and the earlier variants with a house symb
 
 - **Repeated taps** (`stray-tap.ts`). After a change of view, a second tap at the same place within one second is discarded if it would hit a different control. Position and target decide, not a global lock: the same control (paging, writing, Back) keeps accepting quick taps. Known cost: a deliberate quick tap on another control at the same place needs a second try. Whether one second suits people with tremor is an assumption; observe it in the user test.
 - **Enlarged text in the large view.** Order of giving way: the picture shrinks, then the sentence scrolls; the buttons never cover the sentence. Checked at 5 screen sizes and 4 text sizes in German and Polish.
-- **Small phones.** The redundant subtitle gives way before tile text or tap targets get smaller.
 - **Familiar symbols** for Yes, No and Don't know also appear in the large view, in neutral colours.
 - **Larger tiles** also enlarge the picture inside.
 
 Convention and measurement, not evidence of benefit for people with aphasia.
+
+## 27. Board in three zones (24.12.2026, for 1.8.1)
+
+Goal: fewer things between the person and the tiles. No new function, no change to vocabulary, tile IDs, order, storage or recordings.
+
+**Structure.** Reading order, focus order and visible order are the same.
+
+| Zone | Content |
+|---|---|
+| 1 Header | App name · aphasia card (symbol and word) · gear, in one row |
+| 2 Communication | Tiles, directly below them `Previous · 1 of 3 · Next` |
+| 3 Dock | Yes · No · Don't know, below them Write · Draw |
+
+- **Aphasia card in the header.** Card and gear move to a row of their own by themselves when the name, the word and the gear do not fit (320 px, long words, large text). This is a fallback for readability; nothing is shortened or made smaller. With very large text the symbol goes above the word and the gear to the next row before a word would break. The line naming AAC is gone from the board: it speaks to professionals, not to the person using it.
+- **Paging below the tiles** because it belongs to them. The number sits between two equally wide buttons whose outer edges are those of the tiles. The visible number is short (“1 of 3”), screen readers hear “Page 1 of 3”. It moves to its own line when the row is too narrow, on 320 px also with ten or more pages.
+- **Answers.** Green and red tints for Yes and No from the existing success and danger tokens, Don't know neutral. Symbol and word carry the meaning; colour is an addition. Where the word does not fit beside its symbol, the symbol goes above it. Known: the Turkish “Bilmiyorum” still breaks from 150 % text on phones, as in 1.8.0.
+- **Write and Draw** are two flat tools without frame or fill, at least 56 px high (48 px on low screens), on the shared surface of the dock.
+- **Rejected: tab bar** with Board, Write, Draw. A third tab would add a word to learn (“board”), a selected state and narrower targets, although the board is the starting point anyway. Also rejected: floating button, “More” menu.
+- **Large view.** Back at the top left, picture and sentence in the middle, “Read again” across the full width at the bottom (at most 584 px on wide screens). “Edit” stays at the top right for tiles, because this is the only way to edit a tile. On low landscape screens the two bars keep their height when text is enlarged, so that the sentence gets the room.
+- **Pictures.** The concrete coloured pictograms stay; only controls use reduced line icons, always with a word except the gear and close buttons, which have an accessible name. A doctor's bag for “Help” or a heart with an ECG line for “Pain” could be read as something else. That is an assumption about meaning, not a tested result.
+- **First-visit guidance** lies over the page buttons instead of the header: it covers no tile, no answer, not the card and not the gear. Where the gap is too small (Turkish at 320 px, strongly enlarged text) it goes over the header as before. A tap on it closes it.
+
+**Measured** in Chromium against 1.8.0, standard size: picture on 390 × 844 from 99 to 125 px, 360 × 640 from 61 to 79 px, 320 × 568 from 52 to 63 px, 768 × 1024 from 114 to 140 px. No vertical or horizontal scrolling at normal text size on 320 × 568, 360 × 640, 390 × 844, 430 × 932, 667 × 375, 768 × 1024 and 1024 × 768.
+
+**Basis.** The studies are in `research-evidence.md`. They support words beside control icons (indirect evidence, older adults) and drawings as a usable kind of picture (direct evidence, naming task). They do not support this layout as such.
+
+**Assumptions to test, none of them shown:** three zones are easier to take in; two tools are easier than three tabs; colour helps to find Yes and No; the card is found in the header; paging below the tiles is understood sooner.
+
+**Not checked:** real iPhones and Android phones, VoiceOver and TalkBack, people with aphasia.
+
+### Proposal for a formative test of pictures (not part of a release)
+
+Question: which kind of picture lets adults with aphasia choose a message most reliably and easily?
+
+- **Compare:** A the existing concrete pictograms; B reduced icons with a fitting meaning; C, optional, personally relevant photos.
+- **Keep constant:** position, size, label, message, speech output, contrast, device. Vary the order of the conditions between people.
+- **Task:** the test leader names a situation, the person taps the matching tile. Nobody has to name a picture aloud.
+- **Record by hand:** correct first choice, time to the correct choice, mis-taps, help given, how clear and how tiring it felt, preference.
+- **Limits:** a small formative test finds usability problems. It is not representative and shows no effect.
+- **Data:** no analytics, no recording in the app, no personal health data. Contact with participants only after Marc's approval.
 
 ## Text size and zoom in the native apps
 

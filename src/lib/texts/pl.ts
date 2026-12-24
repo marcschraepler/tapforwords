@@ -318,6 +318,7 @@ export const pl: AppTexts = {
     previousPage: 'Wstecz',
     nextPage: 'Dalej',
     stand: '{n} z {max}',
+    stateFull: 'Strona {n} z {max}',
     toMarke: 'Pomoc w mówieniu, do startu',
     onlyText: 'Tylko tekst',
     sprache: 'Język: Polski (PL)',
@@ -340,7 +341,6 @@ export const pl: AppTexts = {
     titel: 'Porozumiewaj się, gdy brakuje słów.',
     subline: 'Bezpłatna pomoc w komunikacji dla dorosłych z afazją.',
     beschreibung: 'Dotknij obrazka, aby usłyszeć zdanie. Napisz lub narysuj, co chcesz powiedzieć.',
-    aac: 'Projekt opiera się na wiedzy naukowej. Tap for Words nie było jeszcze systematycznie badane z udziałem osób z afazją.',
     features: 'Bez reklam · Bez rejestracji · W 11 językach',
     tryOut: '← Wypróbuj od razu.',
     tryOutWrite: '← Napisz wiadomość, by ją pokazać lub odczytać.',
@@ -360,7 +360,6 @@ export const pl: AppTexts = {
   boardPage: {
     title: 'Darmowa aplikacja AAC przy afazji | Tap for Words',
     description: 'Darmowa aplikacja AAC dla dorosłych z afazją: mówiące obrazki, pisanie wiadomości i rysowanie. Bez rejestracji i reklam, w przeglądarce.',
-    subtitle: 'Pomoc AAC przy afazji',
     firstUseTap: 'Dotknij obrazka.',
     firstUseResult: 'Aplikacja mówi za Ciebie.',
     heading: 'Co chcesz powiedzieć?',
@@ -368,7 +367,7 @@ export const pl: AppTexts = {
     appDescription: 'Aplikacja do komunikacji wspomagającej i alternatywnej (AAC) dla dorosłych z afazją: dotknij obrazka, aby go usłyszeć, napisz wiadomość lub rysuj.',
     operatingSystem: 'Każda przeglądarka',
     cardTile: 'Karta afazji',
-    cardTitle: 'Moja karta afazji',
+    cardShort: 'Karta afazji',
   },
   boardTools: {
     tafel: 'Tablica komunikacyjna',

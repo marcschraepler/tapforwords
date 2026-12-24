@@ -4,7 +4,6 @@
  * every tile has its place. Phrase tiles show a keyword, the phrase is what gets spoken.
  */
 import { Icon } from 'astro-icon/components';
-import Paging from './Pager.astro';
 import AppIcon from '../AppIcon.astro';
 import { type Language } from '../../lib/app';
 import { uidFrom } from '../../lib/order';
@@ -42,17 +41,16 @@ interface Props {
   skala?: boolean;
   /** Page key under which order and hiding are stored. */
   ordnung?: string;
-  /** First-visit guidance floating above the tiles; shown and ended by the layout. */
+  /** First-visit guidance floating below the tiles; shown and ended by the layout. */
   firstUse?: { tap: string; result: string; close: string };
 }
 
-const { language, kacheln: tiles, skala: scale = false, ordnung: order, firstUse } = Astro.props;
+const { kacheln: tiles, skala: scale = false, ordnung: order, firstUse } = Astro.props;
 const key = order;
 const maxTiles = order === 'tafel' ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
 ---
 
-{!scale && <Paging language={language} />}
 {firstUse && (
   <div class="app-firstuse" data-app-firstuse data-pagefind-ignore data-app-not-print>
     <span class="app-firstuse-hand" aria-hidden="true"><Icon name="ph:hand-tap-bold" /></span>

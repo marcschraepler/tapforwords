@@ -79,7 +79,8 @@ for (const [width, height] of [[390, 844], [375, 667], [768, 1024]] as const) {
     const standard = await drawn('standard');
     const large = await drawn('gross');
     const largest = await drawn('sehr-gross');
-    expect.soft(large / standard).toBeGreaterThanOrEqual(1.4);
+    // The standard picture itself grew by about a quarter with the compact header, so the step is smaller than it was.
+    expect.soft(large / standard).toBeGreaterThanOrEqual(1.2);
     // Both sizes have two rows, so the height of the screen limits their pictures alike; the largest one gains in text.
     expect.soft(largest).toBeGreaterThanOrEqual(large - 1);
   });

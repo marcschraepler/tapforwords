@@ -298,6 +298,7 @@ export const fr: AppTexts = {
     previousPage: 'Précédent',
     nextPage: 'Suivant',
     stand: '{n} sur {max}',
+    stateFull: 'Page {n} sur {max}',
     toMarke: 'Aide à la communication, vers le tableau',
     onlyText: 'Texte seul',
     sprache: 'Langue : français (FR)',
@@ -320,7 +321,6 @@ export const fr: AppTexts = {
     titel: 'Communiquer quand les mots manquent.',
     subline: 'Aide à la communication gratuite pour les adultes avec aphasie.',
     beschreibung: 'Touchez une image pour faire lire une phrase à voix haute. Écrivez ou dessinez ce que vous voulez dire.',
-    aac: 'La conception s’appuie sur des connaissances scientifiques. Tap for Words n’a pas encore été étudié de façon systématique avec des personnes aphasiques.',
     features: 'Sans publicité · Sans inscription · En 11 langues',
     tryOut: '← Essayez dès maintenant.',
     tryOutWrite: '← Écrivez un message à montrer ou à faire lire.',
@@ -340,7 +340,6 @@ export const fr: AppTexts = {
   boardPage: {
     title: 'Application CAA gratuite pour l’aphasie | Tap for Words',
     description: 'Application CAA gratuite pour adultes aphasiques : images lues à voix haute, messages écrits et dessin. Sans inscription ni publicité.',
-    subtitle: 'Communication alternative et améliorée (CAA)',
     firstUseTap: 'Touchez une image.',
     firstUseResult: 'L’application parle pour vous.',
     heading: 'Que voulez-vous dire ?',
@@ -348,7 +347,7 @@ export const fr: AppTexts = {
     appDescription: 'Application de communication alternative et améliorée (CAA) pour les adultes aphasiques : toucher une image pour l’entendre, écrire un message ou dessiner.',
     operatingSystem: 'Tout appareil avec un navigateur',
     cardTile: 'Carte aphasie',
-    cardTitle: 'Ma carte d’aphasie',
+    cardShort: 'Carte d’aphasie',
   },
   boardTools: {
     tafel: 'Tableau de communication',

@@ -139,7 +139,7 @@ export const ICON_PH = [
   'stop-bold',
   'speaker-slash-bold',
   'x-bold',
-  'question-bold',
+  'question-mark-bold',
   'smiley-bold',
   'smiley-sad-bold',
   'smiley-angry-bold',

@@ -14,12 +14,13 @@ const SWIPE_PATH = 50;
 
 export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0): void {
   root.querySelectorAll<HTMLElement>('[data-app-tiles]').forEach((grid) => {
-    const bar = grid.parentElement?.querySelector<HTMLElement>(':scope > [data-app-paging]');
+    const bar = root.querySelector<HTMLElement>('[data-app-paging]');
     if (!bar) return;
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-app-page]')];
     const currentDensity = () => (grid.dataset.appOrder === BOARD ? perPage(grid.dataset.appSize) : TILES_PER_PAGE);
     let per = currentDensity();
     const state = bar.querySelector<HTMLElement>('[data-app-state]');
+    const stateFull = bar.querySelector<HTMLElement>('[data-app-state-full]');
     // Own photos are only added after the first distribution; the wanted page is therefore remembered.
     let wish = startSheet;
     let showUid: string | undefined;
@@ -62,12 +63,12 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
       // A button that disables or hides itself would take the focus with it.
       if (had?.disabled || (had && one))
         (one ? grid.querySelector<HTMLElement>(':scope > li:not([data-app-off]) .app-tile') : buttons.find((k) => !k.disabled))?.focus();
-      const stateText = (n: number) => (state?.dataset.template ?? '{n} / {max}').replace('{n}', String(n)).replace('{max}', String(sheets));
-      const text = stateText(sheet + 1);
+      const stateText = (el: HTMLElement, n: number) => (el.dataset.template ?? '{n} / {max}').replace('{n}', String(n)).replace('{max}', String(sheets));
       if (state) {
-        state.textContent = text;
-        state.dataset.widest = stateText(sheets);
+        state.textContent = stateText(state, sheet + 1);
+        state.dataset.widest = stateText(state, sheets);
       }
+      if (stateFull) stateFull.textContent = stateText(stateFull, sheet + 1);
       root.dispatchEvent(new Event('app-page-shown'));
     };
     const page = (step: number) => {

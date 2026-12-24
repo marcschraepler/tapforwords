@@ -272,6 +272,7 @@ export const en: AppTexts = {
     previousPage: 'Previous',
     nextPage: 'Next',
     stand: '{n} of {max}',
+    stateFull: 'Page {n} of {max}',
     toMarke: 'Communication aid, to the board',
     onlyText: 'Text only',
     sprache: 'Language: English (EN)',
@@ -294,7 +295,6 @@ export const en: AppTexts = {
     titel: 'Communicate when words are hard to find.',
     subline: 'Free communication aid for adults with aphasia.',
     beschreibung: 'Tap a picture to hear a phrase read aloud. Write or draw what you want to say.',
-    aac: 'Research-informed design. Tap for Words has not yet been systematically evaluated with people with aphasia.',
     features: 'Ad-free · No sign-up · In 11 languages',
     tryOut: '← Try it now.',
     tryOutWrite: '← Write a message to show or speak.',
@@ -314,7 +314,6 @@ export const en: AppTexts = {
   boardPage: {
     title: 'Free AAC App for Aphasia | Tap for Words',
     description: 'Free AAC app for adults with aphasia. Communicate with pictures that speak, written messages and drawing. No sign-up, no ads, right in your browser.',
-    subtitle: 'AAC communication aid for aphasia',
     firstUseTap: 'Tap a picture.',
     firstUseResult: 'The app speaks for you.',
     heading: 'What would you like to say?',
@@ -322,7 +321,7 @@ export const en: AppTexts = {
     appDescription: 'Augmentative and alternative communication (AAC) app for adults with aphasia: tap pictures to hear them spoken, write a message or draw what you mean.',
     operatingSystem: 'Any with a browser',
     cardTile: 'Aphasia card',
-    cardTitle: 'My aphasia card',
+    cardShort: 'Aphasia card',
   },
   boardTools: {
     tafel: 'Communication board',

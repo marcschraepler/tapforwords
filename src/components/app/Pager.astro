@@ -6,16 +6,21 @@ const f = appContent(Astro.props.language);
 const t = f.frame;
 ---
 
-{/* Above the tiles: the page number, below it two labelled buttons on the tile grid; without a target a button stays greyed out.
-    Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
-<div class="app-paging" data-app-paging data-app-waiting data-app-not-print data-pagefind-ignore>
-  <span class="app-state" data-app-state data-template={t.stand} role="status"></span>
-  <button type="button" data-app-page="-1">
-    <Icon name="ph:caret-left-bold" aria-hidden="true" />
-    <span>{t.previousPage}</span>
-  </button>
-  <button type="button" data-app-page="1">
-    <span>{t.nextPage}</span>
-    <Icon name="ph:caret-right-bold" aria-hidden="true" />
-  </button>
+{/* Belongs to the tiles and sits directly below them: Previous, page number, Next in one row. Without a target a button stays
+    greyed out. Settings and tile management are only reached via the gear (Marc, 21.12.2026). */}
+<div class="app-pager">
+  <div class="app-paging" data-app-paging data-app-waiting data-app-not-print data-pagefind-ignore>
+    <button type="button" data-app-page="-1">
+      <Icon name="ph:caret-left-bold" aria-hidden="true" />
+      <span>{t.previousPage}</span>
+    </button>
+    <span class="app-state" role="status">
+      <span class="app-state-number" data-app-state data-template={t.stand} aria-hidden="true"></span>
+      <span class="sr-only" data-app-state-full data-template={t.stateFull}></span>
+    </span>
+    <button type="button" data-app-page="1">
+      <span>{t.nextPage}</span>
+      <Icon name="ph:caret-right-bold" aria-hidden="true" />
+    </button>
+  </div>
 </div>

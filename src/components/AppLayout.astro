@@ -142,7 +142,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
         <slot name="kopf" />
       </div>
     </header>
-    {page === 'tafel' && !own && <p class="app-subline" data-pagefind-ignore>{f.boardPage.subtitle}</p>}
     {page === 'tafel' && !own && (
       /* Before the first paint, so the guidance and the dimming do not flash in after the board is already visible. */
       <script is:inline define:vars={{ known: FIRST_USE_KNOWN }}>
@@ -150,19 +149,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
           if (known.every((k) => localStorage.getItem(k) === null)) document.querySelector('[data-app-root]').setAttribute('data-app-firstvisit', '');
         } catch (e) {}
       </script>
-    )}
-
-    <slot name="vor-jn" />
-
-    {yesNo && (
-      <div class="app-yn" data-pagefind-ignore data-app-area="antwort">
-        {f.antworten.map((s, i) => (
-          <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i]]} data-sentence={s.text} data-app-count={['ja', 'nein', 'weiss-nicht'][i]}>
-            <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-bold'][i]} aria-hidden="true" />
-            <span>{s.wort}</span>
-          </button>
-        ))}
-      </div>
     )}
 
     <div class="app-content" transition:name="app-content" transition:animate={backHref ? 'slide' : 'fade'}>
@@ -178,12 +164,44 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       )}
     </div>
 
+    {/* Everything that must stay in reach while the tiles change: answers, writing and drawing. */}
+    {yesNo && (
+      <div class="app-dock">
+        <div class="app-yn" data-pagefind-ignore data-app-area="antwort">
+          {f.antworten.map((s, i) => (
+            <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i]]} data-sentence={s.text} data-app-count={['ja', 'nein', 'weiss-nicht'][i]}>
+              <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'][i]} aria-hidden="true" />
+              <span>{s.wort}</span>
+            </button>
+          ))}
+        </div>
+        <slot name="dock" />
+      </div>
+    )}
+
     <slot name="fuss" />
 
     <dialog class="app-large" data-app-large aria-label={t.largeLabel}>
-      {/* Focus on the surface instead of „Zurück“: no outline around the way back, nothing gets triggered by accident with Enter. */}
+      {/* Focus on the surface instead of a button: no outline around the way back, nothing gets triggered by accident with Enter. */}
       <div class="app-large-inner" tabindex="-1" autofocus>
         <p class="sr-only" role="status" data-app-announcement></p>
+        <div class="app-large-header">
+          <button type="button" class="app-large-back" data-app-close>
+            <Icon name="ph:caret-left-bold" aria-hidden="true" />
+            <span>{t.zurueck}</span>
+          </button>
+          {withCard && (
+            <label class="app-cardlanguage" data-app-cardlanguage-field hidden>
+              <Icon name="ph:globe-bold" aria-hidden="true" />
+              <span class="sr-only">{f.cardPage.cardLanguage}</span>
+              <select data-app-cardlanguage>
+                {LANGUAGES.map((s) => <option value={s} lang={s} selected={s === language}>{APP_NAMES[s]}</option>)}
+              </select>
+              <Icon name="ph:caret-down-bold" aria-hidden="true" />
+            </label>
+          )}
+          <slot name="gross-ecke" />
+        </div>
         <div class="app-large-stage" data-app-large-stage>
           <img class="app-large-image" data-app-large-image alt={t.photoAlt} hidden />
           <span class="app-large-sign" data-app-large-sign aria-hidden="true" hidden></span>
@@ -207,24 +225,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
               <span class="app-n-stop">{t.stopp}</span>
             </button>
           </div>
-          <button type="button" class="app-large-back" data-app-close>
-            <Icon name="ph:caret-left-bold" aria-hidden="true" />
-            <span>{t.zurueck}</span>
-          </button>
-        </div>
-        {/* Comes last so that keyboard and switch control reach „Vorlesen“ and „Zurück“ first. */}
-        <div class="app-large-header">
-          {withCard && (
-            <label class="app-cardlanguage" data-app-cardlanguage-field hidden>
-              <Icon name="ph:globe-bold" aria-hidden="true" />
-              <span class="sr-only">{f.cardPage.cardLanguage}</span>
-              <select data-app-cardlanguage>
-                {LANGUAGES.map((s) => <option value={s} lang={s} selected={s === language}>{APP_NAMES[s]}</option>)}
-              </select>
-              <Icon name="ph:caret-down-bold" aria-hidden="true" />
-            </label>
-          )}
-          <slot name="gross-ecke" />
         </div>
       </div>
     </dialog>
@@ -335,33 +335,28 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-bar-below > .app-back { grid-column: 1 / -1; }
     .app-bar-below .app-title { grid-column: 1 / -1; order: 2; text-align: left; }
   }
-  /* Below the bar instead of inside it: at large text the subtitle scrolls away instead of enlarging the fixed header. */
-  /* Without flex-shrink the phone frame on the computer (fixed height) squashes the bar, and the subtitle overlaps the name. */
-  .app-bar:has(+ .app-subline) { flex-shrink: 0; min-height: auto; padding-bottom: 0.125rem; }
-  .app-subline { margin: 0; padding: 0 max(1rem, env(safe-area-inset-right, 0px)) 0.375rem max(1rem, env(safe-area-inset-left, 0px)); font-size: 0.9375rem; line-height: 1.3; color: var(--app-quiet); }
-  @media screen and (max-width: 374px) {
-    .app-subline { font-size: 0.875rem; padding-bottom: 0.25rem; }
-  }
-  /* On short screens the line repeats what the board shows anyway and would push the third tile row under the bottom bar. */
-  @media screen and (max-height: 600px) {
-    .app-subline { display: none; }
-  }
+  /* The board: name, aphasia card and gear in one row. If they do not fit (narrow screen, long word, large text), card and
+     gear move to a row of their own by themselves; the huge flex-grow then gives them its full width. */
+  .app-bar:has(.app-idcard-banner) { flex-shrink: 0; gap: 0.375rem 0.5rem; min-height: 0; padding-block: calc(env(safe-area-inset-top, 0px) + 0.5rem) 0.25rem; }
+  .app-bar:has(.app-idcard-banner) .app-title { flex: 1 1 auto; padding: 0; font-size: 1.25rem; }
+  .app-bar:has(.app-idcard-banner) .app-bar-right { flex: 999 1 12rem; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   /* First visit only: guidance that floats above the board and takes no space of its own, so nothing moves when it
      appears or goes. The tiles sit in a lit, outlined area, the rest is dimmed; everything stays tappable (the dimming
-     and the outline ignore pointers) and the first tap does what it always does. The panel covers only the page buttons,
-     and a tap anywhere on it closes it, so “Next” is at most one tap away; first-use.ts places it above the tiles. */
+     and the outline ignore pointers) and the first tap does what it always does. The panel covers only the page
+     buttons, and a tap anywhere on it closes it; first-use.ts places it below the tiles, or above them if it is too tall. */
   .app-firstuse { display: none; }
   .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-start { position: relative; }
-  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-firstuse { position: absolute; z-index: 22; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; visibility: hidden; padding: 0.625rem 0.375rem 0.625rem 0.75rem; border-radius: 1rem; background: var(--app-surface); box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.35), 0 0 0 1px rgba(15, 20, 25, 0.08); color: var(--app-ink); cursor: pointer; }
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-firstuse { position: absolute; z-index: 22; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; visibility: hidden; padding: 0.25rem 0.375rem 0.25rem 0.5rem; border-radius: 1rem; background: var(--app-surface); box-shadow: 0 0.75rem 2rem rgba(15, 20, 25, 0.35), 0 0 0 1px rgba(15, 20, 25, 0.08); color: var(--app-ink); cursor: pointer; }
   .app[data-app-firstvisit] .app-firstuse[data-app-placed] { visibility: visible; }
   /* The pointer joins the panel to the tiles below it. */
-  .app-firstuse::after { content: ''; position: absolute; top: 100%; left: 50%; width: 0; height: 0; border: 0.75rem solid transparent; border-top-color: var(--app-surface); border-bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 0.25rem 0.25rem rgba(15, 20, 25, 0.2)); }
-  .app-firstuse-hand { display: flex; flex: none; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--app-blue); color: #fff; }
-  .app-firstuse-hand svg { width: 2.125rem; height: 2.125rem; }
-  .app-firstuse-text { flex: 1; min-width: 0; margin: 0; font-size: 1.0625rem; line-height: 1.3; }
-  .app-firstuse-text strong { display: block; font-size: 1.25rem; font-weight: 700; }
+  .app-firstuse::after { content: ''; position: absolute; bottom: 100%; left: 50%; width: 0; height: 0; border: 0.5rem solid transparent; border-bottom-color: var(--app-surface); border-top: 0; transform: translateX(-50%); }
+  .app-firstuse[data-app-above]::after { top: 100%; bottom: auto; border: 0.5rem solid transparent; border-top-color: var(--app-surface); border-bottom: 0; }
+  .app-firstuse-hand { display: flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--app-blue); color: #fff; }
+  .app-firstuse-hand svg { width: 1.625rem; height: 1.625rem; }
+  .app-firstuse-text { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.2; }
+  .app-firstuse-text strong { display: block; font-size: 1.125rem; font-weight: 700; }
   .app-firstuse-result { display: block; }
-  .app-firstuse-close { display: inline-flex; flex: none; align-items: center; justify-content: center; align-self: flex-start; width: 3rem; height: 3rem; margin: -0.5rem -0.25rem -0.5rem -0.625rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--app-quiet); cursor: pointer; }
+  .app-firstuse-close { display: inline-flex; flex: none; align-items: center; justify-content: center; align-self: flex-start; width: 3rem; height: 3rem; margin: 0 -0.25rem 0 -0.5rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--app-quiet); cursor: pointer; }
   .app-firstuse-close svg { width: 1.375rem; height: 1.375rem; }
   .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles { position: relative; }
   .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before,
@@ -369,10 +364,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   /* 0.24 keeps dimmed grey text well above 4.5:1 on white and the controls readable. */
   .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before { border: 0.25rem solid var(--app-blue); box-shadow: 0 0 0 100vmax rgba(15, 20, 25, 0.24); }
   html.dark .app[data-app-firstvisit]:not([data-app-mode='anordnen']) [data-app-start] .app-tiles::before { box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35); }
-  /* The sticky header sits above the dimming (the tile area is its own stacking context as a size container), so it is
-     dimmed by the same amount directly. */
-  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-bar { filter: brightness(0.76); }
-  html.dark .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-bar { filter: brightness(0.65); }
+  /* Above the sticky header and the dock, so that the dimming and the panel cover them too. */
+  .app[data-app-firstvisit]:not([data-app-mode='anordnen']) .app-content { position: relative; z-index: 21; }
   /* About three seconds: the outline pulses twice while the hand taps twice; then everything stands still. The first touch
      or key press anywhere stops it. With reduced motion the same guidance is simply static. */
   @keyframes app-firstuse-pulse {
@@ -388,30 +381,19 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app[data-app-firstvisit]:not([data-app-calm]) .app-firstuse-hand svg { animation: app-firstuse-tap 1.4s ease-in-out 0.4s 2 both; }
   }
   @container app-start (max-width: 22rem) {
-    .app[data-app-firstvisit] .app-firstuse { gap: 0.625rem; padding-left: 0.625rem; }
-    .app-firstuse-hand { width: 2.75rem; height: 2.75rem; }
-    .app-firstuse-hand svg { width: 1.75rem; height: 1.75rem; }
-    .app-firstuse-text strong { font-size: 1.125rem; }
-  }
-  @container app-start (max-width: 19rem) {
-    .app[data-app-firstvisit] .app-firstuse { gap: 0.5rem; padding: 0.375rem 0.25rem 0.375rem 0.5rem; }
+    .app[data-app-firstvisit] .app-firstuse { gap: 0.5rem; }
     .app-firstuse-hand { width: 2.25rem; height: 2.25rem; }
     .app-firstuse-hand svg { width: 1.5rem; height: 1.5rem; }
     .app-firstuse-text strong { font-size: 1.0625rem; }
-    .app-firstuse-result { font-size: 0.9375rem; }
   }
-  .app-firstuse[data-app-over-card]::after { display: none; }
-  @media screen and (max-height: 760px), screen and (min-width: 80rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .app-firstuse-text { font-size: 1rem; }
-    .app-firstuse-hand { width: 2.75rem; height: 2.75rem; }
-    .app-firstuse-hand svg { width: 1.75rem; height: 1.75rem; }
-    .app[data-app-firstvisit] .app-firstuse { padding-block: 0.5rem; }
+  /* 320 px: without the hand the text needs one line less and fits between tiles and answers. */
+  @container app-start (max-width: 19rem) {
+    .app[data-app-firstvisit] .app-firstuse { padding-block: 0; }
+    .app-firstuse-hand { display: none; }
   }
   .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
-  /* 44 pt tap target without making the header taller: the negative margins let only one line of the smallest title (1.25 rem) count. */
-  .app-gear { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -0.625rem -0.5rem -0.875rem 0; border-radius: var(--app-radius-small); color: var(--app-quiet); }
+  .app-gear { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-right: -0.5rem; border-radius: var(--app-radius-small); color: var(--app-quiet); }
   .app-gear svg { width: 1.625rem; height: 1.625rem; }
-  .app[data-app-mode='anordnen'] .app-gear { display: none; }
   @media (hover: hover) and (pointer: fine) {
     .app-gear:hover { background: var(--app-blue-light); }
   }
@@ -597,27 +579,40 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-languagechoice [aria-current] { border-color: var(--color-brand-blue); background: var(--app-blue-light); }
   .app-languagechoice-close { width: 100%; margin-top: 1rem; }
 
-  /* 2. Quick answers (yes / no / don't know), only on Start */
-  .app-yn {
+  /* 2. Dock of the board: answers, then writing and drawing. One quiet surface, set off by a line; it stays in place while
+     the tiles and their paging change. */
+  .app-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    flex-shrink: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--app-gap);
-    padding: 0.125rem 0.75rem 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    padding: 0.625rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.25rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--app-divider);
+    background: var(--app-surface-secondary);
   }
+  /* The third answer is the longest in every language. */
+  .app-yn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--app-gap); }
   .app-yn-button {
+    --app-answer-ink: var(--app-ink);
+    --app-answer-surface: var(--app-surface);
+    /* Where the word does not fit beside its symbol, the symbol goes above it; Yes and No are never broken. */
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: center;
     align-items: center;
     justify-content: center;
-    gap: 0.1875rem;
-    min-height: 3.875rem;
-    padding: 0.375rem 0.25rem;
-    border: 1.5px solid var(--app-line-button);
-    border-radius: var(--app-radius);
-    background: var(--app-surface);
-    box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
-    color: var(--app-ink);
-    font-size: 1rem;
+    gap: 0 0.25rem;
+    min-width: 0;
+    min-height: var(--tap-primary);
+    padding: 0.25rem 0.125rem;
+    border: 1.5px solid var(--app-answer-ink);
+    border-radius: var(--app-radius-small);
+    background: var(--app-answer-surface);
+    color: var(--app-answer-ink);
+    font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
@@ -625,13 +620,19 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
-  .app-yn-button svg { width: 1.75rem; height: 1.75rem; color: var(--app-ink); }
-  .app-yn-button:active { background: var(--app-blue-light); border-color: var(--app-blue); }
+  .app-yes { --app-answer-ink: var(--tfw-success-ink); --app-answer-surface: var(--tfw-success-bg); }
+  .app-no { --app-answer-ink: var(--tfw-danger-ink); --app-answer-surface: var(--tfw-danger-bg); }
+  .app-white { border-color: var(--app-line-button); }
+  .app-yn-button span { min-width: 0; max-width: 100%; }
+  .app-yn-button svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-yn-button:active { background: var(--app-blue-light); border-color: var(--app-blue); color: var(--app-ink); }
   @media (hover: hover) and (pointer: fine) {
-    .app-yn-button:hover { background: var(--app-blue-light); border-color: var(--app-blue); }
+    .app-yn-button:hover { box-shadow: inset 0 0 0 1.5px var(--app-answer-ink); }
   }
-  @media screen and (max-height: 700px) {
-    .app-yn-button { min-height: 3.5rem; }
+  /* Narrow phones: symbol above the word, in all three alike. */
+  @media screen and (max-width: 359px) {
+    .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-yn-button { flex-flow: column nowrap; justify-content: center; gap: 0; padding: 0.125rem; font-size: 1rem; line-height: 1.05; }
   }
 
   @media (forced-colors: active) {
@@ -657,13 +658,14 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   }
   .app-content [id] { scroll-margin-top: 4.5rem; }
   .app-content :is(button, a, input, textarea, summary) { scroll-margin-bottom: 5.5rem; }
+  .app:has(.app-dock) .app-content :is(button, a) { scroll-margin-bottom: 10rem; }
 
   /* On very short phones the third tile row otherwise does not fit on screen. */
   @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
     .app-content:has(.app-tile-card) .app-tiles { grid-template-rows: repeat(var(--app-rows), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
-  /* Fixed tile grid: 2 × 3 below the answer row, without scrolling */
+  /* Fixed tile grid: 2 × 3 directly below the header, without scrolling */
   .app-tiles {
     --app-rows: 3;
     flex: 1;
@@ -686,37 +688,28 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-tiles:not(.app-tiles-scale) .app-tile svg { flex-shrink: 1; min-height: 0; }
     .app-tiles:not(.app-tiles-scale) .app-tile svg { width: min(55cqh, 65cqw); height: min(55cqh, 65cqw); }
   }
-  /* Directly above the changing tiles, on the tile grid: the page number in its own line, below it the two buttons with the
-     columns and gap of the tiles and of the bar at the bottom, so that all edges line up. */
-  .app-paging { display: grid; grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--app-gap); row-gap: 0.125rem; margin-block: 0 0.25rem; }
-  .app:has(.app-actions) { --app-paging-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+  /* Part of the tiles, not of the dock: the two buttons are as wide as the number between them allows. */
+  .app-pager { flex: none; margin-top: 0.625rem; container: app-pager / inline-size; }
+  .app-pager:has(> [hidden]) { display: none; }
+  .app-paging { display: grid; grid-template: 'davor stand weiter' auto / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--app-gap); row-gap: 0.25rem; }
+  .app:has(.app-dock) { --app-paging-bottom: calc(10rem + env(safe-area-inset-bottom, 0px)); }
   .app-paging[hidden] { display: none; }
-  /* Until the script has divided the tiles into pages, the bar keeps its place: otherwise the tiles jump down under the finger. */
+  /* Until the script has divided the tiles into pages, the bar keeps its place: otherwise the tiles change their height under the finger. */
   .app-paging[data-app-waiting] { visibility: hidden; }
-  .app-paging[data-app-waiting] .app-state::before { content: '1'; }
+  .app-paging[data-app-waiting] .app-state-number::before { content: '1'; }
   @media (scripting: none) { .app-paging { display: none; } }
-  .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
-  .app-paging button:disabled { border-style: dashed; border-color: var(--app-line-strong); background: transparent; color: var(--app-quiet); opacity: 0.7; cursor: default; }
+  .app-paging button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; min-height: 3rem; padding: 0.25rem; border: 1.5px solid var(--app-blue); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue-deep); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+  .app-paging button:disabled { border-color: var(--app-line); background: var(--app-surface-secondary); color: var(--app-quiet); opacity: 0.7; cursor: default; }
   @media (hover: hover) and (pointer: fine) {
     .app-paging button:not(:disabled):hover { background: var(--app-blue-light); }
   }
   .app-paging svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
   .app-paging [data-app-page='-1'] { grid-area: davor; }
   .app-paging [data-app-page='1'] { grid-area: weiter; }
-  /* A little more air below only where the tiles can give up the height without scrolling. */
-  @media screen and (min-height: 701px) {
-    .app-paging { margin-bottom: 0.5rem; }
-  }
-  /* Short screens: the row takes no more height than the tiles can spare; the buttons stay 44 px. */
-  @media screen and (max-height: 600px) {
-    .app-paging { margin-top: -0.25rem; }
-    .app-paging button { min-height: 2.75rem; }
-    .app-paging { row-gap: 0; }
-    .app-state { line-height: 1.05; }
-  }
-  .app-state { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.125rem; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--app-quiet); }
+  .app-state { grid-area: stand; min-width: 3.5rem; white-space: nowrap; text-align: center; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--app-ink); }
+  .app-state-number { display: block; }
   /* Keeps the space for the highest page number free, otherwise the width changes while paging. */
-  .app-state::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; }
+  .app-state-number::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; }
   .app-tiles li[hidden] { display: none; }
   @media screen {
     .app-tiles li[data-app-off] { display: none !important; }
@@ -763,38 +756,14 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-tile-photo img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
   .app-phototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
-  .app-idcard-area { padding: 0.25rem 0.75rem 0.375rem; }
-  .app-idcard-banner {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    width: 100%;
-    min-height: 4.75rem;
-    padding: 0.75rem 1rem;
-    border: 1.5px solid var(--app-blue);
-    border-radius: var(--app-radius);
-    background: var(--app-blue-light);
-    color: var(--app-blue-deep);
-    box-shadow: 0 1px 2px rgba(15, 20, 25, 0.04);
-    text-align: left;
-    cursor: pointer;
+  /* Never narrower than its longest word: before that the symbol goes above the word, then the gear to the next row. */
+  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem; max-width: 20rem; min-height: var(--tap-min); margin-left: auto; padding: 0.25rem 0.5rem; border: 0; border-radius: var(--app-radius-small); background: var(--tfw-fill); color: var(--tfw-on-fill); font-family: inherit; text-align: center; cursor: pointer; }
+  .app-idcard-banner:active { background: var(--tfw-fill-active); }
+  @media (hover: hover) and (pointer: fine) {
+    .app-idcard-banner:hover { background: var(--tfw-fill-active); }
   }
-  .app-idcard-banner .app-image { flex-shrink: 0; width: 3rem; height: 3rem; object-fit: contain; mix-blend-mode: multiply; }
-  .app-idcard-banner-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; hyphens: auto; overflow-wrap: anywhere; }
-  .app-idcard-banner-title { font-size: 1.1875rem; font-weight: 700; line-height: 1.2; color: var(--app-ink); hyphens: auto; }
-  @media screen and (max-height: 700px) {
-    .app-idcard-banner { min-height: 4.25rem; padding: 0.625rem 0.875rem; }
-    .app-idcard-banner .app-image { width: 2.625rem; height: 2.625rem; }
-    .app-idcard-banner-title { font-size: 1.125rem; }
-  }
-  .app-idcard-banner-arrow { flex-shrink: 0; width: 1.25rem; height: 1.25rem; color: var(--app-blue-deep); }
-  /* rem follows the text size: at large text no word width remains next to picture and arrow. */
-  .app-idcard-area { container-type: inline-size; }
-  @container (max-width: 15rem) {
-    .app-idcard-banner { flex-direction: column; text-align: center; }
-    .app-idcard-banner-text { flex: none; width: 100%; }
-    .app-idcard-banner-arrow { display: none; }
-  }
+  .app-idcard-banner svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-idcard-banner-title { overflow-wrap: normal; hyphens: none; font-size: 1rem; font-weight: 700; line-height: 1.15; }
   .app-tiles li.app-tile-landscape-li { grid-column: 1 / -1; container-type: normal; }
   .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape {
     flex-direction: row;
@@ -825,7 +794,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-start[hidden] { display: none; }
   .app-tiles[data-app-waiting] { visibility: hidden; }
   .app-tiles li.app-new-there .app-tile { border: 3px solid var(--app-blue); background: var(--app-blue-light); }
-  .app:has([data-below]) :is(.app-yn, .app-idcard-area) { display: none; }
+  .app:has([data-below]) .app-yn { display: none; }
   .app-back[hidden] { display: none; }
   @media screen and (max-height: 700px) {
     .app-tile-sentence { font-size: 1.125rem; }
@@ -854,19 +823,16 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
 
   /* Small and short screens: flatter, so that twelve tiles fit without scrolling */
   @media screen and (max-height: 700px) {
-    .app-yn-button { min-height: 3.5rem; font-size: 1rem; gap: 0; }
-    .app-yn-button svg { width: 1.375rem; height: 1.375rem; }
     .app-tile { gap: 0.125rem; padding: 0.125rem; font-size: 1.125rem; }
     .app-tiles:not(.app-tiles-scale) { grid-template-rows: repeat(var(--app-rows), minmax(4.5rem, 1fr)); grid-auto-rows: minmax(4.5rem, 1fr); }
   }
   @media screen and (max-height: 600px) and (max-width: 599px) {
     .app { --app-gap: 0.375rem; }
-    .app-title { font-size: 1.125rem; }
-    .app-yn-button { flex-direction: row; flex-wrap: wrap; column-gap: 0.25rem; min-height: 3rem; line-height: 1.05; }
-    .app-yn-button svg { width: 1.25rem; height: 1.25rem; }
-    .app-actions { padding-block: 0.25rem; }
-    .app-action { min-height: 3rem; }
-    .app:has(.app-actions) { --app-paging-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+    .app-dock { gap: 0.25rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+    .app-yn-button, .app-action { min-height: var(--tap-min); }
+    .app-pager { margin-top: 0.375rem; }
+    .app-action { flex-direction: row; gap: 0.5rem; }
+    .app:has(.app-dock) { --app-paging-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
   }
   /* Narrow screens: long place names need at most three lines, otherwise the answers slip */
   @media screen and (max-width: 374px) {
@@ -874,7 +840,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-bar, .app-bar-right { gap: 0.25rem; }
     /* Otherwise the middle is not enough for „Einstellungen“, and the word breaks right through. */
     .app-bar-below { grid-template-columns: auto minmax(0, 1fr) minmax(2.5rem, auto); }
-    .app-yn-button { font-size: 1rem; line-height: 1.05; }
   }
   /* Next to back and actions, narrow screens otherwise leave room for only a few characters. */
   @media screen and (max-width: 429px) {
@@ -1124,35 +1089,33 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-details-text p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
   .app-details-text p + p { margin-top: 0.5rem; }
 
-  /* 7. Communication bar at the bottom: firmly anchored, no floating buttons (Marc, 21.12.2026).
-     Writing and drawing weighted equally, neutral like yes/no and as wide as the tile columns above. */
-  .app-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--app-gap);
-    background: var(--app-background);
-    padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
-  }
-  @media (max-height: 460px) {
-    .app:has(input:focus, textarea:focus) .app-actions { position: static; }
-  }
+  /* 7. Writing and drawing in the dock: no floating buttons (Marc, 21.12.2026). Two flat tools without frames, weighted
+     equally, each filling its half; deliberately no tab bar, because the board is the starting point and not a third choice. */
+  .app-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-gap); }
   /* em counts the font set in the browser here: at large text, fixed bars would take the space for the tiles. */
   @media screen and (max-width: 17em) {
-    .app-bar, .app-actions { position: static; }
+    .app-bar { position: static; }
+  }
+  /* Large text: the whole dock would cover the tiles. Only the answers stay fixed; writing and drawing follow after the
+     tiles. Kept twice because a class and a media query cannot share one rule. */
+  html.app-large-font .app-dock { display: contents; }
+  html.app-large-font .app-dock > * { flex: none; margin: 0; padding: 8px 12px; }
+  html.app-large-font .app-dock > .app-yn { position: sticky; bottom: 0; z-index: 20; border-top: 1px solid var(--app-line-strong); background: var(--app-surface-secondary); padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html.app-large-font .app:has(.app-dock) { --app-paging-bottom: 8rem; }
+  @media screen and (max-width: 17em) {
+    .app-dock { display: contents; }
+    .app-dock > * { flex: none; margin: 0; padding: 8px 12px; }
+    .app-dock > .app-yn { position: sticky; bottom: 0; z-index: 20; border-top: 1px solid var(--app-line-strong); background: var(--app-surface-secondary); padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+    .app:has(.app-dock) { --app-paging-bottom: 8rem; }
   }
   /* Set only in the apps. As with iOS tab bars, the label at the bottom does not grow. */
   html.app-large-font .app .app-action { font-size: 17px; }
   html.app-large-font .app .app-action svg { width: 28px; height: 28px; }
   /* Title, card and answers give up height so that a tile is visible right at the start. */
   html.app-large-font .app .app-bar:not(.app-bar-below) .app-title { font-size: 30px; }
-  html.app-large-font .app .app-idcard-banner { flex-direction: row; min-height: 0; padding: 8px 12px; text-align: left; }
-  html.app-large-font .app .app-idcard-banner .app-image { width: 48px; height: 48px; }
-  html.app-large-font .app .app-idcard-banner-text { flex: 1; width: auto; }
-  html.app-large-font .app .app-yn-button { min-height: 0; padding-block: 8px; gap: 4px; }
-  html.app-large-font .app .app-yn-button svg { width: 32px; height: 32px; }
+  html.app-large-font .app .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html.app-large-font .app .app-yn-button { flex-flow: column nowrap; min-height: 56px; padding: 4px 2px; gap: 2px; font-size: min(1.0625rem, 7vw); }
+  html.app-large-font .app .app-yn-button svg { width: 24px; height: 24px; }
   @media (max-width: 599px) {
     html.app-large-font .app .app-tiles { grid-template-columns: minmax(0, 1fr); }
   }
@@ -1161,36 +1124,35 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     font-family: inherit;
     cursor: pointer;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     min-width: 0;
-    min-height: 3.25rem;
+    min-height: var(--tap-primary);
     padding: 0.25rem 0.5rem;
-    border: 1.5px solid var(--app-line-button);
+    border: 0;
     border-radius: var(--app-radius-small);
-    background: var(--app-surface);
-    box-shadow: var(--app-shadow-key);
+    background: transparent;
     color: var(--app-ink);
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.15;
     text-align: center;
     text-decoration: none;
     hyphens: auto;
     overflow-wrap: break-word;
   }
-  .app-action svg { width: 1.625rem; height: 1.625rem; flex-shrink: 0; }
-  /* Narrow or large text: symbol above the word instead of splitting the word (rem follows the font size). */
+  .app-action:active { background: var(--app-blue-light); color: var(--app-blue-deep); }
+  .app-action svg { width: 1.75rem; height: 1.75rem; flex-shrink: 0; }
   .app-actions { container-type: inline-size; }
   @container (max-width: 20rem) {
-    .app-action { flex-direction: column; gap: 0.125rem; font-size: 0.9375rem; }
-    .app-action svg { width: 1.375rem; height: 1.375rem; }
+    .app-action { padding-inline: 0.125rem; }
+    .app-action svg { width: 1.5rem; height: 1.5rem; }
   }
   @container (max-width: 14rem) { .app-action { overflow-wrap: anywhere; } }
   @media (hover: hover) and (pointer: fine) {
-    .app-action:hover { background: var(--app-blue-light); border-color: var(--app-blue); }
+    .app-action:hover { background: var(--app-blue-light); }
   }
 
   /* 8. Full-screen large display: picture & text rotate together, safe areas protected */
@@ -1234,7 +1196,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     max-width: 40rem;
     height: 100%;
     margin: 0 auto;
-    padding: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem)) max(1rem, env(safe-area-inset-left, 0px));
+    padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem)) max(1rem, env(safe-area-inset-left, 0px));
   }
   .app-large-stage {
     flex: 1;
@@ -1272,35 +1234,30 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-large-sign svg { width: auto; height: min(30dvh, 50vw, 14rem); max-height: 100%; aspect-ratio: 1; color: var(--app-ink); }
   .app-large-inner.app-picture .app-large-text:not(.app-large-long) { font-size: clamp(min(2rem, 13vw, 15dvh), min(9vw, 15dvh), 2.75rem); }
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    .app-large-inner.app-picture .app-large-stage { flex-direction: row; gap: 1.5rem; }
-    .app-large-inner.app-picture .app-large-image { flex: none; width: 34%; max-height: 100%; }
-    .app-large-inner:has(.app-large-sign:not([hidden])) .app-large-stage { flex-direction: row; gap: 1.5rem; }
+    .app-large-inner.app-picture .app-large-stage { flex-direction: row; align-items: safe center; gap: min(1.5rem, 6dvh); }
+    .app-large-inner.app-picture .app-large-image { flex: none; width: min(34%, 45dvh); max-height: 100%; }
+    .app-large-inner:has(.app-large-sign:not([hidden])) .app-large-stage { flex-direction: row; align-items: safe center; gap: min(1.5rem, 6dvh); }
     .app-large-inner:has(.app-large-sign:not([hidden])) .app-large-text { width: auto; }
   }
   .app-large-text.app-large-long { font-size: clamp(min(1.375rem, 9vw), 5.5vw, 2.125rem); font-weight: 600; text-align: left; width: 100%; }
-  /* Comes last in the document so that keyboard and switch control reach „Nochmal“ and „Zurück“ first. */
   .app-large-edit { margin-left: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: min(3rem, max(44px, 10dvh)); padding: 0 0.25rem; border: 0; border-radius: var(--app-radius-small); background: transparent; color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   .app-large-edit[hidden] { display: none; }
   .app-large-edit svg { width: 1.25rem; height: 1.25rem; flex: none; }
-  .app-large-inner:has(.app-large-edit:not([hidden])) { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
-  /* In landscape height is scarce: header beside the content instead of above it, buttons side by side. */
+  /* In landscape height is scarce: picture and sentence side by side. */
   @media screen and (orientation: landscape) and (max-height: 500px) {
-    .app-large-inner { position: relative; overflow-y: auto; }
-    .app-large-stage { flex: 1 0 auto; overflow-y: visible; }
+    .app .app-large-inner { gap: 0.25rem; padding-block: calc(env(safe-area-inset-top, 0px) + 0.375rem) calc(env(safe-area-inset-bottom, 0px) + 0.375rem); }
     .app-large-inner.app-picture .app-large-stage > .app-large-text { flex: 1 1 0; min-width: 0; }
+    /* Enlarged text must not let the two bars take the height the sentence needs. */
+    .app-large .app-large-inner :is(.app-large-back, .app-large-edit, .app-large-replay) { min-height: 48px; padding-block: 0; font-size: min(1.125rem, 6.5dvh); }
+    .app-large-inner.app-picture .app-large-text:not(.app-large-long) { font-size: clamp(min(2rem, 13dvh), 9vw, min(2.75rem, 13dvh)); }
     .app-large-inner.app-picture .app-large-stage > .app-large-image { max-height: 45dvh; }
     .app-large-inner:has(.app-large-card:not([hidden])) { max-width: 52rem; }
-    .app-large-header { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); left: max(0.5rem, env(safe-area-inset-left, 0px)); right: max(0.5rem, env(safe-area-inset-right, 0px)); pointer-events: none; }
-    .app-large-header > * { pointer-events: auto; }
-    .app-large-inner:has(.app-large-header > :not([hidden])) .app-large-stage { padding-top: min(3.5rem, 14dvh); }
-    .app-large-buttons:has(.app-large-replay:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
   }
   .app-large-card { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
   .app-large-card[hidden] { display: none; }
   /* Without this the column squashes the card (overflow: hidden) and cuts it off at the bottom instead of scrolling. */
   .app-large-card > * { flex-shrink: 0; }
-  .app-large-header { order: -1; display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
-  .app-large-header:not(:has(> :not([hidden]))) { display: none; }
+  .app-large-header { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
   .app-cardlanguage { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.5rem; border: 1.5px solid var(--app-line-button); border-radius: 999px; background: var(--app-surface); color: var(--app-ink); }
   .app-cardlanguage[hidden] { display: none; }
   .app-cardlanguage svg { width: 1.25rem; height: 1.25rem; flex: none; pointer-events: none; }
@@ -1365,10 +1322,13 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-large-replay svg,
   .app-large-back svg { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
   .app-large-back {
-    min-height: min(4rem, max(3rem, 13dvh));
+    min-height: min(3.5rem, max(48px, 12dvh));
+    padding-inline: min(0.75rem, 3vw) min(1.125rem, 4vw);
     border-color: var(--app-blue);
+    border-radius: var(--app-radius-small);
+    box-shadow: none;
     color: var(--app-blue-deep);
-    font-size: min(1.25rem, 9vw);
+    font-size: min(1.1875rem, 8vw, 7dvh);
   }
 
   /* Short landscape: tabs as a bar on the left, full width. The width in em
@@ -1378,8 +1338,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       max-width: none;
       padding-left: calc(6.5rem + env(safe-area-inset-left, 0px));
     }
-    .app-actions,
-    .app:has(input:focus, textarea:focus) .app-actions {
+    /* Fixed inside the sticky dock: it must not become a container itself, otherwise it would hold the bar. */
+    .app-actions {
       position: fixed;
       top: 0;
       bottom: 0;
@@ -1390,7 +1350,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       overflow-y: auto;
       gap: 0.375rem;
       padding: calc(env(safe-area-inset-top, 0px) + 0.375rem) 0.375rem calc(env(safe-area-inset-bottom, 0px) + 0.375rem) calc(env(safe-area-inset-left, 0px) + 0.375rem);
-      border-right: 1px solid var(--app-divider);
+      border-right: 1px solid var(--app-line-strong);
+      background: var(--app-surface-secondary);
     }
     .app-action {
       flex: 1 0 auto;
@@ -1402,13 +1363,16 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       overflow-wrap: normal;
     }
     .app-action svg { width: 1.5rem; height: 1.5rem; }
-    .app-yn { padding-top: 0.5rem; }
-    .app-yn-button { flex-direction: row; gap: 0.5rem; min-height: 3.25rem; }
+    .app-dock { gap: 0.25rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+    .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-yn-button { flex-direction: row; min-height: var(--tap-min); }
+    .app-content { padding-block: 0.25rem 0.375rem; }
     .app-content :is(button, a, input, textarea, summary) { scroll-margin-bottom: 0.5rem; }
     .app-tiles { --app-rows: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--app-rows), minmax(4rem, 1fr)); grid-auto-rows: minmax(4rem, 1fr); }
-    /* Three tile columns and little height: the page number takes the middle column instead of a line of its own. */
-    .app-paging { grid-template: 'davor stand weiter' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .app:has(.app-actions) { --app-paging-bottom: 0.5rem; }
+    /* Three tile columns: the page number takes the middle one. */
+    .app-paging { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-pager { margin-top: 0.375rem; }
+    .app:has(.app-dock) { --app-paging-bottom: 5rem; }
     .app-tile { gap: 0; padding: 0.125rem; line-height: 1.1; }
     .app-scale-circle-0 { width: 1rem; }
     .app-scale-circle-1 { width: 2rem; }
@@ -1436,28 +1400,30 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       min-height: 3.75rem;
       padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.5rem));
     }
-    .app-title {
+    .app-title,
+    .app-bar:has(.app-idcard-banner) .app-title {
       font-size: 2rem;
     }
-    .app-subline {
-      padding-inline: max(1.75rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.75rem));
-      font-size: 1rem;
+    .app-idcard-banner {
+      min-height: var(--tap-primary);
+    }
+    .app-idcard-banner-title {
+      font-size: 1.25rem;
     }
     .app-bar-below .app-title {
       font-size: 1.25rem;
     }
-    .app-yn,
-    .app-idcard-area {
-      box-sizing: border-box;
-      width: 100%;
-      max-width: var(--app-tablet-max);
-      margin-inline: auto;
-      padding-inline: 1.5rem;
+    .app-dock {
+      gap: 0.5rem;
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.5rem));
+    }
+    .app-yn {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .app-yn-button {
-      min-height: 5.25rem;
+      min-height: 4.25rem;
       font-size: 1.25rem;
-      gap: 0.25rem;
+      gap: 0.625rem;
     }
     .app-yn-button svg {
       width: 2rem;
@@ -1507,11 +1473,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app-state {
       font-size: 1.25rem;
     }
-    .app-actions {
-      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), calc((100% - var(--app-tablet-max)) / 2 + 1.5rem));
-      padding-top: 0.5rem;
-      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-    }
     .app-action {
       min-height: 3.75rem;
       font-size: 1.125rem;
@@ -1520,8 +1481,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       width: 1.75rem;
       height: 1.75rem;
     }
-    .app:has(.app-actions) {
-      --app-paging-bottom: calc(5.25rem + 1px + env(safe-area-inset-bottom, 0px));
+    .app:has(.app-dock) {
+      --app-paging-bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
     }
     .app-large-inner {
       max-width: 56rem;
@@ -1552,12 +1513,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app {
       --app-tablet-max: 68rem;
     }
-    .app-yn-button {
-      flex-direction: row;
-      gap: 0.625rem;
-      min-height: 4.25rem;
-    }
-    .app-paging { grid-template: 'davor stand weiter' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .app-paging { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .app-tiles:not(.app-tiles-scale) {
       --app-rows: 2;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1622,7 +1578,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
          when tapping a tab (Marc, 10.12.2026). Inside the frame the whole screen therefore changes as one layer. */
       view-transition-name: app-device;
     }
-    html:root .app :is(.app-bar, .app-content, .app-actions) { view-transition-name: none; }
+    html:root .app :is(.app-bar, .app-content) { view-transition-name: none; }
     /* In the phone frame: words stay whole; if the width is not enough, the symbol sits above the word (container query above). */
     html:root .app .app-action span { white-space: nowrap; }
     /* Dialogs live in the top layer; app.ts sets the exact position of .app on the computer. */
@@ -1676,8 +1632,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     html:root .app-workplace > .app-column { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .app[data-app-mode='anordnen'] :is(.app-yn, .app-idcard-area, .app-actions, .app-subline) { display: none; }
-  .app[data-app-mode='anordnen'] .app-paging { display: none !important; }
+  .app[data-app-mode='anordnen'] :is(.app-dock, .app-pager, .app-idcard-banner, .app-gear) { display: none; }
   /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
   .app[data-app-mode='anordnen'] [data-app-start] .app-tiles { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
   .app-size { margin: 0 -0.375rem 0.625rem; }
@@ -1725,10 +1680,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-arrange { position: sticky; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; margin-top: auto; padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--app-divider); background: var(--app-surface); }
   .app-arrange[hidden], .app-overview[hidden] { display: none; }
   .app[data-app-mode='anordnen'] .app-bar { position: sticky; }
-  .app[data-app-mode='anordnen'] .app-bar-right { display: contents; }
+  .app[data-app-mode='anordnen'] .app-bar .app-bar-right { display: contents; }
   /* At large text the title wraps, so that „Abbrechen“ stays to its right. */
-  .app[data-app-mode='anordnen'] .app-title { flex-basis: 0; }
-  @media screen and (min-width: 375px) { .app[data-app-mode='anordnen'] .app-title { font-size: min(1.5rem, 6.5vw); } }
+  .app[data-app-mode='anordnen'] .app-bar .app-title { flex: 1 1 0; }
+  @media screen and (min-width: 375px) { .app[data-app-mode='anordnen'] .app-bar .app-title { font-size: min(1.5rem, 6.5vw); } }
   /* The longer hint reserves the space, otherwise the tiles shift between the first and second tap. */
   .app-arrange-text::after { content: attr(data-hint); visibility: hidden; }
   .app-arrange-text > span, .app-arrange-text::after { grid-area: 1 / 1; }
@@ -1740,15 +1695,15 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   /* Heading, hint and buttons would otherwise leave no strip in which a tile can be tapped. „Fertig“ stays in place. */
   @media screen and (max-width: 17em) {
     .app[data-app-mode='anordnen'] .app-bar { position: static; }
-    .app[data-app-mode='anordnen'] .app-title { flex-basis: 100%; }
+    .app[data-app-mode='anordnen'] .app-bar .app-title { flex-basis: 100%; }
     .app-arrange-buttons button { font-size: min(1.125rem, 5.6vw); }
     .app-sheet-header { position: static; }
-    .app-gear { margin-block: 0; }
     /* Beside the hand only single letters would fit. */
     .app-firstuse-hand { display: none; }
     .app-firstuse .app-firstuse-text, .app-firstuse .app-firstuse-text strong, .app-firstuse .app-firstuse-result { font-size: min(1.25rem, 7vw); }
     /* Longest words in one piece: „Aphasiekarte“, „Toilette“. */
-    .app-idcard-banner .app-idcard-banner-title { font-size: min(2.375rem, 9vw); }
+    .app-idcard-banner .app-idcard-banner-title { font-size: min(1rem, 9vw); }
+    .app-yn-button span { font-size: min(1em, 7vw); }
     .app-arrange-tile .app-arrange-word { font-size: min(1.125rem, 6vw); }
     /* The widest system fonts of Linux and Android need some reserve. */
     .app-tile .app-word { font-size: min(1em, 10vw); }
@@ -1782,17 +1737,25 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
      `rem` includes the system font of the apps here. */
   .app-start { container: app-start / inline-size; }
   /* Narrow phones: less inner spacing so that the longest label (“Précédent”) fits half the width; the gap stays that of the tiles. */
-  @container app-start (max-width: 20rem) {
-    .app-start .app-paging button { gap: 0; padding-inline: 0; }
-    .app-start .app-paging svg { width: 1.125rem; height: 1.125rem; }
+  @container app-pager (max-width: 20rem) {
+    .app-pager .app-paging button { gap: 0; padding-inline: 0; }
+    .app-pager .app-paging svg { width: 1.125rem; height: 1.125rem; }
   }
-  @container app-start (max-width: 13rem) {
-    .app-start .app-paging:not([hidden]) { grid-template: 'stand' auto 'davor' auto 'weiter' auto / minmax(0, 1fr); row-gap: 0.5rem; }
+  /* Too narrow for one row (long word, enlarged text): the number moves to its own line before anything shrinks or is cut off. */
+  @container app-pager (max-width: 16.5rem) {
+    .app-pager .app-paging:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  /* Ten or more pages: the longer number takes room from the labels. */
+  @container app-pager (max-width: 19.5rem) {
+    .app-pager .app-paging[data-many]:not([hidden]) { grid-template: 'stand stand' auto 'davor weiter' auto / minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  @container app-pager (max-width: 13rem) {
+    .app-pager .app-paging:not([hidden]) { grid-template: 'stand' auto 'davor' auto 'weiter' auto / minmax(0, 1fr); row-gap: 0.5rem; }
   }
   @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
     .app[data-app-mode='anordnen'] { padding-left: 0; }
     .app-arrange { flex-direction: row; align-items: center; justify-content: space-between; min-height: 4rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
-    .app[data-app-mode='anordnen'] .app-title { flex: none; }
+    .app[data-app-mode='anordnen'] .app-bar .app-title { flex: none; }
     .app[data-app-mode='anordnen'] .app-headerbutton { order: 1; margin-left: auto; }
     .app-arrange-text { flex: 1 1 0; align-items: center; }
     .app-arrange-buttons { flex: 0 0 18rem; margin-left: auto; }
@@ -1801,6 +1764,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media print {
     .app-back,
     .app-bar-right,
+    .app-pager,
     .app-actions,
     .app-large,
     .app-printrow,
@@ -1810,7 +1774,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     .app { min-height: 0; max-width: none; background: #fff; }
     .app-bar { position: static; padding: 0; margin: 0 0 6mm; background: none; border: 0; }
     .app-title { font-size: 24pt; padding: 0; color: #0f1419; }
-    .app-yn { padding: 0 0 6mm; gap: 4mm; }
+    .app-dock { position: static; order: -1; padding: 0 0 6mm; border: 0; background: none; }
+    .app-bar { order: -2; }
+    .app-yn { gap: 4mm; }
     .app-yn-button { min-height: 22mm; font-size: 20pt; border-width: 1.5pt; }
     .app-between { font-size: 14pt; }
     .app-yn-button svg { width: 10mm; height: 10mm; }

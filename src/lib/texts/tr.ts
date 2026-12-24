@@ -273,6 +273,7 @@ export const tr: AppTexts = {
     previousPage: 'Önceki',
     nextPage: 'Sonraki',
     stand: '{n} / {max}',
+    stateFull: 'Sayfa {n} / {max}',
     toMarke: 'İletişim yardımcısı, panoya git',
     onlyText: 'Yalnızca yazı',
     sprache: 'Dil: Türkçe (TR)',
@@ -295,7 +296,6 @@ export const tr: AppTexts = {
     titel: 'Kelimeler zor geldiğinde iletişim kurun.',
     subline: 'Afazili yetişkinler için ücretsiz iletişim yardımcısı.',
     beschreibung: 'Bir resme dokunun ve cümleyi sesli dinleyin. Söylemek istediğinizi yazın ya da çizin.',
-    aac: 'Araştırmalara dayalı tasarım. Tap for Words, afazili kişilerle henüz sistemli olarak incelenmedi.',
     features: 'Reklamsız · Kayıt yok · 11 dilde',
     tryOut: '← Şimdi deneyin.',
     tryOutWrite: '← Göstermek ya da okutmak için bir mesaj yazın.',
@@ -315,7 +315,6 @@ export const tr: AppTexts = {
   boardPage: {
     title: 'Afazi için ücretsiz ADİ uygulaması | Tap for Words',
     description: 'Afazili yetişkinler için ücretsiz ADİ uygulaması. Konuşan resimler, yazılı mesajlar ve çizimle iletişim kurun. Kayıt yok, reklam yok, tarayıcıda çalışır.',
-    subtitle: 'Afazi için ADİ iletişim yardımcısı',
     firstUseTap: 'Bir resme dokunun.',
     firstUseResult: 'Uygulama sizin yerinize konuşur.',
     heading: 'Ne söylemek istiyorsunuz?',
@@ -323,7 +322,7 @@ export const tr: AppTexts = {
     appDescription: 'Afazili yetişkinler için alternatif ve destekleyici iletişim (ADİ) uygulaması: Resimlere dokunup dinleyin, mesaj yazın ya da ne demek istediğinizi çizin.',
     operatingSystem: 'Tarayıcısı olan her sistem',
     cardTile: 'Afazi kartı',
-    cardTitle: 'Afazi kartım',
+    cardShort: 'Afazi kartı',
   },
   boardTools: {
     tafel: 'İletişim panosu',

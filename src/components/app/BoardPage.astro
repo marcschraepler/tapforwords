@@ -2,10 +2,10 @@
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
-import AppIcon from '../AppIcon.astro';
 import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
+import Paging from './Pager.astro';
 import { TILE_SIZES } from '../../lib/tile-size';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
@@ -79,22 +79,18 @@ const appLd = {
   {/* French and Italian have the same word for “Abbrechen” and “Rückgängig”. */}
   <button slot="kopf" type="button" class="app-headerbutton" data-app-arrange-cancel hidden data-pagefind-ignore data-app-not-print>{f.myPage.abbrechen === f.myPage.undo ? f.myPage.discard : f.myPage.abbrechen}</button>
   <p slot="kopf" class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
+  <button slot="kopf" type="button" class="app-idcard-banner" data-app-card data-app-area="gegenueber" data-app-not-print data-pagefind-ignore>
+    <Icon name="ph:identification-card-bold" aria-hidden="true" />
+    <span class="app-idcard-banner-title">{t.cardShort}</span>
+  </button>
   <a slot="kopf" href={f.pfade.hilfe} class="app-gear" data-app-settings-link data-pagefind-ignore data-app-not-print aria-label={f.tabs.hilfe} title={f.tabs.hilfe}>
     <Icon name="ph:gear-six-bold" aria-hidden="true" />
   </a>
-  <div slot="vor-jn" class="app-idcard-area" data-app-area="gegenueber" data-app-not-print>
-    <button type="button" class="app-idcard-banner" data-app-card>
-      <AppIcon name="bild:ausweis" />
-      <span class="app-idcard-banner-text">
-        <span class="app-idcard-banner-title">{t.cardTitle}</span>
-      </span>
-      <Icon name="ph:caret-right-bold" class="app-idcard-banner-arrow" aria-hidden="true" />
-    </button>
-  </div>
   <div class="app-start" data-app-start>
     <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
     <p class="sr-only" role="status" data-app-added data-app-not-print></p>
     <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={{ tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close }} />
+    <Paging language={language} />
     <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>
@@ -122,8 +118,8 @@ const appLd = {
   </div>
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
   <CustomTileManager language={language} />
-  <Fragment slot="fuss">
-    {/* Fixed second bar instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
+  <Fragment slot="dock">
+    {/* Fixed place instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
     <nav class="app-actions" aria-label={f.frame.areas} data-app-actions data-pagefind-ignore>
       <a href={f.pfade.schreiben} class="app-action" data-app-write-link>
         <Icon name="ph:keyboard-bold" aria-hidden="true" />
@@ -134,6 +130,8 @@ const appLd = {
         <span>{z.zeichnen}</span>
       </a>
     </nav>
+  </Fragment>
+  <Fragment slot="fuss">
     <div class="app-arrange" data-app-arrange data-title={w.tilesCustomise} hidden data-pagefind-ignore data-app-not-print>
       <div class="app-arrange-buttons">
         <button type="button" class="app-button" data-app-arrange-back aria-disabled="true">{f.myPage.undo}</button>

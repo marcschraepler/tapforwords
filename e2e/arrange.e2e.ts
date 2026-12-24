@@ -206,7 +206,7 @@ for (const width of [320, 360, 375])
 
 for (const width of [320, 360, 375, 430])
   for (const size of ['standard', 'gross'])
-    test(`${width} px, ${size}: page number centred above, buttons on the tile grid, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
+    test(`${width} px, ${size}: page number between two equally wide buttons on the outer tile edges, page 1 with disabled “Previous” and without slider; nothing jumps`, async ({ page }) => {
       await page.setViewportSize({ width: width, height: 812 });
       await page.addInitScript((g) => localStorage.setItem('navigator-sprechhilfe-kachelgroesse', g), size);
       for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/']) {
@@ -230,16 +230,16 @@ for (const width of [320, 360, 375, 430])
         expect(await position('[data-app-state]'), path).toEqual(state);
         const back = await position('[data-app-page="-1"]');
         expect(back[2], path).toBeCloseTo(next[2]!, 0);
-        const stateBottom = await page.locator('[data-app-start] [data-app-state]').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
-        expect(stateBottom, path).toBeLessThanOrEqual(back[1]!);
         expect(back[1], path).toBe(next[1]);
-        // Outer edges and middle gap are those of the first tile row.
+        const tilesBottom = await page.locator('[data-app-start] [data-app-tiles]').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+        expect(back[1], path).toBeGreaterThanOrEqual(tilesBottom);
+        // Outer edges are those of the first tile row.
         const columns = await page.locator('[data-app-start] .app-tiles > li:not([data-app-off])').evaluateAll((li) => {
           const r = li.map((e) => e.getBoundingClientRect()).filter((q) => q.width);
           return r.filter((q) => Math.abs(q.top - r[0]!.top) < 1).map((q) => [Math.round(q.left), Math.round(q.right)]);
         });
         const buttons = await page.locator('[data-app-start] [data-app-paging] button').evaluateAll((b) => b.map((e) => [Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().right)]));
-        if (columns.length === 2) expect(buttons, path).toEqual(columns);
+        expect([buttons[0]![0], buttons.at(-1)![1]], path).toEqual([columns[0]![0], columns.at(-1)![1]]);
         const probleme = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) => {
           const all = [...bar.querySelectorAll('button, .app-state')].filter((e) => (e as HTMLElement).offsetWidth && getComputedStyle(e).visibility !== 'hidden');
           const edge = bar.getBoundingClientRect().right + 1;
@@ -290,6 +290,7 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   const notice = page.locator('[data-app-arrange-text]');
   await expect(notice).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
   const before = await middle(page, 'durst');
+  await expect(page.locator('.app-paging, .app-dock, .app-idcard-banner').filter({ visible: true })).toHaveCount(0);
   await tile(page, 'hilfe').click();
   await expect(notice).toHaveText('Zweite Kachel antippen.');
   expect(await middle(page, 'durst')).toEqual(before);
@@ -343,7 +344,7 @@ test('Large text and large tiles: the page navigation sticks out in no language'
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const toWide = await page.locator('[data-app-start] [data-app-paging]').evaluate((bar) =>
-      [bar, ...bar.querySelectorAll('*:not(svg, use, path, symbol)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+      [bar, ...bar.querySelectorAll('*:not(svg, use, path, symbol, .sr-only)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
     expect(toWide, path).toBe(0);
   }
 });

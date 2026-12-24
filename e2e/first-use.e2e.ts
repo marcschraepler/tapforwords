@@ -9,15 +9,16 @@ const ring = (page: Page, pseudo: '::before' | '::after') =>
   page.locator('[data-app-start] [data-app-tiles]').evaluate((u, p) => ({ content: getComputedStyle(u, p).content, animation: getComputedStyle(u, p).animationName }), pseudo);
 const tileBoxes = (page: Page) => page.evaluate(() => [...document.querySelectorAll('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile')].slice(0, 6).map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }));
 
-test('first visit: the guidance floats above the tiles, nothing is spoken, the first tap works as usual and ends it for good', async ({ page }) => {
+test('first visit: the guidance floats below the tiles, nothing is spoken, the first tap works as usual and ends it for good', async ({ page }) => {
   await page.goto('/de/');
   await expect(line(page)).toHaveCount(1);
   await expect(line(page)).toContainText('Tippen Sie auf ein Bild. Die App spricht für Sie.');
-  // It floats: just above the tiles, without covering them.
+  // It floats: just below the tiles, without covering them or the answers.
   const note = (await line(page).boundingBox())!;
-  const first = (await tiles(page).first().boundingBox())!;
-  expect(first.y - (note.y + note.height)).toBeGreaterThanOrEqual(8);
-  expect(first.y - (note.y + note.height)).toBeLessThanOrEqual(30);
+  const last = (await tiles(page).nth(5).boundingBox())!;
+  expect(note.y - (last.y + last.height)).toBeGreaterThanOrEqual(8);
+  expect(note.y - (last.y + last.height)).toBeLessThanOrEqual(30);
+  expect(note.y + note.height).toBeLessThanOrEqual((await page.locator('.app-yn').boundingBox())!.y);
   expect((await ring(page, '::before')).content).not.toBe('none');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([]);
@@ -74,7 +75,7 @@ test('the outline pulses twice with the tapping hand, stops at the first touch; 
   expect((await ring(page, '::after')).animation).toBe('app-firstuse-pulse');
   const run = await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith('app-firstuse')).map((a) => ({ name: (a as CSSAnimation).animationName, n: a.effect?.getTiming().iterations, d: Number(a.effect?.getTiming().duration) * 2 + Number(a.effect?.getTiming().delay) })));
   expect(run).toEqual(expect.arrayContaining([{ name: 'app-firstuse-pulse', n: 2, d: 3200 }, { name: 'app-firstuse-tap', n: 2, d: 3200 }]));
-  await page.locator('.app-subline').click({ force: true });
+  await page.locator('.app-bar .app-title').dispatchEvent('pointerdown');
   expect((await ring(page, '::after')).animation).toBe('none');
   await expect(line(page)).toHaveCount(1);
 
@@ -129,9 +130,17 @@ for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390]
       await expect(line(page)).toHaveCount(1);
       expect(await tileBoxes(page), path).toEqual(known);
       const note = (await line(page).boundingBox())!;
-      const first = (await tiles(page).first().boundingBox())!;
-      expect(note.y + note.height, path).toBeLessThanOrEqual(first.y);
+      const covered = await page.evaluate((n) => [...document.querySelectorAll('[data-app-start] [data-app-tiles] > li:not([data-app-hidden]) .app-tile, .app-yn-button')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width && r.top < n.y + n.height - 0.5 && r.bottom > n.y + 0.5 && r.left < n.x + n.width && r.right > n.x;
+      }).map((e) => e.textContent!.trim()), note);
+      expect(covered, path).toEqual([]);
       expect(note.y, path).toBeGreaterThanOrEqual(0);
+      // Only the narrowest phone has too little room below the tiles; everywhere else card and settings stay free too.
+      if (w > 320) {
+        const bar = (await page.locator('header.app-bar').boundingBox())!;
+        expect(note.y, path).toBeGreaterThanOrEqual(bar.y + bar.height);
+      }
       await page.keyboard.press('Escape');
       await expect(line(page)).toHaveCount(0);
       expect(await tileBoxes(page), path).toEqual(known);

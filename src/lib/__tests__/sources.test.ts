@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LANGUAGES, appContent } from '../app';
+import { LANGUAGES } from '../app';
 import { WEB_TEXTS } from '../web-texts';
+import { ICON_LABEL_SHARES, PICTURE_STUDIES, STUDY_TEXTS } from '../study-texts';
 import { backgroundTexts, PRACTICE, sourceById, STUDIES } from '../about';
 
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
@@ -60,16 +61,31 @@ describe('Statements on research and effect', () => {
       ...w.forschung.kurz.flat(),
       ...w.ueber.eintraege.flat(),
       ...w.ueber.daten,
-      appContent(language).desktop.aac,
+      STUDY_TEXTS[language].columnText, STUDY_TEXTS[language].heading, STUDY_TEXTS[language].intro,
+      ...STUDY_TEXTS[language].studies.flatMap((s) => [s.result, s.use]),
       ...h.prinzipien.flatMap((p) => [p.titel, ...p.text]),
     ];
     for (const t of texts) expect(t, t).not.toMatch(LOCK[language]);
   });
 
-  it.each(LANGUAGES)('names the science in the side column without a claim of effect (%s)', (language) => {
-    const aac = appContent(language).desktop.aac;
-    expect(aac.length).toBeGreaterThan(60);
-    expect(aac).not.toMatch(/\d/);
+  it.each(LANGUAGES)('shows every picture study with people, limits and source, and the chart with its caveat beside it (%s)', (language) => {
+    const t = STUDY_TEXTS[language];
+    expect(t.columnText).not.toMatch(/\d/);
+    const dok = new DOMParser().parseFromString(page(backgroundPath(language)), 'text/html');
+    const cards = [...dok.querySelectorAll('[data-study]')];
+    expect(cards.map((c) => c.getAttribute('data-study'))).toEqual([...PICTURE_STUDIES]);
+    // The numbers of participants are the same in every language.
+    const people = [['33', '33', '128'], ['8'], ['4'], ['21'], ['65', '18', '18']];
+    for (const [i, card] of cards.entries()) {
+      const s = t.studies[i]!;
+      for (const text of [s.people, s.result, s.limit, s.use]) expect(card.textContent).toContain(text);
+      expect((s.people.match(/\d+/g) ?? []).sort(), `${language} ${i}`).toEqual([...people[i]!].sort());
+      expect(card.querySelector('a')!.getAttribute('href')).toBe(sourceById(PICTURE_STUDIES[i]!)!.href);
+    }
+    const chart = dok.querySelector('figure[data-study-chart]')!;
+    for (const share of ICON_LABEL_SHARES) expect(chart.textContent).toContain(`${share} %`);
+    expect(chart.querySelector('figcaption')!.textContent).toContain(t.chartNote);
+    expect(dok.body.textContent).toContain(t.open);
   });
 });
 

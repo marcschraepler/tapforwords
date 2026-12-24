@@ -318,6 +318,7 @@ export const nl: AppTexts = {
     previousPage: 'Vorige',
     nextPage: 'Volgende',
     stand: '{n} van {max}',
+    stateFull: 'Pagina {n} van {max}',
     toMarke: 'Praathulp, naar start',
     onlyText: 'Alleen tekst',
     sprache: 'Taal: Nederlands (NL)',
@@ -340,7 +341,6 @@ export const nl: AppTexts = {
     titel: 'Iets vertellen als woorden moeilijk komen.',
     subline: 'Gratis communicatiehulp voor volwassenen met afasie.',
     beschreibung: 'Tik op een afbeelding om een zin te laten voorlezen. Schrijf of teken wat u wilt zeggen.',
-    aac: 'Het ontwerp sluit aan bij wetenschappelijke inzichten. Tap for Words is nog niet systematisch onderzocht met mensen met afasie.',
     features: 'Zonder reclame · Zonder registratie · In 11 talen',
     tryOut: '← Probeer het meteen uit.',
     tryOutWrite: '← Schrijf een bericht om te tonen of te laten horen.',
@@ -360,7 +360,6 @@ export const nl: AppTexts = {
   boardPage: {
     title: 'Gratis OC-app bij afasie | Tap for Words',
     description: 'Gratis app voor ondersteunde communicatie (OC) bij afasie: sprekende plaatjes, berichten schrijven en tekenen. Zonder registratie en reclame.',
-    subtitle: 'Ondersteunde communicatie bij afasie',
     firstUseTap: 'Tik op een afbeelding.',
     firstUseResult: 'De app spreekt voor u.',
     heading: 'Wat wilt u zeggen?',
@@ -368,7 +367,7 @@ export const nl: AppTexts = {
     appDescription: 'App voor ondersteunde communicatie (OC) voor volwassenen met afasie: tik op een plaatje om het te horen, schrijf een bericht of teken.',
     operatingSystem: 'Elke browser',
     cardTile: 'Afasiekaart',
-    cardTitle: 'Mijn afasiekaart',
+    cardShort: 'Afasiekaart',
   },
   boardTools: {
     tafel: 'Communicatiebord',

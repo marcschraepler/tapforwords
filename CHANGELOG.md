@@ -4,6 +4,12 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The board is calmer and leaves more room for the pictures. The aphasia card is now at the top next to Settings, and Yes, No, Don't know, Write and Draw stay together at the bottom.
+- **Improved:** “Previous” and “Next” are directly below the pictures they belong to.
+- **Improved:** The large view has “Back” at the top and “Read again” across the full width at the bottom, and leaves long sentences more room when you hold the phone sideways.
+- **Improved:** In dark appearance the tiles are light, so that the pictures are easier to see.
+- **Improved:** “Research and design” explains which studies shaped the pictures, symbols and photos, and what these studies do not show.
+
 ## [1.8.0] - 2026-12-24
 
 - **New:** Tap for Words is available in Turkish and Ukrainian. Ukrainian comes with a female and a male voice; Turkish uses the voice of your device.

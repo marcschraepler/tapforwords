@@ -290,6 +290,18 @@
     --app-shadow-key: none;
   }
 
+  /* Board tiles stay light in dark mode too: the pictograms have a white background and dark outlines, so the whole tile is
+     their picture area instead of a light square inside a dark tile. The tokens are the light values from above. */
+  html.dark .app .app-tiles .app-tile {
+    --app-surface: #FFFFFF;
+    --app-ink: #14283D;
+    --app-quiet: #52606D;
+    --app-blue: #07549A;
+    --app-blue-deep: #063C70;
+    --app-blue-light: #E8F2FC;
+    --color-brand-blue: #07549A;
+    --app-line-button: #FFFFFF;
+  }
   /* The pictograms have a white background that `multiply` makes disappear in light mode; in dark mode it stays as the image area. */
   html.dark .app .app-image,
   html.dark .app .app-picture .app-large-image { border-radius: 0.5rem; background: #FFFFFF; mix-blend-mode: normal; }

@@ -224,11 +224,11 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
   });
 
   describe('header and bar of the board', () => {
-    it('shows name, gear and subtitle at the top and only write and draw at the bottom', () => {
+    it('shows name, aphasia card and gear at the top and only write and draw at the bottom', () => {
       start();
-      expect(q('.app-bar').querySelectorAll('a, button:not([hidden])')).toHaveLength(1);
+      expect(q('.app-bar').querySelectorAll('a, button:not([hidden])')).toHaveLength(2);
       expect(q('.app-bar .app-title').textContent!.trim()).toBe(f.name);
-      expect(q('.app-bar + .app-subline').textContent).toBe(f.boardPage.subtitle);
+      expect(q('.app-bar .app-idcard-banner').textContent!.trim()).toBe(f.boardPage.cardShort);
       const bar = [...q('[data-app-actions]').children].map((e) => e.textContent!.trim());
       expect(bar).toEqual([DRAW_TEXTS.de.schreiben, DRAW_TEXTS.de.zeichnen]);
       const gear = q('.app-bar [data-app-settings-link]');

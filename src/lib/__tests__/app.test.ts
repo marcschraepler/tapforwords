@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
+import { STUDY_TEXTS } from '../study-texts';
 import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -674,15 +675,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     }
   });
 
-  it.each(LANGUAGES)('shows the UK/AAC subtitle only on the communication screen (%s)', (language) => {
-    const f = appContent(language);
-    const line = `class="app-subline"`;
-    const start = page(f.pfade.tafel);
-    expect(start).toMatch(new RegExp(`</h1>[\\s\\S]*?</header>\\s*<p class="app-subline"[^>]*>`));
-    expect(start).toContain(`>${f.boardPage.subtitle}</p>`);
-    expect(start.split(line)).toHaveLength(2);
-    expect(start.split('<h1')).toHaveLength(2);
-    for (const path of [f.pfade.schreiben, f.pfade.hilfe, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.ausweis, f.pfade.info]) expect(page(path), path).not.toContain(line);
+  it.each(LANGUAGES)('keeps professional terms off the communication screen (%s)', (language) => {
+    const board = page(appContent(language).pfade.tafel);
+    expect(board.split('<h1')).toHaveLength(2);
+    // The desktop column beside the phone frame may name AAC; the board itself speaks to the person using it.
+    const header = board.match(/<header[^>]*app-bar[\s\S]*?<\/header>/)![0].replace(/<[^>]+>/g, ' ');
+    expect(header).not.toMatch(/AAC|CAA|\bUK\b|AKK|Unterstützte Kommunikation/);
+    expect(board).not.toContain('app-subline');
   });
 
   it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, with the word search last (%s)', (language) => {
@@ -734,7 +733,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
     for (const text of [f.desktop.titel, ...f.desktop.features.split(' · ')]) expect(column).toContain(text);
     expect(column).toContain(f.desktop.beschreibung);
-    expect(column.indexOf(f.desktop.aac)).toBeGreaterThan(column.indexOf('app-column-features'));
+    // The research block comes last and leads to the existing page; opening the app stays the main action.
+    expect(column.indexOf(STUDY_TEXTS[language].columnTitle)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
+    expect(column).toContain(backgroundTexts(language).evaluationNotice);
+    expect(column).toContain(`href="${backgroundTexts(language).path}"`);
     expect(column.indexOf(f.desktop.drawTitle)).toBeLessThan(column.indexOf(f.desktop.cardTitle));
     expect(column).toContain(`href="${f.pfade.zeichnen}"`);
     expect(column).toContain(`href="${f.pfade.karte}"`);
@@ -896,7 +898,7 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     const f = appContent(language);
     const board = page(f.pfade.tafel);
     expect(board).toContain('class="app-idcard-banner"');
-    expect(board).toContain(f.boardPage.cardTitle);
+    expect(board).toContain(f.boardPage.cardShort);
     expect(board).toContain('class="app-column-card"');
     expect(board).not.toContain('#uh-aphasia-card');
     const card = page(f.pfade.karte);

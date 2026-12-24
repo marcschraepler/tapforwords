@@ -318,6 +318,7 @@ export const es: AppTexts = {
     previousPage: 'Anterior',
     nextPage: 'Siguiente',
     stand: '{n} de {max}',
+    stateFull: 'Página {n} de {max}',
     toMarke: 'Ayuda para hablar, al inicio',
     onlyText: 'Solo texto',
     sprache: 'Idioma: Español (ES)',
@@ -340,7 +341,6 @@ export const es: AppTexts = {
     titel: 'Comunicarse cuando faltan las palabras.',
     subline: 'Ayuda gratuita para comunicarse, para adultos con afasia.',
     beschreibung: 'Toque una imagen para escuchar una frase en voz alta. Escriba o dibuje lo que quiere decir.',
-    aac: 'El diseño se orienta en conocimientos científicos. Tap for Words todavía no se ha estudiado de forma sistemática con personas con afasia.',
     features: 'Sin anuncios · Sin registro · En 11 idiomas',
     tryOut: '← Pruébelo ahora.',
     tryOutWrite: '← Escriba un mensaje para mostrar o escuchar.',
@@ -360,7 +360,6 @@ export const es: AppTexts = {
   boardPage: {
     title: 'App de CAA gratuita para la afasia | Tap for Words',
     description: 'App de CAA gratuita para adultos con afasia: imágenes que hablan, mensajes escritos y dibujo. Sin registro ni anuncios, en el navegador.',
-    subtitle: 'Ayuda de CAA para la afasia',
     firstUseTap: 'Toque una imagen.',
     firstUseResult: 'La app habla por usted.',
     heading: '¿Qué desea decir?',
@@ -368,7 +367,7 @@ export const es: AppTexts = {
     appDescription: 'Aplicación de comunicación aumentativa y alternativa (CAA) para adultos con afasia: tocar una imagen para escucharla, escribir un mensaje o dibujar.',
     operatingSystem: 'Cualquier navegador',
     cardTile: 'Tarjeta afasia',
-    cardTitle: 'Mi tarjeta de afasia',
+    cardShort: 'Tarjeta de afasia',
   },
   boardTools: {
     tafel: 'Tablero de comunicación',

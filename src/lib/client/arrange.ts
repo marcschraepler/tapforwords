@@ -1,6 +1,6 @@
 import { perPage, checkSize, type TileSize } from '../tile-size';
 import { haptics } from './haptics';
-import { announce } from './announcement';
+import { announce, clearAnnouncement } from './announcement';
 import { fill } from './texts';
 import { drag } from './drag';
 
@@ -232,6 +232,8 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     if (updated) updated.hidden = true;
     overview.replaceChildren();
     title.textContent = mainTitle;
+    text.textContent = '';
+    clearAnnouncement();
     moveUp();
     if (target) d.highlight(target);
     else root.querySelector<HTMLElement>('[data-app-settings-link]')?.focus({ preventScroll: true });

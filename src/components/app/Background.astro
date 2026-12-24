@@ -15,6 +15,8 @@ import type { Language } from '../../lib/bases';
 import { siteTexts } from '../../lib/site-shell';
 import { appContent } from '../../lib/app';
 import { WEB_TEXTS } from '../../lib/web-texts';
+import { STUDY_TEXTS } from '../../lib/study-texts';
+import PictureStudies from './content/PictureStudies.astro';
 
 interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
 const { language, alternates } = Astro.props;
@@ -58,6 +60,8 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
             </li>
           ))}
         </ul>
+
+        <PictureStudies s={STUDY_TEXTS[language]} newWindow={newWindow} />
 
         <div class="uh-leitlinien-box">
           <p>{h.studiesNotice}</p>

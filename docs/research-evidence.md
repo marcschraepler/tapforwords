@@ -52,9 +52,27 @@ Search in Europe PMC, one session, mostly title searches. Read as abstracts unle
 | In a hospital an aphasia app alone was not enough; workload and emotions limited its use. | [Lamborn 2026](https://doi.org/10.1080/09638288.2026.2742538), 10 professionals, 3 people with aphasia. | One app, one setting. | Aphasia card, printed board. | On a ward paper is used more than the phone. |
 | Multimodality therapy did not differ significantly from usual care in aphasia severity. | [Rose 2022, COMPARE](https://doi.org/10.1136/jnnp-2021-328422), 201 analysed. | A therapy, not an app. | – | Never cite therapy trials for “several ways to communicate”. |
 
+## Pictures, symbols and photos (24.12.2026)
+
+Checked for the board of 1.8.1. The website shows five of these studies in “Studies on pictures and symbols” (`src/lib/study-texts.ts`).
+
+| ID | Read | What was found | Population, task | Limits | Category, use |
+|---|---|---|---|---|---|
+| reymond2022 | Full text | No significant effect of picture type on naming accuracy (z = -0.01, p = .991) or latency (t = 0.63, p = .529). People with aphasia, nouns: 53.7 % photo, 56.0 % drawing; verbs: 48.6 and 49.2 %. | 33 people with aphasia, 33 controls of similar age; naming 128 pictures (64 nouns, 64 verbs) in German. | Naming, not choosing a message. Mixed aphasia group; line drawings in the screening may have helped. No difference found is not proof of equality. | Direct. Drawings are a usable kind of picture. |
+| mckelvey2010 | Abstract | More accurate word-picture matching with personally relevant photos in context, and a preference for them. | 8 adults with severe aphasia. | Very small, one task. | Direct. Own photos are more than decoration. |
+| griffith2014 | Abstract | Personal photos were used more often than line drawings, both were rated equally helpful; text was used by all four. | 4 adults with aphasia, case series; retelling stories with a device. | Single cases; the authors ask for individual assessment. | Direct. Picture plus word, photo as an option. |
+| thiessen2022 | Abstract | Photo scenes were identified faster and with fewer fixations; accuracy near 100 % for both (ceiling effect). | 21 adults with aphasia, eye tracking, choosing a theme out of four. | Understanding a theme, not expressing one. | Direct. Speaks rather against a grid; named as such on the website. |
+| koul1998 | Abstract | People with aphasia did not differ significantly from controls in learning 40 Blissymbols; symbols whose meaning is easy to see were recognised better. | Aphasia, right-hemisphere damage, controls; numbers not in the abstract. | Learning abstract symbols. | Direct. Listed as a source only. |
+| leung2011 | Full text | Interpretation by the older group: icon only 38 %, icon with label 71 %, label only 73 %; close meaning 80 %, far meaning 41 %. By combination: abstract close 84, concrete close 75, concrete far 43, abstract far 39 %. Labels helped both age groups; the older group did not gain more from them. | 18 adults aged 65 and over (mean 71.5), 18 aged 20 to 37; no aphasia; icons of existing mobile devices. | Shown enlarged on paper; ceiling effects in the younger group. Overall, abstract icons were interpreted slightly better than concrete ones (69 against 66 %). | Indirect. Words beside control icons. |
+| mcdougall2000 | Abstract | Concreteness mattered mainly for grasping the meaning at first, complexity longer and for searching. | Series of experiments; people not described in the abstract. | Not aphasia. | Indirect. Listed as a source only. |
+
+**What none of them shows:** that coloured pictures are better than plain icons or the other way round, that this layout lowers the effort, that fixed positions are better in this app, or that Tap for Words works better than another aid.
+
+**Kinds of support, kept apart:** direct evidence from people with aphasia · indirect evidence from other groups · professional recommendations (ASHA, W3C COGA, Apple HIG) · requirements (WCAG 2.2 AA) · our own assumptions (design document, section 27) · tests of the product with people: none so far.
+
 ### Design decisions without a study behind them
 
-No study with adults with aphasia was found for: six tiles as the default, linear pages, a grid instead of scenes, fixed answers above the tiles, the toolbar at the bottom, 48 and 56 px targets, the stray-tap filter (1000 ms, 40 px), the 200 ms hold in arranging mode and the default speech rate. That does not make them wrong; they rest on platform guidance or our own judgement and belong in the user trial.
+No study with adults with aphasia was found for: six tiles as the default, linear pages, a grid instead of scenes, fixed answers and tools at the bottom, their colours, paging below the tiles, 48 and 56 px targets, the stray-tap filter (1000 ms, 40 px), the 200 ms hold in arranging mode and the default speech rate. That does not make them wrong; they rest on platform guidance or our own judgement and belong in the user trial.
 
 ## Citations of the new entries
 

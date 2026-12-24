@@ -124,3 +124,36 @@ test('A deliberate tap elsewhere right after closing works', async ({ page }) =>
   await page.locator('.app-yn .app-yes').click();
   await expect(page.locator('[data-app-large-text]')).toHaveText(/Ja/);
 });
+
+// The large view puts Back at the top left and “Read again” at the bottom, right where tiles, card and answers were.
+for (const [width, height] of [[390, 844], [320, 568], [844, 390]] as const)
+  test(`${width}×${height}: a double tap that opens the large view neither closes nor edits`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const target of ['[data-app-start] li:not([data-app-hidden]) .app-tile', '.app-yes', '.app-yn button:last-child']) {
+      for (const pause of [150, 500]) {
+        await page.goto('/de/');
+        await doubleTap(page, page.locator(target).first(), pause);
+        await page.waitForTimeout(400);
+        await expect(page.locator('[data-app-large]'), `${target} ${pause}`).toBeVisible();
+        await expect(page).toHaveURL(/\/de\/$/);
+      }
+    }
+  });
+
+test('Large view: Back comes first and lies at the top, “Read again” comes last across the width', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/de/');
+    await thirst(page).click();
+    const buttons = page.locator('[data-app-large] button:visible');
+    await expect(buttons.first()).toHaveAttribute('data-app-close', '');
+    const back = (await buttons.first().boundingBox())!;
+    const replay = (await buttons.last().boundingBox())!;
+    expect(back.y).toBeLessThan(40);
+    expect(back.x).toBeLessThan(width / 4);
+    expect(replay.y + replay.height).toBeGreaterThan(height * 0.85);
+    // Wide screens cap the button at a comfortable width.
+    expect(replay.width).toBeGreaterThan(Math.min(width * 0.85, 560));
+    await expect(page.locator('[data-app-large]')).toContainText('Ich habe Durst.');
+  }
+});

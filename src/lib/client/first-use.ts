@@ -3,7 +3,7 @@ import { read, write, STORAGE_KEYS } from './storage';
 let done = false;
 
 /**
- * Places the first-visit guidance just above the tiles and lets a tap on it close it. The animation is a demonstration,
+ * Places the first-visit guidance just below the tiles and lets a tap on it close it. The animation is a demonstration,
  * not a task: the first touch or key press anywhere stops it.
  */
 export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
@@ -15,24 +15,24 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
   root.addEventListener('pointerdown', calm, { once: true, signal });
   root.addEventListener('keydown', calm, { once: true, signal });
   // Absolute children of a flex column have no usable static position, so the panel is placed by measuring.
-  // In landscape the room above the tiles is the answer row; covering “Yes” and “No” would hide communication, so the
-  // panel lies over the aphasia card instead, without the pointer.
-  const landscape = matchMedia('(max-height: 480px)');
-  const card = root.querySelector<HTMLElement>('.app-idcard-area');
+  // It lies over the page buttons, which nobody needs first; tiles, answers, card and settings stay free. Where the text
+  // is too tall for that gap (large text, low screens) it goes over the header instead.
+  const answers = root.querySelector<HTMLElement>('.app-yn');
   const place = () => {
     if (!root.hasAttribute('data-app-firstvisit')) return;
     const start = tiles.parentElement!.getBoundingClientRect().top;
-    const overCard = landscape.matches && card !== null;
-    panel.toggleAttribute('data-app-over-card', overCard);
-    // At strongly enlarged text the panel is taller than the room above the tiles; its × must not end up under the title.
-    const highest = (root.querySelector('.app-bar')?.getBoundingClientRect().bottom ?? 0) - start;
-    const pointer = parseFloat(getComputedStyle(panel, '::after').borderTopWidth) || 12;
-    panel.style.top = overCard
-      ? `${card.getBoundingClientRect().top - start}px`
-      : `${Math.max(tiles.getBoundingClientRect().top - start - panel.offsetHeight - pointer - 6, highest)}px`;
+    const box = tiles.getBoundingClientRect();
+    const distance = 9;
+    const answersBox = answers?.getBoundingClientRect();
+    const beside = !answersBox || answersBox.top < box.bottom;
+    const limit = beside ? window.innerHeight : answersBox.top;
+    const below = box.bottom + distance + panel.offsetHeight <= limit;
+    // At strongly enlarged text the panel is taller than the header; its × must not leave the screen.
+    const highest = (root.querySelector('.app-bar')?.getBoundingClientRect().top ?? 0) - start;
+    panel.style.top = `${below ? box.bottom - start + distance : Math.max(box.top - start - panel.offsetHeight - distance, highest)}px`;
+    panel.toggleAttribute('data-app-above', !below);
     panel.setAttribute('data-app-placed', '');
   };
-  landscape.addEventListener('change', place, { signal });
   place();
   const watch = new ResizeObserver(place);
   watch.observe(tiles);
@@ -44,7 +44,7 @@ export function showFirstUse(root: HTMLElement, signal: AbortSignal): void {
     // The button disappears with the panel; focus goes where the guidance pointed.
     if (focusTiles) tiles.querySelector<HTMLElement>('li:not([hidden]) .app-tile')?.focus();
   };
-  // The whole panel closes, not only the ×: it covers “Previous” and “Next”, and a tap there must not stay without effect.
+  // The whole panel closes, not only the ×: it covers the page buttons, and a tap there must not stay without effect.
   panel.addEventListener('click', () => close(true), { signal });
   document.addEventListener(
     'keydown',

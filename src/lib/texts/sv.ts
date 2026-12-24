@@ -270,6 +270,7 @@ export const sv: AppTexts = {
     previousPage: 'Förra',
     nextPage: 'Nästa',
     stand: '{n} av {max}',
+    stateFull: 'Sida {n} av {max}',
     toMarke: 'Samtalsstöd, till startsidan',
     onlyText: 'Bara text',
     sprache: 'Språk: svenska (SV)',
@@ -292,7 +293,6 @@ export const sv: AppTexts = {
     titel: 'Kommunicera när orden inte kommer.',
     subline: 'Gratis kommunikationsstöd för vuxna med afasi.',
     beschreibung: 'Tryck på en bild för att få en mening uppläst. Skriv eller rita det du vill säga.',
-    aac: 'Utformningen tar stöd i vetenskaplig kunskap. Tap for Words har ännu inte undersökts systematiskt tillsammans med personer med afasi.',
     features: 'Utan reklam · Utan konto · På 11 språk',
     tryOut: '← Prova direkt.',
     tryOutWrite: '← Skriv ett meddelande att visa eller spela upp.',
@@ -312,7 +312,6 @@ export const sv: AppTexts = {
   boardPage: {
     title: 'Gratis AKK-app vid afasi | Tap for Words',
     description: 'Gratis AKK-app för vuxna med afasi: bilder som talar, skrivna meddelanden och ritande. Utan konto och reklam, direkt i webbläsaren.',
-    subtitle: 'AKK-stöd vid afasi',
     firstUseTap: 'Tryck på en bild.',
     firstUseResult: 'Appen talar för dig.',
     heading: 'Vad vill du säga?',
@@ -320,7 +319,7 @@ export const sv: AppTexts = {
     appDescription: 'App för alternativ och kompletterande kommunikation (AKK) för vuxna med afasi: tryck på en bild för att höra den, skriv ett meddelande eller rita.',
     operatingSystem: 'Alla med webbläsare',
     cardTile: 'Afasi\u00adkort',
-    cardTitle: 'Mitt afasikort',
+    cardShort: 'Afasikort',
   },
   boardTools: {
     tafel: 'Kommunikationstavla',

@@ -307,6 +307,7 @@ export const de = {
     previousPage: 'Zurück',
     nextPage: 'Weiter',
     stand: '{n} von {max}',
+    stateFull: 'Seite {n} von {max}',
     toMarke: 'Tap for Words, zur Tafel',
     onlyText: 'Nur Text',
     sprache: 'Sprache: Deutsch (DE)',
@@ -329,7 +330,6 @@ export const de = {
     titel: 'Sich mitteilen, wenn Worte fehlen.',
     subline: 'Kostenlose Kommunikationshilfe für Erwachsene mit Aphasie.',
     beschreibung: 'Tippen Sie auf ein Bild, um einen Satz vorlesen zu lassen. Schreiben oder zeichnen Sie, was Sie mitteilen möchten.',
-    aac: 'Die Gestaltung orientiert sich an wissenschaftlichen Erkenntnissen. Tap for Words wurde noch nicht systematisch mit Menschen mit Aphasie untersucht.',
     features: 'Werbefrei · Ohne Anmeldung · In 11 Sprachen',
     tryOut: '← Probieren Sie es gleich aus.',
     tryOutWrite: '← Schreiben Sie eine Nachricht.',
@@ -349,8 +349,7 @@ export const de = {
   boardPage: {
     title: 'Kostenlose App für Unterstützte Kommunikation bei Aphasie | Tap for Words',
     description: 'Kostenlose AAC-App zur Unterstützten Kommunikation bei Aphasie: Bilder vorlesen lassen, Nachrichten schreiben, zeichnen. Ohne Anmeldung und Werbung.',
-    subtitle: 'Unterstützte Kommunikation bei Aphasie',
-    /** First visit only, directly above the tiles; gone after the first large view. */
+    /** First visit only, directly below the tiles; gone after the first large view. */
     firstUseTap: 'Tippen Sie auf ein Bild.',
     firstUseResult: 'Die App spricht für Sie.',
     heading: 'Was möchten Sie sagen?',
@@ -358,7 +357,7 @@ export const de = {
     appDescription: 'App zur Unterstützten Kommunikation (UK) für Erwachsene mit Aphasie: Bilder antippen und vorlesen lassen, Nachrichten schreiben oder zeichnen.',
     operatingSystem: 'Alle mit Browser',
     cardTile: 'Aphasie\u00adkarte',
-    cardTitle: 'Meine Aphasiekarte',
+    cardShort: 'Aphasiekarte',
   },
   boardTools: {
     tafel: 'Kommunikationstafel',

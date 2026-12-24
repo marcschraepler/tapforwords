@@ -6,6 +6,8 @@
  */
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
+import { aboutSiteTexts, backgroundTexts } from '../../lib/about';
+import { STUDY_TEXTS } from '../../lib/study-texts';
 
 interface Props {
   language: Language;
@@ -17,6 +19,8 @@ interface Props {
 const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest' } = Astro.props;
 const f = appContent(language);
 const d = f.desktop;
+const s = STUDY_TEXTS[language];
+const h = backgroundTexts(language);
 const noticeText = { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
 const origin = new URL(f.url).origin;
 const copyTarget = `${origin}${qrPath}`;
@@ -35,7 +39,6 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   <ul class="app-column-features" role="list">
     {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
   </ul>
-  <p class="app-column-aac">{d.aac}</p>
 
   <section class="app-column-qr" aria-labelledby="app-column-qr-title">
     <span class="app-column-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
@@ -69,6 +72,12 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     <p class="app-column-card-text">{d.cardText}</p>
     <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
   </section>
+  <section class="app-column-card" aria-labelledby="app-column-research-title">
+    <h3 id="app-column-research-title" class="app-column-card-title">{s.columnTitle}</h3>
+    <p class="app-column-card-text">{s.columnText}</p>
+    <p class="app-column-card-text">{h.evaluationNotice}</p>
+    <p class="app-column-next"><a class="app-site-link" href={h.path}>{aboutSiteTexts(language).researchLink}</a></p>
+  </section>
 </aside>
 
 <style is:global>
@@ -93,7 +102,6 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     }
     .app-column-subline { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
     .app-column-description { margin: 0; font-size: 1.125rem; max-width: 44ch; }
-    .app-column-aac { margin: 0.5rem 0 0; color: var(--tfw-muted); font-size: 0.875rem; max-width: 56ch; }
     .app-column-try {
       margin: 1rem 0;
       font-size: 1.125rem;
