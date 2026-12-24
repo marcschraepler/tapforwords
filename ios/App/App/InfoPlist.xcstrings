@@ -6,79 +6,79 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Take a photo for a tile. Photos stay on your device."
+            "value": "Take a photo for a tile or to draw on. Photos stay on your device."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto für eine Kachel aufnehmen. Fotos bleiben auf Ihrem Gerät."
+            "value": "Foto für eine Kachel oder zum Zeichnen aufnehmen. Fotos bleiben auf Ihrem Gerät."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prendre une photo pour une case. Les photos restent sur votre appareil."
+            "value": "Prendre une photo pour une case ou pour dessiner dessus. Les photos restent sur votre appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scattare una foto per una casella. Le foto restano sul dispositivo."
+            "value": "Scattare una foto per una casella o per disegnarci sopra. Le foto restano sul dispositivo."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta ett foto till en ruta. Foton stannar på enheten."
+            "value": "Ta ett foto till en ruta eller att rita på. Foton stannar på enheten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hacer una foto para una casilla. Las fotos se quedan en su dispositivo."
+            "value": "Hacer una foto para una casilla o para dibujar en ella. Las fotos se quedan en su dispositivo."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tirar uma foto para um bloco. As fotos ficam no seu dispositivo."
+            "value": "Tirar uma foto para um bloco ou para desenhar nela. As fotos ficam no seu dispositivo."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een foto maken voor een tegel. Foto’s blijven op uw apparaat."
+            "value": "Een foto maken voor een tegel of om op te tekenen. Foto’s blijven op uw apparaat."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrobienie zdjęcia do kafelka. Zdjęcia zostają na urządzeniu."
+            "value": "Zrobienie zdjęcia do kafelka lub do rysowania na nim. Zdjęcia zostają na urządzeniu."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir kutucuk için fotoğraf çekmek. Fotoğraflar cihazınızda kalır."
+            "value": "Bir kutucuk için ya da üzerine çizmek için fotoğraf çekmek. Fotoğraflar cihazınızda kalır."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зробити фото для плитки. Фото залишаються на Вашому пристрої."
+            "value": "Зробити фото для плитки або для малювання на ньому. Фото залишаються на Вашому пристрої."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сделать фото для плитки. Фото остаются на вашем устройстве."
+            "value": "Сделать фото для плитки или для рисования на нём. Фото остаются на вашем устройстве."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为图卡拍照。照片只留在您的设备上。"
+            "value": "为图卡拍照，或拍照后在上面画。照片只留在您的设备上。"
           }
         }
       }

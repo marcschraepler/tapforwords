@@ -3,6 +3,7 @@ import { removeOff } from '../board';
 import { loadCustom } from '../sentences';
 import { loadDefaultChanges } from './inventory';
 import { allPhotos, deleteAllPhotos, type Photo } from './photos';
+import { deleteDraftPhotos, hasUnsavedDraft } from './drawing-draft';
 import { allRecordings, deleteAllRecordings } from './recordings';
 import { remove, read, write, STORAGE_KEYS } from './storage';
 import { fill, quantities, pageTexts } from './texts';
@@ -52,7 +53,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     const z = numbers();
     const card = read(STORAGE_KEYS.APP_CARD) !== null;
     const content = z.n > 0 || z.m > 0 || recordings > 0 || card;
-    const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest);
+    const rest = [STORAGE_KEYS.DRAFT, STORAGE_KEYS.DRAWING, STORAGE_KEYS.NEW_SENTENCE, STORAGE_KEYS.COMMUNICATION_CARD].some(hasRest) || hasUnsavedDraft();
     const empty = !content && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
     own.hidden = empty;
     emptyText.hidden = !empty;
@@ -121,6 +122,8 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
       }
       if (changed) write(STORAGE_KEYS.ORDER, JSON.stringify(order));
       let text = t.ownRoute;
+      // First: from here on, a photo still being saved can no longer come back.
+      if (typeof indexedDB !== 'undefined') await deleteDraftPhotos().catch(() => (text = t.ownError));
       // Delete even with unreadable storage: the count 0 then does not mean that there is nothing.
       if (photos.length > 0 || typeof indexedDB !== 'undefined') await deleteAllPhotos().catch(() => (text = t.ownError));
       if (typeof indexedDB !== 'undefined') await deleteAllRecordings().catch(() => (text = t.ownError));

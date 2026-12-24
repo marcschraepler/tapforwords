@@ -35,6 +35,8 @@ Capacitor 8 rather than 9: 9 needs iOS 16 and Android 8 and solves nothing here.
 
 The WebView storage is the source of truth. A recovery copy lives in `Library/tfw-daten` (Android `files/tfw-daten`): two state files written in turn plus one file per photo and per own recording. It is read only when the web storage is missing; nothing is merged. Deleting data removes it from both state files. iOS includes the folder in the device backup. Android includes only this folder, in the cloud only with client-side encryption, and in device-to-device transfer; Android 7 to 8.1 back up nothing.
 
+A photo chosen in “Draw” is a draft and not part of the recovery copy. If the web storage is lost, the strokes come back from the copy without the photo; the app then says that the photo cannot be opened and returns to what was drawn before it.
+
 ## Speech
 
 iOS uses the WebView's `speechSynthesis`. Android uses the plugin `SpeechOutput`, which reports "started" only when the speech service does. Errors and silence (8 s without a start) lead to the bundled recording, otherwise to the message.
