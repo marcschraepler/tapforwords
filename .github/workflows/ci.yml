@@ -1,11 +1,12 @@
 name: CI
 
-# Quality gates for every pull request and every push to main.
-# The same gates as locally and in the release workflow: scripts/verify.mjs.
+# Quality gates for every pull request, every push to main and every release (called by release.yml).
+# The same gates as locally: scripts/verify.mjs. The browser tests take most of the time and run on four machines.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -28,5 +29,24 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run verify -- --no-browser
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run verify
+      - run: npm run verify -- --shard=${{ matrix.part }}/4

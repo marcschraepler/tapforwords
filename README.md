@@ -34,7 +34,7 @@ Browser tests for the essential journeys (offline, updates, photos, backup, land
 npm run test:e2e
 ```
 
-`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. Pushes to `main`, pull requests and `npm run release` run the same command (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
+`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. `npm run release` runs the same command; pushes to `main` and pull requests run the same gates, with the browser tests spread over four machines (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Deployment
 

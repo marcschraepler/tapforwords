@@ -169,7 +169,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <div class="app-dock">
         <div class="app-yn" data-pagefind-ignore data-app-area="antwort">
           {f.antworten.map((s, i) => (
-            <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i]]} data-sentence={s.text} data-app-count={['ja', 'nein', 'weiss-nicht'][i]}>
+            <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i], (s.wort ?? '').length > 12 && 'app-yn-long']} data-sentence={s.text} data-app-count={['ja', 'nein', 'weiss-nicht'][i]}>
               <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'][i]} aria-hidden="true" />
               <span>{s.wort}</span>
             </button>
@@ -609,7 +609,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     justify-content: center;
     gap: 0 0.25rem;
     min-width: 0;
-    min-height: var(--tap-primary);
     padding: 0.25rem 0.125rem;
     border: 1.5px solid var(--app-answer-ink);
     border-radius: var(--app-radius-small);
@@ -632,9 +631,15 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media (hover: hover) and (pointer: fine) {
     .app-yn-button:hover { box-shadow: inset 0 0 0 1.5px var(--app-answer-ink); }
   }
+  /* The height must not depend on whether a word just fits its line: the web font arrives late and would move the tiles. */
+  .app-yn-button { min-height: max(var(--app-answer-height, var(--tap-primary)), calc(1.375rem + 1.15em + 0.5rem + 3px)); }
+  @media screen and (min-width: 360px) and (max-width: 384px) {
+    .app-yn:has(.app-yn-long) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); }
+  }
   /* Narrow phones: symbol above the word, in all three alike. */
   @media screen and (max-width: 359px) {
     .app-yn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-yn-long { min-height: calc(1.375rem + 2.1em + 0.25rem + 3px); }
     .app-yn-button { flex-flow: column nowrap; justify-content: center; gap: 0; padding: 0.125rem; font-size: 1rem; line-height: 1.05; }
   }
 
@@ -833,7 +838,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   @media screen and (max-height: 600px) and (max-width: 599px) {
     .app { --app-gap: 0.375rem; }
     .app-dock { gap: 0.25rem; padding-block: 0.375rem calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
-    .app-yn-button, .app-action { min-height: var(--tap-min); }
+    .app-yn-button { --app-answer-height: var(--tap-min); }
+    .app-action { min-height: var(--tap-min); }
     .app-pager { margin-top: 0.375rem; }
     .app-action { flex-direction: row; gap: 0.5rem; }
     .app:has(.app-dock) { --app-paging-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
@@ -1697,6 +1703,11 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-arrange-buttons button { min-height: 3.25rem; }
   .app-arrange-buttons button[aria-disabled='true'] { opacity: 0.42; box-shadow: none; cursor: default; }
   /* Heading, hint and buttons would otherwise leave no strip in which a tile can be tapped. „Fertig“ stays in place. */
+  /* Room for “Don’t know” and “Bilmiyorum” in one line; at enlarged text the short words need their full third. */
+  @media screen and (min-width: 19em) and (max-width: 359px) {
+    .app-yn { grid-template-columns: repeat(2, minmax(min(4.5rem, 30%), 1fr)) minmax(0, 1.4fr); }
+  }
+
   @media screen and (max-width: 17em) {
     .app[data-app-mode='anordnen'] .app-bar { position: static; }
     .app[data-app-mode='anordnen'] .app-bar .app-title { flex-basis: 100%; }

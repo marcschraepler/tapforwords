@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** On narrow phones, “Don't know” stays on one line in most languages, and the pictures no longer shift slightly while the board is loading.
+
 ## [1.9.0] - 2026-12-24
 
 - **New:** Tap for Words is available in Russian and Simplified Chinese. Russian comes with a male voice; Chinese uses the voice of your device.

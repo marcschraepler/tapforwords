@@ -11,7 +11,13 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   release:
+    needs: verify
     runs-on: ubuntu-latest
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
@@ -33,10 +39,6 @@ jobs:
 
       - name: Release notes from CHANGELOG.md
         run: node scripts/release-notes.mjs "${GITHUB_REF_NAME}" > "${RUNNER_TEMP}/notes.md"
-
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run verify
 
       - name: Create GitHub Release
         env:

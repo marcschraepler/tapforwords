@@ -61,7 +61,7 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 ## Checks before the release
 
-`.github/workflows/ci.yml` runs `npm run verify` (the same gates as the release script) for every pull request and every push to `main`. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to this check (“gates”) in the repository settings.
+`.github/workflows/ci.yml` runs the gates of `npm run verify` (the same as the release script) for every pull request and every push to `main`; the browser tests are spread over four machines (`--shard`), everything else runs in the job “gates”. `release.yml` calls the same workflow before it creates the GitHub Release. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to these checks (“gates” and the four “browser” jobs) in the repository settings.
 
 ### Recording tests that hang on one computer
 
