@@ -13,7 +13,7 @@ import { createWordInternSearch, type WordInternSearch } from './word-internal';
 import { retrieveDraft, rememberDraft } from './draft';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from './speak';
 import { observeInventory, read, STORAGE_KEYS } from './storage';
-import { fill } from './texts';
+import { fill, pageTexts } from './texts';
 import { keepWordSize, adjustWordSize } from './word-size';
 
 type KeysMode = 'system' | 'abc' | '123';
@@ -528,7 +528,7 @@ export function writePage(
       if (key) {
         haptics('leicht');
         const target2 = activeField();
-        const updated = append(target2.value, key.dataset.appKey ?? '');
+        const updated = append(target2.value, key.dataset.appKey ?? '', pageTexts().language);
         if (updated === target2.value) return;
         target2.value = updated;
         if (target2 === field) textChanged();
@@ -587,7 +587,7 @@ export function writePage(
       }
       const show = target.closest<HTMLElement>('[data-app-show]');
       if (show) {
-        const text = prepareForShow(field.value);
+        const text = prepareForShow(field.value, pageTexts().language);
         if (!text) return reportEmpty();
         cleared = null;
         showMessage(null);

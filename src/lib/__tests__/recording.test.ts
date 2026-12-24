@@ -34,8 +34,9 @@ describe('personal recording: sound file', () => {
 
 describe('personal recording: text and recording', () => {
   it('asks whether the recording still fits only if the words changed', () => {
-    expect(sameWords('Ich bin müde', 'Ich bin  müde.')).toBe(true);
-    expect(sameWords('Ich bin müde.', 'Ich bin nicht müde.')).toBe(false);
+    expect(sameWords('Ich bin müde', 'Ich bin  müde.', 'de')).toBe(true);
+    expect(sameWords('Ich bin müde.', 'Ich bin nicht müde.', 'de')).toBe(false);
+    expect(sameWords('İlacım nerede?', 'ilacım nerede', 'tr')).toBe(true);
   });
 });
 

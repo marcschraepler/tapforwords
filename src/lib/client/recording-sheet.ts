@@ -2,6 +2,7 @@ import { sameWords } from '../recording';
 import type { RecordingTexts } from '../recording-texts';
 import { announce } from './announcement';
 import { haptics } from './haptics';
+import { pageTexts } from './texts';
 import { canRecord, startRecording, type Running } from './recorder';
 import { SPEAK_EVENT, showPlayback, soundRunning, speakRecording, speaksCurrent, stop as silence } from './speak';
 
@@ -62,7 +63,7 @@ export function recordingSheet(box: HTMLElement, signal: AbortSignal, onChange: 
 
   const drawHint = () => {
     hint.textContent = problem || t.textChanged;
-    hint.hidden = !problem && (!current || !words || sameWords(text, words));
+    hint.hidden = !problem && (!current || !words || sameWords(text, words, pageTexts().language));
   };
   const draw = () => {
     const records = running !== null;

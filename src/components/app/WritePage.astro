@@ -94,7 +94,7 @@ const backBase = returnLinkBase(siteOriginFrom(Astro.site), NATIVE ? `/app${f.pf
         <div data-app-keys-abc>
           <ul class="app-grid" role="list" aria-label={t.lettersLabel}>
             {f.buchstaben.map((b) => (
-              <li><button type="button" class="app-sign" data-app-key={b.toLowerCase()} aria-label={b}>{b}</button></li>
+              <li><button type="button" class="app-sign" data-app-key={b.toLocaleLowerCase(language)} aria-label={b}>{b}</button></li>
             ))}
           </ul>
           <div class="app-abc-bottom">

@@ -53,7 +53,7 @@ const RECORDING_URL = /^data:audio\/wav;base64,UklGR[A-Za-z0-9+/]+=*$/;
 export const isRecordingUrl = (x: unknown): x is string => typeof x === 'string' && x.length <= URL_MAX_CHARS && RECORDING_URL.test(x);
 
 /** Whether the words changed; case and punctuation do not make a recording wrong. */
-export const sameWords = (a: string, b: string): boolean => {
-  const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const sameWords = (a: string, b: string, language: string): boolean => {
+  const words = (s: string) => s.toLocaleLowerCase(language).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   return words(a) === words(b);
 };

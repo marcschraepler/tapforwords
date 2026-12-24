@@ -85,7 +85,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const sheet = root.querySelector<HTMLDialogElement>('dialog[data-app-sheet]');
   const hiddenSheet = root.querySelector<HTMLDialogElement>('dialog[data-app-hidden-sheet]');
   if (!box || !grid || !sheet || !hiddenSheet) return;
-  const { t } = pageTexts();
+  const { t, language } = pageTexts();
   const m = JSON.parse(box.dataset.appMineTexts ?? '{}') as Record<string, string>;
   const el = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
   const form = el<HTMLFormElement>('[data-app-new]');
@@ -421,12 +421,12 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const sortImages = () => {
     const typed = sentenceField.value === filledText ? '' : sentenceField.value;
     const words = `${wordField.value} ${typed}`
-      .toLowerCase()
+      .toLocaleLowerCase(language)
       .split(/[\s.,!?;:„“"()]+/)
       .filter((w) => w.length >= 2);
     const matchValue = (button: HTMLElement) => {
       if (symbol && button.dataset.appSymbol === symbol) return 3;
-      const alt = (button.dataset.word ?? '').replace(/\u00ad/g, '').toLowerCase();
+      const alt = (button.dataset.word ?? '').replace(/\u00ad/g, '').toLocaleLowerCase(language);
       if (!words.length || !alt) return 0;
       if (words.some((w) => alt === w)) return 2;
       if (words.some((w) => alt.includes(w) || w.includes(alt))) return 1;

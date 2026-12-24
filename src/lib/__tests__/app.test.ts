@@ -171,14 +171,14 @@ describe('Sprechhilfe: import, change, undo', () => {
 describe('Sprechhilfe: writing', () => {
   it('writes from the board in lower case, capitalised at sentence start, without double spaces', () => {
     let t = '';
-    for (const z of 'ich ') t = append(t, z);
+    for (const z of 'ich ') t = append(t, z, 'de');
     expect(t).toBe('Ich ');
-    t = append(t, ' ');
+    t = append(t, ' ', 'de');
     expect(t).toBe('Ich ');
-    t = append(append(t, 'W'), 'o');
+    t = append(append(t, 'W', 'de'), 'o', 'de');
     expect(t).toBe('Ich wo');
-    expect(append('Hallo. ', 'i')).toBe('Hallo. I');
-    expect(append('x'.repeat(FIELD_MAX_LENGTH), 'a')).toHaveLength(FIELD_MAX_LENGTH);
+    expect(append('Hallo. ', 'i', 'de')).toBe('Hallo. I');
+    expect(append('x'.repeat(FIELD_MAX_LENGTH), 'a', 'de')).toHaveLength(FIELD_MAX_LENGTH);
   });
 
   it('deletes the last letter including umlauts', () => {
@@ -187,10 +187,26 @@ describe('Sprechhilfe: writing', () => {
   });
 
   it('turns capitals into normal text without otherwise changing words', () => {
-    expect(prepareForShow('  ICH   HABE DURST ')).toBe('Ich habe durst');
-    expect(prepareForShow('ich möchte Tee')).toBe('Ich möchte Tee');
-    expect(prepareForShow('   ')).toBe('');
-    expect(prepareForShow('112')).toBe('112');
+    expect(prepareForShow('  ICH   HABE DURST ', 'de')).toBe('Ich habe durst');
+    expect(prepareForShow('ich möchte Tee', 'de')).toBe('Ich möchte Tee');
+    expect(prepareForShow('   ', 'de')).toBe('');
+    expect(prepareForShow('112', 'de')).toBe('112');
+  });
+
+  it('keeps the dotted and the dotless i apart in Turkish', () => {
+    expect(append('', 'i', 'tr')).toBe('İ');
+    expect(append('', 'ı', 'tr')).toBe('I');
+    expect(append('x', 'İ', 'tr')).toBe('xi');
+    expect(append('x', 'I', 'tr')).toBe('xı');
+    expect(prepareForShow('ilaç istiyorum', 'tr')).toBe('İlaç istiyorum');
+    expect(prepareForShow('IŞIK İSTİYORUM', 'tr')).toBe('Işık istiyorum');
+  });
+
+  it.each(LANGUAGES)('cases every letter of the board as before (%s)', (language) => {
+    for (const b of appContent(language).buchstaben) {
+      expect(append('', b, language), b).toBe(b.toUpperCase());
+      expect(append('x', b, language), b).toBe(`x${b.toLowerCase()}`);
+    }
   });
 
   it('offers sentence starters whose completions each form a full sentence', () => {
