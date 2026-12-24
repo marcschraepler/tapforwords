@@ -757,10 +757,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-phototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
   /* Never narrower than its longest word: before that the symbol goes above the word, then the gear to the next row. */
-  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem; max-width: 20rem; min-height: var(--tap-min); margin-left: auto; padding: 0.25rem 0.5rem; border: 0; border-radius: var(--app-radius-small); background: var(--tfw-fill); color: var(--tfw-on-fill); font-family: inherit; text-align: center; cursor: pointer; }
-  .app-idcard-banner:active { background: var(--tfw-fill-active); }
+  .app-idcard-banner { display: flex; flex: 1 1 min-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem; max-width: 20rem; min-height: var(--tap-min); margin-left: auto; padding: calc(0.25rem - 1.5px) calc(0.5rem - 1.5px); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-blue); font-family: inherit; text-align: center; cursor: pointer; }
+  .app-idcard-banner:active { background: var(--app-blue-light); color: var(--app-blue-deep); }
   @media (hover: hover) and (pointer: fine) {
-    .app-idcard-banner:hover { background: var(--tfw-fill-active); }
+    .app-idcard-banner:hover { background: var(--app-blue-light); }
   }
   .app-idcard-banner svg { flex: none; width: 1.375rem; height: 1.375rem; }
   .app-idcard-banner-title { overflow-wrap: normal; hyphens: none; font-size: 1rem; font-weight: 700; line-height: 1.15; }

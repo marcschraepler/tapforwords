@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The aphasia card button at the top is calmer: it now has an outline instead of a blue fill, so that the pictures stand out first.
+
 ## [1.8.1] - 2026-12-24
 
 - **Improved:** The board is calmer and leaves more room for the pictures. The aphasia card is now at the top next to Settings, and Yes, No, Don't know, Write and Draw stay together at the bottom.
