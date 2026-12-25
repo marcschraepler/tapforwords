@@ -46,7 +46,7 @@ const APHASIA_CARD = 'bild:ausweis';
 const SYMBOLS = {
   tafel: [...image('schmerzen', 'durst'), 'bild:toilette', ...image('hilfe')],
   esGehtUm: image('person', 'ort', 'zeitpunkt', 'problem', 'frage', 'schoen'),
-  gespraechshilfe: image('verstehe', 'noch-einmal', 'langsamer', 'warten', 'zeit', 'nicht-das', 'fast-richtig', 'ja-oder-nein', 'zeigen', 'aufschreiben'),
+  gespraechshilfe: image('verstehe', 'noch-einmal', 'langsamer', 'warten', 'zeit', 'nicht-das', 'fast-richtig', 'ja-oder-nein', 'zeigen', 'aufschreiben', 'thema', 'aufhoeren'),
 };
 
 /** Symbols per place; `felder` and `saetze` per position, where the place has them. */
@@ -54,7 +54,7 @@ const PLACES: Record<SituationText['art'], { symbol: string; felder?: string[]; 
   zuhause: {
     symbol: 'bild:zuhause',
     felder: image('freude', 'traurig', 'wuetend', 'angst', 'gefaellt', 'gefaellt-nicht'),
-    saetze: image('mitreden', 'entscheiden', 'erzaehlen', 'wiedersehen', 'danke', 'zusammen'),
+    saetze: image('mitreden', 'entscheiden', 'erzaehlen', 'wiedersehen', 'danke', 'zusammen', 'gespraech', 'andere-meinung'),
   },
   station: {
     symbol: 'bild:station',

@@ -109,6 +109,8 @@ export const en: AppTexts = {
     { wort: 'Yes or no', text: 'Please ask me yes or no questions.' },
     { wort: 'Show me', text: 'Please show me.' },
     { wort: 'Write it down', text: 'Please write it down.' },
+    { wort: 'Other topic', text: 'I want to talk about something else.' },
+    { wort: 'Stop', text: 'Please stop.' },
   ],
   skala: [
     { wort: 'A little', text: 'A little.' },
@@ -179,6 +181,8 @@ export const en: AppTexts = {
         { wort: 'See you', text: 'It is good to see you.' },
         { wort: 'Thank you', text: 'Thank you, that is kind.' },
         { wort: 'Together', text: 'Let’s do something together.' },
+        { wort: 'What’s new?', text: 'What’s new?' },
+        { wort: 'I disagree', text: 'I see it differently.' },
       ],
     },
     {

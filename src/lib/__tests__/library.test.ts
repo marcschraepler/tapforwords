@@ -13,12 +13,12 @@ import { STORAGE_KEYS } from '../constants';
 const dist = resolve(process.cwd(), 'dist');
 
 describe('Central statement library & data model', () => {
-  it.each(LANGUAGES)('provides 107 unique statements (incl. topic, intensity & sentence templates) and all 10 categories (%s)', (language) => {
+  it.each(LANGUAGES)('provides 111 unique statements (incl. topic, intensity & sentence templates) and all 10 categories (%s)', (language) => {
     const f = appContent(language);
-    expect(f.library.phrases).toHaveLength(107);
+    expect(f.library.phrases).toHaveLength(111);
     expect(f.library.categories.map((k) => k.id)).toEqual([...CATEGORY_IDS]);
     const ids = f.library.phrases.map((a) => a.id);
-    expect(new Set(ids).size).toBe(107);
+    expect(new Set(ids).size).toBe(111);
     for (const stdId of DEFAULT_START_IDS) {
       expect(f.library.byId.get(stdId)?.defaultOnStartPage).toBe(true);
     }

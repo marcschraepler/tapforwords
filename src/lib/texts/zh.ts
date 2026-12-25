@@ -111,6 +111,8 @@ export const zh: AppTexts = {
     { wort: '是或不是', text: '请问我“是”或“不是”的问题。' },
     { wort: '给我看', text: '请给我看看。' },
     { wort: '写下来', text: '请写下来。' },
+    { wort: '换个话题', text: '我想聊点别的。' },
+    { wort: '停下', text: '请停下来。' },
   ],
   skala: [
     { wort: '一点', text: '一点点。' },
@@ -181,6 +183,8 @@ export const zh: AppTexts = {
         { wort: '见到你', text: '见到你真高兴。' },
         { wort: '谢谢', text: '谢谢，你真好。' },
         { wort: '一起', text: '我们一起做点什么吧。' },
+        { wort: '有什么新鲜事', text: '最近有什么新鲜事？' },
+        { wort: '看法不同', text: '我的看法不一样。' },
       ],
     },
     {

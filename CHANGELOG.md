@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Pass on single tiles of your own to another device, for example tiles that your family has prepared. You see every tile first and choose which ones you want.
+- **Data:** Adding tiles from such a file never changes your existing tiles, their order, your aphasia card or your settings. The full backup works as before and older backups can still be restored.
+- **New:** Four more phrases to choose from when you arrange your board: “What’s new?”, “I see it differently.”, “I want to talk about something else.” and “Please stop.” The tiles on your board stay where they are.
+
 ## [1.12.2] - 2026-12-25
 
 - **Improved:** One place for everything on paper: “Print” in the settings now holds your own board and the ready-made boards as PDF. “More words” shows only the six situations.

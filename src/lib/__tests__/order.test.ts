@@ -55,7 +55,7 @@ describe('Sprechhilfe: order of the bundled sentences', () => {
       return [...dok.querySelectorAll<HTMLElement>('[data-app-start] [data-app-order="tafel"] > li')].map((li) => li.dataset.appId);
     }).filter(Boolean);
     for (const k of uids) expect(k).toEqual(uids[0]);
-    if (uids[0]) expect(new Set(uids[0]).size).toBe(107);
+    if (uids[0]) expect(new Set(uids[0]).size).toBe(111);
   });
 
   it('migrates old start page settings with folders/tools idempotently and keeps direct statements as well as custom content', () => {

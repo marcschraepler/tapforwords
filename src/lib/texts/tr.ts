@@ -109,6 +109,8 @@ export const tr: AppTexts = {
     { wort: 'Evet mi hayır mı', text: 'Lütfen bana evet-hayır soruları sorun.' },
     { wort: 'Gösterin', text: 'Lütfen bana gösterin.' },
     { wort: 'Yazın', text: 'Lütfen yazın.' },
+    { wort: 'Başka konu', text: 'Başka bir şey hakkında konuşmak istiyorum.' },
+    { wort: 'Durun', text: 'Lütfen durun.' },
   ],
   skala: [
     { wort: 'Az', text: 'Az.' },
@@ -180,6 +182,8 @@ export const tr: AppTexts = {
         { wort: 'Sevindim', text: 'Seni gördüğüme sevindim.' },
         { wort: 'Teşekkürler', text: 'Teşekkür ederim, çok naziksin.' },
         { wort: 'Birlikte', text: 'Hadi birlikte bir şey yapalım.' },
+        { wort: 'Ne var ne yok?', text: 'Ne var ne yok?' },
+        { wort: 'Farklı fikir', text: 'Ben farklı düşünüyorum.' },
       ],
     },
     {

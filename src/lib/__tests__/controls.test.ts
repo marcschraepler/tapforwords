@@ -664,7 +664,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Sprechh
     const f = appContent(language);
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8'), 'text/html');
     const tiles = [...dok.querySelectorAll('.app-tiles li .app-tile')];
-    expect(tiles).toHaveLength(107);
+    expect(tiles).toHaveLength(111);
     const words = tiles.map((k) => (k.querySelector('.app-word') ?? k).textContent!.trim());
     for (const word of words) expect(word.length, word).toBeLessThanOrEqual(16);
     for (const k of tiles.filter((k) => k.hasAttribute('data-sentence'))) expect(k.textContent, f.pfade.tafel).toContain(k.getAttribute('data-sentence'));

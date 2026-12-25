@@ -131,6 +131,8 @@ export const es: AppTexts = {
     { wort: 'Sí o no', text: 'Pregúnteme con sí o no.' },
     { wort: 'Mostrar', text: 'Por favor, muéstremelo.' },
     { wort: 'Escribir', text: 'Por favor, escríbalo.' },
+    { wort: 'Otro tema', text: 'Quiero hablar de otra cosa.' },
+    { wort: 'Parar', text: 'Pare, por favor.' },
   ],
   skala: [
     { wort: 'Poco', text: 'Un poco.' },
@@ -205,6 +207,8 @@ export const es: AppTexts = {
         { wort: 'Verte', text: 'Me alegro de verte.' },
         { wort: 'Gracias', text: 'Gracias, qué amable.' },
         { wort: 'Contigo', text: 'Quiero hacer algo contigo.' },
+        { wort: '¿Novedades?', text: '¿Qué hay de nuevo?' },
+        { wort: 'Otra opinión', text: 'Yo lo veo de otra manera.' },
       ],
     },
     {

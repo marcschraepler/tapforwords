@@ -131,6 +131,8 @@ export const nl: AppTexts = {
     { wort: 'Ja of nee', text: 'Vraag mij met ja of nee.' },
     { wort: 'Laten zien', text: 'Laat het mij alstublieft zien.' },
     { wort: 'Opschrijven', text: 'Schrijf het alstublieft op.' },
+    { wort: 'Ander onderwerp', text: 'Ik wil over iets anders praten.' },
+    { wort: 'Stoppen', text: 'Stop, alstublieft.' },
   ],
   skala: [
     { wort: 'Weinig', text: 'Een beetje.' },
@@ -205,6 +207,8 @@ export const nl: AppTexts = {
         { wort: 'Fijn je te zien', text: 'Fijn om je weer te zien.' },
         { wort: 'Dank je', text: 'Dank je, dat is lief.' },
         { wort: 'Samen', text: 'Laten we samen iets doen.' },
+        { wort: 'Nieuws?', text: 'Is er nog nieuws?' },
+        { wort: 'Andere mening', text: 'Ik denk er anders over.' },
       ],
     },
     {

@@ -1,6 +1,6 @@
 /**
  * Central statement library of Tap for Words:
- * Decouples all 107 regular communication statements (incl. topics, intensity and
+ * Decouples all 111 regular communication statements (incl. topics, intensity and
  * complete sentence templates) from place and page structures.
  * Every statement has a stable, language-independent ID, a pictogram or a
  * visual intensity level, an area of origin for data-minimal statistics and
@@ -126,6 +126,8 @@ const PHRASES_META: readonly PhraseMeta[] = [
   { id: 'ja-oder-nein', symbol: 'bild:ja-oder-nein', area: 'gespraechshilfe', categories: ['verstaendigung', 'arzt'], quelle: { origin: 'gespraechshilfe', index: 7 } },
   { id: 'zeigen', symbol: 'bild:zeigen', area: 'gespraechshilfe', categories: ['verstaendigung'], quelle: { origin: 'gespraechshilfe', index: 8 } },
   { id: 'aufschreiben', symbol: 'bild:aufschreiben', area: 'gespraechshilfe', categories: ['verstaendigung', 'amt'], quelle: { origin: 'gespraechshilfe', index: 9 } },
+  { id: 'anderes-thema', symbol: 'bild:thema', area: 'gespraechshilfe', categories: ['verstaendigung', 'miteinander'], quelle: { origin: 'gespraechshilfe', index: 10 } },
+  { id: 'aufhoeren', symbol: 'bild:aufhoeren', area: 'gespraechshilfe', categories: ['verstaendigung', 'miteinander', 'pflege'], quelle: { origin: 'gespraechshilfe', index: 11 } },
 
   // --- Feelings & togetherness (formerly Home) ---
   { id: 'wuetend', symbol: 'bild:wuetend', area: 'zuhause', categories: ['gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'felder', index: 2 } },
@@ -136,6 +138,8 @@ const PHRASES_META: readonly PhraseMeta[] = [
   { id: 'wiedersehen', symbol: 'bild:wiedersehen', area: 'zuhause', categories: ['miteinander', 'gefuehle', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 3 } },
   { id: 'danke-familie', symbol: 'bild:danke', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 4 } },
   { id: 'zusammen', symbol: 'bild:zusammen', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 5 } },
+  { id: 'neues', symbol: 'bild:gespraech', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 6 } },
+  { id: 'andere-meinung', symbol: 'bild:andere-meinung', area: 'zuhause', categories: ['miteinander', 'zuhause'], quelle: { origin: 'situation', ort: 'zuhause', group: 'saetze', index: 7 } },
 
   // --- Physical needs, health & care (formerly Ward) ---
   { id: 'kalt', symbol: 'bild:kalt', area: 'station', categories: ['beduerfnisse', 'pflege', 'zuhause'], quelle: { origin: 'situation', ort: 'station', group: 'felder', index: 1 } },

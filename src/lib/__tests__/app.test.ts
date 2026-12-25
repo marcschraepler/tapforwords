@@ -96,7 +96,7 @@ describe('Sprechhilfe: conversation', () => {
     for (const s of SCALE) expect(s.wort + s.text).not.toMatch(/\d/);
   });
 
-  it('offers ten aids for misunderstandings, including checking understanding, each with its own symbol', () => {
+  it('offers twelve aids to repair and steer a conversation, including checking understanding, each with its own symbol', () => {
     const texts = CONVERSATION_AID.map((s) => s.text);
     expect(texts).toContain('Ich verstehe nicht.');
     expect(texts).toContain('Das meine ich nicht.');

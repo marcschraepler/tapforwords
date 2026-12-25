@@ -131,6 +131,8 @@ export const pl: AppTexts = {
     { wort: 'Tak lub nie', text: 'Proszę pytać tak lub nie.' },
     { wort: 'Pokazać', text: 'Proszę mi to pokazać.' },
     { wort: 'Napisać', text: 'Proszę to zapisać.' },
+    { wort: 'Inny temat', text: 'Chcę porozmawiać o czymś innym.' },
+    { wort: 'Przestać', text: 'Proszę przestać.' },
   ],
   skala: [
     { wort: 'Trochę', text: 'Trochę.' },
@@ -205,6 +207,8 @@ export const pl: AppTexts = {
         { wort: 'Miło widzieć', text: 'Cieszę się, że Cię widzę.' },
         { wort: 'Dziękuję', text: 'Dziękuję, to bardzo miłe.' },
         { wort: 'Razem', text: 'Zróbmy coś razem.' },
+        { wort: 'Co nowego?', text: 'Co nowego u Ciebie?' },
+        { wort: 'Inne zdanie', text: 'Mam inne zdanie.' },
       ],
     },
     {

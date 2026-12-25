@@ -107,6 +107,8 @@ export const sv: AppTexts = {
     { wort: 'Ja eller nej', text: 'Ställ ja- eller nej-frågor, tack.' },
     { wort: 'Visa mig', text: 'Visa mig, tack.' },
     { wort: 'Skriv upp det', text: 'Skriv upp det, tack.' },
+    { wort: 'Annat ämne', text: 'Jag vill prata om något annat.' },
+    { wort: 'Sluta', text: 'Snälla, sluta.' },
   ],
   skala: [
     { wort: 'Lite', text: 'Lite.' },
@@ -177,6 +179,8 @@ export const sv: AppTexts = {
         { wort: 'Kul att ses', text: 'Vad roligt att se dig.' },
         { wort: 'Tack', text: 'Tack, vad snällt.' },
         { wort: 'Tillsammans', text: 'Vi gör något tillsammans.' },
+        { wort: 'Något nytt?', text: 'Har det hänt något nytt?' },
+        { wort: 'Annan åsikt', text: 'Jag ser det på ett annat sätt.' },
       ],
     },
     {

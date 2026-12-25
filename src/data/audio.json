@@ -123,7 +123,11 @@
    "Wo ist die Toilette?": "5e592da51b7c9375",
    "Wo ist mein Handy?": "9ced4cb83f203269",
    "Wo ist mein Sohn?": "a4d0db5923753fff",
-   "Wo ist meine Tochter?": "d1b7eadb6b7333f4"
+   "Wo ist meine Tochter?": "d1b7eadb6b7333f4",
+   "Ich möchte über etwas anderes sprechen.": "cd24dc99649e5bde",
+   "Das sehe ich anders.": "39c95a25bfc6f0cf",
+   "Bitte aufhören.": "ae115afa3b138652",
+   "Was gibt es Neues?": "685811a98e76cca9"
   },
   "w": {
    "Bitte erklären Sie es mit einfachen Worten.": "151fa643fa43ac03",
@@ -248,7 +252,11 @@
    "Wo ist die Toilette?": "77e715afb6d0905e",
    "Wo ist mein Handy?": "6e4380d711833cad",
    "Wo ist mein Sohn?": "6a04141e9d3ee019",
-   "Wo ist meine Tochter?": "05e2331328f444ac"
+   "Wo ist meine Tochter?": "05e2331328f444ac",
+   "Ich möchte über etwas anderes sprechen.": "4329efb393ee0d63",
+   "Das sehe ich anders.": "5044910e0761d356",
+   "Bitte aufhören.": "e4ca7288e7b34303",
+   "Was gibt es Neues?": "d94605ae26e4c884"
   }
  },
  "en": {
@@ -377,7 +385,11 @@
    "Where is the doctor?": "fe498a0e904d8f84",
    "Where is the restroom?": "11517c5e72751329",
    "Where is the way out?": "333f5a5daafe439c",
-   "Yes.": "87e7b569b05404a5"
+   "Yes.": "87e7b569b05404a5",
+   "I want to talk about something else.": "9d952b60d82f25b1",
+   "I see it differently.": "4273bb63aa23d129",
+   "Please stop.": "205cb6b9276e07d1",
+   "What’s new?": "f7c9d50bc702510a"
   },
   "w": {
    "A little.": "ba288f363a0249f3",
@@ -504,7 +516,11 @@
    "Where is the doctor?": "72c3591f37c8b2bf",
    "Where is the restroom?": "324e7f7a6468ce31",
    "Where is the way out?": "20eb9a5788788b6f",
-   "Yes.": "997f7b2e745c5826"
+   "Yes.": "997f7b2e745c5826",
+   "I want to talk about something else.": "c0a584dfaf79d666",
+   "I see it differently.": "facde260d4ef0391",
+   "Please stop.": "f41bda1da4627306",
+   "What’s new?": "34899ddaf528a8f4"
   }
  },
  "fr": {
@@ -637,7 +653,11 @@
    "Je me sens faible.": "cb4f9fabb990e53d",
    "Je me sens fragile.": "18d1928072f5ffc1",
    "Je me sens triste.": "7359c877f293dcfa",
-   "Ça me fait plaisir.": "35794407c28fcfb4"
+   "Ça me fait plaisir.": "35794407c28fcfb4",
+   "Je voudrais parler d’autre chose.": "bc897826e522ec4b",
+   "Je ne suis pas de cet avis.": "3cf95c8ee1e927d7",
+   "Arrêtez, s’il vous plaît.": "33383c72b9ff09b0",
+   "Quoi de neuf ?": "9e9b3c7378c9a3a8"
   },
   "w": {
    "Aidez-moi à me lever, s’il vous plaît.": "ae64887fff091160",
@@ -768,7 +788,11 @@
    "Je me sens faible.": "a305ca630d0593ee",
    "Je me sens fragile.": "555cfc96b7d90afc",
    "Je me sens triste.": "0efbcd27d45ff28c",
-   "Ça me fait plaisir.": "d0c3bd52ff3592b3"
+   "Ça me fait plaisir.": "d0c3bd52ff3592b3",
+   "Je voudrais parler d’autre chose.": "10209542f487898b",
+   "Je ne suis pas de cet avis.": "81aab6007f32f727",
+   "Arrêtez, s’il vous plaît.": "6525a87ba86fab61",
+   "Quoi de neuf ?": "576bb4b95d4fd14a"
   }
  },
  "it": {
@@ -897,7 +921,11 @@
    "Mi sento in solitudine.": "fba2cae73eaf5292",
    "Mi sento in pace.": "bb7ae097e45befa5",
    "Mi sento in ansia.": "eaa55a3121fcd362",
-   "Mi sento triste.": "097dd12ba4322dec"
+   "Mi sento triste.": "097dd12ba4322dec",
+   "Vorrei parlare di altro.": "cc0a99021bb7acba",
+   "Io la penso diversamente.": "6ab94b56686e8429",
+   "Basta, per favore.": "2ab439b3c3a757ef",
+   "Che novità ci sono?": "6a3af8e31eb1ced0"
   },
   "w": {
    "Aspetti, per favore.": "975727fb40c70d52",
@@ -1024,7 +1052,11 @@
    "Mi sento in solitudine.": "8489e16bf85b989e",
    "Mi sento in pace.": "9fa1c4d9684e6197",
    "Mi sento in ansia.": "5e293faec774b914",
-   "Mi sento triste.": "7ed6ddaaa833fc77"
+   "Mi sento triste.": "7ed6ddaaa833fc77",
+   "Vorrei parlare di altro.": "1933f9dc0caa34bb",
+   "Io la penso diversamente.": "aedfe903e1876b6f",
+   "Basta, per favore.": "de17b91c7981e5fe",
+   "Che novità ci sono?": "5a47aed4641c3d8f"
   }
  },
  "sv": {
@@ -1151,7 +1183,11 @@
    "Visa mig summan, tack.": "ed97576015466df1",
    "Visa mig vägen, tack.": "d2da1319fef7fa02",
    "Visa mig, tack.": "9f8873992a0d5aff",
-   "Vänta lite, tack.": "597ee51c625db783"
+   "Vänta lite, tack.": "597ee51c625db783",
+   "Jag vill prata om något annat.": "4a8a82894d2f2334",
+   "Jag ser det på ett annat sätt.": "ad1a915700cba95b",
+   "Snälla, sluta.": "bdd2df86c11c44c8",
+   "Har det hänt något nytt?": "55223c24372e0ee3"
   },
   "w": {
    "Den som följer med mig får prata för mig.": "80db05cd7db542f2",
@@ -1276,7 +1312,11 @@
    "Visa mig summan, tack.": "375ef946f43e8cd6",
    "Visa mig vägen, tack.": "90c68b54b0addc3d",
    "Visa mig, tack.": "cc8747408c41ea95",
-   "Vänta lite, tack.": "fab2551c69036df2"
+   "Vänta lite, tack.": "fab2551c69036df2",
+   "Jag vill prata om något annat.": "1a371b339c8ae330",
+   "Jag ser det på ett annat sätt.": "22963dfb2055d6c1",
+   "Snälla, sluta.": "ef671c592afd7de8",
+   "Har det hänt något nytt?": "f2de62195536ac57"
   }
  },
  "es": {
@@ -1415,7 +1455,11 @@
    "No quiero estar solo.": "0c6d75d7a2c84e1e",
    "Quiero decidir por mí mismo.": "3c50c32bb196c9a4",
    "Quiero estar solo.": "572c7dcf833211bc",
-   "Quiero un poco de calma.": "5b83ceb5b9591640"
+   "Quiero un poco de calma.": "5b83ceb5b9591640",
+   "Quiero hablar de otra cosa.": "986896b1ef1ca6ed",
+   "Yo lo veo de otra manera.": "1f090df04c0e55a1",
+   "Pare, por favor.": "4559cdf0a18aa0d5",
+   "¿Qué hay de nuevo?": "5139b60aafb892ed"
   },
   "m": {
    "Apague la luz, por favor.": "25783f7482acffea",
@@ -1552,7 +1596,11 @@
    "No quiero estar solo.": "d3bd21943032e945",
    "Quiero decidir por mí mismo.": "063ee2f4c3809f86",
    "Quiero estar solo.": "4cf05943f56bdd89",
-   "Quiero un poco de calma.": "ec0a1c67c017692a"
+   "Quiero un poco de calma.": "ec0a1c67c017692a",
+   "Quiero hablar de otra cosa.": "3d78e0911b59d6df",
+   "Yo lo veo de otra manera.": "2a66d525d6fd9762",
+   "Pare, por favor.": "f6d555c88063adc6",
+   "¿Qué hay de nuevo?": "e1e6cad84d00d005"
   }
  },
  "pt": {
@@ -1697,7 +1745,11 @@
    "Onde está o médico?": "93f9c2c131566f99",
    "Onde está a saída?": "6c3e763ac521d50c",
    "Onde está o banheiro?": "5cc734e6b45155f1",
-   "Onde está meu celular?": "790297f474c0e9b0"
+   "Onde está meu celular?": "790297f474c0e9b0",
+   "Quero falar de outra coisa.": "73413025c9d6f101",
+   "Eu vejo isso de outro jeito.": "6c25ec457de95f1c",
+   "Pare, por favor.": "d62aa0c288d0a182",
+   "Quais são as novidades?": "c67bd71968d20be4"
   }
  },
  "nl": {
@@ -1824,7 +1876,11 @@
    "Waar is mijn zoon?": "0b69ec3b59f8e4ee",
    "Wat moet ik nu als volgende doen?": "a51f7c4e57b91a93",
    "Wijs mij alstublieft de weg.": "be20b3802c2049d5",
-   "Zo klinkt de praathulp.": "9abc35cc3ceb9104"
+   "Zo klinkt de praathulp.": "9abc35cc3ceb9104",
+   "Ik wil over iets anders praten.": "c7a43adfe49e37c9",
+   "Ik denk er anders over.": "523bbd7c1d6b6d83",
+   "Stop, alstublieft.": "b51a15e420739505",
+   "Is er nog nieuws?": "a6f6a0f42633f260"
   },
   "m": {
    "Belt u alstublieft een taxi voor mij.": "9dc89c8921c9cdcb",
@@ -1949,7 +2005,11 @@
    "Waar is mijn zoon?": "3cf9a65f24369fb9",
    "Wat moet ik nu als volgende doen?": "8b643cf2440c4a5c",
    "Wijs mij alstublieft de weg.": "ae6afe281d517aa9",
-   "Zo klinkt de praathulp.": "3fadb8f079b083a8"
+   "Zo klinkt de praathulp.": "3fadb8f079b083a8",
+   "Ik wil over iets anders praten.": "7590da14400e72fd",
+   "Ik denk er anders over.": "082ee5d5ac4ebf58",
+   "Stop, alstublieft.": "8bc310db00a97b90",
+   "Is er nog nieuws?": "91f3f464a77f8e4f"
   }
  },
  "pl": {
@@ -2081,7 +2141,11 @@
    "Chcę sam decydować.": "8bb65fe1bda6d316",
    "Czuję się zmęczony.": "57cc382cce0840c4",
    "Nie chcę być sam.": "e43b78d7e052440a",
-   "Mam pismo i go nie rozumiem.": "d64780faf5d065e7"
+   "Mam pismo i go nie rozumiem.": "d64780faf5d065e7",
+   "Chcę porozmawiać o czymś innym.": "46f594a705c27043",
+   "Mam inne zdanie.": "ce4c18dc54e62429",
+   "Proszę przestać.": "260f4d196b316591",
+   "Co nowego u Ciebie?": "b4f5572a3fc59507"
   },
   "m": {
    "Bardzo.": "9165e8f0818268d9",
@@ -2211,7 +2275,11 @@
    "Chcę sam decydować.": "77d29e009c78ccfc",
    "Czuję się zmęczony.": "19f9e05b01bcaa65",
    "Nie chcę być sam.": "eb6a262d66cd21ec",
-   "Mam pismo i go nie rozumiem.": "db94c04784af5bd6"
+   "Mam pismo i go nie rozumiem.": "db94c04784af5bd6",
+   "Chcę porozmawiać o czymś innym.": "8c190c8d6748fc83",
+   "Mam inne zdanie.": "c43e13238d3d9462",
+   "Proszę przestać.": "a297c45a0a5cddd4",
+   "Co nowego u Ciebie?": "9153d28fc6fbb4c8"
   }
  },
  "uk": {
@@ -2341,7 +2409,11 @@
    "Я почуваюся втомлено.": "04283385224925b2",
    "Де туалет?": "ace006b6a6febea2",
    "Де мій телефон?": "210631a61fd932e1",
-   "Я хочу заплатити карткою.": "84202be1288acf2f"
+   "Я хочу заплатити карткою.": "84202be1288acf2f",
+   "Я хочу поговорити про щось інше.": "d86efec85c342330",
+   "У мене інша думка.": "5ab95bd357192923",
+   "Припиніть, будь ласка.": "b4a5de2715662e8a",
+   "Що в тебе нового?": "dea6209f3a233181"
   },
   "m": {
    "Так.": "200dfc6f616118ef",
@@ -2469,7 +2541,11 @@
    "Я почуваюся втомлено.": "71cb1bbd2be8ac9d",
    "Де туалет?": "133903d8568ff7e6",
    "Де мій телефон?": "7a741ddc913aeb35",
-   "Я хочу заплатити карткою.": "c29f6f0e59eeb807"
+   "Я хочу заплатити карткою.": "c29f6f0e59eeb807",
+   "Я хочу поговорити про щось інше.": "e8546a6c7416f048",
+   "У мене інша думка.": "245d282b793c791d",
+   "Припиніть, будь ласка.": "87e404e8171367ad",
+   "Що в тебе нового?": "725ae438028fa02b"
   }
  },
  "ru": {
@@ -2599,7 +2675,11 @@
    "Я ищу свой телефон.": "c4236cb7b6bb6b25",
    "Я ищу туалет.": "b07ed4604a958743",
    "Где туалет?": "725d7f5f0894a6f3",
-   "Где мой телефон?": "831b797988a2e756"
+   "Где мой телефон?": "831b797988a2e756",
+   "Я хочу поговорить о другом.": "97cecae3eba30b42",
+   "У меня другое мнение.": "7ad1caf65186c401",
+   "Прекратите, пожалуйста.": "974786f0cb87e554",
+   "Что у тебя нового?": "f022255d96a6e083"
   }
  }
 }

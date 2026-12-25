@@ -111,6 +111,8 @@ export const fr: AppTexts = {
     { wort: 'Oui ou non', text: 'Posez-moi des questions : oui ou non.' },
     { wort: 'Montrez', text: 'Montrez-moi, s’il vous plaît.' },
     { wort: 'Écrivez', text: 'Écrivez-le, s’il vous plaît.' },
+    { wort: 'Autre sujet', text: 'Je voudrais parler d’autre chose.' },
+    { wort: 'Arrêtez', text: 'Arrêtez, s’il vous plaît.' },
   ],
   skala: [
     { wort: 'Un peu', text: 'Un peu.' },
@@ -185,6 +187,8 @@ export const fr: AppTexts = {
         { wort: 'Te voir', text: 'Ça me fait plaisir de te voir.' },
         { wort: 'Merci', text: 'Merci, c’est gentil de ta part.' },
         { wort: 'Ensemble', text: 'Faisons quelque chose ensemble.' },
+        { wort: 'Quoi de neuf ?', text: 'Quoi de neuf ?' },
+        { wort: 'Autre avis', text: 'Je ne suis pas de cet avis.' },
       ],
     },
     {

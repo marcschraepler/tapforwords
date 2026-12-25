@@ -120,6 +120,8 @@ export const de = {
     { wort: 'Ja oder Nein', text: 'Fragen Sie mich mit Ja oder Nein.' },
     { wort: 'Zeigen', text: 'Bitte zeigen Sie es mir.' },
     { wort: 'Aufschreiben', text: 'Bitte schreiben Sie es auf.' },
+    { wort: 'Anderes Thema', text: 'Ich möchte über etwas anderes sprechen.' },
+    { wort: 'Aufhören', text: 'Bitte aufhören.' },
   ],
   skala: [
     { wort: 'Wenig', text: 'Ein wenig.' },
@@ -194,6 +196,8 @@ export const de = {
         { wort: 'Wiedersehen', text: 'Ich freue mich, dich zu sehen.' },
         { wort: 'Danke', text: 'Danke, das ist lieb von dir.' },
         { wort: 'Zusammen', text: 'Lass uns etwas zusammen machen.' },
+        { wort: 'Neues?', text: 'Was gibt es Neues?' },
+        { wort: 'Sehe ich anders', text: 'Das sehe ich anders.' },
       ],
     },
     {
