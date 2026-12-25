@@ -12,7 +12,7 @@ import { aphasiaCardImage, hreflangPair, LANGUAGES, sentenceFrom, appContent, pr
 import { DESKTOP } from '../desktop';
 import { buildBackup, readBackup, BACKUP_KIND } from '../backup';
 import { installRoute, voicesDevice } from '../install';
-import { boardsPath } from '../board-templates';
+import { boardsPath, boardsPrintPath } from '../board-templates';
 import { BOARD_TEXTS } from '../board-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 import { manifest, offlineImages, offlinePages, workerSource } from '../worker';
@@ -771,7 +771,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     const routes = allRoutes;
     // Eight entries; “Meine Kacheln” opens the board’s tile management, printing the board follows it, the card is on the board, installing under “Hilfe”.
-    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
     for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
     const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(infoRoutes.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);

@@ -9,7 +9,7 @@ Six situations (hospital, doctor, pharmacy and shops, offices and insurers, home
 | Which phrases, in which order, paths, addresses, file names | `src/lib/board-templates.ts` (the ids alone: `src/lib/board-ids.ts`) |
 | Names and texts of the pages, 13 languages | `src/lib/board-texts.ts` |
 | Sentences, words, pictures | the library in `src/lib/texts/`; a board only refers to its ids |
-| Selection, board, PDF list, printed sheet | `BoardsPage`, `BoardTemplatePage`, `BoardsPrintPage`, `BoardSheet` in `src/components/app/` |
+| Selection, board, “Print” page with the PDF list, printed sheet | `BoardsPage`, `BoardTemplatePage`, `BoardsPrintPage`, `BoardSheet` in `src/components/app/` |
 | Producing and checking the PDF files | `scripts/generate-board-pdfs.mjs`, `scripts/lib/board-pdfs.mjs` |
 
 A board reads exactly one thing from the device: the chosen tile size. Order, hidden and own tiles, photos, recordings and the aphasia card belong to the personal board and never appear on a ready-made one, on paper or in an address. Usage statistics count all of these pages as `boards`, without the situation.

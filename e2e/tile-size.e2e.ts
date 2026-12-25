@@ -54,14 +54,6 @@ test('Selection under “Anpassen” applies on the board after “Fertig”, al
   await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])')).toHaveCount(4);
 });
 
-test('Settings: “Kommunikationstafel drucken” opens the print page and leads back', async ({ page }) => {
-  await page.goto('/de/help/');
-  await page.getByRole('link', { name: 'Kommunikationstafel drucken' }).click();
-  await expect(page).toHaveURL(/\/de\/help\/print-board\/$/);
-  await page.locator('a.app-back').click();
-  await expect(page).toHaveURL(/\/de\/help\/$/);
-});
-
 /** Longest labels and widest page number together: many own sentences on the narrowest phone. */
 test('320 px with ten or more pages: both labels fit their buttons in every language', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** One place for everything on paper: “Print” in the settings now holds your own board and the ready-made boards as PDF. “More words” shows only the six situations.
+- **Fixed:** “Back” from the PDF list led to “More words”, even if you came from the settings.
+- **Improved:** The pictures shown when you install the app on Android match the current board.
+
 ## [1.12.1] - 2026-12-25
 
 - **Improved:** Two equal buttons at the top of your board: “Aphasia card” and “More words”. “More words” is the new name for “Boards”.

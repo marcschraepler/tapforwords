@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
+import { boardsPrintPath } from '../board-templates';
 import { helpTexts } from '../help-texts';
 import { manifest, offlinePages } from '../worker';
 import { WORD_PROVIDER } from '../word-provider';
@@ -21,7 +22,7 @@ describe('Sprechhilfe: help', () => {
   it.each(LANGUAGES)('lists eight entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
     const f = appContent(language);
     const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(LANGUAGES)('lists all topics under “Hilfe” in three groups without a visible heading (%s)', (language) => {

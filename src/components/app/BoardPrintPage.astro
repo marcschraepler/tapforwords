@@ -28,8 +28,8 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
   seite="tafelDrucken"
   title={`${w.tafelDrucken} – ${f.name}`}
   description={w.tafelDrucken}
-  heading={w.tafelDrucken}
-  backHref={f.pfade.hilfe}
+  heading={BOARD_TEXTS[language].mine}
+  backHref={boardsPrintPath(language)}
   jaNein={false}
   gear={false}
 >
@@ -41,7 +41,6 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
       <Icon name="ph:printer-bold" aria-hidden="true" />
       <span>{w.drucken}</span>
     </button>
-    <p class="std-pdfs" data-app-not-print><a href={boardsPrintPath(language)}>{BOARD_TEXTS[language].pdfs}</a></p>
     <div class="std-blatt">
       <div class="std-antworten">
         {f.antworten.map((a, i) => (
@@ -59,8 +58,6 @@ const responseSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
   .std { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; container-type: inline-size; }
   .std-zweck { margin: 0.25rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
   .std-knopf { width: 100%; }
-  .std-pdfs { margin: 0; text-align: center; }
-  .std-pdfs a { display: inline-flex; align-items: center; min-height: var(--tap-min); padding-inline: 0.75rem; color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .std-knopf[aria-disabled='true'] { opacity: 0.42; box-shadow: none; }
   /* One set of rules for the preview and the paper, so that every tile lies in the same place in both: --mm is a
      millimetre on paper and a scaled-down one on the screen. Only the text is relatively larger in the preview, to stay readable. */

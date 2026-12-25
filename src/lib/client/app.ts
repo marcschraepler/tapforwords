@@ -190,6 +190,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
+  /** “Drucken” belongs to the settings but keeps its public address outside them; going back there would run in circles. */
+  const belowSettings = (path: string) => [...root.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a')].some((a) => !a.hash && a.pathname === path);
   back?.addEventListener(
     'click',
     (e) => {
@@ -200,7 +202,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       const too: string[] = back.dataset.appBackToo ? JSON.parse(back.dataset.appBackToo) : [];
       const fits =
         location.pathname === help
-          ? from.pathname.startsWith(back.pathname) && !from.pathname.startsWith(help)
+          ? from.pathname.startsWith(back.pathname) && !from.pathname.startsWith(help) && !belowSettings(from.pathname)
           : from.pathname === back.pathname || too.some((p) => from.pathname === p || (p === back.pathname && from.pathname.startsWith(p)));
       if (from.origin !== location.origin || !fits) return;
       e.preventDefault();

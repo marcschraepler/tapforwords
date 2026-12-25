@@ -12,6 +12,7 @@ import { DEFAULT_START_IDS } from '../library';
 import { sentenceUid } from '../order';
 import { gender, chooseVoice } from '../voice';
 import { appContent, LANGUAGES } from '../app';
+import { boardsPrintPath } from '../board-templates';
 
 // The Turnstile script never loads in jsdom; the check itself is tested by contact-bot-protection.test.ts.
 vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
@@ -360,7 +361,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
   it('simplifies the settings overview and removes “Kacheln oder Liste” from “Startseite anpassen”', () => {
     const helpDok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${f.pfade.hilfe}index.html`), 'utf8'), 'text/html');
     const routes = [...helpDok.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a.app-path-link')].map((a) => a.getAttribute('href'));
-    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath('de'), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
   });
 
   it('orders the board as header with card, tiles with paging, dock with answers and tools; answers only on the board', () => {

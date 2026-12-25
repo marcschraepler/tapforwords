@@ -121,7 +121,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 4. “New tile”: type text, add a picture, tap “Listen”, tap “Stop”, save. “Listen” and “Save” stay reachable with the keyboard open.
 5. “Write text”: with the keyboard open the keys do not move between empty, one character, long text and deleted. Clear a text with a double tap: “Undo” stays, is read by VoiceOver and TalkBack, and restores all lines; after writing something new it is gone.
 6. “Share message”: send to another app, cancel, and (browser without sharing) copy.
-7. „Einstellungen“ → „Kommunikationstafel drucken“ with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable, and the tiles stand where the preview shows them. Android print dialog, iPhone (Safari and installed app) and a computer.
+7. „Einstellungen“ → „Drucken“ → „Meine Tafel“ with 18, 30 and 50 tiles, photos included: tiles are not split across pages, black and white stays readable, and the tiles stand where the preview shows them. Android print dialog, iPhone (Safari and installed app) and a computer.
 8. Reading aloud without a voice: the message names the problem and no phone on a computer. “Stop” appears only while sound plays.
 9. Backup and restore keep order and tile size; an older backup leaves both untouched.
 

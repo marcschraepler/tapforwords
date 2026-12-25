@@ -61,7 +61,8 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
     expect(d.querySelector('[data-app-back]')!.textContent!.trim()).toBe(f.frame.zurueck);
     expect([...d.querySelectorAll('.app-boards a')].map((a) => a.getAttribute('href'))).toEqual(BOARD_IDS.map((id) => boardPath(language, id)));
     expect(texts(d, '.app-boards a')).toEqual(BOARD_IDS.map((id) => t.names[id].name));
-    expect(d.querySelector('.app-boards-pdf a')!.getAttribute('href')).toBe(boardsPrintPath(language));
+    // One place for printing: the settings.
+    expect(d.querySelector(`main a[href="${boardsPrintPath(language)}"], main a[href$=".pdf"]`)).toBeNull();
     expect(d.querySelector('[data-app-back]')!.getAttribute('href')).toBe(f.pfade.tafel);
   });
 
@@ -100,6 +101,19 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
       expect(d.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '').not.toContain('noindex');
     }
     expect(seen.size).toBe(pages.length * 2);
+  });
+
+  it('has one place for printing, reached from the settings: the personal board, then the ready-made ones', () => {
+    const [settings, hub, own] = [f.pfade.hilfe, boardsPrintPath(language), f.pfade.tafelDrucken].map(read);
+    expect(settings!.querySelectorAll(`main a[href="${boardsPrintPath(language)}"]`)).toHaveLength(1);
+    expect(hub!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(f.boardTools.drucken);
+    expect(hub!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(f.pfade.hilfe);
+    const mine = hub!.querySelector('.app-boards-print-mine a')!;
+    expect([mine.getAttribute('href'), mine.textContent!.trim()]).toEqual([f.pfade.tafelDrucken, t.mine]);
+    expect(texts(hub!, 'main h2')).toContain(t.pdfs);
+    expect(own!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(t.mine);
+    expect(own!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(boardsPrintPath(language));
+    expect(own!.querySelector('[data-app-board-print] a')).toBeNull();
   });
 
   it('offers one PDF per board, in this language', () => {

@@ -116,13 +116,18 @@ test('A shared link leads back to the selection and then to the personal board',
   await expect(page).toHaveURL(/\/de\/$/);
 });
 
-test('From the personal print page to the PDF list, “Mehr Wörter” leads to the selection', async ({ page }) => {
-  await page.goto('/de/help/print-board/');
-  await page.locator('a[href="/de/boards/print/"]').click();
+test('Printing: settings, “Drucken”, “Meine Tafel”, and “Zurück” one step at a time', async ({ page }) => {
+  await page.goto('/de/help/');
+  await page.getByRole('link', { name: 'Drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/boards\/print\/$/);
   await pause(page);
-  await back(page).click();
-  await expect(page).toHaveURL(/\/de\/boards\/$/);
+  await page.getByRole('link', { name: 'Meine Tafel', exact: true }).click();
+  await expect(page).toHaveURL(/\/help\/print-board\/$/);
+  for (const address of [/\/boards\/print\/$/, /\/de\/help\/$/, /\/de\/$/]) {
+    await pause(page);
+    await back(page).click();
+    await expect(page).toHaveURL(address);
+  }
 });
 
 test('Drawing opened from the personal board still leads there; an address cannot redirect “Zurück”', async ({ page }) => {
@@ -241,7 +246,7 @@ test('A PDF that cannot be fetched leaves the app as it is', async ({ page, requ
   await expect(page).toHaveURL(/\/de\/boards\/print\/$/);
   await pause(page);
   await back(page).click();
-  await expect(page.locator('.app-boards a')).toHaveCount(6);
+  await expect(page.locator('[data-app-settings]')).toBeVisible();
 });
 
 test.describe('on a device set to German', () => {

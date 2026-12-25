@@ -447,6 +447,15 @@ Marc's order of 25.12.2026. No new function; addresses, categories, tiles and st
 - **Open:** the four-tile symbol of “More words” also stands for “My tiles” in the settings and for tiles in two other places; Marc chose it, the risk of confusion is untested.
 - **Open:** behind “More words” comes a choice of situations first, not a list of words. Whether people expect that is untested. The names in the languages other than German have not been checked by native speakers.
 
+## 29. One place for printing (25.12.2026)
+
+Marc's decision of 25.12.2026. Before, the personal board was printed from the settings and the six PDF files were linked twice, under “More words” and on the print page; from the settings, “Back” ended in “More words”.
+
+- **Settings → Print** (`/boards/print/`): first “My board” (the personal one, `/help/print-board/`), then the ready-made boards as PDF. It replaces “Print communication board” in sections 21 to 27. “Back” always goes up one level: My board → Print → Settings.
+- **“More words” is for speaking now:** six situations and nothing else. Printing is preparation, often done by relatives or professionals.
+- Addresses, PDF files and offline pages are unchanged. The page for professionals links the boards and the PDF list; beside a ready-made board on a computer the PDF link stays.
+- **Cost:** whoever found the PDF files under “More words” has to look in the settings; the help says so.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
+import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 
@@ -17,7 +18,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [`${f.pfade.tafel}#kacheln-anordnen`, f.pfade.tafelDrucken],
+      [`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)],
       [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
       [f.pfade.sicherung],
       [f.pfade.anleitung, f.pfade.info],
@@ -27,7 +28,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const names = dok.querySelectorAll('.app-paths a');
     expect(names[0]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
-    expect(names[1]!.textContent!.trim()).toBe(f.boardTools.tafelDrucken);
+    expect(names[1]!.textContent!.trim()).toBe(f.boardTools.drucken);
     expect(names[5]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
     expect(names[2]!.querySelector('[data-app-gender-value]')).not.toBeNull();
     expect(names[3]!.querySelector('.app-path-value')).not.toBeNull();

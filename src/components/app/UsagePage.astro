@@ -3,7 +3,7 @@
 import ProfessionalPage from './ProfessionalPage.astro';
 import type { Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts, backgroundTexts } from '../../lib/about';
-import { boardsPath } from '../../lib/board-templates';
+import { boardsPath, boardsPrintPath } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
 interface Props { language: Language }
@@ -25,7 +25,7 @@ const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
   <p>{backgroundTexts(language).evaluationNotice} {s.unknownText}</p>
   <h2>{s.setUp}</h2>
   <p>{s.setUpText}</p>
-  <p>{b.professionals} <a href={boardsPath(language)}>{b.boards}</a></p>
+  <p>{b.professionals} <a href={boardsPath(language)}>{b.boards}</a> · <a href={boardsPrintPath(language)}>{b.pdfs}</a></p>
   <h2>{s.languages}</h2>
   <p>{s.languagesText}</p>
   <h2>{s.costs}</h2>
