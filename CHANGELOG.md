@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.4] - 2026-12-25
+
 - **Improved:** Privacy policy and legal notice now open inside the app, look like every other page and work offline. All text pages use the same two text sizes.
 
 ## [1.14.3] - 2026-12-25
@@ -372,7 +374,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.3...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.4...HEAD
+[1.14.4]: https://github.com/marcschraepler/tapforwords/compare/v1.14.3...v1.14.4
 [1.14.3]: https://github.com/marcschraepler/tapforwords/compare/v1.14.2...v1.14.3
 [1.14.2]: https://github.com/marcschraepler/tapforwords/compare/v1.14.1...v1.14.2
 [1.14.1]: https://github.com/marcschraepler/tapforwords/compare/v1.14.0...v1.14.1
