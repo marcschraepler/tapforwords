@@ -43,6 +43,20 @@ for (const [value, per] of [['standard', 6], ['gross', 4], ['sehr-gross', 2]] as
     await expect(next(page)).toBeDisabled();
   });
 
+for (const value of ['standard', 'gross', 'sehr-gross'])
+  test(`Tile size ${value}: the pictures are in their place before the app has loaded`, async ({ page }) => {
+    if (value !== 'standard') await size(page, value);
+    const places = () => shown(page).evaluateAll((all) => all.map((li) => Object.values(li.getBoundingClientRect().toJSON() as Record<string, number>).map(Math.round)));
+    await page.route(/\/_astro\/.*\.js/, (route) => route.abort());
+    await page.goto('/de/boards/hospital/');
+    const early = await places();
+    await expect(state(page)).toHaveText('');
+    await page.unroute(/\/_astro\/.*\.js/);
+    await page.reload();
+    await expect(state(page)).toHaveText(/^1 von/);
+    expect(early).toEqual(await places());
+  });
+
 test('The whole way there and back keeps every page', async ({ page }) => {
   await size(page, 'gross');
   await page.goto('/de/');

@@ -90,6 +90,9 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
         try { const g = localStorage.getItem('navigator-sprechhilfe-kachelgroesse'); return g === 'gross' || g === 'sehr-gross' ? g : ''; } catch (e) { return ''; }
       }
       if (size()) ul.dataset.appSize = size();
+      /* Only the first page, otherwise all nine show small until the app has loaded and then jump. Same numbers as in tile-size.ts. */
+      const per = { gross: 4, 'sehr-gross': 2 }[size()] || 6;
+      Array.prototype.forEach.call(ul.children, function (li, i) { if (i >= per) li.setAttribute('data-app-off', ''); });
       addEventListener('pageshow', function (e) { if (e.persisted && ul.isConnected && (ul.dataset.appSize || '') !== size()) location.reload(); });
     })();
   </script>
