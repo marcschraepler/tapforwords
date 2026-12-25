@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-25
+
 - **New:** Under “Boards”, open a ready-made board for the hospital, a doctor’s visit, the pharmacy and shops, offices and insurers, home or on the go. Tap a picture to speak. Your own board stays as it is.
 - **New:** Print each of these boards as a one-page PDF in any of the 13 languages. The QR code on the sheet opens the same board on a phone.
 - **Improved:** The help explains how to use the boards, and the information for relatives and professionals shows how to choose words together before an appointment.
@@ -309,7 +311,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/marcschraepler/tapforwords/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/marcschraepler/tapforwords/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/marcschraepler/tapforwords/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/marcschraepler/tapforwords/compare/v1.9.1...v1.9.2
