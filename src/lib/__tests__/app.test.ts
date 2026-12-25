@@ -344,6 +344,8 @@ describe('Sprechhilfe: offline', () => {
       expect(pages, path).toContain(path);
     }
     const m = manifest(language);
+    // Chrome on Android would paint the navigation bar with it, in dark mode too.
+    expect(m).not.toHaveProperty('theme_color');
     expect(m.scope).toBe(f.basis);
     expect(m.start_url.startsWith(f.basis)).toBe(true);
     expect(m.lang).toBe(language);

@@ -374,8 +374,8 @@ export function manifest(language: Language) {
     start_url: `${f.basis}?von=startbildschirm`,
     scope: f.basis,
     display: 'standalone',
+    /** No `theme_color`: Chrome on Android paints the navigation bar of the installed app with it, in dark mode too, and there is no value for dark. */
     background_color: BAR,
-    theme_color: BAR,
     lang: language,
     icons: [
       { src: '/sprechhilfe-bilder/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

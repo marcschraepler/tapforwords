@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** On Android, the bar at the bottom of the installed app is no longer light when your device uses dark mode. Apps that are already installed get this with Chrome’s next update of the app, which can take a few days.
+
 ## [1.14.1] - 2026-12-25
 
 - **Improved:** All rows of the settings look alike and are easier to scan. If the appearance follows your device, the settings now say “Automatic”.

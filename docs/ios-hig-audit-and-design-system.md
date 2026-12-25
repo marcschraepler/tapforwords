@@ -297,6 +297,8 @@ Blue text and filled buttons need separate tokens: a blue light enough to read o
 
 **Always light:** printed board, printed card, PDF, the lock screen picture and its preview, and QR codes (black on white). All dark rules sit in `@media screen`.
 
+**Installed web app on Android.** The manifest has no `theme_color`. Since August 2026 Chrome paints the navigation bar of installed web apps with it, and the manifest has no value for dark mode, so the bar stayed light under a dark app. Without the value Android colors the bar after the device setting. If the app is set to dark on a light device, the bar stays light; a web page cannot change that. The status bar keeps its dark color without the value (checked on Android 17 with Chrome 145).
+
 **Native apps.** The small `Darstellung` plugin passes the choice on to iOS (window style) and Android (night mode), so keyboard, dialogs and `prefers-color-scheme` follow it; `SystemBars` sets the status bar. The choice is kept natively as well, because the window appears before the page. The launch screen stays light.
 
 **Checks.** Contrast of all token pairs is tested automatically for both appearances (text 4.5:1, focus ring 3:1, dark borders and switches 3:1). A one-time measurement of the rendered text in 35 views per appearance found no value below WCAG 2.2 AA. Views were compared by eye in both appearances; Light was compared pixel by pixel with the previous build in 40 views and differs only by the new settings row. Also checked: forced colors, 200 % text, 320 px width, landscape, tablet, offline, PDF output, the iOS simulator and the Android emulator.
