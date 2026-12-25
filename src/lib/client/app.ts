@@ -11,7 +11,7 @@ import { drawingSurface } from './draw';
 import { haptics } from './haptics';
 import { copyText } from './share';
 import { adjustWordSize } from './word-size';
-import { keepAwakeWhileOpen } from './wakelock';
+import { keepAwake } from './wakelock';
 import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { recordingUrl } from './recordings';
 import { announce } from './announcement';
@@ -212,7 +212,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const photoAlt = largeImage?.alt ?? '';
 
   const opened = dialog ? lockAfterOpen(dialog, signal) : () => undefined;
-  keepAwakeWhileOpen(dialog, signal);
+  keepAwake(root, dialog, signal);
 
   const alignDialog = () => {
     if (!dialog) return;

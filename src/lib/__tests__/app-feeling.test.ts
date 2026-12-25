@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { haptics, hapticsActive } from '../client/haptics';
 import { STORAGE_KEYS } from '../constants';
-import { keepAwakeWhileOpen } from '../client/wakelock';
+import { keepAwake } from '../client/wakelock';
 
 describe('haptics', () => {
   beforeEach(() => {
@@ -51,7 +51,7 @@ describe('sprechhilfe-wakelock', () => {
     const dialog = document.createElement('dialog');
     document.body.append(dialog);
     const controller = new AbortController();
-    keepAwakeWhileOpen(dialog, controller.signal);
+    keepAwake(document.body, dialog, controller.signal);
 
     dialog.setAttribute('open', '');
     await Promise.resolve();
