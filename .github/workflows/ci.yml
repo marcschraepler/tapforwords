@@ -1,18 +1,18 @@
 name: CI
 
-# Quality gates for every pull request, every push to main and every release (called by release.yml).
+# Quality gates for every pull request and every push to main. A release does not repeat them: release.yml waits for this run.
 # The same gates as locally: scripts/verify.mjs. The browser tests take most of the time and run on four machines.
 on:
   pull_request:
   push:
     branches: [main]
-  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A later push must not cancel the run a release waits for.
+  group: ci-${{ startsWith(github.event.head_commit.message, 'Release v') && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

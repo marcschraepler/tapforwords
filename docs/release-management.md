@@ -48,10 +48,11 @@ No file names, no test counts, no developer terms. Development details belong in
 3. Release: `npm run release -- minor` (or `patch`, `major`, `1.1.0-rc.1`)
    - raises the version in `package.json` and `package-lock.json`,
    - moves `[Unreleased]` into the new version section with date and comparison links,
-   - runs `npm run verify` on that state: check, lint, build, the web part of the native apps, unit tests and all browser tests including offline and updates (`--skip-checks` skips this); if a gate fails, version and changelog are reset,
+   - runs every gate except the browser tests on that state: check, lint, build, the web part of the native apps and unit tests (`--full` adds the browser tests, `--skip-checks` skips everything); if a gate fails, version and changelog are reset,
    - commits “Release vX.Y.Z” and sets the tag `vX.Y.Z`.
-4. Publish: `git push origin main vX.Y.Z`
-5. The workflow `.github/workflows/release.yml` checks the tag against `package.json`, runs the quality gates and creates the GitHub Release with the notes from the changelog.
+4. `git push origin main` and wait for green CI. If it is red, the tag is still only local: fix, commit, move it with `git tag -f -a vX.Y.Z` and push `main` again, no version is lost.
+5. `git push origin vX.Y.Z`. The workflow `.github/workflows/release.yml` checks the tag against `package.json`, makes sure that CI passed for exactly this commit (it waits if CI is still running) and creates the GitHub Release with the notes from the changelog.
+6. `npm run deploy` builds, checks and uploads. It refuses without a GitHub Release for this version.
 
 Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
@@ -61,7 +62,11 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 ## Checks before the release
 
-`.github/workflows/ci.yml` runs the gates of `npm run verify` (the same as the release script) for every pull request and every push to `main`; the browser tests are spread over four machines (`--shard`), everything else runs in the job “gates”. `release.yml` calls the same workflow before it creates the GitHub Release. A release should only be cut from a `main` with green CI. Recommended: bind the merge into `main` to these checks (“gates” and the four “browser” jobs) in the repository settings.
+`.github/workflows/ci.yml` runs the gates of `npm run verify` for every pull request and every push to `main`; the browser tests are spread over four machines (`--shard`), everything else runs in the job “gates”. Every commit is fully checked once, there: neither the release script nor `release.yml` repeats the browser tests (Marc, 25.12.2026; before, the same commit ran through them three times). While working, run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. Recommended: bind the merge into `main` to these checks (“gates” and the four “browser” jobs) in the repository settings.
+
+### Tests that fail only sometimes
+
+A test that fails under load blocks a release as much as a real fault. Look for them with more workers than usual, for example `E2E_WORKERS=10 npm run test:e2e -- --repeat-each=3`, and with a slowed processor, which finds more: `CI=1 E2E_SLOW=4 E2E_WORKERS=8 npm run test:e2e` (`CI=1` allows the longer time per test). Repair the cause; do not add retries, they hide real faults. Usual causes: a value read once instead of with `expect.poll`, a listener set up after the action, storage seeded while the page is still loading.
 
 ### Recording tests that hang on one computer
 

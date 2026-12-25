@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { section, hasEntries, isPrerelease, lastPublication, nextVersion, releaseNotes, cutRelease } from '../../../scripts/lib/changelog.mjs';
+import { ciVerdict } from '../../../scripts/lib/ci-verdict.mjs';
 import { missingInBuild } from '../../../scripts/lib/deploy-ready.mjs';
 import { APP_VERSION, versionsText } from '../version';
 
@@ -97,10 +98,25 @@ describe('Release-Management: one version everywhere, nothing missing in the upl
     if (!isPrerelease(version)) expect(section(readFileSync('CHANGELOG.md', 'utf8'), version)).not.toBeNull();
   });
 
+  it('judges a commit by its newest CI run', () => {
+    const run = (run_number: number, status: string, conclusion: string | null) => ({ run_number, status, conclusion });
+    expect(ciVerdict([])).toBe('missing');
+    expect(ciVerdict([run(1, 'in_progress', null)])).toBe('running');
+    expect(ciVerdict([run(1, 'completed', 'success')])).toBe('green');
+    for (const bad of ['failure', 'cancelled', 'timed_out', 'skipped']) expect(ciVerdict([run(1, 'completed', bad)]), bad).toBe('red');
+    expect(ciVerdict([run(1, 'completed', 'success'), run(2, 'completed', 'failure')])).toBe('red');
+  });
+
   it('a red gate stops the release and CI, browser tests included', () => {
     const verify = readFileSync('scripts/verify.mjs', 'utf8');
     for (const gate of ['check', 'lint', 'build', 'test', 'test:e2e', 'test:e2e:native']) expect(verify).toContain(`'${gate}'`);
-    for (const file of ['scripts/release.mjs', '.github/workflows/ci.yml', '.github/workflows/release.yml']) expect(readFileSync(file, 'utf8'), file).toContain('verify');
+    for (const file of ['scripts/release.mjs', '.github/workflows/ci.yml']) expect(readFileSync(file, 'utf8'), file).toContain('verify');
+    // CI runs the browser tests on every push to main; the release waits for that run, the upload for the release.
+    expect(readFileSync('.github/workflows/ci.yml', 'utf8')).toContain('--shard=');
+    const release = readFileSync('.github/workflows/release.yml', 'utf8');
+    expect(release.indexOf('scripts/ci-green.mjs')).toBeGreaterThan(0);
+    expect(release.indexOf('scripts/ci-green.mjs')).toBeLessThan(release.indexOf('gh release create'));
+    expect(readFileSync('scripts/deploy-check.mjs', 'utf8')).toContain("['release', 'view'");
   });
 
   it('notices missing and cut-off voice models in the build', () => {

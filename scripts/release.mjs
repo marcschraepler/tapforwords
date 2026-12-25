@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Cuts a release: raise the version, move [Unreleased] into a version section, commit, tag.
+ * Runs every gate except the browser tests; those run once, in CI, and the release workflow waits for them. `--full` runs them here too.
  * Pushes nothing: the tag push starts the release workflow (.github/workflows/release.yml).
  *
- * Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]
+ * Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--full] [--skip-checks] [--allow-branch]
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const kind = args.find((a) => !a.startsWith('--'));
 if (!kind) {
-  console.error('Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--skip-checks] [--allow-branch]');
+  console.error('Usage: npm run release -- <patch|minor|major|x.y.z[-rc.1]> [--dry-run] [--full] [--skip-checks] [--allow-branch]');
   process.exit(2);
 }
 const dry = flags.has('--dry-run');
@@ -61,7 +62,7 @@ if (!prerelease) {
 
 if (!flags.has('--skip-checks')) {
   try {
-    sh('npm', ['run', 'verify'], { stdio: 'inherit' });
+    sh('npm', ['run', 'verify', ...(flags.has('--full') ? [] : ['--', '--no-browser'])], { stdio: 'inherit' });
   } catch {
     sh('git', ['checkout', '--', ...files]);
     abort('A gate failed. Version and changelog have been reset; nothing was committed or tagged.');
@@ -72,4 +73,4 @@ sh('git', ['add', ...files]);
 sh('git', ['commit', '-m', `Release ${tag}`]);
 sh('git', ['tag', '-a', tag, '-m', `Tap for Words ${version}`]);
 
-console.log(`\n${tag} has been created locally. To publish:\n  git push origin ${branch} ${tag}`);
+console.log(`\n${tag} has been created locally. To publish:\n  git push origin ${branch}\nWhen CI is green:\n  git push origin ${tag}\nWhen the GitHub Release is there:\n  npm run deploy`);

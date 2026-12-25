@@ -9,25 +9,17 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
-  verify:
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-
   release:
-    needs: verify
     runs-on: ubuntu-latest
-    env:
-      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
 
       - name: Tag and package.json must match
         run: |
@@ -36,6 +28,12 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME} does not match package.json (${version})." >&2
             exit 1
           fi
+
+      # The gates of `npm run verify` ran for the same commit on main; once is enough.
+      - name: CI must be green for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-green.mjs "${GITHUB_SHA}"
 
       - name: Release notes from CHANGELOG.md
         run: node scripts/release-notes.mjs "${GITHUB_REF_NAME}" > "${RUNNER_TEMP}/notes.md"

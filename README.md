@@ -36,19 +36,18 @@ Browser tests for the essential journeys (offline, updates, photos, backup, land
 npm run test:e2e
 ```
 
-`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. `npm run release` runs the same command; pushes to `main` and pull requests run the same gates, with the browser tests spread over four machines (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
+`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. `npm run release` runs everything except the browser tests; pushes to `main` and pull requests run the same gates, with the browser tests spread over four machines (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Deployment
 
-A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand. Fetch the voice models first, then build; continue only if the build succeeded:
+A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand. Fetch the voice models first; `npm run deploy` builds itself:
 
 ```sh
 npm run voices:fetch
-npm run build
 npm run deploy
 ```
 
-`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models or one of the 78 printed boards are missing, if a printed board does not belong to this build, something is not committed or the current commit is not the tagged release. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
+`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models or one of the 78 printed boards are missing, if a printed board does not belong to this build, something is not committed, the current commit is not the tagged release or its GitHub Release does not exist yet. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
 
 Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
 

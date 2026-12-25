@@ -39,7 +39,7 @@ Marc works alone on this project.
 - `ASTRO_TELEMETRY_DISABLED=1 npm run build`
 - `npm run test`
 
-Before a release or an upload, `npm run verify` runs all of these plus the browser tests of the web and native versions (offline operation included) and stops at the first failure.
+Also run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. The full browser tests run once per commit, in CI after the push to `main`; the release and the upload wait for them (Marc, 25.12.2026). `npm run verify` runs everything locally if needed.
 
 ## Deployment
 
