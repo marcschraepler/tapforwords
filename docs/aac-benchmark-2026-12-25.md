@@ -17,16 +17,16 @@ What established products do about the problems Tap for Words works on, and what
 | [Aphasia Institute](https://www.aphasia.ca/communication-tools-communicative-access-sca/), [ParticiPics](https://www.aphasia.ca/participics/) | Picture sheets to print | Paper | The partner acknowledges competence and checks what was understood | Little; the partner carries the work | Paper and partner behaviour count as much as the app |
 | [Spoken](https://spokenaac.com/) | Word prediction | – | – | Building sentences | Sentence generators are out of scope |
 
-Research products, read as abstracts: TouchSpeak was used outside the clinic by 76 % of 34 people, after three years by 6 % ([van de Sandt-Koenderman 2007](https://pubmed.ncbi.nlm.nih.gov/17852317/)). With C-Speak Aphasia 4 of 10 people conveyed more ([Nicholas 2011](https://doi.org/10.1080/09602011.2011.559051)). PhotoTalk: see `research-evidence.md`. The site of WeaveChat AAC could not be reached.
+Research products, read as abstracts: TouchSpeak was used outside the clinic by 76 % of 34 people, after three years by 6 %. The authors also report better overall communication, that people with severe aphasia could master a hierarchical vocabulary, and that the support was temporary for most (no control group; [van de Sandt-Koenderman 2007](https://pubmed.ncbi.nlm.nih.gov/17852317/)). With C-Speak Aphasia 4 of 10 people conveyed more ([Nicholas 2011](https://doi.org/10.1080/09602011.2011.559051)). PhotoTalk: see `research-evidence.md`. The site of WeaveChat AAC could not be reached.
 
 ## What follows
 
 1. Passing on chosen content is an established function of its own, separate from the backup. Tap for Words lacked it. **Built.**
 2. A selective import adds; it does not replace. **Built that way and tested.**
 3. No product was found that shows photo, text and a playable recording before adding. **Built.**
-4. No account and no server are needed for it. **Built with the share menu of the device.**
-5. Long-term use is rare even with training and personal setup. This speaks for less to learn, not for more functions.
-6. Categories, folders, several levels, prediction and sync are not missing here. They cost more navigation. **Rejected.**
+4. No account and no server are needed for it. **Built: share menu on iPhone and iPad, a saved file elsewhere.**
+5. Long-term use was rare in TouchSpeak even with training and personal setup. The reason is open: for most, the aid was a temporary support.
+6. Categories, folders, several levels, prediction and sync are not missing here. TouchSpeak shows that people can learn levels with training; Tap for Words has to work without training and keep navigation short. This is a design judgement, not a finding. **Rejected.**
 
 ## Open Board Format
 

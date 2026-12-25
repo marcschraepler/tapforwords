@@ -108,7 +108,7 @@ export const sv: AppTexts = {
     { wort: 'Visa mig', text: 'Visa mig, tack.' },
     { wort: 'Skriv upp det', text: 'Skriv upp det, tack.' },
     { wort: 'Annat ämne', text: 'Jag vill prata om något annat.' },
-    { wort: 'Sluta', text: 'Snälla, sluta.' },
+    { wort: 'Sluta', text: 'Sluta, tack.' },
   ],
   skala: [
     { wort: 'Lite', text: 'Lite.' },

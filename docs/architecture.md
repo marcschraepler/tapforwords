@@ -39,10 +39,10 @@ In this order: own recording, chosen device voice or bundled recording, then the
 Rules for passed-on tiles:
 
 - JSON, read on the device. Unknown kinds and newer versions are refused with a message.
-- At most 32 tiles, 12 photos, 20 sentences on a device; larger files are refused before reading. A tile for which there is no room can be ticked only after another one is unticked.
+- At most 32 tiles, 12 photos, 20 sentences on a device; “Add tiles” refuses larger files before reading; “Restore data” reads the chosen file whole, as it always did. A tile for which there is no room can be ticked only after another one is unticked.
 - Photos and recordings are accepted only as images and WAV data within the size limits. Text is shortened to the usual limits and only ever inserted as text, never as HTML. Unknown fields are ignored.
 - The same photo or the same sentence is recognised and not added twice. An existing tile is never overwritten, not even by one with the same sentence and another picture.
-- The file is **not encrypted**. Whoever receives it can read it. The app does not send it; the person picks the way in the share menu of the device.
+- The file is **not encrypted**. Whoever receives it can read it. The app does not send it; on iPhone and iPad the share menu opens, elsewhere the file is saved and the person sends it.
 
 ## Security limits
 

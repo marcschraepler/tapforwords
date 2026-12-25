@@ -38,6 +38,7 @@ describe('Passing on tiles: file', () => {
       { ...photo(), image: 'data:image/svg+xml;base64,PHN2Zz4=' },
       { ...photo(), image: 'https://example.com/a.jpg' },
       { ...photo(), image: `data:image/jpeg;base64,${'A'.repeat(4_000_001)}` },
+      { ...photo(), image: 'data:image/jpeg;base64,AAAAA' },
       { ...photo(), id: '<img>' },
       { ...photo(), created: 'now' },
       'x',
@@ -69,6 +70,7 @@ describe('Passing on tiles: texts', () => {
     expect(s.created).toContain(s.add);
     expect(s.created).toMatch(/\{settings\}.*\{myData\}/);
     expect(s.isBackup).toContain(DATA_TEXTS[language].restore);
+    expect(s.isBackup).toContain(s.give);
     expect(s.added).toContain('{n}');
     for (const text of Object.values(s)) expect(text.trim()).not.toBe('');
   });

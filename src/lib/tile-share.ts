@@ -41,18 +41,28 @@ export const buildTiles = (tiles: readonly SharedTile[], now = new Date()): Tile
 
 const record = (x: unknown): Record<string, unknown> | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : null);
 
+/** The patterns check the characters only; Base64 of an impossible length would break the preview. */
+function decodes(url: string): boolean {
+  try {
+    atob(url.slice(url.indexOf(',') + 1));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** `null` for a tile this app could not have created. `lost`: the tile is usable, but something of it is not. */
 function checkTile(raw: unknown, symbols: ReadonlySet<string>): { tile: SharedTile; lost: boolean } | null {
   const x = record(raw);
   if (!x || typeof x.text !== 'string') return null;
   const word = typeof x.word === 'string' ? cleanWord(x.word) : '';
-  const recording = isRecordingUrl(x.recording) ? x.recording : undefined;
+  const recording = isRecordingUrl(x.recording) && decodes(x.recording) ? x.recording : undefined;
   const lost = x.recording !== undefined && !recording;
   const more = { ...(word && { word }), ...(recording && { recording }) };
   if (x.photo !== undefined) {
     const p = record(x.photo);
     if (!p || typeof p.id !== 'string' || !/^[\w-]{1,100}$/.test(p.id) || typeof p.created !== 'number' || !Number.isFinite(p.created)) return null;
-    if (typeof p.image !== 'string' || p.image.length > IMAGE_MAX_CHARS || !IMAGE_URL.test(p.image)) return null;
+    if (typeof p.image !== 'string' || p.image.length > IMAGE_MAX_CHARS || !IMAGE_URL.test(p.image) || !decodes(p.image)) return null;
     return { tile: { text: cleanPhotoText(x.text), ...more, photo: { id: p.id, created: p.created, image: p.image } }, lost };
   }
   const text = cleanSentence(x.text);

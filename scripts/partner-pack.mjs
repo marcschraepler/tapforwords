@@ -1,6 +1,6 @@
 /**
  * `npm run partners`: material to pass on to associations, professionals and researchers, written to dist-partners/.
- * PDFs from docs/partners/*.md with the current figures, screenshots of the finished build, and one table per language
+ * PDFs from docs/partners/*.md, screenshots of the finished build, and one table per language
  * for reviewers. Run `npm run build` first. Nothing is sent or uploaded.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -105,21 +105,12 @@ async function document(language, { base, own, captions }) {
   await page.setViewportSize({ width: 794, height: 1123 });
   await shoot('print');
 
-  const names = new Intl.DisplayNames([language], { type: 'language' });
-  const values = {
-    version, languages: languages.length, phrases: texts.en.filter((r) => r.id.endsWith('.spoken')).length,
-    date: new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date()),
-    languageNames: new Intl.ListFormat(language).format(languages.map((l) => names.of(l === 'zh' ? 'zh-Hans' : l)).sort((a, b) => a.localeCompare(b, language))),
-  };
-  const source = readFileSync(`docs/partners/${language}.md`, 'utf8').replace(/\{(\w+)\}/g, (_, key) => {
-    if (!(key in values)) throw new Error(`docs/partners/${language}.md: unknown {${key}}`);
-    return values[key];
-  });
+  const source = readFileSync(`docs/partners/${language}.md`, 'utf8');
   const figures = `<div class="shots">${shots.map((s, i) => `<figure><img src="data:image/png;base64,${s}" alt=""><figcaption>${captions[i]}</figcaption></figure>`).join('')}</div>`;
   let section = 0;
   const html = markdownToHtml(source).html.replace(/<h2/g, (h) => (++section === 2 ? `${figures}${h}` : h));
   await page.emulateMedia({ media: null });
   await page.setContent(`<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Tap for Words</title><style>${STYLE}</style></head><body>${html}</body></html>`);
-  await page.pdf({ path: join(OUT, `tap-for-words-${language}.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#555">Tap for Words ${version} · <span class="pageNumber"></span>/<span class="totalPages"></span></div>` });
+  await page.pdf({ path: join(OUT, `tap-for-words-${language}.pdf`), preferCSSPageSize: true, printBackground: true, tagged: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: `<div style="font-size:8px;width:100%;text-align:center;color:#555">Tap for Words ${version} · ${new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date())} · <span class="pageNumber"></span>/<span class="totalPages"></span></div>` });
   await context.close();
 }

@@ -46,7 +46,7 @@ Every row keeps four things apart: **A** what research has shown, **B** what we 
 | Partners predict wishes only in part (Beringer 2013: 65 %; Haley 2019: 69 %) | The person decides what goes on the board | Nothing ticked when passing on; preview before adding | Self-determination | Other tasks | Yes |
 | Carers prepared content together with 4 people; 2 improved (Waller 1998) | Preparing on another device | Passing on single tiles | Setup without risk for the board | Very small; other device | Yes |
 | Priorities include opinions, autonomy and dignity (Worrall 2011); talk is largely about family, stories and interests (Holland 2010) | Phrases beyond needs | See “Coverage of the phrases” | Starting and steering a conversation | No study tests prepared phrases of this kind | Yes |
-| Navigation, shame and lacking training hinder use (Azevedo 2023); few use a device for years (TouchSpeak 2007) | Less to learn | No new mode, no new main menu item | Longer use | Long-term use of the app is unknown | – |
+| Navigation, shame and lacking training hinder use (Azevedo 2023); TouchSpeak was used by 6 % after three years, for most as a temporary support (2007) | Less to learn | No new mode, no new main menu item | Longer use | Long-term use of the app is unknown | – |
 
 ### Studies added
 
@@ -62,11 +62,11 @@ Read as abstracts unless marked. IDs in brackets are in the tables above and are
 | Palmer R. et al. (2017). [doi](https://doi.org/10.1371/journal.pone.0174065) | 9,999 words chosen by 100 people with aphasia | The 100 most frequent cover 27 %; food and drink 31 % | Words for therapy | Personal words cannot be supplied by us |
 | Holland A. L. et al. (2010). [doi](https://doi.org/10.1044/1058-0360%282010/09-0095%29) | 100 scripts of 33 people | 68 % of the monologues were personal stories; dialogues mostly family, information, interests | Therapy setting | Initiative |
 | Worrall L. et al. (2011). [doi](https://doi.org/10.1080/02687038.2010.508530) | Interviews, 50 people | Goals include opinions, autonomy, dignity | Not AAC | Opinion, stopping |
-| Haley K. L. et al. (2019). [doi](https://doi.org/10.1080/02687038.2018.1506087) | 26 people with aphasia, 20 relatives | Joking matters to over 80 %; agreement 69 % | Questionnaire with cards | The person chooses |
+| Haley K. L. et al. (2019). [doi](https://doi.org/10.1080/02687038.2018.1506087). **Results read in full**, PMC13568426 | 26 people with aphasia, 20 relatives | Joking matters to over 80 %; agreement 69 % | Questionnaire with cards | The person chooses |
 | Beringer A. et al. (2013). [doi](https://doi.org/10.1080/02687038.2012.744809) | 10 couples | Partners predicted 65 % | Small | The person chooses |
 | Sherratt S., Simmons-Mackie N. (2016). [doi](https://doi.org/10.1080/02687038.2015.1092495) | Observation in groups | Humour arises in the moment | No prepared jokes | No joke tile |
 | Waller A. et al. (1998). [doi](https://doi.org/10.1080/136828298247929) | 4 people, carers enter stories | Conversation changed in 2 | Old device | Preparing together |
-| Nicholas M. et al. (2005). [doi](https://doi.org/10.1080/02687030544000245); (2011) [doi](https://doi.org/10.1080/09602011.2011.559051) | 5 and 10 people, C-Speak | Telephone task: 7 of 10 effect sizes at least 1.5 after six months or more of training | Prepared calls, change from own baseline | Telephone stays a future option |
+| Nicholas M. et al. (2005). [doi](https://doi.org/10.1080/02687030544000245); (2011) [doi](https://doi.org/10.1080/09602011.2011.559051), **results read in full**, PMC3091954 | 5 and 10 people, C-Speak | 4 of 10 conveyed more on selected tasks. Telephone task: 7 of 10 effect sizes at least 1.5 after six months or more of training | Prepared calls, change from own baseline | Telephone stays a future option |
 
 **Not supported by anything found:** that more phrases are better; that photos are better in general; that a familiar voice helps; that Tap for Words improves speech or participation. No study was found on prepared phrases for opinion or humour, on relatives preparing content against other ways, or on long-term use of simple phone apps.
 

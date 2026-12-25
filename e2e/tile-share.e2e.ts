@@ -45,6 +45,7 @@ test('passes on only the picked tiles, and the other device adds them at the end
   const [download] = await Promise.all([page.waitForEvent('download'), confirm(page).click()]);
   const path = await download.path();
   const text = readFileSync(path, 'utf8');
+  await expect(message(page)).toContainText('Schicken Sie sie an das andere Gerät');
   for (const secret of ['Geheim', 'Erika', 'dunkel', 'ordnung']) expect(text).not.toContain(secret);
   await expect(message(page)).toContainText('„Einstellungen“, dann „Meine Daten“, dann „Kacheln hinzufügen“');
 
@@ -121,10 +122,27 @@ test('wrong files are explained, also at “Restore data”', async ({ page }) =
   await expect(message(page)).toContainText('keine Kacheln');
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-app-backup-save]').click()]);
   await page.locator('[data-app-tileshare-file]').setInputFiles(await download.path());
+  await expect(message(page)).toContainText('würde Ihre Aphasiekarte');
   await expect(message(page)).toContainText('„Daten wiederherstellen“');
   await page.locator('[data-app-backup-file]').setInputFiles(file([{ text: 'A.' }]));
   await expect(sheet(page)).toBeVisible();
   await expect(rows(page)).toHaveCount(1);
+});
+
+test('a photo that arrived while the preview was open is not replaced', async ({ page, context }) => {
+  await ready(page);
+  await page.goto(PAGE);
+  await choose(page, [{ text: 'Fremd', photo: photo('p1') }]);
+  const tab = await context.newPage();
+  await tab.goto(PAGE);
+  await choose(tab, [{ text: 'Eigener Hund', photo: photo('p1') }]);
+  await confirm(tab).click();
+  await expect(message(tab)).toContainText('Hinzugefügt: 1.');
+  await confirm(page).click();
+  await expect(sheet(page)).toBeHidden();
+  await page.locator('[data-app-tileshare-give]').click();
+  await expect(rows(page).filter({ hasText: 'Eigener Hund' })).toHaveCount(1);
+  await expect(rows(page).filter({ hasText: 'Fremd' })).toHaveCount(0);
 });
 
 test('a private tab that refuses photos says so', async ({ page }) => {

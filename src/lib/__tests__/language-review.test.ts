@@ -1,11 +1,16 @@
 /** The languages compared with each other, and the export of all texts for reviewers (`npm run partners`). */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { aboutAppTexts, backgroundTexts } from '../about';
 import { appContent, LANGUAGES, type Language } from '../app';
+import { APPEARANCE_TEXTS } from '../appearance-texts';
 import { BOARD_TEXTS } from '../board-texts';
 import { DATA_TEXTS } from '../data-texts';
+import { DRAW_TEXTS } from '../draw-texts';
 import { helpTexts } from '../help-texts';
+import { RECORDING_TEXTS } from '../recording-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
+import { STUDY_TEXTS } from '../study-texts';
 import { de } from '../texts/de';
 import { en } from '../texts/en';
 import { es } from '../texts/es';
@@ -39,11 +44,19 @@ const PARTS: [part: string, context: string, texts: (language: Language) => unkn
   ['2 App', 'situation boards', (l) => BOARD_TEXTS[l]],
   ['2 App', 'My data', (l) => DATA_TEXTS[l]],
   ['2 App', 'passing on tiles', (l) => TILE_SHARE_TEXTS[l]],
+  ['2 App', 'own recordings', (l) => RECORDING_TEXTS[l]],
+  ['2 App', 'drawing', (l) => DRAW_TEXTS[l]],
+  ['2 App', 'light and dark', (l) => APPEARANCE_TEXTS[l]],
   ['3 Help', 'help pages', helpTexts],
   ['4 Website', 'information for professionals', (l) => SCOPE_TEXTS[l]],
   ['4 Website', 'About and Research pages', (l) => WEB_TEXTS[l]],
+  ['4 Website', 'research and limits', backgroundTexts],
+  ['4 Website', 'studies on pictures', (l) => STUDY_TEXTS[l]],
+  ['4 Website', 'short texts for professionals', aboutAppTexts],
 ];
-const NAMES = ['texts', 'boards', 'data', 'share', 'help', 'scope', 'web'];
+const NAMES = ['texts', 'boards', 'data', 'share', 'recording', 'draw', 'appearance', 'help', 'scope', 'web', 'background', 'studies', 'about'];
+/** Addresses and source keys, nothing to translate. */
+const TECHNICAL = /(^|\.)(path|id|evidence(\.\d+)?)$/;
 
 function rows(language: Language): Row[] {
   const categories = new Map(appContent('en').library.categories.map((c) => [c.id, c.titel]));
@@ -55,7 +68,7 @@ function rows(language: Language): Row[] {
         { part: '1 Phrases', id: `phrase.${p.id}.spoken`, context: `spoken sentence: ${context}`, text: p.text },
       ];
     }),
-    ...PARTS.flatMap(([part, context, texts], i) => strings(texts(language), NAMES[i]!).map(([id, text]) => ({ part, id, context, text }))),
+    ...PARTS.flatMap(([part, context, texts], i) => strings(texts(language), NAMES[i]!).filter(([id]) => !TECHNICAL.test(id)).map(([id, text]) => ({ part, id, context, text }))),
   ];
 }
 
@@ -65,6 +78,13 @@ it('exports the texts for reviewers', () => {
   if (target) writeFileSync(target, JSON.stringify(all));
   const ids = all.en!.map((r) => r.id);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+it.each(['en', 'de', 'fr'])('states the current figures in the pack for partners (%s)', (language) => {
+  const text = readFileSync(`docs/partners/${language}.md`, 'utf8');
+  expect(text).toContain(`| ${phrases('en').length} `);
+  expect(text).toMatch(new RegExp(`\\| ${LANGUAGES.length} ?:`));
+  expect(text).not.toMatch(/\{\w+\}/);
 });
 
 describe.each(LANGUAGES)('Languages compared (%s)', (language) => {

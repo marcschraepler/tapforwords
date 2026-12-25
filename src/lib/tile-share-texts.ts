@@ -20,6 +20,11 @@ export interface TileShareTexts {
   recording: string;
   listen: string;
   empty: string;
+  /** After the share menu of the device. */
+  ready: string;
+  /** After a download or the save dialog: the file still has to be sent. */
+  saved: string;
+  /** Follows `ready` or `saved`: what to do on the other device. */
   created: string;
   added: string;
   wrong: string;
@@ -38,9 +43,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Alle auswählen', none: 'Auswahl aufheben', giveButton: 'Weitergeben', addButton: 'Hinzufügen',
     present: 'Schon vorhanden', full: 'Kein Platz mehr', photo: 'Foto', recording: 'Mit Aufnahme', listen: 'Aufnahme anhören',
     empty: 'Es gibt noch keine eigenen Kacheln.',
-    created: 'Die Datei ist fertig. Auf dem anderen Gerät: „{settings}“, dann „{myData}“, dann „Kacheln hinzufügen“.',
+    ready: 'Die Datei ist fertig.', saved: 'Die Datei ist auf diesem Gerät gespeichert. Schicken Sie sie an das andere Gerät, zum Beispiel per E-Mail.',
+    created: 'Auf dem anderen Gerät: „{settings}“, dann „{myData}“, dann „Kacheln hinzufügen“.',
     added: 'Hinzugefügt: {n}. Die neuen Kacheln sind am Ende Ihrer Tafel.',
-    wrong: 'In dieser Datei sind keine Kacheln von Tap for Words.', isBackup: 'Das ist eine Sicherung mit allen Daten. Tippen Sie dafür auf „Daten wiederherstellen“.',
+    wrong: 'In dieser Datei sind keine Kacheln von Tap for Words.', isBackup: 'Das ist eine Sicherung mit allen Daten. Sie würde Ihre Aphasiekarte und Ihre Reihenfolge ersetzen. Bitten Sie um eine Datei aus „Kacheln weitergeben“. Nur für Ihre eigene Sicherung: „Daten wiederherstellen“.',
     newer: 'Diese Datei kommt aus einer neueren Version. Bitte aktualisieren Sie Tap for Words.', tooLarge: 'Diese Datei ist zu groß.', damaged: 'Ein Teil der Datei ist beschädigt und fehlt.',
   },
   en: {
@@ -51,9 +57,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Select all', none: 'Clear selection', giveButton: 'Pass on', addButton: 'Add',
     present: 'Already there', full: 'No more space', photo: 'Photo', recording: 'With recording', listen: 'Listen to the recording',
     empty: 'There are no tiles of your own yet.',
-    created: 'The file is ready. On the other device: “{settings}”, then “{myData}”, then “Add tiles”.',
+    ready: 'The file is ready.', saved: 'The file is saved on this device. Send it to the other device, for example by email.',
+    created: 'On the other device: “{settings}”, then “{myData}”, then “Add tiles”.',
     added: 'Added: {n}. The new tiles are at the end of your board.',
-    wrong: 'This file does not contain tiles from Tap for Words.', isBackup: 'This is a backup with all data. For this, tap “Restore data”.',
+    wrong: 'This file does not contain tiles from Tap for Words.', isBackup: 'This is a backup with all data. It would replace your aphasia card and your order. Ask for a file from “Pass on tiles”. Only for your own backup: “Restore data”.',
     newer: 'This file comes from a newer version. Please update Tap for Words.', tooLarge: 'This file is too large.', damaged: 'Part of the file is damaged and missing.',
   },
   fr: {
@@ -64,9 +71,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Tout sélectionner', none: 'Annuler la sélection', giveButton: 'Transmettre', addButton: 'Ajouter',
     present: 'Déjà présente', full: 'Plus de place', photo: 'Photo', recording: 'Avec enregistrement', listen: 'Écouter l’enregistrement',
     empty: 'Il n’y a pas encore de cases personnelles.',
-    created: 'Le fichier est prêt. Sur l’autre appareil : « {settings} », puis « {myData} », puis « Ajouter des cases ».',
+    ready: 'Le fichier est prêt.', saved: 'Le fichier est enregistré sur cet appareil. Envoyez-le à l’autre appareil, par exemple par e-mail.',
+    created: 'Sur l’autre appareil : « {settings} », puis « {myData} », puis « Ajouter des cases ».',
     added: 'Cases ajoutées : {n}. Elles sont à la fin de votre tableau.',
-    wrong: 'Ce fichier ne contient pas de cases de Tap for Words.', isBackup: 'C’est une sauvegarde avec toutes les données. Pour cela, touchez « Restaurer les données ».',
+    wrong: 'Ce fichier ne contient pas de cases de Tap for Words.', isBackup: 'C’est une sauvegarde avec toutes les données. Elle remplacerait votre carte d’aphasie et votre ordre. Demandez un fichier créé avec « Transmettre des cases ». Seulement pour votre propre sauvegarde : « Restaurer les données ».',
     newer: 'Ce fichier vient d’une version plus récente. Mettez Tap for Words à jour.', tooLarge: 'Ce fichier est trop grand.', damaged: 'Une partie du fichier est endommagée et manque.',
   },
   it: {
@@ -77,9 +85,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Seleziona tutto', none: 'Annulla la selezione', giveButton: 'Passa', addButton: 'Aggiungi',
     present: 'Già presente', full: 'Non c’è più posto', photo: 'Foto', recording: 'Con registrazione', listen: 'Ascolta la registrazione',
     empty: 'Non ci sono ancora caselle personali.',
-    created: 'Il file è pronto. Sull’altro dispositivo: «{settings}», poi «{myData}», poi «Aggiungi caselle».',
+    ready: 'Il file è pronto.', saved: 'Il file è salvato su questo dispositivo. Lo invii all’altro dispositivo, per esempio per e-mail.',
+    created: 'Sull’altro dispositivo: «{settings}», poi «{myData}», poi «Aggiungi caselle».',
     added: 'Caselle aggiunte: {n}. Sono alla fine della sua tavola.',
-    wrong: 'Questo file non contiene caselle di Tap for Words.', isBackup: 'Questo è un salvataggio con tutti i dati. Per usarlo tocchi «Recupera i dati».',
+    wrong: 'Questo file non contiene caselle di Tap for Words.', isBackup: 'Questo è un salvataggio con tutti i dati. Sostituirebbe la sua scheda afasia e il suo ordine. Chieda un file creato con «Passa le caselle». Solo per il suo salvataggio: «Recupera i dati».',
     newer: 'Questo file viene da una versione più recente. Aggiorni Tap for Words.', tooLarge: 'Questo file è troppo grande.', damaged: 'Una parte del file è danneggiata e manca.',
   },
   es: {
@@ -90,9 +99,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Seleccionar todo', none: 'Quitar la selección', giveButton: 'Pasar', addButton: 'Añadir',
     present: 'Ya está', full: 'No hay más espacio', photo: 'Foto', recording: 'Con grabación', listen: 'Escuchar la grabación',
     empty: 'Todavía no hay casillas propias.',
-    created: 'El archivo está listo. En el otro dispositivo: «{settings}», luego «{myData}», luego «Añadir casillas».',
+    ready: 'El archivo está listo.', saved: 'El archivo está guardado en este dispositivo. Envíelo al otro dispositivo, por ejemplo por correo electrónico.',
+    created: 'En el otro dispositivo: «{settings}», luego «{myData}», luego «Añadir casillas».',
     added: 'Casillas añadidas: {n}. Están al final de su tablero.',
-    wrong: 'Este archivo no contiene casillas de Tap for Words.', isBackup: 'Es una copia con todos los datos. Para usarla, toque «Restaurar datos».',
+    wrong: 'Este archivo no contiene casillas de Tap for Words.', isBackup: 'Es una copia con todos los datos. Reemplazaría su tarjeta de afasia y su orden. Pida un archivo creado con «Pasar casillas». Solo para su propia copia: «Restaurar datos».',
     newer: 'Este archivo viene de una versión más nueva. Actualice Tap for Words.', tooLarge: 'Este archivo es demasiado grande.', damaged: 'Una parte del archivo está dañada y falta.',
   },
   pt: {
@@ -103,9 +113,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Selecionar tudo', none: 'Limpar seleção', giveButton: 'Passar', addButton: 'Adicionar',
     present: 'Já existe', full: 'Não há mais espaço', photo: 'Foto', recording: 'Com gravação', listen: 'Ouvir a gravação',
     empty: 'Ainda não há blocos próprios.',
-    created: 'O arquivo está pronto. No outro dispositivo: «{settings}», depois «{myData}», depois «Adicionar blocos».',
+    ready: 'O arquivo está pronto.', saved: 'O arquivo está salvo neste dispositivo. Envie-o para o outro dispositivo, por exemplo por e-mail.',
+    created: 'No outro dispositivo: «{settings}», depois «{myData}», depois «Adicionar blocos».',
     added: 'Blocos adicionados: {n}. Eles estão no fim da sua prancha.',
-    wrong: 'Este arquivo não contém blocos do Tap for Words.', isBackup: 'Este é um backup com todos os dados. Para usá-lo, toque em «Restaurar dados».',
+    wrong: 'Este arquivo não contém blocos do Tap for Words.', isBackup: 'Este é um backup com todos os dados. Ele substituiria seu cartão de afasia e sua ordem. Peça um arquivo criado com «Passar blocos». Somente para o seu próprio backup: «Restaurar dados».',
     newer: 'Este arquivo vem de uma versão mais nova. Atualize o Tap for Words.', tooLarge: 'Este arquivo é grande demais.', damaged: 'Uma parte do arquivo está danificada e falta.',
   },
   nl: {
@@ -116,9 +127,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Alles selecteren', none: 'Selectie wissen', giveButton: 'Doorgeven', addButton: 'Toevoegen',
     present: 'Al aanwezig', full: 'Geen plaats meer', photo: 'Foto', recording: 'Met opname', listen: 'Opname beluisteren',
     empty: 'Er zijn nog geen eigen tegels.',
-    created: 'Het bestand is klaar. Op het andere apparaat: ‘{settings}’, dan ‘{myData}’, dan ‘Tegels toevoegen’.',
+    ready: 'Het bestand is klaar.', saved: 'Het bestand staat op dit apparaat. Stuur het naar het andere apparaat, bijvoorbeeld per e-mail.',
+    created: 'Op het andere apparaat: ‘{settings}’, dan ‘{myData}’, dan ‘Tegels toevoegen’.',
     added: 'Toegevoegd: {n}. De nieuwe tegels staan aan het einde van uw bord.',
-    wrong: 'In dit bestand staan geen tegels van Tap for Words.', isBackup: 'Dit is een back-up met alle gegevens. Tik daarvoor op ‘Gegevens terugzetten’.',
+    wrong: 'In dit bestand staan geen tegels van Tap for Words.', isBackup: 'Dit is een back-up met alle gegevens. Die zou uw afasiekaart en uw volgorde vervangen. Vraag om een bestand uit ‘Tegels doorgeven’. Alleen voor uw eigen back-up: ‘Gegevens terugzetten’.',
     newer: 'Dit bestand komt uit een nieuwere versie. Werk Tap for Words bij.', tooLarge: 'Dit bestand is te groot.', damaged: 'Een deel van het bestand is beschadigd en ontbreekt.',
   },
   pl: {
@@ -129,9 +141,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Zaznacz wszystkie', none: 'Usuń zaznaczenie', giveButton: 'Przekaż', addButton: 'Dodaj',
     present: 'Już jest', full: 'Brak miejsca', photo: 'Zdjęcie', recording: 'Z nagraniem', listen: 'Posłuchaj nagrania',
     empty: 'Nie ma jeszcze własnych kafelków.',
-    created: 'Plik jest gotowy. Na drugim urządzeniu: „{settings}”, potem „{myData}”, potem „Dodaj kafelki”.',
+    ready: 'Plik jest gotowy.', saved: 'Plik jest zapisany na tym urządzeniu. Wyślij go na drugie urządzenie, na przykład e-mailem.',
+    created: 'Na drugim urządzeniu: „{settings}”, potem „{myData}”, potem „Dodaj kafelki”.',
     added: 'Dodane kafelki: {n}. Są na końcu Twojej tablicy.',
-    wrong: 'W tym pliku nie ma kafelków z Tap for Words.', isBackup: 'To jest kopia wszystkich danych. Aby jej użyć, dotknij „Przywróć dane”.',
+    wrong: 'W tym pliku nie ma kafelków z Tap for Words.', isBackup: 'To jest kopia wszystkich danych. Zastąpiłaby Twoją kartę afazji i kolejność kafelków. Poproś o plik utworzony przez „Przekaż kafelki”. Tylko dla Twojej własnej kopii: „Przywróć dane”.',
     newer: 'Ten plik pochodzi z nowszej wersji. Zaktualizuj Tap for Words.', tooLarge: 'Ten plik jest za duży.', damaged: 'Część pliku jest uszkodzona i jej brakuje.',
   },
   sv: {
@@ -142,9 +155,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Markera alla', none: 'Avmarkera', giveButton: 'Ge vidare', addButton: 'Lägg till',
     present: 'Finns redan', full: 'Ingen plats kvar', photo: 'Foto', recording: 'Med inspelning', listen: 'Lyssna på inspelningen',
     empty: 'Det finns inga egna rutor än.',
-    created: 'Filen är klar. På den andra enheten: ”{settings}”, sedan ”{myData}”, sedan ”Lägg till rutor”.',
+    ready: 'Filen är klar.', saved: 'Filen är sparad på den här enheten. Skicka den till den andra enheten, till exempel med e-post.',
+    created: 'På den andra enheten: ”{settings}”, sedan ”{myData}”, sedan ”Lägg till rutor”.',
     added: 'Tillagda rutor: {n}. De ligger sist på din tavla.',
-    wrong: 'Den här filen innehåller inga rutor från Tap for Words.', isBackup: 'Det här är en säkerhetskopia med alla data. Tryck då på ”Återskapa data”.',
+    wrong: 'Den här filen innehåller inga rutor från Tap for Words.', isBackup: 'Det här är en säkerhetskopia med alla data. Den skulle ersätta ditt afasikort och din ordning. Be om en fil från ”Ge rutor vidare”. Bara för din egen säkerhetskopia: ”Återskapa data”.',
     newer: 'Den här filen kommer från en nyare version. Uppdatera Tap for Words.', tooLarge: 'Den här filen är för stor.', damaged: 'En del av filen är skadad och saknas.',
   },
   tr: {
@@ -155,9 +169,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Tümünü seç', none: 'Seçimi kaldır', giveButton: 'Aktar', addButton: 'Ekle',
     present: 'Zaten var', full: 'Yer kalmadı', photo: 'Fotoğraf', recording: 'Ses kaydı var', listen: 'Kaydı dinle',
     empty: 'Henüz kendi kutucuğunuz yok.',
-    created: 'Dosya hazır. Diğer cihazda: “{settings}”, sonra “{myData}”, sonra “Kutucuk ekle”.',
+    ready: 'Dosya hazır.', saved: 'Dosya bu cihaza kaydedildi. Dosyayı diğer cihaza gönderin, örneğin e-postayla.',
+    created: 'Diğer cihazda: “{settings}”, sonra “{myData}”, sonra “Kutucuk ekle”.',
     added: 'Eklenen kutucuk: {n}. Panonuzun sonundalar.',
-    wrong: 'Bu dosyada Tap for Words kutucuğu yok.', isBackup: 'Bu, tüm verileri içeren bir yedektir. Bunun için “Verileri geri yükle” düğmesine dokunun.',
+    wrong: 'Bu dosyada Tap for Words kutucuğu yok.', isBackup: 'Bu, tüm verileri içeren bir yedektir. Afazi kartınızın ve sıralamanızın yerine geçer. “Kutucukları aktar” ile oluşturulmuş bir dosya isteyin. Yalnızca kendi yedeğiniz için: “Verileri geri yükle”.',
     newer: 'Bu dosya daha yeni bir sürümden geliyor. Lütfen Tap for Words’ü güncelleyin.', tooLarge: 'Bu dosya çok büyük.', damaged: 'Dosyanın bir kısmı bozuk ve eksik.',
   },
   uk: {
@@ -168,9 +183,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Вибрати всі', none: 'Скасувати вибір', giveButton: 'Передати', addButton: 'Додати',
     present: 'Уже є', full: 'Більше немає місця', photo: 'Фото', recording: 'Із записом', listen: 'Прослухати запис',
     empty: 'Власних плиток ще немає.',
-    created: 'Файл готовий. На іншому пристрої: «{settings}», потім «{myData}», потім «Додати плитки».',
+    ready: 'Файл готовий.', saved: 'Файл збережено на цьому пристрої. Надішліть його на інший пристрій, наприклад електронною поштою.',
+    created: 'На іншому пристрої: «{settings}», потім «{myData}», потім «Додати плитки».',
     added: 'Додано плиток: {n}. Вони в кінці Вашої дошки.',
-    wrong: 'У цьому файлі немає плиток Tap for Words.', isBackup: 'Це копія всіх даних. Для неї торкніться «Відновити дані».',
+    wrong: 'У цьому файлі немає плиток Tap for Words.', isBackup: 'Це копія всіх даних. Вона замінила б Вашу картку афазії та порядок плиток. Попросіть файл, створений через «Передати плитки». Лише для Вашої власної копії: «Відновити дані».',
     newer: 'Цей файл створено в новішій версії. Оновіть Tap for Words.', tooLarge: 'Цей файл завеликий.', damaged: 'Частину файлу пошкоджено, її бракує.',
   },
   ru: {
@@ -181,9 +197,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: 'Выбрать все', none: 'Снять выбор', giveButton: 'Передать', addButton: 'Добавить',
     present: 'Уже есть', full: 'Больше нет места', photo: 'Фото', recording: 'С записью', listen: 'Прослушать запись',
     empty: 'Своих плиток пока нет.',
-    created: 'Файл готов. На другом устройстве: «{settings}», затем «{myData}», затем «Добавить плитки».',
+    ready: 'Файл готов.', saved: 'Файл сохранён на этом устройстве. Отправьте его на другое устройство, например по электронной почте.',
+    created: 'На другом устройстве: «{settings}», затем «{myData}», затем «Добавить плитки».',
     added: 'Добавлено плиток: {n}. Они в конце вашей доски.',
-    wrong: 'В этом файле нет плиток Tap for Words.', isBackup: 'Это копия всех данных. Для неё коснитесь «Восстановить данные».',
+    wrong: 'В этом файле нет плиток Tap for Words.', isBackup: 'Это копия всех данных. Она заменила бы вашу карточку афазии и порядок плиток. Попросите файл, созданный через «Передать плитки». Только для вашей собственной копии: «Восстановить данные».',
     newer: 'Этот файл создан в более новой версии. Обновите Tap for Words.', tooLarge: 'Этот файл слишком большой.', damaged: 'Часть файла повреждена и отсутствует.',
   },
   zh: {
@@ -194,9 +211,10 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     all: '全选', none: '取消选择', giveButton: '传出', addButton: '添加',
     present: '已经有了', full: '没有空位了', photo: '照片', recording: '有录音', listen: '听录音',
     empty: '还没有自己的图卡。',
-    created: '文件准备好了。在另一台设备上：点“{settings}”，再点“{myData}”，再点“添加图卡”。',
+    ready: '文件准备好了。', saved: '文件已保存在这台设备上。请把它发送到另一台设备，例如用电子邮件。',
+    created: '在另一台设备上：点“{settings}”，再点“{myData}”，再点“添加图卡”。',
     added: '已添加：{n}。新图卡在沟通板的最后。',
-    wrong: '这个文件里没有 Tap for Words 的图卡。', isBackup: '这是包含全部数据的备份。请点“恢复数据”来使用。',
+    wrong: '这个文件里没有 Tap for Words 的图卡。', isBackup: '这是包含全部数据的备份。它会替换您的失语症卡片和图卡顺序。请对方用“传出图卡”重新创建文件。只有您自己的备份才用“恢复数据”。',
     newer: '这个文件来自更新的版本。请更新 Tap for Words。', tooLarge: '这个文件太大了。', damaged: '文件有一部分已损坏，缺少内容。',
   },
 };

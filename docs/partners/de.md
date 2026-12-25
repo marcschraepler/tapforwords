@@ -1,6 +1,6 @@
 # Tap for Words: Informationen zum Weitergeben
 
-Stand {date}, Version {version}. Website: [tapforwords.app/de](https://tapforwords.app/de/) · Kontakt: [tapforwords.app/de/contact](https://tapforwords.app/de/contact/)
+Website: [tapforwords.app/de](https://tapforwords.app/de/) · Kontakt: [tapforwords.app/de/contact](https://tapforwords.app/de/contact/)
 
 ## Kurzbeschreibung
 
@@ -13,8 +13,8 @@ Tap for Words ist eine kostenlose, mehrsprachige Kommunikationshilfe für Erwach
 | Name | Tap for Words |
 | Für wen | Erwachsene mit Aphasie, die Bilder oder kurze Wörter erkennen und antippen können; Angehörige und Gesprächspartner |
 | Zweck | Unterstützung der Kommunikation im Alltag, ergänzend zu Sprechen, Gesten, Schreiben und Zeichnen |
-| Funktionen | {phrases} Sätze mit Bildern; eigene Kacheln mit Fotos und Aufnahmen; Schreiben und Zeichnen; Aphasiekarte; sechs Tafeln für Situationen wie Krankenhaus oder Arzt; alle Tafeln auch als PDF zum Ausdrucken; ausgewählte Kacheln an ein anderes Gerät weitergeben |
-| Sprachen | {languages}: {languageNames} |
+| Funktionen | 111 Sätze mit Bildern; eigene Kacheln mit Fotos und Aufnahmen; Schreiben und Zeichnen; Aphasiekarte; sechs Tafeln für Situationen wie Krankenhaus oder Arzt; alle Tafeln auch als PDF zum Ausdrucken; ausgewählte Kacheln an ein anderes Gerät weitergeben |
+| Sprachen | 13: Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Russisch, Schwedisch, Spanisch, Türkisch und Ukrainisch |
 | Geräte | Handy, Tablet oder Computer mit aktuellem Browser; lässt sich zum Startbildschirm hinzufügen. Apps für App Store und Google Play sind vorbereitet, aber nicht veröffentlicht. |
 | Kosten | Kostenlos, ohne Werbung, ohne Anmeldung |
 | Datenschutz | Eigene Sätze, Fotos, Aufnahmen und die Aphasiekarte bleiben auf dem Gerät. Sie verlassen es nur, wenn die Person etwas teilt, sichert oder druckt. Die Website zählt Besuche ohne Tracking-Cookies und ohne persönliche Inhalte. |
@@ -36,7 +36,7 @@ Sie können diesen Text für Ihre Website, einen Newsletter oder Mitgliederinfor
 
 > **Tap for Words: kostenlose Kommunikationshilfe für Erwachsene mit Aphasie**
 >
-> Ein Tipp auf ein Bild, und das Handy zeigt den Satz groß und liest ihn vor. Mit Tap for Words kann man auch schreiben, zeichnen, eine Aphasiekarte zeigen und Kacheln mit eigenen Wörtern und Fotos anlegen. Die App gibt es in {languages} Sprachen, kostenlos, ohne Anmeldung und ohne Werbung. Persönliche Inhalte bleiben auf dem Gerät. Tafeln für Krankenhaus, Arzt und andere Situationen lassen sich ausdrucken. Tap for Words unterstützt Gespräche. Eine Therapie ersetzt es nicht.
+> Ein Tipp auf ein Bild, und das Handy zeigt den Satz groß und liest ihn vor. Mit Tap for Words kann man auch schreiben, zeichnen, eine Aphasiekarte zeigen und Kacheln mit eigenen Wörtern und Fotos anlegen. Die App gibt es in 13 Sprachen, kostenlos, ohne Anmeldung und ohne Werbung. Persönliche Inhalte bleiben auf dem Gerät. Tafeln für Krankenhaus, Arzt und andere Situationen lassen sich ausdrucken. Tap for Words unterstützt Gespräche. Eine Therapie ersetzt es nicht.
 >
 > tapforwords.app/de
 
@@ -50,7 +50,7 @@ Bitte beschreiben Sie die App nicht als klinisch geprüft oder als von einer Org
 | Anzahl der Symbole und Ebenen beeinflusste, wie schnell und genau Symbole gefunden wurden ([Petroi et al. 2014](https://pubmed.ncbi.nlm.nih.gov/24575783/), 10 Personen mit Aphasie) | Wenige große Kacheln, keine verschachtelten Menüs | Sechs Kacheln pro Seite, Größe einstellbar | Weniger Suchen | Eine ideale Anzahl ist nicht bekannt |
 | Schulung von Gesprächspartnern verbessert deren Unterstützung ([Kagan et al. 2001](https://pubmed.ncbi.nlm.nih.gov/11407567/); [Simmons-Mackie et al. 2016](https://pubmed.ncbi.nlm.nih.gov/27117383/)) | Auch das Gegenüber ansprechen | Hinweise für Angehörige, Aphasiekarte, Kacheln gemeinsam vorbereiten | Das Gegenüber gibt Zeit und fragt nach | Hinweise lesen ist keine Schulung |
 | Text und Sprache zusammen wurden besser verstanden als Sprache allein, aber nicht signifikant besser als Lesen allein ([Knollman-Porter et al. 2019](https://doi.org/10.1044/2019_ajslp-19-0013), 28 Personen) | Jeden Satz zeigen und vorlesen | Großanzeige mit Sprachausgabe | Zwei Wege zum Verstehen | Studien zum Lesen, nicht zum Mitteilen |
-| Nutzer berichteten von schwieriger Navigation, unklaren Piktogrammen und dem Wunsch nach eigenen Bildern ([Azevedo et al. 2023](https://doi.org/10.3389/fcomm.2023.1219331), 10 Personen in Fokusgruppen) | Wort zu jedem Bild, feste Plätze | Die Reihenfolge ändert sich nie von selbst | Kacheln wiederfinden | Meinungen einer kleinen Gruppe |
+| Nutzer und Partner berichteten von schwieriger Navigation, unklaren Piktogrammen und dem Wunsch nach eigenen Bildern ([Azevedo et al. 2023](https://doi.org/10.3389/fcomm.2023.1219331), 5 Personen mit Aphasie und 5 Partner in Fokusgruppen) | Wort zu jedem Bild, feste Plätze | Die Reihenfolge ändert sich nie von selbst | Kacheln wiederfinden | Meinungen einer kleinen Gruppe |
 
 Die Studien stützen Gestaltungsentscheidungen. Sie belegen nicht, dass Tap for Words wirkt.
 
@@ -67,11 +67,11 @@ Es geht um die Gebrauchstauglichkeit im Alltag, nicht um eine klinische Studie. 
 3. Eine eigene Entscheidung ausdrücken.
 4. Ein Gespräch beginnen.
 5. Eine persönliche Kachel verwenden.
-6. Gemeinsam eine persönliche Kachel erstellen.
-7. Kacheln auf einem Gerät vorbereiten und auf einem anderen hinzufügen.
+6. Gemeinsam eine persönliche Kachel erstellen: „Einstellungen“, „Meine Kacheln“.
+7. Kacheln auf einem Gerät vorbereiten: „Einstellungen“, „Meine Daten“, „Kacheln weitergeben“. Die Datei verschicken, zum Beispiel per E-Mail. Auf dem anderen Gerät: „Einstellungen“, „Meine Daten“, „Kacheln hinzufügen“.
 8. Eine Tafel für eine Situation verwenden, zum Beispiel beim Arzt.
-9. Die App ohne Internet verwenden.
-10. Für denselben Zweck eine gedruckte Tafel verwenden.
+9. Die App ohne Internet verwenden: einmal mit Internet öffnen, dann den Flugmodus einschalten.
+10. Für denselben Zweck eine gedruckte Tafel verwenden: „Einstellungen“, „Drucken“.
 
 **Pro Aufgabe notieren**
 
@@ -92,4 +92,4 @@ Die App muss nicht jedes Mal der beste Weg sein. Ebenso wertvoll ist zu wissen, 
 
 ## Sprache prüfen
 
-Für jede Sprache gibt es eine Tabelle mit allen Sätzen und Texten, jeweils mit fester Nummer, Ort in der App und leerer Spalte für Ihren Vorschlag. Sie öffnet sich in Excel, Numbers oder Google Sheets. Beginnen Sie mit Teil 1, den Sätzen: Würde ein Erwachsener das so sagen, zur Pflegekraft oder zur Familie? Ist es kurz, höflich und natürlich? Füllen Sie nur Zeilen aus, die Sie ändern würden.
+Für jede Sprache gibt es eine Tabelle mit den Sätzen und den wichtigsten Texten. Schreiben Sie uns über die [Kontaktseite](https://tapforwords.app/de/contact/) und nennen Sie die Sprache; Sie erhalten die Tabelle und können sie als Antwort zurückschicken. Jeder Text steht dort mit fester Nummer, Ort in der App und leerer Spalte für Ihren Vorschlag. Sie öffnet sich in Excel, Numbers oder Google Sheets. Beginnen Sie mit Teil 1, den Sätzen: Würde ein Erwachsener das so sagen, zur Pflegekraft oder zur Familie? Ist es kurz, höflich und natürlich? Füllen Sie nur Zeilen aus, die Sie ändern würden.

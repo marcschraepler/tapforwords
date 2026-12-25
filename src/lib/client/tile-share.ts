@@ -7,7 +7,7 @@ import { imageFrom, loadCustom, loadSentenceImages } from '../sentences';
 import { TILES_MAX_BYTES, buildTiles, readTiles, type SharedTile } from '../tile-share';
 import type { TileShareTexts } from '../tile-share-texts';
 import { saveNewSentence } from './custom-save';
-import { asBlob, asDataUrl, partsOrLoad } from './files';
+import { asBlob, asDataUrl, iphone, partsOrLoad } from './files';
 import { appendToBoard, createImageSvg } from './inventory';
 import { allPhotos, refusesFiles, savePhoto } from './photos';
 import { allRecordings, deleteRecording, saveRecording } from './recordings';
@@ -62,6 +62,13 @@ export async function addTiles(tiles: readonly SharedTile[]): Promise<{ added: n
     try {
       if (tile.photo) {
         const { id, created, image } = tile.photo;
+        // Read again: the preview may be older than the photos, and saving replaces one with the same identifier.
+        const photos = await allPhotos();
+        if (photos.some((p) => p.id === id)) continue;
+        if (photos.length >= PHOTO_MAX_COUNT) {
+          complete = false;
+          continue;
+        }
         await savePhoto({ id, bild: asBlob(image), text: tile.text, erstellt: created, ...(tile.word && { wort: tile.word }) });
         if (!appendToBoard(uid)) complete = false;
       } else {
@@ -221,7 +228,8 @@ export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: strin
     const file = new File([JSON.stringify(buildTiles(chosen().map((r) => r.tile)))], fileName('tap-for-words-tiles'), { type: 'application/json' });
     try {
       if (!(await partsOrLoad(file))) return;
-      notify(s.created);
+      // Elsewhere the file was only stored, on Android in the app as well.
+      notify([iphone() ? s.ready : s.saved, s.created].join(' '));
     } catch {
       notify(t.backupIncomplete, true);
     }

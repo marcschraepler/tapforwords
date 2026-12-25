@@ -77,7 +77,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   en: {
     ueber: {
-      intro: 'Tap for Words is a free, ad-free communication aid for adults with aphasia. It helps people express themselves, make choices and take part in conversations. Professionals call this augmentative and alternative communication (AAC).',
+      intro: 'Tap for Words is a free, ad-free communication aid for adults with aphasia. It is designed to help people express themselves, make choices and take part in conversations. Professionals call this augmentative and alternative communication (AAC).',
       makeTitle: 'What can I do with it?',
       eintraege: [
         ['Hear phrases read aloud', 'Tap a picture. The app shows the phrase and reads it aloud.'],
@@ -115,7 +115,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   fr: {
     ueber: {
-      intro: 'Tap for Words est une aide à la communication gratuite et sans publicité, pour les adultes avec aphasie. Elle aide à s’exprimer, à faire des choix et à participer aux conversations. On parle de communication alternative et améliorée (CAA).',
+      intro: 'Tap for Words est une aide à la communication gratuite et sans publicité, pour les adultes avec aphasie. Elle est conçue pour aider à s’exprimer, à faire des choix et à participer aux conversations. On parle de communication alternative et améliorée (CAA).',
       makeTitle: 'Que puis-je faire avec l’application ?',
       eintraege: [
         ['Écouter des phrases', 'Touchez une image. L’application affiche la phrase et la lit à voix haute.'],
@@ -153,7 +153,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   it: {
     ueber: {
-      intro: 'Tap for Words è un aiuto per comunicare, gratuito e senza pubblicità, per adulti con afasia. Aiuta a esprimersi, a fare scelte e a partecipare alle conversazioni. Si chiama Comunicazione Aumentativa Alternativa (CAA).',
+      intro: 'Tap for Words è un aiuto per comunicare, gratuito e senza pubblicità, per adulti con afasia. È pensato per aiutare a esprimersi, a fare scelte e a partecipare alle conversazioni. Si chiama Comunicazione Aumentativa Alternativa (CAA).',
       makeTitle: 'Che cosa posso fare con l’app?',
       eintraege: [
         ['Ascoltare delle frasi', 'Tocchi un’immagine. L’app mostra la frase e la legge ad alta voce.'],
@@ -191,7 +191,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   sv: {
     ueber: {
-      intro: 'Tap for Words är ett gratis och reklamfritt kommunikationsstöd för vuxna med afasi. Det hjälper personer att uttrycka sig, göra val och delta i samtal. Det kallas alternativ och kompletterande kommunikation (AKK).',
+      intro: 'Tap for Words är ett gratis och reklamfritt kommunikationsstöd för vuxna med afasi. Det är tänkt att hjälpa personer att uttrycka sig, göra val och delta i samtal. Det kallas alternativ och kompletterande kommunikation (AKK).',
       makeTitle: 'Vad kan jag göra med appen?',
       eintraege: [
         ['Få meningar upplästa', 'Tryck på en bild. Appen visar meningen och läser upp den.'],
@@ -229,7 +229,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   es: {
     ueber: {
-      intro: 'Tap for Words es una ayuda para comunicarse, gratuita y sin publicidad, para adultos con afasia. Ayuda a expresarse, a tomar decisiones y a participar en las conversaciones. Esto se llama comunicación aumentativa y alternativa (CAA).',
+      intro: 'Tap for Words es una ayuda para comunicarse, gratuita y sin publicidad, para adultos con afasia. Está pensada para ayudar a expresarse, a tomar decisiones y a participar en las conversaciones. Esto se llama comunicación aumentativa y alternativa (CAA).',
       makeTitle: '¿Qué puedo hacer con ella?',
       eintraege: [
         ['Escuchar frases', 'Toque una imagen. La aplicación muestra la frase y la lee en voz alta.'],
@@ -267,7 +267,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   pt: {
     ueber: {
-      intro: 'O Tap for Words é um recurso de comunicação gratuito e sem anúncios para adultos com afasia. Ele ajuda a se expressar, a fazer escolhas e a participar das conversas. Isso se chama comunicação aumentativa e alternativa (CAA).',
+      intro: 'O Tap for Words é um recurso de comunicação gratuito e sem anúncios para adultos com afasia. Ele foi criado para ajudar a se expressar, a fazer escolhas e a participar das conversas. Isso se chama comunicação aumentativa e alternativa (CAA).',
       makeTitle: 'O que posso fazer com ele?',
       eintraege: [
         ['Ouvir frases', 'Toque em uma imagem. O aplicativo mostra a frase e a lê em voz alta.'],
@@ -305,7 +305,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   nl: {
     ueber: {
-      intro: 'Tap for Words is een gratis communicatiehulp zonder reclame, voor volwassenen met afasie. De app helpt om u te uiten, keuzes te maken en mee te doen aan gesprekken. Dit heet ondersteunde communicatie (OC).',
+      intro: 'Tap for Words is een gratis communicatiehulp zonder reclame, voor volwassenen met afasie. De app is bedoeld om u te helpen u te uiten, keuzes te maken en mee te doen aan gesprekken. Dit heet ondersteunde communicatie (OC).',
       makeTitle: 'Wat kan ik ermee doen?',
       eintraege: [
         ['Zinnen laten voorlezen', 'Tik op een afbeelding. De app toont de zin en leest hem voor.'],
@@ -343,7 +343,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   pl: {
     ueber: {
-      intro: 'Tap for Words to bezpłatna pomoc w komunikacji dla dorosłych z afazją. Nie ma w niej reklam. Aplikacja pomaga wyrażać siebie, dokonywać wyborów i brać udział w rozmowach. Specjaliści nazywają to komunikacją wspomagającą i alternatywną (AAC).',
+      intro: 'Tap for Words to bezpłatna pomoc w komunikacji dla dorosłych z afazją. Nie ma w niej reklam. Aplikacja ma pomagać wyrażać siebie, dokonywać wyborów i brać udział w rozmowach. Specjaliści nazywają to komunikacją wspomagającą i alternatywną (AAC).',
       makeTitle: 'Co można robić w aplikacji?',
       eintraege: [
         ['Słuchać zdań', 'Dotknij obrazka. Aplikacja pokaże zdanie i je przeczyta.'],
@@ -381,7 +381,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   tr: {
     ueber: {
-      intro: 'Tap for Words, afazili yetişkinler için ücretsiz ve reklamsız bir iletişim yardımcısıdır. Kendini ifade etmeye, seçim yapmaya ve konuşmalara katılmaya yardım eder. Uzmanlar buna alternatif ve destekleyici iletişim (ADİ) der.',
+      intro: 'Tap for Words, afazili yetişkinler için ücretsiz ve reklamsız bir iletişim yardımcısıdır. Kendini ifade etmeye, seçim yapmaya ve konuşmalara katılmaya yardımcı olmak için tasarlandı. Uzmanlar buna alternatif ve destekleyici iletişim (ADİ) der.',
       makeTitle: 'Bununla ne yapabilirim?',
       eintraege: [
         ['Cümleleri sesli dinlemek', 'Bir resme dokunun. Uygulama cümleyi gösterir ve sesli okur.'],
@@ -419,7 +419,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   uk: {
     ueber: {
-      intro: 'Tap for Words безкоштовно і без реклами допомагає спілкуватися дорослим з афазією. Застосунок допомагає висловитися, зробити вибір і брати участь у розмовах. Фахівці називають це альтернативною та додатковою комунікацією (АДК).',
+      intro: 'Tap for Words безкоштовно і без реклами допомагає спілкуватися дорослим з афазією. Застосунок створено, щоб допомогти висловитися, зробити вибір і брати участь у розмовах. Фахівці називають це альтернативною та додатковою комунікацією (АДК).',
       makeTitle: 'Що можна з ним робити?',
       eintraege: [
         ['Слухати фрази', 'Торкніться малюнка. Застосунок покаже фразу й озвучить її.'],
@@ -457,7 +457,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   ru: {
     ueber: {
-      intro: 'Tap for Words бесплатно и без рекламы помогает общаться взрослым с афазией. Приложение помогает выразить себя, сделать выбор и участвовать в разговорах. Специалисты называют это альтернативной и дополнительной коммуникацией (АДК).',
+      intro: 'Tap for Words бесплатно и без рекламы помогает общаться взрослым с афазией. Приложение создано, чтобы помочь выразить себя, сделать выбор и участвовать в разговорах. Специалисты называют это альтернативной и дополнительной коммуникацией (АДК).',
       makeTitle: 'Что можно с ним делать?',
       eintraege: [
         ['Слушать фразы', 'Коснитесь картинки. Приложение покажет фразу и озвучит её.'],
@@ -495,7 +495,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   zh: {
     ueber: {
-      intro: 'Tap for Words 免费、没有广告，帮助成年失语症人士表达自己、做出选择、参与谈话。专业上叫作辅助沟通（AAC）。',
+      intro: 'Tap for Words 免费、没有广告，旨在帮助成年失语症人士表达自己、做出选择、参与谈话。专业上叫作辅助沟通（AAC）。',
       makeTitle: '可以用它做什么？',
       eintraege: [
         ['听句子', '点一张图。应用会显示句子并读出来。'],
