@@ -78,6 +78,7 @@ test('cancelling changes nothing', async ({ page }) => {
   await expect(page.locator('[data-app-tileshare-add]')).toBeFocused();
   expect(await storage(page)).toEqual(before);
   await choose(page, [{ text: 'Neu.' }]);
+  await expect(sheet(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet(page)).toBeHidden();
   expect(await storage(page)).toEqual(before);
