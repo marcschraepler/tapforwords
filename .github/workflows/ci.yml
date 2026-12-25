@@ -29,6 +29,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # The build prints the boards as PDF.
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run verify -- --no-browser
 
   browser:

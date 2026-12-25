@@ -170,6 +170,8 @@ test('Photo: after “Neu beginnen” drawing works on an empty sheet, and undo 
 });
 
 test('Photo: cancelling the picker changes nothing and keeps the focus', async ({ page }) => {
+  // Playwright only starts to intercept the picker with the first listener; asked for together with the key press, it can come too late.
+  page.on('filechooser', () => undefined);
   await open(page);
   await choose(page, landscape);
   await whole(page, 800, 600);

@@ -13,7 +13,7 @@ const t = helpTexts(language);
 
 interface Section { titel?: string; steps?: string[]; saetze?: string[] }
 const pages: Record<Topic, { titel: string; sections: Section[] }> = {
-  hilfeKacheln: { titel: t.nav.kacheln, sections: [{ saetze: t.kacheln }] },
+  hilfeKacheln: { titel: t.nav.kacheln, sections: [{ saetze: t.kacheln }, { titel: t.tafeln.titel, steps: t.tafeln.steps, saetze: t.tafeln.after }] },
   hilfeEigene: { titel: t.nav.eigene, sections: [{ steps: t.eigene.steps, saetze: t.eigene.after }] },
   hilfeAnordnen: { titel: t.nav.anordnen, sections: [{ saetze: t.anordnen }] },
   hilfeSchreiben: { titel: t.nav.schreiben, sections: [{ saetze: t.schreiben }] },

@@ -1,6 +1,7 @@
 ---
 /** “Navigation” pattern of the speech aid: the whole surface is a link, arrow to the right. */
 import { Icon } from 'astro-icon/components';
+import AppIcon from '../AppIcon.astro';
 interface Props {
   href: string;
   label: string;
@@ -16,6 +17,7 @@ interface Props {
   extern?: boolean;
   externNotice?: string;
   rel?: string;
+  'aria-label'?: string;
   [attribute: `data-${string}`]: string | boolean | undefined;
 }
 const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
@@ -23,7 +25,7 @@ const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, 
 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['app-entry', 'app-path-link', `app-path-${kind}`]} {...data}>
   <span class="app-entry-inner">
-    {symbol && <Icon name={symbol} aria-hidden="true" />}
+    {symbol?.startsWith('bild:') ? <AppIcon name={symbol} /> : symbol && <Icon name={symbol} aria-hidden="true" />}
     {below ? <span class="app-path-text"><span>{label}</span><span class="app-path-below">{below}</span></span> : value ? (
       <span class="app-path-pair">
         <span>{label}</span>

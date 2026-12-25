@@ -4,6 +4,7 @@
  */
 import { TILE_PATH, isTile } from './tile-count';
 import { LANGUAGES } from './bases';
+import { BOARD_IDS } from './board-ids';
 
 const SCRIPT = 'https://stats.msvg.eu/script.js';
 export const WEBSITE_ID = '7f570603-0aea-41f4-a076-038df0698b0e';
@@ -99,6 +100,7 @@ export function areaGroup(area: string | undefined): (typeof AREAS)[number] {
 
 const PLACE_PAGES = ['care', 'doctor', 'home', 'office', 'out-and-about', 'pharmacy'];
 const CONVERSATION_PAGES = ['ask', 'conversation', 'how-much', 'topic'];
+const BOARD_PAGES = new Set(['boards', 'boards/print', ...BOARD_IDS.map((id) => `boards/${id}`)]);
 const PAGES = new Set([
   '', 'about', 'aphasia-card', 'background', 'contact', 'legal-notice', 'poster', 'privacy', 'write', 'draw',
   'my-card', 'my-card/edit', 'my-card/print', 'help',
@@ -112,6 +114,8 @@ export function cleanPath(path: string): string | null {
   let page = parts.join('/');
   if (PLACE_PAGES.includes(page)) page = 'situation';
   else if (CONVERSATION_PAGES.includes(page)) page = 'conversation';
+  // The situation stays on the device, like the former place pages.
+  else if (BOARD_PAGES.has(page)) page = 'boards';
   else if (!PAGES.has(page)) return null;
   return `/${language}${page ? `${page}/` : ''}`;
 }

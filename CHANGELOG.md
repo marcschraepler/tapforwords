@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Under “Boards”, open a ready-made board for the hospital, a doctor’s visit, the pharmacy and shops, offices and insurers, home or on the go. Tap a picture to speak. Your own board stays as it is.
+- **New:** Print each of these boards as a one-page PDF in any of the 13 languages. The QR code on the sheet opens the same board on a phone.
+- **Improved:** The help explains how to use the boards, and the information for relatives and professionals shows how to choose words together before an appointment.
+- **Fixed:** In Turkish, long words on the pictures and answers stay readable with very large text.
 - **Improved:** When you hold the phone sideways, the three buttons in “Draw” share one row, so that the drawing area is higher.
 - **Fixed:** With very large text, the words on the buttons in “Draw” are no longer broken apart.
 

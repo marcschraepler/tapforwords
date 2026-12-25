@@ -41,11 +41,13 @@ interface Props {
   skala?: boolean;
   /** Page key under which order and hiding are stored. */
   ordnung?: string;
+  /** Ready-made board: takes over the chosen tile size and nothing else that is stored. */
+  vorlage?: boolean;
   /** First-visit guidance floating below the tiles; shown and ended by the layout. */
   firstUse?: { tap: string; result: string; close: string };
 }
 
-const { kacheln: tiles, skala: scale = false, ordnung: order, firstUse } = Astro.props;
+const { kacheln: tiles, skala: scale = false, ordnung: order, vorlage: template = false, firstUse } = Astro.props;
 const key = order;
 const maxTiles = order === 'tafel' ? 120 : 36;
 if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles, a grid holds ${maxTiles}`);
@@ -58,7 +60,7 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
     <button type="button" class="app-firstuse-close" data-app-firstuse-close aria-label={firstUse.close} title={firstUse.close}><Icon name="ph:x-bold" aria-hidden="true" /></button>
   </div>
 )}
-<ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key}>
+<ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key} data-app-template={template ? '' : undefined}>
   {tiles.map((k, i) => (
     <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined} data-app-not-print={k.karte && !k.withPrint ? '' : undefined}>
       {k.href ? (
@@ -78,6 +80,20 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
     </li>
   ))}
 </ul>
+{template && (
+  <script is:inline data-astro-rerun>
+    /* Runs again for every board: the ClientRouter would skip a script it has seen before.
+       Before the first paint, like on the personal board. Reads the size only: order, hidden and own tiles belong to the person. */
+    (function () {
+      const ul = document.currentScript.previousElementSibling;
+      function size() {
+        try { const g = localStorage.getItem('navigator-sprechhilfe-kachelgroesse'); return g === 'gross' || g === 'sehr-gross' ? g : ''; } catch (e) { return ''; }
+      }
+      if (size()) ul.dataset.appSize = size();
+      addEventListener('pageshow', function (e) { if (e.persisted && ul.isConnected && (ul.dataset.appSize || '') !== size()) location.reload(); });
+    })();
+  </script>
+)}
 {key && (
   <script is:inline>
     /* Before the first paint, otherwise the tiles jump after loading. Repeats orderStart() from order.ts;

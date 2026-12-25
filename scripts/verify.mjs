@@ -1,10 +1,11 @@
 /**
  * All quality gates in one place: locally, in CI and in the release script. Stops at the first failure.
- * Browser tests need Chromium once: `npx playwright install chromium`.
+ * The web build prints the boards as PDF and, like the browser tests, needs Chromium once: `npx playwright install chromium`.
  *
  * CI spreads the same gates over several machines:
  *   --no-browser   everything except the browser tests
- *   --shard=1/4    only this part of the browser tests (web and native), with the builds they need
+ *   --shard=1/4    only this part of the browser tests (web and native), with the builds they need; the PDF files are
+ *                  produced and checked once, with --no-browser
  */
 import { spawnSync } from 'node:child_process';
 
@@ -18,10 +19,9 @@ if (unknown.length || (shard && noBrowser) || (shard && !/^--shard=[1-9]\d*\/[1-
 }
 
 const npm = (gate) => ['npm', 'run', gate];
-const BUILDS = [npm('build'), npm('native:web')];
-const BASE = [npm('check'), npm('lint'), ...BUILDS, npm('test')];
+const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('test')];
 const gates = shard
-  ? [...BUILDS, ['npx', 'playwright', 'test', '--project=web', '--project=native', shard]]
+  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', '--project=web', '--project=native', shard]]
   : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native')];
 
 for (const [command, ...rest] of gates) {

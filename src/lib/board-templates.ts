@@ -1,0 +1,92 @@
+/**
+ * The six ready-made boards for everyday situations. One definition feeds the digital boards, the printed sheets, the PDF
+ * files, the offline worker and the checks; sentences and pictures stay in the library and are only referenced by ID.
+ *
+ * The order is an editorial choice that has not been tried out with people with aphasia yet.
+ */
+import { appContent, LANGUAGES, type Language, type LibraryPhrase } from './app';
+import { languageTag } from './bases';
+import { BOARD_IDS, type BoardId } from './board-ids';
+import type { SituationText } from './texts/de';
+
+export { BOARD_IDS, type BoardId };
+
+export interface BoardTemplate {
+  id: BoardId;
+  /** The situation of the app whose picture stands for this board. */
+  kind: SituationText['art'];
+  /** Read from left to right, then from top to bottom, on the screen and on paper. */
+  phrases: readonly string[];
+}
+
+export const PHRASES_PER_BOARD = 9;
+
+export const BOARD_TEMPLATES: readonly BoardTemplate[] = [
+  { id: 'hospital', kind: 'station', phrases: ['hilfe', 'toilette', 'durst', 'schmerzen', 'aufstehen', 'erklaeren', 'hunger', 'kalt', 'warm'] },
+  { id: 'doctor', kind: 'arzt', phrases: ['schmerzen', 'verstehe', 'arzt-langsamer', 'arzt-aufschreiben', 'mit-mir-reden', 'was-nun', 'rezept-neu', 'ueberweisung', 'therapie'] },
+  { id: 'pharmacy', kind: 'einkauf', phrases: ['rezept-haben', 'abholen', 'suche', 'preis', 'karte', 'betrag', 'verstehe', 'langsamer', 'danke-geduld'] },
+  { id: 'office', kind: 'amt', phrases: ['antrag', 'brief', 'verstehe', 'amt-zeit', 'einfach', 'schriftlich', 'begleitung', 'termin', 'mit-mir-reden'] },
+  { id: 'home', kind: 'zuhause', phrases: ['freude', 'traurig', 'angst', 'gefaellt', 'gefaellt-nicht', 'mitreden', 'entscheiden', 'erzaehlen', 'zusammen'] },
+  { id: 'travel', kind: 'unterwegs', phrases: ['hilfe', 'verlaufen', 'weg-zeigen', 'haltestelle', 'wo-toilette', 'nach-hause', 'taxi', 'langsamer', 'danke-geduld'] },
+];
+
+export function boardTemplate(id: BoardId): BoardTemplate {
+  return BOARD_TEMPLATES.find((b) => b.id === id)!;
+}
+
+/** The library entries of a board. Anything missing stops the build instead of leaving a gap on a board. */
+export function boardPhrases(language: Language, id: BoardId): (LibraryPhrase & { symbol: string })[] {
+  const { phrases } = boardTemplate(id);
+  if (phrases.length !== PHRASES_PER_BOARD || new Set(phrases).size !== PHRASES_PER_BOARD) throw new Error(`Board ${id}: needs ${PHRASES_PER_BOARD} different phrases`);
+  const { byId } = appContent(language).library;
+  return phrases.map((phraseId) => {
+    const phrase = byId.get(phraseId);
+    if (!phrase?.wort || !phrase.text || !phrase.symbol) throw new Error(`Board ${id} (${language}): “${phraseId}” is missing or incomplete`);
+    return { ...phrase, symbol: phrase.symbol };
+  });
+}
+
+/** Picture of the situation, found by its kind and never by its position. */
+export function boardSymbol(language: Language, id: BoardId): string {
+  const { kind } = boardTemplate(id);
+  const situation = appContent(language).situationen.find((s) => s.art === kind);
+  if (!situation) throw new Error(`Board ${id} (${language}): no situation “${kind}”`);
+  return situation.symbol;
+}
+
+export const SITE_ORIGIN = 'https://tapforwords.app';
+
+/** `/boards/` in English, `/de/boards/` in German: the paths are English in every language, like all others. */
+export const boardsPath = (language: Language) => `${appContent(language).basis}boards/`;
+export const boardPath = (language: Language, id: BoardId) => `${boardsPath(language)}${id}/`;
+export const boardsPrintPath = (language: Language) => `${boardsPath(language)}print/`;
+
+/** Apart from the pages: `/boards/` is already the English selection. */
+export const PDF_FOLDER = '/pdf/';
+export const boardPdfPath = (language: Language, id: BoardId) => `${PDF_FOLDER}tapforwords-${id}-${language}.pdf`;
+
+/** What QR code, visible address and “Copy link” of a board all lead to. */
+export const boardUrl = (language: Language, id: BoardId) => SITE_ORIGIN + boardPath(language, id);
+/** The same address as it is written on paper. */
+export const boardAddress = (language: Language, id: BoardId) => boardUrl(language, id).replace(/^https:\/\/|\/$/g, '');
+
+/** Counterparts of a board page per language. */
+export const boardHreflang = (path: (language: Language) => string) => [
+  ...LANGUAGES.map((l) => ({ hreflang: languageTag(l), href: SITE_ORIGIN + path(l) })),
+  { hreflang: 'x-default', href: SITE_ORIGIN + path('en') },
+];
+
+/** Every sheet that has to exist, with everything that must be readable on it: the source for producing and checking the PDF files. */
+export const boardSheets = () =>
+  LANGUAGES.flatMap((language) =>
+    BOARD_IDS.map((id) => ({
+      language,
+      lang: languageTag(language),
+      id,
+      page: boardPath(language, id),
+      url: boardUrl(language, id),
+      file: boardPdfPath(language, id),
+      answers: appContent(language).antworten.map((a) => a.wort ?? a.text),
+      phrases: boardPhrases(language, id).map((p) => ({ id: p.id, word: p.wort, text: p.text })),
+    })),
+  );

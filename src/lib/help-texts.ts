@@ -5,6 +5,7 @@
 import type { Language } from './bases';
 import { appContent } from './app';
 import { fillProvider } from './find-word';
+import { BOARD_TEXTS } from './board-texts';
 import { DRAW_TEXTS } from './draw-texts';
 import { DATA_TEXTS } from './data-texts';
 import { RECORDING_TEXTS } from './recording-texts';
@@ -13,6 +14,7 @@ export interface HelpTexts {
   nav: Record<'hilfe' | 'kacheln' | 'eigene' | 'anordnen' | 'schreiben' | 'zeichnen' | 'wort' | 'karte' | 'ton' | 'install' | 'angehoerige', string>;
   beschreibung: string;
   kacheln: string[];
+  tafeln: { titel: string; steps: string[]; after: string[] };
   eigene: { steps: string[]; after: string[] };
   anordnen: string[];
   schreiben: string[];
@@ -29,6 +31,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Hilfe', kacheln: 'Mit Kacheln sprechen', eigene: 'Eigene Kacheln erstellen', anordnen: 'Kacheln anpassen', schreiben: 'Schreiben', zeichnen: 'Zeichnen', wort: 'Ein Wort finden', karte: 'Meine Aphasiekarte', ton: 'Kein Ton?', install: 'App installieren', angehoerige: 'Für Angehörige' },
     beschreibung: 'Hilfe zu Tap for Words: Kacheln, Text schreiben, Wörter finden, Aphasiekarte und Ton.',
     kacheln: ['Tippen Sie auf eine Kachel.', 'Die App zeigt den Inhalt groß an und liest den Text vor.', 'Sie können den Text noch einmal vorlesen lassen.', 'Sie können den Bildschirm auch jemandem zeigen.', 'Mit „Zurück“ und „Weiter“ unter den Kacheln wechseln Sie zwischen den Seiten.'],
+    tafeln: { titel: 'Eine andere Tafel öffnen', steps: ['Tippen Sie oben auf „{boards}“.', 'Wählen Sie zum Beispiel „{hospital}“.', 'Tippen Sie auf ein Bild. Die App zeigt den Satz groß und liest ihn vor.', 'Zurück zu Ihrer eigenen Tafel kommen Sie über „{boards}“ und dann „{myBoard}“.'], after: ['Ihre eigenen Kacheln bleiben erhalten.', 'Unter „{boards}“ finden Sie unten auch „{boardPdfs}“. Wählen Sie die gewünschte Tafel. Sie können das PDF speichern oder ausdrucken.'] },
     eigene: {
       steps: ['Tippen Sie oben rechts auf das Zahnrad „{settings}“ und dann auf „{mineTiles}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'],
       after: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Mit „{aufnehmen}“ können Sie oder ein vertrauter Mensch den Text selbst sprechen.', 'Ihre eigenen Kacheln bleiben auf diesem Gerät. In den Einstellungen unter „{myData}“ können Sie sie sichern und wiederherstellen.'],
@@ -54,6 +57,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Gemeinsam einrichten', paragraphs: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
       { titel: 'Im Gespräch', paragraphs: ['Geben Sie der Person Zeit.', 'Stellen Sie eine Frage nach der anderen.', 'Lassen Sie die Person selbst entscheiden, was sie zeigen oder sagen möchte.', 'Auch Schreiben, Zeichnen, ein Foto oder eine Geste können helfen, sich zu verständigen.'] },
+      { titel: 'Gemeinsam auswählen', paragraphs: ['Fragen Sie, worüber die Person sprechen möchte. Geben Sie ihr Zeit.', 'Wenn das Zeigen schwerfällt, vereinbaren Sie zuerst ein Zeichen für Ja und Nein. Zeigen Sie dann nacheinander auf die Bilder.', 'Fragen Sie nach, ob Sie die Aussage richtig verstanden haben. Lassen Sie auch eine andere Antwort zu.', 'Wenn nichts passt, schreiben oder zeichnen Sie gemeinsam, was gemeint ist.', 'Öffnen Sie vor einem Termin gemeinsam die Tafel „{doctor}“. Probieren Sie aus, ob die passenden Aussagen zu finden sind.'] },
       { titel: 'Wichtig', paragraphs: ['Jeder Mensch mit Aphasie hat unterschiedliche Fähigkeiten und Bedürfnisse.', 'Passen Sie die App gemeinsam an diese Bedürfnisse an.', 'Tap for Words unterstützt die Kommunikation im Alltag. Die App ersetzt keine Sprachtherapie.'] },
     ],
   },
@@ -61,6 +65,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Help', kacheln: 'Communicate with tiles', eigene: 'Create your own tiles', anordnen: 'Adjust tiles', schreiben: 'Write', zeichnen: 'Draw', wort: 'Find a word', karte: 'My aphasia card', ton: 'No sound?', install: 'Install the app', angehoerige: 'For family and friends' },
     beschreibung: 'Help for Tap for Words: tiles, writing text, finding words, aphasia card and sound.',
     kacheln: ['Tap a tile.', 'The app shows it large and reads the text aloud.', 'You can have the text read again.', 'You can also show the screen to someone.', 'Use “Previous” and “Next” below the tiles to move between your pages.'],
+    tafeln: { titel: 'Open another board', steps: ['Tap “{boards}” at the top.', 'Choose “{hospital}”, for example.', 'Tap a picture. The app shows the sentence large and reads it aloud.', 'To return to your own board, tap “{boards}” and then “{myBoard}”.'], after: ['Your own tiles stay as they are.', 'At the bottom of “{boards}” you will also find “{boardPdfs}”. Choose the board you want. You can save or print the PDF.'] },
     eigene: {
       steps: ['Tap the gear “{settings}” at the top right, then tap “{mineTiles}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'],
       after: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', 'With “{aufnehmen}”, you or someone close to you can speak the text yourselves.', 'Your own tiles stay on this device. You can back them up and restore them in the settings under “{myData}”.'],
@@ -86,6 +91,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Set it up together', paragraphs: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'You can also make voice recordings for personal tiles together.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
       { titel: 'In conversation', paragraphs: ['Give the person time.', 'Ask one question at a time.', 'Let the person decide what to show or say.', 'Writing, drawing, a photo or a gesture can also help you understand each other.'] },
+      { titel: 'Choosing together', paragraphs: ['Ask what the person would like to talk about. Give them time.', 'If pointing is difficult, first agree on a sign for yes and no. Then point to the pictures one after another.', 'Check whether you have understood correctly. Allow for a different answer too.', 'If nothing fits, write or draw together what is meant.', 'Before an appointment, open the board “{doctor}” together. Try out whether you can find the right sentences.'] },
       { titel: 'Important', paragraphs: ['Every person with aphasia has different abilities and needs.', 'Adapt the app to these needs together.', 'Tap for Words supports everyday communication. The app does not replace speech therapy.'] },
     ],
   },
@@ -93,6 +99,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Aide', kacheln: 'Communiquer avec les cases', eigene: 'Créer ses propres cases', anordnen: 'Adapter les cases', schreiben: 'Écrire', zeichnen: 'Dessiner', wort: 'Trouver un mot', karte: 'Ma carte d’aphasie', ton: 'Pas de son ?', install: 'Installer l’app', angehoerige: 'Pour les proches' },
     beschreibung: 'Aide pour Tap for Words : les cases, écrire un texte, trouver un mot, la carte d’aphasie et le son.',
     kacheln: ['Touchez une case.', 'L’application l’affiche en grand et lit le texte.', 'Vous pouvez faire relire le texte.', 'Vous pouvez aussi montrer l’écran à quelqu’un.', 'Avec « Précédent » et « Suivant » sous les cases, vous changez de page.'],
+    tafeln: { titel: 'Ouvrir un autre tableau', steps: ['Touchez « {boards} » en haut.', 'Choisissez par exemple « {hospital} ».', 'Touchez une image. L’application affiche la phrase en grand et la lit.', 'Pour revenir à votre propre tableau, touchez « {boards} », puis « {myBoard} ».'], after: ['Vos propres cases sont conservées.', 'En bas de « {boards} », vous trouvez aussi « {boardPdfs} ». Choisissez un tableau. Vous pouvez enregistrer ou imprimer le PDF.'] },
     eigene: {
       steps: ['Touchez la roue dentée « {settings} » en haut à droite, puis « {mineTiles} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'],
       after: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Avec « {aufnehmen} », vous ou un proche pouvez enregistrer le texte de votre propre voix.', 'Vos propres cases restent sur cet appareil. Vous pouvez les sauvegarder et les restaurer dans les réglages, sous « {myData} ».'],
@@ -118,6 +125,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Préparer ensemble', paragraphs: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Vous pouvez aussi enregistrer ensemble des voix pour les cases personnelles.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
       { titel: 'Dans la conversation', paragraphs: ['Laissez du temps à la personne.', 'Posez une seule question à la fois.', 'Laissez la personne décider ce qu’elle veut montrer ou dire.', 'Écrire, dessiner, une photo ou un geste peuvent aussi aider à se comprendre.'] },
+      { titel: 'Choisir ensemble', paragraphs: ['Demandez de quoi la personne veut parler. Laissez-lui du temps.', 'Si montrer est difficile, convenez d’abord d’un signe pour oui et pour non. Montrez ensuite les images l’une après l’autre.', 'Vérifiez si vous avez bien compris. Acceptez aussi une autre réponse.', 'Si rien ne convient, écrivez ou dessinez ensemble ce que la personne veut dire.', 'Avant un rendez-vous, ouvrez ensemble le tableau « {doctor} ». Essayez de trouver les phrases utiles.'] },
       { titel: 'Important', paragraphs: ['Chaque personne aphasique a des capacités et des besoins différents.', 'Adaptez ensemble l’application à ces besoins.', 'Tap for Words aide à communiquer au quotidien. L’application ne remplace pas l’orthophonie.'] },
     ],
   },
@@ -125,6 +133,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Aiuto', kacheln: 'Comunicare con le caselle', eigene: 'Creare caselle proprie', anordnen: 'Adattare le caselle', schreiben: 'Scrivere', zeichnen: 'Disegnare', wort: 'Trovare una parola', karte: 'La mia scheda afasia', ton: 'Nessun audio?', install: 'Installare l’app', angehoerige: 'Per i familiari' },
     beschreibung: 'Aiuto per Tap for Words: caselle, scrivere un testo, trovare parole, scheda afasia e audio.',
     kacheln: ['Tocchi una casella.', 'L’app la mostra in grande e legge il testo.', 'Può far leggere di nuovo il testo.', 'Può anche mostrare lo schermo a qualcuno.', 'Con «Indietro» e «Avanti» sotto le caselle cambia pagina.'],
+    tafeln: { titel: 'Aprire un’altra tavola', steps: ['Tocchi «{boards}» in alto.', 'Scelga per esempio «{hospital}».', 'Tocchi un’immagine. L’app mostra la frase in grande e la legge.', 'Per tornare alla Sua tavola tocchi «{boards}» e poi «{myBoard}».'], after: ['Le Sue caselle restano come sono.', 'In fondo a «{boards}» trova anche «{boardPdfs}». Scelga la tavola che vuole. Può salvare o stampare il PDF.'] },
     eigene: {
       steps: ['Tocchi in alto a destra l’ingranaggio «{settings}» e poi «{mineTiles}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'],
       after: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'Con «{aufnehmen}» Lei o una persona cara potete dire il testo con la vostra voce.', 'Le sue caselle restano su questo dispositivo. Può salvarle e recuperarle nelle impostazioni, in «{myData}».'],
@@ -150,6 +159,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Preparare insieme', paragraphs: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Potete anche registrare insieme la voce per le caselle personali.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
       { titel: 'Nella conversazione', paragraphs: ['Dia tempo alla persona.', 'Faccia una domanda alla volta.', 'Lasci che la persona decida cosa mostrare o dire.', 'Anche scrivere, disegnare, una foto o un gesto aiutano a capirsi.'] },
+      { titel: 'Scegliere insieme', paragraphs: ['Chieda di che cosa vuole parlare la persona. Le dia tempo.', 'Se indicare è difficile, concordate prima un segno per sì e per no. Poi indichi le immagini una dopo l’altra.', 'Chieda se ha capito bene. Accetti anche una risposta diversa.', 'Se niente va bene, scrivete o disegnate insieme ciò che si intende.', 'Prima di una visita aprite insieme la tavola «{doctor}». Provate a trovare le frasi adatte.'] },
       { titel: 'Importante', paragraphs: ['Ogni persona con afasia ha capacità e bisogni diversi.', 'Adattate insieme l’app a questi bisogni.', 'Tap for Words aiuta a comunicare ogni giorno. L’app non sostituisce la logopedia.'] },
     ],
   },
@@ -157,6 +167,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Ayuda', kacheln: 'Comunicarse con las casillas', eigene: 'Crear sus propias casillas', anordnen: 'Adaptar las casillas', schreiben: 'Escribir', zeichnen: 'Dibujar', wort: 'Encontrar una palabra', karte: 'Mi tarjeta de afasia', ton: '¿Sin sonido?', install: 'Instalar la app', angehoerige: 'Para familiares' },
     beschreibung: 'Ayuda de Tap for Words: casillas, escribir texto, encontrar palabras, tarjeta de afasia y sonido.',
     kacheln: ['Toque una casilla.', 'La app la muestra en grande y lee el texto en voz alta.', 'Puede pedir que lea el texto otra vez.', 'También puede enseñar la pantalla a alguien.', 'Con «Anterior» y «Siguiente», debajo de las casillas, cambia de página.'],
+    tafeln: { titel: 'Abrir otro tablero', steps: ['Toque «{boards}» arriba.', 'Elija, por ejemplo, «{hospital}».', 'Toque una imagen. La app muestra la frase en grande y la lee en voz alta.', 'Para volver a su propio tablero, toque «{boards}» y después «{myBoard}».'], after: ['Sus propias casillas se conservan.', 'Al final de «{boards}» encontrará también «{boardPdfs}». Elija el tablero que quiera. Puede guardar o imprimir el PDF.'] },
     eigene: {
       steps: ['Toque arriba a la derecha la rueda dentada «{settings}» y luego «{mineTiles}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'],
       after: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'Con «{aufnehmen}», usted o una persona cercana puede decir el texto con su voz.', 'Sus propias casillas se quedan en este dispositivo. Puede guardarlas y restaurarlas en los ajustes, en «{myData}».'],
@@ -182,6 +193,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Prepararlo juntos', paragraphs: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'También pueden hacer juntos grabaciones de voz para casillas personales.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
       { titel: 'En la conversación', paragraphs: ['Dé tiempo a la persona.', 'Haga una pregunta cada vez.', 'Deje que la persona decida qué quiere mostrar o decir.', 'Escribir, dibujar, una foto o un gesto también ayudan a entenderse.'] },
+      { titel: 'Elegir juntos', paragraphs: ['Pregunte de qué quiere hablar la persona. Dele tiempo.', 'Si le cuesta señalar, acuerden primero una señal para sí y para no. Después señale las imágenes una tras otra.', 'Pregunte si ha entendido bien. Acepte también otra respuesta.', 'Si nada encaja, escriban o dibujen juntos lo que se quiere decir.', 'Antes de una cita, abran juntos el tablero «{doctor}». Prueben si encuentran las frases adecuadas.'] },
       { titel: 'Importante', paragraphs: ['Cada persona con afasia tiene capacidades y necesidades distintas.', 'Adapten juntos la app a estas necesidades.', 'Tap for Words apoya la comunicación diaria. La app no sustituye a la terapia del lenguaje.'] },
     ],
   },
@@ -189,6 +201,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Ajuda', kacheln: 'Comunicar com os blocos', eigene: 'Criar seus próprios blocos', anordnen: 'Adaptar os blocos', schreiben: 'Escrever', zeichnen: 'Desenhar', wort: 'Encontrar uma palavra', karte: 'Meu cartão de afasia', ton: 'Sem som?', install: 'Instalar o app', angehoerige: 'Para familiares' },
     beschreibung: 'Ajuda do Tap for Words: blocos, escrever texto, encontrar palavras, cartão de afasia e som.',
     kacheln: ['Toque em um bloco.', 'O app mostra o conteúdo grande e lê o texto.', 'Você pode pedir para ler o texto de novo.', 'Você também pode mostrar a tela a alguém.', 'Com “Anterior” e “Próxima”, abaixo dos blocos, você muda de página.'],
+    tafeln: { titel: 'Abrir outra prancha', steps: ['Toque em “{boards}” no alto da tela.', 'Escolha, por exemplo, “{hospital}”.', 'Toque em uma imagem. O app mostra a frase grande e lê em voz alta.', 'Para voltar à sua própria prancha, toque em “{boards}” e depois em “{myBoard}”.'], after: ['Seus próprios blocos continuam guardados.', 'No fim de “{boards}”, você também encontra “{boardPdfs}”. Escolha a prancha. Você pode salvar ou imprimir o PDF.'] },
     eigene: {
       steps: ['Toque na engrenagem «{settings}» no alto à direita e depois em «{mineTiles}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'],
       after: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'Com «{aufnehmen}», você ou alguém próximo pode dizer o texto com a própria voz.', 'Seus próprios blocos ficam neste dispositivo. Você pode fazer backup e restaurá-los nas configurações, em «{myData}».'],
@@ -214,6 +227,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Preparar juntos', paragraphs: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Vocês também podem fazer juntos gravações de voz para blocos pessoais.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
       { titel: 'Na conversa', paragraphs: ['Dê tempo à pessoa.', 'Faça uma pergunta de cada vez.', 'Deixe a pessoa decidir o que quer mostrar ou dizer.', 'Escrever, desenhar, uma foto ou um gesto também ajudam a se entender.'] },
+      { titel: 'Escolher juntos', paragraphs: ['Pergunte sobre o que a pessoa quer falar. Dê tempo a ela.', 'Se for difícil apontar, combinem primeiro um sinal para sim e para não. Depois aponte para as imagens, uma de cada vez.', 'Pergunte se você entendeu bem. Aceite também outra resposta.', 'Se nada servir, escrevam ou desenhem juntos o que se quer dizer.', 'Antes de uma consulta, abram juntos a prancha “{doctor}”. Vejam se conseguem encontrar as frases certas.'] },
       { titel: 'Importante', paragraphs: ['Cada pessoa com afasia tem capacidades e necessidades diferentes.', 'Adaptem juntos o app a essas necessidades.', 'O Tap for Words apoia a comunicação diária. O app não substitui a fonoterapia.'] },
     ],
   },
@@ -221,6 +235,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Hulp', kacheln: 'Praten met tegels', eigene: 'Eigen tegels maken', anordnen: 'Tegels aanpassen', schreiben: 'Schrijven', zeichnen: 'Tekenen', wort: 'Een woord zoeken', karte: 'Mijn afasiekaart', ton: 'Geen geluid?', install: 'App installeren', angehoerige: 'Voor naasten' },
     beschreibung: 'Hulp bij Tap for Words: tegels, tekst schrijven, woorden zoeken, afasiekaart en geluid.',
     kacheln: ['Tik op een tegel.', 'De app toont de inhoud groot en leest de tekst voor.', 'U kunt de tekst nog eens laten voorlezen.', 'U kunt het scherm ook aan iemand laten zien.', 'Met „Vorige” en „Volgende” onder de tegels gaat u naar een andere pagina.'],
+    tafeln: { titel: 'Een ander bord openen', steps: ['Tik bovenaan op „{boards}”.', 'Kies bijvoorbeeld „{hospital}”.', 'Tik op een plaatje. De app toont de zin groot en leest hem voor.', 'Terug naar uw eigen bord gaat u via „{boards}” en dan „{myBoard}”.'], after: ['Uw eigen tegels blijven bewaard.', 'Onderaan bij „{boards}” vindt u ook „{boardPdfs}”. Kies het bord dat u wilt. U kunt de pdf opslaan of printen.'] },
     eigene: {
       steps: ['Tik rechtsboven op het tandwiel ‘{settings}’ en dan op ‘{mineTiles}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'],
       after: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'Met ‘{aufnehmen}’ kunt u of een naaste de tekst zelf inspreken.', 'Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u ze bij ‘{myData}’ opslaan en terugzetten.'],
@@ -246,6 +261,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Samen instellen', paragraphs: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'U kunt ook samen stemopnamen maken voor persoonlijke tegels.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
       { titel: 'In het gesprek', paragraphs: ['Geef de persoon tijd.', 'Stel één vraag tegelijk.', 'Laat de persoon zelf kiezen wat hij of zij wil laten zien of zeggen.', 'Ook schrijven, tekenen, een foto of een gebaar kan helpen om elkaar te begrijpen.'] },
+      { titel: 'Samen kiezen', paragraphs: ['Vraag waarover de persoon wil praten. Geef de persoon tijd.', 'Is aanwijzen moeilijk? Spreek dan eerst een teken af voor ja en nee. Wijs daarna de plaatjes een voor een aan.', 'Vraag of u het goed hebt begrepen. Laat ook een ander antwoord toe.', 'Past er niets? Schrijf of teken dan samen wat er bedoeld wordt.', 'Open voor een afspraak samen het bord „{doctor}”. Probeer of de juiste zinnen te vinden zijn.'] },
       { titel: 'Belangrijk', paragraphs: ['Ieder mens met afasie heeft andere mogelijkheden en behoeften.', 'Pas de app samen aan die behoeften aan.', 'Tap for Words helpt bij het dagelijkse contact. De app vervangt geen logopedie.'] },
     ],
   },
@@ -253,6 +269,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Hjälp', kacheln: 'Prata med rutor', eigene: 'Skapa egna rutor', anordnen: 'Anpassa rutor', schreiben: 'Skriv', zeichnen: 'Rita', wort: 'Hitta ett ord', karte: 'Mitt afasikort', ton: 'Inget ljud?', install: 'Installera appen', angehoerige: 'För anhöriga' },
     beschreibung: 'Hjälp för Tap for Words: rutor, skriva text, hitta ord, afasikort och ljud.',
     kacheln: ['Tryck på en ruta.', 'Appen visar innehållet stort och läser upp texten.', 'Du kan få texten uppläst igen.', 'Du kan också visa skärmen för någon.', 'Med ”Förra” och ”Nästa” nedanför rutorna byter du sida.'],
+    tafeln: { titel: 'Öppna en annan tavla', steps: ['Tryck på ”{boards}” högst upp.', 'Välj till exempel ”{hospital}”.', 'Tryck på en bild. Appen visar meningen stort och läser upp den.', 'Du kommer tillbaka till din egen tavla med ”{boards}” och sedan ”{myBoard}”.'], after: ['Dina egna rutor finns kvar.', 'Längst ner under ”{boards}” finns också ”{boardPdfs}”. Välj den tavla du vill ha. Du kan spara PDF-filen eller skriva ut den.'] },
     eigene: {
       steps: ['Tryck på kugghjulet ”{settings}” högst upp till höger och sedan på ”{mineTiles}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'],
       after: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', 'Med ”{aufnehmen}” kan du eller en närstående själv läsa in texten.', 'Dina egna rutor stannar på den här enheten. I inställningarna under ”{myData}” kan du säkerhetskopiera och återskapa dem.'],
@@ -278,6 +295,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Ställ in tillsammans', paragraphs: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Ni kan också spela in röster till personliga rutor tillsammans.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
       { titel: 'I samtalet', paragraphs: ['Ge personen tid.', 'Ställ en fråga i taget.', 'Låt personen själv bestämma vad hen vill visa eller säga.', 'Att skriva, rita, visa ett foto eller en gest kan också hjälpa er att förstå varandra.'] },
+      { titel: 'Välj tillsammans', paragraphs: ['Fråga vad personen vill prata om. Ge personen tid.', 'Om det är svårt att peka, kom först överens om ett tecken för ja och nej. Peka sedan på bilderna en i taget.', 'Fråga om du har förstått rätt. Låt också personen svara något annat.', 'Om inget passar, skriv eller rita tillsammans vad som menas.', 'Öppna tavlan ”{doctor}” tillsammans före ett besök. Prova om ni hittar rätt meningar.'] },
       { titel: 'Viktigt', paragraphs: ['Alla med afasi har olika förmågor och behov.', 'Anpassa appen tillsammans efter de behoven.', 'Tap for Words stödjer kommunikationen i vardagen. Appen ersätter inte logopedi.'] },
     ],
   },
@@ -285,6 +303,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Pomoc', kacheln: 'Rozmowa za pomocą kafelków', eigene: 'Tworzenie własnych kafelków', anordnen: 'Dostosowywanie kafelków', schreiben: 'Pisanie', zeichnen: 'Rysowanie', wort: 'Znajdź słowo', karte: 'Moja karta afazji', ton: 'Brak dźwięku?', install: 'Zainstaluj aplikację', angehoerige: 'Dla bliskich' },
     beschreibung: 'Pomoc do Tap for Words: kafelki, pisanie tekstu, szukanie słów, karta afazji i dźwięk.',
     kacheln: ['Dotknij kafelka.', 'Aplikacja pokazuje go dużym drukiem i czyta tekst.', 'Możesz odsłuchać tekst jeszcze raz.', 'Możesz też pokazać ekran innej osobie.', 'Przyciskami „Wstecz” i „Dalej” pod kafelkami zmieniasz strony.'],
+    tafeln: { titel: 'Otwórz inną tablicę', steps: ['Dotknij „{boards}” u góry.', 'Wybierz na przykład „{hospital}”.', 'Dotknij obrazka. Aplikacja pokaże zdanie dużym drukiem i je przeczyta.', 'Do własnej tablicy wrócisz przez „{boards}”, a potem „{myBoard}”.'], after: ['Twoje własne kafelki zostają bez zmian.', 'Na dole strony „{boards}” jest też „{boardPdfs}”. Wybierz tablicę. Plik PDF możesz zapisać lub wydrukować.'] },
     eigene: {
       steps: ['Dotknij w prawym górnym rogu koła zębatego „{settings}”, a potem „{mineTiles}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'],
       after: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', 'Przyciskiem „{aufnehmen}” Ty lub bliska osoba możecie sami nagrać tekst.', 'Twoje własne kafelki zostają na tym urządzeniu. W ustawieniach, w „{myData}”, możesz utworzyć ich kopię i je przywrócić.'],
@@ -310,6 +329,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Ustawcie razem', paragraphs: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Możecie też razem nagrać głos do własnych kafelków.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
       { titel: 'W rozmowie', paragraphs: ['Daj tej osobie czas.', 'Zadawaj po jednym pytaniu.', 'Pozwól, by sama zdecydowała, co chce pokazać lub powiedzieć.', 'Pisanie, rysowanie, zdjęcie lub gest też pomagają się porozumieć.'] },
+      { titel: 'Wybierajcie razem', paragraphs: ['Zapytaj, o czym ta osoba chce rozmawiać. Daj jej czas.', 'Jeśli wskazywanie jest trudne, ustalcie najpierw znak na tak i nie. Potem wskazuj obrazki po kolei.', 'Upewnij się, że dobrze rozumiesz. Dopuść też inną odpowiedź.', 'Jeśli nic nie pasuje, napiszcie lub narysujcie razem, o co chodzi.', 'Przed wizytą otwórzcie razem tablicę „{doctor}”. Sprawdźcie, czy łatwo znaleźć potrzebne zdania.'] },
       { titel: 'Ważne', paragraphs: ['Każda osoba z afazją ma inne możliwości i potrzeby.', 'Razem dopasujcie aplikację do tych potrzeb.', 'Tap for Words wspiera codzienną komunikację. Aplikacja nie zastępuje terapii logopedycznej.'] },
     ],
   },
@@ -317,6 +337,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Yardım', kacheln: 'Kutucuklarla iletişim', eigene: 'Kendi kutucuklarınızı oluşturun', anordnen: 'Kutucukları düzenleyin', schreiben: 'Yazmak', zeichnen: 'Çizmek', wort: 'Kelime bul', karte: 'Afazi kartım', ton: 'Ses yok mu?', install: 'Uygulamayı kur', angehoerige: 'Yakınlar için' },
     beschreibung: 'Tap for Words için yardım: kutucuklar, yazmak, kelime bulmak, afazi kartı ve ses.',
     kacheln: ['Bir kutucuğa dokunun.', 'Uygulama onu büyük gösterir ve yazıyı sesli okur.', 'Yazıyı tekrar okutabilirsiniz.', 'Ekranı birine de gösterebilirsiniz.', 'Sayfalar arasında geçmek için kutucukların altındaki “Önceki” ve “Sonraki” düğmelerini kullanın.'],
+    tafeln: { titel: 'Başka bir pano açmak', steps: ['Yukarıdaki “{boards}” düğmesine dokunun.', 'Örneğin “{hospital}” seçin.', 'Bir resme dokunun. Uygulama cümleyi büyük gösterir ve sesli okur.', 'Kendi panonuza dönmek için önce “{boards}”, sonra “{myBoard}” düğmesine dokunun.'], after: ['Kendi kutucuklarınız olduğu gibi kalır.', '“{boards}” sayfasının altında “{boardPdfs}” da var. İstediğiniz panoyu seçin. PDF’yi kaydedebilir veya yazdırabilirsiniz.'] },
     eigene: {
       steps: ['Sağ üstteki dişliye (“{settings}”), sonra “{mineTiles}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'],
       after: ['Kendi fotoğraflarınızı ya da uygulamadaki resimleri kullanabilirsiniz.', 'Bir fotoğrafı yazı olmadan da kutucuk olarak kaydedebilirsiniz.', '“{aufnehmen}” ile yazıyı siz ya da bir yakınınız kendi sesinizle okuyabilirsiniz.', 'Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'],
@@ -342,6 +363,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Birlikte hazırlayın', paragraphs: ['Günlük hayatta önemli olan kelimeleri ve cümleleri birlikte seçin.', 'Kişisel fotoğraflar kullanın, örneğin kişilerin, yerlerin ya da eşyaların fotoğraflarını.', 'Kişisel kutucuklar için birlikte ses kaydı da yapabilirsiniz.', 'Sık kullanılan kutucukları kolay ulaşılan yerlere koyun.', 'Hangi kutucuk boyunun ve hangi sesin iyi geldiğini birlikte deneyin.'] },
       { titel: 'Konuşurken', paragraphs: ['Kişiye zaman tanıyın.', 'Her seferinde tek bir soru sorun.', 'Ne göstereceğine ya da söyleyeceğine kişi kendisi karar versin.', 'Yazmak, çizmek, bir fotoğraf ya da el hareketi de anlaşmaya yardım edebilir.'] },
+      { titel: 'Birlikte seçin', paragraphs: ['Kişiye ne hakkında konuşmak istediğini sorun. Ona zaman tanıyın.', 'Göstermek zorsa önce evet ve hayır için bir işaret kararlaştırın. Sonra resimleri tek tek gösterin.', 'Doğru anlayıp anlamadığınızı sorun. Başka bir yanıta da izin verin.', 'Hiçbiri uymuyorsa, ne demek istendiğini birlikte yazın veya çizin.', 'Randevudan önce “{doctor}” panosunu birlikte açın. Uygun cümleleri bulup bulamadığınızı deneyin.'] },
       { titel: 'Önemli', paragraphs: ['Afazisi olan her kişinin becerileri ve ihtiyaçları farklıdır.', 'Uygulamayı bu ihtiyaçlara göre birlikte düzenleyin.', 'Tap for Words günlük iletişimi destekler. Uygulama, dil ve konuşma terapisinin yerini tutmaz.'] },
     ],
   },
@@ -349,6 +371,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Довідка', kacheln: 'Спілкуватися за допомогою плиток', eigene: 'Створити власні плитки', anordnen: 'Змінити плитки', schreiben: 'Писати', zeichnen: 'Малювати', wort: 'Знайти слово', karte: 'Моя картка афазії', ton: 'Немає звуку?', install: 'Установити застосунок', angehoerige: 'Для близьких' },
     beschreibung: 'Довідка для Tap for Words: плитки, письмо, пошук слів, картка афазії та звук.',
     kacheln: ['Торкніться плитки.', 'Застосунок покаже її великою й озвучить текст.', 'Текст можна озвучити ще раз.', 'Екран можна комусь показати.', 'Кнопки «Назад» і «Далі» під плитками відкривають інші сторінки.'],
+    tafeln: { titel: 'Відкрити іншу дошку', steps: ['Торкніться «{boards}» угорі.', 'Виберіть, наприклад, «{hospital}».', 'Торкніться картинки. Застосунок покаже речення великим і озвучить його.', 'Щоб повернутися до своєї дошки, торкніться «{boards}», а потім «{myBoard}».'], after: ['Ваші власні плитки збережуться.', 'Унизу сторінки «{boards}» є також «{boardPdfs}». Виберіть потрібну дошку. PDF можна зберегти або надрукувати.'] },
     eigene: {
       steps: ['Торкніться шестерні «{settings}» угорі праворуч, потім «{mineTiles}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'],
       after: ['Можна використовувати власні фото або малюнки із застосунку.', 'Фото можна зберегти як плитку і без тексту.', 'За допомогою «{aufnehmen}» Ви або хтось із близьких можете самі озвучити текст.', 'Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'],
@@ -374,6 +397,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Налаштуйте разом', paragraphs: ['Разом виберіть слова й речення, важливі у щоденному житті.', 'Використовуйте особисті фото, наприклад людей, місць або речей.', 'Для власних плиток можна разом записати голос.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Разом спробуйте, який розмір плиток і який голос підходять.'] },
       { titel: 'У розмові', paragraphs: ['Дайте людині час.', 'Ставте по одному запитанню.', 'Нехай людина сама вирішує, що показати чи сказати.', 'Письмо, малюнок, фото або жест теж можуть допомогти порозумітися.'] },
+      { titel: 'Вибирайте разом', paragraphs: ['Запитайте, про що людина хоче поговорити. Дайте їй час.', 'Якщо показувати важко, спершу домовтеся про знак для «так» і «ні». Потім показуйте на картинки одну за одною.', 'Уточніть, чи Ви правильно зрозуміли. Прийміть і іншу відповідь.', 'Якщо нічого не підходить, разом напишіть або намалюйте, що мається на увазі.', 'Перед візитом разом відкрийте дошку «{doctor}». Спробуйте, чи вдається знайти потрібні речення.'] },
       { titel: 'Важливо', paragraphs: ['Кожна людина з афазією має свої можливості й потреби.', 'Разом пристосуйте застосунок до цих потреб.', 'Tap for Words підтримує щоденне спілкування. Застосунок не замінює логопедичної терапії.'] },
     ],
   },
@@ -381,6 +405,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: 'Справка', kacheln: 'Общаться с помощью плиток', eigene: 'Создать свои плитки', anordnen: 'Изменить плитки', schreiben: 'Писать', zeichnen: 'Рисовать', wort: 'Найти слово', karte: 'Моя карточка афазии', ton: 'Нет звука?', install: 'Установить приложение', angehoerige: 'Для близких' },
     beschreibung: 'Справка для Tap for Words: плитки, письмо, поиск слов, карточка афазии и звук.',
     kacheln: ['Коснитесь плитки.', 'Приложение покажет её крупно и озвучит текст.', 'Текст можно озвучить ещё раз.', 'Экран можно кому-нибудь показать.', 'Кнопки «Назад» и «Дальше» под плитками открывают другие страницы.'],
+    tafeln: { titel: 'Открыть другую доску', steps: ['Нажмите «{boards}» вверху.', 'Выберите, например, «{hospital}».', 'Нажмите на картинку. Приложение покажет фразу крупно и озвучит её.', 'Чтобы вернуться к своей доске, нажмите «{boards}», а затем «{myBoard}».'], after: ['Ваши собственные плитки сохранятся.', 'Внизу страницы «{boards}» есть также «{boardPdfs}». Выберите нужную доску. PDF можно сохранить или распечатать.'] },
     eigene: {
       steps: ['Коснитесь шестерёнки «{settings}» вверху справа, затем «{mineTiles}».', 'Коснитесь «{neu}».', 'Напишите слово или предложение. Можно также выбрать фото.', 'Коснитесь «{speichern}».'],
       after: ['Можно использовать свои фото или картинки из приложения.', 'Фото можно сохранить как плитку и без текста.', 'С помощью «{aufnehmen}» вы или кто-то из близких можете сами озвучить текст.', 'Ваши плитки остаются на этом устройстве. Сохранить копию и восстановить её можно в настройках, в разделе «{myData}».'],
@@ -406,6 +431,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: 'Настройте вместе', paragraphs: ['Вместе выберите слова и предложения, важные в повседневной жизни.', 'Используйте личные фото, например людей, мест или вещей.', 'Для своих плиток можно вместе записать голос.', 'Поставьте плитки, которые часто нужны, туда, где их легко достать.', 'Вместе попробуйте, какой размер плиток и какой голос подходят.'] },
       { titel: 'В разговоре', paragraphs: ['Дайте человеку время.', 'Задавайте по одному вопросу.', 'Пусть человек сам решает, что показать или сказать.', 'Письмо, рисунок, фото или жест тоже могут помочь понять друг друга.'] },
+      { titel: 'Выбирайте вместе', paragraphs: ['Спросите, о чём человек хочет поговорить. Дайте ему время.', 'Если показывать трудно, сначала договоритесь о знаке для «да» и «нет». Затем показывайте на картинки по очереди.', 'Уточните, правильно ли вы поняли. Примите и другой ответ.', 'Если ничего не подходит, вместе напишите или нарисуйте, что имеется в виду.', 'Перед приёмом вместе откройте доску «{doctor}». Проверьте, удаётся ли найти нужные фразы.'] },
       { titel: 'Важно', paragraphs: ['У каждого человека с афазией свои возможности и потребности.', 'Вместе настройте приложение под эти потребности.', 'Tap for Words помогает в повседневном общении. Приложение не заменяет занятий с логопедом.'] },
     ],
   },
@@ -413,6 +439,7 @@ const RAW: Record<Language, HelpTexts> = {
     nav: { hilfe: '帮助', kacheln: '用图卡沟通', eigene: '制作自己的图卡', anordnen: '调整图卡', schreiben: '写字', zeichnen: '画画', wort: '找词', karte: '我的失语症卡片', ton: '没有声音？', install: '安装应用', angehoerige: '给家人' },
     beschreibung: 'Tap for Words 的帮助：图卡、写字、找词、失语症卡片和声音。',
     kacheln: ['点一张图卡。', '应用会大字显示，并读出文字。', '可以再读一遍。', '可以把屏幕给别人看。', '图卡下面的“上一页”和“下一页”会打开其他页面。'],
+    tafeln: { titel: '打开另一块沟通板', steps: ['点上方的“{boards}”。', '例如选择“{hospital}”。', '点一张图片。应用会大字显示句子，并读出来。', '要回到自己的沟通板，先点“{boards}”，再点“{myBoard}”。'], after: ['您自己的图卡会保留。', '在“{boards}”页面的最下面还有“{boardPdfs}”。选择需要的沟通板，可以保存或打印 PDF。'] },
     eigene: {
       steps: ['点右上角的齿轮“{settings}”，然后点“{mineTiles}”。', '点“{neu}”。', '写一个词或一句话。也可以选一张照片。', '点“{speichern}”。'],
       after: ['可以用自己的照片，也可以用应用里的图片。', '照片也可以不配文字，直接存成图卡。', '点“{aufnehmen}”，您或家人可以自己录音。', '您的图卡只留在这台设备上。备份和恢复在设置里的“{myData}”。'],
@@ -438,6 +465,7 @@ const RAW: Record<Language, HelpTexts> = {
     angehoerige: [
       { titel: '一起设置', paragraphs: ['一起选出日常生活中重要的词和句子。', '使用自己的照片，例如家人、地方或物品。', '可以一起为自己的图卡录音。', '把常用的图卡放在容易点到的地方。', '一起试试哪种图卡大小和声音合适。'] },
       { titel: '说话的时候', paragraphs: ['给对方时间。', '一次只问一个问题。', '让对方自己决定想给您看什么、说什么。', '写字、画画、照片或手势也能帮助沟通。'] },
+      { titel: '一起选择', paragraphs: ['问问对方想谈什么，给对方时间。', '如果指图有困难，先约定表示“是”和“不是”的动作，然后逐张指图片。', '确认自己有没有理解对，也允许对方给出别的回答。', '如果都不合适，就一起写出来或画出来。', '看医生之前，一起打开“{doctor}”沟通板，试试能不能找到合适的句子。'] },
       { titel: '请注意', paragraphs: ['每位失语症人士的能力和需要都不一样。', '请一起按这些需要设置应用。', 'Tap for Words 帮助日常沟通，不能代替言语治疗。'] },
     ],
   },
@@ -452,7 +480,13 @@ function fill<T>(value: T, values: Record<string, string>): T {
 export function helpTexts(language: Language): HelpTexts {
   const f = appContent(language);
   const z = DRAW_TEXTS[language];
+  const b = BOARD_TEXTS[language];
   return fill(RAW[language], {
+    boards: b.boards,
+    myBoard: b.mine,
+    boardPdfs: b.pdfs,
+    hospital: b.names.hospital.name,
+    doctor: b.names.doctor.name,
     neu: f.myPage.add,
     speichern: f.client.speichern,
     aufnehmen: RECORDING_TEXTS[language].add,

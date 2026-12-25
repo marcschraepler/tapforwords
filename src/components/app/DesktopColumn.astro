@@ -7,16 +7,20 @@
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
 import { aboutSiteTexts, backgroundTexts } from '../../lib/about';
+import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
+import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { STUDY_TEXTS } from '../../lib/study-texts';
 
 interface Props {
   language: Language;
   /** Target of the QR code; nobody gets the settings page onto the phone from the settings. */
   qrPath?: string;
+  /** The open ready-made board: the column is about this board instead of the app. */
+  board?: BoardId;
   /** Screen shown in the phone frame; `keiner` keeps the space of the hint empty, so nothing below it moves. */
   hinweis?: 'tafel' | 'fest' | 'schreiben' | 'zeichnen' | 'karte' | 'keiner';
 }
-const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest' } = Astro.props;
+const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest', board } = Astro.props;
 const f = appContent(language);
 const d = f.desktop;
 const s = STUDY_TEXTS[language];
@@ -24,27 +28,41 @@ const h = backgroundTexts(language);
 const noticeText = { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
 const origin = new URL(f.url).origin;
 const copyTarget = `${origin}${qrPath}`;
-const qrTarget = `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
-const address = f.shortAddress;
+const toBoards = qrPath.startsWith(boardsPath(language));
+const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
+const boardTexts = BOARD_TEXTS[language];
+const address = toBoards ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
+// An example that says more than its picture.
+const sample = board && boardPhrases(language, board)[board === 'hospital' || board === 'doctor' ? 5 : 1];
 const cut = address.indexOf('/');
 const [domain, path] = cut < 0 ? [address, ''] : [address.slice(0, cut), address.slice(cut)];
 const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
 ---
 
 <aside class="app-column" data-pagefind-ignore>
-  <h2 class="app-column-title">{d.titel}</h2>
-  <p class="app-column-subline">{d.subline}</p>
-  <p class="app-column-description">{d.beschreibung}</p>
-  <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
-  <ul class="app-column-features" role="list">
-    {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
-  </ul>
+  {board && sample ? (
+    <>
+      <h2 class="app-column-title">{boardTexts.names[board].place}</h2>
+      <p class="app-column-description">{fillBoardText(boardTexts.example, { word: sample.wort, sentence: sample.text })}</p>
+      <p class="app-column-next app-column-pdf"><a class="app-site-link" href={boardPdfPath(language, board)} target="_blank" rel="noopener">{fillBoardText(boardTexts.openPdf, { board: boardTexts.names[board].name })}<span class="app-full"> ({f.frame.newWindow})</span></a></p>
+    </>
+  ) : (
+    <>
+      <h2 class="app-column-title">{d.titel}</h2>
+      <p class="app-column-subline">{d.subline}</p>
+      <p class="app-column-description">{d.beschreibung}</p>
+      <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
+      <ul class="app-column-features" role="list">
+        {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
+      </ul>
+    </>
+  )}
 
   <section class="app-column-qr" aria-labelledby="app-column-qr-title">
     <span class="app-column-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
     <div class="app-column-qr-info">
-      <h3 id="app-column-qr-title" class="app-column-qr-title">{d.qr}</h3>
-      <p class="app-column-qr-hint">{d.qrNotice}</p>
+      <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : d.qr}</h3>
+      <p class="app-column-qr-hint">{board ? boardTexts.scan : d.qrNotice}</p>
       <div class="app-column-qr-action">
         <button
           type="button"
@@ -62,22 +80,33 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     </div>
   </section>
 
-  <section class="app-column-card" aria-labelledby="app-column-draw-title">
-    <h3 id="app-column-draw-title" class="app-column-card-title">{d.drawTitle}</h3>
-    <p class="app-column-card-text">{d.drawText}</p>
-    <p class="app-column-next"><a class="app-site-link" href={f.pfade.zeichnen}>{d.drawNotice}</a></p>
-  </section>
-  <section class="app-column-card" aria-labelledby="app-column-card-title">
-    <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
-    <p class="app-column-card-text">{d.cardText}</p>
-    <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
-  </section>
-  <section class="app-column-card" aria-labelledby="app-column-research-title">
-    <h3 id="app-column-research-title" class="app-column-card-title">{s.columnTitle}</h3>
-    <p class="app-column-card-text">{s.columnText}</p>
-    <p class="app-column-card-text">{h.evaluationNotice}</p>
-    <p class="app-column-next"><a class="app-site-link" href={h.path}>{aboutSiteTexts(language).researchLink}</a></p>
-  </section>
+  {!board && (
+    <>
+      {!toBoards && (
+        <section class="app-column-card" aria-labelledby="app-column-boards-title">
+          <h3 id="app-column-boards-title" class="app-column-card-title">{boardTexts.desktopTitle}</h3>
+          <p class="app-column-card-text">{boardTexts.desktopText}</p>
+          <p class="app-column-next"><a class="app-site-link" href={boardsPath(language)}>{boardTexts.desktopLink}</a></p>
+        </section>
+      )}
+      <section class="app-column-card" aria-labelledby="app-column-draw-title">
+        <h3 id="app-column-draw-title" class="app-column-card-title">{d.drawTitle}</h3>
+        <p class="app-column-card-text">{d.drawText}</p>
+        <p class="app-column-next"><a class="app-site-link" href={f.pfade.zeichnen}>{d.drawNotice}</a></p>
+      </section>
+      <section class="app-column-card" aria-labelledby="app-column-card-title">
+        <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
+        <p class="app-column-card-text">{d.cardText}</p>
+        <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
+      </section>
+      <section class="app-column-card" aria-labelledby="app-column-research-title">
+        <h3 id="app-column-research-title" class="app-column-card-title">{s.columnTitle}</h3>
+        <p class="app-column-card-text">{s.columnText}</p>
+        <p class="app-column-card-text">{h.evaluationNotice}</p>
+        <p class="app-column-next"><a class="app-site-link" href={h.path}>{aboutSiteTexts(language).researchLink}</a></p>
+      </section>
+    </>
+  )}
 </aside>
 
 <style is:global>
@@ -113,6 +142,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     .app-column-features { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; color: var(--tfw-muted); }
     .app-column-features li + li::before { content: "·"; margin-inline: 0.5rem; }
     .app-column-next { margin: 0.25rem 0 0; }
+    .app-column-pdf { margin-top: 0.75rem; }
     .app-column-qr {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);

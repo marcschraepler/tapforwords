@@ -1,0 +1,41 @@
+---
+/**
+ * A ready-made board for one situation. It works like the personal board (same tiles, pages, answers and large view) but
+ * belongs to nobody: no arranging, no editing, no own pictures or recordings. Of the settings only the tile size applies.
+ */
+import AppLayout from '../AppLayout.astro';
+import Grid from './Grid.astro';
+import Paging from './Pager.astro';
+import CommunicationActions from './CommunicationActions.astro';
+import BoardSheet from './BoardSheet.astro';
+import type { Language } from '../../lib/app';
+import { boardPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
+import { NATIVE } from '../../lib/native';
+import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
+
+interface Props { language: Language; board: BoardId }
+const { language, board } = Astro.props;
+const t = BOARD_TEXTS[language];
+const phrases = boardPhrases(language, board);
+const words = phrases.slice(0, 3).map((p) => p.wort.replace(/\u00ad/g, '')).join(language === 'zh' ? '、' : ', ');
+---
+
+<AppLayout
+  language={language}
+  seite="vorlage"
+  pathOf={(l) => boardPath(l, board)}
+  board={board}
+  title={t.names[board].title}
+  description={fillBoardText(t.boardDescription, { words })}
+  heading={t.names[board].short}
+  backHref={boardsPath(language)}
+  backLabel={t.boards}
+  jaNein
+>
+  <div class="app-start">
+    <Grid language={language} vorlage kacheln={phrases.map((p) => ({ id: p.id, wort: p.wort, text: p.text, symbol: p.symbol, art: 'aussage' as const, area: 'vorlage' }))} />
+    <Paging language={language} />
+  </div>
+  <CommunicationActions slot="dock" language={language} />
+  {!NATIVE && <BoardSheet slot="blatt" language={language} board={board} />}
+</AppLayout>

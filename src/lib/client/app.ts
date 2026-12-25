@@ -182,6 +182,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
   const previousPage = rememberPreviousPage();
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
+  // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
+  if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
   back?.addEventListener(
     'click',
     (e) => {

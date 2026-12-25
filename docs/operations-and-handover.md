@@ -33,8 +33,9 @@ GitHub switches schedules off after 60 days without activity in a public reposit
 1. Node from `.nvmrc`, then `npm ci`. The lock file pins every package.
 2. `npx playwright install chromium` and `npm run verify`. If everything passes, the working copy is complete.
 3. Publishing: section “Deployment” in `README.md`; releases: `docs/release-management.md`.
-4. Recordings: `docs/speech-audio.md`. Without changed sentences nothing has to be generated.
-5. Names of the settings on Cloudflare Pages: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_TOKEN`, `CONTACT_RECIPIENT`, `TURNSTILE_SECRET`. The values are only there.
+4. Ready-made boards and their PDF files: `docs/boards.md`.
+5. Recordings: `docs/speech-audio.md`. Without changed sentences nothing has to be generated.
+6. Names of the settings on Cloudflare Pages: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_TOKEN`, `CONTACT_RECIPIENT`, `TURNSTILE_SECRET`. The values are only there.
 
 **Never change** the domain, the published paths or the storage keys without a migration: people would lose their phrases.
 
@@ -44,5 +45,5 @@ In Cloudflare Pages, “Rollback” puts an earlier deployment back in place wit
 
 ## Open
 
-- The rights to the AI-generated tile pictures have not been clarified.
+- The tile pictures were made with ChatGPT. OpenAI’s terms assign the output to the user, but whether such pictures are protected at all, and against whom, has not been checked by a lawyer. The website, the printed boards and the licence page name the origin.
 - The build was reproduced on macOS and on GitHub's Ubuntu machines, not on Windows.

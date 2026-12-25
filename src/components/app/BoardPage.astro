@@ -6,16 +6,18 @@ import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
 import Paging from './Pager.astro';
+import CommunicationActions from './CommunicationActions.astro';
 import { TILE_SIZES } from '../../lib/tile-size';
 import { languageTag } from '../../lib/bases';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
-import { DRAW_TEXTS } from '../../lib/draw-texts';
+import { boardsPath } from '../../lib/board-templates';
+import { BOARD_TEXTS } from '../../lib/board-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = f.boardPage;
 const w = f.boardTools;
-const z = DRAW_TEXTS[language];
+const b = BOARD_TEXTS[language];
 
 const sizesNames = { standard: w.sizeDefault, gross: w.sizeLarge, 'sehr-gross': w.sizeVeryLarge };
 
@@ -84,6 +86,10 @@ const appLd = {
     <Icon name="ph:identification-card-bold" aria-hidden="true" />
     <span class="app-idcard-banner-title">{t.cardShort}</span>
   </button>
+  <a slot="kopf" href={boardsPath(language)} class="app-boards-link" data-app-boards-link data-pagefind-ignore data-app-not-print aria-label={b.boardsLabel}>
+    <Icon name="ph:stack-bold" aria-hidden="true" />
+    <span>{b.boards}</span>
+  </a>
   <a slot="kopf" href={f.pfade.hilfe} class="app-gear" data-app-settings-link data-pagefind-ignore data-app-not-print aria-label={f.tabs.hilfe} title={f.tabs.hilfe}>
     <Icon name="ph:gear-six-bold" aria-hidden="true" />
   </a>
@@ -120,17 +126,7 @@ const appLd = {
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
   <CustomTileManager language={language} />
   <Fragment slot="dock">
-    {/* Fixed place instead of floating buttons (Marc, 21.12.2026): communication only; settings are at the top next to the name. */}
-    <nav class="app-actions" aria-label={f.frame.areas} data-app-actions data-pagefind-ignore>
-      <a href={f.pfade.schreiben} class="app-action" data-app-write-link>
-        <Icon name="ph:keyboard-bold" aria-hidden="true" />
-        <span>{z.schreiben}</span>
-      </a>
-      <a href={f.pfade.zeichnen} class="app-action" data-app-draw-link>
-        <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
-        <span>{z.zeichnen}</span>
-      </a>
-    </nav>
+    <CommunicationActions language={language} />
   </Fragment>
   <Fragment slot="fuss">
     <div class="app-arrange" data-app-arrange data-title={w.tilesCustomise} hidden data-pagefind-ignore data-app-not-print>

@@ -10,7 +10,7 @@ The only browser interface is `src/lib/umami-track.ts`. Alongside it there is on
 
 - **Never collected:** sentence texts (predefined or custom), written messages, tile IDs, answers, needs or complaints (in the page statistics; the exception is the tile count below), photos and file names, names, contact details, phone numbers, aphasia card, form input, keystrokes, contents of LocalStorage or IndexedDB, click positions, screen recordings, custom user identifiers.
 - **Allowlist:** event name, key and value must be listed in `EREIGNISSE`. Anything else is not sent.
-- **Addresses:** known app pages only; the `#` part and page title are never sent; of the parameters only `von`, `utm_source`, `utm_medium`, `utm_campaign` with fixed values; for external referrers only the domain. Place and conversation pages are merged into `situation` and `conversation`.
+- **Addresses:** known app pages only; the `#` part and page title are never sent; of the parameters only `von`, `utm_source`, `utm_medium`, `utm_campaign` with fixed values; for external referrers only the domain. Place and conversation pages are merged into `situation` and `conversation`, the ready-made boards into `boards`: which situation someone opened is never sent.
 - **At most once:** each event with the same values is sent only once per loaded app.
 - **Opt-out:** with Global Privacy Control or Do Not Track the tracker is not loaded.
 - **Failure:** errors in the filter or when sending are swallowed; without the tracker nothing happens. Events recorded offline are lost.

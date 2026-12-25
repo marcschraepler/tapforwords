@@ -14,13 +14,18 @@ import AppFooter from './app/AppFooter.astro';
 import { languageTag, LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
+import { BOARD_IDS, boardHreflang, boardPath, type BoardId } from '../lib/board-templates';
+import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
 import { FIRST_USE_KNOWN } from '../lib/first-use';
 
 interface Props {
   language: Language;
-  /** For the hreflang pair: page key or number of the situation. */
-  seite: PageKey;
+  /** For the hreflang pair: page key, or `vorlage` for the ready-made boards, which bring their addresses in `pathOf`. */
+  seite: PageKey | 'vorlage';
+  pathOf?: (language: Language) => string;
+  /** The open ready-made board, for the desktop column. */
+  board?: BoardId;
   title: string;
   description: string;
   /** Heading of the page, shown in the bar. */
@@ -31,7 +36,11 @@ interface Props {
   gear?: boolean;
   /** Way back within the speech aid (subpages). */
   backHref?: string;
+  /** Names the target of the way back where “Zurück” would be mistaken for the previous page of tiles. */
+  backLabel?: string;
   zurueckAuch?: string[];
+  /** “Schreiben” and “Zeichnen”: back leads to the ready-made board they were opened from. */
+  vonTafeln?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Tool on trial (Marc, 05.12.2026): noindex, linked only from /experimente/. */
   noindex?: boolean;
@@ -47,15 +56,18 @@ interface Props {
   };
 }
 
-const { language, seite: page, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch: backToo, jsonLd, noindex = false, eigen: own } = Astro.props;
+const { language, seite: page, pathOf, board, backLabel, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch, vonTafeln = false, jsonLd, noindex = false, eigen: own } = Astro.props;
 const f = appContent(language);
 const t = f.frame;
+const boards = vonTafeln ? BOARD_IDS.map((id) => boardPath(language, id)) : [];
+const backToo = [...(zurueckAuch ?? []), ...boards];
 const base = own?.basis ?? f.basis;
+const addressOf = pathOf ?? ((l: Language) => pagePath(l, page as PageKey));
 const clientTexts = JSON.stringify({ language, basis: base, t: own ? {} : f.client, karte: own ? undefined : f.karte }).replace(/</g, '\\u003c');
 const withCard = !own && (page === 'tafel' || page === 'schreiben' || page === 'karte');
 const cardsTexts = withCard ? JSON.stringify(Object.fromEntries(LANGUAGES.map((s) => [s, appContent(s).karte]))).replace(/</g, '\\u003c') : '';
 const languages = Object.keys(own?.pfade ?? APP_BASES) as Language[];
-const headLanguagePaths = Object.fromEntries(languages.map((s) => [s, own ? own.pfade[s] : pagePath(s, page)])) as Partial<Record<Language, string>>;
+const headLanguagePaths = Object.fromEntries(languages.map((s) => [s, own ? own.pfade[s] : addressOf(s)])) as Partial<Record<Language, string>>;
 const og = own ? undefined : previewImage(language);
 const v = f.previewImage;
 const shared =
@@ -74,7 +86,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ogImage={og?.bild}
   ogImageAlt={og?.alt}
   language={language}
-  hreflangAlternates={own?.hreflang ?? hreflangPair(page)}
+  hreflangAlternates={own?.hreflang ?? (pathOf ? boardHreflang(pathOf) : hreflangPair(page as PageKey))}
   pagefindIgnore={language !== 'de'}
   manifest={`${base}manifest.webmanifest`}
   appTitle={own?.appShortName ?? f.appShortName}
@@ -130,9 +142,9 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     <header class:list={['app-bar', { 'app-bar-below': Boolean(backHref) }]} transition:name="app-header" transition:animate="none" data-pagefind-ignore>
       <slot name="kopf-links" />
       {backHref && (
-        <a href={backHref} class="app-back" data-app-back={f.pfade.hilfe} data-app-back-too={backToo?.length ? JSON.stringify(backToo) : undefined}>
+        <a href={backHref} class="app-back" data-app-back={f.pfade.hilfe} data-app-back-too={backToo.length ? JSON.stringify(backToo) : undefined} data-app-boards={boards.length ? JSON.stringify(boards) : undefined}>
           <Icon name="ph:caret-left-bold" aria-hidden="true" />
-          <span>{t.zurueck}</span>
+          <span>{backLabel ?? t.zurueck}</span>
         </a>
       )}
       <h1 class:list={['app-title', { 'app-title-long': backHref && (heading.replace(/\u00ad/g, '').length > 22 || heading.split(/\s+/).some((w) => w.length > 15)) }]}>
@@ -180,6 +192,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     )}
 
     <slot name="fuss" />
+    <slot name="blatt" />
 
     <dialog class="app-large" data-app-large aria-label={t.largeLabel}>
       {/* Focus on the surface instead of a button: no outline around the way back, nothing gets triggered by accident with Enter. */}
@@ -234,7 +247,8 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
       <p>{t.printFooter}<br /><strong>{own?.shortAddress ?? f.shortAddress}</strong></p>
     </div>
   </div>
-  <DesktopColumn language={language} qrPath={own ? undefined : f.basis} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />
+  {/* The apps never show the wide layout; without it every page of the package is smaller. */}
+  {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : pathOf ? pathOf(language) : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
   </div>
   {!own && <AppFooter language={language} onlyDesktop />}
   </div>
@@ -399,8 +413,15 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   .app-bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; margin-left: auto; }
   .app-gear { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-right: -0.5rem; border-radius: var(--app-radius-small); color: var(--app-quiet); }
   .app-gear svg { width: 1.625rem; height: 1.625rem; }
+  /* Quiet way to the ready-made boards, in the room between aphasia card and gear. */
+  .app-boards-link { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.25rem; min-height: 3rem; padding: 0.1875rem 0.375rem; border-radius: var(--app-radius-small); color: var(--app-blue-deep); font-size: 1rem; font-weight: 600; line-height: 1.15; text-decoration: none; }
+  .app-boards-link svg { flex: none; width: 1.375rem; height: 1.375rem; }
+  .app-boards-link:active { background: var(--app-blue-light); }
+  /* The narrowest phones: the word stays, the symbol goes, before anything wraps or shrinks. */
+  @media (max-width: 22rem) { .app-boards-link svg { display: none; } }
   @media (hover: hover) and (pointer: fine) {
-    .app-gear:hover { background: var(--app-blue-light); }
+    .app-gear:hover,
+    .app-boards-link:hover { background: var(--app-blue-light); }
   }
   .app-back,
   .app-headerbutton {
@@ -1647,7 +1668,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     html:root .app-workplace > .app-column { position: sticky; top: 1.5rem; width: auto; }
   }
 
-  .app[data-app-mode='anordnen'] :is(.app-dock, .app-pager, .app-idcard-banner, .app-gear) { display: none; }
+  .app[data-app-mode='anordnen'] :is(.app-dock, .app-pager, .app-idcard-banner, .app-boards-link, .app-gear) { display: none; }
   /* Invisible instead of removed: the overview reads here how many columns the board currently has. */
   .app[data-app-mode='anordnen'] [data-app-start] .app-tiles { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
   .app-size { margin: 0 -0.375rem 0.625rem; }
@@ -1724,9 +1745,13 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
     /* Longest words in one piece: „Aphasiekarte“, „Toilette“. */
     .app-idcard-banner .app-idcard-banner-title { font-size: min(1rem, 9vw); }
     .app-yn-button span { font-size: min(1em, 7vw); }
+    .app-yn-button:lang(tr) span { font-size: min(1em, 5.6vw); }
     .app-arrange-tile .app-arrange-word { font-size: min(1.125rem, 6vw); }
     /* The widest system fonts of Linux and Android need some reserve. */
     .app-tile .app-word { font-size: min(1em, 10vw); }
+    /* „Aufschreiben“ on the ready-made boards, „Anlamadım“ in Turkish. */
+    .app-tiles[data-app-template] .app-word, .app-tile:lang(tr) .app-word { font-size: min(1em, 8.2vw); }
+    .app-bar-below .app-back { max-width: 100%; font-size: min(1.0625rem, 8.2vw); white-space: normal; }
     .app-action span { font-size: min(1em, 8.2vw); }
     .app-large-edit span, .app-sheet-header [data-app-close-text] { font-size: min(1em, 8.2vw); }
   }

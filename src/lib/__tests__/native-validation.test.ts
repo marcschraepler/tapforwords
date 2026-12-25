@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { BOARD_IDS } from '../board-ids';
 import { POLICY } from '../../../scripts/lib/native.mjs';
 import { checkNative } from '../../../scripts/lib/native-validation.mjs';
 
@@ -16,7 +17,7 @@ beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'tfw-nativ-'));
   write('bridge.js', '');
   for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/']) {
-    for (const page of ['', 'write/', 'help/', 'my-card/']) {
+    for (const page of ['', 'write/', 'help/', 'my-card/', 'boards/', ...BOARD_IDS.map((id) => `boards/${id}/`)]) {
       const base = page === 'write/' ? '<div data-app-word-base="https://tapforwords.app/app/write/#wort="></div>' : '';
       write(`${language}${page}index.html`, `${HEAD}<a href="/de/?v=1#x">x</a><a href="/de/privacy/">y</a>${base}`);
     }
@@ -40,6 +41,7 @@ describe('Check of the web part of the app', () => {
     ['extra.html', `${HEAD}<script src="https://example.com/x.js"></script>`, 'third-party'],
     ['de/sw.js', '', 'does not belong'],
     ['extra.html', `${HEAD}<dialog data-app-update></dialog>`, 'hidden'],
+    ['pdf/tapforwords-home-de.pdf', '', 'does not belong'],
     ['extra.js', 'fetch("/api/wort")', 'word search'],
   ])('reports %s: %#', (path, content, word) => {
     write(path, content);
@@ -52,6 +54,11 @@ describe('Check of the web part of the app', () => {
   it('reports a return link that bypasses the app', () => {
     write('de/write/index.html', `${HEAD}<div data-app-word-base="https://tapforwords.app/de/write/#wort="></div>`);
     expect(checkNative(folder)).toEqual([expect.stringContaining('de/write/index.html: return link')]);
+  });
+
+  it('reports a missing board', () => {
+    rmSync(join(folder, 'tr/boards/travel/index.html'));
+    expect(checkNative(folder)).toEqual(['tr/boards/travel/index.html: page missing']);
   });
 
   it('reports a missing page', () => {

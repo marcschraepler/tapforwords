@@ -1,0 +1,21 @@
+---
+/** “Schreiben” and “Zeichnen” at the bottom of every board, in a fixed place instead of floating buttons (Marc, 21.12.2026). */
+import { Icon } from 'astro-icon/components';
+import { appContent, type Language } from '../../lib/app';
+import { DRAW_TEXTS } from '../../lib/draw-texts';
+interface Props { language: Language }
+const { language } = Astro.props;
+const f = appContent(language);
+const z = DRAW_TEXTS[language];
+---
+
+<nav class="app-actions" aria-label={f.frame.areas} data-app-actions data-pagefind-ignore>
+  <a href={f.pfade.schreiben} class="app-action" data-app-write-link>
+    <Icon name="ph:keyboard-bold" aria-hidden="true" />
+    <span>{z.schreiben}</span>
+  </a>
+  <a href={f.pfade.zeichnen} class="app-action" data-app-draw-link>
+    <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
+    <span>{z.zeichnen}</span>
+  </a>
+</nav>

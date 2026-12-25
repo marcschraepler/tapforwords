@@ -17,7 +17,7 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
     const bar = root.querySelector<HTMLElement>('[data-app-paging]');
     if (!bar) return;
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-app-page]')];
-    const currentDensity = () => (grid.dataset.appOrder === BOARD ? perPage(grid.dataset.appSize) : TILES_PER_PAGE);
+    const currentDensity = () => (grid.dataset.appOrder === BOARD || grid.hasAttribute('data-app-template') ? perPage(grid.dataset.appSize) : TILES_PER_PAGE);
     let per = currentDensity();
     const state = bar.querySelector<HTMLElement>('[data-app-state]');
     const stateFull = bar.querySelector<HTMLElement>('[data-app-state-full]');

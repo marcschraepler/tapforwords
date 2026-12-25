@@ -24,11 +24,13 @@ npm ci
 npm run dev        # local development server
 npm run check      # type and Astro checks
 npm run lint
-npm run build
+npm run build      # website, then the boards as PDF (needs Chromium, see below)
 npm run test
 ```
 
-Browser tests for the essential journeys (offline, updates, photos, backup, landscape, keyboard) run against the built site. Install the browser once with `npx playwright install chromium`, build, then run:
+`npm run build` prints the ready-made boards as PDF files with Chromium; install it once with `npx playwright install chromium`. `npm run build:web` builds the website without them. How the boards work and how to add one: [docs/boards.md](docs/boards.md).
+
+Browser tests for the essential journeys (offline, updates, photos, backup, landscape, keyboard, boards) run against the built site. Build, then run:
 
 ```sh
 npm run test:e2e
@@ -46,7 +48,7 @@ npm run build
 npm run deploy
 ```
 
-`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models are missing, something is not committed or the current commit is not the tagged release. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
+`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models or one of the 78 printed boards are missing, if a printed board does not belong to this build, something is not committed or the current commit is not the tagged release. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
 
 Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
 

@@ -1,0 +1,19 @@
+---
+/** Selection, six boards and PDF overview in every language. Apart from the fixed page keys: these addresses depend on the situation. */
+import BoardsPage from '../../../components/app/BoardsPage.astro';
+import BoardsPrintPage from '../../../components/app/BoardsPrintPage.astro';
+import BoardTemplatePage from '../../../components/app/BoardTemplatePage.astro';
+import { BOARD_IDS, type BoardId } from '../../../lib/board-templates';
+import { basePaths } from '../../../lib/worker';
+import type { Language } from '../../../lib/app';
+
+export function getStaticPaths() {
+  return basePaths().flatMap(({ params, props }) =>
+    [undefined, 'print', ...BOARD_IDS].map((board) => ({ params: { ...params, board }, props: { ...props, board } })),
+  );
+}
+
+const { language, board } = Astro.props as { language: Language; board?: BoardId | 'print' };
+---
+
+{!board ? <BoardsPage language={language} /> : board === 'print' ? <BoardsPrintPage language={language} /> : <BoardTemplatePage language={language} board={board} />}

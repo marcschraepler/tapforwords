@@ -55,7 +55,9 @@ function targetFrom(back: HTMLAnchorElement): string {
   return back.pathname;
 }
 
-const LINKS = 'a.app-folder, a.app-path-link';
+/** Leads from a board to a tool and back; the focus returns to it, unlike to the gear and the card form. */
+const TOOLS = 'a.app-action, a[data-app-boards-link]';
+const LINKS = `a.app-folder, a.app-path-link, ${TOOLS}`;
 /** „Meine Kacheln“ in the settings opens the board like „Zurück“: on the page that was open before. */
 const TO_BOARD = 'a[href$="#kacheln-anordnen"]';
 
@@ -116,14 +118,14 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
     (e) => {
       const target = e.target as HTMLElement;
       const link = target.closest<HTMLAnchorElement>(LINKS);
-      if (link && !link.matches(TO_BOARD)) {
+      if (link && !link.matches(TO_BOARD) && (!link.matches(TOOLS) || root.querySelector('[data-app-tiles][data-app-pagenumber]'))) {
         tapped = link.getAttribute('href')!;
         silent = e.detail > 0;
         remember(tapped);
         return;
       }
       // Settings, Schreiben and card editing: remember the board page so that „Zurück“ returns to it.
-      if (target.closest('a.app-action, a.app-large-edit, a[data-app-settings-link]') && root.querySelector('[data-app-tiles][data-app-pagenumber]')) remember(tapped);
+      if (target.closest('a.app-large-edit, a[data-app-settings-link]') && root.querySelector('[data-app-tiles][data-app-pagenumber]')) remember(tapped);
       const back = target.closest<HTMLAnchorElement>(`[data-app-back], ${TO_BOARD}`);
       const state = load();
       const ort = back && targetFrom(back);

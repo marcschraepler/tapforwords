@@ -1,11 +1,12 @@
 /** Looks at the state right before the upload by hand. Uploads nothing. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { missingSheets } from './lib/board-pdfs.mjs';
 import { missingInBuild } from './lib/deploy-ready.mjs';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-const problems = missingInBuild('dist', JSON.parse(readFileSync('src/data/voices.json', 'utf8')));
+const problems = [...missingInBuild('dist', JSON.parse(readFileSync('src/data/voices.json', 'utf8'))), ...missingSheets('dist')];
 
 if (git('status', '--porcelain')) problems.push('there are uncommitted changes');
 if (!git('tag', '--points-at', 'HEAD').split('\n').includes(`v${version}`)) problems.push(`the current commit is not the release v${version}`);

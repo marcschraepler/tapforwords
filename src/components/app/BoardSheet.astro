@@ -1,0 +1,89 @@
+---
+/**
+ * A ready-made board on one A4 page. It is part of the digital board, invisible on the screen: printing that page and
+ * producing the PDF (scripts/generate-board-pdfs.mjs) give the same sheet, always with all nine sentences.
+ * Reads nothing from the device, so nothing personal can get onto it.
+ */
+import QRCode from 'qrcode';
+import { Icon } from 'astro-icon/components';
+import { appContent, type Language } from '../../lib/app';
+import { boardAddress, boardPhrases, boardUrl, type BoardId } from '../../lib/board-templates';
+import { BOARD_TEXTS } from '../../lib/board-texts';
+import { tileImage } from '../../lib/images';
+
+interface Props { language: Language; board: BoardId }
+const { language, board } = Astro.props;
+const f = appContent(language);
+const t = BOARD_TEXTS[language];
+const answerSymbols = ['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'];
+const same = (a: string, b: string) => a.replace(/[\u00ad.!?。？！]/g, '').trim().toLocaleLowerCase(language) === b.replace(/[\u00ad.!?。？！]/g, '').trim().toLocaleLowerCase(language);
+const qr = await QRCode.toString(boardUrl(language, board), { type: 'svg', margin: 4, errorCorrectionLevel: 'M' });
+---
+
+<section class="board-sheet" data-app-board-sheet data-pagefind-ignore>
+  <h1 class="board-sheet-title">{t.names[board].place}</h1>
+  <p class="board-sheet-point">{t.point}</p>
+  <ul class="board-sheet-answers" role="list">
+    {f.antworten.map((a, i) => <li><Icon name={answerSymbols[i]} is:inline aria-hidden="true" /><span>{a.wort ?? a.text}</span></li>)}
+  </ul>
+  <ul class="board-sheet-tiles" role="list">
+    {boardPhrases(language, board).map((p) => (
+      <li data-sheet-phrase={p.id}>
+        <img src={tileImage(p.symbol)} alt="" />
+        <strong>{p.wort}</strong>
+        {!same(p.wort, p.text) && <span>{p.text}</span>}
+      </li>
+    ))}
+  </ul>
+  <div class="board-sheet-foot">
+    <div>
+      <p class="board-sheet-name">{f.name}</p>
+      <p>{t.openOnPhone}</p>
+      <p class="board-sheet-address">{boardAddress(language, board)}</p>
+    </div>
+    <span class="board-sheet-qr" role="img" aria-label={`QR-Code: ${boardAddress(language, board)}`} set:html={qr} />
+  </div>
+</section>
+
+<style is:global>
+  .board-sheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    html:has(.board-sheet), html:has(.board-sheet) body { margin: 0; background: #fff !important; }
+    .app:has(> .board-sheet) > :not(.board-sheet) { display: none !important; }
+    .app:has(> .board-sheet) { display: block; }
+    .board-sheet {
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      width: 100%;
+      /* One millimetre less than the page leaves: rounding must never open a second one. */
+      height: 276mm;
+      padding-inline: 0.3mm;
+      overflow: hidden;
+      break-inside: avoid;
+      color: #0f1419;
+      background: #fff;
+      hyphens: manual;
+      overflow-wrap: break-word;
+    }
+    .board-sheet p, .board-sheet h1 { margin: 0; }
+    .board-sheet ul { list-style: none; margin: 0; padding: 0; }
+    .board-sheet .board-sheet-title { font-size: 24pt; font-weight: 700; line-height: 1.15; text-align: center; }
+    .board-sheet .board-sheet-point { margin: 1mm 0 4mm; font-size: 14pt; line-height: 1.25; text-align: center; }
+    .board-sheet .board-sheet-answers { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; margin-bottom: 4mm; }
+    .board-sheet-answers li, .board-sheet-tiles li { box-sizing: border-box; min-width: 0; border: 0.5mm solid #0f1419; border-radius: 3mm; text-align: center; }
+    .board-sheet-answers li { display: flex; align-items: center; justify-content: center; gap: 2mm; min-height: 18mm; padding: 1mm; font-size: 18pt; font-weight: 700; line-height: 1.1; }
+    .board-sheet-answers li span { min-width: 0; }
+    .board-sheet-answers svg { flex: none; width: 8mm; height: 8mm; }
+    .board-sheet .board-sheet-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 3mm; }
+    .board-sheet-tiles li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; min-height: 0; padding: 2mm; }
+    /* The picture gives way to a long sentence, never the text to the picture. */
+    .board-sheet-tiles img { flex: 0 1 30mm; width: 100%; min-height: 0; object-fit: contain; }
+    .board-sheet-tiles strong { flex: none; max-width: 100%; font-size: 14pt; line-height: 1.15; }
+    .board-sheet-tiles span { flex: none; max-width: 100%; font-size: 12pt; line-height: 1.25; }
+    .board-sheet-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6mm; margin-top: 3mm; font-size: 12pt; line-height: 1.35; }
+    .board-sheet .board-sheet-name { font-size: 14pt; font-weight: 700; }
+    .board-sheet-qr, .board-sheet-qr svg { display: block; flex: none; width: 28mm; height: 28mm; }
+  }
+</style>

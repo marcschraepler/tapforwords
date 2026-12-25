@@ -44,7 +44,7 @@ describe('Sprechhilfe: help', () => {
     const f = appContent(language);
     const t = helpTexts(language);
     const topics = [
-      [f.pfade.hilfeKacheln, t.nav.kacheln, t.kacheln],
+      [f.pfade.hilfeKacheln, t.nav.kacheln, [...t.kacheln, ...t.tafeln.steps, ...t.tafeln.after]],
       [f.pfade.hilfeEigene, t.nav.eigene, [...t.eigene.steps, ...t.eigene.after]],
       [f.pfade.hilfeAnordnen, t.nav.anordnen, t.anordnen],
       [f.pfade.hilfeSchreiben, t.nav.schreiben, t.schreiben],
@@ -58,6 +58,7 @@ describe('Sprechhilfe: help', () => {
       expect(mainPart(path).querySelectorAll('a, button, details, img, iframe, video, input'), path).toHaveLength(0);
       expect(back(path), path).toBe(f.pfade.anleitung);
     }
+    expect(sentences(f.pfade.hilfeKacheln, 'h2')).toEqual([t.tafeln.titel]);
     expect(sentences(f.pfade.angehoerige, 'h2')).toEqual(t.angehoerige.map((a) => a.titel));
     for (const path of [f.pfade.wortFinden, f.pfade.install]) expect(back(path), path).toBe(f.pfade.anleitung);
   });
