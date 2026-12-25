@@ -17,6 +17,7 @@ import { aphasiaCardImage, appContent, LANGUAGES, type Language } from './app';
 import { languageTag } from './bases';
 import { BOARD_IDS, boardPath, boardsPath, boardsPrintPath } from './board-templates';
 import { BOARD_TEXTS } from './board-texts';
+import { DRAW_TEXTS } from './draw-texts';
 import { WORD_FIND_ACTIVE } from './word-provider';
 import { REQUEST_IMAGE, CUSTOM_REQUEST_IMAGE } from './card';
 import { tileImage } from './images';
@@ -390,13 +391,16 @@ export function manifest(language: Language) {
       form_factor: 'narrow',
       label,
     })),
-    /** Long press on the icon (Android, Windows): straight to Schreiben. */
+    /** Long press on the icon (Android, Windows). Android may show only the first ones, so the most urgent comes first. */
     shortcuts: [
-      {
-        name: f.writePage.messageWrite,
-        url: `${f.pfade.schreiben}?von=kurzbefehl#schreiben`,
-        icons: [{ src: '/sprechhilfe-bilder/kurz-schreiben.png', sizes: '192x192', type: 'image/png' }],
-      },
-    ],
+      { name: f.boardPage.cardShort, path: f.pfade.karte, hash: '', icon: 'karte' },
+      { name: f.writePage.messageWrite, path: f.pfade.schreiben, hash: '#schreiben', icon: 'schreiben' },
+      { name: DRAW_TEXTS[language].zeichnen, path: f.pfade.zeichnen, hash: '', icon: 'zeichnen' },
+      { name: BOARD_TEXTS[language].boards, path: boardsPath(language), hash: '', icon: 'tafeln' },
+    ].map(({ name, path, hash, icon }) => ({
+      name,
+      url: `${path}?von=kurzbefehl${hash}`,
+      icons: [{ src: `/sprechhilfe-bilder/kurz-${icon}.png`, sizes: '192x192', type: 'image/png' }],
+    })),
   };
 }

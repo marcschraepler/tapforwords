@@ -12,6 +12,9 @@ import { aphasiaCardImage, hreflangPair, LANGUAGES, sentenceFrom, appContent, pr
 import { DESKTOP } from '../desktop';
 import { buildBackup, readBackup, BACKUP_KIND } from '../backup';
 import { installRoute, voicesDevice } from '../install';
+import { boardsPath } from '../board-templates';
+import { BOARD_TEXTS } from '../board-texts';
+import { DRAW_TEXTS } from '../draw-texts';
 import { manifest, offlineImages, offlinePages, workerSource } from '../worker';
 import { CUSTOM_MAX_COUNT, CUSTOM_MAX_LENGTH } from '../limits';
 import {
@@ -434,13 +437,28 @@ describe('Sprechhilfe on the home screen', () => {
     }
   });
 
-  it.each(LANGUAGES)('offers shortcuts within its own area in the manifest, with icon (%s)', (language) => {
+  it.each(LANGUAGES)('offers shortcuts within its own area in the manifest, with icon (%s)', async (language) => {
     const f = appContent(language);
     const m = manifest(language);
-    expect(m.shortcuts.map((k) => k.name)).toEqual([f.writePage.messageWrite]);
+    // Shared content could reach the server: docs/pwa-improvements-audit-2026-12-25.md.
+    expect(m).not.toHaveProperty('share_target');
+    expect(m.shortcuts.map((k) => [k.name, new URL(k.url, 'https://x').pathname])).toEqual([
+      [f.boardPage.cardShort, f.pfade.karte],
+      [f.writePage.messageWrite, f.pfade.schreiben],
+      [DRAW_TEXTS[language].zeichnen, f.pfade.zeichnen],
+      [BOARD_TEXTS[language].boards, boardsPath(language)],
+    ]);
+    for (const part of ['name', 'url'] as const) expect(new Set(m.shortcuts.map((k) => k[part])).size, part).toBe(4);
     for (const k of m.shortcuts) {
+      const url = new URL(k.url, 'https://x');
       expect(k.url.startsWith(m.scope), k.url).toBe(true);
-      for (const i of k.icons) expect(existsSync(resolve(root, 'public', i.src.replace(/^\//, ''))), i.src).toBe(true);
+      expect(url.search).toBe('?von=kurzbefehl');
+      expect(offlinePages(language)).toContain(url.pathname);
+      expect(existsSync(resolve(dist, url.pathname.slice(1), 'index.html')), k.url).toBe(true);
+      for (const i of k.icons) {
+        const { width, height } = await sharp(resolve(root, 'public', i.src.slice(1))).metadata();
+        expect(`${width}x${height}`, i.src).toBe(i.sizes);
+      }
     }
   });
 
