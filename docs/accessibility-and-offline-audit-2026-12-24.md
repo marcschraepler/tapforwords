@@ -25,7 +25,7 @@ Severity: P0 blocks communication or destroys data for many, P1 does so in a rea
 | AO-07 | With a mouse, pressing inside the tile sheet and letting go beside it closed the sheet. | P2 | Failed at 1280 × 900 | Closes only if the press also began beside it (`sheet.ts`) | Browser test, including the intended way | Fixed |
 | AO-08 | First visit by keyboard: “Next” had the focus while the note covered it completely (WCAG 2.4.11). | P2 | Focus check at three sizes | The note closes when the focus reaches a button under it | Browser test | Fixed |
 | AO-09 | A stored return entry containing `null` stopped the script of every page. No way is known in which the app itself writes this. | P3 | 12 kinds of damaged values on 7 pages | Read as empty (`return.ts`) | Browser test | Fixed |
-| AO-10 | In landscape the additional row for the photo button makes the drawing surface lower (844 × 390: 251 to 190 px). | P3 | Measured | The layout was specified this way; three equally wide buttons in one row would restore the height | Screenshots compared | Open, product decision |
+| AO-10 | In landscape the additional row for the photo button made the drawing surface lower (844 × 390: 251 to 190 px). | P3 | Measured | Phones held sideways show the three buttons equally wide in one row (`DrawPage.astro`), after 1.10.0 was tagged | Browser test in all 13 languages; surface 251 px again | Fixed |
 | AO-11 | A tap left over from the photo picker of the system can reach the drawing surface. The page cannot recognise it. | P3 | Code review | Taps are ignored while the photo is prepared; after that “Undo” removes the dot | Existing photo tests | Accepted |
 | AO-12 | A double tap on “Undo” removes two strokes and there is no redo. | P3 | Code review | Fast repeating is wanted here; a lock would block it, and redo would be a new control | None | Rejected |
 | AO-13 | If a page starts to arrive and then stalls, the 3-second fallback does not apply. | P3 | Code review | Would need buffering of every page and slow down the normal case | None | Open |
@@ -53,7 +53,7 @@ AO-02 to AO-04 need something that answers for the site over HTTPS, for example 
 - Moving tiles is possible by tapping two of them and with the keyboard, without dragging.
 - Turning the device during a stroke keeps the stroke and the next one works (new test).
 - Private tab, full storage, missing or damaged photos and recordings are reported and never as success.
-- Automated layout check of all 13 languages: controls at least 44 × 44 px, nothing covered or cut, no jump while loading. At 200 % text size, words of “Start over” and “Undo” still break on 320 px (known before).
+- Automated layout check of all 13 languages: controls at least 44 × 44 px, nothing covered or cut, no jump while loading. At 200 % text size, words of “Start over” and “Undo” broke on narrow phones (known before); after 1.10.0 was tagged the buttons stand one below the other there and stay whole.
 - Accessible names on eleven pages and the large view in all 13 languages: none missing, visible text contained in the name, no duplicate identifiers, no focusable hidden control.
 - Photo annotation: no request carries the photo, and it works without a network.
 

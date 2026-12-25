@@ -527,7 +527,7 @@ test('Photo: pen, touch and dark appearance draw the same clearly visible mark',
 });
 
 const PATHS = ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/'];
-for (const [width, height, text] of [[320, 568, 100], [320, 568, 200], [390, 844, 100], [390, 844, 150], [844, 390, 100], [768, 1024, 100]] as const)
+for (const [width, height, text] of [[320, 568, 100], [320, 568, 200], [390, 844, 100], [390, 844, 150], [390, 844, 200], [430, 932, 200], [568, 320, 100], [844, 390, 100], [768, 1024, 100]] as const)
   test(`Photo ${width}×${height}, text ${text} %: buttons complete in every language, before and after`, async ({ page }) => {
     test.setTimeout(90_000);
     for (const path of PATHS) {
@@ -543,17 +543,26 @@ for (const [width, height, text] of [[320, 568, 100], [320, 568, 200], [390, 844
           await page.locator('[data-app-draw-photo-field]').setInputFiles(file(await landscape));
           await expect(photo(page)).not.toHaveText(label!);
         }
-        // At 200 % the two older buttons break their words, with or without this one: known and open, see layout.e2e.ts.
-        const own = (await photo(page).textContent())!.trim();
-        const faults = (await layoutFaults(page)).filter((f) => text !== 200 || !f.startsWith('word torn') || f.includes(own));
-        expect.soft(faults, `${path} ${chosen}`).toEqual([]);
+        expect.soft(await layoutFaults(page), `${path} ${chosen}`).toEqual([]);
         const [a, b, c] = await Promise.all([photo(page), clear(page), undo(page)].map(async (l) => (await l.boundingBox())!));
         for (const box of [a!, b!, c!]) expect.soft(box.height, path).toBeGreaterThanOrEqual(52);
-        // Photo across the full width, below it the two others where they were.
-        expect.soft(a!.width, path).toBeGreaterThan(b!.width * 2);
-        expect.soft(b!.y, path).toBeGreaterThanOrEqual(a!.y + a!.height + 6);
-        expect.soft(Math.abs(b!.y - c!.y), path).toBeLessThan(1);
-        if (text === 100) {
+        if (width > height) {
+          // Held sideways: one row, equally wide, none narrower than half a row on the smallest phone.
+          for (const box of [b!, c!]) expect.soft(Math.abs(box.y - a!.y), path).toBeLessThan(1);
+          for (const box of [a!, b!, c!]) expect.soft(box.width, path).toBeGreaterThan(130);
+        } else {
+          expect.soft(b!.y, path).toBeGreaterThanOrEqual(a!.y + a!.height + 6);
+          if (text === 200) {
+            // One below the other, so that no word is torn.
+            expect.soft(c!.y, path).toBeGreaterThanOrEqual(b!.y + b!.height + 6);
+          } else {
+            // Photo across the full width, below it the two others where they were.
+            expect.soft(a!.width, path).toBeGreaterThan(b!.width * 2);
+            expect.soft(Math.abs(b!.y - c!.y), path).toBeLessThan(1);
+          }
+        }
+        if (width === 844) expect.soft((await surface(page).boundingBox())!.height, path).toBeGreaterThan(240);
+        if (text === 100 && height > 320) {
           await expect.soft(clear(page), path).toBeInViewport({ ratio: 1 });
           expect.soft(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight), path).toBeLessThanOrEqual(1);
         }

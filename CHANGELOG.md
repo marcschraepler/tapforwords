@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** When you hold the phone sideways, the three buttons in “Draw” share one row, so that the drawing area is higher.
+- **Fixed:** With very large text, the words on the buttons in “Draw” are no longer broken apart.
+
 ## [1.10.0] - 2026-12-24
 
 - **New:** In “Draw”, you can choose your own photo and draw on it to show someone what you mean.

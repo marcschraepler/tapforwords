@@ -1,7 +1,7 @@
 ---
 /**
  * Drawing: a sheet usable immediately. No tools, no explanation; below the surface „Foto wählen“ on its own row, then
- * „Neu beginnen“ and „Rückgängig“. A chosen photo becomes the sheet itself.
+ * „Neu beginnen“ and „Rückgängig“; all three in one row on a phone held sideways. A chosen photo becomes the sheet itself.
  * The surface itself is shown to the other person, so there is no separate „Zeigen“ button.
  */
 import { Icon } from 'astro-icon/components';
@@ -76,6 +76,15 @@ const z = DRAW_TEXTS[language];
   .app-sign-buttons { container-type: inline-size; }
   @container (max-width: 18rem) {
     .app-sign-buttons button { flex-direction: column; gap: 0.125rem; }
+  }
+  /* Even stacked, long words do not fit into half a row at the largest sizes. One below the other they stay whole. */
+  @container (max-width: 12rem) {
+    .app-sign-buttons button { grid-column: 1 / -1; flex-direction: row; gap: 0.5rem; }
+  }
+  /* Phone held sideways: height is scarce and width is not, so the three share one row and the surface stays high. */
+  @media screen and (orientation: landscape) and (max-height: 500px) and (min-width: 35em) {
+    .app-sign-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-draw-photo { grid-column: auto; }
   }
   html.app-large-font .app .app-sign-buttons button { font-size: 18px; min-height: 52px; }
   @media print {
