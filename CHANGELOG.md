@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** The privacy page names the button for deleting your data as it is called in the app. The French page now also mentions your drawing.
+
 ## [1.14.0] - 2026-12-25
 
 - **Improved:** “My tiles” now has “Back” like every other settings page. “Done” saves and returns to the settings.

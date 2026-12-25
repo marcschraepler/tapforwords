@@ -32,7 +32,7 @@ The audit examined the settings, help and information pages. This report says wh
 - **Symbol choice** stays a set of buttons that act at once. They report which symbol is in use (`aria-pressed`); they are not checkboxes, and a radio group would promise a separate confirmation.
 - **“Reading aloud and showing” in the help on writing** has no heading of its own: it is one step of three.
 - **Add voices, more voices, story, origin, principles, contact and the info page** keep their content. They already do what the audit asks for, or it marks them as good.
-- **Legal texts** are unchanged. The privacy pages (de, en, fr) still quote the old label “Reset” (“Zurücksetzen”, « Réinitialiser »).
+- **Legal texts** were left alone at first. After the release Marc had the privacy pages (de, en, fr) name the new label “Delete own data” instead of “Reset”.
 - **Decision of 20.12.2026** to drop an unsaved order without asking is replaced, as the new brief demands.
 
 ## Checks
