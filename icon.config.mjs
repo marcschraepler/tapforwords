@@ -109,7 +109,7 @@ export const ICON_PH = [
   'check-square-bold',
   'device-mobile-bold',
   'copy-bold',
-  'download-simple-bold', 'image-bold', 'floppy-disk-bold',
+  'download-simple-bold', 'export-bold', 'image-bold', 'floppy-disk-bold',
   'upload-simple-bold',
   'plus-square-bold',
   'ear-slash-bold',

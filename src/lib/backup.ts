@@ -66,8 +66,8 @@ export function checkSpeechChoice(raw: { tempo?: unknown; geschlecht?: unknown; 
 }
 
 /** A downscaled photo (1200 px, JPEG) is around 300 KB; ten times that catches foreign files. */
-const IMAGE_MAX_CHARS = 4_000_000;
-const IMAGE_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+export const IMAGE_MAX_CHARS = 4_000_000;
+export const IMAGE_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 function checkTiles(raw: unknown): Record<string, DefaultChange> | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;

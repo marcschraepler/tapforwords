@@ -1,0 +1,44 @@
+/** On the iPhone a download lands in “Dateien”, not in Photos; the share menu offers both. */
+export const iphone = (): boolean =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** Native app (Android): there native/web/bridge.ts does the sharing. */
+export const inApp = (): boolean => 'Capacitor' in globalThis;
+
+/** `false` if the person cancelled the share menu: then report nothing as saved. */
+export async function partsOrLoad(file: File): Promise<boolean> {
+  if ((iphone() || inApp()) && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (e) {
+      if ((e as DOMException).name === 'AbortError') return false;
+      // In the app the download link leads the same way and would fake a success.
+      if (inApp()) throw e;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
+}
+
+export const asDataUrl = (image: Blob): Promise<string> =>
+  new Promise((ok, error) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(String(reader.result));
+    reader.onerror = () => error(reader.error);
+    reader.readAsDataURL(image);
+  });
+
+/** Without fetch(): data: URLs are not allowed in connect-src. */
+export function asBlob(dataUrl: string): Blob {
+  const [head, data] = dataUrl.split(',');
+  const raw = atob(data);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
+}

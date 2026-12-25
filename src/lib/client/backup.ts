@@ -10,61 +10,20 @@ import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
 import { readAppearance, setAppearance } from './appearance';
 import { readSize } from './tile-size';
 import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
+import { asBlob, asDataUrl, inApp, iphone, partsOrLoad } from './files';
+import { tileShare } from './tile-share';
+import { TILES_KIND } from '../tile-share';
 import { allPhotos, refusesFiles, savePhoto } from './photos';
 import { allRecordings, saveRecording, uidsOfTiles } from './recordings';
 import type { RecordingTexts } from '../recording-texts';
 import { staysStored, read, write, STORAGE_KEYS } from './storage';
 import { fill, quantities, pageTexts } from './texts';
 
-/** On the iPhone a download lands in “Dateien”, not in Photos; the share menu offers both. */
-const iphone = (): boolean =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-/** Native app (Android): there native/web/bridge.ts does the sharing. */
-const inApp = (): boolean => 'Capacitor' in globalThis;
-
-/** `false` if the person cancelled the share menu: then report nothing as saved. */
-async function partsOrLoad(file: File): Promise<boolean> {
-  if ((iphone() || inApp()) && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return true;
-    } catch (e) {
-      if ((e as DOMException).name === 'AbortError') return false;
-      // In the app the download link leads the same way and would fake a success.
-      if (inApp()) throw e;
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return true;
-}
-
-const asDataUrl = (image: Blob): Promise<string> =>
-  new Promise((ok, error) => {
-    const reader = new FileReader();
-    reader.onload = () => ok(String(reader.result));
-    reader.onerror = () => error(reader.error);
-    reader.readAsDataURL(image);
-  });
-
-/** Without fetch(): data: URLs are not allowed in connect-src. */
-function asBlob(dataUrl: string): Blob {
-  const [head, data] = dataUrl.split(',');
-  const raw = atob(data);
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
-}
-
 /** Save sentences, photos and order as a file and load them again on another device. */
 export function backup(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-app-backup]');
   if (!box) return;
+  const openTiles = tileShare(root, signal);
   const { t, language } = pageTexts();
   const r = JSON.parse(box.dataset.appRecordingTexts ?? '{}') as Partial<RecordingTexts>;
   const message = box.querySelector<HTMLElement>('[data-app-backup-message]');
@@ -160,8 +119,14 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       const file = choice.files?.[0];
       choice.value = '';
       if (!file) return;
-      const content = readBackup(await file.text().catch(() => ''));
+      const text = await file.text().catch(() => '');
+      const content = readBackup(text);
       if (!content) {
+        // A file with single tiles opens its own preview, wherever it was chosen.
+        if (openTiles && text.includes(TILES_KIND)) {
+          notify('');
+          return void openTiles(text);
+        }
         trackUmami('sprechhilfe-wiederherstellung-fehler', { grund: 'format' });
         return notify(t.backupWrong, true);
       }

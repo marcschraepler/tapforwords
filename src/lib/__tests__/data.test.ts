@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
+import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 
 /** Settings: the board (tiles, printing) first, then voice, language and appearance; „Meine Daten“ holds only backup, restore and reset. */
@@ -42,21 +43,23 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(DATA_TEXTS.en.info).toBe('Your personal tiles, photos and recordings stay on this device. Back up your data. Then you can restore them on a new device.');
   });
 
-  it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, two actions without chevron and reset, nothing about printing (%s)', (language) => {
+  it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, backup, passing on tiles and reset, nothing about printing (%s)', (language) => {
     const f = appContent(language);
     const d = DATA_TEXTS[language];
     const dok = mainPart(f.pfade.sicherung);
     expect(dok.querySelector('.app-data-info')!.textContent).toBe(d.info);
     const groups = [...dok.querySelectorAll('.app-paths')];
-    expect(groups).toHaveLength(2);
+    expect(groups).toHaveLength(3);
     const actions = [...groups[0]!.querySelectorAll('button')];
     expect(actions.map((b) => b.textContent!.trim())).toEqual([d.save, d.restore]);
     expect(actions.map((b) => b.hasAttribute('data-app-backup-save') || b.hasAttribute('data-app-backup-load'))).toEqual([true, true]);
     expect(groups[0]!.querySelectorAll('.app-entry-arrow, a')).toHaveLength(0);
-    expect([...groups[1]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
+    expect([...groups[1]!.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual([TILE_SHARE_TEXTS[language].give, TILE_SHARE_TEXTS[language].add]);
+    expect([...groups[2]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
     expect(dok.innerHTML).not.toContain(f.pfade.tafelDrucken);
-    expect(groups[1]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
-    // No second delete function and no blue primary buttons on the entry page.
+    expect(groups[2]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
+    // No second delete function and no blue primary buttons on the entry page; the closed preview has its own.
+    dok.querySelector('dialog')!.remove();
     expect(dok.querySelectorAll('[data-app-reset], .app-button-blue, .app-button-main, details, h2')).toHaveLength(0);
     // The note about loading is ready and only appears on tapping.
     const notice = dok.querySelector<HTMLElement>('[data-app-backup-hint]')!;
