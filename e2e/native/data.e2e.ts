@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { pageUntil, newTile, PNG } from '../helpers';
-import { expect, test } from './helpers';
+import { calls, expect, test } from './helpers';
 import { webPort } from '../ports';
 
 const photos = (page: Page) => page.locator('[data-app-tiles] > li[data-app-own="foto"]');
@@ -52,6 +52,21 @@ test('a backup from the web app can be loaded', async ({ page, browser }, info) 
   await expect(page.locator('li[data-app-own="satz"]')).toHaveCount(1);
   await expect(photos(page)).toHaveCount(1);
   await web.close();
+});
+
+test('passing on a tile goes to the save dialog with only this tile', async ({ page, dateien: files }) => {
+  await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-saetze', '["Mein Satz.","Geheim."]'));
+  await page.goto('/de/help/backup/');
+  await page.locator('[data-app-tileshare-give]').click();
+  await page.locator('[data-app-tileshare-list] > li').filter({ hasText: 'Mein Satz.' }).locator('label').click();
+  await page.locator('[data-app-tileshare-confirm]').click();
+  await expect.poll(async () => (await calls(page, 'Save')).length).toBe(1);
+  expect((await calls(page, 'Save'))[0]!.optionen.name).toMatch(/^tap-for-words-tiles-.*\.json$/);
+  const written = (await calls(page, 'Filesystem')).find((a) => a.method === 'writeFile' && String(a.optionen.path).startsWith('ausgabe/'))!;
+  const content = Buffer.from(String(written.optionen.data), 'base64').toString();
+  expect(content).toContain('Mein Satz.');
+  expect(content).not.toContain('Geheim.');
+  await expect.poll(() => Object.keys(files).filter((p) => p.startsWith('ausgabe/'))).toEqual([]);
 });
 
 test('without voice and recording a message appears', async ({ page }) => {
