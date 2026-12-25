@@ -458,8 +458,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         imageSave(root, signal);
       },
       () => {
-        const message = root.querySelector<HTMLElement>('[data-app-backup-message]');
-        root.querySelectorAll('[data-app-backup-save], [data-app-backup-load]').forEach((k) =>
+        root.querySelectorAll('[data-app-backup-save], [data-app-backup-load], [data-app-tileshare-give], [data-app-tileshare-add]').forEach((k) => {
+          const message = root.querySelector<HTMLElement>(k.matches('[data-app-tileshare-give], [data-app-tileshare-add]') ? '[data-app-tileshare-message]' : '[data-app-backup-message]');
           k.addEventListener(
             'click',
             () => {
@@ -469,8 +469,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
               message.hidden = false;
             },
             { signal },
-          ),
-        );
+          );
+        });
       },
     );
   }

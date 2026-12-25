@@ -18,6 +18,7 @@ export interface WebTexts {
     wordOffline: string;
     daten: [title: string, storage: string, backup: string, statistics: string];
     begleitung: [title: string, text: string, professionals: string, family: string];
+    gruppen: [family: string, professionals: string, associations: string];
     dataWord: string;
     therapie: Entry;
     behind: [title: string, who: string, why: string];
@@ -38,7 +39,7 @@ export interface WebTexts {
 export const WEB_TEXTS: Record<Language, WebTexts> = {
   de: {
     ueber: {
-      intro: 'Tap for Words ist eine kostenlose und werbefreie Kommunikationshilfe für Erwachsene mit Aphasie. Die App hilft bei Gesprächen im Alltag. Fachlich heißt das Unterstützte Kommunikation (UK, international AAC).',
+      intro: 'Tap for Words ist eine kostenlose und werbefreie Kommunikationshilfe für Erwachsene mit Aphasie. Sie unterstützt dabei, sich mitzuteilen, Entscheidungen auszudrücken und an Gesprächen teilzunehmen. Fachlich heißt das Unterstützte Kommunikation (UK, international AAC).',
       makeTitle: 'Was kann ich damit machen?',
       eintraege: [
         ['Sätze vorlesen lassen', 'Tippen Sie auf ein Bild. Die App zeigt den Satz und liest ihn vor.'],
@@ -53,7 +54,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Die optionale Wortsuche mit {anbieter} benötigt Internet.',
       daten: ['Was passiert mit meinen Daten?', 'Ihre persönlichen Sätze, Fotos, Sprachaufnahmen, Zeichnungen und Ihre Aphasiekarte werden auf Ihrem Gerät gespeichert. Sie verlassen es, wenn Sie etwas teilen, sichern oder drucken.', 'Sichern Sie Ihre Daten regelmäßig, damit Sie Ihre persönlichen Inhalte bei einem Gerätewechsel wiederherstellen können. Zeichnungen sind nicht Teil der Datensicherung.', 'Die Website verwendet eine Nutzungsstatistik ohne Tracking-Cookies. Ihre persönlichen Texte, Fotos und Sprachaufnahmen werden dabei nicht erfasst.'],
       dataWord: 'Wenn Sie „Wort finden“ nutzen, geht Ihre Beschreibung an {anbieter} von {betreiber}. Geben Sie dort keine persönlichen Daten ein.',
-      begleitung: ['Für Fachpersonen und Angehörige', 'Erfahren Sie, für wen Tap for Words geeignet sein kann, wie Sie die App gemeinsam einrichten und welche Grenzen zu beachten sind.', 'Hinweise für Fachpersonen', 'Hinweise für Angehörige'],
+      begleitung: ['Für Angehörige, Fachpersonen und Verbände', 'Erfahren Sie, für wen Tap for Words geeignet sein kann, wie Sie die App gemeinsam einrichten und welche Grenzen zu beachten sind.', 'Hinweise für Fachpersonen', 'Hinweise für Angehörige'],
+      gruppen: ['Angehörige können gemeinsam mit der Person Kacheln gestalten: mit vertrauten Worten, eigenen Fotos und wichtigen Sätzen aus dem Alltag.', 'Für Fachpersonen ist die App eine niedrigschwellige Kommunikationshilfe, die bestehende Strategien der Unterstützten Kommunikation ergänzen kann.', 'Verbände und Selbsthilfegruppen können den Link und die Tafeln zum Ausdrucken frei weitergeben.'],
       therapie: ['Ist Tap for Words eine Therapie?', 'Nein. Tap for Words hilft bei Gesprächen. Die App ersetzt keine Therapie und stellt keine Diagnose.'],
       behind: ['Wie Tap for Words entstanden ist', 'Marc Schraepler von Gerlach hat Tap for Words entwickelt. Er lebt in Österreich und plant als Digital Architect digitale Lösungen. Er hatte selbst eine Hirnblutung.', 'Aus dieser Erfahrung entstand die Idee für eine einfache, frei zugängliche Kommunikationshilfe für Menschen mit Aphasie. Tap for Words ist ein unabhängiges, nicht kommerzielles Projekt.'],
       tryOut: 'Tap for Words ausprobieren',
@@ -70,12 +72,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Bilder, geschriebene Texte, Sprachausgabe und Zeichnen ergänzen sich. Die persönliche Kommunikationstafel lässt sich auch ausdrucken.'],
         ['Eigene Sätze, persönliche Fotos, Sprachaufnahmen und eine individuell anpassbare Reihenfolge der Kacheln ermöglichen eine persönliche Kommunikationstafel.'],
       ],
-      austausch: ['Arbeiten Sie mit Erwachsenen mit Aphasie?', 'Wir freuen uns über Ihre Erfahrungen, Anregungen und Rückmeldungen zu Tap for Words als Kommunikationshilfe im Alltag.'],
+      austausch: ['Arbeiten Sie mit Erwachsenen mit Aphasie?', 'Wir freuen uns über Ihre Erfahrungen, Anregungen und Rückmeldungen zu Tap for Words als Kommunikationshilfe im Alltag. Das Projekt ist offen für unabhängige Evaluation.'],
     },
   },
   en: {
     ueber: {
-      intro: 'Tap for Words is a free, ad-free communication aid for adults with aphasia. It helps with everyday conversations. Professionals call this augmentative and alternative communication (AAC).',
+      intro: 'Tap for Words is a free, ad-free communication aid for adults with aphasia. It helps people express themselves, make choices and take part in conversations. Professionals call this augmentative and alternative communication (AAC).',
       makeTitle: 'What can I do with it?',
       eintraege: [
         ['Hear phrases read aloud', 'Tap a picture. The app shows the phrase and reads it aloud.'],
@@ -90,7 +92,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'The optional word search with {anbieter} needs the internet.',
       daten: ['What happens to my data?', 'Your personal phrases, photos, voice recordings, drawings and aphasia card are stored on your device. They leave it when you share, back up or print something.', 'Back up your data regularly so that you can restore your personal content when you change devices. Drawings are not part of the backup.', 'The website uses usage statistics without tracking cookies. Your personal texts, photos and voice recordings are not collected.'],
       dataWord: 'When you use “Find a word”, your description goes to {anbieter} by {betreiber}. Do not enter personal details there.',
-      begleitung: ['For professionals and families', 'Find out who Tap for Words may suit, how to set it up together and which limits to keep in mind.', 'Information for professionals', 'Information for family and friends'],
+      begleitung: ['For families, professionals and associations', 'Find out who Tap for Words may suit, how to set it up together and which limits to keep in mind.', 'Information for professionals', 'Information for family and friends'],
+      gruppen: ['Families can create tiles together with the person, using familiar words, personal photos and important everyday phrases.', 'For professionals, the app is a low-barrier communication aid that can complement existing AAC strategies and supported conversation.', 'Associations and self-help groups are free to share the link and the printable boards.'],
       therapie: ['Is Tap for Words a therapy?', 'No. Tap for Words helps you in conversations. It does not replace therapy and does not diagnose anything.'],
       behind: ['The story behind Tap for Words', 'Tap for Words was created by Marc Schraepler von Gerlach. He lives in Austria and works as a digital architect, designing digital solutions. He has had a brain hemorrhage himself.', 'That experience led to the idea of a simple, freely available communication aid for people with aphasia. Tap for Words is an independent, non-commercial project.'],
       tryOut: 'Try Tap for Words',
@@ -107,12 +110,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Pictures, written text, speech output and drawing complement each other. The personal communication board can also be printed.'],
         ['Own phrases, personal photos, voice recordings and an individually adjustable tile order make a personal communication board possible.'],
       ],
-      austausch: ['Do you work with adults with aphasia?', 'We welcome your experiences, suggestions and feedback on Tap for Words as an everyday communication aid.'],
+      austausch: ['Do you work with adults with aphasia?', 'We welcome your experiences, suggestions and feedback on Tap for Words as an everyday communication aid. The project is open to independent evaluation.'],
     },
   },
   fr: {
     ueber: {
-      intro: 'Tap for Words est une aide à la communication gratuite et sans publicité, pour les adultes avec aphasie. L’application aide à converser au quotidien. On parle de communication alternative et améliorée (CAA).',
+      intro: 'Tap for Words est une aide à la communication gratuite et sans publicité, pour les adultes avec aphasie. Elle aide à s’exprimer, à faire des choix et à participer aux conversations. On parle de communication alternative et améliorée (CAA).',
       makeTitle: 'Que puis-je faire avec l’application ?',
       eintraege: [
         ['Écouter des phrases', 'Touchez une image. L’application affiche la phrase et la lit à voix haute.'],
@@ -127,7 +130,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'La recherche de mots facultative avec {anbieter} nécessite Internet.',
       daten: ['Que deviennent mes données ?', 'Vos phrases, photos, enregistrements de voix, dessins et votre carte d’aphasie sont enregistrés sur votre appareil. Ils le quittent si vous partagez, sauvegardez ou imprimez quelque chose.', 'Sauvegardez régulièrement vos données pour pouvoir restaurer vos contenus personnels si vous changez d’appareil. Les dessins ne font pas partie de la sauvegarde.', 'Le site utilise une statistique d’utilisation sans cookies de suivi. Vos textes, photos et enregistrements de voix personnels ne sont pas collectés.'],
       dataWord: 'Si vous utilisez « Trouver un mot », votre description est envoyée à {anbieter}, de {betreiber}. N’y saisissez pas de données personnelles.',
-      begleitung: ['Pour les professionnels et les proches', 'Découvrez à qui Tap for Words peut convenir, comment configurer l’application ensemble et quelles limites prendre en compte.', 'Informations pour les professionnels', 'Informations pour les proches'],
+      begleitung: ['Pour les proches, les professionnels et les associations', 'Découvrez à qui Tap for Words peut convenir, comment configurer l’application ensemble et quelles limites prendre en compte.', 'Informations pour les professionnels', 'Informations pour les proches'],
+      gruppen: ['Les proches peuvent créer des cases avec la personne : des mots familiers, des photos personnelles et des phrases importantes du quotidien.', 'Pour les professionnels, l’application est une aide à la communication facile d’accès, qui peut compléter les stratégies de CAA existantes.', 'Les associations et les groupes d’entraide peuvent partager librement le lien et les tableaux à imprimer.'],
       therapie: ['Tap for Words est-il une thérapie ?', 'Non. Tap for Words aide à converser. L’application ne remplace pas une thérapie et ne pose aucun diagnostic.'],
       behind: ['L’histoire de Tap for Words', 'Marc Schraepler von Gerlach a créé Tap for Words. Il vit en Autriche. Architecte numérique, il conçoit des solutions numériques. Il a lui-même eu une hémorragie cérébrale.', 'De cette expérience est née l’idée d’une aide à la communication simple et librement accessible pour les personnes avec aphasie. Tap for Words est un projet indépendant et non commercial.'],
       tryOut: 'Essayer Tap for Words',
@@ -144,12 +148,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Images, texte écrit, voix et dessin se complètent. Le tableau de communication personnel peut aussi être imprimé.'],
         ['Vos propres phrases, vos photos, des enregistrements de voix et un ordre des cases réglable individuellement permettent de créer un tableau de communication personnel.'],
       ],
-      austausch: ['Travaillez-vous avec des adultes aphasiques ?', 'Vos expériences, idées et avis sur Tap for Words comme aide à la communication au quotidien sont les bienvenus.'],
+      austausch: ['Travaillez-vous avec des adultes aphasiques ?', 'Vos expériences, idées et avis sur Tap for Words comme aide à la communication au quotidien sont les bienvenus. Le projet est ouvert à une évaluation indépendante.'],
     },
   },
   it: {
     ueber: {
-      intro: 'Tap for Words è un aiuto per comunicare, gratuito e senza pubblicità, per adulti con afasia. L’app aiuta nelle conversazioni di tutti i giorni. Si chiama Comunicazione Aumentativa Alternativa (CAA).',
+      intro: 'Tap for Words è un aiuto per comunicare, gratuito e senza pubblicità, per adulti con afasia. Aiuta a esprimersi, a fare scelte e a partecipare alle conversazioni. Si chiama Comunicazione Aumentativa Alternativa (CAA).',
       makeTitle: 'Che cosa posso fare con l’app?',
       eintraege: [
         ['Ascoltare delle frasi', 'Tocchi un’immagine. L’app mostra la frase e la legge ad alta voce.'],
@@ -164,7 +168,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'La ricerca facoltativa di parole con {anbieter} richiede Internet.',
       daten: ['Che cosa succede ai miei dati?', 'Le Sue frasi, le foto, le registrazioni della voce, i disegni e la scheda afasia sono salvati sul Suo dispositivo. Lo lasciano quando condivide, salva una copia o stampa qualcosa.', 'Salvi regolarmente i Suoi dati, così potrà recuperare i contenuti personali se cambia dispositivo. I disegni non fanno parte della copia di sicurezza.', 'Il sito usa una statistica di utilizzo senza cookie di tracciamento. I Suoi testi, le foto e le registrazioni personali non vengono raccolti.'],
       dataWord: 'Se usa «Trovare una parola», la Sua descrizione viene inviata a {anbieter} di {betreiber}. Non inserisca dati personali.',
-      begleitung: ['Per professionisti e familiari', 'Scopra a chi può essere adatta Tap for Words, come configurare l’app insieme e quali limiti considerare.', 'Indicazioni per professionisti', 'Indicazioni per i familiari'],
+      begleitung: ['Per familiari, professionisti e associazioni', 'Scopra a chi può essere adatta Tap for Words, come configurare l’app insieme e quali limiti considerare.', 'Indicazioni per professionisti', 'Indicazioni per i familiari'],
+      gruppen: ['I familiari possono creare caselle insieme alla persona, con parole conosciute, foto personali e frasi importanti di ogni giorno.', 'Per i professionisti l’app è un aiuto facile da usare, che può affiancare le strategie di CAA già in uso.', 'Associazioni e gruppi di auto-aiuto possono condividere liberamente il link e le tavole da stampare.'],
       therapie: ['Tap for Words è una terapia?', 'No. Tap for Words aiuta a conversare. Non sostituisce una terapia e non fa diagnosi.'],
       behind: ['Come è nato Tap for Words', 'Marc Schraepler von Gerlach ha creato Tap for Words. Vive in Austria ed è un architetto digitale: progetta soluzioni digitali. Ha avuto lui stesso un’emorragia cerebrale.', 'Da questa esperienza è nata l’idea di un aiuto per comunicare semplice e liberamente accessibile, per persone con afasia. Tap for Words è un progetto indipendente e non commerciale.'],
       tryOut: 'Prova Tap for Words',
@@ -181,12 +186,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Immagini, testo scritto, voce e disegno si completano. La tavola di comunicazione personale si può anche stampare.'],
         ['Frasi proprie, foto personali, registrazioni della voce e un ordine delle caselle regolabile individualmente permettono di creare una tavola di comunicazione personale.'],
       ],
-      austausch: ['Lavora con adulti con afasia?', 'Accogliamo volentieri esperienze, suggerimenti e commenti su Tap for Words come ausilio per la comunicazione di tutti i giorni.'],
+      austausch: ['Lavora con adulti con afasia?', 'Accogliamo volentieri esperienze, suggerimenti e commenti su Tap for Words come ausilio per la comunicazione di tutti i giorni. Il progetto è aperto a una valutazione indipendente.'],
     },
   },
   sv: {
     ueber: {
-      intro: 'Tap for Words är ett gratis och reklamfritt kommunikationsstöd för vuxna med afasi. Appen hjälper till i vardagens samtal. Det kallas alternativ och kompletterande kommunikation (AKK).',
+      intro: 'Tap for Words är ett gratis och reklamfritt kommunikationsstöd för vuxna med afasi. Det hjälper personer att uttrycka sig, göra val och delta i samtal. Det kallas alternativ och kompletterande kommunikation (AKK).',
       makeTitle: 'Vad kan jag göra med appen?',
       eintraege: [
         ['Få meningar upplästa', 'Tryck på en bild. Appen visar meningen och läser upp den.'],
@@ -201,7 +206,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Den valfria ordsökningen med {anbieter} kräver internet.',
       daten: ['Vad händer med mina uppgifter?', 'Dina personliga meningar, foton, röstinspelningar, teckningar och ditt afasikort sparas på din enhet. De lämnar den när du delar, säkerhetskopierar eller skriver ut något.', 'Säkerhetskopiera dina data regelbundet, så att du kan återskapa ditt personliga innehåll när du byter enhet. Teckningar ingår inte i säkerhetskopian.', 'Webbplatsen använder användningsstatistik utan spårningskakor. Dina personliga texter, foton och röstinspelningar samlas inte in.'],
       dataWord: 'När du använder ”Hitta ett ord” skickas din beskrivning till {anbieter} från {betreiber}. Skriv inga personuppgifter där.',
-      begleitung: ['För yrkesverksamma och närstående', 'Läs om vem Tap for Words kan passa för, hur ni ställer in appen tillsammans och vilka gränser som finns.', 'Information för yrkesverksamma', 'Information för närstående'],
+      begleitung: ['För närstående, yrkesverksamma och föreningar', 'Läs om vem Tap for Words kan passa för, hur ni ställer in appen tillsammans och vilka gränser som finns.', 'Information för yrkesverksamma', 'Information för närstående'],
+      gruppen: ['Närstående kan skapa rutor tillsammans med personen, med välkända ord, egna foton och viktiga fraser från vardagen.', 'För yrkesverksamma är appen ett lättillgängligt kommunikationsstöd som kan komplettera befintliga AKK-strategier.', 'Föreningar och självhjälpsgrupper får gärna dela länken och tavlorna för utskrift.'],
       therapie: ['Är Tap for Words en behandling?', 'Nej. Tap for Words är ett stöd i samtal. Appen ersätter inte behandling och ställer ingen diagnos.'],
       behind: ['Så kom Tap for Words till', 'Marc Schraepler von Gerlach har skapat Tap for Words. Han bor i Österrike och är digital arkitekt och utformar digitala lösningar. Han har själv haft en hjärnblödning.', 'Ur den erfarenheten växte idén om ett enkelt och fritt tillgängligt kommunikationsstöd för personer med afasi. Tap for Words är ett oberoende, icke-kommersiellt projekt.'],
       tryOut: 'Prova Tap for Words',
@@ -218,12 +224,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Bild, skriven text, tal och teckning stöder varandra. Den personliga kommunikationstavlan kan också skrivas ut.'],
         ['Egna meningar, personliga foton, röstinspelningar och en individuellt anpassningsbar ordning på rutorna gör det möjligt att skapa en personlig kommunikationstavla.'],
       ],
-      austausch: ['Arbetar du med vuxna med afasi?', 'Vi tar gärna emot dina erfarenheter, förslag och synpunkter om Tap for Words som kommunikationsstöd i vardagen.'],
+      austausch: ['Arbetar du med vuxna med afasi?', 'Vi tar gärna emot dina erfarenheter, förslag och synpunkter om Tap for Words som kommunikationsstöd i vardagen. Projektet är öppet för oberoende utvärdering.'],
     },
   },
   es: {
     ueber: {
-      intro: 'Tap for Words es una ayuda para comunicarse, gratuita y sin publicidad, para adultos con afasia. La aplicación ayuda en las conversaciones del día a día. Esto se llama comunicación aumentativa y alternativa (CAA).',
+      intro: 'Tap for Words es una ayuda para comunicarse, gratuita y sin publicidad, para adultos con afasia. Ayuda a expresarse, a tomar decisiones y a participar en las conversaciones. Esto se llama comunicación aumentativa y alternativa (CAA).',
       makeTitle: '¿Qué puedo hacer con ella?',
       eintraege: [
         ['Escuchar frases', 'Toque una imagen. La aplicación muestra la frase y la lee en voz alta.'],
@@ -238,7 +244,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'La búsqueda opcional de palabras con {anbieter} necesita Internet.',
       daten: ['¿Qué pasa con mis datos?', 'Sus frases, fotos, grabaciones de voz, dibujos y su tarjeta de afasia se guardan en su dispositivo. Salen de él cuando usted comparte, guarda una copia o imprime algo.', 'Guarde sus datos con regularidad para poder restaurar sus contenidos personales si cambia de dispositivo. Los dibujos no forman parte de la copia de seguridad.', 'El sitio web utiliza una estadística de uso sin cookies de seguimiento. No se recogen sus textos, fotos ni grabaciones de voz personales.'],
       dataWord: 'Si usa «Encontrar una palabra», su descripción se envía a {anbieter}, de {betreiber}. No escriba allí datos personales.',
-      begleitung: ['Para profesionales y familiares', 'Descubra para quién puede ser adecuada Tap for Words, cómo configurarla en compañía y qué límites hay que tener en cuenta.', 'Información para profesionales', 'Información para familiares'],
+      begleitung: ['Para familiares, profesionales y asociaciones', 'Descubra para quién puede ser adecuada Tap for Words, cómo configurarla en compañía y qué límites hay que tener en cuenta.', 'Información para profesionales', 'Información para familiares'],
+      gruppen: ['La familia puede crear casillas junto con la persona, con palabras conocidas, fotos propias y frases importantes del día a día.', 'Para profesionales, la aplicación es una ayuda accesible que puede complementar las estrategias de CAA existentes.', 'Las asociaciones y los grupos de ayuda mutua pueden compartir libremente el enlace y los tableros para imprimir.'],
       therapie: ['¿Es Tap for Words una terapia?', 'No. Tap for Words ayuda a conversar. No sustituye una terapia ni hace diagnósticos.'],
       behind: ['Cómo nació Tap for Words', 'Marc Schraepler von Gerlach creó Tap for Words. Vive en Austria y es arquitecto digital: diseña soluciones digitales. Él mismo tuvo una hemorragia cerebral.', 'De esa experiencia surgió la idea de una ayuda para comunicarse sencilla y de libre acceso para personas con afasia. Tap for Words es un proyecto independiente y sin fines comerciales.'],
       tryOut: 'Probar Tap for Words',
@@ -255,12 +262,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Imágenes, texto escrito, voz y dibujo se complementan. El tablero de comunicación personal también se puede imprimir.'],
         ['Las frases propias, las fotos personales, las grabaciones de voz y un orden de las casillas ajustable de forma individual permiten crear un tablero de comunicación personal.'],
       ],
-      austausch: ['¿Trabaja con adultos con afasia?', 'Agradecemos sus experiencias, sugerencias y comentarios sobre Tap for Words como ayuda para comunicarse en el día a día.'],
+      austausch: ['¿Trabaja con adultos con afasia?', 'Agradecemos sus experiencias, sugerencias y comentarios sobre Tap for Words como ayuda para comunicarse en el día a día. El proyecto está abierto a una evaluación independiente.'],
     },
   },
   pt: {
     ueber: {
-      intro: 'O Tap for Words é um recurso de comunicação gratuito e sem anúncios para adultos com afasia. O aplicativo ajuda nas conversas do dia a dia. Isso se chama comunicação aumentativa e alternativa (CAA).',
+      intro: 'O Tap for Words é um recurso de comunicação gratuito e sem anúncios para adultos com afasia. Ele ajuda a se expressar, a fazer escolhas e a participar das conversas. Isso se chama comunicação aumentativa e alternativa (CAA).',
       makeTitle: 'O que posso fazer com ele?',
       eintraege: [
         ['Ouvir frases', 'Toque em uma imagem. O aplicativo mostra a frase e a lê em voz alta.'],
@@ -275,7 +282,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'A busca opcional de palavras com o {anbieter} precisa de internet.',
       daten: ['O que acontece com meus dados?', 'Suas frases, fotos, gravações de voz, desenhos e seu cartão de afasia ficam salvos no seu dispositivo. Eles saem dele quando você compartilha, faz uma cópia de segurança ou imprime algo.', 'Faça backup dos seus dados regularmente para poder restaurar seus conteúdos pessoais se trocar de dispositivo. Os desenhos não fazem parte do backup.', 'O site usa uma estatística de uso sem cookies de rastreamento. Seus textos, fotos e gravações de voz pessoais não são coletados.'],
       dataWord: 'Quando você usa “Encontrar uma palavra”, sua descrição é enviada ao {anbieter}, da {betreiber}. Não digite dados pessoais lá.',
-      begleitung: ['Para profissionais e familiares', 'Saiba para quem o Tap for Words pode ser adequado, como configurar o aplicativo em conjunto e quais limites considerar.', 'Informações para profissionais', 'Informações para familiares'],
+      begleitung: ['Para familiares, profissionais e associações', 'Saiba para quem o Tap for Words pode ser adequado, como configurar o aplicativo em conjunto e quais limites considerar.', 'Informações para profissionais', 'Informações para familiares'],
+      gruppen: ['A família pode criar blocos junto com a pessoa, com palavras conhecidas, fotos próprias e frases importantes do dia a dia.', 'Para profissionais, o aplicativo é um recurso acessível que pode complementar as estratégias de CAA já usadas.', 'Associações e grupos de apoio podem compartilhar livremente o link e as pranchas para imprimir.'],
       therapie: ['O Tap for Words é uma terapia?', 'Não. O Tap for Words ajuda a conversar. Ele não substitui uma terapia nem faz diagnóstico.'],
       behind: ['Como surgiu o Tap for Words', 'Marc Schraepler von Gerlach criou o Tap for Words. Ele mora na Áustria e é arquiteto digital: projeta soluções digitais. Ele próprio teve uma hemorragia cerebral.', 'Dessa experiência surgiu a ideia de um recurso de comunicação simples e de livre acesso para pessoas com afasia. O Tap for Words é um projeto independente e não comercial.'],
       tryOut: 'Experimentar o Tap for Words',
@@ -292,12 +300,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Imagens, texto escrito, voz e desenho se complementam. A prancha de comunicação pessoal também pode ser impressa.'],
         ['Frases próprias, fotos pessoais, gravações de voz e uma ordem dos blocos ajustável individualmente permitem criar uma prancha de comunicação pessoal.'],
       ],
-      austausch: ['Você trabalha com adultos com afasia?', 'Agradecemos suas experiências, sugestões e comentários sobre o Tap for Words como recurso de comunicação no dia a dia.'],
+      austausch: ['Você trabalha com adultos com afasia?', 'Agradecemos suas experiências, sugestões e comentários sobre o Tap for Words como recurso de comunicação no dia a dia. O projeto está aberto a uma avaliação independente.'],
     },
   },
   nl: {
     ueber: {
-      intro: 'Tap for Words is een gratis communicatiehulp zonder reclame, voor volwassenen met afasie. De app helpt bij gesprekken in het dagelijks leven. Dit heet ondersteunde communicatie (OC).',
+      intro: 'Tap for Words is een gratis communicatiehulp zonder reclame, voor volwassenen met afasie. De app helpt om u te uiten, keuzes te maken en mee te doen aan gesprekken. Dit heet ondersteunde communicatie (OC).',
       makeTitle: 'Wat kan ik ermee doen?',
       eintraege: [
         ['Zinnen laten voorlezen', 'Tik op een afbeelding. De app toont de zin en leest hem voor.'],
@@ -312,7 +320,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Voor het optionele zoeken naar woorden met {anbieter} is internet nodig.',
       daten: ['Wat gebeurt er met mijn gegevens?', 'Uw persoonlijke zinnen, foto’s, stemopnamen, tekeningen en afasiekaart worden op uw apparaat bewaard. Ze verlaten uw apparaat als u iets deelt, een back-up maakt of print.', 'Maak regelmatig een back-up van uw gegevens. Dan kunt u uw persoonlijke inhoud terugzetten als u een ander apparaat krijgt. Tekeningen zitten niet in de back-up.', 'De website gebruikt gebruiksstatistieken zonder trackingcookies. Uw persoonlijke teksten, foto’s en stemopnamen worden daarbij niet verzameld.'],
       dataWord: 'Als u ‘Woord zoeken’ gebruikt, gaat uw beschrijving naar {anbieter} van {betreiber}. Vul daar geen persoonlijke gegevens in.',
-      begleitung: ['Voor professionals en naasten', 'Lees voor wie Tap for Words geschikt kan zijn, hoe u de app samen instelt en met welke grenzen u rekening houdt.', 'Informatie voor professionals', 'Informatie voor naasten'],
+      begleitung: ['Voor naasten, professionals en verenigingen', 'Lees voor wie Tap for Words geschikt kan zijn, hoe u de app samen instelt en met welke grenzen u rekening houdt.', 'Informatie voor professionals', 'Informatie voor naasten'],
+      gruppen: ['Naasten kunnen samen met de persoon tegels maken, met vertrouwde woorden, eigen foto’s en belangrijke zinnen uit het dagelijks leven.', 'Voor professionals is de app een laagdrempelige communicatiehulp die bestaande OC-strategieën kan aanvullen.', 'Verenigingen en zelfhulpgroepen mogen de link en de borden om te printen vrij doorgeven.'],
       therapie: ['Is Tap for Words een therapie?', 'Nee. Tap for Words helpt bij gesprekken. De app vervangt geen therapie en stelt geen diagnose.'],
       behind: ['Hoe Tap for Words is ontstaan', 'Marc Schraepler von Gerlach heeft Tap for Words gemaakt. Hij woont in Oostenrijk en is digitaal architect: hij ontwerpt digitale oplossingen. Hij heeft zelf een hersenbloeding gehad.', 'Uit die ervaring ontstond het idee voor een eenvoudige, vrij toegankelijke communicatiehulp voor mensen met afasie. Tap for Words is een onafhankelijk, niet-commercieel project.'],
       tryOut: 'Tap for Words uitproberen',
@@ -329,12 +338,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Beeld, geschreven tekst, spraak en tekenen vullen elkaar aan. Het persoonlijke communicatiebord kan ook worden geprint.'],
         ['Eigen zinnen, persoonlijke foto’s, stemopnamen en een individueel aanpasbare volgorde van de tegels maken een persoonlijk communicatiebord mogelijk.'],
       ],
-      austausch: ['Werkt u met volwassenen met afasie?', 'Wij horen graag uw ervaringen, suggesties en reacties over Tap for Words als communicatiehulp in het dagelijks leven.'],
+      austausch: ['Werkt u met volwassenen met afasie?', 'Wij horen graag uw ervaringen, suggesties en reacties over Tap for Words als communicatiehulp in het dagelijks leven. Het project staat open voor onafhankelijke evaluatie.'],
     },
   },
   pl: {
     ueber: {
-      intro: 'Tap for Words to bezpłatna pomoc w komunikacji dla dorosłych z afazją. Nie ma w niej reklam. Aplikacja pomaga w codziennych rozmowach. Specjaliści nazywają to komunikacją wspomagającą i alternatywną (AAC).',
+      intro: 'Tap for Words to bezpłatna pomoc w komunikacji dla dorosłych z afazją. Nie ma w niej reklam. Aplikacja pomaga wyrażać siebie, dokonywać wyborów i brać udział w rozmowach. Specjaliści nazywają to komunikacją wspomagającą i alternatywną (AAC).',
       makeTitle: 'Co można robić w aplikacji?',
       eintraege: [
         ['Słuchać zdań', 'Dotknij obrazka. Aplikacja pokaże zdanie i je przeczyta.'],
@@ -349,7 +358,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Opcjonalne wyszukiwanie słów z {anbieter} wymaga internetu.',
       daten: ['Co dzieje się z moimi danymi?', 'Twoje zdania, zdjęcia, nagrania głosu, rysunki i karta afazji są zapisywane na Twoim urządzeniu. Opuszczają je, gdy coś udostępniasz, tworzysz kopię zapasową lub drukujesz.', 'Regularnie twórz kopię danych, aby po zmianie urządzenia móc przywrócić swoje treści. Rysunki nie są częścią kopii zapasowej.', 'Strona korzysta ze statystyk użycia bez śledzących plików cookie. Twoje osobiste teksty, zdjęcia i nagrania głosu nie są przy tym zbierane.'],
       dataWord: 'Gdy używasz funkcji „Znajdź słowo”, Twój opis trafia do {anbieter} (firma {betreiber}). Nie wpisuj tam danych osobowych.',
-      begleitung: ['Dla specjalistów i bliskich', 'Dowiedz się, dla kogo Tap for Words może być odpowiednie, jak wspólnie przygotować aplikację i jakie ma ograniczenia.', 'Informacje dla specjalistów', 'Informacje dla bliskich'],
+      begleitung: ['Dla bliskich, specjalistów i stowarzyszeń', 'Dowiedz się, dla kogo Tap for Words może być odpowiednie, jak wspólnie przygotować aplikację i jakie ma ograniczenia.', 'Informacje dla specjalistów', 'Informacje dla bliskich'],
+      gruppen: ['Bliscy mogą tworzyć kafelki razem z osobą z afazją: ze znanymi słowami, własnymi zdjęciami i ważnymi zdaniami z życia codziennego.', 'Dla specjalistów aplikacja jest łatwo dostępną pomocą, która może uzupełniać stosowane już strategie AAC.', 'Stowarzyszenia i grupy samopomocy mogą swobodnie przekazywać link i tablice do druku.'],
       therapie: ['Czy Tap for Words to terapia?', 'Nie. Tap for Words pomaga w rozmowie. Nie zastępuje terapii i nie stawia diagnozy.'],
       behind: ['Jak powstało Tap for Words', 'Autorem Tap for Words jest Marc Schraepler von Gerlach. Mieszka w Austrii i jest architektem cyfrowym, czyli projektuje rozwiązania cyfrowe. Sam przeszedł krwotok mózgowy.', 'Z tego doświadczenia zrodził się pomysł na prostą, ogólnodostępną pomoc w komunikacji dla osób z afazją. Tap for Words to niezależny, niekomercyjny projekt.'],
       tryOut: 'Wypróbuj Tap for Words',
@@ -366,12 +376,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Obraz, tekst pisany, mowa i rysowanie się uzupełniają. Osobistą tablicę komunikacyjną można też wydrukować.'],
         ['Własne zdania, osobiste zdjęcia, nagrania głosu i indywidualnie ustawiana kolejność kafelków pozwalają stworzyć osobistą tablicę komunikacyjną.'],
       ],
-      austausch: ['Pracujesz z dorosłymi z afazją?', 'Chętnie poznamy Twoje doświadczenia, pomysły i opinie o Tap for Words jako pomocy w codziennej komunikacji.'],
+      austausch: ['Pracujesz z dorosłymi z afazją?', 'Chętnie poznamy Twoje doświadczenia, pomysły i opinie o Tap for Words jako pomocy w codziennej komunikacji. Projekt jest otwarty na niezależną ocenę.'],
     },
   },
   tr: {
     ueber: {
-      intro: 'Tap for Words, afazili yetişkinler için ücretsiz ve reklamsız bir iletişim yardımcısıdır. Günlük konuşmalarda yardım eder. Uzmanlar buna alternatif ve destekleyici iletişim (ADİ) der.',
+      intro: 'Tap for Words, afazili yetişkinler için ücretsiz ve reklamsız bir iletişim yardımcısıdır. Kendini ifade etmeye, seçim yapmaya ve konuşmalara katılmaya yardım eder. Uzmanlar buna alternatif ve destekleyici iletişim (ADİ) der.',
       makeTitle: 'Bununla ne yapabilirim?',
       eintraege: [
         ['Cümleleri sesli dinlemek', 'Bir resme dokunun. Uygulama cümleyi gösterir ve sesli okur.'],
@@ -386,7 +396,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'İsteğe bağlı {anbieter} kelime araması için internet gerekir.',
       daten: ['Verilerime ne oluyor?', 'Kişisel cümleleriniz, fotoğraflarınız, ses kayıtlarınız, çizimleriniz ve afazi kartınız cihazınızda saklanır. Bir şey paylaştığınızda, yedeklediğinizde ya da yazdırdığınızda cihazdan çıkarlar.', 'Cihaz değiştirdiğinizde kişisel içeriklerinizi geri yükleyebilmek için verilerinizi düzenli olarak yedekleyin. Çizimler yedeğe girmez.', 'Web sitesi, izleme çerezleri olmadan kullanım istatistiği tutar. Kişisel yazılarınız, fotoğraflarınız ve ses kayıtlarınız toplanmaz.'],
       dataWord: '“Kelime bul” özelliğini kullandığınızda tarifiniz {betreiber} şirketinin {anbieter} hizmetine gider. Oraya kişisel bilgi yazmayın.',
-      begleitung: ['Uzmanlar ve aileler için', 'Tap for Words kimler için uygun olabilir, birlikte nasıl hazırlanır ve sınırları nelerdir, öğrenin.', 'Uzmanlar için bilgi', 'Yakınlar için bilgi'],
+      begleitung: ['Yakınlar, uzmanlar ve dernekler için', 'Tap for Words kimler için uygun olabilir, birlikte nasıl hazırlanır ve sınırları nelerdir, öğrenin.', 'Uzmanlar için bilgi', 'Yakınlar için bilgi'],
+      gruppen: ['Yakınlar, kişiyle birlikte tanıdık kelimeler, kendi fotoğrafları ve günlük hayattan önemli cümlelerle kutucuklar hazırlayabilir.', 'Uzmanlar için uygulama, var olan ADİ yöntemlerini tamamlayabilen, kolay erişilen bir iletişim yardımcısıdır.', 'Dernekler ve öz yardım grupları bağlantıyı ve yazdırılabilir panoları serbestçe paylaşabilir.'],
       therapie: ['Tap for Words bir terapi mi?', 'Hayır. Tap for Words konuşmalarda size yardım eder. Terapinin yerini tutmaz ve tanı koymaz.'],
       behind: ['Tap for Words nasıl ortaya çıktı', 'Tap for Words, Marc Schraepler von Gerlach tarafından geliştirildi. Avusturya’da yaşıyor ve dijital mimar olarak dijital çözümler tasarlıyor. Kendisi de beyin kanaması geçirdi.', 'Afazili kişiler için basit ve herkese açık bir iletişim yardımcısı fikri bu deneyimden doğdu. Tap for Words bağımsız ve ticari olmayan bir projedir.'],
       tryOut: 'Tap for Words uygulamasını dene',
@@ -403,12 +414,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Resimler, yazı, sesli okuma ve çizim birbirini tamamlar. Kişisel iletişim panosu yazdırılabilir.'],
         ['Kendi cümleleri, kişisel fotoğraflar, ses kayıtları ve ayarlanabilir kutucuk sırası kişisel bir iletişim panosu sağlar.'],
       ],
-      austausch: ['Afazili yetişkinlerle mi çalışıyorsunuz?', 'Günlük bir iletişim yardımcısı olarak Tap for Words hakkındaki deneyimlerinizi, önerilerinizi ve geri bildiriminizi bekliyoruz.'],
+      austausch: ['Afazili yetişkinlerle mi çalışıyorsunuz?', 'Günlük bir iletişim yardımcısı olarak Tap for Words hakkındaki deneyimlerinizi, önerilerinizi ve geri bildiriminizi bekliyoruz. Proje bağımsız değerlendirmeye açıktır.'],
     },
   },
   uk: {
     ueber: {
-      intro: 'Tap for Words безкоштовно і без реклами допомагає спілкуватися дорослим з афазією. Застосунок підтримує у щоденних розмовах. Фахівці називають це альтернативною та додатковою комунікацією (АДК).',
+      intro: 'Tap for Words безкоштовно і без реклами допомагає спілкуватися дорослим з афазією. Застосунок допомагає висловитися, зробити вибір і брати участь у розмовах. Фахівці називають це альтернативною та додатковою комунікацією (АДК).',
       makeTitle: 'Що можна з ним робити?',
       eintraege: [
         ['Слухати фрази', 'Торкніться малюнка. Застосунок покаже фразу й озвучить її.'],
@@ -423,7 +434,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Для необов’язкового пошуку слова з {anbieter} потрібен інтернет.',
       daten: ['Що відбувається з моїми даними?', 'Ваші фрази, фото, записи голосу, малюнки й картка афазії зберігаються на Вашому пристрої. Вони залишають його, коли Ви чимось ділитеся, зберігаєте копію або друкуєте.', 'Регулярно зберігайте копію даних, щоб відновити їх на іншому пристрої. Малюнки до копії не входять.', 'Сайт веде статистику відвідувань без відстежувальних файлів cookie. Ваші тексти, фото й записи голосу не збираються.'],
       dataWord: 'Коли Ви користуєтеся функцією «Знайти слово», Ваш опис надсилається до {anbieter} від {betreiber}. Не вводьте там особистих даних.',
-      begleitung: ['Для фахівців і родин', 'Дізнайтеся, кому може підійти Tap for Words, як налаштувати його разом і які є обмеження.', 'Інформація для фахівців', 'Інформація для близьких'],
+      begleitung: ['Для близьких, фахівців і спільнот', 'Дізнайтеся, кому може підійти Tap for Words, як налаштувати його разом і які є обмеження.', 'Інформація для фахівців', 'Інформація для близьких'],
+      gruppen: ['Близькі можуть створювати плитки разом із людиною: зі знайомими словами, власними фото й важливими щоденними фразами.', 'Для фахівців це доступний засіб спілкування, який може доповнити наявні стратегії АДК.', 'Об’єднання та групи взаємодопомоги можуть вільно поширювати посилання й дошки для друку.'],
       therapie: ['Чи Tap for Words є терапією?', 'Ні. Tap for Words допомагає у розмовах. Він не замінює терапії та не ставить діагнозів.'],
       behind: ['Як з’явився Tap for Words', 'Tap for Words створив Marc Schraepler von Gerlach. Він живе в Австрії та працює цифровим архітектором, проєктує цифрові рішення. Він сам пережив крововилив у мозок.', 'Із цього досвіду виникла ідея простої, доступної всім допомоги у спілкуванні для людей з афазією. Tap for Words є незалежним некомерційним проєктом.'],
       tryOut: 'Спробувати Tap for Words',
@@ -440,12 +452,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Малюнки, текст, озвучення й малювання доповнюють одне одного. Власну дошку для спілкування можна надрукувати.'],
         ['Власні речення, особисті фото, записи голосу й порядок плиток, який можна змінити, роблять дошку особистою.'],
       ],
-      austausch: ['Ви працюєте з дорослими з афазією?', 'Ми будемо раді Вашому досвіду, порадам і відгукам про Tap for Words як щоденну допомогу у спілкуванні.'],
+      austausch: ['Ви працюєте з дорослими з афазією?', 'Ми будемо раді Вашому досвіду, порадам і відгукам про Tap for Words як щоденну допомогу у спілкуванні. Проєкт відкритий для незалежного оцінювання.'],
     },
   },
   ru: {
     ueber: {
-      intro: 'Tap for Words бесплатно и без рекламы помогает общаться взрослым с афазией. Приложение поддерживает в повседневных разговорах. Специалисты называют это альтернативной и дополнительной коммуникацией (АДК).',
+      intro: 'Tap for Words бесплатно и без рекламы помогает общаться взрослым с афазией. Приложение помогает выразить себя, сделать выбор и участвовать в разговорах. Специалисты называют это альтернативной и дополнительной коммуникацией (АДК).',
       makeTitle: 'Что можно с ним делать?',
       eintraege: [
         ['Слушать фразы', 'Коснитесь картинки. Приложение покажет фразу и озвучит её.'],
@@ -460,7 +472,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: 'Для необязательного поиска слова с {anbieter} нужен интернет.',
       daten: ['Что происходит с моими данными?', 'Ваши фразы, фото, записи голоса, рисунки и карточка афазии хранятся на вашем устройстве. Они покидают его, когда вы чем-то делитесь, сохраняете копию или печатаете.', 'Регулярно сохраняйте копию данных, чтобы восстановить их на другом устройстве. Рисунки в копию не входят.', 'Сайт ведёт статистику посещений без отслеживающих файлов cookie. Ваши тексты, фото и записи голоса не собираются.'],
       dataWord: 'Когда вы пользуетесь функцией «Найти слово», ваше описание отправляется в {anbieter} от {betreiber}. Не вводите там личных данных.',
-      begleitung: ['Для специалистов и семей', 'Узнайте, кому может подойти Tap for Words, как настроить его вместе и какие есть ограничения.', 'Информация для специалистов', 'Информация для близких'],
+      begleitung: ['Для близких, специалистов и объединений', 'Узнайте, кому может подойти Tap for Words, как настроить его вместе и какие есть ограничения.', 'Информация для специалистов', 'Информация для близких'],
+      gruppen: ['Близкие могут создавать плитки вместе с человеком: со знакомыми словами, своими фото и важными повседневными фразами.', 'Для специалистов это доступное средство общения, которое может дополнить имеющиеся стратегии АДК.', 'Объединения и группы взаимопомощи могут свободно делиться ссылкой и досками для печати.'],
       therapie: ['Является ли Tap for Words терапией?', 'Нет. Tap for Words помогает в разговорах. Приложение не заменяет терапию и не ставит диагнозов.'],
       behind: ['Как появился Tap for Words', 'Tap for Words создал Marc Schraepler von Gerlach. Он живёт в Австрии и работает цифровым архитектором, проектирует цифровые решения. Он сам пережил кровоизлияние в мозг.', 'Из этого опыта возникла идея простой, доступной всем помощи в общении для людей с афазией. Tap for Words является независимым некоммерческим проектом.'],
       tryOut: 'Попробовать Tap for Words',
@@ -477,12 +490,12 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Картинки, текст, озвучивание и рисование дополняют друг друга. Свою доску для общения можно распечатать.'],
         ['Свои предложения, личные фото, записи голоса и порядок плиток, который можно изменить, делают доску личной.'],
       ],
-      austausch: ['Вы работаете со взрослыми с афазией?', 'Мы будем рады вашему опыту, советам и отзывам о Tap for Words как повседневной помощи в общении.'],
+      austausch: ['Вы работаете со взрослыми с афазией?', 'Мы будем рады вашему опыту, советам и отзывам о Tap for Words как повседневной помощи в общении. Проект открыт для независимой оценки.'],
     },
   },
   zh: {
     ueber: {
-      intro: 'Tap for Words 免费、没有广告，帮助成年失语症人士在日常谈话中沟通。专业上叫作辅助沟通（AAC）。',
+      intro: 'Tap for Words 免费、没有广告，帮助成年失语症人士表达自己、做出选择、参与谈话。专业上叫作辅助沟通（AAC）。',
       makeTitle: '可以用它做什么？',
       eintraege: [
         ['听句子', '点一张图。应用会显示句子并读出来。'],
@@ -497,7 +510,8 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
       wordOffline: '用 {anbieter} 找词是可选功能，需要网络。',
       daten: ['我的数据会怎样处理？', '您的句子、照片、录音、画和失语症卡片都保存在您的设备上。只有当您分享、备份或打印时，它们才会离开设备。', '请经常备份数据，这样换设备时可以恢复。备份不包括画。', '网站统计访问量，不使用跟踪 Cookie。我们不收集您的文字、照片和录音。'],
       dataWord: '使用“找词”时，您的描述会发送到 {betreiber} 的 {anbieter}。请不要在那里写个人信息。',
-      begleitung: ['给专业人员和家人', '了解 Tap for Words 适合谁，怎样一起设置，有哪些限制。', '给专业人员的信息', '给家人的信息'],
+      begleitung: ['给家人、专业人员和协会', '了解 Tap for Words 适合谁，怎样一起设置，有哪些限制。', '给专业人员的信息', '给家人的信息'],
+      gruppen: ['家人可以和本人一起制作图卡，用熟悉的词、自己的照片和日常生活中重要的句子。', '对专业人员来说，这是一个容易上手的沟通工具，可以补充已有的辅助沟通方法。', '协会和互助小组可以自由分享链接和可打印的沟通板。'],
       therapie: ['Tap for Words 是治疗吗？', '不是。Tap for Words 帮助谈话，不能代替治疗，也不做诊断。'],
       behind: ['Tap for Words 的由来', 'Tap for Words 由 Marc Schraepler von Gerlach 制作。他住在奥地利，是数字架构师，设计数字解决方案。他自己经历过脑出血。', '这段经历让他想到，要为失语症人士做一个简单、人人能用的沟通工具。Tap for Words 是独立的非商业项目。'],
       tryOut: '试用 Tap for Words',
@@ -514,7 +528,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['图片、文字、朗读和画画互相补充。自己的沟通板可以打印。'],
         ['自己的句子、照片、录音和可以改变的图卡顺序，让沟通板更个人化。'],
       ],
-      austausch: ['您的工作和成年失语症人士有关吗？', '欢迎告诉我们您使用 Tap for Words 的经验、建议和意见。'],
+      austausch: ['您的工作和成年失语症人士有关吗？', '欢迎告诉我们您使用 Tap for Words 的经验、建议和意见。本项目欢迎独立评估。'],
     },
   },
 };

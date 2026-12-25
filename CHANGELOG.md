@@ -7,6 +7,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** Pass on single tiles of your own to another device, for example tiles that your family has prepared. You see every tile first and choose which ones you want.
 - **Data:** Adding tiles from such a file never changes your existing tiles, their order, your aphasia card or your settings. The full backup works as before and older backups can still be restored.
 - **New:** Four more phrases to choose from when you arrange your board: “What’s new?”, “I see it differently.”, “I want to talk about something else.” and “Please stop.” The tiles on your board stay where they are.
+- **Improved:** The advice for family and friends now also mentions short sentences, writing down key words and preparing tiles together.
+- **Improved:** The website explains more clearly what the app offers families, professionals and associations, what has not been studied yet, and how to try it out responsibly.
+- **Fixed:** In Italian, two different tiles spoke the same sentence.
 
 ## [1.12.2] - 2026-12-25
 

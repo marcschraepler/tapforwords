@@ -118,7 +118,7 @@ export const it: AppTexts = {
     { wort: 'Molto', text: 'Molto.' },
   ],
   satzanfaenge: [
-    { label: 'Vorrei …', start: 'Vorrei', ende: '.', additions: ['mangiare qualcosa', 'bere qualcosa', 'andare a casa', 'fare una passeggiata', 'telefonare', 'guardare la TV', 'dormire', 'stare in pace'] },
+    { label: 'Vorrei …', start: 'Vorrei', ende: '.', additions: ['mangiare qualcosa', 'bere qualcosa', 'andare a casa', 'fare una passeggiata', 'telefonare', 'guardare la TV', 'dormire', 'stare per conto mio'] },
     { label: 'Ho bisogno …', start: 'Ho bisogno', ende: '.', additions: ['di aiuto', 'di silenzio', 'di tempo', 'di acqua', 'dei miei occhiali', 'del mio telefono', 'di una pausa', 'di una penna'] },
     { label: 'Non voglio …', start: 'Non voglio', ende: '.', additions: ['mangiare', 'bere', 'telefonare', 'restare senza compagnia', 'parlarne', 'disturbi'] },
     { label: 'Cerco …', start: 'Cerco', ende: '.', additions: ['i miei occhiali', 'il mio telefono', 'la mia chiave', 'la mia borsa', 'il bagno', 'la mia famiglia'] },
@@ -131,7 +131,7 @@ export const it: AppTexts = {
     'vorlage-telefonieren': 'Telefonare',
     'vorlage-fernsehen': 'Guardare la TV',
     'vorlage-schlafen': 'Dormire',
-    'vorlage-allein': 'Stare in pace',
+    'vorlage-allein': 'Per conto mio',
     'vorlage-brille': 'Occhiali',
     'vorlage-handy': 'Telefono',
     'vorlage-pause': 'Pausa',

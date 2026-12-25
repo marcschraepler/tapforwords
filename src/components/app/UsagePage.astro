@@ -23,6 +23,8 @@ const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
   <ul>{s.notForList.map((x) => <li>{x}</li>)}</ul>
   <h2>{s.unknown}</h2>
   <p>{backgroundTexts(language).evaluationNotice} {s.unknownText}</p>
+  <h2>{s.trial}</h2>
+  <p>{s.trialText}</p>
   <h2>{s.setUp}</h2>
   <p>{s.setUpText}</p>
   <p>{b.professionals} <a href={boardsPath(language)}>{b.boards}</a> · <a href={boardsPrintPath(language)}>{b.pdfs}</a></p>

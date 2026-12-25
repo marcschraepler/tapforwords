@@ -105,6 +105,7 @@ const jsonLd = {
             </section>
             <section aria-labelledby="us-begleitung">
               <h2 class="app-site-h2" id="us-begleitung">{guidanceTitle}</h2>
+              {x.gruppen.map((text) => <p>{text}</p>)}
               <p>{guidanceText}</p>
               <p>{SCOPE_TEXTS[language].languagesText}</p>
               <p class="us-welt-links">
