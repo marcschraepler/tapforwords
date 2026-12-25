@@ -142,7 +142,7 @@ export const pl: AppTexts = {
   satzanfaenge: [
     { label: 'Chcę …', start: 'Chcę', ende: '.', additions: ['coś zjeść', 'coś wypić', 'iść do domu', 'wyjść na spacer', 'zadzwonić', 'obejrzeć telewizję', 'spać', 'pobyć w spokoju'] },
     { label: 'Potrzebuję …', start: 'Potrzebuję', ende: '.', additions: ['pomocy', 'spokoju', 'czasu', 'wody', 'okularów', 'telefonu', 'przerwy', 'długopisu'] },
-    { label: 'Nie chcę …', start: 'Nie chcę', ende: '.', additions: ['jeść', 'pić', 'dzwonić', 'być bez towarzystwa', 'o tym mówić', 'by mi przeszkadzano'] },
+    { label: 'Nie chcę …', start: 'Nie chcę', ende: '.', additions: ['jeść', 'pić', 'dzwonić', 'być bez towarzystwa', 'o tym mówić', ', by mi przeszkadzano'] },
     { label: 'Szukam …', start: 'Szukam', ende: '.', additions: ['okularów', 'telefonu', 'kluczy', 'torby', 'toalety', 'rodziny'] },
     { label: 'Czuję się …', start: 'Czuję się', ende: '.', additions: ['dobrze', 'źle', 'bez sił', 'samotnie', 'niepewnie', 'spokojnie'] },
     { label: 'Gdzie jest …?', start: 'Gdzie jest', ende: '?', additions: ['toaleta', 'moja córka', 'mój syn', 'lekarz', 'mój telefon', 'wyjście'] },

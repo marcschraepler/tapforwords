@@ -9,7 +9,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **New:** Four more phrases to choose from when you arrange your board: “What’s new?”, “I see it differently.”, “I want to talk about something else.” and “Please stop.” The tiles on your board stay where they are.
 - **Improved:** The advice for family and friends now also mentions short sentences, writing down key words and preparing tiles together.
 - **Improved:** The website explains more clearly what the app offers families, professionals and associations, what has not been studied yet, and how to try it out responsibly.
-- **Fixed:** In Italian, two different tiles spoke the same sentence.
+- **Fixed:** In Italian, two different tiles spoke the same sentence. Small spelling mistakes in Spanish and Polish are corrected.
 
 ## [1.12.2] - 2026-12-25
 

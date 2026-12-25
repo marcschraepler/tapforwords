@@ -264,7 +264,7 @@ function readSource(t: AppTexts, language: Language, id: string, q: Source): { w
     const addition = group.additions[index];
     return {
       wort: t.templatesWords[id as keyof typeof t.templatesWords],
-      text: `${group.start} ${addition}${group.ende}`.trimStart(),
+      text: sentenceFrom(group, addition),
     };
   }
   const ort = t.situationen.find((s) => s.art === q.ort)!;
@@ -274,6 +274,9 @@ function readSource(t: AppTexts, language: Language, id: string, q: Source): { w
 
 /** All built-in identifiers in library order, without texts; the browser needs only this list. */
 export const ALL_PHRASES_IDS: readonly string[] = PHRASES_META.map((m) => m.id);
+
+/** `start` is empty where the verb comes last (Turkish) or the form changes with the noun. An addition may bring its own comma (Polish). */
+export const sentenceFrom = (a: { start: string; ende: string }, addition: string) => `${a.start} ${addition}${a.ende}`.replace(' ,', ',').trimStart();
 
 export function buildLibrary(t: AppTexts, language: Language): PhrasesLibrary {
   const categories: LibraryCategory[] = CATEGORY_IDS.map((id) => ({

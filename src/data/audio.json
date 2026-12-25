@@ -1415,7 +1415,6 @@
    "Se trata de una persona.": "d09f904298340733",
    "Sí.": "0e21e4f8952df607",
    "Tengo afasia. Me faltan las palabras, no la razón.": "410240a39c6dd0a3",
-   "Tengo afasia. Por favor, hable despacio, haga preguntas de sí o no y déme tiempo.": "8795418389d20446",
    "Tengo calor.": "7ddddcdab3bdfd4c",
    "Tengo dolor.": "82caab6ebde5982c",
    "Tengo frío.": "c5a00b2d8188dcb2",
@@ -1461,7 +1460,10 @@
    "Quiero hablar de otra cosa.": "986896b1ef1ca6ed",
    "Yo lo veo de otra manera.": "1f090df04c0e55a1",
    "Pare, por favor.": "4559cdf0a18aa0d5",
-   "¿Qué hay de nuevo?": "5139b60aafb892ed"
+   "¿Qué hay de nuevo?": "5139b60aafb892ed",
+   "Por favor, deme los documentos por escrito.": "0b40d129b9061c63",
+   "Por favor, deme una nueva cita.": "c6e23c16b5ed2e6a",
+   "Tengo afasia. Por favor, hable despacio, haga preguntas de sí o no y deme tiempo.": "d4db5bad7618636e"
   },
   "m": {
    "Apague la luz, por favor.": "25783f7482acffea",
@@ -1556,7 +1558,6 @@
    "Se trata de una persona.": "8dbaedbea5a837b8",
    "Sí.": "8912312de2914ae3",
    "Tengo afasia. Me faltan las palabras, no la razón.": "4d9658478b10efdc",
-   "Tengo afasia. Por favor, hable despacio, haga preguntas de sí o no y déme tiempo.": "5249c6879447f893",
    "Tengo calor.": "06a18775599bdf5b",
    "Tengo dolor.": "9772cc8fbc067c6b",
    "Tengo frío.": "a558a11db3690150",
@@ -1602,7 +1603,10 @@
    "Quiero hablar de otra cosa.": "3d78e0911b59d6df",
    "Yo lo veo de otra manera.": "2a66d525d6fd9762",
    "Pare, por favor.": "f6d555c88063adc6",
-   "¿Qué hay de nuevo?": "e1e6cad84d00d005"
+   "¿Qué hay de nuevo?": "e1e6cad84d00d005",
+   "Por favor, deme los documentos por escrito.": "8aa8e509c716ee4e",
+   "Por favor, deme una nueva cita.": "6c6b739c0cbe42cf",
+   "Tengo afasia. Por favor, hable despacio, haga preguntas de sí o no y deme tiempo.": "e529ffb78c145a99"
   }
  },
  "pt": {
@@ -2147,7 +2151,8 @@
    "Chcę porozmawiać o czymś innym.": "46f594a705c27043",
    "Mam inne zdanie.": "ce4c18dc54e62429",
    "Proszę przestać.": "260f4d196b316591",
-   "Co nowego u Ciebie?": "b4f5572a3fc59507"
+   "Co nowego u Ciebie?": "b4f5572a3fc59507",
+   "Nie chcę, by mi przeszkadzano.": "e14124cd89f13e00"
   },
   "m": {
    "Bardzo.": "9165e8f0818268d9",
@@ -2281,7 +2286,8 @@
    "Chcę porozmawiać o czymś innym.": "8c190c8d6748fc83",
    "Mam inne zdanie.": "c43e13238d3d9462",
    "Proszę przestać.": "a297c45a0a5cddd4",
-   "Co nowego u Ciebie?": "9153d28fc6fbb4c8"
+   "Co nowego u Ciebie?": "9153d28fc6fbb4c8",
+   "Nie chcę, by mi przeszkadzano.": "ae092d9943b36c9b"
   }
  },
  "uk": {
