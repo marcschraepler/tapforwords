@@ -1,18 +1,21 @@
 ---
 import { appContent, type Language } from '../../lib/app';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 interface Props { language: Language }
 const t = appContent(Astro.props.language).helpPage;
 const texts = { fest: t.ownNotice, offen: t.loadNotice, knopf: t.loadButton, running: t.loadRunning, abbrechen: t.loadCancel, fertig: t.loadDone, remove: t.loadRemove, fehler: t.loadError };
 ---
 
-<div class="app-load" data-app-load data-texts={JSON.stringify(texts)}>
+<div class="app-load" data-app-load hidden data-texts={JSON.stringify(texts)}>
+  <h2 class="app-fieldtitle">{SETTINGS_TEXTS[Astro.props.language].ownSentences}</h2>
   <p data-app-load-text role="status"></p>
   <progress class="app-load-progress" data-app-load-progress max="100" value="0" hidden></progress>
   <button type="button" data-app-load-button hidden></button>
 </div>
 
 <style>
-  .app-load p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.4; }
+  .app-load[hidden] { display: none; }
+  .app-load p { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
   .app-load p:empty { display: none; }
   .app-load-progress { display: block; width: 100%; height: 0.625rem; margin-top: 0.5rem; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--color-brand-blue); background: var(--app-divider, #d3cfc6); }
   .app-load-progress[hidden] { display: none; }

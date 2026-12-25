@@ -1,12 +1,13 @@
 ---
 /**
- * „Zurücksetzen“ under „Meine Daten“: deletes only own content (sentences, photos, card, drafts), only after confirmation,
+ * „Eigene Daten löschen“ under „Meine Daten“: deletes only own content (sentences, photos, card, drafts), only after confirmation,
  * on the same page and without a dialog; „Behalten“ is the primary button (UX work order 07.12.2026, separate page 15.12.2026).
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
 import { DATA_TEXTS } from '../../lib/data-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { RECORDING_TEXTS } from '../../lib/recording-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -18,9 +19,9 @@ const z = t.zuruecksetzen;
 <AppLayout
   language={language}
   seite="zuruecksetzen"
-  title={`Tap for Words: ${z.titel}`}
+  title={`Tap for Words: ${z.own}`}
   description={t.areas.sicherung.description}
-  heading={z.titel}
+  heading={z.own}
   backHref={f.pfade.sicherung}
   jaNein={false}
   gear={false}
@@ -46,6 +47,7 @@ const z = t.zuruecksetzen;
         <li data-app-reset-recordings-row hidden><Icon name="ph:microphone-bold" aria-hidden="true" /><span>{RECORDING_TEXTS[language].many}</span><strong data-app-reset-recordings></strong></li>
       </ul>
       <p class="app-reset-path">{z.both}</p>
+      <p class="app-reset-stays">{SETTINGS_TEXTS[language].resetStays}</p>
       <a class="app-reset-backup" href={f.pfade.sicherung}><Icon name="ph:download-simple-bold" aria-hidden="true" /><span>{DATA_TEXTS[language].save}</span></a>
       <button type="button" class="app-button app-button-blue" data-app-reset-keep><Icon name="ph:check-bold" aria-hidden="true" /><span>{z.keep}</span></button>
       <button type="button" class="app-button app-reset-delete" data-app-reset-delete><Icon name="ph:trash-bold" aria-hidden="true" /><span>{z.loeschen}</span></button>
@@ -78,6 +80,7 @@ const z = t.zuruecksetzen;
   .app-reset-backup { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; min-height: 3rem; color: var(--app-blue-deep); font-size: 1.125rem; font-weight: 600; }
   .app-reset-backup :global(svg) { width: 1.375rem; height: 1.375rem; flex: none; }
   .app-reset-path { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+  .app-reset-stays { margin: 0; font-size: 1.0625rem; line-height: 1.4; text-wrap: balance; }
   .app-reset-question .app-button { width: 100%; min-height: 3.75rem; font-size: 1.125rem; }
   .app-reset-delete { margin-top: 1.25rem; border-color: var(--color-danger); color: var(--color-danger); }
 </style>

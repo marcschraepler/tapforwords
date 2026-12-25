@@ -10,6 +10,7 @@ import { addWithReport, loadCustom, loadSentenceImages } from '../sentences';
 import { readAppearance, setAppearance } from './appearance';
 import { readSize } from './tile-size';
 import { buildBackup, checkSpeechChoice, fileName, readBackup, type BackupPhoto, type DefaultChange } from '../backup';
+import { confirmRestore } from './restore-question';
 import { asBlob, asDataUrl, inApp, iphone, partsOrLoad } from './files';
 import { tileShare } from './tile-share';
 import { TILES_KIND } from '../tile-share';
@@ -24,13 +25,12 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-app-backup]');
   if (!box) return;
   const openTiles = tileShare(root, signal);
+  const ask = confirmRestore(root, signal);
   const { t, language } = pageTexts();
   const r = JSON.parse(box.dataset.appRecordingTexts ?? '{}') as Partial<RecordingTexts>;
   const message = box.querySelector<HTMLElement>('[data-app-backup-message]');
   const choice = box.querySelector<HTMLInputElement>('[data-app-backup-file]');
-  const notice = box.querySelector<HTMLElement>('[data-app-backup-hint]');
   const notify = (text: string, error = false) => {
-    if (notice) notice.hidden = true;
     if (!message) return;
     message.textContent = text;
     message.classList.toggle('app-error', error);
@@ -102,12 +102,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
   box.querySelector('[data-app-backup-load]')?.addEventListener(
     'click',
     () => {
-      // What loading will do is shown before anything is taken over.
-      if (notice) {
-        notice.textContent = notice.dataset.text ?? '';
-        notice.hidden = false;
-        if (message) message.hidden = true;
-      }
+      notify('');
       choice?.click();
     },
     { signal },
@@ -131,6 +126,8 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
         return notify(t.backupWrong, true);
       }
 
+      if (!(await ask())) return;
+
       let complete = true;
       let filesFailed = false;
       const remember = (key: string, value: unknown): boolean => {
@@ -144,7 +141,7 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       const sentencesNew = b.adopted > 0 && remember(STORAGE_KEYS.SENTENCES, b.liste.slice(0, CUSTOM_MAX_COUNT)) ? b.adopted : 0;
 
       if (content.satzbilder)
-        remember(STORAGE_KEYS.SENTENCE_IMAGES, { ...loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)), ...content.satzbilder });
+        remember(STORAGE_KEYS.SENTENCE_IMAGES, { ...content.satzbilder, ...loadSentenceImages(read(STORAGE_KEYS.SENTENCE_IMAGES)) });
 
       let photosNew = 0;
       let photosBefore: string[] = [];

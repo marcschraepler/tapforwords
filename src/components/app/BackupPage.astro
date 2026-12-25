@@ -1,13 +1,13 @@
 ---
 /**
- * „Meine Daten“: one sentence, a group with two actions (they trigger immediately, hence no arrow), a second one for passing
- * on single own tiles, then one row for resetting.
- * What happens on loading is only shown on tapping, not in advance (task of 15.12.2026).
+ * „Meine Daten“: three titled sections: back up and restore, pass on single own tiles, delete.
+ * Loading a backup replaces things, so it asks after the file was read and before anything is written.
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { DATA_TEXTS } from '../../lib/data-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { RECORDING_TEXTS } from '../../lib/recording-texts';
 import { NATIVE } from '../../lib/native';
 import { TILE_SHARE_TEXTS } from '../../lib/tile-share-texts';
@@ -17,8 +17,9 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const d = DATA_TEXTS[language];
-const names = (text: string) => text.replace('{settings}', t.heading).replace('{myData}', d.titel);
-const share = { ...TILE_SHARE_TEXTS[language], created: names(TILE_SHARE_TEXTS[language].created) };
+const s = SETTINGS_TEXTS[language];
+const names = (text: string) => text.replace('{settings}', t.heading).replace('{myData}', d.titel).replace('{restore}', d.restore);
+const share = { ...TILE_SHARE_TEXTS[language], created: names(TILE_SHARE_TEXTS[language].created), isBackup: names(TILE_SHARE_TEXTS[language].isBackup) };
 const { backupMissing, backupWith } = RECORDING_TEXTS[language];
 ---
 
@@ -33,6 +34,8 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   gear={false}
 >
   <p class="app-data-info" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
+  <h2 class="app-fieldtitle">{s.backupTitle}</h2>
+  <p class="app-data-info">{d.backup}</p>
   <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith })}>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>
@@ -47,11 +50,11 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
       </li>
     </ul>
     <input type="file" accept="application/json,.json" data-app-backup-file hidden tabindex="-1" aria-hidden="true" />
-    <p class="app-hint" data-app-backup-hint role="status" data-text={t.sicherung.loadText} hidden></p>
     <p class="app-message" data-app-backup-message role="status" hidden></p>
   </div>
   <div class="app-tileshare" data-app-tileshare data-texts={JSON.stringify(share)} data-symbols={imageChoice(language).map((b) => b.name).join(' ')}>
-    <p class="app-data-info" id="app-tileshare-info">{share.info}</p>
+    <h2 class="app-fieldtitle">{s.shareTitle}</h2>
+    <p class="app-data-info" id="app-tileshare-info">{s.shareIntro}</p>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-describedby="app-tileshare-info">
       <li>
         <button type="button" class="app-entry app-path-link" data-app-tileshare-give>
@@ -67,9 +70,19 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
     <input type="file" accept="application/json,.json" data-app-tileshare-file hidden tabindex="-1" aria-hidden="true" />
     <p class="app-message" data-app-tileshare-message role="status" hidden></p>
   </div>
-  <ul class="app-paths app-list-group app-with-symbol app-setapart" role="list">
-    <li><Route href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.titel} symbol="ph:arrow-counter-clockwise-bold" /></li>
+  <h2 class="app-fieldtitle">{s.deleteTitle}</h2>
+  <ul class="app-paths app-list-group app-with-symbol" role="list">
+    <li><Route href={f.pfade.zuruecksetzen} label={t.zuruecksetzen.own} symbol="ph:trash-bold" /></li>
   </ul>
+
+  <dialog class="app-alarm" data-app-restore role="alertdialog" aria-labelledby="app-restore-title" aria-describedby="app-restore-text">
+    <div class="app-alarm-card">
+      <h2 id="app-restore-title" data-app-restore-title tabindex="-1">{s.restoreQuestion}</h2>
+      <p id="app-restore-text">{s.restoreText}</p>
+      <button type="button" class="app-button app-button-blue" data-app-restore-no>{f.myPage.abbrechen}</button>
+      <button type="button" class="app-button app-button-danger" data-app-restore-yes>{d.restore}</button>
+    </div>
+  </dialog>
 
   <dialog class="app-sheet" data-app-tileshare-sheet aria-labelledby="app-tileshare-title" aria-describedby="app-tileshare-hint">
     <div class="app-sheet-header">
@@ -94,7 +107,8 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
 <style>
   .app-data-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
   .app-paths { margin: 0; }
-  .app-tileshare { margin-top: 1.5rem; }
+  h2.app-fieldtitle { margin-top: 1.75rem; }
+  .app-alarm-card h2:focus { outline: none; }
   .app-sheet-header h2:focus { outline: none; }
   .app-tileshare-all { width: 100%; min-height: 3.25rem; }
   .app-tileshare-all[hidden] { display: none; }
@@ -118,12 +132,11 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   [data-app-tileshare-confirm][aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; }
   .app-sheet-footer { position: sticky; bottom: 0; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
   .app-sheet-footer button { width: 100%; min-height: 3.5rem; }
-  .app-setapart { margin-top: 1.25rem; }
   .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   .app-paths :global(.app-entry-inner svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }
-  .app-hint { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
-  .app-hint[hidden], .app-message[hidden] { display: none; }
+  .app-message[hidden] { display: none; }
   .app-error { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
+  .app-neutral { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
   .app-message { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--app-radius-small); }
 </style>

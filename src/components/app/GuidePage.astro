@@ -1,8 +1,9 @@
 ---
-/** Entry „Hilfe“: the topics in three groups. The groups only carry a name for screen readers. */
+/** Entry „Hilfe“: the topics in three groups, named after what people want to do. */
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
 import { NATIVE } from '../../lib/native';
@@ -11,6 +12,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = helpTexts(language);
 const n = t.nav;
+const s = SETTINGS_TEXTS[language];
 ---
 
 <AppLayout
@@ -24,28 +26,31 @@ const n = t.nav;
   gear={false}
 >
   <div data-app-settings>
+    <h2 class="app-fieldtitle">{s.groupSay}</h2>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.hilfeKacheln} label={n.kacheln} symbol="ph:hand-tap-bold" /></li>
-      <li><Route href={f.pfade.hilfeEigene} label={n.eigene} symbol="ph:plus-bold" /></li>
-      <li><Route href={f.pfade.hilfeAnordnen} label={n.anordnen} symbol="ph:sliders-bold" /></li>
       <li><Route href={f.pfade.hilfeSchreiben} label={n.schreiben} symbol="ph:keyboard-bold" /></li>
       <li><Route href={f.pfade.hilfeZeichnen} label={n.zeichnen} symbol="ph:pencil-simple-bold" /></li>
       {WORD_FIND_ACTIVE && <li><Route href={f.pfade.wortFinden} label={n.wort} symbol="find-word" /></li>}
       <li><Route href={f.pfade.hilfeKarte} label={n.karte} symbol="ph:identification-card-bold" /></li>
     </ul>
+    <h2 class="app-fieldtitle">{s.groupSetup}</h2>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
-      <li><Route href={f.pfade.tonhilfe} label={n.ton} symbol="ph:speaker-slash-bold" /></li>
+      <li><Route href={f.pfade.hilfeEigene} label={n.eigene} symbol="ph:plus-bold" /></li>
+      <li><Route href={f.pfade.hilfeAnordnen} label={n.anordnen} symbol="ph:sliders-bold" /></li>
       {!NATIVE && <li data-app-only-browser><Route href={f.pfade.install} label={n.install} symbol="ph:device-mobile-bold" /></li>}
     </ul>
+    <h2 class="app-fieldtitle">{s.groupDaily}</h2>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
+      <li><Route href={f.pfade.tonhilfe} label={n.ton} symbol="ph:speaker-slash-bold" /></li>
       <li><Route href={f.pfade.angehoerige} label={n.angehoerige} symbol="ph:users-bold" /></li>
     </ul>
   </div>
 </AppLayout>
 
 <style>
-  .app-paths { margin-top: 0.75rem; }
-  .app-paths + .app-paths { margin-top: 1.25rem; }
+  .app-paths { margin-top: 0; }
+  .app-paths + h2 { margin-top: 1.5rem; }
   .app-paths :global(.app-path-link) { min-height: 3.5rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
   .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   @media (display-mode: standalone) {

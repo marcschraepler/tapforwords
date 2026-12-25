@@ -102,7 +102,7 @@ export async function addTiles(tiles: readonly SharedTile[]): Promise<{ added: n
   return { added, complete, filesFailed };
 }
 
-/** Passing on and adding single tiles. Returns how to open a file, because “Restore data” may receive one as well. */
+/** Passing on and adding single tiles. Returns how to open a file, because “Load backup” may receive one as well. */
 export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: string) => Promise<boolean>) | undefined {
   const box = root.querySelector<HTMLElement>('[data-app-tileshare]');
   const sheet = root.querySelector<HTMLDialogElement>('[data-app-tileshare-sheet]');
@@ -113,10 +113,12 @@ export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: strin
   const el = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-app-tileshare-${name}]`)!;
   const [message, choice, list, confirm, all, hint, title] = [el('message'), el<HTMLInputElement>('file'), el('list'), el<HTMLButtonElement>('confirm'), el<HTMLButtonElement>('all'), el('hint'), el('title')];
 
-  const notify = (text: string, error = false) => {
+  /** `neutral`: nothing was done, so neither green nor red. */
+  const notify = (text: string, kind: boolean | 'neutral' = false) => {
     message.textContent = text;
-    message.classList.toggle('app-error', error);
-    message.classList.toggle('app-message', !error);
+    message.classList.toggle('app-error', kind === true);
+    message.classList.toggle('app-message', !kind);
+    message.classList.toggle('app-neutral', kind === 'neutral');
     message.hidden = !text;
   };
 
@@ -248,7 +250,7 @@ export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: strin
     'click',
     async () => {
       const { tiles, complete } = await ownTiles();
-      if (tiles.length === 0) return notify(complete ? s.empty : t.backupWithoutPhotos, !complete);
+      if (tiles.length === 0) return notify(complete ? s.empty : t.backupWithoutPhotos, complete ? 'neutral' : true);
       mode = 'give';
       slots = { photos: Infinity, sentences: Infinity };
       show(tiles, new Set());

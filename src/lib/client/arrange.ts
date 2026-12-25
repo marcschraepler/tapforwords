@@ -3,6 +3,7 @@ import { haptics } from './haptics';
 import { announce, clearAnnouncement } from './announcement';
 import { fill } from './texts';
 import { drag } from './drag';
+import type { HistoryGuard } from './history-guard';
 
 export const ARRANGE = '#kacheln-anordnen';
 const TILE = '.app-arrange-tile';
@@ -30,18 +31,33 @@ interface Services {
   ausgeblendet: () => number;
   highlight: (uid: string) => void;
   closeBar: () => void;
+  guard: HistoryGuard;
+  /** Asks before the draft is discarded; `yes` only follows after the losing action. */
+  ask: (yes: () => void) => void;
 }
 
-/** “Anpassen”: choose the size and see all tiles at a glance; drag or tap two to swap. Saved only with “Fertig”, every other way out discards. */
-export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { start: (uid?: string) => void; draw: (updated?: boolean) => void } {
+interface Arrange {
+  start: (uid?: string) => void;
+  draw: (updated?: boolean) => void;
+  /** The question “back” has to ask first; `null` without unsaved changes. */
+  held: () => (() => void) | null;
+}
+
+/** Where tile management was opened from, kept in its history entry so that reloading and going forward still know it. */
+type Parent = 'tafel' | 'einstellungen';
+const parentOf = () => (history.state as { appParent?: Parent } | null)?.appParent;
+
+/** “Meine Kacheln”: choose the size and see all tiles at a glance; drag or tap two to swap. Saved only with “Fertig”; every other way out asks first if something changed. */
+export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Arrange {
   const field = root.querySelector<HTMLElement>('[data-app-arrange]');
   const overview = root.querySelector<HTMLElement>('[data-app-overview]');
   const title = root.querySelector<HTMLElement>('.app-title');
-  if (!field || !overview || !title) return { start: () => undefined, draw: () => undefined };
+  if (!field || !overview || !title) return { start: () => undefined, draw: () => undefined, held: () => null };
   const text = root.querySelector<HTMLElement>('[data-app-arrange-text]')!;
   const notice = text.parentElement!;
   const hidden = root.querySelector<HTMLElement>('[data-app-arrange-hidden]')!;
-  const cancel = root.querySelector<HTMLElement>('[data-app-arrange-cancel]')!;
+  const leaveLink = root.querySelector<HTMLAnchorElement>('[data-app-arrange-leave]')!;
+  const header = title.closest('header')!;
   const updated = root.querySelector<HTMLElement>('.app-arrange-new[data-app-tile-new]');
   const choice = root.querySelector<HTMLElement>('[data-app-customize-size]')!;
   const levels = [...choice.querySelectorAll<HTMLElement>('[data-app-size-choice]')];
@@ -53,8 +69,12 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   let active = false;
   let starts = false;
   let fallbackValue: string | undefined;
-  /** Only an entry from within the app has its own history step that leaving may go back. */
-  let ownStep = false;
+  let fromBoard = false;
+  /** Way out that still waits for the guard entry to be removed. */
+  let pending: (() => void) | null = null;
+  /** The browser goes back with a delay: a second tap must not skip another level. */
+  let leaving = false;
+  let passing = false;
   let fromSheet: string | undefined;
   let chosen: string | undefined;
   let steps: Step[] = [];
@@ -88,6 +108,10 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     }
     return pages;
   };
+
+  const sequence = (pages: Visible[][]) => pages.flat().map((k) => k.uid).join();
+  /** Compares the result, not the steps: swapping two tiles back is no change. */
+  const changed = () => size() !== d.groesse() || (pairs().length > 0 && sequence(draft()) !== sequence(d.pages(d.groesse())));
 
   const draw = (updated = false) => {
     const pages = draft();
@@ -125,10 +149,13 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     for (const el of levels) el.setAttribute('aria-checked', String(el.dataset.appSizeChoice === size()));
     text.textContent = (count < 2 ? '' : chosen ? notice.dataset.second : notice.dataset.hint) ?? '';
     back.setAttribute('aria-disabled', String(steps.length === 0));
+    if (changed()) d.guard.arm();
   };
 
   const setUpColumns = () => {
     if (!active) return;
+    // With strongly enlarged text, a fixed header would leave almost no room for the tiles.
+    header.toggleAttribute('data-app-tall', header.offsetHeight > window.innerHeight / 3);
     // The default size is always measured: otherwise the width of the tiles here would change with the level too.
     const shown = d.grid.dataset.appSize;
     delete d.grid.dataset.appSize;
@@ -196,6 +223,14 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
 
   const withoutAnchor = () => history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 
+  const cameFromSettings = () => {
+    try {
+      return history.length > 1 && sessionStorage.getItem('sh-seite-vorher') === leaveLink.pathname;
+    } catch {
+      return false;
+    }
+  };
+
   const begin = async () => {
     starts = true;
     await d.bereit();
@@ -206,9 +241,12 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     fallbackValue = undefined;
     steps = [];
     drawn = '';
+    const parent = parentOf() ?? (fromBoard ? 'tafel' : cameFromSettings() ? 'einstellungen' : undefined);
+    if (parent && !parentOf()) history.replaceState({ ...(history.state as object | null), appParent: parent }, '');
     root.dataset.appMode = 'anordnen';
-    field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = false;
+    field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = false;
     if (updated) updated.hidden = false;
+    header.classList.add('app-bar-below');
     title.textContent = field.dataset.title ?? '';
     title.tabIndex = -1;
     d.closeBar();
@@ -224,13 +262,15 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   const end = () => {
     gesture.abbrechen();
     const target = fromSheet;
-    active = ownStep = false;
+    active = fromBoard = leaving = false;
     chosen = fromSheet = undefined;
     steps = [];
     delete root.dataset.appMode;
-    field.hidden = notice.hidden = cancel.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
+    field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
     overview.replaceChildren();
+    header.classList.remove('app-bar-below');
+    header.removeAttribute('data-app-tall');
     title.textContent = mainTitle;
     text.textContent = '';
     clearAnnouncement();
@@ -247,12 +287,30 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     else if (!should && active) end();
   };
 
+  /** Opened directly, there is no parent behind this entry. Without the anchor, “Zurück” in the settings then leads to the board. */
+  const toSettings = () => {
+    withoutAnchor();
+    pending = null;
+    passing = true;
+    leaveLink.click();
+    passing = false;
+  };
+  /** To the view tile management was opened from: the settings, or the board after “Position ändern”. */
+  const exit = () => {
+    leaving = true;
+    setTimeout(() => (leaving = false), 2000);
+    chosen = undefined;
+    steps = [];
+    draw();
+    if (parentOf()) return history.go(-1 - d.guard.steps());
+    if (!d.guard.steps()) return toSettings();
+    pending = toSettings;
+    history.back();
+  };
   const leave = () => {
-    if (ownStep) history.back();
-    else {
-      withoutAnchor();
-      end();
-    }
+    if (!active || leaving) return;
+    if (changed()) d.ask(exit);
+    else exit();
   };
 
   overview.addEventListener(
@@ -283,17 +341,42 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
   field.querySelector('[data-app-arrange-done]')!.addEventListener(
     'click',
     () => {
+      // A second click before the page has changed would go back one more level, out of the app.
+      if (!active || leaving) return;
       if (!d.save(pairs(), newSize())) {
         root.querySelector('[data-app-saveerror]:not([hidden])')?.scrollIntoView?.({ block: 'center' });
         return;
       }
-      steps = [];
-      draw();
+      exit();
+    },
+    { signal },
+  );
+  leaveLink.addEventListener(
+    'click',
+    (e) => {
+      if (passing) return;
+      e.preventDefault();
       leave();
     },
     { signal },
   );
-  cancel.addEventListener('click', leave, { signal });
+  // On wide screens the website header stays above: its links would discard the draft without a word.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || passing || !active || root.contains(link) || link.target || e.metaKey || e.ctrlKey || e.shiftKey || !changed()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      d.ask(() => {
+        steps = [];
+        passing = true;
+        link.click();
+        passing = false;
+      });
+    },
+    { capture: true, signal },
+  );
   for (const el of levels)
     el.addEventListener(
       'click',
@@ -307,6 +390,8 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
     'keydown',
     (e) => {
       if (e.key !== 'Escape' || !active || root.querySelector('dialog[open]') || gesture.abbrechen()) return;
+      // Otherwise the same key press would close the question again.
+      e.preventDefault();
       leave();
     },
     { signal },
@@ -319,9 +404,10 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): { 
 
   return {
     draw,
+    held: () => pending ?? (active && changed() ? leave : null),
     start: (uid) => {
       fallbackValue = uid;
-      ownStep = true;
+      fromBoard = true;
       // Astro's router knows the anchor only via a real link; otherwise Back reloads the board.
       const link = Object.assign(document.createElement('a'), { href: `${location.pathname}${location.search}${ARRANGE}` });
       document.body.append(link);

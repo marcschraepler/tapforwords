@@ -3,6 +3,7 @@
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { aboutAppTexts } from '../../lib/about';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -28,6 +29,7 @@ const lines = [
   jaNein={false}
   gear={false}
 >
+  <p class="app-professionals-intro">{SETTINGS_TEXTS[language].professionalsIntro}</p>
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       {lines.map((z) => <li><Route href={z.href} label={z.label} symbol={z.symbol} /></li>)}
@@ -36,6 +38,7 @@ const lines = [
 </AppLayout>
 
 <style>
+  .app-professionals-intro { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
   .app-paths { margin: 0.75rem 0 0; }
   .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }

@@ -8,6 +8,7 @@ import { appContent, LANGUAGES, type Language } from '../app';
 import { languageTag } from '../bases';
 import { BOARD_IDS, boardPath, boardPdfPath, boardPhrases, boardSheets, boardsPath, boardsPrintPath } from '../board-templates';
 import { BOARD_TEXTS } from '../board-texts';
+import { SETTINGS_TEXTS } from '../settings-texts';
 import { offlineCore, offlinePages, workerSource } from '../worker';
 
 const html = (path: string) => readFileSync(join('dist', path, 'index.html'), 'utf8');
@@ -106,11 +107,11 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
   it('has one place for printing, reached from the settings: the personal board, then the ready-made ones', () => {
     const [settings, hub, own] = [f.pfade.hilfe, boardsPrintPath(language), f.pfade.tafelDrucken].map(read);
     expect(settings!.querySelectorAll(`main a[href="${boardsPrintPath(language)}"]`)).toHaveLength(1);
-    expect(hub!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(f.boardTools.drucken);
+    expect(hub!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(hub!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(f.pfade.hilfe);
     const mine = hub!.querySelector('.app-boards-print-mine a')!;
-    expect([mine.getAttribute('href'), mine.textContent!.trim()]).toEqual([f.pfade.tafelDrucken, t.mine]);
-    expect(texts(hub!, 'main h2')).toContain(t.pdfs);
+    expect([mine.getAttribute('href'), mine.textContent!.trim()]).toEqual([f.pfade.tafelDrucken, f.boardTools.tafelDrucken]);
+    expect(texts(hub!, 'main h2').slice(0, 2)).toEqual([t.mine, t.pdfs]);
     expect(own!.querySelector('.app-bar h1')!.textContent!.trim()).toBe(t.mine);
     expect(own!.querySelector('[data-app-back]')!.getAttribute('href')).toBe(boardsPrintPath(language));
     expect(own!.querySelector('[data-app-board-print] a')).toBeNull();

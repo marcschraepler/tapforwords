@@ -14,12 +14,14 @@ import { appContent, type Language } from '../../lib/app';
 import { boardsPrintPath } from '../../lib/board-templates';
 import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { DATA_TEXTS } from '../../lib/data-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
+const s = SETTINGS_TEXTS[language];
 const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXTS[language];
 ---
 
@@ -34,8 +36,8 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 >
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
-      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
-      <li><Route href={boardsPrintPath(language)} label={f.boardTools.drucken} symbol="ph:printer-bold" /></li>
+      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} below={s.tilesBelow} symbol="ph:squares-four-bold" /></li>
+      <li><Route href={boardsPrintPath(language)} label={s.printBoards} symbol="ph:printer-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>

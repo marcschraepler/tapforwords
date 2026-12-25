@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tileGrid } from '../client/tiles';
 import { homePage } from '../client/home';
+import { DRAW_TEXTS } from '../draw-texts';
 import { STORAGE_KEYS } from '../constants';
 import { DEFAULT_START_IDS } from '../library';
 import { loadOrder, BOARD } from '../order';
@@ -38,6 +39,19 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     from = new AbortController();
     homePage(root, from.signal, () => undefined);
   };
+  /** Opened directly, there is no history to go back to: “Zurück” is then a normal link to the settings, which jsdom cannot follow. */
+  let left: string[] = [];
+  const follows = (e: Event) => {
+    const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-app-arrange-leave]');
+    if (!link || e.defaultPrevented) return;
+    e.preventDefault();
+    left.push(link.pathname);
+  };
+  // A real tap, not `click()`: that one swallows the nested click with which the link is followed.
+  const leave = () => q('[data-app-arrange-leave]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  const discard = () => q('[data-app-alarm-yes]').click();
+  const asks = () => q('[data-app-alarm]').hasAttribute('open');
+  const settings = [f.pfade.hilfe];
   const startImMode = async () => {
     start('#kacheln-anordnen');
     await vi.waitFor(() => expect(mode()).toBe('anordnen'));
@@ -46,8 +60,11 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    left = [];
+    document.addEventListener('click', follows);
   });
   afterEach(() => {
+    document.removeEventListener('click', follows);
     from.abort();
     document.body.innerHTML = '';
     vi.restoreAllMocks();
@@ -56,7 +73,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
 
   it('starts via the anchor with title, hint and all tiles by page', async () => {
     await startImMode();
-    expect(q('.app-title').textContent).toBe(w.tilesCustomise);
+    expect(q('.app-title').textContent).toBe(DRAW_TEXTS.de.mineTiles);
     expect(q('[data-app-arrange-text]').textContent).toBe(w.arrangeNotice);
     expect(q('[data-app-arrange]').hidden).toBe(false);
     expect(q('[data-app-overview]').hidden).toBe(false);
@@ -123,7 +140,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     expect(document.activeElement).toBe(tile('hilfe'));
     expect(q('[data-app-undo]').hidden).toBe(true);
     q('[data-app-arrange-done]').click();
-    expect(mode()).toBeUndefined();
+    await vi.waitFor(() => expect(left).toEqual(settings));
     expect(stored()!.fest).toBe(true);
     expect(stored()!.r.filter((k) => DEFAULT_START_IDS.includes(k))).toEqual(expected);
   });
@@ -148,7 +165,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
   it.each([
     ['without stored order', null],
     ['with stored order', JSON.stringify({ tafel: { r: [...DEFAULT_START_IDS].reverse(), aus: ['hunger'], fest: true } })],
-  ])('„Abbrechen“ discards everything after several swaps and „Rückgängig“ (%s)', async (_, state) => {
+  ])('„Zurück“ asks after several swaps and „Rückgängig“ and then discards everything (%s)', async (_, state) => {
     if (state) localStorage.setItem(STORAGE_KEYS.ORDER, state);
     await startImMode();
     const before = follow();
@@ -161,10 +178,18 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     tap(before[8]!);
     tap('durst');
     expect(follow()).not.toEqual(before);
-    q('[data-app-arrange-cancel]').click();
-    expect(mode()).toBeUndefined();
-    expect(q('[data-app-arrange-cancel]').hidden).toBe(true);
+    const draft = follow();
+    leave();
+    expect([asks(), left, follow()]).toEqual([true, [], draft]);
+    q('[data-app-alarm-stay]').click();
+    expect([asks(), left, follow()]).toEqual([false, [], draft]);
+    leave();
+    discard();
+    await vi.waitFor(() => expect(left).toEqual(settings));
     expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBe(state);
+    from.abort();
+    document.body.innerHTML = '';
+    start();
     history.replaceState(null, '', '#kacheln-anordnen');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await vi.waitFor(() => expect(mode()).toBe('anordnen'));
@@ -172,10 +197,10 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('[data-app-arrange-back]').getAttribute('aria-disabled')).toBe('true');
   });
 
-  it.each(LANGUAGES)('labels „Abbrechen“ and „Rückgängig“ differently (%s)', (language) => {
+  it.each(LANGUAGES)('labels „Zurück“ and „Rückgängig“ differently (%s)', (language) => {
     const dok = new DOMParser().parseFromString(readFileSync(resolve(process.cwd(), `dist${appContent(language).pfade.tafel}index.html`), 'utf8'), 'text/html');
     start();
-    const [a, b] = ['cancel', 'back'].map((n) => dok.querySelector(`[data-app-arrange-${n}]`)!.textContent!.trim());
+    const [a, b] = ['leave', 'back'].map((n) => dok.querySelector(`[data-app-arrange-${n}]`)!.textContent!.trim());
     expect(a).not.toBe('');
     expect(a).not.toBe(b);
   });
@@ -212,9 +237,21 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     expect(mode()).toBe('anordnen');
     expect(follow()).toEqual(swapped('hilfe', 'durst'));
     expect(q('[data-app-arrange-back]').getAttribute('aria-disabled')).toBe('false');
-    q('[data-app-arrange-cancel]').click();
-    expect(mode()).toBeUndefined();
-    expect(q('[data-app-saveerror]').hidden).toBe(true);
+    leave();
+    discard();
+    await vi.waitFor(() => expect(left).toEqual(settings));
+  });
+
+  it('a second “Fertig” before the page has changed does not go back further', async () => {
+    await startImMode();
+    level('gross').click();
+    const back = vi.spyOn(history, 'go');
+    const twice = () => q('[data-app-arrange-done]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    twice();
+    const after = back.mock.calls.length;
+    twice();
+    expect(back.mock.calls.length).toBe(after);
+    await vi.waitFor(() => expect(left).toEqual(settings));
   });
 
   const onlyDiese = (ids: string[]) => localStorage.setItem(STORAGE_KEYS.ORDER, JSON.stringify({ tafel: { r: [...DEFAULT_START_IDS], aus: DEFAULT_START_IDS.filter((k) => !ids.includes(k)) } }));
@@ -229,8 +266,11 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
     expect(q('dialog[data-app-hidden-sheet]').hasAttribute('open')).toBe(true);
     q('[data-app-unhide]').click();
     expect(follow()).toHaveLength(1);
-    q('[data-app-arrange-cancel]').click();
-    expect(retrieve.hidden).toBe(true);
+    q('[data-app-hidden-close]').click();
+    // Restoring applies at once and is not part of the draft.
+    leave();
+    expect(asks()).toBe(false);
+    await vi.waitFor(() => expect(left).toEqual(settings));
   });
 
   it('shows no restore button without hidden tiles', async () => {
@@ -260,7 +300,7 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
       expect(rememberedSize()).toBeNull();
       expect(q('[data-app-tiles]').dataset.appSize).toBeUndefined();
       q('[data-app-arrange-done]').click();
-      expect(mode()).toBeUndefined();
+      await vi.waitFor(() => expect(left).toEqual(settings));
       expect(rememberedSize()).toBe('gross');
       expect(q('[data-app-tiles]').dataset.appSize).toBe('gross');
       expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBeNull();
@@ -322,15 +362,16 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
       expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBeNull();
     });
 
-    it('discards both with „Abbrechen“', async () => {
+    it('discards both with „Zurück“ after the question', async () => {
       localStorage.setItem(STORAGE_KEYS.TILE_SIZE, 'sehr-gross');
       start('#kacheln-anordnen', 'sehr-gross');
       await vi.waitFor(() => expect(mode()).toBe('anordnen'));
       level('standard').click();
       tap('hilfe');
       tap('durst');
-      q('[data-app-arrange-cancel]').click();
-      expect(q('[data-app-customize-size]').hidden).toBe(true);
+      leave();
+      discard();
+      await vi.waitFor(() => expect(left).toEqual(settings));
       expect(rememberedSize()).toBe('sehr-gross');
       expect(q('[data-app-tiles]').dataset.appSize).toBe('sehr-gross');
       expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBeNull();
@@ -356,18 +397,17 @@ describe.skipIf(!existsSync(page))('Tafel: Kacheln anordnen im DOM', () => {
       expect([chosenLevel(), follow()]).toEqual([['gross'], swapped('hilfe', 'durst')]);
       lock.mockRestore();
       q('[data-app-arrange-done]').click();
-      expect(mode()).toBeUndefined();
+      await vi.waitFor(() => expect(left).toEqual(settings));
       expect(q('[data-app-saveerror]').hidden).toBe(true);
       expect(rememberedSize()).toBe('gross');
       expect(stored()!.r.filter((k) => DEFAULT_START_IDS.includes(k))).toEqual(swapped('hilfe', 'durst'));
     });
   });
 
-  it('ends the mode with „Fertig“', async () => {
+  it('leads to the settings with „Fertig“, without the anchor so that „Zurück“ there reaches the board', async () => {
     await startImMode();
     q('[data-app-arrange-done]').click();
-    expect(mode()).toBeUndefined();
-    expect(q('.app-title').textContent).toBe(f.name);
+    await vi.waitFor(() => expect(left).toEqual(settings));
     expect(location.hash).toBe('');
   });
 

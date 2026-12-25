@@ -15,6 +15,8 @@ async function choose(page: Page, name: string): Promise<void> {
   const symbol = page.locator(`[data-app-symbol="${name}"]`);
   while (!(await symbol.isVisible())) await page.locator('[data-app-more-images]').click();
   await symbol.click();
+  // The buttons of the sheet can lie where the symbol was; within a second a tap there counts as a double tap.
+  await page.waitForTimeout(1000);
 }
 
 /** Records what the <audio> element is asked to play and lets every recording end at once. */

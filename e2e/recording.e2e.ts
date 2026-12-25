@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, PNG, close, newTile, offlineReady, pageUntil, PRIVATE_TAB, refuseFiles } from './helpers';
+import { test, expect, PNG, close, newTile, offlineReady, pageUntil, PRIVATE_TAB, refuseFiles, restore } from './helpers';
 import type { Page } from '@playwright/test';
 
 test.use({
@@ -225,7 +225,7 @@ test('backup and restore: a new device plays the recording, an existing one is n
   expect(Object.values(file.aufnahmen)[0]).toMatch(/^data:audio\/wav;base64,UklGR/);
 
   // Loading it again on the same device changes nothing.
-  await page.locator('[data-app-backup-file]').setInputFiles(path);
+  await restore(page, path);
   await expect(page.locator('[data-app-backup-message]')).toContainText('geladen');
   await expect(page.locator('[data-app-backup-message]')).not.toContainText('Aufnahmen: 1.');
 
@@ -233,7 +233,7 @@ test('backup and restore: a new device plays the recording, an existing one is n
   const other = await context.newPage();
   await listenIn(other);
   await other.goto('/de/help/backup/');
-  await other.locator('[data-app-backup-file]').setInputFiles(path);
+  await restore(other, path);
   await expect(other.locator('[data-app-backup-message]')).toContainText('Aufnahmen: 1.');
   await other.goto('/de/');
   await pageUntil(other, tile(other, 'Moin!'));

@@ -118,15 +118,15 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
     (e) => {
       const target = e.target as HTMLElement;
       const link = target.closest<HTMLAnchorElement>(LINKS);
-      if (link && !link.matches(TO_BOARD) && (!link.matches(TOOLS) || root.querySelector('[data-app-tiles][data-app-pagenumber]'))) {
+      if (link && (!link.matches(TOOLS) || root.querySelector('[data-app-tiles][data-app-pagenumber]'))) {
         tapped = link.getAttribute('href')!;
         silent = e.detail > 0;
         remember(tapped);
-        return;
+        if (!link.matches(TO_BOARD)) return;
       }
       // Settings, Schreiben and card editing: remember the board page so that „Zurück“ returns to it.
       if (target.closest('a.app-large-edit, a[data-app-settings-link]') && root.querySelector('[data-app-tiles][data-app-pagenumber]')) remember(tapped);
-      const back = target.closest<HTMLAnchorElement>(`[data-app-back], ${TO_BOARD}`);
+      const back = target.closest<HTMLAnchorElement>(`[data-app-back], [data-app-arrange-leave], ${TO_BOARD}`);
       const state = load();
       const ort = back && targetFrom(back);
       if (ort && state[ort]) {

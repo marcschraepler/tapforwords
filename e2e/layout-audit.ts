@@ -54,7 +54,8 @@ export const layoutFaults = (page: Page): Promise<string[]> =>
       const top = Math.min(...lines.map((r) => r.top));
       const bottom = Math.max(...lines.map((r) => r.bottom));
       // Hyphenation needs two lines for a word; three mean that only single letters fit side by side.
-      for (const word of node.nodeValue!.matchAll(/[\p{L}\u00ad]{3,14}/gu)) {
+      // Chinese has no spaces: a run of characters is not a word and may break anywhere.
+      for (const word of node.nodeValue!.matchAll(/(?:(?!\p{Script=Han})[\p{L}\u00ad]){3,14}/gu)) {
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
         if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 2) faults.add(`word torn apart: ${name(holder)}`);

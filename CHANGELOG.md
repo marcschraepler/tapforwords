@@ -4,6 +4,14 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** “My tiles” now has “Back” like every other settings page. “Done” saves and returns to the settings.
+- **Improved:** If you leave “My tiles” with an unsaved order or size, the app asks first, also with the back button of your phone or browser.
+- **Fixed:** A new tile size shows on your board at once. Before, it could take a restart of the page after a visit to the settings.
+- **Fixed:** After opening the settings from a link, “Back” could leave the app after a visit to “My tiles”. It now leads to your board.
+- **Improved:** Clearer settings: “Print boards” separates your own board from the ready-made ones, and “My data” separates backup, sharing tiles and deleting.
+- **Data:** Loading a backup now asks first and says what it replaces: your aphasia card, changed tiles, their order and your settings. Your own tiles with their pictures, photos and recordings stay. Existing backups still work.
+- **Improved:** The help is grouped by what you want to do and has shorter, numbered steps that use the names shown in the app.
+
 ## [1.13.0] - 2026-12-25
 
 - **New:** Pass on single tiles of your own to another device, for example tiles that your family has prepared. You see every tile first and choose which ones you want.

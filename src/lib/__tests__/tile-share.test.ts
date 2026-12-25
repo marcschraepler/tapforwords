@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../bases';
 import { buildBackup } from '../backup';
-import { DATA_TEXTS } from '../data-texts';
 import { readTiles, buildTiles, TILES_KIND, TILES_MAX, type SharedTile } from '../tile-share';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 
@@ -69,7 +68,7 @@ describe('Passing on tiles: texts', () => {
     const s = TILE_SHARE_TEXTS[language];
     expect(s.created).toContain(s.add);
     expect(s.created).toMatch(/\{settings\}.*\{myData\}/);
-    expect(s.isBackup).toContain(DATA_TEXTS[language].restore);
+    expect(s.isBackup).toContain('{restore}');
     expect(s.isBackup).toContain(s.give);
     expect(s.added).toContain('{n}');
     for (const text of Object.values(s)) expect(text.trim()).not.toBe('');

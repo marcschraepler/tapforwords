@@ -78,7 +78,8 @@ for (const size of ['gross', 'sehr-gross'])
 test('the settings open from the middle of the footer, and “Zurück” leads to the same page of tiles', async ({ page }) => {
   await page.goto('/de/');
   await expect(page.locator('.app-actions a')).toHaveText(['Schreiben', 'Einstellungen', 'Zeichnen']);
-  await expect(page.locator('.app-bar a[href="/de/help/"]')).toHaveCount(0);
+  // Only tile management shows “Zurück” to the settings up there.
+  await expect(page.locator('.app-bar a[href="/de/help/"]')).toBeHidden();
   await page.locator('[data-app-page="1"]').click();
   const state = page.locator('[data-app-start] [data-app-state]');
   await expect(state).toHaveText(/^2 von/);
@@ -102,6 +103,8 @@ test('while arranging, neither the header buttons nor the tools are there; after
   await page.waitForTimeout(250);
   await page.mouse.click(x, y);
   await page.waitForTimeout(500);
-  await expect(page).toHaveURL(/\/de\/(#.*)?$/);
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
   await expect(both).toHaveCount(5);
 });

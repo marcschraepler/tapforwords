@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, tileManager } from './helpers';
+import { test, expect, done, tileManager, toBoard } from './helpers';
 
 const sequence = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li[data-app-id]:not([data-app-hidden])')].map((li) => li.dataset.appId ?? ''));
@@ -10,7 +10,14 @@ const draft = (page: Page) => page.locator('.app-arrange-tile').evaluateAll((all
 
 const tile = (page: Page, id: string) => page.locator(`.app-arrange-tile[data-uid="${id}"]`);
 const sh = (page: Page) => page.locator('[data-app-root]');
-const done = (page: Page) => page.locator('[data-app-arrange-done]').click();
+const leave = (page: Page) => page.locator('[data-app-arrange-leave]');
+const question = (page: Page) => page.locator('dialog[data-app-alarm][open]');
+/** The question ignores the first moments after opening, so that no second tap slips through. */
+const answer = async (page: Page, which: 'yes' | 'stay') => {
+  await expect(question(page)).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.locator(`[data-app-alarm-${which}]`).click();
+};
 
 async function middle(page: Page, id: string) {
   const r = (await tile(page, id).boundingBox())!;
@@ -119,12 +126,13 @@ test('Tapping: two tiles swap immediately, “Rückgängig” takes back each st
   expect(await draft(page)).toEqual(once);
   await page.locator('[data-app-arrange-back]').click();
   expect(await draft(page)).toEqual(before);
-  await done(page);
-  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
-  await expect(page.locator('[data-app-settings-link]')).toBeFocused();
+  await page.locator('[data-app-arrange-done]').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  // Like after every other settings page, the focus is back on the entry that led there.
+  await expect(page.locator('[data-app-settings] a[href$="#kacheln-anordnen"]')).toBeFocused();
 });
 
-test('Back in arrange mode discards the changes and does not reload the board', async ({ page }) => {
+test('From the sheet: back asks, discards the changes, leads to the board and does not reload it', async ({ page }) => {
   await page.goto('/de/');
   await page.evaluate(() => ((window as unknown as { __marke: number }).__marke = 1));
   const before = await sequence(page);
@@ -134,7 +142,9 @@ test('Back in arrange mode discards the changes and does not reload the board', 
   await tile(page, 'durst').click();
   expect(await draft(page)).not.toEqual(before);
   await page.goBack();
+  await answer(page, 'yes');
   await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
+  await expect(page).toHaveURL(/\/de\/$/);
   expect(await sequence(page)).toEqual(before);
   expect(await page.evaluate(() => (window as unknown as { __marke?: number }).__marke)).toBe(1);
 });
@@ -152,7 +162,7 @@ test('From the sheet: tile is preselected, after “Fertig” the board shows it
   await expect(page.locator('[data-app-tiles] > li[data-app-id="hilfe"] .app-tile')).toBeFocused();
 });
 
-test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
+test('Keyboard only: select, swap, Escape asks, then discards', async ({ page }) => {
   await open(page);
   await tile(page, 'hilfe').focus();
   await page.keyboard.press('Enter');
@@ -161,7 +171,11 @@ test('Keyboard only: select, swap, Escape discards', async ({ page }) => {
   expect((await draft(page)).indexOf('durst')).toBe(0);
   await expect(tile(page, 'hilfe')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
+  await expect(question(page)).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-alarm-yes]').focus();
+  await page.keyboard.press('Enter');
+  await toBoard(page);
   expect((await sequence(page)).indexOf('hilfe')).toBe(0);
 });
 
@@ -267,9 +281,10 @@ test('Only one page: “Anpassen” stays reachable, paging is absent', async ({
   await expect(page.locator('[data-app-paging]')).toBeHidden();
 });
 
-test('Hidden tiles are brought back by “Kacheln anpassen”, even when all are hidden', async ({ page }) => {
+test('Hidden tiles are brought back in tile management, even when all are hidden', async ({ page }) => {
   await open(page);
-  await page.locator('[data-app-arrange-cancel]').click();
+  await leave(page).click();
+  await toBoard(page);
   await page.evaluate(() => {
     const ids = [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li[data-app-id]')].map((li) => li.dataset.appId);
     localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: ids, aus: ids } }));
@@ -288,11 +303,11 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page);
   const notice = page.locator('[data-app-arrange-text]');
-  await expect(notice).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
+  await expect(notice).toHaveText('Zum Tauschen zuerst eine Kachel antippen.');
   const before = await middle(page, 'durst');
   await expect(page.locator('.app-paging, .app-dock, .app-header-action').filter({ visible: true })).toHaveCount(0);
   await tile(page, 'hilfe').click();
-  await expect(notice).toHaveText('Zweite Kachel antippen.');
+  await expect(notice).toHaveText('Dann die zweite Kachel antippen.');
   expect(await middle(page, 'durst')).toEqual(before);
 });
 
@@ -349,8 +364,8 @@ test('Large text and large tiles: the page navigation sticks out in no language'
   }
 });
 
-for (const exit of ['cancel', 'done', 'back-button'])
-  test(`Exit “${exit}” leads to the previously shown tile page`, async ({ page }) => {
+for (const exit of ['leave', 'done', 'back-button'])
+  test(`Exit “${exit}” leads to the settings and from there to the previously shown tile page`, async ({ page }) => {
     await page.goto('/de/');
     await page.locator('[data-app-start] [data-app-page="1"]').click();
     const state = page.locator('[data-app-start] [data-app-state]');
@@ -359,33 +374,129 @@ for (const exit of ['cancel', 'done', 'back-button'])
     await tileManager(page);
     await tile(page, 'hilfe').click();
     await tile(page, before[15]).click();
-    // The back button first leads to the settings, whose “Zurück” then leads to the board.
-    if (exit === 'back-button') {
-      await page.goBack();
-      await expect(page).toHaveURL(/\/de\/help\/$/);
-      await page.locator('[data-app-back]').click();
-    } else await page.locator(`[data-app-arrange-${exit}]`).click();
-    await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
+    if (exit === 'back-button') await page.goBack();
+    else await page.locator(`[data-app-arrange-${exit}]`).click();
+    if (exit !== 'done') await answer(page, 'yes');
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await expect(question(page)).toHaveCount(0);
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/de\/$/);
     await expect(state).toHaveText('2 von 3');
-    if (exit !== 'back-button') await expect(page.locator('[data-app-settings-link]')).toBeFocused();
     const expected = exit === 'done' ? swapped(before, 'hilfe', before[15]) : before;
     expect(await sequence(page)).toEqual(expected);
     await page.reload();
     expect(await sequence(page)).toEqual(expected);
   });
 
+for (const exit of ['leave', 'done', 'back-button', 'Escape'])
+  test(`Exit “${exit}” without changes leads straight to the settings, without a question`, async ({ page }) => {
+    await open(page);
+    // Swapping there and back is no change.
+    await tile(page, 'hilfe').click();
+    await tile(page, 'durst').click();
+    await page.locator('[data-app-arrange-back]').click();
+    if (exit === 'back-button') await page.goBack();
+    else if (exit === 'Escape') await page.keyboard.press('Escape');
+    else await page.locator(`[data-app-arrange-${exit}]`).click();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await expect(question(page)).toHaveCount(0);
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/de\/$/);
+  });
+
+for (const way of ['leave', 'back-button', 'Escape'])
+  test(`“Weiter bearbeiten” after ${way} keeps the draft, and the next way out asks again`, async ({ page }) => {
+    await open(page);
+    const before = await draft(page);
+    await tile(page, 'hilfe').click();
+    await tile(page, 'durst').click();
+    const go = () => (way === 'back-button' ? page.goBack() : way === 'Escape' ? page.keyboard.press('Escape') : leave(page).click());
+    for (let i = 0; i < 2; i++) {
+      await go();
+      await answer(page, 'stay');
+      await expect(question(page)).toHaveCount(0);
+      expect(await draft(page)).toEqual(swapped(before, 'hilfe', 'durst'));
+      // A second tap at the same place within a second counts as a double tap.
+      await page.waitForTimeout(1000);
+    }
+    await go();
+    await answer(page, 'yes');
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+  });
+
+test('Opened directly, “Zurück” leads to the settings and from there to the board, not back into tile management', async ({ page }) => {
+  await page.goto('/de/#kacheln-anordnen');
+  await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
+  await tile(page, 'hilfe').click();
+  await tile(page, 'durst').click();
+  await leave(page).click();
+  await answer(page, 'yes');
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+  await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
+});
+
+test('After reloading with an open draft, back still leads to the settings', async ({ page }) => {
+  await open(page);
+  await tile(page, 'hilfe').click();
+  await tile(page, 'durst').click();
+  await page.reload();
+  await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
+  await leave(page).click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+});
+
+test('Discarding the order keeps a tile saved in the meantime', async ({ page }) => {
+  await open(page);
+  await tile(page, 'hilfe').click();
+  await tile(page, 'durst').click();
+  await page.waitForTimeout(1000);
+  await page.locator('[data-app-tile-new]').click();
+  await page.locator('#app-new-sentence').fill('Ich möchte meine Brille.');
+  await page.locator('[data-app-save]').click();
+  await expect(page.locator('dialog.app-sheet[open]')).toHaveCount(0);
+  await expect(page.locator('.app-arrange-tile')).toHaveCount(19);
+  await leave(page).click();
+  await answer(page, 'yes');
+  await toBoard(page);
+  const ids = await sequence(page);
+  expect(ids).toHaveLength(19);
+  expect(ids.indexOf('hilfe')).toBe(0);
+  await expect(page.locator('[data-sentence="Ich möchte meine Brille."]')).toHaveCount(1);
+});
+
+test('The question starts on “Weiter bearbeiten” and returns the focus', async ({ page }) => {
+  await open(page);
+  await tile(page, 'hilfe').click();
+  await tile(page, 'durst').click();
+  await page.keyboard.press('Escape');
+  await expect(question(page)).toContainText('Änderungen verwerfen?');
+  expect(await question(page).locator('button').allInnerTexts()).toEqual(['Weiter bearbeiten', 'Änderungen verwerfen']);
+  expect(await question(page).evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Escape');
+  await expect(question(page)).toHaveCount(0);
+  await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
+  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+});
+
 for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${width}×${height}, font size ${font}: “Abbrechen” sits to the right of the heading and stays visible when scrolling`, async ({ page }) => {
+  test(`${width}×${height}, font size ${font}: “Zurück” sits to the left of the heading, collides with it in no language and stays visible when scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
     for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/']) {
       await page.goto(`${path}#kacheln-anordnen`);
       await expect(sh(page)).toHaveAttribute('data-app-mode', 'anordnen');
-      const button = page.locator('[data-app-arrange-cancel]');
+      const button = leave(page);
       const [k, u] = [(await button.boundingBox())!, (await page.locator('.app-title').boundingBox())!];
       expect(Math.min(k.width, k.height), path).toBeGreaterThanOrEqual(44);
-      expect(k.x, path).toBeGreaterThanOrEqual(u.x + u.width - 1);
-      expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), path).toBeLessThan(4);
+      // With enlarged text the title moves onto its own row, as on every subpage.
+      if (font > 16) expect(k.y + k.height, path).toBeLessThanOrEqual(u.y + 1);
+      else {
+        expect(k.x + k.width, path).toBeLessThanOrEqual(u.x + 1);
+        expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), path).toBeLessThan(4);
+      }
       expect(k.x + k.width, path).toBeLessThanOrEqual(width);
       expect(await page.locator('.app-title').evaluate((e) => e.scrollWidth - e.clientWidth), path).toBeLessThanOrEqual(0);
       await page.locator('.app-arrange-tile').last().scrollIntoViewIfNeeded();
@@ -414,19 +525,18 @@ test('Size and order: saved together, also after reloading; all tiles remain', a
   }
 });
 
-for (const route of ['Abbrechen', 'Zurück', 'Escape'])
+for (const route of ['Zurück', 'back button', 'Escape'])
   test(`${route} discards size and order`, async ({ page }) => {
     await open(page);
     const before = await sequence(page);
     await size(page, 'sehr-gross').click();
     await tile(page, 'hilfe').click();
     await tile(page, 'durst').click();
-    if (route === 'Abbrechen') await page.getByRole('button', { name: route }).click();
-    else if (route === 'Zurück') {
-      // Back leads to the settings from which tile management was opened; their “Zurück” leads to the board.
-      await page.goBack();
-      await page.locator('[data-app-back]').click();
-    } else await page.keyboard.press('Escape');
+    if (route === 'Zurück') await leave(page).click();
+    else if (route === 'back button') await page.goBack();
+    else await page.keyboard.press('Escape');
+    await answer(page, 'yes');
+    await toBoard(page);
     await expect(sh(page)).not.toHaveAttribute('data-app-mode', 'anordnen');
     await expect(visible(page)).toHaveCount(6);
     expect(await sequence(page)).toEqual(before);
@@ -501,3 +611,30 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
       expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(48);
     }
   });
+
+test('settings opened directly: after “Fertig”, “Zurück” leads to the board and not out of the app', async ({ page }) => {
+  await page.goto('/de/help/');
+  await page.getByRole('link', { name: 'Meine Kacheln' }).click();
+  await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+  await page.waitForTimeout(1000);
+  await page.locator('[data-app-arrange-done]').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+  await expect(page.locator('[data-app-start]')).toBeVisible();
+});
+
+test('“Zurück” of the phone closes the list of hidden tiles only', async ({ page }) => {
+  await page.goto('/de/');
+  await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: [], aus: ['hilfe'] } })));
+  await page.reload();
+  await tileManager(page);
+  await page.locator('[data-app-arrange-hidden]').click();
+  const list = page.locator('dialog[data-app-hidden-sheet]');
+  await expect(list).toBeVisible();
+  await page.goBack();
+  await expect(list).toBeHidden();
+  await expect(page.locator('[data-app-root]')).toHaveAttribute('data-app-mode', 'anordnen');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+});

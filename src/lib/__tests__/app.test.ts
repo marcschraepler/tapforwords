@@ -596,7 +596,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       if (path === f.pfade.tafel) {
         expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.hilfe, f.pfade.zeichnen]);
         expect(html.match(/data-app-settings-link/g), path).toHaveLength(1);
-        expect(html.match(/<header[^>]*app-bar[\s\S]*?<\/header>/)![0], path).not.toContain(`href="${f.pfade.hilfe}"`);
+        // Only tile management shows “Zurück” to the settings in the header, never the board itself.
+        const settingsLinks = html.match(/<header[^>]*app-bar[\s\S]*?<\/header>/)![0].match(new RegExp(`<a[^>]*href="${f.pfade.hilfe}"[^>]*>`, 'g'));
+        expect(settingsLinks, path).toHaveLength(1);
+        expect(settingsLinks![0], path).toMatch(/data-app-arrange-leave[^>]* hidden/);
         // “Neue Kachel” has been in tile management since 21.12.2026, no longer in the bar.
         expect(actions, path).not.toContain('data-app-tile-new');
         expect(html, path).toMatch(/<button[^>]*app-arrange-new[^>]*data-app-tile-new[^>]*hidden/);
@@ -777,7 +780,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(infoRoutes.slice(0, 3)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte]);
     for (const path of infoRoutes.slice(0, 3)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
     const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
-    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.tonhilfe, f.pfade.install, f.pfade.angehoerige]);
+    expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);
     for (const path of helpRoutes.filter((w) => w !== f.pfade.tonhilfe)) expect(page(path), path).toContain(`href="${f.pfade.anleitung}" class="app-back"`);
     // “Kein Ton?” has three origins: without history to the sound page, otherwise back to where one came from.
     const soundBack = page(f.pfade.tonhilfe).match(/<a href="([^"]+)" class="app-back"[^>]*data-app-back-too="([^"]*)"/)!;

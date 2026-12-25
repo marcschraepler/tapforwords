@@ -3,6 +3,7 @@ import { buildPages, removeOff, replaceIn, insert, swap } from '../board';
 import { perPage, checkSize, type TileSize } from '../tile-size';
 import { readSize, saveSize } from './tile-size';
 import { arrange } from './arrange';
+import { historyGuard } from './history-guard';
 import { trackUmami } from '../umami-track';
 import { tileImage } from '../images';
 import { PHOTO_MAX_COUNT, cleanPhotoText } from '../photos';
@@ -102,7 +103,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const bar = el('[data-app-undo]');
   const status = root.querySelector<HTMLElement>('[data-app-added]');
   const alarm = el<HTMLDialogElement>('[data-app-alarm]');
-  const questions = JSON.parse(alarm.dataset.appAlarmTexts ?? '{}') as Record<'neu' | 'aenderung' | 'loeschen', string[]>;
+  const questions = JSON.parse(alarm.dataset.appAlarmTexts ?? '{}') as Record<'neu' | 'aenderung' | 'anordnung' | 'loeschen', string[]>;
   const storageError = root.querySelector<HTMLElement>('[data-app-saveerror]');
   const newButton = root.querySelector<HTMLElement>('[data-app-tile-new]');
   const large = root.querySelector<HTMLDialogElement>('[data-app-large]');
@@ -506,6 +507,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   window.visualViewport?.addEventListener('resize', followViewport, { signal });
   window.visualViewport?.addEventListener('scroll', followViewport, { signal });
 
+  /** One step per “back”: first what lies on top. */
+  const guard = historyGuard(signal, () => (alarm.open ? stay : sheet.open ? () => leaveSheet() : hiddenSheet.open ? () => closeDialog(hiddenSheet) : order.held()));
   const order = arrange(root, signal, {
     grid,
     bereit: () => photosReady,
@@ -519,6 +522,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     ausgeblendet: () => hiddenItems().length,
     highlight: (k) => highlight(k),
     closeBar,
+    guard,
+    ask: (yes) => question('anordnung', yes),
   });
   const allDialogs = [sheet, alarm];
   const alignSheet = (targetDialog: HTMLDialogElement = sheet) => alignSheetToFrame(targetDialog, root);
@@ -526,6 +531,10 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     alignSheet(d);
     if (d.showModal) d.showModal();
     else d.setAttribute('open', '');
+  };
+  const openHidden = () => {
+    openDialog(hiddenSheet);
+    guard.arm();
   };
   const closeDialog = (d: HTMLDialogElement) => {
     stop();
@@ -645,6 +654,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     showView('blatt');
     openDialog(sheet);
     shouldOpen = true;
+    guard.arm();
     // Not into the text field (the keyboard would cover “Bild hinzufügen”) and not on “Abbrechen” (WebKit shows a ring there).
     el('[data-app-sheet-title]').focus();
   };
@@ -686,10 +696,10 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     el('[data-app-alarm-stay]').textContent = stay;
     const jaButton = el('[data-app-alarm-yes]');
     jaButton.textContent = route;
-    jaButton.classList.toggle('app-button-danger', occasion === 'loeschen');
     // Never back into a text field: the keyboard would open there unasked.
     const from = document.activeElement;
-    alarmBack = from instanceof HTMLElement && sheet.contains(from) && !from.matches('input, textarea') ? from : el('[data-app-sheet-title]');
+    const fallback = sheet.open ? el('[data-app-sheet-title]') : root.querySelector<HTMLElement>('.app-title');
+    alarmBack = from instanceof HTMLElement && (sheet.open ? sheet : root).contains(from) && !from.matches('input, textarea') ? from : fallback;
     atJa = ja;
     lockAlarm();
     openDialog(alarm);
@@ -1005,7 +1015,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
       const editButton = match('[data-app-large-edit]');
       if (editButton) return edit(editButton.dataset.appUid ?? '');
       if (match('[data-app-tile-new]')) return openSheet({ art: 'neu' });
-      if (match('[data-app-arrange-hidden]')) return openDialog(hiddenSheet);
+      if (match('[data-app-arrange-hidden]')) return openHidden();
       const on = match('[data-app-unhide]');
       if (on) {
         const buttons = () => [...list.querySelectorAll<HTMLElement>('[data-app-unhide]')];
@@ -1276,7 +1286,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     if (location.pathname !== path || ![EDIT, ADD, HIDDEN].includes(hash)) return;
     history.replaceState(history.state, '', `${location.pathname}${location.search}`);
     if (hash === ADD) openSheet({ art: 'neu' });
-    else if (hash === HIDDEN && hiddenItems().length > 0) openDialog(hiddenSheet);
+    else if (hash === HIDDEN && hiddenItems().length > 0) openHidden();
   };
   followAddress();
   showNewFromWrite();

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
+import { SETTINGS_TEXTS } from '../settings-texts';
 import { versionsText } from '../version';
 import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, sourceById } from '../about';
 
@@ -26,13 +27,14 @@ describe('Tap for Words: information pages in the app', () => {
     expect([...info.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
   });
 
-  it.each(LANGUAGES)('shows exactly six rows without further text under „Für Fachpersonen“ (%s)', (language) => {
+  it.each(LANGUAGES)('shows one sentence and exactly six rows under „Für Fachpersonen“ (%s)', (language) => {
     const f = appContent(language);
     const n = aboutAppTexts(language).nav;
     const professional = mainPart(f.pfade.fachkraefte);
     expect(routesFrom(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
     expect([...professional.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
-    expect(professional.querySelectorAll('p:not(.einschub), h2, details, button')).toHaveLength(0);
+    expect([...professional.querySelectorAll('p:not(.einschub)')].map((p) => p.textContent)).toEqual([SETTINGS_TEXTS[language].professionalsIntro]);
+    expect(professional.querySelectorAll('h2, details, button')).toHaveLength(0);
     expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
 
@@ -73,7 +75,7 @@ describe('Tap for Words: information pages in the app', () => {
     const usage = [...mainPart(f.pfade.einsatz).querySelectorAll('p:not(.einschub)')].map((p) => p.textContent).join(' ');
     expect(usage).toContain(u.purposeText);
     const technology = mainPart(f.pfade.technik);
-    for (const text of [u.accessShort, u.voiceNotice]) expect(technology.textContent).toContain(text);
+    for (const text of [...u.accessShort.split(/(?<=[.。])\s*/).filter(Boolean), u.voiceNotice]) expect(technology.textContent).toContain(text);
     expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
     expect(technology.querySelectorAll('.app-paths a')[2]!.textContent).toContain(n.datenschutzerklaerung);
     const origins = mainPart(f.pfade.entstehung);

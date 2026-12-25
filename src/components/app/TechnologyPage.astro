@@ -4,18 +4,29 @@ import ProfessionalPage from './ProfessionalPage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { legalPaths } from '../../lib/legal';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
+const s = SETTINGS_TEXTS[language];
+const sentences = u.accessShort.split(/(?<=\.)\s+|(?<=。)/);
+const join = (part: string[]) => part.join(language === 'zh' ? '' : ' ');
+const [offline, onDevice, external] = [join(sentences.slice(0, 2)), sentences[2], join(sentences.slice(3))];
 const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
 <ProfessionalPage language={language} seite="technik" title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
-  <p>{u.accessShort}</p>
+  <h2>{s.offline}</h2>
+  <p>{offline}</p>
+  <h2>{s.onDevice}</h2>
+  <p>{onDevice}</p>
+  {external && <h2>{s.external}</h2>}
+  {external && <p>{external}</p>}
+  <h2>{f.helpPage.areas.ton.titel}</h2>
   <p>{u.voiceNotice}</p>
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">

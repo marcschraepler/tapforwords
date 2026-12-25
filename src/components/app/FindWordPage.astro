@@ -1,5 +1,5 @@
 ---
-/** “Ein Wort finden” in the help area: the steps, then data and limits. */
+/** “Ein Wort finden” in the help area: what is sent and the limits first, then the steps. */
 import AppLayout from '../AppLayout.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
 import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
@@ -13,11 +13,13 @@ const h = f.helpPage.wortFinden;
 const t = helpTexts(language);
 const intern = WORD_SEARCH_INTERN.active;
 const service = intern ? { name: WORD_PROVIDER.name, betreiber: WORD_SEARCH_INTERN.betreiber } : WORD_PROVIDER;
-const sections = intern
+interface Section { titel: string; steps?: string[]; saetze: string[] }
+const sections: Section[] = intern
   ? [{ titel: '', saetze: [...h.intern.paragraphs.map((a) => fillProvider(a, service)), ...(WORD_PROVIDER.active ? [fillProvider(h.intern.fallback)] : [])] }]
   : [
-      { titel: t.wort.so, saetze: [...t.wort.steps, ...(WORD_PROVIDER.ruecklinks ? t.wort.ruecklinks : [])] },
+      { titel: '', saetze: [t.wort.intro] },
       { titel: t.wort.important, saetze: [...t.wort.notices, ...(WORD_PROVIDER.temporaryChat ? [fillProvider(h.temporary)] : [])] },
+      { titel: t.wort.so, steps: t.wort.steps, saetze: WORD_PROVIDER.ruecklinks ? t.wort.ruecklinks : [] },
     ];
 const privacy = [
   ...(intern ? [{ href: WORD_SEARCH_INTERN.privacy, text: fillProvider(h.link, service) }] : []),
@@ -38,6 +40,7 @@ const privacy = [
   {sections.map((a) => (
     <>
       {a.titel && <h2 class="app-fieldtitle">{a.titel}</h2>}
+      {a.steps && <ol class="app-fw-steps">{a.steps.map((step) => <li>{step}</li>)}</ol>}
       <div class="app-fw-text">{a.saetze.map((sentence) => <p>{sentence}</p>)}</div>
     </>
   ))}
@@ -49,6 +52,7 @@ const privacy = [
 <style>
   p { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
   .app-fw-text { font-size: 1.0625rem; line-height: 1.45; }
+  .app-fw-steps { margin: 0 0 0.75rem; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
   .app-fw-text p + p { margin-top: 0.75rem; }
   .app-fw-link { margin-top: 0.75rem; }
   .app-fw-link a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--app-blue-deep); font-size: 1.0625rem; font-weight: 600; text-decoration: underline; }

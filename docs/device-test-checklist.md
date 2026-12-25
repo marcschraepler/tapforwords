@@ -79,9 +79,19 @@ None of this can be judged in the browser tests. Note device, system and voice.
 
 ## 5. Backup
 
-1. „Meine Daten“ → „Daten sichern“: you can find the file afterwards.
-2. „Zurücksetzen“, then „Daten wiederherstellen“: sentences, photos and card come back.
+1. „Meine Daten“ → „Sicherung erstellen“: you can find the file afterwards.
+2. „Eigene Daten löschen“, then „Sicherung laden“ and confirm the question: sentences, photos and card come back.
 3. Restore the file in the other setup on the same device (browser ↔ installed app).
+
+### Leaving “Meine Kacheln” (open, 25.12.2026)
+
+The browser tests cover Chromium only.
+
+1. Swap two tiles, then the back gesture (iPhone Safari, installed app), the Android back button and gesture, and „Zurück“: each asks „Änderungen verwerfen?“, „Weiter bearbeiten“ keeps the order, and the second attempt asks again.
+2. Without a change, each of them leads to the settings at once.
+3. „Fertig“ → settings → „Zurück“: the board shows the page from before and the new size.
+4. Swap two tiles, then the back gesture twice in quick succession: is the draft kept? Safari and Chrome may skip history entries without a tap in between.
+5. VoiceOver and TalkBack read the question and its two buttons; afterwards the focus is back in tile management.
 
 ### Passing on tiles between two devices (open, 25.12.2026)
 
@@ -150,7 +160,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 2. Small phone (iPhone SE or similar), browser bars visible and hidden: every tile label is complete.
 3. „Neue Kachel“ → symbol „Müde“ → „Speichern“ without typing. Remove or silence the device voice, switch to airplane mode: „Ich bin müde.“ is heard.
 4. Device voice silent, airplane mode, app opened once online before: a standard tile plays its recording.
-5. Safari on iPhone: the note under „Daten sichern“ is understood. Do sentences saved in Safari appear in the Home Screen app? Expected: no.
+5. Safari on iPhone: the note under „Meine Daten“ is understood. Do sentences saved in Safari appear in the Home Screen app? Expected: no.
 6. Backup, reset, restore: speed, voice choice and vibration come back.
 7. Text size 200 % (iPhone: accessibility sizes): the sentence in the large view is not covered, both buttons can be reached.
 8. „Aphasiekarte“ open in two windows: change it in one, the other shows the change.

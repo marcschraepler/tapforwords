@@ -23,7 +23,6 @@ const t = f.helpPage;
   <p class="app-voice-status" data-app-voice-status role="status">{f.client.voiceChecks}</p>
   <div data-app-voices role="radiogroup" aria-label={t.voiceLabel} hidden>
     <div data-app-custom-group>
-      <VoiceDownload language={language} />
       <h2 class="app-fieldtitle">{t.groupCustom}</h2>
       <ul class="app-voices" role="list" data-app-custom-list data-m={t.male} data-w={t.weiblich} data-listen={t.listen} data-listen-label={t.listenLabel}></ul>
     </div>
@@ -35,6 +34,7 @@ const t = f.helpPage;
     </div>
     <button type="button" class="app-more" data-app-more data-template={t.otherVoices} hidden>{t.otherVoices}</button>
     <ul class="app-voices" role="list" data-app-more-list hidden></ul>
+    <VoiceDownload language={language} />
     <Route href={f.pfade.stimmenNeu} label={t.voicesLoad} art="zeile" />
   </div>
   <p class="app-test-mute" data-app-test-mute role="status"></p>

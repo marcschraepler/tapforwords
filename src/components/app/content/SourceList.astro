@@ -16,7 +16,7 @@ const Wrapper = open ? 'div' : 'details';
       { art: 'praxis', titel: h.sourcesPractice, liste: PRACTICE },
     ].filter((g) => !only || g.art === only).map((group) => (
       <>
-        <h3 class="uh-quellen-gruppe">{group.titel}</h3>
+        {!only && <h3 class="uh-quellen-gruppe">{group.titel}</h3>}
         <ul class="uh-literatur" role="list">
           {group.liste.map((q) => (
             <li lang="en">

@@ -41,6 +41,7 @@ export function voiceLoad(block: HTMLElement, signal: AbortSignal): () => void {
 
   const show = () => {
     const kind = chosen();
+    field.hidden = !kind && !running;
     const mb = kind ? directory()?.laden[kind] : undefined;
     if (running) set(fill(t.running, { percent: String(running.percent) }), t.abbrechen, false, running.percent);
     else if (!kind) set('', null);

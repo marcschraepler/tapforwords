@@ -67,6 +67,26 @@ function rememberPreviousPage(): string | null {
   }
 }
 
+let routed: string | undefined;
+if (typeof document !== 'undefined')
+  document.addEventListener('astro:before-preparation', (e) => {
+    routed = (e as Event & { navigationType?: string }).navigationType;
+  });
+
+/**
+ * Page behind this one in the history. After the browser's “back”, the page last open lies ahead instead, and going back
+ * once more could leave the app; the entry itself therefore keeps where it was opened from.
+ */
+function pageBehind(last: string | null): string | null {
+  const state = history.state as { appFrom?: string } | null;
+  if (state?.appFrom) return state.appFrom;
+  const kind = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+  if (routed ? routed === 'traverse' : kind === 'back_forward') return null;
+  // Without a state the page router has not numbered this entry yet; writing one now would break its count.
+  if (last && state) history.replaceState({ ...state, appFrom: last }, '');
+  return last || document.referrer;
+}
+
 // Once per session and not per page: the first tap and its unwanted second one often lie on two different pages.
 discardStrayTaps();
 
@@ -187,6 +207,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
   // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
   const previousPage = rememberPreviousPage();
+  const before = pageBehind(previousPage);
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
@@ -195,7 +216,6 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   back?.addEventListener(
     'click',
     (e) => {
-      const before = previousPage ?? document.referrer;
       if (history.length < 2 || !before) return;
       const from = new URL(before, location.origin);
       const help = back.dataset.appBack ?? '';

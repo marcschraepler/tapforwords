@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
+import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
 
@@ -28,8 +29,10 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     // The group names remain for screen readers.
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const names = dok.querySelectorAll('.app-paths a');
-    expect(names[0]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
-    expect(names[1]!.textContent!.trim()).toBe(f.boardTools.drucken);
+    expect(names[0]!.querySelector('.app-path-text > span')!.textContent).toBe(DRAW_TEXTS[language].mineTiles);
+    expect(names[0]!.querySelector('.app-path-below')!.textContent).toBe(SETTINGS_TEXTS[language].tilesBelow);
+    expect(dok.querySelectorAll('.app-path-below')).toHaveLength(1);
+    expect(names[1]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(names[5]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
     expect(names[2]!.querySelector('[data-app-gender-value]')).not.toBeNull();
     expect(names[3]!.querySelector('.app-path-value')).not.toBeNull();
@@ -39,11 +42,11 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(DATA_TEXTS.de.titel).toBe('Meine Daten');
     expect(DATA_TEXTS.en.titel).toBe('My data');
     expect(appContent('de').cardPage.bearbeiten).toBe('Meine Karte bearbeiten');
-    expect(DATA_TEXTS.de.info).toBe('Ihre persönlichen Kacheln, Fotos und Aufnahmen bleiben auf diesem Gerät. Sichern Sie Ihre Daten. Dann können Sie sie auf einem neuen Gerät wiederherstellen.');
-    expect(DATA_TEXTS.en.info).toBe('Your personal tiles, photos and recordings stay on this device. Back up your data. Then you can restore them on a new device.');
+    expect(DATA_TEXTS.de.info).toBe('Ihre persönlichen Kacheln, Fotos und Aufnahmen bleiben auf diesem Gerät.');
+    expect(DATA_TEXTS.en.info).toBe('Your personal tiles, photos and recordings stay on this device.');
   });
 
-  it.each(LANGUAGES)('shows under „Meine Daten“ a sentence, backup, passing on tiles and reset, nothing about printing (%s)', (language) => {
+  it.each(LANGUAGES)('shows under „Meine Daten“ three titled sections: backup, passing on tiles and deleting, nothing about printing (%s)', (language) => {
     const f = appContent(language);
     const d = DATA_TEXTS[language];
     const dok = mainPart(f.pfade.sicherung);
@@ -57,14 +60,16 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect([...groups[1]!.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual([TILE_SHARE_TEXTS[language].give, TILE_SHARE_TEXTS[language].add]);
     expect([...groups[2]!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.zuruecksetzen]);
     expect(dok.innerHTML).not.toContain(f.pfade.tafelDrucken);
-    expect(groups[2]!.textContent).toContain(f.helpPage.zuruecksetzen.titel);
-    // No second delete function and no blue primary buttons on the entry page; the closed preview has its own.
-    dok.querySelector('dialog')!.remove();
-    expect(dok.querySelectorAll('[data-app-reset], .app-button-blue, .app-button-main, details, h2')).toHaveLength(0);
-    // The note about loading is ready and only appears on tapping.
-    const notice = dok.querySelector<HTMLElement>('[data-app-backup-hint]')!;
-    expect(notice.hasAttribute('hidden')).toBe(true);
-    expect(notice.dataset.text).toBe(f.helpPage.sicherung.loadText);
+    expect(groups[2]!.textContent).toContain(f.helpPage.zuruecksetzen.own);
+    // Loading a backup asks first; the question names the action exactly like the row.
+    const question = dok.querySelector('dialog[data-app-restore]')!;
+    const s = SETTINGS_TEXTS[language];
+    expect([question.querySelector('h2')!.textContent, question.querySelector('p')!.textContent]).toEqual([s.restoreQuestion, s.restoreText]);
+    expect([...question.querySelectorAll('button')].map((b) => b.textContent)).toEqual([f.myPage.abbrechen, d.restore]);
+    // No second delete function and no blue primary buttons on the entry page; the closed dialogs have their own.
+    dok.querySelectorAll('dialog').forEach((el) => el.remove());
+    expect([...dok.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([s.backupTitle, s.shareTitle, s.deleteTitle]);
+    expect(dok.querySelectorAll('[data-app-reset], .app-button-blue, .app-button-main, details')).toHaveLength(0);
     expect(title(f.pfade.sicherung)).toBe(d.titel);
   });
 
@@ -72,7 +77,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const f = appContent(language);
     const z = f.helpPage.zuruecksetzen;
     const dok = mainPart(f.pfade.zuruecksetzen);
-    expect(title(f.pfade.zuruecksetzen)).toBe(z.titel);
+    expect(title(f.pfade.zuruecksetzen)).toBe(z.own);
     expect(page(f.pfade.zuruecksetzen)).toContain(`href="${f.pfade.sicherung}" class="app-back"`);
     // Deleting stays behind the same confirmation (Keep is the main button) and is not triggered on opening.
     expect(dok.querySelector('[data-app-reset-custom]')!.textContent).toContain(z.own);

@@ -320,8 +320,14 @@ describe.skipIf(!existsSync(MANAGEMENT) || !existsSync(RESET))('Sprechhilfe: bac
     const el = await load();
     const choice = document.querySelector<HTMLInputElement>('[data-app-backup-file]')!;
     Object.defineProperty(choice, 'files', { value: [{ text: async () => content }] });
+    const question = document.querySelector<HTMLDialogElement>('[data-app-restore]')!;
+    question.showModal ??= () => question.setAttribute('open', '');
+    question.close ??= () => question.removeAttribute('open');
     choice.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(el('[data-app-backup-message]').textContent).not.toBe(''));
+    await vi.waitFor(() => {
+      document.querySelector<HTMLElement>('[data-app-restore-yes]')!.click();
+      expect(el('[data-app-backup-message]').textContent).not.toBe('');
+    });
     expect(localStorage.getItem(STORAGE_KEYS.SENTENCES)).toContain('Mein Satz');
     expect(localStorage.getItem(STORAGE_KEYS.ORDER)).toBe(order);
   });

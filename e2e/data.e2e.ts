@@ -1,4 +1,4 @@
-import { test, expect, spoken, close, pageUntil, newTile, PNG, PRIVATE_TAB, refuseFiles } from './helpers';
+import { test, expect, spoken, close, pageUntil, newTile, PNG, PRIVATE_TAB, refuseFiles, restore } from './helpers';
 
 const photos = (page: import('@playwright/test').Page) => page.locator('[data-app-tiles] > li[data-app-own="foto"]');
 
@@ -106,10 +106,10 @@ test('7 back up, reset, restore; unreadable photos are not concealed', async ({ 
   await removal();
   await page.goto('/de/help/backup/');
   await refuseFiles(page);
-  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await restore(page, file!);
   await expect(page.locator('[data-app-backup-message]')).toContainText(PRIVATE_TAB);
   await page.reload();
-  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await restore(page, file!);
   await expect(page.locator('[data-app-backup-message]')).toBeVisible();
   await page.goto('/de/');
   await expect(page.locator('li[data-app-own="satz"]')).toHaveCount(1);
@@ -151,6 +151,6 @@ for (const [name, userAgent, device] of [['iPhone', IPHONE, 'touch'], ['Safari o
       test('stays calm in the app on the home screen', async ({ page }) => {
         await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
         await page.goto('/de/help/backup/');
-        await expect(page.locator('[data-app-data-info]')).toHaveText('Ihre persönlichen Kacheln, Fotos und Aufnahmen bleiben auf diesem Gerät. Sichern Sie Ihre Daten. Dann können Sie sie auf einem neuen Gerät wiederherstellen.');
+        await expect(page.locator('[data-app-data-info]')).toHaveText('Ihre persönlichen Kacheln, Fotos und Aufnahmen bleiben auf diesem Gerät.');
       });
   });

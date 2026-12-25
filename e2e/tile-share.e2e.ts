@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { test, expect, PRIVATE_TAB, refuseFiles } from './helpers';
+import { test, expect, PRIVATE_TAB, refuseFiles, restore } from './helpers';
 
 const PAGE = '/de/help/backup/';
 const JPEG = `data:image/png;base64,${readFileSync('public/apple-touch-icon.png').toString('base64')}`;
@@ -47,7 +47,7 @@ test('passes on only the picked tiles, and the other device adds them at the end
   const text = readFileSync(path, 'utf8');
   await expect(message(page)).toContainText('Schicken Sie sie an das andere Gerät');
   for (const secret of ['Geheim', 'Erika', 'dunkel', 'ordnung']) expect(text).not.toContain(secret);
-  await expect(message(page)).toContainText('„Einstellungen“, dann „Meine Daten“, dann „Kacheln hinzufügen“');
+  await expect(message(page)).toContainText('„Einstellungen“, dann „Meine Daten“, dann „Kacheln aus Datei hinzufügen“');
 
   const other = await browser.newContext({ baseURL, serviceWorkers: 'block' });
   const phone = await other.newPage();
@@ -124,7 +124,7 @@ test('wrong files are explained, also at “Restore data”', async ({ page }) =
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-app-backup-save]').click()]);
   await page.locator('[data-app-tileshare-file]').setInputFiles(await download.path());
   await expect(message(page)).toContainText('würde Ihre Aphasiekarte');
-  await expect(message(page)).toContainText('„Daten wiederherstellen“');
+  await expect(message(page)).toContainText('„Sicherung laden“');
   await page.locator('[data-app-backup-file]').setInputFiles(file([{ text: 'A.' }]));
   await expect(sheet(page)).toBeVisible();
   await expect(rows(page)).toHaveCount(1);
@@ -164,7 +164,7 @@ test('the full backup, in contrast, replaces card, appearance and order', async 
   const phone = await other.newPage();
   await ready(phone, { 'navigator-sprechhilfe-karte': OWN['navigator-sprechhilfe-karte'].replace('Erika Muster', 'Hans Beispiel') });
   await phone.goto(PAGE);
-  await phone.locator('[data-app-backup-file]').setInputFiles(path);
+  await restore(phone, path);
   await expect(phone.locator('[data-app-backup-message]')).toBeVisible();
   const s = await storage(phone);
   expect(s['navigator-sprechhilfe-karte']).toContain('Erika Muster');

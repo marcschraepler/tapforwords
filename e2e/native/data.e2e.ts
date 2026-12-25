@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { pageUntil, newTile, PNG } from '../helpers';
+import { pageUntil, newTile, PNG, restore } from '../helpers';
 import { calls, expect, test } from './helpers';
 import { webPort } from '../ports';
 
@@ -46,7 +46,7 @@ test('a backup from the web app can be loaded', async ({ page, browser }, info) 
   const file = await download.path();
 
   await page.goto('/de/help/backup/');
-  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await restore(page, file!);
   await expect(page.locator('[data-app-backup-message]')).toBeVisible();
   await page.goto('/de/');
   await expect(page.locator('li[data-app-own="satz"]')).toHaveCount(1);

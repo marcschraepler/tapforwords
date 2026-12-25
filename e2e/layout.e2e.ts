@@ -8,7 +8,7 @@ test.use({
   launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
 });
 
-const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl'];
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
 const base = (language: string) => (language === 'en' ? '/' : `/${language}/`);
 
 const VIEWS: View[] = [
@@ -35,6 +35,13 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   'large view': async (page) => tap(page, '[data-app-start] .app-tile'),
   'large view with a long own sentence': async (page) => tap(page, `[data-app-start] [data-sentence="${LONG}"]`),
   'arranging tiles': tileManager,
+  'question before discarding the order': async (page) => {
+    await tileManager(page);
+    await page.locator('.app-arrange-tile').nth(0).click();
+    await page.locator('.app-arrange-tile').nth(1).click();
+    await tap(page, '[data-app-arrange-leave]');
+    await expect(page.locator('dialog[data-app-alarm]')).toBeVisible();
+  },
   'new tile, empty': newTile,
   'new tile with photo and long text': async (page) => {
     await newTile(page);
@@ -77,6 +84,11 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await tap(page, `[data-app-start] [data-sentence="${LONG}"]`);
     await tap(page, '[data-app-large-edit]');
     await expect(page.locator('dialog[data-app-sheet]')).toBeVisible();
+  },
+  'question before loading a backup': async (page) => {
+    await page.goto(`${new URL(page.url()).pathname}help/backup/`);
+    await page.locator('[data-app-backup-file]').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ typ: 'x' })) });
+    await page.locator('dialog[data-app-restore]').evaluate((d: HTMLDialogElement) => d.open || d.showModal());
   },
   'writing with the message that text is missing': async (page) => {
     await tap(page, '[data-app-write-link]');

@@ -98,8 +98,9 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
   </script>
 )}
 {key && (
-  <script is:inline>
-    /* Before the first paint, otherwise the tiles jump after loading. Repeats orderStart() from order.ts;
+  <script is:inline data-astro-rerun>
+    /* Runs again on every return to the board: the ClientRouter would skip it, and a size chosen in tile management would only show after reloading.
+       Before the first paint, otherwise the tiles jump after loading. Repeats orderStart() from order.ts;
        the test keeps both in step. If there is no board yet but old data, the grid stays hidden until orderTiles()
        (at the latest after 2 s), so the default layout does not flash first. */
     (function () {
@@ -143,7 +144,7 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
           }
         }
       } catch (e) {}
-      addEventListener('pageshow', function (e) { if (e.persisted && (ul.dataset.appRemembered !== raw() || (ul.dataset.appSize || '') !== size())) location.reload(); });
+      addEventListener('pageshow', function (e) { if (e.persisted && ul.isConnected && (ul.dataset.appRemembered !== raw() || (ul.dataset.appSize || '') !== size())) location.reload(); });
     })();
   </script>
 )}

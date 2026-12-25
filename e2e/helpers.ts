@@ -110,10 +110,25 @@ export async function newTile(page: Page): Promise<void> {
   await page.locator('[data-app-tile-new]').click();
 }
 
-/** Leaves tile management with “Fertig”, back to the board. */
+/** Saves tile management with “Fertig” and goes on to the board: from the settings with their “Zurück”, after “Position ändern” directly. */
 export async function done(page: Page): Promise<void> {
   await page.locator('[data-app-arrange-done]').click();
+  await toBoard(page);
+}
+
+/** After leaving tile management. */
+export async function toBoard(page: Page): Promise<void> {
   await expect(page.locator('[data-app-root]')).not.toHaveAttribute('data-app-mode', 'anordnen');
+  if (new URL(page.url()).pathname.endsWith('/help/')) await page.locator('[data-app-back]').click();
+  await expect(page.locator('[data-app-start]')).toBeVisible();
+}
+
+/** Loading a backup asks first; the question ignores the first moments after opening. */
+export async function restore(page: Page, file: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0]): Promise<void> {
+  await page.locator('[data-app-backup-file]').setInputFiles(file);
+  await expect(page.locator('dialog[data-app-restore][open]')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-restore-yes]').click();
 }
 
 /** Safari's private mode: IndexedDB takes text, but no files. */

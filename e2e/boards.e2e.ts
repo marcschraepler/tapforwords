@@ -116,12 +116,12 @@ test('A shared link leads back to the selection and then to the personal board',
   await expect(page).toHaveURL(/\/de\/$/);
 });
 
-test('Printing: settings, “Drucken”, “Meine Tafel”, and “Zurück” one step at a time', async ({ page }) => {
+test('Printing: settings, “Tafeln drucken”, “Meine Tafel drucken”, and “Zurück” one step at a time', async ({ page }) => {
   await page.goto('/de/help/');
-  await page.getByRole('link', { name: 'Drucken', exact: true }).click();
+  await page.getByRole('link', { name: 'Tafeln drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/boards\/print\/$/);
   await pause(page);
-  await page.getByRole('link', { name: 'Meine Tafel', exact: true }).click();
+  await page.getByRole('link', { name: 'Meine Tafel drucken', exact: true }).click();
   await expect(page).toHaveURL(/\/help\/print-board\/$/);
   for (const address of [/\/boards\/print\/$/, /\/de\/help\/$/, /\/de\/$/]) {
     await pause(page);

@@ -226,7 +226,7 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
   describe('header and bar of the board', () => {
     it('shows name, aphasia card and the way to more words at the top, and write, settings and draw at the bottom', () => {
       start();
-      expect(q('.app-bar').querySelectorAll('a, button:not([hidden])')).toHaveLength(2);
+      expect(q('.app-bar').querySelectorAll(':is(a, button):not([hidden])')).toHaveLength(2);
       expect(q('.app-bar .app-title').textContent!.trim()).toBe(f.name);
       expect(q('.app-bar .app-idcard-banner').textContent!.trim()).toBe(f.boardPage.cardShort);
       const bar = [...q('[data-app-actions]').children].map((e) => e.textContent!.trim());

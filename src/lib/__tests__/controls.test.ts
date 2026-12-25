@@ -721,7 +721,9 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     // A tap on the voice speaks the sample; a separate button for it is dropped (Marc, 16.12.2026).
     expect(dok.querySelector('[data-app-voice-test], [data-app-load]')).toBeNull();
     expect(dok.querySelector('[data-app-voices] [data-app-test-mute]')).not.toBeNull();
-    expect(load(f.pfade.stimme).querySelector('[data-app-custom-group]')!.firstElementChild!.matches('[data-app-load]')).toBe(true);
+    // Choosing a voice comes before downloading one.
+    const parts = [...load(f.pfade.stimme).querySelectorAll('[data-app-custom-list], [data-app-voices-list], [data-app-load]')];
+    expect(parts.map((el) => el.hasAttribute('data-app-load'))).toEqual([false, false, true]);
     expect(dok.querySelector('[data-app-slower][role="switch"]')).not.toBeNull();
     expect(load(f.pfade.stimme).querySelector('[data-app-speed]')).toBeNull();
   });

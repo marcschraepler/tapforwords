@@ -1,4 +1,4 @@
-import { test, expect, tileManager } from './helpers';
+import { test, expect, done, tileManager } from './helpers';
 
 const SIZES = [[320, 568], [375, 667], [390, 844], [667, 375], [768, 1024]] as const;
 const LEVELS = [
@@ -44,11 +44,11 @@ test('Keyboard: “Previous” and “Next” move one page at a time and stop a
   await expect(state).toHaveText(`${pages - 1} von ${pages}`);
 });
 
-test('Selection under “Anpassen” applies on the board after “Fertig”, also after reload', async ({ page }) => {
+test('The size chosen in tile management applies on the board after “Fertig”, also after reload', async ({ page }) => {
   await page.goto('/de/');
   await tileManager(page);
   await page.getByRole('radio', { name: '4 Groß' }).click();
-  await page.getByRole('button', { name: 'Fertig' }).click();
+  await done(page);
   await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('[data-app-tiles] > li:not([data-app-off]):not([data-app-hidden])')).toHaveCount(4);

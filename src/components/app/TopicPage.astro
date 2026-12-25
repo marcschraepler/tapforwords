@@ -5,33 +5,32 @@ import AppLayout from '../AppLayout.astro';
 import { appContent, type Language } from '../../lib/app';
 import { helpTexts, type Topic } from '../../lib/help-texts';
 
-
 interface Props { language: Language; thema: Topic }
 const { language, thema: topic } = Astro.props;
 const f = appContent(language);
 const t = helpTexts(language);
 
-interface Section { titel?: string; steps?: string[]; saetze?: string[] }
-const pages: Record<Topic, { titel: string; sections: Section[] }> = {
-  hilfeKacheln: { titel: t.nav.kacheln, sections: [{ saetze: t.kacheln }, { titel: t.tafeln.titel, steps: t.tafeln.steps, saetze: t.tafeln.after }] },
-  hilfeEigene: { titel: t.nav.eigene, sections: [{ steps: t.eigene.steps, saetze: t.eigene.after }] },
-  hilfeAnordnen: { titel: t.nav.anordnen, sections: [{ saetze: t.anordnen }] },
-  hilfeSchreiben: { titel: t.nav.schreiben, sections: [{ saetze: t.schreiben }] },
-  hilfeZeichnen: { titel: t.nav.zeichnen, sections: [{ saetze: t.zeichnen }] },
-  hilfeKarte: { titel: t.nav.karte, sections: [{ saetze: t.karte }] },
-  angehoerige: { titel: t.nav.angehoerige, sections: t.angehoerige.map((a) => ({ titel: a.titel, saetze: a.paragraphs })) },
+const names: Record<Topic, string> = {
+  hilfeKacheln: t.nav.kacheln,
+  hilfeEigene: t.nav.eigene,
+  hilfeAnordnen: t.nav.anordnen,
+  hilfeSchreiben: t.nav.schreiben,
+  hilfeZeichnen: t.nav.zeichnen,
+  hilfeKarte: t.nav.karte,
+  angehoerige: t.nav.angehoerige,
 };
-const { titel: title, sections } = pages[topic];
-const first = sections[0];
+const title = names[topic];
+const sections = t.topics[topic];
+const intro = sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]).slice(0, 2).join(' ');
 /** The symbol from the board stands next to its name. */
-const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === t.anordnen[1];
+const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === sections[0].steps?.[0];
 ---
 
 <AppLayout
   language={language}
   seite={topic}
   title={`Tap for Words: ${title}`}
-  description={(first.steps ?? first.saetze!).slice(0, 2).join(' ')}
+  description={intro}
   heading={title}
   backHref={f.pfade.anleitung}
   jaNein={false}
@@ -41,10 +40,8 @@ const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence ===
     {sections.map((a) => (
       <>
         {a.titel && <h2 class="app-fieldtitle">{a.titel}</h2>}
-        {a.steps && <ol>{a.steps.map((s) => <li>{s}</li>)}</ol>}
-        {a.saetze?.map((sentence) => (
-          <p>{sentence}{withSign(sentence) && <Icon name="ph:gear-six-bold" class="app-topic-sign" aria-hidden="true" />}</p>
-        ))}
+        {a.steps && <ol>{a.steps.map((s) => <li>{s}{withSign(s) && <Icon name="ph:gear-six-bold" class="app-topic-sign" aria-hidden="true" />}</li>)}</ol>}
+        {a.saetze?.map((sentence) => <p>{sentence}</p>)}
       </>
     ))}
   </div>

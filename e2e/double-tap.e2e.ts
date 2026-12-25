@@ -38,13 +38,13 @@ for (const pause of PAUSES) {
     }
   });
 
-  test(`Double tap ${pause} ms on “Fertig” only leaves the tile management`, async ({ page }) => {
+  test(`Double tap ${pause} ms on “Fertig” only leads to the settings`, async ({ page }) => {
     await page.goto('/de/');
     await tileManager(page);
     await doubleTap(page, page.locator('[data-app-arrange-done]'), pause);
     await page.waitForTimeout(400);
     await expect(page.locator('[data-app-root]')).not.toHaveAttribute('data-app-mode', 'anordnen');
-    await expect(page).toHaveURL(/\/de\/$/);
+    await expect(page).toHaveURL(/\/de\/help\/$/);
     await expect(page.locator('[data-app-large]')).toBeHidden();
   });
 

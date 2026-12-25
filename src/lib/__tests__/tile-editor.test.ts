@@ -153,7 +153,7 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     tap('Lesebrille');
     click('[data-app-sheet-close]');
     expect(q('[data-app-alarm-title]').textContent).toBe('Änderungen verwerfen?');
-    expect(q('[data-app-alarm-yes]').classList.contains('app-button-danger')).toBe(false);
+    expect(q('[data-app-alarm-yes]').classList.contains('app-button-danger')).toBe(true);
     click('[data-app-alarm-yes]');
     expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, false]);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SENTENCES)!)).toEqual(['Brille']);
