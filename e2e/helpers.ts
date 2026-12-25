@@ -48,6 +48,8 @@ export const test = base.extend<{ voicesLate: boolean }>({
     await context.addInitScript(fakeVoice, voicesLate);
     // Without a share menu, the backup is downloaded as a file.
     await context.addInitScript(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
+    // E2E_SLOW=4: a processor four times slower, closer to the CI machines and to old phones.
+    if (process.env.E2E_SLOW) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.E2E_SLOW) });
     await request.post('/__stoerung', { data: {} });
     await use(page);
     await request.post('/__stoerung', { data: {} });

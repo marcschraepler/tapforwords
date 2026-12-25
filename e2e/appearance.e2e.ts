@@ -120,6 +120,9 @@ test('printing is always light', async ({ page }) => {
     await page.evaluate((k) => localStorage.setItem(k, 'dunkel'), KEY);
     await page.reload();
     expect(await page.locator('html').getAttribute('class')).toContain('dark');
+    // With E2E_SLOW the reload drops the print mode.
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.evaluate(() => matchMedia('print').matches)).toBe(true);
     expect(await colours(), path).toEqual(light);
     await page.emulateMedia({ media: 'screen' });
   }

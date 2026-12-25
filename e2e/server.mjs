@@ -11,7 +11,7 @@ let fault = {};
 const NEW = '.neu.';
 const renamed = (text) => text.replace(/(\/_astro\/|["'`]\.\/)([\w.@-]+?)\.(js|css)(?=["'`)])/g, `$1$2${NEW}$3`);
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   let { pathname } = new URL(request.url, 'http://localhost');
   if (pathname === '/__stoerung') {
     let data = '';
@@ -59,4 +59,7 @@ createServer(async (request, response) => {
   }
   if (fault.deployed && (page || script)) return void response.end(renamed(readFileSync(file, 'utf8')));
   createReadStream(file).pipe(response);
-}).listen(Number(process.env.E2E_PORT ?? 4173), '127.0.0.1');
+});
+// Node closes idle connections after five seconds; a request on its way at that moment ends in ECONNRESET.
+server.keepAliveTimeout = 0;
+server.listen(Number(process.env.E2E_PORT ?? 4173), '127.0.0.1');
