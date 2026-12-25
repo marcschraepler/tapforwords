@@ -5,6 +5,7 @@
  * The gear is the only way to configuration (Marc, 21.12.2026): “Meine Kacheln” therefore stands at the very top
  * and opens tile management, where new tiles are also created. Printing belongs next to it: boards on paper, not a
  * backup (Marc, 23.12.2026). It is the only way to print, for the personal and the ready-made boards (Marc, 25.12.2026).
+ * One row pattern for all: symbol, name, current value, arrow. No explaining second line; explanations belong on the subpages (Marc, 25.12.2026).
  * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, “App installieren” under “Hilfe”.
  */
 import AppLayout from '../AppLayout.astro';
@@ -22,7 +23,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const s = SETTINGS_TEXTS[language];
-const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXTS[language];
+const { hell: light, dunkel: dark, automatic, titel: appearance } = APPEARANCE_TEXTS[language];
 ---
 
 <AppLayout
@@ -36,18 +37,18 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 >
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
-      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} below={s.tilesBelow} symbol="ph:squares-four-bold" /></li>
+      <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
       <li><Route href={boardsPrintPath(language)} label={s.printBoards} symbol="ph:printer-bold" /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>
       <li><Route href={f.pfade.sprache} label={t.areas.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: APP_NAMES[language] }} /></li>
-      <li><Route href={f.pfade.darstellung} label={appearance} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', values: { hell: light, dunkel: dark, system } }} /></li>
+      <li><Route href={f.pfade.darstellung} label={appearance} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', values: { hell: light, dunkel: dark, system: automatic } }} /></li>
     </ul>
-    <ul class="app-paths app-paths-quiet app-list-group app-with-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
       <li><Route href={f.pfade.sicherung} label={DATA_TEXTS[language].titel} symbol="ph:floppy-disk-bold" /></li>
     </ul>
-    <ul class="app-paths app-paths-quiet app-list-group app-with-symbol" role="list" aria-label={t.groups.hilfe}>
+    <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.hilfe}>
       <li><Route href={f.pfade.anleitung} label={helpTexts(language).nav.hilfe} symbol="ph:question-bold" /></li>
       <li><Route href={f.pfade.info} label={t.areas.info.titel} symbol="ph:info-bold" /></li>
     </ul>
@@ -57,12 +58,10 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 <style>
   .app-paths { margin-top: 0.75rem; }
   .app-paths + .app-paths { margin-top: 1.25rem; }
-  .app-paths :global(.app-path-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  .app-paths-quiet :global(.app-path-link) { min-height: 3.5rem; }
+  .app-paths :global(.app-path-link) { min-height: 4rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
   .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   @media (max-height: 700px) {
-    .app-paths-quiet { margin-top: 0.75rem; }
+    .app-paths + .app-paths { margin-top: 0.75rem; }
     .app-paths :global(.app-path-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
-    .app-paths-quiet :global(.app-path-link) { min-height: 3rem; }
   }
 </style>

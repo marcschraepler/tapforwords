@@ -6,6 +6,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [1.14.1] - 2026-12-25
 
+- **Improved:** All rows of the settings look alike and are easier to scan. If the appearance follows your device, the settings now say “Automatic”.
 - **Fixed:** The privacy page names the button for deleting your data as it is called in the app. The French page now also mentions your drawing.
 
 ## [1.14.0] - 2026-12-25

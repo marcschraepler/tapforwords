@@ -16,7 +16,7 @@ test('choice in the settings applies immediately, everywhere and after reloading
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => reason(page)).toBe(DARK);
   const line = page.getByRole('link', { name: /^Darstellung/ });
-  await expect(line).toContainText('Wie mein Gerät');
+  await expect(line).toContainText('Automatisch');
   await line.click();
   await page.getByRole('radio', { name: 'Dunkel' }).click();
   await expect(page.getByRole('radio', { name: 'Dunkel' })).toHaveAttribute('aria-checked', 'true');

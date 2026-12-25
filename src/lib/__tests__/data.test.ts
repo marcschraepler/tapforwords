@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
+import { APPEARANCE_TEXTS } from '../appearance-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
@@ -29,9 +30,16 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     // The group names remain for screen readers.
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const names = dok.querySelectorAll('.app-paths a');
-    expect(names[0]!.querySelector('.app-path-text > span')!.textContent).toBe(DRAW_TEXTS[language].mineTiles);
-    expect(names[0]!.querySelector('.app-path-below')!.textContent).toBe(SETTINGS_TEXTS[language].tilesBelow);
-    expect(dok.querySelectorAll('.app-path-below')).toHaveLength(1);
+    expect(names[0]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
+    // One pattern: symbol, name, arrow, and a value only in the group with choices. No explaining second line.
+    names.forEach((a, i) => {
+      expect(a.querySelectorAll('svg')).toHaveLength(2);
+      expect(a.querySelectorAll('.app-path-value')).toHaveLength(i >= 2 && i <= 4 ? 1 : 0);
+      expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(i >= 2 && i <= 4 ? 2 : 0);
+    });
+    const { automatic, system } = APPEARANCE_TEXTS[language];
+    expect(JSON.parse(names[4]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(automatic);
+    expect(system.startsWith(automatic)).toBe(true);
     expect(names[1]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(names[5]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
     expect(names[2]!.querySelector('[data-app-gender-value]')).not.toBeNull();

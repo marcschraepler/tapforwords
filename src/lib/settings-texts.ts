@@ -2,8 +2,6 @@
 import type { Language } from './bases';
 
 export interface SettingsTexts {
-  /** Under “Meine Kacheln” in the settings. */
-  tilesBelow: string;
   /** Row in the settings and heading of the print page. */
   printBoards: string;
   printFor: string;
@@ -31,7 +29,6 @@ export interface SettingsTexts {
 
 export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
   de: {
-    tilesBelow: 'Erstellen und anordnen',
     printBoards: 'Tafeln drucken',
     printFor: 'Zum Zeigen und Sprechen, auch ohne Handy.',
     arrangeDiscard: 'Die neue Reihenfolge und Größe werden nicht gespeichert. Ihre Kacheln bleiben erhalten.',
@@ -53,7 +50,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Hintergrund, Gestaltung und Grenzen von Tap for Words.',
   },
   en: {
-    tilesBelow: 'Create and arrange',
     printBoards: 'Print boards',
     printFor: 'For pointing and talking, even without a phone.',
     arrangeDiscard: 'The new order and size will not be saved. Your tiles will be kept.',
@@ -75,7 +71,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Background, design and limits of Tap for Words.',
   },
   fr: {
-    tilesBelow: 'Créer et disposer',
     printBoards: 'Imprimer des tableaux',
     printFor: 'Pour montrer et parler, même sans téléphone.',
     arrangeDiscard: 'Le nouvel ordre et la nouvelle taille ne seront pas enregistrés. Vos cases sont conservées.',
@@ -97,7 +92,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Contexte, conception et limites de Tap for Words.',
   },
   it: {
-    tilesBelow: 'Creare e disporre',
     printBoards: 'Stampare le tavole',
     printFor: 'Per indicare e parlare, anche senza telefono.',
     arrangeDiscard: 'Il nuovo ordine e la nuova dimensione non saranno salvati. Le Sue caselle restano.',
@@ -119,7 +113,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Contesto, progettazione e limiti di Tap for Words.',
   },
   sv: {
-    tilesBelow: 'Skapa och ordna',
     printBoards: 'Skriv ut tavlor',
     printFor: 'För att peka och prata, även utan telefon.',
     arrangeDiscard: 'Den nya ordningen och storleken sparas inte. Dina rutor finns kvar.',
@@ -141,7 +134,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Bakgrund, utformning och begränsningar hos Tap for Words.',
   },
   es: {
-    tilesBelow: 'Crear y ordenar',
     printBoards: 'Imprimir tableros',
     printFor: 'Para señalar y hablar, también sin el móvil.',
     arrangeDiscard: 'El nuevo orden y el nuevo tamaño no se guardarán. Sus casillas se conservan.',
@@ -163,7 +155,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Contexto, diseño y límites de Tap for Words.',
   },
   pt: {
-    tilesBelow: 'Criar e organizar',
     printBoards: 'Imprimir pranchas',
     printFor: 'Para apontar e falar, também sem o celular.',
     arrangeDiscard: 'A nova ordem e o novo tamanho não serão salvos. Seus blocos continuam guardados.',
@@ -185,7 +176,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Contexto, design e limites do Tap for Words.',
   },
   nl: {
-    tilesBelow: 'Maken en ordenen',
     printBoards: 'Borden printen',
     printFor: 'Om aan te wijzen en te praten, ook zonder telefoon.',
     arrangeDiscard: 'De nieuwe volgorde en grootte worden niet opgeslagen. Uw tegels blijven bewaard.',
@@ -207,7 +197,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Achtergrond, ontwerp en grenzen van Tap for Words.',
   },
   pl: {
-    tilesBelow: 'Tworzenie i układanie',
     printBoards: 'Drukuj tablice',
     printFor: 'Do pokazywania i mówienia, także bez telefonu.',
     arrangeDiscard: 'Nowa kolejność i wielkość nie zostaną zapisane. Twoje kafelki zostaną.',
@@ -229,7 +218,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Podstawy, projekt i ograniczenia Tap for Words.',
   },
   tr: {
-    tilesBelow: 'Oluştur ve sırala',
     printBoards: 'Panoları yazdır',
     printFor: 'Telefon olmadan da göstermek ve konuşmak için.',
     arrangeDiscard: 'Yeni sıra ve büyüklük kaydedilmez. Kutucuklarınız kalır.',
@@ -251,7 +239,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Tap for Words: arka plan, tasarım ve sınırlar.',
   },
   uk: {
-    tilesBelow: 'Створити й упорядкувати',
     printBoards: 'Друк дощок',
     printFor: 'Щоб показувати й говорити, навіть без телефону.',
     arrangeDiscard: 'Новий порядок і розмір не будуть збережені. Ваші плитки залишаться.',
@@ -273,7 +260,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Основи, дизайн і обмеження Tap for Words.',
   },
   ru: {
-    tilesBelow: 'Создать и упорядочить',
     printBoards: 'Печать досок',
     printFor: 'Чтобы показывать и говорить, даже без телефона.',
     arrangeDiscard: 'Новый порядок и размер не будут сохранены. Ваши плитки останутся.',
@@ -295,7 +281,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     professionalsIntro: 'Основы, дизайн и ограничения Tap for Words.',
   },
   zh: {
-    tilesBelow: '制作和排列',
     printBoards: '打印沟通板',
     printFor: '没有手机，也能指着图沟通。',
     arrangeDiscard: '新的顺序和大小不会保存。您的图卡都会保留。',

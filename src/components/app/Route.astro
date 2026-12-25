@@ -5,8 +5,6 @@ import AppIcon from '../AppIcon.astro';
 interface Props {
   href: string;
   label: string;
-  /** Second line below the title, in muted text. */
-  below?: string;
   symbol?: string;
   art?: 'haupt' | 'neben' | 'zeile';
   /** Current value on the right of the row; for „darstellung“ the browser fills it from storage, for „fest“ it is set directly. */
@@ -20,13 +18,13 @@ interface Props {
   'aria-label'?: string;
   [attribute: `data-${string}`]: string | boolean | undefined;
 }
-const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
+const { href, label, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
 ---
 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['app-entry', 'app-path-link', `app-path-${kind}`]} {...data}>
   <span class="app-entry-inner">
     {symbol?.startsWith('bild:') ? <AppIcon name={symbol} /> : symbol && <Icon name={symbol} aria-hidden="true" />}
-    {below ? <span class="app-path-text"><span>{label}</span><span class="app-path-below">{below}</span></span> : value ? (
+    {value ? (
       <span class="app-path-pair">
         <span>{label}</span>
         {value.art === 'fest'
@@ -47,10 +45,8 @@ const { href, label, below, symbol, art: kind = 'neben', wert: value, hreflang, 
   .app-path-link { margin-top: 0.75rem; hyphens: auto; }
   /* Title and value share a line; a value that does not fit goes below the title, so that small phones tear neither apart. */
   .app-entry-inner:has(> .app-path-pair) { flex: 1; }
-  .app-path-pair { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.875rem; min-width: 0; }
+  .app-path-pair { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.625rem; min-width: 0; }
   .app-path-value { min-width: 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
-  .app-path-text { display: grid; gap: 0.125rem; min-width: 0; }
-  .app-path-below { font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--app-quiet); }
   .app-path-main { min-height: 5rem; }
   .app-path-side { min-height: 3.5rem; }
   .app-path-side :global(.app-entry-inner svg) {

@@ -471,7 +471,7 @@ Follows the UX audit of the settings of 25.12.2026. No new function, no changed 
 
 ### Pages
 
-- **Settings:** “My tiles” has a second line (create and arrange), because nothing else in the name says that new tiles are made there. “Print boards” instead of “Print”: it names what is printed.
+- **Settings:** one row pattern for all eight entries (`Route.astro`): symbol, name, current value on the right, arrow, same height. No explaining second line; explanations belong on the subpages. This replaces the line “Create and arrange” under “My tiles” (Marc, 25.12.2026). Long names wrap, and a value that does not fit moves below its name. Values stay short: “Automatic” in the overview, “Automatic (same as my device)” in the choice itself. “Print boards” instead of “Print”: it names what is printed.
 - **Print boards:** one sentence on the purpose, then two sections of the same build: heading, one sentence, list. *My board* with the row “Print my board”, and *Ready-made boards (PDF)*. The sentence about the QR code stands after the list.
 - **My data:** three titled sections: back up and restore, share own tiles, delete data. *Create backup* and *Load backup* are a pair of opposites; “Load” asks first and names what is replaced (aphasia card, changed tiles, order, settings) and what stays (own tiles, photos, recordings). The question comes after the file was read, so a wrong file is reported without a question. *Cancel* is the main button. A picture chosen for an own tile on the device is not replaced by the one in the file.
 - **Delete own data** has one name in the row, the title and the button, and says what stays.
