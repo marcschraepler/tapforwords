@@ -1,13 +1,13 @@
 # Research evidence behind the product texts
 
-Status: last extended 2026-12-23 (section “Second pass”). First checked 2026-12-20 against PubMed abstracts (full text only for Light 2019 and the first part of the ASHA page); drawing checked 2026-12-21 (Sacchett 1999 abstract, ASHA AAC page). Nothing here is a claim about Tap for Words itself.
+Status: last extended 2026-12-25 (section “Evidence to design”). First checked 2026-12-20 against PubMed abstracts (full text only for Light 2019 and the first part of the ASHA page); drawing checked 2026-12-21 (Sacchett 1999 abstract, ASHA AAC page). Nothing here is a claim about Tap for Words itself.
 
 ## Rules
 
 1. Four layers stay separate in every text: the research (what a study examined and found), the design decision we derive from it, the feature that exists, and the pending evaluation (Tap for Words itself has not been scientifically evaluated).
 2. No text claims effectiveness, clinical validation, certification or superiority, and none names an institution, seal or testimonial.
 3. Sources are cited only through `STUDIEN`, `PRAXIS` and `sourceById` in `src/lib/about.ts`.
-4. Research questions for professionals stay in this file and in the internal fact sheet, never on the website.
+4. The website says openly what has not been studied (since 25.12.2026). Detailed research questions for professionals stay in this file and in the internal fact sheet.
 5. A feature sentence is removed from every text if its feature is cut from a release.
 
 ## Matrix
@@ -23,7 +23,7 @@ Status: last extended 2026-12-23 (section “Second pass”). First checked 2026
 | gomez2023 | Design guidelines for mobile apps for older adults. | Systematic review; not aphasia specific. | General legibility and operability (1). | Not aphasia specific. Not rechecked. | Cited for principle 1 |
 | rose2011 | Aphasia-friendly written information: content and design. Participants preferred the aphasia-friendly versions. | 40 adults with aphasia, interviews. | Legibility and layout of single views (1). | Printed health information, not AAC grids. | Cited for principle 1 |
 | ireadmore2022 | Co-design of a digital aphasia therapy app. | Framework analysis of a co-design process. | Involving people with aphasia, adaptability (4). | Therapy app, not AAC. Not rechecked. | Cited for principle 4 |
-| brown2019, hux2020, knollman2022 | Hearing and reading together can improve comprehension and efficiency (27 adults); a medium rate was preferred (25); personally chosen settings shortened reading time at equal accuracy (20). | Experiments with adults with aphasia. | Text and speech offered together and adjustable (3). | About reading and comprehension, not expression. Pictures not examined. | Cited for principle 3 |
+| brown2019, hux2020, knollman2022 | Hearing and reading together can improve comprehension and efficiency (27 adults; in the follow-up of 2019 better than hearing alone, not significantly better than reading alone); a medium rate was preferred (25); personally chosen settings shortened reading time at equal accuracy (20). | Experiments with adults with aphasia. | Text and speech offered together and adjustable (3). | About reading and comprehension, not expression. Pictures not examined. | Cited for principle 3 |
 | kagan2001, simmons2010, simmons2016 | Training conversation partners improves their conversation skills (controlled trial, 40 volunteers); two systematic reviews (31 and 25 studies) report positive results. | See left. | Justifies involving the conversation partner (5). | About training people, not an app. Acute aphasia insufficiently covered. | Cited for principle 5, unchanged |
 | Big CACTUS | Study of computer-based word practice. | – | About word training, not AAC. | Not examined here. | Neither on the website nor in code |
 | urbano2020 | Older adults were slower in icon search (22.3 against 11.3 s) and made more errors in page navigation (35 against 13 %) with flat design than with skeuomorphic design; 75 % of them preferred the skeuomorphic one. | 20 older (65–77) and 20 younger adults, laptop, laboratory; abstract and most of the full text read on 22.12.2026. | None for our visual style: it points the other way. Internal reminder that controls must look like controls (outline, fill, icon with word). | No aphasia, no touch screen. | Removed on 22.12.2026 (TW-19): it had been cited for the contemporary style it speaks against |
@@ -31,6 +31,60 @@ Status: last extended 2026-12-23 (section “Second pass”). First checked 2026
 | liu2021 | Nine interface recommendations for older adults, two of them about motor coordination. Most of the 74 studies had methodological limits and did not test single design features. | Systematic review of mobile health apps for older adults; abstract, 23.12.2026. | Large targets and simple operation (one-hand principle). | Nothing on stroke, aphasia or one-handed use in the abstract. | Cited for the one-hand principle |
 | wildenbos2018 | Cognition, motivation, physical ability and perception are the four groups of barriers to using mobile health apps. | Scoping review, older adults; abstract, 23.12.2026. | Same. | Same. Together these two are the only sources of the one-hand principle, which makes it the weakest supported one on the website. | Cited for the one-hand principle |
 | others (tilton2023, allen2025, adikari2025, dietz2020) | – | – | – | Unchanged, not rechecked. | Unchanged |
+
+## Evidence to design (25.12.2026)
+
+Every row keeps four things apart: **A** what research has shown, **B** what we carry over from it, **C** what is technically tested, **D** whether Tap for Words works. D is “not studied” in every row.
+
+| Finding (A) | Decision (B) | In the app | Expected benefit | Limit | Tested (C) |
+|---|---|---|---|---|---|
+| Personally relevant photos in context: more accurate matching, preferred (mckelvey2010) | Own photos on tiles | Own tiles with photo, word, sentence, recording | Content that matters to the person | 8 people, one task; Dietz 2026 found no consistent gain in speech | Yes |
+| Number of symbols and levels affects speed and accuracy (petroi2014) | Few tiles, no folders | Six per page, adjustable | Less searching | No ideal number known; more pages cost taps too | Yes |
+| Labels make symbols clearer (leung2011, people without aphasia); pictograms often not recognised (Azevedo 2023) | Never a picture without a word | Word on every tile | Fewer mix-ups | Our pictures were never tested | Yes |
+| Text plus speech understood better than speech alone, **not significantly better than reading alone**, and faster (brown2019, Knollman-Porter 2019) | Show and speak | Large view | Two ways to understand | About comprehension, not expression | Yes |
+| Training partners works (kagan2001, simmons2010, simmons2016) | Address the partner | Advice for relatives, aphasia card, repair phrases | Time, checking back | Reading advice is not training | Texts only |
+| Partners predict wishes only in part (Beringer 2013: 65 %; Haley 2019: 69 %) | The person decides what goes on the board | Nothing ticked when passing on; preview before adding | Self-determination | Other tasks | Yes |
+| Carers prepared content together with 4 people; 2 improved (Waller 1998) | Preparing on another device | Passing on single tiles | Setup without risk for the board | Very small; other device | Yes |
+| Priorities include opinions, autonomy and dignity (Worrall 2011); talk is largely about family, stories and interests (Holland 2010) | Phrases beyond needs | See “Coverage of the phrases” | Starting and steering a conversation | No study tests prepared phrases of this kind | Yes |
+| Navigation, shame and lacking training hinder use (Azevedo 2023); few use a device for years (TouchSpeak 2007) | Less to learn | No new mode, no new main menu item | Longer use | Long-term use of the app is unknown | – |
+
+### Studies added
+
+Read as abstracts unless marked. IDs in brackets are in the tables above and are not repeated.
+
+| Study | Type, people | Result | Limits | Used for |
+|---|---|---|---|---|
+| Azevedo N. et al. (2023). Understanding the experience of users of communication aids and applications through focus group discussions. [doi](https://doi.org/10.3389/fcomm.2023.1219331). **Full text** | Two focus groups, 5 people with aphasia (one with PPA), 5 spouses | Words get lost behind the first screen, unclear pictograms, wish for own pictures and short messages, shame outside the home, no training for partners | Opinions, small | Word on every tile, fixed places |
+| Knollman-Porter K. et al. (2019). [doi](https://doi.org/10.1044/2019_ajslp-19-0013) | Experiment, 28 adults with aphasia | See above | Comprehension of written text | Show and speak |
+| Pillay S. B. et al. (2026). Is a picture worth a thousand words? Preliminary image preferences of persons living with aphasia to support their communication. [doi](https://doi.org/10.1159/000552766) | Exploratory, 12 people | 11 preferred coloured photos, 10 scenes | Stated preference, not use | Confirms own photos; no reason to replace the drawings |
+| Dietz A. et al. (2014). [doi](https://doi.org/10.3109/07434618.2014.966207) | Case study, 5 people with chronic aphasia | Photo with text felt helpful | No comparison | Photo and word together |
+| Allen M., McGrenere J., Purves B. (2007). PhotoTalk. [doi](https://doi.org/10.1145/1296843.1296876). **Full text**; continued 2008 [doi](https://doi.org/10.1145/1361203.1361208) | Usability with 5 people, field use by 2, later 3 | Used on 20 of 28 and 21 of 30 days; the third person on 9 of 48 | Two to three people | Photos can start a conversation |
+| Palmer R. et al. (2017). [doi](https://doi.org/10.1371/journal.pone.0174065) | 9,999 words chosen by 100 people with aphasia | The 100 most frequent cover 27 %; food and drink 31 % | Words for therapy | Personal words cannot be supplied by us |
+| Holland A. L. et al. (2010). [doi](https://doi.org/10.1044/1058-0360%282010/09-0095%29) | 100 scripts of 33 people | 68 % of the monologues were personal stories; dialogues mostly family, information, interests | Therapy setting | Initiative |
+| Worrall L. et al. (2011). [doi](https://doi.org/10.1080/02687038.2010.508530) | Interviews, 50 people | Goals include opinions, autonomy, dignity | Not AAC | Opinion, stopping |
+| Haley K. L. et al. (2019). [doi](https://doi.org/10.1080/02687038.2018.1506087) | 26 people with aphasia, 20 relatives | Joking matters to over 80 %; agreement 69 % | Questionnaire with cards | The person chooses |
+| Beringer A. et al. (2013). [doi](https://doi.org/10.1080/02687038.2012.744809) | 10 couples | Partners predicted 65 % | Small | The person chooses |
+| Sherratt S., Simmons-Mackie N. (2016). [doi](https://doi.org/10.1080/02687038.2015.1092495) | Observation in groups | Humour arises in the moment | No prepared jokes | No joke tile |
+| Waller A. et al. (1998). [doi](https://doi.org/10.1080/136828298247929) | 4 people, carers enter stories | Conversation changed in 2 | Old device | Preparing together |
+| Nicholas M. et al. (2005). [doi](https://doi.org/10.1080/02687030544000245); (2011) [doi](https://doi.org/10.1080/09602011.2011.559051) | 5 and 10 people, C-Speak | Telephone task: 7 of 10 effect sizes at least 1.5 after six months or more of training | Prepared calls, change from own baseline | Telephone stays a future option |
+
+**Not supported by anything found:** that more phrases are better; that photos are better in general; that a familiar voice helps; that Tap for Words improves speech or participation. No study was found on prepared phrases for opinion or humour, on relatives preparing content against other ways, or on long-term use of simple phone apps.
+
+## Coverage of the phrases (25.12.2026)
+
+111 phrases, 18 of them on the first board. Examples, not a full list.
+
+| Function | Covered by | Gap before | Decision |
+|---|---|---|---|
+| A Basic needs | thirsty, hungry, bathroom, pain, tired, cold, rest, help | – | – |
+| B Self-determination | decide for myself, don’t want to eat / drink / talk about it, not be disturbed | Interrupting an action | Added “Please stop.” |
+| C Conversation repair | not what I mean, nearly right, again, more slowly, more time, write it down, show me, yes or no questions | Changing the subject | Added “I want to talk about something else.” |
+| D Information | about a person / place / time / problem, question, where is … | – | Drawing, writing and own tiles carry the rest |
+| E Closeness | good to see you, thank you, do something together, lonely | – | Names, jokes and memories are personal: own tiles |
+| F Opinion | like, don’t like, unsure, feelings | Disagreeing | Added “I see it differently.” |
+| G Initiative | tell you something, join in, talk about family / hobby / vacation | Asking the other person | Added “What’s new?” |
+
+All four are off at first, so no board changes. **Left out:** “How are you?” (“What’s new?” already asks the other person), a joke, “I want to try it myself” (close to “decide for myself”), “Show me your photos” (“Please show me.” covers it). The rest of the library stays unchanged.
 
 ## Second pass: gaps and counter-evidence (23.12.2026)
 

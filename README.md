@@ -13,6 +13,8 @@ A free, ad-free communication aid for adults with aphasia. Tapping a picture sho
 
 ## Releases
 
+For families, professionals and associations: [information to pass on](docs/partners/en.md) (also [in German](docs/partners/de.md) and [in French](docs/partners/fr.md)). For researchers: [research and design decisions](docs/research-evidence.md), [technical overview](docs/architecture.md), [comparison with other aids](docs/aac-benchmark-2026-12-25.md), [language review](docs/language-review.md). To cite the software, use [CITATION.cff](CITATION.cff). Tap for Words has not been evaluated in clinical studies.
+
 Versions are published as [GitHub Releases](../../releases) and follow [Semantic Versioning](https://semver.org/). What changed for users is in [CHANGELOG.md](CHANGELOG.md). How releases are cut: [docs/release-management.md](docs/release-management.md).
 
 ## Development

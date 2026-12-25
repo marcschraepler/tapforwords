@@ -10,7 +10,7 @@ Status 24.12.2026: both versions were translated by an AI and have **not** been 
 
 **Listen as well:** every Russian recording (male voice only: stress, questions sound like questions). Chinese has no recordings: check that iPhone and Android offer a Mainland Mandarin voice and that the note appears without one. See `docs/speech-audio.md`.
 
-The tables are a copy of the app texts from the date above; the source is `src/lib/texts/ru.ts` and `src/lib/texts/zh.ts`.
+**Newer tables** with all texts come from `npm run partners`, see [language-review.md](language-review.md). The tables here are a copy of the app texts from the date above; the source is `src/lib/texts/ru.ts` and `src/lib/texts/zh.ts`.
 
 ## Answers
 

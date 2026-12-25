@@ -66,11 +66,30 @@ Before you start: in every setup, save one test sentence and add one photo tile.
 5. Landscape with large zoom: the large text has room, „Schließen“ does not cover it.
 6. Pinch zoom on the board works, and swiping between pages still works.
 
+### Sound on real devices (open, 25.12.2026)
+
+None of this can be judged in the browser tests. Note device, system and voice.
+
+1. Bluetooth headphones or a hearing aid: does the sentence come out there, and from the phone after switching them off?
+2. A call or an alarm during a sentence: does “Stoppen” disappear, and does the next tap speak?
+3. Music playing in the background: is the sentence still audible?
+4. Tap the same tile five times quickly: one clear sentence, no overlap.
+5. Airplane mode, one language with recordings and Turkish or Chinese without them: speech or the notice.
+6. Listen to all recordings added since the last release, in every language.
+
 ## 5. Backup
 
 1. „Meine Daten“ → „Daten sichern“: you can find the file afterwards.
 2. „Zurücksetzen“, then „Daten wiederherstellen“: sentences, photos and card come back.
 3. Restore the file in the other setup on the same device (browser ↔ installed app).
+
+### Passing on tiles between two devices (open, 25.12.2026)
+
+1. iPhone → Android and back, by mail or messenger and by AirDrop: can the file be found and chosen?
+2. Two tiles, one with photo, one with recording: the preview shows and plays them; after adding they are the last ones on the board.
+3. Order, settings and aphasia card of the receiving device are unchanged.
+4. Add the same file again: marked as already there.
+5. VoiceOver and TalkBack read the tile, its tick and the reason why one cannot be ticked.
 
 ## 6. Accessibility
 
@@ -246,6 +265,8 @@ Purpose: find obstacles in the app. No statement about therapy or benefit. Three
 **Role of helpers:** may repeat the task, calm, stop. May not point, lead the hand, or comment. If the person asks for help, note it, then help.
 
 **Evaluation:** a step that two people cannot do without help is a finding. Problems with speech, data loss or no way back are fixed before production.
+
+The short guide for groups and professionals, in English, German and French, is part of `docs/partners/`.
 
 ## Findings
 

@@ -10,7 +10,7 @@ Status 24.12.2026: both versions were translated by an AI and have **not** been 
 
 **Listen as well:** every Ukrainian recording, female and male (stress, questions sound like questions). Turkish has no recordings yet: `docs/speech-audio.md`.
 
-The tables are a copy of the app texts from the date above; the source is `src/lib/texts/tr.ts` and `src/lib/texts/uk.ts`.
+**Newer tables** with all texts come from `npm run partners`, see [language-review.md](language-review.md). The tables here are a copy of the app texts from the date above; the source is `src/lib/texts/tr.ts` and `src/lib/texts/uk.ts`.
 
 ## Answers
 

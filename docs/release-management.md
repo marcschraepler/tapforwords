@@ -47,6 +47,7 @@ No file names, no test counts, no developer terms. Development details belong in
 2. Once per machine: `npx playwright install chromium`. Dry run: `npm run release -- minor --dry-run`
 3. Release: `npm run release -- minor` (or `patch`, `major`, `1.1.0-rc.1`)
    - raises the version in `package.json` and `package-lock.json`,
+   - writes version and date into `CITATION.cff`,
    - moves `[Unreleased]` into the new version section with date and comparison links,
    - runs every gate except the browser tests on that state: check, lint, build, the web part of the native apps and unit tests (`--full` adds the browser tests, `--skip-checks` skips everything); if a gate fails, version and changelog are reset,
    - commits “Release vX.Y.Z” and sets the tag `vX.Y.Z`.

@@ -45,3 +45,9 @@ The Ukrainian male voice (`ukrainian_tts`) reads letters, not phonemes. It silen
 Russian has only a male voice (checked 24.12.2026): `dmitri` is CC0 and descends from `hifi_tts_92`. The female voice `irina` has no stated licence, `ruslan` is non-commercial. Whoever chooses a female voice hears the device voice, as in Portuguese.
 
 Simplified Chinese has no recordings (checked 24.12.2026): `huayan` has no stated licence and descends from lessac, `xiao_ya` is non-commercial. `chaowen` is CC0 on `hifi_tts_92` and would be allowed, but has not been tried. Until then only a Mainland Mandarin voice of the device speaks (`zh-CN`); Cantonese and Taiwanese voices are not used. Without one the app shows the sentence and says so.
+
+## Check of 25.12.2026
+
+Read through and covered by automated tests: choice of voice per language, bundled recordings, own recordings, speed, stopping and restarting, repeated taps, missing or silent voices, offline use, damaged files. No fault was found in the playback code. Corrected: one Italian sentence used twice, spelling in two Spanish phrases, the Spanish card and one Polish phrase.
+
+Not checkable here and still open: Bluetooth, silent switch, calls during a sentence, other sound in the background, and listening to the recordings. The cases are in [device-test-checklist.md](device-test-checklist.md), section 3.

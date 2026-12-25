@@ -33,7 +33,7 @@ Rejected: a choice mode, a confirmation after every answer, a yes/no test. Of 29
 
 ## Supported first setup
 
-No wizard. The existing functions are enough: choose two situations together, “Neue Kachel” with a symbol (the sentence is filled in), a photo or an own recording if wanted, move the tiles to the front. A relative or therapist can prepare tiles on another phone and hand them over with “Daten sichern” and “Daten laden”; loading adds and never replaces own content. The setup sheet for the trial describes exactly this.
+No wizard. The existing functions are enough: choose two situations together, “Neue Kachel” with a symbol (the sentence is filled in), a photo or an own recording if wanted, move the tiles to the front. A relative or therapist can prepare tiles on another phone and pass on single tiles (since 25.12.2026, “Meine Daten”); the board, settings and card of the other device stay as they are. Do not use the full backup for this: it also carries settings, order and aphasia card. The setup sheet for the trial describes exactly this.
 
 ## Print materials
 
