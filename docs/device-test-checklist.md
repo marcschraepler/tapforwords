@@ -102,6 +102,16 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 4. VoiceOver and TalkBack read card, Settings, tiles, Previous, “Page 1 of 3”, Next, Yes, No, Don't know, Write, Draw in this order.
 5. First visit: no note appears, the first tap on a tile speaks at once.
 
+## 7b. Everyday reliability (after 1.11.1)
+
+1. Screen timeout of the phone set to 30 seconds: board after one tap, Write, Draw and the aphasia card stay lit for longer than a minute; Settings go dark as usual. After five minutes without a touch the screen goes dark. Lock and unlock: the app is where it was. Repeat in battery saver, where the phone may refuse.
+2. Android, installed app: hold the icon. Aphasia card, Write and Draw appear (Boards only where the launcher shows more than three), also in airplane mode; nothing speaks by itself. An app installed earlier may show them only after some days.
+3. Tablet with a pen: rest the hand on the screen before and during a stroke; only the pen draws. A finger alone still draws.
+4. Two fingers or the edge of the hand on the board: the page does not turn. One swipe turns it.
+5. iPhone Switch Control and Voice Control, Android Switch Access and Voice Access: open a tile, close it, Yes and right after it No, turn the page, write, draw “Undo”.
+6. Computer: copy a picture, paste it in Draw and in “New tile”; “Undo” in Draw brings the earlier drawing back.
+7. Print one board, scan the code with an iPhone and an Android phone that have never opened the app: the same board in the same language opens.
+
 ## 8. Arranging, size, sharing, printing (1.2.0)
 
 1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.

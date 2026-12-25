@@ -4,6 +4,14 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** On many Android phones, press and hold the app icon to open “Aphasia card”, “Write” or “Draw” directly.
+- **New:** On a computer, paste a copied picture into “Draw” or into one of your own tiles.
+- **Improved:** The screen stays on while you use a board, write, draw or show your aphasia card. After five minutes without use, it can turn off as usual.
+- **Improved:** When you draw with a pen, a hand resting on the screen no longer disturbs the drawing.
+- **Improved:** The help explains the new shortcuts, how to copy text from a photo, and where phones offer aids such as larger text or switch control.
+- **Fixed:** A second finger on the board no longer turns the page by accident.
+- **Fixed:** After a swipe, the next press with a keyboard, switch or screen reader is no longer lost.
+- **Fixed:** In “Draw”, an interrupted stroke no longer joins the next one.
 - **Fixed:** On narrow phones, the pictures no longer jump while the board loads, for example in Portuguese.
 
 ## [1.11.1] - 2026-12-25
