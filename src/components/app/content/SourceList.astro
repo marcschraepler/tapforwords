@@ -1,5 +1,5 @@
 ---
-import { STUDIES, PRACTICE, type BackgroundTexts } from '../../../lib/about';
+import { STUDIES, PRACTICE, citationParts, type BackgroundTexts } from '../../../lib/about';
 import ExternalNotice from './ExternalNotice.astro';
 /** `offen`: without its own <details>, for pages that expand and collapse themselves. */
 /** `nur`: only one of the two groups (studies, or practice and guidelines). */
@@ -17,12 +17,18 @@ const Wrapper = open ? 'div' : 'details';
     ].filter((g) => !only || g.art === only).map((group) => (
       <>
         {!only && <h3 class="uh-quellen-gruppe">{group.titel}</h3>}
-        <ul class="uh-literatur" role="list">
-          {group.liste.map((q) => (
-            <li lang="en">
-              {q.quote}{q.quelle && <> <i>{q.quelle}.</i></>} <a href={q.href} target="_blank" rel="noopener">{q.uid}<ExternalNotice text={newWindow} /></a>
-            </li>
-          ))}
+        <ul class="uh-literatur app-article-list" role="list">
+          {group.liste.map((q, i) => {
+            const [author, title] = citationParts(q.quote);
+            return (
+              <li lang="en">
+                <p class="uh-autor">{author}</p>{' '}
+                <p class="uh-titel" id={`uh-${group.art}-${i}`}>{title}</p>{' '}
+                {q.quelle && <><p><i>{q.quelle}.</i></p>{' '}</>}
+                <p class="app-article-link"><a href={q.href} target="_blank" rel="noopener" aria-describedby={`uh-${group.art}-${i}`}>{q.uid}<ExternalNotice text={newWindow} /></a></p>
+              </li>
+            );
+          })}
         </ul>
       </>
     ))}
@@ -38,11 +44,13 @@ const Wrapper = open ? 'div' : 'details';
   .uh-quellen[open] > summary::before { content: "−"; }
   .uh-quellen summary:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 4px; }
   .uh-details-inhalt { padding: 0 0 1.25rem 2rem; }
-  .uh-quellen-gruppe { margin: 0.75rem 0 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--tfw-muted); }
-  .uh-literatur { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.5; color: var(--tfw-muted); }
-  .uh-literatur li { padding-left: 1.25rem; text-indent: -1.25rem; }
-  .uh-literatur li + li { margin-top: 0.5rem; }
-  .uh-grau { color: var(--tfw-muted); font-size: 0.875rem; }
+  .uh-quellen-gruppe { margin: 0.75rem 0 0.5rem; font-size: 1rem; font-weight: 600; color: var(--tfw-muted); }
+  .uh-literatur { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 1rem; line-height: 1.5; color: var(--tfw-muted); }
+  .uh-literatur p { margin: 0; line-height: 1.45; }
+  .uh-literatur li + li { margin-top: 0.75rem; }
+  .uh-titel { margin-block: 0.125rem; color: var(--tfw-ink); font-size: 1.0625rem; font-weight: 600; }
+  .uh-literatur a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .uh-grau { color: var(--tfw-muted); font-size: 1rem; }
 
   .uh-literatur a { color: var(--color-brand-blue-dark, #004a94); font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .uh-literatur a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }

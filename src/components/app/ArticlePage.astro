@@ -1,0 +1,30 @@
+---
+/** Every page of the settings that is mainly text: subpage header, then the content in the editorial layout (article.css). */
+import '../../styles/article.css';
+import AppLayout from '../AppLayout.astro';
+import type { PageKey, Language } from '../../lib/app';
+interface Props {
+  language: Language;
+  seite: PageKey;
+  title: string;
+  description: string;
+  heading: string;
+  backHref: string;
+  zurueckAuch?: string[];
+}
+const { language, seite: page, title, description, heading, backHref, zurueckAuch: backToo } = Astro.props;
+---
+
+<AppLayout
+  language={language}
+  seite={page}
+  title={title}
+  description={description}
+  heading={heading}
+  backHref={backHref}
+  zurueckAuch={backToo}
+  jaNein={false}
+  gear={false}
+>
+  <div class="app-article"><slot /></div>
+</AppLayout>

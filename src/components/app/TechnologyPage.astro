@@ -1,6 +1,6 @@
 ---
 /** “Technik und Datenschutz”: existing information on access, storage and speech output, below it source code, licences and privacy policy. */
-import ProfessionalPage from './ProfessionalPage.astro';
+import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
@@ -19,7 +19,7 @@ const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
-<ProfessionalPage language={language} seite="technik" title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
+<ArticlePage language={language} seite="technik" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
   <h2>{s.offline}</h2>
   <p>{offline}</p>
   <h2>{s.onDevice}</h2>
@@ -28,11 +28,11 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
   {external && <p>{external}</p>}
   <h2>{f.helpPage.areas.ton.titel}</h2>
   <p>{u.voiceNotice}</p>
-  <div data-app-settings>
+  <div class="app-article-wide" data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href="https://github.com/marcschraepler/tapforwords" label={f.helpPage.sourceText} symbol="ph:github-logo-bold" {...extern} /></li>
       <li><Route href={f.pfade.lizenzen} label={f.helpPage.areas.lizenzen.titel} symbol="ph:file-text-bold" /></li>
       <li><Route href={legal.privacy} label={n.datenschutzerklaerung} symbol="ph:shield-check-bold" hreflang={legal.fremd} {...extern} /></li>
     </ul>
   </div>
-</ProfessionalPage>
+</ArticlePage>

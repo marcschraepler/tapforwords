@@ -104,6 +104,12 @@ export const STUDIES: Literature[] = [
 ];
 
 
+/** Splits a citation into author (with year) and title for the bibliography; joined with a space it is the citation again, word for word. */
+export const citationParts = (quote: string): [author: string, title: string] => {
+  const [, author, title] = /^(.+?\(\d{4}\)\.) (.+)$/.exec(quote) ?? /^(.+?\.) (.+)$/.exec(quote)!;
+  return [author!, title!];
+};
+
 export const sourceById = (id: string): Literature | undefined => [...STUDIES, ...PRACTICE].find((s) => s.id === id);
 
 export const PRACTICE: Literature[] = [

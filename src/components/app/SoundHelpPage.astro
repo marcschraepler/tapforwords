@@ -1,7 +1,7 @@
 ---
 import Route from './Route.astro';
 import VoiceTest from './VoiceTest.astro';
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
@@ -12,7 +12,7 @@ const h = helpTexts(language);
 const [firstStep, ...otherSteps] = h.ton.notices;
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="tonhilfe"
   title={`Tap for Words: ${h.nav.ton}`}
@@ -20,26 +20,16 @@ const [firstStep, ...otherSteps] = h.ton.notices;
   heading={h.nav.ton}
   backHref={f.pfade.ton}
   zurueckAuch={[f.pfade.stimme, f.pfade.anleitung]}
-  jaNein={false}
-  gear={false}
 >
-  <ol class="app-hints">
+  <ol class="app-article-steps">
     <li>{firstStep}</li>
     <li data-app-voices-device="iphone">{t.soundCheckIphone}</li>
     {otherSteps.map((sentence) => <li>{sentence}</li>)}
   </ol>
-  <VoiceTest language={language} label={h.ton.testen} />
-  <div data-app-settings>
+  <div class="app-article-wide"><VoiceTest language={language} label={h.ton.testen} /></div>
+  <div class="app-article-wide" data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.stimme} label={t.moreVoices} symbol="ph:speaker-high-bold" /></li>
     </ul>
   </div>
-</AppLayout>
-
-<style>
-  .app-hints { margin: 0.25rem 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
-  .app-hints li[hidden] { display: none; }
-  .app-paths { margin: 1.25rem 0 0; }
-  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
-</style>
+</ArticlePage>

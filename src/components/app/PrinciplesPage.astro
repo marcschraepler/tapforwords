@@ -1,6 +1,6 @@
 ---
 /** „Wissenschaftliche Grundlagen“: introduction, note on the missing evaluation, studies as well as practice and guidelines; the same data as the website. */
-import ProfessionalPage from './ProfessionalPage.astro';
+import ArticlePage from './ArticlePage.astro';
 import Guidelines from './content/Guidelines.astro';
 import SourceList from './content/SourceList.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -12,13 +12,13 @@ const h = backgroundTexts(language);
 const n = aboutAppTexts(language).nav;
 ---
 
-<ProfessionalPage language={language} seite="grundlagen" title={`Tap for Words: ${n.grundlagen}`} description={h.description} heading={n.grundlagen}>
-  <p>{h.introShort}</p>
-  <p class="app-professional-bold">{h.evaluationNotice}</p>
+<ArticlePage language={language} seite="grundlagen" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.grundlagen}`} description={h.description} heading={n.grundlagen}>
+  <p class="app-article-lede">{h.introShort}</p>
+  <div class="app-article-note"><p class="app-article-strong">{h.evaluationNotice}</p></div>
   <h2>{h.sourcesStudies}</h2>
   <p>{h.studiesNotice}</p>
   <SourceList h={h} newWindow={f.frame.newWindow} offen nur="studien" />
   <h2>{h.sourcesPractice}</h2>
   <Guidelines teile={h.guidelines} newWindow={f.frame.newWindow} />
   <SourceList h={h} newWindow={f.frame.newWindow} offen nur="praxis" />
-</ProfessionalPage>
+</ArticlePage>

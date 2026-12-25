@@ -1,6 +1,6 @@
 ---
 /** „Fachlicher Austausch“ in the app (route „contact“): the same form as on the website under /contact/. */
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import ContactForm from './content/ContactForm.astro';
 import { appContent, type Language } from '../../lib/app';
 import { siteTexts } from '../../lib/site-shell';
@@ -12,20 +12,14 @@ const k = siteTexts(language).contactPage;
 const n = aboutAppTexts(language).nav;
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="kontakt"
   title={k.title}
   description={k.description}
   heading={n.austausch}
   backHref={f.pfade.fachkraefte}
-  jaNein={false}
-  gear={false}
 >
-  <p class="app-copy-text">{k.professionalText}</p>
+  <p>{k.professionalText}</p>
   <ContactForm language={language} seite={f.pfade.kontakt} app />
-</AppLayout>
-
-<style>
-  .app-copy-text { margin: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
-</style>
+</ArticlePage>

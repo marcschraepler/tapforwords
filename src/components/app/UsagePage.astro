@@ -1,13 +1,14 @@
 ---
 /** “Einsatz und Grenzen”: whom the app may suit, what it is not for, and what has not been studied (TW-28). */
-import ProfessionalPage from './ProfessionalPage.astro';
-import type { Language } from '../../lib/app';
+import ArticlePage from './ArticlePage.astro';
+import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts, backgroundTexts } from '../../lib/about';
 import { boardsPath, boardsPrintPath } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
+const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
 const s = SCOPE_TEXTS[language];
@@ -15,8 +16,8 @@ const b = BOARD_TEXTS[language];
 const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
 ---
 
-<ProfessionalPage language={language} seite="einsatz" title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
-  {paragraphs.map((a) => <p>{a}</p>)}
+<ArticlePage language={language} seite="einsatz" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
+  {paragraphs.map((a, i) => <p class={i === 0 ? 'app-article-lede' : undefined}>{a}</p>)}
   <h2>{s.fits}</h2>
   <ul>{s.fitsList.map((x) => <li>{x}</li>)}</ul>
   <h2>{s.notFor}</h2>
@@ -32,9 +33,4 @@ const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
   <p>{s.languagesText}</p>
   <h2>{s.costs}</h2>
   <p>{u.accessText}</p>
-</ProfessionalPage>
-
-<style>
-  ul { margin: 0 0 0.875rem; padding-left: 1.25rem; list-style: disc; }
-  li { margin: 0.25rem 0; }
-</style>
+</ArticlePage>

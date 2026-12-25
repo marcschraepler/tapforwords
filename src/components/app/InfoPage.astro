@@ -1,6 +1,6 @@
 ---
 /** „Über Tap for Words“ in the app: two lines of text, the entries in two groups and the version. Everything in depth is under „Für Fachkräfte“. */
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
@@ -18,20 +18,18 @@ const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow, hreflang: legal.fremd } as const;
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="info"
   title={t.areas.info.title}
   description={t.areas.info.description}
   heading={t.areas.info.titel}
   backHref={f.pfade.hilfe}
-  jaNein={false}
-  gear={false}
 >
-  <p class="app-info-text">{u.paragraph1}</p>
-  <p class="app-info-text">{u.paragraph2}</p>
+  <p class="app-article-lede">{u.paragraph1}</p>
+  <p>{u.paragraph2}</p>
 
-  <div data-app-settings>
+  <div class="app-article-wide" data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
       <li><Route href={f.pfade.geschichte} label={u.nav.geschichte} symbol="ph:user-bold" /></li>
@@ -58,7 +56,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
       </dialog>
     </>
   )}
-</AppLayout>
+</ArticlePage>
 
 <script>
   import { onPage } from '../../lib/client/lifecycle';
@@ -68,12 +66,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
 </script>
 
 <style>
-  .app-info-text { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .app-info-text + .app-info-text { margin-top: 0.5rem; }
-  .app-paths { margin: 1.5rem 0 0; }
   .app-paths + .app-paths { margin-top: 1.25rem; }
-  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
   .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .app-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--app-radius-group); background: var(--app-background); color: var(--app-ink); text-align: center; }
   .app-update[open] { display: grid; gap: 0.5rem; }

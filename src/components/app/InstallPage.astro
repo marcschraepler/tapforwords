@@ -1,7 +1,7 @@
 ---
 import { NATIVE } from '../../lib/native';
 import Install from './InstallSteps.astro';
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
@@ -12,17 +12,14 @@ const h = helpTexts(language);
 const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] as const;
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="install"
   title={`Tap for Words: ${h.nav.install}`}
   description={t.areas.install.description}
   heading={h.nav.install}
   backHref={f.pfade.anleitung}
-  jaNein={false}
-  gear={false}
 >
-  <div class="app-start">
     {NATIVE ? (
       <p>{h.install.fertig}</p>
     ) : (
@@ -31,18 +28,12 @@ const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] a
         <Install language={language} />
         <div data-app-install-fallback>
           {devices.map(([name, steps]) => (
-            <h2 class="app-fieldtitle">{name}</h2>
-            <ol>{steps.map((s) => <li>{s}</li>)}</ol>
+            <h2>{name}</h2>
+            <ol class="app-article-steps">{steps.map((s) => <li>{s}</li>)}</ol>
           ))}
         </div>
         <p data-app-install-done hidden>{h.install.fertig}</p>
         <p data-app-install-icon>{h.install.symbol}</p>
       </>
     )}
-  </div>
-</AppLayout>
-
-<style>
-  .app-start p { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .app-start ol { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; }
-</style>
+</ArticlePage>

@@ -6,7 +6,7 @@ import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { versionsText } from '../version';
-import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, sourceById } from '../about';
+import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, citationParts, sourceById } from '../about';
 
 /** Information pages in the app (work order 15.12.2026): „Über Tap for Words“ is short, the specialist information is under „Für Fachpersonen“. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
@@ -19,7 +19,7 @@ describe('Tap for Words: information pages in the app', () => {
     const u = aboutAppTexts(language);
     const legal = legalPaths(language);
     const info = mainPart(f.pfade.info);
-    expect([...info.querySelectorAll('p.app-info-text')].map((p) => p.textContent)).toEqual([u.paragraph1, u.paragraph2]);
+    expect([...info.querySelectorAll('.app-article > p:not(.app-info-footer)')].map((p) => p.textContent)).toEqual([u.paragraph1, u.paragraph2]);
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.app-paths')).toHaveLength(2);
@@ -45,10 +45,31 @@ describe('Tap for Words: information pages in the app', () => {
     const text = principles.textContent!;
     const sequence = [h.introShort, h.evaluationNotice, h.sourcesStudies, h.sourcesPractice];
     expect(sequence.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
-    expect(principles.querySelector('.app-professional-bold')!.textContent).toBe(h.evaluationNotice);
+    expect(principles.querySelector('.app-article-note')!.textContent).toBe(h.evaluationNotice);
     expect(principles.querySelectorAll('details')).toHaveLength(0);
     const links = [...principles.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     for (const q of [...STUDIES, ...PRACTICE]) expect(links, q.quote).toContain(q.href);
+  });
+
+  it.each(LANGUAGES)('shows every source as one entry, word for word (%s)', (language) => {
+    const plain = (s: string) => s.replace(/\s+/g, ' ').trim();
+    const entries = [...mainPart(appContent(language).pfade.grundlagen).querySelectorAll('.uh-literatur > li')];
+    expect(entries.map((li) => plain([...li.querySelectorAll('p:not(.app-article-link)')].map((p) => p.textContent).join(' ')))).toEqual(
+      [...STUDIES, ...PRACTICE].map((q) => plain(`${q.quote}${q.quelle ? ` ${q.quelle}.` : ''}`)),
+    );
+    expect(entries.map((li) => [...li.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([...STUDIES, ...PRACTICE].map((q) => [q.href]));
+    for (const li of entries) expect(li.querySelector(`[id="${li.querySelector('a')!.getAttribute('aria-describedby')}"]`)!.textContent).not.toBe('');
+    for (const q of STUDIES) expect(citationParts(q.quote)[0], q.quote).toMatch(/\(\d{4}\)\.$/);
+  });
+
+  it.each(LANGUAGES)('sets every text page in the shared editorial layout (%s)', (language) => {
+    const p = appContent(language).pfade;
+    const pages = [p.info, p.geschichte, p.fachkraefte, p.grundlagen, p.forschung, p.einsatz, p.technik, p.entstehung, p.kontakt, p.lizenzen, p.tonhilfe, p.install, p.stimmenNeu, p.wortFinden,
+      p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige];
+    for (const path of pages) {
+      expect(mainPart(path).querySelectorAll('.app-article'), path).toHaveLength(1);
+      expect(mainPart(path).querySelector('.app-fieldtitle, h1'), path).toBeNull();
+    }
   });
 
   it.each(LANGUAGES)('shows all principles with text and evidence under „Gestaltungsprinzipien“ (%s)', (language) => {
@@ -91,7 +112,7 @@ describe('Tap for Words: information pages in the app', () => {
     const back = mainPart(f.pfade.rueckmeldung);
     expect(back.querySelector('form [name="art"]')).not.toBeNull();
     expect(back.querySelectorAll('input[name="art"]')).toHaveLength(3);
-    expect(back.querySelector('.app-professional')).toBeNull();
+    expect(back.querySelector('.app-article')).toBeNull();
     expect([...back.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain(f.pfade.kontakt);
   });
 });

@@ -188,7 +188,7 @@ People with aphasia and professionals use the same app with separate information
 
 - **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group: Feedback, How Tap for Words began. Second group: For professionals, Help with “Find a word”, Privacy, Legal notice and, in the browser only, Add app (`data-app-only-browser`, hidden in an installed web app and not built into the store apps). No accordions.
 - **For professionals** (`ProfessionalsPage.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`; since 22.12.2026 whom the app may suit, what it does not suit, what is not studied, setting up together and costs, from `scope-texts.ts`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
-- Text pages share `ProfessionalPage.astro` (plain left-aligned text, no cards, no accordions). Content comes from `about.ts` and is not duplicated; app-specific labels live in `AboutAppTexts.nav`.
+- Text pages share `ArticlePage.astro` (section 31). Content comes from `about.ts` and is not duplicated; app-specific labels live in `AboutAppTexts.nav`.
 - Back navigation: detail page → *For professionals* → *About* → Settings; Licences → Technology and privacy; Feedback and Add app → About.
 - The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
 
@@ -487,6 +487,40 @@ Follows the UX audit of the settings of 25.12.2026. No new function, no changed 
 
 - With strongly enlarged text the header of tile management scrolls along as soon as it would take more than a third of the screen, and “Undo” and “Done” stand one below the other before a word would break.
 - Symbol names use the full width of their button. A few long words (Italian, Portuguese, Spanish, Swedish, Turkish, Ukrainian, Russian) still need two lines at 375 to 390 px.
+
+## 31. Editorial layout for text pages (25.12.2026)
+
+Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and one style sheet, `src/styles/article.css`; no text styles in the page components. The legal pages of the website (`LegalLayout.astro`) use the same style sheet. A new text page uses `ArticlePage`, nothing else.
+
+### Checked against the Human Interface Guidelines (read on 25.12.2026)
+
+| Guideline | Here |
+| --- | --- |
+| *Typography*: use the built-in text styles | `h2` Title 2 (22 pt bold), `h3` and lede Title 3 (20 pt), heading in a card Headline (17 pt), text Body (17 pt), details Callout (16 pt). Nothing below 16 px. |
+| *Typography*: more leading for long passages | Text 1.6, steps 1.5. Wider than the iOS default on purpose: people with aphasia read slowly and lose the line. |
+| *Typography, Accessibility*: Dynamic Type, at least 200 % | All sizes in `rem`, nothing is cut off. The inset is capped at 3.5 % of the width, so that enlarged text keeps its line. |
+| *Layout*: align, group, restrict the width of text | Text starts 24 px from the edge (20 px on the legal pages); cards and rows keep the 12 px of all settings pages. Column at most 42 rem. |
+| *Color*: grouped background with grouped content | Canvas `--tfw-canvas`, cards `--tfw-surface`; only existing tokens, light and dark. |
+| *Accessibility*: 44 × 44 pt, 4.5:1 | Links that stand alone are at least 44 px high; links within a sentence stay in the line. |
+| *Toolbars*: titles | The title stays in the header, as on the subpages of iOS Settings. No large title in the content: it would repeat the header word for word, and one that turns into the other while scrolling moves under the eyes of people who need orientation. Some titles are longer than the 15 characters Apple recommends; they get a line of their own instead of being shortened. |
+
+### Page types
+
+| Type | Pages | Build |
+| --- | --- | --- |
+| Editorial | Story, origin, about | First paragraph as lede (`.app-article-lede`) if more follows, then plain text |
+| Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
+| Science and sources | Scientific background, design principles | Every source is one entry: authors and year, title, journal, link. Evidence below a principle as separate links |
+| Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
+| Other | For professionals, use and limits, technology, exchange | Plain text and bullets; rows and buttons in `.app-article-wide` |
+
+### Rules
+
+- **A card needs a reason:** steps that belong together, a list of entries, or the one notice nobody may miss (`.app-article-note`). Never a card for an ordinary paragraph.
+- Cards for text have no arrow and no symbol, so that they do not look like rows to tap.
+- Sources are never shortened. `citationParts` only splits the citation; a test compares every entry with the data word for word.
+- One `h1` in the header, then `h2`, then `h3`; no level is skipped. The order on the screen is the reading order.
+- Pages with choices, forms or data (voice, print, my data, delete, feedback, settings overview) are no text pages and keep their layout.
 
 ## Text size and zoom in the native apps
 

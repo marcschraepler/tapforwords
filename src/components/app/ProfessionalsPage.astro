@@ -1,6 +1,6 @@
 ---
 /** “Für Fachkräfte” entry: only six rows, each opens its own page in the app. */
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
@@ -19,27 +19,18 @@ const lines = [
 ];
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="fachkraefte"
   title={`Tap for Words: ${n.fachkraefte}`}
   description={f.helpPage.areas.info.description}
   heading={n.fachkraefte}
   backHref={f.pfade.info}
-  jaNein={false}
-  gear={false}
 >
-  <p class="app-professionals-intro">{SETTINGS_TEXTS[language].professionalsIntro}</p>
-  <div data-app-settings>
+  <p>{SETTINGS_TEXTS[language].professionalsIntro}</p>
+  <div class="app-article-wide" data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       {lines.map((z) => <li><Route href={z.href} label={z.label} symbol={z.symbol} /></li>)}
     </ul>
   </div>
-</AppLayout>
-
-<style>
-  .app-professionals-intro { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
-  .app-paths { margin: 0.75rem 0 0; }
-  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
-</style>
+</ArticlePage>

@@ -827,7 +827,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     // Adding voices is only reachable via the voice choice (task 15.12.2026), no longer directly from the sound help.
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
     expect(page(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="app-back"`);
-    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('app-voices-path');
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('<section data-app-voices-device');
     expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('data-app-settings-link');
     expect(page(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="app-back"`);

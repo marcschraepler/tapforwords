@@ -1,6 +1,6 @@
 ---
 /** Origin story in the app: heading and text are the same as on the website “Über die App”. */
-import ProfessionalPage from './ProfessionalPage.astro';
+import ArticlePage from './ArticlePage.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
@@ -14,7 +14,7 @@ const NAME = 'Marc Schraepler von Gerlach';
 const [before, after] = who.split(NAME);
 ---
 
-<ProfessionalPage language={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
-  <p>{before}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
+<ArticlePage language={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
+  <p class="app-article-lede">{before}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
   <p>{why}</p>
-</ProfessionalPage>
+</ArticlePage>

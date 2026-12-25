@@ -1,7 +1,7 @@
 ---
 /** A help topic: short sentences, if needed a numbered guide or subheadings. No disclosures, no onward paths. */
 import { Icon } from 'astro-icon/components';
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import { appContent, type Language } from '../../lib/app';
 import { helpTexts, type Topic } from '../../lib/help-texts';
 
@@ -26,30 +26,23 @@ const intro = sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])])
 const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === sections[0].steps?.[0];
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite={topic}
   title={`Tap for Words: ${title}`}
   description={intro}
   heading={title}
   backHref={f.pfade.anleitung}
-  jaNein={false}
-  gear={false}
 >
-  <div class="app-topic">
-    {sections.map((a) => (
-      <>
-        {a.titel && <h2 class="app-fieldtitle">{a.titel}</h2>}
-        {a.steps && <ol>{a.steps.map((s) => <li>{s}{withSign(s) && <Icon name="ph:gear-six-bold" class="app-topic-sign" aria-hidden="true" />}</li>)}</ol>}
-        {a.saetze?.map((sentence) => <p>{sentence}</p>)}
-      </>
-    ))}
-  </div>
-</AppLayout>
+  {sections.map((a) => (
+    <>
+      {a.titel && <h2>{a.titel}</h2>}
+      {a.steps && <ol class="app-article-steps">{a.steps.map((s) => <li>{s}{withSign(s) && <Icon name="ph:gear-six-bold" class="app-topic-sign" aria-hidden="true" />}</li>)}</ol>}
+      {a.saetze?.map((sentence) => <p>{sentence}</p>)}
+    </>
+  ))}
+</ArticlePage>
 
 <style>
-  .app-topic { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
-  .app-topic p { margin: 0.75rem 0 0; }
-  .app-topic ol { margin: 0.75rem 0 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; }
-  .app-topic :global(.app-topic-sign) { display: inline-block; width: 1.25rem; height: 1.25rem; margin-left: 0.375rem; vertical-align: -0.2em; color: var(--app-blue); }
+  :global(.app-topic-sign) { display: inline-block; width: 1.25rem; height: 1.25rem; margin-left: 0.375rem; vertical-align: -0.2em; color: var(--app-blue); }
 </style>

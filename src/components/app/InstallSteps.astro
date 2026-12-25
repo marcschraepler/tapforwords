@@ -28,10 +28,10 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
     <div class="app-install-qr app-without-column" role="img" aria-label={f.shortAddress} set:html={qrSvg} />
   </div>
   <div data-app-install-path="iphone" hidden>
-    <ol class="app-install-steps">{h.iphone.map((s) => <li>{s}</li>)}</ol>
+    <ol class="app-article-steps">{h.iphone.map((s) => <li>{s}</li>)}</ol>
   </div>
   <div data-app-install-path="android" hidden>
-    <ol class="app-install-steps">{h.android.map((s) => <li>{s}</li>)}</ol>
+    <ol class="app-article-steps">{h.android.map((s) => <li>{s}</li>)}</ol>
   </div>
   <div data-app-install-path="app" hidden>
     <p class="app-install-extra">{t.otherApp}</p>
@@ -45,7 +45,7 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
 </section>
 
 <style>
-  .app-install { margin-top: 1rem; }
+  .app-install { margin-block: 1rem 1.25rem; }
   .app-install-button { width: 100%; }
   .app-install-qr { width: min(10rem, 100%); margin: 0.75rem 0 0; }
   .app-install-qr :global(svg) { display: block; width: 100%; height: auto; }
@@ -55,12 +55,9 @@ const qrSvg = await QRCode.toString(`${f.url}?von=install`, { type: 'svg', margi
     .app-with-column { display: block; }
     .app-without-column { display: none; }
   }
-  .app-install-steps { margin: 0; padding-left: 1.5rem; list-style: decimal; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.5; color: #0f1419; }
-  .app-install-extra { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.5; color: #374151; }
+  .app-install-extra { margin: 0.75rem 0 0; }
   .app-install-address { margin: 0.75rem 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
   .app-install [data-app-install-message] { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid #1b5e20; background: #e7f4ea; font-size: 1rem; font-weight: 600; color: #1b5e20; border-radius: var(--app-radius-small); }
-  :global(.dark) .app-install-steps { color: var(--app-ink); }
-  :global(.dark) .app-install-extra { color: var(--app-quiet); }
   :global(.dark) .app-install [data-app-install-message] { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
   /* The code has no margin of its own; without a light strip around it the camera does not recognise it on a dark background. */
   :global(.dark) .app-install-qr :global(svg) { box-sizing: border-box; padding: 0.75rem; border-radius: 0.5rem; background: #ffffff; }

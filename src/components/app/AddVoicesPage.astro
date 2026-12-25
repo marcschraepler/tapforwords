@@ -1,5 +1,5 @@
 ---
-import AppLayout from '../AppLayout.astro';
+import ArticlePage from './ArticlePage.astro';
 import { appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -7,7 +7,7 @@ const f = appContent(language);
 const t = f.helpPage;
 ---
 
-<AppLayout
+<ArticlePage
   language={language}
   seite="stimmenNeu"
   title={t.areas.stimmenNeu.title}
@@ -15,21 +15,12 @@ const t = f.helpPage;
   heading={t.areas.stimmenNeu.titel}
   backHref={f.pfade.stimme}
   zurueckAuch={[f.pfade.tonhilfe]}
-  jaNein={false}
-  gear={false}
 >
-  <p class="app-new-hint">{t.voicesNewNotice}</p>
+  <p>{t.voicesNewNotice}</p>
   {Object.entries(t.voicesRoutes).map(([device, route]) => (
-    <section class="app-voices-path" data-app-voices-device={device}>
-      <h2 class="app-fieldtitle">{route.name}</h2>
-      <ol>{[...route.steps, t.newOpen].map((s) => <li>{s}</li>)}</ol>
+    <section data-app-voices-device={device}>
+      <h2>{route.name}</h2>
+      <ol class="app-article-steps">{[...route.steps, t.newOpen].map((s) => <li>{s}</li>)}</ol>
     </section>
   ))}
-</AppLayout>
-
-<style>
-  .app-new-hint { margin: 0.25rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
-  .app-voices-path[hidden] { display: none; }
-  .app-voices-path ol { display: grid; gap: 0.625rem; margin: 0; padding: 0.875rem 1rem 0.875rem 2.5rem; border-radius: var(--app-radius-group); background: var(--app-surface); box-shadow: var(--app-shadow-card); list-style: decimal; font-size: 1.0625rem; line-height: 1.45; }
-  .app-voices-path li { overflow-wrap: anywhere; hyphens: auto; }
-</style>
+</ArticlePage>

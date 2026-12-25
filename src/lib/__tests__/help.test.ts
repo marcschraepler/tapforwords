@@ -53,7 +53,7 @@ describe('Sprechhilfe: help', () => {
       const path = f.pfade[topic];
       const sections = t.topics[topic];
       expect(title(path), path).toBe(names[topic]);
-      expect(sentences(path, '.app-topic li, .app-topic p'), path).toEqual(sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]));
+      expect(sentences(path, '.app-article li, .app-article p'), path).toEqual(sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]));
       expect(sentences(path, 'ol li'), path).toEqual(sections.flatMap((a) => a.steps ?? []));
       expect(sentences(path, 'h2'), path).toEqual(sections.flatMap((a) => a.titel ?? []));
       expect(mainPart(path).querySelectorAll('a, button, details, img, iframe, video, input'), path).toHaveLength(0);
@@ -67,7 +67,7 @@ describe('Sprechhilfe: help', () => {
     const w = helpTexts(language).wort;
     expect(title(f.pfade.wortFinden)).toBe(helpTexts(language).nav.wort);
     expect(sentences(f.pfade.wortFinden, 'h2')).toEqual([w.important, w.so]);
-    expect(sentences(f.pfade.wortFinden, '.app-fw-text p')).toEqual([w.intro, ...w.notices, ...(WORD_PROVIDER.ruecklinks ? w.ruecklinks : [])]);
+    expect(sentences(f.pfade.wortFinden, '.app-article section p')).toEqual([w.intro, ...w.notices, ...(WORD_PROVIDER.ruecklinks ? w.ruecklinks : [])]);
     expect(sentences(f.pfade.wortFinden, 'ol li')).toEqual(w.steps);
     expect([...mainPart(f.pfade.wortFinden).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([WORD_PROVIDER.privacy]);
     expect(mainPart(f.pfade.wortFinden).querySelectorAll('button, details')).toHaveLength(0);
@@ -77,8 +77,8 @@ describe('Sprechhilfe: help', () => {
     const f = appContent(language);
     const t = helpTexts(language);
     const dok = mainPart(f.pfade.tonhilfe);
-    expect(sentences(f.pfade.tonhilfe, '.app-hints li:not([data-app-voices-device])')).toEqual(t.ton.notices);
-    expect(dok.querySelector('.app-hints li[data-app-voices-device="iphone"]')!.textContent).toBe(f.helpPage.soundCheckIphone);
+    expect(sentences(f.pfade.tonhilfe, '.app-article-steps li:not([data-app-voices-device])')).toEqual(t.ton.notices);
+    expect(dok.querySelector('.app-article-steps li[data-app-voices-device="iphone"]')!.textContent).toBe(f.helpPage.soundCheckIphone);
     const test = dok.querySelector('[data-app-voice-test]')!;
     expect(test.textContent).toContain(t.ton.testen);
     expect(test.classList.contains('app-button-main')).toBe(true);

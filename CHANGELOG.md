@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Help, background and legal pages are easier to read: clearer headings, more space, steps in a card of their own, and every study as a separate entry.
+
 ## [1.14.2] - 2026-12-25
 
 - **Fixed:** On Android, the bar at the bottom of the installed app is no longer light when your device uses dark mode. Apps that are already installed get this with Chrome’s next update of the app, which can take a few days.
