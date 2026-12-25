@@ -57,6 +57,22 @@ for (const value of ['standard', 'gross', 'sehr-gross'])
     expect(early).toEqual(await places());
   });
 
+test('With blocked session storage a board speaks, and Write leads back to it', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get: () => { throw new DOMException('blocked', 'SecurityError'); } }));
+  await page.goto('/de/boards/hospital/');
+  await expect(state(page)).toHaveText(/^1 von/);
+  await shown(page).first().locator('.app-tile').click();
+  await expect(page.locator('[data-app-large-text]')).toHaveText('Ich brauche bitte Hilfe.');
+  await pause(page);
+  await page.locator('[data-app-close]').click();
+  await pause(page);
+  await page.locator('[data-app-write-link]').click();
+  await expect(page).toHaveURL(/\/de\/write\/$/);
+  await pause(page);
+  await back(page).click();
+  await expect(page).toHaveURL(/\/boards\/hospital\/$/);
+});
+
 test('The whole way there and back keeps every page', async ({ page }) => {
   await size(page, 'gross');
   await page.goto('/de/');

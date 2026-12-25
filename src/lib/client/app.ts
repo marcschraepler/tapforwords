@@ -49,15 +49,21 @@ function registerOffline(): void {
   });
 }
 
+// Where the browser blocks sessionStorage: this module stays loaded while the pages change.
+let currentPath = '';
+let previousPath: string | null = null;
+
 /** Path of the page last opened in this session; reloading the same page does not count as a change. */
 function rememberPreviousPage(): string | null {
+  if (currentPath && currentPath !== location.pathname) previousPath = currentPath;
+  currentPath = location.pathname;
   try {
     const now = sessionStorage.getItem('sh-seite-jetzt');
     if (now && now !== location.pathname) sessionStorage.setItem('sh-seite-vorher', now);
     sessionStorage.setItem('sh-seite-jetzt', location.pathname);
     return sessionStorage.getItem('sh-seite-vorher');
   } catch {
-    return null;
+    return previousPath;
   }
 }
 
