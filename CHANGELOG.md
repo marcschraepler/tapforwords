@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-25
+
 - **New:** Pass on single tiles of your own to another device, for example tiles that your family has prepared. You see every tile first and choose which ones you want.
 - **Data:** Adding tiles from such a file never changes your existing tiles, their order, your aphasia card or your settings. The full backup works as before and older backups can still be restored.
 - **New:** Four more phrases to choose from when you arrange your board: “What’s new?”, “I see it differently.”, “I want to talk about something else.” and “Please stop.” The tiles on your board stay where they are.
@@ -345,7 +347,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.2...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/marcschraepler/tapforwords/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/marcschraepler/tapforwords/compare/v1.11.1...v1.12.0
