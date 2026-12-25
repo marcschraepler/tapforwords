@@ -23,7 +23,7 @@ const pages: Record<Topic, { titel: string; sections: Section[] }> = {
 };
 const { titel: title, sections } = pages[topic];
 const first = sections[0];
-/** The symbol on the board has no visible label: it stands next to its name. */
+/** The symbol from the board stands next to its name. */
 const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === t.anordnen[1];
 ---
 

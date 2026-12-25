@@ -290,7 +290,7 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   const notice = page.locator('[data-app-arrange-text]');
   await expect(notice).toHaveText('Zwei Kacheln antippen, um sie zu tauschen.');
   const before = await middle(page, 'durst');
-  await expect(page.locator('.app-paging, .app-dock, .app-idcard-banner').filter({ visible: true })).toHaveCount(0);
+  await expect(page.locator('.app-paging, .app-dock, .app-header-action').filter({ visible: true })).toHaveCount(0);
   await tile(page, 'hilfe').click();
   await expect(notice).toHaveText('Zweite Kachel antippen.');
   expect(await middle(page, 'durst')).toEqual(before);
@@ -485,14 +485,19 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
   });
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024]])
-  test(`${width}×${height}: writing and drawing align with the tile columns, the gear sits at the top`, async ({ page }) => {
+  test(`${width}×${height}: writing and drawing keep to the outer edges of the tiles, the settings lie between them`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     for (const path of ['/de/', '/', '/fr/', '/pl/']) {
       await page.goto(path);
       const edges = (s: string) => page.locator(s).evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetParent).slice(0, 2).flatMap((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right].map(Math.round)));
-      expect(await edges('.app-action'), path).toEqual(await edges('[data-app-start] .app-tile'));
-      const gear = (await page.locator('.app-bar [data-app-settings-link]').boundingBox())!;
-      expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(44);
-      expect(gear.x + gear.width, path).toBeLessThanOrEqual(width);
+      const tiles = await edges('[data-app-start] .app-tile');
+      const [writeLeft, writeRight] = await edges('[data-app-write-link]');
+      const [gearLeft, gearRight] = await edges('.app-dock [data-app-settings-link]');
+      const [drawLeft, drawRight] = await edges('[data-app-draw-link]');
+      expect([writeLeft, drawRight], path).toEqual([tiles[0], tiles[3]]);
+      expect(gearLeft, path).toBeGreaterThanOrEqual(writeRight!);
+      expect(gearRight, path).toBeLessThanOrEqual(drawLeft!);
+      const gear = (await page.locator('.app-dock [data-app-settings-link]').boundingBox())!;
+      expect(Math.min(gear.width, gear.height), path).toBeGreaterThanOrEqual(48);
     }
   });

@@ -20,8 +20,8 @@ for (const pause of PAUSES) {
     await page.goto('/de/');
     await thirst(page).click();
     await page.waitForTimeout(1100);
-    // Every spot of the wide button: “Schreiben” and “Zeichnen” lie underneath.
-    for (const part of [0.25, 0.75]) {
+    // Every spot of the wide button: “Schreiben”, “Einstellungen” and “Zeichnen” lie underneath.
+    for (const part of [0.25, 0.5, 0.75]) {
       if (!(await page.locator('[data-app-large]').isVisible())) {
         await page.waitForTimeout(1100);
         await thirst(page).click();

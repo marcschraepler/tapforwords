@@ -83,16 +83,13 @@ const appLd = {
   {/* French and Italian have the same word for “Abbrechen” and “Rückgängig”. */}
   <button slot="kopf" type="button" class="app-headerbutton" data-app-arrange-cancel hidden data-pagefind-ignore data-app-not-print>{f.myPage.abbrechen === f.myPage.undo ? f.myPage.discard : f.myPage.abbrechen}</button>
   <p slot="kopf" class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
-  <button slot="kopf" type="button" class="app-idcard-banner" data-app-card data-app-area="gegenueber" data-app-not-print data-pagefind-ignore>
+  <button slot="kopf" type="button" class="app-header-action app-idcard-banner" data-app-card data-app-area="gegenueber" data-app-not-print data-pagefind-ignore>
     <Icon name="ph:identification-card-bold" aria-hidden="true" />
-    <span class="app-idcard-banner-title">{t.cardShort}</span>
+    <span>{t.cardShort}</span>
   </button>
-  <a slot="kopf" href={boardsPath(language)} class="app-boards-link" data-app-boards-link data-pagefind-ignore data-app-not-print aria-label={b.boardsLabel}>
-    <Icon name="ph:stack-bold" aria-hidden="true" />
+  <a slot="kopf" href={boardsPath(language)} class="app-header-action" data-app-boards-link data-pagefind-ignore data-app-not-print aria-label={b.boardsLabel}>
+    <Icon name="ph:squares-four-bold" aria-hidden="true" />
     <span>{b.boards}</span>
-  </a>
-  <a slot="kopf" href={f.pfade.hilfe} class="app-gear" data-app-settings-link data-pagefind-ignore data-app-not-print aria-label={f.tabs.hilfe} title={f.tabs.hilfe}>
-    <Icon name="ph:gear-six-bold" aria-hidden="true" />
   </a>
   <div class="app-start" data-app-start>
     <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
@@ -127,7 +124,7 @@ const appLd = {
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />
   <CustomTileManager language={language} />
   <Fragment slot="dock">
-    <CommunicationActions language={language} />
+    <CommunicationActions language={language} settings />
   </Fragment>
   <Fragment slot="fuss">
     <div class="app-arrange" data-app-arrange data-title={w.tilesCustomise} hidden data-pagefind-ignore data-app-not-print>

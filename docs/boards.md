@@ -59,13 +59,13 @@ Published addresses are on paper. Never rename or remove one without a redirect.
 
 For one person with aphasia, one relative or one speech therapist, about 20 minutes, with consent and without recording names. Do not help before the person asks.
 
-1. “You are in hospital. Find pictures for it.” Is “Boards” found? Is it mistaken for the own tiles?
+1. “You are in hospital. Find pictures for it.” Is “More words” found? Is it mistaken for the own tiles?
 2. “Ask what they are about to do.” (Please explain to me what you are doing.)
 3. The partner misunderstands on purpose. Can the person correct it, with “No”, writing or drawing?
 4. “Go back to your own board.”
 5. The same task with the printed sheet, then scan the code.
 
-Note: help needed, wrong taps, abandoned ways, pictures that were not understood. If “Boards” is repeatedly mistaken for the own tiles, test another label first, before adding a button.
+Note: help needed, wrong taps, abandoned ways, pictures that were not understood. If “More words” is repeatedly mistaken for the own tiles, test another label first, before adding a button.
 
 ## Ideas looked into, not built
 

@@ -97,7 +97,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 ## 7a. Board in three zones (1.8.1)
 
 1. The whole board fits without scrolling in the browser, as a Home Screen app and in the native app; nothing lies under the status bar, the home indicator or the Android navigation bar.
-2. One-handed with each hand: card, gear, page buttons, answers, Write and Draw are hit without touching a neighbour.
+2. One-handed with each hand: card, More words, page buttons, answers, Write, Settings and Draw are hit without touching a neighbour.
 3. Large view: Back, sentence and “Read again” are free in portrait and landscape, also with the largest system text and a missing device voice.
 4. VoiceOver and TalkBack read card, Settings, tiles, Previous, “Page 1 of 3”, Next, Yes, No, Don't know, Write, Draw in this order.
 5. First visit: no note appears, the first tap on a tile speaks at once.
@@ -105,7 +105,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 ## 7b. Everyday reliability (after 1.11.1)
 
 1. Screen timeout of the phone set to 30 seconds: board after one tap, Write, Draw and the aphasia card stay lit for longer than a minute; Settings go dark as usual. After five minutes without a touch the screen goes dark. Lock and unlock: the app is where it was. Repeat in battery saver, where the phone may refuse.
-2. Android, installed app: hold the icon. Aphasia card, Write and Draw appear (Boards only where the launcher shows more than three), also in airplane mode; nothing speaks by itself. An app installed earlier may show them only after some days.
+2. Android, installed app: hold the icon. Aphasia card, Write and Draw appear (More words only where the launcher shows more than three), also in airplane mode; nothing speaks by itself. An app installed earlier may show them only after some days.
 3. Tablet with a pen: rest the hand on the screen before and during a stroke; only the pen draws. A finger alone still draws.
 4. Two fingers or the edge of the hand on the board: the page does not turn. One swipe turns it.
 5. iPhone Switch Control and Voice Control, Android Switch Access and Voice Access: open a tile, close it, Yes and right after it No, turn the page, write, draw “Undo”.
@@ -115,7 +115,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 ## 8. Arranging, size, sharing, printing (1.2.0)
 
 1. Swap two tiles on different pages (“Edit phrase” → “Change position”). After a restart the order is kept, nothing else moved.
-2. “My tiles” in Settings (gear at the top right): swap two tiles on different pages by tapping, then hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge). Quick swiping only scrolls. “Undo” twice restores both. Swap again: “Cancel” and system back restore the old order, “Done” keeps the new one, also after restarting the app; all three return to the page shown before. Repeat with VoiceOver and TalkBack by tapping.
+2. “My tiles” in Settings (gear at the bottom, in the middle): swap two tiles on different pages by tapping, then hold a tile and drag it from page 3 to page 1 (the view scrolls at the edge). Quick swiping only scrolls. “Undo” twice restores both. Swap again: “Cancel” and system back restore the old order, “Done” keeps the new one, also after restarting the app; all three return to the page shown before. Repeat with VoiceOver and TalkBack by tapping.
    Without help, ask a person with aphasia or a relative: “Bring ‘Hunger’ to the first place.”
 3. Tile size 4 and 2 under “Adjust”: the groups change at once and the order stays; change the size, swap two tiles, “Undo” takes both back in reverse order; “Cancel” and system back keep the old size. VoiceOver and TalkBack read “Tiles per page”, number, name and the selected state. After “Done”: all words visible, nothing cut off, “Start” returns to page 1. Landscape and largest text size too.
 4. “New tile”: type text, add a picture, tap “Listen”, tap “Stop”, save. “Listen” and “Save” stay reachable with the keyboard open.

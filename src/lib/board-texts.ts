@@ -17,11 +17,10 @@ interface BoardName {
 }
 
 export interface BoardTexts {
-  /** Way in on the personal board and way back from a board. */
+  /** Way in on the personal board, heading of the selection and way back from a board. */
   boards: string;
   /** Accessible name of the way in; starts with `boards`. */
   boardsLabel: string;
-  more: string;
   mine: string;
   pdfs: string;
   /** {board} is the full name. */
@@ -49,9 +48,8 @@ export interface BoardTexts {
 
 export const BOARD_TEXTS: Record<Language, BoardTexts> = {
   de: {
-    boards: 'Tafeln',
-    boardsLabel: 'Tafeln für Alltagssituationen',
-    more: 'Weitere Tafeln',
+    boards: 'Mehr Wörter',
+    boardsLabel: 'Mehr Wörter für Alltagssituationen',
     mine: 'Meine Tafel',
     pdfs: 'Tafeln als PDF',
     openPdf: '{board} als PDF öffnen',
@@ -79,9 +77,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   en: {
-    boards: 'Boards',
-    boardsLabel: 'Boards for everyday situations',
-    more: 'More boards',
+    boards: 'More words',
+    boardsLabel: 'More words for everyday situations',
     mine: 'My board',
     pdfs: 'Boards as PDF',
     openPdf: 'Open PDF: {board}',
@@ -109,9 +106,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   fr: {
-    boards: 'Tableaux',
-    boardsLabel: 'Tableaux pour le quotidien',
-    more: 'Autres tableaux',
+    boards: 'Plus de mots',
+    boardsLabel: 'Plus de mots pour le quotidien',
     mine: 'Mon tableau',
     pdfs: 'Tableaux en PDF',
     openPdf: 'Ouvrir le PDF : {board}',
@@ -139,9 +135,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   it: {
-    boards: 'Tavole',
-    boardsLabel: 'Tavole per la vita quotidiana',
-    more: 'Altre tavole',
+    boards: 'Altre parole',
+    boardsLabel: 'Altre parole per la vita quotidiana',
     mine: 'La mia tavola',
     pdfs: 'Tavole in PDF',
     openPdf: 'Apri il PDF: {board}',
@@ -169,9 +164,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   sv: {
-    boards: 'Tavlor',
-    boardsLabel: 'Tavlor för vardagen',
-    more: 'Fler tavlor',
+    boards: 'Fler ord',
+    boardsLabel: 'Fler ord för vardagen',
     mine: 'Min tavla',
     pdfs: 'Tavlor som PDF',
     openPdf: 'Öppna PDF: {board}',
@@ -199,9 +193,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   es: {
-    boards: 'Tableros',
-    boardsLabel: 'Tableros para el día a día',
-    more: 'Más tableros',
+    boards: 'Más palabras',
+    boardsLabel: 'Más palabras para el día a día',
     mine: 'Mi tablero',
     pdfs: 'Tableros en PDF',
     openPdf: 'Abrir PDF: {board}',
@@ -229,9 +222,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   pt: {
-    boards: 'Pranchas',
-    boardsLabel: 'Pranchas para o dia a dia',
-    more: 'Mais pranchas',
+    boards: 'Mais palavras',
+    boardsLabel: 'Mais palavras para o dia a dia',
     mine: 'Minha prancha',
     pdfs: 'Pranchas em PDF',
     openPdf: 'Abrir PDF: {board}',
@@ -259,9 +251,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   nl: {
-    boards: 'Borden',
-    boardsLabel: 'Borden voor alledaagse situaties',
-    more: 'Meer borden',
+    boards: 'Meer woorden',
+    boardsLabel: 'Meer woorden voor alledaagse situaties',
     mine: 'Mijn bord',
     pdfs: 'Borden als pdf',
     openPdf: 'Pdf openen: {board}',
@@ -289,9 +280,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   pl: {
-    boards: 'Tablice',
-    boardsLabel: 'Tablice na co dzień',
-    more: 'Więcej tablic',
+    boards: 'Więcej słów',
+    boardsLabel: 'Więcej słów na co dzień',
     mine: 'Moja tablica',
     pdfs: 'Tablice w PDF',
     openPdf: 'Otwórz PDF: {board}',
@@ -319,9 +309,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   tr: {
-    boards: 'Panolar',
-    boardsLabel: 'Panolar, günlük durumlar için',
-    more: 'Diğer panolar',
+    boards: 'Daha fazla kelime',
+    boardsLabel: 'Daha fazla kelime, günlük durumlar için',
     mine: 'Panom',
     pdfs: 'PDF olarak panolar',
     openPdf: 'PDF olarak aç: {board}',
@@ -349,9 +338,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   uk: {
-    boards: 'Дошки',
-    boardsLabel: 'Дошки для щоденних ситуацій',
-    more: 'Інші дошки',
+    boards: 'Більше слів',
+    boardsLabel: 'Більше слів для щоденних ситуацій',
     mine: 'Моя дошка',
     pdfs: 'Дошки у PDF',
     openPdf: 'Відкрити PDF: {board}',
@@ -379,9 +367,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   ru: {
-    boards: 'Доски',
-    boardsLabel: 'Доски для повседневных ситуаций',
-    more: 'Другие доски',
+    boards: 'Больше слов',
+    boardsLabel: 'Больше слов для повседневных ситуаций',
     mine: 'Моя доска',
     pdfs: 'Доски в PDF',
     openPdf: 'Открыть PDF: {board}',
@@ -409,9 +396,8 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     },
   },
   zh: {
-    boards: '沟通板',
-    boardsLabel: '沟通板，用于日常场合',
-    more: '更多沟通板',
+    boards: '更多词语',
+    boardsLabel: '更多词语，用于日常场合',
     mine: '我的沟通板',
     pdfs: '沟通板 PDF',
     openPdf: '打开 PDF：{board}',

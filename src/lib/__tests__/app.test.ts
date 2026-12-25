@@ -594,8 +594,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       const actions = html.match(/<nav\b[^>]*class="[^"]*\bapp-actions\b[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? '';
       expect(html, path).not.toContain('class="app-tab"');
       if (path === f.pfade.tafel) {
-        expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.zeichnen]);
-        expect(html, path).toMatch(new RegExp(`<header[^>]*app-bar[\\s\\S]*?<a[^>]*href="${f.pfade.hilfe}"[^>]*data-app-settings-link[\\s\\S]*?</header>`));
+        expect([...actions.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]), path).toEqual([f.pfade.schreiben, f.pfade.hilfe, f.pfade.zeichnen]);
+        expect(html.match(/data-app-settings-link/g), path).toHaveLength(1);
+        expect(html.match(/<header[^>]*app-bar[\s\S]*?<\/header>/)![0], path).not.toContain(`href="${f.pfade.hilfe}"`);
         // “Neue Kachel” has been in tile management since 21.12.2026, no longer in the bar.
         expect(actions, path).not.toContain('data-app-tile-new');
         expect(html, path).toMatch(/<button[^>]*app-arrange-new[^>]*data-app-tile-new[^>]*hidden/);
@@ -789,10 +790,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(page(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="app-back"`);
     expect(overview).not.toContain('class="app-tab"');
     expect(overview).toContain(`href="${f.pfade.tafel}" class="app-back"`);
-    expect(overview).not.toContain('class="app-gear"');
+    expect(overview).not.toContain('data-app-settings-link');
     for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(page(path), path).not.toContain('class="app-tab"');
-      expect(page(path), path).not.toContain('class="app-gear"');
+      expect(page(path), path).not.toContain('data-app-settings-link');
     }
     expect(overview).not.toContain('data-app-install-direct');
     expect(page(f.pfade.install)).toContain('data-app-install-button');
@@ -805,7 +806,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const f = appContent(language);
     for (const path of [f.pfade.tafel, f.pfade.schreiben]) {
       const html = page(path);
-      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:app-tile|app-idcard-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
+      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:app-tile|app-header-action app-idcard-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
       for (const [tile] of tiles) expect(tile, path).toContain('data-app-card');
       if (tiles.length) expect(html, path).toContain('data-app-large-card');
     }
@@ -822,10 +823,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain(`href="${f.pfade.stimmenNeu}"`);
     expect(page(f.pfade.stimmenNeu), f.pfade.stimmenNeu).toContain(`href="${f.pfade.stimme}" class="app-back"`);
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('app-voices-path');
-    expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('class="app-gear"');
+    expect(page(f.pfade.stimme), f.pfade.stimme).not.toContain('data-app-settings-link');
     expect(page(f.pfade.ton), f.pfade.tonhilfe).toContain(`href="${f.pfade.tonhilfe}"`);
     expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).toContain(`href="${f.pfade.ton}" class="app-back"`);
-    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('class="app-gear"');
+    expect(page(f.pfade.tonhilfe), f.pfade.tonhilfe).not.toContain('data-app-settings-link');
   });
 
   /** No accordions (Marc, 07.12.2026): navigation, selection, action and back are the only patterns.
@@ -915,7 +916,7 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     const page = (path: string) => readFileSync(resolve(dist, path.replace(/^\//, ''), 'index.html'), 'utf8');
     const f = appContent(language);
     const board = page(f.pfade.tafel);
-    expect(board).toContain('class="app-idcard-banner"');
+    expect(board).toContain('class="app-header-action app-idcard-banner"');
     expect(board).toContain(f.boardPage.cardShort);
     expect(board).toContain('class="app-column-card"');
     expect(board).not.toContain('#uh-aphasia-card');

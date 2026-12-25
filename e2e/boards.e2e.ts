@@ -116,7 +116,7 @@ test('A shared link leads back to the selection and then to the personal board',
   await expect(page).toHaveURL(/\/de\/$/);
 });
 
-test('From the personal print page to the PDF list, “Tafeln” leads to the selection', async ({ page }) => {
+test('From the personal print page to the PDF list, “Mehr Wörter” leads to the selection', async ({ page }) => {
   await page.goto('/de/help/print-board/');
   await page.locator('a[href="/de/boards/print/"]').click();
   await expect(page).toHaveURL(/\/boards\/print\/$/);
@@ -136,7 +136,7 @@ test('Drawing opened from the personal board still leads there; an address canno
 });
 
 for (const wait of [150, 300, 500])
-  test(`Double tap ${wait} ms on “Tafeln” opens the selection only`, async ({ page }) => {
+  test(`Double tap ${wait} ms on “Mehr Wörter” opens the selection only`, async ({ page }) => {
     await page.goto('/de/');
     await pause(page);
     const box = (await page.locator('[data-app-boards-link]').boundingBox())!;

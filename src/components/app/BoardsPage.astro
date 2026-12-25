@@ -1,5 +1,5 @@
 ---
-/** “Weitere Tafeln”: six situations, one tap opens the board. The PDF files come after the list and never beside it. */
+/** “Mehr Wörter”: six situations, one tap opens the board. The PDF files come after the list and never beside it. */
 import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -18,9 +18,8 @@ const t = BOARD_TEXTS[language];
   pathOf={boardsPath}
   title={t.seoTitle}
   description={t.seoDescription}
-  heading={t.more}
+  heading={t.boards}
   backHref={f.pfade.tafel}
-  backLabel={t.mine}
 >
   <ul class="app-paths app-boards" role="list">
     {BOARD_IDS.map((id) => <li><Route href={boardPath(language, id)} label={t.names[id].name} symbol={boardSymbol(language, id)} /></li>)}

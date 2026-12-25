@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Two equal buttons at the top of your board: “Aphasia card” and “More words”. “More words” is the new name for “Boards”.
+- **Improved:** “Settings” is now at the bottom, between “Write” and “Draw”, with its name below the symbol.
+
 ## [1.12.0] - 2026-12-25
 
 - **New:** On many Android phones, press and hold the app icon to open “Aphasia card”, “Write” or “Draw” directly.

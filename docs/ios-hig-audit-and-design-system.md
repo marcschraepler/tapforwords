@@ -403,18 +403,18 @@ Goal: fewer things between the person and the tiles. No new function, no change 
 
 | Zone | Content |
 |---|---|
-| 1 Header | Aphasia card (symbol and word, as wide as the first tile column; a longer label may grow to the right) · gear, in one row; the app name is only read out |
+| 1 Header | Aphasia card · More words: two equal buttons on the two tile columns (since 25.12.2026, see section 28); the app name is only read out |
 | 2 Communication | Tiles, directly below them `Previous · 1 of 3 · Next` |
-| 3 Dock | Yes · No · Don't know, below them Write · Draw |
+| 3 Dock | Yes · No · Don't know, below them Write · Settings · Draw |
 
-- **Aphasia card in the header.** An outline button in the primary text colour (Marc, 24.12.2026): a blue fill made the card look like the main function of the app. The app name is not shown on the board (Marc, 24.12.2026): beside it, longer languages wrapped the row and moved the tiles. It stays the page heading for screen readers, is visible while arranging, and on the computer stands in the website header. The card is on the left, the gear on the right, in one row in every language from 320 px at normal text size; at very large text the gear may move to a second row. Nothing is shortened or made smaller. With very large text the symbol goes above the word and the gear to the next row before a word would break. The line naming AAC is gone from the board: it speaks to professionals, not to the person using it.
+- **Aphasia card in the header.** An outline button in the primary text colour (Marc, 24.12.2026): a blue fill made the card look like the main function of the app. The app name is not shown on the board (Marc, 24.12.2026): beside it, longer languages wrapped the row and moved the tiles. It stays the page heading for screen readers, is visible while arranging, and on the computer stands in the website header. Size and place of the buttons: section 28. The line naming AAC is gone from the board: it speaks to professionals, not to the person using it.
 - **Paging below the tiles** because it belongs to them. The number sits between two equally wide buttons whose outer edges are those of the tiles. The visible number is short (“1 of 3”), screen readers hear “Page 1 of 3”. It moves to its own line when the row is too narrow, on 320 px also with ten or more pages.
 - **Answers.** Green and red tints for Yes and No from the existing success and danger tokens, Don't know neutral. Symbol and word carry the meaning; colour is an addition. Where the word does not fit beside its symbol, the symbol goes above it. Known: the Turkish “Bilmiyorum” still breaks from 150 % text on phones, as in 1.8.0.
-- **Write and Draw** are two flat tools without frame or fill, at least 56 px high (48 px on low screens), on the shared surface of the dock.
+- **Write, Settings and Draw** are flat tools without frame or fill, at least 56 px high (48 px on low screens), on the shared surface of the dock.
 - **Rejected: tab bar** with Board, Write, Draw. A third tab would add a word to learn (“board”), a selected state and narrower targets, although the board is the starting point anyway. Also rejected: floating button, “More” menu.
 - **Large view.** Back at the top left, picture and sentence in the middle, “Read again” across the full width at the bottom (at most 584 px on wide screens). “Edit” stays at the top right for tiles, because this is the only way to edit a tile. On low landscape screens the two bars keep their height when text is enlarged, so that the sentence gets the room.
-- **Pictures.** The concrete coloured pictograms stay; only controls use reduced line icons, always with a word except the gear and close buttons, which have an accessible name. A doctor's bag for “Help” or a heart with an ECG line for “Pain” could be read as something else. That is an assumption about meaning, not a tested result.
-- **First-visit guidance** (switched off since 2026-12-25, `FIRST_USE_ACTIVE` in `src/lib/first-use.ts`) lies over the page buttons instead of the header: it covers no tile, no answer, not the card and not the gear. Where the gap is too small (Turkish at 320 px, strongly enlarged text) it goes over the header as before. A tap on it closes it.
+- **Pictures.** The concrete coloured pictograms stay; only controls use reduced line icons, always with a word except close buttons, which have an accessible name. A doctor's bag for “Help” or a heart with an ECG line for “Pain” could be read as something else. That is an assumption about meaning, not a tested result.
+- **First-visit guidance** (switched off since 2026-12-25, `FIRST_USE_ACTIVE` in `src/lib/first-use.ts`) lies over the page buttons instead of the header: it covers no tile, no answer and not the card. Where the gap is too small (Turkish at 320 px, strongly enlarged text) it goes over the header as before. A tap on it closes it.
 
 **Measured** in Chromium against 1.8.0, standard size: picture on 390 × 844 from 99 to 125 px, 360 × 640 from 61 to 79 px, 320 × 568 from 52 to 63 px, 768 × 1024 from 114 to 140 px. No vertical or horizontal scrolling at normal text size on 320 × 568, 360 × 640, 390 × 844, 430 × 932, 667 × 375, 768 × 1024 and 1024 × 768.
 
@@ -434,6 +434,18 @@ Question: which kind of picture lets adults with aphasia choose a message most r
 - **Record by hand:** correct first choice, time to the correct choice, mis-taps, help given, how clear and how tiring it felt, preference.
 - **Limits:** a small formative test finds usability problems. It is not representative and shows no effect.
 - **Data:** no analytics, no recording in the app, no personal health data. Contact with participants only after Marc's approval.
+
+## 28. Header on the tile columns, settings in the footer (25.12.2026)
+
+Marc's order of 25.12.2026. No new function; addresses, categories, tiles and stored data are unchanged. It replaces the header of section 27 (card, quiet link, gear).
+
+- **Header: two equal buttons** (`.app-header-action`): aphasia card and more words, same size, surface, border, type and symbol size; neither is a primary button. With two tile columns they lie exactly on the columns; with one or three columns they are two halves between the outer edges of the tiles. A label of two lines is as high as the smallest tap target, so the tiles do not move. `rem` columns: at strongly enlarged text the buttons stack before a word would break.
+- **Footer: Write · Settings · Draw.** Write stays left and Draw right, because people know them there. Equal shares as long as every word fits its share; on narrow phones a long word such as “Einstellungen” takes a few pixels from its neighbours. Type is never made smaller to fit. Only at strongly enlarged text, when the tools scroll with the page, does the row wrap. The gaps between the areas are gone, since they have no frame.
+- **Exception:** the Ukrainian “Налаштування” breaks at a marked place up to about 344 px width and in the landscape rail. On 320 × 568 this costs the tiles 9 px of height; in every other language and size measured, the tile area is unchanged.
+- **Ready-made boards** keep Write and Draw only. They have no settings of their own; the way there is the personal board.
+- **Name “More words”** instead of “Boards”, also as heading of the selection, way back from a ready-made board, app shortcut and in the help. “Boards” names how the app is built, not what the person gets. From the selection a plain “Back” leads to the personal board. Pages for professionals, search titles and the PDF list still say “boards”.
+- **Open:** the four-tile symbol of “More words” also stands for “My tiles” in the settings and for tiles in two other places; Marc chose it, the risk of confusion is untested.
+- **Open:** behind “More words” comes a choice of situations first, not a list of words. Whether people expect that is untested. The names in the languages other than German have not been checked by native speakers.
 
 ## Text size and zoom in the native apps
 

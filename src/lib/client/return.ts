@@ -56,7 +56,7 @@ function targetFrom(back: HTMLAnchorElement): string {
 }
 
 /** Leads from a board to a tool and back; the focus returns to it, unlike to the gear and the card form. */
-const TOOLS = 'a.app-action, a[data-app-boards-link]';
+const TOOLS = 'a.app-action:not([data-app-settings-link]), a[data-app-boards-link]';
 const LINKS = `a.app-folder, a.app-path-link, ${TOOLS}`;
 /** „Meine Kacheln“ in the settings opens the board like „Zurück“: on the page that was open before. */
 const TO_BOARD = 'a[href$="#kacheln-anordnen"]';

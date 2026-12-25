@@ -51,8 +51,14 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
   const f = appContent(language);
 
   it('leads from the personal board to the selection and on to all six boards', () => {
-    expect(read(f.pfade.tafel).querySelector('[data-app-boards-link]')!.getAttribute('href')).toBe(boardsPath(language));
+    const link = read(f.pfade.tafel).querySelector('[data-app-boards-link]')!;
+    expect(link.getAttribute('href')).toBe(boardsPath(language));
+    expect(link.textContent!.trim()).toBe(t.boards);
+    // Voice control finds the button by its visible word.
+    expect(link.getAttribute('aria-label')!.startsWith(t.boards)).toBe(true);
     const d = read(boardsPath(language));
+    expect(d.querySelector('.app-bar h1')!.textContent!.trim()).toBe(t.boards);
+    expect(d.querySelector('[data-app-back]')!.textContent!.trim()).toBe(f.frame.zurueck);
     expect([...d.querySelectorAll('.app-boards a')].map((a) => a.getAttribute('href'))).toEqual(BOARD_IDS.map((id) => boardPath(language, id)));
     expect(texts(d, '.app-boards a')).toEqual(BOARD_IDS.map((id) => t.names[id].name));
     expect(d.querySelector('.app-boards-pdf a')!.getAttribute('href')).toBe(boardsPrintPath(language));

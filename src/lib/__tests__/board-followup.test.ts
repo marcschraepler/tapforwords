@@ -224,19 +224,17 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
   });
 
   describe('header and bar of the board', () => {
-    it('shows name, aphasia card, the way to more boards and gear at the top and only write and draw at the bottom', () => {
+    it('shows name, aphasia card and the way to more words at the top, and write, settings and draw at the bottom', () => {
       start();
-      expect(q('.app-bar').querySelectorAll('a, button:not([hidden])')).toHaveLength(3);
+      expect(q('.app-bar').querySelectorAll('a, button:not([hidden])')).toHaveLength(2);
       expect(q('.app-bar .app-title').textContent!.trim()).toBe(f.name);
       expect(q('.app-bar .app-idcard-banner').textContent!.trim()).toBe(f.boardPage.cardShort);
       const bar = [...q('[data-app-actions]').children].map((e) => e.textContent!.trim());
-      expect(bar).toEqual([DRAW_TEXTS.de.schreiben, DRAW_TEXTS.de.zeichnen]);
+      expect(bar).toEqual([DRAW_TEXTS.de.schreiben, f.tabs.hilfe, DRAW_TEXTS.de.zeichnen]);
       const boards = q('.app-bar [data-app-boards-link]');
       expect(boards.getAttribute('href')).toBe('/de/boards/');
       expect(boards.getAttribute('aria-label')!.startsWith(boards.textContent!.trim())).toBe(true);
-      const gear = q('.app-bar [data-app-settings-link]');
-      expect(gear.getAttribute('href')).toBe(f.pfade.hilfe);
-      expect(gear.getAttribute('aria-label')).toBe(f.tabs.hilfe);
+      expect(q('[data-app-actions] [data-app-settings-link]').getAttribute('href')).toBe(f.pfade.hilfe);
     });
   });
 
@@ -245,8 +243,9 @@ describe.skipIf(!existsSync(page))('Board: follow-up in the DOM', () => {
     it('makes “Speichern” visible in the disabled state in write', () => {
       expect(source('src/components/app/WritePage.astro')).toMatch(/app-write-actions > button\[aria-disabled='true'\]\s*\{[^}]*opacity/);
     });
-    it('does not break “Schreiben” and “Zeichnen” mid-word in the left rail', () => {
-      expect(frame).toMatch(/orientation: landscape[\s\S]*\.app-action\s*\{[^}]*hyphens:\s*none/);
+    it('does not break the words of the tools mid-word, neither at the bottom nor in the left rail', () => {
+      expect(frame).toMatch(/\n {2}\.app-action\s*\{[^}]*hyphens:\s*none/);
+      expect(frame).not.toMatch(/\.app-action[^{},]*\{[^}]*(?:hyphens:\s*auto|overflow-wrap:\s*(?:anywhere|break-word))/);
     });
   });
 });

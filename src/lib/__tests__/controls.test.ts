@@ -367,14 +367,14 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: board in the DOM', () => {
     const startHtml = readFileSync(resolve(process.cwd(), `dist${f.pfade.tafel}index.html`), 'utf8');
     const startDok = new DOMParser().parseFromString(startHtml, 'text/html');
     // Reading and focus order are the visible order.
-    const zones = ['.app-bar .app-title', '.app-bar .app-idcard-banner', '.app-bar [data-app-settings-link]', '.app-content [data-app-tiles]', '.app-content [data-app-paging]', '.app-dock .app-yn', '.app-dock [data-app-actions]'].map((s) => startDok.querySelector(s)!);
+    const zones = ['.app-bar .app-title', '.app-bar .app-idcard-banner', '.app-bar [data-app-boards-link]', '.app-content [data-app-tiles]', '.app-content [data-app-paging]', '.app-dock .app-yn', '.app-dock [data-app-write-link]', '.app-dock [data-app-settings-link]', '.app-dock [data-app-draw-link]'].map((s) => startDok.querySelector(s)!);
     for (const [i, zone] of zones.entries()) {
       expect(zone, String(i)).not.toBeNull();
       if (i) expect(Boolean(zones[i - 1]!.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING), String(i)).toBe(true);
     }
-    // Writing and drawing are tools, not tabs: no third entry for the board and no selected state.
+    // Writing, settings and drawing are ways out of the board, not tabs: no entry for the board itself and no selected state.
     const tools = startDok.querySelector('[data-app-actions]')!;
-    expect(tools.querySelectorAll('a, button')).toHaveLength(2);
+    expect(tools.querySelectorAll('a, button')).toHaveLength(3);
     expect(tools.querySelector('[aria-current], [role="tab"], [aria-selected]')).toBeNull();
 
     const frameCss = readFileSync(resolve(process.cwd(), 'src/components/AppLayout.astro'), 'utf8');
@@ -647,7 +647,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: language selection in the setti
   it.each(LANGUAGES)('offers the language selection exclusively under Einstellungen → Sprache (%s)', (language) => {
     const f = appContent(language);
     expect(load(f.pfade.tafel).querySelector('.app-bar [popovertarget="app-languagechoice"]')).toBeNull();
-    expect(load(f.pfade.tafel).querySelector('.app-bar .app-gear')!.getAttribute('href')).toBe(f.pfade.hilfe);
+    expect(load(f.pfade.tafel).querySelector('.app-dock [data-app-settings-link]')!.getAttribute('href')).toBe(f.pfade.hilfe);
     const dok = load(f.pfade.sprache);
     expect(dok.querySelector(`.app-languages-list a[data-app-language="${language}"]`)!.getAttribute('aria-current')).toBe('page');
     for (const other of LANGUAGES.filter((x) => x !== language)) {
@@ -739,7 +739,7 @@ describe.skipIf(!existsSync(page))('Sprechhilfe: voice tiles in the build', () =
     expect(status.querySelector('[data-app-state]')!.getAttribute('aria-hidden')).toBe('true');
     expect(status.querySelector('[data-app-state-full]')!.getAttribute('data-template')).toBe(f.frame.stateFull);
     expect(dok.querySelector('.app-tiles .app-tile-card')).toBeNull();
-    expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-title')?.textContent).toBe(f.boardPage.cardShort);
+    expect(dok.querySelector('.app-idcard-banner span')?.textContent).toBe(f.boardPage.cardShort);
     expect(dok.querySelector('.app-idcard-banner .app-idcard-banner-below')).toBeNull();
   });
 });
