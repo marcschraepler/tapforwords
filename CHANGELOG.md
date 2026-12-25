@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-25
+
 - **Improved:** “My tiles” now has “Back” like every other settings page. “Done” saves and returns to the settings.
 - **Improved:** If you leave “My tiles” with an unsaved order or size, the app asks first, also with the back button of your phone or browser.
 - **Fixed:** A new tile size shows on your board at once. Before, it could take a restart of the page after a visit to the settings.
@@ -355,7 +357,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/marcschraepler/tapforwords/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/marcschraepler/tapforwords/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...v1.12.1
