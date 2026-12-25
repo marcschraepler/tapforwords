@@ -158,7 +158,8 @@ test('Own order, hidden and own tiles stay on the personal board and stay as the
   const before = await page.evaluate(() => {
     const ids = [...document.querySelectorAll<HTMLElement>('[data-app-tiles] > li[data-app-id]')].map((li) => li.dataset.appId!);
     const turned = [...ids].reverse();
-    localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: turned, aus: ['durst', 'hilfe'] } }));
+    // Without `fest` the personal board, still loading its photos, migrates the order after `before` was read.
+    localStorage.setItem('navigator-sprechhilfe-ordnung', JSON.stringify({ tafel: { r: turned, aus: ['durst', 'hilfe'], fest: true } }));
     localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Mein eigener Testsatz.']));
     return { ...localStorage };
   });
