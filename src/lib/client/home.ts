@@ -9,6 +9,7 @@ import { PHOTO_MAX_COUNT, cleanPhotoText } from '../photos';
 import { CUSTOM_MAX_COUNT } from '../limits';
 import { photoUid, loadOrder, mergeOrder, sentenceUid, BOARD, type OrderEntry } from '../order';
 import { cleanSentence, cleanWord, imageFrom, replaceSentence, loadCustom, loadSentenceImages, setAgainOn, type SentenceImage } from '../sentences';
+import { pastedImage } from './paste-image';
 import { shrink } from './shrink-image';
 import { haptics } from './haptics';
 import { createImageSvg, createScaleSpan, loadDefaultChanges, loadBoard, loadBoardOrDefault, type DefaultChange } from './inventory';
@@ -1099,16 +1100,15 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     { signal },
   );
 
-  const takePhoto = (field: HTMLInputElement) => {
-    const file = field.files?.[0];
-    if (!file) return;
+  /** `typing`: pasted while writing, the cursor stays in the text. */
+  const takePhoto = (file: File, typing = false) => {
     discardChoice();
     const nr = choiceNr;
     show(imageError, '');
     show(error, '');
     photoLoads.hidden = false;
     // Back to the sheet while the photo is still being downscaled: one can see that something is happening.
-    showView('blatt', imageButton());
+    showView('blatt', typing ? null : imageButton());
     shrunk = (async () => {
       try {
         const image = await shrink(file);
@@ -1119,7 +1119,7 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         // The sentence came with the symbol; it would not fit the photo of a person or a place.
         if (filledText && sentenceField.value === filledText) sentenceField.value = filledText = '';
         updateImage();
-        el('[data-app-image-change]').focus();
+        if (!typing) el('[data-app-image-change]').focus();
         return true;
       } catch {
         if (nr === choiceNr) show(imageError, t.photoBroken);
@@ -1128,17 +1128,36 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
         if (nr === choiceNr) {
           shrunk = null;
           photoLoads.hidden = true;
-          field.value = '';
+          choice.value = '';
+          kamera.value = '';
           checkButtons();
         }
       }
     })();
     checkButtons();
   };
-  choice.addEventListener('change', () => takePhoto(choice), { signal });
-  kamera.addEventListener('change', () => takePhoto(kamera), { signal });
+  for (const field of [choice, kamera])
+    field.addEventListener(
+      'change',
+      () => {
+        const file = field.files?.[0];
+        if (file) takePhoto(file);
+      },
+      { signal },
+    );
 
   let saves = false;
+  document.addEventListener(
+    'paste',
+    (e) => {
+      if (!sheet.open || alarm.open || saves || onlySymbols() || (view !== 'blatt' && view !== 'bild')) return;
+      const file = pastedImage(e);
+      if (!file) return;
+      e.preventDefault();
+      takePhoto(file, document.activeElement === sentenceField || document.activeElement === wordField);
+    },
+    { signal },
+  );
   form.addEventListener(
     'submit',
     async (e) => {

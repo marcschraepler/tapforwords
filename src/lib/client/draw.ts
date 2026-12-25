@@ -2,6 +2,7 @@ import { STORAGE_KEYS } from '../constants';
 import { beginStroke, mapImage, insSheet, isEmpty, canUndo, clear, newDrawing, undo, setStrokeContinue, setPhoto, photosOf, withoutPhotos, full, shownWidth, type Mapping, type Stroke, type Drawing } from '../drawing';
 import { haptics } from './haptics';
 import { announce } from './announcement';
+import { pastedImage } from './paste-image';
 import { fetchPhotos, forgetDraft, hasUnsavedDraft, heldPhoto, holdPhoto, readDraft, removeLeftovers, saveDraft } from './drawing-draft';
 import { shrink } from './shrink-image';
 import { read } from './storage';
@@ -45,6 +46,9 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
   let height = 0;
   let mapping: Mapping = { scale: 1, x: 0, y: 0 };
   let active: number | null = null;
+  let activeKind = '';
+  /** What was pasted last: a paste key held down must not push the drawing out of the history. */
+  let pasted: { foto: string; size: number; type: string } | null = null;
   let changed = false;
 
   const colour = (name: string, replacement: string) => getComputedStyle(frame).getPropertyValue(name).trim() || replacement;
@@ -109,6 +113,14 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
     });
   };
 
+  /** Ends the current stroke, also when its end never arrives: switching apps, a call, a lost finger. */
+  const finishStroke = () => {
+    if (active === null) return;
+    active = null;
+    buttons();
+    remember();
+  };
+
   const refit = () => {
     if (z) mapping = mapImage(z, width, height);
     male();
@@ -169,6 +181,8 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
       const small = await shrink(file);
       const picture = await createImageBitmap(small);
       if (mine !== choice || signal.aborted) return picture.close();
+      // Before the photo is held: saving the stroke clears away photos the drawing does not know yet.
+      finishStroke();
       const id = crypto.randomUUID();
       holdPhoto(id, small);
       z ??= newDrawing(width, height);
@@ -182,6 +196,7 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
       buttons();
       remember();
       announce(texts.appWithPhoto ?? '');
+      return id;
     } catch {
       if (mine === choice && !signal.aborted) say(pageTexts().t.photoBroken);
     } finally {
@@ -221,8 +236,18 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
   surface.addEventListener(
     'pointerdown',
     (e) => {
-      // A second finger does not draw and does not zoom: the surface belongs to the first.
-      if (active !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (active !== null) {
+        if (e.pointerType === 'pen' && activeKind === 'touch') {
+          // The hand usually touches down before the pen it holds: its mark was not meant.
+          active = null;
+          if (z) undo(z);
+          male();
+          buttons();
+        } else if (e.isPrimary && e.pointerType === activeKind) finishStroke();
+        // A second finger does not draw and does not zoom: the surface belongs to the first.
+        else return;
+      }
       e.preventDefault();
       // The photo replaces the sheet in a moment; a finger resting there from the photo picker must not draw on the old one.
       if (choosing) return;
@@ -233,7 +258,12 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
       }
       if (full(z)) return;
       active = e.pointerId;
-      surface.setPointerCapture?.(e.pointerId);
+      activeKind = e.pointerType;
+      try {
+        surface.setPointerCapture?.(e.pointerId);
+      } catch {
+        /* already lifted again: a dot needs no capture */
+      }
       beginStroke(z, point(e));
       changed = true;
       male();
@@ -245,26 +275,29 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
     (e) => {
       if (e.pointerId !== active || !z) return;
       let updated = false;
-      for (const k of e.getCoalescedEvents?.() ?? [e]) updated = setStrokeContinue(z, point(k)) || updated;
+      const between = e.getCoalescedEvents?.() ?? [];
+      // Some browsers know the function but leave its list empty.
+      for (const k of between.length > 0 ? between : [e]) updated = setStrokeContinue(z, point(k)) || updated;
       if (updated) male();
     },
     { signal },
   );
   const end = (e: PointerEvent) => {
-    if (e.pointerId !== active) return;
-    active = null;
-    buttons();
-    remember();
+    if (e.pointerId === active) finishStroke();
   };
   surface.addEventListener('pointerup', end, { signal });
   surface.addEventListener('pointercancel', end, { signal });
+  surface.addEventListener('lostpointercapture', end, { signal });
   // Otherwise iOS Safari scrolls at the edges despite `touch-action`, and a double tap zooms.
   surface.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false, signal });
 
   backButton.addEventListener(
     'click',
     () => {
-      if (choosing || !z || !canUndo(z)) return;
+      if (choosing) return;
+      // Otherwise a finger still on the surface would continue the stroke before.
+      finishStroke();
+      if (!z || !canUndo(z)) return;
       say('');
       const was = undo(z);
       haptics('leicht');
@@ -284,7 +317,9 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
   clearButton.addEventListener(
     'click',
     () => {
-      if (choosing || !z || !clear(z, width, height)) return;
+      if (choosing) return;
+      finishStroke();
+      if (!z || !clear(z, width, height)) return;
       say('');
       haptics('leicht');
       changed = true;
@@ -320,11 +355,26 @@ export function drawingSurface(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
+  // Like choosing a photo: what was there before stays one step back under “Rückgängig”.
+  document.addEventListener(
+    'paste',
+    (e) => {
+      const file = pastedImage(e);
+      if (!file || choosing || (pasted && pasted.foto === z?.foto && pasted.size === file.size && pasted.type === file.type)) return;
+      e.preventDefault();
+      void takePhoto(file).then((foto) => {
+        if (foto) pasted = { foto, size: file.size, type: file.type };
+      });
+    },
+    { signal },
+  );
+
   const size = new ResizeObserver(adjust);
   size.observe(surface);
   // Light/dark changes the ink; without repainting the old colour would remain.
   const colourChange = new MutationObserver(male);
   colourChange.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && finishStroke(), { signal });
   document.addEventListener('visibilitychange', remember, { signal });
   document.addEventListener('visibilitychange', check, { signal });
   window.addEventListener('storage', check, { signal });
