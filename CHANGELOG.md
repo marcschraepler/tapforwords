@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** On narrow phones, the pictures no longer jump while the board loads, for example in Portuguese.
+
 ## [1.11.1] - 2026-12-25
 
 - **Improved:** On your first visit, the board opens without a note and without dimming. You can tap a picture right away.

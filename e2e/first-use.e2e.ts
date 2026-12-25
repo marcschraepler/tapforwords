@@ -49,3 +49,20 @@ for (const [w, h] of [[320, 568], [375, 667], [360, 740], [390, 844], [844, 390]
       expect(await tileBoxes(page), path).toEqual(known);
     }
   });
+
+// Fonts differ a little between devices and while loading. A header that only just fits wraps then and moves every tile.
+for (const w of [320, 344, 360, 375, 390])
+  test(`${w} px wide: the header of the board has room to spare in every language`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 740 });
+    for (const path of LANGUAGES) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const [normal, wider] = await page.locator('header.app-bar').evaluate((bar) => {
+        const height = () => Math.round(bar.getBoundingClientRect().height);
+        const before = height();
+        for (const e of bar.querySelectorAll<HTMLElement>('span')) e.style.letterSpacing = '0.3px';
+        return [before, height()];
+      });
+      expect(wider, path).toBe(normal);
+    }
+  });
