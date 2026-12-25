@@ -1,0 +1,40 @@
+---
+/** Legal notice and privacy policy as pages of the app. The text exists in German, English and French; every other language shows the English one inside its own app. */
+import ArticlePage from '../ArticlePage.astro';
+import { appContent, type Language } from '../../../lib/app';
+import { siteTexts } from '../../../lib/site-shell';
+import { IMPRESSUM_HREFLANG, PRIVACY_HREFLANG } from '../../../lib/seo';
+interface Props {
+  /** Language of the app around the text. */
+  language: Language;
+  text: 'de' | 'en' | 'fr';
+  page: 'datenschutz' | 'impressum';
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+}
+const { language, text, page, title, description, heading, intro } = Astro.props;
+const f = appContent(language);
+const own = language === text;
+const privacy = page === 'datenschutz';
+/** The row says “(in English)” where that is known; the title does not need it. */
+const label = f.helpPage.links[privacy ? 'privacy' : 'impressum'].replace(/\s*\(.*\)$/, '');
+const site = siteTexts(language).pfade;
+---
+
+<ArticlePage
+  language={language}
+  seite={page}
+  title={own ? title : label}
+  description={description}
+  heading={own ? heading : label}
+  backHref={f.pfade.info}
+  zurueckAuch={[f.pfade.technik, f.pfade.kontakt, f.pfade.rueckmeldung, site.ueber, site.kontakt, site.forschung]}
+  textLanguage={own ? undefined : text}
+  alternates={privacy ? PRIVACY_HREFLANG : IMPRESSUM_HREFLANG}
+  noindex={!privacy || !own}
+>
+  <p>{intro}</p>
+  <slot />
+</ArticlePage>

@@ -1,22 +1,23 @@
 ---
-import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
-import { fillProvider } from '../../lib/find-word';
-import LegalLayout from '../../components/app/LegalLayout.astro';
-import { PRIVACY_LANGUAGE_PATHS, LEGAL_PROVIDER } from '../../lib/legal';
-import { PRIVACY_HREFLANG } from '../../lib/seo';
+import type { Language } from '../../../lib/bases';
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
+import { fillProvider } from '../../../lib/find-word';
+import LegalLayout from './LegalLayout.astro';
+import { LEGAL_PROVIDER } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
 const wordActive = WORD_PROVIDER.active || intern;
 const wordNr = wordActive ? 1 : 0;
+interface Props { language: Language }
 ---
 
 <LegalLayout
-  language="de"
+  language={Astro.props.language}
+  page="datenschutz"
+  text="de"
   title="Datenschutz"
   description="Datenschutzerklärung für Tap for Words: lokale Speicherung im Browser, Offline-Nutzung und datenschutzfreundliche Webanalyse."
   heading="Datenschutzerklärung"
   intro="Informationen zur Verarbeitung personenbezogener Daten bei der Nutzung von Tap for Words (gemäß Art. 13 DSGVO)."
-  languagePaths={PRIVACY_LANGUAGE_PATHS}
-  alternates={PRIVACY_HREFLANG}
 >
   <section class="app-article-note" aria-labelledby="ds-kurz">
     <h2 id="ds-kurz">Auf einen Blick</h2>

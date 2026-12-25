@@ -31,6 +31,8 @@ import ContactPage from '../components/app/ContactPage.astro';
 import AppearancePage from '../components/app/AppearancePage.astro';
 import LanguagePage from '../components/app/LanguagePage.astro';
 import LicencesPage from '../components/app/LicencesPage.astro';
+import PrivacyPage from '../components/app/legal/PrivacyPage.astro';
+import LegalNoticePage from '../components/app/legal/LegalNoticePage.astro';
 import WritePage from '../components/app/WritePage.astro';
 import DrawPage from '../components/app/DrawPage.astro';
 import BoardPage from '../components/app/BoardPage.astro';
@@ -64,6 +66,8 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   geschichte: StoryPage,
   lizenzen: LicencesPage,
   rueckmeldung: FeedbackPage,
+  datenschutz: PrivacyPage,
+  impressum: LegalNoticePage,
   ausweis: AphasiaCardPage,
   karte: MyCardPage,
   karteBearbeiten: MyCardEditPage,

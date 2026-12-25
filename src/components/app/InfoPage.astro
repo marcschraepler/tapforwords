@@ -15,7 +15,8 @@ const u = aboutAppTexts(language);
 const a = t.update;
 /* global __BUILD_ID__ */
 const legal = legalPaths(language);
-const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow, hreflang: legal.fremd } as const;
+/** The store apps open both pages on the website, see native/web/pages.ts. */
+const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const) : {};
 ---
 
 <ArticlePage
@@ -26,7 +27,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
   heading={t.areas.info.titel}
   backHref={f.pfade.hilfe}
 >
-  <p class="app-article-lede">{u.paragraph1}</p>
+  <p>{u.paragraph1}</p>
   <p>{u.paragraph2}</p>
 
   <div class="app-article-wide" data-app-settings>
@@ -67,7 +68,7 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
 
 <style>
   .app-paths + .app-paths { margin-top: 1.25rem; }
-  .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1.0625rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .app-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--app-radius-group); background: var(--app-background); color: var(--app-ink); text-align: center; }
   .app-update[open] { display: grid; gap: 0.5rem; }
   .app-update::backdrop { background: rgb(15 20 25 / 0.62); }

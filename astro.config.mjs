@@ -30,7 +30,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/') && !/\/(help|write|draw|my-card|aphasia-card)\//.test(page),
+      filter: (page) => !page.includes('/404') && !page.endsWith('/legal-notice/') && !/\/(?!de\/|fr\/)[a-z]{2}\/privacy\/$/.test(page) && !/\/(help|write|draw|my-card|aphasia-card)\//.test(page),
     }),
     icon({ include: ICON_INCLUDE }),
   ],

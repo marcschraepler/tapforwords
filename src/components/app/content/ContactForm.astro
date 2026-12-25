@@ -43,7 +43,7 @@ const legal = legalPaths(language);
 
     <p class="app-contact-error" data-app-contact-error role="alert" hidden></p>
     <button type="submit" class="app-contact-button">{fm.send}</button>
-    {app && <p class="app-contact-legal"><a href={legal.privacy} hreflang={legal.fremd}>{w.fuss.privacy}</a></p>}
+    {app && <p class="app-contact-legal"><a href={legal.privacy}>{w.fuss.privacy}</a></p>}
   </form>
   <div data-app-contact-thanks hidden>
     <p class="app-contact-thanks" role="status" tabindex="-1">{fm.danke}</p>
@@ -106,6 +106,7 @@ const legal = legalPaths(language);
   [data-app-contact-thanks][hidden] { display: none; }
   .app-contact-legal a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--color-brand-blue-dark, #004a94); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .app-contact-legal a:focus-visible { outline: 3px solid var(--tfw-primary-active, #063c70); outline-offset: 2px; border-radius: 2px; }
+  .app-contact-app :is(.app-contact-field :is(label, input, select, textarea), .app-contact-legal) { font-size: 1.0625rem; }
   .app-contact-app .app-contact-field label { color: var(--app-ink); }
   .app-contact-app .app-contact-field input,
   .app-contact-app .app-contact-field textarea { border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-size: 1.0625rem; }

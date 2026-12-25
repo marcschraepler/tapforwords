@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Privacy policy and legal notice now open inside the app, look like every other page and work offline. All text pages use the same two text sizes.
+
 ## [1.14.3] - 2026-12-25
 
 - **Improved:** Help, background and legal pages are easier to read: clearer headings, more space, steps in a card of their own, and every study as a separate entry.

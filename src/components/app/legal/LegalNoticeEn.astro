@@ -1,22 +1,24 @@
 ---
-import LegalLayout from '../components/app/LegalLayout.astro';
-import { IMPRESSUM_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../lib/legal';
-import { IMPRESSUM_HREFLANG } from '../lib/seo';
+import type { Language } from '../../../lib/bases';
+import { appContent } from '../../../lib/app';
+import { siteTexts } from '../../../lib/site-shell';
+import LegalLayout from './LegalLayout.astro';
+import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
+interface Props { language: Language }
+/** Also shown inside the apps of the languages without a text of their own: links stay in that app. */
+const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung, contact: siteTexts(Astro.props.language).pfade.kontakt };
 ---
 
 <LegalLayout
-  language="en"
+  language={Astro.props.language}
+  page="impressum"
+  text="en"
   title="Legal notice"
   description="Legal notice and mandatory provider information for the Tap for Words communication aid."
   heading="Legal notice"
   intro="Information pursuant to § 5 Austrian E-Commerce Act (ECG) / § 5 German Digitale-Dienste-Gesetz (DDG)."
-  languagePaths={IMPRESSUM_LANGUAGE_PATHS}
-  alternates={IMPRESSUM_HREFLANG}
-  noindex
 >
-  <p>
-    <em>This English translation is provided for convenience. The <a href="/de/legal-notice/" hreflang="de">German version</a> is legally binding.</em>
-  </p>
+  <p class="app-article-quiet">This English translation is provided for convenience. The <a href="/de/legal-notice/" hreflang="de">German version</a> is legally binding.</p>
 
   <section aria-labelledby="imp-en-provider">
     <h2 id="imp-en-provider">Service provider</h2>
@@ -34,7 +36,7 @@ import { IMPRESSUM_HREFLANG } from '../lib/seo';
       Email: <Fragment set:html="<!--email_off-->" /><a href={`mailto:${LEGAL_PROVIDER.email}`}>{LEGAL_PROVIDER.email}</a><Fragment set:html="<!--/email_off-->" />
     </p>
     <p>
-      Alternatively, you can use the <a href="/help/feedback/">feedback form inside the app</a> or the <a href="/contact/">contact page</a>.
+      Alternatively, you can use the <a href={links.feedback}>feedback form inside the app</a> or the <a href={links.contact}>contact page</a>.
     </p>
   </section>
 

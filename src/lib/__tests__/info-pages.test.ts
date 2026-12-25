@@ -117,6 +117,25 @@ describe('Tap for Words: information pages in the app', () => {
   });
 });
 
+describe('Legal notice and privacy policy', () => {
+  it.each(LANGUAGES)('are pages of the app like all others: same header, same layout, no new window (%s)', (language) => {
+    const f = appContent(language);
+    const own = ['de', 'en', 'fr'].includes(language);
+    for (const path of [f.pfade.datenschutz, f.pfade.impressum]) {
+      const dok = new DOMParser().parseFromString(page(path), 'text/html');
+      expect(dok.querySelector('.app-back')!.getAttribute('href'), path).toBe(f.pfade.info);
+      expect(dok.querySelectorAll('h1'), path).toHaveLength(1);
+      expect(dok.querySelector('h1')!.textContent, path).not.toMatch(/[()]/);
+      const text = dok.querySelector('.app-content > .app-article')!;
+      expect(text.getAttribute('lang'), path).toBe(own ? null : 'en');
+      expect(text.textContent, path).toContain('Tagwerkerstraße 32');
+      expect(dok.querySelector('meta[name="robots"]')!.getAttribute('content')!.includes('noindex'), path).toBe(!own || path === f.pfade.impressum);
+      if (!own) expect(text.innerHTML, path).toContain(`href="${f.pfade.rueckmeldung}"`);
+    }
+    for (const a of mainPart(f.pfade.info).querySelectorAll('.app-paths a')) expect(a.hasAttribute('target')).toBe(false);
+  });
+});
+
 describe('_redirects', () => {
   it('has all static rules before the placeholder rules, otherwise Cloudflare does not evaluate them', () => {
     const rules = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);

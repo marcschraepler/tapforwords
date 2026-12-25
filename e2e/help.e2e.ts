@@ -36,6 +36,21 @@ test.describe('Help: paths and back', () => {
     await expect(page).toHaveURL(/\/de\/help\/$/);
   });
 
+  test('legal notice and privacy policy open in the app and lead back', async ({ page, context }) => {
+    for (const path of ['/fr/help/about/', '/it/help/about/']) {
+      const base = path.slice(0, 4);
+      for (const target of ['privacy', 'legal-notice']) {
+        await page.goto(path);
+        await page.locator(`.app-paths a[href="${base}${target}/"]`).click();
+        await expect(page).toHaveURL(`${base}${target}/`);
+        await expect(page.locator('.app-site-header')).toBeHidden();
+        expect(context.pages()).toHaveLength(1);
+        await page.locator('.app-back').click();
+        await expect(page).toHaveURL(path);
+      }
+    }
+  });
+
   test('„Kein Ton?“ leads back to where you came from', async ({ page }) => {
     await page.goto('/de/help/guide/');
     await entry(page, '/de/help/sound-help/').click();

@@ -17,7 +17,7 @@ const paragraphs = u.purposeText.split(/(?<=\.)\s+/);
 ---
 
 <ArticlePage language={language} seite="einsatz" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.einsatz}`} description={u.purposeText} heading={n.einsatz}>
-  {paragraphs.map((a, i) => <p class={i === 0 ? 'app-article-lede' : undefined}>{a}</p>)}
+  {paragraphs.map((a) => <p>{a}</p>)}
   <h2>{s.fits}</h2>
   <ul>{s.fitsList.map((x) => <li>{x}</li>)}</ul>
   <h2>{s.notFor}</h2>

@@ -1,22 +1,20 @@
 ---
-import LegalLayout from '../../components/app/LegalLayout.astro';
-import { IMPRESSUM_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../lib/legal';
-import { IMPRESSUM_HREFLANG } from '../../lib/seo';
+import type { Language } from '../../../lib/bases';
+import LegalLayout from './LegalLayout.astro';
+import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
+interface Props { language: Language }
 ---
 
 <LegalLayout
-  language="fr"
+  language={Astro.props.language}
+  page="impressum"
+  text="fr"
   title="Mentions légales"
   description="Mentions légales et informations obligatoires sur l’éditeur de l’aide à la communication Tap for Words."
   heading="Mentions légales"
   intro="Informations conformément au § 5 de la loi autrichienne sur le commerce électronique (ECG) et au § 5 de la loi allemande sur les services numériques (DDG)."
-  languagePaths={IMPRESSUM_LANGUAGE_PATHS}
-  alternates={IMPRESSUM_HREFLANG}
-  noindex
 >
-  <p>
-    <em>Cette traduction française est fournie à titre informatif. Seule la <a href="/de/legal-notice/" hreflang="de">version allemande</a> fait foi.</em>
-  </p>
+  <p class="app-article-quiet">Cette traduction française est fournie à titre informatif. Seule la <a href="/de/legal-notice/" hreflang="de">version allemande</a> fait foi.</p>
 
   <section aria-labelledby="imp-fr-editeur">
     <h2 id="imp-fr-editeur">Éditeur</h2>

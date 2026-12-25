@@ -1,0 +1,11 @@
+---
+import type { Language } from '../../../lib/bases';
+import LegalNoticeDe from './LegalNoticeDe.astro';
+import LegalNoticeEn from './LegalNoticeEn.astro';
+import LegalNoticeFr from './LegalNoticeFr.astro';
+interface Props { language: Language }
+const { language } = Astro.props;
+const Text = language === 'de' ? LegalNoticeDe : language === 'fr' ? LegalNoticeFr : LegalNoticeEn;
+---
+
+<Text language={language} />

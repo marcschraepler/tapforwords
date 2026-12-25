@@ -11,8 +11,12 @@ interface Props {
   heading: string;
   backHref: string;
   zurueckAuch?: string[];
+  /** Only where the text is in another language than the app around it. */
+  textLanguage?: Language;
+  alternates?: { hreflang: string; href: string }[];
+  noindex?: boolean;
 }
-const { language, seite: page, title, description, heading, backHref, zurueckAuch: backToo } = Astro.props;
+const { language, seite: page, title, description, heading, backHref, zurueckAuch: backToo, textLanguage, alternates, noindex } = Astro.props;
 ---
 
 <AppLayout
@@ -23,8 +27,10 @@ const { language, seite: page, title, description, heading, backHref, zurueckAuc
   heading={heading}
   backHref={backHref}
   zurueckAuch={backToo}
+  alternates={alternates}
+  noindex={noindex}
   jaNein={false}
   gear={false}
 >
-  <div class="app-article"><slot /></div>
+  <div class="app-article" lang={textLanguage}><slot /></div>
 </AppLayout>

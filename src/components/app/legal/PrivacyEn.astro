@@ -1,26 +1,28 @@
 ---
-import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../lib/word-provider';
-import { fillProvider } from '../lib/find-word';
-import LegalLayout from '../components/app/LegalLayout.astro';
-import { PRIVACY_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../lib/legal';
-import { PRIVACY_HREFLANG } from '../lib/seo';
+import type { Language } from '../../../lib/bases';
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
+import { fillProvider } from '../../../lib/find-word';
+import { appContent } from '../../../lib/app';
+import LegalLayout from './LegalLayout.astro';
+import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
 const wordActive = WORD_PROVIDER.active || intern;
 const wordNr = wordActive ? 1 : 0;
+interface Props { language: Language }
+/** Also shown inside the apps of the languages without a text of their own: links stay in that app. */
+const links = { feedback: appContent(Astro.props.language).pfade.rueckmeldung };
 ---
 
 <LegalLayout
-  language="en"
+  language={Astro.props.language}
+  page="datenschutz"
+  text="en"
   title="Privacy policy"
   description="Privacy policy for Tap for Words: local browser storage, offline use, and privacy-friendly web analytics."
   heading="Privacy policy"
   intro="Information on how personal data is processed when using Tap for Words (pursuant to Art. 13 GDPR)."
-  languagePaths={PRIVACY_LANGUAGE_PATHS}
-  alternates={PRIVACY_HREFLANG}
 >
-  <p>
-    <em>This English translation is provided for convenience. The <a href="/de/privacy/" hreflang="de">German version</a> is legally binding.</em>
-  </p>
+  <p class="app-article-quiet">This English translation is provided for convenience. The <a href="/de/privacy/" hreflang="de">German version</a> is legally binding.</p>
 
   <section class="app-article-note" aria-labelledby="ds-en-summary">
     <h2 id="ds-en-summary">At a glance</h2>
@@ -134,7 +136,7 @@ const wordNr = wordActive ? 1 : 0;
   <section aria-labelledby="ds-en-contact">
     <h2 id="ds-en-contact">{6 + wordNr}. Contact and feedback form</h2>
     <p>
-      When you contact us via the <a href="/help/feedback/">feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions. Messages sent via the form are delivered to the operator by Cloudflare's email sending service. To block automated spam, Cloudflare Turnstile checks that the submission comes from a person. A Cloudflare script is loaded only when you use the form; it processes technical data such as your IP address and browser characteristics (Art. 6(1)(f) GDPR).
+      When you contact us via the <a href={links.feedback}>feedback form</a> or by email, we process the information you provide (such as feedback type, message, optional name and email address, and the path of the last visited app page) solely to handle your inquiry and any follow-up questions. Messages sent via the form are delivered to the operator by Cloudflare's email sending service. To block automated spam, Cloudflare Turnstile checks that the submission comes from a person. A Cloudflare script is loaded only when you use the form; it processes technical data such as your IP address and browser characteristics (Art. 6(1)(f) GDPR).
     </p>
     <p>
       The legal basis is Art. 6(1)(b) GDPR or Art. 6(1)(f) GDPR. Your data is deleted once your inquiry has been resolved and no statutory retention periods apply.

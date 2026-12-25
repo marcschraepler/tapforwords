@@ -44,6 +44,8 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Tool on trial (Marc, 05.12.2026): noindex, linked only from /experimente/. */
   noindex?: boolean;
+  /** Replaces the counterparts in all languages, for pages whose text does not exist in all of them. */
+  alternates?: { hreflang: string; href: string }[];
   /** Another tool in the same frame (picture guide): own addresses, own manifest, no speech aid preview image. */
   eigen?: {
     basis: string;
@@ -56,7 +58,7 @@ interface Props {
   };
 }
 
-const { language, seite: page, pathOf, board, backLabel, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch, vonTafeln = false, jsonLd, noindex = false, eigen: own } = Astro.props;
+const { language, seite: page, pathOf, board, backLabel, title, description, heading, jaNein: yesNo = false, drucken: print = false, backHref, zurueckAuch, vonTafeln = false, jsonLd, noindex = false, alternates, eigen: own } = Astro.props;
 const f = appContent(language);
 const t = f.frame;
 const boards = vonTafeln ? BOARD_IDS.map((id) => boardPath(language, id)) : [];
@@ -86,7 +88,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ogImage={og?.bild}
   ogImageAlt={og?.alt}
   language={language}
-  hreflangAlternates={own?.hreflang ?? (pathOf ? boardHreflang(pathOf) : hreflangPair(page as PageKey))}
+  hreflangAlternates={own?.hreflang ?? alternates ?? (pathOf ? boardHreflang(pathOf) : hreflangPair(page as PageKey))}
   pagefindIgnore={language !== 'de'}
   manifest={`${base}manifest.webmanifest`}
   appTitle={own?.appShortName ?? f.appShortName}

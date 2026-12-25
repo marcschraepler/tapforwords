@@ -70,7 +70,7 @@ const PLACES: Record<SituationText['art'], { symbol: string; felder?: string[]; 
 export type SentenceStarter = AppTexts['satzanfaenge'][number];
 export { sentenceFrom } from './library';
 
-export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
+export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'datenschutz', 'impressum', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 
 function build(language: Language, t: AppTexts) {
@@ -82,6 +82,8 @@ function build(language: Language, t: AppTexts) {
     zeichnen: `${base}${slugs.zeichnen}/`,
     hilfe: `${base}${slugs.hilfe}/`,
     ...(Object.fromEntries((['sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'lizenzen', 'rueckmeldung', 'forschung', 'kontakt', 'fachkraefte', 'grundlagen', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige'] as const).map((k) => [k, `${base}${slugs.hilfe}/${slugs[k]}/`])) as Record<'sprache' | 'darstellung' | 'ton' | 'stimme' | 'stimmenNeu' | 'tonhilfe' | 'install' | 'sicherung' | 'tafelDrucken' | 'wortFinden' | 'info' | 'geschichte' | 'lizenzen' | 'rueckmeldung' | 'forschung' | 'kontakt' | 'fachkraefte' | 'grundlagen' | 'einsatz' | 'technik' | 'entstehung' | 'zuruecksetzen' | 'anleitung' | 'hilfeKacheln' | 'hilfeEigene' | 'hilfeAnordnen' | 'hilfeSchreiben' | 'hilfeZeichnen' | 'hilfeKarte' | 'angehoerige', string>),
+    datenschutz: `${base}privacy/`,
+    impressum: `${base}legal-notice/`,
     ausweis: `${base}${slugs.ausweis}/`,
     karte: `${base}${slugs.karte}/`,
     karteBearbeiten: `${base}${slugs.karte}/${slugs.karteBearbeiten}/`,

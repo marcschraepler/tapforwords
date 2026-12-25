@@ -1,0 +1,11 @@
+---
+import type { Language } from '../../../lib/bases';
+import PrivacyDe from './PrivacyDe.astro';
+import PrivacyEn from './PrivacyEn.astro';
+import PrivacyFr from './PrivacyFr.astro';
+interface Props { language: Language }
+const { language } = Astro.props;
+const Text = language === 'de' ? PrivacyDe : language === 'fr' ? PrivacyFr : PrivacyEn;
+---
+
+<Text language={language} />

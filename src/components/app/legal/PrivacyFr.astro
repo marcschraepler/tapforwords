@@ -1,26 +1,25 @@
 ---
-import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
-import { fillProvider } from '../../lib/find-word';
-import LegalLayout from '../../components/app/LegalLayout.astro';
-import { PRIVACY_LANGUAGE_PATHS, LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../lib/legal';
-import { PRIVACY_HREFLANG } from '../../lib/seo';
+import type { Language } from '../../../lib/bases';
+import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../../lib/word-provider';
+import { fillProvider } from '../../../lib/find-word';
+import LegalLayout from './LegalLayout.astro';
+import { LEGAL_PROVIDER, LEGAL_COUNTRY } from '../../../lib/legal';
 const intern = WORD_SEARCH_INTERN.active;
 const wordActive = WORD_PROVIDER.active || intern;
 const wordNr = wordActive ? 1 : 0;
+interface Props { language: Language }
 ---
 
 <LegalLayout
-  language="fr"
+  language={Astro.props.language}
+  page="datenschutz"
+  text="fr"
   title="Politique de confidentialité"
   description="Politique de confidentialité de Tap for Words : stockage local dans le navigateur, utilisation hors ligne et mesure d’audience respectueuse de la vie privée."
   heading="Politique de confidentialité"
   intro="Informations sur le traitement des données personnelles lors de l’utilisation de Tap for Words (conformément à l’art. 13 du RGPD)."
-  languagePaths={PRIVACY_LANGUAGE_PATHS}
-  alternates={PRIVACY_HREFLANG}
 >
-  <p>
-    <em>Cette traduction française est fournie à titre informatif. Seule la <a href="/de/privacy/" hreflang="de">version allemande</a> fait foi.</em>
-  </p>
+  <p class="app-article-quiet">Cette traduction française est fournie à titre informatif. Seule la <a href="/de/privacy/" hreflang="de">version allemande</a> fait foi.</p>
 
   <section class="app-article-note" aria-labelledby="ds-fr-resume">
     <h2 id="ds-fr-resume">En bref</h2>

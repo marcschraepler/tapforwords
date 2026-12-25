@@ -490,16 +490,16 @@ Follows the UX audit of the settings of 25.12.2026. No new function, no changed 
 
 ## 31. Editorial layout for text pages (25.12.2026)
 
-Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and one style sheet, `src/styles/article.css`; no text styles in the page components. The legal pages of the website (`LegalLayout.astro`) use the same style sheet. A new text page uses `ArticlePage`, nothing else.
+Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and one style sheet, `src/styles/article.css`; no text styles in the page components. Privacy policy and legal notice are such pages too (`src/components/app/legal/`), in every language at `/<language>/privacy/` and `/<language>/legal-notice/`; where there is no text of its own, the English one appears inside the app of that language. The store apps still open them on the website. A new text page uses `ArticlePage`, nothing else.
 
 ### Checked against the Human Interface Guidelines (read on 25.12.2026)
 
 | Guideline | Here |
 | --- | --- |
-| *Typography*: use the built-in text styles | `h2` Title 2 (22 pt bold), `h3` and lede Title 3 (20 pt), heading in a card Headline (17 pt), text Body (17 pt), details Callout (16 pt). Nothing below 16 px. |
+| *Typography*: use the built-in text styles | Two sizes only: `h2` Title 3 (20 pt, bold), everything else Body (17 pt); `h3` is bold, details are grey. No larger first paragraph: on pages this short it looked like a mistake (Marc, 25.12.2026). |
 | *Typography*: more leading for long passages | Text 1.6, steps 1.5. Wider than the iOS default on purpose: people with aphasia read slowly and lose the line. |
 | *Typography, Accessibility*: Dynamic Type, at least 200 % | All sizes in `rem`, nothing is cut off. The inset is capped at 3.5 % of the width, so that enlarged text keeps its line. |
-| *Layout*: align, group, restrict the width of text | Text starts 24 px from the edge (20 px on the legal pages); cards and rows keep the 12 px of all settings pages. Column at most 42 rem. |
+| *Layout*: align, group, restrict the width of text | Text starts 24 px from the edge; cards and rows keep the 12 px of all settings pages. Column at most 42 rem. |
 | *Color*: grouped background with grouped content | Canvas `--tfw-canvas`, cards `--tfw-surface`; only existing tokens, light and dark. |
 | *Accessibility*: 44 × 44 pt, 4.5:1 | Links that stand alone are at least 44 px high; links within a sentence stay in the line. |
 | *Toolbars*: titles | The title stays in the header, as on the subpages of iOS Settings. No large title in the content: it would repeat the header word for word, and one that turns into the other while scrolling moves under the eyes of people who need orientation. Some titles are longer than the 15 characters Apple recommends; they get a line of their own instead of being shortened. |
@@ -508,7 +508,7 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 
 | Type | Pages | Build |
 | --- | --- | --- |
-| Editorial | Story, origin, about | First paragraph as lede (`.app-article-lede`) if more follows, then plain text |
+| Editorial | Story, origin, about | Plain text |
 | Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
 | Science and sources | Scientific background, design principles | Every source is one entry: authors and year, title, journal, link. Evidence below a principle as separate links |
 | Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
