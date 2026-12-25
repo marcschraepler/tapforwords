@@ -45,5 +45,5 @@ No new dependency and no permanent timer. 1,440 views (ten pages, up to seven la
 - Whether the screen really stays on is decided by the device. If it takes the lock back while a card is merely being shown, the app asks again at the next touch or on return.
 - Chrome on Android shows only three icon entries, so “Boards” appears only where more fit, for example on Windows. iPhones show none for web apps.
 - A hand that touches the drawing surface and lifts again before the pen lands leaves a mark; “Undo” removes it. A rule based on time could discard intended strokes.
-- Outside text fields a pasted picture is taken even if text comes with it, because files copied from a folder carry their name as text. Copied text of some office programs can therefore arrive as a picture; “Undo” removes it.
+- Outside text fields a pasted picture is taken even if text comes with it, because files copied from a folder carry their name as text. Copied text of some office programs can therefore arrive as a picture; “Undo” removes it in Draw, removing the picture or leaving without saving does so in an own tile.
 - What remains to be tried on devices: `device-test-checklist.md`, section 7b.

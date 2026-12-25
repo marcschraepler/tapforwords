@@ -247,8 +247,30 @@ test('Drawing: a picture pasted in the middle of a stroke is still there after a
 test('Drawing: a very large pasted picture is made smaller, and one that cannot be stored says so', async ({ page }) => {
   await openDrawing(page);
   const large = await sharp({ create: { width: 6000, height: 4000, channels: 3, background: '#1e3cc8' } }).png().toBuffer();
+  const clip = { type: 'image/png', base64: large.toString('base64') };
+  expect(await paste(page, [clip])).toBe(true);
+  const size = () =>
+    page.evaluate(
+      () =>
+        new Promise<number[]>((done) => {
+          const request = indexedDB.open('tap-for-words-drawing', 1);
+          request.onsuccess = () => {
+            const all = request.result.transaction('photos').objectStore('photos').getAll();
+            all.onsuccess = async () => {
+              request.result.close();
+              const kept = all.result[0] as { bild: Blob } | undefined;
+              if (!kept) return done([]);
+              const b = await createImageBitmap(kept.bild);
+              done([b.width, b.height]);
+            };
+          };
+        }),
+    );
+  await expect.poll(async () => (await stored(page))?.foto).toBeTruthy();
+  await expect.poll(size).toEqual([1200, 800]);
+
   await refuseFiles(page);
-  expect(await paste(page, [{ type: 'image/png', base64: large.toString('base64') }])).toBe(true);
+  expect(await paste(page, [OTHER])).toBe(true);
   await expect(page.locator('[data-app-draw-message]')).toHaveText('Sie können auf dem Foto zeichnen. Es kann hier aber nicht gespeichert werden.');
   // A paste without any content, as some browsers report it.
   expect(await page.evaluate(() => {
