@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-25
+
 - **Improved:** One place for everything on paper: “Print” in the settings now holds your own board and the ready-made boards as PDF. “More words” shows only the six situations.
 - **Fixed:** “Back” from the PDF list led to “More words”, even if you came from the settings.
 - **Improved:** The pictures shown when you install the app on Android match the current board.
@@ -336,7 +338,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.2...HEAD
+[1.12.2]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/marcschraepler/tapforwords/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/marcschraepler/tapforwords/compare/v1.11.0...v1.11.1
