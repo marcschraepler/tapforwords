@@ -58,6 +58,9 @@ if (!prerelease) {
   const date = new Date().toISOString().slice(0, 10);
   writeFileSync(path('CHANGELOG.md'), cutRelease(changelog, { version, date, previous: lastPublication(changelog), repoUrl }));
   files.push('CHANGELOG.md');
+  const citation = readFileSync(path('CITATION.cff'), 'utf8');
+  writeFileSync(path('CITATION.cff'), citation.replace(/^version: .*$/m, `version: ${version}`).replace(/^date-released: .*$/m, `date-released: ${date}`));
+  files.push('CITATION.cff');
 }
 
 if (!flags.has('--skip-checks')) {

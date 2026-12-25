@@ -1,0 +1,97 @@
+/** The languages compared with each other, and the export of all texts for reviewers (`npm run partners`). */
+import { writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { appContent, LANGUAGES, type Language } from '../app';
+import { BOARD_TEXTS } from '../board-texts';
+import { DATA_TEXTS } from '../data-texts';
+import { helpTexts } from '../help-texts';
+import { SCOPE_TEXTS } from '../scope-texts';
+import { de } from '../texts/de';
+import { en } from '../texts/en';
+import { es } from '../texts/es';
+import { fr } from '../texts/fr';
+import { it as italian } from '../texts/it';
+import { nl } from '../texts/nl';
+import { pl } from '../texts/pl';
+import { pt } from '../texts/pt';
+import { ru } from '../texts/ru';
+import { sv } from '../texts/sv';
+import { tr } from '../texts/tr';
+import { uk } from '../texts/uk';
+import { zh } from '../texts/zh';
+import { TILE_SHARE_TEXTS } from '../tile-share-texts';
+import { WEB_TEXTS } from '../web-texts';
+
+const APP_TEXTS: Record<Language, unknown> = { de, en, es, fr, it: italian, nl, pl, pt, ru, sv, tr, uk, zh };
+
+interface Row { part: string; id: string; context: string; text: string }
+
+function strings(value: unknown, path: string): [string, string][] {
+  if (typeof value === 'string') return value.trim() ? [[path, value.replace(/\u00ad/g, '')]] : [];
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}.${i + 1}`));
+  if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k));
+  return [];
+}
+
+const phrases = (language: Language) => appContent(language).library.phrases;
+const PARTS: [part: string, context: string, texts: (language: Language) => unknown][] = [
+  ['2 App', 'buttons, notices and pages of the app', (l) => APP_TEXTS[l]],
+  ['2 App', 'situation boards', (l) => BOARD_TEXTS[l]],
+  ['2 App', 'My data', (l) => DATA_TEXTS[l]],
+  ['2 App', 'passing on tiles', (l) => TILE_SHARE_TEXTS[l]],
+  ['3 Help', 'help pages', helpTexts],
+  ['4 Website', 'information for professionals', (l) => SCOPE_TEXTS[l]],
+  ['4 Website', 'About and Research pages', (l) => WEB_TEXTS[l]],
+];
+const NAMES = ['texts', 'boards', 'data', 'share', 'help', 'scope', 'web'];
+
+function rows(language: Language): Row[] {
+  const categories = new Map(appContent('en').library.categories.map((c) => [c.id, c.titel]));
+  return [
+    ...phrases(language).flatMap((p) => {
+      const context = `${p.categories.map((c) => categories.get(c)).join(', ')}${p.defaultOnStartPage ? ' (on the first board)' : ''}`;
+      return [
+        { part: '1 Phrases', id: `phrase.${p.id}.tile`, context: `word on the tile: ${context}`, text: p.wort.replace(/\u00ad/g, '') },
+        { part: '1 Phrases', id: `phrase.${p.id}.spoken`, context: `spoken sentence: ${context}`, text: p.text },
+      ];
+    }),
+    ...PARTS.flatMap(([part, context, texts], i) => strings(texts(language), NAMES[i]!).map(([id, text]) => ({ part, id, context, text }))),
+  ];
+}
+
+it('exports the texts for reviewers', () => {
+  const target = process.env.LANGUAGE_REVIEW;
+  const all = Object.fromEntries(LANGUAGES.map((l) => [l, rows(l)]));
+  if (target) writeFileSync(target, JSON.stringify(all));
+  const ids = all.en!.map((r) => r.id);
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
+describe.each(LANGUAGES)('Languages compared (%s)', (language) => {
+  const own = phrases(language);
+  const english = phrases('en');
+
+  it('has the same phrases in the same order, none twice and none left in English', () => {
+    expect(own.map((p) => p.id)).toEqual(english.map((p) => p.id));
+    expect(new Set(own.map((p) => p.text)).size).toBe(own.length);
+    if (language !== 'en') expect(own.filter((p, i) => p.text === english[i]!.text).map((p) => p.id)).toEqual([]);
+  });
+
+  it('asks where English asks', () => {
+    const asks = (t: string) => /[?？]\s*$/.test(t);
+    expect(own.filter((p, i) => asks(p.text) !== asks(english[i]!.text)).map((p) => `${p.id}: ${p.text}`)).toEqual([]);
+  });
+
+  it('writes its phrases in its own script', () => {
+    const foreign = { uk: /[A-Za-zыэъё]/i, ru: /[A-Za-zіїєґ]/i, zh: /[A-Za-zÀ-ÿА-я]/ }[language as string] ?? /[\u0400-\u04ff\u4e00-\u9fff]/;
+    expect(own.filter((p) => foreign.test(p.wort + p.text)).map((p) => `${p.id}: ${p.wort} | ${p.text}`)).toEqual([]);
+  });
+
+  it('stays short enough for a tile and for the large view', () => {
+    expect(own.filter((p) => p.wort.replace(/\u00ad/g, '').length > 30 || p.text.length > 80).map((p) => `${p.id}: ${p.text}`)).toEqual([]);
+  });
+
+  it('leaves no placeholder of the help unfilled', () => {
+    expect(strings(helpTexts(language), '').filter(([, t]) => /\{\w+\}/.test(t))).toEqual([]);
+  });
+});

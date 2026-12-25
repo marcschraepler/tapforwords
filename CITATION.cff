@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you refer to this software, please cite it as below.
+type: software
+title: Tap for Words
+abstract: >-
+  A free, multilingual communication aid for adults with aphasia. Its design is
+  informed by research on aphasia and augmentative and alternative communication;
+  the application itself has not been evaluated in clinical studies.
+authors:
+  - given-names: Marc
+    family-names: Schraepler von Gerlach
+version: 1.12.2
+date-released: 2026-12-25
+url: https://tapforwords.app
+repository-code: https://github.com/marcschraepler/tapforwords
+keywords:
+  - aphasia
+  - augmentative and alternative communication
+  - accessibility

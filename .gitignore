@@ -1,6 +1,7 @@
 # build output
 dist/
 dist-native/
+dist-partners/
 
 # Signing keys never belong in the repository
 *.jks

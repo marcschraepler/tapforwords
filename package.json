@@ -25,6 +25,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "verify": "node scripts/verify.mjs",
+    "partners": "node scripts/partner-pack.mjs",
     "deploy": "npm run build && npm run deploy:check && npx wrangler pages deploy dist --project-name tapforwords --branch main",
     "deploy:check": "node scripts/deploy-check.mjs",
     "maintenance": "node scripts/maintenance-check.mjs",
