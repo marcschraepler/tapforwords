@@ -603,7 +603,7 @@ export const zh: AppTexts = {
     male: '男声',
     weiblich: '女声',
     listen: '听一听',
-    listenLabel: '听 {name}',
+    listenLabel: '听一听 {name}',
     onlyOne: '这台设备上只有这一个声音。',
     groupCustom: 'Tap for Words 的声音',
     groupDevice: '这台设备上的声音',

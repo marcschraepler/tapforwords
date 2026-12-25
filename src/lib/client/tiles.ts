@@ -80,12 +80,16 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
 
     buttons.forEach((k) => k.addEventListener('click', () => page(Number(k.dataset.appPage)), { signal }));
 
-    let start: { x: number; y: number } | null = null;
+    let start: { id: number; x: number; y: number } | null = null;
     let swiped = false;
+    const fingers = new Set<number>();
     grid.addEventListener(
       'pointerdown',
       (e) => {
-        start = { x: e.clientX, y: e.clientY };
+        // Two fingers are a hand resting on the board or a zoom, never a swipe; the distance between them would page.
+        if (e.isPrimary !== false) fingers.clear();
+        fingers.add(e.pointerId);
+        start = fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
         swiped = false;
       },
       { signal },
@@ -93,7 +97,8 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
     grid.addEventListener(
       'pointerup',
       (e) => {
-        if (!start || sheets === 1) return;
+        fingers.delete(e.pointerId);
+        if (!start || start.id !== e.pointerId || sheets === 1) return;
         const x = e.clientX - start.x;
         // Zooming is allowed in the app; when zoomed in, the finger pans the view instead of paging.
         if (NATIVE && (window.visualViewport?.scale ?? 1) > 1) return;
@@ -103,12 +108,21 @@ export function tileGrid(root: HTMLElement, signal: AbortSignal, startSheet = 0)
       },
       { signal },
     );
-    // A swipe must not also trigger the tile underneath.
+    grid.addEventListener(
+      'pointercancel',
+      (e) => {
+        fingers.delete(e.pointerId);
+        start = null;
+      },
+      { signal },
+    );
+    // A swipe must not also trigger the tile underneath. Keyboard, switch control and screen readers (`detail` 0) never swipe.
     grid.addEventListener(
       'click',
       (e) => {
         if (!swiped) return;
         swiped = false;
+        if (e.detail === 0) return;
         e.preventDefault();
         e.stopPropagation();
       },
