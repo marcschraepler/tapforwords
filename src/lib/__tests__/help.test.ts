@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { helpTexts } from '../help-texts';
-import { offlinePages } from '../worker';
+import { manifest, offlinePages } from '../worker';
 import { WORD_PROVIDER } from '../word-provider';
 
 /** Settings > Help: nine topics, each with its own page. Sound additionally under “Stimme”. */
@@ -99,6 +99,9 @@ describe('Sprechhilfe: help', () => {
     expect([...dok.querySelectorAll('[data-app-install-path="iphone"] li')].map((li) => li.textContent)).toEqual(t.iphone);
     expect([...dok.querySelectorAll('[data-app-install-path="android"] li')].map((li) => li.textContent)).toEqual(t.android);
     expect(dok.querySelector('[data-app-install-done]')!.textContent).toBe(t.fertig);
+    expect(dok.querySelector('[data-app-install-icon]')!.textContent).toBe(t.symbol);
+    // The names on the icon menu and in the help are the same.
+    for (const { name } of manifest(language).shortcuts.filter((_, i) => i % 2 === 0)) expect(t.symbol).toContain(name);
     expect(dok.querySelectorAll('details')).toHaveLength(0);
     expect(title(f.pfade.install)).toBe(helpTexts(language).nav.install);
   });

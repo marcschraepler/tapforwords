@@ -1,5 +1,5 @@
 import { trackUmami } from '../umami-track';
-import { installRoute } from '../install';
+import { voicesDevice, installRoute } from '../install';
 import { pageTexts } from './texts';
 
 interface InstallOffer extends Event {
@@ -48,6 +48,10 @@ export function installHelp(root: HTMLElement, signal: AbortSignal, asApp: () =>
   // Settings: on the computer both ways are there as text, in the app only the sentence that it is already installed.
   const replacement = root.querySelector<HTMLElement>('[data-app-install-fallback]');
   const done = root.querySelector<HTMLElement>('[data-app-install-done]');
+  const touchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  // An iPhone has no menu on the icon of a web app.
+  const icon = root.querySelector<HTMLElement>('[data-app-install-icon]');
+  if (icon) icon.hidden = voicesDevice(navigator.userAgent, touchMac) === 'iphone';
   const { t } = pageTexts();
 
   const show = () => {
@@ -56,7 +60,7 @@ export function installHelp(root: HTMLElement, signal: AbortSignal, asApp: () =>
       : installRoute(navigator.userAgent, {
           asApp: asApp(),
           offer: offer !== null,
-          touchMac: navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1,
+          touchMac,
         });
     const isAlreadyStored = installed || asApp();
     if (replacement) replacement.hidden = route !== null || isAlreadyStored;
