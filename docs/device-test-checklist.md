@@ -100,7 +100,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 2. One-handed with each hand: card, gear, page buttons, answers, Write and Draw are hit without touching a neighbour.
 3. Large view: Back, sentence and “Read again” are free in portrait and landscape, also with the largest system text and a missing device voice.
 4. VoiceOver and TalkBack read card, Settings, tiles, Previous, “Page 1 of 3”, Next, Yes, No, Don't know, Write, Draw in this order.
-5. First visit: the guidance lies over the page buttons, the first tap on a tile speaks at once.
+5. First visit: no note appears, the first tap on a tile speaks at once.
 
 ## 8. Arranging, size, sharing, printing (1.2.0)
 

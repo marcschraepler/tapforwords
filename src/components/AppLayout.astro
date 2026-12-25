@@ -17,7 +17,7 @@ import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type La
 import { BOARD_IDS, boardHreflang, boardPath, type BoardId } from '../lib/board-templates';
 import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
-import { FIRST_USE_KNOWN } from '../lib/first-use';
+import { FIRST_USE_ACTIVE, FIRST_USE_KNOWN } from '../lib/first-use';
 
 interface Props {
   language: Language;
@@ -154,7 +154,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
         <slot name="kopf" />
       </div>
     </header>
-    {page === 'tafel' && !own && (
+    {FIRST_USE_ACTIVE && page === 'tafel' && !own && (
       /* Before the first paint, so the guidance and the dimming do not flash in after the board is already visible. */
       <script is:inline define:vars={{ known: FIRST_USE_KNOWN }}>
         try {

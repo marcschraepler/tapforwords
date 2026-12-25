@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, offlineReady, thirst, designed, closeFirstUse, newTile, PNG } from './helpers';
+import { test, expect, offlineReady, thirst, designed, newTile, PNG } from './helpers';
 
 const KEYS = ['karte', 'saetze', 'satzbilder', 'einstellungen', 'tempo', 'stimme', 'geschlecht', 'entwurf', 'ansicht', 'ordnung', 'kacheln', 'rueckkehr', 'zeichnung', 'neuer-satz', 'haptik', 'kachelgroesse', 'darstellung', 'erstinfo'].map((k) => `navigator-sprechhilfe-${k}`);
 
@@ -157,7 +157,6 @@ test('a mouse that presses inside the sheet and lets go outside does not close i
 
 test('sliding off a control before letting go does nothing', async ({ page }) => {
   await page.goto('/de/');
-  await closeFirstUse(page);
   for (const target of ['[data-app-start] li:not([data-app-hidden]) .app-tile', '[data-app-page="1"]', '.app-yes', '.app-action[href*="write"]', '[data-app-draw-link]', '[data-app-settings-link]']) {
     const b = (await page.locator(target).first().boundingBox())!;
     const state = await page.locator('[data-app-state]').textContent();
@@ -242,13 +241,4 @@ test('turning the device during a stroke keeps drawing usable', async ({ page })
   const b2 = (await c.boundingBox())!;
   await page.mouse.click(b2.x + 60, b2.y + 60);
   expect(await strokes()).toBe(2);
-});
-
-test('first visit by keyboard: the note gives way when the focus reaches a button under it', async ({ page }) => {
-  await page.goto('/de/');
-  await expect(page.locator('[data-app-firstuse]')).toBeVisible();
-  const next = page.locator('[data-app-page="1"]');
-  for (let i = 0; i < 40 && !(await next.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
-  await expect(next).toBeFocused();
-  await expect(page.locator('[data-app-firstuse]')).toBeHidden();
 });

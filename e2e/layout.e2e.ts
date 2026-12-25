@@ -92,7 +92,7 @@ async function look(page: Page, where: string, views = VIEWS, ignore?: RegExp): 
     await show(page, view);
     // Known and open, see “Automated layout check” in docs/ios-hig-audit-and-design-system.md.
     // On the first visit only the note itself has to stay in one piece.
-    const torn = view.text !== 200 ? undefined : where.endsWith('first visit') ? /^word torn apart: <span (app-word)?>/ : /^word torn/;
+    const torn = view.text !== 200 ? undefined : /^word torn/;
     for (const fault of await layoutFaults(page)) if (!ignore?.test(fault) && !torn?.test(fault)) found.set(fault, [...(found.get(fault) ?? []), `${view.width}×${view.height} ${view.text ?? 100} %`]);
   }
   expect.soft([...found].map(([fault, at]) => `${fault} [${at.join(', ')}]`), where).toEqual([]);
@@ -146,16 +146,6 @@ for (const language of LANGUAGES) {
     }
   });
 }
-
-test('first visit: the guidance is complete and can be closed at every size', async ({ page }) => {
-  test.setTimeout(180_000);
-  for (const language of LANGUAGES) {
-    await page.goto(base(language));
-    await expect(page.locator('[data-app-firstuse][data-app-placed]')).toBeVisible();
-    // It lies over the board on purpose until the first tap.
-    await look(page, `${language}, first visit`, VIEWS, /^(controls overlap|cannot be reached: (?!<button data-app-firstuse-close))/);
-  }
-});
 
 for (const path of ['help/print-board/', 'my-card/print/']) {
   test(`print view ${path}: nothing is cut on A4 in any language`, async ({ page }) => {

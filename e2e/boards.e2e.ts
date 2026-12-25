@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, close, closeFirstUse, designed, offlineReady, spoken } from './helpers';
+import { test, expect, close, designed, offlineReady, spoken } from './helpers';
 import { layoutFaults, show, type View } from './layout-audit';
 
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'es', 'pt', 'nl', 'sv', 'pl', 'tr', 'uk', 'ru', 'zh'];
@@ -127,7 +127,6 @@ test('From the personal print page to the PDF list, “Tafeln” leads to the se
 
 test('Drawing opened from the personal board still leads there; an address cannot redirect “Zurück”', async ({ page }) => {
   await page.goto('/de/');
-  await closeFirstUse(page);
   await page.locator('[data-app-draw-link]').click();
   await expect(page).toHaveURL(/\/de\/draw\/$/);
   await expect(back(page)).toHaveAttribute('href', '/de/');
@@ -139,7 +138,6 @@ test('Drawing opened from the personal board still leads there; an address canno
 for (const wait of [150, 300, 500])
   test(`Double tap ${wait} ms on “Tafeln” opens the selection only`, async ({ page }) => {
     await page.goto('/de/');
-    await closeFirstUse(page);
     await pause(page);
     const box = (await page.locator('[data-app-boards-link]').boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -173,7 +171,6 @@ test('Own order, hidden and own tiles stay on the personal board and stay as the
 
 test('A sentence changed on the personal board stays as it was on the ready-made one', async ({ page }) => {
   await page.goto('/de/');
-  await closeFirstUse(page);
   await page.locator('[data-sentence="Ich habe Durst."]').first().click();
   await pause(page);
   await page.locator('[data-app-large-edit]').click();
@@ -308,7 +305,6 @@ for (const language of LANGUAGES)
     }
     // The header of the personal board got one more link.
     await page.goto(base(language));
-    await closeFirstUse(page);
     for (const view of VIEWS.slice(0, 2)) {
       await show(page, view);
       for (const fault of await layoutFaults(page)) faults.push(`personal board ${view.width}${view.text ? ` ${view.text} %` : ''}: ${fault}`);

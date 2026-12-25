@@ -1,4 +1,5 @@
 ---
+import { FIRST_USE_ACTIVE } from '../../lib/first-use';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
@@ -96,7 +97,7 @@ const appLd = {
   <div class="app-start" data-app-start>
     <p class="app-error" data-app-saveerror role="alert" hidden data-app-not-print>{NATIVE ? STORAGE_ERROR_APP[language] : f.myPage.storageError}</p>
     <p class="sr-only" role="status" data-app-added data-app-not-print></p>
-    <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={{ tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close }} />
+    <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={FIRST_USE_ACTIVE ? { tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close } : undefined} />
     <Paging language={language} />
     <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:plus-bold" aria-hidden="true" />

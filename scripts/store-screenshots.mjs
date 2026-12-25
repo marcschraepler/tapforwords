@@ -56,9 +56,6 @@ async function shoot(language, name, { width, height, scale }) {
   };
 
   await page.goto(base);
-  await page.locator('[data-app-firstuse] p').click();
-  // The first tile now has the focus; its ring would look like a selection.
-  await page.evaluate(() => document.activeElement?.blur());
   await save('1-board');
   const tile = page.locator('[data-app-tiles] [data-sentence]').first();
   const sentence = await tile.getAttribute('data-sentence');

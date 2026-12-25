@@ -1,5 +1,8 @@
 import { STORAGE_KEYS } from './constants';
 
+/** Switched off (Marc, 2026-12-25). Its browser tests are in the history of e2e/first-use.e2e.ts; bring them back with it. */
+export const FIRST_USE_ACTIVE: boolean = false;
+
 /**
  * Anyone with one of these values has used the app before and does not get the first-use line.
  * A plain tile tap stores nothing, so FIRST_USE is written when the large view first opens.

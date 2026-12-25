@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, closeFirstUse, done } from './helpers';
+import { test, expect, done } from './helpers';
 
 const KEY = 'navigator-sprechhilfe-zeichnung';
 const surface = (page: Page) => page.locator('[data-app-canvas]');
@@ -75,7 +75,6 @@ test('Drawing: stroke, dot, undo, clear and bring back, persists after reload an
 test('Drawing: back leads to the previously open sheet of the board', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  await closeFirstUse(page);
   const state = page.locator('[data-app-state]');
   await page.locator('[data-app-page="1"]').click();
   await page.locator('[data-app-page="1"]').click();
@@ -89,7 +88,6 @@ test('Drawing: back leads to the previously open sheet of the board', async ({ p
 for (const target of ['draw', 'write'])
   test(`Back button of the device leads from ${target} to the previously open sheet of the board`, async ({ page }) => {
     await page.goto('/de/');
-    await closeFirstUse(page);
     const state = page.locator('[data-app-state]');
     await page.locator('[data-app-page="1"]').click();
     await expect(state).toHaveText(/^2 /);
@@ -107,7 +105,6 @@ test('Drawing: the first stroke right after opening is not lost to the page tran
     document.adoptedStyleSheets = [sheet];
   });
   await page.goto('/de/');
-  await closeFirstUse(page);
   await page.locator('[data-app-draw-link]').click();
   await expect.poll(() => surface(page).evaluate((c: HTMLCanvasElement) => c.height)).toBeGreaterThan(150);
   await stroke(page, [[40, 60], [120, 140]]);
@@ -162,7 +159,6 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390]] as const) {
 test('Paging: page 1 without „Zurück“, from page 2 with it; page number, „Weiter“ and bar stay in place', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/');
-  await closeFirstUse(page);
   const next = page.locator('[data-app-page="1"]');
   const bar = page.locator('.app-actions');
   const position = async () => [(await next.boundingBox())!, (await bar.boundingBox())!, (await page.locator('[data-app-state]').boundingBox())!].map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.width)]);

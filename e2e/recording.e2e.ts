@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, PNG, close, closeFirstUse, newTile, offlineReady, pageUntil, PRIVATE_TAB, refuseFiles } from './helpers';
+import { test, expect, PNG, close, newTile, offlineReady, pageUntil, PRIVATE_TAB, refuseFiles } from './helpers';
 import type { Page } from '@playwright/test';
 
 test.use({
@@ -236,7 +236,6 @@ test('backup and restore: a new device plays the recording, an existing one is n
   await other.locator('[data-app-backup-file]').setInputFiles(path);
   await expect(other.locator('[data-app-backup-message]')).toContainText('Aufnahmen: 1.');
   await other.goto('/de/');
-  if (await other.locator('[data-app-firstuse] p').isVisible()) await closeFirstUse(other);
   await pageUntil(other, tile(other, 'Moin!'));
   await other.locator(tile(other, 'Moin!')).click();
   await expect.poll(() => heard(other)).toEqual(['own']);

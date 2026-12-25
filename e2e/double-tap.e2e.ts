@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, closeFirstUse, thirst, tileManager } from './helpers';
+import { test, expect, thirst, tileManager } from './helpers';
 
 const PAUSES = [150, 300, 500, 900];
 const DRAWING = 'navigator-sprechhilfe-zeichnung';
@@ -102,7 +102,6 @@ test('A long second press is measured from its start', async ({ page }) => {
 
 test('Repeating on purpose stays immediate: paging, double letters, neighbouring keys', async ({ page }) => {
   await page.goto('/de/');
-  await closeFirstUse(page);
   await page.waitForTimeout(1100);
   const next = (await page.locator('[data-app-page="1"]').boundingBox())!;
   for (let i = 0; i < 2; i++) await page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);

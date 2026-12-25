@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** On your first visit, the board opens without a note and without dimming. You can tap a picture right away.
+
 ## [1.11.0] - 2026-12-25
 
 - **New:** Under “Boards”, open a ready-made board for the hospital, a doctor’s visit, the pharmacy and shops, offices and insurers, home or on the go. Tap a picture to speak. Your own board stays as it is.
