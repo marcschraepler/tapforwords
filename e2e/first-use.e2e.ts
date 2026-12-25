@@ -56,6 +56,8 @@ for (const w of [320, 344, 360, 375, 390])
     await page.setViewportSize({ width: w, height: 740 });
     for (const path of LANGUAGES) {
       await page.goto(path);
+      // Android, Windows and Linux show Inter, which is wider than the font of a Mac or iPhone.
+      await page.addStyleTag({ content: "body, body * { font-family: Inter, 'Inter Fallback', sans-serif !important; }" });
       await page.evaluate(() => document.fonts.ready);
       const [normal, wider] = await page.locator('header.app-bar').evaluate((bar) => {
         const height = () => Math.round(bar.getBoundingClientRect().height);

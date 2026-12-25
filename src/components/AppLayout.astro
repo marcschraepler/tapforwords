@@ -420,7 +420,10 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   /* Narrow phones: the word stays, the symbol goes, before anything wraps or shrinks. The row needs room to spare:
      fonts differ a little between devices and while loading, and a header that wraps moves every tile. */
   @media (max-width: 23rem) { .app-boards-link svg { display: none; } }
-  @media (max-width: 22rem) { .app-bar:has(.app-idcard-banner) .app-bar-right { column-gap: 0.25rem; } }
+  @media (max-width: 22rem) {
+    .app-bar:has(.app-idcard-banner) .app-bar-right { column-gap: 0.25rem; }
+    .app-boards-link { padding-inline: 0.125rem; }
+  }
   @media (hover: hover) and (pointer: fine) {
     .app-gear:hover,
     .app-boards-link:hover { background: var(--app-blue-light); }
