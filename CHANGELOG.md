@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-25
+
 - **Fixed:** The privacy page names the button for deleting your data as it is called in the app. The French page now also mentions your drawing.
 
 ## [1.14.0] - 2026-12-25
@@ -359,7 +361,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.1...HEAD
+[1.14.1]: https://github.com/marcschraepler/tapforwords/compare/v1.14.0...v1.14.1
 [1.14.0]: https://github.com/marcschraepler/tapforwords/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/marcschraepler/tapforwords/compare/v1.12.2...v1.13.0
 [1.12.2]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...v1.12.2
