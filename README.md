@@ -5,9 +5,9 @@
 A free, ad-free communication aid for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings. No sign-up; your personal content is stored on your device. Available in 13 languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish, Turkish, Ukrainian, Russian, Simplified Chinese).
 
 <p align="center">
-  <img src="docs/screenshots/start.png" alt="The board: aphasia card and Settings at the top, picture tiles, below them the page buttons, the answers Yes, No and Don't know, Write and Draw" width="200">
+  <img src="docs/screenshots/start.png" alt="The board: aphasia card and More words at the top, picture tiles, below them the page buttons, the answers Yes, No and Don't know, Write, Settings and Draw" width="200">
   <img src="docs/screenshots/write.png" alt="Write: a large field for a message to show and speak, with Find a word below" width="200">
-  <img src="docs/screenshots/draw.png" alt="Draw: a cup drawn with a finger, with Undo and Clear" width="200">
+  <img src="docs/screenshots/draw.png" alt="Draw: a cup drawn with a finger, with Choose photo, Start over and Undo" width="200">
   <img src="docs/screenshots/find-a-word.png" alt="Find a word: describe a missing word and look it up" width="200">
 </p>
 
