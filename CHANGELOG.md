@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-25
+
 - **New:** On many Android phones, press and hold the app icon to open “Aphasia card”, “Write” or “Draw” directly.
 - **New:** On a computer, paste a copied picture into “Draw” or into one of your own tiles.
 - **Improved:** The screen stays on while you use a board, write, draw or show your aphasia card. After five minutes without use, it can turn off as usual.
@@ -325,7 +327,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/marcschraepler/tapforwords/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/marcschraepler/tapforwords/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/marcschraepler/tapforwords/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/marcschraepler/tapforwords/compare/v1.9.3...v1.10.0
