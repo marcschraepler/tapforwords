@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-25
+
 - **Improved:** Two equal buttons at the top of your board: “Aphasia card” and “More words”. “More words” is the new name for “Boards”.
 - **Improved:** “Settings” is now at the bottom, between “Write” and “Draw”, with its name below the symbol.
 
@@ -330,7 +332,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/marcschraepler/tapforwords/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/marcschraepler/tapforwords/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/marcschraepler/tapforwords/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/marcschraepler/tapforwords/compare/v1.10.0...v1.11.0
