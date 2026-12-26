@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-26
+
 - **New:** Save your aphasia card as a PDF, in credit card size or large. The file is made on your device and is not sent anywhere.
 - **New:** Print or save your card in another language or in two languages, for example for a trip. Your own words are not translated.
 - **New:** Choose whether your name and contact person appear on the printed card.
@@ -431,7 +433,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.10...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/marcschraepler/tapforwords/compare/v1.14.10...v1.15.0
 [1.14.10]: https://github.com/marcschraepler/tapforwords/compare/v1.14.9...v1.14.10
 [1.14.9]: https://github.com/marcschraepler/tapforwords/compare/v1.14.8...v1.14.9
 [1.14.8]: https://github.com/marcschraepler/tapforwords/compare/v1.14.7...v1.14.8
