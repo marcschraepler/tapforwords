@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.7] - 2026-12-26
+
 - **Improved:** Every settings and help page now begins with one short sentence that says what you can do there, in all 13 languages.
 - **Improved:** In “My tiles”, the instruction for swapping stands directly above the tiles and stays visible while you scroll.
 - **Improved:** Help now explains how to change, delete, hide and bring back a tile, and how to change your aphasia card. Many buttons, questions and messages use plainer words.
@@ -392,7 +394,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.6...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.7...HEAD
+[1.14.7]: https://github.com/marcschraepler/tapforwords/compare/v1.14.6...v1.14.7
 [1.14.6]: https://github.com/marcschraepler/tapforwords/compare/v1.14.5...v1.14.6
 [1.14.5]: https://github.com/marcschraepler/tapforwords/compare/v1.14.4...v1.14.5
 [1.14.4]: https://github.com/marcschraepler/tapforwords/compare/v1.14.3...v1.14.4
