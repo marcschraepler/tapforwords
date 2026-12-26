@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.6] - 2026-12-26
+
 - **Improved:** “About the app” is clearer: shorter titles, two groups in a logical order, and a new page “Story and purpose” that says why Tap for Words exists and who made it, in all 13 languages.
 - **Improved:** On all settings pages the back button, title, text and cards now start on one common left edge, on phones and tablets.
 
@@ -382,7 +384,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.5...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.6...HEAD
+[1.14.6]: https://github.com/marcschraepler/tapforwords/compare/v1.14.5...v1.14.6
 [1.14.5]: https://github.com/marcschraepler/tapforwords/compare/v1.14.4...v1.14.5
 [1.14.4]: https://github.com/marcschraepler/tapforwords/compare/v1.14.3...v1.14.4
 [1.14.3]: https://github.com/marcschraepler/tapforwords/compare/v1.14.2...v1.14.3
