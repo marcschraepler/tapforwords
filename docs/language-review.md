@@ -27,6 +27,7 @@ Change a row only when it has happened, with date, app version and the role of t
 - Form of address (Turkish `siz`/`sen`, Ukrainian `Ви`/`ти`, Russian `вы`/`ты`, Chinese `您`/`你`). The first person should fit women and men alike.
 - Sentences an AI check found stiff (25.12.2026) and only a native speaker should change: Spanish “Me siento en soledad”, “Me siento con inseguridad”; Portuguese “Estou me sentindo em solidão”, “… com insegurança”, “Preciso descansar.” for peace and quiet; French “Je ne veux pas rester sans personne.”; Italian “Mi sento in solitudine.” They avoid forms that fit only men or only women.
 - The therapy phrase asks for a new prescription in German, French, Spanish, Dutch, Polish and Portuguese, and to continue therapy in the other languages. Which one is useful in your country?
+- Aphasia card (26.12.2026): the texts in `src/lib/card-texts.ts` are new in all languages. The open questions per language, such as Italian “tessera” or “scheda” and Dutch “afasiekaartje”, are in [aphasia-card-product-strategy.md](aphasia-card-product-strategy.md).
 - Does the picture fit the word in this culture?
 - Listen to the recordings: stress, and questions that sound like questions.
 

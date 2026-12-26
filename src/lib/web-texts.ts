@@ -36,7 +36,7 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
         ['Eigene Texte schreiben', 'Schreiben Sie, was Sie sagen möchten. Zeigen Sie den Text groß oder lassen Sie ihn vorlesen.'],
         ['Zeichnen und von Hand schreiben', 'Zeichnen Sie mit dem Finger Bilder, Zahlen oder Wörter. Sie können die Zeichnung direkt jemandem zeigen.'],
         ['Die App persönlich machen', 'Erstellen Sie Kacheln mit eigenen Wörtern, Sätzen und Fotos. Sie oder ein vertrauter Mensch können auch eine eigene Sprachaufnahme hinzufügen. Passen Sie Größe und Reihenfolge der Kacheln an. Ihre Kommunikationstafel können Sie auch ausdrucken.'],
-        ['Die Aphasiekarte zeigen', 'Die Karte erklärt anderen, was Ihnen im Gespräch hilft.'],
+        ['Den Aphasie-Ausweis zeigen', 'Der Ausweis erklärt anderen, was Ihnen im Gespräch hilft.'],
         ['Fehlende Wörter finden', 'Beschreiben Sie, was Sie meinen. Dann öffnet sich {anbieter}. Das Programm nutzt künstliche Intelligenz (KI) und schlägt Wörter vor.'],
       ],
       brauchen: ['Was brauche ich dafür?', 'Sie können Tap for Words direkt im Browser auf einem Handy, Tablet oder Computer nutzen. Eine Anmeldung ist nicht nötig. Auf Ihrem Handy können Sie die App auch zum Startbildschirm hinzufügen.'],

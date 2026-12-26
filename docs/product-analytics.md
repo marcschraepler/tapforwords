@@ -31,6 +31,7 @@ All names begin with `sprechhilfe-`. Each number means "in this many app loads t
 | `satz-neu` | Custom sentence created | – | Is personalization used | Says nothing about quantity or content |
 | `foto-neu` | Custom photo created | – | As above | As above |
 | `karte-angepasst` | Aphasia card changed | – | Is the card used personally | As above |
+| `karte-pdf` | Card saved or shared as PDF | – | Is the PDF needed next to printing | Not whether it was printed; format, language and content are not recorded |
 | `drucken` | Card or sheet printed | – | Demand for paper | Print dialog, not printout |
 | `link-kopieren` | App link copied | – | Sharing | No proof that it arrives |
 | `install-knopf` | Install button used | `ergebnis`: accepted, dismissed, unbekannt | Does the installation path work | Only browsers with an install dialog |

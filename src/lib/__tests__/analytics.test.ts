@@ -15,6 +15,11 @@ describe('Analytics: events', () => {
     expect(checkEvent('sprechhilfe-navigator', {})).toEqual({ name: 'sprechhilfe-navigator' });
   });
 
+  it('counts a saved card without anything from it', () => {
+    expect(checkEvent('sprechhilfe-karte-pdf', undefined)).toEqual({ name: 'sprechhilfe-karte-pdf' });
+    expect(checkEvent('sprechhilfe-karte-pdf', { sprache: 'de' })).toBeNull();
+  });
+
   it('discards unknown names, keys and values', () => {
     for (const [name, data] of [
       ['sprechhilfe-karte-anruf', { app: true }],

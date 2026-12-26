@@ -7,7 +7,8 @@ import { legalPaths } from '../legal';
 import { MAKER, STORY_TEXTS, makerLink } from '../story-texts';
 import { siteTexts } from '../site-shell';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
-import { boardsPrintPath } from '../board-templates';
+import { boardsPrintPath, cardPdfPath } from '../board-templates';
+import { CARD_TEXTS } from '../card-texts';
 import { WEB_TEXTS } from '../web-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
 import { offlinePages } from '../worker';
@@ -50,16 +51,16 @@ describe('Tap for Words: information pages in the app', () => {
     const t = PROFESSIONAL_TEXTS[language].overview;
     expect(texts(f.pfade.fachkraefte)).toEqual([
       ...t.intro, t.use.title, ...t.use.text, t.principles.title, ...t.principles.text, ...t.principles.list, t.research.title, ...t.research.text,
-      t.evaluation.title, ...t.evaluation.text, t.resources.title, ...t.resources.text, t.exchange.title, ...t.exchange.text,
+      t.evaluation.title, ...t.evaluation.text, t.resources.title, ...t.resources.text, CARD_TEXTS[language].together, t.exchange.title, ...t.exchange.text,
     ]);
     expect(t.evaluation.text).toContain(notEvaluated(language));
     const inApp = [f.pfade.forschung, boardsPrintPath(language), f.pfade.karte, f.pfade.angehoerige, f.pfade.kontakt];
     const routes = routesFrom(f.pfade.fachkraefte) as string[];
-    expect(routes).toEqual([f.pfade.forschung, backgroundTexts(language).path, ...inApp.slice(1)]);
+    expect(routes).toEqual([f.pfade.forschung, backgroundTexts(language).path, boardsPrintPath(language), f.pfade.karte, cardPdfPath(language), f.pfade.angehoerige, f.pfade.kontakt]);
     const labels = [...mainPart(f.pfade.fachkraefte).querySelectorAll('.app-paths a')].filter((a) => !a.hasAttribute('target')).map((a) => a.textContent!.trim());
     // Every page is called what its row says, and leads back here when it was opened here.
     const docs = inApp.map((path) => new DOMParser().parseFromString(page(path), 'text/html'));
-    expect(docs.map((d) => d.querySelector('h1')!.textContent!.trim())).toEqual(labels);
+    expect(docs.map((d) => (d.querySelector('h1 .app-daily') ?? d.querySelector('h1'))!.textContent!.trim())).toEqual(labels);
     for (const [i, d] of docs.entries()) {
       const back = d.querySelector<HTMLElement>('.app-back')!;
       expect([back.getAttribute('href'), ...JSON.parse(back.dataset.appBackToo ?? '[]')], inApp[i]).toContain(f.pfade.fachkraefte);

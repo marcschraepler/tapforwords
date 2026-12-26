@@ -4,6 +4,24 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Save your aphasia card as a PDF, in credit card size or large. The file is made on your device and is not sent anywhere.
+- **New:** Print or save your card in another language or in two languages, for example for a trip. Your own words are not translated.
+- **New:** Choose whether your name and contact person appear on the printed card.
+- **New:** A ready-made aphasia card as a PDF in all 13 languages, for anyone who wants to print one right away.
+- **Improved:** If you come to the card from a search, the page now says what it is for and lets you start at once. If you already use the app, you see your own card first.
+- **Improved:** Editing the card is calmer: the six most common requests are open, everything else is in three groups that show how much is filled in.
+- **Improved:** Text on the printed card and on the lock screen picture is easier to read.
+- **Improved:** In German, the card is now called “Aphasie-Ausweis” everywhere.
+- **Improved:** Clearer wording on the card in several languages.
+- **Improved:** “For professionals” explains how to create the card together.
+- **Fixed:** If a change to the card cannot be saved, the page says so and keeps what you entered on the screen.
+- **Fixed:** A change to the card also appears in other open windows.
+- **Fixed:** With very large text or on small screens, the whole card can be reached by scrolling.
+- **Data:** When you change the requests on your card, the selection for the lock screen picture follows. Save the picture again after a change.
+- **Fixed:** The former communication card is taken over with the sentence you wrote yourself. Until now a standard sentence about a stroke could appear instead. If that happened to you, please check the sentence under “Edit my card”.
+- **Improved:** The page now says in every language that the card is not an official document.
+- **Data:** Very long own requests from the former communication card are no longer cut off. What does not fit on the card becomes an own sentence.
+
 ## [1.14.10] - 2026-12-26
 
 - **Improved:** Search engines can now find the page for creating and printing your own aphasia card, in all 13 languages. What you write on your card stays on your device and is never part of that page.

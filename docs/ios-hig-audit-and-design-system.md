@@ -264,6 +264,13 @@ Already there before: language-independent card identifiers, full-screen card wi
 
 Limits: the app cannot set the wallpaper or write into emergency information; iPhone widgets and Android notifications may cover parts of the picture; many Android phones have no free text field. A card language without a device voice cannot be read aloud (the app says so). Free text is read with the card language's voice. Wallet: see `docs/wallet-evaluation.md`.
 
+**Superseded on 26.12.2026** (decisions and reasons: [aphasia-card-product-strategy.md](aphasia-card-product-strategy.md)):
+
+- Print and PDF can use another card language or two languages. The choice is made on the print page and is not stored.
+- The lock screen choice is always offered, not only when the card is too full. If the picture is too full, thanks and difficulties go first; one request stays longest.
+- The editor shows the six most common requests; everything else is in three groups that say how much is filled in. Groups that hold other controls are not accordions for reading: a closed group never hides text a person needs.
+- The public page has one filled button (“Personalize my card”); using or printing the card is outlined.
+
 ## 19. Failure cases (17.12.2026)
 
 | Decision | Reason | Rejected |

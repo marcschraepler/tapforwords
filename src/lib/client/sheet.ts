@@ -72,7 +72,8 @@ export function alignSheet(dialog: HTMLDialogElement, root: HTMLElement): void {
   dialog.style.left = `${r.left + edge}px`;
   dialog.style.bottom = `${Math.max(0, window.innerHeight - (r.bottom - edge))}px`;
   dialog.style.width = `${Math.max(0, r.width - 2 * edge)}px`;
-  const height = `${Math.max(0, r.height - 2 * edge)}px`;
+  // Only the visible part: on a scrolled page the button to close would otherwise lie outside the window.
+  const height = `${Math.max(0, Math.min(r.bottom - edge, window.innerHeight) - Math.max(r.top + edge, 0))}px`;
   dialog.style.height = height;
   dialog.style.maxHeight = height;
 }

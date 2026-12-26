@@ -1,7 +1,7 @@
 ---
 /**
- * Edit the personal card: calm settings view with three areas
- * (What helps me, My communication, About me), without drag-and-drop and without a selection limit.
+ * Edit the personal card: the six most common requests are open, everything else waits in three closed groups that say
+ * what is filled in. Closed groups stay part of the form, so that nothing in them is lost when saving.
  */
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
@@ -10,6 +10,7 @@ import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import AppIcon from '../AppIcon.astro';
 import { appContent, type Language } from '../../lib/app';
+import { CARD_TEXTS } from '../../lib/card-texts';
 import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
 
 interface Props {
@@ -22,6 +23,13 @@ const t = f.cardPage;
 
 const mainRequests = REQUEST_IDS.slice(0, 6);
 const moreRequests = REQUEST_IDS.slice(6);
+
+const c = CARD_TEXTS[language];
+const groups = [
+  { id: 'mehr', title: t.moreRequests, count: c.selected },
+  { id: 'kommunikation', title: t.sectionCommunication, count: c.selected },
+  { id: 'person', title: t.sectionAboutMich, count: c.filledIn },
+];
 
 const headings = [
   { wert: 'aphasie', text: `${f.karte.titel} ${f.karte.kurz}` },
@@ -50,6 +58,7 @@ const person = [
   gear={false}
   jaNein={false}
 >
+  <p slot="kopf" class="skb-status" data-app-card-status data-text={t.gespeichert} role="status"></p>
   <form class="skb-form" data-app-card-form>
     <section class="skb-bereich" aria-labelledby="skb-hilft">
       <h2 id="skb-hilft" class="skb-titel">{t.sectionHelps}</h2>
@@ -61,108 +70,112 @@ const person = [
             <span>{f.karte.bitten[id]}</span>
           </label>
         ))}
-
-        <div class="skb-mehr-liste" data-app-more-requests hidden>
-          {moreRequests.map((id) => (
-            <label class="skb-wahl skb-wahl-mit-bild">
-              <input type="checkbox" name="bitten" value={id} />
-              <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
-              <span>{f.karte.bitten[id]}</span>
-            </label>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          class="skb-mehr-knopf"
-          aria-expanded="false"
-          data-app-more-requests-button
-          data-more={t.moreRequests}
-          data-less={t.lessRequests}
-        >
-          <span data-app-more-requests-text>{t.moreRequests}</span>
-          <Icon name="ph:caret-down-bold" aria-hidden="true" />
-        </button>
-
-        <label class="skb-feld">
-          <span>{t.eigeneBitte}</span>
-          <input type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
-        </label>
-
-        <label class="skb-wahl">
-          <input type="checkbox" name="dank" />
-          <span>{t.dank}</span>
-        </label>
       </div>
     </section>
 
-    <section class="skb-bereich" aria-labelledby="skb-kommunikation">
-      <h2 id="skb-kommunikation" class="skb-titel">{t.sectionCommunication}</h2>
-      <p class="app-hint skb-hinweis">{t.difficultNotice}</p>
-      <div class="skb-liste">
-        {DIFFICULT_IDS.map((id) => (
-          <label class="skb-wahl">
-            <input type="checkbox" name="schwer" value={id} />
-            <span>{f.karte.schwer[id]}</span>
-          </label>
-        ))}
-      </div>
-    </section>
-
-    <section class="skb-bereich" aria-labelledby="skb-ueber-mich">
-      <h2 id="skb-ueber-mich" class="skb-titel">{t.sectionAboutMich}</h2>
-      <div class="skb-karte-gruppe">
-        <fieldset class="skb-fieldset">
-          <legend class="skb-untertitel">{t.belowSentence}</legend>
-          <div class="skb-liste">
-            {headings.map((o) => (
-              <label class="skb-wahl">
-                <input type="radio" name="kopf" value={o.wert} />
-                <span>{o.text}</span>
+    {groups.map((g) => (
+      <section class="skb-gruppe" data-app-card-group>
+        <h2 class="skb-gruppe-titel">
+          <button type="button" class="skb-gruppe-knopf" aria-expanded="false" aria-controls={`skb-${g.id}`}>
+            <span class="skb-gruppe-text">
+              <span>{g.title}</span>
+              <span class="skb-anzahl" data-app-card-count data-label={g.count} hidden></span>
+            </span>
+            <Icon name="ph:caret-down-bold" aria-hidden="true" />
+          </button>
+        </h2>
+        <div class="skb-gruppe-inhalt" id={`skb-${g.id}`} data-app-card-group-content hidden>
+          {g.id === 'mehr' && (
+            <div class="skb-liste">
+              {moreRequests.map((id) => (
+                <label class="skb-wahl skb-wahl-mit-bild">
+                  <input type="checkbox" name="bitten" value={id} />
+                  <AppIcon name={`bild:${REQUEST_IMAGE[id]}`} />
+                  <span>{f.karte.bitten[id]}</span>
+                </label>
+              ))}
+              <label class="skb-feld">
+                <span>{t.eigeneBitte}</span>
+                <input type="text" name="eigeneBitte" maxlength={CARD_MAX.eigeneBitte} autocomplete="off" />
               </label>
-            ))}
-            <label class="skb-feld" data-app-card-own hidden>
-              <span>{t.ownLabel}</span>
-              <input type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
-            </label>
-          </div>
-        </fieldset>
+              <label class="skb-wahl">
+                <input type="checkbox" name="dank" />
+                <span>{t.dank}</span>
+              </label>
+            </div>
+          )}
 
-        <div class="skb-liste skb-person-felder">
-          {person.map((p) => (
-            <label class="skb-feld">
-              <span>{p.label}</span>
-              <input type={p.typ} name={p.name} maxlength={CARD_MAX[p.name]} autocomplete={p.auto} />
-            </label>
-          ))}
-          <label class="skb-wahl">
-            <input type="checkbox" name="aufSperrbild" aria-describedby="sk-lock-hint" />
-            <span>{t.sperr}</span>
-          </label>
-          <p class="app-hint skb-hinweis" id="sk-lock-hint">{t.lockNotice}</p>
+          {g.id === 'kommunikation' && (
+            <>
+              <p class="app-hint skb-hinweis">{t.difficultNotice}</p>
+              <div class="skb-liste">
+                {DIFFICULT_IDS.map((id) => (
+                  <label class="skb-wahl">
+                    <input type="checkbox" name="schwer" value={id} />
+                    <span>{f.karte.schwer[id]}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+
+          {g.id === 'person' && (
+            <>
+              <div class="skb-liste">
+                {person.map((p) => (
+                  <label class="skb-feld">
+                    <span>{p.label}</span>
+                    <input type={p.typ} name={p.name} maxlength={CARD_MAX[p.name]} autocomplete={p.auto} />
+                  </label>
+                ))}
+                <div class="skb-liste" data-app-card-lock hidden>
+                  <label class="skb-wahl">
+                    <input type="checkbox" name="aufSperrbild" aria-describedby="sk-lock-hint" />
+                    <span>{t.sperr}</span>
+                  </label>
+                  <p class="app-hint skb-hinweis" id="sk-lock-hint">{t.lockNotice}</p>
+                </div>
+              </div>
+              <fieldset class="skb-fieldset">
+                <legend class="skb-untertitel">{t.belowSentence}</legend>
+                <div class="skb-liste">
+                  {headings.map((o) => (
+                    <label class="skb-wahl">
+                      <input type="radio" name="kopf" value={o.wert} />
+                      <span>{o.text}</span>
+                    </label>
+                  ))}
+                  <label class="skb-feld" data-app-card-own hidden>
+                    <span>{t.ownLabel}</span>
+                    <input type="text" name="eigen" maxlength={CARD_MAX.eigen} autocomplete="off" />
+                  </label>
+                </div>
+              </fieldset>
+            </>
+          )}
         </div>
-      </div>
-    </section>
+      </section>
+    ))}
 
-    <p class="app-error" data-app-card-error role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
+    <p class="app-error skb-fehler" data-app-card-error role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
 
-    <div class="skb-abschluss">
-      <a class="app-button-main skb-fertig" href={f.pfade.karte}>
-        <span>{t.fertig}</span>
-      </a>
-      <p class="skb-status" data-app-card-status role="status" hidden>{t.gespeichert}</p>
-    </div>
+    <a class="app-button-main skb-fertig" href={f.pfade.karte} data-app-card-done>
+      <span>{t.fertig}</span>
+    </a>
   </form>
 </AppLayout>
 
 <style>
   .skb-form {
     display: grid;
-    gap: 1.5rem;
-    overflow-wrap: anywhere;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .skb-bereich {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.625rem;
   }
   .skb-titel {
@@ -177,21 +190,15 @@ const person = [
   }
   .skb-liste {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
-  }
-  .skb-mehr-liste {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .skb-mehr-liste[hidden] {
-    display: none;
   }
   .skb-wahl {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: min(0.75rem, 3vw);
     min-height: 3.5rem;
-    padding: 0.625rem 0.875rem;
+    padding: 0.625rem min(0.875rem, 4vw);
     border: 1.5px solid var(--app-line-button);
     border-radius: var(--app-radius-small);
     background: var(--app-surface);
@@ -201,16 +208,19 @@ const person = [
     line-height: 1.3;
     cursor: pointer;
   }
+  .skb-wahl span {
+    min-width: 0;
+  }
   .skb-wahl input {
     flex: none;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: min(1.375rem, 7vw);
+    height: min(1.375rem, 7vw);
     accent-color: var(--tfw-primary);
   }
   .skb-wahl-mit-bild :global(.app-image) {
     flex: none;
-    width: 2rem;
-    height: 2rem;
+    width: min(2rem, 10vw);
+    height: min(2rem, 10vw);
     object-fit: contain;
     mix-blend-mode: multiply;
   }
@@ -218,36 +228,57 @@ const person = [
     border-color: var(--app-blue);
     background: var(--app-blue-light);
   }
-  .skb-mehr-knopf {
+  .skb-gruppe-titel {
+    margin: 0;
+  }
+  .skb-gruppe-knopf {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
-    min-height: 3.5rem;
-    padding: 0.625rem 0.875rem;
+    min-height: 3.75rem;
+    padding: 0.625rem min(0.875rem, 4vw);
     border: 1.5px solid var(--app-line-button);
     border-radius: var(--app-radius-small);
     background: var(--app-surface);
     color: var(--app-ink);
+    font: inherit;
     font-size: 1.0625rem;
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: left;
     cursor: pointer;
   }
-  .skb-mehr-knopf svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
-    color: var(--app-chevron);
-    transition: transform 150ms ease;
+  .skb-gruppe-text {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
-  .skb-mehr-knopf[aria-expanded='true'] svg {
+  .skb-anzahl {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--app-quiet);
+  }
+  .skb-anzahl[hidden],
+  .skb-gruppe-inhalt[hidden],
+  .skb-liste[hidden] {
+    display: none;
+  }
+  .skb-gruppe-knopf svg {
+    flex: none;
+    width: min(1.25rem, 6vw);
+    height: min(1.25rem, 6vw);
+    color: var(--app-chevron);
+  }
+  .skb-gruppe-knopf[aria-expanded='true'] svg {
     transform: rotate(180deg);
   }
-  .skb-karte-gruppe {
+  .skb-gruppe-inhalt {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    padding-top: 0.625rem;
   }
   .skb-fieldset {
     min-width: 0;
@@ -288,23 +319,23 @@ const person = [
     font: inherit;
     font-weight: 400;
   }
-  .skb-abschluss {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
   .skb-fertig {
     width: 100%;
     min-height: 3.5rem;
+    text-decoration: none;
+  }
+  .skb-fehler {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0.75rem 0;
+    background: var(--app-background);
   }
   .skb-status {
     margin: 0;
     font-size: 1rem;
-    font-weight: 500;
-    text-align: center;
+    font-weight: 600;
     color: var(--app-quiet);
-  }
-  .skb-status[hidden] {
-    display: none;
   }
 </style>

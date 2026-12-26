@@ -1,6 +1,6 @@
 # Ready-made boards
 
-Six situations (hospital, doctor, pharmacy and shops, offices and insurers, home, on the go) in all languages of the app: a digital board and a one-page A4 PDF each. As of 24.12.2026: 13 languages, 78 boards, 78 PDF files.
+Six situations (hospital, doctor, pharmacy and shops, offices and insurers, home, on the go) in all languages of the app: a digital board and a one-page A4 PDF each. As of 24.12.2026: 13 languages, 78 boards, 78 PDF files. The same script also prints 13 aphasia cards without personal entries (`cardSheets()`), 91 files in all; see [aphasia-card-product-strategy.md](aphasia-card-product-strategy.md).
 
 ## Where things are
 
@@ -43,7 +43,7 @@ Published addresses are on paper. Never rename or remove one without a redirect.
 
 | | |
 |---|---|
-| Producing and checking 78 PDF files | 3 s on a Mac Studio |
+| Producing and checking 91 PDF files | 3 s on a Mac Studio |
 | PDF files | 54.4 MB together, about 0.7 MB each |
 | Offline download per language | eight more pages, about 135 to 145 KB compressed; no additional pictures or recordings |
 | Web part of the apps | stays below its limit of 60 MB, because the column for computers is no longer packed into it |

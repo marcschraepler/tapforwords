@@ -48,7 +48,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
   it('names the entries in German and English as specified', () => {
     expect(DATA_TEXTS.de.titel).toBe('Meine Daten');
     expect(DATA_TEXTS.en.titel).toBe('My data');
-    expect(appContent('de').cardPage.bearbeiten).toBe('Meine Karte bearbeiten');
+    expect(appContent('de').cardPage.bearbeiten).toBe('Meinen Ausweis bearbeiten');
     expect(DATA_TEXTS.de.info).toBe('Ihre persönlichen Kacheln, Fotos und Aufnahmen bleiben auf diesem Gerät.');
     expect(DATA_TEXTS.en.info).toBe('Your personal tiles, photos and recordings stay on this device.');
   });

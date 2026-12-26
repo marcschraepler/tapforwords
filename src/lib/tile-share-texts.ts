@@ -46,7 +46,7 @@ export const TILE_SHARE_TEXTS: Record<Language, TileShareTexts> = {
     ready: 'Die Datei ist fertig.', saved: 'Die Datei ist auf diesem Gerät gespeichert. Schicken Sie sie an das andere Gerät, zum Beispiel per E-Mail.',
     created: 'Auf dem anderen Gerät: „{settings}“, dann „{myData}“, dann „Kacheln aus Datei hinzufügen“.',
     added: 'Hinzugefügt: {n}. Die neuen Kacheln sind am Ende Ihrer Tafel.',
-    wrong: 'In dieser Datei sind keine Kacheln von Tap for Words.', isBackup: 'Das ist eine Sicherung mit allen Daten. Sie würde Ihre Aphasiekarte und Ihre Reihenfolge ersetzen. Bitten Sie um eine Datei aus „Kacheln weitergeben“. Nur für Ihre eigene Sicherung: „{restore}“.',
+    wrong: 'In dieser Datei sind keine Kacheln von Tap for Words.', isBackup: 'Das ist eine Sicherung mit allen Daten. Sie würde Ihren Aphasie-Ausweis und Ihre Reihenfolge ersetzen. Bitten Sie um eine Datei aus „Kacheln weitergeben“. Nur für Ihre eigene Sicherung: „{restore}“.',
     newer: 'Diese Datei kommt aus einer neueren Version. Bitte aktualisieren Sie Tap for Words.', tooLarge: 'Diese Datei ist zu groß.', damaged: 'Ein Teil der Datei ist beschädigt und fehlt.',
   },
   en: {

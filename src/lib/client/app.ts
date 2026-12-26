@@ -30,7 +30,9 @@ import { installHelp } from './install';
 import { deletesUnusedData, voicesDevice } from '../install';
 import { pageTexts } from './texts';
 import { cardInLanguage, cardShow, cardOutput, cardEdit, cardPrint, adoptOldCard } from './card';
-import type { Language } from '../bases';
+import { languageTag, type Language } from '../bases';
+import { CARD_ANSWERS } from '../card-answers';
+import { cardAnswers } from './card-answers';
 
 /**
  * Tap for Words: tapping shows a sentence large and speaks it with a voice
@@ -69,10 +71,17 @@ function rememberPreviousPage(): string | null {
 }
 
 let routed: string | undefined;
-if (typeof document !== 'undefined')
+if (typeof document !== 'undefined') {
   document.addEventListener('astro:before-preparation', (e) => {
     routed = (e as Event & { navigationType?: string }).navigationType;
   });
+  // Whoever comes from another page of the app is no first visitor; only changing the language of the public page keeps it.
+  // Inline scripts run too late here, after the page transition has taken its picture.
+  document.addEventListener('astro:before-swap', (e) => {
+    if (document.querySelector('[data-app-entry]')) return;
+    (e as Event & { newDocument?: Document }).newDocument?.querySelector('[data-app-entry]')?.removeAttribute('data-app-entry');
+  });
+}
 
 /**
  * Page behind this one in the history. After the browser's “back”, the page last open lies ahead instead, and going back
@@ -249,10 +258,13 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     }
     const r = root.getBoundingClientRect();
     const edge = parseFloat(getComputedStyle(root).borderLeftWidth) || 0;
-    dialog.style.top = `${r.top + edge}px`;
+    // Only the visible part of the frame: on a scrolled page the way back would otherwise lie outside the window.
+    const top = Math.max(r.top + edge, 0);
+    const bottom = Math.min(r.bottom - edge, window.innerHeight);
+    dialog.style.top = `${top}px`;
     dialog.style.left = `${r.left + edge}px`;
     dialog.style.width = `${Math.max(0, r.width - 2 * edge)}px`;
-    dialog.style.height = `${Math.max(0, r.height - 2 * edge)}px`;
+    dialog.style.height = `${Math.max(0, bottom - top)}px`;
   };
   window.addEventListener('resize', () => dialog?.open && alignDialog(), { signal });
   window.addEventListener('scroll', () => dialog?.open && alignDialog(), { passive: true, signal });
@@ -274,6 +286,9 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     waiting = !speaks && voicesState() === 'laedt' ? { satz: sentence, sprache: language } : null;
     reportSilent(speaks);
   };
+
+  const cardFreeText = largeCard?.querySelector<HTMLElement>('[data-app-freetext-hint]');
+  const answers = CARD_ANSWERS ? cardAnswers(root, (text, language) => reportSilent(speak(text, language)), announce, signal) : null;
 
   const showLarge = (sentence: string, from: HTMLElement, imageUrl?: string, motif = false) => {
     if (!dialog || !largeText) return;
@@ -300,6 +315,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     }
     largeText.textContent = sentence;
     if (largeCard) largeCard.hidden = !asCard;
+    if (dialog.dataset.label) dialog.setAttribute('aria-label', (asCard && dialog.dataset.cardLabel) || dialog.dataset.label);
+    answers?.show(asCard ? pageTexts().language : null);
     largeText.hidden = asCard;
     if (largeImage) {
       largeImage.hidden = !imageUrl;
@@ -327,6 +344,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       guard.arm();
       endFirstUse(root);
     }
+    // Only a shown element can be scrolled: a card shown again starts at its first line, not where the last person stopped.
+    if (asCard && largeCard) largeCard.scrollTop = dialog.scrollTop = 0;
     if (!asCard) adjustWordSize(largeText);
     if ((sentence || recording()) && !asCard) say(sentence, sentenceLanguage);
     else if (replayed) replayed.hidden = !canRepeat();
@@ -349,6 +368,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       stop();
       sentenceLanguage = cardsChoice.value as Language;
       largeText.textContent = cardInLanguage(largeCard, sentenceLanguage);
+      largeCard.setAttribute('aria-label', largeCard.querySelector('article')?.getAttribute('aria-label') ?? '');
+      largeCard.lang = languageTag(sentenceLanguage);
+      if (cardFreeText && !cardFreeText.hidden) announce(cardFreeText.textContent ?? '');
+      answers?.show(sentenceLanguage);
       largeText.lang = sentenceLanguage;
       waiting = null;
       if (replayed) replayed.hidden = !canRepeat();

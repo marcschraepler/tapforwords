@@ -1,5 +1,5 @@
 /**
- * Prints the ready-made boards as PDF, one A4 page per situation and language, from the finished web build.
+ * Prints the ready-made boards and the aphasia card without personal entries as PDF, one A4 page each, from the finished web build.
  * The browser gets every file from the build folder: no server, no network, no profile, no scripts of the app.
  * Nothing is written until all sheets have been produced and checked.
  */
@@ -18,8 +18,8 @@ const ORIGIN = 'https://boards.invalid';
  */
 const FONT_FOLDER = resolve('node_modules/@fontsource');
 const fontLinks = (names) =>
-  names.flatMap((name) => [400, 700].map((weight) => `<link rel="stylesheet" href="/__fonts/${name}/${weight}.css">`)).join('') +
-  "<style>.board-sheet, .board-sheet * { font-family: Inter, 'Noto Sans SC' !important; }</style>";
+  names.flatMap((name) => [400, 600, 700].map((weight) => `<link rel="stylesheet" href="/__fonts/${name}/${weight}.css">`)).join('') +
+  "<style>.board-sheet, .board-sheet *, .skd-card, .skd-card *, .app-printfooter, .app-printfooter * { font-family: Inter, 'Noto Sans SC' !important; }</style>";
 const TYPES = { '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 if (!existsSync(join(DIST, SHEET_LIST))) {
@@ -69,6 +69,26 @@ async function inspect() {
   return problems;
 }
 
+/** Runs in the page: the largest letters that still fit 86 × 54 mm, as on the device (`walletScale`). */
+async function inspectCard() {
+  await document.fonts.ready;
+  const problems = [];
+  const mm = 96 / 25.4;
+  const box = document.querySelector('[data-app-card-print]');
+  const cards = [...document.querySelectorAll('.skd-card:not([hidden])')];
+  if (cards.length !== 1) return [`${cards.length} sides instead of 1`];
+  const [card] = cards;
+  const fits = [1.4, 1.3, 1.2, 1.1, 1].some((scale) => {
+    box.style.setProperty('--skd-scale', String(scale));
+    return card.getBoundingClientRect().height <= 54 * mm + 1;
+  });
+  const { width, height } = card.getBoundingClientRect();
+  if (!fits) problems.push('the card does not fit the wallet size');
+  if (Math.abs(width - 86 * mm) > 1 || Math.abs(height - 54 * mm) > 1) problems.push(`card is ${(width / mm).toFixed(1)} × ${(height / mm).toFixed(1)} mm`);
+  if (!document.querySelector('.app-printfooter-qr svg path')) problems.push('no QR code');
+  return problems;
+}
+
 const browser = await chromium.launch();
 const results = new Map();
 const problems = [];
@@ -83,8 +103,10 @@ try {
     for (let sheet = queue.shift(); sheet; sheet = queue.shift()) {
       const report = (list) => problems.push(...list.map((p) => `${sheet.page}: ${p}`));
       await page.goto(ORIGIN + sheet.page, { waitUntil: 'load' });
-      report(await page.evaluate(inspect));
-      const data = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
+      report(await page.evaluate(sheet.card ? inspectCard : inspect));
+      // The title a PDF viewer shows; that of the page is about printing.
+      if (sheet.title) await page.evaluate((title) => (document.title = title), sheet.title);
+      const data = await page.pdf({ ...(sheet.card ? { format: 'A4' } : { preferCSSPageSize: true }), printBackground: true, tagged: true });
       report(await checkSheet(data, sheet));
       results.set(sheet.file, data);
     }

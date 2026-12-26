@@ -31,7 +31,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUp: 'Gemeinsam einrichten',
     setUpText: 'Probieren Sie die App zuerst gemeinsam aus. Angehörige können beim Anlegen von Kacheln, Fotos und Sprachaufnahmen helfen. Die Person entscheidet selbst, was auf ihre Tafel kommt. Kacheln lassen sich auch auf einem anderen Gerät vorbereiten und als Datei weitergeben. Die vorhandene Tafel bleibt dabei erhalten.',
     languages: 'Mehrsprachig nutzen',
-    languagesText: 'Die App gibt es in 13 Sprachen. Wählen Sie die Sprache, die die Person am besten versteht. Die Standardbilder liegen in jeder Sprache an derselben Stelle. So können Sie eine Kachel in Ihrer eigenen Sprache nachsehen. Auch die Aphasiekarte lässt sich in einer anderen Sprache zeigen. Eigene Sätze werden nicht übersetzt. Die meisten Sprachfassungen sind noch nicht muttersprachlich geprüft.',
+    languagesText: 'Die App gibt es in 13 Sprachen. Wählen Sie die Sprache, die die Person am besten versteht. Die Standardbilder liegen in jeder Sprache an derselben Stelle. So können Sie eine Kachel in Ihrer eigenen Sprache nachsehen. Auch der Aphasie-Ausweis lässt sich in einer anderen Sprache zeigen. Eigene Sätze werden nicht übersetzt. Die meisten Sprachfassungen sind noch nicht muttersprachlich geprüft.',
   },
   en: {
     title: 'Use and limits',

@@ -21,7 +21,7 @@ const names: Record<Topic, string> = {
   hilfeKarte: t.nav.karte,
   angehoerige: t.nav.angehoerige,
 };
-/** “Meine Aphasiekarte” begins with what the card is for. */
+/** “My aphasia card” begins with what the card is for. */
 const intros: Partial<Record<Topic, IntroPage>> = { hilfeKacheln: 'speak', hilfeEigene: 'own', hilfeAnordnen: 'arrange', hilfeSchreiben: 'write', hilfeZeichnen: 'draw', angehoerige: 'family' };
 const page = intros[topic];
 const intro = page && INTRO_TEXTS[language][page];

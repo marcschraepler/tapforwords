@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkSheet, CHECKSUMS, missingSheets, plain, SHEET_COUNT, SHEET_LIST } from '../../../scripts/lib/board-pdfs.mjs';
 import { appContent, LANGUAGES, type Language } from '../app';
 import { languageTag } from '../bases';
-import { BOARD_IDS, boardPath, boardPdfPath, boardPhrases, boardSheets, boardsPath, boardsPrintPath } from '../board-templates';
+import { BOARD_IDS, boardPath, boardPdfPath, boardPhrases, boardSheets, boardsPath, boardsPrintPath, cardPdfPath, cardSheets } from '../board-templates';
 import { BOARD_TEXTS } from '../board-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { offlineCore, offlinePages, workerSource } from '../worker';
@@ -31,7 +31,7 @@ describe('Ready-made boards: content', () => {
   });
 
   it('lists every sheet once, with its own file and address', () => {
-    const sheets = boardSheets();
+    const sheets = [...boardSheets(), ...cardSheets()];
     expect(sheets).toHaveLength(SHEET_COUNT);
     expect(new Set(sheets.map((s) => s.file)).size).toBe(SHEET_COUNT);
     expect(new Set(sheets.map((s) => s.url)).size).toBe(SHEET_COUNT);
@@ -143,6 +143,14 @@ describe('Printed boards: the check itself', () => {
 
   it('accepts the finished sheet', async () => expect(await checkSheet(readFileSync(file), sheet)).toEqual([]));
 
+  it('accepts the card without personal entries and notices a wrong one', async () => {
+    const [card] = cardSheets();
+    const data = readFileSync(join('dist', card.file));
+    expect(card.file).toBe(cardPdfPath(card.language));
+    expect(await checkSheet(data, card)).toEqual([]);
+    expect(await checkSheet(data, { ...card, texts: [...card.texts, 'Erika'] })).toEqual([expect.stringContaining('Erika')]);
+  });
+
   it('notices the wrong board, language and address', async () => {
     const problems = await checkSheet(readFileSync(file), { ...other, lang: 'fr' });
     expect(problems).toEqual(expect.arrayContaining([expect.stringContaining('language'), expect.stringContaining('Überweisung'), 'address missing', expect.stringContaining('QR code')]));
@@ -158,7 +166,7 @@ describe('Printed boards: the check itself', () => {
     beforeEach(() => {
       folder = mkdtempSync(join(tmpdir(), 'tfw-pdf-'));
       mkdirSync(join(folder, 'pdf'));
-      for (const path of [SHEET_LIST, CHECKSUMS, 'build.json', ...boardSheets().map((s) => s.file)]) copyFileSync(join('dist', path), join(folder, path));
+      for (const path of [SHEET_LIST, CHECKSUMS, 'build.json', ...[...boardSheets(), ...cardSheets()].map((s) => s.file)]) copyFileSync(join('dist', path), join(folder, path));
     });
     afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
@@ -177,8 +185,8 @@ describe('Printed boards: the check itself', () => {
       expect(missingSheets(folder)).toEqual(['the printable boards belong to another build']);
     });
     it('rejects a shorter list', () => {
-      writeFileSync(join(folder, SHEET_LIST), JSON.stringify(boardSheets().slice(1)));
-      expect(missingSheets(folder)).toEqual([expect.stringContaining('77 printable boards')]);
+      writeFileSync(join(folder, SHEET_LIST), JSON.stringify([...boardSheets(), ...cardSheets()].slice(1)));
+      expect(missingSheets(folder)).toEqual([expect.stringContaining('90 printable boards')]);
     });
   });
 });

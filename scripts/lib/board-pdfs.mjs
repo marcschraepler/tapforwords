@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 export const SHEET_LIST = 'pdf/boards.json';
 export const CHECKSUMS = 'pdf/checksums.json';
-/** 6 situations in 13 languages. A deliberate second count: the list itself must not shrink unnoticed. */
-export const SHEET_COUNT = 78;
+/** 6 situations and the card, in 13 languages. A deliberate second count: the list itself must not shrink unnoticed. */
+export const SHEET_COUNT = 91;
 
 const FONTS = /^(?:[A-Z]{6}\+)?(?:Inter|NotoSansSC)/;
 const POINTS_PER_MM = 72 / 25.4;
@@ -21,7 +21,7 @@ export const plain = (text) => text.normalize('NFKC').replace(/[\s\u00ad\u200b]/
 /**
  * What is wrong with one file.
  * @param {Uint8Array} data
- * @param {{ lang: string, url: string, answers: string[], phrases: { word: string, text: string }[] }} sheet
+ * @param {{ lang: string, url: string, address?: string, texts?: string[], answers?: string[], phrases?: { word: string, text: string }[] }} sheet `texts` for a card, `answers` and `phrases` for a board
  * @returns {Promise<string[]>}
  */
 export async function checkSheet(data, sheet) {
@@ -48,22 +48,23 @@ export async function checkSheet(data, sheet) {
     let position = 0;
     // A sentence that only repeats its word is printed once.
     const bare = (s) => plain(s).replace(/[.!?。？！¿¡]/g, '').toLocaleLowerCase(sheet.lang);
-    const printed = sheet.phrases.flatMap((p) => (bare(p.word) === bare(p.text) ? [p.word] : [p.word, p.text]));
-    for (const expected of [...sheet.answers, ...printed]) {
+    const printed = (sheet.phrases ?? []).flatMap((p) => (bare(p.word) === bare(p.text) ? [p.word] : [p.word, p.text]));
+    for (const expected of sheet.texts ?? [...(sheet.answers ?? []), ...printed]) {
       const wanted = plain(expected);
       const at = text.indexOf(wanted, position);
       if (at < 0) problems.push(`text missing or out of order: ${expected}`);
       else position = at + wanted.length;
     }
-    if (!text.includes(plain(sheet.url.replace(/^https:\/\/|\/$/g, '')))) problems.push('address missing');
+    if (!text.includes(plain(sheet.address ?? sheet.url.replace(/^https:\/\/|\/$/g, '')))) problems.push('address missing');
 
     const viewport = page.getViewport({ scale: 2 });
     const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
     const context = canvas.getContext('2d');
     await page.render({ canvas, canvasContext: context, viewport }).promise;
     const side = Math.round(45 * POINTS_PER_MM * 2);
-    const corner = context.getImageData(canvas.width - side, canvas.height - side, side, side);
-    const code = jsQR(corner.data, side, side);
+    // On the card the code follows below the card, on a board it lies in the corner next to nine pictures.
+    const area = sheet.texts ? [0, 0, canvas.width, canvas.height] : [canvas.width - side, canvas.height - side, side, side];
+    const code = jsQR(context.getImageData(...area).data, area[2], area[3]);
     if (code?.data !== sheet.url) problems.push(`QR code leads to ${code?.data ?? 'nothing readable'} instead of ${sheet.url}`);
   } finally {
     await task.destroy();

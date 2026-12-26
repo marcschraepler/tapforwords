@@ -1,7 +1,7 @@
 /**
  * Personal aphasia card (07.12.2026). IDs are stored instead of texts so that the card
  * follows the chosen language; only own sentence, own request and personal details are free text.
- * „Mir fällt schwer“ follows the card of Aphasie Québec point by point:
+ * The list of difficulties is based on the card of Aphasie Québec; “speaking” and “understanding” are worded more broadly:
  * https://aphasiequebec.com/wp-content/uploads/2026/07/Carte-Aphasie-fr.pdf
  */
 import type { AppTexts } from './texts/de';
@@ -112,21 +112,27 @@ const OLD_REQUESTS: Record<string, RequestId> = {
 };
 const OLD_SENTENCE = 'Ich hatte einen Schlaganfall. Ich verstehe Sie, brauche aber mehr Zeit zum Sprechen.';
 
-export function fromOldCard(raw: string | null): Card | null {
+/** `rest`: own requests that no longer fit the one own line of the card. */
+export function fromOldCard(raw: string | null): { card: Card; rest: string[]; waiting?: true } | null {
   const alt = readJson(raw);
   if (!alt || typeof alt !== 'object') return null;
   const a = alt as Record<string, unknown>;
-  const sentence = text(a.noticeSentence ?? OLD_SENTENCE, CARD_MAX.eigen);
+  if (Array.isArray(a.waiting)) return { card: { ...DEFAULT_CARD }, rest: a.waiting.filter((x) => typeof x === 'string'), waiting: true };
+  const sentence = text(a.hinweisSatz ?? OLD_SENTENCE, CARD_MAX.eigen);
   const requests = ['bitte1', 'bitte2', 'bitte3'].map((k, i) => text(a[k] ?? Object.keys(OLD_REQUESTS)[i], CARD_MAX.eigeneBitte)).filter(Boolean);
-  return cleanCard({
+  const own = requests.filter((b) => !OLD_REQUESTS[b]);
+  let fits = own.length;
+  while (own.slice(0, fits).join(' ').length > CARD_MAX.eigeneBitte) fits--;
+  const card = cleanCard({
     kopf: sentence ? 'eigen' : 'aphasie',
     eigen: sentence,
     bitten: requests.map((b) => OLD_REQUESTS[b]).filter(Boolean),
-    eigeneBitte: requests.filter((b) => !OLD_REQUESTS[b]).join(' '),
+    eigeneBitte: own.slice(0, fits).join(' '),
     name: a.name,
     kontaktName: a.kontaktName,
     kontaktTelefon: a.kontaktTelefon,
   });
+  return card && { card, rest: own.slice(fits) };
 }
 
 export interface CardContent {
@@ -136,7 +142,9 @@ export interface CardContent {
   difficultTitle: string;
   schwer: string[];
   bitte: string;
-  bitten: { text: string; bild: string }[];
+  /** `own` marks text the person wrote: it stays in the language of the app when the card changes its language. */
+  bitten: { text: string; bild: string; own?: true }[];
+  titleOwn: boolean;
   dank: string;
   nameLabel: string;
   name: string;
@@ -150,6 +158,22 @@ export interface CardContent {
   spoken: string;
 }
 
+/**
+ * The first number of what was typed in. “+49 (0) 89 …” is written with a zero that must not be dialled, and a slash
+ * separates either the area code (“089/123456”) or a second number (“089 123456 / 0171 999999”).
+ */
+export function dialable(typed: string): string {
+  const digits = (part: string) => part.replace(/\D/g, '').length;
+  const part = typed.split(/[^\d\s()+./\-–]+/).find((p) => digits(p) > 0) ?? '';
+  const [first, ...others] = part.split('/');
+  const number = digits(first) >= 6 ? first : [first, ...others].join('');
+  return number.replace(/^(\s*(?:\+|00)[\d\s]*)\(0\)/, '$1').replace(/[^\d+]/g, '');
+}
+
+/** The card as it goes on paper without name and trusted person; the stored card stays as it is. */
+export const withoutContact = (card: Card): Card => ({ ...card, name: '', kontaktName: '', kontaktTelefon: '' });
+export const hasContact = (card: Card): boolean => Boolean(card.name || card.kontaktName || card.kontaktTelefon);
+
 export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   const own = card.kopf === 'eigen' && card.eigen !== '';
   const title = own ? card.eigen : card.kopf === 'person' || card.kopf === 'schlaganfall' ? t.headings[card.kopf] : t.titel;
@@ -157,7 +181,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   const difficult = card.schwer.map((id) => t.schwer[id]);
   const requests = [
     ...card.bitten.map((id) => ({ text: t.bitten[id], bild: REQUEST_IMAGE[id] })),
-    ...(card.eigeneBitte ? [{ text: card.eigeneBitte, bild: CUSTOM_REQUEST_IMAGE }] : []),
+    ...(card.eigeneBitte ? [{ text: card.eigeneBitte, bild: CUSTOM_REQUEST_IMAGE, own: true as const }] : []),
   ];
   const contactTelefon = card.kontaktTelefon.replace(/ /g, '\u00a0');
   const call = [card.kontaktName, contactTelefon].filter(Boolean).join(', ');
@@ -175,6 +199,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   return {
     aphasiaCardTitle: t.aphasiaCardTitle,
     titel: title,
+    titleOwn: own,
     kurz: short,
     difficultTitle: t.difficultTitle,
     schwer: difficult,
@@ -187,7 +212,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
     kontaktName: card.kontaktName,
     kontaktTelefon: contactTelefon,
     anrufen: call ? `${t.anrufen} ${call}` : '',
-    tel: /\d/.test(card.kontaktTelefon) ? card.kontaktTelefon.replace(/[^\d+]/g, '') : '',
+    tel: dialable(card.kontaktTelefon),
     spoken,
   };
 }
@@ -210,6 +235,24 @@ export function lockSuggestion(card: Card): LockId[] {
   return ['kurz', ...requests.slice(0, 3)];
 }
 
+const isRequest = (id: string) => id === 'eigen' || (REQUEST_IDS as readonly string[]).includes(id);
+
+/**
+ * Keeps the selection for the lock screen in step with the edited card. Without this, exchanged requests would be missing on
+ * the picture without any notice. Undefined means: back to the suggestion.
+ */
+export function lockAfterEdit(before: Card, after: Card): string[] | undefined {
+  if (!before.sperrWahl) return undefined;
+  const requestsOf = (card: Card): string[] => [...card.bitten, ...(card.eigeneBitte ? ['eigen'] : [])];
+  const now = requestsOf(after);
+  const kept = before.sperrWahl.filter((id) => !isRequest(id) || now.includes(id));
+  if (before.sperrWahl.some(isRequest) && !kept.some(isRequest)) return undefined;
+  const added = now.filter((id) => !requestsOf(before).includes(id));
+  const room = Math.max(0, 3 - kept.filter(isRequest).length);
+  const chosen = [...kept, ...added.slice(0, room)];
+  return LOCK_IDS.filter((id) => chosen.includes(id));
+}
+
 export function lockContent(k: CardContent, card: Card, choice: readonly string[]): CardContent {
   const requests = k.bitten.filter((_, i) => choice.includes(card.bitten[i] ?? 'eigen'));
   return {
@@ -219,6 +262,21 @@ export function lockContent(k: CardContent, card: Card, choice: readonly string[
     schwer: choice.includes('schwer') ? k.schwer : [],
     dank: choice.includes('dank') ? k.dank : '',
   };
+}
+
+/** What the picture shows: requests that are no longer on the card must not leave it empty. */
+export function lockChoice(card: Card): LockId[] {
+  if (!card.sperrWahl) return lockSuggestion(card);
+  const present = (id: string) => (id === 'eigen' ? card.eigeneBitte !== '' : (card.bitten as string[]).includes(id));
+  const kept = (card.sperrWahl as LockId[]).filter((id) => !isRequest(id) || present(id));
+  return card.sperrWahl.some(isRequest) && !kept.some(isRequest) ? lockSuggestion(card) : kept;
+}
+
+/** What goes first when the picture is too full: thanks and difficulties, then further requests; one request stays longest. */
+export function lockWithoutLast(choice: readonly LockId[]): LockId[] {
+  const requests = choice.filter(isRequest);
+  const last = choice.filter((id) => !isRequest(id) && id !== 'kurz').slice(-1)[0] ?? (requests.length > 1 ? requests.slice(-1)[0] : choice.includes('kurz') ? 'kurz' : requests[0]);
+  return choice.filter((id) => id !== last);
 }
 
 /** At most three requests: those chosen for the lock screen, otherwise the suggestion. */

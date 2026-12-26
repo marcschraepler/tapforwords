@@ -19,7 +19,8 @@ import { appContent } from '../../lib/app';
 import { helpTexts } from '../../lib/help-texts';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
-import { boardsPath, boardsPrintPath } from '../../lib/board-templates';
+import { boardsPath, boardsPrintPath, cardPdfPath } from '../../lib/board-templates';
+import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS } from '../../lib/board-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { STUDY_TEXTS } from '../../lib/study-texts';
@@ -117,11 +118,13 @@ const decisions = [
         <section class="uh-stand" aria-labelledby="uh-material-h">
           <h2 class="app-site-h2" id="uh-material-h">{overview.resources.title}</h2>
           {overview.resources.text.map((text) => <p>{text}</p>)}
+          <p>{CARD_TEXTS[language].together}</p>
           <p>{b.professionals}</p>
           <ul>
             <li><a class="app-site-link" href={boardsPath(language)}>{b.boardsLabel}</a></li>
             <li><a class="app-site-link" href={boardsPrintPath(language)}>{SETTINGS_TEXTS[language].printBoards}</a></li>
             <li><a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a></li>
+            <li><a class="app-site-link" href={cardPdfPath(language)}>{CARD_TEXTS[language].readyPdf}</a></li>
             <li><a class="app-site-link" href={f.pfade.angehoerige}>{helpTexts(language).nav.angehoerige}</a></li>
           </ul>
         </section>

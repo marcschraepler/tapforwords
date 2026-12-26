@@ -47,7 +47,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         text: [
           'Tap for Words unterstützt die Verständigung in Alltagssituationen.',
           'Menschen mit Aphasie können damit Bedürfnisse, Wünsche und Gedanken ausdrücken: mit Bildern, gesprochenen Sätzen, Schreiben und Zeichnen.',
-          'Kacheln lassen sich mit eigenen Wörtern, Fotos und Sprachaufnahmen persönlich gestalten. Eine Aphasiekarte erklärt dem Gegenüber, was im Gespräch hilft.',
+          'Kacheln lassen sich mit eigenen Wörtern, Fotos und Sprachaufnahmen persönlich gestalten. Ein Aphasie-Ausweis erklärt dem Gegenüber, was im Gespräch hilft.',
           'Die App ist als Ergänzung zu vorhandenen Kommunikationswegen gedacht: zu Gesten, Sprechen, Schreiben, Kommunikationshilfen auf Papier und der Unterstützung durch das Gegenüber.',
           'Sie ist kein Sprachtraining und ersetzt weder Sprachtherapie noch individuell ausgewählte Kommunikationshilfen.',
         ],
@@ -108,7 +108,7 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Persönliche Kommunikation', 'Eigene Bilder, Sätze und Sprachaufnahmen berücksichtigen individuelle Kommunikationsbedürfnisse.'],
         ['Mehrere Kommunikationswege', 'Bilder, Sprachausgabe, Schreiben und Zeichnen bieten unterschiedliche Möglichkeiten, sich mitzuteilen.'],
         ['Zugängliche Bedienung', 'Große Tippflächen und klare Bedienelemente berücksichtigen kognitive und motorische Einschränkungen.'],
-        ['Gemeinsam kommunizieren', 'Die Aphasiekarte und persönliche Gesprächsinhalte beziehen auch das Gegenüber ein.'],
+        ['Gemeinsam kommunizieren', 'Der Aphasie-Ausweis und persönliche Gesprächsinhalte beziehen auch das Gegenüber ein.'],
       ],
       references: ['Wissenschaftliche Referenzen', 'Forschung, fachliche Empfehlungen und Gestaltungsstandards sind in der wissenschaftlichen Dokumentation aufgeführt.'],
       link: 'Wissenschaftliche Dokumentation',

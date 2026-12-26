@@ -95,11 +95,13 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
         <p class="app-column-card-text">{d.drawText}</p>
         <p class="app-column-next"><a class="app-site-link" href={f.pfade.zeichnen}>{d.drawNotice}</a></p>
       </section>
-      <section class="app-column-card" aria-labelledby="app-column-card-title">
-        <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
-        <p class="app-column-card-text">{d.cardText}</p>
-        <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
-      </section>
+      {notice !== 'karte' && (
+        <section class="app-column-card" aria-labelledby="app-column-card-title">
+          <h3 id="app-column-card-title" class="app-column-card-title">{d.cardTitle}</h3>
+          <p class="app-column-card-text">{d.cardText}</p>
+          <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
+        </section>
+      )}
       <section class="app-column-card" aria-labelledby="app-column-research-title">
         <h3 id="app-column-research-title" class="app-column-card-title">{overview.research.title}</h3>
         <p class="app-column-card-text">{overview.research.text[0]}</p>

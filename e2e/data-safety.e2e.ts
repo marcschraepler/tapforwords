@@ -23,6 +23,8 @@ test('the card in a second window does not overwrite newer details', async ({ pa
   await page.goto('/de/my-card/edit/');
   const second = await context.newPage();
   await second.goto('/de/my-card/edit/');
+  // Name and contact are in the last, closed group.
+  for (const p of [page, second]) await p.locator('[data-app-card-group] h2 button').last().click();
   await second.locator('input[name="name"]').fill('Anna Muster');
   await expect(page.locator('input[name="name"]')).toHaveValue('Anna Muster');
   await page.locator('input[name="kontaktName"]').fill('Karl');

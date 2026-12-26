@@ -268,8 +268,8 @@ const ABOUT_PAGE: Record<Language, AboutPageTexts> = {
   de: {
     title: 'Über Tap for Words: Kommunikationshilfe bei Aphasie',
     description: 'Kostenlose Kommunikationshilfe ohne Werbung für Erwachsene mit Aphasie (Unterstützte Kommunikation): Funktionen, Datenschutz, Nutzung ohne Internet.',
-    accessText: 'Kostenlos, werbefrei, ohne Anmeldung. Läuft im Browser. Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Ihre Sätze, Fotos, Sprachaufnahmen und Ihre Karte werden auf Ihrem Gerät gespeichert.',
-    accessShort: 'Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Prüfen Sie vorher, ob die Sprachausgabe auf Ihrem Gerät offline funktioniert. Ihre Sätze, Fotos, Sprachaufnahmen und Ihre Karte werden auf Ihrem Gerät gespeichert.',
+    accessText: 'Kostenlos, werbefrei, ohne Anmeldung. Läuft im Browser. Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Ihre Sätze, Fotos, Sprachaufnahmen und Ihr Aphasie-Ausweis werden auf Ihrem Gerät gespeichert.',
+    accessShort: 'Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Prüfen Sie vorher, ob die Sprachausgabe auf Ihrem Gerät offline funktioniert. Ihre Sätze, Fotos, Sprachaufnahmen und Ihr Aphasie-Ausweis werden auf Ihrem Gerät gespeichert.',
     voiceNotice: 'Die Standardsätze sind als Aufnahmen dabei. Eigene Sätze liest eine Stimme Ihres Geräts vor oder eine Stimme von Tap for Words, die Sie geladen haben.',
   },
   en: {

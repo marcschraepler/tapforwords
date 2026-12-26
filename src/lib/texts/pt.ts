@@ -1,6 +1,6 @@
 import type { SituationText, AppTexts } from './de';
 
-const APHASIA_CARD_SHORT = 'Faltam-me as palavras, não a compreensão.';
+const APHASIA_CARD_SHORT = 'Faltam-me as palavras, não a inteligência.';
 const APHASIA_CARD_SENTENCE = `Tenho afasia. ${APHASIA_CARD_SHORT}`;
 
 export const pt: AppTexts = {
@@ -717,7 +717,6 @@ export const pt: AppTexts = {
   },
   aphasiaCardPage: {
     choiceTitle: 'Na minha tela de bloqueio',
-    choiceText: 'Nem tudo cabe de forma legível. Na imagem fica o que está marcado.',
     choiceFull: 'Não cabe mais nada de forma legível.',
     person: 'Nome e pessoa de confiança',
     imageError: 'Não foi possível criar a imagem.',
@@ -749,15 +748,15 @@ export const pt: AppTexts = {
     freeTextNotice: 'Seus textos próprios não são traduzidos.',
     printToFull: 'O cartão está cheio demais para a carteira; a versão grande está selecionada.',
     title: 'Cartão de afasia gratuito para criar e imprimir',
-    description: 'Crie seu cartão pessoal de afasia, mostre, ouça em voz alta ou imprima para a carteira. Gratuito, sem cadastro.',
+    description: 'Crie seu cartão de afasia: mostre no celular, ouça em voz alta ou imprima para a carteira. Gratuito, sem cadastro. Também em PDF.',
     heading: 'Meu cartão de afasia',
     editTitle: 'Editar meu cartão',
     editDescription: 'Personalizar preferências de comunicação, dificuldades e informações opcionais.',
     zeigen: 'Mostrar meu cartão',
     bearbeiten: 'Editar meu cartão',
     lockScreen: 'Tela de bloqueio',
-    drucken: 'Imprimir o cartão',
-    printTitle: 'Imprimir o cartão',
+    drucken: 'Imprimir ou salvar o cartão',
+    printTitle: 'Imprimir ou salvar o cartão',
     printDescription: 'Imprimir seu cartão pessoal de afasia em tamanho cartão de crédito (86 × 54 mm).',
     printButton: 'Imprimir cartão',
     printNotice: 'Tamanho cartão de crédito (86 × 54 mm). Cartões mais longos são organizados na frente e verso para dobrar.',

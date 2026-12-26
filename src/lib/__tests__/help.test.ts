@@ -122,6 +122,6 @@ describe('Sprechhilfe: help', () => {
       if (language !== 'en') for (const sentence of sentencesOf(language)) expect(sentencesOf('en')).not.toContain(sentence);
     }
     expect(Object.values(helpTexts('fr').nav)).toEqual(['Aide', 'Communiquer avec les cases', 'Créer ses propres cases', 'Disposer les cases', 'Écrire', 'Dessiner', 'Trouver un mot', 'Ma carte d’aphasie', 'Pas de son ?', 'Installer l’app', 'Pour les proches']);
-    expect(Object.values(helpTexts('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Meine Aphasiekarte', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
+    expect(Object.values(helpTexts('de').nav)).toEqual(['Hilfe', 'Mit Kacheln sprechen', 'Eigene Kacheln erstellen', 'Kacheln anordnen', 'Schreiben', 'Zeichnen', 'Ein Wort finden', 'Mein Aphasie-Ausweis', 'Kein Ton?', 'App installieren', 'Für Angehörige']);
   });
 });

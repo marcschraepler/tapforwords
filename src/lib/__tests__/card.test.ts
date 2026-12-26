@@ -73,14 +73,22 @@ describe('Aphasia card', () => {
     expect(tel('+49 (170) 123-45 67')).toBe('+491701234567');
     expect(tel('')).toBe('');
     expect(tel('zu Hause')).toBe('');
+    expect(tel('+49 (0) 89 123456')).toBe('+4989123456');
+    expect(tel('089/123456')).toBe('089123456');
+    expect(tel('089 123456 / 0171 999999')).toBe('089123456');
   });
 
   it('takes over the former communication card', () => {
-    const updated = fromOldCard(JSON.stringify({ name: 'Erika', bitte3: 'Bitte nicht drängen.', kontaktTelefon: '0000' }))!;
+    const updated = fromOldCard(JSON.stringify({ name: 'Erika', bitte3: 'Bitte nicht drängen.', kontaktTelefon: '0000' }))!.card;
     expect(updated.kopf).toBe('eigen');
     expect(updated.bitten).toEqual(['zeit', 'langsam']);
     expect(updated.eigeneBitte).toBe('Bitte nicht drängen.');
     expect([updated.name, updated.kontaktTelefon, updated.aufSperrbild]).toEqual(['Erika', '0000', false]);
     expect(fromOldCard(null)).toBeNull();
+    // The former page stored its sentence under this German key.
+    expect(fromOldCard(JSON.stringify({ hinweisSatz: 'Ich spreche wenig.' }))!.card.eigen).toBe('Ich spreche wenig.');
+    const long = ['a', 'b', 'c'].map((c) => c.repeat(90));
+    const cut = fromOldCard(JSON.stringify({ bitte1: long[0], bitte2: long[1], bitte3: long[2] }))!;
+    expect([cut.card.eigeneBitte, ...cut.rest]).toEqual(long);
   });
 });

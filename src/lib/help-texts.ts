@@ -33,8 +33,8 @@ export interface HelpTexts {
 
 const RAW: Record<Language, HelpTexts> = {
   de: {
-    nav: { hilfe: 'Hilfe', kacheln: 'Mit Kacheln sprechen', eigene: 'Eigene Kacheln erstellen', anordnen: 'Kacheln anordnen', schreiben: 'Schreiben', zeichnen: 'Zeichnen', wort: 'Ein Wort finden', karte: 'Meine Aphasiekarte', ton: 'Kein Ton?', install: 'App installieren', angehoerige: 'Für Angehörige' },
-    beschreibung: 'Hilfe zu Tap for Words: Kacheln, Text schreiben, Wörter finden, Aphasiekarte und Ton.',
+    nav: { hilfe: 'Hilfe', kacheln: 'Mit Kacheln sprechen', eigene: 'Eigene Kacheln erstellen', anordnen: 'Kacheln anordnen', schreiben: 'Schreiben', zeichnen: 'Zeichnen', wort: 'Ein Wort finden', karte: 'Mein Aphasie-Ausweis', ton: 'Kein Ton?', install: 'App installieren', angehoerige: 'Für Angehörige' },
+    beschreibung: 'Hilfe zu Tap for Words: Kacheln, Text schreiben, Wörter finden, Aphasie-Ausweis und Ton.',
     wort: {
       intro: 'Sie beschreiben ein Wort. {anbieter} öffnet sich in einem anderen Fenster und schlägt Wörter vor.',
       so: 'So geht es',
@@ -78,9 +78,9 @@ const RAW: Record<Language, HelpTexts> = {
         { titel: 'Zeichnung ändern', saetze: ['„{undo}“ entfernt den letzten Strich.', '„{restart}“ gibt Ihnen eine leere Fläche. War das ein Versehen, tippen Sie auf „{undo}“.'] },
       ],
       hilfeKarte: [
-        { saetze: ['Die Aphasiekarte erklärt anderen Menschen, dass Sie Aphasie haben.'] },
+        { saetze: ['Der Aphasie-Ausweis erklärt anderen Menschen, dass Sie Aphasie haben.'] },
         { steps: ['Tippen Sie auf der Tafel oben auf „{card}“.', 'Zeigen Sie den Bildschirm.'] },
-        { titel: 'Karte ändern, drucken oder speichern', steps: ['Tippen Sie auf der Karte auf „{edit}“.', 'Wählen Sie „{bearbeiten}“, „{drucken}“ oder „{lockScreen}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
+        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie auf dem Ausweis auf „{edit}“.', 'Wählen Sie „{bearbeiten}“, „{drucken}“ oder „{lockScreen}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
       ],
       angehoerige: [
         { titel: 'Gemeinsam einrichten', saetze: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },

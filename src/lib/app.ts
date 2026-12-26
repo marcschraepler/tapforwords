@@ -210,7 +210,7 @@ export function pagePath(language: Language, page: PageKey): string {
 export const hreflangPair = (page: PageKey) => languageAlternates((language) => pagePath(language, page));
 
 /** Increment after every run of scripts/generate-og.mjs: messengers keep preview images for weeks. */
-export const APP_OG_VERSION = '2026-12-17';
+export const APP_OG_VERSION = '2026-12-26';
 
 /** Preview image when sharing. */
 export function previewImage(language: Language) {
@@ -219,6 +219,12 @@ export function previewImage(language: Language) {
     bild: `/og/sprechhilfe-${language}.png?v=${APP_OG_VERSION}`,
     alt: `${f.previewImage.fuss}. ${f.previewImage.alt.replace('{satz}', f.tafel[1].text)}`,
   };
+}
+
+/** Preview image of the card page: shows the card itself instead of the board. */
+export function cardPreviewImage(language: Language) {
+  const { karte } = appContent(language);
+  return { bild: `/og/aphasia-card-${language}.png?v=${APP_OG_VERSION}`, alt: `${karte.aphasiaCardTitle}: ${karte.titel} ${karte.kurz}` };
 }
 
 export { CUSTOM_MAX_COUNT, CUSTOM_MAX_LENGTH } from './limits';

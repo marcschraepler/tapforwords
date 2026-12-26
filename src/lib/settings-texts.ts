@@ -41,7 +41,7 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     shareIntro: 'Nur ausgewählte Kacheln weitergeben.',
     deleteTitle: 'Daten löschen',
     restoreQuestion: 'Sicherung wiederherstellen?',
-    restoreText: 'Ihre eigenen Kacheln, Fotos und Aufnahmen bleiben. Ersetzt werden: Ihre Aphasiekarte, geänderte Kacheln, die Reihenfolge und die Einstellungen.',
+    restoreText: 'Ihre eigenen Kacheln, Fotos und Aufnahmen bleiben. Ersetzt werden: Ihr Aphasie-Ausweis, geänderte Kacheln, die Reihenfolge und die Einstellungen.',
     offline: 'Offline',
     onDevice: 'Daten auf dem Gerät',
     external: 'Externe Dienste',

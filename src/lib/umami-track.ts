@@ -23,6 +23,7 @@ export const EVENTS = {
   'sprechhilfe-stopp': { quelle: ['gross', 'probe'] },
   'sprechhilfe-karte-angepasst': {},
   'sprechhilfe-drucken': {},
+  'sprechhilfe-karte-pdf': {},
   'sprechhilfe-sprache': { ziel: LANGUAGES },
   'sprechhilfe-link-kopieren': {},
   'sprechhilfe-app-start': { weg: ['startbildschirm', 'kurzbefehl'] },

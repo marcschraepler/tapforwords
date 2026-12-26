@@ -6,6 +6,7 @@
  */
 import { appContent, LANGUAGES, type Language, type LibraryPhrase } from './app';
 import { languageTag } from './bases';
+import { cardContent, DEFAULT_CARD } from './card';
 import { BOARD_IDS, type BoardId } from './board-ids';
 import type { SituationText } from './texts/de';
 
@@ -65,6 +66,11 @@ export const boardsPrintPath = (language: Language) => `${boardsPath(language)}p
 export const PDF_FOLDER = '/pdf/';
 export const boardPdfPath = (language: Language, id: BoardId) => `${PDF_FOLDER}tapforwords-${id}-${language}.pdf`;
 
+/** The card without any personal entry, printed from the page “Print or save card”. */
+export const cardPdfPath = (language: Language) => `${PDF_FOLDER}aphasia-card-${language}.pdf`;
+
+export const cardAddress = (language: Language) => (SITE_ORIGIN + appContent(language).pfade.karte).replace(/^https:\/\/|\/$/g, '');
+
 /** What QR code, visible address and “Copy link” of a board all lead to. */
 export const boardUrl = (language: Language, id: BoardId) => SITE_ORIGIN + boardPath(language, id);
 /** The same address as it is written on paper. */
@@ -84,3 +90,21 @@ export const boardSheets = () =>
       phrases: boardPhrases(language, id).map((p) => ({ id: p.id, word: p.wort, text: p.text })),
     })),
   );
+
+/** The ready-made cards for the same script: everything that must be readable on each. */
+export const cardSheets = () =>
+  LANGUAGES.map((language) => {
+    const f = appContent(language);
+    const card = cardContent(f.karte, DEFAULT_CARD);
+    return {
+      language,
+      lang: languageTag(language),
+      card: true as const,
+      page: f.pfade.karteDrucken,
+      url: `${SITE_ORIGIN}${f.pfade.karte}?von=druck`,
+      address: cardAddress(language),
+      title: `${card.aphasiaCardTitle} – Tap for Words`,
+      file: cardPdfPath(language),
+      texts: [card.aphasiaCardTitle, card.titel, card.kurz, card.bitte, ...card.bitten.map((b) => b.text)],
+    };
+  });

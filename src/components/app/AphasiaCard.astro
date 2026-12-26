@@ -45,8 +45,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
 
     <div class="sk-idcard-difficulty" data-sk-difficulty-wrap hidden>
       <p class="sk-idcard-label" data-sk="schwer-titel">{k.difficultTitle}</p>
-      <div class="sk-idcard-pills" data-sk="schwer-pills"></div>
-      <span class="sr-only" data-sk="schwer"></span>
+      <ul class="sk-idcard-pills" role="list" data-sk="schwer-pills"></ul>
     </div>
 
     <p class="sk-idcard-thanks" data-sk="dank" hidden>{k.dank}</p>
@@ -89,7 +88,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .sk-idcard-header {
     display: grid;
     gap: 0.375rem;
-    padding: 1.125rem 1.25rem 1.25rem;
+    padding: 1.125rem min(1.25rem, 6vw) 1.25rem;
     background: var(--tfw-card-header, #063c70);
     color: #ffffff;
   }
@@ -98,7 +97,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     align-items: center;
     gap: 0.375rem;
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: min(0.9375rem, 7vw);
     font-weight: 600;
     line-height: 1.2;
     color: rgba(255, 255, 255, 0.9);
@@ -129,7 +128,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .sk-idcard-body {
     display: grid;
     gap: 0.875rem;
-    padding: 1.125rem 1.25rem 1.25rem;
+    padding: 1.125rem min(1.25rem, 6vw) 1.25rem;
     background: var(--app-surface, #ffffff);
   }
   .sk-idcard-requests {
@@ -157,12 +156,12 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .sk-idcard-list :global(li) {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: min(0.75rem, 3.5vw);
   }
   .sk-idcard-list :global(.app-image) {
     flex-shrink: 0;
-    width: 2.375rem;
-    height: 2.375rem;
+    width: min(2.375rem, 12vw);
+    height: min(2.375rem, 12vw);
     object-fit: contain;
     mix-blend-mode: multiply;
   }
@@ -176,6 +175,9 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     display: none;
   }
   .sk-idcard-pills {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.375rem;

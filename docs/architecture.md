@@ -62,6 +62,7 @@ Goal: people who look for the name, for a free communication aid, for an aphasia
 | Title, description, canonical, share preview | `src/layouts/BaseLayout.astro`; texts in the language files, `about.ts`, `board-texts.ts`, `site-shell.ts` |
 | Language versions (`hreflang`) | `languageAlternates` in `src/lib/bases.ts`. English is `x-default` |
 | Structured data | `src/lib/structured-data.ts`: `#website`, `#application`, `#creator`, plus breadcrumbs on boards and card |
+| Aphasia card | Own preview picture per language (`scripts/generate-og.mjs`). The ready-made PDFs point to the card page with a canonical `Link` header (`public/_headers`), so the page is found and not the file |
 | Checks | `src/lib/__tests__/seo.test.ts` on the built site |
 
 Rules:
@@ -70,7 +71,7 @@ Rules:
 - **“Sprechhilfe” is not used in German titles:** in health care it commonly means devices that produce a voice, such as an electrolarynx.
 - **Facts only:** what the page itself shows; no ratings, user numbers, recommendations or effects. Google shows the rich result for apps only with real ratings or reviews; that is accepted.
 - **Title:** the start page begins with the name, every other page with its task, in the words people use locally.
-- **Aphasia card:** the page is the same for everyone. Personal entries exist only in the browser and never in the HTML or the address, so the page can be public.
+- **Aphasia card:** the page is the same for everyone. Personal entries exist only in the browser and never in the HTML or the address, so the page can be public. Whether the page starts with the explanation or with the own card is decided in the browser before the first paint; both versions are in the HTML. The PDF of the own card is made in the browser (`src/lib/client/card-pdf.ts`).
 - **Not used on purpose:** `lastmod` (no reliable date per page), FAQ data, medical page types, `llms.txt` (no known search engine reads it), separate landing pages per keyword.
 
 Words per language. They come from local professional usage and search results, not from measured search volume; check them against Search Console.
@@ -78,7 +79,7 @@ Words per language. They come from local professional usage and search results, 
 | | Communication aid | Aphasia card | Boards |
 |---|---|---|---|
 | en | AAC app, communication aid | aphasia ID card | communication boards |
-| de | Aphasie-App, Kommunikationshilfe, Unterstützte Kommunikation | Aphasiekarte | Kommunikationstafeln |
+| de | Aphasie-App, Kommunikationshilfe, Unterstützte Kommunikation | Aphasie-Ausweis | Kommunikationstafeln |
 | fr | application CAA, aide à la communication | carte d’aphasie | tableaux de communication |
 | it | app CAA | scheda afasia | tavole di comunicazione |
 | es | app de CAA | tarjeta de afasia | tableros de comunicación |

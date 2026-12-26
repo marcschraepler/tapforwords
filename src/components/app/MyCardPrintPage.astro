@@ -1,13 +1,17 @@
 ---
 /**
- * Printable aphasia card for the wallet (86 × 54 mm credit card format).
- * Longer cards are split across front and back for folding; in addition
- * a larger print version is available. Works without background printing.
+ * “Print or save card”: the card for the wallet (86 × 54 mm) or large, on paper or as a PDF made on the device, in one
+ * or two languages. The language of the card and the choice about name and contact apply to this copy only.
+ * All sizes inside the card are in mm and pt: enlarged text of the browser must not change what comes out of the printer.
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
-import { appContent, type Language } from '../../lib/app';
+import { appContent, LANGUAGES, type Language } from '../../lib/app';
+import { APP_NAMES, languageTag } from '../../lib/bases';
+import { cardPdfPath, SITE_ORIGIN } from '../../lib/board-templates';
+import { CARD_TEXTS } from '../../lib/card-texts';
+import { NATIVE } from '../../lib/native';
 import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
@@ -17,6 +21,7 @@ interface Props {
 const { language } = Astro.props;
 const f = appContent(language);
 const t = f.cardPage;
+const c = CARD_TEXTS[language];
 const k = cardContent(f.karte, DEFAULT_CARD);
 ---
 
@@ -31,63 +36,96 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   gear={false}
   jaNein={false}
 >
-  <div class="skd-wrap" data-app-card-print data-large="false" data-twosided="false">
-    <p class="app-hint skd-hint" data-app-not-print data-app-print-info>{t.printNotice}</p>
-
-    <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull}</p>
-
+  <div class="skd-wrap" data-app-card-print data-large="false" data-sides="1" data-file={f.aphasiaCardPage.datei + '.pdf'}>
     <fieldset class="skd-format" data-app-not-print>
       <legend>{t.format}</legend>
       <label><input type="radio" name="format" value="klein" checked /><span>{t.printSmall}</span></label>
       <label><input type="radio" name="format" value="gross" /><span>{t.printLarge}</span></label>
     </fieldset>
 
-    <div class="skd-sheet">
-      <article class="skd-card skd-front" aria-label={k.aphasiaCardTitle}>
-        <header class="skd-header">
-          <p class="skd-brand" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
-          <p class="skd-title" data-sk="titel">{k.titel}</p>
-          <p class="skd-short" data-sk="kurz">{k.kurz}</p>
-        </header>
-        <div class="skd-body">
-          <p class="skd-label" data-sk="bitte">{k.bitte}</p>
-          <ul class="skd-list" role="list" data-sk="bitten">
-            {k.bitten.map((b) => <li>{b.text}</li>)}
-          </ul>
-        </div>
-      </article>
+    <p class="app-hint skd-hint" data-app-not-print data-app-print-info>{t.printNotice}</p>
+    <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull}</p>
 
-      <article class="skd-card skd-rear" data-app-print-backside hidden aria-label={t.sectionAboutMich}>
-        <div class="skd-body">
-          <div class="skd-difficulty" data-sk-difficulty-wrap hidden>
-            <p class="skd-label" data-sk="schwer-titel">{k.difficultTitle}</p>
-            <p class="skd-difficulty-text" data-sk="schwer"></p>
+    <div class="skd-format" data-app-not-print data-app-print-contact hidden>
+      <label><input type="checkbox" name="kontakt" checked autocomplete="off" /><span>{c.withContact}</span></label>
+    </div>
+
+    <div class="skd-sheet">
+      {/* The second one is filled when a second language is chosen. */}
+      {[0, 1].map((i) => (
+        <div class="skd-pair" data-app-print-language lang={languageTag(language)}>
+        <article class="skd-card skd-front" aria-label={k.aphasiaCardTitle} hidden={i > 0}>
+          <header class="skd-header">
+            <p class="skd-brand" data-sk="ausweis-titel">{k.aphasiaCardTitle}</p>
+            <p class="skd-title" data-sk="titel">{k.titel}</p>
+            <p class="skd-short" data-sk="kurz">{k.kurz}</p>
+          </header>
+          <div class="skd-body">
+            <p class="skd-label" data-sk="bitte">{k.bitte}</p>
+            <ul class="skd-list" role="list" data-sk="bitten">
+              {k.bitten.map((b) => <li>{b.text}</li>)}
+            </ul>
           </div>
-          <p class="skd-thanks" data-sk="dank" hidden>{k.dank}</p>
-          <div class="skd-footer" data-sk-footer-wrap hidden>
-            <div data-sk-name-wrap hidden>
-              <span class="skd-small"><span data-sk="name-label">{k.nameLabel}</span>: </span>
-              <strong data-sk="name"></strong>
+        </article>
+
+        <article class="skd-card skd-rear" hidden aria-label={k.aphasiaCardTitle}>
+          <div class="skd-body">
+            <div class="skd-difficulty" data-sk-difficulty-wrap hidden>
+              <p class="skd-label" data-sk="schwer-titel">{k.difficultTitle}</p>
+              <p class="skd-difficulty-text" data-sk="schwer"></p>
             </div>
-            <div data-sk-contact-wrap hidden>
-              <span class="skd-small"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
-              <span data-sk="kontakt-name"></span>{' '}
-              <span data-sk="kontakt-telefon"></span>
+            <p class="skd-thanks" data-sk="dank" hidden>{k.dank}</p>
+            <div class="skd-footer" data-sk-footer-wrap hidden>
+              <div data-sk-name-wrap hidden>
+                <span class="skd-small"><span data-sk="name-label">{k.nameLabel}</span>: </span>
+                <strong data-sk="name"></strong>
+              </div>
+              <div data-sk-contact-wrap hidden>
+                <span class="skd-small"><span data-sk="kontakt-label">{k.contactLabel}</span>: </span>
+                <span data-sk="kontakt-name"></span>{' '}
+                <span data-sk="kontakt-telefon"></span>
+              </div>
             </div>
           </div>
+        </article>
         </div>
-      </article>
+      ))}
     </div>
 
     <div class="skd-actions" data-app-not-print>
-      <button type="button" class="app-button-main skd-button" data-app-print>
+      <button type="button" class="app-button-main skd-button skd-pdf" data-app-card-pdf>
+        <Icon name="ph:download-simple-bold" aria-hidden="true" />
+        <span>{c.savePdf}</span>
+      </button>
+      <button type="button" class="app-button skd-button skd-print" data-app-print>
         <Icon name="ph:printer-bold" aria-hidden="true" />
         <span>{t.printButton}</span>
       </button>
-
-
+      <p class="app-error skd-hint" data-app-card-pdf-error hidden>{c.pdfFailed.replace('{button}', t.printButton)}</p>
       <p class="app-hint skd-moment">{t.snapshot}</p>
     </div>
+
+    <section class="skd-languages" aria-labelledby="skd-languages" data-app-not-print>
+        <h2 id="skd-languages">{c.languages}</h2>
+        <label class="skd-select">
+          <span>{t.cardLanguage}</span>
+          <select name="sprache" autocomplete="off">
+            {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)} selected={s === language}>{APP_NAMES[s]}</option>)}
+          </select>
+        </label>
+        <label class="skd-select">
+          <span>{c.secondLanguage}</span>
+          <select name="sprache2" autocomplete="off">
+            <option value="" selected>{c.none}</option>
+            {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)}>{APP_NAMES[s]}</option>)}
+          </select>
+        </label>
+        <p class="app-hint skd-hint" data-app-print-freetext hidden>{t.freeTextNotice}</p>
+    </section>
+
+    <p class="skd-ready" data-app-not-print data-app-card-online>
+      <a href={(NATIVE ? SITE_ORIGIN : '') + cardPdfPath(language)} target="_blank" rel="noopener">{c.readyPdf}<span class="sr-only"> ({f.frame.newWindow})</span></a>
+    </p>
   </div>
 </AppLayout>
 
@@ -100,6 +138,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-hint {
     margin: 0;
   }
+  .skd-hint[hidden] { display: none; }
   .skd-sheet {
     display: grid;
     gap: 0.75rem;
@@ -109,63 +148,92 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     border-radius: var(--app-radius);
     background: var(--app-surface);
   }
-  .skd-card {
+  .skd-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    justify-items: center;
     width: 100%;
-    max-width: 24rem;
-    border: 1.5px solid #14283d;
-    border-radius: 0.5rem;
+  }
+  .skd-pair:not(:has(.skd-card:not([hidden]))) {
+    display: none;
+  }
+
+  /* Wallet size 86 × 54 mm. */
+  .skd-card {
+    --size: calc(7.5pt * var(--skd-scale, 1));
+    box-sizing: border-box;
+    width: 86mm;
+    min-height: 54mm;
+    max-width: 100%;
+    border: 0.6pt solid #14283d;
+    border-radius: 2.5mm;
     background: #ffffff;
     color: #14283d;
     overflow: hidden;
     overflow-wrap: anywhere;
+    font-size: var(--size);
+    line-height: 1.25;
+    break-inside: avoid;
   }
   .skd-card[hidden] {
     display: none;
   }
   .skd-header {
-    padding: 0.625rem 0.75rem;
+    padding: 2.5mm 3.5mm;
     background: #063c70;
     color: #ffffff;
-    border-bottom: 1.5px solid #14283d;
+    border-bottom: 0.6pt solid #14283d;
+  }
+  .skd-header p,
+  .skd-body p {
+    margin: 0;
   }
   .skd-brand {
-    margin: 0;
-    font-size: 0.75rem;
+    font-size: calc(var(--size) * 0.87);
     font-weight: 600;
-    opacity: 0.92;
   }
-  .skd-title {
-    margin: 0.125rem 0 0;
-    font-size: 1.125rem;
+  .skd-header .skd-title {
+    margin-top: 0.4mm;
+    font-size: calc(var(--size) * 1.4);
     font-weight: 700;
     line-height: 1.15;
   }
-  .skd-short {
-    margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.3;
+  .skd-header .skd-short {
+    margin-top: 0.7mm;
+    font-size: calc(var(--size) * 0.94);
   }
   .skd-short[hidden] {
     display: none;
   }
   .skd-body {
     display: grid;
-    gap: 0.5rem;
-    padding: 0.625rem 0.75rem;
+    gap: 1.5mm;
+    padding: 2.5mm 3.5mm;
   }
   .skd-label {
-    margin: 0;
-    font-size: 0.8125rem;
     font-weight: 700;
   }
   .skd-list {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.8mm;
     margin: 0;
-    padding-left: 1rem;
-    font-size: 0.8125rem;
+    padding: 0;
+    list-style: none;
     font-weight: 600;
-    line-height: 1.25;
+  }
+  .skd-list :global(li) {
+    position: relative;
+    padding-left: 0.9em;
+  }
+  /* A border instead of a background: printers leave backgrounds out by default. */
+  .skd-list :global(li)::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: 0;
+    border: 0.17em solid currentColor;
+    border-radius: 50%;
   }
   .skd-difficulty[hidden],
   .skd-thanks[hidden],
@@ -173,30 +241,47 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-footer [hidden] {
     display: none;
   }
-  .skd-difficulty-text,
-  .skd-thanks,
-  .skd-footer {
-    margin: 0;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
   .skd-footer {
     display: grid;
-    gap: 0.25rem;
-    padding-top: 0.375rem;
-    border-top: 1px solid #c5ccd4;
+    gap: 0.8mm;
+    padding-top: 1.2mm;
+    border-top: 0.5pt solid #c5ccd4;
   }
   .skd-small {
     color: #52606d;
   }
+  /* The preview has the real size of the card, which is wider than the smallest phones. */
+  @media screen and (max-width: 389px) {
+    .skd-wrap[data-large='false'] .skd-card { zoom: 0.76; }
+  }
+
+  .skd-wrap[data-large='true'] .skd-card {
+    --size: 14pt;
+    width: 100%;
+    min-height: 0;
+    max-width: 170mm;
+    border-width: 1pt;
+    border-radius: 4mm;
+  }
+  .skd-wrap[data-large='true'] .skd-header {
+    padding: 5mm 6mm;
+  }
+  .skd-wrap[data-large='true'] .skd-body {
+    gap: 3mm;
+    padding: 5mm 6mm 6mm;
+  }
+  .skd-wrap[data-large='true'] .skd-list {
+    gap: 2mm;
+  }
+
   .skd-format { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .skd-format[hidden] { display: none; }
   .skd-format legend { margin-bottom: 0.375rem; padding: 0; font-size: 1.0625rem; font-weight: 700; }
-  .skd-format label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .skd-format label { display: flex; align-items: center; gap: min(0.75rem, 3vw); min-height: 3.5rem; padding: 0.625rem min(0.875rem, 4vw); border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
   .skd-format label:has(:checked) { border-color: var(--app-blue); background: var(--app-blue-light); }
   .skd-format label:has(:disabled) { color: var(--app-quiet); cursor: default; }
-  .skd-format span { min-width: 0; overflow-wrap: anywhere; }
-  .skd-format input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
-  .skd-hint[hidden] { display: none; }
+  .skd-format span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+  .skd-format input { flex: none; width: min(1.375rem, 7vw); height: min(1.375rem, 7vw); accent-color: var(--tfw-primary); }
   .skd-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -209,80 +294,71 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-moment {
     margin: 0.25rem 0 0;
   }
-
-  /* Larger print version */
-  .skd-wrap[data-large='true'] .skd-card {
-    max-width: 100%;
+  .skd-languages {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
   }
-  .skd-wrap[data-large='true'] .skd-title {
-    font-size: 1.5rem;
+  .skd-languages h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
   }
-  .skd-wrap[data-large='true'] .skd-short,
-  .skd-wrap[data-large='true'] .skd-label,
-  .skd-wrap[data-large='true'] .skd-list,
-  .skd-wrap[data-large='true'] .skd-difficulty-text,
-  .skd-wrap[data-large='true'] .skd-thanks,
-  .skd-wrap[data-large='true'] .skd-footer {
-    font-size: 1rem;
+  .skd-select {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
   }
-
-  /* Default: credit card format 86 × 54 mm (front and back for folding/cutting out) */
-  .skd-wrap[data-large='false'] .skd-card {
-    width: 86mm;
-    min-height: 54mm;
-    max-width: 100%;
-    border: 0.6pt solid #14283d;
-    border-radius: 2.5mm;
-    break-inside: avoid;
+  .skd-select select {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1.5px solid var(--app-line-button);
+    border-radius: var(--app-radius-small);
+    background: var(--app-surface);
+    color: var(--app-ink);
+    font: inherit;
   }
-  /* The preview has the real size of the card, which is wider than the smallest phones. */
-  @media screen and (max-width: 389px) {
-    .skd-wrap[data-large='false'] .skd-card { zoom: 0.76; }
+  .skd-ready {
+    margin: 0;
   }
-  .skd-wrap[data-large='false'] .skd-header {
-    padding: 2.5mm 3.5mm;
+  .skd-ready[hidden] {
+    display: none;
   }
-  .skd-wrap[data-large='false'] .skd-brand {
-    font-size: 6.5pt;
-  }
-  .skd-wrap[data-large='false'] .skd-title {
-    font-size: 10.5pt;
-  }
-  .skd-wrap[data-large='false'] .skd-short {
-    font-size: 7pt;
-  }
-  .skd-wrap[data-large='false'] .skd-body {
-    gap: 1.5mm;
-    padding: 2.5mm 3.5mm;
-  }
-  .skd-wrap[data-large='false'] .skd-label,
-  .skd-wrap[data-large='false'] .skd-list,
-  .skd-wrap[data-large='false'] .skd-difficulty-text,
-  .skd-wrap[data-large='false'] .skd-thanks,
-  .skd-wrap[data-large='false'] .skd-footer {
-    font-size: 7.5pt;
-    line-height: 1.25;
+  .skd-ready a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--app-blue-deep);
+    font-size: 1.0625rem;
+    font-weight: 600;
   }
 
   @media print {
+    :global(.app:has([data-app-card-print]) .app-bar) { display: none; }
     .skd-sheet {
+      justify-items: start;
       padding: 0;
       border: 0;
-      justify-items: start;
-      gap: 4mm;
+      gap: 6mm;
     }
-    /* Without background printing the card still stays readable and high in contrast */
+    /* Front and back next to each other: folded along the shared line they become one card. */
+    .skd-wrap[data-large='false'] .skd-sheet {
+      grid-template-columns: repeat(2, 86mm);
+      gap: 0;
+    }
+    .skd-wrap[data-large='false'] .skd-pair {
+      display: contents;
+    }
+    .skd-wrap[data-large='true'] .skd-pair {
+      justify-items: start;
+      gap: 6mm;
+    }
+    /* Dark text on white: printers leave the blue background out by default, white letters would disappear with it. */
     .skd-header {
       background: #ffffff;
       color: #14283d;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .skd-wrap[data-large='true'] .skd-card {
-      width: 100%;
-      max-width: 170mm;
-      border: 1pt solid #14283d;
-      break-inside: avoid;
     }
   }
 </style>

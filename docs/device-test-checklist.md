@@ -120,8 +120,9 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 5. VoiceOver/TalkBack: the language choice is announced with its name; French card text is pronounced in French.
 6. Lock screen page: the preview appears first and is never empty without a message. „Bild anpassen“ (only for full cards): tick and untick, the preview changes, an item that no longer fits is rejected. Set the picture as lock screen with clock, widgets and a notification: nothing important is covered or cropped, text is readable at arm's length.
 7. Sheets (adjust, setup, emergency): open, close with „Schließen“, swipe down; the top of the sheet is not hidden behind notch or status bar. „Für Notfallinformationen kopieren“, also in airplane mode, then paste into Medical ID (iPhone) or the Android equivalent; check the menu names.
-8. Print: „Karte drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
-9. Update from the previous version with a saved card: the card and backups are unchanged.
+8. PDF: „Als PDF speichern“ on iPhone and Android, web and app, with and without name and contact, and in two languages: the share menu opens, the file opens in Files, Acrobat and Preview, printed at 100 % the card measures 86 × 54 mm, VoiceOver reads heading and list.
+9. Print: „Ausweis drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
+10. Update from the previous version with a saved card: the card and backups are unchanged.
 
 ## 7a. Board in three zones (1.8.1)
 

@@ -49,7 +49,7 @@ npm run voices:fetch
 npm run deploy
 ```
 
-`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models or one of the 78 printed boards are missing, if a printed board does not belong to this build, something is not committed, the current commit is not the tagged release or its GitHub Release does not exist yet. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
+`npm run deploy` first runs `deploy:check` and uploads only if that passes: it stops if the voice models or one of the 91 printed PDF files (78 boards, 13 aphasia cards) are missing, if a printed board does not belong to this build, something is not committed, the current commit is not the tagged release or its GitHub Release does not exist yet. Do not call `wrangler pages deploy` directly for production. To look without uploading: `npm run deploy:check`.
 
 ### Preview on the phone
 

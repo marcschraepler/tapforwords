@@ -23,6 +23,7 @@ const { tr } = await import('../src/lib/texts/tr.ts');
 const { uk } = await import('../src/lib/texts/uk.ts');
 const { ru } = await import('../src/lib/texts/ru.ts');
 const { zh } = await import('../src/lib/texts/zh.ts');
+const { CARD_TEXTS } = await import('../src/lib/card-texts.ts');
 const LANGUAGES = [['de', de], ['fr', fr], ['it', it], ['en', en], ['sv', sv], ['es', es], ['pt', pt], ['nl', nl], ['pl', pl], ['tr', tr], ['uk', uk], ['ru', ru], ['zh', zh]];
 
 const target = join(process.cwd(), 'public/og');
@@ -103,6 +104,55 @@ for (const [language, t] of LANGUAGES) {
   console.log(file);
 }
 
+// Preview image of the card page: the card itself, also within the middle square.
+function cardImage(t, c) {
+  const inner = 530;
+  let scale = 1;
+  let rows;
+  let headHeight;
+  let height;
+  do {
+    const block = (text, size, weight, colour, before, point = false) => {
+      const g = Math.round(size * scale);
+      return wrap(text, Math.floor((inner - (point ? 30 : 0)) / (g * (weight >= 700 ? 0.55 : 0.5)))).map((z, i) => ({ z, g, weight, colour, before: i ? 0 : before * scale, point: point && i === 0, x: point ? 30 : 0 }));
+    };
+    const head = [...block(t.karte.titel, 44, 800, '#FFFFFF', 0), ...block(t.karte.kurz, 25, 500, '#FFFFFF', 8)];
+    const body = [...block(t.karte.bitte, 27, 700, '#14283D', 0), ...t.karte.notices.flatMap((h) => block(h, 27, 600, '#14283D', 8, true))];
+    const sum = (list) => list.reduce((s, z) => s + z.before + z.g * 1.22, 0);
+    headHeight = sum(head) + 44;
+    height = headHeight + sum(body) + 48;
+    rows = [head, body];
+    scale -= 0.04;
+  } while (height > 400 && scale > 0.5);
+  const top = 112 + (400 - height) / 2;
+  const lines = rows.flatMap((list, i) => {
+    let y = top + (i ? headHeight + 20 : 18);
+    return list.map((z) => {
+      y += z.before + z.g * 1.22;
+      const dot = z.point ? `<circle cx="${344}" cy="${y - z.g * 0.55}" r="5" fill="${z.colour}"/>` : '';
+      return `${dot}<text x="${335 + z.x}" y="${y - z.g * 0.22}" font-family="${FONT}" font-size="${z.g}" font-weight="${z.weight}" fill="${z.colour}">${esc(z.z)}</text>`;
+    });
+  });
+  const text = (y, size, weight, colour, content) => `<text x="600" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${colour}" text-anchor="middle">${esc(content)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect width="1200" height="630" fill="#FFFFFF"/>
+    <rect width="1200" height="12" fill="#07549A"/>
+    ${text(82, matching([c.entryTitle], 600, 54, 800), 800, '#14283D', c.entryTitle)}
+    <clipPath id="card"><rect x="300" y="${top}" width="600" height="${height}" rx="22"/></clipPath>
+    <g clip-path="url(#card)"><rect x="300" y="${top}" width="600" height="${height}" fill="#FFFFFF"/><rect x="300" y="${top}" width="600" height="${headHeight}" fill="#063C70"/></g>
+    <rect x="300" y="${top}" width="600" height="${height}" rx="22" fill="none" stroke="#14283D" stroke-width="3"/>
+    ${lines.join('')}
+    ${text(564, matching([c.free], 620, 28, 700), 700, '#07549A', c.free)}
+    ${text(604, 24, 600, '#52606D', 'Tap for Words')}
+  </svg>`;
+}
+
+for (const [language, t] of LANGUAGES) {
+  const file = `aphasia-card-${language}.png`;
+  await sharp(Buffer.from(cardImage(t, CARD_TEXTS[language]))).png({ compressionLevel: 9, palette: true }).toFile(join(target, file));
+  console.log(file);
+}
+
 // Lock screen (iPhone Pro Max, 1290×2796): space stays free at the top for time and date,
 // at the bottom for torch and camera. Other phones crop at the edge, not in the middle.
 function lockScreen(t) {
@@ -145,8 +195,7 @@ function lockScreen(t) {
     }
   }
   const bottom = top + height;
-  const more = wrap(t.aphasiaCardPage.more, 48);
-  const footer = [...more.map((z) => ({ z, g: 42, weight: 400 })), { z: t.shortAddress, g: matching([t.shortAddress], 1100, 46, 700), weight: 700 }]
+  const footer = [{ z: t.shortAddress, g: matching([t.shortAddress], 1100, 46, 700), weight: 700 }]
     .map((z, i) => `<text x="${B / 2}" y="${bottom + 90 + i * 60}" font-family="${FONT}" font-size="${z.g}" font-weight="${z.weight}" fill="#FFFFFF" text-anchor="middle">${esc(z.z)}</text>`)
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${B}" height="2796" viewBox="0 0 ${B} 2796">

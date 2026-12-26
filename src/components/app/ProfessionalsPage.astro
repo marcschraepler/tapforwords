@@ -5,7 +5,9 @@ import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts, backgroundTexts } from '../../lib/about';
-import { boardsPrintPath } from '../../lib/board-templates';
+import { boardsPrintPath, cardPdfPath, SITE_ORIGIN } from '../../lib/board-templates';
+import { CARD_TEXTS } from '../../lib/card-texts';
+import { NATIVE } from '../../lib/native';
 import { helpTexts } from '../../lib/help-texts';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
@@ -36,10 +38,12 @@ const { overview: t, design } = PROFESSIONAL_TEXTS[language];
   {t.evaluation.text.map((x) => <p>{x}</p>)}
   <h2>{t.resources.title}</h2>
   {t.resources.text.map((x) => <p>{x}</p>)}
+  <p>{CARD_TEXTS[language].together}</p>
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={boardsPrintPath(language)} label={SETTINGS_TEXTS[language].printBoards} symbol="ph:printer-bold" /></li>
       <li><Route href={f.pfade.karte} label={f.cardPage.heading} symbol="ph:identification-card-bold" /></li>
+      <li><Route href={(NATIVE ? SITE_ORIGIN : '') + cardPdfPath(language)} label={CARD_TEXTS[language].readyPdf} symbol="ph:file-text-bold" target="_blank" rel="noopener" extern externNotice={f.frame.newWindow} /></li>
       <li><Route href={f.pfade.angehoerige} label={help.angehoerige} symbol="ph:users-bold" /></li>
     </ul>
   </div>

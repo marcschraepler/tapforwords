@@ -8,8 +8,8 @@ const INNER = 970;
 const TOP = 880;
 /** Box and footer lines end at 2500 px: below that are torch, camera and gesture bar. */
 const BOX_MAX = 1450;
-/** 48 px in the 1290 px wide image are 16 pt on the iPhone; nothing is ever set smaller. */
-export const FONT_MIN = 48;
+/** 56 px in the 1290 px wide image are almost 19 pt on the iPhone: read by someone else, at arm's length. Nothing is ever set smaller. */
+export const FONT_MIN = 56;
 const SCALE_MIN = FONT_MIN / 58;
 const FONT = 'Inter, "Inter Variable", system-ui, sans-serif';
 
@@ -18,7 +18,6 @@ type Line = { z: string; g: number; weight: number; x: number; kopf?: boolean } 
 export interface LockScreenDetails {
   content: CardContent;
   withPerson: boolean;
-  more: string;
   shortAddress: string;
 }
 
@@ -84,6 +83,7 @@ function set(ctx: CanvasRenderingContext2D, { content: k, withPerson }: LockScre
     if (k.name) bodyLines.push(...block(`${k.nameLabel}: ${k.name}`, s(56), 700));
     if (k.anrufen) bodyLines.push(...block(k.anrufen, s(54), 600));
   }
+  if (!bodyLines.length) return { lines: headLines, headHeight, height: headHeight };
   const bodyHeight = bodyLines.reduce((sum, z) => sum + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(116);
   return { lines: [...headLines, { abstand: g(64) }, ...bodyLines], headHeight, height: headHeight + bodyHeight };
 }
@@ -157,10 +157,8 @@ export async function drawLockScreen(details: LockScreenDetails): Promise<Blob |
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center';
   const bottom = TOP + sentence.height;
-  ctx.font = `400 42px ${FONT}`;
-  ctx.fillText(details.more, B / 2, bottom + 90, 1130);
   ctx.font = `700 46px ${FONT}`;
-  ctx.fillText(details.shortAddress, B / 2, bottom + 150, 1130);
+  ctx.fillText(details.shortAddress, B / 2, bottom + 90, 1130);
 
   try {
     return asBlob(surface, 'image/png');

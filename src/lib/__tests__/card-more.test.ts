@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { REQUEST_IDS, DIFFICULT_IDS, DEFAULT_CARD, cleanCard, cardContent, emergencyText, lockContent, lockItem, lockSuggestion, type Card } from '../card';
+import { REQUEST_IDS, DIFFICULT_IDS, DEFAULT_CARD, cleanCard, cardContent, emergencyText, lockAfterEdit, lockChoice, lockContent, lockItem, lockSuggestion, lockWithoutLast, withoutContact, type Card } from '../card';
 import { buildBackup, readBackup } from '../backup';
 import { wrap } from '../client/lock-screen';
+import { arrange, paperSize } from '../client/card-pdf';
 import { cardInLanguage } from '../client/card';
 import { STORAGE_KEYS } from '../client/storage';
 import { LANGUAGES, appContent } from '../app';
@@ -85,5 +86,71 @@ describe('Card language', () => {
     cardInLanguage(box, 'de');
     expect(box.querySelector('[data-sk="titel"]')!.textContent).toBe(t.titel);
     expect(notice.hidden).toBe(true);
+  });
+});
+
+describe('Lock screen selection after editing', () => {
+  const before: Card = { ...DEFAULT_CARD, sperrWahl: ['kurz', 'zeit', 'langsam'] };
+
+  it('follows exchanged requests instead of silently losing them', () => {
+    expect(lockAfterEdit(before, { ...before, bitten: ['zeit', 'direkt'] })).toEqual(['kurz', 'zeit', 'direkt']);
+    expect(lockAfterEdit(before, { ...before, bitten: ['zeit', 'langsam', 'jaNein', 'tempo'] })).toEqual(['kurz', 'zeit', 'langsam', 'tempo']);
+  });
+
+  it('goes back to the suggestion when no chosen request is left, and stays without a selection', () => {
+    expect(lockAfterEdit(before, { ...before, bitten: ['tempo'] })).toBeUndefined();
+    expect(lockAfterEdit(DEFAULT_CARD, { ...DEFAULT_CARD, bitten: ['tempo'] })).toBeUndefined();
+  });
+});
+
+describe('Lock screen picture that would lose its requests', () => {
+  it('falls back to the suggestion when the stored choice names only requests that are gone', () => {
+    const card: Card = { ...DEFAULT_CARD, sperrWahl: ['kurz', 'aufschreiben', 'zeigen'] };
+    expect(lockChoice(card)).toEqual(lockSuggestion(card));
+    expect(lockChoice({ ...card, sperrWahl: ['kurz', 'zeit', 'zeigen'] })).toEqual(['kurz', 'zeit']);
+    expect(lockChoice({ ...card, sperrWahl: ['kurz'] })).toEqual(['kurz']);
+  });
+
+  it('gives up thanks and difficulties first and one request last', () => {
+    const order: string[] = [];
+    let choice = ['kurz', 'zeit', 'langsam', 'schwer', 'dank'] as ReturnType<typeof lockChoice>;
+    while (choice.length) {
+      const next = lockWithoutLast(choice);
+      order.push(choice.find((id) => !next.includes(id))!);
+      choice = next;
+    }
+    expect(order).toEqual(['dank', 'schwer', 'langsam', 'kurz', 'zeit']);
+  });
+});
+
+describe('Card as PDF', () => {
+  const A4: [number, number] = [595, 842];
+  const wallet = { w: 243.8, h: 153 };
+
+  it('takes Letter only where printers hold it', () => {
+    expect(paperSize(['en-US'])).toEqual([612, 792]);
+    expect(paperSize(['fr-CA', 'fr'])).toEqual([612, 792]);
+    for (const locale of ['de-DE', 'en-GB', 'pt-BR', 'en']) expect(paperSize([locale])[1], locale).toBeCloseTo(841.9, 1);
+    expect(paperSize([])[1]).toBeCloseTo(841.9, 1);
+  });
+
+  it('puts front and back of the wallet card next to each other without a gap', () => {
+    const [front, back] = arrange([wallet, wallet], false, A4);
+    expect(back.x - front.x).toBeCloseTo(wallet.w);
+    expect([front.page, back.page, front.top - back.top]).toEqual([0, 0, 0]);
+    expect(front.x).toBeGreaterThan(28);
+  });
+
+  it('breaks large cards onto further pages and never between the lines of one card', () => {
+    const places = arrange([{ w: 480, h: 400 }, { w: 480, h: 300 }, { w: 480, h: 500 }], true, A4);
+    expect(places.map((p) => p.page)).toEqual([0, 0, 1]);
+    // A card higher than the page still gets a page of its own instead of an endless row of empty ones.
+    expect(arrange([{ w: 480, h: 900 }], true, A4)[0].page).toBe(0);
+  });
+
+  it('leaves out name and contact when asked to', () => {
+    const { name, kontaktName, kontaktTelefon, bitten } = withoutContact(full);
+    expect([name, kontaktName, kontaktTelefon]).toEqual(['', '', '']);
+    expect(bitten).toEqual(full.bitten);
   });
 });
