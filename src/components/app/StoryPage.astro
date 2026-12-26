@@ -1,9 +1,9 @@
 ---
-/** Origin story in the app: heading and text are the same as on the website “Über die App”. */
+/** Origin story in the app: the text of the website “Über die App”, then where the project comes from (formerly a page of its own). */
 import ArticlePage from './ArticlePage.astro';
 import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
-import { aboutAppTexts } from '../../lib/about';
+import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
 import { WEB_TEXTS } from '../../lib/web-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -12,9 +12,14 @@ const [, who, why] = WEB_TEXTS[language].ueber.behind;
 const title = aboutAppTexts(language).nav.geschichte;
 const NAME = 'Marc Schraepler von Gerlach';
 const [before, after] = who.split(NAME);
+const u = aboutSiteTexts(language);
+const PROJECT = 'Schlaganfall Navigator';
+const [projectBefore, projectAfter] = u.originsText.split(PROJECT);
+const projectLanguage = ['de', 'en', 'fr'].includes(language) ? undefined : 'en';
 ---
 
 <ArticlePage language={language} seite="geschichte" title={`Tap for Words: ${title}`} description={why} heading={title} backHref={f.pfade.info}>
   <p>{before}<a href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}<ExternalNotice text={f.frame.newWindow} /></a>{after}</p>
   <p>{why}</p>
+  <p>{projectBefore}<a href={u.navigatorPath} target="_blank" rel="noopener" hreflang={projectLanguage}>{PROJECT}<ExternalNotice text={f.frame.newWindow} /></a>{projectAfter}</p>
 </ArticlePage>

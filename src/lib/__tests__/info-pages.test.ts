@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
-import { SETTINGS_TEXTS } from '../settings-texts';
+import { PROFESSIONAL_TEXTS } from '../professional-texts';
+import { SCOPE_TEXTS } from '../scope-texts';
+import { offlinePages } from '../worker';
 import { versionsText } from '../version';
 import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, citationParts, sourceById } from '../about';
 
@@ -23,48 +25,72 @@ describe('Tap for Words: information pages in the app', () => {
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.app-paths')).toHaveLength(2);
-    expect(routesFrom(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, legal.privacy, legal.impressum]);
-    expect([...info.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim()).slice(0, 3)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte]);
+    expect(routesFrom(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.technik, legal.privacy, legal.impressum]);
+    expect([...info.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim()).slice(0, 4)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte, u.nav.technik]);
   });
 
-  it.each(LANGUAGES)('shows one sentence and exactly six rows under „Für Fachpersonen“ (%s)', (language) => {
+  const texts = (path: string) => [...mainPart(path).querySelectorAll('.app-article > :is(h2, p), .app-article > ul:not([role]) > li')].map((e) => {
+    e.querySelectorAll('.sr-only').forEach((x) => x.remove());
+    return e.textContent!.trim();
+  });
+
+  it.each(LANGUAGES)('says under „Für Fachpersonen“ what the app is and what is open, and leads to exactly two pages (%s)', (language) => {
     const f = appContent(language);
     const n = aboutAppTexts(language).nav;
-    const professional = mainPart(f.pfade.fachkraefte);
-    expect(routesFrom(f.pfade.fachkraefte)).toEqual([f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.kontakt]);
-    expect([...professional.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim())).toEqual([n.grundlagen, n.prinzipien, n.einsatz, n.technik, n.entstehung, n.austausch]);
-    expect([...professional.querySelectorAll('p:not(.einschub)')].map((p) => p.textContent)).toEqual([SETTINGS_TEXTS[language].professionalsIntro]);
-    expect(professional.querySelectorAll('h2, details, button')).toHaveLength(0);
+    const t = PROFESSIONAL_TEXTS[language].overview;
+    expect(texts(f.pfade.fachkraefte)).toEqual([t.intro, t.approach, ...t.approachList, t.foundation, t.foundationText, t.notEvaluated, t.complement]);
+    expect(routesFrom(f.pfade.fachkraefte)).toEqual([f.pfade.forschung, f.pfade.kontakt]);
+    expect([...mainPart(f.pfade.fachkraefte).querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim())).toEqual([n.design, n.austausch]);
     expect(new Set(Object.values(n)).size).toBe(Object.values(n).length);
   });
 
-  it.each(LANGUAGES)('lists „Wissenschaftliche Grundlagen“ in a fixed order with all sources (%s)', (language) => {
+  it.each(LANGUAGES)('shows the design decisions with one single link, to the scientific documentation (%s)', (language) => {
     const f = appContent(language);
-    const h = backgroundTexts(language);
-    const principles = mainPart(f.pfade.grundlagen);
-    const text = principles.textContent!;
-    const sequence = [h.introShort, h.evaluationNotice, h.sourcesStudies, h.sourcesPractice];
-    expect(sequence.map((t) => text.indexOf(t)).every((i, k, a) => i >= 0 && (k === 0 || i > a[k - 1]!))).toBe(true);
-    expect(principles.querySelector('.app-article-note')!.textContent).toBe(h.evaluationNotice);
-    expect(principles.querySelectorAll('details')).toHaveLength(0);
-    const links = [...principles.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const q of [...STUDIES, ...PRACTICE]) expect(links, q.quote).toContain(q.href);
+    const t = PROFESSIONAL_TEXTS[language].design;
+    expect(texts(f.pfade.forschung)).toEqual([t.intro, ...t.sections.flat(), ...t.references, t.link]);
+    expect([...mainPart(f.pfade.forschung).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([backgroundTexts(language).path]);
+    // Without internet the link must not lead nowhere.
+    expect(offlinePages(language)).toContain(backgroundTexts(language).path);
   });
 
-  it.each(LANGUAGES)('shows every source as one entry, word for word (%s)', (language) => {
+  it.each(LANGUAGES)('keeps the former addresses and anchors alive without a redirect (%s)', (language) => {
+    const f = appContent(language);
+    for (const [former, now] of [[f.pfade.einsatz, f.pfade.fachkraefte], [f.pfade.grundlagen, f.pfade.forschung], [f.pfade.entstehung, f.pfade.geschichte]] as const) {
+      expect(texts(former), former).toEqual(texts(now));
+      expect(offlinePages(language)).toContain(former);
+    }
+    for (const id of ['uh-aphasia-card', 'uh-first-use', 'uh-word-finding']) for (const path of [f.pfade.forschung, f.pfade.grundlagen]) expect(mainPart(path).querySelector(`h2#${id}`), `${path}#${id}`).not.toBeNull();
+  });
+
+  it.each(LANGUAGES)('names no study, no figure and no effect on the three pages (%s)', (language) => {
+    const { overview, design, exchange } = PROFESSIONAL_TEXTS[language];
+    const all = [overview, design, exchange].flatMap((x) => Object.values(x).flat(2)).join(' ');
+    expect(all).not.toMatch(/\d|et al/);
+    expect(all).not.toMatch(/klinisch|nachweislich|wirksam|validiert|clinical|proven|effective|validated|[—–]/i);
+  });
+
+  it.each(LANGUAGES)('shows every source on the research page as one entry, word for word (%s)', (language) => {
     const plain = (s: string) => s.replace(/\s+/g, ' ').trim();
-    const entries = [...mainPart(appContent(language).pfade.grundlagen).querySelectorAll('.uh-literatur > li')];
-    expect(entries.map((li) => plain([...li.querySelectorAll('p:not(.app-article-link)')].map((p) => p.textContent).join(' ')))).toEqual(
+    const dok = new DOMParser().parseFromString(page(backgroundTexts(language).path), 'text/html');
+    const entries = [...dok.querySelectorAll('.uh-literatur > li')];
+    expect(entries.map((li) => plain([...li.querySelectorAll('p:not(:has(a))')].map((p) => p.textContent).join(' ')))).toEqual(
       [...STUDIES, ...PRACTICE].map((q) => plain(`${q.quote}${q.quelle ? ` ${q.quelle}.` : ''}`)),
     );
     expect(entries.map((li) => [...li.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([...STUDIES, ...PRACTICE].map((q) => [q.href]));
     for (const li of entries) expect(li.querySelector(`[id="${li.querySelector('a')!.getAttribute('aria-describedby')}"]`)!.textContent).not.toBe('');
     for (const q of STUDIES) expect(citationParts(q.quote)[0], q.quote).toMatch(/\(\d{4}\)\.$/);
+    for (const id of ['petroi2014', 'mckelvey2010', 'azevedo2023', 'knollman2022', 'kagan2001', 'worrall2011', 'thiessen2022', 'ashaAac', 'coga']) expect(sourceById(id), id).toBeDefined();
+  });
+
+  it.each(LANGUAGES)('keeps who the app suits, its limits and what is open on the research page (%s)', (language) => {
+    const text = new DOMParser().parseFromString(page(backgroundTexts(language).path), 'text/html').querySelector('main, article')!.textContent!;
+    const s = SCOPE_TEXTS[language];
+    for (const t of [...s.fitsList, ...s.notForList, s.setUpText, s.unknownText, s.trialText, backgroundTexts(language).evaluationNotice]) expect(text).toContain(t);
   });
 
   it.each(LANGUAGES)('sets every text page in the shared editorial layout (%s)', (language) => {
     const p = appContent(language).pfade;
-    const pages = [p.info, p.geschichte, p.fachkraefte, p.grundlagen, p.forschung, p.einsatz, p.technik, p.entstehung, p.kontakt, p.lizenzen, p.tonhilfe, p.install, p.stimmenNeu, p.wortFinden,
+    const pages = [p.info, p.geschichte, p.fachkraefte, p.forschung, p.technik, p.kontakt, p.lizenzen, p.tonhilfe, p.install, p.stimmenNeu, p.wortFinden,
       p.hilfeKacheln, p.hilfeEigene, p.hilfeAnordnen, p.hilfeSchreiben, p.hilfeZeichnen, p.hilfeKarte, p.angehoerige];
     for (const path of pages) {
       expect(mainPart(path).querySelectorAll('.app-article'), path).toHaveLength(1);
@@ -72,34 +98,16 @@ describe('Tap for Words: information pages in the app', () => {
     }
   });
 
-  it.each(LANGUAGES)('shows all principles with text and evidence under „Gestaltungsprinzipien“ (%s)', (language) => {
-    const f = appContent(language);
-    const h = backgroundTexts(language);
-    const page = mainPart(f.pfade.forschung);
-    expect(h.prinzipien).toHaveLength(8);
-    expect(aboutSiteTexts(language).functions).toHaveLength(5);
-    expect(page.querySelectorAll('details, .app-disclosure')).toHaveLength(0);
-    expect(page.querySelectorAll('section')).toHaveLength(h.prinzipien.length);
-    for (const p of h.prinzipien) {
-      for (const text of [p.area, p.titel, ...p.text]) expect(page.textContent).toContain(text);
-      if (p.id) expect(page.querySelector(`section#${p.id}`), p.id).not.toBeNull();
-    }
-    const links = [...page.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const id of h.prinzipien.flatMap((p) => p.evidence)) expect(links, id).toContain(sourceById(id)!.href);
-  });
-
-  it.each(LANGUAGES)('takes use, technology and origin from the shared content data (%s)', (language) => {
+  it.each(LANGUAGES)('takes technology and origin from the shared content data (%s)', (language) => {
     const f = appContent(language);
     const u = aboutSiteTexts(language);
     const n = aboutAppTexts(language).nav;
     const legal = legalPaths(language);
-    const usage = [...mainPart(f.pfade.einsatz).querySelectorAll('p:not(.einschub)')].map((p) => p.textContent).join(' ');
-    expect(usage).toContain(u.purposeText);
     const technology = mainPart(f.pfade.technik);
     for (const text of [...u.accessShort.split(/(?<=[.。])\s*/).filter(Boolean), u.voiceNotice]) expect(technology.textContent).toContain(text);
     expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
     expect(technology.querySelectorAll('.app-paths a')[2]!.textContent).toContain(n.datenschutzerklaerung);
-    const origins = mainPart(f.pfade.entstehung);
+    const origins = mainPart(f.pfade.geschichte);
     origins.querySelectorAll('.sr-only').forEach((e) => e.remove());
     expect(origins.textContent).toContain(u.originsText);
     expect([...origins.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPath);
@@ -108,7 +116,10 @@ describe('Tap for Words: information pages in the app', () => {
   it.each(LANGUAGES)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (language) => {
     const f = appContent(language);
     expect(page(f.pfade.kontakt)).toContain(`href="${f.pfade.fachkraefte}" class="app-back"`);
-    expect(mainPart(f.pfade.kontakt).querySelector('form')).not.toBeNull();
+    const t = PROFESSIONAL_TEXTS[language].exchange;
+    expect(texts(f.pfade.kontakt)).toEqual([t.intro, t.interests, ...t.interestsList, ...t.perspective, t.contact, t.privacy]);
+    // The notice on patient data is read before the form, not after typing.
+    expect(mainPart(f.pfade.kontakt).querySelector('.app-article > p:last-of-type + div form')).not.toBeNull();
     const back = mainPart(f.pfade.rueckmeldung);
     expect(back.querySelector('form [name="art"]')).not.toBeNull();
     expect(back.querySelectorAll('input[name="art"]')).toHaveLength(3);

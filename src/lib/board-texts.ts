@@ -39,7 +39,7 @@ export interface BoardTexts {
   openOnPhone: string;
   scan: string;
   offline: string;
-  /** “Einsatz und Grenzen” for professionals. */
+  /** For professionals, on the research page of the website. */
   professionals: string;
   desktopTitle: string;
   desktopText: string;

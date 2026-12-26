@@ -301,9 +301,7 @@ export function writePage(
     if (backText) backText.textContent = imResult && !internSearch ? mainTitle : backDefault;
     if (title) {
       const belowTitle = (imResult ? resultBoard : imWordMode ? wordBoard : writeBoard)?.getAttribute('aria-label') ?? '';
-      const newTitle = bottom ? belowTitle : mainTitle;
-      title.textContent = newTitle;
-      title.classList.toggle('app-title-long', bottom && newTitle.length > 22);
+      title.textContent = bottom ? belowTitle : mainTitle;
     }
     window.scrollTo?.(0, 0);
     if (imResult) resultWord?.focus({ preventScroll: true });

@@ -1,7 +1,8 @@
-/** “Einsatz und Grenzen” for professionals: what the app may suit, what it does not, and what nobody has examined yet. */
+/** Use and limits, on the research page of the website: what the app may suit, what it does not, and what nobody has examined yet. */
 import type { Language } from './app';
 
 export interface ScopeTexts {
+  title: string;
   fits: string;
   fitsList: string[];
   notFor: string;
@@ -14,11 +15,11 @@ export interface ScopeTexts {
   setUpText: string;
   languages: string;
   languagesText: string;
-  costs: string;
 }
 
 export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
   de: {
+    title: 'Einsatz und Grenzen',
     fits: 'Könnte passen',
     fitsList: ['Für Erwachsene mit Aphasie, die Bilder oder kurze Wörter erkennen und darauf tippen können.', 'Für Gespräche im Alltag, bei denen das Gegenüber sich Zeit nimmt.', 'Als Ergänzung zu Sprechen, Gesten, Schreiben und Zeichnen.'],
     notFor: 'Passt nicht',
@@ -31,9 +32,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Probieren Sie die App zuerst gemeinsam aus. Angehörige können beim Anlegen von Kacheln, Fotos und Sprachaufnahmen helfen. Die Person entscheidet selbst, was auf ihre Tafel kommt. Kacheln lassen sich auch auf einem anderen Gerät vorbereiten und als Datei weitergeben. Die vorhandene Tafel bleibt dabei erhalten.',
     languages: 'Mehrsprachig nutzen',
     languagesText: 'Die App gibt es in 13 Sprachen. Wählen Sie die Sprache, die die Person am besten versteht. Die Standardbilder liegen in jeder Sprache an derselben Stelle. So können Sie eine Kachel in Ihrer eigenen Sprache nachsehen. Auch die Aphasiekarte lässt sich in einer anderen Sprache zeigen. Eigene Sätze werden nicht übersetzt. Die meisten Sprachfassungen sind noch nicht muttersprachlich geprüft.',
-    costs: 'Kosten und Daten',
   },
   en: {
+    title: 'Use and limits',
     fits: 'May suit',
     fitsList: ['Adults with aphasia who can recognise pictures or short words and tap them.', 'Everyday conversations in which the other person takes their time.', 'Use alongside speech, gestures, writing and drawing.'],
     notFor: 'Not suitable',
@@ -46,9 +47,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Try the app together first. Family and friends can help create tiles and add photos and voice recordings. The person decides what goes on their board. Tiles can also be prepared on another device and passed on as a file. The existing board stays as it is.',
     languages: 'Using several languages',
     languagesText: 'The app is available in 13 languages. Choose the one the person understands best. The standard pictures are in the same place in every language, so you can look up a tile in your own language. The aphasia card can also be shown in another language. Personal phrases are not translated. Most language versions have not yet been checked by native speakers.',
-    costs: 'Costs and data',
   },
   fr: {
+    title: 'Usage et limites',
     fits: 'Peut convenir',
     fitsList: ['Aux adultes avec aphasie qui reconnaissent des images ou des mots courts et peuvent les toucher.', 'Aux conversations du quotidien où l’autre personne prend son temps.', 'En complément de la parole, des gestes, de l’écriture et du dessin.'],
     notFor: 'Ne convient pas',
@@ -61,9 +62,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Essayez d’abord l’application ensemble. Les proches peuvent aider à créer des cases et à ajouter des photos et des enregistrements de voix. La personne décide elle-même de ce qui figure sur son tableau. Des cases peuvent aussi être préparées sur un autre appareil et transmises dans un fichier. Le tableau existant ne change pas.',
     languages: 'Utiliser plusieurs langues',
     languagesText: 'L’application existe en 13 langues. Choisissez celle que la personne comprend le mieux. Les images standard sont à la même place dans chaque langue : vous pouvez donc retrouver une case dans votre propre langue. La carte d’aphasie peut aussi être montrée dans une autre langue. Les phrases personnelles ne sont pas traduites. La plupart des versions n’ont pas encore été relues par des locuteurs natifs.',
-    costs: 'Coûts et données',
   },
   it: {
+    title: 'Uso e limiti',
     fits: 'Può essere adatta',
     fitsList: ['Ad adulti con afasia che riconoscono immagini o parole brevi e riescono a toccarle.', 'A conversazioni quotidiane in cui l’altra persona si prende il tempo necessario.', 'Come complemento a parola, gesti, scrittura e disegno.'],
     notFor: 'Non è adatta',
@@ -76,9 +77,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Provate prima l’app insieme. I familiari possono aiutare a creare caselle e ad aggiungere foto e registrazioni della voce. È la persona a decidere che cosa mettere sulla propria tavola. Le caselle si possono anche preparare su un altro dispositivo e passare con un file. La tavola esistente non cambia.',
     languages: 'Usare più lingue',
     languagesText: 'L’app è disponibile in 13 lingue. Scelga quella che la persona capisce meglio. Le immagini standard sono nello stesso posto in ogni lingua, così può ritrovare una casella nella Sua lingua. Anche la carta dell’afasia si può mostrare in un’altra lingua. Le frasi personali non vengono tradotte. La maggior parte delle versioni non è ancora stata controllata da madrelingua.',
-    costs: 'Costi e dati',
   },
   sv: {
+    title: 'Användning och gränser',
     fits: 'Kan passa',
     fitsList: ['Vuxna med afasi som känner igen bilder eller korta ord och kan trycka på dem.', 'Vardagliga samtal där den andra personen tar sig tid.', 'Som komplement till tal, gester, skrift och teckningar.'],
     notFor: 'Passar inte',
@@ -91,9 +92,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Prova appen tillsammans först. Närstående kan hjälpa till att skapa rutor och lägga till foton och röstinspelningar. Personen bestämmer själv vad som ska finnas på tavlan. Rutor kan också förberedas på en annan enhet och ges vidare som en fil. Den befintliga tavlan förblir som den är.',
     languages: 'Använda flera språk',
     languagesText: 'Appen finns på 13 språk. Välj det språk som personen förstår bäst. Standardbilderna ligger på samma plats på alla språk, så du kan slå upp en ruta på ditt eget språk. Även afasikortet kan visas på ett annat språk. Egna meningar översätts inte. De flesta språkversionerna har ännu inte granskats av någon med språket som modersmål.',
-    costs: 'Kostnader och data',
   },
   es: {
+    title: 'Uso y límites',
     fits: 'Puede ser adecuada',
     fitsList: ['Para personas adultas con afasia que reconocen imágenes o palabras cortas y pueden tocarlas.', 'Para conversaciones cotidianas en las que la otra persona se toma su tiempo.', 'Como complemento del habla, los gestos, la escritura y el dibujo.'],
     notFor: 'No es adecuada',
@@ -106,9 +107,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Prueben primero la aplicación en compañía. La familia puede ayudar a crear casillas y añadir fotos y grabaciones de voz. La persona decide qué aparece en su tablero. Las casillas también se pueden preparar en otro dispositivo y pasar en un archivo. El tablero existente no cambia.',
     languages: 'Usar varios idiomas',
     languagesText: 'La aplicación está disponible en 13 idiomas. Elija el que la persona entienda mejor. Las imágenes estándar están en el mismo lugar en todos los idiomas, así que puede consultar una casilla en su propio idioma. La tarjeta de afasia también se puede mostrar en otro idioma. Las frases propias no se traducen. La mayoría de las versiones aún no han sido revisadas por hablantes nativos.',
-    costs: 'Costes y datos',
   },
   pt: {
+    title: 'Uso e limites',
     fits: 'Pode ser adequado',
     fitsList: ['Para adultos com afasia que reconhecem imagens ou palavras curtas e conseguem tocar nelas.', 'Para conversas do dia a dia em que a outra pessoa tem paciência e tempo.', 'Como complemento da fala, dos gestos, da escrita e do desenho.'],
     notFor: 'Não é adequado',
@@ -121,9 +122,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Experimentem primeiro o aplicativo em conjunto. A família pode ajudar a criar blocos e adicionar fotos e gravações de voz. A pessoa decide o que entra na sua prancha. Os blocos também podem ser preparados em outro dispositivo e passados em um arquivo. A prancha existente fica como está.',
     languages: 'Usar vários idiomas',
     languagesText: 'O aplicativo está disponível em 13 idiomas. Escolha o que a pessoa entende melhor. As imagens padrão ficam no mesmo lugar em todos os idiomas; assim, você pode consultar um bloco no seu próprio idioma. O cartão de afasia também pode ser mostrado em outro idioma. As frases próprias não são traduzidas. A maioria das versões ainda não foi revisada por falantes nativos.',
-    costs: 'Custos e dados',
   },
   nl: {
+    title: 'Gebruik en grenzen',
     fits: 'Kan passen',
     fitsList: ['Bij volwassenen met afasie die plaatjes of korte woorden herkennen en erop kunnen tikken.', 'Bij dagelijkse gesprekken waarin de ander de tijd neemt.', 'Als aanvulling op spreken, gebaren, schrijven en tekenen.'],
     notFor: 'Past niet',
@@ -136,9 +137,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Probeer de app eerst samen uit. Naasten kunnen helpen bij het maken van tegels en het toevoegen van foto’s en stemopnamen. De persoon beslist zelf wat er op het bord komt. Tegels zijn ook op een ander apparaat voor te bereiden en als bestand door te geven. Het bestaande bord blijft zoals het is.',
     languages: 'Meerdere talen gebruiken',
     languagesText: 'De app is er in 13 talen. Kies de taal die de persoon het best begrijpt. De standaardafbeeldingen staan in elke taal op dezelfde plaats. Zo kunt u een tegel in uw eigen taal opzoeken. Ook de afasiekaart kan in een andere taal worden getoond. Eigen zinnen worden niet vertaald. De meeste taalversies zijn nog niet door moedertaalsprekers gecontroleerd.',
-    costs: 'Kosten en gegevens',
   },
   pl: {
+    title: 'Zastosowanie i ograniczenia',
     fits: 'Może pasować',
     fitsList: ['Dorosłym osobom z afazją, które rozpoznają obrazki lub krótkie słowa i mogą ich dotknąć.', 'W codziennych rozmowach, w których druga osoba daje czas.', 'Jako uzupełnienie mowy, gestów, pisania i rysowania.'],
     notFor: 'Nie pasuje',
@@ -151,9 +152,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Najpierw wypróbujcie aplikację razem. Bliscy mogą pomóc w tworzeniu kafelków oraz dodawaniu zdjęć i nagrań głosu. Osoba z afazją sama decyduje, co znajdzie się na jej tablicy. Kafelki można też przygotować na innym urządzeniu i przekazać w pliku. Dotychczasowa tablica pozostaje bez zmian.',
     languages: 'Korzystanie z kilku języków',
     languagesText: 'Aplikacja jest dostępna w 13 językach. Należy wybrać ten, który dana osoba rozumie najlepiej. Standardowe obrazki są w każdym języku w tym samym miejscu, więc kafelek można sprawdzić we własnym języku. Kartę afazji też można pokazać w innym języku. Własne zdania nie są tłumaczone. Większość wersji językowych nie została jeszcze sprawdzona przez rodzimych użytkowników.',
-    costs: 'Koszty i dane',
   },
   tr: {
+    title: 'Kullanım ve sınırlar',
     fits: 'Uygun olabilir',
     fitsList: ['Resimleri ya da kısa kelimeleri tanıyıp dokunabilen afazili yetişkinler.', 'Karşıdaki kişinin zaman tanıdığı günlük konuşmalar.', 'Konuşma, el hareketleri, yazma ve çizmeyle birlikte kullanım.'],
     notFor: 'Uygun değil',
@@ -166,9 +167,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Uygulamayı önce birlikte deneyin. Yakınlar kutucuk oluşturmaya, fotoğraf ve ses kaydı eklemeye yardım edebilir. Panoda ne olacağına kişinin kendisi karar verir. Kutucuklar başka bir cihazda da hazırlanıp dosya olarak aktarılabilir. Mevcut pano olduğu gibi kalır.',
     languages: 'Birden çok dilde kullanma',
     languagesText: 'Uygulama 13 dilde kullanılabilir. Kişinin en iyi anladığı dili seçin. Standart resimler her dilde aynı yerdedir; böylece bir kutucuğun anlamına kendi dilinizde bakabilirsiniz. Afazi kartı da başka bir dilde gösterilebilir. Kişisel cümleler çevrilmez. Dil sürümlerinin çoğu henüz ana dili konuşanlar tarafından kontrol edilmedi.',
-    costs: 'Ücret ve veriler',
   },
   uk: {
+    title: 'Використання й межі',
     fits: 'Може підійти',
     fitsList: ['Дорослим з афазією, які впізнають малюнки або короткі слова й можуть їх торкнутися.', 'Для щоденних розмов, у яких співрозмовник не поспішає.', 'Разом із мовленням, жестами, письмом і малюванням.'],
     notFor: 'Не підходить',
@@ -181,9 +182,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Спершу спробуйте застосунок разом. Близькі можуть допомогти створити плитки, додати фото й записи голосу. Що буде на дошці, вирішує сама людина. Плитки можна підготувати й на іншому пристрої та передати файлом. Наявна дошка залишиться без змін.',
     languages: 'Користуватися кількома мовами',
     languagesText: 'Застосунок доступний 13 мовами. Виберіть ту, яку людина розуміє найкраще. Стандартні картинки в кожній мові стоять на тому самому місці, тому Ви можете подивитися плитку своєю мовою. Картку афазії теж можна показати іншою мовою. Власні фрази не перекладаються. Більшість мовних версій ще не перевіряли носії мови.',
-    costs: 'Вартість і дані',
   },
   ru: {
+    title: 'Использование и границы',
     fits: 'Может подойти',
     fitsList: ['Взрослым с афазией, которые узнают картинки или короткие слова и могут их коснуться.', 'Для повседневных разговоров, в которых собеседник не торопится.', 'Вместе с речью, жестами, письмом и рисованием.'],
     notFor: 'Не подходит',
@@ -196,9 +197,9 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: 'Сначала попробуйте приложение вместе. Близкие могут помочь создать плитки, добавить фото и записи голоса. Что будет на доске, решает сам человек. Плитки можно подготовить и на другом устройстве и передать файлом. Имеющаяся доска останется без изменений.',
     languages: 'Пользоваться несколькими языками',
     languagesText: 'Приложение доступно на 13 языках. Выберите тот, который человек понимает лучше всего. Стандартные картинки на всех языках стоят на одном и том же месте, поэтому вы можете посмотреть плитку на своём языке. Карточку афазии тоже можно показать на другом языке. Свои фразы не переводятся. Большинство языковых версий ещё не проверяли носители языка.',
-    costs: 'Стоимость и данные',
   },
   zh: {
+    title: '使用和限制',
     fits: '可能适合',
     fitsList: ['能认出图片或简短的词，并能点到它们的成年失语症人士。', '对方愿意花时间的日常谈话。', '和说话、手势、写字、画画一起使用。'],
     notFor: '不适合',
@@ -211,6 +212,5 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUpText: '请先一起试用。家人可以帮忙制作图卡，添加照片和录音。沟通板上放什么，由本人决定。也可以在另一台设备上准备图卡，再用文件传过来。原来的沟通板不变。',
     languages: '使用多种语言',
     languagesText: '应用有 13 种语言。请选择本人最容易听懂、看懂的语言。标准图片在每种语言里的位置都一样，所以您可以用自己的语言查看一张图卡。失语症卡片也可以用另一种语言显示。自己写的句子不会翻译。大多数语言版本还没有经过母语者检查。',
-    costs: '费用和数据',
   },
 };

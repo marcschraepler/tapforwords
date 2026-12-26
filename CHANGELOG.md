@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The page title now stands in the same place on every page: on its own line below “Back”, a little larger than before.
+- **Improved:** The information for professionals is much shorter: three clear pages instead of seven. All studies, sources and limits are in the scientific documentation on the website.
+
 ## [1.14.4] - 2026-12-25
 
 - **Improved:** Privacy policy and legal notice now open inside the app, look like every other page and work offline. All text pages use the same two text sizes.

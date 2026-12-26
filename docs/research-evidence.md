@@ -263,3 +263,20 @@ Open questions:
 - Do relatives and therapists who open the link from social media understand the purpose?
 
 Usage statistics (see `docs/product-analytics.md`) can show the share of visits with at least one `gross` and the `quelle` of that event. They cannot separate first visits from returning ones. They cannot show time to the first tap, what was tapped before it, or later interactions, since each event counts once per load. A before and after comparison is not causal: the referrer mix changes at the same time, through sharing on Facebook. Tile activation is not proof of comprehension or independent use.
+
+## Review for the professional pages (26.12.2026)
+
+The three pages for professionals name no study. Each design decision was checked against what the original can carry. Read as abstracts, except where noted.
+
+| Section in the app | Finding or recommendation | What it does not show |
+| --- | --- | --- |
+| Manageable choices | Petroi 2014: number of symbols and level significantly affect accuracy and speed (10 people with aphasia, 10 without) | No best number of tiles. Thiessen 2022 found scenes faster than grids with almost equal accuracy (21), which speaks rather against the grid |
+| Personal communication | McKelvey 2010: personally relevant photos in context were preferred and matched more accurately (8). Azevedo 2023: users and families name barriers and the need for adaptation. Worrall 2011: goals of people with aphasia go beyond basic needs | Small groups, qualitative data; no test of own tiles |
+| Multiple communication modes | Knollman-Porter 2022: speech output with chosen settings, same comprehension in less time (20). Brown 2019, ASHA on AAC | Reading, not speaking for oneself |
+| Accessible interaction | W3C Cognitive Accessibility, WCAG 2.2, Apple Human Interface Guidelines | Standards, no findings on aphasia |
+| Communication together | Kagan 2001: trained partners communicate better, and people with aphasia benefit (20 pairs per group) | Training of partners, not a card |
+
+- **Findings and recommendations** are the second column. **Design decisions** are everything the app does with them. **Not validated:** that Tap for Words itself is understood, used independently or helps. The app says so on the first page in bold.
+- Worrall 2011 could only be confirmed by its bibliographic data this time; the abstract was read in an earlier review.
+- Azevedo 2023 and Worrall 2011 were missing from the public bibliography and are now listed, together with McKelvey 2010 at the principle on personal content.
+- “Research-based design” on the website said more than the sources carry. All languages now say informed by research, as English did.

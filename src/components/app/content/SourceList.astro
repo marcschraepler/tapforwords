@@ -1,23 +1,20 @@
 ---
 import { STUDIES, PRACTICE, citationParts, type BackgroundTexts } from '../../../lib/about';
 import ExternalNotice from './ExternalNotice.astro';
-/** `offen`: without its own <details>, for pages that expand and collapse themselves. */
-/** `nur`: only one of the two groups (studies, or practice and guidelines). */
-interface Props { h: BackgroundTexts; newWindow: string; offen?: boolean; nur?: 'studien' | 'praxis' }
-const { h, newWindow, offen: open = false, nur: only } = Astro.props;
-const Wrapper = open ? 'div' : 'details';
+interface Props { h: BackgroundTexts; newWindow: string }
+const { h, newWindow } = Astro.props;
 ---
 
-<Wrapper id={only === 'praxis' ? 'uh-quellen-praxis' : 'uh-quellen'} class:list={[!open && 'uh-quellen']}>
-  {!open && <summary>{h.sourcesTitle}</summary>}
+<details id="uh-quellen" class="uh-quellen">
+  <summary>{h.sourcesTitle}</summary>
   <div class="uh-details-inhalt">
     {[
       { art: 'studien', titel: h.sourcesStudies, liste: STUDIES },
       { art: 'praxis', titel: h.sourcesPractice, liste: PRACTICE },
-    ].filter((g) => !only || g.art === only).map((group) => (
+    ].map((group) => (
       <>
-        {!only && <h3 class="uh-quellen-gruppe">{group.titel}</h3>}
-        <ul class="uh-literatur app-article-list" role="list">
+        <h3 class="uh-quellen-gruppe">{group.titel}</h3>
+        <ul class="uh-literatur" role="list">
           {group.liste.map((q, i) => {
             const [author, title] = citationParts(q.quote);
             return (
@@ -25,16 +22,16 @@ const Wrapper = open ? 'div' : 'details';
                 <p class="uh-autor">{author}</p>{' '}
                 <p class="uh-titel" id={`uh-${group.art}-${i}`}>{title}</p>{' '}
                 {q.quelle && <><p><i>{q.quelle}.</i></p>{' '}</>}
-                <p class="app-article-link"><a href={q.href} target="_blank" rel="noopener" aria-describedby={`uh-${group.art}-${i}`}>{q.uid}<ExternalNotice text={newWindow} /></a></p>
+                <p><a href={q.href} target="_blank" rel="noopener" aria-describedby={`uh-${group.art}-${i}`}>{q.uid}<ExternalNotice text={newWindow} /></a></p>
               </li>
             );
           })}
         </ul>
       </>
     ))}
-    {only !== 'studien' && <p class="uh-grau">{h.stand}</p>}
+    <p class="uh-grau">{h.stand}</p>
   </div>
-</Wrapper>
+</details>
 
 <style>
   .uh-quellen { border-top: 1px solid var(--tfw-divider); border-bottom: 1px solid var(--tfw-divider); }
@@ -57,8 +54,4 @@ const Wrapper = open ? 'div' : 'details';
   /* At strongly enlarged text an address is longer than the line. */
   @media (max-width: 17em) { .uh-literatur a { white-space: normal; overflow-wrap: anywhere; } }
   @media (max-width: 30rem) { .uh-details-inhalt { padding-left: 0; } }
-  /* The component is also used on the always light website; only the app has the dark appearance. */
-  :global(.dark) .uh-quellen { border-color: var(--app-divider); }
-  :global(.dark) :is(.uh-quellen summary, .uh-quellen-gruppe) { color: var(--app-ink); }
-  :global(.dark) :is(.uh-literatur, .uh-grau) { color: var(--app-quiet); }
 </style>

@@ -482,7 +482,7 @@ test('The question starts on “Weiter bearbeiten” and returns the focus', asy
 });
 
 for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 24], [667, 375, 16]])
-  test(`${width}×${height}, font size ${font}: “Zurück” sits to the left of the heading, collides with it in no language and stays visible when scrolling`, async ({ page }) => {
+  test(`${width}×${height}, font size ${font}: “Zurück” collides with the heading in no language and stays visible when scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: width, height: height });
     await page.addInitScript((px) => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = `${px}px`)), font);
     for (const path of ['/de/', '/', '/fr/', '/it/', '/es/', '/pt/', '/nl/', '/sv/', '/pl/', '/tr/', '/uk/', '/ru/', '/zh/']) {
@@ -491,8 +491,8 @@ for (const [width, height, font] of [[320, 568, 16], [375, 812, 16], [390, 844, 
       const button = leave(page);
       const [k, u] = [(await button.boundingBox())!, (await page.locator('.app-title').boundingBox())!];
       expect(Math.min(k.width, k.height), path).toBeGreaterThanOrEqual(44);
-      // With enlarged text the title moves onto its own row, as on every subpage.
-      if (font > 16) expect(k.y + k.height, path).toBeLessThanOrEqual(u.y + 1);
+      // The title has its own row, as on every subpage; only phones in landscape keep it beside the way back.
+      if (width < height) expect(k.y + k.height, path).toBeLessThanOrEqual(u.y + 1);
       else {
         expect(k.x + k.width, path).toBeLessThanOrEqual(u.x + 1);
         expect(Math.abs(k.y + k.height / 2 - u.y - u.height / 2), path).toBeLessThan(4);

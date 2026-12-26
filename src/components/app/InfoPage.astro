@@ -1,5 +1,5 @@
 ---
-/** „Über Tap for Words“ in the app: two lines of text, the entries in two groups and the version. Everything in depth is under „Für Fachkräfte“. */
+/** „Über Tap for Words“ in the app: two lines of text, the entries in two groups and the version. Everything in depth is under „Für Fachpersonen“. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -37,6 +37,7 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
+      <li><Route href={f.pfade.technik} label={u.nav.technik} symbol="ph:gear-six-bold" /></li>
       <li><Route href={legal.privacy} label={t.links.privacy} symbol="ph:shield-check-bold" {...extern} /></li>
       <li><Route href={legal.impressum} label={t.links.impressum} symbol="ph:file-text-bold" {...extern} /></li>
     </ul>

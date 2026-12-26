@@ -1,27 +1,28 @@
 ---
-/**
- * “Gestaltungsprinzipien” in the app (route “research”, so that existing links with anchors to individual principles keep working):
- * per principle a heading, explanation and evidence; the same content data as the website at /background/.
- */
+/** “Design und Evidenz”: five design decisions and one link to the sources, which are on the research page of the website. */
 import ArticlePage from './ArticlePage.astro';
-import EvidenceLine from './content/EvidenceLine.astro';
+import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
-import { backgroundTexts, aboutAppTexts } from '../../lib/about';
+import { aboutAppTexts, backgroundTexts } from '../../lib/about';
+import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
-const h = backgroundTexts(language);
 const n = aboutAppTexts(language).nav;
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const t = PROFESSIONAL_TEXTS[language].design;
+/** Published addresses point to these anchors of the former design principles. */
+const anchors = ['uh-first-use', undefined, 'uh-word-finding', undefined, 'uh-aphasia-card'];
 ---
 
-<ArticlePage language={language} seite="forschung" backHref={f.pfade.fachkraefte} title={h.title} description={h.description} heading={n.prinzipien}>
-  {h.prinzipien.map((p) => (
-    <section id={p.id} aria-labelledby={p.id ? `${p.id}-h` : undefined}>
-      <h2 id={p.id ? `${p.id}-h` : undefined}>{p.area}</h2>
-      {!same(p.area, p.titel) && <p class="app-article-strong">{p.titel}</p>}
-      {p.text.map((sentence) => <p>{sentence}</p>)}
-      <EvidenceLine label={h.evidenceLabel} evidence={p.evidence} newWindow={f.frame.newWindow} />
-    </section>
+<ArticlePage language={language} seite="forschung" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.design}`} description={t.intro} heading={n.design}>
+  <p>{t.intro}</p>
+  {t.sections.map(([title, text], i) => (
+    <>
+      <h2 id={anchors[i]}>{title}</h2>
+      <p>{text}</p>
+    </>
   ))}
+  <h2>{t.references[0]}</h2>
+  <p>{t.references[1]}</p>
+  <p class="app-article-link"><a href={backgroundTexts(language).path} target="_blank" rel="noopener">{t.link}<ExternalNotice text={f.frame.newWindow} /></a></p>
 </ArticlePage>

@@ -24,7 +24,6 @@ export interface SettingsTexts {
   groupSay: string;
   groupSetup: string;
   groupDaily: string;
-  professionalsIntro: string;
 }
 
 export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
@@ -47,7 +46,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Sich mitteilen',
     groupSetup: 'App einrichten',
     groupDaily: 'Hilfe im Alltag',
-    professionalsIntro: 'Hintergrund, Gestaltung und Grenzen von Tap for Words.',
   },
   en: {
     printBoards: 'Print boards',
@@ -68,7 +66,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Express yourself',
     groupSetup: 'Set up the app',
     groupDaily: 'Everyday help',
-    professionalsIntro: 'Background, design and limits of Tap for Words.',
   },
   fr: {
     printBoards: 'Imprimer des tableaux',
@@ -89,7 +86,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'S’exprimer',
     groupSetup: 'Configurer l’app',
     groupDaily: 'Aide au quotidien',
-    professionalsIntro: 'Contexte, conception et limites de Tap for Words.',
   },
   it: {
     printBoards: 'Stampare le tavole',
@@ -110,7 +106,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Comunicare',
     groupSetup: 'Configurare l’app',
     groupDaily: 'Aiuto quotidiano',
-    professionalsIntro: 'Contesto, progettazione e limiti di Tap for Words.',
   },
   sv: {
     printBoards: 'Skriv ut tavlor',
@@ -131,7 +126,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Uttrycka sig',
     groupSetup: 'Ställa in appen',
     groupDaily: 'Hjälp i vardagen',
-    professionalsIntro: 'Bakgrund, utformning och begränsningar hos Tap for Words.',
   },
   es: {
     printBoards: 'Imprimir tableros',
@@ -152,7 +146,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Comunicarse',
     groupSetup: 'Configurar la app',
     groupDaily: 'Ayuda en el día a día',
-    professionalsIntro: 'Contexto, diseño y límites de Tap for Words.',
   },
   pt: {
     printBoards: 'Imprimir pranchas',
@@ -173,7 +166,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Comunicar-se',
     groupSetup: 'Configurar o app',
     groupDaily: 'Ajuda no dia a dia',
-    professionalsIntro: 'Contexto, design e limites do Tap for Words.',
   },
   nl: {
     printBoards: 'Borden printen',
@@ -194,7 +186,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Iets duidelijk maken',
     groupSetup: 'App instellen',
     groupDaily: 'Hulp in het dagelijks leven',
-    professionalsIntro: 'Achtergrond, ontwerp en grenzen van Tap for Words.',
   },
   pl: {
     printBoards: 'Drukuj tablice',
@@ -215,7 +206,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Porozumiewanie się',
     groupSetup: 'Ustawianie aplikacji',
     groupDaily: 'Pomoc na co dzień',
-    professionalsIntro: 'Podstawy, projekt i ograniczenia Tap for Words.',
   },
   tr: {
     printBoards: 'Panoları yazdır',
@@ -236,7 +226,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Kendinizi ifade edin',
     groupSetup: 'Uygulamayı ayarlayın',
     groupDaily: 'Günlük yaşamda yardım',
-    professionalsIntro: 'Tap for Words: arka plan, tasarım ve sınırlar.',
   },
   uk: {
     printBoards: 'Друк дощок',
@@ -257,7 +246,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Порозумітися',
     groupSetup: 'Налаштувати застосунок',
     groupDaily: 'Допомога в повсякденному житті',
-    professionalsIntro: 'Основи, дизайн і обмеження Tap for Words.',
   },
   ru: {
     printBoards: 'Печать досок',
@@ -278,7 +266,6 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: 'Общаться',
     groupSetup: 'Настроить приложение',
     groupDaily: 'Помощь в повседневной жизни',
-    professionalsIntro: 'Основы, дизайн и ограничения Tap for Words.',
   },
   zh: {
     printBoards: '打印沟通板',
@@ -299,6 +286,5 @@ export const SETTINGS_TEXTS: Record<Language, SettingsTexts> = {
     groupSay: '表达自己',
     groupSetup: '设置应用',
     groupDaily: '日常帮助',
-    professionalsIntro: 'Tap for Words 的背景、设计和局限。',
   },
 };

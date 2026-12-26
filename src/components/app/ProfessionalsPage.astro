@@ -1,36 +1,29 @@
 ---
-/** “Für Fachkräfte” entry: only six rows, each opens its own page in the app. */
+/** “Für Fachpersonen”: what the app is, what it draws on and what is still open, then the two pages in depth. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
-import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { aboutAppTexts } from '../../lib/about';
+import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const n = aboutAppTexts(language).nav;
-const lines = [
-  { href: f.pfade.grundlagen, label: n.grundlagen, symbol: 'ph:book-open-bold' },
-  { href: f.pfade.forschung, label: n.prinzipien, symbol: 'ph:squares-four-bold' },
-  { href: f.pfade.einsatz, label: n.einsatz, symbol: 'ph:target-bold' },
-  { href: f.pfade.technik, label: n.technik, symbol: 'ph:shield-check-bold' },
-  { href: f.pfade.entstehung, label: n.entstehung, symbol: 'ph:info-bold' },
-  { href: f.pfade.kontakt, label: n.austausch, symbol: 'ph:chat-circle-bold' },
-];
+const t = PROFESSIONAL_TEXTS[language].overview;
 ---
 
-<ArticlePage
-  language={language}
-  seite="fachkraefte"
-  title={`Tap for Words: ${n.fachkraefte}`}
-  description={f.helpPage.areas.info.description}
-  heading={n.fachkraefte}
-  backHref={f.pfade.info}
->
-  <p>{SETTINGS_TEXTS[language].professionalsIntro}</p>
+<ArticlePage language={language} seite="fachkraefte" backHref={f.pfade.info} title={`Tap for Words: ${n.fachkraefte}`} description={t.intro} heading={n.fachkraefte}>
+  <p>{t.intro}</p>
+  <h2>{t.approach}</h2>
+  <ul>{t.approachList.map((x) => <li>{x}</li>)}</ul>
+  <h2>{t.foundation}</h2>
+  <p>{t.foundationText}</p>
+  <p class="app-article-strong">{t.notEvaluated}</p>
+  <p>{t.complement}</p>
   <div class="app-article-wide" data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
-      {lines.map((z) => <li><Route href={z.href} label={z.label} symbol={z.symbol} /></li>)}
+      <li><Route href={f.pfade.forschung} label={n.design} symbol="ph:book-open-bold" /></li>
+      <li><Route href={f.pfade.kontakt} label={n.austausch} symbol="ph:chats-bold" /></li>
     </ul>
   </div>
 </ArticlePage>

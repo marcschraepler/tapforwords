@@ -22,10 +22,7 @@ import StoryPage from '../components/app/StoryPage.astro';
 import HelpPage from '../components/app/HelpPage.astro';
 import ResearchPage from '../components/app/ResearchPage.astro';
 import ProfessionalsPage from '../components/app/ProfessionalsPage.astro';
-import PrinciplesPage from '../components/app/PrinciplesPage.astro';
-import UsagePage from '../components/app/UsagePage.astro';
 import TechnologyPage from '../components/app/TechnologyPage.astro';
-import OriginsPage from '../components/app/OriginsPage.astro';
 import ResetPage from '../components/app/ResetPage.astro';
 import ContactPage from '../components/app/ContactPage.astro';
 import AppearancePage from '../components/app/AppearancePage.astro';
@@ -46,10 +43,7 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   anleitung: GuidePage,
   forschung: ResearchPage,
   fachkraefte: ProfessionalsPage,
-  grundlagen: PrinciplesPage,
-  einsatz: UsagePage,
   technik: TechnologyPage,
-  entstehung: OriginsPage,
   zuruecksetzen: ResetPage,
   kontakt: ContactPage,
   sprache: LanguagePage,
@@ -72,6 +66,10 @@ const PAGES: Partial<Record<PageKey, typeof BoardPage>> = {
   karte: MyCardPage,
   karteBearbeiten: MyCardEditPage,
   karteDrucken: MyCardPrintPage,
+  // Former pages, merged on 26.12.2026. Their addresses show the page that took over the content: a redirect would work neither offline nor in the store apps.
+  einsatz: ProfessionalsPage,
+  grundlagen: ResearchPage,
+  entstehung: StoryPage,
 };
 
 export function getStaticPaths() {

@@ -12,7 +12,7 @@
 | Apple reference | Adopted principles & patterns | Concrete implementation in Tap for Words |
 | --- | --- | --- |
 | **Designing for iOS & Layout** | Clear hierarchy through System Grouped Background, white content surfaces, safe-area respect and generous whitespace | `--tfw-canvas: #F2F2F7`, `--tfw-surface: #FFFFFF`, consistent `14px`/`16px` corner radii, safe-area padding in header, tab bar, sheets and full screen |
-| **Navigation Bars** | Large titles on top-level views; centered inline title with a borderless, blue-tinted chevron back button on subpages; opaque surface | `.app-bar` (large title on Start/Write/Settings) and `.app-bar-below` (`ph:caret-left-bold` + label + centered title) with opaque surface `--tfw-canvas`, no glass effects (project rule) |
+| **Navigation Bars** | Large titles on top-level views; borderless, blue-tinted chevron back button with the title on its own line below it on subpages; opaque surface | `.app-bar` (large title on Start/Write/Settings) and `.app-bar-below` (`ph:caret-left-bold` + label, title below) with opaque surface `--tfw-canvas`, no glass effects (project rule) |
 | **Toolbars** | Opaque bottom bar with the three actions of the board: Text schreiben (Write text), Neue Kachel (New tile), Einstellungen (Settings) | `.app-actions` on `--tfw-surface` (replaces the former tab bar `.app-tab`); the header of the board shows only the name; in landscape below 500 px height the bar becomes a left rail |
 | **Lists and Tables** | Inset grouped lists with fine inset dividers and subtle right-hand chevrons as disclosure indicator | `.app-list-group` (`.app-with-symbol` with inset `3.5rem` divider) in `HelpPage`, `GuidePage`, `InfoPage`, `LanguagePage`, `SoundPage`, `WritePage` (sentence starters) and `CustomTileManager`; `ph:caret-right-bold` in `Route.astro` |
 | **Toggles** | Uniform iOS switch with immediate effect, exclusively inside rows | One shared switch geometry (`51×31px` track, `27×27px` white thumb with soft shadow, dimensions from `--tfw-switch-breite/-hoehe/-daumen`, accessible `--tfw-switch-on: #1E7E34`, state additionally as a dash (on) or circle (off)) in `SoundPage` and in the sentence editor (`CustomTileManager`) |
@@ -88,7 +88,7 @@ The existing event `sprechhilfe-gross` (`{ seite, quelle, app }`) already allows
 - **Start (personal communication board):** Shows only the aphasia card, *Ja / Nein / Weiß nicht* and direct communication statements (by default 2×6 tiles from `DEFAULT_START_IDS`). No folder, topic or tool tiles and no navigation arrows on Start.
 - **Central statement library (`src/lib/library.ts`):** All 65 regular statements have stable, language-independent IDs and are assigned to 10 filter categories. *Kacheln anpassen → Weitere Aussagen auswählen* (Customize tiles → Choose more statements), *Mehr sagen → Weitere Aussagen* (Say more → More statements) and the 6 everyday situations all draw on the same inventory.
 - **Mehr sagen (Say more) (`WritePage.astro`):** Bundles *Weitere Aussagen* (library + sentence starters), *Selbst schreiben* (Write yourself), *Kommunikationshilfen* (Communication aids: *Thema*, *Wie sehr?*, *Nachfragen*), *Zuletzt verwendet* (Recently used) and the optional, flat access to the 6 everyday situations.
-- **One place for the way out (as of 16.12.2026):** Pages show „Zurück“ and sheets show „Schließen“ at the top left, both as `.app-back` with symbol and word, title centred. „Zurück“ leads to the previous page, „Schließen“ ends a sheet above the same page. Deliberate exception: the large view keeps „Zurück“ as a wide button at the bottom, within thumb reach.
+- **One place for the way out (as of 16.12.2026):** Pages show „Zurück“ and sheets show „Schließen“ at the top left, both as `.app-back` with symbol and word. The title stands on its own line below, left-aligned, 22 px (24 px on tablets), on every page and sheet, however short it is (Marc, 26.12.2026): beside the button, long titles did not fit and jumped to a second line, so the place changed from page to page. Only phones in landscape show every title centred beside the button, because height is scarce there. „Zurück“ leads to the previous page, „Schließen“ ends a sheet above the same page. Deliberate exception: the large view keeps „Zurück“ as a wide button at the bottom, within thumb reach.
 - **Editing in the large view (as of 16.12.2026):** The board is the only place for tiles, and there is no edit mode. Tapping a tile speaks it and shows it large; „Bearbeiten“ in the top corner of that view (`[data-app-large-edit]`, far from „Zurück“, last in the focus order) opens the sheet „Satz bearbeiten“: built-in tiles can be hidden (undo bar), your own can be deleted after a confirmation inside the sheet (undo bar). The large view of the aphasia card shows the same „Bearbeiten“ as a link to the card form (`[data-app-large-card-edit]`); „Zurück“ there returns to where the person came from. *Ja / Nein / Weiß nicht* do not offer it. Hidden built-in tiles come back through „Ausgeblendete Kacheln“ in *Einstellungen*, a row that appears only when there are any; it links to `#ausgeblendete-kacheln` on the board. The former address `#bearbeiten` opens the normal board. „Neue Kachel“ opens the add sheet (`#aussagen-hinzufuegen`); on success the sheet closes, the new tile is highlighted (`.app-new-there`) and focused, and the status „Hinzugefügt.“ stays until the next tap or page turn. Order is stored once under the key `tafel` of the order object; `start` and `phrases` stay untouched in the storage and are read only when `tafel` is missing (`buildBoard()` in `src/lib/board.ts`). Pages (revised 21.12.2026): one order for built-in and own tiles, filled page by page; a new tile is appended at the end. *Write* saves its text through `saveNewSentence()` and the board opens on the page of the new tile. This supersedes the descriptions of *Worte* and *Meine Sätze* below.
 - **Configuration and communication separated (superseded, see above, and arranging again in 1.2.0, see section 20):** Active communication pages (*Start*, *Situationen*, *Gesprächshilfen*) no longer contain *Ordnen* (Arrange) buttons; your own phrases are created and managed only under *Worte* (via *Meine Sätze* next to *Sätze*); *Back* returns to *Worte*. *Einstellungen* has six entries: Voice, Language, Edit my card, My data, About Tap for Words, and (browser only) Add app.
 
@@ -186,12 +186,19 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About Tap for Words* (regular row, no badge, no mode).
 
-- **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group: Feedback, How Tap for Words began. Second group: For professionals, Help with “Find a word”, Privacy, Legal notice and, in the browser only, Add app (`data-app-only-browser`, hidden in an installed web app and not built into the store apps). No accordions.
-- **For professionals** (`ProfessionalsPage.astro`): exactly six navigation rows, no text. Each opens an own page inside the app: scientific background (`science`), design principles (`research`, anchors such as `#uh-…` preserved), use and limits (`scope`; since 22.12.2026 whom the app may suit, what it does not suit, what is not studied, setting up together and costs, from `scope-texts.ts`), technology and privacy (`technology`, with source code, licences page and privacy policy), how the project began (`origin`), professional exchange (`contact`).
-- Text pages share `ArticlePage.astro` (section 31). Content comes from `about.ts` and is not duplicated; app-specific labels live in `AboutAppTexts.nav`.
-- Back navigation: detail page → *For professionals* → *About* → Settings; Licences → Technology and privacy; Feedback and Add app → About.
-- The former “Background” collection page no longer exists as such; the `research` route now carries the design principles, so old links keep working. The website pages are unchanged.
+- **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group: Feedback, How Tap for Words began. Second group: For professionals, Technology and privacy, Privacy, Legal notice and, in the browser only, Add app (`data-app-only-browser`, hidden in an installed web app and not built into the store apps). No accordions.
+- **For professionals** (since 26.12.2026): exactly three pages. The texts are in `professional-texts.ts`; German and English are Marc's wording.
 
+| Page | Address | Content |
+| --- | --- | --- |
+| For professionals | `professionals` | What the app is, approach, scientific foundation, that an evaluation is still pending, that it replaces no therapy; two rows |
+| Design and evidence | `research` | Five design decisions, one sentence each, and exactly one link: to the scientific documentation |
+| Research and collaboration | `contact` | What is of interest, perspective, contact form. The notice on patient data stands above the form, so that it is read before typing |
+
+- **In the app no studies, figures, seals or effects.** The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. It is stored for offline use; the store apps open it in the browser.
+- **Former pages** (`science`, `scope`, `origin`) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
+- Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
+- Back navigation: Design and evidence, Research and collaboration → *For professionals* → *About* → Settings; Technology and privacy, story, Feedback, Add app → About; Licences → Technology and privacy.
 
 ## 15. Help where it is needed (16.12.2026)
 
@@ -508,11 +515,11 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 
 | Type | Pages | Build |
 | --- | --- | --- |
-| Editorial | Story, origin, about | Plain text |
+| Editorial | Story, about | Plain text |
 | Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
-| Science and sources | Scientific background, design principles | Every source is one entry: authors and year, title, journal, link. Evidence below a principle as separate links |
+| Professionals | For professionals, design and evidence, research and collaboration | Short sections with `h2`, one sentence or a list each; no card for text. Sources are on the research page of the website: one entry per source with authors and year, title, journal, link |
 | Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
-| Other | For professionals, use and limits, technology, exchange | Plain text and bullets; rows and buttons in `.app-article-wide` |
+| Other | Technology | Plain text and bullets; rows and buttons in `.app-article-wide` |
 
 ### Rules
 

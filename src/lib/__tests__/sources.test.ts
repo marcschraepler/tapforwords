@@ -36,7 +36,7 @@ describe('Quellenverzeichnis', () => {
     const [p1, , p3, p4] = backgroundTexts(language).prinzipien;
     expect(p1!.evidence).toEqual(['petroi2014', 'gomez2023', 'rose2011']);
     expect(p3!.evidence).toEqual(['ashaAac', 'sacchett1999', 'brown2019', 'hux2020', 'knollman2022']);
-    expect(p4!.evidence).toEqual(['light2019', 'ireadmore2022', 'ashaAac']);
+    expect(p4!.evidence).toEqual(['mckelvey2010', 'light2019', 'azevedo2023', 'worrall2011', 'ireadmore2022', 'ashaAac']);
   });
 
   it('gives principles 3 and 4 new, distinct titles in every language', () => {

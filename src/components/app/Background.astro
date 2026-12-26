@@ -16,6 +16,8 @@ import { siteTexts } from '../../lib/site-shell';
 import { appContent } from '../../lib/app';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
+import { boardsPath, boardsPrintPath } from '../../lib/board-templates';
+import { BOARD_TEXTS } from '../../lib/board-texts';
 import { STUDY_TEXTS } from '../../lib/study-texts';
 import PictureStudies from './content/PictureStudies.astro';
 
@@ -27,6 +29,7 @@ const foreign = language !== 'de';
 const { newWindow } = appContent(language).frame;
 const x = WEB_TEXTS[language].forschung;
 const s = SCOPE_TEXTS[language];
+const b = BOARD_TEXTS[language];
 const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold', 'ph:image-bold', 'ph:users-bold', 'ph:device-mobile-bold', 'ph:hand-tap-bold', 'ph:chat-circle-bold'];
 ---
 
@@ -70,12 +73,24 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
           <Guidelines teile={h.guidelines} newWindow={newWindow} />
         </div>
 
+        <section class="uh-stand" aria-labelledby="uh-einsatz-h">
+          <h2 class="app-site-h2" id="uh-einsatz-h">{s.title}</h2>
+          <h3>{s.fits}</h3>
+          <ul>{s.fitsList.map((x) => <li>{x}</li>)}</ul>
+          <h3>{s.notFor}</h3>
+          <ul>{s.notForList.map((x) => <li>{x}</li>)}</ul>
+          <h3>{s.setUp}</h3>
+          <p>{s.setUpText}</p>
+          <p>{b.professionals}</p>
+          <p><a class="app-site-link" href={boardsPath(language)}>{b.boards}</a> · <a class="app-site-link" href={boardsPrintPath(language)}>{b.pdfs}</a></p>
+        </section>
+
         <section class="uh-stand" aria-labelledby="uh-stand-h">
           <h2 class="app-site-h2" id="uh-stand-h">{s.unknown}</h2>
           <p>{h.evaluationNotice} {s.unknownText}</p>
           <h3>{s.trial}</h3>
           <p>{s.trialText}</p>
-          <p><a class="app-site-link" href={appContent(language).pfade.einsatz}>{WEB_TEXTS[language].ueber.begleitung[2]}</a></p>
+          <p><a class="app-site-link" href={appContent(language).pfade.fachkraefte}>{WEB_TEXTS[language].ueber.begleitung[2]}</a></p>
         </section>
 
         <section class="uh-austausch" aria-labelledby="uh-austausch-h">
@@ -97,7 +112,7 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
 
   .uh-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 3.5rem; margin: 0 0 2.5rem; padding: 0; list-style: none; }
   @media (min-width: 48rem) { .uh-prinzipien { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .uh-prinzip { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-content: start; gap: 0.875rem; scroll-margin-top: 5.5rem; }
+  .uh-prinzip { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-content: start; gap: 0.875rem; scroll-margin-top: 7.5rem; }
   @media (min-width: 48rem) { .uh-prinzip:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .uh-symbol { width: 1.5rem; height: 1.5rem; color: var(--color-brand-blue-dark); }
   .uh-prinzip-titel { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
@@ -106,6 +121,8 @@ const symbols = ['ph:squares-four-bold', 'ph:hand-bold', 'ph:speaker-high-bold',
   .uh-leitlinien-box > p { margin: 0 0 0.75rem; }
   .uh-stand, .uh-austausch { padding-top: 2rem; border-top: 1px solid var(--tfw-divider); margin-bottom: 2rem; }
   .uh-stand h3 { margin: 1.25rem 0 0.375rem; font-size: 1.125rem; font-weight: 700; }
+  .uh-stand ul { max-width: 44rem; margin: 0 0 0.75rem; padding-left: 1.375rem; list-style: disc; }
+  .uh-stand li + li { margin-top: 0.375rem; }
   .uh-stand p, .uh-austausch p { max-width: 44rem; margin: 0 0 0.75rem; }
   /* Building blocks shared with the app: in body text size only on the website. */
   .uh-welt :global(:is(.uh-prinzip-belege, .uh-leitlinien, .uh-literatur, .uh-quellen-gruppe, .uh-grau)) { font-size: 1rem; line-height: 1.6; color: var(--tfw-muted); }

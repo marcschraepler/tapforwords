@@ -1,25 +1,25 @@
 ---
-/** „Fachlicher Austausch“ in the app (route „contact“): the same form as on the website under /contact/. */
+/** “Forschung und Austausch” (route „contact“): what is of interest, then the same form as on the website under /contact/. */
 import ArticlePage from './ArticlePage.astro';
 import ContactForm from './content/ContactForm.astro';
 import { appContent, type Language } from '../../lib/app';
-import { siteTexts } from '../../lib/site-shell';
 import { aboutAppTexts } from '../../lib/about';
+import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
-const k = siteTexts(language).contactPage;
 const n = aboutAppTexts(language).nav;
+const t = PROFESSIONAL_TEXTS[language].exchange;
 ---
 
-<ArticlePage
-  language={language}
-  seite="kontakt"
-  title={k.title}
-  description={k.description}
-  heading={n.austausch}
-  backHref={f.pfade.fachkraefte}
->
-  <p>{k.professionalText}</p>
+<ArticlePage language={language} seite="kontakt" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.austausch}`} description={t.intro} heading={n.austausch}>
+  <p>{t.intro}</p>
+  <h2>{t.interests}</h2>
+  <ul>{t.interestsList.map((x) => <li>{x}</li>)}</ul>
+  <h2>{t.perspective[0]}</h2>
+  <p>{t.perspective[1]}</p>
+  <h2>{t.contact}</h2>
+  {/* Above the form: below it, the notice would be read after typing. */}
+  <p>{t.privacy}</p>
   <ContactForm language={language} seite={f.pfade.kontakt} app />
 </ArticlePage>
