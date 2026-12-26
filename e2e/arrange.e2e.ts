@@ -106,7 +106,13 @@ test('Finger: a quick swipe scrolls and moves nothing, a slow tap selects', asyn
   await f.on();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
   expect(await draft(page)).toEqual(before);
-  await page.waitForTimeout(500);
+  // The page glides on after the swipe, longer on a slow machine; a tile measured while moving is missed.
+  await page.evaluate(async () => {
+    for (let still = 0, y = -1; still < 20; y = window.scrollY) {
+      await new Promise((r) => requestAnimationFrame(r));
+      still = window.scrollY === y ? still + 1 : 0;
+    }
+  });
   await f.from(await middle(page, before[9]));
   await page.waitForTimeout(900);
   await f.on();
