@@ -691,7 +691,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const sitemap = readFileSync(resolve(dist, 'sitemap-0.xml'), 'utf8');
     for (const language of LANGUAGES) {
       const base = appContent(language).pfade.tafel;
-      for (const [view, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['draw/', false], ['my-card/', false], ['aphasia-card/', false], ['help/', false]] as const) {
+      for (const [view, indexiert] of [['', true], ['about/', true], ['background/', true], ['contact/', true], ['write/', false], ['draw/', false], ['my-card/', true], ['my-card/edit/', false], ['my-card/print/', false], ['boards/', true], ['aphasia-card/', false], ['help/', false]] as const) {
         const path = `${base}${view}`;
         expect(page(path).includes('content="noindex'), path).toBe(!indexiert);
         expect(sitemap.includes(`<loc>https://tapforwords.app${path}</loc>`), path).toBe(indexiert);
@@ -708,13 +708,13 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(board).not.toContain('app-subline');
   });
 
-  it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, with the word search last (%s)', (language) => {
+  it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, the boards and the card, with the word search last (%s)', (language) => {
     const f = appContent(language);
     const about = page(siteTexts(language).pfade.ueber);
     const [title, , family] = WEB_TEXTS[language].ueber.begleitung;
     const section = about.match(/<section aria-labelledby="us-begleitung"[\s\S]*?<\/section>/)![0];
     expect(section).toContain(`>${title}</h2>`);
-    expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[siteTexts(language).pfade.forschung, aboutAppTexts(language).nav.fachkraefte], [f.pfade.angehoerige, family]]);
+    expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[siteTexts(language).pfade.forschung, aboutAppTexts(language).nav.fachkraefte], [f.pfade.angehoerige, family], [boardsPrintPath(language), BOARD_TEXTS[language].printTitle], [f.pfade.karte, f.cardPage.heading]]);
     const list = about.match(/<ul class="us-welt-liste"[\s\S]*?<\/ul>/)![0];
     expect([...list.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1])).toEqual(WEB_TEXTS[language].ueber.eintraege.map(([t]) => t));
   });
@@ -728,7 +728,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   });
 
   it('keeps the English start page title', () => {
-    expect(page('/')).toContain('<title>Free AAC App for Aphasia | Tap for Words</title>');
+    expect(page('/')).toContain('<title>Tap for Words | Free AAC App for Aphasia</title>');
   });
 
   it('points to no German content in the French settings, only to legal pages with a note', () => {

@@ -9,7 +9,9 @@ import Paging from './Pager.astro';
 import CommunicationActions from './CommunicationActions.astro';
 import BoardSheet from './BoardSheet.astro';
 import type { Language } from '../../lib/app';
+import { APP_BASES } from '../../lib/bases';
 import { boardPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
+import { breadcrumbData } from '../../lib/structured-data';
 import { NATIVE } from '../../lib/native';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 
@@ -31,6 +33,7 @@ const words = phrases.slice(0, 3).map((p) => p.wort.replace(/\u00ad/g, '')).join
   backHref={boardsPath(language)}
   backLabel={t.boards}
   jaNein
+  jsonLd={breadcrumbData([['Tap for Words', APP_BASES[language]], [t.boards, boardsPath(language)], [t.names[board].name]])}
 >
   <div class="app-start">
     <Grid language={language} vorlage kacheln={phrases.map((p) => ({ id: p.id, wort: p.wort, text: p.text, symbol: p.symbol, art: 'aussage' as const, area: 'vorlage' }))} />

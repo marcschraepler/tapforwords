@@ -11,10 +11,10 @@ import DesktopColumn from './app/DesktopColumn.astro';
 import AphasiaCard from './app/AphasiaCard.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
-import { languageTag, LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
+import { languageAlternates, languageTag, LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, previewImage, type PageKey, type Language } from '../lib/app';
-import { BOARD_IDS, boardHreflang, boardPath, type BoardId } from '../lib/board-templates';
+import { BOARD_IDS, boardPath, type BoardId } from '../lib/board-templates';
 import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
 import { FIRST_USE_ACTIVE, FIRST_USE_KNOWN } from '../lib/first-use';
@@ -90,7 +90,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   ogImage={og?.bild}
   ogImageAlt={og?.alt}
   language={language}
-  hreflangAlternates={own?.hreflang ?? alternates ?? (pathOf ? boardHreflang(pathOf) : hreflangPair(page as PageKey))}
+  hreflangAlternates={own?.hreflang ?? alternates ?? (pathOf ? languageAlternates(pathOf) : hreflangPair(page as PageKey))}
   pagefindIgnore={language !== 'de'}
   manifest={`${base}manifest.webmanifest`}
   appTitle={own?.appShortName ?? f.appShortName}

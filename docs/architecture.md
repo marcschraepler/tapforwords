@@ -52,6 +52,47 @@ A strict Content Security Policy allows no foreign scripts except the statistics
 
 Basis: WCAG 2.2 AA and the Apple Human Interface Guidelines, see [ios-hig-audit-and-design-system.md](ios-hig-audit-and-design-system.md). Large targets, a word beside every picture, no swipe-only actions, no time limits, positions that never change by themselves, dark mode, enlarged system text, screen reader and keyboard.
 
+## Being found
+
+Goal: people who look for the name, for a free communication aid, for an aphasia card or for printable boards find the page that does it. The app comes first: no text is added for search engines, no page exists only for them.
+
+| Task | Where |
+|---|---|
+| Which pages search engines may show | `seo.config.mjs`: one pattern for the robots tag and the sitemap; the legal pages have their own rule in `LegalLayout.astro` and `astro.config.mjs`. Shown: start page, about, professionals, contact, boards, aphasia card, privacy policy in en, de and fr. Not shown: writing, drawing, help and settings, editing and printing the card, legal notice |
+| Title, description, canonical, share preview | `src/layouts/BaseLayout.astro`; texts in the language files, `about.ts`, `board-texts.ts`, `site-shell.ts` |
+| Language versions (`hreflang`) | `languageAlternates` in `src/lib/bases.ts`. English is `x-default` |
+| Structured data | `src/lib/structured-data.ts`: `#website`, `#application`, `#creator`, plus breadcrumbs on boards and card |
+| Checks | `src/lib/__tests__/seo.test.ts` on the built site |
+
+Rules:
+
+- **Name:** always “Tap for Words”, “TapForWords” only as alternate name in the data. The misspelling “Tab for Words” is never written anywhere. The Schlaganfall-Navigator is another project and never appears as parent, publisher or `sameAs`.
+- **“Sprechhilfe” is not used in German titles:** in health care it commonly means devices that produce a voice, such as an electrolarynx.
+- **Facts only:** what the page itself shows; no ratings, user numbers, recommendations or effects. Google shows the rich result for apps only with real ratings or reviews; that is accepted.
+- **Title:** the start page begins with the name, every other page with its task, in the words people use locally.
+- **Aphasia card:** the page is the same for everyone. Personal entries exist only in the browser and never in the HTML or the address, so the page can be public.
+- **Not used on purpose:** `lastmod` (no reliable date per page), FAQ data, medical page types, `llms.txt` (no known search engine reads it), separate landing pages per keyword.
+
+Words per language. They come from local professional usage and search results, not from measured search volume; check them against Search Console.
+
+| | Communication aid | Aphasia card | Boards |
+|---|---|---|---|
+| en | AAC app, communication aid | aphasia ID card | communication boards |
+| de | Aphasie-App, Kommunikationshilfe, Unterstützte Kommunikation | Aphasiekarte | Kommunikationstafeln |
+| fr | application CAA, aide à la communication | carte d’aphasie | tableaux de communication |
+| it | app CAA | scheda afasia | tavole di comunicazione |
+| es | app de CAA | tarjeta de afasia | tableros de comunicación |
+| pt | app de CAA | cartão de afasia | pranchas de comunicação |
+| nl | OC-app, communicatiehulp | afasiekaart | communicatieborden |
+| sv | AKK-app, kommunikationsstöd | afasikort | kommunikationstavlor |
+| pl | aplikacja AAC | karta afazji | tablice komunikacyjne |
+| tr | ADİ uygulaması | afazi kartı | iletişim panoları |
+| uk | застосунок АДК | картка афазії | комунікативні дошки, дошки для спілкування |
+| ru | приложение АДК | карточка афазии | коммуникативные доски, доски для общения |
+| zh | AAC 沟通应用 | 失语症卡片 | 沟通板 |
+
+After a release that changes this: submit `sitemap-index.xml` in Google Search Console, inspect the start page, `/de/`, `/my-card/` and `/boards/` and request indexing. After 4, 8 and 12 weeks compare indexed pages, impressions, clicks and queries per language and page type; change a title only if a page has impressions but hardly any clicks.
+
 ## Platforms
 
 Current Safari, Chrome, Edge and Firefox. The browser tests run in **Chromium only**; Safari, Firefox and installed web apps are checked by hand with [device-test-checklist.md](device-test-checklist.md).

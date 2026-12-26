@@ -1,11 +1,10 @@
 ---
-/** “Technik und Datenschutz”: access, storage, external services, speech output and statistics, then source code, licences and privacy policy. */
+/** “Technik und Datenschutz”: access, storage, external services, speech output and statistics, then source code and licences. The privacy policy is one level up, in “Über die App”. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts, aboutSiteTexts, technologyTexts } from '../../lib/about';
-import { legalPaths } from '../../lib/legal';
 import { NATIVE } from '../../lib/native';
 import { WEB_TEXTS } from '../../lib/web-texts';
 interface Props { language: Language }
@@ -14,9 +13,8 @@ const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
 const { offline, onDevice, external } = technologyTexts(language);
-const { intro, limit, browser, statistics, policy } = aboutAppTexts(language).technology;
+const { intro, limit, browser, statistics } = aboutAppTexts(language).technology;
 const [backup, statisticsText] = WEB_TEXTS[language].ueber.daten;
-const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
@@ -40,13 +38,6 @@ const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: 
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href="https://github.com/marcschraepler/tapforwords" label={f.helpPage.sourceText} symbol="ph:github-logo-bold" {...extern} /></li>
       <li><Route href={f.pfade.lizenzen} label={f.helpPage.areas.lizenzen.titel} symbol="ph:file-text-bold" /></li>
-    </ul>
-  </div>
-  <h2>{n.datenschutzerklaerung}</h2>
-  <p>{policy}</p>
-  <div data-app-settings>
-    <ul class="app-paths app-list-group app-with-symbol" role="list">
-      <li><Route href={legal.privacy} label={n.datenschutzerklaerung} symbol="ph:shield-check-bold" {...(NATIVE ? extern : {})} /></li>
     </ul>
   </div>
 </ArticlePage>

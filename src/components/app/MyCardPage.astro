@@ -8,6 +8,8 @@ import AphasiaCard from './AphasiaCard.astro';
 import Route from './Route.astro';
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
+import { siteTexts } from '../../lib/site-shell';
+import { breadcrumbData } from '../../lib/structured-data';
 
 interface Props {
   language: Language;
@@ -15,6 +17,7 @@ interface Props {
 
 const { language } = Astro.props;
 const f = appContent(language);
+const site = siteTexts(language).pfade;
 const t = f.cardPage;
 ---
 
@@ -25,9 +28,10 @@ const t = f.cardPage;
   description={t.description}
   heading={t.heading}
   backHref={f.pfade.tafel}
-  zurueckAuch={[f.pfade.fachkraefte]}
+  zurueckAuch={[f.pfade.fachkraefte, site.ueber, site.forschung]}
   gear={false}
   jaNein={false}
+  jsonLd={breadcrumbData([['Tap for Words', f.basis], [t.heading]])}
 >
   <div class="sk-overview" data-app-card-view>
     <div data-app-card-preview>

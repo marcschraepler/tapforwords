@@ -1,0 +1,2 @@
+/** App screens are not search results. One list for the robots tag (BaseLayout.astro) and the sitemap (astro.config.mjs). */
+export const APP_SCREENS = /\/(?:help|write|draw|aphasia-card|my-card\/(?:edit|print))\//;

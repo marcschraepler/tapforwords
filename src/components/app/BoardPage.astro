@@ -10,7 +10,7 @@ import Grid, { type Tile } from './Grid.astro';
 import Paging from './Pager.astro';
 import CommunicationActions from './CommunicationActions.astro';
 import { TILE_SIZES } from '../../lib/tile-size';
-import { languageTag } from '../../lib/bases';
+import { productData } from '../../lib/structured-data';
 import { appContent, DEFAULT_START_IDS, type Language } from '../../lib/app';
 import { boardsPath } from '../../lib/board-templates';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
@@ -57,20 +57,6 @@ const groups = [
   ...f.situationen.map((s) => ({ titel: s.titel, saetze: [...s.felder, ...s.saetze] })),
   { titel: f.conversationPage.noFurther, saetze: f.gespraechshilfe },
 ];
-
-const appLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: f.name,
-  url: f.url,
-  applicationCategory: 'HealthApplication',
-  operatingSystem: t.operatingSystem,
-  inLanguage: languageTag(language),
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  description: t.appDescription,
-  publisher: { '@type': 'Organization', name: 'Tap for Words', url: 'https://tapforwords.app/' },
-};
 ---
 
 <AppLayout
@@ -80,7 +66,7 @@ const appLd = {
   description={t.description}
   heading={f.name}
   jaNein
-  jsonLd={appLd}
+  jsonLd={productData('WebPage', language, f.basis, t.title, t.description)}
 >
   <a slot="kopf-links" href={f.pfade.hilfe} class="app-back" data-app-arrange-leave hidden data-pagefind-ignore data-app-not-print>
     <Icon name="ph:caret-left-bold" aria-hidden="true" />

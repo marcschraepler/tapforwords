@@ -7,13 +7,16 @@ import AppLayout from '../AppLayout.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { NATIVE } from '../../lib/native';
-import { BOARD_IDS, boardPdfPath, boardsPrintPath, SITE_ORIGIN } from '../../lib/board-templates';
+import { BOARD_IDS, boardPdfPath, boardsPath, boardsPrintPath, SITE_ORIGIN } from '../../lib/board-templates';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
+import { siteTexts } from '../../lib/site-shell';
+import { breadcrumbData } from '../../lib/structured-data';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
+const site = siteTexts(language).pfade;
 const t = BOARD_TEXTS[language];
 const s = SETTINGS_TEXTS[language];
 ---
@@ -23,11 +26,12 @@ const s = SETTINGS_TEXTS[language];
   seite="vorlage"
   pathOf={boardsPrintPath}
   title={t.printTitle}
-  description={`${s.printFor} ${t.printChoose}`}
+  description={`${s.printFor}${language === 'zh' ? '' : ' '}${t.printChoose}`}
   heading={s.printBoards}
   intro={s.printFor}
   backHref={f.pfade.hilfe}
-  zurueckAuch={[f.pfade.fachkraefte]}
+  zurueckAuch={[f.pfade.fachkraefte, site.ueber, site.forschung]}
+  jsonLd={breadcrumbData([['Tap for Words', f.basis], [t.boards, boardsPath(language)], [s.printBoards]])}
 >
   <h2 class="app-fieldtitle">{t.mine}</h2>
   <p class="app-text">{f.boardTools.printPurpose}</p>

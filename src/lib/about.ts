@@ -108,7 +108,7 @@ export const PRACTICE: Literature[] = [
 
 const de: BackgroundTexts = {
   path: '/de/background/',
-  title: 'UK und Aphasie: die Forschung hinter Tap for Words',
+  title: 'Unterstützte Kommunikation bei Aphasie: Forschung | Tap for Words',
   description: 'Forschung zu Aphasie, Unterstützter Kommunikation (UK) und digitaler Barrierefreiheit, an der sich Tap for Words orientiert. Mit Quellen.',
   guidelines: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
   studiesNotice: 'Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung.',
@@ -156,7 +156,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   sv: {
     path: '/sv/background/',
     title: 'AKK och afasi: forskningen bakom Tap for Words',
-    description: 'Forskning om afasi, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet som Tap for Words bygger på, med källor.',
+    description: 'Forskning om afasi, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet som vägleder Tap for Words, med källor.',
     guidelines: ["I utformningen utgår vi dessutom från ", ", ", " och ", "."] as [string, string, string, string],
     studiesNotice: 'De nämnda studierna beskriver allmänna forskningsresultat. Hur de tillämpas i Tap for Words är vårt eget designbeslut.',
     sourcesTitle: "Vetenskapliga källor och referenser",
@@ -166,7 +166,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   es: {
     path: '/es/background/',
     title: 'CAA y afasia: la investigación detrás de Tap for Words',
-    description: 'Investigación sobre afasia, comunicación aumentativa y alternativa (CAA) y accesibilidad digital en la que se basa Tap for Words, con fuentes.',
+    description: 'Investigación sobre afasia, comunicación aumentativa y alternativa (CAA) y accesibilidad digital que orienta Tap for Words, con fuentes.',
     guidelines: ["En el diseño nos orientamos además por las ", ", las ", " y el ", "."] as [string, string, string, string],
     studiesNotice: 'Los estudios citados describen resultados generales de la investigación. Su aplicación en Tap for Words es una decisión de diseño nuestra.',
     sourcesTitle: "Fuentes y referencias científicas",
@@ -176,7 +176,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   pt: {
     path: '/pt/background/',
     title: 'CAA e afasia: a pesquisa por trás do Tap for Words',
-    description: 'Pesquisas sobre afasia, comunicação aumentativa e alternativa (CAA) e acessibilidade digital que embasam o design do Tap for Words, com fontes.',
+    description: 'Pesquisas sobre afasia, comunicação aumentativa e alternativa (CAA) e acessibilidade digital que orientam o Tap for Words, com fontes.',
     guidelines: ["No design, também nos orientamos pelas ", ", pelas ", " e pelo ", "."] as [string, string, string, string],
     studiesNotice: 'Os estudos citados descrevem resultados gerais de pesquisa. A aplicação deles no Tap for Words é uma decisão de design nossa.',
     sourcesTitle: "Fontes e referências científicas",
@@ -186,7 +186,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   nl: {
     path: '/nl/background/',
     title: 'OC en afasie: het onderzoek achter Tap for Words',
-    description: 'Onderzoek naar afasie, ondersteunde communicatie (OC) en digitale toegankelijkheid waarop Tap for Words voortbouwt, met bronnen.',
+    description: 'Onderzoek naar afasie, ondersteunde communicatie (OC) en digitale toegankelijkheid waar Tap for Words gebruik van maakt, met bronnen.',
     guidelines: ["Bij het ontwerp richten we ons daarnaast op de ", ", de ", " en het ", "."] as [string, string, string, string],
     studiesNotice: 'De genoemde studies beschrijven algemene onderzoeksresultaten. De toepassing ervan in Tap for Words is onze eigen ontwerpkeuze.',
     sourcesTitle: "Wetenschappelijke bronnen en referenties",
@@ -205,8 +205,8 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   },
   tr: {
     path: '/tr/background/',
-    title: 'ADİ ve afazi: Tap for Words ardındaki araştırmalar',
-    description: 'Tap for Words uygulamasının dayandığı afazi, alternatif ve destekleyici iletişim (ADİ) ve dijital erişilebilirlik araştırmaları, kaynaklarıyla.',
+    title: 'ADİ ve afazi: Tap for Words’ün ardındaki araştırmalar',
+    description: 'Tap for Words uygulamasının yararlandığı afazi, alternatif ve destekleyici iletişim (ADİ) ve dijital erişilebilirlik araştırmaları, kaynaklarıyla.',
     guidelines: ['Tasarımda ayrıca şunları temel alıyoruz: ', ', ', ' ve ', '.'],
     studiesNotice: 'Adı geçen çalışmalar genel araştırma bulgularını anlatır. Bunların Tap for Words içinde uygulanması bizim tasarım kararımızdır.',
     sourcesTitle: 'Bilimsel kaynaklar',
@@ -215,8 +215,8 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   },
   uk: {
     path: '/uk/background/',
-    title: 'АДК та афазія: дослідження, на які спирається Tap for Words',
-    description: 'Дослідження афазії, альтернативної та додаткової комунікації (АДК) і цифрової доступності, на які спирається Tap for Words. Із джерелами.',
+    title: 'АДК та афазія: дослідження, на які орієнтується Tap for Words',
+    description: 'Дослідження афазії, альтернативної та додаткової комунікації (АДК) і цифрової доступності, на які орієнтується Tap for Words. Із джерелами.',
     guidelines: ['У дизайні ми також орієнтуємося на такі джерела: ', ', ', ' та ', '.'],
     studiesNotice: 'Наведені дослідження описують загальні наукові висновки. Те, як їх застосовано в Tap for Words, є нашим дизайнерським рішенням.',
     sourcesTitle: 'Наукові джерела',
@@ -225,8 +225,8 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
   },
   ru: {
     path: '/ru/background/',
-    title: 'АДК и афазия: исследования, на которые опирается Tap for Words',
-    description: 'Исследования афазии, альтернативной и дополнительной коммуникации (АДК) и цифровой доступности, на которые опирается Tap for Words. С источниками.',
+    title: 'АДК и афазия: исследования, на которые ориентируется Tap for Words',
+    description: 'Исследования афазии, альтернативной и дополнительной коммуникации (АДК) и цифровой доступности, на которые ориентируется Tap for Words. С источниками.',
     guidelines: ['В дизайне мы также ориентируемся на такие источники: ', ', ', ' и ', '.'],
     studiesNotice: 'Приведённые исследования описывают общие научные выводы. То, как они применены в Tap for Words, является нашим дизайнерским решением.',
     sourcesTitle: 'Научные источники',
@@ -266,8 +266,8 @@ export const wordSearchNote = (language: Language) => {
 
 const ABOUT_PAGE: Record<Language, AboutPageTexts> = {
   de: {
-    title: 'Über Tap for Words: UK-App bei Aphasie',
-    description: 'Kostenlose und werbefreie Kommunikationshilfe für Erwachsene mit Aphasie: Funktionen, Datenschutz und Nutzung ohne Internet.',
+    title: 'Über Tap for Words: Kommunikationshilfe bei Aphasie',
+    description: 'Kostenlose Kommunikationshilfe ohne Werbung für Erwachsene mit Aphasie (Unterstützte Kommunikation): Funktionen, Datenschutz, Nutzung ohne Internet.',
     accessText: 'Kostenlos, werbefrei, ohne Anmeldung. Läuft im Browser. Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Ihre Sätze, Fotos, Sprachaufnahmen und Ihre Karte werden auf Ihrem Gerät gespeichert.',
     accessShort: 'Nach dem ersten Laden sind viele Funktionen auch ohne Internet nutzbar. Prüfen Sie vorher, ob die Sprachausgabe auf Ihrem Gerät offline funktioniert. Ihre Sätze, Fotos, Sprachaufnahmen und Ihre Karte werden auf Ihrem Gerät gespeichert.',
     voiceNotice: 'Die Standardsätze sind als Aufnahmen dabei. Eigene Sätze liest eine Stimme Ihres Geräts vor oder eine Stimme von Tap for Words, die Sie geladen haben.',
@@ -323,7 +323,7 @@ const ABOUT_PAGE: Record<Language, AboutPageTexts> = {
   },
   pl: {
     title: 'O Tap for Words: aplikacja AAC przy afazji',
-    description: 'Bezpłatna pomoc w komunikacji bez reklam dla dorosłych z afazją: funkcje, prywatność i działanie bez internetu.',
+    description: 'Bezpłatna i wolna od reklam pomoc w komunikacji dla dorosłych z afazją: funkcje, prywatność i działanie bez internetu.',
     accessText: 'Bezpłatnie, bez reklam i bez rejestracji. Działa w przeglądarce. Po pierwszym wczytaniu wiele funkcji działa także bez internetu. Twoje zdania, zdjęcia, nagrania głosu i karta są zapisywane na Twoim urządzeniu.',
     accessShort: 'Po pierwszym wczytaniu wiele funkcji działa także bez internetu. Sprawdź wcześniej, czy czytanie na głos działa offline na Twoim urządzeniu. Twoje zdania, zdjęcia, nagrania głosu i karta są zapisywane na Twoim urządzeniu.',
     voiceNotice: 'Do czytania służą głosy Twojego urządzenia; standardowe zdania mają też nagrania.',
@@ -337,14 +337,14 @@ const ABOUT_PAGE: Record<Language, AboutPageTexts> = {
   },
   uk: {
     title: 'Про Tap for Words: застосунок АДК при афазії',
-    description: 'Безкоштовна допомога у спілкуванні без реклами для дорослих з афазією: функції, конфіденційність і робота без інтернету.',
+    description: 'Безкоштовний застосунок без реклами, що допомагає спілкуватися дорослим з афазією: функції, конфіденційність і робота без інтернету.',
     accessText: 'Безкоштовно, без реклами й реєстрації. Працює у браузері. Після першого завантаження багато функцій працюють і без інтернету. Ваші фрази, фото, записи голосу й картка зберігаються на Вашому пристрої.',
     accessShort: 'Після першого завантаження багато функцій працюють і без інтернету. Перевірте заздалегідь, чи озвучення працює на Вашому пристрої без інтернету. Ваші фрази, фото, записи голосу й картка зберігаються на Вашому пристрої.',
     voiceNotice: 'Фрази озвучують голоси Вашого пристрою; для стандартних фраз є також записи.',
   },
   ru: {
     title: 'О Tap for Words: приложение АДК при афазии',
-    description: 'Бесплатная помощь в общении без рекламы для взрослых с афазией: функции, конфиденциальность и работа без интернета.',
+    description: 'Бесплатное приложение без рекламы, которое помогает общаться взрослым с афазией: функции, конфиденциальность и работа без интернета.',
     accessText: 'Бесплатно, без рекламы и регистрации. Работает в браузере. После первой загрузки многие функции работают и без интернета. Ваши фразы, фото, записи голоса и карточка хранятся на вашем устройстве.',
     accessShort: 'После первой загрузки многие функции работают и без интернета. Проверьте заранее, работает ли озвучивание на вашем устройстве без интернета. Ваши фразы, фото, записи голоса и карточка хранятся на вашем устройстве.',
     voiceNotice: 'Фразы озвучивают голоса вашего устройства; для стандартных фраз есть и записи.',
@@ -382,7 +382,7 @@ export interface AboutAppTexts {
   /** Above the feedback form: an invitation, and what feedback is for. */
   feedback: [string, string];
   /** The two sentences the page opens with, and what the texts of web-texts.ts do not say. */
-  technology: { intro: [string, string]; limit: string; /** Browser only, not the store apps */ browser: string; statistics: string; policy: string };
+  technology: { intro: [string, string]; limit: string; /** Browser only, not the store apps */ browser: string; statistics: string };
   /** Groups of the bibliography: aphasia and communication, design principles, comparable tools. */
   sources: [string, string, string];
   /** Labels of the rows, which are also the titles of the pages. */
@@ -407,7 +407,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Wenn Sie die App oder die Browserdaten löschen, können diese Inhalte verloren gehen.',
       browser: 'Auch Ihr Browser kann diese Inhalte löschen, wenn Sie die App länger nicht benutzen.',
       statistics: 'Nutzungsstatistik',
-      policy: 'Diese Seite ist ein kurzer Überblick. Die vollständigen rechtlichen Angaben stehen in der Datenschutzerklärung.',
     },
     sources: [
       'Forschung zu Aphasie und Kommunikation',
@@ -440,7 +439,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'If you delete the app or your browser data, this content can be lost.',
       browser: 'Your browser can also delete this content if you do not use the app for a while.',
       statistics: 'Usage statistics',
-      policy: 'This page is a short overview. The full legal information is in the privacy policy.',
     },
     sources: [
       'Research on aphasia and communication',
@@ -473,7 +471,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Si vous supprimez l’application ou les données du navigateur, ces contenus peuvent être perdus.',
       browser: 'Votre navigateur peut aussi supprimer ces contenus si vous n’utilisez pas l’application pendant un certain temps.',
       statistics: 'Statistiques d’utilisation',
-      policy: 'Cette page est un bref aperçu. Les informations juridiques complètes figurent dans la politique de confidentialité.',
     },
     sources: [
       'Recherches sur l’aphasie et la communication',
@@ -506,7 +503,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Se cancella l’app o i dati del browser, questi contenuti possono andare persi.',
       browser: 'Anche il browser può cancellare questi contenuti se non usa l’app per un po’ di tempo.',
       statistics: 'Statistiche di utilizzo',
-      policy: 'Questa pagina è una breve panoramica. Le informazioni legali complete si trovano nell’informativa sulla privacy.',
     },
     sources: [
       'Ricerca su afasia e comunicazione',
@@ -539,7 +535,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Om du tar bort appen eller webbläsarens data kan innehållet gå förlorat.',
       browser: 'Webbläsaren kan också radera innehållet om du inte använder appen på ett tag.',
       statistics: 'Användningsstatistik',
-      policy: 'Den här sidan är en kort översikt. Den fullständiga juridiska informationen finns i integritetspolicyn.',
     },
     sources: [
       'Forskning om afasi och kommunikation',
@@ -572,7 +567,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Si elimina la aplicación o los datos del navegador, este contenido puede perderse.',
       browser: 'Su navegador también puede borrar estos contenidos si no usa la aplicación durante un tiempo.',
       statistics: 'Estadísticas de uso',
-      policy: 'Esta página es un breve resumen. La información legal completa está en la política de privacidad.',
     },
     sources: [
       'Investigación sobre afasia y comunicación',
@@ -605,7 +599,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Se você apagar o aplicativo ou os dados do navegador, esse conteúdo pode ser perdido.',
       browser: 'O navegador também pode apagar esse conteúdo se você ficar algum tempo sem usar o aplicativo.',
       statistics: 'Estatísticas de uso',
-      policy: 'Esta página é um breve resumo. As informações legais completas estão na política de privacidade.',
     },
     sources: [
       'Pesquisa sobre afasia e comunicação',
@@ -635,7 +628,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Als u de app of de browsergegevens verwijdert, kan deze inhoud verloren gaan.',
       browser: 'Ook uw browser kan deze inhoud wissen als u de app een tijd niet gebruikt.',
       statistics: 'Gebruiksstatistieken',
-      policy: 'Deze pagina is een kort overzicht. De volledige juridische informatie staat in de privacyverklaring.',
     },
     sources: [
       'Onderzoek naar afasie en communicatie',
@@ -668,7 +660,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Jeśli usuniesz aplikację lub dane przeglądarki, te treści mogą przepaść.',
       browser: 'Przeglądarka też może usunąć te treści, jeśli przez dłuższy czas nie używasz aplikacji.',
       statistics: 'Statystyki użytkowania',
-      policy: 'Ta strona to krótki przegląd. Pełne informacje prawne znajdują się w polityce prywatności.',
     },
     sources: [
       'Badania nad afazją i komunikacją',
@@ -701,7 +692,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Uygulamayı ya da tarayıcı verilerini silerseniz bu içerikler kaybolabilir.',
       browser: 'Uygulamayı bir süre kullanmazsanız tarayıcınız da bu içerikleri silebilir.',
       statistics: 'Kullanım istatistikleri',
-      policy: 'Bu sayfa kısa bir özettir. Hukuki bilgilerin tamamı gizlilik bildirimindedir.',
     },
     sources: [
       'Afazi ve iletişim araştırmaları',
@@ -731,7 +721,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Якщо видалити застосунок або дані браузера, цей вміст може бути втрачено.',
       browser: 'Браузер також може видалити ці дані, якщо ви довго не користуєтеся застосунком.',
       statistics: 'Статистика використання',
-      policy: 'Ця сторінка є коротким оглядом. Повна правова інформація міститься в політиці конфіденційності.',
     },
     sources: [
       'Дослідження афазії та спілкування',
@@ -761,7 +750,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: 'Если удалить приложение или данные браузера, это содержимое может быть потеряно.',
       browser: 'Браузер тоже может удалить эти данные, если вы долго не пользуетесь приложением.',
       statistics: 'Статистика использования',
-      policy: 'Эта страница представляет собой краткий обзор. Полная правовая информация приведена в политике конфиденциальности.',
     },
     sources: [
       'Исследования афазии и общения',
@@ -791,7 +779,6 @@ const ABOUT_APP: Record<Language, AboutAppTexts> = {
       limit: '如果您删除应用或浏览器数据，这些内容可能会丢失。',
       browser: '如果您一段时间不使用这款应用，浏览器也可能会删除这些内容。',
       statistics: '使用统计',
-      policy: '这一页只是简要说明。完整的法律信息请看隐私政策。',
     },
     sources: [
       '关于失语症和沟通的研究',

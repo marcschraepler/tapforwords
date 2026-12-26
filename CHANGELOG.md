@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Search engines can now find the page for creating and printing your own aphasia card, in all 13 languages. What you write on your card stays on your device and is never part of that page.
+- **Improved:** Titles and short descriptions in search results say more clearly what each page offers. “About the app” on the website links directly to the printable communication boards and the aphasia card.
+- **Improved:** “Technology and privacy” no longer repeats the link to the privacy policy. You find it one page up, in “About the app”.
+
 ## [1.14.9] - 2026-12-26
 
 - **Improved:** “About the app” now says in four short lines what Tap for Words is for, what it is, how it was designed and that it is free. “Our story and purpose” tells in four short sections why it exists.

@@ -8,14 +8,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppHeader from './AppHeader.astro';
 import AppFooter from './AppFooter.astro';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
-import { languageTag } from '../../lib/bases';
+import { featureTitles, productData } from '../../lib/structured-data';
 import { appContent, previewImage, type Language } from '../../lib/app';
 import { aboutAppTexts, aboutSiteTexts, technologyTexts } from '../../lib/about';
 import { siteTexts } from '../../lib/site-shell';
-import { siteOriginFrom } from '../../lib/site';
 import { WEB_TEXTS } from '../../lib/web-texts';
+import { boardsPrintPath } from '../../lib/board-templates';
+import { BOARD_TEXTS } from '../../lib/board-texts';
 import { MAKER, STORY_TEXTS, makerLink } from '../../lib/story-texts';
-import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
 import { fillProvider } from '../../lib/find-word';
 import ExternalNotice from './content/ExternalNotice.astro';
 
@@ -26,7 +26,6 @@ const u = aboutSiteTexts(language);
 const w = siteTexts(language);
 const foreign = language !== 'de';
 const og = previewImage(language);
-const origin = siteOriginFrom(Astro.site);
 const x = WEB_TEXTS[language].ueber;
 const a = aboutAppTexts(language);
 const { offline, onDevice, external } = technologyTexts(language);
@@ -35,20 +34,8 @@ const story = STORY_TEXTS[language];
 const maker = makerLink(language);
 const entries = x.eintraege
   .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
-  .filter((_, i) => i !== 5 || WORD_FIND_ACTIVE);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: f.name,
-  url: `${origin}${f.basis}`,
-  applicationCategory: 'HealthApplication',
-  operatingSystem: f.boardPage.operatingSystem,
-  inLanguage: languageTag(language),
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  description: u.description,
-  publisher: { '@type': 'Organization', name: 'Tap for Words', url: 'https://tapforwords.app/' },
-};
+  .filter(({ titel }) => featureTitles(language).includes(titel));
+const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u.description);
 ---
 
 <BaseLayout
@@ -130,6 +117,8 @@ const jsonLd = {
               <p class="us-welt-links">
                 <a class="app-site-link" href={w.pfade.forschung} hreflang={w.researchForeignLanguage ? 'en' : undefined}>{a.nav.fachkraefte}</a>
                 <a class="app-site-link" href={f.pfade.angehoerige}>{forFamily}</a>
+                <a class="app-site-link" href={boardsPrintPath(language)}>{BOARD_TEXTS[language].printTitle}</a>
+                <a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a>
               </p>
             </section>
           </div>

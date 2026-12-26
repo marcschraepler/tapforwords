@@ -11,7 +11,7 @@
  * Texts per language are in texts/, here only symbols, order and paths.
  */
 import { NUMBERS } from './communication-board';
-import { languageTag, LANGUAGES, APP_BASES, type Language } from './bases';
+import { languageAlternates, LANGUAGES, APP_BASES, type Language } from './bases';
 import { buildLibrary } from './library';
 import { de, type SituationText, type AppTexts } from './texts/de';
 import { en } from './texts/en';
@@ -207,14 +207,7 @@ export function pagePath(language: Language, page: PageKey): string {
   return appContent(language).pfade[page];
 }
 
-/** Counterparts of the same page per language for `hreflang`; German is the fallback. */
-export function hreflangPair(page: PageKey) {
-  const url = (s: Language) => `https://tapforwords.app${pagePath(s, page)}`;
-  return [
-    ...LANGUAGES.map((s) => ({ hreflang: languageTag(s), href: url(s) })),
-    { hreflang: 'x-default', href: url('en') },
-  ];
-}
+export const hreflangPair = (page: PageKey) => languageAlternates((language) => pagePath(language, page));
 
 /** Increment after every run of scripts/generate-og.mjs: messengers keep preview images for weeks. */
 export const APP_OG_VERSION = '2026-12-17';

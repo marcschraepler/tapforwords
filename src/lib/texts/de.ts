@@ -349,8 +349,8 @@ export const de = {
     cardNotice: '← Aphasiekarte ausprobieren',
   },
   boardPage: {
-    title: 'Kostenlose App für Unterstützte Kommunikation bei Aphasie | Tap for Words',
-    description: 'Kostenlose AAC-App zur Unterstützten Kommunikation bei Aphasie: Bilder vorlesen lassen, Nachrichten schreiben, zeichnen. Ohne Anmeldung und Werbung.',
+    title: 'Tap for Words | Kostenlose App zur Kommunikation bei Aphasie',
+    description: 'Kostenlose Kommunikationshilfe bei Aphasie (Unterstützte Kommunikation): Bilder vorlesen lassen, schreiben, zeichnen. Ohne Anmeldung und Werbung.',
     /** First visit only, directly below the tiles; gone after the first large view. */
     firstUseTap: 'Tippen Sie auf ein Bild.',
     firstUseResult: 'Die App spricht für Sie.',
@@ -760,8 +760,8 @@ export const de = {
     cardLanguage: 'Sprache der Karte',
     freeTextNotice: 'Eigene Texte werden nicht übersetzt.',
     printToFull: 'Für das Portemonnaie ist die Karte zu voll. Deshalb ist die große Fassung ausgewählt.',
-    title: 'Meine Aphasiekarte: persönliche Karte zum Vorzeigen bei Aphasie',
-    description: 'Die eigene Aphasie-Karte zusammenstellen, groß am Handy zeigen, vorlesen lassen, drucken oder für den Sperrbildschirm speichern. Kostenlos, ohne Anmeldung.',
+    title: 'Kostenlose Aphasiekarte erstellen und drucken',
+    description: 'Die eigene Aphasiekarte zusammenstellen, groß am Handy zeigen, vorlesen lassen, drucken oder für den Sperrbildschirm speichern. Kostenlos, ohne Anmeldung.',
     heading: 'Meine Aphasiekarte',
     editTitle: 'Meine Karte bearbeiten',
     editDescription: 'Persönliche Kommunikationshinweise, Schwierigkeiten und freiwillige Angaben für Ihre Aphasiekarte anpassen.',

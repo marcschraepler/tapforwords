@@ -70,12 +70,6 @@ export const boardUrl = (language: Language, id: BoardId) => SITE_ORIGIN + board
 /** The same address as it is written on paper. */
 export const boardAddress = (language: Language, id: BoardId) => boardUrl(language, id).replace(/^https:\/\/|\/$/g, '');
 
-/** Counterparts of a board page per language. */
-export const boardHreflang = (path: (language: Language) => string) => [
-  ...LANGUAGES.map((l) => ({ hreflang: languageTag(l), href: SITE_ORIGIN + path(l) })),
-  { hreflang: 'x-default', href: SITE_ORIGIN + path('en') },
-];
-
 /** Every sheet that has to exist, with everything that must be readable on it: the source for producing and checking the PDF files. */
 export const boardSheets = () =>
   LANGUAGES.flatMap((language) =>

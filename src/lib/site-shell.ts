@@ -208,7 +208,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Kontakt och synpunkter: Tap for Words',
-      description: 'Synpunkter, fackmässig återkoppling och frågor om Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
+      description: 'Synpunkter, fackmässig återkoppling och frågor om Tap for Words, det kostnadsfria kommunikationsstödet vid afasi.',
       heading: 'Kontakt och synpunkter',
       zurueck: 'Tillbaka till Tap for Words',
       form: {
@@ -245,7 +245,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Contacto y comentarios: Tap for Words',
-      description: 'Comentarios, valoración clínica y preguntas sobre Tap for Words, la ayuda gratuita para hablar en afasia.',
+      description: 'Comentarios, opiniones profesionales y preguntas sobre Tap for Words, la ayuda gratuita para comunicarse con afasia.',
       heading: 'Contacto y comentarios',
       zurueck: 'Volver a Tap for Words',
       form: {
@@ -282,7 +282,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Contato e retorno: Tap for Words',
-      description: 'Comentários, avaliação clínica e dúvidas sobre o Tap for Words, a ajuda gratuita para falar na afasia.',
+      description: 'Comentários, opiniões de profissionais e dúvidas sobre o Tap for Words, o recurso gratuito de comunicação para afasia.',
       heading: 'Contato e retorno',
       zurueck: 'Voltar para Tap for Words',
       form: {
@@ -319,7 +319,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Contact en feedback: Tap for Words',
-      description: 'Feedback, inhoudelijke beoordeling en vragen over Tap for Words, de gratis praathulp bij afasie.',
+      description: 'Feedback, inhoudelijke beoordeling en vragen over Tap for Words, de gratis communicatiehulp bij afasie.',
       heading: 'Contact en feedback',
       zurueck: 'Terug naar Tap for Words',
       form: {
@@ -356,7 +356,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Kontakt i opinie: Tap for Words',
-      description: 'Opinie, uwagi merytoryczne i pytania dotyczące Tap for Words, bezpłatnej pomocy w mówieniu przy afazji.',
+      description: 'Opinie, uwagi merytoryczne i pytania dotyczące Tap for Words, bezpłatnej pomocy w komunikacji przy afazji.',
       heading: 'Kontakt i opinie',
       zurueck: 'Powrót do Tap for Words',
       form: {
@@ -424,14 +424,14 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     researchForeignLanguage: false,
     fuss: {
       disclaimer: 'Допомога у спілкуванні, а не засіб терапії.',
-      kontakt: 'Контакт',
+      kontakt: 'Контакти',
       privacy: 'Конфіденційність',
       impressum: 'Правова інформація',
     },
     contactPage: {
-      title: 'Контакт і відгуки: Tap for Words',
-      description: 'Відгуки, поради фахівців і запитання про Tap for Words, безкоштовну допомогу у спілкуванні при афазії.',
-      heading: 'Контакт і відгуки',
+      title: 'Контакти й відгуки: Tap for Words',
+      description: 'Відгуки, зауваження фахівців і запитання про Tap for Words, безкоштовну допомогу у спілкуванні при афазії.',
+      heading: 'Контакти й відгуки',
       zurueck: 'Назад до Tap for Words',
       form: {
         titel: 'Надіслати повідомлення',
@@ -461,14 +461,14 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     researchForeignLanguage: false,
     fuss: {
       disclaimer: 'Помощь в общении, а не средство терапии.',
-      kontakt: 'Контакт',
+      kontakt: 'Контакты',
       privacy: 'Конфиденциальность',
       impressum: 'Правовая информация',
     },
     contactPage: {
-      title: 'Контакт и отзывы: Tap for Words',
-      description: 'Отзывы, советы специалистов и вопросы о Tap for Words, бесплатной помощи в общении при афазии.',
-      heading: 'Контакт и отзывы',
+      title: 'Контакты и отзывы: Tap for Words',
+      description: 'Отзывы, замечания специалистов и вопросы о Tap for Words, бесплатной помощи в общении при афазии.',
+      heading: 'Контакты и отзывы',
       zurueck: 'Назад к Tap for Words',
       form: {
         titel: 'Отправить сообщение',

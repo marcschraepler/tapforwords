@@ -223,7 +223,7 @@ People with aphasia and professionals use the same app with separate information
 | Column beside the phone | Product and access from About, research foundations, that no clinical study exists | QR code, links to try things out |
 
 - Back navigation: Design and evidence, Get in touch → *For professionals* → *About* → Settings; Technology and privacy, Our story and purpose, Give feedback → About; Licences → Technology and privacy. Pages that also belong elsewhere lead back to where they were opened (`zurueckAuch`): feedback to the story; printing boards, the aphasia card and the page for families to *For professionals*.
-- **Technology and privacy** says what works offline, what is stored where, that deleting the app or the browser data can delete it, how to back it up, what goes to external services and, except in the store apps, that the website keeps usage statistics. It is an overview; the privacy policy is the binding text, and the page says so.
+- **Technology and privacy** says what works offline, what is stored where, that deleting the app or the browser data can delete it, how to back it up, what goes to external services and, except in the store apps, that the website keeps usage statistics. It is an overview; the binding text is the privacy policy. Its row stands only one level up, in “About the app”: the same destination is not offered again on the page below (Marc, 26.12.2026).
 
 ## 15. Help where it is needed (16.12.2026)
 

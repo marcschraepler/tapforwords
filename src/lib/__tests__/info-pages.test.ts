@@ -131,14 +131,11 @@ describe('Tap for Words: information pages in the app', () => {
   it.each(LANGUAGES)('takes technology and origin from the shared content data (%s)', (language) => {
     const f = appContent(language);
     const u = aboutSiteTexts(language);
-    const n = aboutAppTexts(language).nav;
-    const legal = legalPaths(language);
     const technology = mainPart(f.pfade.technik);
     for (const text of [...u.accessShort.split(/(?<=[.。])\s*/).filter(Boolean), u.voiceNotice]) expect(technology.textContent).toContain(text);
-    const { intro, limit, statistics, policy } = aboutAppTexts(language).technology;
-    for (const text of [...intro, limit, ...WEB_TEXTS[language].ueber.daten, statistics, policy]) expect(technology.textContent).toContain(text);
-    expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
-    expect(technology.querySelectorAll('.app-paths a')[2]!.textContent).toContain(n.datenschutzerklaerung);
+    const { intro, limit, statistics } = aboutAppTexts(language).technology;
+    for (const text of [...intro, limit, ...WEB_TEXTS[language].ueber.daten, statistics]) expect(technology.textContent).toContain(text);
+    expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen]);
   });
 
   it.each(LANGUAGES)('tells story and purpose in four sections, then leads to the feedback and the profile of the maker (%s)', (language) => {
@@ -172,8 +169,8 @@ describe('Tap for Words: information pages in the app', () => {
     };
     const about = website(w.ueber);
     const professionals = website(w.forschung);
-    // Only in the app: the way to the documentation, which is this very page of the website, the notice above its form and what introduces the row to the privacy policy.
-    const onlyApp = [...design.references, design.link, contact.privacy, n.datenschutzerklaerung, aboutAppTexts(language).technology.policy, aboutAppTexts(language).technology.intro[1]];
+    // Only in the app: the way to the documentation, which is this very page of the website, the notice above its form and the second opening sentence.
+    const onlyApp = [...design.references, design.link, contact.privacy, aboutAppTexts(language).technology.intro[1]];
     for (const [path, site] of [[p.info, about], [p.geschichte, about], [p.technik, about], [p.fachkraefte, professionals], [p.forschung, professionals], [p.kontakt, professionals]] as const) {
       const shown = [...site.querySelectorAll('h2, h3, p, li')].map((e) => e.textContent!.trim());
       const missing = texts(path).filter((t) => !onlyApp.includes(t) && !shown.some((x) => x.includes(t)));

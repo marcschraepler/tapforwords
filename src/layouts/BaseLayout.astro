@@ -6,6 +6,7 @@ import { seoDescription } from '../lib/seo';
 import { previewImage } from '../lib/app';
 import '../styles/global.css';
 import { APPEARANCE_SCRIPT } from '../lib/appearance';
+import { APP_SCREENS } from '../../seo.config.mjs';
 
 interface Props {
   title: string;
@@ -52,8 +53,7 @@ const {
   language = 'en',
 } = Astro.props;
 
-// App screens are not search results; astro.config.mjs filters the sitemap with the same list.
-const noindex = noindexProp || /\/(help|write|draw|my-card|aphasia-card)\//.test(Astro.url.pathname);
+const noindex = noindexProp || APP_SCREENS.test(Astro.url.pathname);
 const ogTitleWithMarke = ogTitle && !ogTitle.includes('Tap for Words') ? `Tap for Words | ${ogTitle}` : (ogTitle ?? title);
 const siteOrigin = siteOriginFrom(Astro.site);
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).toString();

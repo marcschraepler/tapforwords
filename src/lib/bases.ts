@@ -1,3 +1,5 @@
+import { siteOriginFrom } from './site';
+
 /** Separate file so that layout and client scripts know the areas without loading the texts. */
 export type Language = 'de' | 'fr' | 'it' | 'en' | 'sv' | 'es' | 'pt' | 'nl' | 'pl' | 'tr' | 'uk' | 'ru' | 'zh';
 
@@ -60,3 +62,9 @@ export const languageTag = (language: Language): string => (language === 'zh' ? 
 
 /** Title of a page in the browser tab. French puts a space before the colon, Chinese uses its own. */
 export const pageTitle = (language: Language, name: string) => `Tap for Words${language === 'fr' ? ' :' : language === 'zh' ? '：' : ':'}${language === 'zh' ? '' : ' '}${name}`;
+
+/** Counterparts of one page for `hreflang`, in every language it exists in; English is the default for all others. */
+export const languageAlternates = (path: (language: Language) => string, languages: readonly Language[] = LANGUAGES) => [
+  ...languages.map((language) => ({ hreflang: languageTag(language), href: siteOriginFrom(undefined) + path(language) })),
+  { hreflang: 'x-default', href: siteOriginFrom(undefined) + path('en') },
+];
