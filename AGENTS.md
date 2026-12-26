@@ -45,6 +45,8 @@ Also run the browser tests of the area you changed, for example `npm run test:e2
 
 A push to `main` does not publish the site. Production on Cloudflare Pages is updated by uploading the build by hand; the command is in `README.md`, section “Deployment”.
 
+Marc often works from the phone and cannot start a local server. While a user-visible change is still being worked on, show it with `npm run preview:upload` at https://vorschau.tapforwords.pages.dev instead of making a release, after the quick checks of the changed area. Commit and release once Marc is happy with it (Marc, 26.12.2026).
+
 ## Release management
 
 Tap for Words is published like a store app. Full rules, and the product principles that decide what gets built at all: `docs/release-management.md`. Read the principles before proposing or building a feature.

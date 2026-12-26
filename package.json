@@ -28,6 +28,7 @@
     "partners": "node scripts/partner-pack.mjs",
     "deploy": "npm run build && npm run deploy:check && npx wrangler pages deploy dist --project-name tapforwords --branch main",
     "deploy:check": "node scripts/deploy-check.mjs",
+    "preview:upload": "node scripts/preview-upload.mjs",
     "maintenance": "node scripts/maintenance-check.mjs",
     "release": "node scripts/release.mjs",
     "release:notes": "node scripts/release-notes.mjs",
