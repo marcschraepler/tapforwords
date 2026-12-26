@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.5] - 2026-12-26
+
 - **Improved:** The page title now stands in the same place on every page: on its own line below “Back”, a little larger than before.
 - **Improved:** The information for professionals is much shorter: three clear pages instead of seven. All studies, sources and limits are in the scientific documentation on the website.
 
@@ -377,7 +379,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.4...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.5...HEAD
+[1.14.5]: https://github.com/marcschraepler/tapforwords/compare/v1.14.4...v1.14.5
 [1.14.4]: https://github.com/marcschraepler/tapforwords/compare/v1.14.3...v1.14.4
 [1.14.3]: https://github.com/marcschraepler/tapforwords/compare/v1.14.2...v1.14.3
 [1.14.2]: https://github.com/marcschraepler/tapforwords/compare/v1.14.1...v1.14.2
