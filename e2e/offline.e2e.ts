@@ -79,3 +79,37 @@ test('6 a failing help page does not prevent offline use and is added later', as
   await request.post('/__stoerung', { data: { aus: true } });
   await designed(page, '/de/help/licences/');
 });
+
+test('The version pop-up says what is loaded and refreshes the offline copy outside English too', async ({ page, request }) => {
+  await page.goto('/fr/help/about/');
+  await offlineReady(page);
+  const dialog = page.locator('[data-app-update]');
+  const load = async () => {
+    await page.locator('[data-app-version]').press('Enter');
+    await dialog.locator('[data-app-update-load]').click();
+  };
+  await load();
+  await expect(dialog).toContainText('Vous avez déjà la dernière version.', { timeout: 20_000 });
+  await dialog.locator('[data-app-update-close]').click();
+
+  await request.post('/__stoerung', { data: { worker: 'neu' } });
+  await load();
+  await expect(dialog.locator('[data-app-update-close]')).toHaveText('Fermer', { timeout: 20_000 });
+  await expect(dialog.locator('[data-app-update-close]')).toBeFocused();
+  expect(await page.evaluate(async () => (await caches.keys()).filter((n) => n.endsWith('-neu')).length)).toBe(1);
+
+  await page.evaluate(() => sessionStorage.setItem('navigator-sprechhilfe-update', JSON.stringify({ before: { version: '1.0.0', build: 'alt' }, latest: { version: '9.9.9', build: 'neu' } })));
+  await page.reload();
+  await expect(dialog).toContainText('La nouvelle version est chargée. Avant\u00a0: 1.0.0 (alt)');
+});
+
+test('The version line offers a newer version, on this page only', async ({ page }) => {
+  await page.route('**/build.json', (r) => r.fulfill({ json: { build: 'neu', version: '9.9.9' } }));
+  await page.goto('/de/');
+  await expect(page.locator('body')).not.toContainText('9.9.9');
+  await page.goto('/de/help/about/');
+  const line = page.locator('[data-app-version]');
+  await expect(line).toContainText('Neue Version verfügbar: 9.9.9');
+  await line.click();
+  await expect(page.locator('[data-app-update]')).toBeVisible();
+});

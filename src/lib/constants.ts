@@ -25,6 +25,8 @@ export const STORAGE_KEYS = {
   ORDER: 'navigator-sprechhilfe-ordnung',
   TILES: 'navigator-sprechhilfe-kacheln',
   RETURN: 'navigator-sprechhilfe-rueckkehr',
+  /** Only for the moment of reloading (sessionStorage): which version was replaced. */
+  UPDATE: 'navigator-sprechhilfe-update',
   DRAWING: 'navigator-sprechhilfe-zeichnung',
   NEW_SENTENCE: 'navigator-sprechhilfe-neuer-satz',
   HAPTICS: 'navigator-sprechhilfe-haptik',

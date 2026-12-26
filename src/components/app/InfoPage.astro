@@ -6,7 +6,7 @@ import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts } from '../../lib/about';
 import { STORY_TEXTS } from '../../lib/story-texts';
 import { legalPaths } from '../../lib/legal';
-import { versionsText } from '../../lib/version';
+import { APP_VERSION, versionsText } from '../../lib/version';
 import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -49,9 +49,9 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
     <p class="app-info-footer">{versionsText(language)}</p>
   ) : (
     <>
-      <button type="button" class="app-info-footer" data-app-version aria-haspopup="dialog">{versionsText(language)}</button>
+      <button type="button" class="app-info-footer" data-app-version aria-haspopup="dialog">{versionsText(language)}<span class="app-info-new" data-app-version-new hidden></span></button>
 
-      <dialog class="app-update" data-app-update aria-labelledby="app-update-version" data-build={__BUILD_ID__} data-base={f.basis} data-running={a.running} data-current={a.aktuell} data-offline={a.offline} data-error={a.fehler}>
+      <dialog class="app-update" data-app-update aria-labelledby="app-update-version" data-build={__BUILD_ID__} data-version={APP_VERSION} data-base={f.basis} data-running={a.running} data-current={a.aktuell} data-available={a.available} data-updated={a.updated} data-not-updated={a.notUpdated} data-offline={a.offline} data-error={a.fehler} data-close={f.myPage.close}>
         <p class="app-update-version" id="app-update-version">{versionsText(language)} ({__BUILD_ID__})</p>
         <p class="app-update-message" data-app-update-message role="status"></p>
         <button type="button" class="app-button app-button-blue" data-app-update-load>{a.laden}</button>
@@ -71,6 +71,8 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
 <style>
   .app-paths + .app-paths { margin-top: 1.25rem; }
   .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1.0625rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .app-info-new { display: block; font-weight: 600; color: var(--app-blue-deep); }
+  .app-info-new[hidden] { display: none; }
   .app-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--app-radius-group); background: var(--app-background); color: var(--app-ink); text-align: center; }
   .app-update[open] { display: grid; gap: 0.5rem; }
   .app-update::backdrop { background: rgb(15 20 25 / 0.62); }

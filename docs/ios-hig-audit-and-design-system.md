@@ -584,3 +584,5 @@ Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 
 - It cannot judge whether something looks good, and it runs in Chromium only. Safari and real devices stay on the list in `device-test-checklist.md`.
 
 Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects such words everywhere.
+
+**Version line (26.12.2026).** A newer version is announced only on “About the app”, below the version number, never on the board: nobody has to decide about an update while communicating. A tap there opens the pop-up; without a newer version it opens only on a long press. After loading, the pop-up names the version that is really running and the one it replaced.

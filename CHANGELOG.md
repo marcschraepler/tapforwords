@@ -6,6 +6,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [1.14.7] - 2026-12-26
 
+- **New:** If a newer version exists, “About the app” says so at the version number. Tap there to load it. The board stays free of such notices.
 - **Improved:** Every settings and help page now begins with one short sentence that says what you can do there, in all 13 languages.
 - **Improved:** In “My tiles”, the instruction for swapping stands directly above the tiles and stays visible while you scroll.
 - **Improved:** Help now explains how to change, delete, hide and bring back a tile, and how to change your aphasia card. Many buttons, questions and messages use plainer words.
@@ -13,6 +14,7 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Fixed:** The back button or back gesture of your phone or browser no longer discards a tile you are editing: the app asks first, and your text stays. It also closes the large view first instead of leaving the page.
 - **Fixed:** On small phones, “Undo” is visible again after you hide or delete a tile.
 - **Fixed:** Screen readers now announce messages in the tile editor and in the lock screen settings.
+- **Fixed:** “Load latest version” (long press on the version number) now really updates the app in every language, not only in English. Afterwards it says which version is loaded and which one it replaced.
 
 ## [1.14.6] - 2026-12-26
 
