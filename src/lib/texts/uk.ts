@@ -333,7 +333,7 @@ export const uk: AppTexts = {
     printPurpose: 'Надрукуйте свої плитки в їхньому поточному порядку.',
     drucken: 'Надрукувати',
     printNotice: 'На папері можуть бути особисті фрази й фото.',
-    sizeDefault: 'Стандартні',
+    sizeDefault: 'Звичайні',
     sizeLarge: 'Великі',
     sizeVeryLarge: 'Дуже великі',
     perPage: 'Плиток на сторінці',

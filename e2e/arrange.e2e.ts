@@ -306,11 +306,12 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   await open(page);
   const notice = page.locator('[data-app-arrange-text]');
   await expect(notice).toHaveText('Tippen Sie nacheinander auf zwei Kacheln, um sie zu tauschen.');
-  // On this short screen the click would scroll to the tile by itself.
   await tile(page, 'schmerzen').scrollIntoViewIfNeeded();
   const before = await middle(page, 'durst');
   await expect(page.locator('.app-paging, .app-dock, .app-header-action').filter({ visible: true })).toHaveCount(0);
-  await tile(page, 'hilfe').click();
+  // `click()` may scroll the page on this short screen before it taps, a finger does not.
+  const first = await middle(page, 'hilfe');
+  await page.mouse.click(first.x, first.y);
   await expect(notice).toHaveText('Tippen Sie jetzt auf die zweite Kachel.');
   expect(await middle(page, 'durst')).toEqual(before);
 });
