@@ -63,7 +63,7 @@ Pre-releases do not change the changelog; their notes come from `[Unreleased]`.
 
 ## Checks before the release
 
-`.github/workflows/ci.yml` runs the gates of `npm run verify` for every pull request and every push to `main`; the browser tests are spread over four machines (`--shard`), everything else runs in the job “gates”. Every commit is fully checked once, there: neither the release script nor `release.yml` repeats the browser tests (Marc, 25.12.2026; before, the same commit ran through them three times). While working, run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. Recommended: bind the merge into `main` to these checks (“gates” and the four “browser” jobs) in the repository settings.
+`.github/workflows/ci.yml` runs the gates of `npm run verify` for every pull request and every push to `main`; the browser tests are spread over eight machines (`--shard`), dealt out in turn so that the slow tests, which stand next to each other, do not end up on one machine (`scripts/lib/test-groups.mjs`; new tests join by themselves), everything else runs in the job “gates”. Every commit is fully checked once, there: neither the release script nor `release.yml` repeats the browser tests (Marc, 25.12.2026; before, the same commit ran through them three times). While working, run the browser tests of the area you changed, for example `npm run test:e2e -- boards`. Recommended: bind the merge into `main` to these checks (“gates” and the eight “browser” jobs) in the repository settings.
 
 ### Tests that fail only sometimes
 

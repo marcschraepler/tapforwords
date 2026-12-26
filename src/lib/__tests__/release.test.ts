@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { section, hasEntries, isPrerelease, lastPublication, nextVersion, releaseNotes, cutRelease } from '../../../scripts/lib/changelog.mjs';
 import { ciVerdict } from '../../../scripts/lib/ci-verdict.mjs';
 import { missingInBuild } from '../../../scripts/lib/deploy-ready.mjs';
+import { groupOf, listedTests } from '../../../scripts/lib/test-groups.mjs';
 import { APP_VERSION, versionsText } from '../version';
 
 const REPO = 'https://github.com/marcschraepler/tapforwords';
@@ -117,6 +118,19 @@ describe('Release-Management: one version everywhere, nothing missing in the upl
     expect(release.indexOf('scripts/ci-green.mjs')).toBeGreaterThan(0);
     expect(release.indexOf('scripts/ci-green.mjs')).toBeLessThan(release.indexOf('gh release create'));
     expect(readFileSync('scripts/deploy-check.mjs', 'utf8')).toContain("['release', 'view'");
+  });
+
+  it('runs every browser test on exactly one CI machine', () => {
+    const tests = Array.from({ length: 21 }, (_, i) => `[web] › a.e2e.ts:${i + 1}:1 › test ${i}`);
+    expect(listedTests(`Listing tests:\n  ${tests.join('\n  ')}\nTotal: 21 tests in 1 file\n`)).toEqual(tests);
+    expect(() => listedTests(`  ${tests[0]}\nTotal: 2 tests in 1 file\n`)).toThrow();
+    const groups = Array.from({ length: 8 }, (_, i) => groupOf(tests, i + 1, 8));
+    expect(groups.flat().sort()).toEqual([...tests].sort());
+    expect(Math.max(...groups.map((g) => g.length)) - Math.min(...groups.map((g) => g.length))).toBeLessThanOrEqual(1);
+    const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+    const parts = JSON.parse(ci.match(/part: (\[.*\])/)![1]) as number[];
+    expect(parts).toEqual(Array.from({ length: parts.length }, (_, i) => i + 1));
+    expect(ci).toContain(`--shard=\${{ matrix.part }}/${parts.length}`);
   });
 
   it('notices missing and cut-off voice models in the build', () => {

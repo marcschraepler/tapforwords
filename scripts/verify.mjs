@@ -4,27 +4,46 @@
  *
  * CI spreads the same gates over several machines:
  *   --no-browser   everything except the browser tests
- *   --shard=1/4    only this part of the browser tests (web and native), with the builds they need; the PDF files are
+ *   --shard=1/8    only this part of the browser tests (web and native), with the builds they need; the PDF files are
  *                  produced and checked once, with --no-browser
  */
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { groupOf, listedTests } from './lib/test-groups.mjs';
 
 const args = process.argv.slice(2);
 const shard = args.find((a) => a.startsWith('--shard='));
+const [part, parts] = (shard?.match(/^--shard=(\d+)\/(\d+)$/) ?? []).slice(1).map(Number);
 const noBrowser = args.includes('--no-browser');
 const unknown = args.filter((a) => a !== shard && a !== '--no-browser');
-if (unknown.length || (shard && noBrowser) || (shard && !/^--shard=[1-9]\d*\/[1-9]\d*$/.test(shard))) {
+if (unknown.length || (shard && noBrowser) || (shard && !(part >= 1 && part <= parts))) {
   console.error('Usage: node scripts/verify.mjs [--no-browser | --shard=<part>/<parts>]');
   process.exit(1);
 }
 
 const npm = (gate) => ['npm', 'run', gate];
 const BASE = [npm('check'), npm('lint'), npm('build'), npm('native:web'), npm('test')];
+const PROJECTS = ['--project=web', '--project=native'];
+const testList = shard && join(mkdtempSync(join(tmpdir(), 'tests-')), 'group.txt');
 const gates = shard
-  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', '--project=web', '--project=native', shard]]
+  ? [npm('build:web'), npm('native:web'), ['npx', 'playwright', 'test', ...PROJECTS, `--test-list=${testList}`]]
   : noBrowser ? BASE : [...BASE, npm('test:e2e'), npm('test:e2e:native')];
 
+function writeTestList() {
+  const list = (...more) => listedTests(execFileSync('npx', ['playwright', 'test', ...PROJECTS, '--list', ...more], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+  const all = list();
+  const own = groupOf(all, part, parts);
+  writeFileSync(testList, `${own.join('\n')}\n`);
+  // A line Playwright does not recognise would drop its test without a word.
+  if (list(`--test-list=${testList}`).join('\n') !== own.join('\n')) throw new Error('Playwright does not select exactly the tests of this group.');
+  console.log(`\nGroup ${part} of ${parts}: ${own.length} of ${all.length} browser tests.`);
+}
+
 for (const [command, ...rest] of gates) {
+  // Listing the native tests needs both builds, so it cannot happen earlier.
+  if (testList && command === 'npx') writeTestList();
   const name = [command, ...rest].join(' ');
   console.log(`\n$ ${name}`);
   const { status } = spawnSync(command, rest, { stdio: 'inherit', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
