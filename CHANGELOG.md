@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.9] - 2026-12-26
+
 - **Improved:** “About the app” now says in four short lines what Tap for Words is for, what it is, how it was designed and that it is free. “Our story and purpose” tells in four short sections why it exists.
 - **Improved:** “For professionals” explains intended use, design principles, research foundations, limitations, materials and how to get in touch. It says plainly that the app has not been evaluated in a clinical study and is not meant for emergency calls or medical decisions.
 - **Improved:** “Technology and privacy” also says when saved content can be lost and that the website keeps usage statistics without tracking cookies.
@@ -405,7 +407,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.8...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.9...HEAD
+[1.14.9]: https://github.com/marcschraepler/tapforwords/compare/v1.14.8...v1.14.9
 [1.14.8]: https://github.com/marcschraepler/tapforwords/compare/v1.14.7...v1.14.8
 [1.14.7]: https://github.com/marcschraepler/tapforwords/compare/v1.14.6...v1.14.7
 [1.14.6]: https://github.com/marcschraepler/tapforwords/compare/v1.14.5...v1.14.6
