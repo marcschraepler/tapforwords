@@ -78,6 +78,48 @@ test('opened from the settings, the editor leads back there; opened from the car
   await expect(page).toHaveURL(/\/de\/my-card\/$/);
 });
 
+test('“Edit” on the shown card opens the editor directly; it shows the voice and leads to it, lock screen and print and back', async ({ page }) => {
+  await withCard(page, '/de/');
+  await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm'));
+  await page.reload();
+  await page.locator('.app-idcard-banner').click();
+  // The app ignores the first 500 ms after opening.
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-large-card-edit]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
+  await expect(page.locator('.skb-form [data-app-gender-value]')).toHaveText('Männlich');
+  for (const target of ['/de/help/sound/', '/de/aphasia-card/', '/de/my-card/print/']) {
+    await page.locator(`.skb-form a[href="${target}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
+  }
+  await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+});
+
+test('the card is read aloud with the recordings of the chosen voice', async ({ page }) => {
+  await withCard(page, '/de/');
+  await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm'));
+  await page.reload();
+  await page.evaluate(() => {
+    const w = window as unknown as { played: string[] };
+    w.played = [];
+    HTMLMediaElement.prototype.play = function () {
+      w.played.push(this.src);
+      setTimeout(() => this.onended?.(new Event('ended')), 20);
+      return Promise.resolve();
+    };
+  });
+  await page.locator('.app-idcard-banner').click();
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-replay]').click();
+  // Title, explanation, one difficulty with its lead, three requests, thanks; the own request comes from the device.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.length)).toBe(8);
+  expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/de/m/')))).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Bitte nicht unterbrechen.']);
+});
+
 test('when saving fails, the page says so, claims nothing and does not leave with the entry', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/');
   await page.evaluate(() => {

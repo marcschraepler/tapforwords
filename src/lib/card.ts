@@ -156,6 +156,8 @@ export interface CardContent {
   tel: string;
   /** What is read aloud for the full-screen card; without name and phone. */
   spoken: string;
+  /** The same text in pieces. The fixed ones have a recording each (`cardSpeech`), what the person wrote has none. */
+  parts: string[];
 }
 
 /**
@@ -174,6 +176,22 @@ export function dialable(typed: string): string {
 export const withoutContact = (card: Card): Card => ({ ...card, name: '', kontaktName: '', kontaktTelefon: '' });
 export const hasContact = (card: Card): boolean => Boolean(card.name || card.kontaktName || card.kontaktTelefon);
 
+const difficultLead = (t: AppTexts['karte']): string => `${t.difficultTitle}:`;
+const difficultPart = (t: AppTexts['karte'], id: DifficultId): string => `${t.schwer[id]}.`;
+
+/** Every fixed piece a card can consist of: all combinations together would be thousands of recordings. */
+export const cardSpeech = (t: AppTexts['karte']): string[] => [
+  t.titel,
+  t.headings.person,
+  t.headings.schlaganfall,
+  t.kurz,
+  t.wordsShort,
+  difficultLead(t),
+  ...DIFFICULT_IDS.map((id) => difficultPart(t, id)),
+  ...REQUEST_IDS.map((id) => t.spoken[id]),
+  t.dank,
+];
+
 export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   const own = card.kopf === 'eigen' && card.eigen !== '';
   const title = own ? card.eigen : card.kopf === 'person' || card.kopf === 'schlaganfall' ? t.headings[card.kopf] : t.titel;
@@ -186,16 +204,10 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   const contactTelefon = card.kontaktTelefon.replace(/ /g, '\u00a0');
   const call = [card.kontaktName, contactTelefon].filter(Boolean).join(', ');
   const difficultSentence = difficult.length ? `${t.difficultTitle} ${difficult.join(', ')}.` : '';
-  const spoken = [
-    title,
-    short,
-    difficultSentence,
-    ...card.bitten.map((id) => t.spoken[id]),
-    card.eigeneBitte,
-    card.dank ? t.dank : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const start = [title, short];
+  const end = [...card.bitten.map((id) => t.spoken[id]), card.eigeneBitte, card.dank ? t.dank : ''];
+  const spoken = [...start, difficultSentence, ...end].filter(Boolean).join(' ');
+  const parts = [...start, ...(difficult.length ? [difficultLead(t), ...card.schwer.map((id) => difficultPart(t, id))] : []), ...end].filter(Boolean);
   return {
     aphasiaCardTitle: t.aphasiaCardTitle,
     titel: title,
@@ -214,6 +226,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
     anrufen: call ? `${t.anrufen} ${call}` : '',
     tel: dialable(card.kontaktTelefon),
     spoken,
+    parts,
   };
 }
 

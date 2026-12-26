@@ -607,7 +607,9 @@ Marc's decision of 26.12.2026. The settings have nine entries; this replaces “
 
 - **First row: “Edit my card”**, above “My tiles”. It carries the name of the page it opens, not “My aphasia card”: nobody should expect the card to show there.
 - **Two ways on purpose:** the board shows the card, the settings change it. The card button on the board and “Edit” on the card stay.
-- **“Done” and “Back” lead to where the editor was opened:** the settings or the card. Opened directly by address, both lead to the card.
+- **“Done” and “Back” lead to where the editor was opened:** the settings, the board or the card page. Opened directly by address, both lead to the card page.
+- **“Edit” on the shown card opens the editor directly** (Marc, 26.12.2026). Before, it led from the board to the card page, which showed the same card again with a second “Edit”. The link stays on the card, because a mistake is noticed there.
+- **Voice, Lock screen and Print stand below the groups of the editor**, because the card page is skipped on that way. “Voice” shows the current value and leads to the one voice setting; the card has no voice of its own.
 
 ## Text size and zoom in the native apps
 

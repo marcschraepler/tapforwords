@@ -1,4 +1,5 @@
 import { sentenceFrom, appContent, type Language } from './app';
+import { cardSpeech } from './card';
 
 /** Everything the Sprechhilfe speaks on its own. Custom sentences and free text are never part of it. */
 export function fixedTexts(language: Language): string[] {
@@ -10,7 +11,7 @@ export function fixedTexts(language: Language): string[] {
     ...f.skala,
     ...f.situationen.flatMap((s) => [...s.felder, ...s.saetze]),
   ].map((s) => s.text);
-  texts.push(f.karte.text, f.client.voiceTest);
+  texts.push(f.karte.text, f.client.voiceTest, ...cardSpeech(f.karte));
   texts.push(...f.satzanfaenge.flatMap((a) => a.additions.map((e) => sentenceFrom(a, e))));
   return [...new Set(texts)];
 }

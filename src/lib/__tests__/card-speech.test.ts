@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LANGUAGES, appContent } from '../app';
+import { recordedTexts } from '../audio-texts';
+import { DEFAULT_CARD, DIFFICULT_IDS, HEAD_IDS, REQUEST_IDS, cardContent, type Card } from '../card';
+import { STORAGE_KEYS } from '../constants';
+import { SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from '../client/speak';
+
+const FULL: Card = { ...DEFAULT_CARD, schwer: [...DIFFICULT_IDS], bitten: [...REQUEST_IDS], dank: true };
+
+describe('Aphasia card: the chosen voice reads it aloud', () => {
+  it.each(LANGUAGES)('has a recorded piece for everything a card can say, except own words (%s)', (language) => {
+    const t = appContent(language).karte;
+    const recorded = new Set(recordedTexts(language));
+    for (const kopf of HEAD_IDS) for (const part of cardContent(t, { ...FULL, kopf }).parts) expect(recorded.has(part), part).toBe(true);
+    const own = cardContent(t, { ...FULL, kopf: 'eigen', eigen: 'Own title.', eigeneBitte: 'Own request.' }).parts;
+    expect(own.filter((part) => !recorded.has(part))).toEqual(['Own title.', 'Own request.']);
+  });
+});
+
+describe('Aphasia card: playing the pieces', () => {
+  let log: string[];
+  let voices: unknown[];
+  let broken: string;
+  const parts = ['Eins.', 'Zwei.', 'Eigenes.', 'Drei.'];
+  const settle = () => vi.advanceTimersByTimeAsync(3000);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    log = [];
+    broken = '';
+    voices = [{ voiceURI: 'x', name: 'Deutsch', lang: 'de-DE', localService: true, default: true }];
+    localStorage.setItem(STORAGE_KEYS.GENDER, 'm');
+    const files = { 'Eins.': '1', 'Zwei.': '2', 'Drei.': '3' };
+    document.body.innerHTML = `<script type="application/json" id="app-texts">{"language":"de"}</script><script type="application/json" id="app-audio">${JSON.stringify({ sprache: 'de', w: files, m: files, laden: {} })}</script>`;
+    vi.stubGlobal('SpeechSynthesisUtterance', class { onstart?: () => void; onend?: () => void; constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => voices, cancel: () => undefined, resume: () => undefined, addEventListener: () => undefined, removeEventListener: () => undefined,
+      speak: (u: { text: string; onstart?: () => void; onend?: () => void }) => {
+        log.push(`device ${u.text}`);
+        setTimeout(() => { u.onstart?.(); setTimeout(() => u.onend?.(), 100); }, 10);
+      },
+    });
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      const name = this.src.replace(/.*audio\//, '');
+      log.push(name);
+      setTimeout(() => (broken && name.includes(broken) ? this.onerror?.(new Event('error')) : (this.onplaying?.(new Event('playing')), this.onended?.(new Event('ended')))), 50);
+      return Promise.resolve();
+    });
+  });
+  afterEach(() => {
+    stop();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.clear();
+    document.body.innerHTML = '';
+  });
+
+  it('plays the recordings of the chosen voice in order and ends once', async () => {
+    expect(speak('Eins. Zwei. Drei.', undefined, ['Eins.', 'Zwei.', 'Drei.'])).toBe(true);
+    await settle();
+    expect(log).toEqual(['de/m/1.m4a', 'de/m/2.m4a', 'de/m/3.m4a']);
+    expect(speaksCurrent()).toBe(false);
+  });
+
+  it('lets the device say only what the person wrote', async () => {
+    speak(parts.join(' '), undefined, parts);
+    await settle();
+    expect(log).toEqual(['de/m/1.m4a', 'de/m/2.m4a', 'device Eigenes.', 'de/m/3.m4a']);
+  });
+
+  it('stops for good, also between two sentences', async () => {
+    speak(parts.join(' '), undefined, parts);
+    await vi.advanceTimersByTimeAsync(100);
+    stop();
+    await settle();
+    expect(log).toEqual(['de/m/1.m4a']);
+    expect(speaksCurrent()).toBe(false);
+  });
+
+  it('goes on with the device voice when a recording is missing', async () => {
+    broken = '/2.';
+    speak(parts.join(' '), undefined, parts);
+    await settle();
+    expect(log).toEqual(['de/m/1.m4a', 'de/m/2.m4a', 'device Zwei. Eigenes. Drei.']);
+  });
+
+  it('says that something stayed silent when there is no device voice for own words', async () => {
+    voices = [];
+    const silent = vi.fn();
+    document.addEventListener(SOUND_ERROR_EVENT, silent);
+    speak(parts.join(' '), undefined, parts);
+    await settle();
+    document.removeEventListener(SOUND_ERROR_EVENT, silent);
+    expect(log).toEqual(['de/m/1.m4a', 'de/m/2.m4a', 'de/m/3.m4a']);
+    expect(silent).toHaveBeenCalledOnce();
+  });
+});

@@ -612,8 +612,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
       }
       const cardLink = html.match(/<a[^>]*data-app-large-card-edit[^>]*>/)?.[0];
       if (path === f.pfade.tafel || path === f.pfade.karte) {
-        // From the board to the card page (edit, lock screen, print), from the card page straight into the form.
-        expect(cardLink, path).toContain(`href="${path === f.pfade.tafel ? f.pfade.karte : f.pfade.karteBearbeiten}"`);
+        // Straight into the form, which also leads to the voice, lock screen and print.
+        expect(cardLink, path).toContain(`href="${f.pfade.karteBearbeiten}"`);
         expect(cardLink, path).toContain('hidden');
       } else expect(cardLink, path).toBeUndefined();
       expect(html, path).not.toContain('id="werkzeugzeile"');
@@ -941,7 +941,7 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     expect(card).toContain(`href="${f.pfade.karteDrucken}"`);
     const edit = page(f.pfade.karteBearbeiten);
     expect(edit).not.toContain('<details');
-    expect(edit).toContain(`href="${f.pfade.karte}"`);
+    for (const path of [f.pfade.karte, f.pfade.ton, f.pfade.ausweis, f.pfade.karteDrucken]) expect(edit).toContain(`href="${path}"`);
     const print = page(f.pfade.karteDrucken);
     expect(print).toContain('data-app-card-print');
     expect(print).toContain('data-app-print');

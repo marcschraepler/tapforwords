@@ -2,6 +2,7 @@
 /**
  * Edit the personal card: the six most common requests are open, everything else waits in three closed groups that say
  * what is filled in. Closed groups stay part of the form, so that nothing in them is lost when saving.
+ * Voice, lock screen and print follow, because “Edit” on the shown card leads here directly (Marc, 26.12.2026).
  */
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
@@ -9,6 +10,7 @@ import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import AppIcon from '../AppIcon.astro';
+import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
@@ -156,6 +158,12 @@ const person = [
         </div>
       </section>
     ))}
+
+    <ul class="app-paths app-list-group app-with-symbol skb-wege" role="list">
+      <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
+      <li><Route href={f.pfade.ausweis} label={t.lockScreen} symbol="ph:device-mobile-bold" /></li>
+      <li><Route href={f.pfade.karteDrucken} label={t.drucken} symbol="ph:printer-bold" /></li>
+    </ul>
 
     <p class="app-error skb-fehler" data-app-card-error role="alert" hidden>{NATIVE ? STORAGE_ERROR_APP[language] : t.storageError}</p>
 

@@ -152,6 +152,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const genderValue = root.querySelector<HTMLElement>('[data-app-gender-value]');
   /** Tapped before the voice search ended: spoken as soon as a voice is there. */
   let waiting: { satz: string; sprache: Language | undefined } | null = null;
+  /** The pieces of the open card; `undefined` for every other sentence. */
+  let cardParts: string[] | undefined;
   const canRepeat = () => recording() !== undefined || (voicesState() === 'bereit' && Boolean(largeText?.textContent));
   /** Make visible and, only when it appears, announce. */
   const showNoVoice = (visible: boolean) => {
@@ -180,7 +182,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (waiting && state !== 'laedt') {
       const { satz: sentence, sprache: language } = waiting;
       waiting = null;
-      if (dialog?.open) reportSilent(speak(sentence, language));
+      if (dialog?.open) reportSilent(speak(sentence, language, cardParts));
     }
   };
   if (root.querySelector('[data-app-settings]')) write(STORAGE_KEYS.SETTINGS, 'gesehen');
@@ -221,12 +223,14 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
-  // The card editor is opened from the card or from the settings; “Fertig” and “Zurück” both lead to where it was opened.
+  // The card editor is opened from the card page, the board or the settings; “Fertig” and “Zurück” both lead to where it was opened.
   const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
-  const settings = back?.dataset.appBack;
-  if (back && done && settings && before && new URL(before, location.origin).href === new URL(settings, location.origin).href) {
-    back.href = settings;
-    done.href = settings;
+  const opener = done && back && before
+    ? [back.dataset.appBack ?? '', ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
+    : undefined;
+  if (back && done && opener) {
+    back.href = opener;
+    done.href = opener;
     done.addEventListener(
       'click',
       (e) => {
@@ -297,7 +301,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   };
   const say = (sentence: string, language?: Language) => {
     const own = recording();
-    const speaks = own ? speakRecording(sentence, own, language) : speak(sentence, language);
+    const speaks = own ? speakRecording(sentence, own, language) : speak(sentence, language, cardParts);
     waiting = !speaks && voicesState() === 'laedt' ? { satz: sentence, sprache: language } : null;
     reportSilent(speaks);
   };
@@ -324,9 +328,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (cardEditLink) cardEditLink.hidden = !asCard;
     const languageField = root.querySelector<HTMLElement>('[data-app-cardlanguage-field]');
     if (languageField) languageField.hidden = !asCard;
+    cardParts = undefined;
     if (asCard && largeCard) {
       if (cardsChoice) cardsChoice.value = pageTexts().language;
-      sentence = cardInLanguage(largeCard, pageTexts().language);
+      ({ spoken: sentence, parts: cardParts } = cardInLanguage(largeCard, pageTexts().language));
     }
     largeText.textContent = sentence;
     if (largeCard) largeCard.hidden = !asCard;
@@ -382,7 +387,9 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       if (!largeCard || !largeText) return;
       stop();
       sentenceLanguage = cardsChoice.value as Language;
-      largeText.textContent = cardInLanguage(largeCard, sentenceLanguage);
+      const content = cardInLanguage(largeCard, sentenceLanguage);
+      cardParts = content.parts;
+      largeText.textContent = content.spoken;
       largeCard.setAttribute('aria-label', largeCard.querySelector('article')?.getAttribute('aria-label') ?? '');
       largeCard.lang = languageTag(sentenceLanguage);
       if (cardFreeText && !cardFreeText.hidden) announce(cardFreeText.textContent ?? '');

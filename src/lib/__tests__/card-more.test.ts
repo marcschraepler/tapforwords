@@ -80,7 +80,7 @@ describe('Card language', () => {
     const spoken = cardInLanguage(box, 'fr');
     expect(box.querySelector('[data-sk="titel"]')!.textContent).toBe(fr.titel);
     expect(box.textContent).toContain('Bitte warten.');
-    expect(spoken).toContain(fr.spoken.zeit);
+    expect(spoken.spoken).toContain(fr.spoken.zeit);
     expect(box.querySelector('article')!.lang).toBe('fr');
     expect(notice.hidden).toBe(false);
     cardInLanguage(box, 'de');

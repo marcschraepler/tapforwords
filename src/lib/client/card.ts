@@ -111,11 +111,11 @@ function onOtherChange(update: () => void, signal: AbortSignal): void {
   window.addEventListener('storage', (e) => (e.key === STORAGE_KEYS.APP_CARD || e.key === null) && update(), { signal });
 }
 
-/** Full-screen card in the chosen card language; returns the read-aloud text. The app language stays. */
-export function cardInLanguage(box: HTMLElement, language: Language): string {
+/** Full-screen card in the chosen card language; returns the read-aloud text, whole and in pieces. The app language stays. */
+export function cardInLanguage(box: HTMLElement, language: Language): Pick<CardContent, 'spoken' | 'parts'> {
   const { language: page } = pageTexts();
   const texts = textsIn(language);
-  if (!texts) return '';
+  if (!texts) return { spoken: '', parts: [] };
   const card = customCard();
   const content = cardContent(texts, card);
   fillCard(box, content, language === page ? undefined : page);
@@ -125,7 +125,7 @@ export function cardInLanguage(box: HTMLElement, language: Language): string {
   const notice = box.querySelector<HTMLElement>('[data-app-freetext-hint]');
   const freeText = (card.kopf === 'eigen' && card.eigen !== '') || card.eigeneBitte !== '';
   if (notice) notice.hidden = language === page || !freeText;
-  return content.spoken;
+  return content;
 }
 
 /** Page “My aphasia card”: shows the current personal card directly. */
@@ -229,7 +229,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   root.addEventListener(
     'click',
     (e) => {
-      if (!unsaved || !(e.target as Element).closest('[data-app-card-done], [data-app-back]')) return;
+      if (!unsaved || !(e.target as Element).closest('[data-app-card-done], [data-app-back], .app-path-link')) return;
       // Leaving would lose the change. The second tap still leaves: nobody is held on the page.
       e.preventDefault();
       e.stopPropagation();

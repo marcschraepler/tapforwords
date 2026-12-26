@@ -4,6 +4,10 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** “Read aloud” on the aphasia card now uses the voice you chose, female or male, also without internet. Until now a voice of your device could speak instead. Sentences you wrote yourself are still spoken by a voice of your device unless you have downloaded a voice. There are no recordings for Turkish and Chinese, and only a male voice for Portuguese and Russian.
+- **Improved:** “Edit” on the shown card now opens the editor directly. “Done” leads back to where you came from.
+- **Improved:** The editor shows which voice reads your card aloud and leads to the voice settings, the lock screen picture and printing.
+
 ## [1.15.1] - 2026-12-26
 
 - **Improved:** You can now edit your aphasia card straight from the settings. “Done” and “Back” then lead back to the settings.

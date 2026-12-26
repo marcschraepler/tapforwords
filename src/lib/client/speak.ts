@@ -267,34 +267,57 @@ export function testWith(voiceURI: string, text: string): boolean {
   return choice ? announcement(text, choice) : false;
 }
 
-/** `true` if speech actually happens. `sprache` only if the sentence may not be in the page language. */
-export function speak(text: string, language?: Language): boolean {
+/** One piece of a longer text; without a recording (`null`) the device voice says it. */
+type Track = { text: string; source: string | null };
+
+/** The recording of the whole text or, for a text made of pieces, the pieces that have one. */
+function recordingOf(text: string, kind: Gender, language?: Language, parts?: readonly string[]): string | Track[] | null {
+  const whole = audioAddress(text, kind, language);
+  if (whole || !parts) return whole;
+  const tracks = parts.map((part) => ({ text: part, source: audioAddress(part, kind, language) }));
+  return tracks.some((t) => t.source) ? tracks : null;
+}
+
+/**
+ * `true` if speech actually happens. `sprache` only if the sentence may not be in the page language. `parts`: the same text in
+ * pieces, for texts that are put together from fixed sentences (aphasia card).
+ */
+export function speak(text: string, language?: Language, parts?: readonly string[]): boolean {
   const e = decision(language);
   if (!e) {
     // While initVoice is still waiting for delayed device voices, play the recording right away instead of staying silent.
     const wish = wantedGender();
     const sequence: readonly Gender[] = wish === 'm' ? ['m', 'w'] : ['w', 'm'];
     for (const kind of sequence) {
-      const source = audioAddress(text, kind, language);
+      const source = recordingOf(text, kind, language, parts);
       if (source) return play(text, source, null);
     }
     return false;
   }
   if (e.typ === 'geraet') {
-    const replacementAudio = audioAddress(text, replacementKind(e.stimme, language), language);
+    const replacementAudio = recordingOf(text, replacementKind(e.stimme, language), language, parts);
     if (replacementAudio && mutedVoices.has(e.stimme.voiceURI)) return play(text, replacementAudio, null);
     return announcement(text, e.stimme, replacementAudio);
   }
-  const source = audioAddress(text, e.art, language);
+  const source = recordingOf(text, e.art, language, parts);
   const replacement = replacementVoice(language);
-  if (source) return play(text, source, replacement);
+  const complete = typeof source === 'string' || source?.every((t) => t.source);
+  if (source && complete) return play(text, source, replacement);
   const page = directory()?.sprache;
+  // Only the downloaded voice can also say what the person wrote; the pieces would need a second voice for it.
   if (page && (!language || language === page) && onDevice.has(e.art)) return compute(text, page, e.art, replacement);
+  if (source) return play(text, source, replacement);
   return replacement ? announcement(text, replacement) : false;
 }
 
+interface Run {
+  mein: number;
+  ended: () => void;
+  failed: () => void;
+}
+
 /** Reports the start and returns the completion of exactly this announcement. */
-function begin(text: string): { mein: number; ended: () => void; failed: () => void } {
+function begin(text: string): Run {
   const mein = ++job;
   begunAt = performance.now();
   spoken = text;
@@ -318,7 +341,50 @@ function begin(text: string): { mein: number; ended: () => void; failed: () => v
   };
 }
 
-function play(text: string, source: string, replacement: SpeechSynthesisVoice | null): boolean {
+/** Between two sentences of a card; the recordings themselves are trimmed. */
+const SENTENCE_PAUSE_MS = 250;
+
+function playTracks(text: string, tracks: readonly Track[], replacement: SpeechSynthesisVoice | null): boolean {
+  if (canSpeak()) window.speechSynthesis.cancel();
+  const { mein, ended, failed } = begin(text);
+  // A sentence nobody could say must not pass unnoticed: the display then says that something was silent.
+  let incomplete = false;
+  const step = (i: number): void => {
+    if (mein !== job) return;
+    const track = tracks[i];
+    if (!track) return incomplete ? failed() : ended();
+    const next = () => {
+      setTimeout(() => step(i + 1), SENTENCE_PAUSE_MS);
+    };
+    const skip = () => {
+      incomplete = true;
+      step(i + 1);
+    };
+    if (!track.source) {
+      if (replacement) announcement(track.text, replacement, null, { mein, ended: next, failed: skip });
+      else skip();
+      return;
+    }
+    playAudio(
+      track.source,
+      tempo(),
+      next,
+      () => {
+        if (mein !== job) return;
+        const rest = tracks.slice(i).map((t) => t.text).join(' ');
+        if (replacement) announcement(rest, replacement, null, { mein, ended, failed });
+        else failed();
+      },
+      soundThere ? undefined : reportSoundStart,
+      replacement ? 6 : undefined,
+    );
+  };
+  step(0);
+  return true;
+}
+
+function play(text: string, source: string | readonly Track[], replacement: SpeechSynthesisVoice | null): boolean {
+  if (typeof source !== 'string') return playTracks(text, source, replacement);
   if (canSpeak()) window.speechSynthesis.cancel();
   const { mein, ended, failed } = begin(text);
   playAudio(
@@ -392,7 +458,8 @@ function compute(text: string, language: Language, kind: Gender, replacement: Sp
   return true;
 }
 
-function announcement(text: string, choice: SpeechSynthesisVoice, replacementAudio: string | null = null): boolean {
+/** `run`: this is one piece of an announcement that has already begun. */
+function announcement(text: string, choice: SpeechSynthesisVoice, replacementAudio: string | readonly Track[] | null = null, run?: Run): boolean {
   stopAudio();
   const synth = window.speechSynthesis;
   const utterance = new SpeechSynthesisUtterance(text);
@@ -406,7 +473,7 @@ function announcement(text: string, choice: SpeechSynthesisVoice, replacementAud
     cancelledAt = Date.now();
   }
   if (synth.paused) synth.resume();
-  const { mein, ended, failed } = begin(text);
+  const { mein, ended, failed } = run ?? begin(text);
   let begun = false;
   let startedAt = 0;
   const markBegun = () => {

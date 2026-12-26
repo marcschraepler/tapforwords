@@ -12,6 +12,10 @@ Only new or changed sentences are spoken; recordings nobody needs any more are d
 
 Listen to every new recording before a release. The tools cannot tell whether a word is pronounced correctly.
 
+## The aphasia card
+
+The card is put together from what a person ticked, so there is no recording of the whole text. Each fixed piece has one (`cardSpeech` in `src/lib/card.ts`), and `speak.ts` plays them one after the other with a short pause. Own words have no recording: a downloaded voice then reads the whole card, otherwise the device voice says just that sentence. A card shown in another language than the app is read by the device voice, because a page knows only the recordings of its own language.
+
 ## When a sentence changes its wording
 
 Add the former wording to `EARLIER_TEXTS` in `src/lib/audio-texts.ts` before running the command. People may have saved that sentence as their own tile; without a device voice, only the kept recording makes it audible.

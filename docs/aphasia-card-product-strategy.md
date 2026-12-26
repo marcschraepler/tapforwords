@@ -7,7 +7,7 @@ As of 26.12.2026. The aim is the clearest and simplest card, not the one with th
 | Situation | What the page offers |
 |---|---|
 | First visit, for example from a search | What the card is for, “Personalize my card”, “Use this card now”, print or save. The app is mentioned below the tool |
-| Someone who uses the app | Own card, “Show my card”, then edit, lock screen, print or save |
+| Someone who uses the app | Board: card large, “Edit” opens the editor with voice, lock screen and print. Card page: own card, “Show my card”, edit, lock screen, print or save |
 | A conversation | Card large, read aloud, other language. No advertising, no notices |
 | Paper | Credit card size (86 × 54 mm) or large, printer or PDF, one or two languages |
 | No personal details wanted | Ready-made PDF per language |
