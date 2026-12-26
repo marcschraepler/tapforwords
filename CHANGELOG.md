@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-26
+
 - **Improved:** You can now edit your aphasia card straight from the settings. “Done” and “Back” then lead back to the settings.
 
 ## [1.15.0] - 2026-12-26
@@ -435,7 +437,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.15.1...HEAD
+[1.15.1]: https://github.com/marcschraepler/tapforwords/compare/v1.15.0...v1.15.1
 [1.15.0]: https://github.com/marcschraepler/tapforwords/compare/v1.14.10...v1.15.0
 [1.14.10]: https://github.com/marcschraepler/tapforwords/compare/v1.14.9...v1.14.10
 [1.14.9]: https://github.com/marcschraepler/tapforwords/compare/v1.14.8...v1.14.9
