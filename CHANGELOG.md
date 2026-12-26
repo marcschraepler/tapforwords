@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.14.10] - 2026-12-26
+
 - **Improved:** Search engines can now find the page for creating and printing your own aphasia card, in all 13 languages. What you write on your card stays on your device and is never part of that page.
 - **Improved:** Titles and short descriptions in search results say more clearly what each page offers. “About the app” on the website links directly to the printable communication boards and the aphasia card.
 - **Improved:** “Technology and privacy” no longer repeats the link to the privacy policy. You find it one page up, in “About the app”.
@@ -411,7 +413,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.9...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.14.10...HEAD
+[1.14.10]: https://github.com/marcschraepler/tapforwords/compare/v1.14.9...v1.14.10
 [1.14.9]: https://github.com/marcschraepler/tapforwords/compare/v1.14.8...v1.14.9
 [1.14.8]: https://github.com/marcschraepler/tapforwords/compare/v1.14.7...v1.14.8
 [1.14.7]: https://github.com/marcschraepler/tapforwords/compare/v1.14.6...v1.14.7
