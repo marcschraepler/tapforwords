@@ -186,30 +186,44 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About the app* (regular row, no badge, no mode).
 
-- **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group, the project: Story and purpose, For professionals, Give feedback. Second group, technical and legal: Technology and privacy, Privacy policy, Legal notice. No accordions.
-- **Titles** (Marc, 26.12.2026): every page is called exactly what its row says, and levels below the settings do not repeat the product name. The browser tab keeps “Tap for Words”.
-- **Story and purpose** (`StoryPage.astro`): one emphasised opening sentence, four short paragraphs, then the maker and the Schlaganfall-Navigator as two external rows with a description (`note` in `Route.astro`; only where the name alone does not say what waits there). No links in the text. The texts are in `story-texts.ts`, which the website page uses too; German, English and French are Marc's wording. Personal experience is the reason for the project, never evidence of an effect. No biography, no medical details.
-- **For professionals** (since 26.12.2026): exactly three pages. The texts are in `professional-texts.ts`; German and English are Marc's wording.
+- **Positioning** (Marc, 26.12.2026), four levels, said in full on *About* and nowhere repeated as a slogan:
+
+| Level | Sentence |
+| --- | --- |
+| Purpose | Everyone deserves to be heard. |
+| Product | A simple communication aid for adults with aphasia. |
+| Approach | Designed for independence. Informed by research. |
+| Access | Free. No ads. No sign-up. |
+
+- **Audiences.** The product, the board and *About* speak to people with aphasia. *For professionals* speaks to speech and language therapists, researchers, associations and informed relatives, and may be longer. *Story and purpose* and *Give feedback* are for everyone.
+- **Simplicity is a decision, not a lack.** Say what was left out for whom (steps, accounts, demands), never apologise for it.
+- **Informed by research is not clinically effective.** Research explains single design decisions. The app itself has not been evaluated in a clinical study, and the pages say so. Never: evidence-based, clinically proven or validated, improves recovery, recommended by experts, developed with researchers or together with people with aphasia, logos of associations.
+- **Editorial rules for all languages:** one statement per paragraph, short paragraphs, no nested lists, no dashes as a style device, no pathos. Adults are addressed as adults. No artificial company “we”: “the project” or the app is the subject, except in the title *Our story and purpose*. Translate the meaning, not the words, and use the AAC term of the country.
+- **About** (`InfoPage.astro`): purpose as `h2`, product, approach (quiet), access (bold), then two groups without headings and the version (`versionsText`). First group, the project: Our story and purpose, For professionals, Give feedback. Second group, technical and legal: Technology and privacy, Privacy policy, Legal notice. No accordions, no hero, no button.
+- **Titles** (Marc, 26.12.2026): every page is called exactly what its row says (one exception, Marc’s wording: the English story says “Share your feedback”, the page “Give feedback”), and levels below the settings do not repeat the product name. The browser tab keeps “Tap for Words”.
+- **Our story and purpose** (`StoryPage.astro`): four sections with two sentences each (everyday life, personal beginning, simple by design, learning and improving), then two rows: the feedback, and the profile of the maker as an external link (`note` in `Route.astro`: the name). The texts are in `story-texts.ts`, which the website page uses too; German, English and French are Marc's wording. The personal story explains why the project exists; it is never evidence of an effect. Marc had a stroke, not aphasia. No biography, no medical details. The page does not link the Schlaganfall-Navigator, in no language: it is another project, and whoever wants to know more finds it through the maker's profile.
+- **For professionals**: one page with six sections and two pages below it. The texts are in `professional-texts.ts`; English is Marc's wording.
 
 | Page | Address | Content |
 | --- | --- | --- |
-| For professionals | `professionals` | What the app is, approach, scientific foundation, that an evaluation is still pending, that it replaces no therapy; two rows |
+| For professionals | `professionals` | Intended use, design principles, research foundations, evaluation and limitations, resources, professional exchange. The rows stand in the section they belong to |
 | Design and evidence | `research` | Five design decisions, one sentence each, and exactly one link: to the scientific documentation |
-| Research and collaboration | `contact` | What is of interest, perspective, contact form. The notice on patient data stands above the form, so that it is read before typing |
+| Get in touch | `contact` | Topics of interest and the contact form. The notice on patient data stands above the form, so that it is read before typing |
 
-- **In the app no studies, figures, seals or effects.** The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. It is stored for offline use; the store apps open it in the browser.
+- **In the app no studies, figures, seals or effects**; clinical effectiveness is only named to say that it has not been shown. The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. Its bibliography keeps apart research on aphasia and communication, on single design principles and on digital tools and communication aids (`studiesByKind` in `about.ts`); an evaluation of the app itself would be the fourth group and does not exist. It is stored for offline use; the store apps open it in the browser.
 - **Former pages** (`science`, `scope`, `origin`) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
 - Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
 - **Website and app use one wording** (Marc, 26.12.2026). On a computer both are visible at once, so the website pages and the column beside the phone frame show the sentences of the app, never a second version. Change a text in its source and both follow; a test in `info-pages.test.ts` compares them in every language.
 
 | Website | Shows from the app | Only there |
 | --- | --- | --- |
-| `/about/` “About the app” | About, Story and purpose, Technology and privacy | Features, requirements, therapy question, families and associations (`web-texts.ts`) |
-| `/background/` “For professionals” | For professionals, Design and evidence, Research and collaboration | Sources per decision (`DESIGN_EVIDENCE`), word search, picture studies, use and limits, bibliography |
+| `/about/` “About the app” | About, Our story and purpose, Technology and privacy | Features, requirements, therapy question, families and associations (`web-texts.ts`) |
+| `/background/` “For professionals” | For professionals, Design and evidence, topics of interest | Sources per decision (`DESIGN_EVIDENCE`), word search, picture studies, use and limits, bibliography |
 | `/contact/` | Invitation to give feedback, exchange, notice on patient data | |
-| Column beside the phone | First two paragraphs of About, scientific foundation | QR code, links to try things out |
+| Column beside the phone | Product and access from About, research foundations, that no clinical study exists | QR code, links to try things out |
 
-- Back navigation: Design and evidence, Research and collaboration → *For professionals* → *About* → Settings; Technology and privacy, Story and purpose, Give feedback → About; Licences → Technology and privacy.
+- Back navigation: Design and evidence, Get in touch → *For professionals* → *About* → Settings; Technology and privacy, Our story and purpose, Give feedback → About; Licences → Technology and privacy. Pages that also belong elsewhere lead back to where they were opened (`zurueckAuch`): feedback to the story; printing boards, the aphasia card and the page for families to *For professionals*.
+- **Technology and privacy** says what works offline, what is stored where, that deleting the app or the browser data can delete it, how to back it up, what goes to external services and, except in the store apps, that the website keeps usage statistics. It is an overview; the privacy policy is the binding text, and the page says so.
 
 ## 15. Help where it is needed (16.12.2026)
 
@@ -353,7 +367,7 @@ Replaces the settings list and the placement of installation and word-finding he
 - **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026). A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
 - **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
-- **About the app:** Story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice, version.
+- **About the app:** Our story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice, version.
 - **Texts:** all topic texts for the nine languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
 - **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
 - **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
@@ -526,9 +540,9 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 
 | Type | Pages | Build |
 | --- | --- | --- |
-| Editorial | Story and purpose, about | Plain text, the first sentence as well |
+| Editorial | Our story and purpose, about | Short sections with `h2` |
 | Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
-| Professionals | For professionals, design and evidence, research and collaboration | Short sections with `h2`, one sentence or a list each; no card for text. Sources are on the research page of the website: one entry per source with authors and year, title, journal, link |
+| Professionals | For professionals, design and evidence, get in touch | Short sections with `h2`, one sentence or a list each; no card for text. Sources are on the research page of the website: one entry per source with authors and year, title, journal, link |
 | Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
 | Other | Technology | Plain text and bullets; rows and buttons on the same edge |
 

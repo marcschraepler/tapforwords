@@ -40,6 +40,7 @@ const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence ===
   heading={title}
   intro={intro}
   backHref={f.pfade.anleitung}
+  zurueckAuch={topic === 'angehoerige' ? [f.pfade.fachkraefte] : undefined}
 >
   {sections.map((a) => (
     <>

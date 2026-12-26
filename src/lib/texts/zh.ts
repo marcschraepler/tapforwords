@@ -579,9 +579,9 @@ export const zh: AppTexts = {
       },
     },
     report: {
-      title: 'Tap for Words：反馈',
+      title: 'Tap for Words：提出意见',
       description: '告诉我们您喜欢什么、什么不能用、还缺什么。',
-      titel: '反馈',
+      titel: '提出意见',
       frage: '您想告诉我们什么？',
       kinds: ['我喜欢', '有东西不能用', '我有个想法'],
       text: '您的留言（可不填）',

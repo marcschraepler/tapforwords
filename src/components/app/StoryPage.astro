@@ -1,30 +1,29 @@
 ---
-/** “Idee und Motivation”: why the app exists and who made it, then the two websites behind it as rows. */
+/** “Unsere Geschichte und unser Anliegen”: four short sections, then the feedback and the maker's profile as rows. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
-import { MAKER, NAVIGATOR, STORY_TEXTS, storyLinks } from '../../lib/story-texts';
+import { NATIVE } from '../../lib/native';
+import { MAKER, STORY_TEXTS, makerLink } from '../../lib/story-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = STORY_TEXTS[language];
-const links = storyLinks(language);
-const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow, hreflang: links.hreflang } as const;
 ---
 
-<ArticlePage language={language} seite="geschichte" title={pageTitle(language, t.title)} description={t.idea} heading={t.title} backHref={f.pfade.info}>
-  <p>{t.lead}</p>
-  <p>{t.maker}</p>
-  <p>{t.idea}</p>
-  <p>{t.project}</p>
-  <p>{t.feedback}</p>
-
-  <h2>{t.more}</h2>
+<ArticlePage language={language} seite="geschichte" title={pageTitle(language, t.title)} description={t.sections[0][2]} heading={t.title} backHref={f.pfade.info}>
+  {t.sections.map(([title, first, second]) => (
+    <>
+      <h2>{title}</h2>
+      <p>{first}</p>
+      <p>{second}</p>
+    </>
+  ))}
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
-      <li><Route href={links.maker} label={MAKER} note={t.makerNote} symbol="ph:user-bold" {...extern} /></li>
-      <li><Route href={links.navigator} label={NAVIGATOR} note={t.navigatorNote} symbol="ph:compass-bold" {...extern} /></li>
+      <li><Route href={f.pfade.rueckmeldung} label={t.share} symbol="ph:chat-circle-bold" {...(NATIVE ? { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } : {})} /></li>
+      <li><Route {...makerLink(language)} label={t.creator} note={MAKER} symbol="ph:user-bold" target="_blank" rel="noopener" extern externNotice={f.frame.newWindow} /></li>
     </ul>
   </div>
 </ArticlePage>

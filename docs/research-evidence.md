@@ -278,7 +278,7 @@ The three pages for professionals name no study. Each design decision was checke
 | Accessible interaction | W3C Cognitive Accessibility, WCAG 2.2, Apple Human Interface Guidelines | Standards, no findings on aphasia |
 | Communication together | Kagan 2001: trained partners communicate better, and people with aphasia benefit (20 pairs per group) | Training of partners, not a card |
 
-- **Findings and recommendations** are the second column. **Design decisions** are everything the app does with them. **Not validated:** that Tap for Words itself is understood, used independently or helps. The app says so on the first page in bold.
+- **Findings and recommendations** are the second column. **Design decisions** are everything the app does with them. **Not validated:** that Tap for Words itself is understood, used independently or helps. The app says so under “Evaluation and limitations”.
 - Worrall 2011 could only be confirmed by its bibliographic data this time; the abstract was read in an earlier review.
 - Azevedo 2023 and Worrall 2011 were missing from the public bibliography and are now listed, together with McKelvey 2010 at the principle on personal content.
 - “Research-based design” on the website said more than the sources carry. All languages now say informed by research, as English did.

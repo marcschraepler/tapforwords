@@ -4,6 +4,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** “About the app” now says in four short lines what Tap for Words is for, what it is, how it was designed and that it is free. “Our story and purpose” tells in four short sections why it exists.
+- **Improved:** “For professionals” explains intended use, design principles, research foundations, limitations, materials and how to get in touch. It says plainly that the app has not been evaluated in a clinical study and is not meant for emergency calls or medical decisions.
+- **Improved:** “Technology and privacy” also says when saved content can be lost and that the website keeps usage statistics without tracking cookies.
+- **Improved:** On the website, studies are grouped into aphasia and communication, design principles, and digital tools and communication aids.
+
 ## [1.14.8] - 2026-12-26
 
 - **Improved:** The website and the app now say the same about Tap for Words, the person behind it and the research, word for word and in all 13 languages.

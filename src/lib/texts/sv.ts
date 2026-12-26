@@ -575,9 +575,9 @@ export const sv: AppTexts = {
       },
     },
     report: {
-      title: 'Tap for Words: Ge synpunkter',
+      title: 'Tap for Words: Lämna återkoppling',
       description: 'Berätta vad du tycker om, vad som inte fungerar eller vad som saknas.',
-      titel: 'Ge synpunkter',
+      titel: 'Lämna återkoppling',
       frage: 'Vad vill du berätta för oss?',
       kinds: ['Jag gillar det', 'Något fungerar inte', 'Jag har en idé'],
       text: 'Ditt meddelande (frivilligt)',

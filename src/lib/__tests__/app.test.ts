@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aboutAppTexts, backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
-import { PROFESSIONAL_TEXTS } from '../professional-texts';
+import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
 import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -722,8 +722,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('invites speech therapists and AAC professionals on the research page (%s)', (language) => {
     const html = page(`${appContent(language).pfade.tafel}background/`);
     const section = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
-    const { intro, interests, interestsList, perspective } = PROFESSIONAL_TEXTS[language].exchange;
-    for (const text of [aboutAppTexts(language).nav.austausch, intro, interests, ...interestsList, ...perspective, backgroundTexts(language).contactLink]) expect(section).toContain(text);
+    const { overview, contact } = PROFESSIONAL_TEXTS[language];
+    for (const text of [overview.exchange.title, ...overview.exchange.text, contact.topics, ...contact.topicsList, aboutAppTexts(language).nav.kontakt]) expect(section).toContain(text);
     expect(section).toContain(`href="${siteTexts(language).pfade.kontakt}"`);
   });
 
@@ -762,9 +762,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(features).toHaveLength(4);
     for (const text of features.slice(0, 3)) expect(paragraph2).toContain(text);
     expect(features[3]).toBe(f.desktop.languages);
-    for (const text of [f.desktop.titel, paragraph1, overview.foundationText, overview.notEvaluated]) expect(column).toContain(text);
+    for (const text of [f.desktop.titel, paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).toContain(text);
     // The research block comes last and leads to the existing page; opening the app stays the main action.
-    expect(column.indexOf(overview.foundation)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
+    expect(column.indexOf(overview.research.title)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
     expect(column).toContain(`href="${backgroundTexts(language).path}"`);
     expect(column.indexOf(f.desktop.drawTitle)).toBeLessThan(column.indexOf(f.desktop.cardTitle));
     expect(column).toContain(`href="${f.pfade.zeichnen}"`);
@@ -795,8 +795,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(JSON.parse(soundBack[2]!.replaceAll('&quot;', '"'))).toEqual([f.pfade.stimme, f.pfade.anleitung]);
     expect(page(f.pfade.karte)).toContain(`href="${f.pfade.tafel}" class="app-back"`);
     const professionalRoutes = [...page(f.pfade.fachkraefte).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
-    expect(professionalRoutes).toEqual([f.pfade.forschung, f.pfade.kontakt]);
-    for (const path of professionalRoutes) expect(page(path), path).toContain(`href="${f.pfade.fachkraefte}" class="app-back"`);
+    expect(professionalRoutes).toEqual([f.pfade.forschung, boardsPrintPath(language), f.pfade.karte, f.pfade.angehoerige, f.pfade.kontakt]);
+    for (const path of [f.pfade.forschung, f.pfade.kontakt]) expect(page(path), path).toContain(`href="${f.pfade.fachkraefte}" class="app-back"`);
     expect(page(f.pfade.lizenzen)).toContain(`href="${f.pfade.technik}" class="app-back"`);
     expect(overview).not.toContain('class="app-tab"');
     expect(overview).toContain(`href="${f.pfade.tafel}" class="app-back"`);

@@ -16,10 +16,12 @@ import SourceList from './content/SourceList.astro';
 import type { Language } from '../../lib/bases';
 import { siteTexts } from '../../lib/site-shell';
 import { appContent } from '../../lib/app';
+import { helpTexts } from '../../lib/help-texts';
 import { WEB_TEXTS } from '../../lib/web-texts';
 import { SCOPE_TEXTS } from '../../lib/scope-texts';
 import { boardsPath, boardsPrintPath } from '../../lib/board-templates';
 import { BOARD_TEXTS } from '../../lib/board-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { STUDY_TEXTS } from '../../lib/study-texts';
 import PictureStudies from './content/PictureStudies.astro';
 
@@ -28,10 +30,11 @@ const { language, alternates } = Astro.props;
 const h = backgroundTexts(language);
 const w = siteTexts(language);
 const foreign = language !== 'de';
-const { newWindow } = appContent(language).frame;
+const f = appContent(language);
+const { newWindow } = f.frame;
 const { sources } = WEB_TEXTS[language].forschung;
 const n = aboutAppTexts(language).nav;
-const { overview, design, exchange } = PROFESSIONAL_TEXTS[language];
+const { overview, design, contact } = PROFESSIONAL_TEXTS[language];
 const s = SCOPE_TEXTS[language];
 const b = BOARD_TEXTS[language];
 const symbols = ['ph:squares-four-bold', 'ph:image-bold', 'ph:speaker-high-bold', 'ph:hand-tap-bold', 'ph:users-bold'];
@@ -59,13 +62,14 @@ const decisions = [
       <article class="uh-welt">
         <header class="uh-oben">
           <h1 class="app-site-h1">{n.fachkraefte}</h1>
-          <p class="app-site-lede">{overview.intro}</p>
-          <h2 class="app-site-h2">{overview.approach}</h2>
-          <ul>{overview.approachList.map((text) => <li>{text}</li>)}</ul>
-          <h2 class="app-site-h2">{overview.foundation}</h2>
-          <p>{overview.foundationText}</p>
-          <p>{overview.notEvaluated}</p>
-          <p>{overview.complement}</p>
+          {overview.intro.map((text, i) => <p class:list={{ 'app-site-lede': i === 0 }}>{text}</p>)}
+          <h2 class="app-site-h2">{overview.use.title}</h2>
+          {overview.use.text.map((text) => <p>{text}</p>)}
+          <h2 class="app-site-h2">{overview.principles.title}</h2>
+          {overview.principles.text.map((text) => <p>{text}</p>)}
+          <ul>{overview.principles.list.map((text) => <li>{text}</li>)}</ul>
+          <h2 class="app-site-h2">{overview.research.title}</h2>
+          {overview.research.text.map((text) => <p>{text}</p>)}
         </header>
 
         <section class="uh-design" aria-labelledby="uh-design-h">
@@ -100,28 +104,37 @@ const decisions = [
           <ul>{s.notForList.map((x) => <li>{x}</li>)}</ul>
           <h3>{s.setUp}</h3>
           <p>{s.setUpText}</p>
-          <p>{b.professionals}</p>
-          <p><a class="app-site-link" href={boardsPath(language)}>{b.boards}</a> · <a class="app-site-link" href={boardsPrintPath(language)}>{b.pdfs}</a></p>
         </section>
 
         <section class="uh-stand" aria-labelledby="uh-stand-h">
-          <h2 class="app-site-h2" id="uh-stand-h">{s.unknown}</h2>
-          <p>{overview.notEvaluated} {s.unknownText}</p>
+          <h2 class="app-site-h2" id="uh-stand-h">{overview.evaluation.title}</h2>
+          {overview.evaluation.text.map((text) => <p>{text}</p>)}
+          <p>{s.unknownText}</p>
           <h3>{s.trial}</h3>
           <p>{s.trialText}</p>
         </section>
 
-        <section class="uh-austausch" aria-labelledby="uh-austausch-h">
-          <h2 class="app-site-h2" id="uh-austausch-h">{n.austausch}</h2>
-          <p>{exchange.intro}</p>
-          <h3>{exchange.interests}</h3>
-          <ul>{exchange.interestsList.map((text) => <li>{text}</li>)}</ul>
-          <h3>{exchange.perspective[0]}</h3>
-          <p>{exchange.perspective[1]}</p>
-          <a class="app-site-button-side" href={w.pfade.kontakt}>{h.contactLink}</a>
+        <section class="uh-stand" aria-labelledby="uh-material-h">
+          <h2 class="app-site-h2" id="uh-material-h">{overview.resources.title}</h2>
+          {overview.resources.text.map((text) => <p>{text}</p>)}
+          <p>{b.professionals}</p>
+          <ul>
+            <li><a class="app-site-link" href={boardsPath(language)}>{b.boardsLabel}</a></li>
+            <li><a class="app-site-link" href={boardsPrintPath(language)}>{SETTINGS_TEXTS[language].printBoards}</a></li>
+            <li><a class="app-site-link" href={f.pfade.karte}>{f.cardPage.heading}</a></li>
+            <li><a class="app-site-link" href={f.pfade.angehoerige}>{helpTexts(language).nav.angehoerige}</a></li>
+          </ul>
         </section>
 
-        <SourceList h={h} newWindow={newWindow} />
+        <section class="uh-austausch" aria-labelledby="uh-austausch-h">
+          <h2 class="app-site-h2" id="uh-austausch-h">{overview.exchange.title}</h2>
+          {overview.exchange.text.map((text) => <p>{text}</p>)}
+          <p>{contact.topics}</p>
+          <ul>{contact.topicsList.map((text) => <li>{text}</li>)}</ul>
+          <a class="app-site-button-side" href={w.pfade.kontakt}>{n.kontakt}</a>
+        </section>
+
+        <SourceList h={h} kinds={aboutAppTexts(language).sources} newWindow={newWindow} />
       </article>
     </div>
     <AppFooter language={language} />

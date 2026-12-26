@@ -603,9 +603,9 @@ export const fr: AppTexts = {
       },
     },
     report: {
-      title: 'Tap for Words : Donner votre avis',
+      title: 'Tap for Words : Donner son avis',
       description: 'Dites-nous ce qui vous plaît, ce qui ne marche pas ou ce qui manque.',
-      titel: 'Donner votre avis',
+      titel: 'Donner son avis',
       frage: 'Que voulez-vous nous dire ?',
       kinds: ['Ça me plaît', 'Quelque chose ne fonctionne pas', 'J’ai une idée'],
       text: 'Votre message (facultatif)',

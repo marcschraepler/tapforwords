@@ -9,7 +9,6 @@ import { type Language } from '../../lib/app';
 import { siteTexts } from '../../lib/site-shell';
 import { aboutAppTexts } from '../../lib/about';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
-import { STORY_TEXTS } from '../../lib/story-texts';
 import ContactForm from './content/ContactForm.astro';
 
 interface Props { language: Language; alternates: { hreflang: string; href: string }[] }
@@ -17,7 +16,7 @@ const { language, alternates } = Astro.props;
 const w = siteTexts(language);
 const k = w.contactPage;
 const fm = k.form;
-const { exchange } = PROFESSIONAL_TEXTS[language];
+const { contact, overview } = PROFESSIONAL_TEXTS[language];
 ---
 
 <BaseLayout
@@ -36,18 +35,18 @@ const { exchange } = PROFESSIONAL_TEXTS[language];
       <article class="app-contact">
         <p class="app-contact-roof">{w.productName}</p>
         <h1 class="app-contact-h1">{k.heading}</h1>
-        <p class="app-contact-lede">{STORY_TEXTS[language].feedback}</p>
+        <p class="app-contact-lede">{aboutAppTexts(language).feedback[1]}</p>
 
         <section class="app-contact-form-box" aria-labelledby="app-contact-form-h">
           <h2 id="app-contact-form-h">{fm.titel}</h2>
-          <p class="app-contact-privacy">{exchange.privacy}</p>
+          <p class="app-contact-privacy">{contact.privacy}</p>
           <ContactForm language={language} seite={w.pfade.kontakt} />
         </section>
 
         <section class="app-contact-professional" aria-labelledby="app-contact-professional">
-          <h2 id="app-contact-professional">{aboutAppTexts(language).nav.austausch}</h2>
-          <p>{exchange.intro}</p>
-          <p>{exchange.perspective[1]}</p>
+          <h2 id="app-contact-professional">{overview.exchange.title}</h2>
+          <p>{overview.exchange.text[0]}</p>
+          <p>{overview.exchange.text[1]}</p>
         </section>
       </article>
     </div>

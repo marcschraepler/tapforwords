@@ -1,15 +1,15 @@
 ---
-import { STUDIES, PRACTICE, citationParts, type BackgroundTexts } from '../../../lib/about';
+import { studiesByKind, PRACTICE, citationParts, type BackgroundTexts } from '../../../lib/about';
 import ExternalNotice from './ExternalNotice.astro';
-interface Props { h: BackgroundTexts; newWindow: string }
-const { h, newWindow } = Astro.props;
+interface Props { h: BackgroundTexts; kinds: readonly [string, string, string]; newWindow: string }
+const { h, kinds, newWindow } = Astro.props;
 ---
 
 <details id="uh-quellen" class="uh-quellen">
   <summary>{h.sourcesTitle}</summary>
   <div class="uh-details-inhalt">
     {[
-      { art: 'studien', titel: h.sourcesStudies, liste: STUDIES },
+      ...studiesByKind().map((liste, i) => ({ art: `studien-${i}`, titel: kinds[i]!, liste })),
       { art: 'praxis', titel: h.sourcesPractice, liste: PRACTICE },
     ].map((group) => (
       <>

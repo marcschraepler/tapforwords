@@ -12,7 +12,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const m = t.report;
-const n = aboutAppTexts(language).nav;
+const { nav: n, feedback } = aboutAppTexts(language);
 const legal = legalPaths(language);
 const optionen = (name: string, texts: string[]) => (CONCERN.sprechhilfe.felder.find((x) => x.name === name)?.optionen ?? []).map((o, i) => ({ wert: o.wert, text: texts[i] }));
 const symbols = ['ph:thumbs-up-bold', 'ph:warning-bold', 'ph:lightbulb-bold'];
@@ -27,10 +27,11 @@ const probleme = optionen('problem', m.probleme);
   description={m.description}
   heading={n.rueckmeldung}
   backHref={f.pfade.info}
-  zurueckAuch={[legal.privacy, legal.impressum]}
+  zurueckAuch={[f.pfade.geschichte, legal.privacy, legal.impressum]}
   jaNein={false}
   gear={false}
 >
+  {feedback.map((text) => <p class="app-intro">{text}</p>)}
   <form class="app-report" action={CONTACT_ENDPOINT} method="post" data-app-report data-clarity-mask="true"
     data-sending={m.sends} data-empty={m.leer} data-email-wrong={m.emailWrong} data-error={m.fehler} data-error-server={m.errorServer}>
     <input type="hidden" name="anlass" value="sprechhilfe" />

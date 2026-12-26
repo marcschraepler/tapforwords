@@ -1,5 +1,5 @@
 ---
-/** “Forschung und Austausch” (route „contact“): what is of interest, then the same form as on the website under /contact/. */
+/** “Kontakt aufnehmen” for professionals (route „contact“): what is of interest, then the same form as on the website under /contact/. */
 import ArticlePage from './ArticlePage.astro';
 import ContactForm from './content/ContactForm.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -10,16 +10,12 @@ interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const n = aboutAppTexts(language).nav;
-const t = PROFESSIONAL_TEXTS[language].exchange;
+const { contact: t, overview } = PROFESSIONAL_TEXTS[language];
 ---
 
-<ArticlePage language={language} seite="kontakt" backHref={f.pfade.fachkraefte} title={pageTitle(language, n.austausch)} description={t.intro} heading={n.austausch}>
-  <p>{t.intro}</p>
-  <h2>{t.interests}</h2>
-  <ul>{t.interestsList.map((x) => <li>{x}</li>)}</ul>
-  <h2>{t.perspective[0]}</h2>
-  <p>{t.perspective[1]}</p>
-  <h2>{t.contact}</h2>
+<ArticlePage language={language} seite="kontakt" backHref={f.pfade.fachkraefte} title={pageTitle(language, n.kontakt)} description={overview.exchange.text[0]!} heading={n.kontakt}>
+  <p>{t.topics}</p>
+  <ul>{t.topicsList.map((x) => <li>{x}</li>)}</ul>
   {/* Above the form: below it, the notice would be read after typing. */}
   <p>{t.privacy}</p>
   <ContactForm language={language} seite={f.pfade.kontakt} app />

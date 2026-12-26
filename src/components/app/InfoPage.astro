@@ -1,5 +1,5 @@
 ---
-/** “Über die App”: two lines of text, the entries in two groups (project, then technical and legal) and the version. */
+/** “Über die App”: purpose, product, approach and access in one sentence each, the entries in two groups (project, then technical and legal) and the version. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -28,14 +28,16 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
   heading={t.areas.info.titel}
   backHref={f.pfade.hilfe}
 >
+  <h2>{u.purpose}</h2>
   <p>{u.paragraph1}</p>
-  <p>{u.paragraph2}</p>
+  <p class="app-article-quiet">{u.approach}</p>
+  <p><strong>{u.paragraph2}</strong></p>
 
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.geschichte} label={STORY_TEXTS[language].title} symbol="ph:lightbulb-bold" /></li>
       <li><Route href={f.pfade.fachkraefte} label={u.nav.fachkraefte} symbol="ph:users-three-bold" /></li>
-      <li><Route href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" /></li>
+      <li><Route href={f.pfade.rueckmeldung} label={u.nav.rueckmeldung} symbol="ph:chat-circle-bold" {...extern} /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.technik} label={u.nav.technik} symbol="ph:gear-six-bold" /></li>

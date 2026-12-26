@@ -1,36 +1,51 @@
 ---
-/** “Technik und Datenschutz”: existing information on access, storage and speech output, below it source code, licences and privacy policy. */
+/** “Technik und Datenschutz”: access, storage, external services, speech output and statistics, then source code, licences and privacy policy. */
 import ArticlePage from './ArticlePage.astro';
-import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts, aboutSiteTexts, technologyTexts } from '../../lib/about';
 import { legalPaths } from '../../lib/legal';
 import { NATIVE } from '../../lib/native';
+import { WEB_TEXTS } from '../../lib/web-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
 const { offline, onDevice, external } = technologyTexts(language);
+const { intro, limit, browser, statistics, policy } = aboutAppTexts(language).technology;
+const [backup, statisticsText] = WEB_TEXTS[language].ueber.daten;
 const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
-<ArticlePage language={language} seite="technik" backHref={f.pfade.info} title={pageTitle(language, n.technik)} description={u.accessText} heading={n.technik} intro={INTRO_TEXTS[language].technology}>
+<ArticlePage language={language} seite="technik" backHref={f.pfade.info} title={pageTitle(language, n.technik)} description={u.accessText} heading={n.technik}>
+  {intro.map((text) => <p>{text}</p>)}
   <h2>{offline[0]}</h2>
   <p>{offline[1]}</p>
   <h2>{onDevice[0]}</h2>
   <p>{onDevice[1]}</p>
+  <p>{limit}</p>
+  {!NATIVE && <p>{browser}</p>}
+  <p>{backup}</p>
   {external[1] && <h2>{external[0]}</h2>}
   {external[1] && <p>{external[1]}</p>}
   <h2>{f.helpPage.areas.ton.titel}</h2>
   <p>{u.voiceNotice}</p>
+  {/* The store apps collect no usage statistics. */}
+  {!NATIVE && <h2>{statistics}</h2>}
+  {!NATIVE && <p>{statisticsText}</p>}
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href="https://github.com/marcschraepler/tapforwords" label={f.helpPage.sourceText} symbol="ph:github-logo-bold" {...extern} /></li>
       <li><Route href={f.pfade.lizenzen} label={f.helpPage.areas.lizenzen.titel} symbol="ph:file-text-bold" /></li>
+    </ul>
+  </div>
+  <h2>{n.datenschutzerklaerung}</h2>
+  <p>{policy}</p>
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={legal.privacy} label={n.datenschutzerklaerung} symbol="ph:shield-check-bold" {...(NATIVE ? extern : {})} /></li>
     </ul>
   </div>

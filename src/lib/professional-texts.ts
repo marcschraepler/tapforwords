@@ -1,21 +1,24 @@
 /**
- * The three pages for professionals: overview, “Design and evidence”, “Research and collaboration”.
- * German and English are Marc's wording (26.12.2026); the other languages follow them. No text may claim an effect of the app,
- * and studies are only named on the research page of the website, see docs/research-evidence.md.
+ * The three pages for professionals: overview, “Design and evidence”, “Get in touch”. English is Marc's wording (26.12.2026).
+ * Research-informed design is not clinical effectiveness: no text may claim an effect of the app, and studies are only named on
+ * the research page of the website, see docs/research-evidence.md.
  */
 import type { Language } from './bases';
 
 type Section = [title: string, text: string];
+interface Part { title: string; text: string[] }
 
 export interface ProfessionalTexts {
   overview: {
-    intro: string;
-    approach: string;
-    approachList: [string, string, string, string];
-    foundation: string;
-    foundationText: string;
-    notEvaluated: string;
-    complement: string;
+    intro: string[];
+    use: Part;
+    /** The last sentence introduces the list. */
+    principles: Part & { list: string[] };
+    research: Part;
+    /** The third sentence says that no clinical study exists; see notEvaluated. */
+    evaluation: Part;
+    resources: Part;
+    exchange: Part;
   };
   design: {
     intro: string;
@@ -24,12 +27,9 @@ export interface ProfessionalTexts {
     references: Section;
     link: string;
   };
-  exchange: {
-    intro: string;
-    interests: string;
-    interestsList: [string, string, string, string];
-    perspective: Section;
-    contact: string;
+  contact: {
+    topics: string;
+    topicsList: string[];
     privacy: string;
   };
 }
@@ -37,44 +37,158 @@ export interface ProfessionalTexts {
 export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
   de: {
     overview: {
-      intro: 'Tap for Words ist eine Kommunikationshilfe für Erwachsene mit Aphasie. Sie unterstützt die Verständigung im Alltag und lässt sich an persönliche Bedürfnisse anpassen.',
-      approach: 'Unser Ansatz',
-      approachList: ['Selbstbestimmung und Teilhabe', 'Kognitive und motorische Zugänglichkeit', 'Individuelle Anpassbarkeit', 'Einfache und verständliche Bedienung'],
-      foundation: 'Wissenschaftliche Grundlage',
-      foundationText: 'Die Gestaltung orientiert sich an Erkenntnissen der Aphasie-Forschung, der Unterstützten Kommunikation und der digitalen Barrierefreiheit.',
-      notEvaluated: 'Eine wissenschaftliche Evaluation der App selbst steht noch aus.',
-      complement: 'Die App ergänzt vorhandene Kommunikationsmöglichkeiten. Sie ersetzt keine Therapie oder individuell angepasste Kommunikationshilfe.',
+      intro: [
+        'Tap for Words ist eine Kommunikationshilfe für den Alltag von Erwachsenen mit Aphasie.',
+        'Sie ergänzt vorhandene Kommunikationsstrategien und fachliche Unterstützung. Im Mittelpunkt stehen Einfachheit, Zugänglichkeit und die Nutzung im Alltag.',
+        'Hier finden Sie Zweck, Gestaltungsprinzipien, wissenschaftliche Grundlagen und derzeitige Grenzen der App.',
+      ],
+      use: {
+        title: 'Verwendungszweck',
+        text: [
+          'Tap for Words unterstützt die Verständigung in Alltagssituationen.',
+          'Menschen mit Aphasie können damit Bedürfnisse, Wünsche und Gedanken ausdrücken: mit Bildern, gesprochenen Sätzen, Schreiben und Zeichnen.',
+          'Kacheln lassen sich mit eigenen Wörtern, Fotos und Sprachaufnahmen persönlich gestalten. Eine Aphasiekarte erklärt dem Gegenüber, was im Gespräch hilft.',
+          'Die App ist als Ergänzung zu vorhandenen Kommunikationswegen gedacht: zu Gesten, Sprechen, Schreiben, Kommunikationshilfen auf Papier und der Unterstützung durch das Gegenüber.',
+          'Sie ist kein Sprachtraining und ersetzt weder Sprachtherapie noch individuell ausgewählte Kommunikationshilfen.',
+        ],
+      },
+      principles: {
+        title: 'Gestaltungsprinzipien',
+        text: [
+          'Tap for Words soll unnötige kognitive, motorische und technische Anforderungen verringern.',
+          'Unterstützung soll dann verfügbar sein, wenn sie gebraucht wird, mit möglichst wenigen Schritten.',
+          'Die App folgt diesen Prinzipien:',
+        ],
+        list: [
+          'Klare und vorhersehbare Navigation',
+          'Große Tippflächen mit genügend Abstand',
+          'Bilder zusammen mit geschriebenen Wörtern und gesprochenen Sätzen',
+          'Vertraute Bedienung und einheitlicher Aufbau',
+          'Anpassung an persönliche Kommunikationsbedürfnisse',
+          'Respekt vor erwachsenen Menschen und ihrer Selbstbestimmung',
+          'Nutzung ohne Konto',
+        ],
+      },
+      research: {
+        title: 'Wissenschaftliche Grundlagen',
+        text: [
+          'Tap for Words orientiert sich an Forschung zu Aphasie, Unterstützter Kommunikation (UK), barrierefreier Gestaltung und Mensch-Computer-Interaktion.',
+          'Forschungsergebnisse fließen in einzelne Gestaltungsentscheidungen ein: in die Darstellung von Informationen, den Einsatz von Bildern und Text, die einfache Bedienung und die Unterstützung des Gegenübers.',
+          'Eine Gestaltung, die sich an Forschung orientiert, belegt keine klinische Wirksamkeit der App selbst.',
+        ],
+      },
+      evaluation: {
+        title: 'Evaluation und Grenzen',
+        text: [
+          'Tap for Words ist eine unabhängig entwickelte Kommunikationshilfe.',
+          'Die Gestaltung orientiert sich an Forschung. Das ist kein Nachweis klinischer Wirksamkeit.',
+          'Tap for Words wurde bisher nicht in einer klinischen Studie formal evaluiert.',
+          'Kommunikationsbedürfnisse sind verschieden. Ob die App geeignet ist, hängt von der Person, der Situation und den vorhandenen Kommunikationsstrategien ab.',
+          'Für Notrufe, medizinische Entscheidungen oder Einwilligungen ist die App nicht geeignet.',
+          'Rückmeldungen und eine wissenschaftliche Evaluation sind wichtig, um zu verstehen, wie die App verbessert werden kann und wie sie die Kommunikation im Alltag unterstützen könnte.',
+        ],
+      },
+      resources: {
+        title: 'Materialien',
+        text: ['Für die Kommunikation im Alltag und für die fachliche Arbeit.'],
+      },
+      exchange: {
+        title: 'Fachlicher Austausch und Zusammenarbeit',
+        text: [
+          'Rückmeldungen und fachlicher Austausch sind willkommen: aus Logopädie und Sprachtherapie, Forschung, Aphasie-Verbänden und anderen Bereichen der Kommunikationsunterstützung.',
+          'Für das Projekt ist besonders wichtig, wie die App im Alltag genutzt wird, wo sie hilft und wo sie besser werden muss.',
+          'Möchten Sie Beobachtungen teilen, über mögliche Forschung oder Evaluation sprechen oder Ihr Fachwissen einbringen? Dann nehmen Sie bitte Kontakt auf.',
+        ],
+      },
     },
     design: {
-      intro: 'Forschungserkenntnisse und etablierte Leitlinien informieren die Gestaltung von Tap for Words.',
+      intro: 'Die Gestaltung von Tap for Words orientiert sich an Forschungserkenntnissen und etablierten Leitlinien.',
       sections: [
-        ['Überschaubare Auswahl', 'Wenige, anpassbare Kacheln und eine vorhersehbare Navigation sollen die Orientierung erleichtern.'],
+        ['Überschaubare Auswahl', 'Wenige Kacheln, deren Anzahl sich anpassen lässt, und eine vorhersehbare Navigation sollen die Orientierung erleichtern.'],
         ['Persönliche Kommunikation', 'Eigene Bilder, Sätze und Sprachaufnahmen berücksichtigen individuelle Kommunikationsbedürfnisse.'],
         ['Mehrere Kommunikationswege', 'Bilder, Sprachausgabe, Schreiben und Zeichnen bieten unterschiedliche Möglichkeiten, sich mitzuteilen.'],
         ['Zugängliche Bedienung', 'Große Tippflächen und klare Bedienelemente berücksichtigen kognitive und motorische Einschränkungen.'],
         ['Gemeinsam kommunizieren', 'Die Aphasiekarte und persönliche Gesprächsinhalte beziehen auch das Gegenüber ein.'],
       ],
-      references: ['Wissenschaftliche Referenzen', 'Forschung, fachliche Empfehlungen und Gestaltungsstandards sind in unserer wissenschaftlichen Dokumentation hinterlegt.'],
+      references: ['Wissenschaftliche Referenzen', 'Forschung, fachliche Empfehlungen und Gestaltungsstandards sind in der wissenschaftlichen Dokumentation aufgeführt.'],
       link: 'Wissenschaftliche Dokumentation',
     },
-    exchange: {
-      intro: 'Wir freuen uns über den Austausch mit Menschen aus Aphasieforschung, Logopädie, Rehabilitation und Unterstützter Kommunikation.',
-      interests: 'Was uns interessiert',
-      interestsList: ['Verständlichkeit und selbstständige Nutzung', 'Individuelle Kommunikationsbedürfnisse', 'Erfahrungen aus dem Alltag', 'Möglichkeiten der wissenschaftlichen Evaluation'],
-      perspective: ['Ihre Perspektive', 'Fachliche Rückmeldungen und Erfahrungen von Menschen mit Aphasie können dazu beitragen, Tap for Words weiterzuentwickeln.'],
-      contact: 'Kontakt',
+    contact: {
+      topics: 'Zu diesen Themen sind Rückmeldungen besonders hilfreich:',
+      topicsList: [
+        'Verständlichkeit und selbstständige Nutzung',
+        'Individuelle Kommunikationsbedürfnisse',
+        'Erfahrungen aus dem Alltag',
+        'Möglichkeiten der wissenschaftlichen Evaluation',
+      ],
       privacy: 'Bitte übermitteln Sie keine personenbezogenen Patientendaten oder Gesundheitsinformationen.',
     },
   },
   en: {
     overview: {
-      intro: 'Tap for Words is a communication aid for adults with aphasia. It supports everyday communication and can be adapted to individual needs.',
-      approach: 'Our approach',
-      approachList: ['Autonomy and participation', 'Cognitive and motor accessibility', 'Personalisation', 'Simple and understandable interaction'],
-      foundation: 'Scientific foundation',
-      foundationText: 'The design is informed by research on aphasia, augmentative and alternative communication (AAC) and digital accessibility.',
-      notEvaluated: 'Scientific evaluation of the app itself is still pending.',
-      complement: 'The app complements existing ways of communicating. It does not replace therapy or individually tailored communication aids.',
+      intro: [
+        'Tap for Words is an everyday communication aid for adults with aphasia.',
+        'It is designed to complement existing communication strategies and professional support, with a focus on simplicity, accessibility and everyday use.',
+        'This section explains the purpose of the app, its design principles, research foundations and current limitations.',
+      ],
+      use: {
+        title: 'Intended use',
+        text: [
+          'Tap for Words supports communication in everyday situations.',
+          'It allows people with aphasia to express needs, preferences and thoughts using pictures, spoken phrases, writing and drawing.',
+          'Tiles can be personalised with the person’s own words, photos and voice recordings. An aphasia card tells conversation partners what helps.',
+          'The app is intended for use alongside existing communication strategies, including gestures, speech, writing, paper-based communication aids and support from conversation partners.',
+          'It is not a language training programme and does not replace speech and language therapy or individually selected communication aids.',
+        ],
+      },
+      principles: {
+        title: 'Design principles',
+        text: [
+          'The design of Tap for Words focuses on reducing unnecessary cognitive, motor and technical demands.',
+          'The aim is to make communication support available when it is needed, with as few steps as possible.',
+          'The app follows these principles:',
+        ],
+        list: [
+          'Clear and predictable navigation',
+          'Large, well-spaced touch targets',
+          'Pictures combined with written words and spoken phrases',
+          'Familiar interactions and consistent layouts',
+          'Personalisation for individual communication needs',
+          'Respect for adult users and their autonomy',
+          'No account required',
+        ],
+      },
+      research: {
+        title: 'Research foundations',
+        text: [
+          'Tap for Words is informed by research in aphasia, augmentative and alternative communication (AAC), accessible design and human-computer interaction.',
+          'Research findings are used to guide individual design decisions, including the presentation of information, the use of pictures and text, interaction simplicity and support for conversation partners.',
+          'Research-informed design does not establish the clinical effectiveness of the app itself.',
+        ],
+      },
+      evaluation: {
+        title: 'Evaluation and limitations',
+        text: [
+          'Tap for Words is an independently developed communication aid.',
+          'Its design is informed by research, but this should not be interpreted as evidence of clinical effectiveness.',
+          'Tap for Words has not yet been formally evaluated in a clinical study.',
+          'Individual communication needs vary. The suitability of the app depends on the person, the situation and their existing communication strategies.',
+          'The app is not suitable for emergency calls, medical decisions or consent.',
+          'Feedback and further evaluation are important for understanding how the app can be improved and how it may support communication in everyday life.',
+        ],
+      },
+      resources: {
+        title: 'Resources',
+        text: ['Materials for everyday communication and professional use.'],
+      },
+      exchange: {
+        title: 'Professional exchange and collaboration',
+        text: [
+          'Tap for Words welcomes feedback and professional exchange with speech and language therapists, researchers, aphasia organisations and others working in communication support.',
+          'The project is particularly interested in understanding how the app is used in everyday situations, where it is helpful and where it needs improvement.',
+          'If you would like to share observations, discuss possible research or evaluation, or contribute professional expertise, please get in touch.',
+        ],
+      },
     },
     design: {
       intro: 'Research findings and established guidelines inform the design of Tap for Words.',
@@ -85,27 +199,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Accessible interaction', 'Large touch targets and clear controls consider cognitive and motor impairments.'],
         ['Communication together', 'The aphasia identification card and personalised conversation content also involve communication partners.'],
       ],
-      references: ['Scientific references', 'Research, professional guidance and design standards are documented in our scientific documentation.'],
+      references: ['Scientific references', 'Research, professional guidance and design standards are listed in the scientific documentation.'],
       link: 'Scientific documentation',
     },
-    exchange: {
-      intro: 'We welcome dialogue with researchers, speech and language therapists, rehabilitation specialists and AAC professionals.',
-      interests: 'What we are interested in',
-      interestsList: ['Comprehensibility and independent use', 'Individual communication needs', 'Experiences from everyday life', 'Opportunities for scientific evaluation'],
-      perspective: ['Your perspective', 'Professional feedback and the experiences of people with aphasia can help shape the further development of Tap for Words.'],
-      contact: 'Contact',
+    contact: {
+      topics: 'These topics are of particular interest:',
+      topicsList: ['Comprehensibility and independent use', 'Individual communication needs', 'Experiences from everyday life', 'Opportunities for scientific evaluation'],
       privacy: 'Please do not submit identifiable patient data or health information.',
     },
   },
   fr: {
     overview: {
-      intro: 'Tap for Words est une aide à la communication pour les adultes avec aphasie. Elle facilite les échanges au quotidien et s’adapte aux besoins de chaque personne.',
-      approach: 'Notre démarche',
-      approachList: ['Autodétermination et participation', 'Accessibilité cognitive et motrice', 'Adaptation à chaque personne', 'Utilisation simple et compréhensible'],
-      foundation: 'Fondement scientifique',
-      foundationText: 'La conception s’appuie sur les connaissances issues de la recherche sur l’aphasie, de la communication alternative et améliorée (CAA) et de l’accessibilité numérique.',
-      notEvaluated: 'L’application elle-même n’a pas encore fait l’objet d’une évaluation scientifique.',
-      complement: 'L’application complète les moyens de communication existants. Elle ne remplace ni une thérapie ni une aide à la communication adaptée individuellement.',
+      intro: [
+        'Tap for Words est une aide à la communication au quotidien pour les adultes vivant avec une aphasie.',
+        'Elle complète les stratégies de communication existantes et l’accompagnement professionnel. Elle mise sur la simplicité, l’accessibilité et l’usage au quotidien.',
+        'Cette page présente l’objectif de l’application, ses principes de conception, ses fondements scientifiques et ses limites actuelles.',
+      ],
+      use: {
+        title: 'Usage prévu',
+        text: [
+          'Tap for Words facilite la communication dans les situations du quotidien.',
+          'Les personnes vivant avec une aphasie peuvent exprimer des besoins, des préférences et des idées avec des images, des phrases lues à voix haute, l’écriture et le dessin.',
+          'Les cases peuvent être personnalisées avec ses propres mots, photos et enregistrements. Une carte d’aphasie explique aux interlocuteurs ce qui aide.',
+          'L’application s’utilise en complément des moyens de communication existants : gestes, parole, écriture, supports de communication sur papier et soutien des interlocuteurs.',
+          'Elle n’est pas un programme d’entraînement du langage. Elle ne remplace ni la rééducation orthophonique ou logopédique, ni une aide à la communication choisie individuellement.',
+        ],
+      },
+      principles: {
+        title: 'Principes de conception',
+        text: [
+          'La conception de Tap for Words vise à réduire les efforts cognitifs, moteurs et techniques inutiles.',
+          'L’objectif est de rendre l’aide disponible au moment où elle est nécessaire, en aussi peu d’étapes que possible.',
+          'L’application suit ces principes :',
+        ],
+        list: [
+          'Une navigation claire et prévisible',
+          'De grandes zones tactiles bien espacées',
+          'Des images associées à des mots écrits et à des phrases lues à voix haute',
+          'Des interactions familières et une présentation cohérente',
+          'Une personnalisation selon les besoins de communication',
+          'Le respect des adultes et de leur autonomie',
+          'Aucun compte nécessaire',
+        ],
+      },
+      research: {
+        title: 'Fondements scientifiques',
+        text: [
+          'Tap for Words s’appuie sur la recherche sur l’aphasie, la communication alternative et améliorée (CAA), la conception accessible et l’interaction humain-machine.',
+          'Les résultats de la recherche orientent certains choix de conception : la présentation des informations, l’usage des images et du texte, la simplicité d’utilisation et le soutien des interlocuteurs.',
+          'S’appuyer sur la recherche ne démontre pas l’efficacité clinique de l’application elle-même.',
+        ],
+      },
+      evaluation: {
+        title: 'Évaluation et limites',
+        text: [
+          'Tap for Words est une aide à la communication développée de manière indépendante.',
+          'Sa conception s’appuie sur la recherche, mais cela ne constitue pas une preuve d’efficacité clinique.',
+          'Tap for Words n’a pas encore fait l’objet d’une évaluation formelle dans une étude clinique.',
+          'Les besoins de communication varient. L’application convient plus ou moins selon la personne, ses stratégies de communication existantes et la situation.',
+          'L’application ne convient pas aux appels d’urgence, aux décisions médicales ni aux consentements.',
+          'Les retours et une évaluation scientifique sont importants pour comprendre comment améliorer l’application et comment elle pourrait soutenir la communication au quotidien.',
+        ],
+      },
+      resources: {
+        title: 'Ressources',
+        text: ['Des supports pour la communication au quotidien et la pratique professionnelle.'],
+      },
+      exchange: {
+        title: 'Échanges professionnels et collaboration',
+        text: [
+          'Les retours et les échanges avec des orthophonistes et logopédistes, des chercheurs, des associations de personnes aphasiques et d’autres spécialistes de l’aide à la communication sont les bienvenus.',
+          'Le projet cherche surtout à comprendre comment l’application est utilisée au quotidien, où elle est utile et où elle doit être améliorée.',
+          'Vous souhaitez partager des observations, discuter d’une recherche ou d’une évaluation possible, ou apporter votre expertise ? N’hésitez pas à prendre contact.',
+        ],
+      },
     },
     design: {
       intro: 'Les résultats de la recherche et des recommandations reconnues éclairent la conception de Tap for Words.',
@@ -116,27 +283,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Une utilisation accessible', 'De grandes zones tactiles et des commandes claires tiennent compte des difficultés cognitives et motrices.'],
         ['Communiquer ensemble', 'La carte d’aphasie et les contenus personnels associent aussi l’interlocuteur à la conversation.'],
       ],
-      references: ['Références scientifiques', 'Les travaux de recherche, les recommandations professionnelles et les normes de conception figurent dans notre documentation scientifique.'],
+      references: ['Références scientifiques', 'Les travaux de recherche, les recommandations professionnelles et les normes de conception figurent dans la documentation scientifique.'],
       link: 'Documentation scientifique',
     },
-    exchange: {
-      intro: 'Nous échangeons volontiers avec les spécialistes de la recherche sur l’aphasie, de l’orthophonie, de la rééducation et de la CAA.',
-      interests: 'Ce qui nous intéresse',
-      interestsList: ['Compréhension et utilisation autonome', 'Besoins de communication individuels', 'Expériences du quotidien', 'Possibilités d’évaluation scientifique'],
-      perspective: ['Votre regard', 'Les retours des professionnels et l’expérience des personnes aphasiques peuvent contribuer à faire évoluer Tap for Words.'],
-      contact: 'Contact',
+    contact: {
+      topics: 'Ces sujets présentent un intérêt particulier :',
+      topicsList: ['Facilité de compréhension et utilisation autonome', 'Besoins de communication individuels', 'Expériences du quotidien', 'Possibilités d’évaluation scientifique'],
       privacy: 'Merci de ne transmettre aucune donnée permettant d’identifier un patient ni aucune information de santé.',
     },
   },
   it: {
     overview: {
-      intro: 'Tap for Words è un aiuto per comunicare rivolto ad adulti con afasia. Sostiene la comunicazione di ogni giorno e si adatta alle esigenze personali.',
-      approach: 'Il nostro approccio',
-      approachList: ['Autodeterminazione e partecipazione', 'Accessibilità cognitiva e motoria', 'Adattamento alla persona', 'Uso semplice e comprensibile'],
-      foundation: 'Base scientifica',
-      foundationText: 'La progettazione si orienta alle conoscenze della ricerca sull’afasia, della Comunicazione Aumentativa Alternativa (CAA) e dell’accessibilità digitale.',
-      notEvaluated: 'Una valutazione scientifica dell’app stessa non è ancora stata svolta.',
-      complement: 'L’app integra i modi di comunicare già presenti. Non sostituisce la terapia né un ausilio di comunicazione adattato alla persona.',
+      intro: [
+        'Tap for Words è un aiuto per la comunicazione quotidiana di adulti con afasia.',
+        'Integra le strategie di comunicazione già presenti e il sostegno professionale. Punta su semplicità, accessibilità e uso nella vita di ogni giorno.',
+        'Questa pagina presenta lo scopo dell’app, i principi di progettazione, le basi scientifiche e i limiti attuali.',
+      ],
+      use: {
+        title: 'Uso previsto',
+        text: [
+          'Tap for Words sostiene la comunicazione nelle situazioni di ogni giorno.',
+          'Le persone con afasia possono esprimere bisogni, preferenze e pensieri con immagini, frasi lette ad alta voce, scrittura e disegno.',
+          'Le caselle si possono personalizzare con parole, foto e registrazioni proprie. Una scheda afasia spiega all’interlocutore che cosa aiuta.',
+          'L’app va usata insieme ai modi di comunicare già presenti: gesti, parola, scrittura, ausili di comunicazione su carta e sostegno dell’interlocutore.',
+          'Non è un programma di esercizio del linguaggio e non sostituisce la logopedia né ausili di comunicazione scelti per la singola persona.',
+        ],
+      },
+      principles: {
+        title: 'Principi di progettazione',
+        text: [
+          'La progettazione di Tap for Words mira a ridurre richieste cognitive, motorie e tecniche non necessarie.',
+          'L’aiuto deve essere disponibile quando serve, con il minor numero possibile di passaggi.',
+          'L’app segue questi principi:',
+        ],
+        list: [
+          'Navigazione chiara e prevedibile',
+          'Aree da toccare grandi e ben distanziate',
+          'Immagini insieme a parole scritte e frasi lette ad alta voce',
+          'Modi d’uso familiari e struttura uniforme',
+          'Personalizzazione secondo le esigenze di comunicazione',
+          'Rispetto per le persone adulte e la loro autonomia',
+          'Nessun account necessario',
+        ],
+      },
+      research: {
+        title: 'Basi scientifiche',
+        text: [
+          'Tap for Words tiene conto della ricerca su afasia, Comunicazione Aumentativa Alternativa (CAA), progettazione accessibile e interazione uomo-computer.',
+          'I risultati della ricerca guidano singole scelte di progettazione: la presentazione delle informazioni, l’uso di immagini e testo, la semplicità d’uso e il sostegno all’interlocutore.',
+          'Una progettazione che tiene conto della ricerca non dimostra l’efficacia clinica dell’app stessa.',
+        ],
+      },
+      evaluation: {
+        title: 'Valutazione e limiti',
+        text: [
+          'Tap for Words è un aiuto per comunicare sviluppato in modo indipendente.',
+          'La progettazione tiene conto della ricerca, ma questo non è una prova di efficacia clinica.',
+          'Tap for Words non è ancora stata valutata formalmente in uno studio clinico.',
+          'Le esigenze di comunicazione sono diverse. L’idoneità dell’app dipende dalla persona, dalla situazione e dalle strategie di comunicazione già presenti.',
+          'L’app non è adatta a chiamate di emergenza, decisioni mediche o consensi.',
+          'I commenti e una valutazione scientifica sono importanti per capire come migliorare l’app e come potrebbe sostenere la comunicazione di ogni giorno.',
+        ],
+      },
+      resources: {
+        title: 'Materiali',
+        text: ['Per la comunicazione di ogni giorno e per il lavoro professionale.'],
+      },
+      exchange: {
+        title: 'Confronto professionale e collaborazione',
+        text: [
+          'Commenti e confronto professionale sono benvenuti da parte di logopedisti, ricercatori, associazioni per l’afasia e altre persone che si occupano di sostegno alla comunicazione.',
+          'Al progetto interessa soprattutto capire come si usa l’app nella vita quotidiana, dove è utile e dove va migliorata.',
+          'Desidera condividere osservazioni, parlare di una possibile ricerca o valutazione, oppure offrire la Sua competenza professionale? Può scrivere un messaggio.',
+        ],
+      },
     },
     design: {
       intro: 'I risultati della ricerca e linee guida riconosciute orientano la progettazione di Tap for Words.',
@@ -147,27 +367,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Uso accessibile', 'Ampie aree da toccare e comandi chiari tengono conto di difficoltà cognitive e motorie.'],
         ['Comunicare insieme', 'La scheda afasia e i contenuti personali coinvolgono anche l’interlocutore.'],
       ],
-      references: ['Riferimenti scientifici', 'Ricerche, raccomandazioni professionali e standard di progettazione sono riportati nella nostra documentazione scientifica.'],
+      references: ['Riferimenti scientifici', 'Ricerche, raccomandazioni professionali e standard di progettazione sono elencati nella documentazione scientifica.'],
       link: 'Documentazione scientifica',
     },
-    exchange: {
-      intro: 'Siamo lieti di confrontarci con chi lavora nella ricerca sull’afasia, nella logopedia, nella riabilitazione e nella CAA.',
-      interests: 'Che cosa ci interessa',
-      interestsList: ['Comprensibilità e uso autonomo', 'Esigenze di comunicazione individuali', 'Esperienze della vita quotidiana', 'Possibilità di valutazione scientifica'],
-      perspective: ['Il Suo punto di vista', 'I riscontri dei professionisti e le esperienze delle persone con afasia possono contribuire a sviluppare ulteriormente Tap for Words.'],
-      contact: 'Contatto',
+    contact: {
+      topics: 'Questi temi sono di particolare interesse:',
+      topicsList: ['Comprensibilità e uso autonomo', 'Esigenze di comunicazione individuali', 'Esperienze della vita quotidiana', 'Possibilità di valutazione scientifica'],
       privacy: 'La preghiamo di non inviare dati che identifichino i pazienti né informazioni sulla salute.',
     },
   },
   sv: {
     overview: {
-      intro: 'Tap for Words är ett kommunikationsstöd för vuxna med afasi. Det stöder kommunikationen i vardagen och kan anpassas efter personliga behov.',
-      approach: 'Vårt synsätt',
-      approachList: ['Självbestämmande och delaktighet', 'Kognitiv och motorisk tillgänglighet', 'Individuell anpassning', 'Enkel och begriplig användning'],
-      foundation: 'Vetenskaplig grund',
-      foundationText: 'Utformningen vägleds av kunskap från afasiforskning, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet.',
-      notEvaluated: 'Själva appen har ännu inte utvärderats vetenskapligt.',
-      complement: 'Appen kompletterar befintliga sätt att kommunicera. Den ersätter inte behandling eller ett individuellt anpassat kommunikationshjälpmedel.',
+      intro: [
+        'Tap for Words är ett kommunikationsstöd i vardagen för vuxna med afasi.',
+        'Det kompletterar befintliga kommunikationsstrategier och professionellt stöd, med fokus på enkelhet, tillgänglighet och användning i vardagen.',
+        'Här beskrivs appens syfte, designprinciper, vetenskapliga grund och nuvarande begränsningar.',
+      ],
+      use: {
+        title: 'Avsedd användning',
+        text: [
+          'Tap for Words stöder kommunikationen i vardagliga situationer.',
+          'Personer med afasi kan uttrycka behov, önskemål och tankar med bilder, upplästa fraser, skrivande och ritande.',
+          'Rutorna kan anpassas med egna ord, foton och röstinspelningar. Ett afasikort berättar för samtalspartnern vad som hjälper.',
+          'Appen är tänkt att användas tillsammans med befintliga sätt att kommunicera: gester, tal, skrift, kommunikationsstöd på papper och stöd från samtalspartnern.',
+          'Den är inget program för språkträning och ersätter varken logopedisk behandling eller individuellt utvalda kommunikationshjälpmedel.',
+        ],
+      },
+      principles: {
+        title: 'Designprinciper',
+        text: [
+          'Utformningen av Tap for Words ska minska onödiga kognitiva, motoriska och tekniska krav.',
+          'Målet är att stödet ska finnas till hands när det behövs, med så få steg som möjligt.',
+          'Appen följer dessa principer:',
+        ],
+        list: [
+          'Tydlig och förutsägbar navigering',
+          'Stora tryckytor med gott om avstånd',
+          'Bilder tillsammans med skrivna ord och upplästa fraser',
+          'Välbekant användning och enhetlig uppbyggnad',
+          'Anpassning efter individuella kommunikationsbehov',
+          'Respekt för vuxna användare och deras självbestämmande',
+          'Inget konto krävs',
+        ],
+      },
+      research: {
+        title: 'Vetenskaplig grund',
+        text: [
+          'Tap for Words vägleds av forskning om afasi, alternativ och kompletterande kommunikation (AKK), tillgänglig design och människa-datorinteraktion.',
+          'Forskningsresultat vägleder enskilda designval, till exempel hur information visas, hur bilder och text används, hur enkel appen är att använda och hur samtalspartnern får stöd.',
+          'Att utformningen vägleds av forskning visar inte att själva appen har klinisk effekt.',
+        ],
+      },
+      evaluation: {
+        title: 'Utvärdering och begränsningar',
+        text: [
+          'Tap for Words är ett oberoende utvecklat kommunikationsstöd.',
+          'Utformningen vägleds av forskning, men det ska inte tolkas som bevis för klinisk effekt.',
+          'Tap for Words har ännu inte utvärderats formellt i en klinisk studie.',
+          'Kommunikationsbehov varierar. Om appen passar beror på personen, situationen och de kommunikationsstrategier som redan finns.',
+          'Appen är inte lämplig för nödsamtal, medicinska beslut eller samtycke.',
+          'Återkoppling och fortsatt utvärdering är viktiga för att förstå hur appen kan förbättras och hur den skulle kunna stödja kommunikationen i vardagen.',
+        ],
+      },
+      resources: {
+        title: 'Material',
+        text: ['För kommunikation i vardagen och för professionellt bruk.'],
+      },
+      exchange: {
+        title: 'Professionellt utbyte och samarbete',
+        text: [
+          'Återkoppling och professionellt utbyte är välkommet från logopeder, forskare, afasiorganisationer och andra som arbetar med kommunikationsstöd.',
+          'Projektet vill särskilt förstå hur appen används i vardagen, var den är till hjälp och var den behöver förbättras.',
+          'Vill du dela iakttagelser, diskutera möjlig forskning eller utvärdering eller bidra med din yrkeskunskap? Hör gärna av dig.',
+        ],
+      },
     },
     design: {
       intro: 'Forskningsresultat och etablerade riktlinjer vägleder utformningen av Tap for Words.',
@@ -178,27 +451,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Tillgänglig användning', 'Stora tryckytor och tydliga knappar tar hänsyn till kognitiva och motoriska svårigheter.'],
         ['Kommunicera tillsammans', 'Afasikortet och personligt samtalsinnehåll involverar även samtalspartnern.'],
       ],
-      references: ['Vetenskapliga referenser', 'Forskning, professionella rekommendationer och designstandarder finns i vår vetenskapliga dokumentation.'],
+      references: ['Vetenskapliga referenser', 'Forskning, professionella rekommendationer och designstandarder finns i den vetenskapliga dokumentationen.'],
       link: 'Vetenskaplig dokumentation',
     },
-    exchange: {
-      intro: 'Vi välkomnar utbyte med personer inom afasiforskning, logopedi, rehabilitering och AKK.',
-      interests: 'Det här intresserar oss',
-      interestsList: ['Begriplighet och självständig användning', 'Individuella kommunikationsbehov', 'Erfarenheter från vardagen', 'Möjligheter till vetenskaplig utvärdering'],
-      perspective: ['Ditt perspektiv', 'Professionella synpunkter och erfarenheter från personer med afasi kan bidra till att utveckla Tap for Words vidare.'],
-      contact: 'Kontakt',
+    contact: {
+      topics: 'De här ämnena är särskilt intressanta:',
+      topicsList: ['Begriplighet och självständig användning', 'Individuella kommunikationsbehov', 'Erfarenheter från vardagen', 'Möjligheter till vetenskaplig utvärdering'],
       privacy: 'Skicka inga uppgifter som kan identifiera patienter och ingen hälsoinformation.',
     },
   },
   es: {
     overview: {
-      intro: 'Tap for Words es una ayuda para comunicarse dirigida a adultos con afasia. Apoya la comunicación cotidiana y se adapta a las necesidades personales.',
-      approach: 'Nuestro enfoque',
-      approachList: ['Autonomía y participación', 'Accesibilidad cognitiva y motora', 'Adaptación a cada persona', 'Uso sencillo y comprensible'],
-      foundation: 'Base científica',
-      foundationText: 'El diseño se orienta por los conocimientos de la investigación sobre la afasia, la comunicación aumentativa y alternativa (CAA) y la accesibilidad digital.',
-      notEvaluated: 'La evaluación científica de la propia aplicación está aún pendiente.',
-      complement: 'La aplicación complementa las formas de comunicación existentes. No sustituye la terapia ni una ayuda de comunicación adaptada a la persona.',
+      intro: [
+        'Tap for Words es una ayuda para la comunicación diaria de adultos con afasia.',
+        'Complementa las estrategias de comunicación existentes y el apoyo profesional. Se centra en la sencillez, la accesibilidad y el uso cotidiano.',
+        'Esta página explica la finalidad de la aplicación, sus principios de diseño, su base científica y sus límites actuales.',
+      ],
+      use: {
+        title: 'Uso previsto',
+        text: [
+          'Tap for Words apoya la comunicación en situaciones cotidianas.',
+          'Las personas con afasia pueden expresar necesidades, preferencias e ideas con imágenes, frases leídas en voz alta, escritura y dibujo.',
+          'Las casillas se pueden personalizar con palabras, fotos y grabaciones propias. Una tarjeta de afasia explica al interlocutor qué ayuda.',
+          'La aplicación está pensada para usarse junto con las formas de comunicación existentes: gestos, habla, escritura, ayudas de comunicación en papel y el apoyo del interlocutor.',
+          'No es un programa de entrenamiento del lenguaje y no sustituye la logopedia ni las ayudas de comunicación elegidas para cada persona.',
+        ],
+      },
+      principles: {
+        title: 'Principios de diseño',
+        text: [
+          'El diseño de Tap for Words busca reducir exigencias cognitivas, motoras y técnicas innecesarias.',
+          'El objetivo es que el apoyo esté disponible cuando se necesita, con el menor número posible de pasos.',
+          'La aplicación sigue estos principios:',
+        ],
+        list: [
+          'Navegación clara y previsible',
+          'Zonas táctiles grandes y bien separadas',
+          'Imágenes junto con palabras escritas y frases leídas en voz alta',
+          'Manejo conocido y estructura uniforme',
+          'Personalización según las necesidades de comunicación',
+          'Respeto a las personas adultas y a su autonomía',
+          'Sin necesidad de cuenta',
+        ],
+      },
+      research: {
+        title: 'Base científica',
+        text: [
+          'Tap for Words se orienta por la investigación sobre la afasia, la comunicación aumentativa y alternativa (CAA), el diseño accesible y la interacción persona-ordenador.',
+          'Los resultados de la investigación guían decisiones de diseño concretas: la presentación de la información, el uso de imágenes y texto, la sencillez de manejo y el apoyo al interlocutor.',
+          'Que el diseño se oriente por la investigación no demuestra la eficacia clínica de la propia aplicación.',
+        ],
+      },
+      evaluation: {
+        title: 'Evaluación y límites',
+        text: [
+          'Tap for Words es una ayuda para comunicarse desarrollada de forma independiente.',
+          'Su diseño se orienta por la investigación, pero esto no debe interpretarse como prueba de eficacia clínica.',
+          'Tap for Words todavía no se ha evaluado formalmente en un estudio clínico.',
+          'Las necesidades de comunicación varían. Que la aplicación sea adecuada depende de la persona, de sus estrategias de comunicación y de la situación.',
+          'La aplicación no es adecuada para llamadas de emergencia, decisiones médicas ni consentimientos.',
+          'Los comentarios y una evaluación científica son importantes para entender cómo mejorar la aplicación y cómo podría apoyar la comunicación en la vida diaria.',
+        ],
+      },
+      resources: {
+        title: 'Materiales',
+        text: ['Para la comunicación diaria y el trabajo profesional.'],
+      },
+      exchange: {
+        title: 'Intercambio profesional y colaboración',
+        text: [
+          'Los comentarios y el intercambio profesional son bienvenidos por parte de logopedas, investigadores, asociaciones de afasia y otras personas que trabajan en el apoyo a la comunicación.',
+          'Al proyecto le interesa sobre todo entender cómo se usa la aplicación en el día a día, dónde es útil y dónde necesita mejorar.',
+          'Si desea compartir observaciones, hablar de una posible investigación o evaluación, o aportar su experiencia profesional, póngase en contacto con nosotros.',
+        ],
+      },
     },
     design: {
       intro: 'Los resultados de la investigación y las directrices reconocidas orientan el diseño de Tap for Words.',
@@ -209,27 +535,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Uso accesible', 'Las zonas táctiles amplias y los controles claros tienen en cuenta las dificultades cognitivas y motoras.'],
         ['Comunicarse juntos', 'La tarjeta de afasia y los contenidos personales incluyen también al interlocutor.'],
       ],
-      references: ['Referencias científicas', 'La investigación, las recomendaciones profesionales y los estándares de diseño figuran en nuestra documentación científica.'],
+      references: ['Referencias científicas', 'La investigación, las recomendaciones profesionales y los estándares de diseño figuran en la documentación científica.'],
       link: 'Documentación científica',
     },
-    exchange: {
-      intro: 'Nos alegra intercambiar ideas con especialistas en investigación de la afasia, logopedia, rehabilitación y CAA.',
-      interests: 'Qué nos interesa',
-      interestsList: ['Comprensión y uso autónomo', 'Necesidades de comunicación individuales', 'Experiencias de la vida diaria', 'Posibilidades de evaluación científica'],
-      perspective: ['Su perspectiva', 'Los comentarios profesionales y las experiencias de personas con afasia pueden contribuir a seguir desarrollando Tap for Words.'],
-      contact: 'Contacto',
+    contact: {
+      topics: 'Estos temas son de especial interés:',
+      topicsList: ['Facilidad de comprensión y uso autónomo', 'Necesidades de comunicación individuales', 'Experiencias de la vida diaria', 'Posibilidades de evaluación científica'],
       privacy: 'Por favor, no envíe datos que identifiquen a pacientes ni información de salud.',
     },
   },
   pt: {
     overview: {
-      intro: 'O Tap for Words é um recurso de comunicação para adultos com afasia. Ele apoia a comunicação no dia a dia e pode ser adaptado às necessidades de cada pessoa.',
-      approach: 'Nossa abordagem',
-      approachList: ['Autonomia e participação', 'Acessibilidade cognitiva e motora', 'Adaptação individual', 'Uso simples e compreensível'],
-      foundation: 'Base científica',
-      foundationText: 'O design se orienta por conhecimentos da pesquisa sobre afasia, da comunicação aumentativa e alternativa (CAA) e da acessibilidade digital.',
-      notEvaluated: 'A avaliação científica do próprio aplicativo ainda está pendente.',
-      complement: 'O aplicativo complementa as formas de comunicação existentes. Ele não substitui a terapia nem um recurso de comunicação adaptado à pessoa.',
+      intro: [
+        'O Tap for Words é um recurso de comunicação para o dia a dia de adultos com afasia.',
+        'Ele complementa as estratégias de comunicação existentes e o apoio profissional, com foco em simplicidade, acessibilidade e uso cotidiano.',
+        'Esta página apresenta a finalidade do aplicativo, seus princípios de design, sua base científica e seus limites atuais.',
+      ],
+      use: {
+        title: 'Uso previsto',
+        text: [
+          'O Tap for Words apoia a comunicação em situações do dia a dia.',
+          'Pessoas com afasia podem expressar necessidades, preferências e ideias com imagens, frases lidas em voz alta, escrita e desenho.',
+          'Os blocos podem ser personalizados com palavras, fotos e gravações próprias. Um cartão de afasia explica ao interlocutor o que ajuda.',
+          'O aplicativo deve ser usado junto com as formas de comunicação existentes: gestos, fala, escrita, recursos de comunicação em papel e apoio do interlocutor.',
+          'Ele não é um programa de treino da linguagem e não substitui a fonoaudiologia nem recursos de comunicação escolhidos para cada pessoa.',
+        ],
+      },
+      principles: {
+        title: 'Princípios de design',
+        text: [
+          'O design do Tap for Words busca reduzir exigências cognitivas, motoras e técnicas desnecessárias.',
+          'O objetivo é que o apoio esteja disponível quando for necessário, com o menor número possível de passos.',
+          'O aplicativo segue estes princípios:',
+        ],
+        list: [
+          'Navegação clara e previsível',
+          'Áreas de toque grandes e bem espaçadas',
+          'Imagens combinadas com palavras escritas e frases lidas em voz alta',
+          'Formas de uso conhecidas e estrutura uniforme',
+          'Personalização conforme as necessidades de comunicação',
+          'Respeito às pessoas adultas e à sua autonomia',
+          'Sem necessidade de conta',
+        ],
+      },
+      research: {
+        title: 'Base científica',
+        text: [
+          'O Tap for Words se orienta pela pesquisa sobre afasia, comunicação aumentativa e alternativa (CAA), design acessível e interação humano-computador.',
+          'Os resultados da pesquisa orientam decisões específicas de design: a apresentação das informações, o uso de imagens e texto, a simplicidade de uso e o apoio ao interlocutor.',
+          'Um design orientado pela pesquisa não comprova a eficácia clínica do próprio aplicativo.',
+        ],
+      },
+      evaluation: {
+        title: 'Avaliação e limites',
+        text: [
+          'O Tap for Words é um recurso de comunicação desenvolvido de forma independente.',
+          'Seu design se orienta pela pesquisa, mas isso não deve ser entendido como prova de eficácia clínica.',
+          'O Tap for Words ainda não foi avaliado formalmente em um estudo clínico.',
+          'As necessidades de comunicação variam. Se o aplicativo é adequado depende da pessoa, da situação e das estratégias de comunicação que ela já usa.',
+          'O aplicativo não é adequado para chamadas de emergência, decisões médicas ou consentimentos.',
+          'Comentários e uma avaliação científica são importantes para entender como o aplicativo pode ser melhorado e como poderia apoiar a comunicação no dia a dia.',
+        ],
+      },
+      resources: {
+        title: 'Materiais',
+        text: ['Para a comunicação no dia a dia e o trabalho profissional.'],
+      },
+      exchange: {
+        title: 'Troca profissional e colaboração',
+        text: [
+          'Comentários e trocas profissionais são bem-vindos por parte de fonoaudiólogos, pesquisadores, associações de afasia e outras pessoas que trabalham com apoio à comunicação.',
+          'O projeto tem interesse especial em entender como o aplicativo é usado no dia a dia, onde ele ajuda e onde precisa melhorar.',
+          'Se você quiser compartilhar observações, conversar sobre uma possível pesquisa ou avaliação ou contribuir com seu conhecimento profissional, entre em contato.',
+        ],
+      },
     },
     design: {
       intro: 'Resultados de pesquisa e diretrizes reconhecidas orientam o design do Tap for Words.',
@@ -240,27 +619,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Uso acessível', 'Áreas de toque grandes e controles claros levam em conta dificuldades cognitivas e motoras.'],
         ['Comunicar em conjunto', 'O cartão de afasia e os conteúdos pessoais também envolvem o interlocutor.'],
       ],
-      references: ['Referências científicas', 'Pesquisas, recomendações profissionais e padrões de design estão reunidos em nossa documentação científica.'],
+      references: ['Referências científicas', 'Pesquisas, recomendações profissionais e padrões de design estão listados na documentação científica.'],
       link: 'Documentação científica',
     },
-    exchange: {
-      intro: 'Gostamos de trocar ideias com quem atua em pesquisa sobre afasia, fonoaudiologia, reabilitação e CAA.',
-      interests: 'O que nos interessa',
-      interestsList: ['Compreensão e uso independente', 'Necessidades individuais de comunicação', 'Experiências do dia a dia', 'Possibilidades de avaliação científica'],
-      perspective: ['Sua perspectiva', 'Comentários de profissionais e experiências de pessoas com afasia podem contribuir para continuar desenvolvendo o Tap for Words.'],
-      contact: 'Contato',
+    contact: {
+      topics: 'Estes temas são de interesse especial:',
+      topicsList: ['Facilidade de compreensão e uso independente', 'Necessidades individuais de comunicação', 'Experiências do dia a dia', 'Possibilidades de avaliação científica'],
       privacy: 'Por favor, não envie dados que identifiquem pacientes nem informações de saúde.',
     },
   },
   nl: {
     overview: {
-      intro: 'Tap for Words is een communicatiehulp voor volwassenen met afasie. De app ondersteunt de dagelijkse communicatie en is aan te passen aan persoonlijke behoeften.',
-      approach: 'Onze aanpak',
-      approachList: ['Zelfbeschikking en participatie', 'Cognitieve en motorische toegankelijkheid', 'Individuele aanpassing', 'Eenvoudige en begrijpelijke bediening'],
-      foundation: 'Wetenschappelijke basis',
-      foundationText: 'Het ontwerp sluit aan bij inzichten uit afasieonderzoek, ondersteunde communicatie (OC) en digitale toegankelijkheid.',
-      notEvaluated: 'De app zelf is nog niet wetenschappelijk geëvalueerd.',
-      complement: 'De app vult bestaande manieren van communiceren aan. De app vervangt geen therapie of persoonlijk aangepast communicatiehulpmiddel.',
+      intro: [
+        'Tap for Words is een communicatiehulpmiddel voor het dagelijks leven van volwassenen met afasie.',
+        'Het is een aanvulling op bestaande communicatiestrategieën en professionele ondersteuning. Eenvoud, toegankelijkheid en dagelijks gebruik staan voorop.',
+        'Hier leest u over het doel van de app, de ontwerpprincipes, de wetenschappelijke basis en de huidige beperkingen.',
+      ],
+      use: {
+        title: 'Beoogd gebruik',
+        text: [
+          'Tap for Words ondersteunt communicatie in alledaagse situaties.',
+          'Mensen met afasie kunnen behoeften, voorkeuren en gedachten uitdrukken met afbeeldingen, voorgelezen zinnen, schrijven en tekenen.',
+          'Tegels zijn aan te passen met eigen woorden, foto’s en stemopnamen. Een afasiekaart vertelt gesprekspartners wat helpt.',
+          'De app is bedoeld naast bestaande manieren van communiceren: gebaren, spreken, schrijven, communicatiehulpmiddelen op papier en steun van gesprekspartners.',
+          'De app is geen programma voor taaltraining en vervangt geen logopedie of persoonlijk gekozen communicatiehulpmiddelen.',
+        ],
+      },
+      principles: {
+        title: 'Ontwerpprincipes',
+        text: [
+          'Het ontwerp van Tap for Words is erop gericht onnodige cognitieve, motorische en technische eisen te verminderen.',
+          'Het doel is dat ondersteuning er is wanneer die nodig is, met zo min mogelijk stappen.',
+          'De app volgt deze principes:',
+        ],
+        list: [
+          'Duidelijke en voorspelbare navigatie',
+          'Grote aanraakvlakken met voldoende tussenruimte',
+          'Afbeeldingen samen met geschreven woorden en voorgelezen zinnen',
+          'Vertrouwde bediening en een vaste opbouw',
+          'Aanpassing aan persoonlijke communicatiebehoeften',
+          'Respect voor volwassen gebruikers en hun autonomie',
+          'Geen account nodig',
+        ],
+      },
+      research: {
+        title: 'Wetenschappelijke basis',
+        text: [
+          'Tap for Words maakt gebruik van kennis uit onderzoek naar afasie, ondersteunde communicatie (OC), toegankelijk ontwerp en mens-computerinteractie.',
+          'Onderzoeksresultaten geven richting aan afzonderlijke ontwerpkeuzes: de weergave van informatie, het gebruik van beeld en tekst, de eenvoud van de bediening en de steun voor gesprekspartners.',
+          'Een ontwerp dat gebruikmaakt van kennis uit onderzoek bewijst niet dat de app zelf klinisch werkzaam is.',
+        ],
+      },
+      evaluation: {
+        title: 'Evaluatie en beperkingen',
+        text: [
+          'Tap for Words is een onafhankelijk ontwikkeld communicatiehulpmiddel.',
+          'Het ontwerp maakt gebruik van kennis uit onderzoek, maar dat is geen bewijs van klinische werkzaamheid.',
+          'Tap for Words is nog niet formeel geëvalueerd in een klinische studie.',
+          'Communicatiebehoeften verschillen. Of de app geschikt is, hangt af van de persoon, de situatie en de bestaande communicatiestrategieën.',
+          'De app is niet geschikt voor noodoproepen, medische beslissingen of toestemming.',
+          'Feedback en verdere evaluatie zijn belangrijk om te begrijpen hoe de app beter kan en hoe de app communicatie in het dagelijks leven zou kunnen ondersteunen.',
+        ],
+      },
+      resources: {
+        title: 'Materialen',
+        text: ['Voor de dagelijkse communicatie en voor professioneel gebruik.'],
+      },
+      exchange: {
+        title: 'Professionele uitwisseling en samenwerking',
+        text: [
+          'Feedback en professionele uitwisseling zijn welkom van logopedisten, onderzoekers, afasieverenigingen en anderen die werken aan communicatieondersteuning.',
+          'Het project wil vooral begrijpen hoe de app in het dagelijks leven wordt gebruikt, waar de app helpt en waar verbetering nodig is.',
+          'Wilt u observaties delen, praten over mogelijk onderzoek of evaluatie, of uw vakkennis inbrengen? Neem dan contact op.',
+        ],
+      },
     },
     design: {
       intro: 'Onderzoeksresultaten en erkende richtlijnen geven richting aan het ontwerp van Tap for Words.',
@@ -271,27 +703,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Toegankelijke bediening', 'Grote tikvlakken en duidelijke knoppen houden rekening met cognitieve en motorische beperkingen.'],
         ['Samen communiceren', 'De afasiekaart en persoonlijke gespreksinhoud betrekken ook de gesprekspartner.'],
       ],
-      references: ['Wetenschappelijke referenties', 'Onderzoek, professionele aanbevelingen en ontwerpstandaarden staan in onze wetenschappelijke documentatie.'],
+      references: ['Wetenschappelijke referenties', 'Onderzoek, professionele aanbevelingen en ontwerpstandaarden staan in de wetenschappelijke documentatie.'],
       link: 'Wetenschappelijke documentatie',
     },
-    exchange: {
-      intro: 'Wij wisselen graag van gedachten met mensen uit afasieonderzoek, logopedie, revalidatie en OC.',
-      interests: 'Wat ons interesseert',
-      interestsList: ['Begrijpelijkheid en zelfstandig gebruik', 'Individuele communicatiebehoeften', 'Ervaringen uit het dagelijks leven', 'Mogelijkheden voor wetenschappelijke evaluatie'],
-      perspective: ['Uw perspectief', 'Feedback van professionals en ervaringen van mensen met afasie kunnen bijdragen aan de verdere ontwikkeling van Tap for Words.'],
-      contact: 'Contact',
+    contact: {
+      topics: 'Deze onderwerpen zijn bijzonder interessant:',
+      topicsList: ['Begrijpelijkheid en zelfstandig gebruik', 'Individuele communicatiebehoeften', 'Ervaringen uit het dagelijks leven', 'Mogelijkheden voor wetenschappelijke evaluatie'],
       privacy: 'Stuur geen gegevens waarmee patiënten te herkennen zijn en geen gezondheidsinformatie.',
     },
   },
   pl: {
     overview: {
-      intro: 'Tap for Words to pomoc w komunikacji dla dorosłych z afazją. Wspiera codzienne porozumiewanie się i można ją dostosować do osobistych potrzeb.',
-      approach: 'Nasze podejście',
-      approachList: ['Samostanowienie i uczestnictwo', 'Dostępność poznawcza i ruchowa', 'Dostosowanie do osoby', 'Prosta i zrozumiała obsługa'],
-      foundation: 'Podstawa naukowa',
-      foundationText: 'Projekt czerpie z wiedzy o afazji, komunikacji wspomagającej i alternatywnej (AAC) oraz dostępności cyfrowej.',
-      notEvaluated: 'Sama aplikacja nie została jeszcze oceniona naukowo.',
-      complement: 'Aplikacja uzupełnia dotychczasowe sposoby komunikacji. Nie zastępuje terapii ani indywidualnie dobranej pomocy komunikacyjnej.',
+      intro: [
+        'Tap for Words to pomoc w codziennej komunikacji dla dorosłych z afazją.',
+        'Uzupełnia dotychczasowe strategie komunikacji i wsparcie specjalistów. Najważniejsze są prostota, dostępność i codzienne użycie.',
+        'Ta strona opisuje cel aplikacji, zasady projektowania, podstawy naukowe i obecne ograniczenia.',
+      ],
+      use: {
+        title: 'Przeznaczenie',
+        text: [
+          'Tap for Words wspiera porozumiewanie się w codziennych sytuacjach.',
+          'Osoby z afazją mogą wyrażać potrzeby, preferencje i myśli za pomocą obrazków, zdań czytanych na głos, pisania i rysowania.',
+          'Kafelki można dostosować, dodając własne słowa, zdjęcia i nagrania głosu. Karta afazji wyjaśnia rozmówcy, co pomaga.',
+          'Aplikacja jest przeznaczona do używania razem z dotychczasowymi sposobami komunikacji: gestami, mową, pismem, papierowymi pomocami komunikacyjnymi i wsparciem rozmówców.',
+          'Nie jest programem do ćwiczenia mowy i nie zastępuje terapii logopedycznej ani indywidualnie dobranych pomocy komunikacyjnych.',
+        ],
+      },
+      principles: {
+        title: 'Zasady projektowania',
+        text: [
+          'Projekt Tap for Words ma ograniczać zbędne wymagania poznawcze, ruchowe i techniczne.',
+          'Chodzi o to, aby wsparcie było dostępne wtedy, gdy jest potrzebne, w jak najmniejszej liczbie kroków.',
+          'Aplikacja kieruje się tymi zasadami:',
+        ],
+        list: [
+          'Jasna i przewidywalna nawigacja',
+          'Duże pola dotyku z odpowiednimi odstępami',
+          'Obrazki połączone ze słowem pisanym i zdaniami czytanymi na głos',
+          'Znajoma obsługa i spójny układ',
+          'Dostosowanie do indywidualnych potrzeb komunikacyjnych',
+          'Szacunek dla dorosłych użytkowników i ich samodzielności',
+          'Bez zakładania konta',
+        ],
+      },
+      research: {
+        title: 'Podstawy naukowe',
+        text: [
+          'Tap for Words czerpie z badań nad afazją, komunikacją wspomagającą i alternatywną (AAC), projektowaniem dostępnym oraz interakcją człowieka z komputerem.',
+          'Wyniki badań są wskazówką przy poszczególnych decyzjach projektowych: jak przedstawiać informacje, jak używać obrazków i tekstu, jak uprościć obsługę i jak wspierać rozmówców.',
+          'Projekt, który czerpie z badań, nie jest dowodem skuteczności klinicznej samej aplikacji.',
+        ],
+      },
+      evaluation: {
+        title: 'Ocena i ograniczenia',
+        text: [
+          'Tap for Words to niezależnie rozwijana pomoc w komunikacji.',
+          'Jej projekt czerpie z badań, ale nie należy tego rozumieć jako dowodu skuteczności klinicznej.',
+          'Tap for Words nie została jeszcze formalnie oceniona w badaniu klinicznym.',
+          'Potrzeby komunikacyjne są różne. To, czy aplikacja będzie odpowiednia, zależy od osoby, jej dotychczasowych strategii komunikacji i sytuacji.',
+          'Aplikacja nie nadaje się do wzywania pomocy w nagłych wypadkach, podejmowania decyzji medycznych ani udzielania zgody.',
+          'Opinie i dalsza ocena są ważne, aby zrozumieć, jak można ulepszyć aplikację i jak mogłaby ona wspierać komunikację na co dzień.',
+        ],
+      },
+      resources: {
+        title: 'Materiały',
+        text: ['Do codziennej komunikacji i pracy zawodowej.'],
+      },
+      exchange: {
+        title: 'Wymiana doświadczeń i współpraca',
+        text: [
+          'Mile widziane są opinie i wymiana doświadczeń z logopedami, badaczami, organizacjami zajmującymi się afazją i innymi osobami, które wspierają komunikację.',
+          'Dla projektu szczególnie ważne jest, jak aplikacja jest używana na co dzień, gdzie pomaga, a gdzie wymaga poprawy.',
+          'Chcesz podzielić się obserwacjami, porozmawiać o możliwych badaniach lub ocenie albo wnieść wiedzę fachową? Skontaktuj się z nami.',
+        ],
+      },
     },
     design: {
       intro: 'Wyniki badań i uznane wytyczne są wskazówką przy projektowaniu Tap for Words.',
@@ -302,27 +787,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Dostępna obsługa', 'Duże pola dotykowe i czytelne przyciski uwzględniają trudności poznawcze i ruchowe.'],
         ['Wspólna komunikacja', 'Karta afazji i osobiste treści rozmów angażują także rozmówcę.'],
       ],
-      references: ['Źródła naukowe', 'Badania, zalecenia specjalistów i standardy projektowania zebraliśmy w naszej dokumentacji naukowej.'],
+      references: ['Źródła naukowe', 'Badania, zalecenia specjalistów i standardy projektowania są wymienione w dokumentacji naukowej.'],
       link: 'Dokumentacja naukowa',
     },
-    exchange: {
-      intro: 'Chętnie wymieniamy się doświadczeniami z osobami zajmującymi się badaniami nad afazją, logopedią, rehabilitacją i AAC.',
-      interests: 'Co nas interesuje',
-      interestsList: ['Zrozumiałość i samodzielne korzystanie', 'Indywidualne potrzeby komunikacyjne', 'Doświadczenia z codziennego życia', 'Możliwości oceny naukowej'],
-      perspective: ['Twoja perspektywa', 'Opinie specjalistów i doświadczenia osób z afazją mogą przyczynić się do dalszego rozwoju Tap for Words.'],
-      contact: 'Kontakt',
-      privacy: 'Prosimy nie przesyłać danych pozwalających rozpoznać pacjentów ani informacji o zdrowiu.',
+    contact: {
+      topics: 'Szczególnie interesujące są te tematy:',
+      topicsList: ['Zrozumiałość i samodzielne korzystanie', 'Indywidualne potrzeby komunikacyjne', 'Doświadczenia z codziennego życia', 'Możliwości oceny naukowej'],
+      privacy: 'Nie przesyłaj danych pozwalających zidentyfikować pacjentów ani informacji o zdrowiu.',
     },
   },
   tr: {
     overview: {
-      intro: 'Tap for Words, afazili yetişkinler için bir iletişim yardımcısıdır. Günlük iletişimi destekler ve kişisel ihtiyaçlara göre uyarlanabilir.',
-      approach: 'Yaklaşımımız',
-      approachList: ['Kendi kararını verme ve katılım', 'Bilişsel ve motor erişilebilirlik', 'Kişiye göre uyarlanabilirlik', 'Basit ve anlaşılır kullanım'],
-      foundation: 'Bilimsel temel',
-      foundationText: 'Tasarım; afazi araştırmaları, alternatif ve destekleyici iletişim (ADİ) ve dijital erişilebilirlik alanlarındaki bilgilerden yararlanır.',
-      notEvaluated: 'Uygulamanın kendisi henüz bilimsel olarak değerlendirilmedi.',
-      complement: 'Uygulama, var olan iletişim yollarını tamamlar. Terapinin ya da kişiye özel uyarlanmış bir iletişim yardımcısının yerini tutmaz.',
+      intro: [
+        'Tap for Words, afazili yetişkinler için günlük bir iletişim yardımcısıdır.',
+        'Var olan iletişim stratejilerini ve uzman desteğini tamamlar. Sadelik, erişilebilirlik ve günlük kullanım ön plandadır.',
+        'Bu sayfa uygulamanın amacını, tasarım ilkelerini, bilimsel temelini ve şu anki sınırlarını açıklar.',
+      ],
+      use: {
+        title: 'Kullanım amacı',
+        text: [
+          'Tap for Words günlük durumlarda iletişimi destekler.',
+          'Afazili kişiler ihtiyaçlarını, tercihlerini ve düşüncelerini resimlerle, sesli okunan cümlelerle, yazarak ve çizerek ifade edebilir.',
+          'Kutucuklar kişinin kendi kelimeleri, fotoğrafları ve ses kayıtlarıyla kişiselleştirilebilir. Afazi kartı, karşıdaki kişiye neyin yardımcı olduğunu anlatır.',
+          'Uygulama, var olan iletişim yollarıyla birlikte kullanılmak içindir: jestler, konuşma, yazı, kâğıt üzerindeki iletişim araçları ve karşıdaki kişinin desteği.',
+          'Bir dil çalışma programı değildir. Dil ve konuşma terapisinin ya da kişiye özel seçilmiş iletişim yardımcılarının yerini tutmaz.',
+        ],
+      },
+      principles: {
+        title: 'Tasarım ilkeleri',
+        text: [
+          'Tap for Words’ün tasarımı, gereksiz bilişsel, motor ve teknik yükleri azaltmayı amaçlar.',
+          'Amaç, desteğin gerektiği anda ve olabildiğince az adımla hazır olmasıdır.',
+          'Uygulama şu ilkeleri izler:',
+        ],
+        list: [
+          'Anlaşılır ve öngörülebilir gezinme',
+          'Büyük ve aralıklı dokunma alanları',
+          'Yazılı kelimeler ve sesli okunan cümlelerle birlikte resimler',
+          'Tanıdık kullanım ve tutarlı düzen',
+          'Bireysel iletişim ihtiyaçlarına göre kişiselleştirme',
+          'Yetişkin kullanıcılara ve özerkliklerine saygı',
+          'Hesap gerekmez',
+        ],
+      },
+      research: {
+        title: 'Bilimsel temel',
+        text: [
+          'Tap for Words; afazi, alternatif ve destekleyici iletişim (ADİ), erişilebilir tasarım ve insan-bilgisayar etkileşimi alanlarındaki araştırmalardan yararlanır.',
+          'Araştırma bulguları tek tek tasarım kararlarına yön verir: bilgilerin sunumu, resim ve metin kullanımı, kullanım kolaylığı ve karşıdaki kişiye destek.',
+          'Tasarımın araştırmalardan yararlanması, uygulamanın kendisinin klinik etkisini kanıtlamaz.',
+        ],
+      },
+      evaluation: {
+        title: 'Değerlendirme ve sınırlar',
+        text: [
+          'Tap for Words, bağımsız olarak geliştirilen bir iletişim yardımcısıdır.',
+          'Tasarımı araştırmalardan yararlanır, ancak bu klinik etkinin kanıtı olarak anlaşılmamalıdır.',
+          'Tap for Words henüz klinik bir çalışmada sistematik biçimde değerlendirilmedi.',
+          'İletişim ihtiyaçları kişiden kişiye değişir. Uygulamanın uygun olup olmadığı kişiye, duruma ve var olan iletişim stratejilerine bağlıdır.',
+          'Uygulama acil çağrılar, tıbbi kararlar ya da onay vermek için uygun değildir.',
+          'Geri bildirimler ve bilimsel bir değerlendirme, uygulamanın nasıl geliştirilebileceğini ve günlük iletişimi nasıl destekleyebileceğini anlamak için önemlidir.',
+        ],
+      },
+      resources: {
+        title: 'Materyaller',
+        text: ['Günlük iletişim ve mesleki kullanım için.'],
+      },
+      exchange: {
+        title: 'Mesleki görüş alışverişi ve iş birliği',
+        text: [
+          'Dil ve konuşma terapistlerinin, araştırmacıların, afazi derneklerinin ve iletişim desteği alanında çalışan herkesin geri bildirimleri ve görüşleri memnuniyetle karşılanır.',
+          'Proje için özellikle uygulamanın günlük hayatta nasıl kullanıldığı, nerede yardımcı olduğu ve nerede geliştirilmesi gerektiği önemlidir.',
+          'Gözlemlerinizi paylaşmak, olası bir araştırma ya da değerlendirme hakkında konuşmak veya mesleki bilginizle katkıda bulunmak isterseniz lütfen iletişime geçin.',
+        ],
+      },
     },
     design: {
       intro: 'Araştırma bulguları ve kabul görmüş kılavuzlar Tap for Words’ün tasarımına yol gösterir.',
@@ -333,27 +871,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Erişilebilir kullanım', 'Büyük dokunma alanları ve açık düğmeler bilişsel ve motor güçlükleri dikkate alır.'],
         ['Birlikte iletişim', 'Afazi kartı ve kişisel konuşma içerikleri karşıdaki kişiyi de iletişime katar.'],
       ],
-      references: ['Bilimsel kaynaklar', 'Araştırmalar, mesleki öneriler ve tasarım standartları bilimsel belgelerimizde yer alır.'],
+      references: ['Bilimsel kaynaklar', 'Araştırmalar, mesleki öneriler ve tasarım standartları bilimsel belgelerde listelenir.'],
       link: 'Bilimsel belgeler',
     },
-    exchange: {
-      intro: 'Afazi araştırmaları, dil ve konuşma terapisi, rehabilitasyon ve ADİ alanlarında çalışanlarla görüş alışverişinden memnuniyet duyarız.',
-      interests: 'Neler ilgimizi çekiyor',
-      interestsList: ['Anlaşılırlık ve bağımsız kullanım', 'Bireysel iletişim ihtiyaçları', 'Günlük hayattan deneyimler', 'Bilimsel değerlendirme olanakları'],
-      perspective: ['Sizin bakış açınız', 'Uzmanların geri bildirimleri ve afazili kişilerin deneyimleri Tap for Words’ün gelişmesine katkı sağlayabilir.'],
-      contact: 'İletişim',
+    contact: {
+      topics: 'Şu konular özellikle ilgi çekicidir:',
+      topicsList: ['Anlaşılırlık ve bağımsız kullanım', 'Bireysel iletişim ihtiyaçları', 'Günlük hayattan deneyimler', 'Bilimsel değerlendirme olanakları'],
       privacy: 'Lütfen hastaların kimliğini belli eden veriler ya da sağlık bilgileri göndermeyin.',
     },
   },
   uk: {
     overview: {
-      intro: 'Tap for Words є засобом спілкування для дорослих з афазією. Він підтримує щоденне спілкування, і його можна пристосувати до особистих потреб.',
-      approach: 'Наш підхід',
-      approachList: ['Самостійність і участь', 'Когнітивна й моторна доступність', 'Пристосування до людини', 'Просте й зрозуміле користування'],
-      foundation: 'Наукове підґрунтя',
-      foundationText: 'Дизайн спирається на знання з досліджень афазії, альтернативної та додаткової комунікації (АДК) і цифрової доступності.',
-      notEvaluated: 'Наукового оцінювання самого застосунку ще не було.',
-      complement: 'Застосунок доповнює наявні способи спілкування. Він не замінює терапію чи індивідуально підібраний засіб спілкування.',
+      intro: [
+        'Tap for Words є засобом щоденного спілкування для дорослих з афазією.',
+        'Він доповнює наявні стратегії спілкування та підтримку фахівців. Головне тут простота, доступність і щоденне використання.',
+        'На цій сторінці описано мету застосунку, принципи дизайну, наукове підґрунтя та наявні обмеження.',
+      ],
+      use: {
+        title: 'Призначення',
+        text: [
+          'Tap for Words підтримує спілкування у щоденних ситуаціях.',
+          'Люди з афазією можуть висловлювати потреби, уподобання й думки за допомогою малюнків, озвучених фраз, письма й малювання.',
+          'Плитки можна доповнити власними словами, фото й записами голосу. Картка афазії пояснює співрозмовникові, що допомагає.',
+          'Застосунок призначено для використання разом з наявними способами спілкування: жестами, мовленням, письмом, паперовими засобами спілкування та підтримкою співрозмовника.',
+          'Це не програма для тренування мовлення. Застосунок не замінює логопедичну терапію чи індивідуально підібрані засоби спілкування.',
+        ],
+      },
+      principles: {
+        title: 'Принципи дизайну',
+        text: [
+          'Дизайн Tap for Words має зменшувати зайві когнітивні, моторні й технічні вимоги.',
+          'Мета в тому, щоб підтримка була доступна тоді, коли вона потрібна, за якомога меншу кількість кроків.',
+          'Застосунок дотримується таких принципів:',
+        ],
+        list: [
+          'Чітка й передбачувана навігація',
+          'Великі зони дотику з достатніми відстанями',
+          'Малюнки разом із написаними словами й озвученими фразами',
+          'Звичне користування та єдина будова сторінок',
+          'Пристосування до індивідуальних потреб у спілкуванні',
+          'Повага до дорослих користувачів та їхньої самостійності',
+          'Без облікового запису',
+        ],
+      },
+      research: {
+        title: 'Наукове підґрунтя',
+        text: [
+          'Tap for Words спирається на дослідження афазії, альтернативної та додаткової комунікації (АДК), доступного дизайну та взаємодії людини з комп’ютером.',
+          'Результати досліджень допомагають ухвалювати окремі рішення щодо дизайну: як подавати інформацію, як використовувати малюнки й текст, як спростити користування і як підтримати співрозмовника.',
+          'Дизайн, що спирається на дослідження, не доводить клінічної ефективності самого застосунку.',
+        ],
+      },
+      evaluation: {
+        title: 'Оцінювання та обмеження',
+        text: [
+          'Tap for Words є незалежно розробленим засобом спілкування.',
+          'Його дизайн спирається на дослідження, але це не слід вважати доказом клінічної ефективності.',
+          'Tap for Words ще не проходив формального оцінювання в клінічному дослідженні.',
+          'Потреби у спілкуванні різні. Чи підходить застосунок, залежить від людини, її наявних стратегій спілкування та ситуації.',
+          'Застосунок не підходить для екстрених викликів, медичних рішень чи надання згоди.',
+          'Відгуки й подальше оцінювання важливі, щоб зрозуміти, як поліпшити застосунок і як він міг би підтримувати щоденне спілкування.',
+        ],
+      },
+      resources: {
+        title: 'Матеріали',
+        text: ['Для щоденного спілкування та професійної роботи.'],
+      },
+      exchange: {
+        title: 'Професійний обмін і співпраця',
+        text: [
+          'Відгуки та професійний обмін вітаються: від логопедів, дослідників, організацій людей з афазією та інших фахівців, які підтримують спілкування.',
+          'Для проєкту особливо важливо зрозуміти, як застосунком користуються щодня, де він допомагає, а де його треба поліпшити.',
+          'Бажаєте поділитися спостереженнями, обговорити можливе дослідження чи оцінювання або долучитися своїми фаховими знаннями? Будь ласка, напишіть.',
+        ],
+      },
     },
     design: {
       intro: 'Результати досліджень і визнані настанови є орієнтиром для дизайну Tap for Words.',
@@ -364,27 +955,80 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Доступне користування', 'Великі ділянки для дотику й чіткі кнопки враховують когнітивні та моторні труднощі.'],
         ['Спілкуватися разом', 'Картка афазії та особистий зміст розмов залучають і співрозмовника.'],
       ],
-      references: ['Наукові джерела', 'Дослідження, фахові рекомендації та стандарти дизайну зібрано в нашій науковій документації.'],
+      references: ['Наукові джерела', 'Дослідження, фахові рекомендації та стандарти дизайну наведено в науковій документації.'],
       link: 'Наукова документація',
     },
-    exchange: {
-      intro: 'Ми раді обміну думками з фахівцями з дослідження афазії, логопедії, реабілітації та АДК.',
-      interests: 'Що нас цікавить',
-      interestsList: ['Зрозумілість і самостійне користування', 'Індивідуальні потреби у спілкуванні', 'Досвід щоденного життя', 'Можливості наукового оцінювання'],
-      perspective: ['Ваш погляд', 'Відгуки фахівців і досвід людей з афазією можуть допомогти розвивати Tap for Words далі.'],
-      contact: 'Контакт',
+    contact: {
+      topics: 'Особливо цікаві такі теми:',
+      topicsList: ['Зрозумілість і самостійне користування', 'Індивідуальні потреби у спілкуванні', 'Досвід щоденного життя', 'Можливості наукового оцінювання'],
       privacy: 'Будь ласка, не надсилайте даних, за якими можна впізнати пацієнтів, або відомостей про здоров’я.',
     },
   },
   ru: {
     overview: {
-      intro: 'Tap for Words является средством общения для взрослых с афазией. Оно поддерживает повседневное общение, и его можно приспособить к личным потребностям.',
-      approach: 'Наш подход',
-      approachList: ['Самостоятельность и участие', 'Когнитивная и моторная доступность', 'Настройка под человека', 'Простое и понятное использование'],
-      foundation: 'Научная основа',
-      foundationText: 'Дизайн опирается на знания из исследований афазии, альтернативной и дополнительной коммуникации (АДК) и цифровой доступности.',
-      notEvaluated: 'Научной оценки самого приложения ещё не было.',
-      complement: 'Приложение дополняет имеющиеся способы общения. Оно не заменяет терапию или индивидуально подобранное средство общения.',
+      intro: [
+        'Tap for Words является средством повседневного общения для взрослых с афазией.',
+        'Оно дополняет имеющиеся стратегии общения и поддержку специалистов. Главное здесь простота, доступность и повседневное использование.',
+        'На этой странице описаны цель приложения, принципы дизайна, научная основа и нынешние ограничения.',
+      ],
+      use: {
+        title: 'Назначение',
+        text: [
+          'Tap for Words поддерживает общение в повседневных ситуациях.',
+          'Люди с афазией могут выражать потребности, предпочтения и мысли с помощью картинок, озвученных фраз, письма и рисования.',
+          'Плитки можно дополнить своими словами, фото и записями голоса. Карточка афазии объясняет собеседнику, что помогает.',
+          'Приложение предназначено для использования вместе с имеющимися способами общения: жестами, речью, письмом, бумажными средствами общения и поддержкой собеседника.',
+          'Это не программа для тренировки речи. Приложение не заменяет занятия с логопедом и индивидуально подобранные средства общения.',
+        ],
+      },
+      principles: {
+        title: 'Принципы дизайна',
+        text: [
+          'Дизайн Tap for Words призван уменьшить лишние когнитивные, двигательные и технические требования.',
+          'Цель в том, чтобы поддержка была доступна тогда, когда она нужна, за как можно меньшее число шагов.',
+          'Приложение следует таким принципам:',
+        ],
+        list: [
+          'Понятная и предсказуемая навигация',
+          'Крупные зоны касания с достаточными промежутками',
+          'Картинки вместе с написанными словами и озвученными фразами',
+          'Привычное управление и единое устройство страниц',
+          'Настройка под индивидуальные потребности в общении',
+          'Уважение к взрослым пользователям и их самостоятельности',
+          'Без учётной записи',
+        ],
+      },
+      research: {
+        title: 'Научная основа',
+        text: [
+          'Tap for Words опирается на исследования афазии, альтернативной и дополнительной коммуникации (АДК), доступного дизайна и взаимодействия человека с компьютером.',
+          'Результаты исследований помогают принимать отдельные решения о дизайне: как подавать информацию, как использовать картинки и текст, как упростить управление и как поддержать собеседника.',
+          'Дизайн с опорой на исследования не доказывает клинической эффективности самого приложения.',
+        ],
+      },
+      evaluation: {
+        title: 'Оценка и ограничения',
+        text: [
+          'Tap for Words является независимо разработанным средством общения.',
+          'Его дизайн опирается на исследования, но это не следует считать доказательством клинической эффективности.',
+          'Tap for Words ещё не проходило формальной оценки в клиническом исследовании.',
+          'Потребности в общении различны. Подходит ли приложение, зависит от человека, его имеющихся стратегий общения и ситуации.',
+          'Приложение не подходит для экстренных вызовов, медицинских решений и выражения согласия.',
+          'Отзывы и дальнейшая оценка важны, чтобы понять, как улучшить приложение и как оно могло бы поддерживать повседневное общение.',
+        ],
+      },
+      resources: {
+        title: 'Материалы',
+        text: ['Для повседневного общения и профессиональной работы.'],
+      },
+      exchange: {
+        title: 'Профессиональный обмен и сотрудничество',
+        text: [
+          'Отзывы и профессиональный обмен приветствуются: от логопедов, исследователей, организаций людей с афазией и других специалистов, которые поддерживают общение.',
+          'Для проекта особенно важно понять, как приложение используют в повседневной жизни, где оно помогает, а где его нужно улучшить.',
+          'Хотите поделиться наблюдениями, обсудить возможное исследование или оценку либо помочь своими профессиональными знаниями? Пожалуйста, напишите.',
+        ],
+      },
     },
     design: {
       intro: 'Результаты исследований и признанные рекомендации служат ориентиром для дизайна Tap for Words.',
@@ -395,27 +1039,56 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['Доступное управление', 'Крупные области касания и чёткие кнопки учитывают когнитивные и моторные трудности.'],
         ['Общаться вместе', 'Карточка афазии и личное содержание разговоров вовлекают и собеседника.'],
       ],
-      references: ['Научные источники', 'Исследования, профессиональные рекомендации и стандарты дизайна собраны в нашей научной документации.'],
+      references: ['Научные источники', 'Исследования, профессиональные рекомендации и стандарты дизайна перечислены в научной документации.'],
       link: 'Научная документация',
     },
-    exchange: {
-      intro: 'Мы рады обмену мнениями со специалистами в области исследования афазии, логопедии, реабилитации и АДК.',
-      interests: 'Что нас интересует',
-      interestsList: ['Понятность и самостоятельное использование', 'Индивидуальные потребности в общении', 'Опыт повседневной жизни', 'Возможности научной оценки'],
-      perspective: ['Ваш взгляд', 'Отзывы специалистов и опыт людей с афазией могут помочь дальнейшему развитию Tap for Words.'],
-      contact: 'Контакт',
-      privacy: 'Пожалуйста, не присылайте данные, по которым можно узнать пациентов, и сведения о здоровье.',
+    contact: {
+      topics: 'Особенно интересны такие темы:',
+      topicsList: ['Понятность и самостоятельное использование', 'Индивидуальные потребности в общении', 'Опыт повседневной жизни', 'Возможности научной оценки'],
+      privacy: 'Пожалуйста, не присылайте данные, по которым можно установить личность пациентов, а также сведения о здоровье.',
     },
   },
   zh: {
     overview: {
-      intro: 'Tap for Words 是为成年失语症人士设计的沟通工具。它支持日常沟通，并可按个人需要调整。',
-      approach: '我们的理念',
-      approachList: ['自主与参与', '认知和动作上的无障碍', '可按个人调整', '简单易懂的操作'],
-      foundation: '科学基础',
-      foundationText: '设计参考了失语症研究、辅助沟通（AAC）和数字无障碍方面的知识。',
-      notEvaluated: '这款应用本身尚未经过科学评估。',
-      complement: '这款应用补充现有的沟通方式，不能代替治疗或为个人配置的沟通工具。',
+      intro: ['Tap for Words 是为成年失语症人士设计的日常沟通工具。', '它补充现有的沟通策略和专业支持，注重简单、无障碍和日常使用。', '这一页说明应用的用途、设计原则、研究基础和目前的局限。'],
+      use: {
+        title: '用途',
+        text: [
+          'Tap for Words 支持日常情境中的沟通。',
+          '失语症人士可以用图片、朗读的句子、写字和画画，表达需要、喜好和想法。',
+          '图卡可以加入自己的词语、照片和录音。失语症卡片告诉对方怎样做会有帮助。',
+          '这款应用应与现有的沟通方式一起使用，包括手势、说话、写字、纸质沟通工具和沟通伙伴的支持。',
+          '它不是语言训练程序，不能代替言语治疗，也不能代替为个人选配的沟通工具。',
+        ],
+      },
+      principles: {
+        title: '设计原则',
+        text: ['Tap for Words 的设计着重减少不必要的认知、动作和技术负担。', '目标是在需要的时候，用尽可能少的步骤提供沟通支持。', '应用遵循以下原则：'],
+        list: ['导航清楚、可以预料', '触摸区域大，间距足够', '图片配有文字和朗读的句子', '操作方式熟悉，页面布局一致', '可按个人沟通需要调整', '尊重成年使用者和他们的自主权', '不需要账户'],
+      },
+      research: {
+        title: '研究基础',
+        text: ['Tap for Words 参考了失语症、辅助沟通（AAC）、无障碍设计和人机交互方面的研究。', '研究结果用来指导具体的设计决定，包括信息的呈现、图片和文字的使用、操作的简单程度，以及对沟通伙伴的支持。', '设计参考了研究，并不能证明应用本身的临床效果。'],
+      },
+      evaluation: {
+        title: '评估与局限',
+        text: [
+          'Tap for Words 是独立开发的沟通工具。',
+          '它的设计参考了研究，但这不应被理解为临床效果的证明。',
+          'Tap for Words 尚未在临床研究中接受正式评估。',
+          '每个人的沟通需要不同。应用是否合适，取决于使用者、情境和现有的沟通策略。',
+          '这款应用不适合用于紧急呼救、医疗决定或签字同意。',
+          '意见和进一步的评估很重要，有助于了解怎样改进应用，以及它可能怎样支持日常沟通。',
+        ],
+      },
+      resources: {
+        title: '资料',
+        text: ['供日常沟通和专业工作使用。'],
+      },
+      exchange: {
+        title: '专业交流与合作',
+        text: ['欢迎言语治疗师、研究人员、失语症组织和其他从事沟通支持工作的人士提出意见、进行专业交流。', '本项目特别希望了解：应用在日常生活中怎样使用，哪些地方有帮助，哪些地方需要改进。', '如果您想分享观察、讨论可能的研究或评估，或者提供专业知识，欢迎来信。'],
+      },
     },
     design: {
       intro: '研究结果和公认的指南为 Tap for Words 的设计提供参考。',
@@ -426,16 +1099,16 @@ export const PROFESSIONAL_TEXTS: Record<Language, ProfessionalTexts> = {
         ['无障碍操作', '较大的点按区域和清楚的按钮，考虑到认知和动作上的困难。'],
         ['一起沟通', '失语症卡片和个人的谈话内容，也让对方参与进来。'],
       ],
-      references: ['科学参考资料', '相关研究、专业建议和设计标准，都收录在我们的科学文档中。'],
+      references: ['科学参考资料', '相关研究、专业建议和设计标准，都列在科学文档中。'],
       link: '科学文档',
     },
-    exchange: {
-      intro: '欢迎从事失语症研究、言语治疗、康复和辅助沟通工作的人士与我们交流。',
-      interests: '我们关心的问题',
-      interestsList: ['是否易懂、能否独立使用', '每个人的沟通需要', '日常生活中的经验', '进行科学评估的可能'],
-      perspective: ['您的看法', '专业人员的反馈和失语症人士的经验，可以帮助 Tap for Words 继续改进。'],
-      contact: '联系方式',
+    contact: {
+      topics: '以下主题特别受关注：',
+      topicsList: ['是否易懂、能否独立使用', '每个人的沟通需要', '日常生活中的经验', '进行科学评估的可能'],
       privacy: '请不要提交可以识别患者身份的数据或健康信息。',
     },
   },
 };
+
+/** “Tap for Words has not yet been formally evaluated in a clinical study.” Change it only when a study exists. */
+export const notEvaluated = (language: Language) => PROFESSIONAL_TEXTS[language].overview.evaluation.text[2]!;

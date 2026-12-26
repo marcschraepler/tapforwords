@@ -609,13 +609,13 @@ export const de = {
       info: {
         titel: 'Über die App',
         title: 'Über Tap for Words',
-        description: 'Wozu die Sprechhilfe bei Aphasie da ist und was mit Ihren Daten geschieht.',
+        description: 'Wozu die Kommunikationshilfe bei Aphasie da ist und was mit Ihren Daten geschieht.',
       },
     },
     report: {
-      title: 'Tap for Words: Feedback geben',
-      description: 'Sagen Sie uns, was an der Sprechhilfe gefällt, was nicht klappt oder was fehlt.',
-      titel: 'Feedback geben',
+      title: 'Tap for Words: Rückmeldung geben',
+      description: 'Sagen Sie uns, was Ihnen an der Kommunikationshilfe gefällt, was nicht klappt oder was fehlt.',
+      titel: 'Rückmeldung geben',
       frage: 'Was möchten Sie uns mitteilen?',
       kinds: ['Gefällt mir', 'Etwas klappt nicht', 'Ich habe eine Idee'],
       text: 'Ihre Nachricht (freiwillig)',

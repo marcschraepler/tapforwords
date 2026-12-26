@@ -25,9 +25,7 @@ export interface BackgroundTexts {
   description: string;
   guidelines: [string, string, string, string];
   studiesNotice: string;
-  contactLink: string;
   sourcesTitle: string;
-  sourcesStudies: string;
   sourcesPractice: string;
   stand: string;
 }
@@ -74,6 +72,17 @@ export const STUDIES: Literature[] = [
   { id: 'worrall2011', kurz: 'Worrall et al. 2011', quote: 'Worrall L. et al. (2011). What people with aphasia want: their goals according to the ICF.', quelle: 'Aphasiology 25(3), 309–322', uid: 'DOI', href: DOI('10.1080/02687038.2010.508530') },
 ];
 
+/** Which study stands for what; everything not listed here is about a single design principle. Reasons: docs/research-evidence.md. */
+const ABOUT_APHASIA = ['dietz2020', 'kagan2001', 'sacchett1999', 'simmons2010', 'simmons2016', 'tilton2023', 'worrall2011'];
+const ABOUT_TOOLS = ['adikari2025', 'altamimi2026', 'allen2025', 'azevedo2023', 'ireadmore2022', 'russo2017'];
+
+/** In the order of AboutAppTexts.sources. */
+export const studiesByKind = (): [Literature[], Literature[], Literature[]] => [
+  STUDIES.filter((q) => ABOUT_APHASIA.includes(q.id!)),
+  STUDIES.filter((q) => !ABOUT_APHASIA.includes(q.id!) && !ABOUT_TOOLS.includes(q.id!)),
+  STUDIES.filter((q) => ABOUT_TOOLS.includes(q.id!)),
+];
+
 /** Splits a citation into author (with year) and title for the bibliography; joined with a space it is the citation again, word for word. */
 export const citationParts = (quote: string): [author: string, title: string] => {
   const [, author, title] = /^(.+?\(\d{4}\)\.) (.+)$/.exec(quote) ?? /^(.+?\.) (.+)$/.exec(quote)!;
@@ -103,9 +112,7 @@ const de: BackgroundTexts = {
   description: 'Forschung zu Aphasie, Unterstützter Kommunikation (UK) und digitaler Barrierefreiheit, an der sich Tap for Words orientiert. Mit Quellen.',
   guidelines: ['Bei der Gestaltung orientieren wir uns außerdem an den ', ', den ', ' und dem ', '.'],
   studiesNotice: 'Die genannten Studien beschreiben allgemeine Forschungsbefunde. Die Umsetzung in Tap for Words ist unsere Gestaltungsentscheidung.',
-  contactLink: 'Kontakt aufnehmen',
   sourcesTitle: 'Wissenschaftliche Quellen und Referenzen',
-  sourcesStudies: 'Studien',
   sourcesPractice: 'Praxis und Leitlinien',
   stand: 'Stand: Dezember 2026',
 };
@@ -116,9 +123,7 @@ const fr: BackgroundTexts = {
   description: 'Recherches sur l’aphasie, la communication alternative et améliorée (CAA) et l’accessibilité numérique sur lesquelles s’appuie Tap for Words.',
   guidelines: ['Pour la conception, nous nous appuyons également sur les ', ', les ', ' et le ', '.'],
   studiesNotice: 'Les études citées décrivent des résultats de recherche généraux. Leur mise en œuvre dans Tap for Words relève de nos choix de conception.',
-  contactLink: 'Nous contacter',
   sourcesTitle: 'Sources et références scientifiques',
-  sourcesStudies: 'Études',
   sourcesPractice: 'Pratique et recommandations',
   stand: 'État : décembre 2026',
 };
@@ -129,9 +134,7 @@ const en: BackgroundTexts = {
   description: 'Research on aphasia, augmentative and alternative communication (AAC) and digital accessibility that Tap for Words draws on, with sources.',
   guidelines: ['In our design we also follow ', ', the ', ' and the ', '.'],
   studiesNotice: 'The studies cited describe general research findings. How they are applied in Tap for Words is our own design decision.',
-  contactLink: 'Get in touch',
   sourcesTitle: 'Scientific sources and references',
-  sourcesStudies: 'Studies',
   sourcesPractice: 'Practice and guidelines',
   stand: 'As of December 2026',
 };
@@ -146,9 +149,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Ricerche su afasia, Comunicazione Aumentativa Alternativa (CAA) e accessibilità digitale a cui si ispira Tap for Words, con fonti.',
     guidelines: ["Nel design ci orientiamo inoltre alle ", ", alle ", " e al ", "."] as [string, string, string, string],
     studiesNotice: 'Gli studi citati descrivono risultati generali della ricerca. La loro applicazione in Tap for Words è una nostra scelta di design.',
-    contactLink: "Contattaci",
     sourcesTitle: "Fonti e riferimenti scientifici",
-    sourcesStudies: "Studi",
     sourcesPractice: "Pratica e linee guida",
     stand: "Aggiornato a dicembre 2026",
   },
@@ -158,9 +159,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Forskning om afasi, alternativ och kompletterande kommunikation (AKK) och digital tillgänglighet som Tap for Words bygger på, med källor.',
     guidelines: ["I utformningen utgår vi dessutom från ", ", ", " och ", "."] as [string, string, string, string],
     studiesNotice: 'De nämnda studierna beskriver allmänna forskningsresultat. Hur de tillämpas i Tap for Words är vårt eget designbeslut.',
-    contactLink: "Kontakta oss",
     sourcesTitle: "Vetenskapliga källor och referenser",
-    sourcesStudies: "Studier",
     sourcesPractice: "Praxis och riktlinjer",
     stand: "Uppdaterad december 2026",
   },
@@ -170,9 +169,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Investigación sobre afasia, comunicación aumentativa y alternativa (CAA) y accesibilidad digital en la que se basa Tap for Words, con fuentes.',
     guidelines: ["En el diseño nos orientamos además por las ", ", las ", " y el ", "."] as [string, string, string, string],
     studiesNotice: 'Los estudios citados describen resultados generales de la investigación. Su aplicación en Tap for Words es una decisión de diseño nuestra.',
-    contactLink: "Contactar",
     sourcesTitle: "Fuentes y referencias científicas",
-    sourcesStudies: "Estudios",
     sourcesPractice: "Práctica y guías",
     stand: "Actualizado en diciembre de 2026",
   },
@@ -182,9 +179,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Pesquisas sobre afasia, comunicação aumentativa e alternativa (CAA) e acessibilidade digital que embasam o design do Tap for Words, com fontes.',
     guidelines: ["No design, também nos orientamos pelas ", ", pelas ", " e pelo ", "."] as [string, string, string, string],
     studiesNotice: 'Os estudos citados descrevem resultados gerais de pesquisa. A aplicação deles no Tap for Words é uma decisão de design nossa.',
-    contactLink: "Entrar em contato",
     sourcesTitle: "Fontes e referências científicas",
-    sourcesStudies: "Estudos",
     sourcesPractice: "Prática e diretrizes",
     stand: "Atualizado em dezembro de 2026",
   },
@@ -194,9 +189,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Onderzoek naar afasie, ondersteunde communicatie (OC) en digitale toegankelijkheid waarop Tap for Words voortbouwt, met bronnen.',
     guidelines: ["Bij het ontwerp richten we ons daarnaast op de ", ", de ", " en het ", "."] as [string, string, string, string],
     studiesNotice: 'De genoemde studies beschrijven algemene onderzoeksresultaten. De toepassing ervan in Tap for Words is onze eigen ontwerpkeuze.',
-    contactLink: "Contact opnemen",
     sourcesTitle: "Wetenschappelijke bronnen en referenties",
-    sourcesStudies: "Studies",
     sourcesPractice: "Praktijk en richtlijnen",
     stand: "Bijgewerkt in december 2026",
   },
@@ -206,9 +199,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Badania nad afazją, komunikacją wspomagającą i alternatywną (AAC) oraz dostępnością cyfrową, z których czerpie Tap for Words. Ze źródłami.',
     guidelines: ["Przy projektowaniu kierujemy się ponadto wytycznymi ", ", ", " oraz ", "."] as [string, string, string, string],
     studiesNotice: 'Przytoczone badania opisują ogólne wyniki naukowe. Ich zastosowanie w Tap for Words to nasza decyzja projektowa.',
-    contactLink: "Skontaktuj się",
     sourcesTitle: "Źródła i literatura naukowa",
-    sourcesStudies: "Badania",
     sourcesPractice: "Praktyka i wytyczne",
     stand: "Stan: grudzień 2026",
   },
@@ -218,9 +209,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Tap for Words uygulamasının dayandığı afazi, alternatif ve destekleyici iletişim (ADİ) ve dijital erişilebilirlik araştırmaları, kaynaklarıyla.',
     guidelines: ['Tasarımda ayrıca şunları temel alıyoruz: ', ', ', ' ve ', '.'],
     studiesNotice: 'Adı geçen çalışmalar genel araştırma bulgularını anlatır. Bunların Tap for Words içinde uygulanması bizim tasarım kararımızdır.',
-    contactLink: 'Bize yazın',
     sourcesTitle: 'Bilimsel kaynaklar',
-    sourcesStudies: 'Çalışmalar',
     sourcesPractice: 'Uygulama ve kılavuzlar',
     stand: 'Aralık 2026 itibarıyla',
   },
@@ -230,9 +219,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Дослідження афазії, альтернативної та додаткової комунікації (АДК) і цифрової доступності, на які спирається Tap for Words. Із джерелами.',
     guidelines: ['У дизайні ми також орієнтуємося на такі джерела: ', ', ', ' та ', '.'],
     studiesNotice: 'Наведені дослідження описують загальні наукові висновки. Те, як їх застосовано в Tap for Words, є нашим дизайнерським рішенням.',
-    contactLink: 'Написати нам',
     sourcesTitle: 'Наукові джерела',
-    sourcesStudies: 'Дослідження',
     sourcesPractice: 'Практика й рекомендації',
     stand: 'Станом на грудень 2026',
   },
@@ -242,9 +229,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Исследования афазии, альтернативной и дополнительной коммуникации (АДК) и цифровой доступности, на которые опирается Tap for Words. С источниками.',
     guidelines: ['В дизайне мы также ориентируемся на такие источники: ', ', ', ' и ', '.'],
     studiesNotice: 'Приведённые исследования описывают общие научные выводы. То, как они применены в Tap for Words, является нашим дизайнерским решением.',
-    contactLink: 'Написать нам',
     sourcesTitle: 'Научные источники',
-    sourcesStudies: 'Исследования',
     sourcesPractice: 'Практика и рекомендации',
     stand: 'По состоянию на декабрь 2026',
   },
@@ -254,9 +239,7 @@ const BACKGROUND_MORE: Record<Exclude<Language, OriginalLanguage>, BackgroundTex
     description: 'Tap for Words 参考的失语症、辅助沟通（AAC）和数字无障碍研究，附来源。',
     guidelines: ['设计时我们还参考了：', '、', '和', '。'],
     studiesNotice: '上面的研究说明的是一般的科学发现。怎样用在 Tap for Words 里，是我们自己的设计决定。',
-    contactLink: '联系我们',
     sourcesTitle: '科学来源',
-    sourcesStudies: '研究论文',
     sourcesPractice: '实践和建议',
     stand: '更新于 2026 年 12 月',
   },
@@ -390,167 +373,436 @@ export const technologyTexts = (language: Language) => {
   return { offline: [s.offline, join(sentences.slice(0, 2))], onDevice: [s.onDevice, sentences[2]!], external: [s.external, join(sentences.slice(3))] } as const;
 };
 
-/** “Über die App” and the labels below it. The website uses the same words for its pages, navigation and the column beside the phone frame. */
+/** “Über die App” and what the pages below it share. The website uses the same words for its pages, navigation and the column beside the phone frame. */
 export interface AboutAppTexts {
+  purpose: string;
   paragraph1: string;
+  approach: string;
   paragraph2: string;
-  /** Labels of the rows and page titles in the “Für Fachpersonen” area as well as the short title of the feedback. */
-  nav: Record<'fachkraefte' | 'design' | 'technik' | 'austausch' | 'rueckmeldung' | 'datenschutzerklaerung', string>;
+  /** Above the feedback form: an invitation, and what feedback is for. */
+  feedback: [string, string];
+  /** The two sentences the page opens with, and what the texts of web-texts.ts do not say. */
+  technology: { intro: [string, string]; limit: string; /** Browser only, not the store apps */ browser: string; statistics: string; policy: string };
+  /** Groups of the bibliography: aphasia and communication, design principles, comparable tools. */
+  sources: [string, string, string];
+  /** Labels of the rows, which are also the titles of the pages. */
+  nav: Record<'fachkraefte' | 'design' | 'technik' | 'kontakt' | 'rueckmeldung' | 'datenschutzerklaerung', string>;
 }
 
 const ABOUT_APP: Record<Language, AboutAppTexts> = {
   de: {
-    paragraph1: 'Tap for Words hilft Erwachsenen mit Aphasie, sich im Alltag zu verständigen. Mit Bildern, Sprachausgabe, Schreiben und Zeichnen.',
-    paragraph2: 'Kostenlos. Werbefrei. Ohne Anmeldung.',
+    purpose: 'Jeder Mensch soll sich mitteilen können.',
+    paragraph1: 'Tap for Words ist eine einfache Kommunikationshilfe für Erwachsene mit Aphasie. Die App unterstützt Sie dabei, sich im Alltag mit Bildern, Sprachausgabe, Schreiben und Zeichnen auszudrücken.',
+    approach: 'Für mehr Selbstständigkeit entwickelt. An wissenschaftlichen Erkenntnissen orientiert.',
+    paragraph2: 'Kostenlos. Ohne Werbung. Ohne Anmeldung.',
+    feedback: [
+      'Ihre Erfahrung zählt.',
+      'Tap for Words wird laufend verbessert. Rückmeldungen von Menschen mit Aphasie, Angehörigen und Fachpersonen zeigen, was gut funktioniert und was besser werden kann.',
+    ],
+    technology: {
+      intro: [
+        'Technik soll die Kommunikation unterstützen und keine unnötigen Hürden schaffen.',
+        'Hier steht, wie Tap for Words funktioniert, was mit Ihren Daten geschieht und was Sie bei der Nutzung wissen sollten.',
+      ],
+      limit: 'Wenn Sie die App oder die Browserdaten löschen, können diese Inhalte verloren gehen.',
+      browser: 'Auch Ihr Browser kann diese Inhalte löschen, wenn Sie die App länger nicht benutzen.',
+      statistics: 'Nutzungsstatistik',
+      policy: 'Diese Seite ist ein kurzer Überblick. Die vollständigen rechtlichen Angaben stehen in der Datenschutzerklärung.',
+    },
+    sources: [
+      'Forschung zu Aphasie und Kommunikation',
+      'Forschung zu einzelnen Gestaltungsprinzipien',
+      'Forschung zu digitalen Hilfsmitteln und Kommunikationshilfen',
+    ],
     nav: {
       fachkraefte: 'Für Fachpersonen',
       design: 'Design und Evidenz',
       technik: 'Technik und Datenschutz',
-      austausch: 'Forschung und Austausch',
-      rueckmeldung: 'Feedback geben',
+      kontakt: 'Kontakt aufnehmen',
+      rueckmeldung: 'Rückmeldung geben',
       datenschutzerklaerung: 'Datenschutzerklärung',
     },
   },
   en: {
-    paragraph1: 'Tap for Words helps adults with aphasia communicate in everyday life using pictures, speech, writing and drawing.',
+    purpose: 'Everyone deserves to be heard.',
+    paragraph1: 'Tap for Words is a simple communication aid for adults with aphasia. It helps you express yourself in everyday life using pictures, speech, writing and drawing.',
+    approach: 'Designed for independence. Informed by research.',
     paragraph2: 'Free. No ads. No sign-up.',
+    feedback: [
+      'Your experience matters.',
+      'Tap for Words is continually being improved. Feedback from people with aphasia, families and professionals helps identify what works well and what could be better.',
+    ],
+    technology: {
+      intro: [
+        'Technology should support communication without creating unnecessary barriers.',
+        'This section explains how Tap for Words works, how your information is handled and what you should know about using the app.',
+      ],
+      limit: 'If you delete the app or your browser data, this content can be lost.',
+      browser: 'Your browser can also delete this content if you do not use the app for a while.',
+      statistics: 'Usage statistics',
+      policy: 'This page is a short overview. The full legal information is in the privacy policy.',
+    },
+    sources: [
+      'Research on aphasia and communication',
+      'Research on individual design principles',
+      'Research on digital tools and communication aids',
+    ],
     nav: {
       fachkraefte: 'For professionals',
       design: 'Design and evidence',
       technik: 'Technology and privacy',
-      austausch: 'Research and collaboration',
+      kontakt: 'Get in touch',
       rueckmeldung: 'Give feedback',
       datenschutzerklaerung: 'Privacy policy',
     },
   },
   fr: {
-    paragraph1: 'Tap for Words aide les adultes aphasiques à communiquer au quotidien grâce aux images, à la synthèse vocale, à l’écriture et au dessin.',
-    paragraph2: 'Gratuit. Sans publicité. Sans inscription.',
+    purpose: 'Chacun doit pouvoir s’exprimer.',
+    paragraph1: 'Tap for Words est une aide à la communication simple, destinée aux adultes vivant avec une aphasie. L’application vous aide à vous exprimer au quotidien à l’aide d’images, de la synthèse vocale, de l’écriture et du dessin.',
+    approach: 'Conçue pour favoriser l’autonomie. S’appuie sur les connaissances issues de la recherche.',
+    paragraph2: 'Gratuite. Sans publicité. Sans inscription.',
+    feedback: [
+      'Votre expérience compte.',
+      'Tap for Words est améliorée en continu. Les retours des personnes vivant avec une aphasie, de leurs proches et des professionnels montrent ce qui fonctionne bien et ce qui peut être amélioré.',
+    ],
+    technology: {
+      intro: [
+        'La technologie doit soutenir la communication sans créer d’obstacles inutiles.',
+        'Cette page explique comment fonctionne Tap for Words, ce que deviennent vos données et ce qu’il faut savoir pour utiliser l’application.',
+      ],
+      limit: 'Si vous supprimez l’application ou les données du navigateur, ces contenus peuvent être perdus.',
+      browser: 'Votre navigateur peut aussi supprimer ces contenus si vous n’utilisez pas l’application pendant un certain temps.',
+      statistics: 'Statistiques d’utilisation',
+      policy: 'Cette page est un bref aperçu. Les informations juridiques complètes figurent dans la politique de confidentialité.',
+    },
+    sources: [
+      'Recherches sur l’aphasie et la communication',
+      'Recherches sur certains principes de conception',
+      'Recherches sur les outils numériques et les aides à la communication',
+    ],
     nav: {
       fachkraefte: 'Pour les professionnels',
       design: 'Conception et données probantes',
       technik: 'Technique et confidentialité',
-      austausch: 'Recherche et échanges',
+      kontakt: 'Nous contacter',
       rueckmeldung: 'Donner son avis',
       datenschutzerklaerung: 'Politique de confidentialité',
     },
   },
   it: {
-    paragraph1: 'Tap for Words aiuta gli adulti con afasia a comunicare nella vita di ogni giorno. Con immagini, lettura ad alta voce, scrittura e disegno.',
-    paragraph2: 'Gratuito. Senza pubblicità. Senza registrazione.',
+    purpose: 'Ogni persona deve potersi esprimere.',
+    paragraph1: 'Tap for Words è un aiuto semplice per comunicare, pensato per adulti con afasia. L’app La aiuta a esprimersi nella vita di ogni giorno con immagini, lettura ad alta voce, scrittura e disegno.',
+    approach: 'Pensata per l’autonomia. Guidata dalla ricerca scientifica.',
+    paragraph2: 'Gratuita. Senza pubblicità. Senza registrazione.',
+    feedback: [
+      'La Sua esperienza conta.',
+      'Tap for Words viene migliorata di continuo. I commenti di persone con afasia, familiari e professionisti mostrano che cosa funziona bene e che cosa si può migliorare.',
+    ],
+    technology: {
+      intro: [
+        'La tecnologia deve sostenere la comunicazione senza creare ostacoli inutili.',
+        'Qui trova come funziona Tap for Words, che cosa succede ai Suoi dati e che cosa è utile sapere quando si usa l’app.',
+      ],
+      limit: 'Se cancella l’app o i dati del browser, questi contenuti possono andare persi.',
+      browser: 'Anche il browser può cancellare questi contenuti se non usa l’app per un po’ di tempo.',
+      statistics: 'Statistiche di utilizzo',
+      policy: 'Questa pagina è una breve panoramica. Le informazioni legali complete si trovano nell’informativa sulla privacy.',
+    },
+    sources: [
+      'Ricerca su afasia e comunicazione',
+      'Ricerca su singoli principi di progettazione',
+      'Ricerca su strumenti digitali e ausili di comunicazione',
+    ],
     nav: {
       fachkraefte: 'Per i professionisti',
       design: 'Design ed evidenze',
       technik: 'Tecnica e privacy',
-      austausch: 'Ricerca e confronto',
+      kontakt: 'Contattaci',
       rueckmeldung: 'Invia un feedback',
       datenschutzerklaerung: 'Informativa sulla privacy',
     },
   },
   sv: {
-    paragraph1: 'Tap for Words hjälper vuxna med afasi att kommunicera i vardagen. Med bilder, uppläsning, skrivande och ritande.',
+    purpose: 'Alla ska kunna uttrycka sig.',
+    paragraph1: 'Tap for Words är ett enkelt kommunikationsstöd för vuxna med afasi. Appen hjälper dig att uttrycka dig i vardagen med bilder, uppläsning, skrivande och ritande.',
+    approach: 'Utformad för självständighet. Vägledd av forskning.',
     paragraph2: 'Gratis. Utan reklam. Utan registrering.',
+    feedback: [
+      'Din erfarenhet är viktig.',
+      'Tap for Words förbättras hela tiden. Återkoppling från personer med afasi, närstående och yrkesverksamma visar vad som fungerar bra och vad som kan bli bättre.',
+    ],
+    technology: {
+      intro: [
+        'Tekniken ska stödja kommunikationen utan att skapa onödiga hinder.',
+        'Här står det hur Tap for Words fungerar, vad som händer med dina uppgifter och vad som är bra att veta när du använder appen.',
+      ],
+      limit: 'Om du tar bort appen eller webbläsarens data kan innehållet gå förlorat.',
+      browser: 'Webbläsaren kan också radera innehållet om du inte använder appen på ett tag.',
+      statistics: 'Användningsstatistik',
+      policy: 'Den här sidan är en kort översikt. Den fullständiga juridiska informationen finns i integritetspolicyn.',
+    },
+    sources: [
+      'Forskning om afasi och kommunikation',
+      'Forskning om enskilda designprinciper',
+      'Forskning om digitala verktyg och kommunikationshjälpmedel',
+    ],
     nav: {
       fachkraefte: 'För yrkesverksamma',
       design: 'Design och evidens',
       technik: 'Teknik och integritet',
-      austausch: 'Forskning och utbyte',
+      kontakt: 'Kontakta oss',
       rueckmeldung: 'Lämna återkoppling',
       datenschutzerklaerung: 'Integritetspolicy',
     },
   },
   es: {
-    paragraph1: 'Tap for Words ayuda a los adultos con afasia a comunicarse en el día a día. Con imágenes, lectura en voz alta, escritura y dibujo.',
+    purpose: 'Todas las personas deben poder expresarse.',
+    paragraph1: 'Tap for Words es una ayuda sencilla para comunicarse, pensada para adultos con afasia. La aplicación le ayuda a expresarse en el día a día con imágenes, lectura en voz alta, escritura y dibujo.',
+    approach: 'Diseñada para la autonomía. Orientada por la investigación.',
     paragraph2: 'Gratis. Sin publicidad. Sin registro.',
+    feedback: [
+      'Su experiencia importa.',
+      'Tap for Words se mejora continuamente. Los comentarios de personas con afasia, familiares y profesionales muestran qué funciona bien y qué se puede mejorar.',
+    ],
+    technology: {
+      intro: [
+        'La tecnología debe apoyar la comunicación sin crear obstáculos innecesarios.',
+        'Aquí se explica cómo funciona Tap for Words, qué ocurre con sus datos y qué conviene saber al usar la aplicación.',
+      ],
+      limit: 'Si elimina la aplicación o los datos del navegador, este contenido puede perderse.',
+      browser: 'Su navegador también puede borrar estos contenidos si no usa la aplicación durante un tiempo.',
+      statistics: 'Estadísticas de uso',
+      policy: 'Esta página es un breve resumen. La información legal completa está en la política de privacidad.',
+    },
+    sources: [
+      'Investigación sobre afasia y comunicación',
+      'Investigación sobre principios de diseño concretos',
+      'Investigación sobre herramientas digitales y ayudas de comunicación',
+    ],
     nav: {
       fachkraefte: 'Para profesionales',
       design: 'Diseño y evidencia',
       technik: 'Técnica y privacidad',
-      austausch: 'Investigación e intercambio',
+      kontakt: 'Contactar',
       rueckmeldung: 'Enviar comentarios',
       datenschutzerklaerung: 'Política de privacidad',
     },
   },
   pt: {
-    paragraph1: 'O Tap for Words ajuda adultos com afasia a se comunicar no dia a dia. Com imagens, leitura em voz alta, escrita e desenho.',
+    purpose: 'Todas as pessoas devem poder se expressar.',
+    paragraph1: 'O Tap for Words é um recurso simples de comunicação para adultos com afasia. O aplicativo ajuda você a se expressar no dia a dia com imagens, leitura em voz alta, escrita e desenho.',
+    approach: 'Criado para a autonomia. Orientado pela pesquisa.',
     paragraph2: 'Grátis. Sem anúncios. Sem cadastro.',
+    feedback: [
+      'Sua experiência é importante.',
+      'O Tap for Words é aprimorado continuamente. Comentários de pessoas com afasia, familiares e profissionais mostram o que funciona bem e o que pode melhorar.',
+    ],
+    technology: {
+      intro: [
+        'A tecnologia deve apoiar a comunicação sem criar obstáculos desnecessários.',
+        'Aqui você vê como o Tap for Words funciona, o que acontece com seus dados e o que convém saber ao usar o aplicativo.',
+      ],
+      limit: 'Se você apagar o aplicativo ou os dados do navegador, esse conteúdo pode ser perdido.',
+      browser: 'O navegador também pode apagar esse conteúdo se você ficar algum tempo sem usar o aplicativo.',
+      statistics: 'Estatísticas de uso',
+      policy: 'Esta página é um breve resumo. As informações legais completas estão na política de privacidade.',
+    },
+    sources: [
+      'Pesquisa sobre afasia e comunicação',
+      'Pesquisa sobre princípios específicos de design',
+      'Pesquisa sobre ferramentas digitais e recursos de comunicação',
+    ],
     nav: {
       fachkraefte: 'Para profissionais',
       design: 'Design e evidências',
       technik: 'Técnica e privacidade',
-      austausch: 'Pesquisa e colaboração',
+      kontakt: 'Entrar em contato',
       rueckmeldung: 'Enviar comentários',
       datenschutzerklaerung: 'Política de privacidade',
     },
   },
   nl: {
-    paragraph1: 'Tap for Words helpt volwassenen met afasie om zich in het dagelijks leven uit te drukken. Met afbeeldingen, voorlezen, schrijven en tekenen.',
+    purpose: 'Iedereen moet zich kunnen uiten.',
+    paragraph1: 'Tap for Words is een eenvoudig communicatiehulpmiddel voor volwassenen met afasie. De app helpt u om u in het dagelijks leven uit te drukken met afbeeldingen, voorlezen, schrijven en tekenen.',
+    approach: 'Ontworpen voor zelfstandigheid. Met kennis uit onderzoek.',
     paragraph2: 'Gratis. Zonder advertenties. Zonder account.',
+    feedback: ['Uw ervaring telt.', 'Tap for Words wordt steeds verbeterd. Feedback van mensen met afasie, naasten en professionals laat zien wat goed werkt en wat beter kan.'],
+    technology: {
+      intro: [
+        'Techniek moet communicatie ondersteunen zonder onnodige drempels.',
+        'Hier leest u hoe Tap for Words werkt, wat er met uw gegevens gebeurt en wat u moet weten als u de app gebruikt.',
+      ],
+      limit: 'Als u de app of de browsergegevens verwijdert, kan deze inhoud verloren gaan.',
+      browser: 'Ook uw browser kan deze inhoud wissen als u de app een tijd niet gebruikt.',
+      statistics: 'Gebruiksstatistieken',
+      policy: 'Deze pagina is een kort overzicht. De volledige juridische informatie staat in de privacyverklaring.',
+    },
+    sources: [
+      'Onderzoek naar afasie en communicatie',
+      'Onderzoek naar afzonderlijke ontwerpprincipes',
+      'Onderzoek naar digitale hulpmiddelen en communicatiehulpmiddelen',
+    ],
     nav: {
       fachkraefte: 'Voor professionals',
       design: 'Ontwerp en onderbouwing',
       technik: 'Techniek en privacy',
-      austausch: 'Onderzoek en uitwisseling',
+      kontakt: 'Contact opnemen',
       rueckmeldung: 'Feedback geven',
       datenschutzerklaerung: 'Privacyverklaring',
     },
   },
   pl: {
-    paragraph1: 'Tap for Words pomaga dorosłym z afazją porozumiewać się na co dzień. Z obrazkami, czytaniem na głos, pisaniem i rysowaniem.',
+    purpose: 'Każdy powinien móc wyrazić siebie.',
+    paragraph1: 'Tap for Words to prosta pomoc w komunikacji dla dorosłych z afazją. Aplikacja pomaga Ci porozumiewać się na co dzień za pomocą obrazków, czytania na głos, pisania i rysowania.',
+    approach: 'Z myślą o samodzielności. Czerpie z badań naukowych.',
     paragraph2: 'Bezpłatnie. Bez reklam. Bez rejestracji.',
+    feedback: [
+      'Twoje doświadczenie jest ważne.',
+      'Tap for Words jest stale ulepszana. Opinie osób z afazją, ich bliskich i specjalistów pokazują, co działa dobrze, a co można poprawić.',
+    ],
+    technology: {
+      intro: [
+        'Technika powinna wspierać komunikację i nie tworzyć zbędnych przeszkód.',
+        'Tutaj przeczytasz, jak działa Tap for Words, co dzieje się z Twoimi danymi i co warto wiedzieć, korzystając z aplikacji.',
+      ],
+      limit: 'Jeśli usuniesz aplikację lub dane przeglądarki, te treści mogą przepaść.',
+      browser: 'Przeglądarka też może usunąć te treści, jeśli przez dłuższy czas nie używasz aplikacji.',
+      statistics: 'Statystyki użytkowania',
+      policy: 'Ta strona to krótki przegląd. Pełne informacje prawne znajdują się w polityce prywatności.',
+    },
+    sources: [
+      'Badania nad afazją i komunikacją',
+      'Badania nad poszczególnymi zasadami projektowania',
+      'Badania nad narzędziami cyfrowymi i pomocami komunikacyjnymi',
+    ],
     nav: {
       fachkraefte: 'Dla specjalistów',
       design: 'Projekt i podstawy naukowe',
       technik: 'Technika i prywatność',
-      austausch: 'Badania i współpraca',
+      kontakt: 'Skontaktuj się',
       rueckmeldung: 'Prześlij opinię',
       datenschutzerklaerung: 'Polityka prywatności',
     },
   },
   tr: {
-    paragraph1: 'Tap for Words, afazili yetişkinlerin günlük hayatta iletişim kurmasına yardım eder. Resimler, sesli okuma, yazma ve çizmeyle.',
-    paragraph2: 'Ücretsiz. Reklamsız. Kayıt yok.',
+    purpose: 'Herkes kendini ifade edebilmeli.',
+    paragraph1: 'Tap for Words, afazili yetişkinler için basit bir iletişim yardımcısıdır. Uygulama, günlük hayatta kendinizi resimler, sesli okuma, yazma ve çizmeyle ifade etmenize yardım eder.',
+    approach: 'Bağımsızlık için tasarlandı. Araştırmalardan yararlanır.',
+    paragraph2: 'Ücretsiz. Reklamsız. Kayıt gerekmez.',
+    feedback: [
+      'Deneyiminiz önemli.',
+      'Tap for Words sürekli geliştiriliyor. Afazili kişilerin, yakınlarının ve uzmanların geri bildirimleri, neyin iyi çalıştığını ve neyin daha iyi olabileceğini gösterir.',
+    ],
+    technology: {
+      intro: [
+        'Teknoloji, gereksiz engeller yaratmadan iletişimi desteklemelidir.',
+        'Burada Tap for Words’ün nasıl çalıştığını, verilerinize ne olduğunu ve uygulamayı kullanırken bilmeniz gerekenleri okuyabilirsiniz.',
+      ],
+      limit: 'Uygulamayı ya da tarayıcı verilerini silerseniz bu içerikler kaybolabilir.',
+      browser: 'Uygulamayı bir süre kullanmazsanız tarayıcınız da bu içerikleri silebilir.',
+      statistics: 'Kullanım istatistikleri',
+      policy: 'Bu sayfa kısa bir özettir. Hukuki bilgilerin tamamı gizlilik bildirimindedir.',
+    },
+    sources: [
+      'Afazi ve iletişim araştırmaları',
+      'Tek tek tasarım ilkeleri üzerine araştırmalar',
+      'Dijital araçlar ve iletişim yardımcıları üzerine araştırmalar',
+    ],
     nav: {
       fachkraefte: 'Uzmanlar için',
       design: 'Tasarım ve bilimsel dayanak',
       technik: 'Teknik ve gizlilik',
-      austausch: 'Araştırma ve iş birliği',
+      kontakt: 'Bize yazın',
       rueckmeldung: 'Geri bildirim ver',
       datenschutzerklaerung: 'Gizlilik bildirimi',
     },
   },
   uk: {
-    paragraph1: 'Tap for Words допомагає дорослим з афазією спілкуватися у щоденному житті. За допомогою малюнків, озвучення, письма й малювання.',
+    purpose: 'Кожна людина повинна мати змогу висловитися.',
+    paragraph1: 'Tap for Words є простим засобом спілкування для дорослих з афазією. Застосунок допомагає Вам висловлюватися у щоденному житті за допомогою малюнків, озвучення, письма й малювання.',
+    approach: 'Створено для самостійності. З опорою на дослідження.',
     paragraph2: 'Безкоштовно. Без реклами. Без реєстрації.',
+    feedback: ['Ваш досвід важливий.', 'Tap for Words постійно вдосконалюється. Відгуки людей з афазією, їхніх близьких і фахівців показують, що працює добре, а що можна поліпшити.'],
+    technology: {
+      intro: [
+        'Техніка має підтримувати спілкування і не створювати зайвих перешкод.',
+        'Тут описано, як працює Tap for Words, що відбувається з Вашими даними і що варто знати, користуючись застосунком.',
+      ],
+      limit: 'Якщо видалити застосунок або дані браузера, цей вміст може бути втрачено.',
+      browser: 'Браузер також може видалити ці дані, якщо ви довго не користуєтеся застосунком.',
+      statistics: 'Статистика використання',
+      policy: 'Ця сторінка є коротким оглядом. Повна правова інформація міститься в політиці конфіденційності.',
+    },
+    sources: [
+      'Дослідження афазії та спілкування',
+      'Дослідження окремих принципів дизайну',
+      'Дослідження цифрових засобів і засобів спілкування',
+    ],
     nav: {
       fachkraefte: 'Для фахівців',
       design: 'Дизайн і наукові дані',
       technik: 'Техніка й конфіденційність',
-      austausch: 'Дослідження та обмін',
+      kontakt: 'Написати нам',
       rueckmeldung: 'Залишити відгук',
       datenschutzerklaerung: 'Політика конфіденційності',
     },
   },
   ru: {
-    paragraph1: 'Tap for Words помогает взрослым с афазией общаться в повседневной жизни. С помощью картинок, озвучивания, письма и рисования.',
+    purpose: 'Каждый человек должен иметь возможность выразить себя.',
+    paragraph1: 'Tap for Words является простым средством общения для взрослых с афазией. Приложение помогает вам выражать себя в повседневной жизни с помощью картинок, озвучивания, письма и рисования.',
+    approach: 'Создано для самостоятельности. С опорой на исследования.',
     paragraph2: 'Бесплатно. Без рекламы. Без регистрации.',
+    feedback: ['Ваш опыт важен.', 'Tap for Words постоянно улучшается. Отзывы людей с афазией, их близких и специалистов показывают, что работает хорошо, а что можно улучшить.'],
+    technology: {
+      intro: [
+        'Техника должна поддерживать общение и не создавать лишних препятствий.',
+        'Здесь описано, как работает Tap for Words, что происходит с вашими данными и что стоит знать при использовании приложения.',
+      ],
+      limit: 'Если удалить приложение или данные браузера, это содержимое может быть потеряно.',
+      browser: 'Браузер тоже может удалить эти данные, если вы долго не пользуетесь приложением.',
+      statistics: 'Статистика использования',
+      policy: 'Эта страница представляет собой краткий обзор. Полная правовая информация приведена в политике конфиденциальности.',
+    },
+    sources: [
+      'Исследования афазии и общения',
+      'Исследования отдельных принципов дизайна',
+      'Исследования цифровых средств и средств общения',
+    ],
     nav: {
       fachkraefte: 'Для специалистов',
       design: 'Дизайн и научные данные',
       technik: 'Техника и конфиденциальность',
-      austausch: 'Исследования и обмен',
+      kontakt: 'Написать нам',
       rueckmeldung: 'Оставить отзыв',
       datenschutzerklaerung: 'Политика конфиденциальности',
     },
   },
   zh: {
-    paragraph1: 'Tap for Words 帮助成年失语症人士在日常生活中沟通：用图片、朗读、写字和画画。',
+    purpose: '每个人都应该能够表达自己。',
+    paragraph1: 'Tap for Words 是为成年失语症人士设计的简单沟通工具。它帮助您在日常生活中用图片、朗读、写字和画画来表达自己。',
+    approach: '为独立沟通而设计。参考科学研究。',
     paragraph2: '免费。没有广告。不用注册。',
+    feedback: ['您的体验很重要。', 'Tap for Words 一直在改进。失语症人士、家属和专业人员的意见，能说明哪些地方好用，哪些地方还可以更好。'],
+    technology: {
+      intro: [
+        '技术应该支持沟通，不应该带来不必要的障碍。',
+        '这里说明 Tap for Words 怎样运行、您的数据怎样处理，以及使用时需要知道的事。',
+      ],
+      limit: '如果您删除应用或浏览器数据，这些内容可能会丢失。',
+      browser: '如果您一段时间不使用这款应用，浏览器也可能会删除这些内容。',
+      statistics: '使用统计',
+      policy: '这一页只是简要说明。完整的法律信息请看隐私政策。',
+    },
+    sources: [
+      '关于失语症和沟通的研究',
+      '关于具体设计原则的研究',
+      '关于数字工具和沟通工具的研究',
+    ],
     nav: {
       fachkraefte: '给专业人员',
       design: '设计与依据',
       technik: '技术和隐私',
-      austausch: '研究与交流',
+      kontakt: '联系我们',
       rueckmeldung: '提出意见',
       datenschutzerklaerung: '隐私政策',
     },

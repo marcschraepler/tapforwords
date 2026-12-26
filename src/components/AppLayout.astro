@@ -599,6 +599,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? f.url}?von=druck`, { type: 's
   /* Running text of the settings: the sentence below the header and the explanation of a section look the same (section 32). */
   .app-intro, .app-text { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--app-ink); overflow-wrap: anywhere; hyphens: auto; }
   .app-intro { margin: 1rem 0; }
+  .app-intro + .app-intro { margin-top: 0; }
   .app-intro + .app-text { margin-bottom: 0.5rem; }
   /* The gaps lie in the text above, so that lists start equally far below a sentence and a title everywhere. */
   .app-intro + .app-list-group, .app-fieldtitle + .app-list-group, .app-text + .app-list-group { margin-top: 0; }

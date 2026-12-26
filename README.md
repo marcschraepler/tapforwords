@@ -2,7 +2,7 @@
 
 [tapforwords.app](https://tapforwords.app)
 
-A free, ad-free communication aid for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings. No sign-up; your personal content is stored on your device. Available in 13 languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish, Turkish, Ukrainian, Russian, Simplified Chinese).
+A simple, free communication aid without ads for adults with aphasia. Tapping a picture shows a sentence in large type and speaks it aloud. You can also write a message, draw with a finger and make your own tiles with phrases, photos and voice recordings. No sign-up; your personal content is stored on your device. Available in 13 languages (German, English, French, Spanish, Italian, Dutch, Polish, Portuguese, Swedish, Turkish, Ukrainian, Russian, Simplified Chinese).
 
 <p align="center">
   <img src="docs/screenshots/start.png" alt="The board: aphasia card and More words at the top, picture tiles, below them the page buttons, the answers Yes, No and Don't know, Write, Settings and Draw" width="200">
@@ -38,7 +38,7 @@ Browser tests for the essential journeys (offline, updates, photos, backup, land
 npm run test:e2e
 ```
 
-`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. `npm run release` runs everything except the browser tests; pushes to `main` and pull requests run the same gates, with the browser tests spread over four machines (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
+`npm run verify` runs all gates in a row, including the browser tests for the web app and for the web part of the native apps, and stops at the first failure. `npm run release` runs everything except the browser tests; pushes to `main` and pull requests run the same gates, with the browser tests spread over eight machines (`.github/workflows/ci.yml`). Design decisions follow the Apple Human Interface Guidelines with the needs of people with aphasia first; see [AGENTS.md](AGENTS.md) and [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Deployment
 

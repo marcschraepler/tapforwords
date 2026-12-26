@@ -603,9 +603,9 @@ export const pl: AppTexts = {
       info: { titel: 'O aplikacji', title: 'O Tap for Words', description: 'Do czego służy to narzędzie i jak chroni Twoje dane.' },
     },
     report: {
-      title: 'Tap for Words: Przekaż opinię',
+      title: 'Tap for Words: Prześlij opinię',
       description: 'Napisz, co działa dobrze, co sprawia problem lub czego brakuje w pomocy w mówieniu.',
-      titel: 'Przekaż opinię',
+      titel: 'Prześlij opinię',
       frage: 'Co chcesz nam przekazać?',
       kinds: ['Podoba mi się', 'Coś nie działa', 'Mam pomysł'],
       text: 'Twoja wiadomość (opcjonalnie)',

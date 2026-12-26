@@ -214,6 +214,12 @@
   main h2 {
     hyphenate-limit-chars: 20 8 8;
   }
+  /* Very large text: a hyphen reads better than a word cut anywhere. */
+  @media (max-width: 17em) {
+    main h1,
+    main h2 { hyphenate-limit-chars: 11 4 3; }
+  }
+  html.app-large-font main :is(h1, h2) { hyphenate-limit-chars: 11 4 3; }
 
   html {
     --kleb-oben: calc(var(--kopf-hoehe, 4.5rem) + 1rem);

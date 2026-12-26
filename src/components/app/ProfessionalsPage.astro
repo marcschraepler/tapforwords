@@ -1,30 +1,53 @@
 ---
-/** “Für Fachpersonen”: what the app is, what it draws on and what is still open, then the two pages in depth. */
+/** “Für Fachpersonen”: purpose, principles, research, limits, materials and exchange; each section ends with the pages that belong to it. */
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
-import { aboutAppTexts } from '../../lib/about';
+import { aboutAppTexts, backgroundTexts } from '../../lib/about';
+import { boardsPrintPath } from '../../lib/board-templates';
+import { helpTexts } from '../../lib/help-texts';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
+import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const n = aboutAppTexts(language).nav;
-const t = PROFESSIONAL_TEXTS[language].overview;
+const help = helpTexts(language).nav;
+const { overview: t, design } = PROFESSIONAL_TEXTS[language];
 ---
 
-<ArticlePage language={language} seite="fachkraefte" backHref={f.pfade.info} title={pageTitle(language, n.fachkraefte)} description={t.intro} heading={n.fachkraefte}>
-  <p>{t.intro}</p>
-  <h2>{t.approach}</h2>
-  <ul>{t.approachList.map((x) => <li>{x}</li>)}</ul>
-  <h2>{t.foundation}</h2>
-  <p>{t.foundationText}</p>
-  <p>{t.notEvaluated}</p>
-  <p>{t.complement}</p>
+<ArticlePage language={language} seite="fachkraefte" backHref={f.pfade.info} title={pageTitle(language, n.fachkraefte)} description={t.intro[0]} heading={n.fachkraefte}>
+  {t.intro.map((x) => <p>{x}</p>)}
+  <h2>{t.use.title}</h2>
+  {t.use.text.map((x) => <p>{x}</p>)}
+  <h2>{t.principles.title}</h2>
+  {t.principles.text.map((x) => <p>{x}</p>)}
+  <ul>{t.principles.list.map((x) => <li>{x}</li>)}</ul>
+  <h2>{t.research.title}</h2>
+  {t.research.text.map((x) => <p>{x}</p>)}
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li><Route href={f.pfade.forschung} label={n.design} symbol="ph:book-open-bold" /></li>
-      <li><Route href={f.pfade.kontakt} label={n.austausch} symbol="ph:chats-bold" /></li>
+      <li><Route href={backgroundTexts(language).path} label={design.link} symbol="ph:file-text-bold" target="_blank" rel="noopener" extern externNotice={f.frame.newWindow} /></li>
+    </ul>
+  </div>
+  <h2>{t.evaluation.title}</h2>
+  {t.evaluation.text.map((x) => <p>{x}</p>)}
+  <h2>{t.resources.title}</h2>
+  {t.resources.text.map((x) => <p>{x}</p>)}
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
+      <li><Route href={boardsPrintPath(language)} label={SETTINGS_TEXTS[language].printBoards} symbol="ph:printer-bold" /></li>
+      <li><Route href={f.pfade.karte} label={f.cardPage.heading} symbol="ph:identification-card-bold" /></li>
+      <li><Route href={f.pfade.angehoerige} label={help.angehoerige} symbol="ph:users-bold" /></li>
+    </ul>
+  </div>
+  <h2>{t.exchange.title}</h2>
+  {t.exchange.text.map((x) => <p>{x}</p>)}
+  <div data-app-settings>
+    <ul class="app-paths app-list-group app-with-symbol" role="list">
+      <li><Route href={f.pfade.kontakt} label={n.kontakt} symbol="ph:chats-bold" /></li>
     </ul>
   </div>
 </ArticlePage>

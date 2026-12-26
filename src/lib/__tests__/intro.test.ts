@@ -18,7 +18,7 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Setting
       ...(Object.entries({
         settings: p.hilfe, voice: p.ton, language: p.sprache, appearance: p.darstellung, data: p.sicherung, help: p.anleitung,
         speak: p.hilfeKacheln, write: p.hilfeSchreiben, draw: p.hilfeZeichnen, own: p.hilfeEigene, arrange: p.hilfeAnordnen, family: p.angehoerige,
-        sound: p.tonhilfe, otherVoices: p.stimme, technology: p.technik, licences: p.lizenzen,
+        sound: p.tonhilfe, otherVoices: p.stimme, licences: p.lizenzen,
         cardEdit: p.karteBearbeiten, cardPrint: p.karteDrucken, lockScreen: p.ausweis,
       }) as [IntroPage, string][]).map(([key, path]): [string, string] => [path, t[key]]),
       [boardsPrintPath(language), SETTINGS_TEXTS[language].printFor],

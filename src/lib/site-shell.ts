@@ -60,7 +60,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
     },
     contactPage: {
       title: 'Kontakt und Rückmeldung: Tap for Words',
-      description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zu Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
+      description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zu Tap for Words, der kostenlosen Kommunikationshilfe bei Aphasie.',
       heading: 'Kontakt und Rückmeldung',
       zurueck: 'Zurück zu Tap for Words',
       form: {
