@@ -5,8 +5,7 @@ import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { pageTitle } from '../../lib/bases';
-import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
-import { SETTINGS_TEXTS } from '../../lib/settings-texts';
+import { aboutAppTexts, aboutSiteTexts, technologyTexts } from '../../lib/about';
 import { legalPaths } from '../../lib/legal';
 import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
@@ -14,21 +13,18 @@ const { language } = Astro.props;
 const f = appContent(language);
 const u = aboutSiteTexts(language);
 const n = aboutAppTexts(language).nav;
-const s = SETTINGS_TEXTS[language];
-const sentences = u.accessShort.split(/(?<=\.)\s+|(?<=。)/);
-const join = (part: string[]) => part.join(language === 'zh' ? '' : ' ');
-const [offline, onDevice, external] = [join(sentences.slice(0, 2)), sentences[2], join(sentences.slice(3))];
+const { offline, onDevice, external } = technologyTexts(language);
 const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
 <ArticlePage language={language} seite="technik" backHref={f.pfade.info} title={pageTitle(language, n.technik)} description={u.accessText} heading={n.technik} intro={INTRO_TEXTS[language].technology}>
-  <h2>{s.offline}</h2>
-  <p>{offline}</p>
-  <h2>{s.onDevice}</h2>
-  <p>{onDevice}</p>
-  {external && <h2>{s.external}</h2>}
-  {external && <p>{external}</p>}
+  <h2>{offline[0]}</h2>
+  <p>{offline[1]}</p>
+  <h2>{onDevice[0]}</h2>
+  <p>{onDevice[1]}</p>
+  {external[1] && <h2>{external[0]}</h2>}
+  {external[1] && <p>{external[1]}</p>}
   <h2>{f.helpPage.areas.ton.titel}</h2>
   <p>{u.voiceNotice}</p>
   <div data-app-settings>

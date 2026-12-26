@@ -343,9 +343,7 @@ export const pt: AppTexts = {
   },
   desktop: {
     titel: 'Comunicar quando faltam as palavras.',
-    subline: 'Recurso de comunicação gratuito para adultos com afasia.',
-    beschreibung: 'Toque em uma imagem para ouvir uma frase em voz alta. Escreva ou desenhe o que você quer dizer.',
-    features: 'Sem anúncios · Sem cadastro · Em 13 idiomas',
+    languages: 'Em 13 idiomas',
     tryOut: '← Experimente agora.',
     tryOutWrite: '← Escreva uma mensagem para mostrar ou ouvir.',
     tryOutDraw: '← Desenhe o que quer dizer.',

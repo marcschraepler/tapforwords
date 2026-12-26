@@ -6,6 +6,8 @@
  */
 import { Icon } from 'astro-icon/components';
 import { languageTag, APP_NAMES, type Language } from '../../lib/bases';
+import { appContent } from '../../lib/app';
+import { aboutAppTexts } from '../../lib/about';
 import { SITE_LANGUAGES_SORTED, sitePath, siteTexts, type ProductArea } from '../../lib/site-shell';
 
 interface Props {
@@ -39,14 +41,14 @@ const languages = languagePaths
           {w.nav.anwendung}
         </a>
         <a href={w.pfade.ueber} aria-current={area === 'ueber' ? 'page' : undefined}>
-          {w.nav.ueber}
+          {appContent(language).helpPage.areas.info.titel}
         </a>
         <a
           href={w.pfade.forschung}
           hreflang={w.researchForeignLanguage ? 'en' : undefined}
           aria-current={area === 'forschung' ? 'page' : undefined}
         >
-          {w.nav.forschung}
+          {aboutAppTexts(language).nav.fachkraefte}
         </a>
       </nav>
     )}

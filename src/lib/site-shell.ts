@@ -9,7 +9,7 @@ export type ProductArea = 'anwendung' | 'ueber' | 'forschung' | 'kontakt';
 export interface SiteTexts {
   productName: string;
   navLabel: string;
-  nav: { anwendung: string; ueber: string; forschung: string };
+  nav: { anwendung: string; };
   languageLabel: string;
   pfade: { anwendung: string; ueber: string; forschung: string; kontakt: string };
   researchForeignLanguage: boolean;
@@ -23,10 +23,6 @@ export interface SiteTexts {
     title: string;
     description: string;
     heading: string;
-    intro: string;
-    professionalTitle: string;
-    professionalText: string;
-    professionalShort: string;
     zurueck: string;
     form: {
       titel: string;
@@ -47,7 +43,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   de: {
     productName: 'Tap for Words',
     navLabel: 'Bereiche von Tap for Words',
-    nav: { anwendung: 'Ausprobieren', ueber: 'Über die App', forschung: 'Forschung & Gestaltung' },
+    nav: { anwendung: 'Ausprobieren', },
     languageLabel: 'Sprache wählen',
     pfade: {
       anwendung: APP_BASES.de,
@@ -66,10 +62,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Kontakt und Rückmeldung: Tap for Words',
       description: 'Rückmeldungen, fachliche Einschätzungen und Fragen zu Tap for Words, der kostenlosen Sprechhilfe bei Aphasie.',
       heading: 'Kontakt und Rückmeldung',
-      intro: 'Sie haben Tap for Words ausprobiert oder möchten es fachlich begleiten? Wir freuen uns über Ihre Rückmeldung.',
-      professionalTitle: 'Für Fachleute und Einrichtungen',
-      professionalText: 'Sie arbeiten in der Logopädie, Rehabilitation oder Unterstützten Kommunikation? Wir freuen uns über Ihre Erfahrungen mit Tap for Words, insbesondere zur Verständlichkeit, Bedienbarkeit und Nutzung im Alltag.',
-      professionalShort: 'Hinweise zu Gebrauchstauglichkeit, Erprobung und Sprachfassungen sind willkommen.',
       zurueck: 'Zurück zu Tap for Words',
       form: {
         titel: 'Nachricht schreiben',
@@ -88,7 +80,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   en: {
     productName: 'Tap for Words',
     navLabel: 'Tap for Words sections',
-    nav: { anwendung: 'Try it', ueber: 'About the app', forschung: 'Research & design' },
+    nav: { anwendung: 'Try it', },
     languageLabel: 'Choose language',
     pfade: {
       anwendung: APP_BASES.en,
@@ -107,10 +99,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contact and feedback: Tap for Words',
       description: 'Feedback, clinical input and questions about Tap for Words, the free communication aid for aphasia.',
       heading: 'Contact and feedback',
-      intro: 'Have you tried Tap for Words or would you like to review it from a clinical perspective? We welcome your feedback.',
-      professionalTitle: 'For clinicians and organizations',
-      professionalText: 'Do you work in speech and language therapy, rehabilitation or augmentative and alternative communication (AAC)? We welcome your experience with Tap for Words, especially how easy it is to understand and operate and how it is used in everyday life.',
-      professionalShort: 'We welcome input on usability, testing and language versions.',
       zurueck: 'Back to Tap for Words',
       form: {
         titel: 'Send a message',
@@ -129,7 +117,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   fr: {
     productName: 'Tap for Words',
     navLabel: 'Rubriques de Tap for Words',
-    nav: { anwendung: 'Essayer', ueber: 'À propos de l’application', forschung: 'Recherche et conception' },
+    nav: { anwendung: 'Essayer', },
     languageLabel: 'Choisir la langue',
     pfade: {
       anwendung: APP_BASES.fr,
@@ -148,10 +136,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contact et avis : Tap for Words',
       description: 'Retours d’expérience, avis professionnels et questions sur Tap for Words, l’aide à la communication gratuite pour l’aphasie.',
       heading: 'Contact et avis',
-      intro: 'Vous avez essayé Tap for Words ou souhaitez l’évaluer sur le plan professionnel ? Nous serons ravis de recevoir votre avis.',
-      professionalTitle: 'Pour les professionnels et les structures',
-      professionalText: 'Vous travaillez en orthophonie, en rééducation ou en communication alternative et améliorée ? Partagez avec nous votre expérience de Tap for Words, en particulier sur la compréhension, la facilité d’utilisation et l’usage au quotidien.',
-      professionalShort: 'Vos retours sur l’ergonomie, les essais et les langues sont les bienvenus.',
       zurueck: 'Retour à Tap for Words',
       form: {
         titel: 'Écrire un message',
@@ -170,7 +154,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   it: {
     productName: 'Tap for Words',
     navLabel: 'Sezioni di Tap for Words',
-    nav: { anwendung: 'Prova', ueber: 'Sull’app', forschung: 'Ricerca e design' },
+    nav: { anwendung: 'Prova', },
     languageLabel: 'Scegli la lingua',
     pfade: {
       anwendung: APP_BASES.it,
@@ -189,10 +173,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contatto e feedback: Tap for Words',
       description: 'Osservazioni, pareri professionali e domande su Tap for Words, l’aiuto alla comunicazione gratuito per l’afasia.',
       heading: 'Contatto e feedback',
-      intro: 'Ha provato Tap for Words o desidera valutarlo dal punto di vista professionale? Saremo lieti di ricevere un Suo riscontro.',
-      professionalTitle: 'Per professionisti ed enti',
-      professionalText: 'Lavora nella logopedia, nella riabilitazione o nella Comunicazione Aumentativa Alternativa? Ci farebbe piacere conoscere la Sua esperienza con Tap for Words, soprattutto su comprensibilità, facilità d’uso e impiego nella vita di ogni giorno.',
-      professionalShort: 'Sono benvenuti pareri su usabilità, sperimentazione e lingue.',
       zurueck: 'Torna a Tap for Words',
       form: {
         titel: 'Scrivi un messaggio',
@@ -211,7 +191,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   sv: {
     productName: 'Tap for Words',
     navLabel: 'Delar av Tap for Words',
-    nav: { anwendung: 'Prova', ueber: 'Om appen', forschung: 'Forskning och design' },
+    nav: { anwendung: 'Prova', },
     languageLabel: 'Välj språk',
     pfade: {
       anwendung: APP_BASES.sv,
@@ -230,10 +210,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Kontakt och synpunkter: Tap for Words',
       description: 'Synpunkter, fackmässig återkoppling och frågor om Tap for Words, det kostnadsfria samtalsstödet vid afasi.',
       heading: 'Kontakt och synpunkter',
-      intro: 'Har du provat Tap for Words eller vill du ge fackmässig återkoppling? Vi tar gärna emot dina synpunkter.',
-      professionalTitle: 'För vårdpersonal och föreningar',
-      professionalText: 'Arbetar du med logopedi, rehabilitering eller alternativ och kompletterande kommunikation? Vi tar gärna emot dina erfarenheter av Tap for Words, särskilt om hur begriplig och lättanvänd appen är och hur den används i vardagen.',
-      professionalShort: 'Vi välkomnar synpunkter om användbarhet, utprovning och språk.',
       zurueck: 'Tillbaka till Tap for Words',
       form: {
         titel: 'Skriv ett meddelande',
@@ -252,7 +228,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   es: {
     productName: 'Tap for Words',
     navLabel: 'Secciones de Tap for Words',
-    nav: { anwendung: 'Probar', ueber: 'Sobre la aplicación', forschung: 'Investigación y diseño' },
+    nav: { anwendung: 'Probar', },
     languageLabel: 'Elegir idioma',
     pfade: {
       anwendung: APP_BASES.es,
@@ -271,10 +247,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contacto y comentarios: Tap for Words',
       description: 'Comentarios, valoración clínica y preguntas sobre Tap for Words, la ayuda gratuita para hablar en afasia.',
       heading: 'Contacto y comentarios',
-      intro: '¿Ha probado Tap for Words o desea aportar comentarios profesionales? Sus observaciones son bienvenidas.',
-      professionalTitle: 'Para profesionales y asociaciones',
-      professionalText: '¿Trabaja en logopedia, rehabilitación o comunicación aumentativa y alternativa? Nos gustaría conocer su experiencia con Tap for Words, sobre todo en cuanto a la comprensión, la facilidad de uso y la utilización en el día a día.',
-      professionalShort: 'Agradecemos aportaciones sobre usabilidad, pruebas e idiomas.',
       zurueck: 'Volver a Tap for Words',
       form: {
         titel: 'Escribir un mensaje',
@@ -293,7 +265,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   pt: {
     productName: 'Tap for Words',
     navLabel: 'Seções do Tap for Words',
-    nav: { anwendung: 'Experimentar', ueber: 'Sobre o aplicativo', forschung: 'Pesquisa e design' },
+    nav: { anwendung: 'Experimentar', },
     languageLabel: 'Escolher idioma',
     pfade: {
       anwendung: APP_BASES.pt,
@@ -312,10 +284,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contato e retorno: Tap for Words',
       description: 'Comentários, avaliação clínica e dúvidas sobre o Tap for Words, a ajuda gratuita para falar na afasia.',
       heading: 'Contato e retorno',
-      intro: 'Você testou o Tap for Words ou gostaria de enviar um retorno profissional? Suas sugestões são bem-vindas.',
-      professionalTitle: 'Para profissionais e associações',
-      professionalText: 'Você trabalha com fonoaudiologia, reabilitação ou comunicação aumentativa e alternativa? Gostaríamos de conhecer sua experiência com o Tap for Words, principalmente sobre compreensão, facilidade de uso e utilização no dia a dia.',
-      professionalShort: 'Comentários sobre usabilidade, testes e idiomas são bem-vindos.',
       zurueck: 'Voltar para Tap for Words',
       form: {
         titel: 'Escrever uma mensagem',
@@ -334,7 +302,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   nl: {
     productName: 'Tap for Words',
     navLabel: 'Onderdelen van Tap for Words',
-    nav: { anwendung: 'Uitproberen', ueber: 'Over de app', forschung: 'Onderzoek en ontwerp' },
+    nav: { anwendung: 'Uitproberen', },
     languageLabel: 'Taal kiezen',
     pfade: {
       anwendung: APP_BASES.nl,
@@ -353,10 +321,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Contact en feedback: Tap for Words',
       description: 'Feedback, inhoudelijke beoordeling en vragen over Tap for Words, de gratis praathulp bij afasie.',
       heading: 'Contact en feedback',
-      intro: 'Heeft u Tap for Words uitgeprobeerd of wilt u inhoudelijke feedback geven? Wij horen graag uw ervaringen.',
-      professionalTitle: 'Voor zorgprofessionals en verenigingen',
-      professionalText: 'Werkt u in de logopedie, de revalidatie of de ondersteunde communicatie? Wij horen graag uw ervaringen met Tap for Words, vooral over begrijpelijkheid, bedieningsgemak en gebruik in het dagelijks leven.',
-      professionalShort: 'Opmerkingen over bruikbaarheid, praktijktoetsing en taal zijn welkom.',
       zurueck: 'Terug naar Tap for Words',
       form: {
         titel: 'Bericht schrijven',
@@ -375,7 +339,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   pl: {
     productName: 'Tap for Words',
     navLabel: 'Sekcje Tap for Words',
-    nav: { anwendung: 'Wypróbuj', ueber: 'O aplikacji', forschung: 'Badania i projekt' },
+    nav: { anwendung: 'Wypróbuj', },
     languageLabel: 'Wybierz język',
     pfade: {
       anwendung: APP_BASES.pl,
@@ -394,10 +358,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Kontakt i opinie: Tap for Words',
       description: 'Opinie, uwagi merytoryczne i pytania dotyczące Tap for Words, bezpłatnej pomocy w mówieniu przy afazji.',
       heading: 'Kontakt i opinie',
-      intro: 'Wypróbowałeś Tap for Words lub chcesz podzielić się opinią merytoryczną? Chętnie poznamy Twoje uwagi.',
-      professionalTitle: 'Dla specjalistów i stowarzyszeń',
-      professionalText: 'Pracujesz w logopedii, rehabilitacji lub komunikacji wspomagającej i alternatywnej? Chętnie poznamy Twoje doświadczenia z Tap for Words, zwłaszcza dotyczące zrozumiałości, łatwości obsługi i użycia na co dzień.',
-      professionalShort: 'Zapraszamy do uwag o użyteczności, próbach i wersjach językowych.',
       zurueck: 'Powrót do Tap for Words',
       form: {
         titel: 'Napisz wiadomość',
@@ -416,7 +376,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   tr: {
     productName: 'Tap for Words',
     navLabel: 'Tap for Words bölümleri',
-    nav: { anwendung: 'Dene', ueber: 'Uygulama hakkında', forschung: 'Araştırma ve tasarım' },
+    nav: { anwendung: 'Dene', },
     languageLabel: 'Dil seçin',
     pfade: {
       anwendung: APP_BASES.tr,
@@ -435,10 +395,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'İletişim ve geri bildirim: Tap for Words',
       description: 'Afazi için ücretsiz iletişim yardımcısı Tap for Words hakkında geri bildirim, uzman görüşü ve sorular.',
       heading: 'İletişim ve geri bildirim',
-      intro: 'Tap for Words uygulamasını denediniz mi ya da uzman gözüyle değerlendirmek mi istiyorsunuz? Geri bildiriminizi bekliyoruz.',
-      professionalTitle: 'Uzmanlar ve kurumlar için',
-      professionalText: 'Dil ve konuşma terapisi, rehabilitasyon ya da alternatif ve destekleyici iletişim (ADİ) alanında mı çalışıyorsunuz? Tap for Words ile ilgili deneyimlerinizi bekliyoruz, özellikle ne kadar anlaşılır ve kolay olduğunu ve günlük hayatta nasıl kullanıldığını.',
-      professionalShort: 'Anlaşılırlık, denemeler ve dil sürümleri hakkındaki görüşlerinizi bekliyoruz.',
       zurueck: 'Tap for Words uygulamasına dön',
       form: {
         titel: 'Mesaj gönderin',
@@ -457,7 +413,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   uk: {
     productName: 'Tap for Words',
     navLabel: 'Розділи Tap for Words',
-    nav: { anwendung: 'Спробувати', ueber: 'Про застосунок', forschung: 'Дослідження й дизайн' },
+    nav: { anwendung: 'Спробувати', },
     languageLabel: 'Виберіть мову',
     pfade: {
       anwendung: APP_BASES.uk,
@@ -476,10 +432,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Контакт і відгуки: Tap for Words',
       description: 'Відгуки, поради фахівців і запитання про Tap for Words, безкоштовну допомогу у спілкуванні при афазії.',
       heading: 'Контакт і відгуки',
-      intro: 'Ви спробували Tap for Words або хочете оцінити його як фахівець? Ми будемо раді Вашому відгуку.',
-      professionalTitle: 'Для фахівців та установ',
-      professionalText: 'Ви працюєте в логопедії, реабілітації або альтернативній та додатковій комунікації (АДК)? Ми будемо раді Вашому досвіду з Tap for Words: чи він зрозумілий, чи легко ним користуватися і як він допомагає у щоденному житті.',
-      professionalShort: 'Ми раді порадам щодо зручності, випробувань і мовних версій.',
       zurueck: 'Назад до Tap for Words',
       form: {
         titel: 'Надіслати повідомлення',
@@ -498,7 +450,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   ru: {
     productName: 'Tap for Words',
     navLabel: 'Разделы Tap for Words',
-    nav: { anwendung: 'Попробовать', ueber: 'О приложении', forschung: 'Исследования и дизайн' },
+    nav: { anwendung: 'Попробовать', },
     languageLabel: 'Выберите язык',
     pfade: {
       anwendung: APP_BASES.ru,
@@ -517,10 +469,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: 'Контакт и отзывы: Tap for Words',
       description: 'Отзывы, советы специалистов и вопросы о Tap for Words, бесплатной помощи в общении при афазии.',
       heading: 'Контакт и отзывы',
-      intro: 'Вы попробовали Tap for Words или хотите оценить его как специалист? Мы будем рады вашему отзыву.',
-      professionalTitle: 'Для специалистов и учреждений',
-      professionalText: 'Вы работаете в логопедии, реабилитации или альтернативной и дополнительной коммуникации (АДК)? Мы будем рады вашему опыту с Tap for Words: понятно ли приложение, легко ли им пользоваться и как оно помогает в повседневной жизни.',
-      professionalShort: 'Мы рады советам об удобстве, испытаниях и языковых версиях.',
       zurueck: 'Назад к Tap for Words',
       form: {
         titel: 'Отправить сообщение',
@@ -539,7 +487,7 @@ export const APP_SITE: Record<Language, SiteTexts> = {
   zh: {
     productName: 'Tap for Words',
     navLabel: 'Tap for Words 的页面',
-    nav: { anwendung: '试用', ueber: '关于应用', forschung: '研究和设计' },
+    nav: { anwendung: '试用', },
     languageLabel: '选择语言',
     pfade: {
       anwendung: APP_BASES.zh,
@@ -558,10 +506,6 @@ export const APP_SITE: Record<Language, SiteTexts> = {
       title: '联系和反馈：Tap for Words',
       description: '对免费失语症沟通工具 Tap for Words 的反馈、专业建议和问题。',
       heading: '联系和反馈',
-      intro: '您试用过 Tap for Words，或想从专业角度评价它吗？欢迎告诉我们。',
-      professionalTitle: '给专业人员和机构',
-      professionalText: '您从事言语治疗、康复或辅助沟通（AAC）工作吗？欢迎分享您使用 Tap for Words 的经验：它容易懂吗？容易用吗？在日常生活中有帮助吗？',
-      professionalShort: '欢迎对易用性、试用和语言版本提出建议。',
       zurueck: '返回 Tap for Words',
       form: {
         titel: '发送留言',

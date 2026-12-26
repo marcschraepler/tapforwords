@@ -1,9 +1,9 @@
 import { languageTag } from '../bases';
 import { describe, expect, it } from 'vitest';
-import { backgroundTexts } from '../about';
+import { aboutAppTexts, backgroundTexts } from '../about';
 import { siteTexts } from '../site-shell';
 import { WEB_TEXTS } from '../web-texts';
-import { STUDY_TEXTS } from '../study-texts';
+import { PROFESSIONAL_TEXTS } from '../professional-texts';
 import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -711,18 +711,19 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('leads from “Über” to the pages for professionals and families, with the word search last (%s)', (language) => {
     const f = appContent(language);
     const about = page(siteTexts(language).pfade.ueber);
-    const [title, , professionals, family] = WEB_TEXTS[language].ueber.begleitung;
+    const [title, , family] = WEB_TEXTS[language].ueber.begleitung;
     const section = about.match(/<section aria-labelledby="us-begleitung"[\s\S]*?<\/section>/)![0];
     expect(section).toContain(`>${title}</h2>`);
-    expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[f.pfade.fachkraefte, professionals], [f.pfade.angehoerige, family]]);
+    expect([...section.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([[siteTexts(language).pfade.forschung, aboutAppTexts(language).nav.fachkraefte], [f.pfade.angehoerige, family]]);
     const list = about.match(/<ul class="us-welt-liste"[\s\S]*?<\/ul>/)![0];
     expect([...list.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1])).toEqual(WEB_TEXTS[language].ueber.eintraege.map(([t]) => t));
   });
 
-  it.each(LANGUAGES)('invites speech therapists and AAC professionals on “Research & design” (%s)', (language) => {
+  it.each(LANGUAGES)('invites speech therapists and AAC professionals on the research page (%s)', (language) => {
     const html = page(`${appContent(language).pfade.tafel}background/`);
     const section = html.match(/<section class="uh-austausch"[\s\S]*?<\/section>/)![0];
-    for (const text of [backgroundTexts(language).exchangeTitle, ...WEB_TEXTS[language].forschung.austausch, backgroundTexts(language).contactLink]) expect(section).toContain(text);
+    const { intro, interests, interestsList, perspective } = PROFESSIONAL_TEXTS[language].exchange;
+    for (const text of [aboutAppTexts(language).nav.austausch, intro, interests, ...interestsList, ...perspective, backgroundTexts(language).contactLink]) expect(section).toContain(text);
     expect(section).toContain(`href="${siteTexts(language).pfade.kontakt}"`);
   });
 
@@ -755,11 +756,15 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('names purpose, features and QR code in the companion column (%s)', (language) => {
     const f = appContent(language);
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
-    for (const text of [f.desktop.titel, ...f.desktop.features.split(' · ')]) expect(column).toContain(text);
-    expect(column).toContain(f.desktop.beschreibung);
+    const { overview } = PROFESSIONAL_TEXTS[language];
+    const { paragraph1, paragraph2 } = aboutAppTexts(language);
+    const features = [...column.match(/<ul class="app-column-features"[\s\S]*?<\/ul>/)![0].matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]);
+    expect(features).toHaveLength(4);
+    for (const text of features.slice(0, 3)) expect(paragraph2).toContain(text);
+    expect(features[3]).toBe(f.desktop.languages);
+    for (const text of [f.desktop.titel, paragraph1, overview.foundationText, overview.notEvaluated]) expect(column).toContain(text);
     // The research block comes last and leads to the existing page; opening the app stays the main action.
-    expect(column.indexOf(STUDY_TEXTS[language].columnTitle)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
-    expect(column).toContain(backgroundTexts(language).evaluationNotice);
+    expect(column.indexOf(overview.foundation)).toBeGreaterThan(column.indexOf(f.desktop.cardTitle));
     expect(column).toContain(`href="${backgroundTexts(language).path}"`);
     expect(column.indexOf(f.desktop.drawTitle)).toBeLessThan(column.indexOf(f.desktop.cardTitle));
     expect(column).toContain(`href="${f.pfade.zeichnen}"`);

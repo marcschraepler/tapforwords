@@ -323,9 +323,7 @@ export const fr: AppTexts = {
   },
   desktop: {
     titel: 'Communiquer quand les mots manquent.',
-    subline: 'Aide à la communication gratuite pour les adultes avec aphasie.',
-    beschreibung: 'Touchez une image pour faire lire une phrase à voix haute. Écrivez ou dessinez ce que vous voulez dire.',
-    features: 'Sans publicité · Sans inscription · En 13 langues',
+    languages: 'En 13 langues',
     tryOut: '← Essayez dès maintenant.',
     tryOutWrite: '← Écrivez un message à montrer ou à faire lire.',
     tryOutDraw: '← Dessinez ce que vous voulez dire.',

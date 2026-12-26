@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The website and the app now say the same about Tap for Words, the person behind it and the research, word for word and in all 13 languages.
+
 ## [1.14.7] - 2026-12-26
 
 - **New:** If a newer version exists, “About the app” says so at the version number. Tap there to load it. The board stays free of such notices.

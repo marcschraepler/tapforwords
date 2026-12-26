@@ -299,9 +299,7 @@ export const zh: AppTexts = {
   },
   desktop: {
     titel: '找不到词，也能沟通。',
-    subline: '为成年失语症人士提供的免费沟通工具。',
-    beschreibung: '点一张图，就能听到句子。也可以把想说的写出来或画出来。',
-    features: '没有广告 · 无需注册 · 13 种语言',
+    languages: '13 种语言',
     tryOut: '← 现在就试试。',
     tryOutWrite: '← 写一句话，给别人看或读出来。',
     tryOutDraw: '← 画出您的意思。',

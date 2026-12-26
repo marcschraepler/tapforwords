@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
 import { MAKER, NAVIGATOR, STORY_TEXTS, storyLinks } from '../story-texts';
+import { INTRO_TEXTS } from '../intro-texts';
 import { siteTexts } from '../site-shell';
 import { PROFESSIONAL_TEXTS } from '../professional-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
@@ -93,7 +94,7 @@ describe('Tap for Words: information pages in the app', () => {
   it.each(LANGUAGES)('keeps who the app suits, its limits and what is open on the research page (%s)', (language) => {
     const text = new DOMParser().parseFromString(page(backgroundTexts(language).path), 'text/html').querySelector('main, article')!.textContent!;
     const s = SCOPE_TEXTS[language];
-    for (const t of [...s.fitsList, ...s.notForList, s.setUpText, s.unknownText, s.trialText, backgroundTexts(language).evaluationNotice]) expect(text).toContain(t);
+    for (const t of [...s.fitsList, ...s.notForList, s.setUpText, s.unknownText, s.trialText, PROFESSIONAL_TEXTS[language].overview.notEvaluated]) expect(text).toContain(t);
   });
 
   it.each(LANGUAGES)('sets every text page in the shared editorial layout (%s)', (language) => {
@@ -128,10 +129,35 @@ describe('Tap for Words: information pages in the app', () => {
     for (const a of rows) expect(a.querySelector('.sr-only')!.textContent).toContain(f.frame.newWindow);
     expect(rows.map((a) => a.querySelector('.app-path-note')!.parentElement!.textContent)).toEqual([`${MAKER} ${t.makerNote}`, `${NAVIGATOR} ${t.navigatorNote}`]);
     expect(offlinePages(language)).toContain(f.pfade.geschichte);
-    // The website tells the same story from the same source.
-    const website = new DOMParser().parseFromString(page(siteTexts(language).pfade.ueber), 'text/html').querySelector('.us-welt-hinter')!;
-    expect([...website.querySelectorAll('p')].map((e) => e.textContent)).toEqual([t.maker, t.idea, t.project]);
-    expect(website.querySelector('a')!.getAttribute('href')).toBe(links.maker);
+  });
+
+  it.each(LANGUAGES)('website and app say the same about the app, the project, its maker and research (%s)', (language) => {
+    const p = appContent(language).pfade;
+    const w = siteTexts(language).pfade;
+    const n = aboutAppTexts(language).nav;
+    const { design, exchange } = PROFESSIONAL_TEXTS[language];
+    const website = (path: string) => {
+      const article = new DOMParser().parseFromString(page(path), 'text/html').querySelector('article')!;
+      article.querySelectorAll('.sr-only').forEach((x) => x.remove());
+      return article;
+    };
+    const about = website(w.ueber);
+    const professionals = website(w.forschung);
+    // Only in the app: the way to the documentation, which is this very page of the website, and the heading above its form.
+    const onlyApp = [...design.references, design.link, exchange.contact, exchange.privacy];
+    for (const [path, site] of [[p.info, about], [p.geschichte, about], [p.technik, about], [p.fachkraefte, professionals], [p.forschung, professionals], [p.kontakt, professionals]] as const) {
+      const shown = [...site.querySelectorAll('h2, h3, p, li')].map((e) => e.textContent!.trim());
+      const missing = texts(path).filter((t) => !onlyApp.includes(t) && !shown.some((x) => x.includes(t)) && t !== INTRO_TEXTS[language].technology);
+      expect(missing, path).toEqual([]);
+    }
+    expect(website(w.kontakt).textContent).toContain(exchange.privacy);
+    expect(website(w.kontakt).textContent).toContain(exchange.intro);
+    const links = storyLinks(language);
+    expect([...about.querySelectorAll('.us-welt-hinter a')].map((x) => x.getAttribute('href'))).toEqual([links.maker, links.navigator]);
+    // One name per page: heading and navigation of the website, row and title in the app.
+    const header = [...new DOMParser().parseFromString(page(w.ueber), 'text/html').querySelectorAll('.app-site-nav a')].map((x) => x.textContent!.trim());
+    expect(header.slice(1)).toEqual([appContent(language).helpPage.areas.info.titel, n.fachkraefte]);
+    expect([about, professionals].map((x) => x.querySelector('h1')!.textContent)).toEqual(header.slice(1));
   });
 
   it.each(LANGUAGES)('has the whole story in every language, the maker named once, and claims no effect (%s)', (language) => {
@@ -181,22 +207,5 @@ describe('_redirects', () => {
     const rules = readFileSync('public/_redirects', 'utf8').split('\n').filter((z) => z && !z.startsWith('#')).map((z) => z.split(/\s+/)[0]);
     const placeholder = rules.map((q) => /\*|\/:/.test(q));
     expect(placeholder.slice(placeholder.indexOf(true)).every(Boolean)).toBe(true);
-  });
-});
-
-describe('Design principles: name only what the app offers', () => {
-  it.each(Object.entries({
-    de: 'Jede Kachel lässt sich dort bearbeiten, wo sie groß erscheint.',
-    en: 'Each tile can be edited where it is shown large.',
-    fr: 'Chaque case se modifie là où elle s’affiche en grand.',
-    it: 'Ogni casella si modifica dove appare in grande.',
-    sv: 'Varje ruta kan redigeras där den visas stort.',
-    es: 'Cada casilla se edita donde aparece en grande.',
-    pt: 'Cada bloco pode ser editado onde aparece em tamanho grande.',
-    nl: 'Elke tegel is te bewerken waar hij groot verschijnt.',
-    pl: 'Każdy kafelek można edytować tam, gdzie wyświetla się w powiększeniu.',
-  }))('%s: editing in the large display', (language, sentence) => {
-    const principle = backgroundTexts(language as Parameters<typeof backgroundTexts>[0]).prinzipien.find((p) => p.evidence.includes('ireadmore2022'))!;
-    expect(principle.text[1]).toBe(sentence);
   });
 });

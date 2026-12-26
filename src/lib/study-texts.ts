@@ -1,5 +1,5 @@
 /**
- * “Studies on pictures and symbols” on Research & design, and the short research block in the desktop column.
+ * “Studies on pictures and symbols” on Research & design.
  * Figures and limits were checked against the originals, see docs/research-evidence.md. No effect of the app may be claimed here.
  */
 import type { Language } from './bases';
@@ -13,9 +13,6 @@ export const ICON_LABEL_SHARES = [38, 71, 73] as const;
 interface Study { people: string; result: string; limit: string; use: string }
 
 export interface StudyTexts {
-  /** Desktop column. */
-  columnTitle: string;
-  columnText: string;
   heading: string;
   intro: string;
   labels: { people: string; result: string; limit: string; use: string };
@@ -29,8 +26,6 @@ export interface StudyTexts {
 
 export const STUDY_TEXTS: Record<Language, StudyTexts> = {
   de: {
-    columnTitle: 'An Forschung orientierte Gestaltung',
-    columnText: 'Tap for Words orientiert sich an Forschung zur unterstützten Kommunikation, zur Aphasie und zur digitalen Barrierefreiheit. Verständliche Bilder, kurze Beschriftungen und persönliche Fotos sind Teil dieses Gestaltungsansatzes.',
     heading: 'Studien zu Bildern und Symbolen',
     intro: 'Diese Studien haben unsere Entscheidungen zu Bildern, Symbolen und Fotos geprägt. Keine davon hat Tap for Words untersucht.',
     labels: { people: 'Untersucht', result: 'Ergebnis', limit: 'Grenzen', use: 'Bei uns' },
@@ -47,8 +42,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Dass farbige Bilder besser sind als einfarbige Symbole oder umgekehrt, ist damit nicht gezeigt. Auch die Aufteilung der Tafel und die Farben für Ja und Nein sind unsere Annahmen und noch mit Betroffenen zu prüfen.',
   },
   en: {
-    columnTitle: 'Research-informed design',
-    columnText: 'Tap for Words draws on research into augmentative and alternative communication, aphasia and digital accessibility. Clear pictures, short labels and personal photos are part of this design approach.',
     heading: 'Studies on pictures and symbols',
     intro: 'These studies shaped our decisions on pictures, symbols and photos. None of them examined Tap for Words.',
     labels: { people: 'Studied', result: 'Result', limit: 'Limits', use: 'In our app' },
@@ -65,8 +58,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'This does not show that colored pictures are better than plain icons, or the other way round. The arrangement of the board and the colors for Yes and No are also our assumptions and still need to be tested with people with aphasia.',
   },
   fr: {
-    columnTitle: 'Une conception éclairée par la recherche',
-    columnText: 'Tap for Words s’appuie sur la recherche sur la communication alternative et améliorée, l’aphasie et l’accessibilité numérique. Des images claires, des mots courts et des photos personnelles font partie de cette démarche.',
     heading: 'Études sur les images et les symboles',
     intro: 'Ces études ont guidé nos choix d’images, de symboles et de photos. Aucune n’a étudié Tap for Words.',
     labels: { people: 'Étudié', result: 'Résultat', limit: 'Limites', use: 'Chez nous' },
@@ -83,8 +74,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Cela ne montre pas que les images en couleur sont meilleures que les symboles simples, ni l’inverse. La disposition du tableau et les couleurs de Oui et Non sont aussi nos hypothèses, encore à vérifier avec des personnes aphasiques.',
   },
   it: {
-    columnTitle: 'Design orientato alla ricerca',
-    columnText: 'Tap for Words si orienta alla ricerca sulla comunicazione aumentativa e alternativa, sull’afasia e sull’accessibilità digitale. Immagini chiare, parole brevi e foto personali fanno parte di questo approccio.',
     heading: 'Studi su immagini e simboli',
     intro: 'Questi studi hanno guidato le nostre scelte su immagini, simboli e foto. Nessuno ha esaminato Tap for Words.',
     labels: { people: 'Chi e che cosa', result: 'Risultato', limit: 'Limiti', use: 'Da noi' },
@@ -101,8 +90,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Questo non mostra che le immagini a colori siano migliori dei simboli semplici, né il contrario. Anche la disposizione della tabella e i colori di Sì e No sono nostre ipotesi, ancora da verificare con persone con afasia.',
   },
   es: {
-    columnTitle: 'Diseño orientado por la investigación',
-    columnText: 'Tap for Words se orienta en la investigación sobre comunicación aumentativa y alternativa, afasia y accesibilidad digital. Imágenes claras, palabras cortas y fotos personales forman parte de este enfoque.',
     heading: 'Estudios sobre imágenes y símbolos',
     intro: 'Estos estudios han guiado nuestras decisiones sobre imágenes, símbolos y fotos. Ninguno estudió Tap for Words.',
     labels: { people: 'Estudiado', result: 'Resultado', limit: 'Límites', use: 'En la app' },
@@ -119,8 +106,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Esto no muestra que las imágenes en color sean mejores que los símbolos sencillos, ni lo contrario. La disposición del tablero y los colores de Sí y No también son suposiciones nuestras, aún por comprobar con personas con afasia.',
   },
   pt: {
-    columnTitle: 'Design orientado pela pesquisa',
-    columnText: 'O Tap for Words se orienta pela pesquisa sobre comunicação aumentativa e alternativa, afasia e acessibilidade digital. Imagens claras, palavras curtas e fotos pessoais fazem parte dessa abordagem.',
     heading: 'Estudos sobre imagens e símbolos',
     intro: 'Estes estudos orientaram nossas decisões sobre imagens, símbolos e fotos. Nenhum deles estudou o Tap for Words.',
     labels: { people: 'Estudado', result: 'Resultado', limit: 'Limites', use: 'No app' },
@@ -137,8 +122,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Isso não mostra que imagens coloridas sejam melhores que símbolos simples, nem o contrário. A disposição do quadro e as cores de Sim e Não também são suposições nossas, ainda a verificar com pessoas com afasia.',
   },
   nl: {
-    columnTitle: 'Door onderzoek geïnspireerd ontwerp',
-    columnText: 'Tap for Words sluit aan bij onderzoek naar ondersteunde communicatie, afasie en digitale toegankelijkheid. Duidelijke afbeeldingen, korte woorden en persoonlijke foto’s horen bij deze aanpak.',
     heading: 'Studies over afbeeldingen en symbolen',
     intro: 'Deze studies hebben onze keuzes voor afbeeldingen, symbolen en foto’s bepaald. Geen ervan onderzocht Tap for Words.',
     labels: { people: 'Onderzocht', result: 'Resultaat', limit: 'Grenzen', use: 'Bij ons' },
@@ -155,8 +138,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Dit laat niet zien dat gekleurde afbeeldingen beter zijn dan eenvoudige symbolen, of andersom. Ook de indeling van het bord en de kleuren voor Ja en Nee zijn onze aannames en moeten nog met mensen met afasie worden getest.',
   },
   sv: {
-    columnTitle: 'Utformning med stöd i forskning',
-    columnText: 'Tap for Words utgår från forskning om alternativ och kompletterande kommunikation, afasi och digital tillgänglighet. Tydliga bilder, korta ord och egna foton är en del av utformningen.',
     heading: 'Studier om bilder och symboler',
     intro: 'De här studierna har påverkat våra val av bilder, symboler och foton. Ingen av dem har undersökt Tap for Words.',
     labels: { people: 'Undersökt', result: 'Resultat', limit: 'Begränsningar', use: 'Hos oss' },
@@ -173,8 +154,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Det här visar inte att färgbilder är bättre än enkla symboler, eller tvärtom. Tavlans uppdelning och färgerna för Ja och Nej är också våra antaganden och behöver prövas med personer med afasi.',
   },
   pl: {
-    columnTitle: 'Projekt inspirowany badaniami',
-    columnText: 'Tap for Words czerpie z badań nad komunikacją wspomagającą i alternatywną, afazją i dostępnością cyfrową. Zrozumiałe obrazki, krótkie podpisy i osobiste zdjęcia są częścią tego podejścia.',
     heading: 'Badania o obrazkach i symbolach',
     intro: 'Te badania wpłynęły na nasze decyzje dotyczące obrazków, symboli i zdjęć. Żadne z nich nie dotyczyło Tap for Words.',
     labels: { people: 'Kto i co', result: 'Wynik', limit: 'Ograniczenia', use: 'U nas' },
@@ -191,8 +170,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'To nie pokazuje, że kolorowe obrazki są lepsze od prostych symboli ani odwrotnie. Układ tablicy oraz kolory Tak i Nie to także nasze założenia, które trzeba jeszcze sprawdzić z osobami z afazją.',
   },
   tr: {
-    columnTitle: 'Araştırmalardan yararlanan tasarım',
-    columnText: 'Tap for Words; destekleyici ve alternatif iletişim, afazi ve dijital erişilebilirlik araştırmalarından yararlanır. Anlaşılır resimler, kısa yazılar ve kişisel fotoğraflar bu yaklaşımın parçasıdır.',
     heading: 'Resimler ve simgeler üzerine araştırmalar',
     intro: 'Bu araştırmalar resim, simge ve fotoğraf kararlarımızı etkiledi. Hiçbiri Tap for Words’ü incelemedi.',
     labels: { people: 'İncelenen', result: 'Sonuç', limit: 'Sınırlar', use: 'Bizde' },
@@ -209,8 +186,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Bu, renkli resimlerin sade simgelerden daha iyi olduğunu ya da tersini göstermez. Tablonun düzeni ile Evet ve Hayır renkleri de bizim varsayımlarımızdır; afazili kişilerle henüz denenmedi.',
   },
   uk: {
-    columnTitle: 'Дизайн з орієнтиром на дослідження',
-    columnText: 'Tap for Words спирається на дослідження альтернативної та додаткової комунікації, афазії й цифрової доступності. Зрозумілі малюнки, короткі підписи та особисті фото є частиною цього підходу.',
     heading: 'Дослідження про малюнки та символи',
     intro: 'Ці дослідження вплинули на наші рішення щодо малюнків, символів і фото. Жодне з них не вивчало Tap for Words.',
     labels: { people: 'Кого і що вивчали', result: 'Результат', limit: 'Обмеження', use: 'У нас' },
@@ -227,8 +202,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Це не показує, що кольорові малюнки кращі за прості символи чи навпаки. Розташування елементів і кольори для Так і Ні також є нашими припущеннями, які ще треба перевірити з людьми з афазією.',
   },
   ru: {
-    columnTitle: 'Дизайн с ориентиром на исследования',
-    columnText: 'Tap for Words опирается на исследования альтернативной и дополнительной коммуникации, афазии и цифровой доступности. Понятные картинки, короткие подписи и личные фото являются частью этого подхода.',
     heading: 'Исследования о картинках и символах',
     intro: 'Эти исследования повлияли на наши решения о картинках, символах и фото. Ни одно из них не изучало Tap for Words.',
     labels: { people: 'Кого и что изучали', result: 'Результат', limit: 'Ограничение', use: 'У нас' },
@@ -245,8 +218,6 @@ export const STUDY_TEXTS: Record<Language, StudyTexts> = {
     open: 'Это не показывает, что цветные картинки лучше простых символов или наоборот. Расположение элементов и цвета для «Да» и «Нет» тоже являются нашими предположениями, которые ещё нужно проверить с людьми с афазией.',
   },
   zh: {
-    columnTitle: '参考研究的设计',
-    columnText: 'Tap for Words 参考了辅助沟通、失语症和数字无障碍方面的研究。容易看懂的图片、简短的文字和自己的照片，都是这种设计的一部分。',
     heading: '关于图片和符号的研究',
     intro: '这些研究影响了我们对图片、符号和照片的选择。它们都没有研究 Tap for Words。',
     labels: { people: '研究对象和内容', result: '结果', limit: '局限', use: '我们的做法' },

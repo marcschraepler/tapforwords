@@ -12,6 +12,8 @@ Status: last extended 2026-12-25 (section “Evidence to design”). First check
 
 ## Matrix
 
+**Numbers in brackets since 26.12.2026:** the website shows the five design decisions of the app instead of the former principles. Principle 1 is now “Manageable choices”, 3 “Multiple communication modes”, 4 “Personal communication”; the sources of each decision are in `DESIGN_EVIDENCE` (`src/lib/about.ts`).
+
 | ID | What the source says | Population, method | Transfer | Limits | Visibility |
 |---|---|---|---|---|---|
 | petroi2014 | The number of symbols per screen and the number of levels affected accuracy and response time when identifying symbols. | 10 people with Broca aphasia, 10 without; finding symbols on a speech-generating device; experiment. | Supports keeping the number of tiles per view small and adjustable. The location level mattered as well: fewer tiles per page mean more pages, a possible cost of its own. Both effects also appeared in the control group, so they are not specific to aphasia. | No optimal number shown. The figures per condition were not read in full text (publisher page 403), so no text states a number from the study. Small sample, one aphasia type, other devices and symbol sets. | Listed in `STUDIEN`; cited for principle 1 |
@@ -218,7 +220,7 @@ On the evidence as a whole:
 - The motion cue is permitted by WCAG and shaped by the attention research: brief, onset rather than ongoing. Its benefit for adults with aphasia is untested.
 - None of the colours, sizes or timings is clinically validated.
 
-Public text: eighth design principle “Accessible from the first interaction” (`id: 'uh-first-use'`) in `src/lib/about.ts`, all nine languages. It quotes the note, mentions the brief halo and its reduced-motion form, and says that this has not been tested with people with aphasia. It cites `appleOnboarding`, `coga`, `sca` and `rose2011`. The studies on signaling, motion and attention stay internal.
+(Until 26.12.2026.) Public text: eighth design principle “Accessible from the first interaction” (`id: 'uh-first-use'`) in `src/lib/about.ts`, all nine languages. It quotes the note, mentions the brief halo and its reduced-motion form, and says that this has not been tested with people with aphasia. It cites `appleOnboarding`, `coga`, `sca` and `rose2011`. The studies on signaling, motion and attention stay internal.
 
 Computer page: the link beside the phone said “Try it now. Tap a picture.” right next to the note with the same instruction. It now says only “Try it now.” The paragraph above still explains what the app does. Explanation stays in the column, the instruction stays in the app, and the app is understandable on its own when opened on a phone.
 

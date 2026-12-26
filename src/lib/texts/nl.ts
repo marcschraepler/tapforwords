@@ -343,9 +343,7 @@ export const nl: AppTexts = {
   },
   desktop: {
     titel: 'Iets vertellen als woorden moeilijk komen.',
-    subline: 'Gratis communicatiehulp voor volwassenen met afasie.',
-    beschreibung: 'Tik op een afbeelding om een zin te laten voorlezen. Schrijf of teken wat u wilt zeggen.',
-    features: 'Zonder reclame · Zonder registratie · In 13 talen',
+    languages: 'In 13 talen',
     tryOut: '← Probeer het meteen uit.',
     tryOutWrite: '← Schrijf een bericht om te tonen of te laten horen.',
     tryOutDraw: '← Teken wat u bedoelt.',

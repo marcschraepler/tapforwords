@@ -6,10 +6,10 @@
  */
 import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
-import { aboutSiteTexts, backgroundTexts } from '../../lib/about';
+import { aboutAppTexts, backgroundTexts } from '../../lib/about';
 import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
-import { STUDY_TEXTS } from '../../lib/study-texts';
+import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 
 interface Props {
   language: Language;
@@ -23,8 +23,10 @@ interface Props {
 const { language, qrPath = Astro.url.pathname, hinweis: notice = 'fest', board } = Astro.props;
 const f = appContent(language);
 const d = f.desktop;
-const s = STUDY_TEXTS[language];
-const h = backgroundTexts(language);
+const a = aboutAppTexts(language);
+const { overview, design } = PROFESSIONAL_TEXTS[language];
+/** “Kostenlos. Werbefrei. Ohne Anmeldung.” from “Über die App”, plus the number of languages. */
+const features = [...a.paragraph2.split(/[.。]\s*/).filter(Boolean), d.languages];
 const noticeText = { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
 const origin = new URL(f.url).origin;
 const copyTarget = `${origin}${qrPath}`;
@@ -49,11 +51,10 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   ) : (
     <>
       <h2 class="app-column-title">{d.titel}</h2>
-      <p class="app-column-subline">{d.subline}</p>
-      <p class="app-column-description">{d.beschreibung}</p>
+      <p class="app-column-description">{a.paragraph1}</p>
       <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
       <ul class="app-column-features" role="list">
-        {d.features.split(' · ').map((feature) => <li>{feature}</li>)}
+        {features.map((feature) => <li>{feature}</li>)}
       </ul>
     </>
   )}
@@ -100,10 +101,10 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
         <p class="app-column-next"><a class="app-site-link" href={f.pfade.karte}>{d.cardNotice}</a></p>
       </section>
       <section class="app-column-card" aria-labelledby="app-column-research-title">
-        <h3 id="app-column-research-title" class="app-column-card-title">{s.columnTitle}</h3>
-        <p class="app-column-card-text">{s.columnText}</p>
-        <p class="app-column-card-text">{h.evaluationNotice}</p>
-        <p class="app-column-next"><a class="app-site-link" href={h.path}>{aboutSiteTexts(language).researchLink}</a></p>
+        <h3 id="app-column-research-title" class="app-column-card-title">{overview.foundation}</h3>
+        <p class="app-column-card-text">{overview.foundationText}</p>
+        <p class="app-column-card-text">{overview.notEvaluated}</p>
+        <p class="app-column-next"><a class="app-site-link" href={backgroundTexts(language).path}>{design.link}</a></p>
       </section>
     </>
   )}
@@ -129,7 +130,6 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       line-height: 1.15;
       letter-spacing: -0.015em;
     }
-    .app-column-subline { margin: 0 0 0.25rem; font-size: 1.25rem; font-weight: 700; }
     .app-column-description { margin: 0; font-size: 1.125rem; max-width: 44ch; }
     .app-column-try {
       margin: 1rem 0;

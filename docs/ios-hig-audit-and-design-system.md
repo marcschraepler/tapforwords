@@ -200,6 +200,15 @@ People with aphasia and professionals use the same app with separate information
 - **In the app no studies, figures, seals or effects.** The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. It is stored for offline use; the store apps open it in the browser.
 - **Former pages** (`science`, `scope`, `origin`) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
 - Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
+- **Website and app use one wording** (Marc, 26.12.2026). On a computer both are visible at once, so the website pages and the column beside the phone frame show the sentences of the app, never a second version. Change a text in its source and both follow; a test in `info-pages.test.ts` compares them in every language.
+
+| Website | Shows from the app | Only there |
+| --- | --- | --- |
+| `/about/` “About the app” | About, Story and purpose, Technology and privacy | Features, requirements, therapy question, families and associations (`web-texts.ts`) |
+| `/background/` “For professionals” | For professionals, Design and evidence, Research and collaboration | Sources per decision (`DESIGN_EVIDENCE`), word search, picture studies, use and limits, bibliography |
+| `/contact/` | Invitation to give feedback, exchange, notice on patient data | |
+| Column beside the phone | First two paragraphs of About, scientific foundation | QR code, links to try things out |
+
 - Back navigation: Design and evidence, Research and collaboration → *For professionals* → *About* → Settings; Technology and privacy, Story and purpose, Give feedback → About; Licences → Technology and privacy.
 
 ## 15. Help where it is needed (16.12.2026)

@@ -8,7 +8,7 @@ import { WORD_SERVERPROMPT } from '../word-prompt';
 import { filtere, WEBSITE_ID } from '../umami-track';
 import { helpTexts } from '../help-texts';
 import { WORD_PAGES } from '../word-pages';
-import { backgroundTexts, aboutSiteTexts } from '../about';
+import { aboutSiteTexts, wordSearchNote } from '../about';
 
 const template = appContent('de').writePage.wortFinden.prompt;
 const question = (raw: string, v = template) => {
@@ -342,15 +342,15 @@ describe('Find a word: texts for help page, About and research', () => {
   it.each(LANGUAGES)('names the provider only as a placeholder and fills it in on the pages (%s)', (s) => {
     const w = WORD_PAGES[s];
     expect(JSON.stringify(w)).not.toMatch(/ChatGPT|OpenAI/);
-    for (const text of [w.ueber.text, w.ueber.access, w.forschung.text[1]]) expect(text, s).toContain('{anbieter}');
-    expect(JSON.stringify([aboutSiteTexts(s), backgroundTexts(s)])).not.toContain('{anbieter}');
+    for (const text of [w.ueber.access, w.forschung.text[1]]) expect(text, s).toContain('{anbieter}');
+    expect(JSON.stringify([aboutSiteTexts(s), wordSearchNote(s)])).not.toContain('{anbieter}');
     const f = appContent(s);
     const steps = helpTexts(s).wort.steps[0]!;
     expect(steps, s).toContain(f.writePage.wortFinden.titel);
     // The steps name the button of the bar, the text of the search names the heading of the writing page.
     expect(steps, s).toContain(DRAW_TEXTS[s].schreiben);
     expect(f.helpPage.wortFinden.intern.paragraphs[0], s).toContain(f.writePage.messageWrite);
-    for (const [k, v] of Object.entries({ ...w.steps, ...w.ueber, entry: w.entry, area: w.forschung.area, titel: w.forschung.titel })) {
+    for (const [k, v] of Object.entries({ ...w.steps, ...w.ueber, entry: w.entry, titel: w.forschung.titel })) {
       expect(v, `${s}.${k}`).toBeTruthy();
     }
   });
