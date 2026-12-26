@@ -221,6 +221,21 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
+  // The card editor is opened from the card or from the settings; “Fertig” and “Zurück” both lead to where it was opened.
+  const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
+  const settings = back?.dataset.appBack;
+  if (back && done && settings && before && new URL(before, location.origin).href === new URL(settings, location.origin).href) {
+    back.href = settings;
+    done.href = settings;
+    done.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        back.click();
+      },
+      { signal },
+    );
+  }
   /** “Drucken” belongs to the settings but keeps its public address outside them; going back there would run in circles. */
   const belowSettings = (path: string) => [...root.querySelectorAll<HTMLAnchorElement>('[data-app-settings] a')].some((a) => !a.hash && a.pathname === path);
   back?.addEventListener(

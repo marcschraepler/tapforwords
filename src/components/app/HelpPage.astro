@@ -1,12 +1,13 @@
 ---
 /**
- * Settings, reached via the gear at the bottom of the board (back leads there): eight entries in four groups.
+ * Settings, reached via the gear at the bottom of the board (back leads there): nine entries in four groups.
  * The groups carry only an invisible name for screen readers, no visible heading.
- * The gear is the only way to configuration (Marc, 21.12.2026): “Meine Kacheln” therefore stands at the very top
+ * The gear is the only way to configuration (Marc, 21.12.2026). Editing the aphasia card stands at the very top (Marc, 26.12.2026):
+ * the board shows the card, the settings change it. “Meine Kacheln” follows
  * and opens tile management, where new tiles are also created. Printing belongs next to it: boards on paper, not a
  * backup (Marc, 23.12.2026). It is the only way to print, for the personal and the ready-made boards (Marc, 25.12.2026).
  * One row pattern for all: symbol, name, current value, arrow. No explaining second line; explanations belong on the subpages (Marc, 25.12.2026).
- * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, “App installieren” under “Hilfe”.
+ * Otherwise nothing that is already reachable elsewhere: “App installieren” under “Hilfe”.
  */
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
@@ -39,6 +40,7 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 >
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>
+      <li><Route href={f.pfade.karteBearbeiten} label={f.cardPage.editTitle} symbol="ph:identification-card-bold" /></li>
       <li><Route href={`${f.pfade.tafel}#kacheln-anordnen`} label={DRAW_TEXTS[language].mineTiles} symbol="ph:squares-four-bold" /></li>
       <li><Route href={boardsPrintPath(language)} label={s.printBoards} symbol="ph:printer-bold" /></li>
     </ul>
@@ -58,7 +60,7 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
 </AppLayout>
 
 <style>
-  /* All eight entries stay in view as far as possible on short phones. */
+  /* All nine entries stay in view as far as possible on short phones. */
   @media (max-height: 700px) {
     .app-paths + .app-paths { margin-top: 0.75rem; }
     .app-with-symbol > li > :global(.app-path-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }

@@ -21,10 +21,10 @@ const sentencesOf = (language: Language) => TOPICS.flatMap((topic) => helpTexts(
 const form = (value: unknown): unknown => (typeof value === 'string' ? 'text' : Array.isArray(value) ? value.map(form) : Object.fromEntries(Object.entries(value as object).map(([k, w]) => [k, form(w)])));
 
 describe('Sprechhilfe: help', () => {
-  it.each(LANGUAGES)('lists eight entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
+  it.each(LANGUAGES)('lists nine entries in the settings, “Hilfe” before “Über” (%s)', (language) => {
     const f = appContent(language);
     const groups = [...mainPart(f.pfade.hilfe).querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => a.getAttribute('href')));
-    expect(groups).toEqual([[`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
+    expect(groups).toEqual([[f.pfade.karteBearbeiten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)], [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung], [f.pfade.sicherung], [f.pfade.anleitung, f.pfade.info]]);
   });
 
   it.each(LANGUAGES)('lists all topics under “Hilfe” in three groups named after what people want to do (%s)', (language) => {

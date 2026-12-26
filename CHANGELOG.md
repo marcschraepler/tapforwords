@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** You can now edit your aphasia card straight from the settings. “Done” and “Back” then lead back to the settings.
+
 ## [1.15.0] - 2026-12-26
 
 - **New:** Save your aphasia card as a PDF, in credit card size or large. The file is made on your device and is not sent anywhere.

@@ -52,6 +52,32 @@ test('the editor keeps groups closed, says what is filled in and saves at once',
   await expect(page.locator('[data-app-card-status]')).not.toBeEmpty();
 });
 
+test('opened from the settings, the editor leads back there; opened from the card, to the card', async ({ page }) => {
+  await withCard(page, '/de/');
+  await page.locator('.app-dock [data-app-settings-link]').click();
+  const row = page.locator('[data-app-settings] a').first();
+  for (const way of ['[data-app-card-done]', '[data-app-back]']) {
+    await expect(row).toHaveText(/Meinen Ausweis bearbeiten/);
+    await row.click();
+    await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
+    await page.locator(way).click();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+  }
+  await row.click();
+  await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
+  await page.reload();
+  await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+
+  await page.goto('/de/my-card/');
+  await page.locator('a.app-path-link[href$="/my-card/edit/"]').click();
+  await expect(page).toHaveURL(/\/edit\/$/);
+  await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+});
+
 test('when saving fails, the page says so, claims nothing and does not leave with the entry', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/');
   await page.evaluate(() => {
@@ -78,7 +104,7 @@ test('after a failed save “Back” does not discard the entry at once either',
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/my-card\/edit/);
   await page.locator('[data-app-back]').click();
-  await expect(page).toHaveURL(/my-card\/$/);
+  await expect(page).toHaveURL(/\/de\/help\/$/);
 });
 
 test('a change in one window reaches the card in the other', async ({ page, context }) => {

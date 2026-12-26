@@ -780,9 +780,11 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const overview = page(f.pfade.hilfe);
     const allRoutes = [...overview.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     const routes = allRoutes;
-    // Eight entries; “Meine Kacheln” opens the board’s tile management, printing the board follows it, the card is on the board, installing under “Hilfe”.
-    expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
-    for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
+    // Nine entries; editing the card comes first, “Meine Kacheln” opens the board’s tile management, printing the board follows it, installing under “Hilfe”.
+    expect(routes).toEqual([f.pfade.karteBearbeiten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
+    // The card editor belongs to the card; opened from the settings, the browser leads back there (e2e/card.e2e.ts).
+    expect(page(f.pfade.karteBearbeiten)).toContain(`href="${f.pfade.karte}" class="app-back"`);
+    for (const path of routes.slice(2)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
     const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(infoRoutes.slice(0, 4)).toEqual([f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.rueckmeldung, f.pfade.technik]);
     for (const path of infoRoutes.slice(0, 4)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
@@ -801,7 +803,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(overview).not.toContain('class="app-tab"');
     expect(overview).toContain(`href="${f.pfade.tafel}" class="app-back"`);
     expect(overview).not.toContain('data-app-settings-link');
-    for (const path of [...routes.slice(1), f.pfade.karte, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
+    for (const path of [...routes.slice(2), f.pfade.karte, f.pfade.install, f.pfade.fachkraefte, f.pfade.wortFinden, f.pfade.tonhilfe, f.pfade.kontakt]) {
       expect(page(path), path).not.toContain('class="app-tab"');
       expect(page(path), path).not.toContain('data-app-settings-link');
     }

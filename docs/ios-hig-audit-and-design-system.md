@@ -601,6 +601,14 @@ No text below 16 px in these parts.
 - Sheets carry their own `data-app-announcement`, because screen readers ignore regions behind a modal dialog.
 - Forms clear their error as soon as something is entered, and give the focus back after sending has failed. Links to the privacy policy open beside a form, so that nothing typed is lost.
 
+## 33. Editing the aphasia card from the settings (26.12.2026)
+
+Marc's decision of 26.12.2026. The settings have nine entries; this replaces “eight entries” and “aphasia card only on the board” in sections 16, 23 and 30.
+
+- **First row: “Edit my card”**, above “My tiles”. It carries the name of the page it opens, not “My aphasia card”: nobody should expect the card to show there.
+- **Two ways on purpose:** the board shows the card, the settings change it. The card button on the board and “Edit” on the card stay.
+- **“Done” and “Back” lead to where the editor was opened:** the settings or the card. Opened directly by address, both lead to the card.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.
