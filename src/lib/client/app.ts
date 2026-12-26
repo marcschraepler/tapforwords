@@ -22,6 +22,7 @@ import { reset } from './reset';
 import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
 import { comeBack } from './return';
+import { historyGuard } from './history-guard';
 import { lockAfterOpen } from './lock';
 import { discardStrayTaps } from './stray-tap';
 import { showFirstUse, endFirstUse } from './first-use';
@@ -234,6 +235,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const photoAlt = largeImage?.alt ?? '';
 
   const opened = dialog ? lockAfterOpen(dialog, signal) : () => undefined;
+  const guard = historyGuard(signal, () => (dialog?.open ? () => dialog.close() : null));
   keepAwake(root, dialog, signal);
 
   const alignDialog = () => {
@@ -322,6 +324,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       alignDialog();
       dialog.showModal();
       opened();
+      guard.arm();
       endFirstUse(root);
     }
     if (!asCard) adjustWordSize(largeText);

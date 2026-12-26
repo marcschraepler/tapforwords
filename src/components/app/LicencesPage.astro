@@ -1,5 +1,6 @@
 ---
 import ArticlePage from './ArticlePage.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import ExternalNotice from './content/ExternalNotice.astro';
 import { appContent, type Language } from '../../lib/app';
 import { voicesOf } from '../../lib/voice-data';
@@ -23,6 +24,7 @@ const voices = voicesOf(language);
   description={t.areas.lizenzen.description}
   backHref={f.pfade.technik}
   heading={t.areas.lizenzen.titel}
+  intro={INTRO_TEXTS[language].licences}
 >
   <h2>{t.groupCustom}</h2>
   {voices.length > 0 ? (

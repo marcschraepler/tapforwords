@@ -37,9 +37,8 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
       expect(a.querySelectorAll('.app-path-value')).toHaveLength(i >= 2 && i <= 4 ? 1 : 0);
       expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(i >= 2 && i <= 4 ? 2 : 0);
     });
-    const { automatic, system } = APPEARANCE_TEXTS[language];
-    expect(JSON.parse(names[4]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(automatic);
-    expect(system.startsWith(automatic)).toBe(true);
+    const { system } = APPEARANCE_TEXTS[language];
+    expect(JSON.parse(names[4]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(system);
     expect(names[1]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
     expect(names[5]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
     expect(names[2]!.querySelector('[data-app-gender-value]')).not.toBeNull();
@@ -58,7 +57,7 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const f = appContent(language);
     const d = DATA_TEXTS[language];
     const dok = mainPart(f.pfade.sicherung);
-    expect(dok.querySelector('.app-data-info')!.textContent).toBe(d.info);
+    expect(dok.querySelector('[data-app-data-info]')!.textContent).toBe(d.info);
     const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups).toHaveLength(3);
     const actions = [...groups[0]!.querySelectorAll('button')];

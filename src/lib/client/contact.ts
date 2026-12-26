@@ -13,12 +13,15 @@ export function contactForm(form: HTMLFormElement, signal: AbortSignal): void {
     message.hidden = !text;
   };
   form.noValidate = true;
+  form.addEventListener('input', () => report(), { signal });
   const check = botProtection(form, signal);
 
   const replayed = (text?: string) => {
     report(text);
     button.disabled = false;
     button.textContent = label;
+    // Disabling it while sending took the focus away.
+    button.focus();
   };
 
   form.addEventListener(

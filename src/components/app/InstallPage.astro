@@ -4,6 +4,7 @@ import Install from './InstallSteps.astro';
 import ArticlePage from './ArticlePage.astro';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -15,7 +16,7 @@ const devices = [['iPhone', h.install.iphone], ['Android', h.install.android]] a
 <ArticlePage
   language={language}
   seite="install"
-  title={`Tap for Words: ${h.nav.install}`}
+  title={pageTitle(language, h.nav.install)}
   description={t.areas.install.description}
   heading={h.nav.install}
   backHref={f.pfade.anleitung}

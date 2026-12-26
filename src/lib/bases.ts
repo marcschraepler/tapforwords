@@ -57,3 +57,6 @@ export const pictureGuideLanguage = (path: string): ImageLanguage | null =>
 
 /** Language tag for `lang` and `hreflang`: Chinese is the simplified script of mainland China, not Chinese in general. */
 export const languageTag = (language: Language): string => (language === 'zh' ? 'zh-CN' : language);
+
+/** Title of a page in the browser tab. French puts a space before the colon, Chinese uses its own. */
+export const pageTitle = (language: Language, name: string) => `Tap for Words${language === 'fr' ? ' :' : language === 'zh' ? '：' : ':'}${language === 'zh' ? '' : ' '}${name}`;

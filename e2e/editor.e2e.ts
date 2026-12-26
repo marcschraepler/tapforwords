@@ -86,7 +86,7 @@ test('Confirmation lies above the editor; Escape and a tap outside discard nothi
   await page.locator('#app-new-sentence').fill('Toilette');
   await page.locator('[data-app-sheet-close]').click();
   await expect(alarm).toBeVisible();
-  await expect(alarm).toHaveAccessibleName('Kachel verwerfen?');
+  await expect(alarm).toHaveAccessibleName('Ohne Speichern schließen?');
   await expect(alarm).toHaveAccessibleDescription('Ihre Änderungen werden nicht gespeichert.');
   await expect(page.getByRole('button', { name: 'Weiter bearbeiten' })).toBeFocused();
   // The editor behind is locked: focus does not get in, not even with Tab.

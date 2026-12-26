@@ -4,6 +4,14 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** Every settings and help page now begins with one short sentence that says what you can do there, in all 13 languages.
+- **Improved:** In “My tiles”, the instruction for swapping stands directly above the tiles and stays visible while you scroll.
+- **Improved:** Help now explains how to change, delete, hide and bring back a tile, and how to change your aphasia card. Many buttons, questions and messages use plainer words.
+- **Improved:** Lists, choices, messages and spacing look the same on all settings pages.
+- **Fixed:** The back button or back gesture of your phone or browser no longer discards a tile you are editing: the app asks first, and your text stays. It also closes the large view first instead of leaving the page.
+- **Fixed:** On small phones, “Undo” is visible again after you hide or delete a tile.
+- **Fixed:** Screen readers now announce messages in the tile editor and in the lock screen settings.
+
 ## [1.14.6] - 2026-12-26
 
 - **Improved:** “About the app” is clearer: shorter titles, two groups in a logical order, and a new page “Story and purpose” that says why Tap for Words exists and who made it, in all 13 languages.

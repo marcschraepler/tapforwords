@@ -93,7 +93,7 @@ describe('Sprechhilfe: loading with failing photo storage', () => {
 
 describe('Sprechhilfe: reset with unreadable photo storage', () => {
   it('offers deletion, deletes all photos and reports an error honestly', async () => {
-    document.body.innerHTML = `${texts()}<div id="root"><div data-app-reset><div data-app-reset-choice><button data-app-reset-custom></button><p data-app-reset-inventory></p><p data-app-reset-empty></p></div><div data-app-reset-confirm hidden><h2 data-app-reset-title tabindex="-1"></h2><span data-app-reset-sentences></span><span data-app-reset-photos></span><button data-app-reset-keep></button><button data-app-reset-delete></button></div><div data-app-reset-message hidden tabindex="-1"><p data-app-reset-text></p></div></div></div>`;
+    document.body.innerHTML = `${texts()}<div id="root"><div data-app-reset><div data-app-reset-choice><button data-app-reset-custom></button><p data-app-reset-intro></p><p data-app-reset-inventory></p><p data-app-reset-empty></p></div><div data-app-reset-confirm hidden><h2 data-app-reset-title tabindex="-1"></h2><span data-app-reset-sentences></span><span data-app-reset-photos></span><button data-app-reset-keep></button><button data-app-reset-delete></button></div><div data-app-reset-message hidden tabindex="-1"><p data-app-reset-text></p></div></div></div>`;
     vi.mocked(allPhotos).mockRejectedValue(new Error('broken'));
     vi.mocked(deleteAllPhotos).mockRejectedValue(new Error('broken'));
     let now = 10_000;

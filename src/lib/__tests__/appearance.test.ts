@@ -174,8 +174,8 @@ describe('Appearance: saving and selection', () => {
     appearanceChoice(root, from.signal);
     const radios = [...root.querySelectorAll<HTMLElement>('[role="radio"]')];
     const chosen = () => radios.filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent!.trim());
-    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Hell', 'Dunkel', 'Automatisch (wie mein Gerät)']);
-    expect(chosen()).toEqual(['Automatisch (wie mein Gerät)']);
+    expect(radios.map((r) => r.textContent!.trim())).toEqual(['Hell', 'Dunkel', 'Wie mein Gerät']);
+    expect(chosen()).toEqual(['Wie mein Gerät']);
     const before = location.href;
     radios[1]!.click();
     expect(chosen()).toEqual(['Dunkel']);

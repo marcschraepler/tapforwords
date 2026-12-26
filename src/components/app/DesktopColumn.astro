@@ -59,7 +59,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   )}
 
   <section class="app-column-qr" aria-labelledby="app-column-qr-title">
-    <span class="app-column-code" role="img" aria-label={`QR-Code: ${address}`} set:html={qrSvg} />
+    <span class="app-column-code" role="img" aria-label={`QR: ${address}`} set:html={qrSvg} />
     <div class="app-column-qr-info">
       <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : d.qr}</h3>
       <p class="app-column-qr-hint">{board ? boardTexts.scan : d.qrNotice}</p>

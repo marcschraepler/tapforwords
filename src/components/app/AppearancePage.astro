@@ -2,6 +2,7 @@
 /** Einstellungen → Darstellung: light, dark or like the device. A tap takes effect immediately; the page stays open. */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { APPEARANCES } from '../../lib/appearance';
 import { APPEARANCE_TEXTS } from '../../lib/appearance-texts';
 import { appContent, type Language } from '../../lib/app';
@@ -18,13 +19,14 @@ const t = APPEARANCE_TEXTS[language];
   title={t.title}
   description={t.description}
   heading={t.titel}
+  intro={INTRO_TEXTS[language].appearance}
   backHref={f.pfade.hilfe}
   jaNein={false}
 >
   <ul class="app-list-group" role="radiogroup" aria-label={t.titel} data-app-appearance-choice>
     {APPEARANCES.map((d) => (
       <li role="none">
-        <button type="button" class="app-appearance-row" data-app-appearance={d} role="radio" aria-checked="false">
+        <button type="button" class="app-choice-row" data-app-appearance={d} role="radio" aria-checked="false">
           <span>{t[d]}</span>
           <Icon name="ph:check-bold" aria-hidden="true" />
         </button>
@@ -32,28 +34,3 @@ const t = APPEARANCE_TEXTS[language];
     ))}
   </ul>
 </AppLayout>
-
-<style>
-  /* Same row as on the “Sprache” and “Stimme” pages. */
-  .app-appearance-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 3.5rem;
-    padding: 0.625rem 1rem;
-    border: 0;
-    background: var(--app-surface);
-    color: var(--app-ink);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-  .app-appearance-row > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-  .app-appearance-row > svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-blue); visibility: hidden; }
-  .app-appearance-row[aria-checked='true'] { background: var(--app-blue-light); color: var(--app-blue-deep); font-weight: 700; }
-  .app-appearance-row[aria-checked='true'] > svg { visibility: visible; }
-  .app-appearance-row:focus-visible { outline-offset: -4px; }
-</style>

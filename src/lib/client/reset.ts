@@ -57,6 +57,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
     const empty = !content && !rest && !photosUnclear && Object.keys(loadDefaultChanges()).length === 0;
     own.hidden = empty;
     emptyText.hidden = !empty;
+    el('[data-app-reset-intro]').hidden = empty;
     own.disabled = empty;
     inventory.textContent = !content || photosUnclear ? '' : [fill(t.inventory, z), card ? t.inventoryCard : ''].filter(Boolean).join(' ');
   };
@@ -64,6 +65,7 @@ export function reset(root: HTMLElement, signal: AbortSignal): void {
   const report = (text: string) => {
     el('[data-app-reset-text]').textContent = text;
     message.hidden = false;
+    emptyText.hidden = true;
     message.scrollIntoView?.({ block: 'nearest' });
   };
 

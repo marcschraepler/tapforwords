@@ -124,7 +124,7 @@ test('wrong files are explained, also at “Restore data”', async ({ page }) =
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-app-backup-save]').click()]);
   await page.locator('[data-app-tileshare-file]').setInputFiles(await download.path());
   await expect(message(page)).toContainText('würde Ihre Aphasiekarte');
-  await expect(message(page)).toContainText('„Sicherung laden“');
+  await expect(message(page)).toContainText('„Sicherung wiederherstellen“');
   await page.locator('[data-app-backup-file]').setInputFiles(file([{ text: 'A.' }]));
   await expect(sheet(page)).toBeVisible();
   await expect(rows(page)).toHaveCount(1);

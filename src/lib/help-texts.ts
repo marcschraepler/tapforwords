@@ -43,7 +43,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Wichtig',
       notices: ['Sie brauchen dafür Internet.', 'Ihre Beschreibung wird an {anbieter} gesendet, wenn Sie auf „{wordButton}“ tippen.', 'Sie kann auch im Browserverlauf erscheinen.', 'Geben Sie keine Namen, Adressen oder Gesundheitsdaten ein.', 'Die Vorschläge können falsch sein.', '{anbieter} kann eine Anmeldung oder die Zustimmung zu Cookies verlangen.', 'Alle anderen Funktionen von Tap for Words können Sie auch ohne diesen KI-Dienst nutzen.'],
     },
-    ton: { notices: ['Prüfen Sie die Lautstärke Ihres Geräts.', 'Prüfen Sie, ob Kopfhörer oder ein anderes Audiogerät verbunden sind.', 'Öffnen Sie in den Einstellungen den Bereich „{stimme}“.', 'Wählen Sie eine andere Stimme und probieren Sie es erneut.'], testen: 'Stimme testen' },
+    ton: { notices: ['Prüfen Sie die Lautstärke Ihres Geräts.', 'Prüfen Sie, ob Kopfhörer oder ein anderes Audiogerät verbunden sind.', 'Tippen Sie unten auf „{testen}“.', 'Hören Sie nichts? Tippen Sie auf „{moreVoices}“ und wählen Sie eine andere Stimme.'], testen: 'Stimme testen' },
     install: {
       intro: ['Sie können Tap for Words direkt über ein Symbol auf Ihrem Startbildschirm öffnen.', 'So finden Sie die App schneller wieder.'],
       iphone: ['Öffnen Sie Tap for Words in Safari.', 'Tippen Sie auf „Teilen“. Bei neueren iPhones zuerst auf die drei Punkte.', 'Wählen Sie „Zum Home-Bildschirm“.', 'Tippen Sie auf „Hinzufügen“.'],
@@ -55,19 +55,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Tippen Sie auf eine Kachel. Die App zeigt den Inhalt groß an und liest den Text vor.', 'Sie können den Text noch einmal vorlesen lassen. Sie können den Bildschirm auch jemandem zeigen.', 'Mit „Zurück“ und „Weiter“ unter den Kacheln wechseln Sie zwischen den Seiten.'] },
         { titel: '{boards}', steps: ['Tippen Sie oben auf „{boards}“.', 'Wählen Sie zum Beispiel „{hospital}“.', 'Tippen Sie auf ein Bild. Die App zeigt den Satz groß und liest ihn vor.', 'Zurück zu Ihrer eigenen Tafel kommen Sie über „{boards}“ und dann „{back}“.'], saetze: ['Ihre eigenen Kacheln bleiben erhalten.'] },
-        { titel: '{printBoard}', saetze: ['Zum Ausdrucken tippen Sie in den Einstellungen auf „{printBoard}“. Dort finden Sie „{boardPdfs}“. Wählen Sie die gewünschte Tafel. Sie können das PDF speichern oder ausdrucken.', 'Auf jedem PDF steht ein QR-Code. Er öffnet die passende Tafel auf dem Smartphone.'] },
+        { titel: '{printBoard}', steps: ['Tippen Sie in den Einstellungen auf „{printBoard}“.', 'Wählen Sie „{printMine}“ oder eine der fertigen Tafeln.', 'Drucken Sie die Tafel.'], saetze: ['Auf jedem PDF steht ein QR-Code. Er öffnet die passende Tafel auf dem Smartphone.'] },
       ],
       hilfeEigene: [
         { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“ und dann auf „{mineTiles}“.', 'Tippen Sie auf „{neu}“.', 'Schreiben Sie ein Wort oder einen Satz. Sie können auch ein Foto auswählen.', 'Tippen Sie auf „{speichern}“.'] },
+        { titel: 'Kachel ändern oder löschen', steps: ['Tippen Sie auf der Tafel auf die Kachel.', 'Tippen Sie oben auf „{edit}“.', 'Ändern Sie den Text oder das Bild.', 'Tippen Sie auf „{speichern}“.'], saetze: ['Eigene Kacheln können Sie dort auch löschen. Die Kacheln der App können Sie ausblenden.', 'Ausgeblendete Kacheln holen Sie unter „{mineTiles}“ zurück.'] },
         { titel: '{imageAdd}', saetze: ['Sie können eigene Fotos oder die Bilder der App verwenden.', 'Ein Foto kann auch ohne Text als Kachel gespeichert werden.', 'Am Computer können Sie ein kopiertes Bild auch einfügen: mit Strg + V, am Mac mit Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Mit „{aufnehmen}“ können Sie oder ein vertrauter Mensch den Text selbst sprechen.'] },
         { titel: '{myData}', saetze: ['Ihre eigenen Kacheln bleiben auf diesem Gerät. In den Einstellungen unter „{myData}“ können Sie sie sichern und wiederherstellen.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann ganz oben auf „{mineTiles}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
+        { steps: ['Tippen Sie unten auf das Zahnrad „{settings}“.', 'Tippen Sie dann ganz oben auf „{mineTiles}“.', 'Tippen Sie auf eine Kachel und dann auf eine zweite. Die beiden tauschen die Plätze.', 'Tippen Sie auf „{fertig}“, um Ihre Änderungen zu speichern.'], saetze: ['„{undo}“ nimmt die letzte Änderung zurück.', 'Sie können eine Kachel auch mit dem Finger auf eine andere ziehen.', 'Unter „{perPage}“ wählen Sie, wie groß die Kacheln sind.', 'Mit „{back}“ verlassen Sie die Seite. Haben Sie etwas geändert, fragt die App vorher nach. Neue Kacheln bleiben gespeichert.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Sie können den Text vorlesen lassen oder jemandem zeigen.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.'] },
+        { steps: ['Tippen Sie unten auf „{schreiben}“.', 'Schreiben Sie, was Sie sagen möchten.', 'Tippen Sie auf „{showSpeak}“. Die App zeigt den Text groß und liest ihn vor.'], saetze: ['„{largeKeys}“ zeigt große Buchstaben statt der normalen Tastatur.'] },
         { titel: 'Text ändern', saetze: ['„{leeren}“ macht das Feld leer. Haben Sie aus Versehen geleert, tippen Sie auf „{undo}“.'] },
         { titel: 'Text aus einem Foto', saetze: ['Steht der Text auf einem Schild oder Zettel? Viele Smartphones können Text aus einem Foto kopieren. Fügen Sie ihn dann in das Textfeld ein.'] },
       ],
@@ -78,7 +79,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Die Aphasiekarte erklärt anderen Menschen, dass Sie Aphasie haben.'] },
-        { steps: ['Tippen Sie auf der Tafel oben auf „{card}“. Zeigen Sie dann den Bildschirm.', 'Mit „{bearbeiten}“ können Sie Ihre persönlichen Angaben ergänzen.', 'Sie können die Karte auch ausdrucken („{drucken}“) oder als Bild speichern („{lockScreen}“).'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
+        { steps: ['Tippen Sie auf der Tafel oben auf „{card}“.', 'Zeigen Sie den Bildschirm.'] },
+        { titel: 'Karte ändern, drucken oder speichern', steps: ['Tippen Sie auf der Karte auf „{edit}“.', 'Wählen Sie „{bearbeiten}“, „{drucken}“ oder „{lockScreen}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
       ],
       angehoerige: [
         { titel: 'Gemeinsam einrichten', saetze: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
@@ -101,7 +103,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Important',
       notices: ['You need the internet for this.', 'Your description is sent to {anbieter} when you tap “{wordButton}”.', 'It may also appear in your browser history.', 'Do not enter names, addresses or health information.', 'The suggestions can be wrong.', '{anbieter} may ask you to sign in or accept cookies.', 'You can use all other features of Tap for Words without this AI service.'],
     },
-    ton: { notices: ['Check the volume of your device.', 'Check whether headphones or another audio device are connected.', 'Open “{stimme}” in the settings.', 'Choose another voice and try again.'], testen: 'Test voice' },
+    ton: { notices: ['Check the volume of your device.', 'Check whether headphones or another audio device are connected.', 'Tap “{testen}” below.', 'Still no sound? Tap “{moreVoices}” and choose another voice.'], testen: 'Test voice' },
     install: {
       intro: ['You can open Tap for Words with an icon on your Home Screen.', 'This way you find the app faster.'],
       iphone: ['Open Tap for Words in Safari.', 'Tap “Share”. On newer iPhones tap the three dots first.', 'Choose “Add to Home Screen”.', 'Tap “Add”.'],
@@ -113,19 +115,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Tap a tile. The app shows it large and reads the text aloud.', 'You can have the text read again. You can also show the screen to someone.', 'Use “Previous” and “Next” below the tiles to move between your pages.'] },
         { titel: '{boards}', steps: ['Tap “{boards}” at the top.', 'Choose “{hospital}”, for example.', 'Tap a picture. The app shows the sentence large and reads it aloud.', 'To return to your own board, tap “{boards}” and then “{back}”.'], saetze: ['Your own tiles stay as they are.'] },
-        { titel: '{printBoard}', saetze: ['To print, tap “{printBoard}” in the settings. There you will find “{boardPdfs}”. Choose the board you want. You can save or print the PDF.', 'Every PDF has a QR code. It opens the matching board on a smartphone.'] },
+        { titel: '{printBoard}', steps: ['In the settings, tap “{printBoard}”.', 'Choose “{printMine}” or one of the ready-to-use boards.', 'Print the board.'], saetze: ['Every PDF has a QR code. It opens the matching board on a smartphone.'] },
       ],
       hilfeEigene: [
         { steps: ['Tap the gear “{settings}” at the bottom, then tap “{mineTiles}”.', 'Tap “{neu}”.', 'Write a word or a sentence. You can also choose a photo.', 'Tap “{speichern}”.'] },
+        { titel: 'Edit or delete a tile', steps: ['Tap the tile on the board.', 'Tap “{edit}” at the top.', 'Change the text or the picture.', 'Tap “{speichern}”.'], saetze: ['You can also delete your own tiles there. You can hide the tiles of the app.', 'Bring hidden tiles back under “{mineTiles}”.'] },
         { titel: '{imageAdd}', saetze: ['You can use your own photos or the pictures in the app.', 'A photo can also be saved as a tile without any text.', 'On a computer, you can also paste a copied picture: with Ctrl + V, or Cmd + V on a Mac.'] },
         { titel: '{aufnehmen}', saetze: ['With “{aufnehmen}”, you or someone close to you can speak the text yourselves.'] },
         { titel: '{myData}', saetze: ['Your own tiles stay on this device. You can back them up and restore them in the settings under “{myData}”.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{mineTiles}” at the very top.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', 'Put the tiles you use often where they are easy to reach.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
+        { steps: ['Tap the gear “{settings}” at the bottom.', 'Then tap “{mineTiles}” at the very top.', 'Tap one tile, then a second one. The two swap places.', 'Tap “{fertig}” to save your changes.'], saetze: ['“{undo}” takes back the last change.', 'You can also drag a tile onto another one with your finger.', 'Under “{perPage}” you choose how large the tiles are.', '“{back}” leaves the page. If you changed something, the app asks first. New tiles stay saved.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'You can have the text read aloud or show it to someone.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.'] },
+        { steps: ['Tap “{schreiben}” at the bottom.', 'Write what you want to say.', 'Tap “{showSpeak}”. The app shows the text large and reads it aloud.'], saetze: ['“{largeKeys}” shows large letters instead of the standard keyboard.'] },
         { titel: 'Changing the text', saetze: ['“{leeren}” empties the field. If you cleared it by mistake, tap “{undo}”.'] },
         { titel: 'Text from a photo', saetze: ['Is the text on a sign or a note? Many smartphones can copy text from a photo. Then paste it into the text field.'] },
       ],
@@ -136,7 +139,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['The aphasia card tells other people that you have aphasia.'] },
-        { steps: ['On the board, tap “{card}” at the top. Then show the screen.', 'With “{bearbeiten}” you can add your personal details.', 'You can also print the card (“{drucken}”) or save it as a picture (“{lockScreen}”).'], saetze: ['Only enter information that you want other people to see.'] },
+        { steps: ['On the board, tap “{card}” at the top.', 'Show the screen.'] },
+        { titel: 'Edit, print or save the card', steps: ['Tap “{edit}” on the card.', 'Choose “{bearbeiten}”, “{drucken}” or “{lockScreen}”.'], saetze: ['Only enter information that you want other people to see.'] },
       ],
       angehoerige: [
         { titel: 'Set it up together', saetze: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'You can also make voice recordings for personal tiles together.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
@@ -159,7 +163,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Important',
       notices: ['Il vous faut Internet.', 'Votre description est envoyée à {anbieter} quand vous touchez « {wordButton} ».', 'Elle peut aussi apparaître dans l’historique du navigateur.', 'N’écrivez pas de noms, d’adresses ni d’informations de santé.', 'Les propositions peuvent être fausses.', '{anbieter} peut demander une connexion ou l’accord pour les cookies.', 'Toutes les autres fonctions de Tap for Words marchent sans ce service d’IA.'],
     },
-    ton: { notices: ['Vérifiez le volume de votre appareil.', 'Vérifiez si un casque ou un autre appareil audio est connecté.', 'Dans les réglages, ouvrez « {stimme} ».', 'Choisissez une autre voix et réessayez.'], testen: 'Tester la voix' },
+    ton: { notices: ['Vérifiez le volume de votre appareil.', 'Vérifiez si un casque ou un autre appareil audio est connecté.', 'Touchez « {testen} » ci-dessous.', 'Toujours pas de son ? Touchez « {moreVoices} » et choisissez une autre voix.'], testen: 'Tester la voix' },
     install: {
       intro: ['Vous pouvez ouvrir Tap for Words avec une icône sur votre écran d’accueil.', 'Vous retrouvez ainsi l’application plus vite.'],
       iphone: ['Ouvrez Tap for Words dans Safari.', 'Touchez « Partager ». Sur les iPhone récents, touchez d’abord les trois points.', 'Choisissez « Sur l’écran d’accueil ».', 'Touchez « Ajouter ».'],
@@ -171,19 +175,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Touchez une case. L’application l’affiche en grand et lit le texte.', 'Vous pouvez faire relire le texte. Vous pouvez aussi montrer l’écran à quelqu’un.', 'Avec « Précédent » et « Suivant » sous les cases, vous changez de page.'] },
         { titel: '{boards}', steps: ['Touchez « {boards} » en haut.', 'Choisissez par exemple « {hospital} ».', 'Touchez une image. L’application affiche la phrase en grand et la lit.', 'Pour revenir à votre propre tableau, touchez « {boards} », puis « {back} ».'], saetze: ['Vos propres cases sont conservées.'] },
-        { titel: '{printBoard}', saetze: ['Pour imprimer, touchez « {printBoard} » dans les réglages. Vous y trouvez « {boardPdfs} ». Choisissez un tableau. Vous pouvez enregistrer ou imprimer le PDF.', 'Chaque PDF contient un code QR. Il ouvre le tableau correspondant sur un smartphone.'] },
+        { titel: '{printBoard}', steps: ['Dans les réglages, touchez « {printBoard} ».', 'Choisissez « {printMine} » ou l’un des tableaux prêts à l’emploi.', 'Imprimez le tableau.'], saetze: ['Chaque PDF contient un code QR. Il ouvre le tableau correspondant sur un smartphone.'] },
       ],
       hilfeEigene: [
         { steps: ['Touchez la roue dentée « {settings} » en bas, puis « {mineTiles} ».', 'Touchez « {neu} ».', 'Écrivez un mot ou une phrase. Vous pouvez aussi choisir une photo.', 'Touchez « {speichern} ».'] },
+        { titel: 'Modifier ou supprimer une case', steps: ['Touchez la case sur le tableau.', 'Touchez « {edit} » en haut.', 'Changez le texte ou l’image.', 'Touchez « {speichern} ».'], saetze: ['Vous pouvez aussi y supprimer vos propres cases. Les cases de l’application peuvent être masquées.', 'Vous retrouvez les cases masquées sous « {mineTiles} ».'] },
         { titel: '{imageAdd}', saetze: ['Vous pouvez utiliser vos photos ou les images de l’application.', 'Une photo sans texte peut aussi être une case.', 'Sur un ordinateur, vous pouvez aussi coller une image copiée : avec Ctrl + V, ou Cmd + V sur un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Avec « {aufnehmen} », vous ou un proche pouvez enregistrer le texte de votre propre voix.'] },
         { titel: '{myData}', saetze: ['Vos propres cases restent sur cet appareil. Vous pouvez les sauvegarder et les restaurer dans les réglages, sous « {myData} ».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {mineTiles} » tout en haut.', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', 'Placez les cases utiles là où elles sont faciles à toucher.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
+        { steps: ['Touchez la roue dentée « {settings} » en bas.', 'Touchez ensuite « {mineTiles} » tout en haut.', 'Touchez une case, puis une deuxième. Elles échangent leurs places.', 'Touchez « {fertig} » pour enregistrer vos changements.'], saetze: ['« {undo} » annule le dernier changement.', 'Vous pouvez aussi faire glisser une case sur une autre avec le doigt.', 'Sous « {perPage} », vous choisissez la taille des cases.', '« {back} » quitte la page. Si vous avez changé quelque chose, l’application vous pose d’abord la question. Les nouvelles cases restent enregistrées.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Vous pouvez faire lire le texte ou le montrer à quelqu’un.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.'] },
+        { steps: ['Touchez « {schreiben} » en bas.', 'Écrivez ce que vous voulez dire.', 'Touchez « {showSpeak} ». L’application affiche le texte en grand et le lit.'], saetze: ['« {largeKeys} » affiche de grandes lettres à la place du clavier normal.'] },
         { titel: 'Modifier le texte', saetze: ['« {leeren} » vide le champ. Si vous l’avez vidé par erreur, touchez « {undo} ».'] },
         { titel: 'Texte d’une photo', saetze: ['Le texte est sur un panneau ou un papier ? Beaucoup de smartphones peuvent copier le texte d’une photo. Collez-le ensuite dans le champ de texte.'] },
       ],
@@ -194,7 +199,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['La carte d’aphasie explique aux autres que vous êtes aphasique.'] },
-        { steps: ['Sur le tableau, touchez « {card} » en haut. Montrez ensuite l’écran.', 'Avec « {bearbeiten} », vous pouvez ajouter vos informations.', 'Vous pouvez aussi imprimer la carte (« {drucken} ») ou l’enregistrer en image (« {lockScreen} »).'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
+        { steps: ['Sur le tableau, touchez « {card} » en haut.', 'Montrez l’écran.'] },
+        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez « {edit} » sur la carte.', 'Choisissez « {bearbeiten} », « {drucken} » ou « {lockScreen} ».'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
       ],
       angehoerige: [
         { titel: 'Préparer ensemble', saetze: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Vous pouvez aussi enregistrer ensemble des voix pour les cases personnelles.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
@@ -217,7 +223,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Importante',
       notices: ['Serve Internet.', 'La Sua descrizione viene inviata a {anbieter} quando tocca «{wordButton}».', 'Può comparire anche nella cronologia del browser.', 'Non scriva nomi, indirizzi o dati sulla salute.', 'Le proposte possono essere sbagliate.', '{anbieter} può chiedere di accedere o di accettare i cookie.', 'Tutte le altre funzioni di Tap for Words si usano anche senza questo servizio di IA.'],
     },
-    ton: { notices: ['Controlli il volume del dispositivo.', 'Controlli se sono collegate cuffie o un altro dispositivo audio.', 'Nelle impostazioni apra «{stimme}».', 'Scelga un’altra voce e riprovi.'], testen: 'Provare la voce' },
+    ton: { notices: ['Controlli il volume del dispositivo.', 'Controlli se sono collegate cuffie o un altro dispositivo audio.', 'Tocchi «{testen}» qui sotto.', 'Ancora nessun suono? Tocchi «{moreVoices}» e scelga un’altra voce.'], testen: 'Provare la voce' },
     install: {
       intro: ['Può aprire Tap for Words con un’icona sulla schermata Home.', 'Così ritrova l’app più in fretta.'],
       iphone: ['Apra Tap for Words in Safari.', 'Tocchi «Condividi». Sugli iPhone più recenti prima i tre puntini.', 'Scelga «Aggiungi alla schermata Home».', 'Tocchi «Aggiungi».'],
@@ -229,36 +235,38 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Tocchi una casella. L’app la mostra in grande e legge il testo.', 'Può far leggere di nuovo il testo. Può anche mostrare lo schermo a qualcuno.', 'Con «Indietro» e «Avanti» sotto le caselle cambia pagina.'] },
         { titel: '{boards}', steps: ['Tocchi «{boards}» in alto.', 'Scelga per esempio «{hospital}».', 'Tocchi un’immagine. L’app mostra la frase in grande e la legge.', 'Per tornare alla Sua tavola tocchi «{boards}» e poi «{back}».'], saetze: ['Le Sue caselle restano come sono.'] },
-        { titel: '{printBoard}', saetze: ['Per stampare, tocchi «{printBoard}» nelle impostazioni. Lì trova «{boardPdfs}». Scelga la tavola che vuole. Può salvare o stampare il PDF.', 'Ogni PDF ha un codice QR. Apre la tavola corrispondente sullo smartphone.'] },
+        { titel: '{printBoard}', steps: ['Nelle impostazioni tocchi «{printBoard}».', 'Scelga «{printMine}» o una delle tavole pronte all’uso.', 'Stampi la tavola.'], saetze: ['Ogni PDF ha un codice QR. Apre la tavola corrispondente sullo smartphone.'] },
       ],
       hilfeEigene: [
         { steps: ['Tocchi in basso l’ingranaggio «{settings}» e poi «{mineTiles}».', 'Tocchi «{neu}».', 'Scriva una parola o una frase. Può anche scegliere una foto.', 'Tocchi «{speichern}».'] },
+        { titel: 'Modificare o eliminare una casella', steps: ['Tocchi la casella sulla tavola.', 'Tocchi «{edit}» in alto.', 'Cambi il testo o l’immagine.', 'Tocchi «{speichern}».'], saetze: ['Lì può anche eliminare le Sue caselle. Le caselle dell’app si possono nascondere.', 'Ritrova le caselle nascoste in «{mineTiles}».'] },
         { titel: '{imageAdd}', saetze: ['Può usare le Sue foto o le immagini dell’app.', 'Anche una foto senza testo può diventare una casella.', 'Al computer può anche incollare un’immagine copiata: con Ctrl + V, sul Mac con Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}» Lei o una persona cara potete dire il testo con la vostra voce.'] },
-        { titel: '{myData}', saetze: ['Le Sue caselle restano su questo dispositivo. Può salvarle e ripristinarle nelle impostazioni, in «{myData}».'] },
+        { titel: '{myData}', saetze: ['Le Sue caselle restano su questo dispositivo. Può farne una copia e ripristinarla nelle impostazioni, in «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}» in alto.', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Metta le caselle usate spesso dove si toccano facilmente.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
+        { steps: ['Tocchi in basso l’ingranaggio «{settings}».', 'Poi tocchi «{mineTiles}» in alto.', 'Tocchi una casella e poi una seconda. Le due si scambiano di posto.', 'Tocchi «{fertig}» per salvare le modifiche.'], saetze: ['«{undo}» annulla l’ultima modifica.', 'Può anche trascinare una casella su un’altra con il dito.', 'In «{perPage}» sceglie quanto sono grandi le caselle.', 'Con «{back}» lascia la pagina. Se ha cambiato qualcosa, l’app prima chiede conferma. Le nuove caselle restano salvate.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Può far leggere il testo o mostrarlo a qualcuno.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.'] },
+        { steps: ['Tocchi «{schreiben}» in basso.', 'Scriva quello che vuole dire.', 'Tocchi «{showSpeak}». L’app mostra il testo in grande e lo legge.'], saetze: ['«{largeKeys}» mostra lettere grandi al posto della tastiera normale.'] },
         { titel: 'Modificare il testo', saetze: ['«{leeren}» svuota il campo. Se l’ha svuotato per errore, tocchi «{undo}».'] },
         { titel: 'Testo da una foto', saetze: ['Il testo è su un cartello o su un foglio? Molti smartphone possono copiare il testo da una foto. Poi lo incolli nel campo di testo.'] },
       ],
       hilfeZeichnen: [
         { steps: ['Tocchi «{zeichnen}» in basso.', 'Disegni o scriva con il dito sull’area.', 'Mostri il disegno all’altra persona.'], saetze: ['Il disegno resta, anche se esce dalla pagina. Il disegno è salvato solo su questo dispositivo.'] },
-        { titel: '{photo}', saetze: ['Con «{photo}» può disegnare anche su una sua foto. Così può mostrare quale oggetto o quale punto intende.', 'Al computer può anche incollare un’immagine copiata: con Ctrl + V, sul Mac con Cmd + V.'] },
+        { titel: '{photo}', saetze: ['Con «{photo}» può disegnare anche su una Sua foto. Così può mostrare quale oggetto o quale punto intende.', 'Al computer può anche incollare un’immagine copiata: con Ctrl + V, sul Mac con Cmd + V.'] },
         { titel: 'Modificare il disegno', saetze: ['«{undo}» toglie l’ultimo tratto.', '«{restart}» Le dà un’area vuota. Se è stato un errore, tocchi «{undo}».'] },
       ],
       hilfeKarte: [
         { saetze: ['La scheda spiega agli altri che Lei ha l’afasia.'] },
-        { steps: ['Sulla tavola tocchi «{card}» in alto. Poi mostri lo schermo.', 'Con «{bearbeiten}» può aggiungere i Suoi dati personali.', 'Può anche stampare la scheda («{drucken}») o salvarla come immagine («{lockScreen}»).'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
+        { steps: ['Sulla tavola tocchi «{card}» in alto.', 'Mostri lo schermo.'] },
+        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi «{edit}» sulla scheda.', 'Scelga «{bearbeiten}», «{drucken}» o «{lockScreen}».'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
       ],
       angehoerige: [
         { titel: 'Preparare insieme', saetze: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Potete anche registrare insieme la voce per le caselle personali.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
         { titel: 'Nella conversazione', saetze: ['Dia tempo alla persona.', 'Faccia una domanda alla volta.', 'Parli con frasi brevi e naturali.', 'Scriva le parole importanti, per esempio due o tre tra cui scegliere.', 'Lasci che la persona decida cosa mostrare o dire.', 'Anche scrivere, disegnare, una foto o un gesto aiutano a capirsi.'] },
         { titel: 'Scegliere insieme', saetze: ['Chieda di che cosa vuole parlare la persona. Le dia tempo.', 'Se indicare è difficile, concordate prima un segno per sì e per no. Poi indichi le immagini una dopo l’altra.', 'Chieda se ha capito bene. Accetti anche una risposta diversa.', 'Se niente va bene, scrivete o disegnate insieme ciò che si intende.', 'Prima di una visita aprite insieme la tavola «{doctor}». Provate a trovare le frasi adatte.'] },
-        { titel: '{giveTiles}', saetze: ['Può anche preparare caselle sul suo telefono. In «{myData}» trova «{giveTiles}». Sull’altro dispositivo è la persona a scegliere quali vuole.'] },
+        { titel: '{giveTiles}', saetze: ['Può anche preparare caselle sul Suo telefono. In «{myData}» trova «{giveTiles}». Sull’altro dispositivo è la persona a scegliere quali vuole.'] },
         { titel: 'Rendere più facile l’uso', saetze: ['Gli smartphone hanno le loro funzioni di aiuto, per esempio testo più grande, lettura ad alta voce o controllo con un interruttore. Le trova nelle impostazioni del dispositivo, in «Accessibilità».', 'Tap for Words si può usare anche con una tastiera o un interruttore esterno.'] },
         { titel: 'Importante', saetze: ['Ogni persona con afasia ha capacità e bisogni diversi.', 'Adattate insieme l’app a questi bisogni.', 'Tap for Words aiuta a comunicare ogni giorno. L’app non sostituisce la logopedia.'] },
       ],
@@ -275,7 +283,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Importante',
       notices: ['Necesita Internet.', 'Su descripción se envía a {anbieter} cuando toca «{wordButton}».', 'También puede aparecer en el historial del navegador.', 'No escriba nombres, direcciones ni datos de salud.', 'Las propuestas pueden ser incorrectas.', '{anbieter} puede pedir que inicie sesión o acepte cookies.', 'Todas las demás funciones de Tap for Words funcionan sin este servicio de IA.'],
     },
-    ton: { notices: ['Compruebe el volumen del dispositivo.', 'Compruebe si hay auriculares u otro aparato de audio conectado.', 'En los ajustes, abra «{stimme}».', 'Elija otra voz y pruebe de nuevo.'], testen: 'Probar la voz' },
+    ton: { notices: ['Compruebe el volumen del dispositivo.', 'Compruebe si hay auriculares u otro aparato de audio conectado.', 'Toque «{testen}» abajo.', '¿Sigue sin oír nada? Toque «{moreVoices}» y elija otra voz.'], testen: 'Probar la voz' },
     install: {
       intro: ['Puede abrir Tap for Words con un icono en la pantalla de inicio.', 'Así encuentra la app más rápido.'],
       iphone: ['Abra Tap for Words en Safari.', 'Toque «Compartir». En los iPhone recientes, primero los tres puntos.', 'Elija «Añadir a pantalla de inicio».', 'Toque «Añadir».'],
@@ -287,19 +295,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Toque una casilla. La app la muestra en grande y lee el texto en voz alta.', 'Puede pedir que lea el texto otra vez. También puede enseñar la pantalla a alguien.', 'Con «Anterior» y «Siguiente», debajo de las casillas, cambia de página.'] },
         { titel: '{boards}', steps: ['Toque «{boards}» arriba.', 'Elija, por ejemplo, «{hospital}».', 'Toque una imagen. La app muestra la frase en grande y la lee en voz alta.', 'Para volver a su propio tablero, toque «{boards}» y después «{back}».'], saetze: ['Sus propias casillas se conservan.'] },
-        { titel: '{printBoard}', saetze: ['Para imprimir, toque «{printBoard}» en los ajustes. Allí encontrará «{boardPdfs}». Elija el tablero que quiera. Puede guardar o imprimir el PDF.', 'Cada PDF tiene un código QR. Abre el tablero correspondiente en el teléfono.'] },
+        { titel: '{printBoard}', steps: ['En los ajustes, toque «{printBoard}».', 'Elija «{printMine}» o uno de los tableros listos para usar.', 'Imprima el tablero.'], saetze: ['Cada PDF tiene un código QR. Abre el tablero correspondiente en el teléfono.'] },
       ],
       hilfeEigene: [
         { steps: ['Toque abajo la rueda dentada «{settings}» y luego «{mineTiles}».', 'Toque «{neu}».', 'Escriba una palabra o una frase. También puede elegir una foto.', 'Toque «{speichern}».'] },
+        { titel: 'Editar o eliminar una casilla', steps: ['Toque la casilla en el tablero.', 'Toque «{edit}» arriba.', 'Cambie el texto o la imagen.', 'Toque «{speichern}».'], saetze: ['Allí también puede eliminar sus propias casillas. Las casillas de la app se pueden ocultar.', 'Recupere las casillas ocultas en «{mineTiles}».'] },
         { titel: '{imageAdd}', saetze: ['Puede usar sus fotos o las imágenes de la app.', 'Una foto sin texto también puede ser una casilla.', 'En un ordenador también puede pegar una imagen copiada: con Ctrl + V, o Cmd + V en un Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Con «{aufnehmen}», usted o una persona cercana puede decir el texto con su voz.'] },
-        { titel: '{myData}', saetze: ['Sus propias casillas se quedan en este dispositivo. Puede guardarlas y restaurarlas en los ajustes, en «{myData}».'] },
+        { titel: '{myData}', saetze: ['Sus propias casillas se quedan en este dispositivo. Puede hacer una copia y restaurarla en los ajustes, en «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{mineTiles}», arriba del todo.', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Ponga las casillas que usa mucho donde sea fácil tocarlas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
+        { steps: ['Toque abajo la rueda dentada «{settings}».', 'Luego toque «{mineTiles}», arriba del todo.', 'Toque una casilla y después otra. Las dos cambian de sitio.', 'Toque «{fertig}» para guardar los cambios.'], saetze: ['«{undo}» deshace el último cambio.', 'También puede arrastrar una casilla sobre otra con el dedo.', 'En «{perPage}» elige el tamaño de las casillas.', 'Con «{back}» sale de la página. Si ha cambiado algo, la app pregunta antes. Las casillas nuevas siguen guardadas.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Puede hacer que se lea el texto o enseñarlo a alguien.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.'] },
+        { steps: ['Toque «{schreiben}» abajo.', 'Escriba lo que quiere decir.', 'Toque «{showSpeak}». La app muestra el texto en grande y lo lee.'], saetze: ['«{largeKeys}» muestra letras grandes en lugar del teclado normal.'] },
         { titel: 'Cambiar el texto', saetze: ['«{leeren}» vacía el campo. Si lo vació por error, toque «{undo}».'] },
         { titel: 'Texto de una foto', saetze: ['¿El texto está en un cartel o en un papel? Muchos teléfonos pueden copiar el texto de una foto. Después, péguelo en el campo de texto.'] },
       ],
@@ -310,7 +319,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['La tarjeta explica a otras personas que usted tiene afasia.'] },
-        { steps: ['En el tablero, toque «{card}» arriba. Después enseñe la pantalla.', 'Con «{bearbeiten}» puede añadir sus datos personales.', 'También puede imprimir la tarjeta («{drucken}») o guardarla como imagen («{lockScreen}»).'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
+        { steps: ['En el tablero, toque «{card}» arriba.', 'Enseñe la pantalla.'] },
+        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque «{edit}» en la tarjeta.', 'Elija «{bearbeiten}», «{drucken}» o «{lockScreen}».'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
       ],
       angehoerige: [
         { titel: 'Prepararlo juntos', saetze: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'También pueden hacer juntos grabaciones de voz para casillas personales.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
@@ -333,7 +343,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Importante',
       notices: ['Você precisa de internet.', 'Sua descrição é enviada para {anbieter} quando você toca em «{wordButton}».', 'Ela também pode aparecer no histórico do navegador.', 'Não escreva nomes, endereços nem dados de saúde.', 'As sugestões podem estar erradas.', '{anbieter} pode pedir login ou a aceitação de cookies.', 'Todas as outras funções do Tap for Words funcionam sem esse serviço de IA.'],
     },
-    ton: { notices: ['Verifique o volume do dispositivo.', 'Verifique se há fones ou outro aparelho de áudio conectado.', 'Nos ajustes, abra «{stimme}».', 'Escolha outra voz e tente de novo.'], testen: 'Testar a voz' },
+    ton: { notices: ['Verifique o volume do dispositivo.', 'Verifique se há fones ou outro aparelho de áudio conectado.', 'Toque em «{testen}» abaixo.', 'Ainda sem som? Toque em «{moreVoices}» e escolha outra voz.'], testen: 'Testar a voz' },
     install: {
       intro: ['Você pode abrir o Tap for Words por um ícone na tela inicial.', 'Assim você encontra o app mais rápido.'],
       iphone: ['Abra o Tap for Words no Safari.', 'Toque em «Compartilhar». Em iPhones recentes, primeiro nos três pontos.', 'Escolha «Adicionar à Tela de Início».', 'Toque em «Adicionar».'],
@@ -345,19 +355,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Toque em um bloco. O app mostra o conteúdo grande e lê o texto.', 'Você pode pedir para ler o texto de novo. Você também pode mostrar a tela a alguém.', 'Com «Anterior» e «Próxima», abaixo dos blocos, você muda de página.'] },
         { titel: '{boards}', steps: ['Toque em «{boards}» no alto da tela.', 'Escolha, por exemplo, «{hospital}».', 'Toque em uma imagem. O app mostra a frase grande e lê em voz alta.', 'Para voltar à sua própria prancha, toque em «{boards}» e depois em «{back}».'], saetze: ['Seus próprios blocos continuam guardados.'] },
-        { titel: '{printBoard}', saetze: ['Para imprimir, toque em «{printBoard}» nos ajustes. Lá você encontra «{boardPdfs}». Escolha a prancha. Você pode salvar ou imprimir o PDF.', 'Cada PDF tem um código QR. Ele abre a prancha correspondente no celular.'] },
+        { titel: '{printBoard}', steps: ['Nos ajustes, toque em «{printBoard}».', 'Escolha «{printMine}» ou uma das pranchas prontas.', 'Imprima a prancha.'], saetze: ['Cada PDF tem um código QR. Ele abre a prancha correspondente no celular.'] },
       ],
       hilfeEigene: [
         { steps: ['Toque na engrenagem «{settings}» na parte de baixo e depois em «{mineTiles}».', 'Toque em «{neu}».', 'Escreva uma palavra ou uma frase. Você também pode escolher uma foto.', 'Toque em «{speichern}».'] },
+        { titel: 'Editar ou apagar um bloco', steps: ['Toque no bloco na prancha.', 'Toque em «{edit}» no alto.', 'Mude o texto ou a imagem.', 'Toque em «{speichern}».'], saetze: ['Ali você também pode apagar os seus próprios blocos. Os blocos do app podem ser ocultados.', 'Recupere os blocos ocultos em «{mineTiles}».'] },
         { titel: '{imageAdd}', saetze: ['Você pode usar suas fotos ou as imagens do app.', 'Uma foto sem texto também pode ser um bloco.', 'No computador, você também pode colar uma imagem copiada: com Ctrl + V, ou Cmd + V no Mac.'] },
         { titel: '{aufnehmen}', saetze: ['Com «{aufnehmen}», você ou alguém próximo pode dizer o texto com a própria voz.'] },
         { titel: '{myData}', saetze: ['Seus próprios blocos ficam neste dispositivo. Você pode fazer backup e restaurá-los nos ajustes, em «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{mineTiles}», bem no alto.', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Coloque os blocos mais usados onde são fáceis de tocar.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
+        { steps: ['Toque na engrenagem «{settings}» na parte de baixo.', 'Depois toque em «{mineTiles}», bem no alto.', 'Toque em um bloco e depois em outro. Os dois trocam de lugar.', 'Toque em «{fertig}» para salvar as mudanças.'], saetze: ['«{undo}» desfaz a última mudança.', 'Você também pode arrastar um bloco até outro com o dedo.', 'Em «{perPage}» você escolhe o tamanho dos blocos.', 'Com «{back}» você sai da página. Se mudou algo, o app pergunta antes. Os blocos novos continuam salvos.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Você pode ouvir o texto ou mostrá-lo a alguém.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.'] },
+        { steps: ['Toque em «{schreiben}» embaixo.', 'Escreva o que você quer dizer.', 'Toque em «{showSpeak}». O app mostra o texto grande e lê em voz alta.'], saetze: ['«{largeKeys}» mostra letras grandes no lugar do teclado normal.'] },
         { titel: 'Mudar o texto', saetze: ['«{leeren}» limpa o campo. Se limpou por engano, toque em «{undo}».'] },
         { titel: 'Texto de uma foto', saetze: ['O texto está em uma placa ou em um papel? Muitos celulares podem copiar o texto de uma foto. Depois, cole no campo de texto.'] },
       ],
@@ -368,7 +379,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['O cartão explica a outras pessoas que você tem afasia.'] },
-        { steps: ['Na prancha, toque em «{card}» no alto. Depois mostre a tela.', 'Com «{bearbeiten}» você pode acrescentar seus dados pessoais.', 'Você também pode imprimir o cartão («{drucken}») ou salvá-lo como imagem («{lockScreen}»).'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
+        { steps: ['Na prancha, toque em «{card}» no alto.', 'Mostre a tela.'] },
+        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque em «{edit}» no cartão.', 'Escolha «{bearbeiten}», «{drucken}» ou «{lockScreen}».'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
       ],
       angehoerige: [
         { titel: 'Preparar juntos', saetze: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Vocês também podem fazer juntos gravações de voz para blocos pessoais.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
@@ -391,7 +403,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Belangrijk',
       notices: ['U hebt hiervoor internet nodig.', 'Uw beschrijving wordt naar {anbieter} gestuurd als u op ‘{wordButton}’ tikt.', 'Zij kan ook in de browsergeschiedenis staan.', 'Typ geen namen, adressen of gezondheidsgegevens.', 'De voorstellen kunnen fout zijn.', '{anbieter} kan vragen om in te loggen of cookies te accepteren.', 'Alle andere functies van Tap for Words werken ook zonder deze AI-dienst.'],
     },
-    ton: { notices: ['Controleer het volume van uw apparaat.', 'Controleer of een koptelefoon of ander geluidsapparaat is verbonden.', 'Open in de instellingen ‘{stimme}’.', 'Kies een andere stem en probeer het opnieuw.'], testen: 'Stem testen' },
+    ton: { notices: ['Controleer het volume van uw apparaat.', 'Controleer of een koptelefoon of ander geluidsapparaat is verbonden.', 'Tik hieronder op ‘{testen}’.', 'Nog steeds geen geluid? Tik op ‘{moreVoices}’ en kies een andere stem.'], testen: 'Stem testen' },
     install: {
       intro: ['U kunt Tap for Words openen met een icoon op uw beginscherm.', 'Zo vindt u de app sneller terug.'],
       iphone: ['Open Tap for Words in Safari.', 'Tik op ‘Deel’. Op nieuwere iPhones eerst op de drie puntjes.', 'Kies ‘Zet op beginscherm’.', 'Tik op ‘Voeg toe’.'],
@@ -403,19 +415,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Tik op een tegel. De app toont de inhoud groot en leest de tekst voor.', 'U kunt de tekst nog eens laten voorlezen. U kunt het scherm ook aan iemand laten zien.', 'Met ‘Vorige’ en ‘Volgende’ onder de tegels gaat u naar een andere pagina.'] },
         { titel: '{boards}', steps: ['Tik bovenaan op ‘{boards}’.', 'Kies bijvoorbeeld ‘{hospital}’.', 'Tik op een plaatje. De app toont de zin groot en leest hem voor.', 'Terug naar uw eigen bord gaat u via ‘{boards}’ en dan ‘{back}’.'], saetze: ['Uw eigen tegels blijven bewaard.'] },
-        { titel: '{printBoard}', saetze: ['Wilt u printen? Tik in de instellingen op ‘{printBoard}’. Daar vindt u ‘{boardPdfs}’. Kies het bord dat u wilt. U kunt de pdf opslaan of printen.', 'Op elke pdf staat een QR-code. Die opent het juiste bord op de smartphone.'] },
+        { titel: '{printBoard}', steps: ['Tik in de instellingen op ‘{printBoard}’.', 'Kies ‘{printMine}’ of een van de kant-en-klare borden.', 'Print het bord.'], saetze: ['Op elke pdf staat een QR-code. Die opent het juiste bord op de smartphone.'] },
       ],
       hilfeEigene: [
         { steps: ['Tik onderaan op het tandwiel ‘{settings}’ en dan op ‘{mineTiles}’.', 'Tik op ‘{neu}’.', 'Schrijf een woord of een zin. U kunt ook een foto kiezen.', 'Tik op ‘{speichern}’.'] },
+        { titel: 'Een tegel wijzigen of verwijderen', steps: ['Tik op het bord op de tegel.', 'Tik bovenaan op ‘{edit}’.', 'Wijzig de tekst of de afbeelding.', 'Tik op ‘{speichern}’.'], saetze: ['Daar kunt u uw eigen tegels ook verwijderen. De tegels van de app kunt u verbergen.', 'Verborgen tegels haalt u terug bij ‘{mineTiles}’.'] },
         { titel: '{imageAdd}', saetze: ['U kunt eigen foto’s of de plaatjes van de app gebruiken.', 'Een foto zonder tekst kan ook een tegel zijn.', 'Op een computer kunt u een gekopieerd plaatje ook plakken: met Ctrl + V, op een Mac met Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Met ‘{aufnehmen}’ kunt u of een naaste de tekst zelf inspreken.'] },
-        { titel: '{myData}', saetze: ['Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u ze bij ‘{myData}’ opslaan en terugzetten.'] },
+        { titel: '{myData}', saetze: ['Uw eigen tegels blijven op dit apparaat. In de instellingen kunt u bij ‘{myData}’ een back-up maken en terugzetten.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan helemaal bovenaan op ‘{mineTiles}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Zet tegels die u vaak gebruikt op een makkelijke plek.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
+        { steps: ['Tik onderaan op het tandwiel ‘{settings}’.', 'Tik dan helemaal bovenaan op ‘{mineTiles}’.', 'Tik op een tegel en dan op een tweede. De twee wisselen van plaats.', 'Tik op ‘{fertig}’ om uw wijzigingen op te slaan.'], saetze: ['‘{undo}’ draait de laatste wijziging terug.', 'U kunt een tegel ook met uw vinger naar een andere slepen.', 'Bij ‘{perPage}’ kiest u hoe groot de tegels zijn.', 'Met ‘{back}’ verlaat u de pagina. Hebt u iets gewijzigd, dan vraagt de app het eerst. Nieuwe tegels blijven bewaard.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'U kunt de tekst laten voorlezen of aan iemand laten zien.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.'] },
+        { steps: ['Tik onderaan op ‘{schreiben}’.', 'Schrijf wat u wilt zeggen.', 'Tik op ‘{showSpeak}’. De app toont de tekst groot en leest hem voor.'], saetze: ['‘{largeKeys}’ toont grote letters in plaats van het gewone toetsenbord.'] },
         { titel: 'De tekst wijzigen', saetze: ['‘{leeren}’ maakt het veld leeg. Per ongeluk leeggemaakt? Tik dan op ‘{undo}’.'] },
         { titel: 'Tekst van een foto', saetze: ['Staat de tekst op een bord of briefje? Veel smartphones kunnen tekst uit een foto kopiëren. Plak de tekst daarna in het tekstveld.'] },
       ],
@@ -426,7 +439,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['De afasiekaart legt anderen uit dat u afasie hebt.'] },
-        { steps: ['Tik op het bord bovenaan op ‘{card}’. Laat daarna het scherm zien.', 'Met ‘{bearbeiten}’ kunt u uw persoonlijke gegevens invullen.', 'U kunt de kaart ook printen (‘{drucken}’) of als afbeelding opslaan (‘{lockScreen}’).'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
+        { steps: ['Tik op het bord bovenaan op ‘{card}’.', 'Laat het scherm zien.'] },
+        { titel: 'De kaart wijzigen, printen of bewaren', steps: ['Tik op de kaart op ‘{edit}’.', 'Kies ‘{bearbeiten}’, ‘{drucken}’ of ‘{lockScreen}’.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
       ],
       angehoerige: [
         { titel: 'Samen instellen', saetze: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'U kunt ook samen stemopnamen maken voor persoonlijke tegels.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
@@ -449,7 +463,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Viktigt',
       notices: ['Du behöver internet för detta.', 'Din beskrivning skickas till {anbieter} när du trycker på ”{wordButton}”.', 'Den kan också synas i webbläsarens historik.', 'Skriv inga namn, adresser eller uppgifter om hälsa.', 'Förslagen kan vara fel.', '{anbieter} kan be dig logga in eller godkänna kakor.', 'Alla andra funktioner i Tap for Words fungerar utan den här AI-tjänsten.'],
     },
-    ton: { notices: ['Kontrollera volymen på enheten.', 'Kontrollera om hörlurar eller en annan ljudenhet är anslutna.', 'Öppna ”{stimme}” i inställningarna.', 'Välj en annan röst och försök igen.'], testen: 'Testa rösten' },
+    ton: { notices: ['Kontrollera volymen på enheten.', 'Kontrollera om hörlurar eller en annan ljudenhet är anslutna.', 'Tryck på ”{testen}” nedan.', 'Hörs fortfarande inget? Tryck på ”{moreVoices}” och välj en annan röst.'], testen: 'Testa rösten' },
     install: {
       intro: ['Du kan öppna Tap for Words med en ikon på hemskärmen.', 'Då hittar du appen snabbare.'],
       iphone: ['Öppna Tap for Words i Safari.', 'Tryck på ”Dela”. På nyare iPhone trycker du först på de tre prickarna.', 'Välj ”Lägg till på hemskärmen”.', 'Tryck på ”Lägg till”.'],
@@ -461,19 +475,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Tryck på en ruta. Appen visar innehållet stort och läser upp texten.', 'Du kan få texten uppläst igen. Du kan också visa skärmen för någon.', 'Med ”Förra” och ”Nästa” nedanför rutorna byter du sida.'] },
         { titel: '{boards}', steps: ['Tryck på ”{boards}” högst upp.', 'Välj till exempel ”{hospital}”.', 'Tryck på en bild. Appen visar meningen stort och läser upp den.', 'Du kommer tillbaka till din egen tavla med ”{boards}” och sedan ”{back}”.'], saetze: ['Dina egna rutor finns kvar.'] },
-        { titel: '{printBoard}', saetze: ['Vill du skriva ut? Tryck på ”{printBoard}” i inställningarna. Där finns ”{boardPdfs}”. Välj den tavla du vill ha. Du kan spara PDF-filen eller skriva ut den.', 'Varje PDF har en QR-kod. Den öppnar rätt tavla i telefonen.'] },
+        { titel: '{printBoard}', steps: ['Tryck på ”{printBoard}” i inställningarna.', 'Välj ”{printMine}” eller någon av de färdiga tavlorna.', 'Skriv ut tavlan.'], saetze: ['Varje PDF har en QR-kod. Den öppnar rätt tavla i telefonen.'] },
       ],
       hilfeEigene: [
         { steps: ['Tryck på kugghjulet ”{settings}” längst ner och sedan på ”{mineTiles}”.', 'Tryck på ”{neu}”.', 'Skriv ett ord eller en mening. Du kan också välja ett foto.', 'Tryck på ”{speichern}”.'] },
+        { titel: 'Ändra eller ta bort en ruta', steps: ['Tryck på rutan på tavlan.', 'Tryck på ”{edit}” högst upp.', 'Ändra texten eller bilden.', 'Tryck på ”{speichern}”.'], saetze: ['Där kan du också ta bort dina egna rutor. Appens rutor kan du dölja.', 'Dolda rutor hämtar du tillbaka under ”{mineTiles}”.'] },
         { titel: '{imageAdd}', saetze: ['Du kan använda egna foton eller bilderna i appen.', 'Ett foto utan text kan också vara en ruta.', 'På en dator kan du också klistra in en kopierad bild: med Ctrl + V, på en Mac med Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Med ”{aufnehmen}” kan du eller en närstående själv läsa in texten.'] },
         { titel: '{myData}', saetze: ['Dina egna rutor stannar på den här enheten. I inställningarna under ”{myData}” kan du säkerhetskopiera och återställa dem.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{mineTiles}” högst upp.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Lägg rutor som du använder ofta så att de är lätta att nå.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
+        { steps: ['Tryck på kugghjulet ”{settings}” längst ner.', 'Tryck sedan på ”{mineTiles}” högst upp.', 'Tryck på en ruta och sedan på en annan. De två byter plats.', 'Tryck på ”{fertig}” för att spara ändringarna.'], saetze: ['”{undo}” tar tillbaka den senaste ändringen.', 'Du kan också dra en ruta till en annan med fingret.', 'Under ”{perPage}” väljer du hur stora rutorna är.', 'Med ”{back}” lämnar du sidan. Har du ändrat något frågar appen först. Nya rutor är kvar.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Du kan få texten uppläst eller visa den för någon.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.'] },
+        { steps: ['Tryck på ”{schreiben}” längst ner.', 'Skriv det du vill säga.', 'Tryck på ”{showSpeak}”. Appen visar texten stort och läser upp den.'], saetze: ['”{largeKeys}” visar stora bokstäver i stället för det vanliga tangentbordet.'] },
         { titel: 'Ändra texten', saetze: ['”{leeren}” tömmer fältet. Har du tömt det av misstag, tryck på ”{undo}”.'] },
         { titel: 'Text från ett foto', saetze: ['Står texten på en skylt eller en lapp? Många telefoner kan kopiera text från ett foto. Klistra sedan in den i textfältet.'] },
       ],
@@ -484,7 +499,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Afasikortet förklarar för andra att du har afasi.'] },
-        { steps: ['Tryck på ”{card}” högst upp på tavlan. Visa sedan skärmen.', 'Med ”{bearbeiten}” kan du lägga till dina uppgifter.', 'Du kan också skriva ut kortet (”{drucken}”) eller spara det som bild (”{lockScreen}”).'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
+        { steps: ['Tryck på ”{card}” högst upp på tavlan.', 'Visa skärmen.'] },
+        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på ”{edit}” på kortet.', 'Välj ”{bearbeiten}”, ”{drucken}” eller ”{lockScreen}”.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
       ],
       angehoerige: [
         { titel: 'Ställ in tillsammans', saetze: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Ni kan också spela in röster till personliga rutor tillsammans.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
@@ -507,7 +523,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Ważne',
       notices: ['Potrzebny jest internet.', 'Twój opis zostanie wysłany do {anbieter}, gdy dotkniesz „{wordButton}”.', 'Może też pojawić się w historii przeglądarki.', 'Nie wpisuj imion i nazwisk, adresów ani danych o zdrowiu.', 'Propozycje mogą być błędne.', '{anbieter} może poprosić o zalogowanie lub zgodę na pliki cookie.', 'Wszystkie inne funkcje Tap for Words działają bez tej usługi AI.'],
     },
-    ton: { notices: ['Sprawdź głośność urządzenia.', 'Sprawdź, czy podłączone są słuchawki lub inne urządzenie audio.', 'W ustawieniach otwórz „{stimme}”.', 'Wybierz inny głos i spróbuj ponownie.'], testen: 'Sprawdź głos' },
+    ton: { notices: ['Sprawdź głośność urządzenia.', 'Sprawdź, czy podłączone są słuchawki lub inne urządzenie audio.', 'Dotknij poniżej „{testen}”.', 'Nadal nic nie słychać? Dotknij „{moreVoices}” i wybierz inny głos.'], testen: 'Sprawdź głos' },
     install: {
       intro: ['Możesz otwierać Tap for Words ikoną na ekranie początkowym.', 'Dzięki temu szybciej znajdziesz aplikację.'],
       iphone: ['Otwórz Tap for Words w Safari.', 'Dotknij „Udostępnij”. Na nowszych iPhone’ach najpierw trzech kropek.', 'Wybierz „Do ekranu początkowego”.', 'Dotknij „Dodaj”.'],
@@ -519,19 +535,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Dotknij kafelka. Aplikacja pokazuje go dużym drukiem i czyta tekst.', 'Możesz odsłuchać tekst jeszcze raz. Możesz też pokazać ekran innej osobie.', 'Przyciskami „Wstecz” i „Dalej” pod kafelkami zmieniasz strony.'] },
         { titel: '{boards}', steps: ['Dotknij „{boards}” u góry.', 'Wybierz na przykład „{hospital}”.', 'Dotknij obrazka. Aplikacja pokaże zdanie dużym drukiem i je przeczyta.', 'Do własnej tablicy wrócisz przez „{boards}”, a potem „{back}”.'], saetze: ['Twoje własne kafelki zostają bez zmian.'] },
-        { titel: '{printBoard}', saetze: ['Aby drukować, dotknij „{printBoard}” w ustawieniach. Tam znajdziesz „{boardPdfs}”. Wybierz tablicę. Plik PDF możesz zapisać lub wydrukować.', 'W każdym pliku PDF jest kod QR. Otwiera on właściwą tablicę na smartfonie.'] },
+        { titel: '{printBoard}', steps: ['W ustawieniach dotknij „{printBoard}”.', 'Wybierz „{printMine}” lub jedną z gotowych tablic.', 'Wydrukuj tablicę.'], saetze: ['W każdym pliku PDF jest kod QR. Otwiera on właściwą tablicę na smartfonie.'] },
       ],
       hilfeEigene: [
         { steps: ['Dotknij na dole koła zębatego „{settings}”, a potem „{mineTiles}”.', 'Dotknij „{neu}”.', 'Napisz słowo lub zdanie. Możesz też wybrać zdjęcie.', 'Dotknij „{speichern}”.'] },
+        { titel: 'Jak zmienić lub usunąć kafelek', steps: ['Dotknij kafelka na tablicy.', 'Dotknij „{edit}” u góry.', 'Zmień tekst lub obrazek.', 'Dotknij „{speichern}”.'], saetze: ['Tam możesz też usunąć własne kafelki. Kafelki aplikacji można ukryć.', 'Ukryte kafelki przywrócisz w „{mineTiles}”.'] },
         { titel: '{imageAdd}', saetze: ['Możesz użyć własnych zdjęć lub obrazków z aplikacji.', 'Zdjęcie bez tekstu też może być kafelkiem.', 'Na komputerze możesz też wkleić skopiowany obrazek: Ctrl + V, a na Macu Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['Przyciskiem „{aufnehmen}” Ty lub bliska osoba możecie sami nagrać tekst.'] },
         { titel: '{myData}', saetze: ['Twoje własne kafelki zostają na tym urządzeniu. W ustawieniach, w „{myData}”, możesz utworzyć ich kopię i je przywrócić.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}” na samej górze.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', 'Często używane kafelki połóż tam, gdzie łatwo ich dotknąć.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
+        { steps: ['Dotknij na dole koła zębatego „{settings}”.', 'Potem dotknij „{mineTiles}” na samej górze.', 'Dotknij jednego kafelka, a potem drugiego. Zamienią się miejscami.', 'Dotknij „{fertig}”, aby zapisać zmiany.'], saetze: ['„{undo}” cofa ostatnią zmianę.', 'Możesz też przeciągnąć kafelek palcem na inny.', 'W „{perPage}” wybierasz wielkość kafelków.', '„{back}” zamyka stronę. Jeśli coś zmienisz, aplikacja najpierw zapyta. Nowe kafelki pozostają zapisane.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Możesz odsłuchać tekst lub pokazać go komuś.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.'] },
+        { steps: ['Dotknij „{schreiben}” na dole.', 'Napisz to, co chcesz powiedzieć.', 'Dotknij „{showSpeak}”. Aplikacja pokaże tekst w dużym rozmiarze i go odczyta.'], saetze: ['„{largeKeys}” pokazuje duże litery zamiast zwykłej klawiatury.'] },
         { titel: 'Zmiana tekstu', saetze: ['„{leeren}” czyści pole. Jeśli wyczyścisz je przez pomyłkę, dotknij „{undo}”.'] },
         { titel: 'Tekst ze zdjęcia', saetze: ['Tekst jest na tabliczce lub kartce? Wiele smartfonów potrafi skopiować tekst ze zdjęcia. Potem wklej go w pole tekstowe.'] },
       ],
@@ -542,7 +559,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Karta afazji wyjaśnia innym, że masz afazję.'] },
-        { steps: ['Na tablicy dotknij u góry „{card}”. Potem pokaż ekran.', 'Przyciskiem „{bearbeiten}” możesz dodać swoje dane.', 'Możesz też wydrukować kartę („{drucken}”) lub zapisać ją jako obraz („{lockScreen}”).'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
+        { steps: ['Na tablicy dotknij u góry „{card}”.', 'Pokaż ekran.'] },
+        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij „{edit}” na karcie.', 'Wybierz „{bearbeiten}”, „{drucken}” lub „{lockScreen}”.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
       ],
       angehoerige: [
         { titel: 'Ustawcie razem', saetze: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Możecie też razem nagrać głos do własnych kafelków.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
@@ -565,7 +583,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Önemli',
       notices: ['Bunun için internet gerekir.', '“{wordButton}” düğmesine dokunduğunuzda tarifiniz {anbieter} hizmetine gönderilir.', 'Tarif, tarayıcı geçmişinizde de görünebilir.', 'Ad, adres ya da sağlık bilgisi yazmayın.', 'Öneriler yanlış olabilir.', '{anbieter} oturum açmanızı ya da çerezleri kabul etmenizi isteyebilir.', 'Tap for Words uygulamasının diğer tüm özelliklerini bu yapay zekâ hizmeti olmadan kullanabilirsiniz.'],
     },
-    ton: { notices: ['Cihazınızın ses düzeyini kontrol edin.', 'Kulaklık ya da başka bir ses cihazı bağlı mı, kontrol edin.', 'Ayarlarda “{stimme}” bölümünü açın.', 'Başka bir ses seçin ve tekrar deneyin.'], testen: 'Sesi dene' },
+    ton: { notices: ['Cihazınızın ses düzeyini kontrol edin.', 'Kulaklık ya da başka bir ses cihazı bağlı mı, kontrol edin.', 'Aşağıdaki “{testen}” düğmesine dokunun.', 'Hâlâ ses yok mu? “{moreVoices}” satırına dokunun ve başka bir ses seçin.'], testen: 'Sesi dene' },
     install: {
       intro: ['Tap for Words uygulamasını ana ekranınızdaki bir simgeyle açabilirsiniz.', 'Böylece uygulamayı daha hızlı bulursunuz.'],
       iphone: ['Tap for Words sayfasını Safari ile açın.', '“Paylaş” düğmesine dokunun. Yeni iPhone’larda önce üç noktaya dokunun.', '“Ana Ekrana Ekle” seçeneğini seçin.', '“Ekle” düğmesine dokunun.'],
@@ -577,19 +595,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Bir kutucuğa dokunun. Uygulama onu büyük gösterir ve yazıyı sesli okur.', 'Yazıyı tekrar okutabilirsiniz. Ekranı birine de gösterebilirsiniz.', 'Sayfalar arasında geçmek için kutucukların altındaki “Önceki” ve “Sonraki” düğmelerini kullanın.'] },
         { titel: '{boards}', steps: ['Yukarıdaki “{boards}” düğmesine dokunun.', 'Örneğin “{hospital}” seçin.', 'Bir resme dokunun. Uygulama cümleyi büyük gösterir ve sesli okur.', 'Kendi panonuza dönmek için önce “{boards}”, sonra “{back}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınız olduğu gibi kalır.'] },
-        { titel: '{printBoard}', saetze: ['Yazdırmak için ayarlarda “{printBoard}” satırına dokunun. “{boardPdfs}” oradadır. İstediğiniz panoyu seçin. PDF’yi kaydedebilir veya yazdırabilirsiniz.', 'Her PDF’de bir QR kod var. Bu kod, ilgili panoyu akıllı telefonda açar.'] },
+        { titel: '{printBoard}', steps: ['Ayarlarda “{printBoard}” satırına dokunun.', '“{printMine}” satırını ya da hazır panolardan birini seçin.', 'Panoyu yazdırın.'], saetze: ['Her PDF’de bir QR kod var. Bu kod, ilgili panoyu akıllı telefonda açar.'] },
       ],
       hilfeEigene: [
         { steps: ['Alttaki dişliye (“{settings}”), sonra “{mineTiles}” satırına dokunun.', '“{neu}” düğmesine dokunun.', 'Bir kelime ya da cümle yazın. Fotoğraf da seçebilirsiniz.', '“{speichern}” düğmesine dokunun.'] },
+        { titel: 'Kutucuğu değiştirme veya silme', steps: ['Panoda kutucuğa dokunun.', 'Üstteki “{edit}” düğmesine dokunun.', 'Yazıyı ya da resmi değiştirin.', '“{speichern}” düğmesine dokunun.'], saetze: ['Kendi kutucuklarınızı orada silebilirsiniz. Uygulamanın kutucuklarını gizleyebilirsiniz.', 'Gizli kutucukları “{mineTiles}” altında geri getirirsiniz.'] },
         { titel: '{imageAdd}', saetze: ['Kendi fotoğraflarınızı ya da uygulamadaki resimleri kullanabilirsiniz.', 'Bir fotoğrafı yazı olmadan da kutucuk olarak kaydedebilirsiniz.', 'Bilgisayarda kopyaladığınız bir resmi yapıştırabilirsiniz: Ctrl + V ile, Mac’te Cmd + V ile.'] },
         { titel: '{aufnehmen}', saetze: ['“{aufnehmen}” ile yazıyı siz ya da bir yakınınız kendi sesinizle okuyabilirsiniz.'] },
         { titel: '{myData}', saetze: ['Kendi kutucuklarınız bu cihazda kalır. Ayarlarda “{myData}” bölümünde yedekleyebilir ve geri yükleyebilirsiniz.'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra en üstteki “{mineTiles}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', 'Sık kullandığınız kutucukları kolay ulaşılan yerlere koyun.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
+        { steps: ['Alttaki dişliye (“{settings}”) dokunun.', 'Sonra en üstteki “{mineTiles}” satırına dokunun.', 'Bir kutucuğa, sonra ikinci bir kutucuğa dokunun. İkisi yer değiştirir.', 'Değişiklikleri kaydetmek için “{fertig}” düğmesine dokunun.'], saetze: ['“{undo}” son değişikliği geri alır.', 'Bir kutucuğu parmağınızla başka bir kutucuğun üzerine de sürükleyebilirsiniz.', '“{perPage}” altında kutucukların büyüklüğünü seçersiniz.', '“{back}” ile sayfadan çıkarsınız. Bir şey değiştirdiyseniz uygulama önce sorar. Yeni kutucuklar kayıtlı kalır.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', 'Yazıyı sesli okutabilir ya da birine gösterebilirsiniz.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.'] },
+        { steps: ['Aşağıdaki “{schreiben}” düğmesine dokunun.', 'Söylemek istediğinizi yazın.', '“{showSpeak}” düğmesine dokunun. Uygulama yazıyı büyük gösterir ve sesli okur.'], saetze: ['“{largeKeys}” standart klavye yerine büyük harfler gösterir.'] },
         { titel: 'Metni değiştirme', saetze: ['“{leeren}” alanı boşaltır. Yanlışlıkla olduysa “{undo}” düğmesine dokunun.'] },
         { titel: 'Fotoğraftaki metin', saetze: ['Yazı bir tabelada ya da kâğıtta mı? Birçok akıllı telefon fotoğraftaki yazıyı kopyalayabilir. Sonra metin alanına yapıştırın.'] },
       ],
@@ -600,7 +619,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Afazi kartı, başkalarına afaziniz olduğunu anlatır.'] },
-        { steps: ['Panonun üst kısmında “{card}” düğmesine dokunun. Sonra ekranı gösterin.', '“{bearbeiten}” ile kişisel bilgilerinizi ekleyebilirsiniz.', 'Kartı yazdırabilir (“{drucken}”) ya da resim olarak kaydedebilirsiniz (“{lockScreen}”).'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
+        { steps: ['Panonun üstündeki “{card}” düğmesine dokunun.', 'Ekranı gösterin.'] },
+        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Karttaki “{edit}” düğmesine dokunun.', '“{bearbeiten}”, “{drucken}” ya da “{lockScreen}” seçeneğini seçin.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
       ],
       angehoerige: [
         { titel: 'Birlikte hazırlayın', saetze: ['Günlük hayatta önemli olan kelimeleri ve cümleleri birlikte seçin.', 'Kişisel fotoğraflar kullanın, örneğin kişilerin, yerlerin ya da eşyaların fotoğraflarını.', 'Kişisel kutucuklar için birlikte ses kaydı da yapabilirsiniz.', 'Sık kullanılan kutucukları kolay ulaşılan yerlere koyun.', 'Hangi kutucuk boyunun ve hangi sesin iyi geldiğini birlikte deneyin.'] },
@@ -623,7 +643,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Важливо',
       notices: ['Для цього потрібен інтернет.', 'Ваш опис буде надіслано до {anbieter}, коли Ви торкнетеся «{wordButton}».', 'Він може залишитися і в історії браузера.', 'Не вводьте імен, адрес чи даних про здоров’я.', 'Пропозиції можуть бути хибними.', '{anbieter} може попросити увійти або прийняти файли cookie.', 'Усіма іншими функціями Tap for Words можна користуватися без цього сервісу.'],
     },
-    ton: { notices: ['Перевірте гучність пристрою.', 'Перевірте, чи не підключено навушники або інший аудіопристрій.', 'Відкрийте «{stimme}» у налаштуваннях.', 'Виберіть інший голос і спробуйте ще раз.'], testen: 'Перевірити голос' },
+    ton: { notices: ['Перевірте гучність пристрою.', 'Перевірте, чи не підключено навушники або інший аудіопристрій.', 'Торкніться нижче «{testen}».', 'Досі нічого не чути? Торкніться «{moreVoices}» і виберіть інший голос.'], testen: 'Перевірити голос' },
     install: {
       intro: ['Tap for Words можна відкривати значком на початковому екрані.', 'Так Ви швидше знайдете застосунок.'],
       iphone: ['Відкрийте Tap for Words у Safari.', 'Торкніться «Поширити». На новіших iPhone спершу торкніться трьох крапок.', 'Виберіть «На Початковий екран».', 'Торкніться «Додати».'],
@@ -635,19 +655,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Торкніться плитки. Застосунок покаже її великою й озвучить текст.', 'Текст можна озвучити ще раз. Екран можна комусь показати.', 'Кнопки «Назад» і «Далі» під плитками відкривають інші сторінки.'] },
         { titel: '{boards}', steps: ['Торкніться «{boards}» угорі.', 'Виберіть, наприклад, «{hospital}».', 'Торкніться малюнка. Застосунок покаже речення великим і озвучить його.', 'Щоб повернутися до своєї дошки, торкніться «{boards}», а потім «{back}».'], saetze: ['Ваші власні плитки збережуться.'] },
-        { titel: '{printBoard}', saetze: ['Щоб надрукувати, торкніться «{printBoard}» у налаштуваннях. Там є «{boardPdfs}». Виберіть потрібну дошку. PDF можна зберегти або надрукувати.', 'У кожному PDF є QR-код. Він відкриває потрібну дошку на смартфоні.'] },
+        { titel: '{printBoard}', steps: ['У налаштуваннях торкніться «{printBoard}».', 'Виберіть «{printMine}» або одну з готових дошок.', 'Надрукуйте дошку.'], saetze: ['У кожному PDF є QR-код. Він відкриває потрібну дошку на смартфоні.'] },
       ],
       hilfeEigene: [
         { steps: ['Торкніться шестерні «{settings}» унизу, потім «{mineTiles}».', 'Торкніться «{neu}».', 'Напишіть слово або речення. Можна також вибрати фото.', 'Торкніться «{speichern}».'] },
+        { titel: 'Змінити або видалити плитку', steps: ['Торкніться плитки на дошці.', 'Торкніться «{edit}» угорі.', 'Змініть текст або малюнок.', 'Торкніться «{speichern}».'], saetze: ['Там можна також видалити власні плитки. Плитки застосунку можна приховати.', 'Приховані плитки можна повернути в розділі «{mineTiles}».'] },
         { titel: '{imageAdd}', saetze: ['Можна використовувати власні фото або малюнки із застосунку.', 'Фото можна зберегти як плитку і без тексту.', 'На комп’ютері можна також вставити скопійований малюнок: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['За допомогою «{aufnehmen}» Ви або хтось із близьких можете самі озвучити текст.'] },
         { titel: '{myData}', saetze: ['Ваші плитки залишаються на цьому пристрої. Зберегти копію та відновити її можна в налаштуваннях, у розділі «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{mineTiles}» на самому верху.', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
+        { steps: ['Торкніться шестерні «{settings}» унизу.', 'Потім торкніться «{mineTiles}» на самому верху.', 'Торкніться однієї плитки, а потім другої. Вони поміняються місцями.', 'Торкніться «{fertig}», щоб зберегти зміни.'], saetze: ['«{undo}» скасовує останню зміну.', 'Плитку можна також перетягнути пальцем на іншу.', 'У розділі «{perPage}» Ви вибираєте розмір плиток.', '«{back}» закриває сторінку. Якщо Ви щось змінили, застосунок спершу запитає. Нові плитки залишаються збереженими.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Текст можна озвучити або комусь показати.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.'] },
+        { steps: ['Торкніться «{schreiben}» унизу.', 'Напишіть, що хочете сказати.', 'Торкніться «{showSpeak}». Застосунок покаже текст великим і озвучить його.'], saetze: ['«{largeKeys}» показує великі літери замість звичайної клавіатури.'] },
         { titel: 'Змінити текст', saetze: ['«{leeren}» очищає поле. Якщо це сталося випадково, торкніться «{undo}».'] },
         { titel: 'Текст із фото', saetze: ['Текст на вивісці чи папірці? Багато смартфонів можуть скопіювати текст із фото. Потім вставте його в текстове поле.'] },
       ],
@@ -658,7 +679,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Картка афазії пояснює іншим, що у Вас афазія.'] },
-        { steps: ['На дошці торкніться вгорі «{card}». Потім покажіть екран.', 'За допомогою «{bearbeiten}» можна додати особисті дані.', 'Картку можна також надрукувати («{drucken}») або зберегти як зображення («{lockScreen}»).'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
+        { steps: ['На дошці торкніться вгорі «{card}».', 'Покажіть екран.'] },
+        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться «{edit}» на картці.', 'Виберіть «{bearbeiten}», «{drucken}» або «{lockScreen}».'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
       ],
       angehoerige: [
         { titel: 'Налаштуйте разом', saetze: ['Разом виберіть слова й речення, важливі у щоденному житті.', 'Використовуйте особисті фото, наприклад людей, місць або речей.', 'Для власних плиток можна разом записати голос.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Разом спробуйте, який розмір плиток і який голос підходять.'] },
@@ -681,7 +703,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: 'Важно',
       notices: ['Для этого нужен интернет.', 'Ваше описание будет отправлено в {anbieter}, когда вы коснётесь «{wordButton}».', 'Оно может остаться и в истории браузера.', 'Не вводите имён, адресов или данных о здоровье.', 'Предложения могут быть ошибочными.', '{anbieter} может попросить войти или принять файлы cookie.', 'Всеми другими функциями Tap for Words можно пользоваться без этого сервиса.'],
     },
-    ton: { notices: ['Проверьте громкость устройства.', 'Проверьте, не подключены ли наушники или другое аудиоустройство.', 'Откройте «{stimme}» в настройках.', 'Выберите другой голос и попробуйте ещё раз.'], testen: 'Проверить голос' },
+    ton: { notices: ['Проверьте громкость устройства.', 'Проверьте, не подключены ли наушники или другое аудиоустройство.', 'Коснитесь ниже «{testen}».', 'Всё ещё ничего не слышно? Коснитесь «{moreVoices}» и выберите другой голос.'], testen: 'Проверить голос' },
     install: {
       intro: ['Tap for Words можно открывать значком на главном экране.', 'Так вы быстрее найдёте приложение.'],
       iphone: ['Откройте Tap for Words в Safari.', 'Коснитесь «Поделиться». На новых iPhone сначала коснитесь трёх точек.', 'Выберите «На экран „Домой“».', 'Коснитесь «Добавить».'],
@@ -693,19 +715,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['Коснитесь плитки. Приложение покажет её крупно и озвучит текст.', 'Текст можно озвучить ещё раз. Экран можно кому-нибудь показать.', 'Кнопки «Назад» и «Дальше» под плитками открывают другие страницы.'] },
         { titel: '{boards}', steps: ['Нажмите «{boards}» вверху.', 'Выберите, например, «{hospital}».', 'Нажмите на картинку. Приложение покажет фразу крупно и озвучит её.', 'Чтобы вернуться к своей доске, нажмите «{boards}», а затем «{back}».'], saetze: ['Ваши собственные плитки сохранятся.'] },
-        { titel: '{printBoard}', saetze: ['Чтобы распечатать, коснитесь «{printBoard}» в настройках. Там есть «{boardPdfs}». Выберите нужную доску. PDF можно сохранить или распечатать.', 'В каждом PDF есть QR-код. Он открывает нужную доску на смартфоне.'] },
+        { titel: '{printBoard}', steps: ['В настройках коснитесь «{printBoard}».', 'Выберите «{printMine}» или одну из готовых досок.', 'Распечатайте доску.'], saetze: ['В каждом PDF есть QR-код. Он открывает нужную доску на смартфоне.'] },
       ],
       hilfeEigene: [
         { steps: ['Коснитесь шестерёнки «{settings}» внизу, затем «{mineTiles}».', 'Коснитесь «{neu}».', 'Напишите слово или предложение. Можно также выбрать фото.', 'Коснитесь «{speichern}».'] },
+        { titel: 'Изменить или удалить плитку', steps: ['Коснитесь плитки на доске.', 'Коснитесь «{edit}» вверху.', 'Измените текст или картинку.', 'Коснитесь «{speichern}».'], saetze: ['Там можно также удалить свои плитки. Плитки приложения можно скрыть.', 'Скрытые плитки можно вернуть в разделе «{mineTiles}».'] },
         { titel: '{imageAdd}', saetze: ['Можно использовать свои фото или картинки из приложения.', 'Фото можно сохранить как плитку и без текста.', 'На компьютере можно также вставить скопированную картинку: Ctrl + V, а на Mac Cmd + V.'] },
         { titel: '{aufnehmen}', saetze: ['С помощью «{aufnehmen}» вы или кто-то из близких можете сами озвучить текст.'] },
         { titel: '{myData}', saetze: ['Ваши плитки остаются на этом устройстве. Сохранить копию и восстановить её можно в настройках, в разделе «{myData}».'] },
       ],
       hilfeAnordnen: [
-        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{mineTiles}» в самом верху.', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', 'Поставьте плитки, которые часто нужны, туда, где их легко достать.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
+        { steps: ['Коснитесь шестерёнки «{settings}» внизу.', 'Затем коснитесь «{mineTiles}» в самом верху.', 'Коснитесь одной плитки, а затем второй. Они поменяются местами.', 'Коснитесь «{fertig}», чтобы сохранить изменения.'], saetze: ['«{undo}» отменяет последнее изменение.', 'Плитку можно также перетащить пальцем на другую.', 'В разделе «{perPage}» вы выбираете размер плиток.', '«{back}» закрывает страницу. Если вы что-то изменили, приложение сначала спросит. Новые плитки остаются сохранёнными.'] },
       ],
       hilfeSchreiben: [
-        { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Текст можно озвучить или кому-нибудь показать.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.'] },
+        { steps: ['Коснитесь «{schreiben}» внизу.', 'Напишите, что хотите сказать.', 'Коснитесь «{showSpeak}». Приложение покажет текст крупно и озвучит его.'], saetze: ['«{largeKeys}» показывает большие буквы вместо обычной клавиатуры.'] },
         { titel: 'Изменить текст', saetze: ['«{leeren}» очищает поле. Если это вышло случайно, коснитесь «{undo}».'] },
         { titel: 'Текст с фото', saetze: ['Текст на вывеске или листке? Многие смартфоны умеют копировать текст с фото. Затем вставьте его в текстовое поле.'] },
       ],
@@ -716,7 +739,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['Карточка афазии объясняет другим, что у вас афазия.'] },
-        { steps: ['На доске коснитесь вверху «{card}». Затем покажите экран.', 'С помощью «{bearbeiten}» можно добавить личные данные.', 'Карточку можно также распечатать («{drucken}») или сохранить как картинку («{lockScreen}»).'], saetze: ['Указывайте только то, что могут видеть другие.'] },
+        { steps: ['На доске коснитесь вверху «{card}».', 'Покажите экран.'] },
+        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь «{edit}» на карточке.', 'Выберите «{bearbeiten}», «{drucken}» или «{lockScreen}».'], saetze: ['Указывайте только то, что могут видеть другие.'] },
       ],
       angehoerige: [
         { titel: 'Настройте вместе', saetze: ['Вместе выберите слова и предложения, важные в повседневной жизни.', 'Используйте личные фото, например людей, мест или вещей.', 'Для своих плиток можно вместе записать голос.', 'Поставьте плитки, которые часто нужны, туда, где их легко достать.', 'Вместе попробуйте, какой размер плиток и какой голос подходят.'] },
@@ -739,7 +763,7 @@ const RAW: Record<Language, HelpTexts> = {
       important: '请注意',
       notices: ['这需要网络。', '点“{wordButton}”时，您的描述会发送到 {anbieter}。', '描述也可能留在浏览器历史记录里。', '不要写姓名、地址或健康信息。', '建议的词可能不对。', '{anbieter} 可能会要求登录或接受 Cookie。', '不用这个服务，也能使用 Tap for Words 的所有其他功能。'],
     },
-    ton: { notices: ['检查设备的音量。', '检查是否连着耳机或其他音频设备。', '在设置里打开“{stimme}”。', '换一个声音再试试。'], testen: '试听声音' },
+    ton: { notices: ['检查设备的音量。', '检查是否连着耳机或其他音频设备。', '点下面的“{testen}”。', '还是没有声音？点“{moreVoices}”，换一个声音。'], testen: '试听声音' },
     install: {
       intro: ['可以从主屏幕的图标打开 Tap for Words。', '这样更容易找到应用。'],
       iphone: ['用 Safari 打开 Tap for Words。', '点“共享”。新款 iPhone 上请先点三个点。', '选“添加到主屏幕”。', '点“添加”。'],
@@ -751,19 +775,20 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKacheln: [
         { saetze: ['点一张图卡。应用会大字显示，并读出文字。', '可以再读一遍。可以把屏幕给别人看。', '图卡下面的“上一页”和“下一页”会打开其他页面。'] },
         { titel: '{boards}', steps: ['点上方的“{boards}”。', '例如选择“{hospital}”。', '点一张图片。应用会大字显示句子，并读出来。', '要回到自己的沟通板，先点“{boards}”，再点“{back}”。'], saetze: ['您自己的图卡会保留。'] },
-        { titel: '{printBoard}', saetze: ['想打印，请在设置里点“{printBoard}”，那里有“{boardPdfs}”。选择需要的沟通板，可以保存或打印 PDF。', '每个 PDF 上都有二维码，用手机扫一扫就能打开对应的沟通板。'] },
+        { titel: '{printBoard}', steps: ['在设置里点“{printBoard}”。', '选择“{printMine}”，或选一张现成的沟通板。', '打印沟通板。'], saetze: ['每个 PDF 上都有二维码，用手机扫一扫就能打开对应的沟通板。'] },
       ],
       hilfeEigene: [
         { steps: ['点下方的齿轮“{settings}”，然后点“{mineTiles}”。', '点“{neu}”。', '写一个词或一句话。也可以选一张照片。', '点“{speichern}”。'] },
+        { titel: '修改或删除图卡', steps: ['在沟通板上点这张图卡。', '点上方的“{edit}”。', '修改文字或图片。', '点“{speichern}”。'], saetze: ['自己的图卡也可以在那里删除。应用自带的图卡可以隐藏。', '隐藏的图卡可以在“{mineTiles}”里找回。'] },
         { titel: '{imageAdd}', saetze: ['可以用自己的照片，也可以用应用里的图片。', '照片也可以不配文字，直接存成图卡。', '在电脑上，也可以粘贴复制好的图片：按 Ctrl + V，Mac 上按 Cmd + V。'] },
         { titel: '{aufnehmen}', saetze: ['点“{aufnehmen}”，您或家人可以自己录音。'] },
         { titel: '{myData}', saetze: ['您的图卡只留在这台设备上。备份和恢复在设置里的“{myData}”。'] },
       ],
       hilfeAnordnen: [
-        { steps: ['点下方的齿轮“{settings}”。', '然后点最上面的“{mineTiles}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '把常用的图卡放在容易点到的地方。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
+        { steps: ['点下方的齿轮“{settings}”。', '然后点最上面的“{mineTiles}”。', '先点一张图卡，再点另一张，它们就会交换位置。', '点“{fertig}”保存修改。'], saetze: ['“{undo}”会撤回上一次修改。', '也可以用手指把一张图卡拖到另一张上。', '在“{perPage}”下选择图卡大小。', '点“{back}”离开页面。如果有修改，应用会先问您。新图卡已经保存。'] },
       ],
       hilfeSchreiben: [
-        { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '用设备的键盘输入，拼音或手写都可以。'], saetze: ['可以读出来，也可以给别人看。'] },
+        { steps: ['点下面的“{schreiben}”。', '写下您想说的话。', '点“{showSpeak}”。应用会把文字放大显示并读出来。'], saetze: ['用设备的键盘输入，拼音或手写都可以。'] },
         { titel: '修改文字', saetze: ['“{leeren}”会清空文字。如果点错了，请点“{undo}”。'] },
         { titel: '照片中的文字', saetze: ['文字在牌子或纸条上？很多手机可以从照片里复制文字，然后粘贴到输入框里。'] },
       ],
@@ -774,7 +799,8 @@ const RAW: Record<Language, HelpTexts> = {
       ],
       hilfeKarte: [
         { saetze: ['失语症卡片告诉别人您有失语症。'] },
-        { steps: ['在沟通板上方点“{card}”，然后把屏幕给别人看。', '点“{bearbeiten}”可以添加个人信息。', '也可以打印卡片（“{drucken}”），或存成图片（“{lockScreen}”）。'], saetze: ['只写可以让别人看到的内容。'] },
+        { steps: ['在沟通板上方点“{card}”。', '把屏幕给别人看。'] },
+        { titel: '修改、打印或保存卡片', steps: ['在卡片上点“{edit}”。', '选择“{bearbeiten}”、“{drucken}”或“{lockScreen}”。'], saetze: ['只写可以让别人看到的内容。'] },
       ],
       angehoerige: [
         { titel: '一起设置', saetze: ['一起选出日常生活中重要的词和句子。', '使用自己的照片，例如家人、地方或物品。', '可以一起为自己的图卡录音。', '把常用的图卡放在容易点到的地方。', '一起试试哪种图卡大小和声音合适。'] },
@@ -801,7 +827,6 @@ export function helpTexts(language: Language): HelpTexts {
   return fill(RAW[language], {
     boards: b.boards,
     back: f.frame.zurueck,
-    boardPdfs: b.pdfs,
     hospital: b.names.hospital.name,
     doctor: b.names.doctor.name,
     neu: f.myPage.add,
@@ -828,6 +853,10 @@ export function helpTexts(language: Language): HelpTexts {
     bearbeiten: f.cardPage.bearbeiten,
     drucken: f.cardPage.drucken,
     lockScreen: f.cardPage.lockScreen,
-    stimme: f.helpPage.areas.ton.titel,
+    edit: f.myPage.listenEdit,
+    printMine: f.boardTools.tafelDrucken,
+    showSpeak: f.client.showAndSpeak,
+    testen: RAW[language].ton.testen,
+    moreVoices: f.helpPage.moreVoices,
   });
 }

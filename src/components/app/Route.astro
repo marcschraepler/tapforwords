@@ -50,21 +50,9 @@ const { href, label, note, symbol, art: kind = 'neben', wert: value, hreflang, t
   .app-path-pair { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.625rem; min-width: 0; }
   .app-path-value { min-width: 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-path-note { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
-  .app-path-main { min-height: 5rem; }
-  .app-path-side { min-height: 3.5rem; }
-  .app-path-side :global(.app-entry-inner svg) {
-    width: 1.875rem;
-    height: 1.875rem;
-    padding: 0.3125rem;
-    border-radius: 0.5rem;
-    background: var(--app-blue-light);
-    color: var(--app-blue);
-  }
   .app-path-row { min-height: 3.25rem; }
   @media (max-height: 700px) {
     .app-path-row { min-height: 2.75rem; margin-top: 0; }
     .app-path-link { margin-top: 0.5rem; }
-    .app-path-main { min-height: 3.5rem; padding-block: 0.25rem; font-size: 1.0625rem; line-height: 1.2; }
-    .app-path-main :global(.app-entry-inner svg) { width: 2.25rem; height: 2.25rem; padding: 0.25rem; }
   }
 </style>

@@ -1,3 +1,4 @@
+import { historyGuard } from './history-guard';
 import { announce } from './announcement';
 import { trackUmami } from '../umami-track';
 import { tileImage } from '../images';
@@ -314,6 +315,10 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
 
 function sheets(box: HTMLElement, signal: AbortSignal): void {
   const frame = box.closest<HTMLElement>('[data-app-root]') ?? box;
+  const guard = historyGuard(signal, () => {
+    const open = box.querySelector<HTMLDialogElement>('dialog[open]');
+    return open ? () => open.close() : null;
+  });
   box.querySelectorAll<HTMLButtonElement>('[data-app-open]').forEach((button) => {
     const dialog = box.querySelector<HTMLDialogElement>(`dialog[data-app-name="${button.dataset.appOpen}"]`);
     if (!dialog) return;
@@ -323,6 +328,7 @@ function sheets(box: HTMLElement, signal: AbortSignal): void {
       () => {
         alignSheet(dialog, frame);
         dialog.showModal();
+        guard.arm();
       },
       { signal },
     );

@@ -5,6 +5,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { languageTag, APP_NAMES } from '../../lib/bases';
 import { SITE_LANGUAGES_SORTED } from '../../lib/site-shell';
 import { pagePath, appContent, type Language } from '../../lib/app';
@@ -24,6 +25,7 @@ const t = f.helpPage.areas.sprache;
   title={t.title}
   description={t.description}
   heading={t.titel}
+  intro={INTRO_TEXTS[language].language}
   backHref={f.pfade.hilfe}
   jaNein={false}
 >
@@ -32,55 +34,20 @@ const t = f.helpPage.areas.sprache;
       <li>
         <a
           href={pagePath(s, 'hilfe')}
-          class="app-language-row"
+          class="app-choice-row"
           lang={languageTag(s)}
           hreflang={languageTag(s)}
           aria-current={s === language ? 'page' : undefined}
           data-app-language={s}
         >
           <span>{APP_NAMES[s]}</span>
-          {s === language && <Icon name="ph:check-bold" class="app-language-check" aria-hidden="true" />}
+          {s === language && <Icon name="ph:check-bold" aria-hidden="true" />}
         </a>
       </li>
     ))}
   </ul>
   <p class="app-hint" data-app-language-offline hidden>{f.frame.languageOffline}</p>
 </AppLayout>
-
-<style>
-  .app-language-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    padding: 0.625rem 1rem;
-    color: var(--app-ink);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .app-language-row[aria-current='page'] {
-    background: var(--app-blue-light);
-    font-weight: 700;
-    color: var(--app-blue-deep);
-  }
-  .app-language-row:focus-visible {
-    outline-offset: -4px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .app-language-row:not([aria-current='page']):hover {
-      background: color-mix(in srgb, var(--app-blue) 5%, transparent);
-    }
-  }
-  .app-language-row > span { min-width: 0; overflow-wrap: anywhere; }
-  .app-language-check {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--app-blue);
-    flex-shrink: 0;
-  }
-</style>
 
 <script>
   const notice = document.querySelector<HTMLElement>('[data-app-language-offline]');

@@ -123,7 +123,7 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     tap('Brille');
     click('[data-app-sheet-close]');
     click('[data-app-sheet-close]');
-    expect(q('[data-app-alarm-title]').textContent).toBe('Kachel verwerfen?');
+    expect(q('[data-app-alarm-title]').textContent).toBe('Ohne Speichern schließen?');
     expect(document.activeElement).toBe(q('[data-app-alarm-stay]'));
     q('[data-app-alarm]').dispatchEvent(new Event('cancel', { cancelable: true }));
     expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, true]);
@@ -152,7 +152,7 @@ describe.skipIf(!existsSync(page))('Tile editor: content, listen, save', () => {
     edit();
     tap('Lesebrille');
     click('[data-app-sheet-close]');
-    expect(q('[data-app-alarm-title]').textContent).toBe('Änderungen verwerfen?');
+    expect(q('[data-app-alarm-title]').textContent).toBe('Ohne Speichern schließen?');
     expect(q('[data-app-alarm-yes]').classList.contains('app-button-danger')).toBe(true);
     click('[data-app-alarm-yes]');
     expect([open('[data-app-alarm]'), open('[data-app-sheet]')]).toEqual([false, false]);

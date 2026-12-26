@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Route from './Route.astro';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { appContent, type Language } from '../../lib/app';
 import { helpTexts } from '../../lib/help-texts';
 interface Props { language: Language }
@@ -16,6 +17,7 @@ const t = f.helpPage;
   title={t.areas.ton.title}
   description={t.areas.ton.description}
   heading={t.areas.ton.titel}
+  intro={INTRO_TEXTS[language].voice}
   backHref={f.pfade.hilfe}
   jaNein={false}
   gear={false}
@@ -55,36 +57,8 @@ const t = f.helpPage;
 </AppLayout>
 
 <style>
-  .app-sound-group { margin-top: 0.75rem; }
   [data-app-voices] .app-sound-group ~ .app-sound-group,
   [data-app-voices] ~ .app-sound-group { margin-top: 1.25rem; }
-  .app-sound-group :global(.app-path-link) { min-height: 3.5rem; margin: 0; padding-inline: 1rem; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  .app-sound-group :global(.app-path-link:focus-visible),
-  .app-sound-group :global(.app-switch-row:focus-visible),
-  .app-choice-row:focus-visible { outline-offset: -4px; }
-  /* Same row as on the „Sprache“ page. */
-  .app-choice-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 3.5rem;
-    padding: 0.625rem 1rem;
-    border: 0;
-    background: var(--app-surface);
-    color: var(--app-ink);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-  .app-choice-row > span { min-width: 0; overflow-wrap: anywhere; }
-  .app-choice-row :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-blue); visibility: hidden; }
-  .app-choice-row[aria-checked='true'] { background: var(--app-blue-light); color: var(--app-blue-deep); font-weight: 700; }
-  .app-choice-row[aria-checked='true'] :global(svg) { visibility: visible; }
-  .app-test-mute { margin: 0.5rem 0 0; font-size: 1.0625rem; font-weight: 600; }
-  .app-test-mute:empty { display: none; }
   .app-speed-special { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0 0; font-size: 1rem; }
   .app-speed-special[hidden] { display: none; }
   .app-speed-default { min-height: var(--tap-min); padding: 0 0.5rem; border: 0; background: none; color: var(--color-brand-blue-dark); font-size: 1rem; font-weight: 700; text-decoration: underline; cursor: pointer; }

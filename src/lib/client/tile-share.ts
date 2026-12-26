@@ -11,6 +11,7 @@ import { asBlob, asDataUrl, iphone, partsOrLoad } from './files';
 import { appendToBoard, createImageSvg } from './inventory';
 import { allPhotos, refusesFiles, savePhoto } from './photos';
 import { allRecordings, deleteRecording, saveRecording } from './recordings';
+import { historyGuard } from './history-guard';
 import { alignSheet, makeSheetClosable } from './sheet';
 import { STORAGE_KEYS, read, staysStored, write } from './storage';
 import { fill, pageTexts } from './texts';
@@ -193,7 +194,7 @@ export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: strin
     rows = tiles.map((tile) => row(tile, there.has(uidOf(tile))));
     list.replaceChildren(...rows.map((r) => r.input.closest('li')!));
     title.textContent = mode === 'give' ? s.give : s.add;
-    hint.textContent = mode === 'give' ? s.giveHint : s.addHint;
+    hint.textContent = mode === 'give' ? s.giveHint : rows.every((r) => r.fixed) ? s.allThere : s.addHint;
     // Whoever receives a file wants its tiles; whoever passes on picks them one by one.
     if (mode === 'add') {
       const free = { ...slots };
@@ -204,12 +205,14 @@ export function tileShare(root: HTMLElement, signal: AbortSignal): ((file: strin
     notify('');
     alignSheet(sheet, root);
     sheet.showModal();
+    guard.arm();
     sheet.scrollTop = 0;
     title.focus({ preventScroll: true });
   };
   const close = () => {
     if (!busy) sheet.close();
   };
+  const guard = historyGuard(signal, () => (sheet.open ? close : null));
 
   const openFile = async (text: string): Promise<boolean> => {
     const file = readTiles(text, symbols);

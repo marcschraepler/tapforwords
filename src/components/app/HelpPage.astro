@@ -9,6 +9,7 @@
  * Otherwise nothing that is already reachable elsewhere: aphasia card on the board, “App installieren” under “Hilfe”.
  */
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { APP_NAMES } from '../../lib/bases';
 import { appContent, type Language } from '../../lib/app';
@@ -23,7 +24,7 @@ const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const s = SETTINGS_TEXTS[language];
-const { hell: light, dunkel: dark, automatic, titel: appearance } = APPEARANCE_TEXTS[language];
+const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXTS[language];
 ---
 
 <AppLayout
@@ -32,6 +33,7 @@ const { hell: light, dunkel: dark, automatic, titel: appearance } = APPEARANCE_T
   title={t.title}
   description={t.description}
   heading={t.heading}
+  intro={INTRO_TEXTS[language].settings}
   jaNein={false}
   backHref={f.pfade.tafel}
 >
@@ -43,7 +45,7 @@ const { hell: light, dunkel: dark, automatic, titel: appearance } = APPEARANCE_T
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.anpassen}>
       <li><Route href={f.pfade.ton} label={t.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: t.male, w: t.weiblich }} /></li>
       <li><Route href={f.pfade.sprache} label={t.areas.sprache.titel} symbol="ph:globe-bold" wert={{ art: 'fest', text: APP_NAMES[language] }} /></li>
-      <li><Route href={f.pfade.darstellung} label={appearance} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', values: { hell: light, dunkel: dark, system: automatic } }} /></li>
+      <li><Route href={f.pfade.darstellung} label={appearance} symbol="ph:circle-half-bold" wert={{ art: 'darstellung', values: { hell: light, dunkel: dark, system } }} /></li>
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={DATA_TEXTS[language].titel}>
       <li><Route href={f.pfade.sicherung} label={DATA_TEXTS[language].titel} symbol="ph:floppy-disk-bold" /></li>
@@ -56,12 +58,9 @@ const { hell: light, dunkel: dark, automatic, titel: appearance } = APPEARANCE_T
 </AppLayout>
 
 <style>
-  .app-paths { margin-top: 0.75rem; }
-  .app-paths + .app-paths { margin-top: 1.25rem; }
-  .app-paths :global(.app-path-link) { min-height: 4rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
+  /* All eight entries stay in view as far as possible on short phones. */
   @media (max-height: 700px) {
     .app-paths + .app-paths { margin-top: 0.75rem; }
-    .app-paths :global(.app-path-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
+    .app-with-symbol > li > :global(.app-path-link) { min-height: 3.25rem; padding-block: 0.25rem; line-height: 1.2; }
   }
 </style>

@@ -70,7 +70,7 @@ export const WORD_PAGES: Record<Language, WordPageTexts> = {
       titel: 'Trovare una parola che manca',
       text: 'Descriva che cosa intende: {anbieter} propone fino a tre parole. Mostri la parola giusta, la faccia leggere ad alta voce e la salvi.',
       kurz: 'Descrivere e ricevere parole adatte.',
-      access: '«Trovare una parola» richiede internet e invia la sua descrizione a {anbieter}.',
+      access: '«Trovare una parola» richiede internet e invia la Sua descrizione a {anbieter}.',
     },
     forschung: {
       area: 'Ricerca della parola',

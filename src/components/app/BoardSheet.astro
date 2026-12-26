@@ -41,7 +41,7 @@ const qr = await QRCode.toString(boardUrl(language, board), { type: 'svg', margi
       <p>{t.openOnPhone}</p>
       <p class="board-sheet-address">{boardAddress(language, board)}</p>
     </div>
-    <span class="board-sheet-qr" role="img" aria-label={`QR-Code: ${boardAddress(language, board)}`} set:html={qr} />
+    <span class="board-sheet-qr" role="img" aria-label={`QR: ${boardAddress(language, board)}`} set:html={qr} />
   </div>
 </section>
 

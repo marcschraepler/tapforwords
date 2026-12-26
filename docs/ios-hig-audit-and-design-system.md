@@ -475,16 +475,16 @@ Follows the UX audit of the settings of 25.12.2026. No new function, no changed 
 - **The header is navigation, the bottom bar completes the task.** Every subpage, tile management included, has “Back” on the left and the page title. There is no “Cancel” in a page header any more; sheets keep theirs, because they are dialogs.
 - **Path:** board → Settings → My tiles → edit tile. **Done** stores size and order and leads to where the person came from: the settings, or the board after “Change position” in a tile. Opened directly by address, it leads to the settings, and “Back” there to the board.
 - **Back without changes** leads there at once. Swapping two tiles back is no change.
-- **Back with changes** asks “Discard changes?”: *Keep editing* is the main button, *Discard changes* the red one. This replaces the decision of 20.12.2026 to drop the draft without asking. The question says that tiles stay: whatever was saved in the tile sheet is stored at once and is never part of the draft.
+- **Back with changes** asks “Close without saving?”: *Keep editing* is the main button, *Don’t save* the red one (plain words since section 32; before: “Discard changes?”). This replaces the decision of 20.12.2026 to drop the draft without asking. The question says that tiles stay: whatever was saved in the tile sheet is stored at once and is never part of the draft.
 - **Same question on every way out:** “Back” in the header, browser back, the back gesture, Android back, Escape, and links of the website header on wide screens. Browsers do not let a page cancel “back”, so an open draft lies on one extra history entry (`history-guard.ts`). It is added only after a change and removed on leaving. Reloading or closing the page still drops the draft.
 - **“Back” in a page header goes back in the history only if the entry behind it is the parent page.** Each history entry keeps where it was opened from (`appFrom`, `app.ts`). Without it, “Done” → “Back” left the app when the settings had been opened directly.
 - The losing button of every question is red, in every sheet, and never comes first.
 
 ### Pages
 
-- **Settings:** one row pattern for all eight entries (`Route.astro`): symbol, name, current value on the right, arrow, same height. No explaining second line; explanations belong on the subpages. This replaces the line “Create and arrange” under “My tiles” (Marc, 25.12.2026). Long names wrap, and a value that does not fit moves below its name. Values stay short: “Automatic” in the overview, “Automatic (same as my device)” in the choice itself. “Print boards” instead of “Print”: it names what is printed.
-- **Print boards:** one sentence on the purpose, then two sections of the same build: heading, one sentence, list. *My board* with the row “Print my board”, and *Ready-made boards (PDF)*. The sentence about the QR code stands after the list.
-- **My data:** three titled sections: back up and restore, share own tiles, delete data. *Create backup* and *Load backup* are a pair of opposites; “Load” asks first and names what is replaced (aphasia card, changed tiles, order, settings) and what stays (own tiles, photos, recordings). The question comes after the file was read, so a wrong file is reported without a question. *Cancel* is the main button. A picture chosen for an own tile on the device is not replaced by the one in the file.
+- **Settings:** one row pattern for all eight entries (`Route.astro`): symbol, name, current value on the right, arrow, same height. No explaining second line; explanations belong on the subpages. This replaces the line “Create and arrange” under “My tiles” (Marc, 25.12.2026). Long names wrap, and a value that does not fit moves below its name. Values use the word of the choice itself (section 32). “Print boards” instead of “Print”: it names what is printed.
+- **Print boards:** one sentence on the purpose, then two sections of the same build: heading, one sentence, list. *My board* with the row “Print my board”, and *Ready-to-use boards*. The sentence about the QR code stands after the list.
+- **My data:** three titled sections: back up and restore, share own tiles, delete data. *Create backup* and *Restore backup* are a pair of opposites; restoring asks first and names what is replaced (aphasia card, changed tiles, order, settings) and what stays (own tiles, photos, recordings). The question comes after the file was read, so a wrong file is reported without a question. *Cancel* is the main button. A picture chosen for an own tile on the device is not replaced by the one in the file.
 - **Delete own data** has one name in the row, the title and the button, and says what stays.
 - **An empty state is no error:** “There are no own tiles yet” is neutral, without red.
 - **More voices:** choosing comes first, downloading below it, and only when a voice of Tap for Words is chosen.
@@ -517,7 +517,7 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 
 | Type | Pages | Build |
 | --- | --- | --- |
-| Editorial | Story and purpose, about | Plain text; the story opens with one emphasised sentence (`.app-article-strong`) |
+| Editorial | Story and purpose, about | Plain text, the first sentence as well |
 | Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
 | Professionals | For professionals, design and evidence, research and collaboration | Short sections with `h2`, one sentence or a list each; no card for text. Sources are on the research page of the website: one entry per source with authors and year, title, journal, link |
 | Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
@@ -530,6 +530,46 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 - Sources are never shortened. `citationParts` only splits the citation; a test compares every entry with the data word for word.
 - One `h1` in the header, then `h2`, then `h3`; no level is skipped. The order on the screen is the reading order.
 - Pages with choices, forms or data (voice, print, my data, delete, feedback, settings overview) are no text pages and keep their layout.
+
+## 32. One sentence per page, one set of parts (26.12.2026)
+
+From the consistency pass over all screens. No new function, address or storage key. Where older sections differ, this one applies.
+
+### The sentence below the header
+
+- **Every settings and information page begins with one or two short sentences that say what the page is for.** The texts are in `src/lib/intro-texts.ts` (printing: `settings-texts.ts`, `boardTools.printPurpose`), in all 13 languages. The layout places them: pass `intro` to `AppLayout` or `ArticlePage`, never write the paragraph in a page.
+- **Say what a choice means, not only that there is one**, if older people may not know the word. “Appearance” therefore explains light and dark in one short sentence each (Marc, 26.12.2026).
+- **Look (`.app-intro`):** ordinary text, 17 pt, line height 1.6, on the common left edge, 1 rem above and below. No box, symbol, bold or grey, no extra heading.
+- **Without one:** pages whose first line already says it (story, professionals, research, legal pages, find a word, install, add voices, feedback, my card) and dialogs with one task.
+- The sentence must be true for the page. “My tiles” therefore says where a tile is edited, because tapping one there swaps it.
+- `intro.test.ts` checks place, number and length in every language.
+
+### Parts
+
+| Part | Class | Used for |
+| --- | --- | --- |
+| Row that opens or does something | `.app-list-group` with `.app-path-link` | All lists. Symbol box 44 px, arrow only for navigation, the external sign for other sites and PDF files |
+| Row of a choice | `.app-choice-row` | Language, appearance: check mark plus colour, also for `aria-current` |
+| Section title, its text | `.app-fieldtitle`, `.app-text` | Everywhere outside articles |
+| Something failed, something worked | `.app-error`, `.app-message` | One look each. A new look for either in a page component is a mistake |
+
+No text below 16 px in these parts.
+
+### Words
+
+- **A value has the name of its choice:** “Same as my device” in the choice and in the overview.
+- **A row and the page it opens have the same name:** “Print my board”, “Lock screen”. Ready-made boards keep their short titles, because a second line would take height from the tiles.
+- **Undo, Cancel and Back never sound alike.** French, Italian and Russian name the action (“Annuler l’action”).
+- **Buttons say what happens to the work:** “Don’t save” instead of “Discard”.
+- **After a backup** the message says where the file is, but only if it was downloaded; the share sheet of phones shows that itself.
+- Help names every way that is not visible on the screen: editing, deleting and hiding a tile, and changing the card.
+
+### Behaviour
+
+- **The swap instruction stands directly above the tiles** and stays below the header while scrolling, so that the second step is in view wherever the first tile was tapped. Not where header and instruction would take more than a third of the screen.
+- **Browser and system “back” close what lies on top first:** the large view, the card, the sheets of the lock screen, passing on tiles and the question before restoring, as the tile sheet did before. All holders share one history entry (`history-guard.ts`); with one each, an open draft could be skipped. Its listener is added in `BaseLayout.astro` before the page router: listeners on `window` run in the order they were added, and the router would otherwise reload the page and drop the draft (found in the independent review, wrong up to 1.14.6). A new sheet that holds something arms the guard too.
+- Sheets carry their own `data-app-announcement`, because screen readers ignore regions behind a modal dialog.
+- Forms clear their error as soon as something is entered, and give the focus back after sending has failed. Links to the privacy policy open beside a form, so that nothing typed is lost.
 
 ## Text size and zoom in the native apps
 

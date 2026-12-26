@@ -176,7 +176,7 @@ for (const [width, height] of [[320, 568], [412, 800], [820, 1180]] as const) {
           return (e.matches('p, h1, h2, h3, address, legend') ? text : e).getBoundingClientRect().left;
         };
         const edge = left(document.querySelector('.app-bar-below .app-title')!);
-        const inside = '.app-list-group, .app-article-steps, .app-article-note, .sk-idcard, .std-blatt, li, label, dialog, [class*="skd-"], .app-reset-message';
+        const inside = '.app-list-group, .app-article-steps, .app-article-note, .sk-idcard, .std-blatt, li, label, dialog, [class*="skd-"], .app-message';
         const blocks = [...document.querySelectorAll('.app-content :is(p, h2, h3, address, legend, textarea, .app-list-group, .app-article-steps, .app-article-note, .app-button-main)')].filter(
           (e) => visible(e) && !empty(e) && !e.parentElement!.closest(inside) && getComputedStyle(e).textAlign !== 'center',
         );

@@ -36,6 +36,77 @@ test.describe('Help: paths and back', () => {
     await expect(page).toHaveURL(/\/de\/help\/$/);
   });
 
+  test('the browser’s „Zurück“ closes what lies on top first, then leaves the page', async ({ page }) => {
+    const open = page.locator('dialog[open]');
+    await page.goto('/de/help/');
+    await page.goto('/de/');
+    for (const button of ['[data-app-tiles] [data-sentence]', '[data-app-card]']) {
+      await page.locator(button).first().click();
+      await expect(open).toBeVisible();
+      await page.goBack();
+      await expect(open).toHaveCount(0);
+      await expect(page).toHaveURL(/\/de\/$/);
+    }
+    // Closed by its own button, nothing extra is left to go back through.
+    await page.locator('[data-app-tiles] [data-sentence]').first().click();
+    await page.waitForTimeout(900);
+    await page.locator('[data-app-close]').click();
+    await expect(open).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+  });
+
+  test('a changed tile is asked about even when it was opened from the large view', async ({ page }) => {
+    await page.goto('/de/help/');
+    await page.goto('/de/');
+    await page.locator('[data-app-tiles] [data-sentence]').first().click();
+    // The large view ignores taps right after it opens.
+    await page.waitForTimeout(900);
+    await page.locator('[data-app-large-edit]').click();
+    await page.locator('#app-new-sentence').fill('Etwas anderes.');
+    await page.goBack();
+    // The page router reacts a moment later: the question and the text have to outlive it.
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await expect(page.locator('#app-new-sentence')).toHaveValue('Etwas anderes.');
+    await expect(page).toHaveURL(/\/de\/$/);
+  });
+
+  test('the sheets of the lock screen close with „Zurück“ and stay on the page', async ({ page }) => {
+    await page.goto('/de/my-card/');
+    await page.goto('/de/aphasia-card/');
+    await page.locator('[data-app-open="einrichten"]').click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/de\/aphasia-card\/$/);
+  });
+
+  test('the share sheet of „Meine Daten“ closes with „Zurück“ and gives the focus back', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Kaffee, bitte.'])));
+    await page.goto('/de/help/');
+    await page.goto('/de/help/backup/');
+    await page.locator('[data-app-tileshare-give]').click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.goBack();
+    await page.waitForTimeout(1000);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/de\/help\/backup\/$/);
+    await expect(page.locator('[data-app-tileshare-give]')).toBeFocused();
+    await page.locator('.app-back').first().click();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+  });
+
+  test('feedback opened from the privacy policy leads back there', async ({ page }) => {
+    await page.goto('/de/help/about/');
+    await page.locator('.app-paths a[href="/de/privacy/"]').click();
+    await page.locator('.app-article a[href="/de/help/feedback/"]').first().click();
+    await page.locator('.app-back').click();
+    await expect(page).toHaveURL(/\/de\/privacy\/$/);
+    await page.locator('.app-back').click();
+    await expect(page).toHaveURL(/\/de\/help\/about\/$/);
+  });
+
   test('legal notice and privacy policy open in the app and lead back', async ({ page, context }) => {
     for (const path of ['/fr/help/about/', '/it/help/about/']) {
       const base = path.slice(0, 4);

@@ -33,7 +33,7 @@ describe('Sprechhilfe: help', () => {
     const dok = mainPart(f.pfade.anleitung);
     const s = SETTINGS_TEXTS[language];
     expect([...dok.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([s.groupSay, s.groupSetup, s.groupDaily]);
-    expect(dok.querySelectorAll('p:not(.einschub), details, input')).toHaveLength(0);
+    expect(dok.querySelectorAll('p:not(.einschub, .app-intro), details, input')).toHaveLength(0);
     expect([...dok.querySelectorAll('.app-paths')].map((u) => [...u.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent!.trim()]))).toEqual([
       [[f.pfade.hilfeKacheln, n.kacheln], [f.pfade.hilfeSchreiben, n.schreiben], [f.pfade.hilfeZeichnen, n.zeichnen], [f.pfade.wortFinden, n.wort], [f.pfade.hilfeKarte, n.karte]],
       [[f.pfade.hilfeEigene, n.eigene], [f.pfade.hilfeAnordnen, n.anordnen], [f.pfade.install, n.install]],
@@ -53,7 +53,7 @@ describe('Sprechhilfe: help', () => {
       const path = f.pfade[topic];
       const sections = t.topics[topic];
       expect(title(path), path).toBe(names[topic]);
-      expect(sentences(path, '.app-article li, .app-article p'), path).toEqual(sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]));
+      expect(sentences(path, '.app-article li, .app-article p:not(.app-intro)'), path).toEqual(sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]));
       expect(sentences(path, 'ol li'), path).toEqual(sections.flatMap((a) => a.steps ?? []));
       expect(sentences(path, 'h2'), path).toEqual(sections.flatMap((a) => a.titel ?? []));
       expect(mainPart(path).querySelectorAll('a, button, details, img, iframe, video, input'), path).toHaveLength(0);

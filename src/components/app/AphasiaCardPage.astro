@@ -5,6 +5,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { aphasiaCardImage, appContent, type Language } from '../../lib/app';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -25,6 +26,7 @@ const sheets = [
   title={t.title}
   description={t.description}
   heading={t.heading}
+  intro={INTRO_TEXTS[language].lockScreen}
   backHref={f.pfade.karte}
   jaNein={false}
 >
@@ -38,12 +40,11 @@ const sheets = [
     <p class="app-hint aw-middle" data-app-image-loading hidden>{t.previewLoads}</p>
     <p class="app-error aw-middle" data-app-image-error role="alert" hidden>{t.imageError}</p>
 
-    <ul class="app-list-group app-with-symbol aw-list-group" role="list" data-app-customize-row hidden>
+    <ul class="app-paths app-list-group app-with-symbol aw-list-group" role="list" data-app-customize-row hidden>
       <li>
-        <button type="button" class="aw-row" data-app-open="anpassen">
-          <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
-          <span><span>{t.anpassen}</span><span class="aw-below">{t.customiseNotice}</span></span>
-          <Icon name="ph:caret-right-bold" class="aw-arrow" aria-hidden="true" />
+        <button type="button" class="app-entry app-path-link" data-app-open="anpassen">
+          <span class="app-entry-inner"><Icon name="ph:pencil-simple-bold" aria-hidden="true" /><span>{t.anpassen}<span class="aw-below">{t.customiseNotice}</span></span></span>
+          <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
         </button>
       </li>
     </ul>
@@ -54,16 +55,15 @@ const sheets = [
     </a>
     <p class="app-hint aw-middle">{t.snapshot}</p>
 
-    <ul class="app-list-group app-with-symbol aw-list-group" role="list">
+    <ul class="app-paths app-list-group app-with-symbol aw-list-group" role="list">
       {[
         { name: 'einrichten', text: t.einrichten, symbol: 'ph:question-bold' },
         { name: 'notfall', text: t.emergencyTitle, symbol: 'ph:heartbeat-bold' },
       ].map((z) => (
         <li>
-          <button type="button" class="aw-row" data-app-open={z.name}>
-            <Icon name={z.symbol} aria-hidden="true" />
-            <span>{z.text}</span>
-            <Icon name="ph:caret-right-bold" class="aw-arrow" aria-hidden="true" />
+          <button type="button" class="app-entry app-path-link" data-app-open={z.name}>
+            <span class="app-entry-inner"><Icon name={z.symbol} aria-hidden="true" /><span>{z.text}</span></span>
+            <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
           </button>
         </li>
       ))}
@@ -78,6 +78,7 @@ const sheets = [
           </button>
           <h2 id={`aw-${b.name}-titel`}>{b.titel}</h2>
         </div>
+        <p class="sr-only" role="status" data-app-announcement></p>
 
         {b.name === 'anpassen' && (
           <fieldset class="aw-selection" data-app-lock-choice hidden>
@@ -125,12 +126,7 @@ const sheets = [
   .aw-dot-right { right: 10cqw; }
   .aw-middle { margin: 0; text-align: center; }
   .aw-list-group { margin: 0; }
-  .aw-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 0; background: transparent; color: var(--app-ink); font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: left; cursor: pointer; }
-  .aw-row:focus-visible { outline-offset: -4px; }
-  .aw-row > svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--app-blue); }
-  .aw-row > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .aw-row > .aw-arrow { width: 1.125rem; height: 1.125rem; color: var(--app-chevron); }
-  .aw-below { font-size: 0.9375rem; font-weight: 400; color: var(--app-quiet); }
+  .aw-below { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
   .aw-save { width: 100%; text-decoration: none; }
   .aw-sheet [data-app-emergency-short] { margin-bottom: 0.75rem; }
   .aw-sheet { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }

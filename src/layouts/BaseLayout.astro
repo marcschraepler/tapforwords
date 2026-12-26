@@ -138,6 +138,13 @@ const ogLocale = OG_LOCALES[language] ?? 'de_DE';
     ))}
     <script is:inline data-app-appearance-script set:html={APPEARANCE_SCRIPT} />
     <slot name="head" />
+    {/* Listeners on `window` run in the order they were added, capture or not: only one added before the router can keep it from reloading the page. */}
+    <script is:inline>
+      if (!window.appBackFirst) {
+        window.appBackFirst = {};
+        window.addEventListener('popstate', (e) => window.appBackFirst.run?.(e), true);
+      }
+    </script>
     <ClientRouter fallback="swap" />
     <script>
       import { startAnalytics } from '../lib/umami-track';

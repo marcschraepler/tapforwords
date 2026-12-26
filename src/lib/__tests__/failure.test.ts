@@ -132,7 +132,7 @@ describe('Sprechhilfe: loading a backup with full storage', () => {
 
   it('otherwise reports what was added, as before', async () => {
     const { t, message } = await load();
-    expect(message.textContent).toBe(`Sicherung geladen: 1 Satz und 0 Fotos dazu. ${t.sicherungOrdnungGeladen}`);
+    expect(message.textContent).toBe(`Sicherung wiederhergestellt: 1 Satz und 0 Fotos dazu. ${t.sicherungOrdnungGeladen}`);
     expect(message.classList.contains('app-error')).toBe(false);
   });
 });

@@ -6,11 +6,11 @@ export const iphone = (): boolean =>
 export const inApp = (): boolean => 'Capacitor' in globalThis;
 
 /** `false` if the person cancelled the share menu: then report nothing as saved. */
-export async function partsOrLoad(file: File): Promise<boolean> {
+export async function partsOrLoad(file: File): Promise<false | 'shared' | 'saved'> {
   if ((iphone() || inApp()) && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
-      return true;
+      return 'shared';
     } catch (e) {
       if ((e as DOMException).name === 'AbortError') return false;
       // In the app the download link leads the same way and would fake a success.
@@ -23,7 +23,7 @@ export async function partsOrLoad(file: File): Promise<boolean> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return true;
+  return 'saved';
 }
 
 export const asDataUrl = (image: Blob): Promise<string> =>

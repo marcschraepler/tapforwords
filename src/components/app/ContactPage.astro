@@ -3,6 +3,7 @@
 import ArticlePage from './ArticlePage.astro';
 import ContactForm from './content/ContactForm.astro';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts } from '../../lib/about';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 interface Props { language: Language }
@@ -12,7 +13,7 @@ const n = aboutAppTexts(language).nav;
 const t = PROFESSIONAL_TEXTS[language].exchange;
 ---
 
-<ArticlePage language={language} seite="kontakt" backHref={f.pfade.fachkraefte} title={`Tap for Words: ${n.austausch}`} description={t.intro} heading={n.austausch}>
+<ArticlePage language={language} seite="kontakt" backHref={f.pfade.fachkraefte} title={pageTitle(language, n.austausch)} description={t.intro} heading={n.austausch}>
   <p>{t.intro}</p>
   <h2>{t.interests}</h2>
   <ul>{t.interestsList.map((x) => <li>{x}</li>)}</ul>

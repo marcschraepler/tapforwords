@@ -3,6 +3,7 @@
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts } from '../../lib/about';
 import { PROFESSIONAL_TEXTS } from '../../lib/professional-texts';
 interface Props { language: Language }
@@ -12,13 +13,13 @@ const n = aboutAppTexts(language).nav;
 const t = PROFESSIONAL_TEXTS[language].overview;
 ---
 
-<ArticlePage language={language} seite="fachkraefte" backHref={f.pfade.info} title={`Tap for Words: ${n.fachkraefte}`} description={t.intro} heading={n.fachkraefte}>
+<ArticlePage language={language} seite="fachkraefte" backHref={f.pfade.info} title={pageTitle(language, n.fachkraefte)} description={t.intro} heading={n.fachkraefte}>
   <p>{t.intro}</p>
   <h2>{t.approach}</h2>
   <ul>{t.approachList.map((x) => <li>{x}</li>)}</ul>
   <h2>{t.foundation}</h2>
   <p>{t.foundationText}</p>
-  <p class="app-article-strong">{t.notEvaluated}</p>
+  <p>{t.notEvaluated}</p>
   <p>{t.complement}</p>
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list">

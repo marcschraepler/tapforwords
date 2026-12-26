@@ -21,6 +21,7 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
     if (problemField.hidden) problemField.querySelectorAll('input').forEach((x) => (x.checked = false));
   };
   form.addEventListener('change', showProbleme, { signal });
+  for (const kind of ['change', 'input']) form.addEventListener(kind, () => report(), { signal });
   showProbleme();
   const detailsButton = form.querySelector<HTMLButtonElement>('[data-app-report-details-open]');
   const details = form.querySelector<HTMLElement>('[data-app-report-details]');
@@ -50,6 +51,8 @@ export function feedback(form: HTMLFormElement, signal: AbortSignal): void {
     report(text);
     button.disabled = false;
     button.textContent = label;
+    // Disabling it while sending took the focus away.
+    button.focus();
   };
   form.addEventListener(
     'submit',

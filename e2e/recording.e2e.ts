@@ -226,7 +226,7 @@ test('backup and restore: a new device plays the recording, an existing one is n
 
   // Loading it again on the same device changes nothing.
   await restore(page, path);
-  await expect(page.locator('[data-app-backup-message]')).toContainText('geladen');
+  await expect(page.locator('[data-app-backup-message]')).toContainText('Sicherung wiederhergestellt');
   await expect(page.locator('[data-app-backup-message]')).not.toContainText('Aufnahmen: 1.');
 
   const context = await browser.newContext({ baseURL: new URL(page.url()).origin, viewport: { width: 390, height: 844 } });

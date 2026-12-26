@@ -6,6 +6,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { appContent, type Language } from '../../lib/app';
 import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
@@ -25,6 +26,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   title={`${t.printTitle} – ${f.name}`}
   description={t.printDescription}
   heading={t.printTitle}
+  intro={INTRO_TEXTS[language].cardPrint}
   backHref={f.pfade.karte}
   gear={false}
   jaNein={false}

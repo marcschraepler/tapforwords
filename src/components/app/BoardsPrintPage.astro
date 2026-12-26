@@ -25,16 +25,16 @@ const s = SETTINGS_TEXTS[language];
   title={t.printTitle}
   description={`${s.printFor} ${t.printChoose}`}
   heading={s.printBoards}
+  intro={s.printFor}
   backHref={f.pfade.hilfe}
 >
-  <p class="app-boards-print-intro">{s.printFor}</p>
-  <h2 class="app-boards-print-title">{t.mine}</h2>
-  <p class="app-boards-print-intro">{f.boardTools.printPurpose}</p>
+  <h2 class="app-fieldtitle">{t.mine}</h2>
+  <p class="app-text">{f.boardTools.printPurpose}</p>
   <ul class="app-paths app-list-group app-with-symbol app-boards-print-mine" role="list">
     <li><Route href={f.pfade.tafelDrucken} label={f.boardTools.tafelDrucken} symbol="ph:printer-bold" /></li>
   </ul>
-  <h2 class="app-boards-print-title">{t.pdfs}</h2>
-  <p class="app-boards-print-intro">{t.printChoose}</p>
+  <h2 class="app-fieldtitle">{t.pdfs}</h2>
+  <p class="app-text">{t.printChoose}</p>
   <ul class="app-paths app-list-group app-with-symbol app-boards-print" role="list">
     {BOARD_IDS.map((id) => (
       <li>
@@ -43,15 +43,10 @@ const s = SETTINGS_TEXTS[language];
       </li>
     ))}
   </ul>
-  <p class="app-boards-print-intro">{t.printCode}</p>
-  <p class="app-boards-print-pictures">{f.helpPage.bilder}</p>
+  <p class="app-text app-boards-print-after">{t.printCode}</p>
+  <p class="app-hint">{f.helpPage.bilder}</p>
 </AppLayout>
 
 <style>
-  .app-boards-print-title { margin: 1.75rem 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
-  .app-boards-print-intro { margin: 0.5rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
-  .app-boards-print, .app-boards-print-mine { margin-top: 0.75rem; }
-  :is(.app-boards-print, .app-boards-print-mine) :global(.app-path-link) { min-height: 3.75rem; margin: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 1.0625rem; }
-  :is(.app-boards-print, .app-boards-print-mine) :global(.app-path-link:focus-visible) { outline-offset: -4px; }
-  .app-boards-print-pictures { margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--app-quiet); }
+  .app-boards-print-after { margin-top: 1rem; }
 </style>

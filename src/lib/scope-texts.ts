@@ -76,7 +76,7 @@ export const SCOPE_TEXTS: Record<Language, ScopeTexts> = {
     setUp: 'Configurare insieme',
     setUpText: 'Provate prima l’app insieme. I familiari possono aiutare a creare caselle e ad aggiungere foto e registrazioni della voce. È la persona a decidere che cosa mettere sulla propria tavola. Le caselle si possono anche preparare su un altro dispositivo e passare con un file. La tavola esistente non cambia.',
     languages: 'Usare più lingue',
-    languagesText: 'L’app è disponibile in 13 lingue. Scelga quella che la persona capisce meglio. Le immagini standard sono nello stesso posto in ogni lingua, così può ritrovare una casella nella Sua lingua. Anche la carta dell’afasia si può mostrare in un’altra lingua. Le frasi personali non vengono tradotte. La maggior parte delle versioni non è ancora stata controllata da madrelingua.',
+    languagesText: 'L’app è disponibile in 13 lingue. Scelga quella che la persona capisce meglio. Le immagini standard sono nello stesso posto in ogni lingua, così può ritrovare una casella nella Sua lingua. Anche la scheda afasia si può mostrare in un’altra lingua. Le frasi personali non vengono tradotte. La maggior parte delle versioni non è ancora stata controllata da madrelingua.',
   },
   sv: {
     title: 'Användning och gränser',

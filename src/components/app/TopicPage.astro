@@ -3,6 +3,8 @@
 import { Icon } from 'astro-icon/components';
 import ArticlePage from './ArticlePage.astro';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
+import { INTRO_TEXTS, type IntroPage } from '../../lib/intro-texts';
 import { helpTexts, type Topic } from '../../lib/help-texts';
 
 interface Props { language: Language; thema: Topic }
@@ -19,9 +21,13 @@ const names: Record<Topic, string> = {
   hilfeKarte: t.nav.karte,
   angehoerige: t.nav.angehoerige,
 };
+/** “Meine Aphasiekarte” begins with what the card is for. */
+const intros: Partial<Record<Topic, IntroPage>> = { hilfeKacheln: 'speak', hilfeEigene: 'own', hilfeAnordnen: 'arrange', hilfeSchreiben: 'write', hilfeZeichnen: 'draw', angehoerige: 'family' };
+const page = intros[topic];
+const intro = page && INTRO_TEXTS[language][page];
 const title = names[topic];
 const sections = t.topics[topic];
-const intro = sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])]).slice(0, 2).join(' ');
+const description = [intro, ...sections.flatMap((a) => [...(a.steps ?? []), ...(a.saetze ?? [])])].filter(Boolean).slice(0, 2).join(' ');
 /** The symbol from the board stands next to its name. */
 const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence === sections[0].steps?.[0];
 ---
@@ -29,9 +35,10 @@ const withSign = (sentence: string) => topic === 'hilfeAnordnen' && sentence ===
 <ArticlePage
   language={language}
   seite={topic}
-  title={`Tap for Words: ${title}`}
-  description={intro}
+  title={pageTitle(language, title)}
+  description={description}
   heading={title}
+  intro={intro}
   backHref={f.pfade.anleitung}
 >
   {sections.map((a) => (

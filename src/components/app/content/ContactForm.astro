@@ -4,6 +4,8 @@ import { siteTexts } from '../../../lib/site-shell';
 import { legalPaths } from '../../../lib/legal';
 import { TRAP, CONTACT_ENDPOINT, MAX_SHORT, MAX_MESSAGE } from '../../../lib/contact';
 import type { Language } from '../../../lib/bases';
+import { appContent } from '../../../lib/app';
+import ExternalNotice from './ExternalNotice.astro';
 interface Props { language: Language; seite: string; app?: boolean }
 const { language, seite: page, app = false } = Astro.props;
 const w = siteTexts(language);
@@ -41,12 +43,12 @@ const legal = legalPaths(language);
       <input id="app-contact-email" type="email" name="email" autocomplete="email" maxlength={MAX_SHORT} />
     </div>
 
-    <p class="app-contact-error" data-app-contact-error role="alert" hidden></p>
+    <p class={app ? 'app-error' : 'app-contact-error'} data-app-contact-error role="alert" hidden></p>
     <button type="submit" class="app-contact-button">{fm.send}</button>
-    {app && <p class="app-contact-legal"><a href={legal.privacy}>{w.fuss.privacy}</a></p>}
+    {app && <p class="app-contact-legal"><a href={legal.privacy} target="_blank" rel="noopener">{w.fuss.privacy}<ExternalNotice text={appContent(language).frame.newWindow} /></a></p>}
   </form>
   <div data-app-contact-thanks hidden>
-    <p class="app-contact-thanks" role="status" tabindex="-1">{fm.danke}</p>
+    <p class={app ? 'app-message' : 'app-contact-thanks'} role="status" tabindex="-1">{fm.danke}</p>
   </div>
 </div>
 
@@ -110,11 +112,9 @@ const legal = legalPaths(language);
   .app-contact-app .app-contact-field label { color: var(--app-ink); }
   .app-contact-app .app-contact-field input,
   .app-contact-app .app-contact-field textarea { border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); color: var(--app-ink); font-size: 1.0625rem; }
-  .app-contact-app .app-contact-button { justify-self: stretch; min-height: 3.5rem; border-radius: var(--app-radius-group); font-size: 1.0625rem; }
+  .app-contact-app .app-contact-button { background: var(--tfw-fill); justify-self: stretch; min-height: 3.5rem; border-radius: var(--app-radius-group); font-size: 1.0625rem; }
   .app-contact-app { grid-template-columns: minmax(0, 1fr); }
   .app-contact-app .app-contact-field { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; hyphens: auto; }
   /* The component is also on the always-light website; only the app has the dark appearance. */
   :global(.dark) .app-contact-button, :global(.dark) .app-contact-button:hover { background: var(--tfw-fill); }
-  :global(.dark) .app-contact-error { border-color: var(--tfw-danger-ink); background: var(--tfw-danger-bg); color: var(--tfw-danger-ink); }
-  :global(.dark) .app-contact-thanks { border-color: var(--tfw-success-ink); background: var(--tfw-success-bg); color: var(--tfw-success-ink); }
 </style>

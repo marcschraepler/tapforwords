@@ -247,6 +247,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
     el('[data-app-return-button]').hidden = !was;
     bar.hidden = false;
     announce(text);
+    // On short screens the bar ends up behind the fixed footer. After the focus has moved, otherwise that scrolls it away again.
+    if (root.dataset.appMode !== 'anordnen') requestAnimationFrame(() => el('[data-app-return-close]').scrollIntoView?.({ block: 'nearest' }));
   };
   function closeBar() {
     back = null;

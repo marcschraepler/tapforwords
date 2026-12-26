@@ -5,6 +5,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { DATA_TEXTS } from '../../lib/data-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
@@ -12,6 +13,7 @@ import { RECORDING_TEXTS } from '../../lib/recording-texts';
 import { NATIVE } from '../../lib/native';
 import { TILE_SHARE_TEXTS } from '../../lib/tile-share-texts';
 import { appContent, imageChoice, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -26,17 +28,18 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
 <AppLayout
   language={language}
   seite="sicherung"
-  title={`Tap for Words: ${d.titel}`}
+  title={pageTitle(language, d.titel)}
   description={t.areas.sicherung.description}
   heading={d.titel}
+  intro={INTRO_TEXTS[language].data}
   backHref={f.pfade.hilfe}
   jaNein={false}
   gear={false}
 >
-  <p class="app-data-info" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
+  <p class="app-text" data-app-data-info data-may-delete={NATIVE ? undefined : d.mayDelete} data-home-screen={NATIVE ? undefined : d.homeScreen}>{d.info}</p>
   <h2 class="app-fieldtitle">{s.backupTitle}</h2>
-  <p class="app-data-info">{d.backup}</p>
-  <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith })}>
+  <p class="app-text">{d.backup}</p>
+  <div data-app-backup data-app-recording-texts={JSON.stringify({ backupMissing, backupWith, backupWhere: s.backupWhere })}>
     <ul class="app-paths app-list-group app-with-symbol" role="list">
       <li>
         <button type="button" class="app-entry app-path-link" data-app-backup-save>
@@ -54,7 +57,7 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   </div>
   <div class="app-tileshare" data-app-tileshare data-texts={JSON.stringify(share)} data-symbols={imageChoice(language).map((b) => b.name).join(' ')}>
     <h2 class="app-fieldtitle">{s.shareTitle}</h2>
-    <p class="app-data-info" id="app-tileshare-info">{s.shareIntro}</p>
+    <p class="app-text" id="app-tileshare-info">{s.shareIntro}</p>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-describedby="app-tileshare-info">
       <li>
         <button type="button" class="app-entry app-path-link" data-app-tileshare-give>
@@ -92,7 +95,7 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
       </button>
       <h2 id="app-tileshare-title" data-app-tileshare-title tabindex="-1"></h2>
     </div>
-    <p class="app-data-info" id="app-tileshare-hint" data-app-tileshare-hint></p>
+    <p class="app-text" id="app-tileshare-hint" data-app-tileshare-hint></p>
     <button type="button" class="app-button app-tileshare-all" data-app-tileshare-all></button>
     <ul class="app-tileshare-list" role="list" data-app-tileshare-list></ul>
     <template data-app-tileshare-speaker><Icon name="ph:speaker-high-bold" aria-hidden="true" /></template>
@@ -105,9 +108,6 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
 </AppLayout>
 
 <style>
-  .app-data-info { margin: 0.25rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.45; }
-  .app-paths { margin: 0; }
-  h2.app-fieldtitle { margin-top: 1.75rem; }
   .app-alarm-card h2:focus { outline: none; }
   .app-sheet-header h2:focus { outline: none; }
   .app-tileshare-all { width: 100%; min-height: 3.25rem; }
@@ -132,11 +132,4 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   [data-app-tileshare-confirm][aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; }
   .app-sheet-footer { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--app-inset)); padding: 0.75rem var(--app-inset) max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
   .app-sheet-footer button { width: 100%; min-height: 3.5rem; }
-  .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
-  .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }
-  .app-paths :global(.app-entry-inner svg) { width: 1.875rem; height: 1.875rem; padding: 0.3125rem; border-radius: 0.5rem; }
-  .app-message[hidden] { display: none; }
-  .app-error { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; color: var(--color-danger); }
-  .app-neutral { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.45; }
-  .app-message { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border: 1.5px solid var(--tfw-success-ink); background: var(--tfw-success-bg); font-size: 1rem; font-weight: 600; color: var(--tfw-success-ink); border-radius: var(--app-radius-small); }
 </style>

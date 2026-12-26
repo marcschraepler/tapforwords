@@ -3,6 +3,7 @@
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 import { MAKER, NAVIGATOR, STORY_TEXTS, storyLinks } from '../../lib/story-texts';
 interface Props { language: Language }
 const { language } = Astro.props;
@@ -12,8 +13,8 @@ const links = storyLinks(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow, hreflang: links.hreflang } as const;
 ---
 
-<ArticlePage language={language} seite="geschichte" title={`Tap for Words: ${t.title}`} description={t.idea} heading={t.title} backHref={f.pfade.info}>
-  <p class="app-article-strong">{t.lead}</p>
+<ArticlePage language={language} seite="geschichte" title={pageTitle(language, t.title)} description={t.idea} heading={t.title} backHref={f.pfade.info}>
+  <p>{t.lead}</p>
   <p>{t.maker}</p>
   <p>{t.idea}</p>
   <p>{t.project}</p>

@@ -1,8 +1,10 @@
 ---
 /** “Technik und Datenschutz”: existing information on access, storage and speech output, below it source code, licences and privacy policy. */
 import ArticlePage from './ArticlePage.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 import { aboutAppTexts, aboutSiteTexts } from '../../lib/about';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { legalPaths } from '../../lib/legal';
@@ -20,7 +22,7 @@ const legal = legalPaths(language);
 const extern = { target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const;
 ---
 
-<ArticlePage language={language} seite="technik" backHref={f.pfade.info} title={`Tap for Words: ${n.technik}`} description={u.accessText} heading={n.technik}>
+<ArticlePage language={language} seite="technik" backHref={f.pfade.info} title={pageTitle(language, n.technik)} description={u.accessText} heading={n.technik} intro={INTRO_TEXTS[language].technology}>
   <h2>{s.offline}</h2>
   <p>{offline}</p>
   <h2>{s.onDevice}</h2>

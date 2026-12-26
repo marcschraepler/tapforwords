@@ -120,6 +120,8 @@ test('Tapping: two tiles swap immediately, “Rückgängig” takes back each st
   await tile(page, before[12]).click();
   const once = swapped(before, 'hilfe', before[12]);
   expect(await draft(page)).toEqual(once);
+  // Scrolling to the next tile puts it where the last tap was; within a second that counts as a stray second tap.
+  await page.waitForTimeout(1000);
   await tile(page, 'durst').click();
   await tile(page, 'toilette').click();
   await page.locator('[data-app-arrange-back]').click();
@@ -303,11 +305,13 @@ test('The hint changes after the first tap without tiles shifting', async ({ pag
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page);
   const notice = page.locator('[data-app-arrange-text]');
-  await expect(notice).toHaveText('Zum Tauschen zuerst eine Kachel antippen.');
+  await expect(notice).toHaveText('Tippen Sie nacheinander auf zwei Kacheln, um sie zu tauschen.');
+  // On this short screen the click would scroll to the tile by itself.
+  await tile(page, 'schmerzen').scrollIntoViewIfNeeded();
   const before = await middle(page, 'durst');
   await expect(page.locator('.app-paging, .app-dock, .app-header-action').filter({ visible: true })).toHaveCount(0);
   await tile(page, 'hilfe').click();
-  await expect(notice).toHaveText('Dann die zweite Kachel antippen.');
+  await expect(notice).toHaveText('Tippen Sie jetzt auf die zweite Kachel.');
   expect(await middle(page, 'durst')).toEqual(before);
 });
 
@@ -471,8 +475,8 @@ test('The question starts on “Weiter bearbeiten” and returns the focus', asy
   await tile(page, 'hilfe').click();
   await tile(page, 'durst').click();
   await page.keyboard.press('Escape');
-  await expect(question(page)).toContainText('Änderungen verwerfen?');
-  expect(await question(page).locator('button').allInnerTexts()).toEqual(['Weiter bearbeiten', 'Änderungen verwerfen']);
+  await expect(question(page)).toContainText('Ohne Speichern schließen?');
+  expect(await question(page).locator('button').allInnerTexts()).toEqual(['Weiter bearbeiten', 'Nicht speichern']);
   expect(await question(page).evaluate((d) => d.contains(document.activeElement))).toBe(true);
   await page.waitForTimeout(700);
   await page.keyboard.press('Escape');

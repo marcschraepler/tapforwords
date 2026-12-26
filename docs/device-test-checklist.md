@@ -80,7 +80,7 @@ None of this can be judged in the browser tests. Note device, system and voice.
 ## 5. Backup
 
 1. „Meine Daten“ → „Sicherung erstellen“: you can find the file afterwards.
-2. „Eigene Daten löschen“, then „Sicherung laden“ and confirm the question: sentences, photos and card come back.
+2. „Eigene Daten löschen“, then „Sicherung wiederherstellen“ and confirm the question: sentences, photos and card come back.
 3. Restore the file in the other setup on the same device (browser ↔ installed app).
 
 ### Leaving “Meine Kacheln” (open, 25.12.2026)

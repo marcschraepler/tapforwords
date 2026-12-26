@@ -55,6 +55,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   if (!field || !overview || !title) return { start: () => undefined, draw: () => undefined, held: () => null };
   const text = root.querySelector<HTMLElement>('[data-app-arrange-text]')!;
   const notice = text.parentElement!;
+  const intro = root.querySelector<HTMLElement>('[data-app-arrange-intro]');
   const hidden = root.querySelector<HTMLElement>('[data-app-arrange-hidden]')!;
   const leaveLink = root.querySelector<HTMLAnchorElement>('[data-app-arrange-leave]')!;
   const header = title.closest('header')!;
@@ -155,7 +156,12 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   const setUpColumns = () => {
     if (!active) return;
     // With strongly enlarged text, a fixed header would leave almost no room for the tiles.
-    header.toggleAttribute('data-app-tall', header.offsetHeight > window.innerHeight / 3);
+    const tall = header.offsetHeight > window.innerHeight / 3;
+    header.toggleAttribute('data-app-tall', tall);
+    const fixed = getComputedStyle(header).position === 'sticky' && header.offsetHeight + notice.offsetHeight <= window.innerHeight / 3;
+    notice.toggleAttribute('data-app-fixed', fixed);
+    notice.style.setProperty('--app-arrange-top', `${header.offsetHeight}px`);
+    overview.style.setProperty('--app-arrange-cover', `${header.offsetHeight + notice.offsetHeight}px`);
     // The default size is always measured: otherwise the width of the tiles here would change with the level too.
     const shown = d.grid.dataset.appSize;
     delete d.grid.dataset.appSize;
@@ -215,7 +221,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     strip: () => {
       const head = title.closest('header')?.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
-      return { top: Math.max(0, frame.top, head?.bottom ?? 0), bottom: Math.min(window.innerHeight, frame.bottom, field.getBoundingClientRect().top) };
+      return { top: Math.max(0, frame.top, head?.bottom ?? 0, notice.getBoundingClientRect().bottom), bottom: Math.min(window.innerHeight, frame.bottom, field.getBoundingClientRect().top) };
     },
     atStore: (from, on, rect) => swapNew(from.dataset.uid!, on.dataset.uid!, rect),
     atTip: tap,
@@ -246,6 +252,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     root.dataset.appMode = 'anordnen';
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = false;
     if (updated) updated.hidden = false;
+    if (intro) intro.hidden = false;
     header.classList.add('app-bar-below');
     title.textContent = field.dataset.title ?? '';
     title.tabIndex = -1;
@@ -268,6 +275,7 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
     delete root.dataset.appMode;
     field.hidden = notice.hidden = leaveLink.hidden = choice.hidden = overview.hidden = hidden.hidden = true;
     if (updated) updated.hidden = true;
+    if (intro) intro.hidden = true;
     overview.replaceChildren();
     header.classList.remove('app-bar-below');
     header.removeAttribute('data-app-tall');
@@ -399,6 +407,11 @@ export function arrange(root: HTMLElement, signal: AbortSignal, d: Services): Ar
   window.addEventListener('hashchange', follow, { signal });
   window.addEventListener('popstate', follow, { signal });
   window.addEventListener('resize', setUpColumns, { signal });
+  // A changed text size resizes the header without a resize event.
+  const measured = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(setUpColumns);
+  measured?.observe(header);
+  measured?.observe(notice);
+  signal.addEventListener('abort', () => measured?.disconnect());
   root.addEventListener('app-page-shown', () => draw(), { signal });
   setTimeout(() => !signal.aborted && follow(), 0);
 

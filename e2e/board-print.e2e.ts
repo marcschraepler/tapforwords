@@ -67,7 +67,7 @@ test('board printing: preview and paper put every tile in the same place, on eve
 
 test('board printing: the purpose is explained on the screen only, with one button', async ({ page }) => {
   await page.goto('/de/help/print-board/');
-  const purpose = page.getByText('Ihre sichtbaren Kacheln in der aktuellen Reihenfolge.');
+  const purpose = page.getByText('Drucken Sie Ihre Kacheln in ihrer aktuellen Reihenfolge.');
   await expect(purpose).toBeVisible();
   await expect(page.locator('main button:visible')).toHaveCount(1);
   await page.emulateMedia({ media: 'print' });

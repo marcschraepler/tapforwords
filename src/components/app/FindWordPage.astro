@@ -6,6 +6,7 @@ import { WORD_PROVIDER, WORD_SEARCH_INTERN } from '../../lib/word-provider';
 import { fillProvider } from '../../lib/find-word';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -30,7 +31,7 @@ const privacy = [
 <ArticlePage
   language={language}
   seite="wortFinden"
-  title={`Tap for Words: ${t.nav.wort}`}
+  title={pageTitle(language, t.nav.wort)}
   description={sections[0].saetze.slice(0, 2).join(' ')}
   heading={t.nav.wort}
   backHref={f.pfade.anleitung}

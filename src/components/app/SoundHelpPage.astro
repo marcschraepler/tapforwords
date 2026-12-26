@@ -2,8 +2,10 @@
 import Route from './Route.astro';
 import VoiceTest from './VoiceTest.astro';
 import ArticlePage from './ArticlePage.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { appContent, type Language } from '../../lib/app';
+import { pageTitle } from '../../lib/bases';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -15,9 +17,10 @@ const [firstStep, ...otherSteps] = h.ton.notices;
 <ArticlePage
   language={language}
   seite="tonhilfe"
-  title={`Tap for Words: ${h.nav.ton}`}
+  title={pageTitle(language, h.nav.ton)}
   description={t.areas.tonhilfe.description}
   heading={h.nav.ton}
+  intro={INTRO_TEXTS[language].sound}
   backHref={f.pfade.ton}
   zurueckAuch={[f.pfade.stimme, f.pfade.anleitung]}
 >

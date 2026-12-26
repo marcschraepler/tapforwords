@@ -3,6 +3,7 @@ import { FIRST_USE_ACTIVE } from '../../lib/first-use';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import CustomTileManager from './CustomTileManager.astro';
 import { Icon } from 'astro-icon/components';
 import Grid, { type Tile } from './Grid.astro';
@@ -85,7 +86,6 @@ const appLd = {
     <Icon name="ph:caret-left-bold" aria-hidden="true" />
     <span>{f.frame.zurueck}</span>
   </a>
-  <p slot="kopf" class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
   <button slot="kopf" type="button" class="app-header-action app-idcard-banner" data-app-card data-app-area="gegenueber" data-app-not-print data-pagefind-ignore>
     <Icon name="ph:identification-card-bold" aria-hidden="true" />
     <span>{t.cardShort}</span>
@@ -99,6 +99,7 @@ const appLd = {
     <p class="sr-only" role="status" data-app-added data-app-not-print></p>
     <Grid language={language} kacheln={tiles} ordnung="tafel" firstUse={FIRST_USE_ACTIVE ? { tap: t.firstUseTap, result: t.firstUseResult, close: f.myPage.close } : undefined} />
     <Paging language={language} />
+    <p class="app-intro" data-app-arrange-intro hidden data-pagefind-ignore data-app-not-print>{INTRO_TEXTS[language].tiles}</p>
     <button type="button" class="app-button app-arrange-new" data-app-tile-new hidden data-pagefind-ignore data-app-not-print>
       <Icon name="ph:plus-bold" aria-hidden="true" />
       <span>{f.myPage.add}</span>
@@ -122,6 +123,7 @@ const appLd = {
       <span>{f.myPage.hiddenTiles}</span>
       <span data-app-number></span>
     </button>
+    <p class="app-arrange-text" data-hint={w.arrangeNotice} data-second={w.chooseSecond} hidden data-pagefind-ignore data-app-not-print><span data-app-arrange-text></span></p>
     <div class="app-overview" data-app-overview data-page={w.seite} data-startpage={w.homePage} hidden data-pagefind-ignore data-app-not-print></div>
   </div>
   <script type="application/json" id="app-library" is:inline set:html={libraryJson} />

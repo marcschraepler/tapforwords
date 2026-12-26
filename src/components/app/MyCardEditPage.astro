@@ -7,6 +7,7 @@ import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
 import AppIcon from '../AppIcon.astro';
 import { appContent, type Language } from '../../lib/app';
 import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
@@ -43,6 +44,7 @@ const person = [
   title={`${t.editTitle} – ${f.name}`}
   description={t.editDescription}
   heading={t.editTitle}
+  intro={INTRO_TEXTS[language].cardEdit}
   backHref={f.pfade.karte}
   zurueckAuch={[f.pfade.tafel]}
   gear={false}
@@ -297,7 +299,7 @@ const person = [
   }
   .skb-status {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 500;
     text-align: center;
     color: var(--app-quiet);
