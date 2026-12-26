@@ -575,7 +575,7 @@ export const zh: AppTexts = {
         description: '保存和恢复您的句子、照片和图卡顺序，重置顺序，或删除您的数据。',
       },
       info: {
-        titel: '关于 Tap for Words',
+        titel: '关于本应用',
         title: '关于 Tap for Words',
         description: '失语症沟通工具有什么用，您的数据会怎样处理。',
       },
@@ -601,7 +601,7 @@ export const zh: AppTexts = {
       detailsButton: '添加留言或邮箱（可不填）',
       errorServer: '没有成功。请稍后再试。',
     },
-    links: { impressum: '法律信息', privacy: '隐私', kontakt: '联系' },
+    links: { impressum: '法律信息', kontakt: '联系' },
     voiceLabel: '声音',
     male: '男声',
     weiblich: '女声',

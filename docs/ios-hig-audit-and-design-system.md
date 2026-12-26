@@ -130,7 +130,7 @@ Mobile Chromium run at 390 and 320 px. German was checked fresh and with a test 
 
 ## 7. Information Pages in the App (11.12.2026)
 
-„Über Tap for Words“ (About Tap for Words), „Forschung & Gestaltung“ (Research & Design) and the professional contact live in the app frame under `/help/` and draw on the same data as the website. New pattern: the expandable row (`content/Disclosure.astro`, native `<details>`, row height ≥ 56 px, visible focus). It applies only to information pages; the communication surface stays free of accordions.
+“Über die App” (About the app), „Forschung & Gestaltung“ (Research & Design) and the professional contact live in the app frame under `/help/` and draw on the same data as the website. New pattern: the expandable row (`content/Disclosure.astro`, native `<details>`, row height ≥ 56 px, visible focus). It applies only to information pages; the communication surface stays free of accordions.
 
 ## 11. Alignment with HIG and Project Rules (11.12.2026)
 
@@ -184,9 +184,11 @@ Navigation bar, tab bar and sheet background are opaque without glass effect; th
 
 ## 14. Information Architecture: About vs. For Professionals (15.12.2026)
 
-People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About Tap for Words* (regular row, no badge, no mode).
+People with aphasia and professionals use the same app with separate information paths. *For professionals* sits under *About the app* (regular row, no badge, no mode).
 
-- **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group: Feedback, How Tap for Words began. Second group: For professionals, Technology and privacy, Privacy, Legal notice and, in the browser only, Add app (`data-app-only-browser`, hidden in an installed web app and not built into the store apps). No accordions.
+- **About** (`InfoPage.astro`): two short paragraphs, two groups without headings and the version (`versionsText`). First group, the project: Story and purpose, For professionals, Give feedback. Second group, technical and legal: Technology and privacy, Privacy policy, Legal notice. No accordions.
+- **Titles** (Marc, 26.12.2026): every page is called exactly what its row says, and levels below the settings do not repeat the product name. The browser tab keeps “Tap for Words”.
+- **Story and purpose** (`StoryPage.astro`): one emphasised opening sentence, four short paragraphs, then the maker and the Schlaganfall-Navigator as two external rows with a description (`note` in `Route.astro`; only where the name alone does not say what waits there). No links in the text. The texts are in `story-texts.ts`, which the website page uses too; German, English and French are Marc's wording. Personal experience is the reason for the project, never evidence of an effect. No biography, no medical details.
 - **For professionals** (since 26.12.2026): exactly three pages. The texts are in `professional-texts.ts`; German and English are Marc's wording.
 
 | Page | Address | Content |
@@ -198,7 +200,7 @@ People with aphasia and professionals use the same app with separate information
 - **In the app no studies, figures, seals or effects.** The scientific documentation is the research page of the website (`/<language>/background/`): all sources, what suits the app and what does not, open questions. It is stored for offline use; the store apps open it in the browser.
 - **Former pages** (`science`, `scope`, `origin`) keep their addresses and show the page that took over their content: Design and evidence, For professionals, the story. No redirect, because it would work neither offline nor in the store apps. The anchors `#uh-first-use`, `#uh-word-finding` and `#uh-aphasia-card` remain.
 - Text pages share `ArticlePage.astro` (section 31). Labels of the rows live in `AboutAppTexts.nav`.
-- Back navigation: Design and evidence, Research and collaboration → *For professionals* → *About* → Settings; Technology and privacy, story, Feedback, Add app → About; Licences → Technology and privacy.
+- Back navigation: Design and evidence, Research and collaboration → *For professionals* → *About* → Settings; Technology and privacy, Story and purpose, Give feedback → About; Licences → Technology and privacy.
 
 ## 15. Help where it is needed (16.12.2026)
 
@@ -342,7 +344,7 @@ Replaces the settings list and the placement of installation and word-finding he
 - **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026). A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
 - **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
-- **About:** Feedback, story, For professionals | Privacy, Legal notice, version.
+- **About the app:** Story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice, version.
 - **Texts:** all topic texts for the nine languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
 - **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
 - **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
@@ -506,7 +508,7 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 | *Typography*: use the built-in text styles | Two sizes only: `h2` Title 3 (20 pt, bold), everything else Body (17 pt); `h3` is bold, details are grey. No larger first paragraph: on pages this short it looked like a mistake (Marc, 25.12.2026). |
 | *Typography*: more leading for long passages | Text 1.6, steps 1.5. Wider than the iOS default on purpose: people with aphasia read slowly and lose the line. |
 | *Typography, Accessibility*: Dynamic Type, at least 200 % | All sizes in `rem`, nothing is cut off. The inset is capped at 3.5 % of the width, so that enlarged text keeps its line. |
-| *Layout*: align, group, restrict the width of text | Text starts 24 px from the edge; cards and rows keep the 12 px of all settings pages. Column at most 42 rem. |
+| *Layout*: align, group, restrict the width of text | One left edge on every settings page and sheet (Marc, 26.12.2026): the arrow of the way back, the title, text, cards, fields and buttons all start at `--app-inset` (5 % of the width, at most 20 px). Only what is inside a card is indented. On tablets the header uses the same column as the content. Boards keep 12 px, with their header on the edge of the tiles. A test in `e2e/layout.e2e.ts` measures it. |
 | *Color*: grouped background with grouped content | Canvas `--tfw-canvas`, cards `--tfw-surface`; only existing tokens, light and dark. |
 | *Accessibility*: 44 × 44 pt, 4.5:1 | Links that stand alone are at least 44 px high; links within a sentence stay in the line. |
 | *Toolbars*: titles | The title stays in the header, as on the subpages of iOS Settings. No large title in the content: it would repeat the header word for word, and one that turns into the other while scrolling moves under the eyes of people who need orientation. Some titles are longer than the 15 characters Apple recommends; they get a line of their own instead of being shortened. |
@@ -515,11 +517,11 @@ Binding for every page that is mainly text. One frame, `ArticlePage.astro`, and 
 
 | Type | Pages | Build |
 | --- | --- | --- |
-| Editorial | Story, about | Plain text |
+| Editorial | Story and purpose, about | Plain text; the story opens with one emphasised sentence (`.app-article-strong`) |
 | Help and instructions | All help topics, no sound, install, find a word, add voices | Steps as a numbered list in one card (`.app-article-steps`), explanations as plain text below |
 | Professionals | For professionals, design and evidence, research and collaboration | Short sections with `h2`, one sentence or a list each; no card for text. Sources are on the research page of the website: one entry per source with authors and year, title, journal, link |
 | Legal | Privacy, legal notice, licences | Headings and plain text; the privacy summary and the list of voices in a card |
-| Other | Technology | Plain text and bullets; rows and buttons in `.app-article-wide` |
+| Other | Technology | Plain text and bullets; rows and buttons on the same edge |
 
 ### Rules
 

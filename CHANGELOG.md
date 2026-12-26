@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** “About the app” is clearer: shorter titles, two groups in a logical order, and a new page “Story and purpose” that says why Tap for Words exists and who made it, in all 13 languages.
+- **Improved:** On all settings pages the back button, title, text and cards now start on one common left edge, on phones and tablets.
+
 ## [1.14.5] - 2026-12-26
 
 - **Improved:** The page title now stands in the same place on every page: on its own line below “Back”, a little larger than before.

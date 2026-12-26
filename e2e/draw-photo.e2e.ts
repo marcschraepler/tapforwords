@@ -175,7 +175,7 @@ test('Photo: cancelling the picker changes nothing and keeps the focus', async (
   await open(page);
   await choose(page, landscape);
   await whole(page, 800, 600);
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   await expect.poll(() => strokes(page)).toBe(1);
   const before = await stored(page);
   await photo(page).focus();
@@ -195,7 +195,7 @@ test('Photo: changing it takes no strokes along; undo brings back each photo wit
   await open(page);
   await choose(page, landscape);
   await whole(page, 800, 600);
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   await expect.poll(() => strokes(page)).toBe(1);
   const first = await stored(page);
   await choose(page, portrait);
@@ -284,7 +284,7 @@ test('Photo: stays when leaving the page quickly, coming back and restarting', a
   await expect.poll(() => surface(page).evaluate((c: HTMLCanvasElement) => c.height)).toBeGreaterThan(150);
   await choose(page, landscape);
   await expect(photo(page)).toHaveText('Foto wechseln');
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   for (let i = 0; i < 3; i++) {
     await page.locator('a.app-back').click();
     await expect(page.locator('[data-app-start]')).toBeVisible();
@@ -364,7 +364,7 @@ for (const [name, spoil] of [
     await expect(message(page)).toHaveText(NOT_KEPT);
     await expect(message(page)).not.toContainText(/voll|Speicherplatz/);
     await whole(page, 800, 600);
-    await stroke(page, [[60, 300], [160, 300]]);
+    await stroke(page, [[60, 300], [150, 300]]);
     await stroke(page, [[60, 340], [160, 340]]);
     // Said once, not after every stroke.
     await page.waitForTimeout(300);
@@ -387,7 +387,7 @@ test('Photo: a lost picture never shows its strokes alone', async ({ page }) => 
   await stroke(page, [[40, 60], [200, 60]]);
   await choose(page, landscape);
   await whole(page, 800, 600);
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   await expect.poll(async () => (await storedPhotos(page)).length).toBe(1);
   await page.goto('/de/');
   await page.evaluate((name) => new Promise((done) => (indexedDB.deleteDatabase(name).onsuccess = done)), DB);
@@ -402,7 +402,7 @@ test('Photo: deleting own data removes it for good, also from another open tab',
   await open(page);
   await choose(page, landscape);
   await whole(page, 800, 600);
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   await expect.poll(async () => (await storedPhotos(page)).length).toBe(1);
 
   const other = await context.newPage();
@@ -499,7 +499,7 @@ test('Photo: works without a network, and neither photo nor strokes nor file nam
   await open(page);
   await choose(page, landscape);
   await whole(page, 800, 600);
-  await stroke(page, [[60, 300], [160, 300]]);
+  await stroke(page, [[60, 300], [150, 300]]);
   await expect.poll(() => strokes(page)).toBe(1);
   await page.reload();
   await whole(page, 800, 600);

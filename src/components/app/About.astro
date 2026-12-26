@@ -14,6 +14,7 @@ import { aboutSiteTexts } from '../../lib/about';
 import { siteTexts } from '../../lib/site-shell';
 import { siteOriginFrom } from '../../lib/site';
 import { WEB_TEXTS } from '../../lib/web-texts';
+import { MAKER, STORY_TEXTS, storyLinks } from '../../lib/story-texts';
 import { WORD_FIND_ACTIVE } from '../../lib/word-provider';
 import { fillProvider } from '../../lib/find-word';
 
@@ -28,8 +29,9 @@ const origin = siteOriginFrom(Astro.site);
 const x = WEB_TEXTS[language].ueber;
 const [dataTitle, ...dataParagraphs] = x.daten;
 const [guidanceTitle, guidanceText, forProfessionals, forFamily] = x.begleitung;
-const NAME = 'Marc Schraepler von Gerlach';
-const [beforeName, byName] = x.behind[1].split(NAME);
+const story = STORY_TEXTS[language];
+const links = storyLinks(language);
+const [beforeName, byName] = story.maker.split(MAKER);
 const entries = x.eintraege
   .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
   .filter((_, i) => i !== 5 || WORD_FIND_ACTIVE);
@@ -117,9 +119,10 @@ const jsonLd = {
         </div>
 
         <section class="us-welt-hinter" aria-labelledby="us-hinter">
-          <h2 class="app-site-h2" id="us-hinter">{x.behind[0]}</h2>
-          <p>{beforeName}<a class="app-site-link" href="https://marcschraepler.com" target="_blank" rel="noopener">{NAME}</a>{byName}</p>
-          <p>{x.behind[2]}</p>
+          <h2 class="app-site-h2" id="us-hinter">{x.behindTitle}</h2>
+          <p>{beforeName}<a class="app-site-link" href={links.maker} hreflang={links.hreflang} target="_blank" rel="noopener">{MAKER}</a>{byName}</p>
+          <p>{story.idea}</p>
+          <p>{story.project}</p>
         </section>
 
         <div class="us-welt-abschluss">

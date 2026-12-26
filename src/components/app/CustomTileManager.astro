@@ -271,7 +271,7 @@ const questions = JSON.stringify({
   .app-hidden-list :global(.app-hidden-word) { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 600; }
   .app-hidden-list :global(.app-button) { flex: none; min-height: 3rem; padding: 0 0.875rem; }
   .app-delete-text { justify-self: center; min-height: var(--tap-min); margin-top: 0.75rem; padding: 0 1rem; border: 0; background: transparent; color: var(--color-danger); font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
-  .app-sheet-footer { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
+  .app-sheet-footer { position: sticky; bottom: 0; display: grid; gap: 0.375rem; margin: 0 calc(-1 * var(--app-inset)); padding: 0.75rem var(--app-inset) max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
   .app-sheet-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .app-sheet-actions button { width: 100%; min-height: 3.5rem; }
   .app-imagepart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; }

@@ -574,7 +574,7 @@ export const tr: AppTexts = {
         description: 'Cümlelerinizi, fotoğraflarınızı ve sıralamayı yedekleyin, geri yükleyin, sıfırlayın ya da kendi içeriklerinizi silin.',
       },
       info: {
-        titel: 'Tap for Words hakkında',
+        titel: 'Uygulama hakkında',
         title: 'Tap for Words hakkında',
         description: 'Afazi için iletişim yardımcısının amacı ve verilerinize ne olduğu.',
       },
@@ -600,7 +600,7 @@ export const tr: AppTexts = {
       detailsButton: 'Mesaj ya da e-posta ekle (isteğe bağlı)',
       errorServer: 'Olmadı. Lütfen daha sonra tekrar deneyin.',
     },
-    links: { impressum: 'Yasal bilgiler', privacy: 'Gizlilik', kontakt: 'İletişim' },
+    links: { impressum: 'Yasal bilgiler', kontakt: 'İletişim' },
     voiceLabel: 'Ses',
     male: 'Erkek',
     weiblich: 'Kadın',

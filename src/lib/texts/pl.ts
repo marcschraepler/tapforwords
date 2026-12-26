@@ -602,7 +602,7 @@ export const pl: AppTexts = {
       ton: { titel: 'Głos', title: 'Tap for Words: Głos', description: 'Wybór głosu oraz tempa mowy do odczytywania zdań na tym urządzeniu.' },
       install: { titel: 'Dodaj do ekranu głównego', title: 'Tap for Words: Dodaj do ekranu głównego', description: 'Instrukcja dodania pomocy w mówieniu do ekranu głównego telefonu.' },
       sicherung: { titel: 'Kopia moich danych', title: 'Tap for Words: Kopia moich danych', description: 'Zapisywanie i przywracanie własnych zdań, zdjęć i kolejności lub usunięcie danych.' },
-      info: { titel: 'O Tap for Words', title: 'O Tap for Words', description: 'Do czego służy to narzędzie i jak chroni Twoje dane.' },
+      info: { titel: 'O aplikacji', title: 'O Tap for Words', description: 'Do czego służy to narzędzie i jak chroni Twoje dane.' },
     },
     report: {
       title: 'Tap for Words: Przekaż opinię',
@@ -625,7 +625,7 @@ export const pl: AppTexts = {
       detailsButton: 'Dodaj wiadomość lub e-mail (opcjonalnie)',
       errorServer: 'Nie udało się wysłać. Spróbuj ponownie później.',
     },
-    links: { impressum: 'Informacje prawne', privacy: 'Prywatność', kontakt: 'Kontakt' },
+    links: { impressum: 'Informacje prawne', kontakt: 'Kontakt' },
     voiceLabel: 'Głos',
     male: 'Męski',
     weiblich: 'Żeński',

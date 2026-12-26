@@ -45,6 +45,8 @@
 export const ICON_PH = [
   // Ready-made boards (25.12.2026)
   'file-pdf-bold',
+  // The stroke website behind the project (26.12.2026)
+  'compass-bold',
   // Own recording of a tile (22.12.2026)
   'microphone-bold',
   // Write: clear (21.12.2026)

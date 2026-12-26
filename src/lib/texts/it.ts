@@ -573,7 +573,7 @@ export const it: AppTexts = {
         description: 'Salvare e ricaricare frasi, foto e ordine dell’aiuto alla comunicazione, ripristinare o cancellare i propri contenuti.',
       },
       info: {
-        titel: 'Informazioni su Tap for Words',
+        titel: 'Informazioni sull’app',
         title: 'Informazioni su Tap for Words',
         description: 'A cosa serve l’aiuto alla comunicazione per l’afasia e cosa succede ai Suoi dati.',
       },
@@ -599,7 +599,7 @@ export const it: AppTexts = {
       detailsButton: 'Aggiungi messaggio o e-mail (facoltativo)',
       errorServer: 'Non ha funzionato. Riprovi più tardi.',
     },
-    links: { impressum: 'Note legali (in inglese)', privacy: 'Privacy (in inglese)', kontakt: 'Contatto' },
+    links: { impressum: 'Note legali', kontakt: 'Contatto' },
     voiceLabel: 'Voce',
     male: 'Maschile',
     weiblich: 'Femminile',

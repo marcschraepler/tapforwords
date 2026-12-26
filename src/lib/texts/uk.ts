@@ -573,7 +573,7 @@ export const uk: AppTexts = {
         description: 'Збережіть і відновіть свої фрази, фото й порядок плиток, скиньте його або видаліть власні дані.',
       },
       info: {
-        titel: 'Про Tap for Words',
+        titel: 'Про застосунок',
         title: 'Про Tap for Words',
         description: 'Для чого потрібна допомога у спілкуванні при афазії та що відбувається з Вашими даними.',
       },
@@ -599,7 +599,7 @@ export const uk: AppTexts = {
       detailsButton: 'Додати повідомлення або пошту (необов’язково)',
       errorServer: 'Не вдалося. Спробуйте пізніше, будь ласка.',
     },
-    links: { impressum: 'Правова інформація', privacy: 'Конфіденційність', kontakt: 'Контакт' },
+    links: { impressum: 'Правова інформація', kontakt: 'Контакт' },
     voiceLabel: 'Голос',
     male: 'Чоловічий',
     weiblich: 'Жіночий',

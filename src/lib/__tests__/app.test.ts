@@ -779,7 +779,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     expect(routes).toEqual([`${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language), f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, f.pfade.anleitung, f.pfade.info]);
     for (const path of routes.slice(1)) expect(page(path), path).toContain(`href="${f.pfade.hilfe}" class="app-back"`);
     const infoRoutes = [...page(f.pfade.info).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
-    expect(infoRoutes.slice(0, 4)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.technik]);
+    expect(infoRoutes.slice(0, 4)).toEqual([f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.rueckmeldung, f.pfade.technik]);
     for (const path of infoRoutes.slice(0, 4)) expect(page(path), path).toContain(`href="${f.pfade.info}" class="app-back"`);
     const helpRoutes = [...page(f.pfade.anleitung).matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1]);
     expect(helpRoutes).toEqual([f.pfade.hilfeKacheln, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.wortFinden, f.pfade.hilfeKarte, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.install, f.pfade.tonhilfe, f.pfade.angehoerige]);

@@ -2,6 +2,7 @@
 /** Legal notice and privacy policy as pages of the app. The text exists in German, English and French; every other language shows the English one inside its own app. */
 import ArticlePage from '../ArticlePage.astro';
 import { appContent, type Language } from '../../../lib/app';
+import { aboutAppTexts } from '../../../lib/about';
 import { siteTexts } from '../../../lib/site-shell';
 import { IMPRESSUM_HREFLANG, PRIVACY_HREFLANG } from '../../../lib/seo';
 interface Props {
@@ -18,8 +19,7 @@ const { language, text, page, title, description, heading, intro } = Astro.props
 const f = appContent(language);
 const own = language === text;
 const privacy = page === 'datenschutz';
-/** The row says “(in English)” where that is known; the title does not need it. */
-const label = f.helpPage.links[privacy ? 'privacy' : 'impressum'].replace(/\s*\(.*\)$/, '');
+const label = privacy ? aboutAppTexts(language).nav.datenschutzerklaerung : f.helpPage.links.impressum;
 const site = siteTexts(language).pfade;
 ---
 

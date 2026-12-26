@@ -64,7 +64,7 @@ const probleme = optionen('problem', m.probleme);
     </div>
     <p class="app-report-error" data-app-report-error role="alert" hidden></p>
     <button type="submit" class="app-button app-button-blue">{m.send}</button>
-    <p class="app-report-legal"><a href={legal.privacy} target="_blank" rel="noopener">{t.links.privacy}<ExternalNotice text={f.frame.newWindow} /></a></p>
+    <p class="app-report-legal"><a href={legal.privacy} target="_blank" rel="noopener">{n.datenschutzerklaerung}<ExternalNotice text={f.frame.newWindow} /></a></p>
   </form>
   <div data-app-report-thanks hidden>
     <p class="app-report-thanks" role="status" tabindex="-1">{m.danke}</p>
@@ -92,7 +92,7 @@ const probleme = optionen('problem', m.probleme);
   .app-report-kind:has(:checked) { background: var(--app-blue-light); }
   .app-report-kind:has(:checked) span::before { content: '✓ ' / ''; color: var(--app-blue); }
   .app-report-kind:has(:focus-visible) { outline: 3px solid var(--tfw-primary-active); outline-offset: -4px; }
-  .app-report-more { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; min-height: 44px; padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-brand-blue-dark); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .app-report-more { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; text-align: left; min-height: 44px; padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-brand-blue-dark); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .app-report-more[hidden], .app-report-details[hidden] { display: none; }
   .app-report-details { display: grid; gap: 0.375rem; }
   #app-report-help { margin: 0; color: var(--app-quiet); }

@@ -571,7 +571,7 @@ export const sv: AppTexts = {
         description: 'Säkerhetskopiera och läs in dina meningar, foton och ordningen i samtalsstödet, återställ eller radera ditt eget innehåll.',
       },
       info: {
-        titel: 'Om Tap for Words',
+        titel: 'Om appen',
         title: 'Om Tap for Words',
         description: 'Vad samtalsstödet vid afasi är till för och vad som händer med dina data.',
       },
@@ -597,7 +597,7 @@ export const sv: AppTexts = {
       detailsButton: 'Lägg till meddelande eller e-post (valfritt)',
       errorServer: 'Det gick inte. Försök igen senare.',
     },
-    links: { impressum: 'Utgivaruppgifter (på engelska)', privacy: 'Integritetsskydd (på engelska)', kontakt: 'Kontakt' },
+    links: { impressum: 'Utgivaruppgifter', kontakt: 'Kontakt' },
     voiceLabel: 'Röst',
     male: 'Man',
     weiblich: 'Kvinna',

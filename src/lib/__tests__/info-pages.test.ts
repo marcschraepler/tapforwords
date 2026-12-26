@@ -4,13 +4,15 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { legalPaths } from '../legal';
+import { MAKER, NAVIGATOR, STORY_TEXTS, storyLinks } from '../story-texts';
+import { siteTexts } from '../site-shell';
 import { PROFESSIONAL_TEXTS } from '../professional-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
 import { offlinePages } from '../worker';
 import { versionsText } from '../version';
 import { backgroundTexts, aboutAppTexts, aboutSiteTexts, STUDIES, PRACTICE, citationParts, sourceById } from '../about';
 
-/** Information pages in the app (work order 15.12.2026): „Über Tap for Words“ is short, the specialist information is under „Für Fachpersonen“. */
+/** Information pages in the app (work orders 15.12. and 26.12.2026): “Über die App” is short, the specialist information is under „Für Fachpersonen“. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
 const mainPart = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-content')!;
 const routesFrom = (path: string) => [...mainPart(path).querySelectorAll('.app-paths a')].map((a) => a.getAttribute('href'));
@@ -25,8 +27,14 @@ describe('Tap for Words: information pages in the app', () => {
     expect(info.textContent).toContain(versionsText(language));
     expect(info.querySelectorAll('details, h2, h3, img')).toHaveLength(0);
     expect(info.querySelectorAll('.app-paths')).toHaveLength(2);
-    expect(routesFrom(f.pfade.info)).toEqual([f.pfade.rueckmeldung, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.technik, legal.privacy, legal.impressum]);
-    expect([...info.querySelectorAll('.app-paths a')].map((a) => a.textContent!.trim()).slice(0, 4)).toEqual([u.nav.rueckmeldung, u.nav.geschichte, u.nav.fachkraefte, u.nav.technik]);
+    const groups = [...info.querySelectorAll('.app-paths')].map((g) => [...g.querySelectorAll('a')]);
+    expect(groups.map((g) => g.map((a) => a.getAttribute('href')))).toEqual([[f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.rueckmeldung], [f.pfade.technik, legal.privacy, legal.impressum]]);
+    const labels = groups.flat().map((a) => a.textContent!.trim());
+    expect(labels).toEqual([STORY_TEXTS[language].title, u.nav.fachkraefte, u.nav.rueckmeldung, u.nav.technik, u.nav.datenschutzerklaerung, f.helpPage.links.impressum]);
+    // Every page is called what its row says, and no row repeats the product name.
+    const heading = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
+    expect(groups.flat().map((a) => heading(a.getAttribute('href')!))).toEqual(labels);
+    expect([heading(f.pfade.info), ...labels].join(' ')).not.toContain('Tap for Words');
   });
 
   const texts = (path: string) => [...mainPart(path).querySelectorAll('.app-article > :is(h2, p), .app-article > ul:not([role]) > li')].map((e) => {
@@ -107,10 +115,31 @@ describe('Tap for Words: information pages in the app', () => {
     for (const text of [...u.accessShort.split(/(?<=[.。])\s*/).filter(Boolean), u.voiceNotice]) expect(technology.textContent).toContain(text);
     expect(routesFrom(f.pfade.technik)).toEqual(['https://github.com/marcschraepler/tapforwords', f.pfade.lizenzen, legal.privacy]);
     expect(technology.querySelectorAll('.app-paths a')[2]!.textContent).toContain(n.datenschutzerklaerung);
-    const origins = mainPart(f.pfade.geschichte);
-    origins.querySelectorAll('.sr-only').forEach((e) => e.remove());
-    expect(origins.textContent).toContain(u.originsText);
-    expect([...origins.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain(u.navigatorPath);
+  });
+
+  it.each(LANGUAGES)('tells idea and motivation without links in the text, and names both websites as rows (%s)', (language) => {
+    const f = appContent(language);
+    const t = STORY_TEXTS[language];
+    const links = storyLinks(language);
+    expect(texts(f.pfade.geschichte)).toEqual([t.lead, t.maker, t.idea, t.project, t.feedback, t.more]);
+    const story = mainPart(f.pfade.geschichte);
+    const rows = [...story.querySelectorAll('a')];
+    expect(rows.map((a) => [a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('hreflang') ?? language])).toEqual([links.maker, links.navigator].map((href) => [href, '_blank', links.hreflang ?? language]));
+    for (const a of rows) expect(a.querySelector('.sr-only')!.textContent).toContain(f.frame.newWindow);
+    expect(rows.map((a) => a.querySelector('.app-path-note')!.parentElement!.textContent)).toEqual([`${MAKER} ${t.makerNote}`, `${NAVIGATOR} ${t.navigatorNote}`]);
+    expect(offlinePages(language)).toContain(f.pfade.geschichte);
+    // The website tells the same story from the same source.
+    const website = new DOMParser().parseFromString(page(siteTexts(language).pfade.ueber), 'text/html').querySelector('.us-welt-hinter')!;
+    expect([...website.querySelectorAll('p')].map((e) => e.textContent)).toEqual([t.maker, t.idea, t.project]);
+    expect(website.querySelector('a')!.getAttribute('href')).toBe(links.maker);
+  });
+
+  it.each(LANGUAGES)('has the whole story in every language, the maker named once, and claims no effect (%s)', (language) => {
+    const t = STORY_TEXTS[language];
+    expect(t.maker.split(MAKER)).toHaveLength(2);
+    const all = Object.values(t).join(' ');
+    expect(all).not.toMatch(/\d|[—–]|klinisch|nachweislich|wirksam|validiert|clinical|proven|effective|validated/i);
+    if (language !== 'en') for (const [key, text] of Object.entries(STORY_TEXTS.en)) expect(t[key as keyof typeof t], key).not.toBe(text);
   });
 
   it.each(LANGUAGES)('puts the professional exchange behind „Für Fachpersonen“ and leaves it out of the feedback (%s)', (language) => {

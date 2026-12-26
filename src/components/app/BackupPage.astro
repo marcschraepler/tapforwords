@@ -130,7 +130,7 @@ const { backupMissing, backupWith } = RECORDING_TEXTS[language];
   .app-tileshare-list :global(.app-tileshare-listen) { flex: none; align-self: center; width: 3.25rem; min-height: 3.25rem; margin-inline-end: 0.5rem; padding: 0; }
   .app-tileshare-list :global(.app-tileshare-listen svg) { width: 1.5rem; height: 1.5rem; }
   [data-app-tileshare-confirm][aria-disabled='true'] { opacity: 0.45; box-shadow: none; cursor: default; }
-  .app-sheet-footer { position: sticky; bottom: 0; margin: 0 -1rem; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
+  .app-sheet-footer { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--app-inset)); padding: 0.75rem var(--app-inset) max(0.75rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
   .app-sheet-footer button { width: 100%; min-height: 3.5rem; }
   .app-paths :global(.app-path-link) { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 3.5rem; font-size: 1.0625rem; }
   .app-paths :global(.app-path-link:focus-visible) { outline-offset: -4px; }

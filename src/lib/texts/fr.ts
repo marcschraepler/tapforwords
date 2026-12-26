@@ -599,7 +599,7 @@ export const fr: AppTexts = {
         description: 'Sauvegarder et recharger vos phrases, photos et l’ordre de l’aide à la communication, réinitialiser ou supprimer vos contenus.',
       },
       info: {
-        titel: 'À propos de Tap for Words',
+        titel: 'À propos',
         title: 'À propos de Tap for Words',
         description: 'À quoi sert l’aide à la communication pour l’aphasie et ce que deviennent vos données.',
       },
@@ -625,7 +625,7 @@ export const fr: AppTexts = {
       detailsButton: 'Ajouter un message ou un e-mail (facultatif)',
       errorServer: 'Cela n’a pas fonctionné. Réessayez plus tard.',
     },
-    links: { impressum: 'Mentions légales', privacy: 'Protection des données', kontakt: 'Contact' },
+    links: { impressum: 'Mentions légales', kontakt: 'Contact' },
     voiceLabel: 'Voix',
     male: 'Masculine',
     weiblich: 'Féminine',

@@ -602,7 +602,7 @@ export const pt: AppTexts = {
       ton: { titel: 'Voz', title: 'Tap for Words: Voz', description: 'Escolher voz e velocidade de fala para suas frases.' },
       install: { titel: 'Adicionar à tela inicial', title: 'Tap for Words: Adicionar à tela inicial', description: 'Passos para adicionar a ajuda para falar à tela inicial do celular.' },
       sicherung: { titel: 'Fazer backup dos meus dados', title: 'Tap for Words: Fazer backup dos meus dados', description: 'Salvar e restaurar frases próprias, fotos e ordem, ou apagar dados locais.' },
-      info: { titel: 'Sobre o Tap for Words', title: 'Sobre o Tap for Words', description: 'Para que serve esta ajuda e como protege seus dados.' },
+      info: { titel: 'Sobre o app', title: 'Sobre o Tap for Words', description: 'Para que serve esta ajuda e como protege seus dados.' },
     },
     report: {
       title: 'Tap for Words: Enviar retorno',
@@ -625,7 +625,7 @@ export const pt: AppTexts = {
       detailsButton: 'Adicionar mensagem ou e-mail (opcional)',
       errorServer: 'Não deu certo agora. Tente novamente mais tarde.',
     },
-    links: { impressum: 'Aviso legal', privacy: 'Privacidade', kontakt: 'Contato' },
+    links: { impressum: 'Aviso legal', kontakt: 'Contato' },
     voiceLabel: 'Voz',
     male: 'Masculina',
     weiblich: 'Feminina',

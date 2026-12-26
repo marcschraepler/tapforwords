@@ -602,7 +602,7 @@ export const nl: AppTexts = {
       ton: { titel: 'Stem', title: 'Tap for Words: Stem', description: 'Stem en snelheid kiezen waarmee de praathulp uw zinnen voorleest.' },
       install: { titel: 'Toevoegen aan beginscherm', title: 'Tap for Words: Toevoegen aan beginscherm', description: 'Stappen om de praathulp op het beginscherm van uw telefoon te plaatsen.' },
       sicherung: { titel: 'Mijn gegevens opslaan', title: 'Tap for Words: Mijn gegevens opslaan', description: 'Eigen zinnen, foto’s en volgorde opslaan en herstellen, of gegevens wissen.' },
-      info: { titel: 'Over Tap for Words', title: 'Over Tap for Words', description: 'Waar de praathulp voor is en wat er met uw gegevens gebeurt.' },
+      info: { titel: 'Over de app', title: 'Over Tap for Words', description: 'Waar de praathulp voor is en wat er met uw gegevens gebeurt.' },
     },
     report: {
       title: 'Tap for Words: Feedback geven',
@@ -625,7 +625,7 @@ export const nl: AppTexts = {
       detailsButton: 'Bericht of e-mail toevoegen (optioneel)',
       errorServer: 'Dat lukte niet. Probeer het later opnieuw.',
     },
-    links: { impressum: 'Colofon', privacy: 'Privacy', kontakt: 'Contact' },
+    links: { impressum: 'Colofon', kontakt: 'Contact' },
     voiceLabel: 'Stem',
     male: 'Mannelijk',
     weiblich: 'Vrouwelijk',

@@ -159,6 +159,37 @@ for (const language of LANGUAGES) {
   });
 }
 
+for (const [width, height] of [[320, 568], [412, 800], [820, 1180]] as const) {
+  test(`${width} px: way back, title, text and cards of the settings share one left edge`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem('navigator-sprechhilfe-erstinfo', 'gesehen'));
+    for (const path of PAGES.filter((p) => /^\/de\/(help|my-card|legal-notice|privacy)\//.test(p))) {
+      await page.goto(path);
+      const off = await page.evaluate(() => {
+        const visible = (e: Element) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 1;
+        // A paragraph waiting for its message has no text and so no edge.
+        const empty = (e: Element) => e.matches('p') && !e.textContent!.trim();
+        // The text, not the box around it: padding would hide a shift.
+        const left = (e: Element) => {
+          const text = document.createRange();
+          text.selectNodeContents(e);
+          return (e.matches('p, h1, h2, h3, address, legend') ? text : e).getBoundingClientRect().left;
+        };
+        const edge = left(document.querySelector('.app-bar-below .app-title')!);
+        const inside = '.app-list-group, .app-article-steps, .app-article-note, .sk-idcard, .std-blatt, li, label, dialog, [class*="skd-"], .app-reset-message';
+        const blocks = [...document.querySelectorAll('.app-content :is(p, h2, h3, address, legend, textarea, .app-list-group, .app-article-steps, .app-article-note, .app-button-main)')].filter(
+          (e) => visible(e) && !empty(e) && !e.parentElement!.closest(inside) && getComputedStyle(e).textAlign !== 'center',
+        );
+        const arrow = document.querySelector('.app-bar-below .app-back path');
+        return [...(arrow && visible(arrow) ? [arrow] : []), ...blocks]
+          .filter((e) => Math.abs(left(e) - edge) > 1.5)
+          .map((e) => `${e.tagName}.${e.getAttribute('class')} ${left(e)} instead of ${edge}`);
+      });
+      expect.soft(off, path).toEqual([]);
+    }
+  });
+}
+
 for (const path of ['help/print-board/', 'my-card/print/']) {
   test(`print view ${path}: nothing is cut on A4 in any language`, async ({ page }) => {
     await page.addInitScript((text) => localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify([text])), LONG);

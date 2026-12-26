@@ -573,7 +573,7 @@ export const en: AppTexts = {
         description: 'Back up and load your phrases, photos and order in the communication aid, reset it or delete your own content.',
       },
       info: {
-        titel: 'About Tap for Words',
+        titel: 'About the app',
         title: 'About Tap for Words',
         description: 'What the communication aid for aphasia is for and what happens to your data.',
       },
@@ -599,7 +599,7 @@ export const en: AppTexts = {
       detailsButton: 'Add message or email (optional)',
       errorServer: 'That did not work. Please try again later.',
     },
-    links: { impressum: 'Legal notice', privacy: 'Privacy', kontakt: 'Contact' },
+    links: { impressum: 'Legal notice', kontakt: 'Contact' },
     voiceLabel: 'Voice',
     male: 'Male',
     weiblich: 'Female',
