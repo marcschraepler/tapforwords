@@ -11,6 +11,10 @@ A simple, free communication aid without ads for adults with aphasia. Tapping a 
   <img src="docs/screenshots/find-a-word.png" alt="Find a word: describe a missing word and look it up" width="200">
 </p>
 
+## Media and outreach
+
+[Media and outreach kit](media-kit/README.md): product information, campaign copy, brand asset references and production briefs.
+
 ## Releases
 
 For families, professionals and associations: [information to pass on](docs/partners/en.md) (also [in German](docs/partners/de.md) and [in French](docs/partners/fr.md)). For researchers: [research and design decisions](docs/research-evidence.md), [technical overview](docs/architecture.md), [comparison with other aids](docs/aac-benchmark-2026-12-25.md), [language review](docs/language-review.md). To cite the software, use [CITATION.cff](CITATION.cff). Tap for Words has not been evaluated in clinical studies.
