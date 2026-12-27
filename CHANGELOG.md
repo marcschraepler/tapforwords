@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-27
+
 - **New:** “Reset start page” at the bottom of “My tiles” brings back the first six tiles. Your own tiles stay, and you can undo it.
 - **Improved:** “Hidden tiles” only lists tiles you have hidden yourself. “Hide all” is gone.
 - **Improved:** “More words” now has “More time” and “Not what I mean” under “Pharmacy and shopping”, and “Yes or no” under “Offices and insurance”. They replace three tiles that are also in other topics.
@@ -527,7 +529,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.22.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/marcschraepler/tapforwords/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/marcschraepler/tapforwords/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/marcschraepler/tapforwords/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/marcschraepler/tapforwords/compare/v1.20.2...v1.20.3
