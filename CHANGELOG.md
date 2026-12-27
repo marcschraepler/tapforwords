@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-27
+
 - **New:** You can see whether your app is up to date and install an update directly, under “About the app”. Before, this was hidden behind a long press on the version number. The settings tell you when an update is available.
 - **New:** “Version details” shows technical information and copies it, for example for a support request. It contains nothing you have entered.
 - **Fixed:** If the app stayed open while a new version was published, it could speak every sentence twice after you changed the page.
@@ -485,7 +487,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/marcschraepler/tapforwords/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/marcschraepler/tapforwords/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/marcschraepler/tapforwords/compare/v1.15.2...v1.16.0
