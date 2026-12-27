@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-27
+
 - **Improved:** The website presents Tap for Words, its purpose and professional information more clearly, with detailed information available when needed.
 - **Fixed:** On a computer, the text of the aphasia card is no longer oversized and matches the rest of the app.
 
@@ -490,7 +492,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/marcschraepler/tapforwords/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/marcschraepler/tapforwords/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/marcschraepler/tapforwords/compare/v1.16.0...v1.17.0
