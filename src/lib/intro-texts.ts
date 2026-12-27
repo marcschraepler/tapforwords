@@ -46,7 +46,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
     sound: 'Sie hören nichts? Gehen Sie diese Schritte nacheinander durch.',
     otherVoices: 'Hören Sie sich die Stimmen an und wählen Sie eine aus.',
     licences: 'Diese Stimmen und Bilder verwendet die App.',
-    cardManage: 'Passen Sie Ihren Ausweis an oder speichern und teilen Sie ihn.',
+    cardManage: 'Hier können Sie Ihren Ausweis bearbeiten, speichern oder teilen.',
     cardEdit: 'Wählen Sie, was andere tun sollen.',
     cardPrint: 'Für die Geldbörse oder in groß.',
     cardSave: 'Wählen Sie, wie Sie Ihren Ausweis verwenden möchten.',

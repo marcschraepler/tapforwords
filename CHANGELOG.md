@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** In German, the sentence at the top of “My aphasia card” is easier to read.
+
 ## [1.18.0] - 2026-12-27
 
 - **Improved:** The settings have one entry for your card, “My aphasia card”. It leads to two choices: “Edit my card” and “Save & share”. “Back” and “Done” bring you back there.
