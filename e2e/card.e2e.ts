@@ -100,7 +100,10 @@ test('held out from the board, the card stays free of tools after reloading and 
   expect(JSON.stringify(await page.evaluate(() => history.state))).not.toMatch(/aphasie|zeit/i);
   await page.goBack();
   await expect(page).toHaveURL(/\/de\/$/);
+  // The address changes before the page does.
+  await expect(page.locator('.app-idcard-banner')).toBeVisible();
   await page.goForward();
+  await expect(page.locator('.app-idcard-banner')).toHaveCount(0);
   await onlyTheCard(page);
 
   const other = await context.newPage();
