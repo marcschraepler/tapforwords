@@ -7,15 +7,16 @@ const uids = (page: Page) => shown(page).evaluateAll((l) => l.map((li) => (li as
 const state = (page: Page) => page.locator('[data-app-start] .app-state');
 
 /** Arrangement from the time with a separate page: one own tile after the 18 bundled ones. */
+const OLD_ARRANGEMENT = (key: string) => {
+  const r = [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li:not([data-app-default-off])')].map((li) => li.dataset.appId!);
+  let h = 0x811c9dc5;
+  for (const z of 'Maman') h = Math.imul(h ^ z.charCodeAt(0), 0x01000193);
+  localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Maman']));
+  localStorage.setItem(key, JSON.stringify({ tafel: { r: [...r, `s:${(h >>> 0).toString(36)}`], aus: [] } }));
+};
 const alt = async (page: Page, path: string) => {
   await page.goto(path);
-  await page.evaluate((key) => {
-    const r = [...document.querySelectorAll<HTMLElement>('[data-app-start] [data-app-tiles] > li:not([data-app-default-off])')].map((li) => li.dataset.appId!);
-    let h = 0x811c9dc5;
-    for (const z of 'Maman') h = Math.imul(h ^ z.charCodeAt(0), 0x01000193);
-    localStorage.setItem('navigator-sprechhilfe-saetze', JSON.stringify(['Maman']));
-    localStorage.setItem(key, JSON.stringify({ tafel: { r: [...r, `s:${(h >>> 0).toString(36)}`], aus: [] } }));
-  }, ORDER);
+  await page.evaluate(OLD_ARRANGEMENT, ORDER);
   await page.reload();
 };
 
@@ -44,6 +45,38 @@ for (const [path, name] of [['/fr/', 'fr'], ['/de/', 'de']] as const)
     for (let i = 0; i < 3; i++) await page.locator('[data-app-start] [data-app-page="1"]').click();
     expect((await uids(page)).at(-1)).toMatch(/^f:/);
   });
+
+test('tiles stored elsewhere while the photos are still loading appear and keep their place', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('photos-fast')) return;
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (...args) => {
+      const request = open(...args);
+      let handler: IDBOpenDBRequest['onsuccess'] = null;
+      Object.defineProperty(request, 'onsuccess', { get: () => handler, set: (f) => (handler = f) });
+      const release = new Promise<void>((resolve) => window.addEventListener('test-photos', () => resolve(), { once: true }));
+      request.addEventListener('success', (e) => void release.then(() => handler?.call(request, e)));
+      return request;
+    };
+  });
+  await page.goto('/fr/');
+  await page.evaluate(OLD_ARRANGEMENT, ORDER);
+  await page.evaluate(() => {
+    sessionStorage.setItem('photos-fast', '1');
+    window.dispatchEvent(new Event('test-photos'));
+  });
+  // The second load asks for the photos again.
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('test-photos')));
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).tafel.fest, ORDER)).toBe(true);
+  }).toPass();
+  await expect(page.locator('[data-app-start] [data-app-own="satz"]')).toHaveCount(1);
+  await page.reload();
+  await expect(state(page)).toContainText('4');
+  await page.locator('[data-app-start] [data-app-page="1"]').click();
+  await expect(state(page)).toContainText('2');
+  expect((await uids(page))[0]).toMatch(/^s:/);
+});
 
 test('the three sizes share the same sequence', async ({ page }) => {
   await alt(page, '/fr/');

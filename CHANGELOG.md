@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Data:** Your own tiles keep their place when a second window changes them while the app is still opening.
+
 ## [1.20.1] - 2026-12-27
 
 - **Improved:** You can choose the voice of your aphasia card again: “Voice” is back in “My aphasia card” and when you edit the card.

@@ -297,6 +297,11 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   const loadPhotos = async () => {
     try {
       photos = await allPhotos();
+      if (signal.aborted) return;
+      // Another tab may have stored tiles meanwhile. Migrating with the old list would settle their place without them, for good.
+      const loading = photosReady;
+      inventory.check();
+      if (photosReady !== loading) return await photosReady;
       // Only now are all custom tiles known; the migration of old arrangements may be saved.
       loadBoard(customUids(), true);
       inventory.adopt();
@@ -1277,6 +1282,8 @@ export function homePage(root: HTMLElement, signal: AbortSignal, showLarge: (sen
   });
 
   drawSentences();
+  // Drawing may have stored the board built from an older version; that is not a change from elsewhere.
+  inventory.adopt();
   order.draw();
   photosReady = loadPhotos();
   readRecordings();
