@@ -103,11 +103,11 @@ const replacementKind = (voice: SpeechSynthesisVoice, language?: Language): Gend
 };
 
 /** Fetches all sentences at once: fetched one by one, each request would reveal the tapped sentence to the server. */
-function storeRecordings(): void {
-  const e = decision();
-  if (e?.typ === 'sprechhilfe') void keepOffline(e.art);
+export function storeRecordings(language?: Language): void {
+  const e = decision(language);
+  if (e?.typ === 'sprechhilfe') void keepOffline(e.art, language);
   // A device voice can turn out to be silent; without a connection only a stored recording then helps.
-  else if (e && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void keepOffline(replacementKind(e.stimme));
+  else if (e && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void keepOffline(replacementKind(e.stimme, language), language);
 }
 
 /** Which voice lives entirely on the device; sprich() must know this without waiting. */
@@ -148,7 +148,7 @@ export function initVoice(signal: AbortSignal, atChange: (state: VoicesState) =>
   });
   window.addEventListener('pageshow', (e) => e.persisted && void checkLoaded(), { signal });
   if (!synth || reported()) storeRecordings();
-  else synth.addEventListener('voiceschanged', storeRecordings, { once: true, signal });
+  else synth.addEventListener('voiceschanged', () => storeRecordings(), { once: true, signal });
   window.addEventListener('pageshow', (e) => e.persisted && check(), { signal });
   if (!synth) return;
   synth.addEventListener('voiceschanged', check, { signal });
@@ -186,8 +186,11 @@ function recordingsStattSilence(language: Language): Decision<SpeechSynthesisVoi
   return kind ? { typ: 'sprechhilfe', art: kind } : null;
 }
 
+/** Without an explicit choice the card in another language sounds like the voice the settings show for the page. */
+const genderFor = (language: Language): Gender | null => wantedGender() ?? (language === pageTexts().language ? null : activeGender());
+
 function decision(language: Language = pageTexts().language): Decision<SpeechSynthesisVoice> | null {
-  const e = decideVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
+  const e = decideVoice(devicesVoices(), language, read(voicesKey(language)), genderFor(language));
   // Languages without recordings (es, pt, nl, pl): there is no bundled voice there, so the device voice speaks and counts.
   if (e?.typ === 'sprechhilfe' && !hasBundledVoice(e.art, language)) {
     const device = chooseVoice(devicesVoices(), language, read(voicesKey(language)));
@@ -198,7 +201,7 @@ function decision(language: Language = pageTexts().language): Decision<SpeechSyn
 
 /** The device voice that steps in where the bundled voice has no finished sentence. */
 const replacementVoice = (language: Language = pageTexts().language): SpeechSynthesisVoice | null =>
-  chooseVoice(devicesVoices(), language, read(voicesKey(language)), wantedGender());
+  chooseVoice(devicesVoices(), language, read(voicesKey(language)), genderFor(language));
 
 function canOutput(language?: Language): boolean {
   if (replacementVoice(language)) return true;
@@ -286,7 +289,7 @@ export function speak(text: string, language?: Language, parts?: readonly string
   const e = decision(language);
   if (!e) {
     // While initVoice is still waiting for delayed device voices, play the recording right away instead of staying silent.
-    const wish = wantedGender();
+    const wish = genderFor(language ?? pageTexts().language);
     const sequence: readonly Gender[] = wish === 'm' ? ['m', 'w'] : ['w', 'm'];
     for (const kind of sequence) {
       const source = recordingOf(text, kind, language, parts);

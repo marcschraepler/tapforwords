@@ -23,15 +23,25 @@ export function directory(): AudioDirectory | null {
 
 const address = (language: Language, kind: Gender, name: string) => `/sprechhilfe-audio/${language}/${kind}/${name}.m4a`;
 
-export function audioAddress(text: string, kind: Gender, language?: Language): string | null {
+type Recordings = Pick<AudioDirectory, 'sprache' | Gender>;
+
+/** The page knows all recordings of its own language and, where the card is shown, those of the card in the others. */
+function recordingsFor(language?: Language): Recordings | null {
   const v = directory();
-  if (!v || (language && language !== v.sprache) || !Object.hasOwn(v[kind], text)) return null;
+  if (!v || !language || language === v.sprache) return v;
+  const card = (JSON.parse(document.getElementById('app-card-audio')?.textContent ?? '{}') as Partial<Record<Language, Omit<Recordings, 'sprache'>>>)[language];
+  return card ? { sprache: language, ...card } : null;
+}
+
+export function audioAddress(text: string, kind: Gender, language?: Language): string | null {
+  const v = recordingsFor(language);
+  if (!v || !Object.hasOwn(v[kind], text)) return null;
   return address(v.sprache, kind, v[kind][text]);
 }
 
 export function hasBundledVoice(kind: Gender, language?: Language): boolean {
-  const v = directory();
-  return v !== null && (!language || language === v.sprache) && Object.keys(v[kind]).length > 0;
+  const v = recordingsFor(language);
+  return v !== null && Object.keys(v[kind]).length > 0;
 }
 
 let watchdog: ReturnType<typeof setInterval> | undefined;
@@ -111,8 +121,8 @@ export function unlockAudio(): void {
 const foreign = (r: Response | undefined): boolean => r?.headers.get('content-type')?.includes('text/html') ?? false;
 
 /** After choosing a bundled voice, fetch all its sentences for offline use (max. 4 in parallel). */
-export async function keepOffline(kind: Gender): Promise<void> {
-  const v = directory();
+export async function keepOffline(kind: Gender, language?: Language): Promise<void> {
+  const v = recordingsFor(language);
   if (!v || typeof caches === 'undefined' || navigator.onLine === false) return;
   const cache = await caches.open(`sh-stimmen-${v.sprache}`);
   const paths = [...new Set(Object.values(v[kind]))].map((name) => address(v.sprache, kind, name));

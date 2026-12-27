@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** You can choose the voice of your aphasia card again: “Voice” is back in “My aphasia card” and when you edit the card.
+- **Fixed:** The aphasia card keeps your chosen female or male voice when you show it in another language. Until now a different voice of your device could speak.
+
 ## [1.20.0] - 2026-12-27
 
 - **Improved:** The website presents Tap for Words, its purpose and professional information more clearly, with detailed information available when needed.

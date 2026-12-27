@@ -777,9 +777,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     const routes = allRoutes;
     // Nine entries; one for the card comes first, “Meine Kacheln” opens the board’s tile management, printing stands alone after “Meine Daten”, installing under “Hilfe”.
     expect(routes).toEqual([f.pfade.karteVerwalten, `${f.pfade.tafel}#kacheln-anordnen`, f.pfade.ton, f.pfade.sprache, f.pfade.darstellung, f.pfade.sicherung, boardsPrintPath(language), f.pfade.anleitung, f.pfade.info]);
-    // One row for the card; behind it exactly two, and nothing that belongs to showing or advertising the card.
+    // One row for the card; behind it edit, voice and save, and nothing that belongs to showing or advertising the card.
     const manage = page(f.pfade.karteVerwalten);
-    expect([...manage.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1])).toEqual([f.pfade.karteBearbeiten, f.pfade.karteSpeichern]);
+    expect([...manage.matchAll(/<a href="([^"]+)" class="app-entry app-path-link[^"]*"/g)].map((m) => m[1])).toEqual([f.pfade.karteBearbeiten, f.pfade.ton, f.pfade.karteSpeichern]);
     for (const other of ['data-app-card-read', 'data-app-card-preview', 'data-app-cardlanguage', 'data-app-recommend']) expect(manage, other).not.toContain(other);
     // Editor and “Save & share” belong to the card; opened from the settings, they lead back there (e2e/card.e2e.ts).
     for (const path of [f.pfade.karteBearbeiten, f.pfade.karteSpeichern]) expect(page(path), path).toContain(`data-app-back-too="${JSON.stringify([f.pfade.karteVerwalten]).replaceAll('"', '&quot;')}"`);
@@ -938,8 +938,8 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     const edit = page(f.pfade.karteBearbeiten);
     expect(edit).not.toContain('<details');
     expect(edit).toContain(`href="${f.pfade.karte}"`);
-    // Voice, lock screen and print have their own places (Marc, handover V2, 27.12.2026).
-    for (const path of [f.pfade.ton, f.pfade.ausweis, f.pfade.karteDrucken]) expect(edit.match(/<main[\s\S]*<\/main>/)![0]).not.toContain(`href="${path}"`);
+    // The voice is back (Marc, 27.12.2026); lock screen and print have their own places (Marc, handover V2, 27.12.2026).
+    for (const path of [f.pfade.ausweis, f.pfade.karteDrucken]) expect(edit.match(/<main[\s\S]*<\/main>/)![0]).not.toContain(`href="${path}"`);
     const print = page(f.pfade.karteDrucken);
     expect(print).toContain('data-app-card-print');
     expect(print).toContain('data-app-print');

@@ -14,6 +14,7 @@ import { siteTexts } from '../../lib/site-shell';
 import { breadcrumbData } from '../../lib/structured-data';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { CARD_ANSWERS } from '../../lib/card-answers';
+import { cardAudioDirectory } from '../../lib/voice-data';
 
 interface Props {
   language: Language;
@@ -45,6 +46,7 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
   <CardLanguage slot="kopf" language={language} />
 
   <div class="sk-overview" data-app-card-view>
+    <script type="application/json" id="app-card-audio" is:inline set:html={cardAudioDirectory(language)} />
     <p class="sk-entry-text app-visitor">{c.entryText}</p>
     <div class="sk-shown" data-app-card-preview>
       <p class="app-large-hint app-freetext-hint" data-app-freetext-hint hidden>{t.freeTextNotice}</p>

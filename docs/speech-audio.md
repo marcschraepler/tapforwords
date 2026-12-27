@@ -14,7 +14,7 @@ Listen to every new recording before a release. The tools cannot tell whether a 
 
 ## The aphasia card
 
-The card is put together from what a person ticked, so there is no recording of the whole text. Each fixed piece has one (`cardSpeech` in `src/lib/card.ts`), and `speak.ts` plays them one after the other with a short pause. Own words have no recording: a downloaded voice then reads the whole card, otherwise the device voice says just that sentence. A card shown in another language than the app is read by the device voice, because a page knows only the recordings of its own language.
+The card is put together from what a person ticked, so there is no recording of the whole text. Each fixed piece has one (`cardSpeech` in `src/lib/card.ts`), and `speak.ts` plays them one after the other with a short pause. Own words have no recording: a downloaded voice then reads the whole card, otherwise the device voice says just that sentence. The card page also lists the card recordings of the other languages (`cardAudioDirectory`), so a card shown in another language keeps the chosen female or male voice; choosing the language stores them for use without internet.
 
 ## When a sentence changes its wording
 

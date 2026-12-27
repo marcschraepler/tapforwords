@@ -169,7 +169,8 @@ test('the settings lead to “Save & share” and back, also after a look at the
   await page.locator('main a[href$="/my-card/save/"]').click();
   await expect(page).toHaveURL(/\/my-card\/save\/$/);
   for (const sheet of ['aphasia-card', 'my-card/print']) {
-    await settle(page);
+    // The row lies where “Save & share” was tapped before; a second tap there right away does not count.
+    await apart(page);
     await page.locator(`main a[href$="/${sheet}/"]`).click();
     await expect(page).toHaveURL(new RegExp(`/${sheet}/$`));
     await settle(page);
@@ -281,10 +282,10 @@ test('opened from the settings, the editor leads back to “My aphasia card”; 
   await page.locator('.app-dock [data-app-settings-link]').click();
   await expect(page).toHaveURL(/\/de\/help\/$/);
   await settle(page);
-  // Exactly one row for the card, and behind it exactly two.
+  // Exactly one row for the card, and behind it edit, voice and save.
   await expect(page.locator('[data-app-settings] a').filter({ hasText: 'Ausweis' })).toHaveCount(1);
   await manageCard(page);
-  await expect(page.locator('main a.app-path-link')).toHaveText([/Ausweis bearbeiten/, /Speichern & teilen/]);
+  await expect(page.locator('main a.app-path-link')).toHaveText([/Ausweis bearbeiten/, /Stimme/, /Speichern & teilen/]);
   const edit = page.locator('main a[href$="/my-card/edit/"]');
   const ways = [() => page.locator('[data-app-card-done]').click(), () => page.locator('[data-app-back]').click(), () => page.goBack()];
   for (const way of ways) {
@@ -329,6 +330,23 @@ test('the card is read aloud with the recordings of the chosen voice', async ({ 
   await expect.poll(() => playedCount(page)).toBe(8);
   expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/de/m/')))).toBe(true);
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Bitte nicht unterbrechen.']);
+});
+
+test('the voice is chosen from “My aphasia card”, also applies to the card in another language, and “Back” returns', async ({ page }) => {
+  await withCard(page, '/de/help/my-card/');
+  await settle(page);
+  await page.locator('main a[href$="/help/sound/"]').click();
+  await settle(page);
+  await page.locator('[data-app-gender="m"]').click();
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/help\/my-card\/$/);
+  await expect(page.locator('[data-app-gender-value]')).toHaveText('Männlich');
+  await page.goto('/de/my-card/');
+  await recorded(page);
+  await page.locator('[data-app-cardlanguage]').selectOption('en');
+  await page.locator('[data-app-card-read]').click();
+  await expect.poll(() => playedCount(page)).toBe(8);
+  expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/en/m/')))).toBe(true);
 });
 
 test('when saving fails, the page says so, claims nothing and does not leave with the entry', async ({ page }) => {
@@ -1001,10 +1019,10 @@ test('a tap on the board before the scripts have loaded holds the card out too, 
   for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
 });
 
-test('used by keyboard, “My aphasia card” leads to both tasks and back with a visible focus', async ({ page }) => {
+test('used by keyboard, “My aphasia card” leads to every task and back with a visible focus', async ({ page }) => {
   await page.goto('/de/help/my-card/');
   await settle(page);
-  for (const [i, target] of ['edit', 'save'].entries()) {
+  for (const [i, target] of ['my-card/edit', 'help/sound', 'my-card/save'].entries()) {
     const row = page.locator('main a.app-path-link').nth(i);
     await page.keyboard.press('Tab');
     await row.focus();
@@ -1013,7 +1031,7 @@ test('used by keyboard, “My aphasia card” leads to both tasks and back with 
     expect(ring.style).toBe('solid');
     expect(ring.offset).toBeLessThanOrEqual(-ring.width);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new RegExp(`/my-card/${target}/$`));
+    await expect(page).toHaveURL(new RegExp(`/${target}/$`));
     await settle(page);
     await page.locator('[data-app-back]').click();
     await expect(page).toHaveURL(/\/help\/my-card\/$/);

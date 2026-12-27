@@ -29,7 +29,7 @@ Two views of one page with one card and one set of data (Marc, handover V3, 27.1
 | `my-card/` | Edit, save | Board |
 | `my-card/edit/` | “More about my card” (second view of the same form) | Where it was opened: card or “My aphasia card” |
 | `my-card/save/` | Picture and sharing on the spot, lock screen, print | Where it was opened: card or “My aphasia card” |
-| `help/my-card/` (“My aphasia card”, not indexed) | Edit, save | Settings |
+| `help/my-card/` (“My aphasia card”, not indexed) | Edit, voice, save | Settings |
 | `aphasia-card/` (lock screen), `my-card/print/` | Sheets | Save page |
 
 The card button on the board opens `my-card/`. No address was renamed.
@@ -38,7 +38,8 @@ The card button on the board opens `my-card/`. No address was renamed.
 
 - **One card view.** The large card above the board is gone; the page is the card.
 - **Six requests, then “More about my card”.** Further requests, difficulties, own explanation, personal details and thanks are one step away. Everything that could be set before can still be set.
-- **Removed from the editor:** voice, lock screen, print. The voice is a setting of the app; the other two are ways to save.
+- **Removed from the editor:** lock screen and print; they are ways to save.
+- **Voice (Marc, 27.12.2026):** a row with the current voice stands in “My aphasia card” between editing and saving, and in the editor for visitors who have no settings. Both lead to the voice settings of the app: one voice for everything, no separate one for the card. Do not remove the rows again without asking.
 - **The standard sentence stays** until Marc decides. “Speaking and understanding can be difficult for me.” is a new choice under “My explanation”. That a shorter sentence works better is an assumption, not a finding. The same holds for requests as direct sentences (“Give me time.”); they are not built.
 - **Stored cards are never changed.** Only one new value for the explanation; IDs and storage keys are the same.
 - **“Not an official document” stays** below the card for first visitors although the mock-up leaves it out: the German word “Ausweis” could suggest the opposite.

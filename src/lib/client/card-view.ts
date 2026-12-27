@@ -6,7 +6,7 @@ import { cardAnswers } from './card-answers';
 import { cardInLanguage, cardLanguage, cardLanguageChoice, onOtherChange } from './card';
 import { haptics } from './haptics';
 import { canShareText, copyText, partsText } from './share';
-import { SPEAK_EVENT, SOUND_ERROR_EVENT, hasVoice, showPlayback, soundRunning, speak, speaksCurrent, stop, stopMeant, voicesState } from './speak';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, hasVoice, showPlayback, soundRunning, speak, speaksCurrent, stop, stopMeant, storeRecordings, voicesState } from './speak';
 import { pageTexts } from './texts';
 
 /** The page that shows the card: language of the card, reading aloud, recommending the tool. */
@@ -52,6 +52,8 @@ export function cardView(root: HTMLElement, signal: AbortSignal): { voiceChanged
     waiting = false;
     show();
     showVoice();
+    // While there is a connection: the card is often held out where there is none.
+    if (foreign()) storeRecordings(foreign());
     const notice = box.querySelector<HTMLElement>('[data-app-freetext-hint]');
     if (notice && !notice.hidden) announce(notice.textContent ?? '');
   });

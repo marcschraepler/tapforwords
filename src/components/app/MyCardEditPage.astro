@@ -2,7 +2,8 @@
 /**
  * Edit the personal card: the six most common requests come first, everything else waits behind “More about my card” in five
  * closed groups that say what is filled in. Both views are one form, so that nothing is lost when switching or saving.
- * Voice, lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
+ * The voice row is here too, because visitors of the public card have no other way to it (Marc, 27.12.2026).
+ * Lock screen and print are deliberately not here (docs/aphasia-card-product-strategy.md).
  */
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
@@ -10,6 +11,7 @@ import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import AppIcon from '../AppIcon.astro';
+import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { REQUEST_IMAGE, REQUEST_IDS, CARD_MAX, DIFFICULT_IDS } from '../../lib/card';
@@ -83,6 +85,9 @@ const person = [
         </span>
         <Icon name="ph:caret-right-bold" aria-hidden="true" />
       </button>
+      <ul class="app-paths app-list-group app-with-symbol" role="list">
+        <li><Route href={f.pfade.ton} label={f.helpPage.areas.ton.titel} symbol="ph:speaker-high-bold" wert={{ art: 'geschlecht', m: f.helpPage.male, w: f.helpPage.weiblich }} /></li>
+      </ul>
     </div>
 
     <div class="skb-ansicht" data-app-card-more hidden>

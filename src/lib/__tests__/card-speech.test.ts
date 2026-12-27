@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES, appContent } from '../app';
 import { recordedTexts } from '../audio-texts';
-import { DEFAULT_CARD, DIFFICULT_IDS, HEAD_IDS, REQUEST_IDS, cardContent, type Card } from '../card';
+import { DEFAULT_CARD, DIFFICULT_IDS, HEAD_IDS, REQUEST_IDS, cardContent, cardSpeech, type Card } from '../card';
+import type { Language } from '../bases';
 import { STORAGE_KEYS } from '../constants';
+import { cardAudioDirectory } from '../voice-data';
 import { SOUND_ERROR_EVENT, speak, speaksCurrent, stop } from '../client/speak';
 
 const FULL: Card = { ...DEFAULT_CARD, schwer: [...DIFFICULT_IDS], bitten: [...REQUEST_IDS], dank: true };
@@ -15,6 +18,23 @@ describe('Aphasia card: the chosen voice reads it aloud', () => {
     for (const kopf of HEAD_IDS) for (const part of cardContent(t, { ...FULL, kopf }).parts) expect(recorded.has(part), part).toBe(true);
     const own = cardContent(t, { ...FULL, kopf: 'eigen', eigen: 'Own title.', eigeneBitte: 'Own request.' }).parts;
     expect(own.filter((part) => !recorded.has(part))).toEqual(['Own title.', 'Own request.']);
+  });
+});
+
+describe('Aphasia card: where the voice is chosen', () => {
+  it.each(LANGUAGES)('“My aphasia card” and the editor show the voice and lead to its settings, and back (%s)', (language) => {
+    const f = appContent(language);
+    const page = (path: string) => new DOMParser().parseFromString(readFileSync(`dist${path}index.html`, 'utf8'), 'text/html');
+    const manage = [...page(f.pfade.karteVerwalten).querySelectorAll('main a.app-path-link')].map((a) => a.getAttribute('href'));
+    expect(manage).toEqual([f.pfade.karteBearbeiten, f.pfade.ton, f.pfade.karteSpeichern]);
+    expect(page(f.pfade.karteBearbeiten).querySelectorAll(`a[href="${f.pfade.ton}"] [data-app-gender-value]`)).toHaveLength(1);
+    expect(JSON.parse(page(f.pfade.ton).querySelector('[data-app-back]')!.getAttribute('data-app-back-too')!)).toEqual([f.pfade.karteVerwalten, f.pfade.karteBearbeiten]);
+  });
+
+  it('the card page knows the card recordings of every other language that has some', () => {
+    const others = JSON.parse(cardAudioDirectory('de')) as Record<string, Record<'w' | 'm', Record<string, string>>>;
+    expect(Object.keys(others).sort()).toEqual(['en', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'sv', 'uk']);
+    for (const [language, files] of Object.entries(others)) expect(Object.keys(files.m).sort(), language).toEqual([...new Set(cardSpeech(appContent(language as Language).karte))].sort());
   });
 });
 
@@ -69,6 +89,19 @@ describe('Aphasia card: playing the pieces', () => {
     speak(parts.join(' '), undefined, parts);
     await settle();
     expect(log).toEqual(['de/m/1.m4a', 'de/m/2.m4a', 'device Eigenes.', 'de/m/3.m4a']);
+  });
+
+  it.each(['m', null] as const)('keeps the voice of the settings when the card is shown in another language (choice: %s)', async (choice) => {
+    // Device: a man for German, only a woman for English.
+    voices = [
+      { voiceURI: 'x', name: 'German male', lang: 'de-DE', localService: true, default: true },
+      { voiceURI: 'y', name: 'English female', lang: 'en-US', localService: true, default: false },
+    ];
+    if (!choice) localStorage.removeItem(STORAGE_KEYS.GENDER);
+    document.body.insertAdjacentHTML('beforeend', '<script type="application/json" id="app-card-audio">{"en":{"w":{"One.":"1","Two.":"2"},"m":{"One.":"1","Two.":"2"}}}</script>');
+    expect(speak('One. Two.', 'en', ['One.', 'Two.'])).toBe(true);
+    await settle();
+    expect(log).toEqual(['en/m/1.m4a', 'en/m/2.m4a']);
   });
 
   it('stops for good, also between two sentences', async () => {
