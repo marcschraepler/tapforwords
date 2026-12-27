@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appContent, LANGUAGES } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
+import { FULL_RESET_TEXTS } from '../full-reset-texts';
 import { APPEARANCE_TEXTS } from '../appearance-texts';
 import { UPDATE_TEXTS } from '../update-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
@@ -112,6 +113,13 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(dok.querySelector('[data-app-reset-keep]')!.classList.contains('app-button-blue')).toBe(true);
     expect(dok.querySelector('[data-app-reset-delete]')).not.toBeNull();
     expect(dok.querySelector('[data-app-reset-empty]')!.textContent).toBe(z.nichts);
+    // Starting over stands below it with its own question; the settings have no entry for it.
+    const full = dok.querySelector('[data-app-full]')!;
+    expect(full.textContent).toContain(FULL_RESET_TEXTS[language].title);
+    expect(dok.querySelector('[data-app-reset-custom]')!.compareDocumentPosition(full) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(dok.querySelector('[data-app-full-confirm]')!.hasAttribute('hidden')).toBe(true);
+    expect(dok.querySelector('[data-app-full-keep]')!.classList.contains('app-button-blue')).toBe(true);
+    expect(page(f.pfade.hilfe)).not.toContain(FULL_RESET_TEXTS[language].title);
     expect(dok.querySelector('[data-app-backup]')).toBeNull();
     expect(page(f.pfade.zuruecksetzen)).not.toContain('class="app-tab"');
   });

@@ -4,6 +4,9 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** “Reset the whole app” under “My data”, “Delete my data” makes the app as if newly installed.
+- **Data:** Resetting the whole app deletes your own tiles, photos, recordings, aphasia card and all settings. The app asks first.
+
 ## [1.21.0] - 2026-12-27
 
 - **New:** In “More words”, open a tile and tap “Add to start page” to have it on your start page too. If it is already there, the app says so.

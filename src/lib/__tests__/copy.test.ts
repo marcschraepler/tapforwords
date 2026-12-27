@@ -186,6 +186,19 @@ describe('Recovery copy', () => {
     expect([...files.values()].join('')).not.toMatch(/Hallo|Bild/);
   });
 
+  it('starts over without a copy and writes nothing before the next start', async () => {
+    const copy = await withData();
+    await copy.startOver();
+    lose();
+    copy.remember(1);
+    await copy.save();
+    expect(files.size).toBe(0);
+    expect(storage.getItem(COUNTER)).toBeNull();
+    storage.setItem(ORDER, NEW_START_STORED);
+    expect(await start().start(true)).toBe('nichts');
+    expect(storage.getItem(ORDER)).toBe(NEW_START_STORED);
+  });
+
   it('keeps the marker if writing fails and catches up later', async () => {
     const copy = await withData();
     storage.setItem(SENTENCES, '["Spät."]');

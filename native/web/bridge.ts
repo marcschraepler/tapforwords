@@ -9,6 +9,7 @@ import { Share } from '@capacitor/share';
 import { allPhotos, savePhoto } from '../../src/lib/client/photos';
 import { allRecordings, saveRecording } from '../../src/lib/client/recordings';
 import { createCopy, belongsToCopy, OPEN, COUNTER, type Store } from './copy';
+import type { FullResetEvent } from '../../src/lib/client/full-reset';
 import { backTarget } from './return-link';
 import { androidFontPx, followFontSize, iosFontPx } from './font-size';
 import { WEBSITE, isWebsite } from './pages';
@@ -115,6 +116,7 @@ function saveData(): void {
   };
   for (const kind of ['app-photos-new', 'app-recordings-new']) window.addEventListener(kind, () => !fetchingPhotos && changed(2));
   window.addEventListener('app-all-deleted', () => void copy.everythingDeleted().catch(warn));
+  window.addEventListener('app-full-reset', (e) => (e as FullResetEvent).detail.waits.push(copy.startOver()));
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
 
   const show = () => (document.documentElement.style.visibility = '');

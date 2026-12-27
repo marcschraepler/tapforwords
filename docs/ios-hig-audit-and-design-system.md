@@ -696,6 +696,15 @@ Approved by Marc. 18 tiles on three pages are too much for some people, and the 
 - **“Hide all”** stands below the tiles in “My tiles”, applies at once and can be undone. Own tiles stay. No tile is forced; Yes, No and Don’t know are always there.
 - **Hospital board:** what the home page does not have comes first (`aufstehen`, `erklaeren`, `kalt`, `warm`). The other five topics keep their order.
 
+## 39. Resetting the whole app (27.12.2026)
+
+Approved by Marc, first of all for testing: a first start without reinstalling.
+
+- **Place:** second button on the page “Delete my data”, below deleting own content. No row in the settings or in “My data”. Its own question, *Keep* as the main button, the same lock against double taps, a link to the backup.
+- **Effect:** own content, arrangement, all settings, the language choice, every offline worker and every offline copy of this website. The device then counts as new (section 38) and starts in the language of the system. Other websites are never touched. The installed app and a browser tab share one storage and are reset together.
+- **Order:** the network is checked first, because the offline copy goes too; without it nothing is deleted. Photos and recordings go before texts and settings, so a failure leaves something to try again with.
+- **Native apps:** no network needed. The recovery copy is deleted and stays locked until the next start (`startOver`), otherwise it would bring everything back.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.

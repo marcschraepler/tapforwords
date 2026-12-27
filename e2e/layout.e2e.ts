@@ -90,6 +90,11 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await page.locator('[data-app-backup-file]').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ typ: 'x' })) });
     await page.locator('dialog[data-app-restore]').evaluate((d: HTMLDialogElement) => d.open || d.showModal());
   },
+  'question before resetting the whole app': async (page) => {
+    await page.goto(`${new URL(page.url()).pathname}help/reset/`);
+    await tap(page, '[data-app-full]');
+    await expect(page.locator('[data-app-full-confirm]')).toBeVisible();
+  },
   'writing with the message that text is missing': async (page) => {
     await tap(page, '[data-app-write-link]');
     await tap(page, '[data-app-show]');

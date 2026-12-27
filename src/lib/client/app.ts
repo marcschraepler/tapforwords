@@ -19,6 +19,7 @@ import { addToHome, isOnHome } from './inventory';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
 import { settingsValues, arrowChoice } from './choice';
 import { appearanceChoice, readAppearance } from './appearance';
+import { fullReset } from './full-reset';
 import { reset } from './reset';
 import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
@@ -562,6 +563,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     );
   }
   reset(root, signal);
+  fullReset(root, signal);
   installHelp(root, signal, asApp);
   // „Zurück“ brings the page back in its old state; after „Zurücksetzen“ or a loaded backup it would otherwise be saved again.
   window.addEventListener('pageshow', (e) => e.persisted && root.dispatchEvent(new CustomEvent('app-mine-new')), { signal });

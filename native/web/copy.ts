@@ -204,6 +204,14 @@ export function createCopy({ store, storage, fotos: photos, recordings }: { stor
         if (storage.getItem(OPEN)) await writeState();
         return 'nichts';
       }),
+    /** The app starts over: no copy, and nothing is written until the next start, or the device would count as a known one. */
+    startOver: () =>
+      row(async () => {
+        locked = true;
+        await store.liste();
+        await store.clear();
+        last = null;
+      }),
     everythingDeleted: () =>
       row(async () => {
         if (locked) return;
