@@ -4,6 +4,15 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** In the Android app you can now share your aphasia card as a picture, for example with WhatsApp or by e-mail. Until now the app could only save it.
+- **Improved:** When your browser downloads the card as a picture or PDF, the page tells you that the download has started and where to find it. On a slow phone it says that the picture is being prepared.
+- **Improved:** Small text on the card is larger, and the choices in the editor are further apart.
+- **Improved:** Screen readers now say “Call” before the phone number on the card and read out what is on the lock screen picture.
+- **Improved:** Clearer wording in several languages. The iPhone steps for the lock screen picture are complete in Spanish, Portuguese, Dutch and Polish.
+- **Fixed:** If you untick your name and phone number while the picture, lock screen picture or PDF is still being made, they are never in the file.
+- **Fixed:** “Customize” no longer breaks in the middle of the word on small phones in French.
+- **Data:** Your saved card stays as it is. If your consent to show name and phone number on the lock screen picture was saved before you entered any, the app no longer applies it to a name you type later. A backup leaves the card out if it is damaged or was never changed, so restoring cannot replace a good card with an empty one.
+
 ## [1.16.0] - 2026-12-27
 
 - **New:** Save your aphasia card as a picture on your phone, or share it, for example with WhatsApp or by e-mail. The picture is made on your device.

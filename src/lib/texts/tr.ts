@@ -90,6 +90,7 @@ export const tr: AppTexts = {
     nameLabel: 'Adım',
     contactLabel: 'Güvendiğim kişi',
     anrufen: 'Güvendiğim kişi:',
+    callNumber: 'Telefon et:',
   },
   esGehtUm: [
     { wort: 'Kişi', text: 'Konu bir kişi.' },
@@ -722,7 +723,7 @@ export const tr: AppTexts = {
     cardLanguage: 'Kartın dili',
     freeTextNotice: 'Kendi yazdığınız metinler çevrilmez.',
     printToFull: 'Kart cüzdan boyu için çok dolu, bu yüzden “{large}” seçildi.',
-    title: 'Ücretsiz afazi kartı oluşturun ve yazdırın',
+    title: 'Ücretsiz dijital afazi kartı',
     description: 'Telefonunuzda afazi kartı: gösterin, sesli okutun, resim olarak kaydedin veya paylaşın. Ücretsiz, kayıt gerekmez. PDF olarak da var.',
     heading: 'Afazi kartım',
     editTitle: 'Kartımı düzenle',

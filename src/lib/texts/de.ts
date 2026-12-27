@@ -101,6 +101,7 @@ export const de = {
     nameLabel: 'Mein Name ist',
     contactLabel: 'Vertrauensperson',
     anrufen: 'Vertrauensperson:',
+    callNumber: 'Anrufen:',
   },
   esGehtUm: [
     { wort: 'Person', text: 'Es geht um eine Person.' },
@@ -759,7 +760,7 @@ export const de = {
     cardLanguage: 'Sprache des Ausweises',
     freeTextNotice: 'Eigene Texte werden nicht übersetzt.',
     printToFull: 'Für die Geldbörse ist der Ausweis zu voll. Deshalb ist „{large}“ ausgewählt.',
-    title: 'Aphasie-Ausweis kostenlos erstellen und drucken',
+    title: 'Kostenloser digitaler Aphasie-Ausweis',
     description: 'Aphasie-Ausweis fürs Handy: sofort zeigen, vorlesen lassen, anpassen, als Bild speichern oder teilen. Kostenlos, ohne Anmeldung. Auch als PDF.',
     heading: 'Mein Aphasie-Ausweis',
     editTitle: 'Meinen Ausweis bearbeiten',

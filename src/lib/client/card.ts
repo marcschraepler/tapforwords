@@ -7,7 +7,7 @@ import { loadCustom } from '../sentences';
 import { saveNewSentence } from './custom-save';
 import { DEFAULT_CARD, LOCK_IDS, fromOldCard, cleanCard, isDefault, cardContent, loadCard, emergencyText, hasContact, lockAfterEdit, lockChoice, lockContent, lockItem, lockWithoutLast, withoutContact, type Card, type CardContent, type LockId } from '../card';
 import { remove, read, write, staysStored, STORAGE_KEYS } from './storage';
-import { partsOrLoad } from './files';
+import { inApp, iphone, partsOrLoad } from './files';
 import { makeSheetClosable, alignSheet } from './sheet';
 import { lockScreenMeasure, drawLockScreen, type LockScreenDetails } from './lock-screen';
 import { languageTag, type Language } from '../bases';
@@ -71,6 +71,7 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
     link.hidden = !k.tel;
     link.href = `tel:${k.tel}`;
     link.querySelector('[data-sk-call-text]')!.textContent = k.kontaktTelefon;
+    link.querySelector('[data-sk-call-label]')!.textContent = `${k.callLabel} `;
     const withoutLink = box.querySelector<HTMLElement>('[data-sk-call]');
     if (withoutLink) withoutLink.hidden = Boolean(k.tel) || !k.kontaktTelefon;
   }
@@ -248,7 +249,8 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   let agreed = false;
   const load = () => {
     const k = customCard();
-    agreed = k.aufSperrbild;
+    // Versions before 1.16.0 could store the consent without any details: it must not cover a name typed later.
+    agreed = k.aufSperrbild && hasContact(k);
     boxes('kopf').forEach((x) => (x.checked = x.value === k.kopf));
     boxes('schwer').forEach((x) => (x.checked = (k.schwer as string[]).includes(x.value)));
     boxes('bitten').forEach((x) => (x.checked = (k.bitten as string[]).includes(x.value)));
@@ -388,13 +390,15 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const show = async () => {
     const mein = ++run;
     const card = customCard();
-    // While the image is being made, nothing older may appear or be saved.
-    if (!address) {
-      loads.hidden = false;
-      announce(loads.textContent ?? '');
-      image.removeAttribute('src');
-      link.removeAttribute('href');
-    }
+    // While the image is being made, nothing older may appear or be saved: it could still hold the name just unticked.
+    if (!address) announce(loads.textContent ?? '');
+    loads.hidden = false;
+    link.hidden = true;
+    image.removeAttribute('src');
+    // Without a picture the browser shows this text, with the name just unticked in it.
+    image.alt = '';
+    link.removeAttribute('href');
+    customImages.delete(link);
     let blob: Blob | null = null;
     // The short version is easier to read from a distance; everything else can be ticked.
     let choice = lockChoice(card);
@@ -414,6 +418,9 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     else customImages.delete(link);
     showError(!blob);
     if (!blob) return;
+    const { content, withPerson } = details(card, choice);
+    image.alt = [content.titel, content.kurz, ...content.bitten.map((b) => b.text), content.schwer.length ? `${content.difficultTitle} ${content.schwer.join(', ')}` : '', withPerson ? content.name : '', withPerson ? content.anrufen : ''].filter(Boolean).join('. ').replace(/([.!?。])\./g, '$1');
+    image.lang = languageTag(cardLanguage());
     image.src = address;
     link.href = address;
   };
@@ -556,6 +563,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
   const freeText = box.querySelector<HTMLElement>('[data-app-print-freetext]');
   const save = box.querySelector<HTMLButtonElement>('[data-app-card-pdf]');
   const failed = box.querySelector<HTMLElement>('[data-app-card-pdf-error]');
+  const started = box.querySelector<HTMLElement>('[data-app-card-pdf-status]');
   const online = box.querySelector<HTMLElement>('[data-app-card-online]');
   /** Large was chosen by hand and stays when the card would fit the wallet again. */
   let wantsLarge = false;
@@ -571,6 +579,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
   const prepare = () => {
     ready = null;
     if (failed) failed.hidden = true;
+    if (started) started.textContent = '';
     const mine = run;
     const file = import('./card-pdf').then(({ cardPdf }) => cardPdf(cardsOf(box), box.dataset.large === 'true', languageTag(cardLanguage()), box.dataset.file || 'card.pdf'));
     file.catch(() => undefined);
@@ -669,10 +678,20 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
     async () => {
       if (save.getAttribute('aria-disabled') === 'true') return;
       save.setAttribute('aria-disabled', 'true');
+      if (started) started.textContent = '';
       try {
-        if (!ready) prepare();
-        const result = await partsOrLoad(await ready!);
+        let current: Promise<File> | null;
+        let file: File;
+        // A contact unticked during the wait must not be in the file.
+        do {
+          if (!ready) prepare();
+          current = ready;
+          file = await current!;
+        } while (current !== ready);
+        const result = await partsOrLoad(file);
         if (failed) failed.hidden = true;
+        // The share menu does not tell whether the file was kept; only a download or the Android dialog may be reported.
+        if (started) started.textContent = (result === 'saved' ? started.dataset.started : result && inApp() && !iphone() ? started.dataset.saved : '') ?? '';
         if (result) trackUmami('sprechhilfe-karte-pdf');
       } catch {
         ready = null;
@@ -687,6 +706,8 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
+  // The browser brings the page back as it was left: the tick counts for that visit only.
+  window.addEventListener('pageshow', (e) => e.persisted && contact && (contact.checked = false), { signal });
   onOtherChange(show, signal);
   show();
 }

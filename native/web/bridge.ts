@@ -28,8 +28,8 @@ const OUTPUT = 'ausgabe';
 /** Exports contain personal data and do not stay in the cache. */
 const cleanUp = () => Filesystem.rmdir({ path: OUTPUT, directory: Directory.Cache, recursive: true }).catch(() => {});
 
-/** Hands a file to the outside: on iOS via the share menu, on Android via the save dialog. */
-async function handOut(name: string, content: Blob): Promise<void> {
+/** Hands a file to the outside: on iOS via the share menu, on Android via the save dialog, or the share menu when `share` is asked for. */
+async function handOut(name: string, content: Blob, share = false): Promise<void> {
   const data = await new Promise<string>((done, error) => {
     const reader = new FileReader();
     reader.onload = () => done(String(reader.result).split(',')[1] ?? '');
@@ -39,15 +39,15 @@ async function handOut(name: string, content: Blob): Promise<void> {
   const fileName = name.replace(/[^\p{L}\p{N} ._-]/gu, '') || 'tap-for-words';
   await cleanUp();
   const { uri } = await Filesystem.writeFile({ path: `${OUTPUT}/${fileName}`, data: data, directory: Directory.Cache, recursive: true });
-  const android = Capacitor.getPlatform() === 'android';
+  const save = Capacitor.getPlatform() === 'android' && !share;
   try {
-    if (android) await Save.save({ name: fileName, type: content.type, source: uri });
+    if (save) await Save.save({ name: fileName, type: content.type, source: uri });
     else await Share.share({ files: [uri] });
   } catch (error) {
     throw /cancel/i.test(String(error)) ? new DOMException('cancelled', 'AbortError') : error;
   } finally {
-    // On iOS the receiving app may still be reading the file; there only the next export or start cleans up.
-    if (android) await cleanUp();
+    // After sharing, the receiving app may still be reading the file; there only the next export or start cleans up.
+    if (save) await cleanUp();
   }
 }
 
@@ -185,7 +185,8 @@ function start(): void {
     Object.defineProperty(navigator, 'share', {
       configurable: true,
       value: async (d: ShareData) => {
-        if (d.files?.length) return handOut(d.files[0].name, d.files[0]);
+        // A title marks “share” (partsOrLoad); without it the page wants to save, for example a backup.
+        if (d.files?.length) return handOut(d.files[0].name, d.files[0], Boolean(d.title));
         try {
           await Share.share({ text: d.text });
         } catch (error) {

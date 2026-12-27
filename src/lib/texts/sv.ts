@@ -88,6 +88,7 @@ export const sv: AppTexts = {
     nameLabel: 'Jag heter',
     contactLabel: 'Närstående',
     anrufen: 'Närstående:',
+    callNumber: 'Ring:',
   },
   esGehtUm: [
     { wort: 'Person', text: 'Det handlar om en person.' },
@@ -690,7 +691,7 @@ export const sv: AppTexts = {
   },
   aphasiaCardPage: {
     choiceTitle: 'På min låsskärm',
-    choiceFull: 'Mer får inte plats läsbart.',
+    choiceFull: 'Det finns inte plats för mer på bilden.',
     person: 'Namn och närstående',
     imageError: 'Bilden kunde inte skapas.',
     emergencyInfo: 'Du kan lägga in texten i telefonens nödinformation om det finns ett fritt textfält. Kortet ersätter inte ett medicinskt ID.',
@@ -719,7 +720,7 @@ export const sv: AppTexts = {
     cardLanguage: 'Kortets språk',
     freeTextNotice: 'Egna texter översätts inte.',
     printToFull: 'Kortet är för fullt för plånboken, därför är ”{large}” valt.',
-    title: 'Gratis afasikort att skapa och skriva ut',
+    title: 'Gratis digitalt afasikort',
     description: 'Afasikort i mobilen: visa det, få det uppläst, spara det som bild eller dela det. Gratis, utan konto. Finns även som PDF.',
     heading: 'Mitt afasikort',
     editTitle: 'Ändra mitt kort',

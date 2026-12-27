@@ -92,6 +92,7 @@ export const zh: AppTexts = {
     nameLabel: '我的名字',
     contactLabel: '联系人',
     anrufen: '联系人：',
+    callNumber: '拨打电话：',
   },
   esGehtUm: [
     { wort: '人', text: '我想说一个人。' },
@@ -723,7 +724,7 @@ export const zh: AppTexts = {
     cardLanguage: '卡片的语言',
     freeTextNotice: '您自己写的文字不会翻译。',
     printToFull: '卡片上的文字太多，放不进钱包大小，所以选了“{large}”。',
-    title: '免费失语症卡片：制作并打印',
+    title: '免费电子失语症卡片',
     description: '手机上的失语症卡片：给别人看，让手机朗读，保存为图片或分享。免费，无需注册。也提供 PDF。',
     heading: '我的失语症卡片',
     editTitle: '修改我的卡片',

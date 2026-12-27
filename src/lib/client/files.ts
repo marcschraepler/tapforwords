@@ -6,10 +6,11 @@ export const iphone = (): boolean =>
 export const inApp = (): boolean => 'Capacitor' in globalThis;
 
 /** `share`: whether the share menu is wanted; by default only where a download would be lost. `false` if the person cancelled the share menu: then report nothing as saved. */
-export async function partsOrLoad(file: File, share = iphone() || inApp()): Promise<false | 'shared' | 'saved'> {
+export async function partsOrLoad(file: File, share = iphone() || inApp(), menu = false): Promise<false | 'shared' | 'saved'> {
   if (share && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file] });
+      // The Android app shares only when told so, otherwise it opens its dialog for saving (native/web/bridge.ts).
+      await navigator.share({ files: [file], ...(menu && inApp() && !iphone() && { title: file.name }) });
       return 'shared';
     } catch (e) {
       // InvalidStateError: a share menu is still open, a second tap must not start a download.

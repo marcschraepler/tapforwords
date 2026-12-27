@@ -1,14 +1,23 @@
 # Launch copy for the aphasia card (EN, DE, FR)
 
-Drafts. Nothing has been posted or sent. Use them only after the release that contains “Save & share” (picture, sharing, lock screen).
+Drafts. Nothing has been posted or sent. “Save & share” (picture, sharing, lock screen) is live since 1.16.0.
 
 Images: `docs/launch/aphasia-card/`, three sizes per language, made from real screenshots with `scripts/generate-card-launch-images.mjs`.
 
-- German uses “Sie” and the word “Aphasie-Ausweis”, which the German associations use.
+- German uses “Sie” and the word “Aphasie-Ausweis”, which German aphasia associations use, for example Rheinland-Pfalz.
 - In groups: ask the moderators first if the rules require it. Write in the language of the group.
 - Test the three links on a phone before posting.
 
 Links: https://tapforwords.app/my-card/ · https://tapforwords.app/de/my-card/ · https://tapforwords.app/fr/my-card/
+
+## Main message
+
+| EN | DE | FR |
+|---|---|---|
+| Your free digital aphasia card. | Ihr kostenloser digitaler Aphasie-Ausweis. | Votre carte d’aphasie numérique gratuite. |
+| Show others what helps you communicate. | Zeigen Sie anderen, was Ihnen beim Kommunizieren hilft. | Montrez aux autres ce qui vous aide à communiquer. |
+| Personalize. Show. Read aloud. Save. Share. | Anpassen. Zeigen. Vorlesen. Speichern. Teilen. | Personnalisez-la, montrez-la, faites-la lire, enregistrez-la ou partagez-la. |
+| Free. No ads. No sign-up. | Kostenlos. Werbefrei. Ohne Anmeldung. | Gratuite. Sans publicité. Sans inscription. |
 
 ## Optional lines
 

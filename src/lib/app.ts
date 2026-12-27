@@ -205,7 +205,7 @@ export function pagePath(language: Language, page: PageKey): string {
 export const hreflangPair = (page: PageKey) => languageAlternates((language) => pagePath(language, page));
 
 /** Increment after every run of scripts/generate-og.mjs: messengers keep preview images for weeks. */
-export const APP_OG_VERSION = '2026-12-27';
+export const APP_OG_VERSION = '2026-12-27b';
 
 /** Preview image when sharing. */
 export function previewImage(language: Language) {

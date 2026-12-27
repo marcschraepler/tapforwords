@@ -90,6 +90,7 @@ export const en: AppTexts = {
     nameLabel: 'My name is',
     contactLabel: 'Trusted person',
     anrufen: 'Trusted person:',
+    callNumber: 'Call:',
   },
   esGehtUm: [
     { wort: 'Person', text: 'It is about a person.' },
@@ -692,7 +693,7 @@ export const en: AppTexts = {
   },
   aphasiaCardPage: {
     choiceTitle: 'On my lock screen',
-    choiceFull: 'No more fits legibly on the picture.',
+    choiceFull: 'There is no room for more on the picture.',
     person: 'Name and trusted person',
     imageError: 'The picture could not be created.',
     emergencyInfo: 'You can add this text to your phone’s emergency information if your device has a free text field. The card does not replace a medical ID.',
@@ -721,7 +722,7 @@ export const en: AppTexts = {
     cardLanguage: 'Card language',
     freeTextNotice: 'Your own texts are not translated.',
     printToFull: 'The card is too full for the wallet, so “{large}” is selected.',
-    title: 'Free aphasia ID card to personalize and print',
+    title: 'Free Digital Aphasia ID Card',
     description: 'Free aphasia card for your phone: show it, have it read aloud, customize it, save it as a picture or share it. No sign-up. Also as a PDF.',
     heading: 'My aphasia card',
     editTitle: 'Edit my card',

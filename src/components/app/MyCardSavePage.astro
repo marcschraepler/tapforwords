@@ -32,16 +32,16 @@ const ways = [
 <AppLayout
   language={language}
   seite="karteSpeichern"
-  title={`${c.saveTitle} – ${f.name}`}
+  title={`${c.saveShare} – ${f.name}`}
   description={INTRO_TEXTS[language].cardSave}
-  heading={c.saveTitle}
+  heading={c.saveShare}
   intro={INTRO_TEXTS[language].cardSave}
   backHref={f.pfade.karte}
   gear={false}
   jaNein={false}
 >
   <CardLanguage slot="kopf" language={language} />
-  <div class="ss" data-app-card-save data-file={`${t.datei}-tap-for-words.png`} data-saved={c.imageSaved} data-fallback={c.shareFallback} data-app-not-print>
+  <div class="ss" data-app-card-save data-file={`${t.datei}-tap-for-words.png`} data-saved={c.imageSaved} data-started={c.downloadStarted} data-again={c.tapAgain.replace('{button}', c.share)} data-fallback={c.shareFallback} data-app-not-print>
     <ul class="app-paths app-list-group app-with-symbol ss-list" role="list">
       {actions.map((a) => (
         <li>
@@ -59,7 +59,7 @@ const ways = [
         </li>
       ))}
     </ul>
-    <p class="app-hint ss-status" role="status" data-app-card-image-status></p>
+    <p class="app-hint ss-status" role="status" data-app-card-image-status data-text={c.preparing}></p>
     <p class="app-error ss-status" role="alert" data-app-card-image-error hidden>{t.imageError}</p>
     <p class="app-hint">{c.filesNote}</p>
 
@@ -77,6 +77,7 @@ const ways = [
         <input type="checkbox" autocomplete="off" />
         <span>{c.withContact}</span>
       </label>
+      <p class="app-hint ss-status" role="status" data-app-card-image-sheet-status data-text={c.preparing}></p>
       <img class="ss-preview" alt={c.preview} data-app-card-image-preview hidden />
       <p class="app-error ss-status" data-app-card-image-sheet-error hidden>{t.imageError}</p>
       <div class="ss-go">

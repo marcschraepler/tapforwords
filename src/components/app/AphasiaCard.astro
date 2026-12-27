@@ -62,6 +62,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
             <p class="sk-idcard-value-quiet" data-sk="kontakt-telefon" data-sk-call hidden></p>
             <a class="sk-idcard-call" href="tel:" data-sk-call-link hidden>
               <Icon name="ph:phone-bold" aria-hidden="true" />
+              <span class="sr-only" data-sk-call-label></span>
               <span data-sk-call-text></span>
             </a>
           </>
@@ -96,7 +97,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     align-items: center;
     gap: 0.375rem;
     margin: 0;
-    font-size: min(0.9375rem, 7vw);
+    font-size: min(1rem, 7vw);
     font-weight: 600;
     line-height: 1.2;
     color: rgba(255, 255, 255, 0.9);
@@ -190,7 +191,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     border-radius: 999px;
     background: var(--app-blue-light, #e8f2fc);
     color: var(--app-blue-deep, #063c70);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
     line-height: 1.3;
   }

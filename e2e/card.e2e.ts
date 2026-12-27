@@ -312,7 +312,7 @@ test('the default card is saved as a picture with one tap, without a dialog or l
   expect(image.width).toBe(1200);
   expect(image.height).toBeGreaterThan(1000);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page.locator('[data-app-card-image-status]')).toHaveText('Das Bild ist gespeichert.');
+  await expect(page.locator('[data-app-card-image-status]')).toHaveText('Das Bild wird heruntergeladen. Sie finden es bei Ihren Downloads.');
   await expect(page).toHaveURL(/\/my-card\/save\/$/);
 });
 
@@ -405,6 +405,122 @@ test('sharing hands over only the picture: no address, no text, no name', async 
   await expect(page.locator('[data-app-card-image-error]')).toBeHidden();
 });
 
+/** Pictures only finish when `release()` is called: the slow phone. They wait for the fonts, so the fonts wait here. */
+const slowPicture = (page: Page) =>
+  page.addInitScript(() => {
+    let go = () => {};
+    const held = new Promise<void>((done) => (go = done));
+    (window as unknown as { release: () => void }).release = () => go();
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => held });
+  });
+const release = (page: Page) => page.evaluate(() => (window as unknown as { release: () => void }).release());
+
+test('a tap while the picture is still being made says so; after a long wait the page asks for another tap', async ({ page }) => {
+  await withShare(page, 'ok');
+  await slowPicture(page);
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  const status = page.locator('[data-app-card-image-status]');
+  await page.locator(share).click();
+  await expect(status).toHaveText('Das Bild wird vorbereitet …');
+  await page.evaluate(() => Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { isActive: false } }));
+  await release(page);
+  await expect(status).toHaveText('Das Bild ist fertig. Tippen Sie noch einmal auf „Ausweis teilen“.');
+  expect(await shared(page)).toHaveLength(0);
+  await page.locator(share).click();
+  await expect.poll(async () => (await shared(page)).length).toBe(1);
+});
+
+test('a phone number unticked while the picture is being made is not in the saved file', async ({ page }) => {
+  await withCard(page, '/de/my-card/save/');
+  await settle(page);
+  await page.locator(save).click();
+  await settle(page);
+  const preview = page.locator('[data-app-card-image-preview]');
+  await expect(preview).toBeVisible();
+  const without = await preview.evaluate((el: HTMLImageElement) => el.naturalHeight);
+  await page.evaluate(() => {
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => new Promise((done) => setTimeout(done, 900)) });
+  });
+  await page.locator('[data-app-card-image-contact] input').check();
+  const image = await savedImage(page, async () => {
+    await page.locator('[data-app-card-image-go="save"]').click();
+    await page.locator('[data-app-card-image-contact] input').uncheck();
+  });
+  expect(image.height).toBe(without);
+});
+
+test('lock screen: while a new picture is being made, the old one with the name cannot be saved', async ({ page }) => {
+  await withCard(page, '/de/aphasia-card/', { ...FULL, aufSperrbild: true });
+  const link = page.locator('[data-app-image-save]');
+  await expect(link).toHaveAttribute('href', /^blob:/);
+  await settle(page);
+  await page.evaluate(() => {
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+  });
+  await page.evaluate(() => document.querySelector<HTMLInputElement>('[data-app-lock-list] input[value="person"]')!.click());
+  await expect(link).toBeHidden();
+  await expect(page.locator('[data-app-image][alt*="Erika"], img[alt*="0171"]')).toHaveCount(0);
+  await expect(link).toHaveAttribute('href', /^blob:/, { timeout: 15_000 });
+  await expect(link).toBeVisible();
+});
+
+test('coming back to a page the browser kept does not keep the tick for name and phone', async ({ page }) => {
+  const back = () => page.evaluate(() => void window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await withCard(page, '/de/my-card/print/');
+  await settle(page);
+  await page.locator('input[name="kontakt"]').check();
+  await expect(page.locator('.skd-sheet')).toContainText('Erika Muster');
+  await back();
+  await expect(page.locator('input[name="kontakt"]')).not.toBeChecked();
+  await expect(page.locator('.skd-sheet')).not.toContainText('Erika Muster');
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  await page.locator(save).click();
+  await settle(page);
+  await page.locator('[data-app-card-image-contact] input').check();
+  await back();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-app-card-image-source]')).not.toContainText('Erika Muster');
+});
+
+test('a consent stored without any details does not cover the first name typed later', async ({ page }) => {
+  await withCard(page, '/de/my-card/edit/', { ...FULL, name: '', kontaktName: '', kontaktTelefon: '', aufSperrbild: true });
+  await page.evaluate(() => {
+    const field = document.querySelector<HTMLInputElement>('input[name="name"]')!;
+    field.value = 'Erika Muster';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect.poll(async () => await stored(page)).toMatchObject({ name: 'Erika Muster', aufSperrbild: false });
+});
+
+test('nothing personal leaves the device on the way through the card pages', async ({ page }) => {
+  const sent: string[] = [];
+  page.on('request', (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() ?? '')));
+  await withCard(page, '/de/my-card/');
+  for (const path of ['', 'edit/', 'save/', 'print/']) {
+    await page.goto(`/de/my-card/${path}`);
+    await settle(page);
+    if (path === 'save/') {
+      await page.locator(save).click();
+      await settle(page);
+      await page.locator('[data-app-card-image-contact] input').check();
+      const image = await savedImage(page, () => page.locator('[data-app-card-image-go="save"]').click());
+      expect(image.data.toString('latin1')).not.toMatch(/Erika|0171|tEXt|iTXt/);
+    }
+    expect(JSON.stringify(await page.evaluate(() => [history.state, location.href, document.title]))).not.toMatch(/Erika|Jo Muster|0171|unterbrechen/);
+  }
+  expect(sent.length).toBeGreaterThan(20);
+  expect(sent.filter((r) => /Erika|Jo Muster|0171|unterbrechen/.test(r) && !/^(blob|data):/.test(r))).toEqual([]);
+});
+
+test('saving the PDF is confirmed as a download', async ({ page }) => {
+  await page.goto('/de/my-card/print/');
+  await settle(page);
+  await savedPdf(page);
+  await expect(page.locator('[data-app-card-pdf-status]')).toHaveText('Das PDF wird heruntergeladen. Sie finden es bei Ihren Downloads.');
+});
+
 test('a cancelled share menu is no error and saves nothing', async ({ page }) => {
   await withShare(page, 'AbortError');
   let downloads = 0;
@@ -425,7 +541,7 @@ for (const reason of ['no files', 'NotAllowedError'] as const)
     await page.goto('/de/my-card/save/');
     await settle(page);
     expect((await savedImage(page, () => page.locator(share).click())).width).toBe(1200);
-    await expect(page.locator('[data-app-card-image-status]')).toHaveText('Teilen geht hier nicht. Das Bild ist gespeichert.');
+    await expect(page.locator('[data-app-card-image-status]')).toHaveText('Teilen geht hier nicht. Das Bild wird stattdessen heruntergeladen.');
   });
 
 test('a picture that cannot be made is reported, and the next tap tries again', async ({ page }) => {

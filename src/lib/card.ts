@@ -152,6 +152,7 @@ export interface CardContent {
   kontaktName: string;
   kontaktTelefon: string;
   anrufen: string;
+  callLabel: string;
   /** Dialable number of the trusted person for the call link of the full-screen card; empty without digits. */
   tel: string;
   /** What is read aloud for the full-screen card; without name and phone. */
@@ -225,6 +226,7 @@ export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
     kontaktName: card.kontaktName,
     kontaktTelefon: contactTelefon,
     anrufen: call ? `${t.anrufen} ${call}` : '',
+    callLabel: t.callNumber,
     tel: dialable(card.kontaktTelefon),
     spoken,
     parts,

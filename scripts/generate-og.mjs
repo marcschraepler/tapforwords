@@ -137,7 +137,7 @@ function cardImage(t, c) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="#FFFFFF"/>
     <rect width="1200" height="12" fill="#07549A"/>
-    ${text(82, matching([c.entryTitle], 600, 54, 800), 800, '#14283D', c.entryTitle)}
+    ${text(82, matching([t.cardPage.title], 600, 54, 800), 800, '#14283D', t.cardPage.title)}
     <clipPath id="card"><rect x="300" y="${top}" width="600" height="${height}" rx="22"/></clipPath>
     <g clip-path="url(#card)"><rect x="300" y="${top}" width="600" height="${height}" fill="#FFFFFF"/><rect x="300" y="${top}" width="600" height="${headHeight}" fill="#063C70"/></g>
     <rect x="300" y="${top}" width="600" height="${height}" rx="22" fill="none" stroke="#14283D" stroke-width="3"/>

@@ -115,6 +115,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
         <Icon name="ph:printer-bold" aria-hidden="true" />
         <span>{t.printButton}</span>
       </button>
+      <p class="app-hint skd-hint skd-status" role="status" data-app-card-pdf-status data-started={c.pdfStarted} data-saved={t.gespeichert}></p>
       <p class="app-error skd-hint" data-app-card-pdf-error hidden>{c.pdfFailed.replace('{button}', t.printButton)}</p>
       <p class="app-hint skd-moment">{c.filesNote}</p>
     </div>

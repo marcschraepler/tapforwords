@@ -61,7 +61,6 @@ test('the card picture is reported as saved only after the save dialog confirmed
   await page.goto('/de/my-card/save/');
   await page.waitForTimeout(700);
   const status = page.locator('[data-app-card-image-status]');
-  await expect(page.locator('[data-app-card-image="share"]')).toBeHidden();
   await fail(page, 'Save.save', 'cancelled');
   await page.locator('[data-app-card-image="save"]').click();
   await expect.poll(async () => (await calls(page, 'Save')).length).toBe(1);
@@ -70,6 +69,16 @@ test('the card picture is reported as saved only after the save dialog confirmed
   await fail(page, 'Save.save', '');
   await page.locator('[data-app-card-image="save"]').click();
   await expect(status).toHaveText('Das Bild ist gespeichert.');
+});
+
+test('Android: “share” opens the share menu, never the dialog for saving, and claims nothing', async ({ page }) => {
+  await page.goto('/de/my-card/save/');
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-card-image="share"]').click();
+  await expect.poll(async () => (await calls(page, 'Share')).length).toBe(1);
+  expect(await calls(page, 'Save')).toHaveLength(0);
+  await expect(page.locator('[data-app-card-image-status]')).toBeEmpty();
+  await expect(page.locator('[data-app-card-image-error]')).toBeHidden();
 });
 
 test.describe('iOS', () => {

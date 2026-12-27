@@ -1,6 +1,9 @@
 import { asBlob, decoded } from './shrink-image';
 import { paint } from './card-pdf';
 
+/** Fonts that never arrive must not stop the picture; a system font is readable too. Same limit as for pictures (`decoded`). */
+const withinLimit = (ready?: Promise<unknown>) => Promise.race([ready, new Promise((done) => setTimeout(done, 4000))]);
+
 /** 400 CSS pixels wide, painted at three times that: sharp when someone enlarges it in a messenger. */
 const DPI = 3 * 96;
 
@@ -23,7 +26,7 @@ export async function cardImage(source: HTMLElement, fileName: string): Promise<
   holder.append(copy);
   source.after(holder);
   try {
-    const [images] = await Promise.all([pictures(copy), document.fonts?.ready]);
+    const [images] = await Promise.all([pictures(copy), withinLimit(document.fonts?.ready)]);
     const { canvas } = paint(copy, DPI, images);
     const blob = asBlob(canvas, 'image/png');
     canvas.width = canvas.height = 0;

@@ -46,12 +46,18 @@ The card button on the board opens `my-card/`. No address was renamed.
 ## Pictures, sharing, PDF
 
 - Everything is drawn on the device: no library, no upload, no server. Picture and PDF use the same drawing code, so they look alike. The picture is a PNG, 1200 px wide.
-- **Name and contact are left out** of picture, PDF and print until somebody ticks them, every time. The lock screen picture keeps the choice, because it is made again after every change of the card. If the card holds personal or own text, a preview comes first.
-- “Share” passes only the picture to the share menu, never an address with personal content. Without a share menu it is saved and the page says so.
+- **Name and contact are left out** of picture, PDF and print until somebody ticks them, every time a picture is opened for saving and on every visit of the print page; there the tick stays beside the visible preview while the page is open. The lock screen picture keeps the choice, because it is made again after every change of the card. If the card holds personal or own text, a preview comes first.
+- “Share” passes only the picture to the share menu, never an address with personal content. Without a share menu it is downloaded and the page says so. The page never claims “saved” for a download: a browser does not report it. Only the save dialog of the Android app does. If the picture takes so long that the browser would refuse the share menu, the page asks for a second tap.
 - “Recommend this tool” shares the public address only.
 - The lock screen picture leaves room for the clock and the lower buttons, shows at most three requests and leaves out the long explanation.
 - PDF: every side is a picture with an invisible, tagged text layer, because embedding fonts for Chinese and Cyrillic would cost megabytes.
-- **Limits:** an app cannot set the lock screen itself. On the iPhone, a picture gets into Photos through the share menu. The Android app has only the dialog for saving files, so “Share” is not offered there; a share menu needs a change in the native part. App versions before this one do not know “Speaking and understanding can be difficult for me” and fall back to the standard explanation when they read a backup: release the store apps together with the website. Saved copies do not change with the card; the page says so.
+- **Limits:** an app cannot set the lock screen itself. On the iPhone, a picture gets into Photos through the share menu. In the Android app “Share” opens the share menu and “Save” the dialog for saving (checked on an emulator with Android 17, 27.12.2026); it needs a new store version of the app. App versions before this one do not know “Speaking and understanding can be difficult for me” and fall back to the standard explanation when they read a backup: release the store apps together with the website. Saved copies do not change with the card; the page says so.
+
+## Search and first impression
+
+- Page titles say “free digital aphasia card” in all languages (27.12.2026), no longer “create and print”. Printing is named in the description. English uses “ID card” in the title because the American associations do; the card itself stays “Aphasia card”.
+- Checked live on 27.12.2026: all 13 public card pages are current, indexable and linked to each other; editor, saving, lock screen and print are not indexable. Whoever opened the app before can see the previous page for one visit, or longer while offline: that is the offline copy, not a fault.
+- Whether and how Google lists the pages is unknown.
 
 ## What may be said
 
@@ -77,27 +83,16 @@ No language except German has been checked by a native speaker ([language-review
 | ru, uk | Is “карточка афазии” / “картка афазії” understood without an explanation? |
 | zh | Is 失语症卡片 the usual term? |
 | fr | “Questions par oui ou non” or “questions fermées”? |
+| fr, nl, uk, zh | The yes-or-no request on the card. An AI review suggests fr “Posez-moi des questions par oui ou par non”, nl “ja/nee-vragen”, uk “Ставте запитання на «так» чи «ні»”, zh “问能用“是”或“不是”回答的问题”. Not changed: it is on every card and has a recording |
+| nl | “bemoeilijkt mijn vermogen” in the standard explanation; suggestion: “Door afasie is het voor mij moeilijk om taal te gebruiken en te begrijpen.” Not changed, same reason |
+| es, pt, nl, pl | Names of the iPhone menu entries for saving a picture (check on a device) |
 | all | The texts in `src/lib/card-texts.ts` are new (27.12.2026), above all “Save & share”, “More options” and the short explanation |
 
 ## Usability test (not carried out)
 
-Five to eight people with aphasia of different severity, plus three people who do not know aphasia. No recording without consent; no names in the notes. Say one short sentence, show the picture, wait at least ten seconds.
+Ready to use, with a record sheet: [German](partners/aphasia-card-test-de.md), [English](partners/aphasia-card-test-en.md), [French](partners/aphasia-card-test-fr.md).
 
-| Task | Passed when |
-|---|---|
-| “Show me your card.” | Card visible, held towards the other person |
-| “Let the phone read it.” | “Read aloud” found without help |
-| “Change one thing the other person should do.” | One request changed, back on the card |
-| “Show it in French.” | Language changed; and back again |
-| “Save it on your phone.” | Picture found again in Photos or Files |
-| “Send it to someone you trust.” | Share menu open, the right picture in it |
-| Other person reads the card for ten seconds | Names two of the three requests |
-
-Compare in the same session, order changed from person to person: standard explanation and short explanation; “Give me time to respond” and “Give me time.” Ask the other person what the card says.
-
-For every task note: done alone or with help, taps that were not needed, errors, words not understood, and how easy it felt (three faces).
-
-Note: where help was needed, wrong taps, words not understood. Change what fails for two or more people.
+Five to eight people with aphasia of different severity, plus three people who do not know aphasia. Compare the standard and the short explanation in the same session, order changed from person to person. Direct requests (“Give me time.”) can be compared on paper; only German changes its grammatical form, so do not add up the languages. Change what fails for two or more people.
 
 ## Later, only with evidence of need
 

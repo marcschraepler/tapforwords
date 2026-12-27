@@ -1,5 +1,5 @@
 import { trackUmami } from '../umami-track';
-import { loadCard } from '../card';
+import { isDefault, loadCard } from '../card';
 import { customImages, saveCard } from './card';
 import { CUSTOM_MAX_COUNT } from '../limits';
 import { PHOTO_MAX_COUNT } from '../photos';
@@ -74,7 +74,9 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
       const order = loadOrder(read(STORAGE_KEYS.ORDER));
       const ordered = Object.keys(order).length > 0;
       const cardRaw = read(STORAGE_KEYS.APP_CARD);
-      const card = cardRaw ? loadCard(cardRaw) : undefined;
+      // A damaged entry reads as the standard card; restoring that would replace a good card on the other device.
+      const readCard = cardRaw ? loadCard(cardRaw) : undefined;
+      const card = readCard && !isDefault(readCard) ? readCard : undefined;
       let tiles: Record<string, DefaultChange> = {};
       try {
         const raw = JSON.parse(read(STORAGE_KEYS.TILES) ?? '{}') as unknown;

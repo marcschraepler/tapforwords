@@ -124,7 +124,7 @@ Use an invented card. „Long card“ means all requests, all difficulties, own 
 9. Print: „Ausweis drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
 10. Update from the previous version with a saved card: the card and backups are unchanged.
 11. „Als Bild speichern“ on iPhone (Safari, home screen, app) and Android (Chrome, app): the picture is found again in Photos or Files, sharp, in the chosen language; name and phone number only if ticked.
-12. „Ausweis teilen“ to WhatsApp and e-mail: one picture arrives, no address with it. Close the share menu: no error message. Android app: the dialog for saving files opens instead.
+12. „Ausweis teilen“ to WhatsApp and e-mail: one picture arrives, no address with it. Close the share menu: no error message. Android app: the same with the share menu; „Als Bild speichern“ opens the dialog for saving. On a slow phone tap at once after opening the page: „Das Bild wird vorbereitet …“ appears, then the menu or the request to tap again.
 
 ## 7a. Board in three zones (1.8.1)
 

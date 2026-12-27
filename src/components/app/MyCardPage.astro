@@ -38,7 +38,7 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
   gear={false}
   jaNein={false}
   entry
-  jsonLd={breadcrumbData([['Tap for Words', f.basis], [t.heading]])}
+  jsonLd={breadcrumbData([['Tap for Words', f.basis], [c.entryTitle]])}
 >
   <a slot="kopf-links" class="sk-home app-visitor" href={f.pfade.tafel}>Tap for Words</a>
   <Fragment slot="heading"><span class="app-visitor">{c.entryTitle}</span><span class="app-daily">{t.heading}</span></Fragment>
@@ -136,17 +136,18 @@ const answersTexts = CARD_ANSWERS ? JSON.stringify(Object.fromEntries(LANGUAGES.
     width: 100%;
   }
   .sk-more-actions {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
   }
+  /* A word that does not fit into half the width takes a line of its own instead of breaking (“Personnalis-er”). */
   .sk-more-actions .app-button {
-    min-width: 0;
+    flex: 1 1 calc(50% - 0.375rem);
+    min-width: min-content;
     min-height: 3.5rem;
-    padding-inline: min(0.625rem, 3vw);
+    padding-inline: min(0.375rem, 2vw);
     line-height: 1.2;
-    overflow-wrap: anywhere;
-    hyphens: auto;
+    overflow-wrap: break-word;
   }
   .sk-free {
     font-size: 1rem;

@@ -25,6 +25,7 @@ for (const [path, name] of [['/fr/', 'fr'], ['/de/', 'de']] as const)
     await expect(state(page)).toContainText('4');
     const first = await uids(page);
     await page.locator('[data-app-start] [data-app-page="1"]').click();
+    await expect(state(page)).toContainText('2');
     const second = await uids(page);
     expect(second).toHaveLength(6);
     expect(second[0]).toMatch(/^s:/);

@@ -807,13 +807,9 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   });
 
   // 08.12.2026: the same image and word does the same everywhere; folders carry an arrow.
-  it.each(LANGUAGES)('opens the aphasia card with its tile on every page and marks folders (%s)', (language) => {
+  it.each(LANGUAGES)('opens the aphasia card from the header of the board and marks folders (%s)', (language) => {
     const f = appContent(language);
-    for (const path of [f.pfade.tafel, f.pfade.schreiben]) {
-      const html = page(path);
-      const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:app-tile|app-header-action app-idcard-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
-      for (const [tile] of tiles) expect(tile, path).toContain(`href="${f.pfade.karte}"`);
-    }
+    expect(page(f.pfade.tafel)).toContain(`<a href="${f.pfade.karte}" class="app-header-action app-idcard-banner"`);
     expect(page(f.pfade.tafel)).not.toContain('class="app-foldersign"');
   });
 
