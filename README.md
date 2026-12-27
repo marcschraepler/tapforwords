@@ -57,7 +57,7 @@ npm run deploy
 
 Recordings are made only for new or changed sentences, with `npm run voices:audio`; models, versions and licences are in [docs/speech-audio.md](docs/speech-audio.md).
 
-Every build renews the offline caches, so there is no version to raise by hand. Installed apps pick up the new version through the service worker after they are closed and opened once or twice.
+Every build renews the offline caches, so there is no version to raise by hand. Installed apps pick up the new version through the service worker after they are closed and opened once or twice, or at once with “Update now” under “About the app”. Every upload with uncommitted changes has its own build id, so the preview offers an update although its version number stays the same. How updates work: section 36 of [docs/ios-hig-audit-and-design-system.md](docs/ios-hig-audit-and-design-system.md).
 
 ## Security
 

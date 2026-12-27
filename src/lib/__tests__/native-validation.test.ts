@@ -41,6 +41,7 @@ describe('Check of the web part of the app', () => {
     ['extra.html', `${HEAD}<script src="https://example.com/x.js"></script>`, 'third-party'],
     ['de/sw.js', '', 'does not belong'],
     ['extra.html', `${HEAD}<dialog data-app-update></dialog>`, 'hidden'],
+    ['extra.html', `${HEAD}<span data-app-update-note hidden></span>`, 'hidden'],
     ['pdf/tapforwords-home-de.pdf', '', 'does not belong'],
     ['extra.js', 'fetch("/api/wort")', 'word search'],
   ])('reports %s: %#', (path, content, word) => {

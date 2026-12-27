@@ -704,16 +704,6 @@ export const de = {
       undo: 'Rückgängig',
       abbrechen: 'Abbrechen',
     },
-    update: {
-      laden: 'Neueste Version laden',
-      running: 'Wird geladen …',
-      aktuell: 'Sie haben bereits die neueste Version.',
-      available: 'Neue Version verfügbar: {neu}',
-      updated: 'Die neue Version ist geladen. Vorher: {alt}',
-      notUpdated: 'Noch nicht geladen. Die neueste Version ist {neu}. Bitte noch einmal versuchen.',
-      offline: 'Keine Internetverbindung. Bitte später noch einmal versuchen.',
-      fehler: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
-    },
     steps: {
       tap: 'Tippen Sie auf das Bild.',
       folder: 'Der Pfeil öffnet weitere Sätze',

@@ -32,6 +32,7 @@ import { pageTexts } from './texts';
 import { cardOutput, cardEdit, cardPrint, adoptOldCard, forgetCardLanguage } from './card';
 import { cardView } from './card-view';
 import { cardSave } from './card-save';
+import { stayInOneBuild } from './same-build';
 import type { Language } from '../bases';
 
 /**
@@ -116,6 +117,7 @@ function pageBehind(last: string | null): string | null {
 
 // Once per session and not per page: the first tap and its unwanted second one often lie on two different pages.
 discardStrayTaps();
+stayInOneBuild();
 
 onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   showFirstUse(root, signal);

@@ -1,5 +1,6 @@
 ---
-/** “Über die App”: purpose, product, approach and access in one sentence each, the entries in two groups (project, then technical and legal) and the version. */
+/** “Über die App”: purpose, product, approach and access in one sentence each, the entries in two groups (project, then technical and legal) and the version with the app update. */
+import { Icon } from 'astro-icon/components';
 import ArticlePage from './ArticlePage.astro';
 import Route from './Route.astro';
 import { appContent, type Language } from '../../lib/app';
@@ -7,14 +8,23 @@ import { aboutAppTexts } from '../../lib/about';
 import { STORY_TEXTS } from '../../lib/story-texts';
 import { legalPaths } from '../../lib/legal';
 import { APP_VERSION, versionsText } from '../../lib/version';
+import { UPDATE_TEXTS } from '../../lib/update-texts';
 import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
 const t = f.helpPage;
 const u = aboutAppTexts(language);
-const a = t.update;
-/* global __BUILD_ID__ */
+const v = UPDATE_TEXTS[language];
+const { copied, copyError } = f.aphasiaCardPage;
+const version = versionsText(language);
+const colon = { fr: '\u00a0:', zh: '：' }[language as string] ?? ':';
+/** Everything the script writes; the rest stands in the page. */
+const texts = {
+  version, copied, copyError, upToDate: v.upToDate, available: v.available, checking: v.checking, running: v.running, ready: v.ready, completed: v.completed, offline: v.offline, checkFailed: v.checkFailed, failed: v.failed, failedOffline: v.failedOffline, wait: v.wait, readyText: v.readyText, drawing: v.drawing,
+  production: v.production, preview: v.preview, local: v.local, active: v.active, inactive: v.inactive, online: v.online, noConnection: v.noConnection, unknown: v.unknown,
+};
+const rows = [['version', v.runningVersion], ['build', v.runningBuild], ['latest-version', v.latestVersion], ['latest-build', v.latestBuild], ['environment', v.environment], ['worker', 'Service Worker'], ['connection', v.connection]] as const;
 const legal = legalPaths(language);
 /** The store apps open both pages on the website, see native/web/pages.ts. */
 const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, externNotice: f.frame.newWindow } as const) : {};
@@ -46,39 +56,125 @@ const extern = NATIVE ? ({ target: '_blank', rel: 'noopener', extern: true, exte
     </ul>
   </div>
 
-  {/* In the store apps there would be nothing to load, and hidden features are not allowed there. */}
+  {/* The store apps are updated by their store. */}
   {NATIVE ? (
-    <p class="app-info-footer">{versionsText(language)}</p>
+    <p class="app-info-footer">{version}</p>
   ) : (
-    <>
-      <button type="button" class="app-info-footer" data-app-version aria-haspopup="dialog">{versionsText(language)}<span class="app-info-new" data-app-version-new hidden></span></button>
+    <div class="app-update" data-app-update data-state="unknown" data-base={f.basis} data-texts={JSON.stringify(texts)}>
+      <section class="app-list-group app-update-group" aria-labelledby="app-update-title">
+        <div class="app-update-info">
+          <span class="app-update-symbol" aria-hidden="true">
+            <Icon name="ph:info-bold" data-for="unknown offline" />
+            <Icon name="ph:check-circle-bold" data-for="up-to-date" />
+            <Icon name="ph:download-simple-bold" data-for="available ready" />
+            <Icon name="ph:arrows-clockwise-bold" data-for="checking updating" />
+            <Icon name="ph:warning-bold" data-for="check-failed update-failed" />
+          </span>
+          <div class="app-update-words">
+            <h2 id="app-update-title" tabindex="-1" aria-describedby="app-update-text" data-app-update-title>{version}</h2>
+            <p class="app-update-quiet" data-app-update-version hidden>{version}</p>
+            <p id="app-update-text" data-app-update-text></p>
+            <dl data-app-update-versions hidden>
+              <div><dt>{v.current}{colon}</dt> <dd>{APP_VERSION}</dd></div>
+              <div><dt>{v.newer}{colon}</dt> <dd data-app-update-newer></dd></div>
+            </dl>
+          </div>
+          <div class="app-update-progress" data-app-update-progress aria-hidden="true" hidden><span></span></div>
+          <button type="button" class="app-button app-button-blue" data-app-update-now hidden>{v.now}</button>
+          {/* Restarting loses the drawing here, so waiting is the main choice. */}
+          <button type="button" class="app-button app-button-blue" data-app-update-later hidden>{v.later}</button>
+          <button type="button" class="app-button" data-app-update-restart hidden>{v.restart}</button>
+          <p class="app-update-quiet" data-app-update-kept hidden>{v.kept}</p>
+        </div>
+        <button type="button" class="app-update-check" data-app-update-check hidden>{v.check}</button>
+      </section>
 
-      <dialog class="app-update" data-app-update aria-labelledby="app-update-version" data-build={__BUILD_ID__} data-version={APP_VERSION} data-base={f.basis} data-running={a.running} data-current={a.aktuell} data-available={a.available} data-updated={a.updated} data-not-updated={a.notUpdated} data-offline={a.offline} data-error={a.fehler} data-close={f.myPage.close}>
-        <p class="app-update-version" id="app-update-version">{versionsText(language)} ({__BUILD_ID__})</p>
-        <p class="app-update-message" data-app-update-message role="status"></p>
-        <button type="button" class="app-button app-button-blue" data-app-update-load>{a.laden}</button>
-        <button type="button" class="app-button" data-app-update-close>{t.zuruecksetzen.abbrechen}</button>
+      <button type="button" class="app-update-more" data-app-open="version" aria-haspopup="dialog">
+        <span>{v.details}</span>
+        <Icon name="ph:caret-right-bold" aria-hidden="true" />
+      </button>
+
+      <dialog class="app-sheet" data-app-name="version" aria-labelledby="app-version-title">
+        <div class="app-sheet-header">
+          <button type="button" class="app-back" data-app-sheet-close>
+            <Icon name="ph:x-bold" aria-hidden="true" />
+            <span>{f.myPage.close}</span>
+          </button>
+          <h2 id="app-version-title">{v.details}</h2>
+        </div>
+        <p class="sr-only" role="status" data-app-announcement></p>
+        <dl class="app-list-group app-version-facts">
+          {rows.map(([name, label]) => <div><dt>{label}</dt><dd {...{ [`data-app-update-value-${name}`]: '' }}></dd></div>)}
+        </dl>
+        <p class="app-version-state" data-app-update-details-state></p>
+        <div class="app-version-actions">
+          <button type="button" class="app-button" data-app-update-details-check>{v.check}</button>
+          <button type="button" class="app-button" data-app-update-copy>
+            <Icon name="ph:copy-bold" aria-hidden="true" />
+            <span>{v.copy}</span>
+          </button>
+          <p class="app-version-state" role="status" data-app-update-copy-status></p>
+        </div>
       </dialog>
-    </>
+    </div>
   )}
 </ArticlePage>
 
 <script>
   import { onPage } from '../../lib/client/lifecycle';
-  import { hiddenUpdate } from '../../lib/client/update';
+  import { updateArea } from '../../lib/client/update-page';
 
-  onPage<HTMLDialogElement>('[data-app-update]', hiddenUpdate);
+  onPage('[data-app-update]', updateArea);
 </script>
 
 <style>
   .app-paths + .app-paths { margin-top: 1.25rem; }
-  .app-info-footer { display: block; width: 100%; min-height: var(--tap-min); margin: 1rem 0 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 1.0625rem; line-height: 1.4; text-align: center; color: var(--app-quiet); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .app-info-new { display: block; font-weight: 600; color: var(--app-blue-deep); }
-  .app-info-new[hidden] { display: none; }
-  .app-update { width: calc(100% - 2rem); max-width: 22rem; margin: auto; padding: 1rem; border: 0; border-radius: var(--app-radius-group); background: var(--app-background); color: var(--app-ink); text-align: center; }
-  .app-update[open] { display: grid; gap: 0.5rem; }
-  .app-update::backdrop { background: rgb(15 20 25 / 0.62); }
-  .app-update-version { margin: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
-  .app-update-message { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
-  .app-update-message:empty { position: absolute; }
+  .app-info-footer { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.4; text-align: center; color: var(--app-quiet); }
+  .app-update [hidden] { display: none; }
+  .app-update-group { margin-top: 1.25rem; }
+  .app-update-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 0.875rem; padding: 1rem; }
+  .app-update-info > :not(.app-update-symbol, .app-update-words) { grid-column: 1 / -1; }
+  .app-update-symbol { display: flex; align-items: center; height: 1.625rem; color: var(--app-blue); }
+  .app-update-symbol :global(svg) { display: none; width: 1.625rem; height: 1.625rem; }
+  [data-state='unknown'] :global([data-for~='unknown']),
+  [data-state='offline'] :global([data-for~='offline']),
+  [data-state='up-to-date'] :global([data-for~='up-to-date']),
+  [data-state='available'] :global([data-for~='available']),
+  [data-state='ready'] :global([data-for~='ready']),
+  [data-state='checking'] :global([data-for~='checking']),
+  [data-state='updating'] :global([data-for~='updating']),
+  [data-state='check-failed'] :global([data-for~='check-failed']),
+  [data-state='update-failed'] :global([data-for~='update-failed']) { display: block; }
+  .app-update-words > *, .app-update-info > p { margin: 0; font-size: 1.0625rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .app-update-words > h2 { font-size: 1.1875rem; font-weight: 700; line-height: 1.625rem; hyphens: auto; }
+  .app-update-words > h2:focus { outline: none; }
+  .app-update-words > p:empty { display: none; }
+  .app-update-words dt, .app-update-words dd { display: inline; margin: 0; }
+  .app-update-quiet, .app-update-words dl { color: var(--app-quiet); }
+  .app-update-info .app-button { width: 100%; min-height: 3.5rem; }
+  .app-update-check, .app-update-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 0; background: none; font: inherit; font-size: 1.0625rem; line-height: 1.3; text-align: center; cursor: pointer; touch-action: manipulation; }
+  .app-update-check { border-top: 1px solid var(--app-divider); color: var(--app-blue-deep); font-weight: 700; }
+  .app-update-check[aria-disabled='true'], .app-version-actions .app-button[aria-disabled='true'] { color: var(--app-quiet); cursor: default; }
+  .app .app-update-check:focus-visible { outline-offset: -4px; box-shadow: none; }
+  .app-update-more { gap: 0.25rem; margin-top: 0.5rem; border-radius: var(--app-radius-small); color: var(--app-quiet); }
+  :is(.app-update-check:not([aria-disabled='true']), .app-update-more):active { background: var(--app-surface-secondary); }
+  .app-update-more :global(svg) { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+  .app-update-progress { height: 0.375rem; border-radius: 1rem; background: var(--app-divider); overflow: hidden; }
+  .app-update-progress span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--app-blue); }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-update-progress span { animation: app-update-run 1.6s ease-in-out infinite; }
+  }
+  /* Without movement the bar would look like a share already done. */
+  @media (prefers-reduced-motion: reduce) {
+    .app-update-progress span { width: 100%; opacity: 0.5; }
+  }
+  @keyframes app-update-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  .app-version-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.75rem 1rem; font-size: 1.0625rem; line-height: 1.4; }
+  .app-version-facts > div + div { border-top: 1px solid var(--app-divider); }
+  .app-version-facts dt { font-weight: 600; }
+  .app-version-facts dd { min-width: 0; margin: 0; color: var(--app-quiet); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  .app-version-state { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.4; text-align: center; }
+  .app-version-state:empty { margin: 0; }
+  .app-version-actions { display: grid; gap: 0.75rem; margin: 1rem 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .app-version-actions .app-button { min-height: 3.5rem; }
 </style>

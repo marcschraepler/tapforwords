@@ -12,7 +12,7 @@ const MAX_SIZE = 70 * 1024 * 1024;
 const BRIDGE = '<script src="/bridge.js"></script>';
 const HEAD = `<head>${POLICY}${BRIDGE}`;
 /** Hidden or disabled features that do not belong in the package. */
-const HIDDEN = /data-app-word-internal=|data-app-update(?=[ >=])|\/api\/wort/;
+const HIDDEN = /data-app-word-internal=|data-app-update(?:-note)?(?=[ >=])|\/api\/wort/;
 
 export function checkNative(folder) {
   const probleme = [];

@@ -693,16 +693,6 @@ export const es: AppTexts = {
       undo: 'Deshacer',
       abbrechen: 'Cancelar',
     },
-    update: {
-      laden: 'Cargar la última versión',
-      running: 'Cargando …',
-      aktuell: 'Ya tiene la última versión.',
-      available: 'Nueva versión disponible: {neu}',
-      updated: 'La nueva versión está cargada. Antes: {alt}',
-      notUpdated: 'Todavía no se ha cargado. La última versión es {neu}. Inténtelo de nuevo.',
-      offline: 'Sin conexión a Internet. Inténtelo más tarde.',
-      fehler: 'No ha funcionado. Inténtelo de nuevo.',
-    },
     steps: {
       tap: 'Toque la imagen.',
       folder: 'La flecha abre más frases',

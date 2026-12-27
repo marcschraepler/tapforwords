@@ -20,6 +20,8 @@ import { DATA_TEXTS } from '../../lib/data-texts';
 import { SETTINGS_TEXTS } from '../../lib/settings-texts';
 import { helpTexts } from '../../lib/help-texts';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
+import { UPDATE_TEXTS } from '../../lib/update-texts';
+import { NATIVE } from '../../lib/native';
 interface Props { language: Language }
 const { language } = Astro.props;
 const f = appContent(language);
@@ -54,10 +56,17 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
     </ul>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={t.groups.hilfe}>
       <li><Route href={f.pfade.anleitung} label={helpTexts(language).nav.hilfe} symbol="ph:question-bold" /></li>
-      <li><Route href={f.pfade.info} label={t.areas.info.titel} symbol="ph:info-bold" /></li>
+      <li><Route href={f.pfade.info} label={t.areas.info.titel} symbol="ph:info-bold" updateNote={NATIVE ? undefined : UPDATE_TEXTS[language].available} /></li>
     </ul>
   </div>
 </AppLayout>
+
+<script>
+  import { onPage } from '../../lib/client/lifecycle';
+  import { updateNote } from '../../lib/client/update-page';
+
+  onPage('[data-app-update-note]', updateNote);
+</script>
 
 <style>
   /* All nine entries stay in view as far as possible on short phones. */

@@ -13,6 +13,8 @@ interface Props {
   target?: string;
   /** Second line, only where the name alone does not say what waits there. */
   note?: string;
+  /** Second line that appears only once an app update is on offer (`client/update-page.ts`). */
+  updateNote?: string;
   /** Leads out of the app: a symbol for that instead of the arrow to the right. */
   extern?: boolean;
   externNotice?: string;
@@ -20,7 +22,7 @@ interface Props {
   'aria-label'?: string;
   [attribute: `data-${string}`]: string | boolean | undefined;
 }
-const { href, label, note, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
+const { href, label, note, updateNote, symbol, art: kind = 'neben', wert: value, hreflang, target, rel, extern = false, externNotice, ...data } = Astro.props;
 ---
 
 <a href={href} hreflang={hreflang} target={target} rel={rel} class:list={['app-entry', 'app-path-link', `app-path-${kind}`]} {...data}>
@@ -37,7 +39,7 @@ const { href, label, note, symbol, art: kind = 'neben', wert: value, hreflang, t
               ? <span class="app-path-value" data-app-gender-value data-m={value.m} data-w={value.w}></span>
               : <span class="app-path-value" data-app-value={value.art} data-values={JSON.stringify(value.values)}></span>}
       </span>
-    ) : note ? <span>{label} <span class="app-path-note">{note}</span></span> : <span>{label}</span>}
+    ) : note ? <span>{label} <span class="app-path-note">{note}</span></span> : updateNote ? <span>{label} <span class="app-path-note app-path-update" data-app-update-note hidden>{updateNote}</span></span> : <span>{label}</span>}
     {extern && externNotice && <span class="sr-only"> ({externNotice})</span>}
   </span>
   <Icon name={extern ? 'ph:arrow-square-out-bold' : 'ph:caret-right-bold'} class="app-entry-arrow" aria-hidden="true" />
@@ -50,6 +52,8 @@ const { href, label, note, symbol, art: kind = 'neben', wert: value, hreflang, t
   .app-path-pair { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 0.625rem; min-width: 0; }
   .app-path-value { min-width: 0; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
   .app-path-note { display: block; color: var(--app-quiet); font-size: 1rem; font-weight: 500; }
+  .app-path-update { color: var(--app-blue-deep); font-weight: 600; }
+  .app-path-note[hidden] { display: none; }
   .app-path-row { min-height: 3.25rem; }
   @media (max-height: 700px) {
     .app-path-row { min-height: 2.75rem; margin-top: 0; }

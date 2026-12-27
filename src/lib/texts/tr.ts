@@ -668,16 +668,6 @@ export const tr: AppTexts = {
       undo: 'Geri al',
       abbrechen: 'Vazgeç',
     },
-    update: {
-      laden: 'En son sürümü yükle',
-      running: 'Yükleniyor …',
-      aktuell: 'En son sürüm zaten sizde.',
-      available: 'Yeni sürüm var: {neu}',
-      updated: 'Yeni sürüm yüklendi. Önceki: {alt}',
-      notUpdated: 'Henüz yüklenmedi. En son sürüm: {neu}. Lütfen tekrar deneyin.',
-      offline: 'İnternet bağlantısı yok. Lütfen daha sonra tekrar deneyin.',
-      fehler: 'Olmadı. Lütfen tekrar deneyin.',
-    },
     steps: {
       tap: 'Resme dokunun.',
       folder: 'Ok daha fazla cümle açar',

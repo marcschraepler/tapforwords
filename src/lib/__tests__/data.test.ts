@@ -6,6 +6,7 @@ import { appContent, LANGUAGES } from '../app';
 import { boardsPrintPath } from '../board-templates';
 import { DATA_TEXTS } from '../data-texts';
 import { APPEARANCE_TEXTS } from '../appearance-texts';
+import { UPDATE_TEXTS } from '../update-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
@@ -32,6 +33,10 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     const names = dok.querySelectorAll('.app-paths a');
     expect(names[0]!.textContent!.trim()).toBe(f.cardPage.heading);
     expect(names[1]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
+    // The one second line: an app update, invisible until there is one.
+    const updates = dok.querySelectorAll('[data-app-update-note]');
+    expect([...updates].map((n) => [n.closest('a')!.getAttribute('href'), n.hasAttribute('hidden'), n.textContent])).toEqual([[f.pfade.info, true, UPDATE_TEXTS[language].available]]);
+    updates.forEach((n) => n.remove());
     // One pattern: symbol, name, arrow, and a value only in the group with choices. No explaining second line.
     names.forEach((a, i) => {
       expect(a.querySelectorAll('svg')).toHaveLength(2);

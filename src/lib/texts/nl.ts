@@ -693,16 +693,6 @@ export const nl: AppTexts = {
       undo: 'Ongedaan maken',
       abbrechen: 'Annuleren',
     },
-    update: {
-      laden: 'Nieuwste versie laden',
-      running: 'Bezig met laden …',
-      aktuell: 'U hebt al de nieuwste versie.',
-      available: 'Nieuwe versie beschikbaar: {neu}',
-      updated: 'De nieuwe versie is geladen. Eerst: {alt}',
-      notUpdated: 'Nog niet geladen. De nieuwste versie is {neu}. Probeer het opnieuw.',
-      offline: 'Geen internetverbinding. Probeer het later opnieuw.',
-      fehler: 'Dat is niet gelukt. Probeer het opnieuw.',
-    },
     steps: {
       tap: 'Tik op de afbeelding.',
       folder: 'De pijl opent meer zinnen',

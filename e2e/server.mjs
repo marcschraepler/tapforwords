@@ -6,6 +6,9 @@ import { extname, join, resolve } from 'node:path';
 const ROOT = resolve(process.env.E2E_DIST ?? 'dist');
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.m4a': 'audio/mp4', '.pdf': 'application/pdf' };
 let fault = {};
+/** This build and its version; `fault.release` turns them into those of another deployment, everywhere they are named. */
+const OWN = JSON.parse(readFileSync(join(ROOT, 'build.json'), 'utf8'));
+const released = (text) => (fault.release ? text.replaceAll(OWN.build, fault.release.build).replaceAll(OWN.version, fault.release.version ?? OWN.version) : text);
 
 /** A later deployment: same content, but every script and style has a new hashed name and the old names are gone. */
 const NEW = '.neu.';
@@ -56,6 +59,10 @@ const server = createServer(async (request, response) => {
   response.writeHead(200, { 'Content-Type': TYPEN[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
   if (fault.worker && pathname.endsWith('/sw.js')) {
     return void response.end(readFileSync(file, 'utf8').replace(/(const VERSION = ['"][^'"]+)/, `$1-${fault.worker}`));
+  }
+  if (fault.release && (page || /(^|\/)(sw\.js|build\.json)$/.test(pathname))) {
+    const text = released(readFileSync(file, 'utf8'));
+    return void response.end(fault.deployed && page ? renamed(text) : text);
   }
   if (fault.deployed && (page || script)) return void response.end(renamed(readFileSync(file, 'utf8')));
   createReadStream(file).pipe(response);

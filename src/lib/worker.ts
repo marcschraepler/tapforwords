@@ -160,9 +160,11 @@ async function ladeAlles(cache, streng, frueh) {
 }
 
 let ergaenzung = null;
+let auffrischung = null;
 
 /** Adds what was missing at installation as soon as the network works again. */
 function ergaenze() {
+  if (auffrischung) return auffrischung.catch(() => {});
   ergaenzung =
     ergaenzung ||
     (async () => {
@@ -171,7 +173,13 @@ function ergaenze() {
       // Without the mandatory pages the installation is still running or was never complete.
       if (!PFLICHT.every((p) => da.has(p))) return;
       const fehlt = (pfad) => !da.has(pfad);
-      await Promise.all([ladeBilder(cache, BILDER.filter(fehlt), false), ladeWeitere(cache, SEITEN.filter(fehlt), false)]);
+      const bilder = BILDER.filter(fehlt);
+      const seiten = SEITEN.filter(fehlt);
+      if (bilder.length + seiten.length === 0) return;
+      // After a deployment the server has the pages of the next version; they come complete, with its own worker.
+      const gespeichert = await gespeicherterBuild(cache);
+      if (gespeichert && (await holeBuild()) !== gespeichert) return;
+      await Promise.all([ladeBilder(cache, bilder, false), ladeWeitere(cache, seiten, false)]);
     })()
       .catch(() => {})
       .finally(() => (ergaenzung = null));
@@ -181,13 +189,19 @@ function ergaenze() {
 /** If installation fails, the previous worker and cache stay; the browser tries again later. */
 async function installiere() {
   const gabEsSchon = await caches.has(VERSION);
+  const build = await holeBuild().catch(() => null);
   try {
     // Without an earlier version nothing works offline yet: then one hanging help page must not hold up the board.
     // With one, the old version stays until the new one has everything it can get.
     const erste = !(await caches.keys()).some((n) => n.startsWith(PRAEFIX) && n !== VERSION);
     const cache = await caches.open(VERSION);
     await ladeAlles(cache, false, erste);
-    await hole(BUILD, false).then((antwort) => cache.put(BUILD, antwort)).catch(() => {});
+    if (build) {
+      // If another deployment arrived in the meantime, the pages would be mixed.
+      const danach = await holeBuild().catch(() => build);
+      if (danach !== build) throw new Error('Build changed');
+      await merkeBuild(cache, build);
+    }
   } catch (fehler) {
     if (!gabEsSchon) await caches.delete(VERSION);
     throw fehler;
@@ -207,17 +221,24 @@ self.addEventListener('activate', (event) => {
 });
 
 async function holeBuild() {
-  const antwort = await fetch(BUILD, { cache: 'no-store' });
+  const antwort = await fetch(BUILD, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(BUILDFRIST) : undefined });
   if (!antwort.ok) throw new Error(String(antwort.status));
   return (await antwort.json()).build;
 }
+
+const merkeBuild = (cache, build) => cache.put(BUILD, new Response(JSON.stringify({ build }), { headers: { 'Content-Type': 'application/json' } }));
+const gespeicherterBuild = async (cache) => {
+  const antwort = await cache.match(BUILD);
+  return antwort ? (await antwort.json()).build : null;
+};
 
 /** First load completely into a staging state, then take over: an abort leaves the current state untouched. */
 async function auffrischen(erzwingen) {
   const build = await holeBuild();
   const cache = await caches.open(VERSION);
-  const gespeichert = await cache.match(BUILD);
-  if (!erzwingen && gespeichert && (await gespeichert.json()).build === build) return 'aktuell';
+  if (!erzwingen && (await gespeicherterBuild(cache)) === build) return 'aktuell';
+  // Both write into the same cache. Only now: a hanging help page must not delay the answer “aktuell”.
+  await ergaenzung;
 
   const zwischen = VERSION + '-neu';
   await caches.delete(zwischen);
@@ -233,16 +254,18 @@ async function auffrischen(erzwingen) {
     };
     const anfragen = [...(await neu.keys())].sort((a, b) => rang(a) - rang(b));
     for (const anfrage of anfragen) await cache.put(anfrage, await neu.match(anfrage));
-    await cache.put(BUILD, new Response(JSON.stringify({ build }), { headers: { 'Content-Type': 'application/json' } }));
+    await merkeBuild(cache, build);
     return 'neu';
   } finally {
     await caches.delete(zwischen);
   }
 }
 
-let auffrischung = null;
-
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.typ === 'build') {
+    event.waitUntil(caches.open(VERSION).then(gespeicherterBuild).catch(() => null).then((build) => event.ports[0].postMessage({ build: build || '' })));
+    return;
+  }
   if (!event.data || event.data.typ !== 'auffrischen') return;
   auffrischung = auffrischung || auffrischen(event.data.erzwingen).finally(() => (auffrischung = null));
   event.waitUntil(
@@ -348,6 +371,7 @@ export function buildWorker(w: { basis: string; prefix: string; version: string;
     'const WARTEZEIT = 3000;',
     'const LADEFRIST = 60000;',
     'const ERSTFRIST = 15000;',
+    'const BUILDFRIST = 10000;',
     "const BUILD = '/build.json';",
   ];
   return `${head.join('\n')}\n\n${BODY}`;

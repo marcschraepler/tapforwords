@@ -693,16 +693,6 @@ export const pl: AppTexts = {
       undo: 'Cofnij',
       abbrechen: 'Anuluj',
     },
-    update: {
-      laden: 'Wczytaj najnowszą wersję',
-      running: 'Wczytywanie …',
-      aktuell: 'Masz już najnowszą wersję.',
-      available: 'Dostępna nowa wersja: {neu}',
-      updated: 'Nowa wersja jest wczytana. Wcześniej: {alt}',
-      notUpdated: 'Jeszcze nie wczytano. Najnowsza wersja to {neu}. Spróbuj jeszcze raz.',
-      offline: 'Brak połączenia z internetem. Spróbuj później.',
-      fehler: 'Nie udało się. Spróbuj jeszcze raz.',
-    },
     steps: {
       tap: 'Dotknij obrazka.',
       folder: 'Strzałka otwiera więcej zdań',

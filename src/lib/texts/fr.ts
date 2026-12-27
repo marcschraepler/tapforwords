@@ -693,16 +693,6 @@ export const fr: AppTexts = {
       undo: 'Annuler l’action',
       abbrechen: 'Annuler',
     },
-    update: {
-      laden: 'Charger la dernière version',
-      running: 'Chargement …',
-      aktuell: 'Vous avez déjà la dernière version.',
-      available: 'Nouvelle version disponible : {neu}',
-      updated: 'La nouvelle version est chargée. Avant : {alt}',
-      notUpdated: 'Pas encore chargée. La dernière version est {neu}. Veuillez réessayer.',
-      offline: 'Pas de connexion Internet. Réessayez plus tard.',
-      fehler: 'Cela n’a pas fonctionné. Veuillez réessayer.',
-    },
     steps: {
       tap: 'Touchez l’image.',
       folder: 'La flèche ouvre d’autres phrases',

@@ -667,16 +667,6 @@ export const it: AppTexts = {
       undo: 'Annulla azione',
       abbrechen: 'Annulla',
     },
-    update: {
-      laden: 'Carica l’ultima versione',
-      running: 'Caricamento …',
-      aktuell: 'Ha già l’ultima versione.',
-      available: 'Nuova versione disponibile: {neu}',
-      updated: 'La nuova versione è caricata. Prima: {alt}',
-      notUpdated: 'Non ancora caricata. L’ultima versione è {neu}. Riprovi.',
-      offline: 'Nessuna connessione a Internet. Riprovi più tardi.',
-      fehler: 'Non ha funzionato. Riprovi.',
-    },
     steps: {
       tap: 'Tocchi l’immagine.',
       folder: 'La freccia apre altre frasi',

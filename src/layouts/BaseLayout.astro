@@ -1,10 +1,12 @@
 ---
+/* global __BUILD_ID__ */
 import { ClientRouter } from 'astro:transitions';
 import { languageTag, type Language } from '../lib/bases';
 import { siteOriginFrom } from '../lib/site';
 import { seoDescription } from '../lib/seo';
 import { previewImage } from '../lib/app';
 import '../styles/global.css';
+import { APP_VERSION } from '../lib/version';
 import { APPEARANCE_SCRIPT } from '../lib/appearance';
 import { APP_SCREENS } from '../../seo.config.mjs';
 
@@ -97,6 +99,7 @@ const ogLocale = OG_LOCALES[language] ?? 'de_DE';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
+    <meta name="app-build" content={__BUILD_ID__} data-version={APP_VERSION} />
     {!noindex && <link rel="canonical" href={canonicalURL} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 

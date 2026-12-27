@@ -199,7 +199,7 @@ People with aphasia and professionals use the same app with separate information
 - **Simplicity is a decision, not a lack.** Say what was left out for whom (steps, accounts, demands), never apologise for it.
 - **Informed by research is not clinically effective.** Research explains single design decisions. The app itself has not been evaluated in a clinical study, and the pages say so. Never: evidence-based, clinically proven or validated, improves recovery, recommended by experts, developed with researchers or together with people with aphasia, logos of associations.
 - **Editorial rules for all languages:** one statement per paragraph, short paragraphs, no nested lists, no dashes as a style device, no pathos. Adults are addressed as adults. No artificial company “we”: “the project” or the app is the subject, except in the title *Our story and purpose*. Translate the meaning, not the words, and use the AAC term of the country.
-- **About** (`InfoPage.astro`): purpose as `h2`, product, approach (quiet), access (bold), then two groups without headings and the version (`versionsText`). First group, the project: Our story and purpose, For professionals, Give feedback. Second group, technical and legal: Technology and privacy, Privacy policy, Legal notice. No accordions, no hero, no button.
+- **About** (`InfoPage.astro`): purpose as `h2`, product, approach (quiet), access (bold), then two groups without headings and the version with the app update (section 36). First group, the project: Our story and purpose, For professionals, Give feedback. Second group, technical and legal: Technology and privacy, Privacy policy, Legal notice. No accordions, no hero, no button except those of the app update.
 - **Titles** (Marc, 26.12.2026): every page is called exactly what its row says (one exception, Marc’s wording: the English story says “Share your feedback”, the page “Give feedback”), and levels below the settings do not repeat the product name. The browser tab keeps “Tap for Words”.
 - **Our story and purpose** (`StoryPage.astro`): four sections with two sentences each (everyday life, personal beginning, simple by design, learning and improving), then two rows: the feedback, and the profile of the maker as an external link (`note` in `Route.astro`: the name). The texts are in `story-texts.ts`, which the website page uses too; German, English and French are Marc's wording. The personal story explains why the project exists; it is never evidence of an effect. Marc had a stroke, not aphasia. No biography, no medical details. The page does not link the Schlaganfall-Navigator, in no language: it is another project, and whoever wants to know more finds it through the maker's profile.
 - **For professionals**: one page with six sections and two pages below it. The texts are in `professional-texts.ts`; English is Marc's wording.
@@ -374,7 +374,7 @@ Replaces the settings list and the placement of installation and word-finding he
 - **Settings:** four groups without visible headings: My tiles, Print communication board | Voice, Language, Appearance | My data | Help, About Tap for Words. Printing stands next to the tiles because the paper board is a way to communicate, not a backup (Marc, 23.12.2026). A current value that does not fit beside its title goes below it as a whole.
 - **Print page:** two sentences say what the paper board is for (screen only), then one button and the preview. Preview and paper share one set of rules: three columns, the same order and positions at every screen width. The preview is a picture of the sheet, so its text follows the width and not the text size; pinch zoom enlarges it. 18 tiles take two A4 pages on purpose: one page would shrink the pictures from about 26 to 18 mm and break with longer sentences or wider margins.
 - **Help** (`help/guide/`): Speak with tiles, Create your own tiles, Adjust tiles, Write text, Find a word, My aphasia card | No sound?, Install the app | For family and friends. One plain page per topic; no accordions, search or illustrations.
-- **About the app:** Our story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice, version.
+- **About the app:** Our story and purpose, For professionals, Give feedback | Technology and privacy, Privacy policy, Legal notice | version and app update.
 - **Texts:** all topic texts for the nine languages are in `src/lib/help-texts.ts`; button names are filled in from the app’s own labels, so they cannot drift.
 - **No sound?** is one page reached from Voice and from Help; “Back” returns to where the person came from.
 - **Install:** the Help entry is hidden once the web app is installed and does not exist in the native apps.
@@ -634,6 +634,33 @@ Marc's decision of 27.12.2026: fewer decisions, not more visible functions. Repl
 - **Texts of the editor:** the title asks “What helps you communicate?”, the second view is called “More about my card”. French says “Autres informations sur ma carte”, because “En savoir plus” means “learn more” and promises an explanation.
 - **Three contexts, never mixed:** show (board → card), manage (settings → “My aphasia card”), public tool (web address of the card).
 
+## 36. App updates (27.12.2026)
+
+The hidden long press on the version is replaced by a visible area at the end of “About the app” (`InfoPage.astro`), modelled on Apple's *Software Update*. Settings name an available update as a second line in the row “About the app”. The board never mentions updates.
+
+**One state** (`src/lib/client/update.ts`), kept while the pages change: `unknown`, `checking`, `up-to-date` (once with “Update completed.”), `available`, `updating`, `ready`, `offline`, `check-failed`, `update-failed`. `update-page.ts` only shows it.
+
+| Topic | Rule |
+|---|---|
+| Build identification | `astro.config.mjs` makes one id per build: the commit, plus the build time while something is uncommitted. The same id is in `build.json`, in `<meta name="app-build">` of every page and in the cache name of every worker. The id decides, never the version number: previews keep the number, a rollback lowers it. |
+| Checking | Reads `/build.json` (`no-store`) and compares; it touches neither worker nor caches. An answer that is no release (sign-in page, redirect, error) is “could not check”, never “up to date”. |
+| When | On opening settings and “About”, on returning to them and when the network is back; a result counts for five minutes. The button always asks anew. One request at a time, no polling, nothing on the board. |
+| Updating | `registration.update()`, wait for the new worker, ask it whether its copy is complete, reload once. Leaving the page or “Later” gives up the reload, not the download. |
+| After the reload | The running build decides: the expected one is “completed”, the old one “failed”, any other asks the server. Nothing reloads by itself, so there is no loop. |
+| `ready` | Only if a photo of the drawing could not be stored (private mode): a reload would lose it, therefore the person decides. |
+| Own content | localStorage and IndexedDB are never touched. The worker deletes only its own old copies in CacheStorage. |
+| Preview | Has its own address and therefore its own storage and worker; “Version details” names the environment. |
+| Store apps | Only the version as text: their store updates them. |
+
+**Worker lifecycle.** `skipWaiting()` and `clients.claim()` stay. What changed, and why:
+
+- *An open app ran two builds at once.* The page router keeps the scripts of the first page and adds those of the next. After a deployment both answered the same tap, and every sentence was spoken twice. `same-build.ts` compares the build of the next page: an open app stays with its stored pages; without them the next page is loaded as a whole.
+- *An installation could mix two deployments.* It now compares `build.json` before and after loading and gives up if it changed; the previous version stays. Missing pages are added only from the same build, and never while a refresh is writing.
+- *Every manual update loaded everything twice.* The new worker is asked without `erzwingen`; it loads again only if its copy belongs to another build. Pages up to 1.18.0 still send `erzwingen: true` and still get their answer; their note in sessionStorage is understood as well.
+- New message `{ typ: 'build' }`: the build of the stored copy, for “Version details”.
+
+**Known limit.** If a new worker takes over while an old page stays open, files that page has not loaded yet are gone (picture and PDF of the card, voice models). The action reports an error; after changing the page or restarting it works.
+
 ## Text size and zoom in the native apps
 
 Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 %): on iOS read from the system body style, on Android from the font scale, with the WebView's text zoom off. From 150 % `<html>` carries `app-large-font`: the bottom bar labels stay at 17 px, as iOS tab bars do not grow with Dynamic Type, the board's page buttons are no longer sticky, and below 600 px the board has one column.
@@ -648,4 +675,4 @@ Pinch zoom is enabled. The system text size scales all `rem` values (100 to 200 
 
 Open finding (22.12.2026): with text at 200 % on a screen 320 px wide, long words still break into three or more pieces in rows that put an icon or a button beside the text: tile sheet, picture choice, voice choice, card editor. Everything can be read and reached, but broken words are hard on readers with aphasia. Up to 150 % the check rejects such words everywhere.
 
-**Version line (26.12.2026).** A newer version is announced only on “About the app”, below the version number, never on the board: nobody has to decide about an update while communicating. A tap there opens the pop-up; without a newer version it opens only on a long press. After loading, the pop-up names the version that is really running and the one it replaced.
+**Version line (26.12.2026, replaced on 27.12.2026).** See section 36: the long press on the version is gone.

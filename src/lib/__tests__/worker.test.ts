@@ -243,6 +243,109 @@ describe('Sprechhilfe-Worker: Auffrischen', () => {
   });
 });
 
+describe('Sprechhilfe-Worker: one build only', () => {
+  const send = async (w: ReturnType<typeof build>, data: object) => {
+    let run!: Promise<unknown>;
+    const answers: unknown[] = [];
+    w.handler.message({ data, ports: [{ postMessage: (n: unknown) => answers.push(n) }], waitUntil: (p: Promise<unknown>) => (run = p) });
+    await run;
+    return answers;
+  };
+  /** The server moves on to `b3` as soon as `path` has been asked for. */
+  const deployAfter = (w: ReturnType<typeof build>, path: string) => {
+    const real = w.netz.getMockImplementation()!;
+    let moved = false;
+    w.netz.mockImplementation(async (a) => {
+      if (pathFrom(a) === path) moved = true;
+      return pathFrom(a) === '/build.json' && moved ? response('{"build":"b3"}') : real(a);
+    });
+  };
+
+  it('gives up an installation during which another deployment arrived', async () => {
+    const w = build();
+    w.remember('/de/', 'alt', 'sprechhilfe-alt');
+    deployAfter(w, '/de/draw/');
+    await expect(w.install()).rejects.toThrow('Build changed');
+    expect(w.storage.has(w.version)).toBe(false);
+    expect(w.storage.get('sprechhilfe-alt')!.get('/de/')!.content).toBe('alt');
+    expect(w.self.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('installs without an answer from build.json', async () => {
+    const w = build();
+    const real = w.netz.getMockImplementation()!;
+    w.netz.mockImplementation(async (a) => (pathFrom(a) === '/build.json' ? response('', false) : real(a)));
+    await w.install();
+    expect(w.self.skipWaiting).toHaveBeenCalled();
+    expect(await send(w, { typ: 'build' })).toEqual([{ build: '' }]);
+  });
+
+  it('gives up a refresh during which another deployment arrived, keeps the pages and removes the staging state', async () => {
+    const w = build();
+    w.remember('/de/', 'alt');
+    deployAfter(w, '/de/draw/');
+    expect(await send(w, { typ: 'auffrischen', erzwingen: true })).toEqual([{ stand: 'fehler' }]);
+    expect(w.storage.get(w.version)!.get('/de/')!.content).toBe('alt');
+    expect([...w.storage.keys()].filter((n) => n.endsWith('-neu'))).toEqual([]);
+  });
+
+  it('names the build of its copy and loads nothing twice after installing', async () => {
+    const w = build();
+    await w.install();
+    expect(await send(w, { typ: 'build' })).toEqual([{ build: 'b2' }]);
+    const before = w.netz.mock.calls.length;
+    expect(await send(w, { typ: 'auffrischen', erzwingen: false })).toEqual([{ stand: 'aktuell' }]);
+    expect(w.netz.mock.calls.length).toBe(before + 1);
+  });
+
+  it('answers a page of the version before, which always asks for a complete refresh', async () => {
+    const w = build();
+    await w.install();
+    expect(await send(w, { typ: 'auffrischen', erzwingen: true })).toEqual([{ stand: 'neu' }]);
+  });
+
+  it('says “aktuell” although a missing page hangs', async () => {
+    const w = build();
+    await w.install();
+    const help = w.pages.find((p) => !offlineCore('de').includes(p))!;
+    w.storage.get(w.version)!.delete(help);
+    const real = w.netz.getMockImplementation()!;
+    w.netz.mockImplementation((a) => (pathFrom(a) === help ? new Promise(() => {}) : real(a)));
+    await w.retrieve('/de/');
+    await vi.waitFor(() => expect(w.netz.mock.calls.filter(([a]) => pathFrom(a) === help).length).toBeGreaterThan(1));
+    expect(await send(w, { typ: 'auffrischen', erzwingen: false })).toEqual([{ stand: 'aktuell' }]);
+  });
+
+  it('refreshes once for two requests at the same time', async () => {
+    const w = build();
+    await Promise.all([send(w, { typ: 'auffrischen', erzwingen: true }), send(w, { typ: 'auffrischen', erzwingen: true })]);
+    expect(w.netz.mock.calls.filter(([a]) => pathFrom(a) === '/de/draw/')).toHaveLength(1);
+  });
+
+  it('adds no missing page of a later deployment', async () => {
+    const w = build();
+    await w.install();
+    const stored = w.storage.get(w.version)!;
+    const help = w.pages.find((p) => !offlineCore('de').includes(p))!;
+    stored.delete(help);
+    deployAfter(w, '/de/');
+    await w.retrieve('/de/');
+    await vi.waitFor(() => expect(w.netz.mock.calls.filter(([a]) => pathFrom(a) === '/build.json').length).toBe(3));
+    await new Promise((done) => setTimeout(done, 20));
+    expect(stored.has(help)).toBe(false);
+  });
+
+  it('removes only its own old copies, not those of other languages or the recordings', async () => {
+    const w = build();
+    for (const name of ['sprechhilfe-alt', 'communication-aid-alt', 'sh-stimmen-de']) w.remember('/x', 'x', name);
+    await w.install();
+    let run!: Promise<unknown>;
+    w.handler.activate({ waitUntil: (p: Promise<unknown>) => (run = p) });
+    await run;
+    expect([...w.storage.keys()].sort()).toEqual(['communication-aid-alt', 'sh-stimmen-de', w.version].sort());
+  });
+});
+
 describe.skipIf(!existsSync('dist/index.html'))('Sprechhilfe-Worker: alles Verlangte liegt im Build', () => {
   it.each(LANGUAGES)('%s', (language) => {
     const source = workerSource(language);

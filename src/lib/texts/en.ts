@@ -667,16 +667,6 @@ export const en: AppTexts = {
       undo: 'Undo',
       abbrechen: 'Cancel',
     },
-    update: {
-      laden: 'Load latest version',
-      running: 'Loading …',
-      aktuell: 'You already have the latest version.',
-      available: 'New version available: {neu}',
-      updated: 'The new version is loaded. Before: {alt}',
-      notUpdated: 'Not loaded yet. The latest version is {neu}. Please try again.',
-      offline: 'No internet connection. Please try again later.',
-      fehler: 'That did not work. Please try again.',
-    },
     steps: {
       tap: 'Tap the picture.',
       folder: 'The arrow opens more phrases',

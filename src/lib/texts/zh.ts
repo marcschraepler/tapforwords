@@ -669,16 +669,6 @@ export const zh: AppTexts = {
       undo: '撤销',
       abbrechen: '取消',
     },
-    update: {
-      laden: '下载最新版本',
-      running: '正在下载……',
-      aktuell: '您用的已经是最新版本。',
-      available: '有新版本：{neu}',
-      updated: '新版本已下载。之前的版本：{alt}',
-      notUpdated: '还没有下载。最新版本是 {neu}。请再试一次。',
-      offline: '没有网络。请稍后再试。',
-      fehler: '没有成功。请再试一次。',
-    },
     steps: {
       tap: '点一张图。',
       folder: '箭头会打开更多句子',

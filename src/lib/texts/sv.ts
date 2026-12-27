@@ -665,16 +665,6 @@ export const sv: AppTexts = {
       undo: 'Ångra',
       abbrechen: 'Avbryt',
     },
-    update: {
-      laden: 'Hämta senaste versionen',
-      running: 'Hämtar …',
-      aktuell: 'Du har redan den senaste versionen.',
-      available: 'Ny version finns: {neu}',
-      updated: 'Den nya versionen är hämtad. Tidigare: {alt}',
-      notUpdated: 'Inte hämtad än. Den senaste versionen är {neu}. Försök igen.',
-      offline: 'Ingen internetanslutning. Försök igen senare.',
-      fehler: 'Det gick inte. Försök igen.',
-    },
     steps: {
       tap: 'Tryck på bilden.',
       folder: 'Pilen öppnar fler meningar',
