@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-27
+
 - **Improved:** The settings have one entry for your card, “My aphasia card”. It leads to two choices: “Edit my card” and “Save & share”. “Back” and “Done” bring you back there.
 - **Improved:** Clearer titles when you edit your card: “What helps you communicate?” and “More about my card”.
 - **Fixed:** The help described buttons under the card that are no longer there in the app. It now shows the way through the settings.
@@ -476,7 +478,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/marcschraepler/tapforwords/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/marcschraepler/tapforwords/compare/v1.15.2...v1.16.0
 [1.15.2]: https://github.com/marcschraepler/tapforwords/compare/v1.15.1...v1.15.2
