@@ -957,6 +957,24 @@ test('one request is readable at once on small phones too, not only its picture'
   }
 });
 
+test('in the phone frame on a computer the card is no larger than the rest of the app, whatever the window size', async ({ page }) => {
+  const few = { ...FULL, schwer: [], eigeneBitte: '', dank: false, name: '', kontaktName: '', kontaktTelefon: '' };
+  for (const [width, height] of [[1280, 720], [1440, 900], [2560, 1440]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const bitten of [['zeit'], ['zeit', 'langsam', 'jaNein']]) {
+      await withCard(page, '/de/', { ...few, bitten });
+      await fromBoard(page);
+      const where = `${width} x ${height}, ${bitten.length}`;
+      const size = (part: string) => page.locator(`.sk-shown ${part}`).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+      expect(await size('.sk-idcard-title'), where).toBeLessThanOrEqual(24);
+      expect(await size('.sk-idcard-short'), where).toBeLessThanOrEqual(17);
+      expect(await size('.sk-idcard-list li'), where).toBeLessThanOrEqual(bitten.length === 1 ? 22 : 18);
+      const last = (await page.locator('.sk-shown .sk-idcard-list li').last().boundingBox())!;
+      expect(last.y + last.height, where).toBeLessThanOrEqual((await page.locator('[data-app-card-read]').boundingBox())!.y);
+    }
+  }
+});
+
 test('another language of the app keeps the card held out', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fromBoard(page);

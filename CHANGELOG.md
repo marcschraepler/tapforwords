@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Fixed:** On a computer, the text of the aphasia card is no longer oversized and matches the rest of the app.
+
 ## [1.19.0] - 2026-12-27
 
 - **New:** You can see whether your app is up to date and install an update directly, under “About the app”. Before, this was hidden behind a long press on the version number. The settings tell you when an update is available.
