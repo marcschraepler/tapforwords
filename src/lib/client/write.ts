@@ -81,6 +81,7 @@ export function writePage(
 
   type Area = '' | 'schreiben' | 'wort-finden' | 'wort-gefunden';
   let openArea: Area = '';
+  const desktopHint = document.querySelector<HTMLElement>('[data-app-try-word]');
   let cleared: string | null = null;
   let wordCleared: string | null = null;
   const imWord = () => openArea === 'wort-finden' && wordField !== null;
@@ -295,6 +296,10 @@ export function writePage(
       else writeBoard.append(keysSwitch, keysField);
     }
     area.dataset.modus = mode;
+    if (desktopHint) {
+      desktopHint.textContent = (imWordMode ? desktopHint.dataset.appTryWord : desktopHint.dataset.appTryWrite) ?? '';
+      desktopHint.toggleAttribute('data-empty', imResult);
+    }
     area.toggleAttribute('data-below', bottom);
     if (back) back.hidden = !bottom;
     if (backLink) backLink.hidden = bottom;

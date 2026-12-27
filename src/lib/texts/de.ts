@@ -804,7 +804,7 @@ export const de = {
     showLabel: '{wort} einblenden',
     ausgeblendet: 'ausgeblendet',
     place: 'Stelle {n} von {max}',
-    voiceMissingSentence: 'Dieser Satz kann nicht vorgelesen werden. Bitte lesen Sie den Text.',
+    voiceMissingSentence: 'Dieser Text bleibt stumm. Zeigen Sie ihn vor.',
     showAndSpeak: 'Zeigen und sprechen',
     largeShow: 'Groß zeigen',
     voiceNo: 'Auf diesem Gerät ist keine deutsche Stimme eingerichtet. Sätze werden nur gezeigt.',

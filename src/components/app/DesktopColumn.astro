@@ -26,12 +26,12 @@ const f = appContent(language);
 const d = f.desktop;
 const t = PUBLIC_TEXTS[language].tryIt;
 const features = [...t.benefits, d.languages];
-const noticeText = { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
 /** The last sentence starts a new line. */
 const [, first, last] = t.description.match(/^(.*[.。]\s*)([^.。]+[.。])$/)!;
 const origin = new URL(f.url).origin;
 const copyTarget = `${origin}${qrPath}`;
 const toBoards = qrPath.startsWith(boardsPath(language));
+const selection = !board && qrPath === boardsPath(language);
 /** On the boards and on the card the column has a notice of its own instead of the row. */
 const rows = [
   ...(toBoards ? [] : [{ href: boardsPath(language), label: t.boards, icon: 'ph:squares-four-bold' }]),
@@ -41,6 +41,9 @@ const rows = [
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];
 const c = CARD_TEXTS[language];
+const noticeText = selection ? `← ${boardTexts.choose}` : { schreiben: d.tryOutWrite, zeichnen: d.tryOutDraw, karte: d.tryOutCard, tafel: d.tryOut, fest: d.tryOut, keiner: d.tryOut }[notice];
+/** Write and “Find a word” share one page; write.ts switches between the two. */
+const modeHints = notice === 'schreiben' ? { 'data-app-try-write': noticeText, 'data-app-try-word': `← ${f.writePage.wortFinden.label}` } : {};
 const address = toBoards || notice === 'karte' ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
 // An example that says more than its picture.
 const sample = board && boardPhrases(language, board)[board === 'hospital' || board === 'doctor' ? 5 : 1];
@@ -61,7 +64,7 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
       <h2 class="app-column-title">{notice === 'karte' ? c.entryTitle : d.titel}</h2>
       {notice !== 'karte' && <p class="app-column-subline">{t.subline}</p>}
       <p class="app-column-description">{notice === 'karte' ? c.entryText : <>{first}<span>{last}</span></>}</p>
-      <p class:list={['app-column-try', { 'app-column-try-large': noticeText === d.tryOut }]} data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
+      <p class:list={['app-column-try', { 'app-column-try-large': noticeText === d.tryOut }]} data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' && !selection ? '' : undefined} {...modeHints}>{noticeText}</p>
       <ul class="app-column-features" role="list">
         {features.map((feature) => <li>{feature}</li>)}
       </ul>
@@ -71,8 +74,8 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
   <section class="app-column-qr" aria-labelledby="app-column-qr-title">
     <span class="app-column-code" role="img" aria-label={`QR: ${address}`} set:html={qrSvg} />
     <div class="app-column-qr-info">
-      <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : d.qr}</h3>
-      <p class="app-column-qr-hint">{board ? boardTexts.scan : t.scan}</p>
+      <h3 id="app-column-qr-title" class="app-column-qr-title">{board ? boardTexts.openOnPhone : notice === 'karte' ? c.qrTitle : d.qr}</h3>
+      <p class="app-column-qr-hint">{board ? boardTexts.scan : notice === 'karte' ? c.qrHint : t.scan}</p>
       <div class="app-column-qr-action">
         <button
           type="button"

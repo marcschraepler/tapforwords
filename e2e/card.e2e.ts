@@ -1079,3 +1079,30 @@ test('“Back” in the settings never leads into the card editor', async ({ pag
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/$/);
 });
+
+test('on a computer, code and link beside a personal card lead to the free card and say so', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const language of ['', 'de/', 'fr/', 'it/', 'sv/', 'es/', 'pt/', 'nl/', 'pl/', 'tr/', 'uk/', 'ru/', 'zh/']) {
+    await page.goto(`/${language}my-card/`);
+    await expect(page.locator('.app-column-code'), language).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.app-column').evaluate((e) => e.scrollWidth - e.clientWidth), language).toBeLessThanOrEqual(0);
+  }
+  const code = () => page.locator('.app-column-code svg').evaluate((e) => e.outerHTML);
+  await page.goto('/de/my-card/');
+  const empty = await code();
+  await withCard(page, '/de/my-card/');
+  const says = async () => {
+    await expect(page.locator('[data-app-card-preview]')).toContainText('Erika Muster');
+    await expect(page.locator('.app-column-qr-title')).toHaveText('Kostenlosen Ausweis öffnen');
+    await expect(page.locator('.app-column-qr-hint')).toHaveText('Der Link enthält keine persönlichen Angaben.');
+    await expect(page.locator('[data-app-copy]')).toHaveAttribute('data-app-copy', /^https:\/\/[^/?#]+\/de\/my-card\/$/);
+    // The same code as without a card: nothing personal can be in it.
+    expect(await code()).toBe(empty);
+  };
+  await says();
+  await fromBoard(page);
+  await onlyTheCard(page);
+  await says();
+  await page.reload();
+  await says();
+});

@@ -765,7 +765,7 @@ export const tr: AppTexts = {
     showLabel: '{wort}: göster',
     ausgeblendet: 'gizli',
     place: 'Sıra {n} / {max}',
-    voiceMissingSentence: 'Bu cümle sesli okunamıyor. Lütfen yazıyı okuyun.',
+    voiceMissingSentence: 'Bu metin sesli okunamıyor. Metni gösterin.',
     showAndSpeak: 'Göster ve oku',
     largeShow: 'Büyük göster',
     voiceNo: 'Bu cihazda Türkçe ses kurulu değil. Cümleler yalnızca gösterilir.',

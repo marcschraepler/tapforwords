@@ -4,6 +4,11 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** On a computer, the code and link beside the aphasia card now say that they open the free card, without your personal details.
+- **Improved:** On a computer, the hint beside the app fits what you are doing when you look for a word or choose a situation.
+- **Improved:** “My tiles” says more clearly where to edit a tile.
+- **Improved:** When a text cannot be spoken, the app now tells you to show it instead.
+
 ## [1.20.2] - 2026-12-27
 
 - **Data:** Your own tiles keep their place when a second window changes them while the app is still opening.

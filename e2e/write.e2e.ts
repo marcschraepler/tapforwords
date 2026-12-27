@@ -1,4 +1,4 @@
-import { offlineReady, test, expect } from './helpers';
+import { close, offlineReady, spoken, test, expect } from './helpers';
 
 const SIZES = [[320, 568], [375, 667], [390, 844]] as const;
 
@@ -77,3 +77,28 @@ for (const dark of [false, true]) {
     await expect(back).toBeHidden();
   });
 }
+
+test('Write: a text no voice can speak stays large and asks to be shown; with a voice there is no such message', async ({ page }) => {
+  // The only voice of the test device is German; the English recordings are there, but not for a text of one’s own.
+  for (const [width, height] of [[320, 568], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/write/');
+    await page.locator('[data-app-field]').fill('Test message: coffee please');
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-show]').click();
+    await expect(page.locator('[data-app-large-text]')).toHaveText('Test message: coffee please');
+    await expect(page.locator('[data-app-no-voice]')).toHaveText('No sound for this text. Show it instead.');
+    await expect(page.locator('[data-app-no-voice]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[data-app-replay]')).toBeHidden();
+    expect(await spoken(page)).toEqual([]);
+    await close(page);
+    await expect(page.locator('[data-app-field]')).toHaveValue('Test message: coffee please');
+  }
+
+  await page.goto('/de/write/');
+  await page.locator('[data-app-field]').fill('Bitte einen Kaffee');
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-show]').click();
+  await expect.poll(() => spoken(page)).toEqual(['Bitte einen Kaffee']);
+  await expect(page.locator('[data-app-no-voice]')).toBeHidden();
+});

@@ -790,7 +790,7 @@ export const nl: AppTexts = {
     showLabel: '{wort} tonen',
     ausgeblendet: 'verborgen',
     place: 'Plek {n} van {max}',
-    voiceMissingSentence: 'Deze zin kan niet worden voorgelezen. Lees de tekst, alstublieft.',
+    voiceMissingSentence: 'Deze tekst heeft geen geluid. Laat hem zien.',
     showAndSpeak: 'Tonen en voorlezen',
     largeShow: 'Groot tonen',
     voiceNo: 'Er is geen Nederlandse stem ingesteld op dit apparaat. Zinnen worden alleen getoond.',

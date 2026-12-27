@@ -766,7 +766,7 @@ export const uk: AppTexts = {
     showLabel: '{wort}: показати',
     ausgeblendet: 'приховано',
     place: 'Місце {n} з {max}',
-    voiceMissingSentence: 'Цю фразу не можна озвучити. Прочитайте, будь ласка, текст.',
+    voiceMissingSentence: 'Цей текст не озвучується. Покажіть його.',
     showAndSpeak: 'Показати й озвучити',
     largeShow: 'Показати великим',
     voiceNo: 'На цьому пристрої немає українського голосу. Фрази лише показуються.',

@@ -762,7 +762,7 @@ export const sv: AppTexts = {
     showLabel: 'Visa {wort}',
     ausgeblendet: 'dold',
     place: 'Plats {n} av {max}',
-    voiceMissingSentence: 'Den här frasen kan inte läsas upp. Läs texten, tack.',
+    voiceMissingSentence: 'Den här texten har inget ljud. Visa den.',
     showAndSpeak: 'Visa och läs upp',
     largeShow: 'Visa stort',
     voiceNo: 'Ingen svensk röst finns på enheten. Meningarna visas bara.',

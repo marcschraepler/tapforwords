@@ -31,7 +31,7 @@ export type IntroPage =
 export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   de: {
     settings: 'Passen Sie Tap for Words an Ihre Bedürfnisse an.',
-    tiles: 'Erstellen und ordnen Sie Ihre Kacheln. Zum Bearbeiten tippen Sie auf der Tafel auf eine Kachel.',
+    tiles: 'Kacheln erstellen und ordnen. Zum Bearbeiten auf der Startseite eine Kachel antippen, dann „Bearbeiten“.',
     voice: 'Wählen Sie, wie Ihre Wörter und Sätze vorgelesen werden.',
     language: 'Wählen Sie die Sprache, in der Sie Tap for Words nutzen möchten.',
     appearance: 'Hell: dunkle Schrift auf hellem Grund. Dunkel: helle Schrift auf dunklem Grund. Oder die App richtet sich nach Ihrem Gerät.',
@@ -55,7 +55,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   en: {
     settings: 'Make Tap for Words work for you.',
-    tiles: 'Create and arrange your tiles. To edit a tile, tap it on the board.',
+    tiles: 'Create and arrange tiles. Edit on the start screen: tap a tile, then Edit.',
     voice: 'Choose how your words and sentences are read aloud.',
     language: 'Choose the language you want to use in Tap for Words.',
     appearance: 'Light: dark text on a light background. Dark: light text on a dark background. Or the app follows your device.',
@@ -79,7 +79,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   fr: {
     settings: 'Adaptez Tap for Words à vos besoins.',
-    tiles: 'Créez et organisez vos cases. Pour modifier une case, touchez-la sur le tableau.',
+    tiles: 'Créez et organisez vos cases. Pour modifier : sur l’accueil, touchez une case, puis Modifier.',
     voice: 'Choisissez comment vos mots et vos phrases sont lus à voix haute.',
     language: 'Choisissez la langue dans laquelle vous souhaitez utiliser Tap for Words.',
     appearance: 'Clair : texte foncé sur fond clair. Sombre : texte clair sur fond foncé. Ou l’application suit votre appareil.',
@@ -103,7 +103,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   it: {
     settings: 'Adatti Tap for Words alle Sue esigenze.',
-    tiles: 'Crei e disponga le Sue caselle. Per modificare una casella, la tocchi sulla tavola.',
+    tiles: 'Crei e disponga le Sue caselle. Per modificarle: nella schermata iniziale, tocchi una casella, poi Modifica.',
     voice: 'Scelga come vengono lette ad alta voce le Sue parole e frasi.',
     language: 'Scelga la lingua in cui vuole usare Tap for Words.',
     appearance: 'Chiaro: testo scuro su sfondo chiaro. Scuro: testo chiaro su sfondo scuro. Oppure l’app segue il Suo dispositivo.',
@@ -127,7 +127,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   es: {
     settings: 'Adapte Tap for Words a sus necesidades.',
-    tiles: 'Cree y ordene sus casillas. Para editar una casilla, tóquela en el tablero.',
+    tiles: 'Cree y ordene sus casillas. Para editar: en el inicio, toque una casilla y luego Editar.',
     voice: 'Elija cómo se leen en voz alta sus palabras y frases.',
     language: 'Elija el idioma en el que quiere usar Tap for Words.',
     appearance: 'Clara: letra oscura sobre fondo claro. Oscura: letra clara sobre fondo oscuro. O la aplicación sigue a su dispositivo.',
@@ -151,7 +151,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   pt: {
     settings: 'Adapte o Tap for Words às suas necessidades.',
-    tiles: 'Crie e organize os seus blocos. Para editar um bloco, toque nele na prancha.',
+    tiles: 'Crie e organize seus blocos. Para editar: no início, toque em um bloco e depois em Editar.',
     voice: 'Escolha como suas palavras e frases são lidas em voz alta.',
     language: 'Escolha o idioma em que você quer usar o Tap for Words.',
     appearance: 'Clara: letras escuras em fundo claro. Escura: letras claras em fundo escuro. Ou o aplicativo segue o seu dispositivo.',
@@ -175,7 +175,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   nl: {
     settings: 'Pas Tap for Words aan uw behoeften aan.',
-    tiles: 'Maak en orden uw tegels. Tik op het bord op een tegel om die te bewerken.',
+    tiles: 'Maak en orden uw tegels. Bewerken: tik op de startpagina op een tegel en daarna op Bewerken.',
     voice: 'Kies hoe uw woorden en zinnen worden voorgelezen.',
     language: 'Kies de taal waarin u Tap for Words wilt gebruiken.',
     appearance: 'Licht: donkere tekst op een lichte achtergrond. Donker: lichte tekst op een donkere achtergrond. Of de app volgt uw apparaat.',
@@ -199,7 +199,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   sv: {
     settings: 'Anpassa Tap for Words efter dina behov.',
-    tiles: 'Skapa och ordna dina rutor. Tryck på en ruta på tavlan för att redigera den.',
+    tiles: 'Skapa och ordna dina rutor. Redigera: tryck på en ruta på startsidan och sedan på Redigera.',
     voice: 'Välj hur dina ord och meningar läses upp.',
     language: 'Välj vilket språk du vill använda i Tap for Words.',
     appearance: 'Ljust: mörk text på ljus bakgrund. Mörkt: ljus text på mörk bakgrund. Eller så följer appen din enhet.',
@@ -223,7 +223,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   pl: {
     settings: 'Dostosuj Tap for Words do swoich potrzeb.',
-    tiles: 'Twórz i układaj swoje kafelki. Aby edytować kafelek, dotknij go na tablicy.',
+    tiles: 'Twórz i układaj kafelki. Aby edytować: na ekranie startowym dotknij kafelka, a potem Edytuj.',
     voice: 'Wybierz, jak mają być czytane na głos Twoje słowa i zdania.',
     language: 'Wybierz język, w którym chcesz korzystać z Tap for Words.',
     appearance: 'Jasny: ciemny tekst na jasnym tle. Ciemny: jasny tekst na ciemnym tle. Albo aplikacja dopasuje się do Twojego urządzenia.',
@@ -247,7 +247,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   tr: {
     settings: 'Tap for Words uygulamasını ihtiyaçlarınıza göre ayarlayın.',
-    tiles: 'Kutucuklarınızı oluşturun ve sıralayın. Bir kutucuğu düzenlemek için panoda ona dokunun.',
+    tiles: 'Kutucuklarınızı oluşturun ve sıralayın. Düzenlemek için başlangıç sayfasında bir kutucuğa, ardından Düzenle’ye dokunun.',
     voice: 'Kelimelerinizin ve cümlelerinizin nasıl sesli okunacağını seçin.',
     language: 'Tap for Words uygulamasını kullanmak istediğiniz dili seçin.',
     appearance: 'Açık: açık zemin üzerinde koyu yazı. Koyu: koyu zemin üzerinde açık yazı. Ya da uygulama cihazınıza uyar.',
@@ -271,7 +271,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   uk: {
     settings: 'Налаштуйте Tap for Words під свої потреби.',
-    tiles: 'Створюйте й розташовуйте свої плитки. Щоб змінити плитку, торкніться її на дошці.',
+    tiles: 'Створюйте й розташовуйте плитки. Щоб змінити плитку, торкніться її на початковій, а потім натисніть «Редагувати».',
     voice: 'Виберіть, як озвучуватимуться Ваші слова й фрази.',
     language: 'Виберіть мову, якою Ви хочете користуватися в Tap for Words.',
     appearance: 'Світлий: темний текст на світлому тлі. Темний: світлий текст на темному тлі. Або застосунок підлаштується під Ваш пристрій.',
@@ -295,7 +295,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   ru: {
     settings: 'Настройте Tap for Words под свои потребности.',
-    tiles: 'Создавайте и располагайте свои плитки. Чтобы изменить плитку, коснитесь её на доске.',
+    tiles: 'Создавайте и располагайте плитки. Чтобы изменить плитку, коснитесь её на главной, затем нажмите «Изменить».',
     voice: 'Выберите, как будут озвучиваться ваши слова и фразы.',
     language: 'Выберите язык, на котором вы хотите пользоваться Tap for Words.',
     appearance: 'Светлый: тёмный текст на светлом фоне. Тёмный: светлый текст на тёмном фоне. Или приложение подстроится под ваше устройство.',
@@ -319,7 +319,7 @@ export const INTRO_TEXTS: Record<Language, Record<IntroPage, string>> = {
   },
   zh: {
     settings: '按您的需要设置 Tap for Words。',
-    tiles: '创建和排列您的图卡。想修改图卡，请在沟通板上点它。',
+    tiles: '创建和排列图卡。修改时，在首页点一张图卡，再点“修改”。',
     voice: '选择用什么声音朗读您的词语和句子。',
     language: '选择您想在 Tap for Words 中使用的语言。',
     appearance: '浅色：浅色背景，深色文字。深色：深色背景，浅色文字。也可以跟随您的设备。',

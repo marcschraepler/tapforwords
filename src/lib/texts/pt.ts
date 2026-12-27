@@ -790,7 +790,7 @@ export const pt: AppTexts = {
     showLabel: 'Mostrar {wort}',
     ausgeblendet: 'oculto',
     place: 'Posição {n} de {max}',
-    voiceMissingSentence: 'Esta frase não pode ser lida em voz alta. Por favor, leia o texto.',
+    voiceMissingSentence: 'Este texto não tem som. Mostre-o.',
     showAndSpeak: 'Mostrar e ouvir',
     largeShow: 'Mostrar grande',
     voiceNo: 'Nenhuma voz em português configurada neste dispositivo. As frases são apenas exibidas.',

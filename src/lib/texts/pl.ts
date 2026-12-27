@@ -792,7 +792,7 @@ export const pl: AppTexts = {
     showLabel: 'Pokaż {wort}',
     ausgeblendet: 'ukryte',
     place: 'Pozycja {n} z {max}',
-    voiceMissingSentence: 'Tego zdania nie można odczytać na głos. Proszę przeczytać tekst.',
+    voiceMissingSentence: 'Ten tekst nie ma dźwięku. Pokaż go.',
     showAndSpeak: 'Pokaż i odczytaj',
     largeShow: 'Pokaż dużymi',
     voiceNo: 'Brak polskiego głosu na tym urządzeniu. Zdania są tylko wyświetlane.',

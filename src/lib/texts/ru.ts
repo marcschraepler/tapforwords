@@ -766,7 +766,7 @@ export const ru: AppTexts = {
     showLabel: '{wort}: показать',
     ausgeblendet: 'скрыто',
     place: 'Место {n} из {max}',
-    voiceMissingSentence: 'Эту фразу нельзя озвучить. Прочитайте, пожалуйста, текст.',
+    voiceMissingSentence: 'Этот текст не озвучивается. Покажите его.',
     showAndSpeak: 'Показать и озвучить',
     largeShow: 'Показать крупно',
     voiceNo: 'На этом устройстве нет русского голоса. Фразы только показываются.',

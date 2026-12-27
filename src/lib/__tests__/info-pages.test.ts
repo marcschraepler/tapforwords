@@ -8,7 +8,8 @@ import { MAKER, STORY_TEXTS, makerLink } from '../story-texts';
 import { siteTexts } from '../site-shell';
 import { PUBLIC_TEXTS } from '../public-texts';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../professional-texts';
-import { boardsPath, boardsPrintPath, cardPdfPath } from '../board-templates';
+import { boardPath, boardsPath, boardsPrintPath, cardPdfPath } from '../board-templates';
+import { BOARD_TEXTS } from '../board-texts';
 import { CARD_TEXTS } from '../card-texts';
 import { WEB_TEXTS } from '../web-texts';
 import { SCOPE_TEXTS } from '../scope-texts';
@@ -82,6 +83,29 @@ describe('Public website: editorial quality (Marc, 27.12.2026)', () => {
       const own = sentences(PUBLIC_TEXTS[language]);
       expect(own.filter((x) => x.trim() === '' || (x.includes(' ') && english.has(x))), language).toEqual([]);
     }
+  });
+});
+
+describe('Column beside the app: hints fit the open screen', () => {
+  const besideTheApp = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('.app-column')!;
+  it.each(LANGUAGES)('beside the card, code and link say that they open the free card without personal details (%s)', (language) => {
+    const f = appContent(language);
+    const c = CARD_TEXTS[language];
+    const column = besideTheApp(f.pfade.karte);
+    expect(column.querySelector('.app-column-qr-title')!.textContent).toBe(c.qrTitle);
+    expect(column.querySelector('.app-column-qr-hint')!.textContent).toBe(c.qrHint);
+    expect(column.querySelector<HTMLElement>('[data-app-copy]')!.dataset.appCopy).toBe(`${new URL(f.url).origin}${f.pfade.karte}`);
+    expect(besideTheApp(f.pfade.tafel).textContent).not.toContain(c.qrTitle);
+  });
+
+  it.each(LANGUAGES)('only the selection of boards asks to choose a situation (%s)', (language) => {
+    const hint = (path: string) => besideTheApp(path).querySelector('.app-column-try');
+    const text = `← ${BOARD_TEXTS[language].choose}`;
+    expect(hint(boardsPath(language))!.textContent).toBe(text);
+    expect(hint(boardsPath(language))!.hasAttribute('data-empty')).toBe(false);
+    expect(hint(boardPath(language, 'hospital'))).toBeNull();
+    for (const path of [appContent(language).pfade.tafel, boardsPrintPath(language)]) expect(hint(path)!.textContent, path).not.toBe(text);
+    if (language !== 'en') expect(BOARD_TEXTS[language].choose).not.toBe(BOARD_TEXTS.en.choose);
   });
 });
 

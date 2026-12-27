@@ -650,3 +650,14 @@ test('“Zurück” of the phone closes the list of hidden tiles only', async ({
   await page.goBack();
   await expect(page).toHaveURL(/\/de\/help\/$/);
 });
+
+test('The way named in “My tiles” leads to editing: “Fertig”, start screen, tile, “Bearbeiten”', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('[data-app-arrange-intro]')).toHaveText('Kacheln erstellen und ordnen. Zum Bearbeiten auf der Startseite eine Kachel antippen, dann „Bearbeiten“.');
+  await done(page);
+  await toBoard(page);
+  await openSheet(page, 'durst');
+  await page.locator('#app-new-sentence').fill('Bitte ein Glas Wasser.');
+  await page.locator('[data-app-save]').click();
+  await expect(page.locator('[data-app-start] [data-sentence="Bitte ein Glas Wasser."]')).toHaveCount(1);
+});

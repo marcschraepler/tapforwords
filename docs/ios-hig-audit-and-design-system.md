@@ -221,6 +221,7 @@ People with aphasia and professionals use the same app with separate information
 | `/about/` | Purpose as the largest heading, examples, whom it helps, three benefits, personal beginning with a link to the maker, the closed sections, button to the app | What can I do with it; technology and privacy; families and associations; story and purpose | 200 at most |
 | `/background/` | What it is, intended use beside limitations, five design principles by name, resources as links, state of the evidence, collaboration | Design decisions and evidence; picture studies; guidelines; use, evaluation and open questions; sources | 300 at most |
 
+- **The hint with the arrow names the next step of the open screen** (27.12.2026): the selection of boards has its own, and “Find a word” takes the label of its field. A found word has none; the space stays.
 - **Responsive:** the column exists only in the desktop frame; at 1280 × 720 everything down to the QR code is visible without scrolling. On phones both pages keep the same order in one column.
 - **Layout** follows Marc's three mockups (27.12.2026), which set hierarchy and density, not pixels; the phone in them is a placeholder and never a reason to change the app.
 - **Disclosure:** native `<details>` with a chevron, closed at first and never nested, so the text is in the page without script and can be indexed. Addresses with an anchor open the section they point into; printing opens all. No study, source, figure or qualification is removed for brevity. That the app is no therapy tool, has not been evaluated in a clinical study and is not for emergencies, medical decisions or consent is always visible.
@@ -575,7 +576,7 @@ From the consistency pass over all screens. No new function, address or storage 
 - **Say what a choice means, not only that there is one**, if older people may not know the word. “Appearance” therefore explains light and dark in one short sentence each (Marc, 26.12.2026).
 - **Look (`.app-intro`):** ordinary text, 17 pt, line height 1.6, on the common left edge, 1 rem above and below. No box, symbol, bold or grey, no extra heading.
 - **Without one:** pages whose first line already says it (story, professionals, research, legal pages, find a word, install, add voices, feedback, my card) and dialogs with one task.
-- The sentence must be true for the page. “My tiles” therefore says where a tile is edited, because tapping one there swaps it.
+- The sentence must be true for the page. “My tiles” therefore says where a tile is edited, because tapping one there swaps it. It names the button exactly as the button is called.
 - `intro.test.ts` checks place, number and length in every language.
 
 ### Parts
@@ -626,7 +627,7 @@ Replaces the full view above the board (section 18), the public version with “
 - **Held out from the board or in the installed app, only “Read aloud” is there** (Marc, 27.12.2026); the public page keeps all three.
 - **“More about my card” (until 27.12.2026 “More options”) is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
 - **“Save & share” names results, not techniques:** save as a picture, share, lock screen, PDF and print. The first two act at once, without a further page.
-- **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. The mock-up shows the card without a frame; one frame for all screens was preferred.
+- **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. Code and link always open the public card; the column says that personal details are not included, because a personal card may be standing beside it. The mock-up shows the card without a frame; one frame for all screens was preferred.
 
 ## 35. One entry for the card in the settings (27.12.2026)
 

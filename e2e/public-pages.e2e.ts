@@ -98,3 +98,50 @@ test('printing shows every section and closes it again afterwards', async ({ pag
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   await expect(page.locator('details[data-site-disclosure][open]')).toHaveCount(0);
 });
+
+test('the hint beside the app follows between writing, finding a word and the found word', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const hint = page.locator('.app-column-try');
+  const WRITE = '← Write a message to show or speak.';
+  const FIND = '← Describe what you mean.';
+  await page.goto('/write/');
+  await expect(hint).toHaveText(WRITE);
+  await page.waitForTimeout(700);
+  await page.locator('[data-app-mode="wort-finden"]').click();
+  await expect(page.locator('#app-wordfield')).toBeVisible();
+  await expect(hint).toHaveText(FIND);
+  await page.goBack();
+  await expect(page.locator('#app-writefield')).toBeVisible();
+  await expect(hint).toHaveText(WRITE);
+  await page.goForward();
+  await expect(page.locator('#app-wordfield')).toBeVisible();
+  await expect(hint).toHaveText(FIND);
+  await page.reload();
+  await expect(hint).toHaveText(FIND);
+
+  await page.goto('/de/write/#wort-finden');
+  await expect(hint).toHaveText('← Beschreiben Sie, was Sie meinen.');
+  await page.goto('/#leave');
+  await page.goto('/write/#wort=coffee');
+  await expect(page.locator('[data-app-board="wort-gefunden"]')).toBeVisible();
+  await expect(hint).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.app-column')).toBeHidden();
+});
+
+test('beside the selection the hint names the next step, and the way to a board and back works', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const language of LANGUAGES) {
+    await page.goto(`/${language}boards/`);
+    for (const part of ['.app-column-try', '.app-column-code']) await expect(page.locator(part), `/${language}boards/ ${part}`).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.app-column').evaluate((e) => e.scrollWidth - e.clientWidth), language).toBeLessThanOrEqual(0);
+  }
+  await page.goto('/boards/');
+  await expect(page.locator('.app-column-try')).toHaveText('← Choose a situation.');
+  await page.waitForTimeout(700);
+  await page.locator('.app-boards a').first().click();
+  await expect(page).toHaveURL(/\/boards\/hospital\/$/);
+  await expect(page.locator('.app-column-try')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('.app-column-try')).toHaveText('← Choose a situation.');
+});

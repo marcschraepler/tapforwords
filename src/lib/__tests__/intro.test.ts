@@ -33,6 +33,10 @@ describe.skipIf(!existsSync(resolve(process.cwd(), 'dist/index.html')))('Setting
     }
   });
 
+  it.each(LANGUAGES)('“My tiles” names the button that edits a tile (%s)', (language) => {
+    expect(INTRO_TEXTS[language].tiles).toContain(appContent(language).myPage.listenEdit);
+  });
+
   it.each(LANGUAGES)('is short in every language (%s)', (language) => {
     for (const [page, text] of Object.entries(INTRO_TEXTS[language])) {
       // “Dark” explains itself only to those who know it: each choice gets its own short sentence.

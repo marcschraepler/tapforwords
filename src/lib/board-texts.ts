@@ -36,6 +36,8 @@ export interface BoardTexts {
   printCode: string;
   /** Line under the heading of the printed sheet. */
   point: string;
+  /** Desktop column beside the selection. */
+  choose: string;
   openOnPhone: string;
   scan: string;
   offline: string;
@@ -60,6 +62,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Wählen Sie eine Tafel für eine Alltagssituation. Jede PDF-Datei passt auf eine A4-Seite.',
     printCode: 'Über den QR-Code können Sie dieselbe Tafel am Handy öffnen.',
     point: 'Zeigen Sie, was Sie sagen möchten.',
+    choose: 'Wählen Sie eine Situation.',
     openOnPhone: 'Diese Tafel am Handy öffnen',
     scan: 'Scannen Sie den Code oder geben Sie den Link weiter.',
     offline: 'Diese Tafel ist noch nicht auf diesem Gerät verfügbar. Öffnen Sie sie mit Internetverbindung.',
@@ -87,6 +90,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Choose a board for an everyday situation. Each PDF fits on one A4 page.',
     printCode: 'The QR code opens the same board on a phone.',
     point: 'Point to what you want to say.',
+    choose: 'Choose a situation.',
     openOnPhone: 'Open this board on your phone',
     scan: 'Scan the code or pass on the link.',
     offline: 'This board is not on this device yet. Open it while you are connected to the internet.',
@@ -114,6 +118,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Choisissez un tableau adapté à une situation du quotidien. Chaque PDF tient sur une page A4.',
     printCode: 'Le code QR ouvre le même tableau sur un téléphone.',
     point: 'Montrez ce que vous voulez dire.',
+    choose: 'Choisissez une situation.',
     openOnPhone: 'Ouvrir ce tableau sur le téléphone',
     scan: 'Scannez le code ou transmettez le lien.',
     offline: 'Ce tableau n’est pas encore disponible sur cet appareil. Ouvrez-le avec une connexion internet.',
@@ -141,6 +146,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Scelga una tavola per una situazione di ogni giorno. Ogni PDF sta in una pagina A4.',
     printCode: 'Con il codice QR può aprire la stessa tavola sul telefono.',
     point: 'Indichi che cosa vuole dire.',
+    choose: 'Scelga una situazione.',
     openOnPhone: 'Apra questa tavola sul telefono',
     scan: 'Scansioni il codice o condivida il link.',
     offline: 'Questa tavola non è ancora disponibile su questo dispositivo. La apra con una connessione internet.',
@@ -168,6 +174,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Välj en tavla för en vardagssituation. Varje PDF får plats på en A4-sida.',
     printCode: 'Med QR-koden kan du öppna samma tavla i mobilen.',
     point: 'Peka på det du vill säga.',
+    choose: 'Välj en situation.',
     openOnPhone: 'Öppna den här tavlan i mobilen',
     scan: 'Skanna koden eller skicka länken vidare.',
     offline: 'Den här tavlan finns inte på enheten än. Öppna den när du har internet.',
@@ -195,6 +202,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Elija un tablero para una situación cotidiana. Cada PDF cabe en una página A4.',
     printCode: 'Con el código QR puede abrir el mismo tablero en el móvil.',
     point: 'Señale lo que quiere decir.',
+    choose: 'Elija una situación.',
     openOnPhone: 'Abrir este tablero en el móvil',
     scan: 'Escanee el código o comparta el enlace.',
     offline: 'Este tablero aún no está disponible en este dispositivo. Ábralo con conexión a internet.',
@@ -222,6 +230,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Escolha uma prancha para uma situação do dia a dia. Cada PDF cabe em uma página A4.',
     printCode: 'Com o código QR, você abre a mesma prancha no celular.',
     point: 'Aponte para o que você quer dizer.',
+    choose: 'Escolha uma situação.',
     openOnPhone: 'Abrir esta prancha no celular',
     scan: 'Escaneie o código ou compartilhe o link.',
     offline: 'Esta prancha ainda não está disponível neste aparelho. Abra-a com conexão à internet.',
@@ -249,6 +258,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Kies een bord voor een alledaagse situatie. Elke pdf past op één A4-pagina.',
     printCode: 'Met de QR-code opent u hetzelfde bord op uw telefoon.',
     point: 'Wijs aan wat u wilt zeggen.',
+    choose: 'Kies een situatie.',
     openOnPhone: 'Dit bord op uw telefoon openen',
     scan: 'Scan de code of geef de link door.',
     offline: 'Dit bord staat nog niet op dit apparaat. Open het met een internetverbinding.',
@@ -276,6 +286,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Wybierz tablicę na codzienną sytuację. Każdy PDF mieści się na jednej stronie A4.',
     printCode: 'Kod QR otwiera tę samą tablicę w telefonie.',
     point: 'Pokaż, co chcesz powiedzieć.',
+    choose: 'Wybierz sytuację.',
     openOnPhone: 'Otwórz tę tablicę w telefonie',
     scan: 'Zeskanuj kod lub przekaż link.',
     offline: 'Tej tablicy nie ma jeszcze na tym urządzeniu. Otwórz ją przy połączeniu z internetem.',
@@ -303,6 +314,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Günlük bir durum için bir pano seçin. Her PDF bir A4 sayfasına sığar.',
     printCode: 'QR koduyla aynı panoyu telefonda açabilirsiniz.',
     point: 'Söylemek istediğinizi gösterin.',
+    choose: 'Bir durum seçin.',
     openOnPhone: 'Bu panoyu telefonda açın',
     scan: 'Kodu okutun veya bağlantıyı paylaşın.',
     offline: 'Bu pano henüz bu cihazda yok. İnternet bağlantısı varken açın.',
@@ -330,6 +342,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Виберіть дошку для щоденної ситуації. Кожен PDF уміщується на одній сторінці A4.',
     printCode: 'За QR-кодом можна відкрити ту саму дошку на телефоні.',
     point: 'Покажіть, що Ви хочете сказати.',
+    choose: 'Виберіть ситуацію.',
     openOnPhone: 'Відкрити цю дошку на телефоні',
     scan: 'Відскануйте код або передайте посилання.',
     offline: 'Цієї дошки ще немає на цьому пристрої. Відкрийте її, коли буде інтернет.',
@@ -357,6 +370,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: 'Выберите доску для повседневной ситуации. Каждый PDF помещается на одной странице A4.',
     printCode: 'По QR-коду можно открыть ту же доску на телефоне.',
     point: 'Покажите, что вы хотите сказать.',
+    choose: 'Выберите ситуацию.',
     openOnPhone: 'Открыть эту доску на телефоне',
     scan: 'Отсканируйте код или передайте ссылку.',
     offline: 'Этой доски ещё нет на этом устройстве. Откройте её, когда будет интернет.',
@@ -384,6 +398,7 @@ export const BOARD_TEXTS: Record<Language, BoardTexts> = {
     printChoose: '选择适合日常情况的沟通板。每个 PDF 正好一页 A4 纸。',
     printCode: '扫描二维码可以在手机上打开同一块沟通板。',
     point: '请指出您想说的话。',
+    choose: '选择一个场景。',
     openOnPhone: '在手机上打开这块沟通板',
     scan: '请扫描二维码，或把链接发给别人。',
     offline: '这台设备上还没有这块沟通板。请在联网时打开。',

@@ -768,7 +768,7 @@ export const zh: AppTexts = {
     showLabel: '{wort}：显示',
     ausgeblendet: '已隐藏',
     place: '位置 {n}，共 {max}',
-    voiceMissingSentence: '这句话不能朗读。请看文字。',
+    voiceMissingSentence: '这段文字无法朗读。请拿给对方看。',
     showAndSpeak: '显示并朗读',
     largeShow: '大字显示',
     voiceNo: '这台设备上没有普通话声音。句子只会显示。',
