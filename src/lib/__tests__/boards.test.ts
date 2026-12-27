@@ -85,7 +85,10 @@ describe.each(LANGUAGES)('Ready-made boards: pages in %s', (language: Language) 
     expect([...d.querySelectorAll('h1')].map((h) => !!h.closest('[data-app-board-sheet]')).sort()).toEqual([false, true]);
     expect(d.documentElement.lang).toBe(languageTag(language));
     expect(d.querySelector('[data-app-back]')!.getAttribute('href')).toBe(boardsPath(language));
-    expect(d.querySelector('[data-app-settings-link], [data-app-tile-new]')).toBeNull();
+    const f = appContent(language);
+    // The same three places at the bottom as on the personal board.
+    expect([...d.querySelectorAll('.app-dock [data-app-actions] a')].map((a) => a.getAttribute('href'))).toEqual([f.pfade.schreiben, f.pfade.hilfe, f.pfade.zeichnen]);
+    expect(d.querySelector('[data-app-tile-new]')).toBeNull();
     for (const image of grid.querySelectorAll('image')) expect(existsSync(join('dist', image.getAttribute('href')!))).toBe(true);
   });
 

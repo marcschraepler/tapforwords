@@ -23,7 +23,7 @@ import { fullReset } from './full-reset';
 import { reset } from './reset';
 import { boardPrint } from './board-print';
 import { tileGrid } from './tiles';
-import { comeBack } from './return';
+import { comeBack, settingsOpenedFrom } from './return';
 import { historyGuard } from './history-guard';
 import { lockAfterOpen } from './lock';
 import { discardStrayTaps } from './stray-tap';
@@ -261,7 +261,8 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const before = pageBehind(previousPage);
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
-  if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
+  const openedFrom = back && location.pathname === back.dataset.appBack ? settingsOpenedFrom() ?? previousPage : previousPage;
+  if (back && openedFrom && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(openedFrom)) back.href = openedFrom;
   // The card editor and “Save & share” are opened from the card or from “My aphasia card” in the settings; “Fertig” and “Zurück” lead to where that was.
   const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
   const opensFromTwo = done ?? root.querySelector('[data-app-card-save]');

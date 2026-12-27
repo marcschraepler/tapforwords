@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The topics in “More words” now have “Settings” at the bottom too, in the same place as on the start page. “Back” leads to the topic again.
+
 ## [1.23.0] - 2026-12-27
 
 - **New:** “Reset start page” at the bottom of “My tiles” brings back the first six tiles. Your own tiles stay, and you can undo it.

@@ -1,6 +1,6 @@
 ---
 /**
- * Settings, reached via the gear at the bottom of the board (back leads there): nine entries in five groups.
+ * Settings, reached via the gear at the bottom of the board (back leads to the board it was opened from): nine entries in five groups.
  * The groups and their order are approved and binding (AGENTS.md, “Settings information architecture”); a change needs Marc’s yes first.
  * The groups carry only an invisible name for screen readers, no visible heading.
  * The gear is the only way to configuration (Marc, 21.12.2026). “Mein Aphasie-Ausweis” stands at the very top (Marc, 26.12.2026):
@@ -40,6 +40,7 @@ const { hell: light, dunkel: dark, system, titel: appearance } = APPEARANCE_TEXT
   intro={INTRO_TEXTS[language].settings}
   jaNein={false}
   backHref={f.pfade.tafel}
+  vonTafeln
 >
   <div data-app-settings>
     <ul class="app-paths app-list-group app-with-symbol" role="list" aria-label={f.boardTools.tafel}>

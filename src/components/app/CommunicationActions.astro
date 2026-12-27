@@ -1,10 +1,10 @@
 ---
-/** “Schreiben” and “Zeichnen” at the bottom of every board, in a fixed place instead of floating buttons (Marc, 21.12.2026); on the personal board with the settings between them. */
+/** “Schreiben”, settings and “Zeichnen” at the bottom of every board, in the same fixed places everywhere (Marc, 21.12.2026 and 27.12.2026). */
 import { Icon } from 'astro-icon/components';
 import { appContent, type Language } from '../../lib/app';
 import { DRAW_TEXTS } from '../../lib/draw-texts';
-interface Props { language: Language; settings?: boolean }
-const { language, settings = false } = Astro.props;
+interface Props { language: Language }
+const { language } = Astro.props;
 const f = appContent(language);
 const z = DRAW_TEXTS[language];
 /** Place where the longest of these words may break; it only takes effect where the row is too narrow. */
@@ -18,12 +18,10 @@ const settingsName = settingsLabel === f.tabs.hilfe ? undefined : f.tabs.hilfe;
     <Icon name="ph:keyboard-bold" aria-hidden="true" />
     <span>{z.schreiben}</span>
   </a>
-  {settings && (
-    <a href={f.pfade.hilfe} class="app-action" data-app-settings-link aria-label={settingsName}>
-      <Icon name="ph:gear-six-bold" aria-hidden="true" />
-      <span>{settingsLabel}</span>
-    </a>
-  )}
+  <a href={f.pfade.hilfe} class="app-action" data-app-settings-link aria-label={settingsName}>
+    <Icon name="ph:gear-six-bold" aria-hidden="true" />
+    <span>{settingsLabel}</span>
+  </a>
   <a href={f.pfade.zeichnen} class="app-action" data-app-draw-link>
     <Icon name="ph:pencil-simple-bold" aria-hidden="true" />
     <span>{z.zeichnen}</span>

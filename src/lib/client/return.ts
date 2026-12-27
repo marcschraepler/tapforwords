@@ -55,6 +55,16 @@ function targetFrom(back: HTMLAnchorElement): string {
   return back.pathname;
 }
 
+/** The board whose gear opened the settings. Kept while people move around in the settings, so that “Zurück” still leads there afterwards. */
+const SETTINGS_FROM = 'sh-einstellungen-von';
+export function settingsOpenedFrom(): string | null {
+  try {
+    return sessionStorage.getItem(SETTINGS_FROM);
+  } catch {
+    return null;
+  }
+}
+
 /** Leads from a board to a tool and back; the focus returns to it, unlike to the gear and the card form. */
 const TOOLS = 'a.app-action:not([data-app-settings-link]), a[data-app-boards-link]';
 const LINKS = `a.app-folder, a.app-path-link, ${TOOLS}`;
@@ -126,6 +136,13 @@ export function comeBack(root: HTMLElement, signal: AbortSignal): { blatt: numbe
       }
       // Settings, Schreiben and card editing: remember the board page so that „Zurück“ returns to it.
       if (target.closest('a.app-large-edit, a[data-app-settings-link]') && root.querySelector('[data-app-tiles][data-app-pagenumber]')) remember(tapped);
+      if (target.closest('a[data-app-settings-link]')) {
+        try {
+          sessionStorage.setItem(SETTINGS_FROM, path);
+        } catch {
+          /* without storage the previous page applies */
+        }
+      }
       const back = target.closest<HTMLAnchorElement>(`[data-app-back], [data-app-arrange-leave], ${TO_BOARD}`);
       const state = load();
       const ort = back && targetFrom(back);

@@ -107,6 +107,39 @@ test('The whole way there and back keeps every page', async ({ page }) => {
   await expect(state(page)).toHaveText(/^3 von/);
 });
 
+test('Settings opened from a topic lead back to it, also after a look around, and to the start page from there', async ({ page }) => {
+  await size(page, 'gross');
+  const settings = page.locator('[data-app-settings-link]');
+  await page.goto('/de/boards/hospital/');
+  await next(page).click();
+  await expect(state(page)).toHaveText('2 von 3');
+  await settings.click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  await pause(page);
+  await back(page).click();
+  await expect(page).toHaveURL(/\/hospital\/$/);
+  await expect(state(page)).toHaveText('2 von 3');
+  await pause(page);
+  await settings.click();
+  await pause(page);
+  for (const row of ['a[href$="/help/sound/"]', 'a[href$="#kacheln-anordnen"]']) {
+    await page.locator(`[data-app-settings] ${row}`).click();
+    await pause(page);
+    await page.locator('[data-app-back]:visible, [data-app-arrange-leave]:visible').click();
+    await expect(page).toHaveURL(/\/de\/help\/$/);
+    await pause(page);
+  }
+  await back(page).click();
+  await expect(page).toHaveURL(/\/hospital\/$/);
+  await expect(state(page)).toHaveText('2 von 3');
+  await page.goto('/de/');
+  await settings.click();
+  await pause(page);
+  await expect(back(page)).toHaveAttribute('href', '/de/');
+  await back(page).click();
+  await expect(page).toHaveURL(/\/de\/$/);
+});
+
 test('A shared link leads back to the selection and then to the personal board', async ({ page }) => {
   await page.goto('/de/boards/travel/');
   await back(page).click();
