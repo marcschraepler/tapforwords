@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-27
+
 - **Improved:** You can choose the voice of your aphasia card again: “Voice” is back in “My aphasia card” and when you edit the card.
 - **Fixed:** The aphasia card keeps your chosen female or male voice when you show it in another language. Until now a different voice of your device could speak.
 
@@ -495,7 +497,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.20.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.20.1...HEAD
+[1.20.1]: https://github.com/marcschraepler/tapforwords/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/marcschraepler/tapforwords/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/marcschraepler/tapforwords/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/marcschraepler/tapforwords/compare/v1.17.0...v1.18.0
