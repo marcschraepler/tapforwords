@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-27
+
 - **New:** “Reset the whole app” under “My data”, “Delete my data” makes the app as if newly installed.
 - **Data:** Resetting the whole app deletes your own tiles, photos, recordings, aphasia card and all settings. The app asks first.
 
@@ -519,7 +521,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/marcschraepler/tapforwords/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/marcschraepler/tapforwords/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/marcschraepler/tapforwords/compare/v1.20.2...v1.20.3
 [1.20.2]: https://github.com/marcschraepler/tapforwords/compare/v1.20.1...v1.20.2
