@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+## [1.20.3] - 2026-12-27
+
 - **Improved:** On a computer, the code and link beside the aphasia card now say that they open the free card, without your personal details.
 - **Improved:** On a computer, the hint beside the app fits what you are doing when you look for a word or choose a situation.
 - **Improved:** “My tiles” says more clearly where to edit a tile.
@@ -506,7 +508,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 - **Backup and installation:** Your phrases, photos and settings can be backed up and restored. The app can be installed on the home screen.
 - **Privacy:** Your phrases, photos, aphasia card and settings stay on your device.
 
-[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.20.2...HEAD
+[Unreleased]: https://github.com/marcschraepler/tapforwords/compare/v1.20.3...HEAD
+[1.20.3]: https://github.com/marcschraepler/tapforwords/compare/v1.20.2...v1.20.3
 [1.20.2]: https://github.com/marcschraepler/tapforwords/compare/v1.20.1...v1.20.2
 [1.20.1]: https://github.com/marcschraepler/tapforwords/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/marcschraepler/tapforwords/compare/v1.19.0...v1.20.0
