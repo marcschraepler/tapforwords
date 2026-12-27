@@ -6,6 +6,7 @@ import type { Language } from './bases';
 import { appContent } from './app';
 import { fillProvider } from './find-word';
 import { BOARD_TEXTS } from './board-texts';
+import { CARD_TEXTS } from './card-texts';
 import { DRAW_TEXTS } from './draw-texts';
 import { DATA_TEXTS } from './data-texts';
 import { RECORDING_TEXTS } from './recording-texts';
@@ -80,7 +81,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Der Aphasie-Ausweis erklärt anderen Menschen, dass Sie Aphasie haben.'] },
         { steps: ['Tippen Sie auf der Tafel oben auf „{card}“.', 'Zeigen Sie den Bildschirm.'] },
-        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie auf dem Ausweis auf „{edit}“.', 'Wählen Sie, was auf dem Ausweis stehen soll. Weiter unten finden Sie „{lockScreen}“ und „{drucken}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
+        { titel: 'Ausweis ändern, drucken oder speichern', steps: ['Tippen Sie unter dem Ausweis auf „{customize}“.', 'Wählen Sie, was auf dem Ausweis stehen soll. Zum Speichern, Teilen oder Drucken tippen Sie unter dem Ausweis auf „{saveShare}“.'], saetze: ['Tragen Sie nur Informationen ein, die Sie anderen Menschen zeigen möchten.'] },
       ],
       angehoerige: [
         { titel: 'Gemeinsam einrichten', saetze: ['Wählen Sie gemeinsam Wörter und Sätze aus, die im Alltag wichtig sind.', 'Verwenden Sie persönliche Fotos, zum Beispiel von Menschen, Orten oder Gegenständen.', 'Sie können auch gemeinsam Sprachaufnahmen für persönliche Kacheln erstellen.', 'Legen Sie häufig benötigte Kacheln an gut erreichbare Stellen.', 'Probieren Sie gemeinsam aus, welche Kachelgröße und welche Stimme angenehm sind.'] },
@@ -140,7 +141,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['The aphasia card tells other people that you have aphasia.'] },
         { steps: ['On the board, tap “{card}” at the top.', 'Show the screen.'] },
-        { titel: 'Edit, print or save the card', steps: ['Tap “{edit}” on the card.', 'Choose what the card should say. Further down you will find “{lockScreen}” and “{drucken}”.'], saetze: ['Only enter information that you want other people to see.'] },
+        { titel: 'Edit, print or save the card', steps: ['Tap “{customize}” below the card.', 'Choose what the card should say. To save, share or print, tap “{saveShare}” below the card.'], saetze: ['Only enter information that you want other people to see.'] },
       ],
       angehoerige: [
         { titel: 'Set it up together', saetze: ['Choose together words and sentences that matter in daily life.', 'Use personal photos, for example of people, places or objects.', 'You can also make voice recordings for personal tiles together.', 'Put the tiles that are used often where they are easy to reach.', 'Try out together which tile size and which voice feel right.'] },
@@ -200,7 +201,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La carte d’aphasie explique aux autres que vous êtes aphasique.'] },
         { steps: ['Sur le tableau, touchez « {card} » en haut.', 'Montrez l’écran.'] },
-        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez « {edit} » sur la carte.', 'Choisissez ce que la carte doit dire. Plus bas, vous trouvez « {lockScreen} » et « {drucken} ».'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
+        { titel: 'Modifier, imprimer ou enregistrer la carte', steps: ['Touchez « {customize} » sous la carte.', 'Choisissez ce que la carte doit dire. Pour enregistrer, partager ou imprimer, touchez « {saveShare} » sous la carte.'], saetze: ['Indiquez seulement les informations que vous voulez montrer.'] },
       ],
       angehoerige: [
         { titel: 'Préparer ensemble', saetze: ['Choisissez ensemble les mots et les phrases utiles au quotidien.', 'Utilisez des photos personnelles, par exemple de personnes, de lieux ou d’objets.', 'Vous pouvez aussi enregistrer ensemble des voix pour les cases personnelles.', 'Placez les cases utiles là où elles sont faciles à toucher.', 'Essayez ensemble quelle taille de case et quelle voix conviennent.'] },
@@ -260,7 +261,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La scheda spiega agli altri che Lei ha l’afasia.'] },
         { steps: ['Sulla tavola tocchi «{card}» in alto.', 'Mostri lo schermo.'] },
-        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi «{edit}» sulla scheda.', 'Scelga che cosa deve dire la scheda. Più in basso trova «{lockScreen}» e «{drucken}».'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
+        { titel: 'Modificare, stampare o salvare la scheda', steps: ['Tocchi «{customize}» sotto la scheda.', 'Scelga che cosa deve dire la scheda. Per salvare, condividere o stampare, tocchi «{saveShare}» sotto la scheda.'], saetze: ['Inserisca solo informazioni che vuole mostrare agli altri.'] },
       ],
       angehoerige: [
         { titel: 'Preparare insieme', saetze: ['Scegliete insieme parole e frasi importanti nella vita di ogni giorno.', 'Usate foto personali, per esempio di persone, luoghi o oggetti.', 'Potete anche registrare insieme la voce per le caselle personali.', 'Mettete le caselle usate spesso dove si toccano facilmente.', 'Provate insieme quale grandezza e quale voce vanno bene.'] },
@@ -320,7 +321,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['La tarjeta explica a otras personas que usted tiene afasia.'] },
         { steps: ['En el tablero, toque «{card}» arriba.', 'Enseñe la pantalla.'] },
-        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque «{edit}» en la tarjeta.', 'Elija lo que debe decir la tarjeta. Más abajo encontrará «{lockScreen}» y «{drucken}».'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
+        { titel: 'Editar, imprimir o guardar la tarjeta', steps: ['Toque «{customize}» debajo de la tarjeta.', 'Elija lo que debe decir la tarjeta. Para guardar, compartir o imprimir, toque «{saveShare}» debajo de la tarjeta.'], saetze: ['Escriba solo información que quiera mostrar a otras personas.'] },
       ],
       angehoerige: [
         { titel: 'Prepararlo juntos', saetze: ['Elijan juntos palabras y frases importantes para el día a día.', 'Usen fotos personales, por ejemplo de personas, lugares u objetos.', 'También pueden hacer juntos grabaciones de voz para casillas personales.', 'Pongan las casillas que se usan mucho donde sea fácil tocarlas.', 'Prueben juntos qué tamaño de casilla y qué voz resultan cómodos.'] },
@@ -380,7 +381,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['O cartão explica a outras pessoas que você tem afasia.'] },
         { steps: ['Na prancha, toque em «{card}» no alto.', 'Mostre a tela.'] },
-        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque em «{edit}» no cartão.', 'Escolha o que o cartão deve dizer. Mais abaixo você encontra «{lockScreen}» e «{drucken}».'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
+        { titel: 'Editar, imprimir ou salvar o cartão', steps: ['Toque em «{customize}» abaixo do cartão.', 'Escolha o que o cartão deve dizer. Para salvar, compartilhar ou imprimir, toque em «{saveShare}» abaixo do cartão.'], saetze: ['Escreva só informações que você quer mostrar a outras pessoas.'] },
       ],
       angehoerige: [
         { titel: 'Preparar juntos', saetze: ['Escolham juntos palavras e frases importantes no dia a dia.', 'Usem fotos pessoais, por exemplo de pessoas, lugares ou objetos.', 'Vocês também podem fazer juntos gravações de voz para blocos pessoais.', 'Coloquem os blocos mais usados onde são fáceis de tocar.', 'Experimentem juntos qual tamanho de bloco e qual voz agradam.'] },
@@ -440,7 +441,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['De afasiekaart legt anderen uit dat u afasie hebt.'] },
         { steps: ['Tik op het bord bovenaan op ‘{card}’.', 'Laat het scherm zien.'] },
-        { titel: 'De kaart wijzigen, printen of bewaren', steps: ['Tik op de kaart op ‘{edit}’.', 'Kies wat er op de kaart moet staan. Verder naar beneden vindt u ‘{lockScreen}’ en ‘{drucken}’.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
+        { titel: 'De kaart wijzigen, printen of bewaren', steps: ['Tik onder de kaart op ‘{customize}’.', 'Kies wat er op de kaart moet staan. Tik onder de kaart op ‘{saveShare}’ om te bewaren, te delen of te printen.'], saetze: ['Vul alleen gegevens in die anderen mogen zien.'] },
       ],
       angehoerige: [
         { titel: 'Samen instellen', saetze: ['Kies samen woorden en zinnen die in het dagelijks leven belangrijk zijn.', 'Gebruik eigen foto’s, bijvoorbeeld van mensen, plaatsen of dingen.', 'U kunt ook samen stemopnamen maken voor persoonlijke tegels.', 'Zet veelgebruikte tegels op een makkelijke plek.', 'Probeer samen welke tegelgrootte en welke stem prettig zijn.'] },
@@ -500,7 +501,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afasikortet förklarar för andra att du har afasi.'] },
         { steps: ['Tryck på ”{card}” högst upp på tavlan.', 'Visa skärmen.'] },
-        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på ”{edit}” på kortet.', 'Välj vad som ska stå på kortet. Längre ner finns ”{lockScreen}” och ”{drucken}”.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
+        { titel: 'Ändra, skriva ut eller spara kortet', steps: ['Tryck på ”{customize}” under kortet.', 'Välj vad som ska stå på kortet. Tryck på ”{saveShare}” under kortet för att spara, dela eller skriva ut.'], saetze: ['Skriv bara uppgifter som du vill visa för andra.'] },
       ],
       angehoerige: [
         { titel: 'Ställ in tillsammans', saetze: ['Välj tillsammans ord och meningar som är viktiga i vardagen.', 'Använd egna foton, till exempel av människor, platser eller saker.', 'Ni kan också spela in röster till personliga rutor tillsammans.', 'Lägg rutor som används ofta så att de är lätta att nå.', 'Prova tillsammans vilken storlek och vilken röst som känns bra.'] },
@@ -560,7 +561,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Karta afazji wyjaśnia innym, że masz afazję.'] },
         { steps: ['Na tablicy dotknij u góry „{card}”.', 'Pokaż ekran.'] },
-        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij „{edit}” na karcie.', 'Wybierz, co ma być na karcie. Niżej znajdziesz „{lockScreen}” i „{drucken}”.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
+        { titel: 'Jak zmienić, wydrukować lub zapisać kartę', steps: ['Dotknij „{customize}” pod kartą.', 'Wybierz, co ma być na karcie. Aby zapisać, udostępnić lub wydrukować, dotknij „{saveShare}” pod kartą.'], saetze: ['Wpisuj tylko informacje, które chcesz pokazać innym.'] },
       ],
       angehoerige: [
         { titel: 'Ustawcie razem', saetze: ['Wybierzcie razem słowa i zdania ważne na co dzień.', 'Użyjcie własnych zdjęć, na przykład osób, miejsc lub przedmiotów.', 'Możecie też razem nagrać głos do własnych kafelków.', 'Często używane kafelki połóżcie tam, gdzie łatwo ich dotknąć.', 'Sprawdźcie razem, która wielkość kafelków i który głos są wygodne.'] },
@@ -620,7 +621,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Afazi kartı, başkalarına afaziniz olduğunu anlatır.'] },
         { steps: ['Panonun üstündeki “{card}” düğmesine dokunun.', 'Ekranı gösterin.'] },
-        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Karttaki “{edit}” düğmesine dokunun.', 'Kartta ne yazacağını seçin. Daha aşağıda “{lockScreen}” ve “{drucken}” seçeneklerini bulursunuz.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
+        { titel: 'Kartı değiştirme, yazdırma veya kaydetme', steps: ['Kartın altındaki “{customize}” düğmesine dokunun.', 'Kartta ne yazacağını seçin. Kaydetmek, paylaşmak veya yazdırmak için kartın altındaki “{saveShare}” düğmesine dokunun.'], saetze: ['Yalnızca başkalarının görmesini istediğiniz bilgileri yazın.'] },
       ],
       angehoerige: [
         { titel: 'Birlikte hazırlayın', saetze: ['Günlük hayatta önemli olan kelimeleri ve cümleleri birlikte seçin.', 'Kişisel fotoğraflar kullanın, örneğin kişilerin, yerlerin ya da eşyaların fotoğraflarını.', 'Kişisel kutucuklar için birlikte ses kaydı da yapabilirsiniz.', 'Sık kullanılan kutucukları kolay ulaşılan yerlere koyun.', 'Hangi kutucuk boyunun ve hangi sesin iyi geldiğini birlikte deneyin.'] },
@@ -680,7 +681,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Картка афазії пояснює іншим, що у Вас афазія.'] },
         { steps: ['На дошці торкніться вгорі «{card}».', 'Покажіть екран.'] },
-        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться «{edit}» на картці.', 'Виберіть, що має бути на картці. Нижче є «{lockScreen}» і «{drucken}».'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
+        { titel: 'Змінити, надрукувати або зберегти картку', steps: ['Торкніться «{customize}» під карткою.', 'Виберіть, що має бути на картці. Щоб зберегти, поділитися або надрукувати, торкніться «{saveShare}» під карткою.'], saetze: ['Вказуйте лише те, що можуть бачити інші.'] },
       ],
       angehoerige: [
         { titel: 'Налаштуйте разом', saetze: ['Разом виберіть слова й речення, важливі у щоденному житті.', 'Використовуйте особисті фото, наприклад людей, місць або речей.', 'Для власних плиток можна разом записати голос.', 'Поставте плитки, які часто потрібні, туди, де їх легко дістати.', 'Разом спробуйте, який розмір плиток і який голос підходять.'] },
@@ -740,7 +741,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['Карточка афазии объясняет другим, что у вас афазия.'] },
         { steps: ['На доске коснитесь вверху «{card}».', 'Покажите экран.'] },
-        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь «{edit}» на карточке.', 'Выберите, что должно быть на карточке. Ниже есть «{lockScreen}» и «{drucken}».'], saetze: ['Указывайте только то, что могут видеть другие.'] },
+        { titel: 'Изменить, распечатать или сохранить карточку', steps: ['Коснитесь «{customize}» под карточкой.', 'Выберите, что должно быть на карточке. Чтобы сохранить, поделиться или распечатать, коснитесь «{saveShare}» под карточкой.'], saetze: ['Указывайте только то, что могут видеть другие.'] },
       ],
       angehoerige: [
         { titel: 'Настройте вместе', saetze: ['Вместе выберите слова и предложения, важные в повседневной жизни.', 'Используйте личные фото, например людей, мест или вещей.', 'Для своих плиток можно вместе записать голос.', 'Поставьте плитки, которые часто нужны, туда, где их легко достать.', 'Вместе попробуйте, какой размер плиток и какой голос подходят.'] },
@@ -800,7 +801,7 @@ const RAW: Record<Language, HelpTexts> = {
       hilfeKarte: [
         { saetze: ['失语症卡片告诉别人您有失语症。'] },
         { steps: ['在沟通板上方点“{card}”。', '把屏幕给别人看。'] },
-        { titel: '修改、打印或保存卡片', steps: ['在卡片上点“{edit}”。', '选择卡片上要写的内容。下方有“{lockScreen}”和“{drucken}”。'], saetze: ['只写可以让别人看到的内容。'] },
+        { titel: '修改、打印或保存卡片', steps: ['点卡片下方的“{customize}”。', '选择卡片上要写的内容。要保存、分享或打印，请点卡片下方的“{saveShare}”。'], saetze: ['只写可以让别人看到的内容。'] },
       ],
       angehoerige: [
         { titel: '一起设置', saetze: ['一起选出日常生活中重要的词和句子。', '使用自己的照片，例如家人、地方或物品。', '可以一起为自己的图卡录音。', '把常用的图卡放在容易点到的地方。', '一起试试哪种图卡大小和声音合适。'] },
@@ -850,8 +851,8 @@ export function helpTexts(language: Language): HelpTexts {
     largeKeys: f.writePage.largeKeys,
     wort: f.writePage.wortFinden.titel,
     wordButton: fillProvider(f.writePage.wortFinden.knopf),
-    drucken: f.cardPage.drucken,
-    lockScreen: f.cardPage.lockScreen,
+    customize: CARD_TEXTS[language].customize,
+    saveShare: CARD_TEXTS[language].saveShare,
     edit: f.myPage.listenEdit,
     printMine: f.boardTools.tafelDrucken,
     showSpeak: f.client.showAndSpeak,

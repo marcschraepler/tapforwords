@@ -11,9 +11,9 @@ import { CARD_TEXTS } from '../src/lib/card-texts.ts';
 const PORT = 4629;
 const TARGET = 'docs/launch/aphasia-card';
 const LINES = {
-  en: ['A card that explains what helps', 'Show it, have it read aloud or print it.', 'tapforwords.app/my-card'],
-  de: ['Ein Ausweis, der erklärt, was hilft', 'Zeigen, vorlesen lassen oder drucken.', 'tapforwords.app/de/my-card'],
-  fr: ['Une carte qui explique ce qui aide', 'À montrer, à faire lire ou à imprimer.', 'tapforwords.app/fr/my-card'],
+  en: ['A card that explains what helps', 'Show it, have it read aloud or share it.', 'tapforwords.app/my-card'],
+  de: ['Ein Ausweis, der erklärt, was hilft', 'Zeigen, vorlesen lassen oder teilen.', 'tapforwords.app/de/my-card'],
+  fr: ['Une carte qui explique ce qui aide', 'À montrer, à faire lire ou à partager.', 'tapforwords.app/fr/my-card'],
 };
 const SIZES = [['portrait', 1080, 1350], ['story', 1080, 1920], ['wide', 1200, 630]];
 
@@ -25,9 +25,8 @@ try {
   for (const [language, [title, text, address]] of Object.entries(LINES)) {
     const phone = await browser.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 3 });
     await phone.goto(`http://localhost:${PORT}/${language === 'en' ? '' : `${language}/`}my-card/`);
-    await phone.locator('.sk-start [data-app-card]').click();
     await phone.waitForTimeout(600);
-    const card = (await phone.locator('[data-app-large-card] article:visible').first().screenshot()).toString('base64');
+    const card = (await phone.locator('[data-app-card-preview] article').first().screenshot()).toString('base64');
     await phone.close();
     for (const [name, width, height] of SIZES) {
       const wide = width > height;

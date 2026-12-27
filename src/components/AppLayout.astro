@@ -8,10 +8,9 @@ import { Icon } from 'astro-icon/components';
 import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DesktopColumn from './app/DesktopColumn.astro';
-import AphasiaCard from './app/AphasiaCard.astro';
 import AppHeader from './app/AppHeader.astro';
 import AppFooter from './app/AppFooter.astro';
-import { languageAlternates, languageTag, LANGUAGES, APP_NAMES, APP_BASES } from '../lib/bases';
+import { languageAlternates, LANGUAGES, APP_BASES } from '../lib/bases';
 import { BAR } from '../lib/worker';
 import { hreflangPair, pagePath, appContent, cardPreviewImage, previewImage, type PageKey, type Language } from '../lib/app';
 import { BOARD_IDS, boardPath, cardAddress, SITE_ORIGIN, type BoardId } from '../lib/board-templates';
@@ -19,7 +18,6 @@ import { CARD_TEXTS } from '../lib/card-texts';
 import { NATIVE } from '../lib/native';
 import { audioDirectory } from '../lib/voice-data';
 import { FIRST_USE_ACTIVE, FIRST_USE_KNOWN } from '../lib/first-use';
-import { CARD_ANSWERS } from '../lib/card-answers';
 
 interface Props {
   language: Language;
@@ -72,10 +70,8 @@ const backToo = [...(zurueckAuch ?? []), ...boards];
 const base = own?.basis ?? f.basis;
 const addressOf = pathOf ?? ((l: Language) => pagePath(l, page as PageKey));
 const clientTexts = JSON.stringify({ language, basis: base, t: own ? {} : f.client, karte: own ? undefined : f.karte }).replace(/</g, '\\u003c');
-const withCard = !own && (page === 'tafel' || page === 'schreiben' || page === 'karte');
-const withCardTexts = withCard || page === 'karteDrucken';
+const withCardTexts = !own && (['karte', 'karteDrucken', 'karteSpeichern', 'ausweis'] as string[]).includes(page);
 const cardsTexts = withCardTexts ? JSON.stringify(Object.fromEntries(LANGUAGES.map((s) => [s, appContent(s).karte]))).replace(/</g, '\\u003c') : '';
-const answersTexts = CARD_ANSWERS && withCard ? JSON.stringify(Object.fromEntries(LANGUAGES.map((s) => [s, appContent(s).antworten.map((a) => ({ word: a.wort ?? a.text, text: a.text }))]))).replace(/</g, '\\u003c') : '';
 const languages = Object.keys(own?.pfade ?? APP_BASES) as Language[];
 const headLanguagePaths = Object.fromEntries(languages.map((s) => [s, own ? own.pfade[s] : addressOf(s)])) as Partial<Record<Language, string>>;
 const og = own ? undefined : page === 'karte' ? cardPreviewImage(language) : previewImage(language);
@@ -219,7 +215,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     <slot name="fuss" />
     <slot name="blatt" />
 
-    <dialog class="app-large" data-app-large aria-label={t.largeLabel} data-label={t.largeLabel} data-card-label={f.karte?.aphasiaCardTitle}>
+    <dialog class="app-large" data-app-large aria-label={t.largeLabel}>
       {/* Focus on the surface instead of a button: no outline around the way back, nothing gets triggered by accident with Enter. */}
       <div class="app-large-inner" tabindex="-1" autofocus>
         <p class="sr-only" role="status" data-app-announcement></p>
@@ -228,40 +224,13 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
             <Icon name="ph:caret-left-bold" aria-hidden="true" />
             <span>{t.zurueck}</span>
           </button>
-          {withCard && (
-            <label class="app-cardlanguage" data-app-cardlanguage-field hidden>
-              <Icon name="ph:globe-bold" aria-hidden="true" />
-              <span class="sr-only">{f.cardPage.cardLanguage}</span>
-              <select data-app-cardlanguage>
-                {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)} selected={s === language}>{APP_NAMES[s]}</option>)}
-              </select>
-              <Icon name="ph:caret-down-bold" aria-hidden="true" />
-            </label>
-          )}
           <slot name="gross-ecke" />
         </div>
         <div class="app-large-stage" data-app-large-stage>
           <img class="app-large-image" data-app-large-image alt={t.photoAlt} hidden />
           <span class="app-large-sign" data-app-large-sign aria-hidden="true" hidden></span>
           <p class="app-large-text" data-app-large-text></p>
-          {(page === 'tafel' || page === 'schreiben' || page === 'karte') && (
-            <div class="app-large-card" data-app-large-card tabindex="0" role="group" aria-label={f.karte.aphasiaCardTitle} hidden>
-              <p class="app-large-hint app-freetext-hint" data-app-freetext-hint hidden>{f.cardPage.freeTextNotice}</p>
-              <AphasiaCard language={language} groesse="voll" withCallLink />
-            </div>
-          )}
         </div>
-        {CARD_ANSWERS && withCard && (
-          <div class="app-card-answers" data-app-card-answers hidden>
-            <script type="application/json" is:inline set:html={answersTexts} />
-            {f.antworten.map((s, i) => (
-              <button type="button" class:list={['app-yn-button', ['app-yes', 'app-no', 'app-white'][i]]} aria-pressed="false">
-                <Icon name={['ph:check-bold', 'ph:x-bold', 'ph:question-mark-bold'][i]} aria-hidden="true" />
-                <span>{s.wort}</span>
-              </button>
-            ))}
-          </div>
-        )}
         <p class="app-large-hint" data-app-no-voice hidden>{t.noVoice}</p>
         <div class="app-large-buttons">
           <div class="app-large-helper">
@@ -269,8 +238,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
               <Icon name="ph:speaker-high-bold" class="app-n-say" aria-hidden="true" />
               <span class="app-wave" aria-hidden="true"><span></span><span></span><span></span></span>
               <Icon name="ph:stop-bold" class="app-n-stop" aria-hidden="true" />
-              <span class="app-n-say app-n-replay">{t.replayed}</span>
-              <span class="app-n-say app-n-read">{t.readAloud}</span>
+              <span class="app-n-say">{t.replayed}</span>
               <span class="app-n-stop">{t.stopp}</span>
             </button>
           </div>
@@ -284,7 +252,7 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     </div>
   </div>
   {/* The apps never show the wide layout; without it every page of the package is smaller. */}
-  {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : pathOf ? pathOf(language) : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
+  {!NATIVE && <DesktopColumn language={language} qrPath={own ? undefined : pathOf ? pathOf(language) : page === 'karte' ? f.pfade.karte : f.basis} board={board} hinweis={own ? 'fest' : page === 'tafel' || page === 'schreiben' || page === 'zeichnen' || page === 'karte' ? page : 'keiner'} />}
   </div>
   {!own && <AppFooter language={language} onlyDesktop />}
   </div>
@@ -781,7 +749,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
 
   /* On very short phones the third tile row otherwise does not fit on screen. */
   @media screen and (max-height: 600px) and (orientation: portrait), screen and (min-width: 80rem) and (max-height: 44rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (not (display-mode: standalone)) {
-    .app-content:has(.app-tile-card) .app-tiles { grid-template-rows: repeat(var(--app-rows), minmax(4.25rem, 1fr)); grid-auto-rows: minmax(4.25rem, 1fr); gap: 0.25rem; }
   }
 
   /* Fixed tile grid: 2 × 3 directly below the header, without scrolling */
@@ -874,7 +841,6 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
   .app-tile-photo { overflow: hidden; }
   .app-tile-photo img { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; }
   .app-phototext { flex: none; max-width: 100%; overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
-  .app-tile-card { border-color: var(--app-blue); background: var(--app-blue-light); color: var(--app-blue-deep); }
   .app-tiles li.app-tile-landscape-li { grid-column: 1 / -1; container-type: normal; }
   .app-tiles:not(.app-tiles-scale) li.app-tile-landscape-li .app-tile-landscape {
     flex-direction: row;
@@ -1356,38 +1322,22 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     .app-large .app-large-inner :is(.app-large-back, .app-large-edit, .app-large-replay) { min-height: 48px; padding-block: 0; font-size: min(1.125rem, 6.5dvh); }
     .app-large-inner.app-picture .app-large-text:not(.app-large-long) { font-size: clamp(min(2rem, 13dvh), 9vw, min(2.75rem, 13dvh)); }
     .app-large-inner.app-picture .app-large-stage > .app-large-image { max-height: 45dvh; }
-    .app-large-inner:has(.app-large-card:not([hidden])) { max-width: 52rem; }
-  }
-  .app-large-card { position: relative; scrollbar-gutter: stable both-edges; display: flex; flex-direction: column; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.125rem 0; }
-  .app-large-card[hidden] { display: none; }
-  .app-large-card:focus { outline: none; }
-  .app-large-card:focus-visible { outline: 3px solid var(--color-brand-blue); outline-offset: -3px; border-radius: 1rem; }
-  /* With large text the header would leave no room for the card: then everything scrolls, only the way back stays. */
-  @media screen and (max-height: 45em), screen and (max-width: 20em) {
-    .app-large-inner:has(.app-large-card:not([hidden])) { height: auto; min-height: 100%; }
-    .app-large-inner:has(.app-large-card:not([hidden])) .app-large-stage,
-    .app-large-inner .app-large-card:not([hidden]) { flex: none; max-height: none; overflow: visible; }
-    .app-large-inner:has(.app-large-card:not([hidden])) .app-large-header { position: sticky; top: 0; z-index: 2; background: var(--app-surface); }
-    .app-large-inner:has(.app-large-card:not([hidden])) .app-large-buttons { position: sticky; bottom: 0; z-index: 2; padding-block: 0.375rem; background: var(--app-surface); }
-  }
+    }
   .app-card-answers { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 0.5rem; }
   .app-card-answers[hidden] { display: none; }
   .app-card-answers .app-yn-button[aria-pressed='true'] { outline: 4px solid var(--app-ink); outline-offset: 1px; }
-  /* Without this the column squashes the card (overflow: hidden) and cuts it off at the bottom instead of scrolling. */
-  .app-large-card > * { flex-shrink: 0; }
   .app-large-header { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem; }
   .app-cardlanguage { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; gap: 0.25rem; max-width: 100%; padding-inline: 0.5rem; border: 1.5px solid var(--app-line-button); border-radius: 999px; background: var(--app-surface); color: var(--app-ink); }
-  .app-cardlanguage[hidden] { display: none; }
-  .app-cardlanguage svg { width: 1.25rem; height: 1.25rem; flex: none; pointer-events: none; }
-  .app-cardlanguage select { appearance: none; min-width: 0; min-height: 3rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: min(1.0625rem, 7.5vw); font-weight: 600; cursor: pointer; }
+  .app-cardlanguage svg { width: min(1.25rem, 6vw); height: min(1.25rem, 6vw); flex: none; pointer-events: none; }
+  .app-cardlanguage select { appearance: none; min-width: 0; min-height: 3rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: min(1.0625rem, 5vw); font-weight: 600; cursor: pointer; }
+  .app-bar-below:has(.app-cardlanguage) { row-gap: 0.375rem; }
+  /* With very large text, “Back” and the language do not fit side by side. */
+  .app-bar-below:has(.app-cardlanguage) .app-back { font-size: min(1.0625rem, 5vw); }
   /* Focus belongs to the whole control, not to the rectangle of the field inside it. */
   .app .app-cardlanguage select:focus-visible { outline: none; }
   .app-cardlanguage:has(select:focus-visible) { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
   .app-freetext-hint { margin-bottom: 0.5rem; }
   .app-freetext-hint[hidden] { display: none; }
-  .app-large-inner:has(.app-large-card:not([hidden])) .app-large-stage { justify-content: flex-start; }
-  .app-large-inner:has(.app-large-card:not([hidden])) .app-n-replay { display: none; }
-  .app-large-inner:not(:has(.app-large-card:not([hidden]))) .app-n-read { display: none; }
   .app-large-buttons { display: grid; gap: 0.5rem; }
   .app-large-helper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem; }
   .app-large-hint { margin: 0; font-size: 1.125rem; line-height: 1.4; text-align: center; color: var(--app-ink); }

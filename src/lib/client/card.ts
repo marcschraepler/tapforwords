@@ -1,3 +1,4 @@
+import { appAddress } from './address';
 import { historyGuard } from './history-guard';
 import { announce } from './announcement';
 import { trackUmami } from '../umami-track';
@@ -64,6 +65,7 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
   box.querySelectorAll<HTMLElement>('[data-sk-contact-wrap]').forEach((el) => (el.hidden = !contact));
   box.querySelectorAll<HTMLElement>('[data-sk="anrufen-wrap"]').forEach((el) => (el.hidden = !k.anrufen));
   box.querySelectorAll<HTMLElement>('[data-sk-footer-wrap]').forEach((el) => (el.hidden = !k.name && !contact));
+  box.querySelectorAll<HTMLElement>('[data-sk-body]').forEach((el) => (el.hidden = !k.bitten.length && !k.schwer.length && !k.dank && !k.name && !contact));
   const link = box.querySelector<HTMLAnchorElement>('[data-sk-call-link]');
   if (link) {
     link.hidden = !k.tel;
@@ -98,45 +100,65 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
   });
 }
 
+export const hasOwnText = (card: Card): boolean => (card.kopf === 'eigen' && card.eigen !== '') || card.eigeneBitte !== '';
+
 /** The card texts of another language are embedded only on the pages that offer the choice. */
-function textsIn(language: Language): AppTexts['karte'] | undefined {
+export function textsIn(language: Language): AppTexts['karte'] | undefined {
   const { language: page, karte } = pageTexts();
   if (language === page) return karte;
   return (JSON.parse(document.getElementById('app-cards')?.textContent ?? '{}') as Partial<Record<Language, AppTexts['karte']>>)[language];
 }
 
+let chosen: { page: Language; language: Language } | undefined;
+
+/** Language of the card: stays the same from the shown card to saving and printing it, and never changes the app. */
+export const cardLanguage = (): Language => {
+  const { language: page } = pageTexts();
+  return chosen?.page === page ? chosen.language : page;
+};
+
+/** Away from the card the choice ends: the next person it is shown to may speak another language. */
+export const forgetCardLanguage = (): void => {
+  chosen = undefined;
+};
+
+export function cardLanguageChoice(root: HTMLElement, signal: AbortSignal, changed: () => void): void {
+  const field = root.querySelector<HTMLSelectElement>('[data-app-cardlanguage]');
+  if (!field) return;
+  field.value = cardLanguage();
+  field.addEventListener(
+    'change',
+    () => {
+      chosen = { page: pageTexts().language, language: field.value as Language };
+      changed();
+    },
+    { signal },
+  );
+}
+
 /** Without this a page left open shows, prints or saves the card as it was before a change in another window. */
-function onOtherChange(update: () => void, signal: AbortSignal): void {
+export function onOtherChange(update: () => void, signal: AbortSignal): void {
   window.addEventListener('pageshow', (e) => e.persisted && update(), { signal });
   window.addEventListener('storage', (e) => (e.key === STORAGE_KEYS.APP_CARD || e.key === null) && update(), { signal });
 }
 
-/** Full-screen card in the chosen card language; returns the read-aloud text, whole and in pieces. The app language stays. */
-export function cardInLanguage(box: HTMLElement, language: Language): Pick<CardContent, 'spoken' | 'parts'> {
+/** Fills the card in the chosen language; returns the read-aloud text, whole and in pieces. */
+export function cardInLanguage(box: HTMLElement, language: Language, card: Card = customCard()): Pick<CardContent, 'spoken' | 'parts'> {
   const { language: page } = pageTexts();
   const texts = textsIn(language);
   if (!texts) return { spoken: '', parts: [] };
-  const card = customCard();
   const content = cardContent(texts, card);
   fillCard(box, content, language === page ? undefined : page);
   const article = box.querySelector('article');
   article?.setAttribute('lang', languageTag(language));
   article?.setAttribute('aria-label', content.aphasiaCardTitle);
   const notice = box.querySelector<HTMLElement>('[data-app-freetext-hint]');
-  const freeText = (card.kopf === 'eigen' && card.eigen !== '') || card.eigeneBitte !== '';
-  if (notice) notice.hidden = language === page || !freeText;
+  if (notice) notice.hidden = language === page || !hasOwnText(card);
   return content;
 }
 
-/** Page “My aphasia card”: shows the current personal card directly. */
-export function cardShow(root: HTMLElement, signal: AbortSignal): void {
-  const view = root.querySelector<HTMLElement>('[data-app-card-view]');
-  const texts = pageTexts().karte;
-  if (!view || !texts) return;
-  const show = () => fillCard(view, cardContent(texts, customCard()));
-  onOtherChange(show, signal);
-  show();
-}
+/** Up to this many requests a card is read at a glance; more are allowed, with a hint. */
+const REQUESTS_EASY = 5;
 
 /** Page “Edit my card”: every change is saved locally right away. */
 export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
@@ -147,12 +169,43 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   const error = form.querySelector<HTMLElement>('[data-app-card-error]')!;
   const ownField = form.querySelector<HTMLElement>('[data-app-card-own]')!;
   const groups = [...form.querySelectorAll<HTMLElement>('[data-app-card-group]')];
-  const lockRow = form.querySelector<HTMLElement>('[data-app-card-lock]');
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const boxes = (name: string) => Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
   const TEXT_FIELDS = ['eigen', 'eigeneBitte', 'name', 'kontaktName', 'kontaktTelefon'] as const;
+  const moreCount = form.querySelector<HTMLElement>('[data-app-card-more-count]')!;
+  const long = form.querySelector<HTMLElement>('[data-app-card-long]')!;
+  const auto = form.querySelector<HTMLElement>('[data-app-card-auto]')!;
   let reported = false;
   let unsaved = false;
+
+  // “More options” is a second view of the same form: “Back” on the page, in the browser and by gesture leads to the first one.
+  const opens = form.querySelector<HTMLButtonElement>('[data-app-card-open-more]')!;
+  const intro = root.querySelector<HTMLElement>('.app-content > .app-intro');
+  let more = false;
+  let before = 0;
+  const place = (open: boolean) => {
+    more = open;
+    root.querySelectorAll<HTMLElement>('[data-app-card-more]').forEach((el) => (el.hidden = !open));
+    root.querySelectorAll<HTMLElement>('[data-app-card-main]').forEach((el) => (el.hidden = open));
+    if (intro) intro.hidden = open;
+  };
+  const closeMore = () => {
+    place(false);
+    window.scrollTo(0, before);
+    opens.focus({ preventScroll: true });
+  };
+  const guard = historyGuard(signal, () => (more ? closeMore : null));
+  opens.addEventListener(
+    'click',
+    () => {
+      before = window.scrollY;
+      place(true);
+      guard.arm();
+      window.scrollTo(0, 0);
+      root.querySelector<HTMLElement>('h1 [data-app-card-more]')?.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 
   groups.forEach((group) => {
     const button = group.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
@@ -168,29 +221,39 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
   });
 
   /** A closed group must still say that something in it is on the card. */
-  const countGroups = () =>
+  const countGroups = () => {
+    let all = 0;
     groups.forEach((group) => {
-      const inputs = [...group.querySelectorAll<HTMLInputElement>('input')].filter((x) => x.name !== 'aufSperrbild' && x.name !== 'eigen');
+      const inputs = [...group.querySelectorAll<HTMLInputElement>('input')].filter((x) => x.name !== 'eigen');
       const n = inputs.filter((x) => (x.type === 'radio' ? x.checked && x.value !== DEFAULT_CARD.kopf : x.type === 'checkbox' ? x.checked : x.value.trim() !== '')).length;
       const count = group.querySelector<HTMLElement>('[data-app-card-count]')!;
       count.textContent = n ? `${count.dataset.label}: ${n}` : '';
       count.hidden = !n;
+      all += n;
     });
+    moreCount.textContent = all ? `${moreCount.dataset.label}: ${all}` : '';
+    moreCount.hidden = !all;
+  };
 
+  let filled = false;
   const show = (card: Card) => {
     ownField.hidden = card.kopf !== 'eigen';
-    if (lockRow) lockRow.hidden = !hasContact(card);
+    const tooLong = card.bitten.length + (card.eigeneBitte ? 1 : 0) > REQUESTS_EASY;
+    if (tooLong && long.hidden && filled) announce(long.textContent ?? '');
+    long.hidden = !tooLong;
+    filled = true;
     countGroups();
   };
 
+  let agreed = false;
   const load = () => {
     const k = customCard();
+    agreed = k.aufSperrbild;
     boxes('kopf').forEach((x) => (x.checked = x.value === k.kopf));
     boxes('schwer').forEach((x) => (x.checked = (k.schwer as string[]).includes(x.value)));
     boxes('bitten').forEach((x) => (x.checked = (k.bitten as string[]).includes(x.value)));
     TEXT_FIELDS.forEach((n) => (field(n).value = k[n]));
     field('dank').checked = k.dank;
-    field('aufSperrbild').checked = k.aufSperrbild;
     show(k);
   };
 
@@ -201,7 +264,8 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
       bitten: boxes('bitten').filter((x) => x.checked).map((x) => x.value),
       ...Object.fromEntries(TEXT_FIELDS.map((n) => [n, field(n).value])),
       dank: field('dank').checked,
-      aufSperrbild: field('aufSperrbild').checked,
+      // As it was when the form was filled: retyping a name must not take the consent away. Decided on the page of the lock screen; without a name or phone number there is nothing to agree to any more.
+      aufSperrbild: agreed && TEXT_FIELDS.slice(2).some((n) => field(n).value.trim() !== ''),
     });
 
   const adopt = () => {
@@ -212,6 +276,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
     const ok = saveCard(card);
     unsaved = !ok;
     error.hidden = ok;
+    auto.hidden = !ok;
     // Filled only now: a status region is announced when its text changes, and once is enough while typing.
     const text = ok ? (status.dataset.text ?? '') : '';
     if (status.textContent !== text) status.textContent = text;
@@ -223,13 +288,36 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
     staysStored();
   };
 
+  // A bar that takes a quarter of the screen hides more than it helps; what has the focus must stay clear of it.
+  const bar = form.querySelector<HTMLElement>('.skb-ende')!;
+  const measure = new ResizeObserver(() => {
+    const low = bar.offsetHeight > innerHeight * 0.25;
+    bar.toggleAttribute('data-static', low);
+    form.style.setProperty('--skb-bar', low ? '1rem' : `${bar.offsetHeight + 32}px`);
+  });
+  [document.documentElement, bar].forEach((el) => measure.observe(el));
+  signal.addEventListener('abort', () => measure.disconnect());
+
   form.addEventListener('input', adopt, { signal });
   form.addEventListener('submit', (e) => e.preventDefault(), { signal });
   // Before the page's own handling of “Back”.
   root.addEventListener(
     'click',
     (e) => {
-      if (!unsaved || !(e.target as Element).closest('[data-app-card-done], [data-app-back], .app-path-link')) return;
+      const target = e.target as Element;
+      if (more && target.closest('[data-app-back]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (guard.steps()) history.back();
+        else closeMore();
+        return;
+      }
+      if (!target.closest('[data-app-card-done], [data-app-back]')) return;
+      if (!unsaved) {
+        // “Done” leaves both views at once: with nothing held, going back also passes the extra history entry.
+        more = false;
+        return;
+      }
       // Leaving would lose the change. The second tap still leaves: nobody is held on the page.
       e.preventDefault();
       e.stopPropagation();
@@ -250,7 +338,7 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
 /** The images for the save links: the Content Security Policy forbids `fetch` on blob: addresses. */
 export const customImages = new WeakMap<HTMLAnchorElement, Blob>();
 
-/** ID card page: lock screen image from the own card; without customisation the fixed image stays. */
+/** Lock screen page: the image is always made on the device, in the language chosen for the card. */
 export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const box = root.querySelector<HTMLElement>('[data-app-card-output]');
   const texts = pageTexts().karte;
@@ -262,10 +350,8 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const choiceList = box.querySelector<HTMLElement>('[data-app-lock-list]')!;
   const full = box.querySelector<HTMLElement>('[data-app-lock-full]')!;
   const unsaved = box.querySelector<HTMLElement>('[data-app-lock-unsaved]')!;
-  const fixed = { src: image.getAttribute('src')!, href: link.getAttribute('href')! };
   const loads = box.querySelector<HTMLElement>('[data-app-image-loading]')!;
-  const customise = box.querySelector<HTMLElement>('[data-app-customize-row]')!;
-  const row = customise.querySelector<HTMLElement>('[data-app-lock-note]');
+  const row = box.querySelector<HTMLElement>('[data-app-lock-note]');
   const showError = (failed: boolean) => {
     loads.hidden = true;
     error.hidden = !failed;
@@ -278,12 +364,11 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   let run = 0;
 
   const details = (card: Card, choice: readonly string[]): LockScreenDetails => {
-    const content = cardContent(texts, card);
-    return { content: lockContent(content, card, choice), withPerson: card.aufSperrbild, shortAddress: box.dataset.shorturl ?? '' };
+    const content = cardContent(textsIn(cardLanguage()) ?? texts, card);
+    return { content: lockContent(content, card, choice), withPerson: card.aufSperrbild, shortAddress: appAddress(cardLanguage()) };
   };
 
   const showChoice = (card: Card, choice: readonly string[]) => {
-    customise.hidden = false;
     choiceField.hidden = false;
     const content = cardContent(texts, card);
     const item: { id: LockId | 'person'; text: string }[] = lockItem(card, content);
@@ -303,9 +388,8 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const show = async () => {
     const mein = ++run;
     const card = customCard();
-    const customised = !isDefault(card);
-    // While the own image is being created, the default image must neither appear nor be saved.
-    if (customised && !address) {
+    // While the image is being made, nothing older may appear or be saved.
+    if (!address) {
       loads.hidden = false;
       announce(loads.textContent ?? '');
       image.removeAttribute('src');
@@ -315,14 +399,12 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     // The short version is easier to read from a distance; everything else can be ticked.
     let choice = lockChoice(card);
     let leftOut = false;
-    if (customised) {
-      const fits = await lockScreenMeasure().catch(() => null);
-      while (fits && choice.length && !fits(details(card, choice))) {
-        choice = lockWithoutLast(choice);
-        leftOut = true;
-      }
-      blob = fits ? await drawLockScreen(details(card, choice)).catch(() => null) : null;
+    const fits = await lockScreenMeasure().catch(() => null);
+    while (fits && choice.length && !fits(details(card, choice))) {
+      choice = lockWithoutLast(choice);
+      leftOut = true;
     }
+    if (fits) blob = await drawLockScreen(details(card, choice)).catch(() => null);
     if (signal.aborted || mein !== run) return;
     showChoice(card, choice);
     if (row) row.textContent = (leftOut ? row.dataset.full : row.dataset.text) ?? '';
@@ -330,11 +412,10 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     address = blob ? URL.createObjectURL(blob) : '';
     if (blob) customImages.set(link, blob);
     else customImages.delete(link);
-    // If the own image fails, the default image must not be saved unnoticed.
-    showError(customised && !blob);
-    if (customised && !blob) return;
-    image.src = address || fixed.src;
-    link.href = address || fixed.href;
+    showError(!blob);
+    if (!blob) return;
+    image.src = address;
+    link.href = address;
   };
 
   choiceList.addEventListener(
@@ -365,6 +446,7 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     { signal },
   );
 
+  cardLanguageChoice(root, signal, () => void show());
   onOtherChange(() => void show(), signal);
   signal.addEventListener('abort', () => address && URL.revokeObjectURL(address));
   sheets(box, signal);
@@ -373,7 +455,9 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   void show();
 }
 
-function sheets(box: HTMLElement, signal: AbortSignal): void {
+/** `opens`: may do the work without the sheet and answer `false`. */
+export function sheets(box: HTMLElement, signal: AbortSignal, opens: (button: HTMLButtonElement) => boolean = () => true): void {
+  let opener: HTMLButtonElement | null = null;
   const frame = box.closest<HTMLElement>('[data-app-root]') ?? box;
   const guard = historyGuard(signal, () => {
     const open = box.querySelector<HTMLDialogElement>('dialog[open]');
@@ -386,6 +470,8 @@ function sheets(box: HTMLElement, signal: AbortSignal): void {
     button.addEventListener(
       'click',
       () => {
+        if (!opens(button)) return;
+        opener = button;
         alignSheet(dialog, frame);
         dialog.showModal();
         guard.arm();
@@ -393,7 +479,7 @@ function sheets(box: HTMLElement, signal: AbortSignal): void {
       { signal },
     );
     dialog.querySelector('[data-app-sheet-close]')?.addEventListener('click', close, { signal });
-    dialog.addEventListener('close', () => button.focus(), { signal });
+    dialog.addEventListener('close', () => opener === button && button.focus(), { signal });
     makeSheetClosable(dialog, close, signal);
     signal.addEventListener('abort', close);
   });
@@ -464,8 +550,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
   if (!box || !page.karte) return;
   const formats = [...box.querySelectorAll<HTMLInputElement>('input[name="format"]')];
   const notice = box.querySelector<HTMLElement>('[data-app-print-close-full]');
-  const info = box.querySelector<HTMLElement>('[data-app-print-info]');
-  const [first, second] = ['sprache', 'sprache2'].map((name) => box.querySelector<HTMLSelectElement>(`select[name="${name}"]`));
+  const second = box.querySelector<HTMLSelectElement>('select[name="sprache2"]');
   const contact = box.querySelector<HTMLInputElement>('input[name="kontakt"]');
   const contactRow = box.querySelector<HTMLElement>('[data-app-print-contact]');
   const freeText = box.querySelector<HTMLElement>('[data-app-print-freetext]');
@@ -479,7 +564,6 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
 
   const placeFormat = (large: boolean) => {
     box.dataset.large = String(large);
-    if (info) info.hidden = large;
     formats.forEach((f) => (f.checked = (f.value === 'gross') === large));
   };
 
@@ -488,22 +572,42 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
     ready = null;
     if (failed) failed.hidden = true;
     const mine = run;
-    const file = import('./card-pdf').then(({ cardPdf }) => cardPdf(cardsOf(box), box.dataset.large === 'true', languageTag((first?.value as Language) || page.language), box.dataset.file || 'card.pdf'));
+    const file = import('./card-pdf').then(({ cardPdf }) => cardPdf(cardsOf(box), box.dataset.large === 'true', languageTag(cardLanguage()), box.dataset.file || 'card.pdf'));
     file.catch(() => undefined);
     if (mine === run) ready = file;
   };
+
+  const more = box.querySelector<HTMLButtonElement>('[data-app-print-second]');
+  more?.addEventListener(
+    'click',
+    () => {
+      const open = more.getAttribute('aria-expanded') !== 'true';
+      more.setAttribute('aria-expanded', String(open));
+      second!.closest('label')!.hidden = !open;
+      if (!open && second!.value) {
+        second!.value = '';
+        show();
+      }
+    },
+    { signal },
+  );
 
   const show = () => {
     const mine = ++run;
     // A PDF prepared before must not be saved after the contact was unticked.
     ready = null;
+    placeLink();
     const stored = customCard();
     if (contactRow) contactRow.hidden = !hasContact(stored);
     const card = contact && !contact.checked ? withoutContact(stored) : stored;
-    const main = (first?.value as Language) || page.language;
+    const main = cardLanguage();
     const extra = (second?.value ?? '') as Language | '';
-    const own = (card.kopf === 'eigen' && card.eigen !== '') || card.eigeneBitte !== '';
-    if (freeText) freeText.hidden = !own || (main === page.language && (!extra || extra === page.language));
+    const own = hasOwnText(card);
+    if (freeText) {
+      const same = !own || (main === page.language && (!extra || extra === page.language));
+      if (!same && freeText.hidden) announce(freeText.textContent ?? '');
+      freeText.hidden = same;
+    }
     let sides = 0;
     box.querySelectorAll<HTMLElement>('[data-app-print-language]').forEach((part, i) => {
       const language = i === 0 ? main : extra === main ? '' : extra;
@@ -546,13 +650,19 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
       { signal },
     ),
   );
-  [first, second, contact].forEach((field) => field?.addEventListener('change', show, { signal }));
+  [second, contact].forEach((field) => field?.addEventListener('change', show, { signal }));
+  cardLanguageChoice(root, signal, show);
 
   // The ready-made file is on the website only; without internet the link would end on an error page.
-  const placeLink = () => online && (online.hidden = !navigator.onLine);
+  const placeLink = () => {
+    if (!online) return;
+    // It is the standard card: next to somebody's own card it would be taken for that one.
+    online.hidden = !navigator.onLine || !isDefault(customCard());
+    const link = online.querySelector('a')!;
+    link.href = link.href.replace(/[a-z]+(?=\.pdf$)/, cardLanguage());
+  };
   window.addEventListener('online', placeLink, { signal });
   window.addEventListener('offline', placeLink, { signal });
-  placeLink();
 
   save?.addEventListener(
     'click',

@@ -269,18 +269,23 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
 
 /** ID card page: on the iPhone via the share menu so that “Bild sichern” lands in Photos. */
 export function imageSave(root: HTMLElement, signal: AbortSignal): void {
+  let busy = false;
   root.querySelector<HTMLAnchorElement>('[data-app-image-save]')?.addEventListener(
     'click',
     async (e) => {
       if (!(iphone() || inApp()) || !navigator.canShare) return;
       const link = e.currentTarget as HTMLAnchorElement;
       e.preventDefault();
+      if (busy) return;
+      busy = true;
       try {
         const blob = customImages.get(link) ?? (await (await fetch(link.href)).blob());
         await partsOrLoad(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
       } catch {
         if (inApp()) document.dispatchEvent(new CustomEvent('app-output-error'));
         else location.href = link.href;
+      } finally {
+        busy = false;
       }
     },
     { signal },

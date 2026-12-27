@@ -1,19 +1,24 @@
-import { asBlob } from './shrink-image';
+import { asBlob, decoded, drawWithin } from './shrink-image';
+import { tileImage } from '../images';
 import type { CardContent } from '../card';
 
-/** The same design as the fixed images from scripts/generate-og.mjs, here from the own card. */
+/** Size of an iPhone Pro Max; other phones crop at the edges, not in the middle. */
 const B = 1290;
 const H = 2796;
-const INNER = 970;
+const LEFT = 120;
+const INNER = B - 2 * LEFT;
+/** Above are the time and date. */
 const TOP = 880;
-/** Box and footer lines end at 2500 px: below that are torch, camera and gesture bar. */
-const BOX_MAX = 1450;
+/** Below about 2400 px are the address, torch, camera and gesture bar. */
+const HEIGHT_MAX = 1420;
 /** 56 px in the 1290 px wide image are almost 19 pt on the iPhone: read by someone else, at arm's length. Nothing is ever set smaller. */
 export const FONT_MIN = 56;
-const SCALE_MIN = FONT_MIN / 58;
+const SCALE_MIN = FONT_MIN / 66;
 const FONT = 'Inter, "Inter Variable", system-ui, sans-serif';
+const PICTURE = 116;
+const LINE = 1.22;
 
-type Line = { z: string; g: number; weight: number; x: number; kopf?: boolean } | { abstand: number; line?: boolean };
+type Line = { text: string; size: number; weight: number; x: number } | { gap: number; rule?: boolean } | { picture: string };
 
 export interface LockScreenDetails {
   content: CardContent;
@@ -46,46 +51,39 @@ export function wrap(text: string, fits: (line: string) => boolean): string[] {
   return lines;
 }
 
-function set(ctx: CanvasRenderingContext2D, { content: k, withPerson }: LockScreenDetails, scale: number): { lines: Line[]; headHeight: number; height: number } {
+const heightOf = (lines: Line[]) => lines.reduce((sum, z) => sum + ('gap' in z ? z.gap : 'text' in z ? z.size * LINE : 0), 0);
+
+/** One large statement, a thin line, a few requests with pictures: read at a glance, without the frame of the card. */
+function set(ctx: CanvasRenderingContext2D, { content: k, withPerson }: LockScreenDetails, scale: number): { lines: Line[]; height: number } {
   const g = (n: number) => Math.round(n * scale);
   const s = (n: number) => Math.max(FONT_MIN, g(n));
-  const block = (text: string, size: number, weight: number, point = false, head = false): Line[] => {
-    const indent = point ? g(44) : 0;
+  const block = (text: string, size: number, weight: number, indent = 0): Line[] => {
     ctx.font = `${weight} ${size}px ${FONT}`;
-    return wrap(text, (z) => ctx.measureText(z).width <= INNER - indent).map((z, i) => ({
-      z: point && i === 0 ? `•  ${z}` : z,
-      g: size,
-      weight,
-      x: point && i > 0 ? indent : 0,
-      kopf: head,
-    }));
+    return wrap(text, (z) => ctx.measureText(z).width <= INNER - indent).map((z) => ({ text: z, size, weight, x: indent }));
   };
-  const headLines: Line[] = [
-    ...block(k.aphasiaCardTitle, s(44), 600, false, true),
-    { abstand: g(12) },
-    ...block(k.titel, s(92), 800, false, true),
-  ];
-  if (k.kurz) headLines.push({ abstand: g(20) }, ...block(k.kurz, s(50), 500, false, true));
-  const headHeight = headLines.reduce((sum, z) => sum + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(104);
-
-  const bodyLines: Line[] = [];
+  const lines: Line[] = block(k.titel, s(k.titleOwn && k.titel.length > 40 ? 72 : 118), 800);
+  if (k.kurz) lines.push({ gap: g(24) }, ...block(k.kurz, s(58), 500));
+  const rule = () => lines.push({ gap: g(88), rule: true });
   if (k.bitten.length) {
-    bodyLines.push(...block(k.bitte, s(60), 700));
-    for (const b of k.bitten) bodyLines.push({ abstand: g(16) }, ...block(b.text, s(58), 500, true));
+    rule();
+    k.bitten.forEach((b, i) => {
+      const text = block(b.text, s(66), 600, PICTURE + 40);
+      const free = Math.max(0, PICTURE - heightOf(text));
+      if (i) lines.push({ gap: g(40) });
+      lines.push({ picture: b.bild }, { gap: free / 2 }, ...text, { gap: free / 2 });
+    });
   }
   if (k.schwer.length) {
-    if (bodyLines.length) bodyLines.push({ abstand: g(52), line: true });
-    bodyLines.push(...block(k.difficultTitle, s(54), 700), ...block(k.schwer.join(' · '), s(52), 400));
+    rule();
+    lines.push(...block(k.difficultTitle, s(58), 700), ...block(k.schwer.join(' · '), s(58), 500));
   }
-  if (k.dank) bodyLines.push({ abstand: g(36) }, ...block(k.dank, s(52), 600));
+  if (k.dank) lines.push({ gap: g(44) }, ...block(k.dank, s(58), 600));
   if (withPerson && (k.name || k.anrufen)) {
-    bodyLines.push({ abstand: g(52), line: true });
-    if (k.name) bodyLines.push(...block(`${k.nameLabel}: ${k.name}`, s(56), 700));
-    if (k.anrufen) bodyLines.push(...block(k.anrufen, s(54), 600));
+    rule();
+    if (k.name) lines.push(...block(`${k.nameLabel}: ${k.name}`, s(60), 700));
+    if (k.anrufen) lines.push(...block(k.anrufen, s(58), 600));
   }
-  if (!bodyLines.length) return { lines: headLines, headHeight, height: headHeight };
-  const bodyHeight = bodyLines.reduce((sum, z) => sum + ('abstand' in z ? z.abstand : z.g * 1.22), 0) + g(116);
-  return { lines: [...headLines, { abstand: g(64) }, ...bodyLines], headHeight, height: headHeight + bodyHeight };
+  return { lines, height: heightOf(lines) };
 }
 
 /** Returns the check whether a selection fits on the image at a legible size. */
@@ -93,10 +91,27 @@ export async function lockScreenMeasure(): Promise<((details: LockScreenDetails)
   const ctx = document.createElement('canvas').getContext('2d');
   if (!ctx) return null;
   await loadFont();
-  return (details) => set(ctx, details, SCALE_MIN).height <= BOX_MAX;
+  return (details) => set(ctx, details, SCALE_MIN).height <= HEIGHT_MAX;
 }
 
-const loadFont = () => Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts?.load(`${w} 60px Inter`))).catch(() => undefined);
+const loadFont = () => Promise.all([500, 600, 700, 800].map((w) => document.fonts?.load(`${w} 60px Inter`))).catch(() => undefined);
+
+async function loadPictures(names: string[]): Promise<Map<string, HTMLImageElement>> {
+  const out = new Map<string, HTMLImageElement>();
+  await Promise.all(
+    [...new Set(names)].map(async (name) => {
+      const image = await decoded(tileImage(name));
+      if (image) out.set(name, image);
+    }),
+  );
+  return out;
+}
+
+function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
 
 export async function drawLockScreen(details: LockScreenDetails): Promise<Blob | null> {
   const surface = document.createElement('canvas');
@@ -104,61 +119,55 @@ export async function drawLockScreen(details: LockScreenDetails): Promise<Blob |
   surface.height = H;
   const ctx = surface.getContext('2d');
   if (!ctx) return null;
-  await loadFont();
+  const [pictures] = await Promise.all([loadPictures(details.content.bitten.map((b) => b.bild)), loadFont()]);
 
-  let scale = 1;
+  // A short card uses the room and gets larger letters.
+  let scale = 1.2;
   let sentence = set(ctx, details, scale);
-  while (sentence.height > BOX_MAX && scale > SCALE_MIN) {
+  while (sentence.height > HEIGHT_MAX && scale > SCALE_MIN) {
     scale = Math.max(SCALE_MIN, scale - 0.03);
     sentence = set(ctx, details, scale);
   }
-  if (sentence.height > BOX_MAX) return null;
-
-  ctx.fillStyle = '#07549A';
-  ctx.fillRect(0, 0, B, H);
-
-  ctx.save();
-  ctx.beginPath();
-  if (typeof ctx.roundRect === 'function') ctx.roundRect(80, TOP, 1130, sentence.height, 48);
-  else ctx.rect(80, TOP, 1130, sentence.height);
-  ctx.clip();
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(80, TOP, 1130, sentence.height);
+  if (sentence.height > HEIGHT_MAX) return null;
 
   ctx.fillStyle = '#063C70';
-  ctx.fillRect(80, TOP, 1130, sentence.headHeight);
-
+  ctx.fillRect(0, 0, B, H);
   ctx.textBaseline = 'alphabetic';
-  let y = TOP + Math.round(56 * scale);
+  let y = TOP;
   for (const z of sentence.lines) {
-    if ('abstand' in z) {
-      if (z.line) {
-        ctx.save();
-        ctx.strokeStyle = '#C5CCD4';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([14, 10]);
-        ctx.beginPath();
-        ctx.moveTo(160, y + z.abstand / 2);
-        ctx.lineTo(160 + INNER, y + z.abstand / 2);
-        ctx.stroke();
-        ctx.restore();
+    if ('gap' in z) {
+      if (z.rule) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(LEFT, Math.round(y + z.gap / 2) - 2, INNER, 4);
       }
-      y += z.abstand;
-      continue;
+      y += z.gap;
+    } else if ('picture' in z) {
+      ctx.fillStyle = '#FFFFFF';
+      const image = pictures.get(z.picture);
+      if (image) {
+        ctx.save();
+        rounded(ctx, LEFT, y, PICTURE, PICTURE, 28);
+        ctx.fill();
+        ctx.clip();
+        drawWithin(ctx, image, LEFT + 8, y + 8, PICTURE - 16, PICTURE - 16);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(LEFT + PICTURE / 2, y + PICTURE / 2, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      y += z.size * LINE;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `${z.weight} ${z.size}px ${FONT}`;
+      ctx.fillText(z.text, LEFT + z.x, y - z.size * 0.27);
     }
-    y += z.g * 1.22;
-    ctx.fillStyle = z.kopf ? '#FFFFFF' : '#14283D';
-    ctx.font = `${z.weight} ${z.g}px ${FONT}`;
-    ctx.fillText(z.z, 160 + z.x, y - z.g * 0.25);
   }
-  ctx.restore();
 
   ctx.fillStyle = '#FFFFFF';
   ctx.textAlign = 'center';
-  const bottom = TOP + sentence.height;
   ctx.font = `700 46px ${FONT}`;
-  ctx.fillText(details.shortAddress, B / 2, bottom + 90, 1130);
+  ctx.fillText(details.shortAddress, B / 2, TOP + HEIGHT_MAX + 110, INNER);
 
   try {
     return asBlob(surface, 'image/png');

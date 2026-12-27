@@ -17,6 +17,20 @@ export async function shrink(file: Blob): Promise<Blob> {
   return asBlob(canvas, 'image/jpeg', 0.82);
 }
 
+/** `null` if a picture is missing or its request hangs: saving must go on without it. */
+export async function decoded(src: string): Promise<HTMLImageElement | null> {
+  const image = new Image();
+  image.src = src;
+  return Promise.race([image.decode().then(() => image, () => null), new Promise<null>((ok) => setTimeout(ok, 4000, null))]);
+}
+
+/** Keeps the proportions, centred: most tile pictures are wider than high. */
+export function drawWithin(g: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, w: number, h: number): void {
+  const k = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+  const [width, height] = [image.naturalWidth * k, image.naturalHeight * k];
+  g.drawImage(image, x + (w - width) / 2, y + (h - height) / 2, width, height);
+}
+
 /**
  * Without `toBlob`: it encodes during idle periods, which do not occur in Android WebView. Measured on
  * a Pixel 9 Pro XL: over 4 seconds even for a small image, this way 0.15 seconds.

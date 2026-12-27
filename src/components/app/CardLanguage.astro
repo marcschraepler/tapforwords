@@ -1,0 +1,21 @@
+---
+/** Language of the card, independent of the language of the app. The same control on every page that shows or saves the card. */
+import { Icon } from 'astro-icon/components';
+import { appContent, LANGUAGES, type Language } from '../../lib/app';
+import { APP_NAMES, languageTag } from '../../lib/bases';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+---
+
+<label class="app-cardlanguage" data-app-not-print>
+  <Icon name="ph:globe-bold" aria-hidden="true" />
+  <span class="sr-only">{appContent(language).cardPage.cardLanguage}</span>
+  <select data-app-cardlanguage autocomplete="off">
+    {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)} selected={s === language}>{APP_NAMES[s]}</option>)}
+  </select>
+  <Icon name="ph:caret-down-bold" aria-hidden="true" />
+</label>

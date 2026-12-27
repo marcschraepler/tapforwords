@@ -6,7 +6,7 @@
  */
 import type { AppTexts } from './texts/de';
 
-export const HEAD_IDS = ['aphasie', 'worte', 'person', 'schlaganfall', 'eigen'] as const;
+export const HEAD_IDS = ['aphasie', 'schwerfallen', 'worte', 'person', 'schlaganfall', 'eigen'] as const;
 export const DIFFICULT_IDS = ['verstehenSchnell', 'zahlen', 'woerter', 'aussprechen', 'schreiben', 'lesen'] as const;
 export const REQUEST_IDS = [
   'zeit',
@@ -186,6 +186,7 @@ export const cardSpeech = (t: AppTexts['karte']): string[] => [
   t.headings.schlaganfall,
   t.kurz,
   t.wordsShort,
+  t.difficultShort,
   difficultLead(t),
   ...DIFFICULT_IDS.map((id) => difficultPart(t, id)),
   ...REQUEST_IDS.map((id) => t.spoken[id]),
@@ -195,7 +196,7 @@ export const cardSpeech = (t: AppTexts['karte']): string[] => [
 export function cardContent(t: AppTexts['karte'], card: Card): CardContent {
   const own = card.kopf === 'eigen' && card.eigen !== '';
   const title = own ? card.eigen : card.kopf === 'person' || card.kopf === 'schlaganfall' ? t.headings[card.kopf] : t.titel;
-  const short = own ? '' : card.kopf === 'worte' ? t.wordsShort : t.kurz;
+  const short = own ? '' : card.kopf === 'worte' ? t.wordsShort : card.kopf === 'schwerfallen' ? t.difficultShort : t.kurz;
   const difficult = card.schwer.map((id) => t.schwer[id]);
   const requests = [
     ...card.bitten.map((id) => ({ text: t.bitten[id], bild: REQUEST_IMAGE[id] })),
@@ -245,7 +246,9 @@ export function lockItem(card: Card, k: CardContent): { id: LockId; text: string
 /** Initial selection: explanation and three requests, the self-written one first. Visibly deselectable. */
 export function lockSuggestion(card: Card): LockId[] {
   const requests: LockId[] = [...(card.eigeneBitte ? ['eigen' as const] : []), ...card.bitten];
-  return ['kurz', ...requests.slice(0, 3)];
+  // The long explanation is too much from a distance; a short sentence somebody chose stays.
+  const short = card.kopf === 'worte' || card.kopf === 'schwerfallen';
+  return [...(short ? ['kurz' as const] : []), ...requests.slice(0, 3)];
 }
 
 const isRequest = (id: string) => id === 'eigen' || (REQUEST_IDS as readonly string[]).includes(id);

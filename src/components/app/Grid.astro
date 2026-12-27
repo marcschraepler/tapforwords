@@ -21,10 +21,6 @@ export interface Tile {
   href?: string;
   /** Source for the statistics. */
   area?: string;
-  /** Full screen shows the aphasia card instead of the spoken phrase. */
-  karte?: boolean;
-  /** Card tile on place pages: there its phrase is also on the printout. */
-  withPrint?: boolean;
   /** Circle scale 0 to 2. */
   level?: number;
   /** Compact horizontal tile across the full width of the 2-column grid. */
@@ -62,7 +58,7 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
 )}
 <ul class:list={['app-tiles', { 'app-tiles-scale': scale }]} role="list" data-app-tiles={scale ? undefined : ''} data-app-order={key} data-app-template={template ? '' : undefined}>
   {tiles.map((k, i) => (
-    <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined} data-app-not-print={k.karte && !k.withPrint ? '' : undefined}>
+    <li class:list={[{ 'app-tile-landscape-li': k.landscape }]} data-app-landscape={k.landscape ? '2' : undefined} data-app-area={k.area} data-app-kind={k.art} data-app-level={k.level !== undefined ? String(k.level) : undefined} data-app-default-off={k.defaultOff ? '' : undefined} data-app-hidden={k.defaultOff ? '' : undefined} data-app-subtitle={k.subtitle} data-app-id={k.id ?? (k.href && !order ? undefined : uidFrom(k.symbol, i))} data-app-nr={key ? i : undefined}>
       {k.href ? (
         <a href={k.href} class:list={['app-tile app-folder', { 'app-tile-landscape': k.landscape }]}>
           {k.symbol && <AppIcon name={k.symbol} />}
@@ -70,7 +66,7 @@ if (tiles.length > maxTiles) throw new Error(`Sprechhilfe: ${tiles.length} tiles
           <span class="app-foldersign" aria-hidden="true"><Icon name={k.landscape ? 'ph:caret-right-bold' : 'ph:arrow-right-bold'} /></span>
         </a>
       ) : (
-        <button type="button" class:list={['app-tile', { 'app-tile-card': k.karte, 'app-tile-landscape': k.landscape }]} data-sentence={k.text} data-app-card={k.karte ? '' : undefined}>
+        <button type="button" class:list={['app-tile', { 'app-tile-landscape': k.landscape }]} data-sentence={k.text}>
           {k.symbol && <AppIcon name={k.symbol} />}
           {k.level !== undefined && <span class="app-scale-field" aria-hidden="true"><span class={`app-scale-circle app-scale-circle-${k.level}`}></span></span>}
           <span class="app-word">{k.wort}</span>

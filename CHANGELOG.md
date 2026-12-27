@@ -4,6 +4,16 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **New:** Save your aphasia card as a picture on your phone, or share it, for example with WhatsApp or by e-mail. The picture is made on your device.
+- **New:** A shorter explanation to choose for your card: “Speaking and understanding can be difficult for me.”
+- **Improved:** The aphasia card is ready to use at once. “Read aloud”, “Customize” and “Save & share” stand directly below it.
+- **Improved:** Editing the card starts with six requests. Everything else is under “More options”.
+- **Improved:** Picture, sharing, lock screen, PDF and printing are together on one page. The language you choose for the card goes along.
+- **Improved:** The lock screen picture has larger text and shows your requests with pictures. If less fits on it than before, the page says so.
+- **Fixed:** Reading the card aloud now stops when you leave the page.
+- **Fixed:** Retyping your name no longer removes it from the lock screen picture.
+- **Data:** Your saved card stays as it is. Your name and contact person now appear on a saved or shared picture of the card, a PDF or a print only if you tick them each time. For the lock screen picture your choice is kept.
+
 ## [1.15.2] - 2026-12-26
 
 - **Fixed:** “Read aloud” on the aphasia card now uses the voice you chose, female or male, also without internet. Until now a voice of your device could speak instead. Sentences you wrote yourself are still spoken by a voice of your device unless you have downloaded a voice. There are no recordings for Turkish and Chinese, and only a male voice for Portuguese and Russian.

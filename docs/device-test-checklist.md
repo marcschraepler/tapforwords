@@ -113,16 +113,18 @@ The browser tests cover Chromium only.
 
 Use an invented card. „Long card“ means all requests, all difficulties, own request, name and trusted person.
 
-1. Open the card, choose „Français“: only the card changes; after „Zurück“ and reopening it is German again.
+1. Open the card, choose „Français“: only the card changes, also under „Speichern & teilen“, lock screen and print; after „Zurück“ to the board and reopening it is German again.
 2. „Vorlesen“ speaks French with a French voice. Note devices without one: the hint about the missing voice appears.
 3. With an own request: it stays unchanged and „Eigene Texte werden nicht übersetzt.“ appears.
-4. Long card: there is only one scrollbar; it scrolls to the trusted person, portrait, landscape and largest text size; language choice and „Bearbeiten“ stay in the header; the phone number dials.
+4. Long card: there is only one scrollbar; it scrolls to the trusted person, portrait, landscape and largest text size; the language choice stays in the header, „Vorlesen“, „Anpassen“ and „Speichern & teilen“ at the bottom (with very large text below the card); the phone number dials.
 5. VoiceOver/TalkBack: the language choice is announced with its name; French card text is pronounced in French.
 6. Lock screen page: the preview appears first and is never empty without a message. „Bild anpassen“ (only for full cards): tick and untick, the preview changes, an item that no longer fits is rejected. Set the picture as lock screen with clock, widgets and a notification: nothing important is covered or cropped, text is readable at arm's length.
 7. Sheets (adjust, setup, emergency): open, close with „Schließen“, swipe down; the top of the sheet is not hidden behind notch or status bar. „Für Notfallinformationen kopieren“, also in airplane mode, then paste into Medical ID (iPhone) or the Android equivalent; check the menu names.
 8. PDF: „Als PDF speichern“ on iPhone and Android, web and app, with and without name and contact, and in two languages: the share menu opens, the file opens in Files, Acrobat and Preview, printed at 100 % the card measures 86 × 54 mm, VoiceOver reads heading and list.
 9. Print: „Ausweis drucken“ with standard, medium and long card (printer and „Als PDF sichern“, colour and black and white): measure 86 × 54 mm, cut out and fold; for the long card only the large format can be selected.
 10. Update from the previous version with a saved card: the card and backups are unchanged.
+11. „Als Bild speichern“ on iPhone (Safari, home screen, app) and Android (Chrome, app): the picture is found again in Photos or Files, sharp, in the chosen language; name and phone number only if ticked.
+12. „Ausweis teilen“ to WhatsApp and e-mail: one picture arrives, no address with it. Close the share menu: no error message. Android app: the dialog for saving files opens instead.
 
 ## 7a. Board in three zones (1.8.1)
 

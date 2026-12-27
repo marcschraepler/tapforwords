@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { test, expect } from './helpers';
+import { test, expect, spoken } from './helpers';
 
 const CARD = 'navigator-sprechhilfe-karte';
 const FULL = { kopf: 'aphasie', eigen: '', schwer: ['woerter'], bitten: ['zeit', 'langsam', 'jaNein'], eigeneBitte: 'Bitte nicht unterbrechen.', dank: true, name: 'Erika Muster', kontaktName: 'Jo Muster', kontaktTelefon: '0171 123456', aufSperrbild: false };
@@ -21,35 +21,102 @@ async function savedPdf(page: Page) {
   return { name: download.suggestedFilename(), pages: document.numPages, text: texts.join(' ').replace(/\s+/g, ' '), size: (await document.getPage(1)).view };
 }
 
-test('someone from a search sees what the card is and starts with it; someone who uses the app sees the daily actions', async ({ page }) => {
+/** The app ignores taps for 500 ms after a view opened. */
+const settle = (page: Page) => page.waitForTimeout(700);
+const recorded = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { played: string[] };
+    w.played = [];
+    HTMLMediaElement.prototype.play = function () {
+      w.played.push(this.src);
+      setTimeout(() => this.onended?.(new Event('ended')), 20);
+      return Promise.resolve();
+    };
+  });
+const playedCount = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.length);
+
+test('someone from a search can use the card at once; someone who uses the app sees the card without the introduction', async ({ page }) => {
   await page.goto('/de/my-card/');
   await expect(page.locator('h1')).toHaveText(/Kostenloser Aphasie-Ausweis/);
-  await expect(page.locator('.sk-start .app-button-main')).toBeVisible();
   await expect(page.locator('.app-back')).toBeHidden();
-  await expect(page.locator('button.app-daily')).toBeHidden();
-  await page.locator('.sk-start [data-app-card]').click();
-  await expect(page.locator('dialog[data-app-large][open]')).toBeVisible();
+  await expect(page.locator('[data-app-card-preview]')).toContainText('Ich habe eine Aphasie.');
+  for (const part of ['[data-app-card-read]', '.sk-free', '.sk-help']) await expect(page.locator(part)).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await settle(page);
+  await page.locator('[data-app-card-read]').click();
+  await expect.poll(async () => (await spoken(page)).join(' ')).toContain('Ich habe eine Aphasie.');
+  expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-karte'))).toBeNull();
 
   await withCard(page, '/de/my-card/');
-  await expect(page.locator('button.app-daily')).toBeVisible();
-  await expect(page.locator('.sk-start')).toBeHidden();
   await expect(page.locator('.app-back')).toBeVisible();
+  await expect(page.locator('.sk-help')).toBeHidden();
+  await expect(page.locator('[data-app-card-preview]')).toContainText('Erika Muster');
 });
 
-test('the editor keeps groups closed, says what is filled in and saves at once', async ({ page }) => {
+test('the board leads straight to the card, silently, and “Back” leads to the board', async ({ page }) => {
+  await withCard(page, '/de/');
+  await recorded(page);
+  await page.locator('.app-idcard-banner').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+  await expect(page.locator('[data-app-card-read]')).toBeVisible();
+  expect(await playedCount(page)).toBe(0);
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+});
+
+test('the six main requests come first; everything else waits in closed groups and is saved at once', async ({ page }) => {
   await withCard(page, '/de/my-card/edit/');
+  await expect(page.locator('[name="bitten"]:visible')).toHaveCount(6);
+  await expect(page.locator('[data-app-card-group]').first()).toBeHidden();
+  await expect(page.locator('[data-app-card-more-count]')).toBeVisible();
+  await page.locator('[data-app-card-open-more]').click();
+  await expect(page.locator('h1')).toHaveText(/Weitere Möglichkeiten/);
   const groups = page.locator('[data-app-card-group]');
-  await expect(groups).toHaveCount(3);
+  await expect(groups).toHaveCount(5);
   await expect(page.locator('[name="name"]')).toBeHidden();
-  await expect(groups.nth(2).locator('[data-app-card-count]')).toBeVisible();
-  const button = groups.nth(2).locator('button').first();
+  const person = groups.nth(3);
+  await expect(person.locator('[data-app-card-count]')).toBeVisible();
+  const button = person.locator('button').first();
   await button.press('Enter');
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   await expect(button).toBeFocused();
-  await expect(page.locator('[name="name"]')).toHaveValue('Erika Muster');
+  await expect(page.locator('[data-app-card-status]')).toBeEmpty();
   await page.locator('[name="name"]').fill('Erika Neu');
   await expect.poll(async () => (await stored(page)).name).toBe('Erika Neu');
   await expect(page.locator('[data-app-card-status]')).not.toBeEmpty();
+});
+
+test('“More options” is left step by step with “Back” and completely with “Done”', async ({ page }) => {
+  await withCard(page, '/de/my-card/');
+  const open = async () => {
+    await page.locator('.sk-more-actions a[href$="/edit/"]').click();
+    await expect(page).toHaveURL(/\/edit\/$/);
+    await settle(page);
+    await page.locator('[data-app-card-open-more]').click();
+    await expect(page.locator('[data-app-card-group]').first()).toBeVisible();
+    await settle(page);
+  };
+  for (const back of [() => page.locator('[data-app-back]').click(), () => page.goBack()]) {
+    await open();
+    await back();
+    await expect(page).toHaveURL(/\/edit\/$/);
+    await expect(page.locator('[data-app-card-open-more]')).toBeFocused();
+    await settle(page);
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/de\/my-card\/$/);
+    await settle(page);
+  }
+  await open();
+  await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+});
+
+test('editing keeps the consent to name and phone on the lock screen', async ({ page }) => {
+  await withCard(page, '/de/my-card/edit/', { ...FULL, aufSperrbild: true });
+  await page.locator('[name="bitten"][value="direkt"]').check();
+  await expect.poll(async () => (await stored(page)).bitten).toContain('direkt');
+  expect(await stored(page)).toMatchObject({ aufSperrbild: true });
 });
 
 test('opened from the settings, the editor leads back there; opened from the card, to the card', async ({ page }) => {
@@ -72,50 +139,22 @@ test('opened from the settings, the editor leads back there; opened from the car
   await expect(page).toHaveURL(/\/de\/$/);
 
   await page.goto('/de/my-card/');
-  await page.locator('a.app-path-link[href$="/my-card/edit/"]').click();
+  await page.locator('.sk-more-actions a[href$="/my-card/edit/"]').click();
   await expect(page).toHaveURL(/\/edit\/$/);
   await page.locator('[data-app-card-done]').click();
   await expect(page).toHaveURL(/\/de\/my-card\/$/);
-});
-
-test('“Edit” on the shown card opens the editor directly; it shows the voice and leads to it, lock screen and print and back', async ({ page }) => {
-  await withCard(page, '/de/');
-  await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm'));
-  await page.reload();
-  await page.locator('.app-idcard-banner').click();
-  // The app ignores the first 500 ms after opening.
-  await page.waitForTimeout(700);
-  await page.locator('[data-app-large-card-edit]').click();
-  await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
-  await expect(page.locator('.skb-form [data-app-gender-value]')).toHaveText('Männlich');
-  for (const target of ['/de/help/sound/', '/de/aphasia-card/', '/de/my-card/print/']) {
-    await page.locator(`.skb-form a[href="${target}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`${target}$`));
-    await page.locator('[data-app-back]').click();
-    await expect(page).toHaveURL(/\/de\/my-card\/edit\/$/);
-  }
-  await page.locator('[data-app-card-done]').click();
-  await expect(page).toHaveURL(/\/de\/$/);
 });
 
 test('the card is read aloud with the recordings of the chosen voice', async ({ page }) => {
   await withCard(page, '/de/');
   await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm'));
   await page.reload();
-  await page.evaluate(() => {
-    const w = window as unknown as { played: string[] };
-    w.played = [];
-    HTMLMediaElement.prototype.play = function () {
-      w.played.push(this.src);
-      setTimeout(() => this.onended?.(new Event('ended')), 20);
-      return Promise.resolve();
-    };
-  });
+  await recorded(page);
   await page.locator('.app-idcard-banner').click();
-  await page.waitForTimeout(700);
-  await page.locator('[data-app-replay]').click();
+  await settle(page);
+  await page.locator('[data-app-card-read]').click();
   // Title, explanation, one difficulty with its lead, three requests, thanks; the own request comes from the device.
-  await expect.poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played.length)).toBe(8);
+  await expect.poll(() => playedCount(page)).toBe(8);
   expect(await page.evaluate(() => (window as unknown as { played: string[] }).played.every((x) => x.includes('/de/m/')))).toBe(true);
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(['Bitte nicht unterbrechen.']);
 });
@@ -157,22 +196,23 @@ test('a change in one window reaches the card in the other', async ({ page, cont
   await expect(page.locator('[data-app-card-preview]')).toContainText('Direkt mit mir sprechen');
 });
 
-test('the PDF holds the card in real size, without a name in the file name, and leaves out the contact on request', async ({ page }) => {
+test('the PDF holds the card in real size, without a name in the file name, and holds the contact only on request', async ({ page }) => {
   await withCard(page, '/de/my-card/print/');
+  await expect(page.locator('[data-app-card-print]')).not.toContainText('Erika Muster');
+  const without = await savedPdf(page);
+  expect(without.text).not.toMatch(/Erika|Jo Muster|0171/);
+
+  await page.locator('[name="kontakt"]').check();
   const pdf = await savedPdf(page);
   expect(pdf.name).not.toMatch(/Erika|Muster/);
   expect(pdf.pages).toBe(1);
   for (const text of ['Ich habe eine Aphasie.', 'Bitte nicht unterbrechen.', 'Erika Muster', '0171 123456']) expect(pdf.text).toContain(text);
-
-  await page.locator('[name="kontakt"]').uncheck();
-  await expect(page.locator('[data-app-card-print]')).not.toContainText('Erika Muster');
-  const without = await savedPdf(page);
-  expect(without.text).not.toMatch(/Erika|Jo Muster|0171/);
   expect(await stored(page)).toMatchObject({ name: 'Erika Muster' });
 });
 
 test('two languages in one PDF: own words stay as written and the page says so', async ({ page }) => {
   await withCard(page, '/de/my-card/print/');
+  await page.locator('[data-app-print-second]').click();
   await page.locator('[name="sprache2"]').selectOption('fr');
   await expect(page.locator('[data-app-print-freetext]')).toBeVisible();
   await expect(page.locator('[data-app-card-print]')).toHaveAttribute('data-large', 'true');
@@ -193,7 +233,7 @@ test('a failed PDF is reported and printing stays possible', async ({ page }) =>
   await expect(page.locator('[data-app-print]')).toBeEnabled();
 });
 
-for (const path of ['my-card/', 'my-card/edit/', 'my-card/print/', 'aphasia-card/'])
+for (const path of ['my-card/', 'my-card/edit/', 'my-card/save/', 'my-card/print/', 'aphasia-card/'])
   test(`${path}: nothing is wider than a small screen, also with doubled text`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     for (const prefix of ['/de/', '/', '/uk/', '/pl/'])
@@ -236,6 +276,333 @@ test('the lock screen page speaks of missing room only when something is missing
   await page.goto('/de/aphasia-card/');
   const note = page.locator('[data-app-lock-note]');
   await expect(note).toHaveText('Wählen, was auf dem Bild steht');
-  await withCard(page, '/de/aphasia-card/', { ...FULL, kopf: 'eigen', eigen: 'Ich brauche sehr viel Zeit und Ruhe. '.repeat(4).trim(), eigeneBitte: 'Bitte warten Sie wirklich lange auf meine Antwort. '.repeat(3).trim() });
+  await withCard(page, '/de/aphasia-card/', { ...FULL, kopf: 'eigen', eigen: 'Ich brauche sehr viel Zeit und Ruhe. '.repeat(4).trim(), eigeneBitte: 'Bitte warten Sie wirklich lange auf meine Antwort. '.repeat(3).trim(), aufSperrbild: true });
   await expect(note).toHaveText('Nicht alles passt auf das Bild.');
+});
+
+/** Size and a few pixels of the last downloaded picture. */
+async function savedImage(page: Page, tap: () => Promise<void>) {
+  const waiting = page.waitForEvent('download');
+  await tap();
+  const download = await waiting;
+  const data = readFileSync(await download.path());
+  return { name: download.suggestedFilename(), width: data.readUInt32BE(16), height: data.readUInt32BE(20), data };
+}
+const save = '[data-app-card-image="save"]';
+const share = '[data-app-card-image="share"]';
+/** Records what reaches the share menu; `result` is what the menu answers. */
+const withShare = (page: Page, result: 'ok' | 'AbortError' | 'NotAllowedError' | 'no files') =>
+  page.addInitScript((answer) => {
+    const w = window as unknown as { shared: { name: string; type: string; keys: string[] }[] };
+    w.shared = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => answer !== 'no files' });
+    navigator.share = async (data) => {
+      const file = data!.files![0]!;
+      w.shared.push({ name: file.name, type: file.type, keys: Object.keys(data!) });
+      if (answer !== 'ok') throw new DOMException('x', answer);
+    };
+  }, result);
+const shared = (page: Page) => page.evaluate(() => (window as unknown as { shared: { name: string; type: string; keys: string[] }[] }).shared);
+
+test('the default card is saved as a picture with one tap, without a dialog or leaving the page', async ({ page }) => {
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  const image = await savedImage(page, () => page.locator(save).click());
+  expect(image.name).toMatch(/\.png$/);
+  expect(image.width).toBe(1200);
+  expect(image.height).toBeGreaterThan(1000);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-app-card-image-status]')).toHaveText('Das Bild ist gespeichert.');
+  await expect(page).toHaveURL(/\/my-card\/save\/$/);
+});
+
+test('a card with personal details is shown first, without name and phone unless ticked; the file is what was shown', async ({ page }) => {
+  await withCard(page, '/de/my-card/save/');
+  await settle(page);
+  await page.locator(save).click();
+  const preview = page.locator('[data-app-card-image-preview]');
+  await expect(preview).toBeVisible();
+  const source = page.locator('[data-app-card-image-source]');
+  await expect(source).toContainText('Bitte nicht unterbrechen.');
+  await expect(source).not.toContainText(/Erika|Jo Muster|0171/);
+  await settle(page);
+  const height = () => preview.evaluate((el: HTMLImageElement) => el.naturalHeight);
+  const without = await height();
+  await page.locator('[data-app-card-image-contact] input').check();
+  await expect.poll(height).toBeGreaterThan(without);
+  await expect(source).toContainText('Erika Muster');
+  const shown = await height();
+  const image = await savedImage(page, () => page.locator('[data-app-card-image-go="save"]').click());
+  expect(image.height).toBe(shown);
+  expect(image.name).not.toMatch(/Erika|Muster/);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+
+  await settle(page);
+  await page.locator(share).click();
+  await expect(page.locator('[data-app-card-image-contact] input')).not.toBeChecked();
+  await expect(source).not.toContainText('Erika Muster');
+});
+
+test('the picture grows with the card, in every language, and nothing reaches its edge', async ({ page }) => {
+  test.setTimeout(90_000);
+  const everything = {
+    ...FULL,
+    schwer: ['verstehenSchnell', 'zahlen', 'woerter', 'aussprechen', 'schreiben', 'lesen'],
+    bitten: ['zeit', 'langsam', 'jaNein', 'aufschreiben', 'zeigen', 'direkt', 'kurzeSaetze', 'verstehenPruefen', 'hilfeNutzen', 'tempo'],
+    eigeneBitte: `Donaudampfschifffahrtsgesellschaftskapitän ${'Zeit 😀 '.repeat(15)}`.trim(),
+  };
+  await withCard(page, '/de/my-card/save/', everything);
+  const preview = page.locator('[data-app-card-image-preview]');
+  const languages = await page.locator('[data-app-cardlanguage] option').evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value));
+  expect(languages).toHaveLength(13);
+  await settle(page);
+  let before = (await preview.getAttribute('src')) ?? '';
+  for (const language of languages) {
+    await page.locator('[data-app-cardlanguage]').selectOption(language);
+    await expect.poll(async () => (await preview.getAttribute('src')) ?? before).not.toBe(before);
+    before = (await preview.getAttribute('src')) ?? '';
+    const edge = await preview.evaluate(async (el: HTMLImageElement) => {
+      await el.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: el.naturalWidth, height: el.naturalHeight });
+      const g = canvas.getContext('2d')!;
+      g.drawImage(el, 0, 0);
+      const mixed = (x: number, y: number, w: number, h: number) => {
+        const { data } = g.getImageData(x, y, w, h);
+        const colours = new Set<string>();
+        for (let i = 0; i < data.length; i += 4) colours.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+        return colours.size;
+      };
+      return { height: el.naturalHeight, right: mixed(el.naturalWidth - 20, 0, 20, el.naturalHeight), bottom: mixed(0, el.naturalHeight - 20, el.naturalWidth, 20) };
+    });
+    expect(edge.height, language).toBeGreaterThan(2000);
+    // At the right edge only the blue header, the white body and the row where they meet; at the bottom only white.
+    expect(edge.right, language).toBeLessThanOrEqual(4);
+    expect(edge.bottom, language).toBe(1);
+  }
+});
+
+test('large text and dark mode of the device do not change the picture', async ({ page }) => {
+  const size = async () => {
+    await page.goto('/de/my-card/save/');
+    await settle(page);
+    return savedImage(page, () => page.locator(save).click());
+  };
+  const light = await size();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '200%')));
+  const dark = await size();
+  expect([dark.width, dark.height]).toEqual([light.width, light.height]);
+  expect(dark.data.equals(light.data)).toBe(true);
+});
+
+test('sharing hands over only the picture: no address, no text, no name', async ({ page }) => {
+  await withShare(page, 'ok');
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  await page.locator(share).click();
+  await expect.poll(async () => (await shared(page)).length).toBe(1);
+  expect((await shared(page))[0]).toMatchObject({ type: 'image/png', keys: ['files'] });
+  await expect(page.locator('[data-app-card-image-error]')).toBeHidden();
+});
+
+test('a cancelled share menu is no error and saves nothing', async ({ page }) => {
+  await withShare(page, 'AbortError');
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  await page.locator(share).click();
+  await expect.poll(async () => (await shared(page)).length).toBe(1);
+  await page.waitForTimeout(300);
+  expect(downloads).toBe(0);
+  await expect(page.locator('[data-app-card-image-error]')).toBeHidden();
+  await expect(page.locator('[data-app-card-image-status]')).toBeEmpty();
+});
+
+for (const reason of ['no files', 'NotAllowedError'] as const)
+  test(`without a way to share (${reason}) the picture is saved and the page says so`, async ({ page }) => {
+    await withShare(page, reason);
+    await page.goto('/de/my-card/save/');
+    await settle(page);
+    expect((await savedImage(page, () => page.locator(share).click())).width).toBe(1200);
+    await expect(page.locator('[data-app-card-image-status]')).toHaveText('Teilen geht hier nicht. Das Bild ist gespeichert.');
+  });
+
+test('a picture that cannot be made is reported, and the next tap tries again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    (window as unknown as { repair: () => void }).repair = () => (HTMLCanvasElement.prototype.getContext = original);
+    HTMLCanvasElement.prototype.getContext = (() => null) as typeof original;
+  });
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  await page.locator(save).click();
+  await expect(page.locator('[data-app-card-image-error]')).toBeVisible();
+  await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
+  expect((await savedImage(page, () => page.locator(save).click())).width).toBe(1200);
+  await expect(page.locator('[data-app-card-image-error]')).toBeHidden();
+});
+
+test('the language of the card goes along to saving, lock screen and print, and ends with leaving the card', async ({ page }) => {
+  await withCard(page, '/de/my-card/');
+  await page.locator('[data-app-cardlanguage]').selectOption('fr');
+  await expect(page.locator('[data-app-card-preview]')).toContainText('J’ai une aphasie.');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.locator('.sk-more-actions a[href$="/save/"]').click();
+  await expect(page.locator('[data-app-cardlanguage]')).toHaveValue('fr');
+  await expect(page.locator('[data-app-card-image-source]')).toContainText('J’ai une aphasie.');
+  await settle(page);
+  await page.locator('.ss-list a[href$="/print/"]').click();
+  await expect(page.locator('[data-app-cardlanguage]')).toHaveValue('fr');
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/save\/$/);
+  await settle(page);
+  await page.locator('.ss-list a[href$="/aphasia-card/"]').click();
+  await expect(page.locator('[data-app-cardlanguage]')).toHaveValue('fr');
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).not.toHaveURL(/my-card/);
+  await page.goto('/de/');
+  await page.locator('.app-idcard-banner').click();
+  await expect(page.locator('[data-app-cardlanguage]')).toHaveValue('de');
+});
+
+test('the lock screen image is large text on plain blue, with name and phone only after consent', async ({ page }) => {
+  await withCard(page, '/de/aphasia-card/');
+  const image = page.locator('[data-app-lockscreen]');
+  await expect(image).toHaveAttribute('src', /^blob:/);
+  const first = await image.getAttribute('src');
+  const facts = await image.evaluate(async (el: HTMLImageElement) => {
+    await el.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: el.naturalWidth, height: el.naturalHeight });
+    const g = canvas.getContext('2d')!;
+    g.drawImage(el, 0, 0);
+    const colours = (y: number, h: number) => new Set(new Uint32Array(g.getImageData(0, y, el.naturalWidth, h).data.buffer)).size;
+    return { size: [el.naturalWidth, el.naturalHeight], clock: colours(0, 860), bottom: colours(2480, 316), blue: [...g.getImageData(5, 5, 1, 1).data] };
+  });
+  // The clock is only part of the preview; the phone draws its own.
+  expect(facts).toEqual({ size: [1290, 2796], clock: 1, bottom: 1, blue: [6, 60, 112, 255] });
+  await page.locator('[data-app-open="anpassen"]').click();
+  await expect(page.locator('input[name="sperr"][value="person"]')).not.toBeChecked();
+  await settle(page);
+  await page.locator('input[name="sperr"][value="person"]').check();
+  await expect.poll(async () => (await stored(page)).aufSperrbild).toBe(true);
+  await expect.poll(() => image.getAttribute('src')).not.toBe(first);
+});
+
+test('recommending the tool shares only the public address', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: unknown[] };
+    w.shared = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    navigator.share = async (data) => void w.shared.push(data);
+  });
+  await page.goto('/fr/my-card/');
+  await settle(page);
+  await page.locator('[data-app-recommend]').click();
+  const all = await page.evaluate(() => (window as unknown as { shared: { text: string }[] }).shared);
+  expect(all).toHaveLength(1);
+  expect(all[0]!.text).toMatch(/https:\/\/tapforwords\.app\/fr\/my-card\/$/);
+});
+
+test('reading aloud ends when the card is left', async ({ page }) => {
+  await withCard(page, '/de/my-card/');
+  await page.evaluate(() => localStorage.setItem('navigator-sprechhilfe-geschlecht', 'm'));
+  await page.reload();
+  await page.evaluate(() => {
+    const w = window as unknown as { audio: HTMLMediaElement[] };
+    w.audio = [];
+    HTMLMediaElement.prototype.play = function () {
+      w.audio.push(this);
+      return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      this.dataset.paused = '1';
+    };
+  });
+  await settle(page);
+  await page.locator('[data-app-card-read]').click();
+  const audio = () => page.evaluate(() => (window as unknown as { audio: HTMLMediaElement[] }).audio.map((a) => a.dataset.paused ?? ''));
+  await expect.poll(async () => (await audio()).length).toBeGreaterThan(0);
+  await page.evaluate(() => (window as unknown as { audio: HTMLMediaElement[] }).audio.forEach((a) => delete a.dataset.paused));
+  await page.locator('.sk-more-actions a[href$="/my-card/edit/"]').click();
+  await expect(page).toHaveURL(/\/edit\/$/);
+  expect((await audio()).at(-1)).toBe('1');
+});
+
+test('a long explanation of one’s own still makes a lock screen picture with name and phone', async ({ page }) => {
+  await withCard(page, '/de/aphasia-card/', {
+    ...FULL,
+    kopf: 'eigen',
+    eigen: 'Ich hatte vor zwei Jahren einen Schlaganfall und habe seitdem eine Aphasie. Ich verstehe Sie gut, brauche aber viel mehr Zeit zum Sprechen und zum Antworten.',
+    aufSperrbild: true,
+  });
+  await expect(page.locator('[data-app-lockscreen]')).toHaveAttribute('src', /^blob:/);
+  await expect(page.locator('[data-app-image-error]')).toBeHidden();
+});
+
+test('retyping the name keeps the consent for the lock screen, emptying everything ends it', async ({ page }) => {
+  await withCard(page, '/de/my-card/edit/', { ...FULL, kontaktName: '', kontaktTelefon: '', aufSperrbild: true });
+  await page.locator('[data-app-card-open-more]').click();
+  await page.locator('[data-app-card-group]').filter({ has: page.locator('[name="name"]') }).locator('button[aria-expanded]').click();
+  await page.locator('[name="name"]').fill('');
+  await expect.poll(async () => (await stored(page)).aufSperrbild).toBe(false);
+  await page.locator('[name="name"]').fill('Erika');
+  await expect.poll(async () => (await stored(page)).aufSperrbild).toBe(true);
+});
+
+test('a double tap saves the picture once', async ({ page }) => {
+  await page.goto('/de/my-card/save/');
+  await settle(page);
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await page.locator(save).click();
+  await expect(page.locator('[data-app-card-image-status]')).not.toBeEmpty();
+  await page.locator(save).click();
+  await page.waitForTimeout(500);
+  expect(downloads).toBe(1);
+});
+
+test('a first visitor finds the public page again after saving', async ({ page }) => {
+  await page.goto('/de/my-card/');
+  await settle(page);
+  await page.locator('a[href$="/my-card/save/"]:visible').first().click();
+  await expect(page).toHaveURL(/\/save\/$/);
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+  await expect(page.locator('[data-app-recommend]')).toBeVisible();
+});
+
+test('on a small phone “Read aloud” is in view; in the editor the bar never covers the focus', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await withCard(page, '/de/my-card/');
+  await expect(page.locator('[data-app-card-read]')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/de/my-card/edit/');
+  for (const size of ['100%', '150%']) {
+    await page.evaluate((s) => {
+      document.documentElement.style.fontSize = s;
+      window.scrollTo(0, 0);
+      (document.activeElement as HTMLElement).blur();
+    }, size);
+    await page.waitForTimeout(200);
+    const covered = [];
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      const hit = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        if (!el.closest('.skb-form') || el.closest('.skb-ende')) return '';
+        const r = el.getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.skb-ende') ? (el as HTMLInputElement).value || el.textContent : '';
+      });
+      if (hit) covered.push(hit);
+    }
+    expect(covered, size).toEqual([]);
+  }
 });

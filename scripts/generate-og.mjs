@@ -1,7 +1,7 @@
 // Images of the Sprechhilfe, generated locally and checked in:
 // - preview images (1200×630) for WhatsApp, mail and social networks, per language one for the
 //   tool pages and one per place with its `imageSentence` (public/og/);
-// - lock screen with the aphasia card and shortcut icons (public/sprechhilfe-bilder/).
+// - shortcut icons (public/sprechhilfe-bilder/).
 //   node --experimental-strip-types scripts/generate-og.mjs
 // Then increment APP_OG_VERSION in src/lib/app.ts, otherwise messengers show the old image for weeks.
 // Preview image: painted tile picture for the phrase from public/sprechhilfe-bilder/kacheln/ (draft C, Marc 05.12.2026).
@@ -153,71 +153,9 @@ for (const [language, t] of LANGUAGES) {
   console.log(file);
 }
 
-// Lock screen (iPhone Pro Max, 1290×2796): space stays free at the top for time and date,
-// at the bottom for torch and camera. Other phones crop at the edge, not in the middle.
-function lockScreen(t) {
-  const B = 1290;
-  const inner = 970;
-  const block = (text, g, weight, factor, indent = 0, head = false) =>
-    wrap(text, Math.floor((inner - indent) / (g * factor))).map((z, i) => ({ z: i === 0 && indent ? `•  ${z}` : z, g, weight, x: i === 0 ? 0 : indent, kopf: head }));
-  let scale = 1;
-  let headLines;
-  let bodyLines;
-  let headHeight;
-  let bodyHeight;
-  let height;
-  do {
-    const g = (n) => Math.round(n * scale);
-    headLines = [
-      ...block(t.karte.aphasiaCardTitle, g(44), 600, 0.5, 0, true),
-      { abstand: g(12) },
-      ...block(t.karte.titel, g(92), 800, 0.54, 0, true),
-      { abstand: g(20) },
-      ...block(t.karte.kurz, g(50), 500, 0.48, 0, true),
-    ];
-    headHeight = headLines.reduce((sum, z) => sum + (z.abstand ?? z.g * 1.22), 0) + g(104);
-    bodyLines = [
-      ...block(t.karte.bitte, g(60), 700, 0.5),
-      ...t.karte.notices.flatMap((h) => [{ abstand: g(16) }, ...block(h, g(58), 500, 0.48, g(44))]),
-    ];
-    bodyHeight = bodyLines.reduce((sum, z) => sum + (z.abstand ?? z.g * 1.22), 0) + g(116);
-    height = headHeight + bodyHeight;
-    scale -= 0.03;
-  } while (height > 1600 && scale > 0.55);
-  const top = 880;
-  let y = top + Math.round(56 * scale);
-  const parts = [];
-  for (const z of [...headLines, { abstand: Math.round(64 * scale) }, ...bodyLines]) {
-    if (z.abstand) y += z.abstand;
-    else {
-      y += z.g * 1.22;
-      parts.push(`<text x="${160 + (z.x ?? 0)}" y="${y - z.g * 0.25}" font-family="${FONT}" font-size="${z.g}" font-weight="${z.weight}" fill="${z.kopf ? '#FFFFFF' : '#14283D'}">${esc(z.z)}</text>`);
-    }
-  }
-  const bottom = top + height;
-  const footer = [{ z: t.shortAddress, g: matching([t.shortAddress], 1100, 46, 700), weight: 700 }]
-    .map((z, i) => `<text x="${B / 2}" y="${bottom + 90 + i * 60}" font-family="${FONT}" font-size="${z.g}" font-weight="${z.weight}" fill="#FFFFFF" text-anchor="middle">${esc(z.z)}</text>`)
-    .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${B}" height="2796" viewBox="0 0 ${B} 2796">
-    <rect width="${B}" height="2796" fill="#07549A"/>
-    <clipPath id="karte"><rect x="80" y="${top}" width="1130" height="${height}" rx="48"/></clipPath>
-    <g clip-path="url(#karte)">
-      <rect x="80" y="${top}" width="1130" height="${height}" fill="#FFFFFF"/>
-      <rect x="80" y="${top}" width="1130" height="${headHeight}" fill="#063C70"/>
-      ${parts.join('')}
-    </g>
-    ${footer}
-  </svg>`;
-}
-
 const shortSymbol = (path) => `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
   <rect width="192" height="192" fill="#07549A"/>${symbol(path, 48, 48, 96, '#FFFFFF')}</svg>`;
 
-for (const [language, t] of LANGUAGES) {
-  const file = `sperrbildschirm-${language}.png`;
-  await sharp(Buffer.from(lockScreen(t))).png({ compressionLevel: 9, palette: true }).toFile(join(targetImages, file));
-  console.log(file);
-}
 for (const area of ['gespraech', 'karte', 'schreiben', 'zeichnen', 'tafeln']) {
   await sharp(Buffer.from(shortSymbol(PATHS[area]))).png({ compressionLevel: 9, palette: true }).toFile(join(targetImages, `kurz-${area}.png`));
   console.log(`kurz-${area}.png`);

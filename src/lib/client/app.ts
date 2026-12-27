@@ -12,7 +12,7 @@ import { haptics } from './haptics';
 import { copyText } from './share';
 import { adjustWordSize } from './word-size';
 import { keepAwake } from './wakelock';
-import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, hasVoice, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
+import { SPEAK_EVENT, SOUND_ERROR_EVENT, SOUND_START_EVENT, activeGender, initVoice, canSpeakFreely, canSpeak, speak, speakRecording, speaksCurrent, voicesState, stop, soundRunning, showPlayback, stopMeant } from './speak';
 import { recordingUrl } from './recordings';
 import { announce } from './announcement';
 import { staysStored, remove, read, write, STORAGE_KEYS } from './storage';
@@ -29,10 +29,11 @@ import { showFirstUse, endFirstUse } from './first-use';
 import { installHelp } from './install';
 import { deletesUnusedData, voicesDevice } from '../install';
 import { pageTexts } from './texts';
-import { cardInLanguage, cardShow, cardOutput, cardEdit, cardPrint, adoptOldCard } from './card';
-import { languageTag, type Language } from '../bases';
-import { CARD_ANSWERS } from '../card-answers';
-import { cardAnswers } from './card-answers';
+import { cardOutput, cardEdit, cardPrint, adoptOldCard, customCard, forgetCardLanguage } from './card';
+import { isDefault } from '../card';
+import { cardView } from './card-view';
+import { cardSave } from './card-save';
+import type { Language } from '../bases';
 
 /**
  * Tap for Words: tapping shows a sentence large and speaks it with a voice
@@ -42,7 +43,7 @@ import { cardAnswers } from './card-answers';
  */
 
 /** Where a shown sentence came from (area of the page), never the sentence itself. */
-const sourceFrom = (el: HTMLElement): string => (el.hasAttribute('data-app-card') ? 'karte' : (el.closest<HTMLElement>('[data-app-area]')?.dataset.appArea ?? 'sonst'));
+const sourceFrom = (el: HTMLElement): string => el.closest<HTMLElement>('[data-app-area]')?.dataset.appArea ?? 'sonst';
 
 function registerOffline(): void {
   if (NATIVE || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -75,10 +76,14 @@ if (typeof document !== 'undefined') {
   document.addEventListener('astro:before-preparation', (e) => {
     routed = (e as Event & { navigationType?: string }).navigationType;
   });
-  // Whoever comes from another page of the app is no first visitor; only changing the language of the public page keeps it.
+  // Whoever comes from another page of the app is no first visitor. The pages of the card itself keep it: after saving,
+  // the way to recommend the tool must still be there.
+  let visitor = false;
   // Inline scripts run too late here, after the page transition has taken its picture.
   document.addEventListener('astro:before-swap', (e) => {
-    if (document.querySelector('[data-app-entry]')) return;
+    if (document.querySelector('[data-app-entry]')) visitor = true;
+    else if (!document.querySelector('[data-app-card-save], [data-app-card-form], [data-app-card-print], [data-app-card-output]')) visitor = false;
+    if (visitor && isDefault(customCard())) return;
     (e as Event & { newDocument?: Document }).newDocument?.querySelector('[data-app-entry]')?.removeAttribute('data-app-entry');
   });
 }
@@ -106,9 +111,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const largeText = root.querySelector<HTMLElement>('[data-app-large-text]');
   const largeImage = root.querySelector<HTMLImageElement>('[data-app-large-image]');
   const largeSign = root.querySelector<HTMLElement>('[data-app-large-sign]');
-  const largeCard = root.querySelector<HTMLElement>('[data-app-large-card]');
   const largeEdit = root.querySelector<HTMLElement>('[data-app-large-edit]');
-  const cardEditLink = root.querySelector<HTMLElement>('[data-app-large-card-edit]');
   const voiceStatus = root.querySelector<HTMLElement>('[data-app-voice-status]');
   const showButton = root.querySelector<HTMLButtonElement>('[data-app-show]');
   const showText = root.querySelector<HTMLElement>('[data-app-show-text]');
@@ -122,11 +125,9 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const { t } = pageTexts();
   let voiceMissingReported = false;
   let trigger: HTMLElement | null = null;
-  let sentenceLanguage: Language | undefined;
   let shownTile: string | undefined;
   /** Own recording of the tile shown large; it also speaks without any voice on the device. Looked up each time, because the address changes when recordings are read again. */
   const recording = () => recordingUrl(shownTile);
-  const cardsChoice = root.querySelector<HTMLSelectElement>('[data-app-cardlanguage]');
   const noVoiceText = noVoice?.textContent ?? '';
 
   const showSound = () => {
@@ -151,9 +152,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
 
   const genderValue = root.querySelector<HTMLElement>('[data-app-gender-value]');
   /** Tapped before the voice search ended: spoken as soon as a voice is there. */
-  let waiting: { satz: string; sprache: Language | undefined } | null = null;
-  /** The pieces of the open card; `undefined` for every other sentence. */
-  let cardParts: string[] | undefined;
+  let waiting: string | null = null;
   const canRepeat = () => recording() !== undefined || (voicesState() === 'bereit' && Boolean(largeText?.textContent));
   /** Make visible and, only when it appears, announce. */
   const showNoVoice = (visible: boolean) => {
@@ -161,6 +160,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (visible && noVoice.hidden) announce(noVoice.textContent ?? '');
     noVoice.hidden = !visible;
   };
+  if (!/\/(?:my-card|aphasia-card)\//.test(location.pathname)) forgetCardLanguage();
+  // Before the card is shown, so that it already holds what the former page left behind.
+  adoptOldCard();
+  const card = cardView(root, signal);
   const voiceChanged = () => {
     checkVoiceMissing();
     showVoices();
@@ -179,11 +182,12 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (no && noVoice) noVoice.textContent = noVoiceText;
     showNoVoice(no && !recording());
     showSound();
-    if (waiting && state !== 'laedt') {
-      const { satz: sentence, sprache: language } = waiting;
+    if (waiting !== null && state !== 'laedt') {
+      const sentence = waiting;
       waiting = null;
-      if (dialog?.open) reportSilent(speak(sentence, language, cardParts));
+      if (dialog?.open) reportSilent(speak(sentence));
     }
+    card?.voiceChanged();
   };
   if (root.querySelector('[data-app-settings]')) write(STORAGE_KEYS.SETTINGS, 'gesehen');
   initVoice(signal, voiceChanged);
@@ -196,7 +200,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     replayed.setAttribute('aria-disabled', String(speaksCurrent() && !soundRunning()));
   };
   document.addEventListener(SPEAK_EVENT, showStopp, { signal });
-  document.addEventListener(SOUND_START_EVENT, () => dialog?.open && trackUmami('sprechhilfe-audio-start'), { signal });
+  document.addEventListener(SOUND_START_EVENT, () => (dialog?.open || card) && trackUmami('sprechhilfe-audio-start'), { signal });
   document.addEventListener(
     SOUND_ERROR_EVENT,
     () => {
@@ -213,7 +217,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     { signal },
   );
   // An announcement ends with the page; otherwise Safari lets it keep running past the page change.
-  document.addEventListener('astro:before-swap', stop, { signal });
+  signal.addEventListener('abort', stop);
   window.addEventListener('pagehide', stop, { signal });
 
   // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
@@ -223,10 +227,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
-  // The card editor is opened from the card page, the board or the settings; “Fertig” and “Zurück” both lead to where it was opened.
+  // The card editor is opened from the card or the settings; “Fertig” and “Zurück” both lead to where it was opened.
   const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
   const opener = done && back && before
-    ? [back.dataset.appBack ?? '', ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
+    ? [back.pathname, back.dataset.appBack ?? '', ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
     : undefined;
   if (back && done && opener) {
     back.href = opener;
@@ -299,15 +303,12 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     if (noVoice) noVoice.textContent = t.voiceMissingSentence;
     showNoVoice(true);
   };
-  const say = (sentence: string, language?: Language) => {
+  const say = (sentence: string) => {
     const own = recording();
-    const speaks = own ? speakRecording(sentence, own, language) : speak(sentence, language, cardParts);
-    waiting = !speaks && voicesState() === 'laedt' ? { satz: sentence, sprache: language } : null;
+    const speaks = own ? speakRecording(sentence, own) : speak(sentence);
+    waiting = !speaks && voicesState() === 'laedt' ? sentence : null;
     reportSilent(speaks);
   };
-
-  const cardFreeText = largeCard?.querySelector<HTMLElement>('[data-app-freetext-hint]');
-  const answers = CARD_ANSWERS ? cardAnswers(root, (text, language) => reportSilent(speak(text, language)), announce, signal) : null;
 
   const showLarge = (sentence: string, from: HTMLElement, imageUrl?: string, motif = false) => {
     if (!dialog || !largeText) return;
@@ -319,25 +320,12 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     trigger = from;
     shownTile = from.closest<HTMLElement>('[data-app-tiles] > li')?.dataset.appId;
     if (largeEdit) {
-      // „Ja“, „Nein“ and „Weiß nicht“ stay fixed; the card has its own link to the form.
+      // „Ja“, „Nein“ and „Weiß nicht“ stay fixed.
       const uid = from.closest<HTMLElement>('[data-app-tiles] > li')?.dataset.appId;
       largeEdit.hidden = !uid;
       largeEdit.dataset.appUid = uid ?? '';
     }
-    const asCard = Boolean(largeCard) && from.hasAttribute('data-app-card');
-    if (cardEditLink) cardEditLink.hidden = !asCard;
-    const languageField = root.querySelector<HTMLElement>('[data-app-cardlanguage-field]');
-    if (languageField) languageField.hidden = !asCard;
-    cardParts = undefined;
-    if (asCard && largeCard) {
-      if (cardsChoice) cardsChoice.value = pageTexts().language;
-      ({ spoken: sentence, parts: cardParts } = cardInLanguage(largeCard, pageTexts().language));
-    }
     largeText.textContent = sentence;
-    if (largeCard) largeCard.hidden = !asCard;
-    if (dialog.dataset.label) dialog.setAttribute('aria-label', (asCard && dialog.dataset.cardLabel) || dialog.dataset.label);
-    answers?.show(asCard ? pageTexts().language : null);
-    largeText.hidden = asCard;
     if (largeImage) {
       largeImage.hidden = !imageUrl;
       if (imageUrl) largeImage.src = imageUrl;
@@ -353,9 +341,10 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       largeSign.replaceChildren(...(sign ? [sign] : []));
       largeSign.hidden = !sign;
     }
-    sentenceLanguage = undefined;
-    largeText.removeAttribute('lang');
-    showVoiceFor(sentenceLanguage);
+    if (noVoice) {
+      noVoice.textContent = noVoiceText;
+      showNoVoice(!recording() && voicesState() === 'keine');
+    }
     largeText.classList.toggle('app-large-long', sentence.length > 70);
     if (!dialog.open) {
       alignDialog();
@@ -364,55 +353,28 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
       guard.arm();
       endFirstUse(root);
     }
-    // Only a shown element can be scrolled: a card shown again starts at its first line, not where the last person stopped.
-    if (asCard && largeCard) largeCard.scrollTop = dialog.scrollTop = 0;
-    if (!asCard) adjustWordSize(largeText);
-    if ((sentence || recording()) && !asCard) say(sentence, sentenceLanguage);
+    adjustWordSize(largeText);
+    if (sentence || recording()) say(sentence);
     else if (replayed) replayed.hidden = !canRepeat();
     trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() });
     countTile(from.dataset.appCount ?? from.closest<HTMLElement>('[data-app-start] li')?.dataset.appId);
   };
 
-
-  const showVoiceFor = (language: Language | undefined) => {
-    if (!noVoice) return;
-    const missing = language !== undefined && language !== pageTexts().language && !hasVoice(language);
-    noVoice.textContent = missing ? t.voiceMissingSentence : noVoiceText;
-    showNoVoice(!recording() && (missing || voicesState() === 'keine'));
-  };
-
-  cardsChoice?.addEventListener(
-    'change',
-    () => {
-      if (!largeCard || !largeText) return;
-      stop();
-      sentenceLanguage = cardsChoice.value as Language;
-      const content = cardInLanguage(largeCard, sentenceLanguage);
-      cardParts = content.parts;
-      largeText.textContent = content.spoken;
-      largeCard.setAttribute('aria-label', largeCard.querySelector('article')?.getAttribute('aria-label') ?? '');
-      largeCard.lang = languageTag(sentenceLanguage);
-      if (cardFreeText && !cardFreeText.hidden) announce(cardFreeText.textContent ?? '');
-      answers?.show(sentenceLanguage);
-      largeText.lang = sentenceLanguage;
-      waiting = null;
-      if (replayed) replayed.hidden = !canRepeat();
-      showVoiceFor(sentenceLanguage);
-    },
-    { signal },
-  );
-
   root.addEventListener(
     'click',
     (e) => {
       const target = e.target as HTMLElement;
-      const sentenceButton = target.closest<HTMLElement>('[data-sentence], [data-app-card]');
+      const sentenceButton = target.closest<HTMLElement>('[data-sentence]');
       if (sentenceButton && !sentenceButton.closest('[data-app-large]')) {
         // A tile without an image keeps its former symbol hidden in the document.
-        const symbol = sentenceButton.hasAttribute('data-app-card') ? null : sentenceButton.querySelector<SVGSVGElement>('.app-image');
+        const symbol = sentenceButton.querySelector<SVGSVGElement>('.app-image');
         const motif = symbol?.style.display === 'none' ? null : symbol?.querySelector('image')?.getAttribute('href');
         showLarge(sentenceButton.dataset.sentence ?? '', sentenceButton, motif ?? undefined, Boolean(motif));
         return;
+      }
+      if (target.closest('[data-app-card]')) {
+        endFirstUse(root);
+        trackUmami('sprechhilfe-gross', { quelle: 'karte', app: asApp() });
       }
       if (target.closest('[data-app-close]')) dialog?.close();
       if (target.closest('[data-app-replay]') && largeText && (largeText.textContent || recording())) {
@@ -426,7 +388,7 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
         } else {
           haptics('leicht');
           if (noVoice && voicesState() !== 'keine') noVoice.hidden = true;
-          say(largeText.textContent ?? '', sentenceLanguage);
+          say(largeText.textContent ?? '');
           trackUmami('sprechhilfe-audio-wiederholt');
         }
       }
@@ -493,12 +455,11 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
     { signal },
   );
 
-  adoptOldCard();
   /* Stored up to 1.1.1 without any way to see it. */
   remove(STORAGE_KEYS.HISTORY);
-  cardShow(root, signal);
   cardEdit(root, signal);
   cardOutput(root, signal);
+  cardSave(root, signal);
   cardPrint(root, signal);
   boardPrint(root, signal);
   writePage(root, signal, showLarge);

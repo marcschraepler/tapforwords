@@ -13,7 +13,7 @@
  * its scripts and styles, their imports (chunks) and the fonts listed in the
  * styles. Looking only at the page is not enough for that.
  */
-import { aphasiaCardImage, appContent, LANGUAGES, type Language } from './app';
+import { appContent, LANGUAGES, type Language } from './app';
 import { languageTag } from './bases';
 import { BOARD_IDS, boardPath, boardsPath, boardsPrintPath } from './board-templates';
 import { BOARD_TEXTS } from './board-texts';
@@ -56,7 +56,7 @@ const boardPages = (language: Language) => [boardsPath(language), ...BOARD_IDS.m
 
 export function offlinePages(language: Language): string[] {
   const f = appContent(language);
-  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, `${f.basis}background/`, ...boardPages(language)];
+  return [f.pfade.tafel, f.pfade.schreiben, f.pfade.zeichnen, f.pfade.hilfe, f.pfade.sprache, f.pfade.darstellung, f.pfade.ton, f.pfade.stimme, f.pfade.stimmenNeu, f.pfade.tonhilfe, f.pfade.install, f.pfade.sicherung, f.pfade.tafelDrucken, ...(WORD_FIND_ACTIVE ? [f.pfade.wortFinden] : []), f.pfade.info, f.pfade.geschichte, f.pfade.fachkraefte, f.pfade.grundlagen, f.pfade.forschung, f.pfade.einsatz, f.pfade.technik, f.pfade.entstehung, f.pfade.zuruecksetzen, f.pfade.anleitung, f.pfade.hilfeKacheln, f.pfade.hilfeEigene, f.pfade.hilfeAnordnen, f.pfade.hilfeSchreiben, f.pfade.hilfeZeichnen, f.pfade.hilfeKarte, f.pfade.angehoerige, f.pfade.kontakt, f.pfade.lizenzen, f.pfade.rueckmeldung, f.pfade.datenschutz, f.pfade.impressum, f.pfade.ausweis, f.pfade.karte, f.pfade.karteBearbeiten, f.pfade.karteDrucken, f.pfade.karteSpeichern, `${f.basis}background/`, ...boardPages(language)];
 }
 
 /** Without these there is no offline use; everything else may fail and is added later. */
@@ -72,7 +72,7 @@ export function offlineImages(language: Language): string[] {
     ...f.situationen.map((s) => s.symbol),
     'bild:hilfe', 'bild:ausweis', 'bild:thema', 'bild:wie-sehr', ...[...Object.values(REQUEST_IMAGE), CUSTOM_REQUEST_IMAGE].map((n) => `bild:${n}`), 'bild:gespraech',
   ];
-  return [...new Set(names.flatMap((n) => (n?.startsWith('bild:') ? [tileImage(n)] : []))), aphasiaCardImage(language).src, `${IMAGE_FOLDER}brand-mark.svg`];
+  return [...new Set(names.flatMap((n) => (n?.startsWith('bild:') ? [tileImage(n)] : []))), `${IMAGE_FOLDER}brand-mark.svg`];
 }
 
 const BODY = String.raw`/** References in a file: href/src in HTML, url() in CSS, import in scripts. Only /_astro/ counts. \x60 is the backtick the build writes for import(). */

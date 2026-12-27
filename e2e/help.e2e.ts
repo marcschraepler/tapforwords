@@ -40,8 +40,8 @@ test.describe('Help: paths and back', () => {
     const open = page.locator('dialog[open]');
     await page.goto('/de/help/');
     await page.goto('/de/');
-    for (const button of ['[data-app-tiles] [data-sentence]', '[data-app-card]']) {
-      await page.locator(button).first().click();
+    for (let round = 0; round < 2; round++) {
+      await page.locator('[data-app-tiles] [data-sentence]').first().click();
       await expect(open).toBeVisible();
       await page.goBack();
       await expect(open).toHaveCount(0);

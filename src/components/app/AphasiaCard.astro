@@ -2,7 +2,7 @@
 /**
  * Uniform rendering of the personal aphasia card:
  * flat dark blue card header, white card body, subtle border.
- * Used in the show dialog (full) and in the settings (compact).
+ * Used on the page of the card and as the source of its picture.
  */
 import { Icon } from 'astro-icon/components';
 import AppIcon from '../AppIcon.astro';
@@ -11,16 +11,15 @@ import { DEFAULT_CARD, cardContent } from '../../lib/card';
 
 interface Props {
   language: Language;
-  groesse?: 'voll' | 'kompakt';
   withCallLink?: boolean;
 }
 
-const { language, groesse: size = 'voll', withCallLink = false } = Astro.props;
+const { language, withCallLink = false } = Astro.props;
 const f = appContent(language);
 const k = cardContent(f.karte, DEFAULT_CARD);
 ---
 
-<article class:list={['sk-idcard', { 'sk-idcard-compact': size === 'kompakt' }]} aria-label={k.aphasiaCardTitle}>
+<article class="sk-idcard" aria-label={k.aphasiaCardTitle}>
   <header class="sk-idcard-header">
     <p class="sk-idcard-brand">
       <Icon name="ph:identification-card-bold" aria-hidden="true" />
@@ -30,7 +29,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     <p class="sk-idcard-short" data-sk="kurz">{k.kurz}</p>
   </header>
 
-  <div class="sk-idcard-body">
+  <div class="sk-idcard-body" data-sk-body>
     <div class="sk-idcard-requests">
       <p class="sk-idcard-label" data-sk="bitte">{k.bitte}</p>
       <ul class="sk-idcard-list" role="list" data-sk="bitten" data-sk-images>
@@ -125,6 +124,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .sk-idcard-short[hidden] {
     display: none;
   }
+  .sk-idcard-body[hidden] { display: none; }
   .sk-idcard-body {
     display: grid;
     gap: 0.875rem;
@@ -218,7 +218,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   }
   .sk-idcard-small {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 500;
     line-height: 1.3;
     color: var(--app-quiet, #52606d);
@@ -258,26 +258,4 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     flex-shrink: 0;
   }
 
-  /* More compact rendering in the card settings */
-  .sk-idcard-compact .sk-idcard-header {
-    padding: 0.875rem 1rem 1rem;
-  }
-  .sk-idcard-compact .sk-idcard-title {
-    font-size: 1.375rem;
-  }
-  .sk-idcard-compact .sk-idcard-short {
-    font-size: 0.9375rem;
-  }
-  .sk-idcard-compact .sk-idcard-body {
-    gap: 0.625rem;
-    padding: 0.875rem 1rem 1rem;
-  }
-  .sk-idcard-compact .sk-idcard-list {
-    gap: 0.5rem;
-    font-size: 1rem;
-  }
-  .sk-idcard-compact .sk-idcard-list :global(.app-image) {
-    width: 1.875rem;
-    height: 1.875rem;
-  }
 </style>

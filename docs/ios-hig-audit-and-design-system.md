@@ -249,8 +249,8 @@ Already there before: language-independent card identifiers, full-screen card wi
 
 | Decision | Reason | Rejected |
 |---|---|---|
-| Card language is a native `select` in the full-screen card; not stored | Contextual, familiar, accessible; no second language setting | Entry in Settings; own menu component |
-| Print and lock screen keep the app language | Passing the card language on would need a second language state across pages | Query parameter from the full-screen card |
+| Card language is a native `select` on the card (since 27.12.2026 in the header, section 34); not stored | Contextual, familiar, accessible; no second language setting | Entry in Settings; own menu component |
+| Print and lock screen kept the app language; replaced on 27.12.2026: the card language goes along, held in memory only | Whoever shows the card in French also wants to print it in French | Query parameter; stored setting |
 | Free texts are never translated; a note appears | Personal wording must not change silently | Machine translation (third party) |
 | Long card scrolls as one piece (fixes clipping) | Simpler than expanding; the existing order already puts explanation and requests first | „Show more“ collapse; priority editor; drag and drop |
 | Lock screen: minimum 48 px of 1290 px (16 pt), box ends at 2500 px | Readable at arm's length; clear of the bottom controls | Unlimited scaling down to 50 % |
@@ -609,7 +609,19 @@ Marc's decision of 26.12.2026. The settings have nine entries; this replaces “
 - **Two ways on purpose:** the board shows the card, the settings change it. The card button on the board and “Edit” on the card stay.
 - **“Done” and “Back” lead to where the editor was opened:** the settings, the board or the card page. Opened directly by address, both lead to the card page.
 - **“Edit” on the shown card opens the editor directly** (Marc, 26.12.2026). Before, it led from the board to the card page, which showed the same card again with a second “Edit”. The link stays on the card, because a mistake is noticed there.
-- **Voice, Lock screen and Print stand below the groups of the editor**, because the card page is skipped on that way. “Voice” shows the current value and leads to the one voice setting; the card has no voice of its own.
+- ~~Voice, Lock screen and Print stand below the groups of the editor.~~ Replaced on 27.12.2026, section 34.
+
+## 34. The card is the page (27.12.2026)
+
+Replaces the full view above the board (section 18), the public version with “Personalize my card” and the last point of section 33. Reasons, navigation and limits: [aphasia-card-product-strategy.md](aphasia-card-product-strategy.md).
+
+- **One filled button per page:** “Read aloud” on the card, “Done” in the editor, “Save” in the preview.
+- **“Read aloud”, “Customize” and “Save & share” stay at the bottom edge** while a long card scrolls. If they would take more than about a quarter of the screen (small phones, large text), only “Read aloud” stays there and the others follow the card. “Done” in the editor follows the same idea, and the focus always stays clear of it.
+- **Controls:** main buttons 56 px, others at least 48 px, 12 to 16 px apart.
+- **Card language: a pill in the header** (`CardLanguage.astro`), a native `select`, the same place on card, save, lock screen and print page. A second language is added on the print page only.
+- **“More options” is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
+- **“Save & share” names results, not techniques:** save as a picture, share, lock screen, PDF and print. The first two act at once, without a further page.
+- **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. The mock-up shows the card without a frame; one frame for all screens was preferred.
 
 ## Text size and zoom in the native apps
 

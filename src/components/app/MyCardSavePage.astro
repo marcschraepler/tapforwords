@@ -1,0 +1,155 @@
+---
+/**
+ * “Save & share”: everything that takes the card out of the app, sorted by what the person wants to do with it.
+ * Saving and sharing act right away; only a card with own words, a name or a phone number is shown first.
+ */
+import { Icon } from 'astro-icon/components';
+import AppLayout from '../AppLayout.astro';
+import AphasiaCard from './AphasiaCard.astro';
+import CardLanguage from './CardLanguage.astro';
+import { INTRO_TEXTS } from '../../lib/intro-texts';
+import { appContent, type Language } from '../../lib/app';
+import { CARD_TEXTS } from '../../lib/card-texts';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const f = appContent(language);
+const t = f.aphasiaCardPage;
+const c = CARD_TEXTS[language];
+const actions = [
+  { mode: 'save', symbol: 'ph:image-bold', title: c.saveImage, note: c.saveImageNote },
+  { mode: 'share', symbol: 'ph:share-network-bold', title: c.share, note: c.shareNote },
+];
+const ways = [
+  { href: f.pfade.ausweis, symbol: 'ph:device-mobile-bold', title: t.heading, note: c.lockNote },
+  { href: f.pfade.karteDrucken, symbol: 'ph:file-pdf-bold', title: c.pdfTitle, note: c.pdfNote },
+];
+---
+
+<AppLayout
+  language={language}
+  seite="karteSpeichern"
+  title={`${c.saveTitle} – ${f.name}`}
+  description={INTRO_TEXTS[language].cardSave}
+  heading={c.saveTitle}
+  intro={INTRO_TEXTS[language].cardSave}
+  backHref={f.pfade.karte}
+  gear={false}
+  jaNein={false}
+>
+  <CardLanguage slot="kopf" language={language} />
+  <div class="ss" data-app-card-save data-file={`${t.datei}-tap-for-words.png`} data-saved={c.imageSaved} data-fallback={c.shareFallback} data-app-not-print>
+    <ul class="app-paths app-list-group app-with-symbol ss-list" role="list">
+      {actions.map((a) => (
+        <li>
+          <button type="button" class="app-entry app-path-link" data-app-open="bild" data-app-card-image={a.mode}>
+            <span class="app-entry-inner"><Icon name={a.symbol} aria-hidden="true" /><span>{a.title}<span class="ss-note">{a.note}</span></span></span>
+          </button>
+        </li>
+      ))}
+      {ways.map((w) => (
+        <li>
+          <a class="app-entry app-path-link" href={w.href}>
+            <span class="app-entry-inner"><Icon name={w.symbol} aria-hidden="true" /><span>{w.title}<span class="ss-note">{w.note}</span></span></span>
+            <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="app-hint ss-status" role="status" data-app-card-image-status></p>
+    <p class="app-error ss-status" role="alert" data-app-card-image-error hidden>{t.imageError}</p>
+    <p class="app-hint">{c.filesNote}</p>
+
+    <dialog class="app-sheet ss-sheet" data-app-name="bild" aria-labelledby="ss-title">
+      <div class="app-sheet-header">
+        <button type="button" class="app-back" data-app-sheet-close>
+          <Icon name="ph:x-bold" aria-hidden="true" />
+          <span>{f.myPage.close}</span>
+        </button>
+        <h2 id="ss-title">{c.preview}</h2>
+      </div>
+      <p class="sr-only" role="status" data-app-announcement></p>
+      <p class="app-hint">{c.checkContent}</p>
+      <label class="ss-contact" data-app-card-image-contact hidden>
+        <input type="checkbox" autocomplete="off" />
+        <span>{c.withContact}</span>
+      </label>
+      <img class="ss-preview" alt={c.preview} data-app-card-image-preview hidden />
+      <p class="app-error ss-status" data-app-card-image-sheet-error hidden>{t.imageError}</p>
+      <div class="ss-go">
+        {actions.map((a) => (
+          <button type="button" class="app-button-main" data-app-card-image-go={a.mode} hidden>
+            <Icon name={a.symbol} aria-hidden="true" />
+            <span>{a.title}</span>
+          </button>
+        ))}
+      </div>
+    </dialog>
+
+    {/* What the picture is painted from; never on the screen. */}
+    <div class="ss-source" aria-hidden="true" inert data-pagefind-ignore>
+      <div class="sk-image" data-app-card-image-source>
+        <AphasiaCard language={language} />
+        <p class="sk-image-address" lang="en">{f.shortAddress}</p>
+      </div>
+    </div>
+  </div>
+</AppLayout>
+
+<style>
+  .ss { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .ss p { margin: 0; }
+  .ss-list { margin: 0; }
+  .ss-list li[hidden] { display: none; }
+  .ss-list :global(.app-path-link) { min-height: 4.5rem; }
+  .ss-note { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
+  .ss-status:empty { display: none; }
+  .ss-status { font-weight: 600; }
+  .ss-sheet { padding-bottom: 0; }
+  .ss-contact { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; margin-top: 0.75rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+  .ss-contact[hidden] { display: none; }
+  .ss-contact input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--tfw-primary); }
+  .ss-preview { scroll-margin-bottom: 6.5rem; display: block; width: min(22rem, 100%); height: auto; margin: 0.75rem auto; border: 1px solid var(--app-line); border-radius: var(--app-radius-small); }
+  .ss-preview[hidden] { display: none; }
+  .ss-go { position: sticky; bottom: 0; padding-block: 0.625rem max(1rem, env(safe-area-inset-bottom, 0px)); background: var(--app-background); }
+  .ss-go .app-button-main { width: 100%; min-height: 3.5rem; }
+  .ss-go .app-button-main[hidden] { display: none; }
+  .ss-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Fixed pixels and light colours: large text, zoom or dark mode of the device must not change the picture others get. */
+  .sk-image {
+    --app-surface: #ffffff;
+    --app-ink: #14283d;
+    --app-quiet: #52606d;
+    --app-divider: #c5ccd4;
+    --app-blue-deep: #063c70;
+    width: 400px;
+    forced-color-adjust: none;
+    background: #ffffff;
+    color: #14283d;
+    hyphens: manual;
+  }
+  .sk-image :global(.sk-idcard) { border: 0; border-radius: 0; }
+  .sk-image :global(.sk-idcard-header) { gap: 6px; padding: 22px 24px 24px; background: #063c70; }
+  .sk-image :global(.sk-idcard-brand) { display: block; font-size: 16px; }
+  .sk-image :global(.sk-idcard-brand svg) { display: none; }
+  .sk-image :global(.sk-idcard-title) { margin: 2px 0 0; font-size: 31px; }
+  .sk-image :global(.sk-idcard-short) { margin: 2px 0 0; font-size: 18px; color: #ffffff; }
+  .sk-image :global(.sk-idcard-body) { gap: 18px; padding: 20px 24px; }
+  .sk-image :global(.sk-idcard-requests) { gap: 12px; }
+  .sk-image :global(.sk-idcard-label) { font-size: 19px; }
+  .sk-image :global(.sk-idcard-list) { gap: 14px; font-size: 21px; }
+  .sk-image :global(.sk-idcard-list li) { gap: 14px; }
+  .sk-image :global(.sk-idcard-list .app-image) { width: 52px; height: 52px; }
+  .sk-image :global(.sk-idcard-difficulty) { gap: 8px; padding-top: 16px; }
+  .sk-image :global(.sk-idcard-pills) { display: grid; gap: 4px; }
+  .sk-image :global(.sk-idcard-pills .sk-difficulty-pill) { display: block; padding: 0 0 0 18px; border: 0; background: transparent; color: #14283d; font-size: 19px; }
+  .sk-image :global(.sk-idcard-thanks) { font-size: 18px; }
+  .sk-image :global(.sk-idcard-footer) { gap: 10px; padding-top: 16px; }
+  .sk-image :global(.sk-idcard-small) { font-size: 16px; }
+  .sk-image :global(.sk-idcard-value), .sk-image :global(.sk-idcard-value-quiet) { margin: 2px 0 0; font-size: 19px; }
+  .sk-image .sk-image-address { margin: 0; padding: 14px 24px 22px; font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; color: #07549a; }
+</style>

@@ -4,6 +4,8 @@
  * Embedding fonts instead would mean shipping megabytes for Chinese and Cyrillic; the picture keeps every script correct.
  */
 
+import { drawWithin } from './shrink-image';
+
 const PX_PT = 72 / 96;
 const MM = 72 / 25.4;
 const MARGIN = 14 * MM;
@@ -59,7 +61,8 @@ function linesOf(root: HTMLElement, origin: DOMRect): Line[] {
   return out;
 }
 
-function paint(card: HTMLElement, dpi: number): Side {
+/** `images`: the loaded tile pictures by address, for the card as a picture; the PDF has none. */
+export function paint(card: HTMLElement, dpi: number, images?: ReadonlyMap<string, HTMLImageElement>): Side {
   const outer = card.getBoundingClientRect();
   const k = dpi / 96;
   const lang = card.closest<HTMLElement>('[lang]')!.lang;
@@ -87,7 +90,7 @@ function paint(card: HTMLElement, dpi: number): Side {
     const style = getComputedStyle(el);
     const box = el.getBoundingClientRect();
     const [x, y] = [box.left - outer.left, box.top - outer.top];
-    if (!/, 0\)|transparent/.test(style.backgroundColor)) {
+    if (!/^rgba\(.*, 0\)$|transparent/.test(style.backgroundColor)) {
       g.fillStyle = style.backgroundColor;
       g.fillRect(x, y, box.width, box.height);
     }
@@ -96,7 +99,9 @@ function paint(card: HTMLElement, dpi: number): Side {
     if (bottom) g.fillRect(x, y + box.height - bottom, box.width, bottom);
     g.fillStyle = style.borderTopColor;
     if (top) g.fillRect(x, y, box.width, top);
-    if (el.tagName === 'LI') {
+    const image = el.matches('.app-image') ? images?.get(el.querySelector('image')?.getAttribute('href') ?? '') : undefined;
+    if (image) drawWithin(g, image, x, y, box.width, box.height);
+    if (el.tagName === 'LI' && !images?.has(el.querySelector('.app-image image')?.getAttribute('href') ?? '')) {
       const size = parseFloat(style.fontSize);
       g.fillStyle = style.color;
       g.beginPath();
@@ -123,9 +128,11 @@ function paint(card: HTMLElement, dpi: number): Side {
     g.restore();
     g.globalAlpha = 1;
   }
-  g.lineWidth = border;
-  g.strokeStyle = look.borderTopColor;
-  g.stroke(frame);
+  if (border) {
+    g.lineWidth = border;
+    g.strokeStyle = look.borderTopColor;
+    g.stroke(frame);
+  }
   return { canvas, w: outer.width * PX_PT, h: outer.height * PX_PT, lines, lang, label: card.getAttribute('aria-label') ?? '' };
 }
 

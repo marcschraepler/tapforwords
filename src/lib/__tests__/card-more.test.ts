@@ -15,7 +15,8 @@ describe('Lock screen picture selection', () => {
   it('offers every item and suggests explanation, own request and two further requests', () => {
     const content = cardContent(t, full);
     expect(lockItem(full, content).map((p) => p.id)).toEqual(['kurz', ...REQUEST_IDS, 'eigen', 'schwer', 'dank']);
-    expect(lockSuggestion(full)).toEqual(['kurz', 'eigen', 'zeit', 'langsam']);
+    expect(lockSuggestion({ ...full, kopf: 'aphasie' })).toEqual(['eigen', 'zeit', 'langsam']);
+    expect(lockSuggestion({ ...full, kopf: 'worte' })).toEqual(['kurz', 'eigen', 'zeit', 'langsam']);
     const short = lockContent(content, full, lockSuggestion(full));
     expect(short.bitten.map((b) => b.text)).toEqual([t.bitten.zeit, t.bitten.langsam, 'Bitte warten.']);
     expect([short.schwer, short.dank]).toEqual([[], '']);

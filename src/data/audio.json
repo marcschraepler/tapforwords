@@ -150,7 +150,8 @@
    "Bitte prüfen Sie, ob wir uns verstanden haben.": "4ba5ffac529cb4f1",
    "Bitte lassen Sie mich meine Kommunikationshilfe nutzen.": "3913a07b6f4ba763",
    "Bitte sprechen Sie in meinem Tempo.": "e7a5c5a4e661c892",
-   "Danke für Ihr Verständnis.": "aa91f0049c30e203"
+   "Danke für Ihr Verständnis.": "aa91f0049c30e203",
+   "Sprechen und Verstehen können mir schwerfallen.": "4ff57b084a6580c3"
   },
   "w": {
    "Bitte erklären Sie es mit einfachen Worten.": "151fa643fa43ac03",
@@ -302,7 +303,8 @@
    "Bitte prüfen Sie, ob wir uns verstanden haben.": "cb4c7e3a1c9cb6a2",
    "Bitte lassen Sie mich meine Kommunikationshilfe nutzen.": "8c86128b1bc30bd7",
    "Bitte sprechen Sie in meinem Tempo.": "10642ba2505973ca",
-   "Danke für Ihr Verständnis.": "6b2ed10ac1985858"
+   "Danke für Ihr Verständnis.": "6b2ed10ac1985858",
+   "Sprechen und Verstehen können mir schwerfallen.": "a8b97ce862f00968"
   }
  },
  "en": {
@@ -457,7 +459,8 @@
    "Please check that we have understood each other.": "8db56e7476612365",
    "Please let me use my communication aid.": "31d3e9398411ff6d",
    "Please speak at my pace.": "ec7a75d5e70fb05f",
-   "Thank you for understanding.": "4991f3bdfe1f4b26"
+   "Thank you for understanding.": "4991f3bdfe1f4b26",
+   "Speaking and understanding can be difficult for me.": "940db3cb87fa1e8b"
   },
   "w": {
    "A little.": "ba288f363a0249f3",
@@ -610,7 +613,8 @@
    "Please check that we have understood each other.": "d5b434d75f24ff9d",
    "Please let me use my communication aid.": "8ed000ab10ee21ff",
    "Please speak at my pace.": "3303d876d9939ec0",
-   "Thank you for understanding.": "cc5d900c6efa7217"
+   "Thank you for understanding.": "cc5d900c6efa7217",
+   "Speaking and understanding can be difficult for me.": "4ab67471ef1f3d35"
   }
  },
  "fr": {
@@ -770,7 +774,8 @@
    "S’il vous plaît, vérifiez que nous nous sommes compris.": "47c55993ac2949ff",
    "S’il vous plaît, laissez-moi utiliser mon aide à la communication.": "da45dafe06b0221a",
    "S’il vous plaît, parlez à mon rythme.": "b32dd1d5d629b5f2",
-   "Merci de votre compréhension.": "6fbc76f4ba4d052f"
+   "Merci de votre compréhension.": "6fbc76f4ba4d052f",
+   "Parler et comprendre peuvent être difficiles pour moi.": "e95d46fe9f4bc51c"
   },
   "w": {
    "Aidez-moi à me lever, s’il vous plaît.": "ae64887fff091160",
@@ -928,7 +933,8 @@
    "S’il vous plaît, vérifiez que nous nous sommes compris.": "ccdb4c00ada4e693",
    "S’il vous plaît, laissez-moi utiliser mon aide à la communication.": "e6417c39cfcb8322",
    "S’il vous plaît, parlez à mon rythme.": "c84d8b252ad29027",
-   "Merci de votre compréhension.": "4b903bfa41a1c3d3"
+   "Merci de votre compréhension.": "4b903bfa41a1c3d3",
+   "Parler et comprendre peuvent être difficiles pour moi.": "3456d134cafae00a"
   }
  },
  "it": {
@@ -1085,7 +1091,8 @@
    "Per favore, verifichi che ci siamo capiti.": "6a6e3ffedca377ee",
    "Per favore, mi lasci usare il mio ausilio alla comunicazione.": "acb5decf3229a65b",
    "Per favore, parli al mio ritmo.": "d2e979734d084568",
-   "Grazie per la comprensione.": "6bbeaa4251ff3bfa"
+   "Grazie per la comprensione.": "6bbeaa4251ff3bfa",
+   "Parlare e capire può essere difficile per me.": "bb6de3fe9c02f96a"
   },
   "w": {
    "Aspetti, per favore.": "975727fb40c70d52",
@@ -1240,7 +1247,8 @@
    "Per favore, verifichi che ci siamo capiti.": "1c59becff824982c",
    "Per favore, mi lasci usare il mio ausilio alla comunicazione.": "2e102909cdfd2b90",
    "Per favore, parli al mio ritmo.": "3f764eb81dec5e77",
-   "Grazie per la comprensione.": "e54305cbd4c64bd1"
+   "Grazie per la comprensione.": "e54305cbd4c64bd1",
+   "Parlare e capire può essere difficile per me.": "1f6624625c45abcf"
   }
  },
  "sv": {
@@ -1393,7 +1401,8 @@
    "Kontrollera att vi har förstått varandra, tack.": "a6504f57a4c3dad2",
    "Låt mig använda mitt samtalsstöd, tack.": "bfd6905a977f60bc",
    "Prata i min takt, tack.": "dd890f2b368dad64",
-   "Tack för att du förstår.": "19bd852f3eb07042"
+   "Tack för att du förstår.": "19bd852f3eb07042",
+   "Att tala och förstå kan vara svårt för mig.": "508a455003520fb1"
   },
   "w": {
    "Den som följer med mig får prata för mig.": "80db05cd7db542f2",
@@ -1544,7 +1553,8 @@
    "Kontrollera att vi har förstått varandra, tack.": "cd85949be958a34a",
    "Låt mig använda mitt samtalsstöd, tack.": "2f02815eba088ae9",
    "Prata i min takt, tack.": "d28b75c82058b4c2",
-   "Tack för att du förstår.": "68d67fdeabb53e45"
+   "Tack för att du förstår.": "68d67fdeabb53e45",
+   "Att tala och förstå kan vara svårt för mig.": "2e777e6c2f93636e"
   }
  },
  "es": {
@@ -1712,7 +1722,8 @@
    "Por favor, compruebe que nos hemos entendido.": "7acf0062e537e32b",
    "Por favor, déjeme usar mi ayuda de comunicación.": "5116e9c275cae4e0",
    "Por favor, hable a mi ritmo.": "414066f4abc69cc1",
-   "Gracias por su comprensión.": "8f27dcd7d8aaf4a1"
+   "Gracias por su comprensión.": "8f27dcd7d8aaf4a1",
+   "Hablar y entender puede resultarme difícil.": "93fc5515ee255703"
   },
   "m": {
    "Apague la luz, por favor.": "25783f7482acffea",
@@ -1878,7 +1889,8 @@
    "Por favor, compruebe que nos hemos entendido.": "3affc03219b874cf",
    "Por favor, déjeme usar mi ayuda de comunicación.": "b8b128aea9769f8f",
    "Por favor, hable a mi ritmo.": "9dc70afc9f4ac659",
-   "Gracias por su comprensión.": "a24d93b7bfb44d51"
+   "Gracias por su comprensión.": "a24d93b7bfb44d51",
+   "Hablar y entender puede resultarme difícil.": "efa5774181ea44ec"
   }
  },
  "pt": {
@@ -2050,7 +2062,8 @@
    "Por favor, verifique se nos entendemos.": "f91550e27bbfc22a",
    "Por favor, deixe-me usar meu apoio de comunicação.": "0d342df7aa3b0c71",
    "Por favor, fale no meu ritmo.": "78f6277e325eae2e",
-   "Agradeço pela compreensão.": "14a3ba4ccb3fd4a0"
+   "Agradeço pela compreensão.": "14a3ba4ccb3fd4a0",
+   "Falar e entender pode ser difícil para mim.": "ab1fd64cc13ee21a"
   }
  },
  "nl": {
@@ -2204,7 +2217,8 @@
    "Controleer alstublieft of we elkaar begrepen hebben.": "a096832fadb09b42",
    "Laat mij alstublieft mijn communicatiehulpmiddel gebruiken.": "eff5e9ca558b1120",
    "Praat alstublieft in mijn tempo.": "d57f0d59e409446e",
-   "Dank voor uw begrip.": "f0517604cf3a986c"
+   "Dank voor uw begrip.": "f0517604cf3a986c",
+   "Praten en begrijpen kan voor mij moeilijk zijn.": "6630a7b4d3b6663c"
   },
   "m": {
    "Belt u alstublieft een taxi voor mij.": "9dc89c8921c9cdcb",
@@ -2356,7 +2370,8 @@
    "Controleer alstublieft of we elkaar begrepen hebben.": "b2c08053735ad0bd",
    "Laat mij alstublieft mijn communicatiehulpmiddel gebruiken.": "25a4395003ee8640",
    "Praat alstublieft in mijn tempo.": "8e87b3935a48e543",
-   "Dank voor uw begrip.": "7d239135f3156151"
+   "Dank voor uw begrip.": "7d239135f3156151",
+   "Praten en begrijpen kan voor mij moeilijk zijn.": "52098de1f60984d0"
   }
  },
  "pl": {
@@ -2516,7 +2531,8 @@
    "Proszę sprawdzić, czy dobrze się zrozumieliśmy.": "3b5437f02d84d812",
    "Proszę pozwolić mi użyć mojej pomocy do komunikacji.": "155502472003ea0d",
    "Proszę mówić w moim tempie.": "2795362671c88b8b",
-   "Dziękuję za wyrozumiałość.": "2281fb987e9b07eb"
+   "Dziękuję za wyrozumiałość.": "2281fb987e9b07eb",
+   "Mówienie i rozumienie może być dla mnie trudne.": "015d0055ba20b2da"
   },
   "m": {
    "Bardzo.": "9165e8f0818268d9",
@@ -2674,7 +2690,8 @@
    "Proszę sprawdzić, czy dobrze się zrozumieliśmy.": "1ca42a3240ad2903",
    "Proszę pozwolić mi użyć mojej pomocy do komunikacji.": "293f8b0cefa54533",
    "Proszę mówić w moim tempie.": "caf4ff8e9850e83a",
-   "Dziękuję za wyrozumiałość.": "072e1c2f08fbbe62"
+   "Dziękuję za wyrozumiałość.": "072e1c2f08fbbe62",
+   "Mówienie i rozumienie może być dla mnie trudne.": "78f1ee142b174330"
   }
  },
  "uk": {
@@ -2831,7 +2848,8 @@
    "Будь ласка, перевіряйте, чи ми порозумілися.": "d49066f9dbf7de47",
    "Будь ласка, дайте мені користуватися моїм засобом спілкування.": "ddc75d8414d6762d",
    "Будь ласка, говоріть у моєму темпі.": "c71b3396a9ebca9a",
-   "Дякую за розуміння.": "26a13acdaa1d218d"
+   "Дякую за розуміння.": "26a13acdaa1d218d",
+   "Мені може бути важко говорити й розуміти.": "84e361dcedb80e25"
   },
   "m": {
    "Так.": "200dfc6f616118ef",
@@ -2986,7 +3004,8 @@
    "Будь ласка, перевіряйте, чи ми порозумілися.": "18759633d4c14986",
    "Будь ласка, дайте мені користуватися моїм засобом спілкування.": "fd61770420d72aed",
    "Будь ласка, говоріть у моєму темпі.": "da9e9cd6354be231",
-   "Дякую за розуміння.": "c1df75f898a326e9"
+   "Дякую за розуміння.": "c1df75f898a326e9",
+   "Мені може бути важко говорити й розуміти.": "7b4a87e7b557dfdd"
   }
  },
  "ru": {
@@ -3143,7 +3162,8 @@
    "Пожалуйста, проверяйте, поняли ли мы друг друга.": "d44104d5e5821045",
    "Пожалуйста, дайте мне пользоваться моим средством общения.": "16eaad4ae1338868",
    "Пожалуйста, говорите в моём темпе.": "e35732384cc7cf32",
-   "Спасибо за понимание.": "9542b9c823f51d60"
+   "Спасибо за понимание.": "9542b9c823f51d60",
+   "Мне может быть трудно говорить и понимать.": "4170886f500ea0a5"
   }
  }
 }

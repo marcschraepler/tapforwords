@@ -1,11 +1,12 @@
 ---
 /**
- * “Print or save card”: the card for the wallet (86 × 54 mm) or large, on paper or as a PDF made on the device, in one
+ * “PDF and printing”: the card for the wallet (86 × 54 mm) or large, on paper or as a PDF made on the device, in one
  * or two languages. The language of the card and the choice about name and contact apply to this copy only.
  * All sizes inside the card are in mm and pt: enlarged text of the browser must not change what comes out of the printer.
  */
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
+import CardLanguage from './CardLanguage.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
 import { appContent, LANGUAGES, type Language } from '../../lib/app';
 import { APP_NAMES, languageTag } from '../../lib/bases';
@@ -28,29 +29,41 @@ const k = cardContent(f.karte, DEFAULT_CARD);
 <AppLayout
   language={language}
   seite="karteDrucken"
-  title={`${t.printTitle} – ${f.name}`}
+  title={`${c.pdfTitle} – ${f.name}`}
   description={t.printDescription}
-  heading={t.printTitle}
+  heading={c.pdfTitle}
   intro={INTRO_TEXTS[language].cardPrint}
-  backHref={f.pfade.karte}
-  zurueckAuch={[f.pfade.karteBearbeiten]}
+  backHref={f.pfade.karteSpeichern}
   gear={false}
   jaNein={false}
 >
+  <CardLanguage slot="kopf" language={language} />
   <div class="skd-wrap" data-app-card-print data-large="false" data-sides="1" data-file={f.aphasiaCardPage.datei + '.pdf'}>
     <fieldset class="skd-format" data-app-not-print>
       <legend>{t.format}</legend>
-      <label><input type="radio" name="format" value="klein" checked /><span>{t.printSmall}</span></label>
-      <label><input type="radio" name="format" value="gross" /><span>{t.printLarge}</span></label>
+      <label><input type="radio" name="format" value="klein" checked /><span>{c.wallet}<span class="skd-size">86 × 54 mm</span></span></label>
+      <label><input type="radio" name="format" value="gross" /><span>{c.large}</span></label>
     </fieldset>
 
-    <p class="app-hint skd-hint" data-app-not-print data-app-print-info>{t.printNotice}</p>
-    <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull}</p>
+    <p class="app-hint skd-hint" data-app-not-print data-app-print-close-full hidden>{t.printToFull.replace('{large}', c.large)}</p>
 
     <div class="skd-format" data-app-not-print data-app-print-contact hidden>
-      <label><input type="checkbox" name="kontakt" checked autocomplete="off" /><span>{c.withContact}</span></label>
+      <label><input type="checkbox" name="kontakt" autocomplete="off" /><span>{c.withContact}</span></label>
     </div>
 
+    <div class="skd-languages" data-app-not-print>
+      <button type="button" class="skd-more" aria-expanded="false" aria-controls="skd-second" data-app-print-second><Icon name="ph:globe-bold" aria-hidden="true" /><span>{c.addLanguage}</span><Icon name="ph:caret-down-bold" aria-hidden="true" /></button>
+        <label class="skd-select" id="skd-second" hidden>
+          <span>{c.secondLanguage}</span>
+          <select name="sprache2" autocomplete="off">
+            <option value="" selected>{c.none}</option>
+            {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)}>{APP_NAMES[s]}</option>)}
+          </select>
+        </label>
+      <p class="app-hint skd-hint" data-app-print-freetext hidden>{t.freeTextNotice}</p>
+    </div>
+
+    <h2 class="skd-heading" data-app-not-print>{c.preview}</h2>
     <div class="skd-sheet">
       {/* The second one is filled when a second language is chosen. */}
       {[0, 1].map((i) => (
@@ -103,26 +116,8 @@ const k = cardContent(f.karte, DEFAULT_CARD);
         <span>{t.printButton}</span>
       </button>
       <p class="app-error skd-hint" data-app-card-pdf-error hidden>{c.pdfFailed.replace('{button}', t.printButton)}</p>
-      <p class="app-hint skd-moment">{t.snapshot}</p>
+      <p class="app-hint skd-moment">{c.filesNote}</p>
     </div>
-
-    <section class="skd-languages" aria-labelledby="skd-languages" data-app-not-print>
-        <h2 id="skd-languages">{c.languages}</h2>
-        <label class="skd-select">
-          <span>{t.cardLanguage}</span>
-          <select name="sprache" autocomplete="off">
-            {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)} selected={s === language}>{APP_NAMES[s]}</option>)}
-          </select>
-        </label>
-        <label class="skd-select">
-          <span>{c.secondLanguage}</span>
-          <select name="sprache2" autocomplete="off">
-            <option value="" selected>{c.none}</option>
-            {LANGUAGES.map((s) => <option value={s} lang={languageTag(s)}>{APP_NAMES[s]}</option>)}
-          </select>
-        </label>
-        <p class="app-hint skd-hint" data-app-print-freetext hidden>{t.freeTextNotice}</p>
-    </section>
 
     <p class="skd-ready" data-app-not-print data-app-card-online>
       <a href={(NATIVE ? SITE_ORIGIN : '') + cardPdfPath(language)} target="_blank" rel="noopener">{c.readyPdf}<span class="sr-only"> ({f.frame.newWindow})</span></a>
@@ -136,6 +131,8 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
+  .skd-heading { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+  .skd-size { margin-inline-start: 0.5rem; font-weight: 500; color: var(--app-quiet); }
   .skd-hint {
     margin: 0;
   }
@@ -173,6 +170,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
     color: #14283d;
     overflow: hidden;
     overflow-wrap: anywhere;
+    forced-color-adjust: none;
     font-size: var(--size);
     line-height: 1.25;
     break-inside: avoid;
@@ -297,16 +295,17 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   }
   .skd-languages {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
-    margin-top: 0.5rem;
   }
-  .skd-languages h2 {
-    margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 700;
-  }
+  .skd-more { display: flex; width: 100%; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--app-line-button); border-radius: var(--app-radius-small); background: var(--app-surface); font-size: 1.0625rem; color: var(--app-ink); font-family: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  .skd-more span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .skd-more :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; color: var(--app-blue); }
+  .skd-more[aria-expanded='true'] :global(svg:last-child) { transform: rotate(180deg); }
+  .skd-select[hidden] { display: none; }
   .skd-select {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.375rem;
     font-size: 1.0625rem;
     font-weight: 600;
@@ -324,6 +323,7 @@ const k = cardContent(f.karte, DEFAULT_CARD);
   .skd-ready {
     margin: 0;
   }
+  .skd-ready a { display: inline-flex; align-items: center; min-height: 3rem; }
   .skd-ready[hidden] {
     display: none;
   }

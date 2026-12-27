@@ -5,14 +5,15 @@ export const iphone = (): boolean =>
 /** Native app (Android): there native/web/bridge.ts does the sharing. */
 export const inApp = (): boolean => 'Capacitor' in globalThis;
 
-/** `false` if the person cancelled the share menu: then report nothing as saved. */
-export async function partsOrLoad(file: File): Promise<false | 'shared' | 'saved'> {
-  if ((iphone() || inApp()) && navigator.canShare?.({ files: [file] })) {
+/** `share`: whether the share menu is wanted; by default only where a download would be lost. `false` if the person cancelled the share menu: then report nothing as saved. */
+export async function partsOrLoad(file: File, share = iphone() || inApp()): Promise<false | 'shared' | 'saved'> {
+  if (share && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
       return 'shared';
     } catch (e) {
-      if ((e as DOMException).name === 'AbortError') return false;
+      // InvalidStateError: a share menu is still open, a second tap must not start a download.
+      if (['AbortError', 'InvalidStateError'].includes((e as DOMException).name)) return false;
       // In the app the download link leads the same way and would fake a success.
       if (inApp()) throw e;
     }

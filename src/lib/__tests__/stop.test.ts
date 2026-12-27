@@ -124,7 +124,7 @@ describe('Sprechhilfe: stop wired up in the script', () => {
   it('full screen stops instead of restarting, page change and closing stop', () => {
     const script = read('src/lib/client/app.ts');
     expect(script).toMatch(/soundRunning\(\)\) \{[^}]*stop\(\);/);
-    expect(script).toContain("'astro:before-swap', stop");
+    expect(script).toContain("signal.addEventListener('abort', stop)");
     expect(script).toContain("'pagehide', stop");
     expect(script).toMatch(/'close',\s*\(\) => \{\s*stop\(\);/);
   });

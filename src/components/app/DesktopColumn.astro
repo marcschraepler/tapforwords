@@ -8,6 +8,7 @@ import QRCode from 'qrcode';
 import { appContent, type Language } from '../../lib/app';
 import { aboutAppTexts, backgroundTexts } from '../../lib/about';
 import { boardPdfPath, boardPhrases, boardsPath, type BoardId } from '../../lib/board-templates';
+import { CARD_TEXTS } from '../../lib/card-texts';
 import { BOARD_TEXTS, fillBoardText } from '../../lib/board-texts';
 import { PROFESSIONAL_TEXTS, notEvaluated } from '../../lib/professional-texts';
 
@@ -33,7 +34,8 @@ const copyTarget = `${origin}${qrPath}`;
 const toBoards = qrPath.startsWith(boardsPath(language));
 const qrTarget = toBoards ? copyTarget : `${copyTarget}?von=desktop&utm_source=qr&utm_medium=praesentation&utm_campaign=tapforwords`;
 const boardTexts = BOARD_TEXTS[language];
-const address = toBoards ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
+const c = CARD_TEXTS[language];
+const address = toBoards || notice === 'karte' ? `${new URL(f.url).host}${qrPath.replace(/\/$/, '')}` : f.shortAddress;
 // An example that says more than its picture.
 const sample = board && boardPhrases(language, board)[board === 'hospital' || board === 'doctor' ? 5 : 1];
 const cut = address.indexOf('/');
@@ -50,8 +52,8 @@ const qrSvg = await QRCode.toString(qrTarget, { type: 'svg', margin: 2, errorCor
     </>
   ) : (
     <>
-      <h2 class="app-column-title">{d.titel}</h2>
-      <p class="app-column-description">{a.paragraph1}</p>
+      <h2 class="app-column-title">{notice === 'karte' ? c.entryTitle : d.titel}</h2>
+      <p class="app-column-description">{notice === 'karte' ? c.entryText : a.paragraph1}</p>
       <p class="app-column-try" data-app-try={notice === 'tafel' ? '' : undefined} data-empty={notice === 'keiner' ? '' : undefined}>{noticeText}</p>
       <ul class="app-column-features" role="list">
         {features.map((feature) => <li>{feature}</li>)}

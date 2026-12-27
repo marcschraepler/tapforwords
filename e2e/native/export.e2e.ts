@@ -57,8 +57,23 @@ test('print error is reported', async ({ page }) => {
   await dialog.accept();
 });
 
+test('the card picture is reported as saved only after the save dialog confirmed it', async ({ page }) => {
+  await page.goto('/de/my-card/save/');
+  await page.waitForTimeout(700);
+  const status = page.locator('[data-app-card-image-status]');
+  await expect(page.locator('[data-app-card-image="share"]')).toBeHidden();
+  await fail(page, 'Save.save', 'cancelled');
+  await page.locator('[data-app-card-image="save"]').click();
+  await expect.poll(async () => (await calls(page, 'Save')).length).toBe(1);
+  await page.waitForTimeout(1200);
+  await expect(status).toBeEmpty();
+  await fail(page, 'Save.save', '');
+  await page.locator('[data-app-card-image="save"]').click();
+  await expect(status).toHaveText('Das Bild ist gespeichert.');
+});
+
 test.describe('iOS', () => {
-  test.use({ plattformName: 'ios' });
+  test.use({ plattformName: 'ios', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
 
   test('print error is reported', async ({ page }) => {
     await page.goto('/de/my-card/print/');
@@ -66,5 +81,13 @@ test.describe('iOS', () => {
     const message = page.waitForEvent('dialog');
     await page.evaluate(() => void setTimeout(() => window.print(), 100));
     await (await message).accept();
+  });
+
+  test('the card picture goes to the share menu and claims nothing', async ({ page }) => {
+    await page.goto('/de/my-card/save/');
+    await page.waitForTimeout(700);
+    await page.locator('[data-app-card-image="save"]').click();
+    await expect.poll(async () => (await calls(page, 'Share')).length).toBe(1);
+    await expect(page.locator('[data-app-card-image-status]')).toBeEmpty();
   });
 });

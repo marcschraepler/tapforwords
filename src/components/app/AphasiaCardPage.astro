@@ -6,7 +6,8 @@
 import { Icon } from 'astro-icon/components';
 import AppLayout from '../AppLayout.astro';
 import { INTRO_TEXTS } from '../../lib/intro-texts';
-import { aphasiaCardImage, appContent, type Language } from '../../lib/app';
+import CardLanguage from './CardLanguage.astro';
+import { appContent, type Language } from '../../lib/app';
 import { CARD_TEXTS } from '../../lib/card-texts';
 import { NATIVE } from '../../lib/native';
 import { STORAGE_ERROR_APP } from '../../lib/native-texts';
@@ -16,7 +17,6 @@ const f = appContent(language);
 const t = f.aphasiaCardPage;
 const c = CARD_TEXTS[language];
 const close = f.myPage.close;
-const image = aphasiaCardImage(language);
 const sheets = [
   { name: 'anpassen', titel: t.anpassen },
   { name: 'einrichten', titel: t.einrichten },
@@ -31,13 +31,14 @@ const sheets = [
   description={t.description}
   heading={t.heading}
   intro={INTRO_TEXTS[language].lockScreen}
-  backHref={f.pfade.karte}
-  zurueckAuch={[f.pfade.karteBearbeiten]}
+  backHref={f.pfade.karteSpeichern}
+  gear={false}
   jaNein={false}
 >
-  <div class="aw" data-app-card-output data-shorturl={f.shortAddress} data-person={t.person} data-app-not-print>
-    <figure class="aw-preview">
-      <img src={image.src} alt={t.lockAlt} width="1290" height="2796" decoding="async" data-app-lockscreen />
+  <CardLanguage slot="kopf" language={language} />
+  <div class="aw" data-app-card-output data-person={t.person} data-app-not-print>
+    <figure class="aw-preview" hidden>
+      <img alt={t.lockAlt} width="1290" height="2796" decoding="async" data-app-lockscreen />
       <span class="aw-clock" aria-hidden="true">09:41</span>
       <span class="aw-dot aw-dot-left" aria-hidden="true"></span>
       <span class="aw-dot aw-dot-right" aria-hidden="true"></span>
@@ -45,29 +46,21 @@ const sheets = [
     <p class="app-hint aw-middle" data-app-image-loading hidden>{t.previewLoads}</p>
     <p class="app-error aw-middle" data-app-image-error role="alert" hidden>{t.imageError}</p>
 
-    <ul class="app-paths app-list-group app-with-symbol aw-list-group" role="list" data-app-customize-row hidden>
-      <li>
-        <button type="button" class="app-entry app-path-link" data-app-open="anpassen">
-          <span class="app-entry-inner"><Icon name="ph:pencil-simple-bold" aria-hidden="true" /><span>{t.anpassen}<span class="aw-below" data-app-lock-note data-text={c.chooseNote} data-full={t.customiseNotice}>{c.chooseNote}</span></span></span>
-          <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
-        </button>
-      </li>
-    </ul>
-
-    <a href={image.src} download={image.datei} class="app-button app-button-blue aw-save" data-app-image-save>
+    <a download={`${t.datei}.png`} class="app-button-main aw-save" data-app-image-save hidden>
       <Icon name="ph:download-simple-bold" aria-hidden="true" />
       <span>{t.bildSpeichern}</span>
     </a>
-    <p class="app-hint aw-middle">{t.snapshot}</p>
+    <p class="app-hint aw-middle">{CARD_TEXTS[language].filesNote}</p>
 
     <ul class="app-paths app-list-group app-with-symbol aw-list-group" role="list">
       {[
         { name: 'einrichten', text: t.einrichten, symbol: 'ph:question-bold' },
+        { name: 'anpassen', text: t.anpassen, symbol: 'ph:pencil-simple-bold' },
         { name: 'notfall', text: t.emergencyTitle, symbol: 'ph:heartbeat-bold' },
       ].map((z) => (
         <li>
           <button type="button" class="app-entry app-path-link" data-app-open={z.name}>
-            <span class="app-entry-inner"><Icon name={z.symbol} aria-hidden="true" /><span>{z.text}</span></span>
+            <span class="app-entry-inner"><Icon name={z.symbol} aria-hidden="true" /><span>{z.text}{z.name === 'anpassen' && <span class="aw-below" data-app-lock-note data-text={c.chooseNote} data-full={t.customiseNotice}>{c.chooseNote}</span>}</span></span>
             <Icon name="ph:caret-right-bold" class="app-entry-arrow" aria-hidden="true" />
           </button>
         </li>
@@ -124,7 +117,7 @@ const sheets = [
 <style>
   .aw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   .aw [hidden] { display: none !important; }
-  .aw-preview { position: relative; justify-self: center; width: min(11.5rem, 100%); margin: 0; overflow: hidden; border-radius: 1.5rem; box-shadow: var(--app-shadow-card); container-type: inline-size; }
+  .aw-preview { position: relative; justify-self: center; width: min(15rem, 100%); margin: 0; overflow: hidden; border-radius: 1.5rem; box-shadow: var(--app-shadow-card); container-type: inline-size; }
   .aw-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1290 / 2796; }
   .aw-clock { position: absolute; top: 24cqw; left: 0; right: 0; color: #fff; font-size: 20cqw; font-weight: 700; line-height: 1; text-align: center; }
   .aw-dot { position: absolute; bottom: 9cqw; width: 11cqw; height: 11cqw; border-radius: 50%; background: rgb(0 0 0 / 0.45); }
@@ -133,7 +126,7 @@ const sheets = [
   .aw-middle { margin: 0; text-align: center; }
   .aw-list-group { margin: 0; }
   .aw-below { display: block; font-size: 1rem; font-weight: 500; color: var(--app-quiet); }
-  .aw-save { width: 100%; text-decoration: none; }
+  .aw-save { width: 100%; min-height: 3.5rem; text-decoration: none; }
   .aw-sheet [data-app-emergency-short] { margin-bottom: 0.75rem; }
   .aw-sheet { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
   .aw-selection { min-width: 0; margin: 0; padding: 0; border: 0; }

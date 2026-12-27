@@ -70,7 +70,7 @@ const PLACES: Record<SituationText['art'], { symbol: string; felder?: string[]; 
 export type SentenceStarter = AppTexts['satzanfaenge'][number];
 export { sentenceFrom } from './library';
 
-export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'datenschutz', 'impressum', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken'] as const;
+export const PAGE_KEYS = ['tafel', 'schreiben', 'zeichnen', 'hilfe', 'sprache', 'darstellung', 'ton', 'stimme', 'stimmenNeu', 'tonhilfe', 'install', 'sicherung', 'tafelDrucken', 'wortFinden', 'info', 'geschichte', 'fachkraefte', 'grundlagen', 'forschung', 'einsatz', 'technik', 'entstehung', 'zuruecksetzen', 'kontakt', 'anleitung', 'hilfeKacheln', 'hilfeEigene', 'hilfeAnordnen', 'hilfeSchreiben', 'hilfeZeichnen', 'hilfeKarte', 'angehoerige', 'lizenzen', 'rueckmeldung', 'datenschutz', 'impressum', 'ausweis', 'karte', 'karteBearbeiten', 'karteDrucken', 'karteSpeichern'] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 
 function build(language: Language, t: AppTexts) {
@@ -88,6 +88,7 @@ function build(language: Language, t: AppTexts) {
     karte: `${base}${slugs.karte}/`,
     karteBearbeiten: `${base}${slugs.karte}/${slugs.karteBearbeiten}/`,
     karteDrucken: `${base}${slugs.karte}/${slugs.karteDrucken}/`,
+    karteSpeichern: `${base}${slugs.karte}/${slugs.karteSpeichern}/`,
   };
   const withSymbol = <T extends object>(list: T[], symbols: string[]) => list.map((s, i) => ({ ...s, symbol: symbols[i] }));
   const situationen = t.situationen.map((s) => {
@@ -197,12 +198,6 @@ export function imageChoice(language: Language): { name: string; wort: string; t
   return [...names].map(([name, word]) => ({ name, wort: word, text: phraseOfSymbol(f.library.phrases, name)?.text }));
 }
 
-/** Background picture for the lock screen (scripts/generate-og.mjs). */
-export function aphasiaCardImage(language: Language) {
-  const file = `${appContent(language).aphasiaCardPage.datei}.png`;
-  return { src: `/sprechhilfe-bilder/sperrbildschirm-${language}.png?v=${APP_OG_VERSION}`, datei: file };
-}
-
 export function pagePath(language: Language, page: PageKey): string {
   return appContent(language).pfade[page];
 }
@@ -210,7 +205,7 @@ export function pagePath(language: Language, page: PageKey): string {
 export const hreflangPair = (page: PageKey) => languageAlternates((language) => pagePath(language, page));
 
 /** Increment after every run of scripts/generate-og.mjs: messengers keep preview images for weeks. */
-export const APP_OG_VERSION = '2026-12-26';
+export const APP_OG_VERSION = '2026-12-27';
 
 /** Preview image when sharing. */
 export function previewImage(language: Language) {

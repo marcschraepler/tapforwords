@@ -1,6 +1,6 @@
 # Launch copy for the aphasia card (EN, DE, FR)
 
-Drafts. Nothing has been posted or sent. Use them only after the release that contains the card with PDF and two languages.
+Drafts. Nothing has been posted or sent. Use them only after the release that contains “Save & share” (picture, sharing, lock screen).
 
 Images: `docs/launch/aphasia-card/`, three sizes per language, made from real screenshots with `scripts/generate-card-launch-images.mjs`.
 
@@ -15,7 +15,7 @@ Links: https://tapforwords.app/my-card/ · https://tapforwords.app/de/my-card/ �
 | | EN | DE | FR |
 |---|---|---|---|
 | PDF | A ready-made card is also available as a PDF to print. | Einen fertigen Ausweis gibt es auch als PDF zum Ausdrucken. | Une carte prête à l'emploi existe aussi en PDF à imprimer. |
-| Two languages | For travel, the card can show two languages. | Für Reisen kann der Ausweis zwei Sprachen zeigen. | En voyage, la carte peut afficher deux langues. |
+| Two languages | For travel, you can switch the card to another language, or print it in two. | Für Reisen lässt sich der Ausweis in einer anderen Sprache zeigen oder in zwei Sprachen drucken. | En voyage, vous pouvez afficher la carte dans une autre langue ou l'imprimer en deux langues. |
 
 ## Instagram
 
@@ -25,7 +25,7 @@ At the bakery, on the bus, at the front desk: some conversations need a little m
 
 This card tells the other person that you have aphasia and what helps you. For example: "Give me time to respond" or "Ask me yes or no questions".
 
-You choose what it says. Show it on your phone, have it read aloud or print it for your wallet.
+You choose what it says. Show it on your phone, have it read aloud or save it as a picture.
 
 I built it after my own stroke. It is free, with no ads and no sign-up.
 
@@ -39,7 +39,7 @@ Beim Bäcker, im Bus, an der Anmeldung: Manche Gespräche brauchen etwas mehr Ze
 
 Dieser Aphasie-Ausweis sagt Ihrem Gegenüber, dass Sie eine Aphasie haben und was Ihnen hilft. Zum Beispiel: „Mir Zeit zum Antworten lassen“ oder „Mir Ja- oder Nein-Fragen stellen“.
 
-Sie bestimmen, was darauf steht. Sie können ihn am Handy zeigen, vorlesen lassen oder für das Portemonnaie ausdrucken.
+Sie bestimmen, was darauf steht. Sie können ihn am Handy zeigen, vorlesen lassen oder als Bild speichern.
 
 Ich habe ihn nach meinem eigenen Schlaganfall entwickelt. Er ist kostenlos, ohne Werbung und ohne Anmeldung.
 
@@ -53,7 +53,7 @@ Link in der Bio.
 
 Cette carte explique à l'autre personne que vous avez une aphasie et ce qui vous aide. Par exemple, vous laisser le temps de répondre ou vous poser des questions fermées, par oui ou par non.
 
-Vous choisissez ce qui est écrit. Montrez-la sur votre téléphone, faites-la lire à voix haute ou imprimez-la pour votre portefeuille.
+Vous choisissez ce qui est écrit. Montrez-la sur votre téléphone, faites-la lire à voix haute ou enregistrez-la comme image.
 
 Je l'ai créée après mon propre AVC. Elle est gratuite, sans publicité et sans inscription.
 
@@ -69,7 +69,7 @@ Hello everyone. After my own stroke I built a free aphasia card, and I would lik
 
 The card says that you have aphasia and what helps you in a conversation. You choose the sentences yourself. You can show it on your phone, have it read aloud, print it or save it as a picture for your lock screen.
 
-There are no ads and no sign-up. What you enter stays on your device unless you share or print it.
+There are no ads and no sign-up. What you enter stays on your device unless you save, share or print it.
 
 https://tapforwords.app/my-card/
 
@@ -81,7 +81,7 @@ Guten Tag zusammen. Nach meinem eigenen Schlaganfall habe ich einen kostenlosen 
 
 Darauf steht, dass Sie eine Aphasie haben und was Ihnen im Gespräch hilft. Die Sätze wählen Sie selbst aus. Sie können den Ausweis am Handy zeigen, vorlesen lassen, ausdrucken oder als Bild für den Sperrbildschirm speichern.
 
-Es gibt keine Werbung und keine Anmeldung. Ihre Angaben bleiben auf Ihrem Gerät, solange Sie den Ausweis nicht selbst weitergeben oder drucken.
+Es gibt keine Werbung und keine Anmeldung. Ihre Angaben bleiben auf Ihrem Gerät, solange Sie den Ausweis nicht selbst speichern, weitergeben oder drucken.
 
 https://tapforwords.app/de/my-card/
 
@@ -93,7 +93,7 @@ Bonjour à toutes et à tous. Après mon propre AVC, j'ai créé une carte d'aph
 
 Elle explique que vous avez une aphasie et ce qui vous aide dans une conversation. Vous choisissez vous-même les phrases. Vous pouvez la montrer sur votre téléphone, la faire lire à voix haute, l'imprimer ou l'enregistrer comme image pour l'écran verrouillé.
 
-Il n'y a ni publicité ni inscription. Vos informations restent sur votre appareil, sauf si vous partagez ou imprimez la carte.
+Il n'y a ni publicité ni inscription. Vos informations restent sur votre appareil, sauf si vous enregistrez, partagez ou imprimez la carte.
 
 https://tapforwords.app/fr/my-card/
 
@@ -109,7 +109,7 @@ A small card can explain it: "I have aphasia. Please give me time to respond. As
 
 Cards like this have existed for years, and aphasia associations hand them out. I had a stroke myself and wanted one that people can adapt and always have on their phone. So I built it as part of Tap for Words.
 
-You choose what the card says. You can show it, have it read aloud, print it or put it on your lock screen. It comes in 13 languages, is free and needs no account. Personal details stay on the device unless someone shares or prints the card.
+You choose what the card says. You can show it, have it read aloud, print it or put it on your lock screen. It comes in 13 languages, is free and needs no account. Personal details stay on the device unless someone saves, shares or prints the card.
 
 The card has not been evaluated in a study. That is why I would like to hear from people with aphasia, speech and language therapists and researchers: what works in everyday life, and what does not?
 
@@ -123,7 +123,7 @@ Ein kleiner Ausweis kann das erklären: „Ich habe eine Aphasie. Bitte lassen S
 
 Solche Ausweise gibt es seit Jahren, zum Beispiel bei den Aphasie-Verbänden. Ich hatte selbst einen Schlaganfall und wollte einen, den man anpassen kann und immer auf dem Handy dabeihat. Deshalb habe ich ihn als Teil von Tap for Words entwickelt.
 
-Was auf dem Ausweis steht, wählt man selbst aus. Man kann ihn zeigen, vorlesen lassen, ausdrucken oder auf den Sperrbildschirm legen. Es gibt ihn in 13 Sprachen, kostenlos und ohne Konto. Persönliche Angaben bleiben auf dem Gerät, solange man den Ausweis nicht weitergibt oder druckt.
+Was auf dem Ausweis steht, wählt man selbst aus. Man kann ihn zeigen, vorlesen lassen, ausdrucken oder auf den Sperrbildschirm legen. Es gibt ihn in 13 Sprachen, kostenlos und ohne Konto. Persönliche Angaben bleiben auf dem Gerät, solange man den Ausweis nicht speichert, weitergibt oder druckt.
 
 In einer Studie wurde der Ausweis bisher nicht untersucht. Umso mehr interessieren mich Erfahrungen von Betroffenen, aus der Sprachtherapie und aus der Forschung: Was hilft im Alltag, was nicht?
 
@@ -137,7 +137,7 @@ Une petite carte peut l'expliquer : « J'ai une aphasie. Laissez-moi le temps de
 
 Des cartes de ce type existent depuis des années, notamment dans les associations. J'ai moi-même eu un AVC et je voulais une carte que chacun puisse adapter et avoir toujours sur son téléphone. Je l'ai donc créée au sein de Tap for Words.
 
-Chacun choisit ce que dit sa carte. On peut la montrer, la faire lire à voix haute, l'imprimer ou la mettre sur l'écran verrouillé. Elle existe en 13 langues, gratuitement et sans compte. Les informations personnelles restent sur l'appareil, sauf si l'on partage ou imprime la carte.
+Chacun choisit ce que dit sa carte. On peut la montrer, la faire lire à voix haute, l'imprimer ou la mettre sur l'écran verrouillé. Elle existe en 13 langues, gratuitement et sans compte. Les informations personnelles restent sur l'appareil, sauf si l'on enregistre, partage ou imprime la carte.
 
 La carte n'a pas encore été évaluée dans une étude. Vos retours m'intéressent donc beaucoup, que vous soyez une personne aphasique, orthophoniste ou chercheur : qu'est-ce qui aide au quotidien, et qu'est-ce qui n'aide pas ?
 
@@ -147,15 +147,15 @@ https://tapforwords.app/fr/my-card/
 
 **EN**
 
-This is a free aphasia card. It tells other people what helps you in a conversation. You can show it on your phone or print it. No sign-up: https://tapforwords.app/my-card/
+This is a free aphasia card. It tells other people what helps you in a conversation. It works right away on your phone, and you can save it as a picture. No sign-up: https://tapforwords.app/my-card/
 
 **DE**
 
-Das ist ein kostenloser Aphasie-Ausweis. Er erklärt anderen, was Ihnen im Gespräch hilft. Sie können ihn am Handy zeigen oder ausdrucken. Ohne Anmeldung: https://tapforwords.app/de/my-card/
+Das ist ein kostenloser Aphasie-Ausweis. Er erklärt anderen, was Ihnen im Gespräch hilft. Er ist sofort am Handy nutzbar und lässt sich als Bild speichern. Ohne Anmeldung: https://tapforwords.app/de/my-card/
 
 **FR**
 
-Voici une carte d'aphasie gratuite. Elle explique aux autres ce qui vous aide dans une conversation. Vous pouvez la montrer sur votre téléphone ou l'imprimer. Sans inscription : https://tapforwords.app/fr/my-card/
+Voici une carte d'aphasie gratuite. Elle explique aux autres ce qui vous aide dans une conversation. Elle s'utilise tout de suite sur le téléphone et s'enregistre comme image. Sans inscription : https://tapforwords.app/fr/my-card/
 
 ## Institutional introduction
 
@@ -169,7 +169,7 @@ Dear [name],
 
 I had a stroke myself and develop Tap for Words, a free communication aid for adults with aphasia. It includes a personal aphasia card that may be useful to the people you support.
 
-The person chooses the sentences that apply to them, alone or together with a relative or therapist. The card can then be shown on a phone, read aloud, printed or saved for the lock screen. It is available in 13 languages, without cost, advertising or registration. Personal details stay on the device unless the person shares or prints the card.
+The person chooses the sentences that apply to them, alone or together with a relative or therapist. The card can then be shown on a phone, read aloud, printed or saved for the lock screen. It is available in 13 languages, without cost, advertising or registration. Personal details stay on the device unless the person saves, shares or prints the card.
 
 The card is an everyday aid. It is not an official document, it has not been evaluated in a clinical study, and it is not intended for emergency calls or medical decisions.
 
@@ -188,7 +188,7 @@ Guten Tag [Name],
 
 ich hatte selbst einen Schlaganfall und entwickle Tap for Words, eine kostenlose Kommunikationshilfe für Erwachsene mit Aphasie. Dazu gehört ein persönlicher Aphasie-Ausweis, der für die Menschen, die Sie begleiten, nützlich sein kann.
 
-Die Person wählt die Sätze aus, die auf sie zutreffen, allein oder gemeinsam mit Angehörigen oder in der Therapie. Danach lässt sich der Ausweis am Handy zeigen, vorlesen, ausdrucken oder für den Sperrbildschirm speichern. Es gibt ihn in 13 Sprachen, kostenlos, ohne Werbung und ohne Anmeldung. Persönliche Angaben bleiben auf dem Gerät, solange die Person den Ausweis nicht weitergibt oder druckt.
+Die Person wählt die Sätze aus, die auf sie zutreffen, allein oder gemeinsam mit Angehörigen oder in der Therapie. Danach lässt sich der Ausweis am Handy zeigen, vorlesen, ausdrucken oder für den Sperrbildschirm speichern. Es gibt ihn in 13 Sprachen, kostenlos, ohne Werbung und ohne Anmeldung. Persönliche Angaben bleiben auf dem Gerät, solange die Person den Ausweis nicht speichert, weitergibt oder druckt.
 
 Der Ausweis ist eine Hilfe für den Alltag. Er ist kein amtliches Dokument, wurde nicht in einer klinischen Studie untersucht und eignet sich nicht für Notrufe oder medizinische Entscheidungen.
 
@@ -207,7 +207,7 @@ Bonjour [nom],
 
 J'ai moi-même eu un AVC et je développe Tap for Words, une aide à la communication gratuite pour les adultes aphasiques. Elle comprend une carte d'aphasie personnelle qui pourrait être utile aux personnes que vous accompagnez.
 
-La personne choisit les phrases qui lui correspondent, seule, avec un proche ou avec son orthophoniste. Elle peut ensuite montrer la carte sur son téléphone, la faire lire à voix haute, l'imprimer ou l'enregistrer pour l'écran verrouillé. La carte existe en 13 langues, gratuitement, sans publicité ni inscription. Les informations personnelles restent sur l'appareil, sauf si la personne partage ou imprime la carte.
+La personne choisit les phrases qui lui correspondent, seule, avec un proche ou avec son orthophoniste. Elle peut ensuite montrer la carte sur son téléphone, la faire lire à voix haute, l'imprimer ou l'enregistrer pour l'écran verrouillé. La carte existe en 13 langues, gratuitement, sans publicité ni inscription. Les informations personnelles restent sur l'appareil, sauf si la personne enregistre, partage ou imprime la carte.
 
 Il s'agit d'une aide pour le quotidien. Ce n'est pas un document officiel, elle n'a pas été évaluée dans une étude clinique et elle ne convient ni aux appels d'urgence ni aux décisions médicales.
 
@@ -223,17 +223,17 @@ Cordialement,
 **EN**
 
 **Tap for Words: personal aphasia card**
-Free online card for adults with aphasia. It explains what aphasia is and what helps in a conversation. The person chooses the sentences and can show the card on a phone, have it read aloud, print it or save it for the lock screen. 13 languages. No advertising, no registration. Personal details stay on the device unless the card is shared or printed. An everyday aid, not an official document and not for emergency calls.
+Free online card for adults with aphasia. It explains what aphasia is and what helps in a conversation. The person chooses the sentences and can show the card on a phone, have it read aloud, print it or save it for the lock screen. 13 languages. No advertising, no registration. Personal details stay on the device unless the card is saved, shared or printed. An everyday aid, not an official document and not for emergency calls.
 https://tapforwords.app/my-card/
 
 **DE**
 
 **Tap for Words: persönlicher Aphasie-Ausweis**
-Kostenloser Online-Ausweis für Erwachsene mit Aphasie. Er erklärt, was Aphasie ist und was im Gespräch hilft. Die Person wählt die Sätze selbst aus und kann den Ausweis am Handy zeigen, vorlesen lassen, ausdrucken oder für den Sperrbildschirm speichern. 13 Sprachen. Ohne Werbung, ohne Anmeldung. Persönliche Angaben bleiben auf dem Gerät, solange der Ausweis nicht weitergegeben oder gedruckt wird. Eine Alltagshilfe, kein amtliches Dokument und nicht für Notrufe geeignet.
+Kostenloser Online-Ausweis für Erwachsene mit Aphasie. Er erklärt, was Aphasie ist und was im Gespräch hilft. Die Person wählt die Sätze selbst aus und kann den Ausweis am Handy zeigen, vorlesen lassen, ausdrucken oder für den Sperrbildschirm speichern. 13 Sprachen. Ohne Werbung, ohne Anmeldung. Persönliche Angaben bleiben auf dem Gerät, solange der Ausweis nicht gespeichert, weitergegeben oder gedruckt wird. Eine Alltagshilfe, kein amtliches Dokument und nicht für Notrufe geeignet.
 https://tapforwords.app/de/my-card/
 
 **FR**
 
 **Tap for Words : carte d'aphasie personnelle**
-Carte en ligne gratuite pour les adultes aphasiques. Elle explique ce qu'est l'aphasie et ce qui aide dans une conversation. La personne choisit les phrases et peut montrer la carte sur son téléphone, la faire lire à voix haute, l'imprimer ou l'enregistrer pour l'écran verrouillé. 13 langues. Sans publicité, sans inscription. Les informations personnelles restent sur l'appareil, sauf si la carte est partagée ou imprimée. Une aide pour le quotidien, pas un document officiel, et non adaptée aux appels d'urgence.
+Carte en ligne gratuite pour les adultes aphasiques. Elle explique ce qu'est l'aphasie et ce qui aide dans une conversation. La personne choisit les phrases et peut montrer la carte sur son téléphone, la faire lire à voix haute, l'imprimer ou l'enregistrer pour l'écran verrouillé. 13 langues. Sans publicité, sans inscription. Les informations personnelles restent sur l'appareil, sauf si la carte est enregistrée, partagée ou imprimée. Une aide pour le quotidien, pas un document officiel, et non adaptée aux appels d'urgence.
 https://tapforwords.app/fr/my-card/

@@ -8,7 +8,7 @@ import { voicesOf } from '../voice-data';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { aphasiaCardImage, hreflangPair, LANGUAGES, sentenceFrom, appContent, previewImage, type Language } from '../app';
+import { hreflangPair, LANGUAGES, sentenceFrom, appContent, previewImage, type Language } from '../app';
 import { DESKTOP } from '../desktop';
 import { buildBackup, readBackup, BACKUP_KIND } from '../backup';
 import { installRoute, voicesDevice } from '../install';
@@ -139,7 +139,7 @@ describe('Sprechhilfe: own sentences and link', () => {
     expect(client).toContain("trackUmami('sprechhilfe-gross', { quelle: areaGroup(sourceFrom(from)), app: asApp() })");
     const pages = components() + '\n' + read('src/lib/library.ts');
     const areas = [...pages.matchAll(/(?:data-app-area="|area: ')([\w-]+)/g)].map((m) => m[1]);
-    for (const b of ['dringend', 'gegenueber', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(areas, b).toContain(b);
+    for (const b of ['dringend', 'gespraechshilfe', 'es-geht-um', 'skala', 'satzanfang', 'geschrieben', 'arzt', 'amt', 'einkauf', 'unterwegs']) expect(areas, b).toContain(b);
     expect(read('src/lib/client/custom-tiles.ts')).toContain("kind === 'satz' ? 'eigene' : 'foto'");
   });
 });
@@ -499,9 +499,8 @@ describe('Sprechhilfe on the home screen', () => {
     expect(readBackup(JSON.stringify(buildBackup([], [], {}, new Date(), undefined, {}, tiles)))?.kacheln).toEqual(tiles);
   });
 
-  it.each(LANGUAGES)('has a lock screen with the card with three requests, each with a pictogram (%s)', (language) => {
+  it.each(LANGUAGES)('starts with a card with three requests (%s)', (language) => {
     const f = appContent(language);
-    expect(existsSync(resolve(root, 'public', aphasiaCardImage(language).src.split('?')[0].replace(/^\//, '')))).toBe(true);
     expect(f.karte.notices).toHaveLength(3);
   });
 });
@@ -610,12 +609,6 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
         expect(actions, path).toBe('');
         expect(html, path).not.toContain('data-app-large-edit');
       }
-      const cardLink = html.match(/<a[^>]*data-app-large-card-edit[^>]*>/)?.[0];
-      if (path === f.pfade.tafel || path === f.pfade.karte) {
-        // Straight into the form, which also leads to the voice, lock screen and print.
-        expect(cardLink, path).toContain(`href="${f.pfade.karteBearbeiten}"`);
-        expect(cardLink, path).toContain('hidden');
-      } else expect(cardLink, path).toBeUndefined();
       expect(html, path).not.toContain('id="werkzeugzeile"');
       expect(html, path).toContain(`href="${f.basis}manifest.webmanifest"`);
       expect(html, path).toContain('<link rel="apple-touch-icon" href="/sprechhilfe-bilder/app-icon-180.png"');
@@ -809,8 +802,8 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     }
     expect(overview).not.toContain('data-app-install-direct');
     expect(page(f.pfade.install)).toContain('data-app-install-button');
-    // Marc, 08.12.2026: The lock screen belongs to the aphasia card, “Zurück” leads there.
-    expect(page(f.pfade.ausweis)).toContain(`href="${f.pfade.karte}" class="app-back"`);
+    // Lock screen and print are ways to save the card.
+    for (const path of [f.pfade.ausweis, f.pfade.karteDrucken]) expect(page(path)).toContain(`href="${f.pfade.karteSpeichern}" class="app-back"`);
   });
 
   // 08.12.2026: the same image and word does the same everywhere; folders carry an arrow.
@@ -819,8 +812,7 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
     for (const path of [f.pfade.tafel, f.pfade.schreiben]) {
       const html = page(path);
       const tiles = [...html.matchAll(/<(?:button|a)[^>]*class="(?:app-tile|app-header-action app-idcard-banner)[^"]*"[^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*ausweis[\s\S]*?<\/(?:button|a)>/g)];
-      for (const [tile] of tiles) expect(tile, path).toContain('data-app-card');
-      if (tiles.length) expect(html, path).toContain('data-app-large-card');
+      for (const [tile] of tiles) expect(tile, path).toContain(`href="${f.pfade.karte}"`);
     }
     expect(page(f.pfade.tafel)).not.toContain('class="app-foldersign"');
   });
@@ -937,11 +929,14 @@ describe.skipIf(!existsSync(dist))('Voice on the device', () => {
     expect(card).not.toContain('Card preview');
     expect(card).not.toContain('Kartenvorschau');
     expect(card).toContain(`href="${f.pfade.karteBearbeiten}"`);
-    expect(card).toContain(`href="${f.pfade.ausweis}"`);
-    expect(card).toContain(`href="${f.pfade.karteDrucken}"`);
+    expect(card).toContain(`href="${f.pfade.karteSpeichern}"`);
+    const save = page(f.pfade.karteSpeichern);
+    for (const path of [f.pfade.ausweis, f.pfade.karteDrucken]) expect(save).toContain(`href="${path}"`);
     const edit = page(f.pfade.karteBearbeiten);
     expect(edit).not.toContain('<details');
-    for (const path of [f.pfade.karte, f.pfade.ton, f.pfade.ausweis, f.pfade.karteDrucken]) expect(edit).toContain(`href="${path}"`);
+    expect(edit).toContain(`href="${f.pfade.karte}"`);
+    // Voice, lock screen and print have their own places (Marc, handover V2, 27.12.2026).
+    for (const path of [f.pfade.ton, f.pfade.ausweis, f.pfade.karteDrucken]) expect(edit.match(/<main[\s\S]*<\/main>/)![0]).not.toContain(`href="${path}"`);
     const print = page(f.pfade.karteDrucken);
     expect(print).toContain('data-app-card-print');
     expect(print).toContain('data-app-print');

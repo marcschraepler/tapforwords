@@ -44,7 +44,7 @@
 /** Icons from @iconify-json/ph (Phosphor). */
 export const ICON_PH = [
   // Ready-made boards (25.12.2026)
-  'file-pdf-bold',
+  'file-pdf-bold', 'plus-circle-bold',
   // Own recording of a tile (22.12.2026)
   'microphone-bold',
   // Write: clear (21.12.2026)
