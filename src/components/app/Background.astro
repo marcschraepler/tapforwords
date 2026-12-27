@@ -60,11 +60,11 @@ const decisions = [
 >
   <div class="app-site-page" data-app-site>
     <AppHeader language={language} area="forschung" />
-    <div class="app-site-main">
+    <div class="app-site-main uh-seite">
       <article class="uh-welt">
         <header class="uh-oben">
           <h1 class="app-site-h1">{n.fachkraefte}</h1>
-          <p class="app-site-lede">{t.intro}</p>
+          {t.intro.map((text) => <p class="app-site-lede">{text}</p>)}
         </header>
 
         <div class="uh-rahmen">
@@ -76,10 +76,15 @@ const decisions = [
           ))}
         </div>
 
+        <p class="uh-aktionen">
+          <a class="app-site-button" href={w.pfade.anwendung}>{WEB_TEXTS[language].ueber.tryOut}</a>
+          <a class="app-site-link" href="#uh-doku-h">{design.link}</a>
+        </p>
+
         <section class="uh-abschnitt" aria-labelledby="uh-prinzipien-h">
           <h2 class="app-site-h2" id="uh-prinzipien-h">{n.design}</h2>
           <ul class="uh-kurz" role="list">
-            {design.sections.map(([title], i) => <li><Icon name={symbols[i]!} class="uh-symbol" aria-hidden="true" /><span>{title}</span></li>)}
+            {t.principles.map((title, i) => <li><Icon name={symbols[i]!} class="uh-symbol" aria-hidden="true" /><span>{title}</span></li>)}
           </ul>
         </section>
 
@@ -89,7 +94,7 @@ const decisions = [
             <li><a class="app-site-link" href={boardsPath(language)}>{PUBLIC_TEXTS[language].tryIt.boards}</a></li>
             <li><a class="app-site-link" href={boardsPrintPath(language)}>{t.printable}</a></li>
             <li><a class="app-site-link" href={f.pfade.karte}>{PUBLIC_TEXTS[language].tryIt.card}</a></li>
-            <li><a class="app-site-link" href={cardPdfPath(language)}>{CARD_TEXTS[language].readyPdf}</a></li>
+            <li><a class="app-site-link" href={cardPdfPath(language)}>{t.cardPdf}</a></li>
             <li><a class="app-site-link" href={f.pfade.angehoerige}>{t.families}</a></li>
           </ul>
         </section>
@@ -165,7 +170,12 @@ const decisions = [
 </BaseLayout>
 
 <style>
-  .uh-oben { max-width: 48rem; margin-bottom: 1.5rem; }
+  @media (min-width: 48rem) { .uh-seite { padding-top: 2rem; } }
+  .uh-oben { margin-bottom: 1.25rem; }
+  .uh-oben .app-site-lede { margin-bottom: 0.5rem; text-wrap: pretty; }
+  .uh-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0 0 1.5rem; }
+  @media (max-width: 48rem) { .uh-aktionen .app-site-button { width: 100%; box-sizing: border-box; } }
+  #uh-doku-h { scroll-margin-top: 1.5rem; }
   @media (min-width: 48rem) {
     .uh-welt .app-site-h1 { font-size: 2.75rem; }
     .uh-welt .app-site-h2 { font-size: 1.625rem; }
@@ -173,14 +183,14 @@ const decisions = [
     .uh-oben .app-site-lede { font-size: 1.25rem; }
     :is(.uh-rahmen, .uh-kurz) li, .uh-abschnitt > p, .uh-austausch p { font-size: 1.125rem; }
   }
-  .uh-rahmen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .uh-rahmen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
   @media (min-width: 48rem) { .uh-rahmen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
   /* vw limits: at strongly enlarged text the padding must not take the room of the words. */
-  .uh-rahmen section { padding: 1.25rem min(1.5rem, 4vw); border: 1px solid var(--tfw-control-border); border-radius: 0.75rem; background: var(--tfw-surface); }
+  .uh-rahmen section { padding: 1rem min(1.5rem, 4vw); border: 1px solid var(--tfw-control-border); border-radius: 0.75rem; background: var(--tfw-surface); }
   .uh-rahmen ul { margin: 0; padding-left: min(1.375rem, 6vw); list-style: disc; }
   .uh-oben h1, .uh-rahmen :is(h2, li) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
   .uh-rahmen li + li { margin-top: 0.25rem; }
-  .uh-abschnitt { margin-bottom: 2rem; }
+  .uh-abschnitt { margin-bottom: 1.5rem; }
   .uh-welt .app-site-h2 { margin-bottom: 0.5rem; }
   .uh-abschnitt > p { max-width: 52rem; margin: 0 0 1rem; }
   .uh-austausch p { margin: 0; }

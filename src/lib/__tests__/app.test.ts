@@ -752,10 +752,10 @@ describe.skipIf(!existsSync(resolve(dist, 'index.html')))('Sprechhilfe in the bu
   it.each(LANGUAGES)('names purpose, features and QR code in the companion column (%s)', (language) => {
     const f = appContent(language);
     const column = page(f.pfade.tafel).match(/<aside class="app-column"[\s\S]*?<\/aside>/)![0];
-    const t = PUBLIC_TEXTS[language].tryIt;
+    const { tryIt: t, home } = PUBLIC_TEXTS[language];
     const features = [...column.match(/<ul class="app-column-features"[\s\S]*?<\/ul>/)![0].matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]);
-    expect(features).toEqual([...t.benefits, f.desktop.languages]);
-    for (const text of [f.desktop.titel, t.subline, t.description, f.desktop.tryOut, f.desktop.qr, t.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
+    expect(features).toEqual([...home.access, f.desktop.languages]);
+    for (const text of [f.desktop.titel, ...home.description, home.instruction, ...home.capabilities, home.card, home.qr, home.scan]) expect(column.replace(/<\/?span[^>]*>/g, '').split(text), text).toHaveLength(2);
     // Explanations belong on the pages of the website, not beside the working app.
     const { overview } = PROFESSIONAL_TEXTS[language];
     for (const text of [aboutAppTexts(language).paragraph1, overview.research.text[0]!, notEvaluated(language)]) expect(column).not.toContain(text);

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appContent } from '../app';
+import { PUBLIC_TEXTS } from '../public-texts';
 
 vi.mock('../client/turnstile', () => ({ botProtection: () => async () => {} }));
 
@@ -31,9 +32,9 @@ describe.skipIf(!existsSync(page('')))('Desktop hint', () => {
 
   it('keeps the same hint on every page of the board', async () => {
     await load('');
-    expect(notice()!.textContent).toBe(f.desktop.tryOut);
+    expect(notice()!.textContent).toBe(PUBLIC_TEXTS.de.home.instruction);
     next();
-    expect(notice()!.textContent).toBe(f.desktop.tryOut);
+    expect(notice()!.textContent).toBe(PUBLIC_TEXTS.de.home.instruction);
   });
 
   it('hides the hint in arrange mode without giving up space', async () => {

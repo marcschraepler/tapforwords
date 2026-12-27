@@ -34,8 +34,7 @@ const { offline, onDevice, external } = technologyTexts(language);
 const [, guidanceText, forFamily] = x.begleitung;
 const story = STORY_TEXTS[language];
 const t = PUBLIC_TEXTS[language].about;
-const examples = t.examples ?? story.sections[0]![1];
-const PRINCIPLE_ICONS = ['ph:hand-tap-bold', 'ph:user-bold', 'ph:person-simple-circle-bold'];
+const BENEFIT_ICONS = ['ph:speaker-high-bold', 'ph:pencil-simple-bold', 'ph:image-bold'];
 const maker = makerLink(language);
 const entries = x.eintraege
   .map(([title, text], i) => ({ titel: title, text: fillProvider(text), icon: ['ph:speaker-high-bold', 'ph:keyboard-bold', 'ph:pencil-simple-bold', 'ph:image-bold', 'ph:identification-card-bold', 'ph:chat-circle-bold'][i]! }))
@@ -60,24 +59,29 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
 >
   <div class="app-site-page" data-app-site>
     <AppHeader language={language} area="ueber" />
-    <div class="app-site-main">
+    <div class="app-site-main us-welt">
       <article>
         <header class="us-welt-kopf">
           <h1 class="app-site-h1">{f.helpPage.areas.info.titel}</h1>
           <h2 class="us-welt-anliegen">{a.purpose}</h2>
-          <p class="app-site-lede">{examples}</p>
           <p class="app-site-lede">{t.helps}</p>
+          <p class="app-site-lede">{t.examples}</p>
         </header>
 
         <ul class="us-welt-prinzipien" role="list">
-          {t.principles.map(([title, text], i) => (
+          {t.benefits.map(([title, text], i) => (
             <li>
-              <Icon name={PRINCIPLE_ICONS[i]!} aria-hidden="true" />
+              <Icon name={BENEFIT_ICONS[i]!} aria-hidden="true" />
               <h3>{title}</h3>
               <p>{text}</p>
             </li>
           ))}
         </ul>
+
+        <div class="us-welt-start">
+          <p>{a.paragraph2}</p>
+          <a class="app-site-button" href={w.pfade.anwendung}>{x.tryOut}</a>
+        </div>
 
         <section class="us-welt-hinter" aria-labelledby="us-hinter">
           <h2 class="app-site-h2" id="us-hinter">{story.sections[1]![0]}</h2>
@@ -88,7 +92,7 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
         </section>
 
         <div class="us-welt-details">
-          <SiteDisclosure level={2} id="us-funktionen" title={x.makeTitle}>
+          <SiteDisclosure level={2} id="us-funktionen" title={t.features}>
             <p>{a.paragraph1}</p>
             <ul class="us-welt-liste" role="list">
               {entries.map((e) => (
@@ -148,10 +152,6 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
             </p>
           </SiteDisclosure>
         </div>
-
-        <div class="us-welt-abschluss">
-          <a class="app-site-button" href={w.pfade.anwendung}>{x.tryOut}</a>
-        </div>
       </article>
     </div>
     <AppFooter language={language} />
@@ -159,22 +159,25 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
 </BaseLayout>
 
 <style>
-  .us-welt-kopf { margin-bottom: 2rem; }
+  @media (min-width: 48rem) { .us-welt { padding-top: 2rem; } }
+  .us-welt-kopf { margin-bottom: 1.5rem; }
   .us-welt-kopf .app-site-h1 { margin-bottom: 0.75rem; font-size: clamp(1.25rem, 2.5vw, 1.625rem); line-height: 1.3; }
   .us-welt-anliegen { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
   .us-welt-kopf .app-site-lede { margin-bottom: 0.5rem; font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.5; }
-  .us-welt-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin: 0 0 2rem; padding: 0 0 2rem; border-bottom: 1px solid var(--tfw-divider); list-style: none; }
+  .us-welt-prinzipien { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
   .us-welt-prinzipien li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-content: start; column-gap: 0.875rem; }
   .us-welt-prinzipien svg { grid-row: span 2; align-self: center; width: 2.5rem; height: 2.5rem; color: var(--color-brand-blue-dark); }
   .us-welt-prinzipien h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.6; }
-  .us-welt-prinzipien p { margin: 0; }
+  .us-welt-prinzipien p { margin: 0; text-wrap: balance; }
   @media (min-width: 48rem) {
     .us-welt-prinzipien { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
     .us-welt-prinzipien li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-    .us-welt-prinzipien svg { grid-row: auto; width: 3.5rem; height: 3.5rem; margin-bottom: 0.5rem; }
+    .us-welt-prinzipien svg { grid-row: auto; width: 2.75rem; height: 2.75rem; margin-bottom: 0.25rem; }
     .us-welt-prinzipien h3 { font-size: 1.5rem; line-height: 1.4; }
   }
-  .us-welt-hinter { margin-bottom: 1.5rem; }
+  .us-welt-start { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--tfw-divider); }
+  .us-welt-start p { margin: 0 0 0.75rem; font-weight: 600; }
+  .us-welt-hinter { margin-bottom: 1rem; }
   .us-welt-hinter > p { max-width: 52rem; }
   .us-welt-hinter p { margin: 0 0 0.5rem; }
   @media (min-width: 48rem) {
@@ -188,6 +191,5 @@ const jsonLd = productData('AboutPage', language, `${f.basis}about/`, u.title, u
   .us-welt-liste svg { width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; color: var(--color-brand-blue-dark); }
   .us-welt-liste h3, .us-welt-liste p { margin: 0; }
   .us-welt-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
-  .us-welt-abschluss { margin-top: 2rem; }
-  @media (max-width: 48rem) { .us-welt-abschluss a { width: 100%; box-sizing: border-box; } }
+  @media (max-width: 48rem) { .us-welt-start a { width: 100%; box-sizing: border-box; } }
 </style>

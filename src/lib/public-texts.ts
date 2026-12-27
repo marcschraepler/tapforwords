@@ -1,13 +1,14 @@
 /**
  * Short copy of the public website: the column beside the phone frame, “About the app” and “For professionals”.
  * It says the facts of about.ts, story-texts.ts, professional-texts.ts and scope-texts.ts in fewer words; the details stay
- * there and are shown in the expandable sections. English, German and French are Marc's wording (27.12.2026).
+ * there and are shown in the expandable sections. English is Marc's wording (27.12.2026).
  */
 import type { Language } from './bases';
 
 type Three<T> = [T, T, T];
 
 export interface PublicTexts {
+  /** The column on every screen of the app but the start page, and the labels of its rows. */
   tryIt: {
     subline: string;
     description: string;
@@ -19,25 +20,39 @@ export interface PublicTexts {
     card: string;
     professionals: string;
   };
+  /** The column beside the start page, where most visitors arrive. */
+  home: {
+    description: [audience: string, access: string];
+    instruction: string;
+    capabilities: [string, string];
+    /** Third capability, said in the row that leads to the card. */
+    card: string;
+    access: [string, string];
+    qr: string;
+    scan: string;
+  };
   about: {
-    /** Only where Marc's wording for the website differs from the story in the app (story-texts.ts). */
-    examples?: string;
     helps: string;
-    /** Simple, personal, accessible. */
-    principles: Three<[title: string, text: string]>;
+    examples: string;
+    /** Speak, express yourself, make it yours. */
+    benefits: Three<[title: string, text: string]>;
     origin: string;
+    features: string;
     families: string;
   };
   professionals: {
-    intro: string;
+    intro: [what: string, role: string];
     use: [title: string, list: Three<string>];
     limits: [title: string, list: Three<string>];
+    /** Short names of the five design decisions, in the order of `design.sections` in professional-texts.ts. */
+    principles: [string, string, string, string, string];
     research: string;
     design: string;
     guidelines: string;
     evaluation: string;
     resources: string;
     printable: string;
+    cardPdf: string;
     families: string;
     collaboration: string;
     exchange: string;
@@ -56,26 +71,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Aphasie-Ausweis',
       professionals: 'Für Fachpersonen und Forschende',
     },
+    home: {
+      description: ['Eine kostenlose Kommunikationshilfe für Erwachsene mit Aphasie.', 'Direkt im Browser nutzbar.'],
+      instruction: '← Tippen Sie auf ein Bild, um einen Satz zu zeigen und zu hören.',
+      capabilities: ['Schreiben oder zeichnen Sie eine Nachricht.', 'Fügen Sie eigene Wörter, Sätze und Fotos hinzu.'],
+      card: 'Zeigen Sie Ihren Aphasie-Ausweis.',
+      access: ['Ohne Werbung', 'Ohne Anmeldung'],
+      qr: 'Auf dem Handy nutzen',
+      scan: 'Scannen Sie den Code oder kopieren Sie den Link.',
+    },
     about: {
-      examples: 'Eine Entscheidung treffen. Um Hilfe bitten. Einen Gedanken teilen. An einem Gespräch teilnehmen.',
       helps: 'Tap for Words hilft Erwachsenen mit Aphasie, sich im Alltag mitzuteilen.',
-      principles: [['Einfach', 'Große Schaltflächen. Klare Bilder.'], ['Persönlich', 'Ihre Worte. Ihre Fotos.'], ['Leicht zugänglich', 'Kostenlos. Ohne Werbung. Ohne Anmeldung.']],
+      examples: 'Ein Bedürfnis äußern. Eine Entscheidung treffen. An einem Gespräch teilnehmen.',
+      benefits: [['Sprechen', 'Tippen Sie auf Bilder, um Sätze zu zeigen und zu hören.'], ['Sich ausdrücken', 'Schreiben oder zeichnen Sie, was Sie sagen möchten.'], ['Persönlich anpassen', 'Nutzen Sie eigene Wörter, Sätze und Fotos.']],
       origin: 'Marc Schraepler von Gerlach entwickelte Tap for Words, nachdem er selbst einen Schlaganfall erlebt hatte. Das unabhängige Projekt verbindet persönliche Erfahrung mit Erkenntnissen aus der Forschung.',
+      features: 'Alle Funktionen',
       families: 'Für Angehörige und Verbände',
     },
     professionals: {
-      intro: 'Tap for Words ist eine Kommunikationshilfe für Erwachsene mit Aphasie. Die App ergänzt bestehende Kommunikationsstrategien und die fachliche Begleitung.',
+      intro: ['Tap for Words ist eine kostenlose, browserbasierte App zur Unterstützten Kommunikation (UK) für Erwachsene mit Aphasie.', 'Sie ist als Ergänzung zu bestehenden Kommunikationsstrategien und zur Sprachtherapie gedacht.'],
       use: ['Einsatzbereich', ['Kommunikation im Alltag', 'Bedürfnisse und Wünsche ausdrücken', 'Unterstützte Gespräche']],
       limits: ['Grenzen', ['Kein Therapieangebot', 'Noch nicht klinisch untersucht', 'Nicht für Notrufe, medizinische Entscheidungen oder Einwilligungen']],
-      research: 'Wissenschaftliche Erkenntnisse fließen in die Gestaltung von Tap for Words ein. Die App selbst wurde noch nicht klinisch untersucht.',
+      principles: ['Überschaubare Auswahl', 'Eigene Wörter, Fotos und Sätze', 'Bilder, Sprachausgabe, Schreiben und Zeichnen', 'Große, klar beschriftete Bedienelemente', 'Unterstützung für das Gegenüber'],
+      research: 'Einzelne Gestaltungsentscheidungen stützen sich auf Forschung. Eine klinische Wirksamkeit von Tap for Words ist damit nicht belegt.',
       design: 'Gestaltungsentscheidungen und ihre Belege',
       guidelines: 'Fachliche Leitlinien',
       evaluation: 'Einsatz, Erprobung und offene Fragen',
       resources: 'Praktische Materialien',
       printable: 'Tafeln zum Ausdrucken',
+      cardPdf: 'Fertiger Aphasie-Ausweis (PDF)',
       families: 'Informationen für Angehörige',
       collaboration: 'Forschung und Zusammenarbeit',
-      exchange: 'Rückmeldungen und unabhängige wissenschaftliche Untersuchungen sind willkommen.',
+      exchange: 'Rückmeldungen aus Logopädie, Sprachtherapie, Rehabilitation und Forschung sind willkommen, ebenso unabhängige Untersuchungen.',
     },
   },
   en: {
@@ -89,25 +116,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Aphasia card',
       professionals: 'For professionals and researchers',
     },
+    home: {
+      description: ['A free communication aid for adults with aphasia.', 'Use it right in your browser.'],
+      instruction: '← Tap a picture to show and hear a phrase.',
+      capabilities: ['Write or draw a message.', 'Add your own words, phrases and photos.'],
+      card: 'Show your aphasia card.',
+      access: ['No ads', 'No sign-up'],
+      qr: 'Use it on your phone',
+      scan: 'Scan the code or copy the link.',
+    },
     about: {
       helps: 'Tap for Words helps adults with aphasia communicate in everyday life.',
-      principles: [['Simple', 'Large buttons. Clear pictures.'], ['Personal', 'Your words. Your photos.'], ['Accessible', 'Free. No ads. No sign-up.']],
+      examples: 'Express a need. Make a choice. Take part in a conversation.',
+      benefits: [['Speak', 'Tap pictures to show and hear phrases.'], ['Express yourself', 'Write or draw what you want to say.'], ['Make it yours', 'Use your own words, phrases and photos.']],
       origin: 'Marc Schraepler von Gerlach created Tap for Words after experiencing a stroke himself. It is an independent project informed by lived experience and research.',
+      features: 'All features',
       families: 'For families and associations',
     },
     professionals: {
-      intro: 'Tap for Words is a communication aid for adults with aphasia. It is designed to complement existing communication strategies and professional support.',
+      intro: ['Tap for Words is a free, browser-based augmentative and alternative communication (AAC) tool for adults with aphasia.', 'It is designed to complement existing communication strategies and speech-language pathology services.'],
       use: ['Intended use', ['Everyday communication', 'Expressing needs and preferences', 'Supported conversations']],
       limits: ['Limitations', ['Not a therapy tool', 'Not yet evaluated in a clinical study', 'Not for emergencies, medical decisions or consent']],
-      research: 'Research informs the design of Tap for Words. The app itself has not yet been evaluated in a clinical study.',
+      principles: ['Manageable choices', 'Personal words, photos and phrases', 'Pictures, speech, writing and drawing', 'Large, clearly labeled controls', 'Support for communication partners'],
+      research: 'Research informs individual design decisions. This does not establish the clinical effectiveness of Tap for Words.',
       design: 'Design decisions and supporting evidence',
       guidelines: 'Professional guidelines',
       evaluation: 'Use, evaluation and open questions',
       resources: 'Practical resources',
       printable: 'Printable boards',
+      cardPdf: 'Ready-made aphasia card (PDF)',
       families: 'Information for families',
       collaboration: 'Research and collaboration',
-      exchange: 'Feedback and independent evaluation are welcome.',
+      exchange: 'Feedback from speech-language pathologists, rehabilitation professionals and researchers is welcome, as is independent evaluation.',
     },
   },
   fr: {
@@ -121,25 +161,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Carte d’aphasie',
       professionals: 'Pour les professionnels et les chercheurs',
     },
+    home: {
+      description: ['Une aide à la communication gratuite pour les adultes vivant avec une aphasie.', 'Utilisable directement dans le navigateur.'],
+      instruction: '← Touchez une image pour afficher et écouter une phrase.',
+      capabilities: ['Écrivez ou dessinez un message.', 'Ajoutez vos mots, vos phrases et vos photos.'],
+      card: 'Montrez votre carte d’aphasie.',
+      access: ['Sans publicité', 'Sans inscription'],
+      qr: 'Utiliser sur votre téléphone',
+      scan: 'Scannez le code ou copiez le lien.',
+    },
     about: {
       helps: 'Tap for Words aide les adultes vivant avec une aphasie à communiquer au quotidien.',
-      principles: [['Simple', 'De grands boutons. Des images claires.'], ['Personnalisable', 'Vos mots. Vos photos.'], ['Accessible', 'Gratuite. Sans publicité. Sans inscription.']],
+      examples: 'Exprimer un besoin. Faire un choix. Participer à une conversation.',
+      benefits: [['Parler', 'Touchez des images pour afficher et écouter des phrases.'], ['S’exprimer', 'Écrivez ou dessinez ce que vous voulez dire.'], ['Personnaliser', 'Utilisez vos mots, vos phrases et vos photos.']],
       origin: 'Marc Schraepler von Gerlach a créé Tap for Words après avoir lui-même vécu un AVC. Ce projet indépendant s’appuie sur l’expérience vécue et les connaissances issues de la recherche.',
+      features: 'Toutes les fonctions',
       families: 'Pour les proches et les associations',
     },
     professionals: {
-      intro: 'Tap for Words est une aide à la communication pour les adultes vivant avec une aphasie. Elle complète les stratégies de communication existantes et l’accompagnement professionnel.',
+      intro: ['Tap for Words est une application gratuite de communication alternative et améliorée (CAA) pour les adultes vivant avec une aphasie. Elle s’utilise dans le navigateur.', 'Elle est conçue pour compléter les stratégies de communication existantes et la prise en charge orthophonique ou logopédique.'],
       use: ['Usage prévu', ['Communication au quotidien', 'Expression des besoins et des préférences', 'Conversations accompagnées']],
       limits: ['Limites', ['Pas un outil de thérapie', 'Pas encore évaluée dans une étude clinique', 'Pas pour les urgences, les décisions médicales ou les consentements']],
-      research: 'La conception de Tap for Words s’appuie sur la recherche. L’application elle-même n’a pas encore fait l’objet d’une étude clinique.',
+      principles: ['Un choix limité', 'Mots, photos et phrases personnels', 'Images, voix, écriture et dessin', 'Grandes commandes aux libellés clairs', 'Soutien pour les interlocuteurs'],
+      research: 'La recherche éclaire certains choix de conception. Cela ne démontre pas l’efficacité clinique de Tap for Words.',
       design: 'Choix de conception et éléments à l’appui',
       guidelines: 'Recommandations professionnelles',
       evaluation: 'Usage, évaluation et questions ouvertes',
       resources: 'Ressources pratiques',
       printable: 'Tableaux à imprimer',
+      cardPdf: 'Carte d’aphasie prête à imprimer (PDF)',
       families: 'Informations pour les proches',
       collaboration: 'Recherche et collaboration',
-      exchange: 'Les retours d’expérience et les évaluations indépendantes sont les bienvenus.',
+      exchange: 'Les retours des orthophonistes et logopédistes, des professionnels de la rééducation et des chercheurs sont les bienvenus, tout comme les évaluations indépendantes.',
     },
   },
   it: {
@@ -153,25 +206,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Scheda afasia',
       professionals: 'Per professionisti e ricercatori',
     },
+    home: {
+      description: ['Un aiuto gratuito per comunicare, per adulti con afasia.', 'Si usa direttamente nel browser.'],
+      instruction: '← Tocchi un’immagine per mostrare e ascoltare una frase.',
+      capabilities: ['Scriva o disegni un messaggio.', 'Aggiunga parole, frasi e foto Sue.'],
+      card: 'Mostri la Sua scheda afasia.',
+      access: ['Senza pubblicità', 'Senza registrazione'],
+      qr: 'Usare sul telefono',
+      scan: 'Inquadri il codice o copi il link.',
+    },
     about: {
       helps: 'Tap for Words aiuta gli adulti con afasia a comunicare nella vita di ogni giorno.',
-      principles: [['Semplice', 'Pulsanti grandi. Immagini chiare.'], ['Personale', 'Le Sue parole. Le Sue foto.'], ['Accessibile', 'Gratuita. Senza pubblicità. Senza registrazione.']],
+      examples: 'Esprimere un bisogno. Fare una scelta. Partecipare a una conversazione.',
+      benefits: [['Parlare', 'Tocchi le immagini per mostrare e ascoltare frasi.'], ['Esprimersi', 'Scriva o disegni quello che vuole dire.'], ['Personalizzare', 'Usi parole, frasi e foto Sue.']],
       origin: 'Marc Schraepler von Gerlach ha creato Tap for Words dopo aver avuto lui stesso un ictus. È un progetto indipendente che unisce esperienza vissuta e conoscenze scientifiche.',
+      features: 'Tutte le funzioni',
       families: 'Per familiari e associazioni',
     },
     professionals: {
-      intro: 'Tap for Words è un aiuto per la comunicazione di adulti con afasia. Integra le strategie di comunicazione già presenti e il sostegno professionale.',
+      intro: ['Tap for Words è un’app gratuita di Comunicazione Aumentativa Alternativa (CAA) per adulti con afasia. Si usa nel browser.', 'È pensata per integrare le strategie di comunicazione già presenti e la logopedia.'],
       use: ['Uso previsto', ['Comunicazione quotidiana', 'Esprimere bisogni e preferenze', 'Conversazioni con un sostegno']],
       limits: ['Limiti', ['Non è uno strumento di terapia', 'Non ancora valutata in uno studio clinico', 'Non per emergenze, decisioni mediche o consensi']],
-      research: 'La progettazione di Tap for Words tiene conto della ricerca. L’app stessa non è ancora stata valutata in uno studio clinico.',
+      principles: ['Una scelta contenuta', 'Parole, foto e frasi personali', 'Immagini, voce, scrittura e disegno', 'Comandi grandi con etichette chiare', 'Sostegno per chi partecipa alla conversazione'],
+      research: 'La ricerca orienta singole scelte di progettazione. Questo non dimostra l’efficacia clinica di Tap for Words.',
       design: 'Scelte di progettazione e studi di riferimento',
       guidelines: 'Linee guida professionali',
       evaluation: 'Uso, valutazione e domande aperte',
       resources: 'Materiali pratici',
       printable: 'Tavole da stampare',
+      cardPdf: 'Scheda afasia pronta (PDF)',
       families: 'Indicazioni per i familiari',
       collaboration: 'Ricerca e collaborazione',
-      exchange: 'Commenti e valutazioni indipendenti sono benvenuti.',
+      exchange: 'Sono benvenuti i commenti di logopedisti, professionisti della riabilitazione e ricercatori, così come le valutazioni indipendenti.',
     },
   },
   sv: {
@@ -185,25 +251,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Afasikort',
       professionals: 'För yrkesverksamma och forskare',
     },
+    home: {
+      description: ['Ett gratis kommunikationsstöd för vuxna med afasi.', 'Använd det direkt i webbläsaren.'],
+      instruction: '← Tryck på en bild för att visa och höra en mening.',
+      capabilities: ['Skriv eller rita ett meddelande.', 'Lägg till egna ord, meningar och foton.'],
+      card: 'Visa ditt afasikort.',
+      access: ['Utan reklam', 'Utan konto'],
+      qr: 'Använd i mobilen',
+      scan: 'Skanna koden eller kopiera länken.',
+    },
     about: {
       helps: 'Tap for Words hjälper vuxna med afasi att kommunicera i vardagen.',
-      principles: [['Enkel', 'Stora knappar. Tydliga bilder.'], ['Personlig', 'Dina ord. Dina foton.'], ['Tillgänglig', 'Gratis. Utan reklam. Utan konto.']],
+      examples: 'Uttrycka ett behov. Göra ett val. Delta i ett samtal.',
+      benefits: [['Tala', 'Tryck på bilder för att visa och höra meningar.'], ['Uttryck dig', 'Skriv eller rita det du vill säga.'], ['Gör den till din', 'Använd egna ord, meningar och foton.']],
       origin: 'Marc Schraepler von Gerlach skapade Tap for Words efter att själv ha haft en stroke. Det är ett oberoende projekt som vägleds av egen erfarenhet och forskning.',
+      features: 'Alla funktioner',
       families: 'För närstående och föreningar',
     },
     professionals: {
-      intro: 'Tap for Words är ett kommunikationsstöd för vuxna med afasi. Det kompletterar befintliga kommunikationsstrategier och professionellt stöd.',
+      intro: ['Tap for Words är en gratis, webbläsarbaserad app för alternativ och kompletterande kommunikation (AKK) för vuxna med afasi.', 'Den är avsedd att komplettera befintliga kommunikationsstrategier och logopediska insatser.'],
       use: ['Avsedd användning', ['Kommunikation i vardagen', 'Uttrycka behov och önskemål', 'Samtal med stöd']],
       limits: ['Begränsningar', ['Inget behandlingsverktyg', 'Ännu inte utvärderad i en klinisk studie', 'Inte för nödsituationer, medicinska beslut eller samtycke']],
-      research: 'Forskning vägleder utformningen av Tap for Words. Själva appen har ännu inte utvärderats i en klinisk studie.',
+      principles: ['Överskådliga val', 'Egna ord, foton och meningar', 'Bilder, tal, skrift och teckning', 'Stora knappar med tydlig text', 'Stöd för samtalspartner'],
+      research: 'Forskning vägleder enskilda designbeslut. Det innebär inte att Tap for Words har en bevisad klinisk effekt.',
       design: 'Designbeslut och underlag',
       guidelines: 'Professionella riktlinjer',
       evaluation: 'Användning, utvärdering och öppna frågor',
       resources: 'Praktiskt material',
       printable: 'Tavlor att skriva ut',
+      cardPdf: 'Färdigt afasikort (PDF)',
       families: 'Information för närstående',
       collaboration: 'Forskning och samarbete',
-      exchange: 'Återkoppling och oberoende utvärderingar är välkomna.',
+      exchange: 'Återkoppling från logopeder, rehabiliteringspersonal och forskare är välkommen, liksom oberoende utvärderingar.',
     },
   },
   es: {
@@ -217,25 +296,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Tarjeta de afasia',
       professionals: 'Para profesionales e investigadores',
     },
+    home: {
+      description: ['Una ayuda gratuita para comunicarse, para adultos con afasia.', 'Se usa directamente en el navegador.'],
+      instruction: '← Toque una imagen para mostrar y escuchar una frase.',
+      capabilities: ['Escriba o dibuje un mensaje.', 'Añada sus propias palabras, frases y fotos.'],
+      card: 'Muestre su tarjeta de afasia.',
+      access: ['Sin anuncios', 'Sin registro'],
+      qr: 'Usar en el móvil',
+      scan: 'Escanee el código o copie el enlace.',
+    },
     about: {
       helps: 'Tap for Words ayuda a los adultos con afasia a comunicarse en el día a día.',
-      principles: [['Sencilla', 'Botones grandes. Imágenes claras.'], ['Personal', 'Sus palabras. Sus fotos.'], ['Accesible', 'Gratis. Sin publicidad. Sin registro.']],
+      examples: 'Expresar una necesidad. Tomar una decisión. Participar en una conversación.',
+      benefits: [['Hablar', 'Toque imágenes para mostrar y escuchar frases.'], ['Expresarse', 'Escriba o dibuje lo que quiere decir.'], ['Hacerla suya', 'Use sus propias palabras, frases y fotos.']],
       origin: 'Marc Schraepler von Gerlach creó Tap for Words después de sufrir él mismo un ictus. Es un proyecto independiente que une la experiencia vivida y los conocimientos de la investigación.',
+      features: 'Todas las funciones',
       families: 'Para familiares y asociaciones',
     },
     professionals: {
-      intro: 'Tap for Words es una ayuda para la comunicación de adultos con afasia. Complementa las estrategias de comunicación existentes y el apoyo profesional.',
+      intro: ['Tap for Words es una aplicación gratuita de comunicación aumentativa y alternativa (CAA) para adultos con afasia. Se usa en el navegador.', 'Está pensada para complementar las estrategias de comunicación existentes y la logopedia.'],
       use: ['Uso previsto', ['Comunicación diaria', 'Expresar necesidades y preferencias', 'Conversaciones con apoyo']],
       limits: ['Límites', ['No es una herramienta de terapia', 'Todavía no evaluada en un estudio clínico', 'No apta para emergencias, decisiones médicas ni consentimientos']],
-      research: 'La investigación orienta el diseño de Tap for Words. La aplicación en sí todavía no se ha evaluado en un estudio clínico.',
+      principles: ['Opciones abarcables', 'Palabras, fotos y frases propias', 'Imágenes, voz, escritura y dibujo', 'Controles grandes con textos claros', 'Apoyo para los interlocutores'],
+      research: 'La investigación orienta decisiones de diseño concretas. Esto no demuestra la eficacia clínica de Tap for Words.',
       design: 'Decisiones de diseño y estudios que las respaldan',
       guidelines: 'Directrices profesionales',
       evaluation: 'Uso, evaluación y preguntas abiertas',
       resources: 'Materiales prácticos',
       printable: 'Tableros para imprimir',
+      cardPdf: 'Tarjeta de afasia lista (PDF)',
       families: 'Información para familiares',
       collaboration: 'Investigación y colaboración',
-      exchange: 'Los comentarios y las evaluaciones independientes son bienvenidos.',
+      exchange: 'Los comentarios de logopedas, profesionales de la rehabilitación e investigadores son bienvenidos, al igual que las evaluaciones independientes.',
     },
   },
   pt: {
@@ -249,25 +341,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Cartão de afasia',
       professionals: 'Para profissionais e pesquisadores',
     },
+    home: {
+      description: ['Um recurso de comunicação gratuito para adultos com afasia.', 'Use direto no navegador.'],
+      instruction: '← Toque em uma imagem para mostrar e ouvir uma frase.',
+      capabilities: ['Escreva ou desenhe uma mensagem.', 'Adicione suas próprias palavras, frases e fotos.'],
+      card: 'Mostre seu cartão de afasia.',
+      access: ['Sem anúncios', 'Sem cadastro'],
+      qr: 'Use no celular',
+      scan: 'Escaneie o código ou copie o link.',
+    },
     about: {
       helps: 'O Tap for Words ajuda adultos com afasia a se comunicar no dia a dia.',
-      principles: [['Simples', 'Botões grandes. Imagens claras.'], ['Pessoal', 'Suas palavras. Suas fotos.'], ['Acessível', 'Grátis. Sem anúncios. Sem cadastro.']],
+      examples: 'Expressar uma necessidade. Fazer uma escolha. Participar de uma conversa.',
+      benefits: [['Falar', 'Toque em imagens para mostrar e ouvir frases.'], ['Expressar-se', 'Escreva ou desenhe o que você quer dizer.'], ['Do seu jeito', 'Use suas próprias palavras, frases e fotos.']],
       origin: 'Marc Schraepler von Gerlach criou o Tap for Words depois de ele mesmo ter tido um AVC. É um projeto independente que une a experiência vivida e o conhecimento da pesquisa.',
+      features: 'Todas as funções',
       families: 'Para familiares e associações',
     },
     professionals: {
-      intro: 'O Tap for Words é um recurso de comunicação para adultos com afasia. Ele complementa as estratégias de comunicação existentes e o apoio profissional.',
+      intro: ['O Tap for Words é um aplicativo gratuito de comunicação aumentativa e alternativa (CAA) para adultos com afasia. Ele funciona no navegador.', 'Foi pensado para complementar as estratégias de comunicação existentes e a fonoaudiologia.'],
       use: ['Uso previsto', ['Comunicação no dia a dia', 'Expressar necessidades e preferências', 'Conversas com apoio']],
       limits: ['Limites', ['Não é uma ferramenta de terapia', 'Ainda não avaliado em um estudo clínico', 'Não serve para emergências, decisões médicas ou consentimentos']],
-      research: 'A pesquisa orienta o design do Tap for Words. O aplicativo em si ainda não foi avaliado em um estudo clínico.',
+      principles: ['Poucas opções por vez', 'Palavras, fotos e frases próprias', 'Imagens, voz, escrita e desenho', 'Controles grandes com textos claros', 'Apoio para os interlocutores'],
+      research: 'A pesquisa orienta decisões de design específicas. Isso não comprova a eficácia clínica do Tap for Words.',
       design: 'Decisões de design e estudos de apoio',
       guidelines: 'Diretrizes profissionais',
       evaluation: 'Uso, avaliação e questões em aberto',
       resources: 'Materiais práticos',
       printable: 'Pranchas para imprimir',
+      cardPdf: 'Cartão de afasia pronto (PDF)',
       families: 'Informações para familiares',
       collaboration: 'Pesquisa e colaboração',
-      exchange: 'Comentários e avaliações independentes são bem-vindos.',
+      exchange: 'Comentários de fonoaudiólogos, profissionais de reabilitação e pesquisadores são bem-vindos, assim como avaliações independentes.',
     },
   },
   nl: {
@@ -281,25 +386,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Afasiekaart',
       professionals: 'Voor professionals en onderzoekers',
     },
+    home: {
+      description: ['Een gratis communicatiehulp voor volwassenen met afasie.', 'Direct te gebruiken in uw browser.'],
+      instruction: '← Tik op een afbeelding om een zin te tonen en te horen.',
+      capabilities: ['Schrijf of teken een bericht.', 'Voeg uw eigen woorden, zinnen en foto’s toe.'],
+      card: 'Laat uw afasiekaart zien.',
+      access: ['Zonder reclame', 'Zonder account'],
+      qr: 'Gebruiken op uw telefoon',
+      scan: 'Scan de code of kopieer de link.',
+    },
     about: {
       helps: 'Tap for Words helpt volwassenen met afasie om in het dagelijks leven te communiceren.',
-      principles: [['Eenvoudig', 'Grote knoppen. Duidelijke afbeeldingen.'], ['Persoonlijk', 'Uw woorden. Uw foto’s.'], ['Toegankelijk', 'Gratis. Zonder reclame. Zonder account.']],
+      examples: 'Een behoefte uiten. Een keuze maken. Meedoen aan een gesprek.',
+      benefits: [['Spreken', 'Tik op afbeeldingen om zinnen te tonen en te horen.'], ['Uzelf uiten', 'Schrijf of teken wat u wilt zeggen.'], ['Persoonlijk maken', 'Gebruik uw eigen woorden, zinnen en foto’s.']],
       origin: 'Marc Schraepler von Gerlach maakte Tap for Words nadat hij zelf een beroerte had gehad. Het is een onafhankelijk project dat eigen ervaring en kennis uit onderzoek verbindt.',
+      features: 'Alle functies',
       families: 'Voor naasten en verenigingen',
     },
     professionals: {
-      intro: 'Tap for Words is een communicatiehulpmiddel voor volwassenen met afasie. Het is een aanvulling op bestaande communicatiestrategieën en professionele ondersteuning.',
+      intro: ['Tap for Words is een gratis app voor ondersteunde communicatie (OC) voor volwassenen met afasie. De app werkt in de browser.', 'De app is bedoeld als aanvulling op bestaande communicatiestrategieën en logopedie.'],
       use: ['Beoogd gebruik', ['Dagelijkse communicatie', 'Behoeften en wensen uitdrukken', 'Ondersteunde gesprekken']],
       limits: ['Beperkingen', ['Geen therapiemiddel', 'Nog niet geëvalueerd in een klinische studie', 'Niet voor noodgevallen, medische beslissingen of toestemming']],
-      research: 'Kennis uit onderzoek helpt bij het ontwerp van Tap for Words. De app zelf is nog niet geëvalueerd in een klinische studie.',
+      principles: ['Overzichtelijke keuze', 'Eigen woorden, foto’s en zinnen', 'Afbeeldingen, spraak, schrijven en tekenen', 'Grote knoppen met duidelijke tekst', 'Ondersteuning voor gesprekspartners'],
+      research: 'Afzonderlijke ontwerpkeuzes steunen op onderzoek. Daarmee is de klinische werkzaamheid van Tap for Words niet aangetoond.',
       design: 'Ontwerpkeuzes en onderbouwing',
       guidelines: 'Professionele richtlijnen',
       evaluation: 'Gebruik, evaluatie en open vragen',
       resources: 'Praktische materialen',
       printable: 'Borden om te printen',
+      cardPdf: 'Kant-en-klare afasiekaart (PDF)',
       families: 'Informatie voor naasten',
       collaboration: 'Onderzoek en samenwerking',
-      exchange: 'Feedback en onafhankelijke evaluaties zijn welkom.',
+      exchange: 'Feedback van logopedisten, revalidatieprofessionals en onderzoekers is welkom, net als onafhankelijke evaluaties.',
     },
   },
   pl: {
@@ -313,25 +431,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Karta afazji',
       professionals: 'Dla specjalistów i badaczy',
     },
+    home: {
+      description: ['Bezpłatna pomoc w komunikacji dla dorosłych z afazją.', 'Działa bezpośrednio w przeglądarce.'],
+      instruction: '← Dotknij obrazka, aby pokazać i usłyszeć zdanie.',
+      capabilities: ['Napisz lub narysuj wiadomość.', 'Dodaj własne słowa, zdania i zdjęcia.'],
+      card: 'Pokaż swoją kartę afazji.',
+      access: ['Bez reklam', 'Bez rejestracji'],
+      qr: 'Używaj na telefonie',
+      scan: 'Zeskanuj kod lub skopiuj link.',
+    },
     about: {
       helps: 'Tap for Words pomaga dorosłym z afazją porozumiewać się na co dzień.',
-      principles: [['Prosta', 'Duże przyciski. Wyraźne obrazki.'], ['Osobista', 'Twoje słowa. Twoje zdjęcia.'], ['Dostępna', 'Bezpłatnie. Bez reklam. Bez rejestracji.']],
+      examples: 'Wyrazić potrzebę. Dokonać wyboru. Wziąć udział w rozmowie.',
+      benefits: [['Mów', 'Dotykaj obrazków, aby pokazywać i słyszeć zdania.'], ['Wyrażaj siebie', 'Napisz lub narysuj, co chcesz powiedzieć.'], ['Dopasuj do siebie', 'Używaj własnych słów, zdań i zdjęć.']],
       origin: 'Marc Schraepler von Gerlach stworzył Tap for Words po tym, jak sam przeszedł udar. To niezależny projekt, który łączy osobiste doświadczenie i wiedzę z badań.',
+      features: 'Wszystkie funkcje',
       families: 'Dla bliskich i stowarzyszeń',
     },
     professionals: {
-      intro: 'Tap for Words to pomoc w komunikacji dla dorosłych z afazją. Uzupełnia dotychczasowe strategie komunikacji i wsparcie specjalistów.',
+      intro: ['Tap for Words to bezpłatna aplikacja do komunikacji wspomagającej i alternatywnej (AAC) dla dorosłych z afazją. Działa w przeglądarce.', 'Ma uzupełniać dotychczasowe strategie komunikacji i terapię logopedyczną.'],
       use: ['Przeznaczenie', ['Codzienna komunikacja', 'Wyrażanie potrzeb i preferencji', 'Rozmowy ze wsparciem']],
       limits: ['Ograniczenia', ['To nie jest narzędzie terapii', 'Jeszcze nieoceniona w badaniu klinicznym', 'Nie do nagłych wypadków, decyzji medycznych ani udzielania zgody']],
-      research: 'Projekt Tap for Words czerpie z badań naukowych. Sama aplikacja nie została jeszcze oceniona w badaniu klinicznym.',
+      principles: ['Przejrzysty wybór', 'Własne słowa, zdjęcia i zdania', 'Obrazki, mowa, pisanie i rysowanie', 'Duże, wyraźnie opisane przyciski', 'Wsparcie dla rozmówców'],
+      research: 'Poszczególne decyzje projektowe opierają się na badaniach. Nie potwierdza to skuteczności klinicznej Tap for Words.',
       design: 'Decyzje projektowe i ich podstawy',
       guidelines: 'Wytyczne specjalistyczne',
       evaluation: 'Zastosowanie, ocena i otwarte pytania',
       resources: 'Praktyczne materiały',
       printable: 'Tablice do druku',
+      cardPdf: 'Gotowa karta afazji (PDF)',
       families: 'Informacje dla bliskich',
       collaboration: 'Badania i współpraca',
-      exchange: 'Opinie i niezależne badania są mile widziane.',
+      exchange: 'Mile widziane są opinie logopedów, specjalistów rehabilitacji i badaczy, a także niezależne badania.',
     },
   },
   tr: {
@@ -345,25 +476,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Afazi kartı',
       professionals: 'Uzmanlar ve araştırmacılar için',
     },
+    home: {
+      description: ['Afazili yetişkinler için ücretsiz bir iletişim yardımcısı.', 'Doğrudan tarayıcınızda kullanın.'],
+      instruction: '← Bir cümleyi göstermek ve dinlemek için bir resme dokunun.',
+      capabilities: ['Bir mesaj yazın ya da çizin.', 'Kendi kelimelerinizi, cümlelerinizi ve fotoğraflarınızı ekleyin.'],
+      card: 'Afazi kartınızı gösterin.',
+      access: ['Reklamsız', 'Kayıt yok'],
+      qr: 'Telefonunuzda kullanın',
+      scan: 'Kodu tarayın ya da bağlantıyı kopyalayın.',
+    },
     about: {
       helps: 'Tap for Words, afazili yetişkinlerin günlük hayatta iletişim kurmasına yardım eder.',
-      principles: [['Basit', 'Büyük düğmeler. Anlaşılır resimler.'], ['Kişisel', 'Sizin kelimeleriniz. Sizin fotoğraflarınız.'], ['Erişilebilir', 'Ücretsiz. Reklamsız. Kayıt gerekmez.']],
+      examples: 'Bir ihtiyacı dile getirmek. Bir seçim yapmak. Bir sohbete katılmak.',
+      benefits: [['Konuşun', 'Cümleleri göstermek ve dinlemek için resimlere dokunun.'], ['Kendinizi ifade edin', 'Söylemek istediğinizi yazın ya da çizin.'], ['Kendinize göre düzenleyin', 'Kendi kelimelerinizi, cümlelerinizi ve fotoğraflarınızı kullanın.']],
       origin: 'Marc Schraepler von Gerlach, Tap for Words’ü kendisi inme geçirdikten sonra geliştirdi. Bu bağımsız proje, kişisel deneyimi ve araştırma bulgularını bir araya getirir.',
+      features: 'Tüm özellikler',
       families: 'Yakınlar ve dernekler için',
     },
     professionals: {
-      intro: 'Tap for Words, afazili yetişkinler için bir iletişim yardımcısıdır. Var olan iletişim stratejilerini ve uzman desteğini tamamlar.',
+      intro: ['Tap for Words, afazili yetişkinler için ücretsiz, tarayıcıda çalışan bir alternatif ve destekleyici iletişim (ADİ) uygulamasıdır.', 'Var olan iletişim stratejilerini ve dil ve konuşma terapisini tamamlamak için tasarlanmıştır.'],
       use: ['Kullanım amacı', ['Günlük iletişim', 'İhtiyaçları ve tercihleri ifade etmek', 'Destekli konuşmalar']],
       limits: ['Sınırlar', ['Terapi aracı değildir', 'Henüz klinik bir çalışmada değerlendirilmedi', 'Acil durumlar, tıbbi kararlar ya da onay vermek için değildir']],
-      research: 'Tap for Words’ün tasarımı araştırmalardan yararlanır. Uygulamanın kendisi henüz klinik bir çalışmada değerlendirilmedi.',
+      principles: ['Az ve öz seçenek', 'Kişisel kelimeler, fotoğraflar ve cümleler', 'Resimler, sesli okuma, yazma ve çizim', 'Büyük ve açıkça adlandırılmış düğmeler', 'İletişim kurulan kişiler için destek'],
+      research: 'Araştırmalar tek tek tasarım kararlarına yön verir. Bu, Tap for Words’ün klinik etkinliğini kanıtlamaz.',
       design: 'Tasarım kararları ve dayanakları',
       guidelines: 'Mesleki kılavuzlar',
       evaluation: 'Kullanım, değerlendirme ve açık sorular',
       resources: 'Pratik materyaller',
       printable: 'Yazdırılabilir panolar',
+      cardPdf: 'Hazır afazi kartı (PDF)',
       families: 'Yakınlar için bilgi',
       collaboration: 'Araştırma ve iş birliği',
-      exchange: 'Geri bildirimler ve bağımsız değerlendirmeler memnuniyetle karşılanır.',
+      exchange: 'Dil ve konuşma terapistlerinin, rehabilitasyon uzmanlarının ve araştırmacıların geri bildirimleri ile bağımsız değerlendirmeler memnuniyetle karşılanır.',
     },
   },
   uk: {
@@ -377,25 +521,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Картка афазії',
       professionals: 'Для фахівців і дослідників',
     },
+    home: {
+      description: ['Безкоштовна допомога у спілкуванні для дорослих з афазією.', 'Користуйтеся просто у браузері.'],
+      instruction: '← Торкніться малюнка, щоб показати й почути фразу.',
+      capabilities: ['Напишіть або намалюйте повідомлення.', 'Додайте власні слова, фрази та фото.'],
+      card: 'Покажіть свою картку афазії.',
+      access: ['Без реклами', 'Без реєстрації'],
+      qr: 'Користуйтеся на телефоні',
+      scan: 'Скануйте код або скопіюйте посилання.',
+    },
     about: {
       helps: 'Tap for Words допомагає дорослим з афазією спілкуватися у щоденному житті.',
-      principles: [['Просто', 'Великі кнопки. Зрозумілі малюнки.'], ['Особисто', 'Ваші слова. Ваші фото.'], ['Доступно', 'Безкоштовно. Без реклами. Без реєстрації.']],
+      examples: 'Висловити потребу. Зробити вибір. Взяти участь у розмові.',
+      benefits: [['Говорити', 'Торкайтеся малюнків, щоб показувати й чути фрази.'], ['Висловитися', 'Напишіть або намалюйте, що хочете сказати.'], ['Налаштувати для себе', 'Використовуйте власні слова, фрази та фото.']],
       origin: 'Marc Schraepler von Gerlach створив Tap for Words після того, як сам пережив інсульт. Це незалежний проєкт, що поєднує особистий досвід і знання з досліджень.',
+      features: 'Усі функції',
       families: 'Для близьких і спільнот',
     },
     professionals: {
-      intro: 'Tap for Words є засобом спілкування для дорослих з афазією. Він доповнює наявні стратегії спілкування та підтримку фахівців.',
+      intro: ['Tap for Words є безкоштовним застосунком альтернативної та додаткової комунікації (АДК) для дорослих з афазією. Він працює у браузері.', 'Він має доповнювати наявні стратегії спілкування та логопедичну терапію.'],
       use: ['Призначення', ['Щоденне спілкування', 'Висловлення потреб і побажань', 'Розмови з підтримкою']],
       limits: ['Обмеження', ['Не є засобом терапії', 'Ще не оцінювався в клінічному дослідженні', 'Не для екстрених випадків, медичних рішень чи надання згоди']],
-      research: 'Дизайн Tap for Words спирається на дослідження. Сам застосунок ще не оцінювався в клінічному дослідженні.',
+      principles: ['Невеликий вибір', 'Власні слова, фото та фрази', 'Малюнки, озвучення, письмо й малювання', 'Великі кнопки з чіткими підписами', 'Підтримка для співрозмовників'],
+      research: 'Окремі рішення щодо дизайну спираються на дослідження. Це не доводить клінічної ефективності Tap for Words.',
       design: 'Рішення щодо дизайну та їх обґрунтування',
       guidelines: 'Професійні настанови',
       evaluation: 'Використання, оцінювання та відкриті питання',
       resources: 'Практичні матеріали',
       printable: 'Дошки для друку',
+      cardPdf: 'Готова картка афазії (PDF)',
       families: 'Інформація для близьких',
       collaboration: 'Дослідження та співпраця',
-      exchange: 'Відгуки та незалежні дослідження вітаються.',
+      exchange: 'Відгуки логопедів, фахівців з реабілітації та дослідників вітаються, як і незалежне оцінювання.',
     },
   },
   ru: {
@@ -409,25 +566,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: 'Карточка афазии',
       professionals: 'Для специалистов и исследователей',
     },
+    home: {
+      description: ['Бесплатная помощь в общении для взрослых с афазией.', 'Пользуйтесь прямо в браузере.'],
+      instruction: '← Коснитесь картинки, чтобы показать и услышать фразу.',
+      capabilities: ['Напишите или нарисуйте сообщение.', 'Добавьте свои слова, фразы и фото.'],
+      card: 'Покажите свою карточку афазии.',
+      access: ['Без рекламы', 'Без регистрации'],
+      qr: 'Пользуйтесь на телефоне',
+      scan: 'Отсканируйте код или скопируйте ссылку.',
+    },
     about: {
       helps: 'Tap for Words помогает взрослым с афазией общаться в повседневной жизни.',
-      principles: [['Просто', 'Крупные кнопки. Понятные картинки.'], ['Лично', 'Ваши слова. Ваши фото.'], ['Доступно', 'Бесплатно. Без рекламы. Без регистрации.']],
+      examples: 'Выразить потребность. Сделать выбор. Принять участие в разговоре.',
+      benefits: [['Говорить', 'Касайтесь картинок, чтобы показывать и слышать фразы.'], ['Выразить себя', 'Напишите или нарисуйте, что хотите сказать.'], ['Настроить под себя', 'Используйте свои слова, фразы и фото.']],
       origin: 'Marc Schraepler von Gerlach создал Tap for Words после того, как сам перенёс инсульт. Это независимый проект, который соединяет личный опыт и знания из исследований.',
+      features: 'Все функции',
       families: 'Для близких и объединений',
     },
     professionals: {
-      intro: 'Tap for Words является средством общения для взрослых с афазией. Оно дополняет имеющиеся стратегии общения и поддержку специалистов.',
+      intro: ['Tap for Words является бесплатным приложением альтернативной и дополнительной коммуникации (АДК) для взрослых с афазией. Оно работает в браузере.', 'Оно призвано дополнять имеющиеся стратегии общения и занятия с логопедом.'],
       use: ['Назначение', ['Повседневное общение', 'Выражение потребностей и предпочтений', 'Разговоры с поддержкой']],
       limits: ['Ограничения', ['Не является средством терапии', 'Ещё не оценивалось в клиническом исследовании', 'Не для экстренных случаев, медицинских решений и выражения согласия']],
-      research: 'Дизайн Tap for Words опирается на исследования. Само приложение ещё не оценивалось в клиническом исследовании.',
+      principles: ['Небольшой выбор', 'Свои слова, фото и фразы', 'Картинки, озвучивание, письмо и рисование', 'Крупные кнопки с понятными подписями', 'Поддержка для собеседников'],
+      research: 'Отдельные решения в дизайне опираются на исследования. Это не доказывает клиническую эффективность Tap for Words.',
       design: 'Решения в дизайне и их обоснование',
       guidelines: 'Профессиональные рекомендации',
       evaluation: 'Использование, оценка и открытые вопросы',
       resources: 'Практические материалы',
       printable: 'Доски для печати',
+      cardPdf: 'Готовая карточка афазии (PDF)',
       families: 'Информация для близких',
       collaboration: 'Исследования и сотрудничество',
-      exchange: 'Отзывы и независимые исследования приветствуются.',
+      exchange: 'Отзывы логопедов, специалистов по реабилитации и исследователей приветствуются, как и независимая оценка.',
     },
   },
   zh: {
@@ -441,25 +611,38 @@ export const PUBLIC_TEXTS: Record<Language, PublicTexts> = {
       card: '失语症卡片',
       professionals: '给专业人员和研究人员',
     },
+    home: {
+      description: ['为成年失语症人士提供的免费沟通工具。', '直接在浏览器中使用。'],
+      instruction: '← 点一张图片，显示并听到一句话。',
+      capabilities: ['写下或画出想说的话。', '添加自己的词语、句子和照片。'],
+      card: '出示您的失语症卡片。',
+      access: ['没有广告', '无需注册'],
+      qr: '在手机上使用',
+      scan: '扫描二维码，或复制链接。',
+    },
     about: {
       helps: 'Tap for Words 帮助成年失语症人士在日常生活中沟通。',
-      principles: [['简单', '大按钮。清楚的图片。'], ['个人化', '您的话。您的照片。'], ['方便使用', '免费。没有广告。不用注册。']],
+      examples: '表达需要。做出选择。参与谈话。',
+      benefits: [['说话', '点图片，显示并听到句子。'], ['表达自己', '写下或画出想说的话。'], ['个人化', '使用自己的词语、句子和照片。']],
       origin: 'Marc Schraepler von Gerlach 自己经历中风之后，开发了 Tap for Words。这是一个独立项目，结合了亲身经历和科学研究。',
+      features: '所有功能',
       families: '给家人和协会',
     },
     professionals: {
-      intro: 'Tap for Words 是为成年失语症人士设计的沟通工具。它补充现有的沟通策略和专业支持。',
+      intro: ['Tap for Words 是为成年失语症人士设计的免费辅助沟通（AAC）工具，在浏览器中使用。', '它用来补充现有的沟通策略和言语治疗。'],
       use: ['用途', ['日常沟通', '表达需要和愿望', '有人支持的谈话']],
       limits: ['局限', ['不是治疗工具', '尚未在临床研究中接受评估', '不用于紧急情况、医疗决定或签字同意']],
-      research: 'Tap for Words 的设计参考了科学研究。应用本身尚未在临床研究中接受评估。',
+      principles: ['选项少而清楚', '自己的词语、照片和句子', '图片、朗读、书写和画画', '按钮大，文字清楚', '支持沟通伙伴'],
+      research: '科学研究为具体的设计决定提供参考。这并不证明 Tap for Words 具有临床效果。',
       design: '设计决定及其依据',
       guidelines: '专业指南',
       evaluation: '使用、评估和未解决的问题',
       resources: '实用资料',
       printable: '可打印的沟通板',
+      cardPdf: '现成的失语症卡片（PDF）',
       families: '给家人的信息',
       collaboration: '研究与合作',
-      exchange: '欢迎提出意见，也欢迎独立评估。',
+      exchange: '欢迎言语治疗师、康复专业人员和研究人员提出意见，也欢迎独立评估。',
     },
   },
 };

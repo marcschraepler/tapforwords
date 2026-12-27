@@ -9,7 +9,6 @@ type Entry = [title: string, text: string];
 
 export interface WebTexts {
   ueber: {
-    makeTitle: string;
     /** Phrases, writing, drawing, personalizing, aphasia card, find a word. */
     eintraege: [Entry, Entry, Entry, Entry, Entry, Entry];
     brauchen: Entry;
@@ -30,7 +29,6 @@ export interface WebTexts {
 export const WEB_TEXTS: Record<Language, WebTexts> = {
   de: {
     ueber: {
-      makeTitle: 'Was kann ich damit machen?',
       eintraege: [
         ['Sätze vorlesen lassen', 'Tippen Sie auf ein Bild. Die App zeigt den Satz und liest ihn vor.'],
         ['Eigene Texte schreiben', 'Schreiben Sie, was Sie sagen möchten. Zeigen Sie den Text groß oder lassen Sie ihn vorlesen.'],
@@ -54,7 +52,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   en: {
     ueber: {
-      makeTitle: 'What can I do with it?',
       eintraege: [
         ['Hear phrases read aloud', 'Tap a picture. The app shows the phrase and reads it aloud.'],
         ['Write your own text', 'Write what you want to say. Show it in large letters or have it read aloud.'],
@@ -78,7 +75,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   fr: {
     ueber: {
-      makeTitle: 'Que puis-je faire avec l’application ?',
       eintraege: [
         ['Écouter des phrases', 'Touchez une image. L’application affiche la phrase et la lit à voix haute.'],
         ['Écrire votre texte', 'Écrivez ce que vous voulez dire. Affichez le texte en grand ou faites-le lire à voix haute.'],
@@ -102,7 +98,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   it: {
     ueber: {
-      makeTitle: 'Che cosa posso fare con l’app?',
       eintraege: [
         ['Ascoltare delle frasi', 'Tocchi un’immagine. L’app mostra la frase e la legge ad alta voce.'],
         ['Scrivere un testo proprio', 'Scriva quello che vuole dire. Mostri il testo in grande o lo faccia leggere ad alta voce.'],
@@ -126,7 +121,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   sv: {
     ueber: {
-      makeTitle: 'Vad kan jag göra med appen?',
       eintraege: [
         ['Få meningar upplästa', 'Tryck på en bild. Appen visar meningen och läser upp den.'],
         ['Skriva en egen text', 'Skriv det du vill säga. Visa texten stort eller få den uppläst.'],
@@ -150,7 +144,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   es: {
     ueber: {
-      makeTitle: '¿Qué puedo hacer con ella?',
       eintraege: [
         ['Escuchar frases', 'Toque una imagen. La aplicación muestra la frase y la lee en voz alta.'],
         ['Escribir su propio texto', 'Escriba lo que quiere decir. Muestre el texto en grande o haga que se lea en voz alta.'],
@@ -174,7 +167,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   pt: {
     ueber: {
-      makeTitle: 'O que posso fazer com ele?',
       eintraege: [
         ['Ouvir frases', 'Toque em uma imagem. O aplicativo mostra a frase e a lê em voz alta.'],
         ['Escrever seu próprio texto', 'Escreva o que você quer dizer. Mostre o texto em letras grandes ou ouça a leitura em voz alta.'],
@@ -198,7 +190,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   nl: {
     ueber: {
-      makeTitle: 'Wat kan ik ermee doen?',
       eintraege: [
         ['Zinnen laten voorlezen', 'Tik op een afbeelding. De app toont de zin en leest hem voor.'],
         ['Zelf een tekst schrijven', 'Schrijf wat u wilt zeggen. Toon de tekst groot of laat hem voorlezen.'],
@@ -222,7 +213,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   pl: {
     ueber: {
-      makeTitle: 'Co można robić w aplikacji?',
       eintraege: [
         ['Słuchać zdań', 'Dotknij obrazka. Aplikacja pokaże zdanie i je przeczyta.'],
         ['Pisać własny tekst', 'Napisz, co chcesz powiedzieć. Pokaż tekst dużymi literami lub odsłuchaj go.'],
@@ -246,7 +236,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   tr: {
     ueber: {
-      makeTitle: 'Bununla ne yapabilirim?',
       eintraege: [
         ['Cümleleri sesli dinlemek', 'Bir resme dokunun. Uygulama cümleyi gösterir ve sesli okur.'],
         ['Kendi yazınızı yazmak', 'Söylemek istediğinizi yazın. Büyük harflerle gösterin ya da sesli okutun.'],
@@ -270,7 +259,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   uk: {
     ueber: {
-      makeTitle: 'Що можна з ним робити?',
       eintraege: [
         ['Слухати фрази', 'Торкніться малюнка. Застосунок покаже фразу й озвучить її.'],
         ['Писати власний текст', 'Напишіть, що хочете сказати. Покажіть це великими літерами або озвучте.'],
@@ -294,7 +282,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   ru: {
     ueber: {
-      makeTitle: 'Что можно с ним делать?',
       eintraege: [
         ['Слушать фразы', 'Коснитесь картинки. Приложение покажет фразу и озвучит её.'],
         ['Писать свой текст', 'Напишите, что хотите сказать. Покажите это крупными буквами или озвучьте.'],
@@ -318,7 +305,6 @@ export const WEB_TEXTS: Record<Language, WebTexts> = {
   },
   zh: {
     ueber: {
-      makeTitle: '可以用它做什么？',
       eintraege: [
         ['听句子', '点一张图。应用会显示句子并读出来。'],
         ['写自己的话', '写下您想说的话。用大字显示，或读出来。'],

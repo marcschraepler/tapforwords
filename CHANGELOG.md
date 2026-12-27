@@ -4,6 +4,8 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 
 ## [Unreleased]
 
+- **Improved:** The website makes it easier to understand what Tap for Words offers and to try the app.
+
 ## [1.23.1] - 2026-12-27
 
 - **Improved:** The topics in “More words” now have “Settings” at the bottom too, in the same place as on the start page. “Back” leads to the topic again.

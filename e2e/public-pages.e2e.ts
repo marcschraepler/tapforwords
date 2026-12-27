@@ -11,6 +11,37 @@ test('on a computer the column shows headline, description, try instruction and 
   }
 });
 
+/** What a visitor has to see before scrolling, on the two smallest common computer screens. */
+const FIRST_SCREEN: [path: string, parts: string[]][] = [
+  ['', ['.app-column-title', '.app-column-description', '.app-column-try', '.app-column-capabilities', '.app-column-features', '.app-column-qr']],
+  ['about/', ['.us-welt-anliegen', '.us-welt-prinzipien', '.us-welt-start p', '.us-welt-start .app-site-button']],
+  ['background/', ['.uh-oben', '.uh-rahmen section:nth-child(1)', '.uh-rahmen section:nth-child(2)', '.uh-aktionen .app-site-button', '.uh-aktionen .app-site-link']],
+];
+for (const [width, height] of [[1280, 720], [1366, 768]] as const)
+  test(`${width} × ${height}: purpose, limits and the way to the app are visible at once in every language`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    for (const language of LANGUAGES)
+      for (const [path, parts] of FIRST_SCREEN) {
+        await page.goto(`/${language}${path}`);
+        for (const part of parts) await expect(page.locator(part), `/${language}${path} ${part}`).toBeInViewport({ ratio: 1 });
+      }
+  });
+
+test('the button on both pages opens the app, the link beside it the scientific documentation', async ({ page }) => {
+  for (const path of ['/about/', '/background/', '/de/about/', '/de/background/']) {
+    await page.goto(path);
+    await page.locator('.app-site-main .app-site-button').click();
+    await expect(page).toHaveURL(new RegExp(`^http://[^/]+${path.startsWith('/de/') ? '/de/' : '/'}$`));
+    await expect(page.locator('[data-app-start] .app-tile').first()).toBeVisible();
+  }
+  await page.goto('/background/');
+  await page.locator('.uh-aktionen .app-site-link').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#uh-doku-h')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('details[open]')).toHaveCount(0);
+});
+
 test('beside the column the app still works and its rows lead to boards, drawing, card and research', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
