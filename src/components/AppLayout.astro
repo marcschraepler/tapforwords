@@ -33,7 +33,7 @@ interface Props {
   /** One plain sentence that says what the page is for (src/lib/intro-texts.ts). */
   intro?: string;
   jaNein?: boolean;
-  /** Public page that greets a first-time visitor differently (slot `heading`, classes `app-visitor` and `app-daily`). */
+  /** Public tool that is also shown from within the app: `app-visitor` belongs to the first, `app-daily` to the second (slot `heading` too). */
   entry?: boolean;
   drucken?: boolean;
   /** Settings and their subpages have no way to the settings. */
@@ -142,18 +142,29 @@ const qrSvg = await QRCode.toString(`${own?.url ?? (printsCard ? SITE_ORIGIN + f
     ownName={own?.appShortName}
   />
   <div class:list={["app-stage", own && "app-workplace"]}>
-  {/* The apps are never a first visit from outside. */}
+  {/* The apps are never opened from outside. */}
   <div class="app" data-app-root data-app-entry={entry && !NATIVE ? '' : undefined}>
     {entry && !NATIVE && (
-      /* Before the first paint, so that nobody who uses the card daily sees the public version flash up. */
-      <script is:inline data-astro-rerun define:vars={{ known: FIRST_USE_KNOWN }}>
+      /* Before the first paint, so that the tools never flash up beside a card that is held out. What is stored on the device
+         says nothing about where somebody came from: only the installed app and the board's button (src/lib/client/app.ts) count. */
+      <script is:inline data-astro-rerun>
         (function () {
           const root = document.querySelector('[data-app-entry]');
-          let daily = false;
+          let state = history.state;
+          const entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          // Typing the same address again keeps the state of the history entry, but it is a new way in.
+          const again = entry && entry.type === 'navigate';
+          let tapped = 0;
           try {
-            daily = known.some(function (k) { return localStorage.getItem(k) !== null; }) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+            tapped = Number(sessionStorage.getItem('sh-karte-zeigen'));
+            if (root) sessionStorage.removeItem('sh-karte-zeigen');
           } catch (e) {}
-          if (root && daily) root.removeAttribute('data-app-entry');
+          // Tapped on the board before the page router was there: the same way in, only with a load of the whole page. A new
+          // entry has no state yet; the router would give it these values.
+          if (root && Date.now() - tapped < 60000) history.replaceState(state = Object.assign({ index: 0, scrollX: 0, scrollY: 0 }, state, { appCardShown: true }), '');
+          else if (root && state && state.appCardShown && again) history.replaceState(state = Object.assign({}, state, { appCardShown: false }), '');
+          const shown = (state && state.appCardShown) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+          if (root && shown) root.removeAttribute('data-app-entry');
         })();
       </script>
     )}

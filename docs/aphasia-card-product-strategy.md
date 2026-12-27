@@ -13,13 +13,13 @@ As of 27.12.2026. The aim is the clearest and simplest card, ready to use at onc
 
 | Situation | What the page offers |
 |---|---|
-| First visit, for example from a search | The ready card with the standard sentences, “Read aloud”, “Customize”, “Save & share”. The app and “Recommend this tool” stand below |
-| Someone who uses the app | The same page with their own card, larger, without heading or advertising |
+| Public address in a browser: search, link, bookmark, first visit or coming back | The card (own or standard), “Read aloud”, “Customize”, “Save & share”. The app and “Recommend this tool” stand below |
+| Card button on the board, installed app, store app | Only the card, its language and “Read aloud”. Changing, saving and sharing are in the settings |
 | A conversation | Card, read aloud, other language |
 | Always with you | Save as a picture, share, lock screen, PDF and print |
 | No personal details wanted | Standard card as a picture, or the ready-made PDF per language |
 
-“First visit” means: nothing stored and not opened from the home screen. The check runs before the first paint. The apps never show the public version.
+Two views of one page with one card and one set of data (Marc, handover V3, 27.12.2026). **What is stored on the device never decides**: before, anyone who came back with a card lost the public tool. The card button on the board marks its history entry (`appCardShown`, no card data in it), so reloading, back and forward keep the view and other tabs are not affected. Another language of the app keeps the view. A tap on the button before the page router has loaded leaves a short-lived note for the next page instead (`sh-karte-zeigen`, a time, no card data). Typing the address again is a new way in. Links from other pages, such as “For professionals”, open the public tool; it has no “Back” in the page, the browser's own leads back. The installed app and the store apps always show only the card. Without the mark, for example when the browser lost the history, the public tool shows. The check runs before the first paint.
 
 ## Navigation
 
@@ -27,7 +27,7 @@ As of 27.12.2026. The aim is the clearest and simplest card, ready to use at onc
 |---|---|---|
 | `my-card/` | Edit, save | Board |
 | `my-card/edit/` | “More options” (second view of the same form) | Where it was opened: card or settings |
-| `my-card/save/` | Picture and sharing on the spot, lock screen, print | Card |
+| `my-card/save/` | Picture and sharing on the spot, lock screen, print | Where it was opened: card or settings |
 | `aphasia-card/` (lock screen), `my-card/print/` | Sheets | Save page |
 
 The card button on the board opens `my-card/`. No address was renamed.
@@ -42,6 +42,12 @@ The card button on the board opens `my-card/`. No address was renamed.
 - **“Not an official document” stays** below the card for first visitors although the mock-up leaves it out: the German word “Ausweis” could suggest the opposite.
 - **The language of the card** goes along to saving, lock screen and print, and ends when the card is left. It is not stored.
 - **Own words are never translated.**
+
+## The card held out to someone
+
+- **It fills the screen however little is on it:** a smallest height, never a fixed one; longer content grows and scrolls. No request: the blue part fills the card and “Please” is gone. One short request: large and centred. Two to four: picture and text spread over the height. Five and more: closer together.
+- **Dark mode, look B:** the lower part of the card stays light, as on the board tiles and in the saved picture. Look A (dark like the app) was built for comparison: `PUBLIC_CARD_LOOK=theme npm run build`. Reasons for B: the other person knows neither the app nor its dark mode, black on white reads best in daylight, and the pictograms need no white boxes. Against it: brighter in a dark room. This is a judgement, not a tested preference. Marc has not confirmed B separately; to drop A, delete `src/lib/card-look.ts` and the `data-look` conditions in `MyCardPage.astro`; to choose A, delete the block “Look B” as well.
+- The styles hang on the page and this view only; the saved picture, PDF, print and lock screen do not use them.
 
 ## Pictures, sharing, PDF
 

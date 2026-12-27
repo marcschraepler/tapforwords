@@ -29,8 +29,7 @@ import { showFirstUse, endFirstUse } from './first-use';
 import { installHelp } from './install';
 import { deletesUnusedData, voicesDevice } from '../install';
 import { pageTexts } from './texts';
-import { cardOutput, cardEdit, cardPrint, adoptOldCard, customCard, forgetCardLanguage } from './card';
-import { isDefault } from '../card';
+import { cardOutput, cardEdit, cardPrint, adoptOldCard, forgetCardLanguage } from './card';
 import { cardView } from './card-view';
 import { cardSave } from './card-save';
 import type { Language } from '../bases';
@@ -76,15 +75,28 @@ if (typeof document !== 'undefined') {
   document.addEventListener('astro:before-preparation', (e) => {
     routed = (e as Event & { navigationType?: string }).navigationType;
   });
-  // Whoever comes from another page of the app is no first visitor. The pages of the card itself keep it: after saving,
-  // the way to recommend the tool must still be there.
-  let visitor = false;
+  // The board's own button opens the card to hold it out. The history entry keeps that, so that reloading and going back
+  // and forward still know it; every other way in is the public tool, however much is stored on the device.
+  const toShow = (e: Event) => (e as Event & { sourceElement?: Element }).sourceElement?.closest?.('[data-app-card]') != null;
+  let showing = false;
   // Inline scripts run too late here, after the page transition has taken its picture.
   document.addEventListener('astro:before-swap', (e) => {
-    if (document.querySelector('[data-app-entry]')) visitor = true;
-    else if (!document.querySelector('[data-app-card-save], [data-app-card-form], [data-app-card-print], [data-app-card-output]')) visitor = false;
-    if (visitor && isDefault(customCard())) return;
-    (e as Event & { newDocument?: Document }).newDocument?.querySelector('[data-app-entry]')?.removeAttribute('data-app-entry');
+    const { navigationType, newDocument } = e as Event & { navigationType?: string; newDocument?: Document };
+    const marked = Boolean((history.state as { appCardShown?: boolean } | null)?.appCardShown);
+    const isCard = (page?: Document) => Boolean(page?.querySelector('[data-app-card-view]'));
+    // Until the swap the state belongs to the page being left; another language of the app keeps the card held out.
+    showing = navigationType !== 'traverse' && (toShow(e) || (marked && isCard(document) && isCard(newDocument)));
+    const kept = navigationType === 'traverse' && marked;
+    if (showing || kept || asApp()) newDocument?.querySelector('[data-app-entry]')?.removeAttribute('data-app-entry');
+  });
+  // Only now does the address, and with it the history entry, belong to the new page.
+  document.addEventListener('astro:after-swap', () => {
+    if (showing) history.replaceState({ ...(history.state as object | null), appCardShown: true }, '');
+    showing = false;
+    // Only a load of the whole page needs it (BoardPage.astro); left behind, it would mark a later way in.
+    try {
+      sessionStorage.removeItem('sh-karte-zeigen');
+    } catch {}
   });
 }
 
@@ -220,6 +232,25 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   signal.addEventListener('abort', stop);
   window.addEventListener('pagehide', stop, { signal });
 
+  // Keyboard focus and jumps must stop below the sticky header, whose height depends on text size, title and notch. A header
+  // that would take more than a third of the screen scrolls along instead.
+  const bar = root.querySelector<HTMLElement>('.app-bar-below');
+  if (bar && typeof ResizeObserver === 'function') {
+    const measure = () => {
+      if (root.dataset.appMode === 'anordnen') return;
+      const tall = bar.offsetHeight > innerHeight / 3;
+      bar.toggleAttribute('data-app-tall', tall);
+      document.documentElement.style.setProperty('--kopf-hoehe', tall ? '0px' : `${bar.offsetHeight}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    window.addEventListener('resize', measure, { signal });
+    signal.addEventListener('abort', () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty('--kopf-hoehe');
+    });
+  }
+
   // Back leads to the previous view like the browser does, so its state is kept; otherwise the link applies.
   // The ClientRouter leaves document.referrer at the first request: remember the previous page ourselves.
   const previousPage = rememberPreviousPage();
@@ -227,13 +258,14 @@ onPage<HTMLElement>('[data-app-root]', (root, signal) => {
   const back = root.querySelector<HTMLAnchorElement>('[data-app-back]');
   // Opened from a ready-made board, the visible link leads there too, even where the browser cannot go back (duplicated tab).
   if (back && previousPage && (JSON.parse(back.dataset.appBoards ?? '[]') as string[]).includes(previousPage)) back.href = previousPage;
-  // The card editor is opened from the card or the settings; “Fertig” and “Zurück” both lead to where it was opened.
+  // The card editor and “Save & share” are opened from the card or the settings; “Fertig” and “Zurück” lead to where that was.
   const done = root.querySelector<HTMLAnchorElement>('[data-app-card-done]');
-  const opener = done && back && before
+  const opensFromTwo = done ?? root.querySelector('[data-app-card-save]');
+  const opener = opensFromTwo && back && before
     ? [back.pathname, back.dataset.appBack ?? '', ...(JSON.parse(back.dataset.appBackToo ?? '[]') as string[])].find((p) => p && new URL(before, location.origin).href === new URL(p, location.origin).href)
     : undefined;
+  if (back && opener) back.href = opener;
   if (back && done && opener) {
-    back.href = opener;
     done.href = opener;
     done.addEventListener(
       'click',

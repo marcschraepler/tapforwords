@@ -5,11 +5,16 @@ All user-relevant changes to Tap for Words, written in English. Format based on 
 ## [Unreleased]
 
 - **New:** In the Android app you can now share your aphasia card as a picture, for example with WhatsApp or by e-mail. Until now the app could only save it.
-- **Improved:** When your browser downloads the card as a picture or PDF, the page tells you that the download has started and where to find it. On a slow phone it says that the picture is being prepared.
+- **New:** The settings have a new entry, “Save & share card”, directly below “Edit my card”.
+- **Improved:** When you open your card from the board, only the card and “Read aloud” are there. The card fills the screen and shows your requests larger, also when you chose only one or none. In dark mode the lower part of the card stays light, so that others can read it like paper.
+- **Improved:** The public page of the aphasia card always offers “Customize” and “Save & share”, also when you come back later. In the app, both are in the settings.
+- **Improved:** When your browser downloads the card as a picture or PDF, the page tells you that the download has started and where to find it. On a slow phone it says that the picture or PDF is being prepared.
 - **Improved:** Small text on the card is larger, and the choices in the editor are further apart.
 - **Improved:** Screen readers now say “Call” before the phone number on the card and read out what is on the lock screen picture.
 - **Improved:** Clearer wording in several languages. The iPhone steps for the lock screen picture are complete in Spanish, Portuguese, Dutch and Polish.
 - **Fixed:** If you untick your name and phone number while the picture, lock screen picture or PDF is still being made, they are never in the file.
+- **Fixed:** With the keyboard, the selected field no longer hides behind the header, also with very large text. While you type in the Android app, the field stays above the “Done” button.
+- **Fixed:** With very large text, nothing is cut off on the public page of the aphasia card any more.
 - **Fixed:** “Customize” no longer breaks in the middle of the word on small phones in French.
 - **Data:** Your saved card stays as it is. If your consent to show name and phone number on the lock screen picture was saved before you entered any, the app no longer applies it to a name you type later. A backup leaves the card out if it is damaged or was never changed, so restoring cannot replace a good card with an empty one.
 

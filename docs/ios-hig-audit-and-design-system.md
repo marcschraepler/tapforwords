@@ -619,6 +619,7 @@ Replaces the full view above the board (section 18), the public version with “
 - **“Read aloud”, “Customize” and “Save & share” stay at the bottom edge** while a long card scrolls. If they would take more than about a quarter of the screen (small phones, large text), only “Read aloud” stays there and the others follow the card. “Done” in the editor follows the same idea, and the focus always stays clear of it.
 - **Controls:** main buttons 56 px, others at least 48 px, 12 to 16 px apart.
 - **Card language: a pill in the header** (`CardLanguage.astro`), a native `select`, the same place on card, save, lock screen and print page. A second language is added on the print page only.
+- **Held out from the board or in the installed app, only “Read aloud” is there** (Marc, 27.12.2026); the public page keeps all three. The settings have ten entries: “Save & share card” follows “Edit my card”.
 - **“More options” is a second view, not an accordion:** the first view has only requests. Browser “back” leads to the first view.
 - **“Save & share” names results, not techniques:** save as a picture, share, lock screen, PDF and print. The first two act at once, without a further page.
 - **Computer:** the card stands in the phone frame like every other screen of the app; the column beside it names the card and its QR code leads to the card. The mock-up shows the card without a frame; one frame for all screens was preferred.

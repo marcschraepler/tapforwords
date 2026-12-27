@@ -50,6 +50,7 @@ const sheets = [
       <Icon name="ph:download-simple-bold" aria-hidden="true" />
       <span>{t.bildSpeichern}</span>
     </a>
+    <p class="app-hint aw-middle" role="status" data-app-image-save-status data-started={c.downloadStarted} data-saved={c.imageSaved}></p>
     <p class="app-hint aw-middle">{CARD_TEXTS[language].filesNote}</p>
 
     <ul class="app-paths app-list-group app-with-symbol aw-list-group" role="list">

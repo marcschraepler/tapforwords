@@ -9,6 +9,7 @@ import { APPEARANCE_TEXTS } from '../appearance-texts';
 import { SETTINGS_TEXTS } from '../settings-texts';
 import { TILE_SHARE_TEXTS } from '../tile-share-texts';
 import { DRAW_TEXTS } from '../draw-texts';
+import { CARD_TEXTS } from '../card-texts';
 
 /** Settings: the board (tiles, printing) first, then voice, language and appearance; „Meine Daten“ holds only backup, restore and reset. */
 const page = (path: string) => readFileSync(resolve(process.cwd(), `dist${path}index.html`), 'utf8');
@@ -16,12 +17,12 @@ const mainPart = (path: string) => new DOMParser().parseFromString(page(path), '
 const title = (path: string) => new DOMParser().parseFromString(page(path), 'text/html').querySelector('h1')!.textContent!.trim();
 
 describe('Sprechhilfe: settings and Meine Daten', () => {
-  it.each(LANGUAGES)('shows nine entries in four groups, the card, „Meine Kacheln“ and printing the board first, and no visible heading (%s)', (language) => {
+  it.each(LANGUAGES)('shows ten entries in four groups, the card, „Meine Kacheln“ and printing the board first, and no visible heading (%s)', (language) => {
     const f = appContent(language);
     const dok = mainPart(f.pfade.hilfe);
     const groups = [...dok.querySelectorAll('.app-paths')];
     expect(groups.map((g) => [...g.querySelectorAll('a')].map((a) => a.getAttribute('href')))).toEqual([
-      [f.pfade.karteBearbeiten, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)],
+      [f.pfade.karteBearbeiten, f.pfade.karteSpeichern, `${f.pfade.tafel}#kacheln-anordnen`, boardsPrintPath(language)],
       [f.pfade.ton, f.pfade.sprache, f.pfade.darstellung],
       [f.pfade.sicherung],
       [f.pfade.anleitung, f.pfade.info],
@@ -31,19 +32,20 @@ describe('Sprechhilfe: settings and Meine Daten', () => {
     expect(groups.every((g) => (g.getAttribute('aria-label') ?? '') !== '')).toBe(true);
     const names = dok.querySelectorAll('.app-paths a');
     expect(names[0]!.textContent!.trim()).toBe(f.cardPage.editTitle);
-    expect(names[1]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
+    expect(names[1]!.textContent!.trim()).toBe(CARD_TEXTS[language].saveShareCard);
+    expect(names[2]!.textContent!.trim()).toBe(DRAW_TEXTS[language].mineTiles);
     // One pattern: symbol, name, arrow, and a value only in the group with choices. No explaining second line.
     names.forEach((a, i) => {
       expect(a.querySelectorAll('svg')).toHaveLength(2);
-      expect(a.querySelectorAll('.app-path-value')).toHaveLength(i >= 3 && i <= 5 ? 1 : 0);
-      expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(i >= 3 && i <= 5 ? 2 : 0);
+      expect(a.querySelectorAll('.app-path-value')).toHaveLength(i >= 4 && i <= 6 ? 1 : 0);
+      expect(a.querySelectorAll('.app-entry-inner > span > span')).toHaveLength(i >= 4 && i <= 6 ? 2 : 0);
     });
     const { system } = APPEARANCE_TEXTS[language];
-    expect(JSON.parse(names[5]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(system);
-    expect(names[2]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
-    expect(names[6]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
-    expect(names[3]!.querySelector('[data-app-gender-value]')).not.toBeNull();
-    expect(names[4]!.querySelector('.app-path-value')).not.toBeNull();
+    expect(JSON.parse(names[6]!.querySelector<HTMLElement>('[data-values]')!.dataset.values!).system).toBe(system);
+    expect(names[3]!.textContent!.trim()).toBe(SETTINGS_TEXTS[language].printBoards);
+    expect(names[7]!.textContent!.trim()).toBe(DATA_TEXTS[language].titel);
+    expect(names[4]!.querySelector('[data-app-gender-value]')).not.toBeNull();
+    expect(names[5]!.querySelector('.app-path-value')).not.toBeNull();
   });
 
   it('names the entries in German and English as specified', () => {

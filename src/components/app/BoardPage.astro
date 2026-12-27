@@ -76,6 +76,15 @@ const groups = [
     <Icon name="ph:identification-card-bold" aria-hidden="true" />
     <span>{t.cardShort}</span>
   </a>
+  {/* On a slow connection people tap before the page router is there; the card page then learns this way that it is held out. */}
+  <script is:inline>
+    document.querySelector('[data-app-card]')?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      try {
+        sessionStorage.setItem('sh-karte-zeigen', String(Date.now()));
+      } catch {}
+    });
+  </script>
   <a slot="kopf" href={boardsPath(language)} class="app-header-action" data-app-boards-link data-pagefind-ignore data-app-not-print aria-label={b.boardsLabel}>
     <Icon name="ph:squares-four-bold" aria-hidden="true" />
     <span>{b.boards}</span>

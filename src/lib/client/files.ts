@@ -28,6 +28,12 @@ export async function partsOrLoad(file: File, share = iphone() || inApp(), menu 
   return 'saved';
 }
 
+/** Longer than the slowest picture or PDF takes; after that something is missing, and waiting on without a word helps nobody. */
+const LIMIT_MS = 12_000;
+
+export const inTime = <T>(file: Promise<T>): Promise<T> =>
+  Promise.race([file, new Promise<never>((_, fail) => setTimeout(() => fail(new Error('too slow')), LIMIT_MS))]);
+
 export const asDataUrl = (image: Blob): Promise<string> =>
   new Promise((ok, error) => {
     const reader = new FileReader();

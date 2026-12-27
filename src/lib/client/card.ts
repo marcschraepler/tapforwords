@@ -7,7 +7,7 @@ import { loadCustom } from '../sentences';
 import { saveNewSentence } from './custom-save';
 import { DEFAULT_CARD, LOCK_IDS, fromOldCard, cleanCard, isDefault, cardContent, loadCard, emergencyText, hasContact, lockAfterEdit, lockChoice, lockContent, lockItem, lockWithoutLast, withoutContact, type Card, type CardContent, type LockId } from '../card';
 import { remove, read, write, staysStored, STORAGE_KEYS } from './storage';
-import { inApp, iphone, partsOrLoad } from './files';
+import { inApp, inTime, iphone, partsOrLoad } from './files';
 import { makeSheetClosable, alignSheet } from './sheet';
 import { lockScreenMeasure, drawLockScreen, type LockScreenDetails } from './lock-screen';
 import { languageTag, type Language } from '../bases';
@@ -94,6 +94,8 @@ export function fillCard(box: ParentNode, k: CardContent, ownLanguage?: Language
           text.textContent = b.text;
           li.append(svg, text);
         } else li.textContent = b.text;
+        // A long sentence is easier to read beside its picture than centred below it.
+        li.toggleAttribute('data-long', b.text.length > 45);
         mark(li, Boolean(b.own));
         return li;
       }),
@@ -292,11 +294,25 @@ export function cardEdit(root: HTMLElement, signal: AbortSignal): void {
 
   // A bar that takes a quarter of the screen hides more than it helps; what has the focus must stay clear of it.
   const bar = form.querySelector<HTMLElement>('.skb-ende')!;
-  const measure = new ResizeObserver(() => {
+  const fit = () => {
     const low = bar.offsetHeight > innerHeight * 0.25;
     bar.toggleAttribute('data-static', low);
     form.style.setProperty('--skb-bar', low ? '1rem' : `${bar.offsetHeight + 32}px`);
-  });
+  };
+  const measure = new ResizeObserver(fit);
+  // In the Android app the keyboard takes its height from the page, and the bar moves up onto the field being typed in.
+  let height = innerHeight;
+  window.addEventListener(
+    'resize',
+    () => {
+      fit();
+      const shorter = innerHeight < height;
+      height = innerHeight;
+      const field = document.activeElement;
+      if (shorter && field && form.contains(field) && !bar.contains(field)) field.scrollIntoView({ block: 'nearest' });
+    },
+    { signal },
+  );
   [document.documentElement, bar].forEach((el) => measure.observe(el));
   signal.addEventListener('abort', () => measure.disconnect());
 
@@ -348,6 +364,7 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
   const image = box.querySelector<HTMLImageElement>('[data-app-lockscreen]')!;
   const link = box.querySelector<HTMLAnchorElement>('[data-app-image-save]')!;
   const error = box.querySelector<HTMLElement>('[data-app-image-error]')!;
+  const saved = box.querySelector<HTMLElement>('[data-app-image-save-status]');
   const choiceField = box.querySelector<HTMLFieldSetElement>('[data-app-lock-choice]')!;
   const choiceList = box.querySelector<HTMLElement>('[data-app-lock-list]')!;
   const full = box.querySelector<HTMLElement>('[data-app-lock-full]')!;
@@ -394,6 +411,7 @@ export function cardOutput(root: HTMLElement, signal: AbortSignal): void {
     if (!address) announce(loads.textContent ?? '');
     loads.hidden = false;
     link.hidden = true;
+    if (saved) saved.textContent = '';
     image.removeAttribute('src');
     // Without a picture the browser shows this text, with the name just unticked in it.
     image.alt = '';
@@ -569,6 +587,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
   let wantsLarge = false;
   let run = 0;
   let ready: Promise<File> | null = null;
+  let finished = false;
 
   const placeFormat = (large: boolean) => {
     box.dataset.large = String(large);
@@ -582,7 +601,8 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
     if (started) started.textContent = '';
     const mine = run;
     const file = import('./card-pdf').then(({ cardPdf }) => cardPdf(cardsOf(box), box.dataset.large === 'true', languageTag(cardLanguage()), box.dataset.file || 'card.pdf'));
-    file.catch(() => undefined);
+    finished = false;
+    file.then(() => ready === file && (finished = true), () => undefined);
     if (mine === run) ready = file;
   };
 
@@ -678,7 +698,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
     async () => {
       if (save.getAttribute('aria-disabled') === 'true') return;
       save.setAttribute('aria-disabled', 'true');
-      if (started) started.textContent = '';
+      if (started) started.textContent = (ready && finished ? '' : started.dataset.text) ?? '';
       try {
         let current: Promise<File> | null;
         let file: File;
@@ -686,7 +706,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
         do {
           if (!ready) prepare();
           current = ready;
-          file = await current!;
+          file = await inTime(current!);
         } while (current !== ready);
         const result = await partsOrLoad(file);
         if (failed) failed.hidden = true;
@@ -695,6 +715,7 @@ export function cardPrint(root: HTMLElement, signal: AbortSignal): void {
         if (result) trackUmami('sprechhilfe-karte-pdf');
       } catch {
         ready = null;
+        if (started) started.textContent = '';
         if (failed) {
           failed.hidden = false;
           announce(failed.textContent ?? '');

@@ -272,17 +272,23 @@ export function backup(root: HTMLElement, signal: AbortSignal): void {
 /** ID card page: on the iPhone via the share menu so that “Bild sichern” lands in Photos. */
 export function imageSave(root: HTMLElement, signal: AbortSignal): void {
   let busy = false;
+  const status = root.querySelector<HTMLElement>('[data-app-image-save-status]');
+  const say = (text = '') => status && (status.textContent = text);
   root.querySelector<HTMLAnchorElement>('[data-app-image-save]')?.addEventListener(
     'click',
     async (e) => {
-      if (!(iphone() || inApp()) || !navigator.canShare) return;
+      if (!(iphone() || inApp()) || !navigator.canShare) return void say(status?.dataset.started);
       const link = e.currentTarget as HTMLAnchorElement;
       e.preventDefault();
       if (busy) return;
       busy = true;
+      say();
       try {
         const blob = customImages.get(link) ?? (await (await fetch(link.href)).blob());
-        await partsOrLoad(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
+        const done = await partsOrLoad(new File([blob], link.download || 'ausweis.png', { type: 'image/png' }));
+        // The share menu of the iPhone does not tell what was done with the picture; the dialog of the Android app does.
+        if (done === 'saved') say(status?.dataset.started);
+        else if (done && inApp() && !iphone()) say(status?.dataset.saved);
       } catch {
         if (inApp()) document.dispatchEvent(new CustomEvent('app-output-error'));
         else location.href = link.href;

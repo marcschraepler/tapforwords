@@ -35,7 +35,21 @@ const recorded = (page: Page) =>
   });
 const playedCount = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played.length);
 
-test('someone from a search can use the card at once; someone who uses the app sees the card without the introduction', async ({ page }) => {
+/** What only the public tool shows. */
+const TOOL = ['.sk-more-actions a[href$="/edit/"]', '.sk-more-actions a[href$="/save/"]', '.sk-free', '.sk-help'];
+const fromBoard = async (page: Page, language = 'de') => {
+  await page.goto(`/${language}/`);
+  await settle(page);
+  await page.locator('.app-idcard-banner').click();
+  await expect(page).toHaveURL(new RegExp(`/${language}/my-card/$`));
+};
+const onlyTheCard = async (page: Page) => {
+  await expect(page.locator('[data-app-card-read]')).toBeVisible();
+  await expect(page.locator('.app-back')).toBeVisible();
+  for (const part of TOOL) await expect(page.locator(part)).toBeHidden();
+};
+
+test('opened by its address the card is the whole public tool, on the first visit and with an own card', async ({ page }) => {
   await page.goto('/de/my-card/');
   await expect(page.locator('h1')).toHaveText(/Kostenloser Aphasie-Ausweis/);
   await expect(page.locator('.app-back')).toBeHidden();
@@ -47,10 +61,10 @@ test('someone from a search can use the card at once; someone who uses the app s
   await expect.poll(async () => (await spoken(page)).join(' ')).toContain('Ich habe eine Aphasie.');
   expect(await page.evaluate(() => localStorage.getItem('navigator-sprechhilfe-karte'))).toBeNull();
 
+  // Whoever comes back with a card of their own still finds the whole tool (Marc, handover V3, 27.12.2026).
   await withCard(page, '/de/my-card/');
-  await expect(page.locator('.app-back')).toBeVisible();
-  await expect(page.locator('.sk-help')).toBeHidden();
   await expect(page.locator('[data-app-card-preview]')).toContainText('Erika Muster');
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
 });
 
 test('the board leads straight to the card, silently, and “Back” leads to the board', async ({ page }) => {
@@ -58,11 +72,142 @@ test('the board leads straight to the card, silently, and “Back” leads to th
   await recorded(page);
   await page.locator('.app-idcard-banner').click();
   await expect(page).toHaveURL(/\/de\/my-card\/$/);
-  await expect(page.locator('[data-app-card-read]')).toBeVisible();
+  await onlyTheCard(page);
   expect(await playedCount(page)).toBe(0);
   await settle(page);
   await page.locator('[data-app-back]').click();
   await expect(page).toHaveURL(/\/de\/$/);
+});
+
+test('held out from the board, the card stays free of tools after reloading and going back and forward, and nowhere else', async ({ page, context }) => {
+  await fromBoard(page);
+  await onlyTheCard(page);
+  await page.reload();
+  await onlyTheCard(page);
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).href ?? '')).not.toMatch(/\/(edit|save)\/$/);
+  }
+  expect(JSON.stringify(await page.evaluate(() => history.state))).not.toMatch(/aphasie|zeit/i);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/de\/$/);
+  await page.goForward();
+  await onlyTheCard(page);
+
+  const other = await context.newPage();
+  await other.goto('/de/my-card/');
+  for (const part of TOOL) await expect(other.locator(part)).toBeVisible();
+
+  // Typing the address again is a new way in, and it stays one after reloading.
+  await page.goto('/de/my-card/');
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
+  await page.reload();
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
+});
+
+test('the tools never flash up beside a card that is held out', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { seen: boolean };
+    w.seen = false;
+    const look = () => {
+      if (document.querySelector<HTMLElement>('.sk-more-actions')?.offsetParent) w.seen = true;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await fromBoard(page);
+  await onlyTheCard(page);
+  await page.reload();
+  await onlyTheCard(page);
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean }).seen)).toBe(false);
+});
+
+test('the installed app shows only the card, however it is opened', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await page.goto('/de/my-card/');
+  await onlyTheCard(page);
+});
+
+test('without storage the public tool and the way from the board still work', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get: () => { throw new DOMException('', 'SecurityError'); } });
+  });
+  await page.goto('/de/my-card/');
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
+  await fromBoard(page);
+  await onlyTheCard(page);
+});
+
+test('changing the public card and coming back shows the new card with all tools', async ({ page }) => {
+  await withCard(page, '/de/my-card/');
+  await settle(page);
+  await page.locator('.sk-more-actions a[href$="/edit/"]').click();
+  await expect(page).toHaveURL(/\/edit\/$/);
+  await settle(page);
+  await page.locator('[name="bitten"][value="direkt"]').check();
+  await page.locator('[data-app-card-done]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+  await expect(page.locator('[data-app-card-preview]')).toContainText('Direkt mit mir sprechen');
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
+});
+
+test('the settings lead to “Save & share” and back, also after a look at the sheets', async ({ page }) => {
+  await withCard(page, '/de/');
+  await page.locator('.app-dock [data-app-settings-link]').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+  const row = page.locator('[data-app-settings] a').nth(1);
+  await expect(row).toHaveText(/Ausweis speichern & teilen/);
+  await settle(page);
+  await row.click();
+  await expect(page).toHaveURL(/\/my-card\/save\/$/);
+  for (const sheet of ['aphasia-card', 'my-card/print']) {
+    await settle(page);
+    await page.locator(`main a[href$="/${sheet}/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/${sheet}/$`));
+    await settle(page);
+    await page.locator('[data-app-back]').click();
+    await expect(page).toHaveURL(/\/my-card\/save\/$/);
+  }
+  await page.reload();
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/help\/$/);
+});
+
+test('held out, the card fills the screen however little is on it, and longer content stays reachable', async ({ page }) => {
+  test.setTimeout(120_000);
+  const few = { ...FULL, schwer: [], eigeneBitte: '', dank: false, name: '', kontaktName: '', kontaktTelefon: '' };
+  for (const [width, height] of [[360, 740], [390, 844], [412, 915]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const bitten of [[], ['zeit'], ['zeit', 'langsam'], ['zeit', 'langsam', 'jaNein']]) {
+      await withCard(page, '/de/', { ...few, bitten });
+      await fromBoard(page);
+      const card = page.locator('.sk-shown .sk-idcard');
+      expect((await card.boundingBox())!.height / height, `${width}, ${bitten.length}`).toBeGreaterThan(0.65);
+      await expect(page.locator('[data-app-card-read]')).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${width}, ${bitten.length}`).toBeLessThanOrEqual(0);
+      if (!bitten.length) await expect(card.getByText('Bitte:')).toBeHidden();
+    }
+  }
+  const all = { ...FULL, eigen: 'Mein Schlaganfall war vor drei Jahren. '.repeat(4), kopf: 'eigen', bitten: ['zeit', 'langsam', 'jaNein', 'direkt'] };
+  for (const [width, height, size] of [[320, 568, '100%'], [390, 844, '200%'], [844, 390, '100%'], [768, 1024, '100%']] as const) {
+    await page.setViewportSize({ width, height });
+    await withCard(page, '/de/', all);
+    await fromBoard(page);
+    await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+    await page.waitForTimeout(200);
+    const lost = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const card = document.querySelector('.sk-shown .sk-idcard')!.getBoundingClientRect();
+      const actions = document.querySelector('[data-app-card-actions]')!.getBoundingClientRect();
+      const cut = [...document.querySelectorAll<HTMLElement>('.sk-shown .sk-idcard *')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && (r.bottom > card.bottom + 1 || r.right > card.right + 1);
+      });
+      return { cut: cut.length, covered: card.bottom > actions.top + 1, wide: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(lost, `${width}, ${size}`).toEqual({ cut: 0, covered: false, wide: false });
+  }
 });
 
 test('the six main requests come first; everything else waits in closed groups and is saved at once', async ({ page }) => {
@@ -580,10 +725,11 @@ test('the language of the card goes along to saving, lock screen and print, and 
   await page.locator('[data-app-back]').click();
   await settle(page);
   await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
   await settle(page);
-  await page.locator('[data-app-back]').click();
-  await expect(page).not.toHaveURL(/my-card/);
-  await page.goto('/de/');
+  await page.locator('.sk-help a').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+  await settle(page);
   await page.locator('.app-idcard-banner').click();
   await expect(page.locator('[data-app-cardlanguage]')).toHaveValue('de');
 });
@@ -721,4 +867,87 @@ test('on a small phone “Read aloud” is in view; in the editor the bar never 
     }
     expect(covered, size).toEqual([]);
   }
+});
+
+test('going back with the keyboard, the focus never hides behind the header, also with large text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/ru/my-card/edit/');
+  for (const size of ['100%', '200%']) {
+    await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+    await page.waitForTimeout(200);
+    await page.locator('[data-app-card-done]').focus();
+    const hidden = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Shift+Tab');
+      const hit = await page.evaluate(() => {
+        const el = document.activeElement as HTMLInputElement;
+        if (!el.closest('.skb-form')) return '';
+        const r = el.getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.app-bar') ? el.value || el.textContent : '';
+      });
+      if (hit) hidden.push(hit);
+    }
+    expect(hidden, size).toEqual([]);
+  }
+});
+
+test('when a keyboard takes height from the page, the field being typed in stays above the bar', async ({ page }) => {
+  await page.goto('/de/my-card/edit/');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('[data-app-card-open-more]').click();
+  await page.locator('[data-app-card-group] h2 button').nth(3).click();
+  const field = page.locator('[name="kontaktTelefon"]');
+  await field.focus();
+  await page.evaluate(() => {
+    const r = document.activeElement!.getBoundingClientRect();
+    window.scrollBy(0, r.bottom - (document.querySelector('.skb-ende')!.getBoundingClientRect().top - 8));
+  });
+  await page.setViewportSize({ width: 390, height: 544 });
+  await expect.poll(() => field.evaluate((el) => el.getBoundingClientRect().bottom <= document.querySelector('.skb-ende')!.getBoundingClientRect().top)).toBe(true);
+});
+
+test('saving the lock screen picture is confirmed as a download', async ({ page }) => {
+  await page.goto('/de/aphasia-card/');
+  await settle(page);
+  const waiting = page.waitForEvent('download');
+  await page.locator('[data-app-image-save]').click();
+  await waiting;
+  await expect(page.locator('[data-app-image-save-status]')).toHaveText('Das Bild wird heruntergeladen. Sie finden es bei Ihren Downloads.');
+});
+
+test('one request is readable at once on small phones too, not only its picture', async ({ page }) => {
+  const one = { ...FULL, schwer: [], bitten: ['zeit'], eigeneBitte: '', dank: false, name: '', kontaktName: '', kontaktTelefon: '' };
+  for (const [width, height] of [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664]] as const) {
+    await page.setViewportSize({ width, height });
+    await withCard(page, '/de/', one);
+    await fromBoard(page);
+    const text = (await page.locator('.sk-shown .sk-idcard-list li span').boundingBox())!;
+    expect(text.y + text.height, `${width} x ${height}`).toBeLessThanOrEqual((await page.locator('[data-app-card-read]').boundingBox())!.y);
+  }
+});
+
+test('another language of the app keeps the card held out', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fromBoard(page);
+  await onlyTheCard(page);
+  await page.locator('.app-site-language-button').click();
+  await page.locator('.app-site-language-link[href="/fr/my-card/"]').click();
+  await expect(page).toHaveURL(/\/fr\/my-card\/$/);
+  await onlyTheCard(page);
+});
+
+test('a tap on the board before the scripts have loaded holds the card out too, and only this once', async ({ page }) => {
+  await page.route('**/_astro/*.js', () => undefined);
+  await page.goto('/de/', { waitUntil: 'commit' });
+  await page.locator('.app-idcard-banner').click();
+  await expect(page).toHaveURL(/\/de\/my-card\/$/);
+  await onlyTheCard(page);
+  await page.unroute('**/_astro/*.js');
+  await page.reload();
+  await onlyTheCard(page);
+  await settle(page);
+  await page.locator('[data-app-back]').click();
+  await expect(page).toHaveURL(/\/de\/$/);
+  await page.goto('/de/my-card/');
+  for (const part of TOOL) await expect(page.locator(part)).toBeVisible();
 });

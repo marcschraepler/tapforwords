@@ -2,12 +2,9 @@ import { hasContact, withoutContact } from '../card';
 import { cardInLanguage, cardLanguage, cardLanguageChoice, customCard, hasOwnText, onOtherChange, sheets } from './card';
 import { announce } from './announcement';
 import { STRAY_TAP_MS } from './stray-tap';
-import { inApp, iphone, partsOrLoad } from './files';
+import { inApp, inTime, iphone, partsOrLoad } from './files';
 import { languageTag } from '../bases';
 import { appAddress } from './address';
-
-/** Longer than the slowest picture takes; after that something is missing, and waiting on without a word helps nobody. */
-const LIMIT_MS = 12_000;
 
 /** “Save & share”: the picture is made ahead of the tap, because share menus only open right after one. */
 export function cardSave(root: HTMLElement, signal: AbortSignal): void {
@@ -86,7 +83,7 @@ export function cardSave(root: HTMLElement, signal: AbortSignal): void {
       // Unticking the phone number or another language during the wait makes a new picture; the old one must not go out.
       do {
         current = ready ?? (prepare(), ready!);
-        file = await Promise.race([current, new Promise<never>((_, fail) => setTimeout(() => fail(new Error('too slow')), LIMIT_MS))]);
+        file = await inTime(current);
       } while (current !== ready);
       line.textContent = '';
       // Closing the preview while it was still being made means no.
